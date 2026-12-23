@@ -1,6 +1,6 @@
 # Monte Carlo of swaps
 
-<p class="runs-on" markdown>**Runs on** the processor, with an [EAM](potentials/eam.md) potential</p>
+<p class="runs-on" markdown>**Runs on** the processor and the [GPU](gpu.md), with an [EAM](potentials/eam.md) potential</p>
 
 `mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, record_every=None, seed=0, log=None, progress=None,
@@ -137,10 +137,23 @@ name=None)`:
   their own, by an error that falls with the square of the time step: use a thermostat,
   or a small time step. A temperature of the swaps other than that of the thermostat gives no
   equilibrium.
-- They run in MDAPY's dynamics on the processor, in one process; not in LAMMPS, whose
-  own `fix atom/swap` a `md.command` defines, nor with `beads`, magnetic moments,
+- They run in MDAPY's dynamics, in one process; not in LAMMPS, whose own `fix atom/swap` a `md.command` defines, nor with `beads`, magnetic moments,
   `"nphug"`, `"msst"`, a `Switch`, an `ElectronicStopping` or a `TwoTemperature`. Atoms
   that are held, moved or not free along some direction must be outside `mask`.
+
+## On the GPU
+
+A potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")`, makes the swaps
+there, of `swap_monte_carlo` and of `SwapAtoms` alike. They are always computed in double
+precision, also with a potential in mixed precision, whose dynamics stay in mixed: with
+one `seed` the swaps are those of the processor, but for the rounding of the energy
+changes, and a run on the GPU repeats itself to the last bit.
+
+It pays from some ten thousand atoms. An NVIDIA V100 attempts 0.12 million swaps a second
+in 6912 atoms, as many as a Xeon Gold 6248 with up to 20 threads; in 55 296 atoms 0.8
+million, four times as many, and in 442 368 atoms 3.7 million, six times. In molecular
+dynamics each round of swaps costs, besides the swaps, about as much as four to seven
+steps there: make many swaps at a time rather than a few very often.
 
 ## Parameters
 
@@ -149,7 +162,7 @@ Of `swap_monte_carlo`:
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms, with an `element` column |
-| `calculator` | `EAM` | | | the potential, on the processor |
+| `calculator` | `EAM` | | | the potential; with `device="cuda"` the swaps are made [on the GPU](#on-the-gpu) |
 | `temperature` | float64 | | K | the temperature, positive |
 | `swaps` | int64 | | | number of swaps drawn, rounded up to whole batches |
 | `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, such as `[("Cu", "Au")]`, each drawn as often as any other whatever its number of atoms; by default every two elements of the atoms that may move |
@@ -182,8 +195,8 @@ leave out the rows before.
 
 ## Errors
 
-`InvalidParameter` for an option out of range, a potential that is not an EAM one, is an
-average-atom one or runs on the GPU, fewer than two elements among the atoms that may
+`InvalidParameter` for an option out of range, a potential that is not an EAM one or is an
+average-atom one, fewer than two elements among the atoms that may
 move, or a pair of which an element has no atom among them; `MissingProperty` if the
 system has no elements; `CalculationFailed` if the energy is not finite; `Cancelled` if
 cancelled. `SwapAtoms` raises `InvalidParameter` for an option out of range, and `run`

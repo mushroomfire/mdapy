@@ -169,6 +169,10 @@ class _Swaps:
         self.pairs = names
         self.__indices = [(first[a], first[b]) for a, b in names]
 
+    def __getstate__(self) -> dict[str, Any]:
+        """For a restart: without what is on the GPU, made again when used."""
+        return self.__dict__ | {"_Swaps__placed": None}
+
     def chain(self, system: System, neighbors: NeighborList) -> Any:
         """The chain of the atoms as they are, from a list that holds every
         pair within the cutoff."""

@@ -563,7 +563,8 @@ public:
     ~SwapChain();
     // The atoms where they are, which start the chain again with the batches of
     // batch_size: from a list of the host that holds every pair within the
-    // cutoff, or from the atoms and the list of the dynamics. species and mask
+    // cutoff, or from the atoms and the list of the dynamics, which must outlive
+    // the swaps and not change before trade. species and mask
     // (the atoms that may move, null for all) are in the order of the caller.
     // Throws std::invalid_argument when a pair of species has no atoms.
     void place(std::int64_t n, const std::int32_t* species, const double* positions,
@@ -571,6 +572,9 @@ public:
                const std::int8_t* shifts, const std::uint8_t* mask);
     void place(const Atoms& atoms, Neighbors& neighbors, const Box& box,
                const std::int32_t* species, const std::uint8_t* mask);
+    // After the second place and the swaps: the species, masses and velocities
+    // of the atoms of the dynamics at their new places.
+    void trade(Atoms& atoms);
     std::int64_t atoms() const;
     // As monte_carlo::SwapChain.
     std::int64_t size() const;

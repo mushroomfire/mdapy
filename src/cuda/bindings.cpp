@@ -900,6 +900,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 nb::gil_scoped_release release;
                 c.place(atoms, neighbors, box, species.data(), may);
             },
+            nb::keep_alive<1, 2>(), nb::keep_alive<1, 3>(),
             nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"),
             nb::arg("species"), nb::arg("mask").none())
         .def(
@@ -914,6 +915,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                                       counts.energy);
             },
             nb::arg("batches"), nb::arg("first"), nb::arg("kt"))
+        .def("trade", &SwapChain::trade, nb::arg("atoms"))
         .def("energy",
              [](SwapChain& c) {
                  nb::gil_scoped_release release;

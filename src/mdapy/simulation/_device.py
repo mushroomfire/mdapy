@@ -98,6 +98,7 @@ class DeviceAtoms:
         self._field: np.ndarray | None = None  # of HNEMD, in the frame
         self._convective, self._kick = False, 0.0  # as on the processor
         self._spin_built: Any = None  # the build the order of the sweeps is of
+        self._chain: Any = None  # of the last swaps
         self._atoms: Any = None
         self._new_atoms(x, v)
 
@@ -151,6 +152,7 @@ class DeviceAtoms:
         "_other",
         "_target",
         "_stopper",
+        "_chain",
     )
 
     def state(self) -> dict[str, Any]:
@@ -403,16 +405,17 @@ class DeviceAtoms:
     def swap_chain(self, swaps: Any, table: pl.DataFrame, box: Box) -> Any:
         """As on the processor, of the atoms and the list on the device."""
         sub = self._update(box, *_gpu.box_arguments(box))
-        return swaps.chain_on_device(self._atoms, self._neighbors, sub, self._species)
+        self._chain = swaps.chain_on_device(
+            self._atoms, self._neighbors, sub, self._species
+        )
+        return self._chain
 
     def trade(self, origin: np.ndarray) -> None:
         """At each place the atom that was at the place origin, with its
-        species, mass and velocity."""
+        species, mass and velocity, as the last chain has them."""
         self._species = self._species[origin]
         self._masses = self._masses[origin]
-        self._atoms.set_species(self._species)
-        self._atoms.set_masses(self._masses)
-        self._atoms.set_velocities(self._atoms.velocities()[origin])
+        self._chain.trade(self._atoms)
 
     # -- the magnetic moments -----------------------------
 

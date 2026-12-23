@@ -29,10 +29,18 @@ using Word = unsigned long long;      // of the atomics, 64 bits as std::uint64_
 
 struct View {
     std::int64_t n;
-    // the pairs of each atom within the cutoff
-    const std::int64_t* offsets;
+    // The pairs of each atom: of the host, those within the cutoff by offsets
+    // and with their distances; or of the list of the dynamics, whose rows are
+    // most long and hold its skin and the images of the pairs, from the
+    // positions of the atoms as the list has them (Neighbors::Impl::local).
+    const std::int64_t* offsets;  // null for the list of the dynamics
     const std::int32_t* neighbors;
     const double* distances;
+    const std::int32_t* counts;
+    const double4a* x;
+    Images<double> images;
+    std::int64_t most;
+    double cutsq;
     // the potential: densities, then pair terms r phi(r); as in eam.cu
     Splines<double> pairs, embedding;
     const int* density;
@@ -47,7 +55,7 @@ struct View {
     std::int32_t* members;
     std::int32_t* place;
     std::int32_t* species;
-    std::int32_t* origin;
+    std::int32_t* origin;  // the atom of the caller now at each place
     Word* claims;
     double* rho;    // the density at each atom
     double* added;  // its change in a trial, else 0
@@ -62,6 +70,39 @@ struct View {
     std::int64_t* accepted;
     double* changes;
 };
+
+// The pairs of atom i, from begin to end among those of all.
+struct Row {
+    std::int64_t begin, end;
+    double4a at;
+};
+
+__device__ inline Row row_of(const View& v, std::int64_t i) {
+    if (v.offsets != nullptr) return Row{v.offsets[i], v.offsets[i + 1], double4a{}};
+    return Row{i * v.most, i * v.most + v.counts[i], v.x[i]};
+}
+
+// Pair p of the row, its atom and its distance; false beyond the cutoff.
+__device__ inline bool pair_at(const View& v, const Row& row, std::int64_t p, std::int32_t& j,
+                               double& r) {
+    if (v.offsets != nullptr) {
+        j = v.neighbors[p];
+        r = v.distances[p];
+        return true;
+    }
+    const auto packed = static_cast<std::uint32_t>(v.neighbors[p]);
+    const int code = static_cast<int>(packed >> kIndexBits);
+    const int d0 = code % 3 - 1, d1 = (code / 3) % 3 - 1, d2 = code / 9 - 1;
+    j = static_cast<std::int32_t>(packed & kIndexMask);
+    const double4a xj = v.x[j];
+    const double* h = v.images.h;
+    const double dx = xj.x - row.at.x + (d0 * h[0] + d1 * h[3] + d2 * h[6]);
+    const double dy = xj.y - row.at.y + (d0 * h[1] + d1 * h[4] + d2 * h[7]);
+    const double dz = xj.z - row.at.z + (d0 * h[2] + d1 * h[5] + d2 * h[8]);
+    const double r2 = dx * dx + dy * dy + dz * dz;
+    r = sqrt(r2);
+    return r2 < v.cutsq;
+}
 
 __device__ inline double density_of(const View& v, int source, int receiver, double r) {
     return spline_value(v.pairs, v.density[source * v.elements + receiver], r);
@@ -104,9 +145,12 @@ __global__ void densities(View v, double* energies) {
     if (i >= v.n) return;
     const int si = v.species[i];
     double rho = 0.0, pair = 0.0;
-    for (std::int64_t p = v.offsets[i]; p < v.offsets[i + 1]; ++p) {
-        const int sj = v.species[v.neighbors[p]];
-        const double r = v.distances[p];
+    const Row row = row_of(v, i);
+    std::int32_t j;
+    double r;
+    for (std::int64_t p = row.begin; p < row.end; ++p) {
+        if (!pair_at(v, row, p, j, r)) continue;
+        const int sj = v.species[j];
         rho += density_of(v, sj, si, r);
         pair += pair_of(v, si, sj, r) / r;
     }
@@ -133,11 +177,13 @@ __global__ void draw(View v, std::uint64_t seed, std::uint64_t batch, std::uint6
     }
     if (!claim) return;
     const Word mine = monte_carlo::claim_of(round, index);
+    std::int32_t j;
+    double r;
     for (const std::int32_t i : atoms) {
         if (t == 0) atomicMin(&v.claims[i], mine);
-        const std::int64_t end = v.offsets[i + 1];
-        for (std::int64_t p = v.offsets[i] + t; p < end; p += kThreads) {
-            atomicMin(&v.claims[v.neighbors[p]], mine);
+        const Row row = row_of(v, i);
+        for (std::int64_t p = row.begin + t; p < row.end; p += kThreads) {
+            if (pair_at(v, row, p, j, r)) atomicMin(&v.claims[j], mine);
         }
     }
 }
@@ -151,16 +197,17 @@ __global__ void decide(View v, double beta, std::uint64_t round, bool claimed) {
     const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
     const std::int32_t atoms[2] = {v.first[index], v.second[index]};
     const std::int32_t a = atoms[0], b = atoms[1];
-    const std::int64_t begin[2] = {v.offsets[a], v.offsets[b]};
-    const std::int64_t end[2] = {v.offsets[a + 1], v.offsets[b + 1]};
+    const Row rows[2] = {row_of(v, a), row_of(v, b)};
+    std::int32_t j;
+    double r;
     if (claimed) {
         const Word mine = monte_carlo::claim_of(round, index);
         if (t == 0) lost = 0;
         MDAPY_SYNC_BLOCK();
         bool missed = t == 0 && (v.claims[a] != mine || v.claims[b] != mine);
         for (int side = 0; side < 2; ++side) {
-            for (std::int64_t p = begin[side] + t; p < end[side]; p += kThreads) {
-                missed = missed || v.claims[v.neighbors[p]] != mine;
+            for (std::int64_t p = rows[side].begin + t; p < rows[side].end; p += kThreads) {
+                if (pair_at(v, rows[side], p, j, r)) missed = missed || v.claims[j] != mine;
             }
         }
         if (missed) lost = 1;
@@ -174,12 +221,11 @@ __global__ void decide(View v, double beta, std::uint64_t round, bool claimed) {
     // images, gathers its change from every pair; the first of them owns it.
     double energy = 0.0;
     double rho[2] = {0.0, 0.0};
-    const int before_b = static_cast<int>(end[0] - begin[0]);  // the pairs of a come first
+    const int before_b = static_cast<int>(rows[0].end - rows[0].begin);  // the pairs of a first
     for (int side = 0; side < 2; ++side) {
         const int from = kinds[side], to = kinds[1 - side];
-        for (std::int64_t p = begin[side] + t; p < end[side]; p += kThreads) {
-            const std::int32_t j = v.neighbors[p];
-            const double r = v.distances[p];
+        for (std::int64_t p = rows[side].begin + t; p < rows[side].end; p += kThreads) {
+            if (!pair_at(v, rows[side], p, j, r)) continue;
             const int before = v.species[j];
             const int after = j == a ? kinds[1] : j == b ? kinds[0] : before;
             const bool inside = j == a || j == b;
@@ -189,7 +235,7 @@ __global__ void decide(View v, double beta, std::uint64_t round, bool claimed) {
             if (!inside) {
                 atomicAdd(&v.added[j],
                           density_of(v, to, before, r) - density_of(v, from, before, r));
-                atomicMin(&v.owner[j], static_cast<int>(p - begin[side]) + side * before_b);
+                atomicMin(&v.owner[j], static_cast<int>(p - rows[side].begin) + side * before_b);
             }
         }
     }
@@ -202,9 +248,9 @@ __global__ void decide(View v, double beta, std::uint64_t round, bool claimed) {
         }
     }
     for (int side = 0; side < 2; ++side) {
-        for (std::int64_t p = begin[side] + t; p < end[side]; p += kThreads) {
-            const std::int32_t j = v.neighbors[p];
-            if (v.owner[j] == static_cast<int>(p - begin[side]) + side * before_b) {
+        for (std::int64_t p = rows[side].begin + t; p < rows[side].end; p += kThreads) {
+            if (!pair_at(v, rows[side], p, j, r)) continue;
+            if (v.owner[j] == static_cast<int>(p - rows[side].begin) + side * before_b) {
                 const int s = v.species[j];
                 energy += embedding(v, s, v.rho[j] + v.added[j]) - embedding(v, s, v.rho[j]);
             }
@@ -214,9 +260,9 @@ __global__ void decide(View v, double beta, std::uint64_t round, bool claimed) {
     // also false for a change that is not a number
     const bool accept = energy <= 0.0 || v.uniform[index] < exp(-beta * energy);
     for (int side = 0; side < 2; ++side) {
-        for (std::int64_t p = begin[side] + t; p < end[side]; p += kThreads) {
-            const std::int32_t j = v.neighbors[p];
-            if (v.owner[j] == static_cast<int>(p - begin[side]) + side * before_b) {
+        for (std::int64_t p = rows[side].begin + t; p < rows[side].end; p += kThreads) {
+            if (!pair_at(v, rows[side], p, j, r)) continue;
+            if (v.owner[j] == static_cast<int>(p - rows[side].begin) + side * before_b) {
                 if (accept) v.rho[j] += v.added[j];
                 v.added[j] = 0.0;
                 v.owner[j] = kNoOwner;
@@ -242,40 +288,64 @@ __global__ void decide(View v, double beta, std::uint64_t round, bool claimed) {
     v.origin[b] = from;
 }
 
-// The pairs within the cutoff of the neighbor list of the dynamics: how many
-// each atom has, then, from the sums of those, the pairs themselves.
-__global__ void rows_of(std::int64_t n, const double4a* x, Images<double> images,
-                        const std::int32_t* indices, const std::int32_t* counts, double cutsq,
-                        const std::int64_t* offsets, std::int64_t* found,
-                        std::int32_t* neighbors, double* distances) {
-    __shared__ double steps[81];
-    fill_steps(images, steps);
+// The number of pairs of each atom.
+__global__ void count_pairs(View v, double* pairs) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-    if (i > n) return;
-    if (i == n) {
-        if (found != nullptr) found[n] = 0;
-        return;
-    }
-    const double4a xi = x[i];
-    std::int64_t at = found != nullptr ? 0 : offsets[i];
-    const int count = counts[i];
-    for (int k = 0; k < count; ++k) {
-        const auto packed =
-            static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
-        const auto j = static_cast<std::int32_t>(packed & kIndexMask);
-        const double4a xj = x[j];
-        double dx = xj.x - xi.x, dy = xj.y - xi.y, dz = xj.z - xi.z;
-        add_step(steps, packed >> kIndexBits, dx, dy, dz);
-        const double r2 = dx * dx + dy * dy + dz * dz;
-        if (r2 < cutsq) {
-            if (found == nullptr) {
-                neighbors[at] = j;
-                distances[at] = sqrt(r2);
-            }
-            ++at;
-        }
-    }
-    if (found != nullptr) found[i] = at;
+    if (i >= v.n) return;
+    const Row row = row_of(v, i);
+    int count = 0;
+    std::int32_t j;
+    double r;
+    for (std::int64_t p = row.begin; p < row.end; ++p) count += pair_at(v, row, p, j, r);
+    pairs[i] = count;
+}
+
+// The atoms of the caller where the device has them, original[p] at place p or
+// in its own order: the place of each, their species by place, and what sorts
+// them into the lists, their species or, for one that may not move, none.
+__global__ void arrange(std::int64_t n, const std::int32_t* original, const std::int32_t* kinds_of,
+                        const std::uint8_t* mask, int none, std::int32_t* where,
+                        std::int32_t* species, std::int32_t* origin, std::int32_t* keys,
+                        std::int32_t* atoms) {
+    const std::int64_t p = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (p >= n) return;
+    const std::int32_t i = original == nullptr ? static_cast<std::int32_t>(p) : original[p];
+    where[i] = static_cast<std::int32_t>(p);
+    species[p] = kinds_of[i];
+    origin[p] = i;
+    keys[p] = mask == nullptr || mask[p] != 0 ? kinds_of[p] : none;
+    atoms[p] = static_cast<std::int32_t>(p);
+}
+
+// The lists from the atoms of the caller sorted, and the place of each in them.
+__global__ void enlist(std::int64_t movable, const std::int32_t* atoms, const std::int32_t* where,
+                       std::int32_t* members, std::int32_t* place) {
+    const std::int64_t k = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (k >= movable) return;
+    const std::int32_t p = where[atoms[k]];
+    members[k] = p;
+    place[p] = static_cast<std::int32_t>(k);
+}
+
+// Values by place in the order of the caller.
+__global__ void by_caller(std::int64_t n, const std::int32_t* where, const std::int32_t* in,
+                          std::int32_t* out) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < n) out[i] = in[where[i]];
+}
+
+// The atoms of the dynamics traded: at each place the species, the mass and
+// the velocity of the atom now there.
+__global__ void traded(std::int64_t n, const std::int32_t* where, const std::int32_t* origin,
+                       const std::int32_t* species, const double* v, const double* m,
+                       double* v_new, double* m_new, std::int32_t* species_new, double4a* x) {
+    const std::int64_t p = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (p >= n) return;
+    const std::int64_t from = where[origin[p]];
+    for (int k = 0; k < 3; ++k) v_new[3 * p + k] = v[3 * from + k];
+    m_new[p] = m[from];
+    species_new[p] = species[p];
+    x[p].w = static_cast<double>(species[p]);
 }
 
 }  // namespace
@@ -289,12 +359,20 @@ struct SwapChain::Impl {
     Buffer<int> density, pair, kind;
 
     std::int64_t n = 0, size = 1;
-    Buffer<std::int64_t> offsets, found;
-    Buffer<unsigned char> scan_scratch;
+    Buffer<std::int64_t> offsets;  // the pairs of a list of the host
     Buffer<std::int32_t> neighbors;
     Buffer<double> distances;
-    // the caller's atom at each place of the device, empty for the same order
-    std::vector<std::int32_t> order;
+    // The atoms and the list of the dynamics, which hold their pairs until the
+    // atoms move; null for a list of the host.
+    const Atoms::Impl* atoms = nullptr;
+    Neighbors::Impl* list = nullptr;
+    Box box{};
+    Buffer<unsigned char> scratch;
+    // the place on the device of each atom of the caller
+    Buffer<std::int32_t> where;
+    Buffer<std::int32_t> kinds_of, keys, keys_sorted, sorted;  // to make the lists
+    Buffer<std::uint8_t> may;
+    std::uint64_t version = 0, serial = 0;  // of the atoms and the list of the dynamics
     std::vector<std::int32_t> starts;
     Buffer<std::int32_t> device_starts, members, place, species, origin;
     Buffer<Word> claims;
@@ -304,9 +382,16 @@ struct SwapChain::Impl {
     Buffer<std::int32_t> first, second;
     Buffer<double> uniform, changes;
     Buffer<std::int64_t> attempted, accepted;
+    Buffer<double> velocities, masses;  // room for those traded
 
     View view() {
-        return View{n, offsets.data(), neighbors.data(), distances.data(), pairs.view(),
+        const bool own = list == nullptr;
+        return View{n, own ? offsets.data() : nullptr,
+                    own ? neighbors.data() : list->rows.data(), distances.data(),
+                    own ? nullptr : list->counts.data(),
+                    own ? nullptr : list->local<double>(*atoms, box),
+                    own ? Images<double>{} : list->steps<double>(box), own ? 0 : list->most,
+                    cutoff * cutoff, pairs.view(),
                     embedding.view(), density.data(), pair.data(), elements, rho_max,
                     static_cast<int>(kinds.size() / 2), kind.data(), device_starts.data(),
                     members.data(), place.data(), species.data(), origin.data(), claims.data(),
@@ -314,18 +399,18 @@ struct SwapChain::Impl {
                     uniform.data(), attempted.data(), accepted.data(), changes.data()};
     }
 
-    // The atoms of n that may move into their lists, in the order of the
-    // caller, which the draws go by; kinds_of their species in that order.
-    void start(const std::int32_t* kinds_of, const std::uint8_t* mask) {
+    // The atoms that may move into their lists, in the order of the caller,
+    // which the draws go by; species_of their species in that order, original
+    // the atom of the caller at each place on the device, null for its order.
+    void start(const std::int32_t* species_of, const std::uint8_t* mask,
+               const std::int32_t* original) {
         const auto count = static_cast<std::size_t>(n);
-        std::vector<std::int32_t> where(count);  // the place of each atom of the caller
-        for (std::size_t p = 0; p < count; ++p) {
-            where[order.empty() ? p : static_cast<std::size_t>(order[p])] =
-                static_cast<std::int32_t>(p);
-        }
         starts.assign(static_cast<std::size_t>(elements) + 1, 0);
         for (std::size_t i = 0; i < count; ++i) {
-            if (mask == nullptr || mask[i] != 0) ++starts[kinds_of[i] + 1];
+            if (species_of[i] < 0 || species_of[i] >= elements) {
+                throw std::invalid_argument("a species index is outside the potential");
+            }
+            if (mask == nullptr || mask[i] != 0) ++starts[species_of[i] + 1];
         }
         for (int s = 0; s < elements; ++s) starts[s + 1] += starts[s];
         for (const int s : kinds) {
@@ -333,23 +418,33 @@ struct SwapChain::Impl {
                 throw std::invalid_argument("a pair of species has no atoms to swap");
             }
         }
-        std::vector<std::int32_t> next(starts.begin(), starts.end() - 1);
-        const auto movable = static_cast<std::size_t>(starts.back());
-        std::vector<std::int32_t> list(movable), at(count, 0), placed(count), same(count);
-        for (std::size_t i = 0; i < count; ++i) {
-            const auto p = static_cast<std::size_t>(where[i]);
-            placed[p] = kinds_of[i];
-            same[i] = static_cast<std::int32_t>(i);
-            if (mask == nullptr || mask[i] != 0) {
-                at[p] = next[kinds_of[i]]++;
-                list[static_cast<std::size_t>(at[p])] = where[i];
-            }
-        }
+        const std::int64_t movable = starts.back();
         device_starts.upload(starts.data(), starts.size());
-        members.upload(list.data(), list.size());
-        place.upload(at.data(), count);
-        species.upload(placed.data(), count);
-        origin.upload(same.data(), count);
+        kinds_of.upload(species_of, count);
+        if (mask != nullptr) may.upload(mask, count);
+        for (auto* buffer : {&where, &species, &origin, &keys, &keys_sorted, &sorted, &members,
+                             &place}) {
+            buffer->resize(count);
+        }
+        // members holds the atoms to sort until the lists are made in it
+        arrange<<<blocks(n), kBlock>>>(n, original, kinds_of.data(),
+                                       mask == nullptr ? nullptr : may.data(), elements,
+                                       where.data(), species.data(), origin.data(), keys.data(),
+                                       members.data());
+        MDAPY_LAUNCHED();
+        int bits = 1;
+        while ((elements >> bits) != 0) ++bits;
+        std::size_t bytes = 0;  // the sort keeps the order of the atoms of a species
+        MDAPY_CUDA(cub::DeviceRadixSort::SortPairs(nullptr, bytes, keys.data(), keys_sorted.data(),
+                                                   members.data(), sorted.data(),
+                                                   static_cast<int>(n), 0, bits));
+        scratch.resize(bytes);
+        MDAPY_CUDA(cub::DeviceRadixSort::SortPairs(scratch.data(), bytes, keys.data(),
+                                                   keys_sorted.data(), members.data(),
+                                                   sorted.data(), static_cast<int>(n), 0, bits));
+        enlist<<<blocks(movable), kBlock>>>(movable, sorted.data(), where.data(), members.data(),
+                                            place.data());
+        MDAPY_LAUNCHED();
         if (claims.size() != count) {
             claims.resize(count);
             unclaim();
@@ -360,8 +455,11 @@ struct SwapChain::Impl {
         added.zero();
         owner.resize(count);
         MDAPY_CUDA(cudaMemset(owner.data(), kNoOwner & 0xff, count * sizeof(int)));
-        resize(monte_carlo::batch_size(static_cast<std::int64_t>(movable),
-                                       static_cast<std::int64_t>(neighbors.size()), n));
+        count_pairs<<<blocks(n), kBlock>>>(view(), energies.data());
+        MDAPY_LAUNCHED();
+        double found = 0.0;
+        sum_columns(energies.data(), 1, n, &found);
+        resize(monte_carlo::batch_size(movable, static_cast<std::int64_t>(found), n));
     }
 
     void unclaim() {
@@ -382,6 +480,16 @@ struct SwapChain::Impl {
 
     void need_atoms() const {
         if (n == 0) throw std::logic_error("the swaps have no atoms yet");
+        if (list != nullptr && (version != atoms->version || serial != list->serial)) {
+            throw std::logic_error("the atoms are not where the swaps have them");
+        }
+    }
+
+    // Values by place into host memory in the order of the caller.
+    void read(const Buffer<std::int32_t>& values, std::int32_t* out) {
+        by_caller<<<blocks(n), kBlock>>>(n, where.data(), values.data(), sorted.data());
+        MDAPY_LAUNCHED();
+        sorted.download(out, static_cast<std::size_t>(n));
     }
 
     void refresh() {
@@ -439,11 +547,12 @@ void SwapChain::place(std::int64_t n, const std::int32_t* species, const double*
         monte_carlo::rows_within(s.cutoff, n, positions, matrix, offsets, neighbors, shifts);
     const std::vector<std::int32_t> narrow(rows.neighbors.begin(), rows.neighbors.end());
     s.n = n;
-    s.order.clear();
+    s.atoms = nullptr;
+    s.list = nullptr;
     s.offsets.upload(rows.offsets.data(), rows.offsets.size());
     s.neighbors.upload(narrow.data(), narrow.size());
     s.distances.upload(rows.distances.data(), rows.distances.size());
-    s.start(species, mask);
+    s.start(species, mask, nullptr);
 }
 
 void SwapChain::place(const Atoms& atoms, Neighbors& list, const Box& box,
@@ -455,32 +564,28 @@ void SwapChain::place(const Atoms& atoms, Neighbors& list, const Box& box,
         throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
     }
     s.n = a.n;
-    s.order = a.order();
-    const auto places = static_cast<std::size_t>(a.n) + 1;
-    s.offsets.resize(places);
-    s.found.resize(places);
-    const double4a* x = l.local<double>(a, box);
-    const Images<double> images = l.steps<double>(box);
-    const double cutsq = s.cutoff * s.cutoff;
-    const unsigned groups = blocks(a.n + 1);
-    rows_of<<<groups, kBlock>>>(a.n, x, images, l.indices.data(), l.counts.data(), cutsq, nullptr,
-                                s.found.data(), nullptr, nullptr);
+    s.atoms = &a;
+    s.list = &l;
+    s.box = box;
+    s.version = a.version;
+    s.serial = l.serial;
+    s.start(species, mask, a.original.size() == 0 ? nullptr : a.original.data());
+}
+
+void SwapChain::trade(Atoms& atoms) {
+    Impl& s = *impl_;
+    Atoms::Impl& a = atoms.impl();
+    s.need_atoms();
+    if (s.atoms != &a) throw std::logic_error("the swaps are of other atoms");
+    s.velocities.resize(a.velocities.size());
+    s.masses.resize(a.masses.size());
+    traded<<<blocks(s.n), kBlock>>>(s.n, s.where.data(), s.origin.data(), s.species.data(),
+                                    a.velocities.data(), a.masses.data(), s.velocities.data(),
+                                    s.masses.data(), a.species.data(), a.x.data());
     MDAPY_LAUNCHED();
-    std::size_t scratch = 0;
-    MDAPY_CUDA(cub::DeviceScan::ExclusiveSum(nullptr, scratch, s.found.data(), s.offsets.data(),
-                                             static_cast<int>(places)));
-    s.scan_scratch.resize(scratch);
-    MDAPY_CUDA(cub::DeviceScan::ExclusiveSum(s.scan_scratch.data(), scratch, s.found.data(),
-                                             s.offsets.data(), static_cast<int>(places)));
-    std::int64_t pairs = 0;
-    MDAPY_CUDA(cudaMemcpy(&pairs, s.offsets.data() + a.n, sizeof(pairs), cudaMemcpyDeviceToHost));
-    s.neighbors.resize(static_cast<std::size_t>(pairs));
-    s.distances.resize(static_cast<std::size_t>(pairs));
-    rows_of<<<groups, kBlock>>>(a.n, x, images, l.indices.data(), l.counts.data(), cutsq,
-                                s.offsets.data(), nullptr, s.neighbors.data(),
-                                s.distances.data());
-    MDAPY_LAUNCHED();
-    s.start(species, mask);
+    a.velocities.swap(s.velocities);
+    a.masses.swap(s.masses);
+    ++a.version;
 }
 
 std::int64_t SwapChain::atoms() const { return impl_->n; }
@@ -540,22 +645,12 @@ monte_carlo::SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first,
     return counts;
 }
 
-void SwapChain::species(std::int32_t* out) const {
-    const Impl& s = *impl_;
-    std::vector<std::int32_t> placed(static_cast<std::size_t>(s.n));
-    s.species.download(placed.data(), placed.size());
-    for (std::size_t p = 0; p < placed.size(); ++p) {
-        out[s.order.empty() ? p : static_cast<std::size_t>(s.order[p])] = placed[p];
-    }
-}
+void SwapChain::species(std::int32_t* out) const { impl_->read(impl_->species, out); }
 
 void SwapChain::origin(std::int64_t* out) const {
-    const Impl& s = *impl_;
-    std::vector<std::int32_t> placed(static_cast<std::size_t>(s.n));
-    s.origin.download(placed.data(), placed.size());
-    for (std::size_t p = 0; p < placed.size(); ++p) {
-        out[s.order.empty() ? p : static_cast<std::size_t>(s.order[p])] = placed[p];
-    }
+    std::vector<std::int32_t> atoms(static_cast<std::size_t>(impl_->n));
+    impl_->read(impl_->origin, atoms.data());
+    std::copy(atoms.begin(), atoms.end(), out);
 }
 
 }  // namespace mdapy::cuda

@@ -463,6 +463,54 @@ def test_the_same_for_any_number_of_threads(potentials):
     assert not again.system.table.equals(results[0].system.table)
 
 
+class OnGpu:
+    """The chain of the GPU as Python sees it, computed on the processor: no
+    progress and no cancelling within a run."""
+
+    def __init__(self, chain):
+        self.chain = chain
+        self.runs = []
+
+    def run(self, batches, first, kt):
+        self.runs.append((batches, first))
+        return self.chain.run(batches, first, kt)
+
+    def place_atoms(self, *given):
+        self.given = given
+
+
+def test_the_batches_given_to_the_gpu(potentials, large, monkeypatch):
+    """Split so that a run can be stopped, they are those of the processor."""
+    potential = potentials["alloy"]
+    expected = _Swaps(potential, large, None, None, 3)
+    chain = chain_of(large, potential, seed=3, size=2)
+    whole = [expected.advance(chain, n, 900.0) for n in (12_000, 100)]
+    monkeypatch.setattr(potential, "device", "cuda")
+    swaps = _Swaps(potential, large, None, None, 3)
+    gpu = OnGpu(chain_of(large, potential, seed=3, size=2))
+    seen = []
+    counts = swaps.advance(gpu, 12_000, 900.0, lambda *done: seen.append(done))
+    assert gpu.runs == [(5000, 0), (5000, 5000), (2000, 10_000)]
+    assert seen == [(5000, 12_000), (10_000, 12_000), (12_000, 12_000)]
+    assert counts[:3] == whole[0][:3]
+    assert counts[3] == pytest.approx(whole[0][3], abs=1e-9)
+    assert swaps.advance(gpu, 100, 900.0)[:3] == whole[1][:3]
+    assert (gpu.chain.origin == chain.origin).all()
+    token = CancelToken()
+    with pytest.raises(Cancelled):
+        swaps.advance(gpu, 20_000, 900.0, lambda *_: token.cancel(), token)
+
+    # in the dynamics one chain is used again, and a restart leaves it out
+    monkeypatch.setattr(
+        type(potential), "_swap_chain_on_device", lambda self, *_: OnGpu(None)
+    )
+    box = ("h", "lo", "pbc")
+    placed = swaps.chain_on_device("atoms", "list", box, "species")
+    assert placed.given == ("atoms", "list", *box, "species", None)
+    assert swaps.chain_on_device("atoms", "list", box, "species") is placed
+    assert placed not in swaps.__getstate__().values()
+
+
 def test_mask_and_pairs(potentials, large):
     mask = large["positions"][:, 0] < 12.0
     result = swap_monte_carlo(

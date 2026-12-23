@@ -807,6 +807,12 @@ def _well(
     # lie outside of the coordinates given, but no further than they reach
     points = slope.roots()
     points = points[np.abs(points.imag) < 1e-9].real
+    # a last coefficient that is but rounding puts a root far away, beside which
+    # the eigenvalues lose the digits of the others: Newton's steps restore them
+    for _ in range(4):
+        curvature = bend(points)
+        curvature[curvature == 0] = np.inf
+        points = points - slope(points) / curvature
     low, high = coordinates.min(), coordinates.max()
     points = points[(points > 2 * low - high) & (points < 2 * high - low)]
     points = points[bend(points) > 0]

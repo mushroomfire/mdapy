@@ -1207,7 +1207,7 @@ struct Bundle {
 // Mixed weights cost a group as much as its atoms, however few; without them an
 // atom needs a product with each expert. Both take as long at about so many
 // atoms, whatever the size of the net, since both costs grow with it.
-constexpr std::int64_t kUnmixedAtoms = 12;
+constexpr std::int64_t kUnmixedAtoms = 8;
 constexpr int kUnmixedExperts = 16;  // at most, for the scratch of ShareSlopes
 
 // The gate alpha = softmax(silu(c e w1 + b1) w2 + b2) of each group, and its reverse:

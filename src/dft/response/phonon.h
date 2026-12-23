@@ -95,6 +95,8 @@ struct PhononOptions {
     // as fit when the columns of one do not fill the GPU and else one, 0 or
     // 1 for one, more for that many at most
     int together = -1;
+    // keep the changes of the potential: PhononResult::potential
+    bool keep = false;
 };
 
 struct PhononResult {
@@ -112,6 +114,13 @@ struct PhononResult {
     // PAW: the largest difference between the two orders of the second
     // derivative of the one-center energy by the occupations, hartree
     double one_center_asymmetry = 0.0;
+    // with PhononOptions::keep, (3 N, spins, points) complex as pairs (re,
+    // im), hartree / bohr: the periodic part of dV_Hxc^p, at q = 0 less the
+    // shift of the Fermi level, from which the bands of a metal are counted
+    std::vector<double> potential;
+    // with PhononInput::screened, (spins, K, 3 N, bands of k, bands of k + q)
+    // complex as pairs, hartree / bohr
+    std::vector<double> elements;
 };
 
 // The operations of PhononInput::symmetry on the changes of the density.
@@ -184,6 +193,13 @@ struct PhononInput {
     std::function<double(const std::vector<std::vector<double>>&, std::vector<std::vector<double>>&)> one_center;
     std::vector<std::vector<double>> one_center_strengths;
     PhononSymmetry symmetry;
+    // The elements of the electron-phonon coupling instead of the response:
+    // with dV_Hxc^p of every displacement (PhononResult::potential of a
+    // response at the same q, on any k-points),
+    //   <psi_k+q,m|dV_loc^p + dV_nl^p + dV_Hxc^p|psi_k,n>
+    // of the lowest tight bands n of k and m of k + q, held or empty:
+    // PhononResult::elements alone. Norm-conserving, one grid, every atom.
+    std::vector<double> screened;
 };
 
 PhononResult phonon(const PhononInput& input, const PhononOptions& options);

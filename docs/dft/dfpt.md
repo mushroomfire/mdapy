@@ -100,6 +100,9 @@ then reduces the wave vectors of the phonons alone: the dynamical matrix of each
 comes from the whole mesh of the electrons and every atom, which costs more and gives
 the same.
 
+The same response gives the matrix elements between the electrons and the phonons of a
+metal: [Electron-phonon coupling](electron-phonon.md).
+
 With a calculator of several processes (`comm`, started by `mpirun`, a GPU each) the
 wave vectors of the phonons that the symmetry does not relate are shared among them:
 each process finds the dynamical matrices of its turn, and every process gets the same

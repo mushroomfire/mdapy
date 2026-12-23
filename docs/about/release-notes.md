@@ -20,6 +20,8 @@
   such a `DFT` now holds −TS as `CalculatorResult.entropy_term`, which goes into the `info`
   of a label, sums in an `Overlay`, and gives `thermo` the column `internal_energy`. Results
   without it are as before.
+- Fixed: `MolecularDynamics.load` refused the restart files of runs with a `DFT`, or with a
+  calculator of your own without a `__repr__`, in another process. Files already written load too.
 - `DFT` tells how deep the cores of its pseudopotentials overlap in compressed matter,
   `last["core_overlap"]`, and warns once where they do too much.
 - `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo

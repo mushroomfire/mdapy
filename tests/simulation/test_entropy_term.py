@@ -35,9 +35,6 @@ class HotCopper(Calculator):
         self.cutoff, self.elements = self.eam.cutoff, self.eam.elements
         self.temperature, self.g = temperature, g
 
-    def __repr__(self):
-        return f"HotCopper({self.temperature})"
-
     def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
         cold = self.eam.compute(
             system, ("energy", "forces", "virial"), neighbors=neighbors
@@ -138,7 +135,9 @@ def test_switch_mixes_the_terms(warm):
 
 def test_restart_keeps_the_term(warm, tmp_path):
     """A nphug run that goes on from a restart file is the one that did not
-    stop, its first record with the term among them."""
+    stop, its first record with the term among them. The calculator has no
+    repr of its own, as DFT and those of users: the file knows its class."""
+    assert HotCopper.__repr__ is object.__repr__
     options = {"ensemble": "nphug", "pressure": 20.0, "thermo": 5}
     with MolecularDynamics(warm, HotCopper(5000.0), timestep=0.002) as md:
         md.run(20, **options)
@@ -154,6 +153,8 @@ def test_restart_keeps_the_term(warm, tmp_path):
     assert whole["internal_energy"].null_count() == 0
     for column in ("internal_energy", "hugoniot", "volume"):
         np.testing.assert_allclose(again[column], whole[column], rtol=1e-9, atol=1e-9)
+    with pytest.raises(InvalidParameter, match="HotCopper object at .*, not a EAM"):
+        MolecularDynamics.load(tmp_path / "r", EAM.zhou(["Cu"]))
 
 
 def test_split_among_processes_is_refused():

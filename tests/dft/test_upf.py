@@ -69,6 +69,26 @@ def test_norm_conserving(tmp_path, core):
     assert radial.simpson(pp.atom, pp.rab) == pytest.approx(VALENCE, abs=1e-8)
 
 
+def test_the_mesh_of_an_atompaw_file(tmp_path):
+    """Their header has a mesh_size below the points of the arrays, which
+    PP_MESH counts: the radial functions whole."""
+    whole = read_upf(upf_files.write(tmp_path / "X.upf", "PAW"))
+    path = tmp_path / "X.upf"
+    text = path.read_text()
+    size = f'mesh_size="{len(whole.r)}"'
+    assert text.count(size) == 1
+    path.write_text(text.replace(size, f'mesh_size="{len(whole.r) // 3}"'))
+    found = read_upf(path)
+    for name in ("r", "rab", "local", "core", "atom"):
+        np.testing.assert_array_equal(getattr(found, name), getattr(whole, name))
+    np.testing.assert_array_equal(
+        found.projectors[0].r_beta, whole.projectors[0].r_beta
+    )
+    # without a count in PP_MESH, that of the header
+    path.write_text(text.replace(f' mesh="{len(whole.r)}"', ""))
+    np.testing.assert_array_equal(read_upf(path).r, whole.r)
+
+
 def test_spin_orbit(tmp_path):
     """A fully relativistic file: the j of each projector and orbital."""
     path = upf_files.write(tmp_path / "X.upf", "NC")

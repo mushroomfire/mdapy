@@ -22,6 +22,9 @@
   ultrasoft pseudopotentials and PAW datasets, and wherever `ecutrho` is above four times
   `encut`: the values of the coarser grid of the bands stood in the array of the grid of the
   density. Since 2.3.0. Energies, forces and stresses were not affected.
+- Fixed: PAW datasets that atompaw writes in the UPF format were read only up to the
+  `mesh_size` of their header, which is smaller than the radial grid of the file; the
+  functions are now read whole.
 - Fixed: `DFT` stopped with a division by zero for a pseudopotential whose file holds zeros
   as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
   It now starts from its valence electrons in a Gaussian; `hirshfeld` refuses such a file.

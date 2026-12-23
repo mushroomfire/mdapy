@@ -262,7 +262,13 @@ def read_upf(path: str | Path) -> Pseudopotential:
             f"are supported, not {kind or 'this kind'}"
         )
     relativistic = _flag(head.get("has_so", "F"))
-    mesh = int(head["mesh_size"])
+    # the points of PP_MESH: files of atompaw give their arrays whole and a
+    # smaller mesh_size, some of them inside the first bohr
+    tag = re.search(r"<PP_MESH\b(.*?)>", text, re.S)
+    mesh = int(
+        (dict(_ATTRIBUTE.findall(tag.group(1))) if tag else {}).get("mesh", 0)
+        or head["mesh_size"]
+    )
 
     def radial(tag: str) -> np.ndarray:
         found = _block(text, tag)

@@ -534,6 +534,7 @@ nav:
           - Chemical species: analysis/species.md
       - Dynamics:
           - Mean squared displacement: analysis/msd.md
+          - Atomic vibrations: analysis/atomic-vibrations.md
           - Velocity autocorrelation: analysis/velocity-autocorrelation.md
           - Dynamic structure factor: analysis/dynamic-structure-factor.md
           - Spin structure factor: analysis/spin-structure-factor.md

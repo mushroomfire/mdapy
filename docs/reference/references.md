@@ -1286,6 +1286,11 @@ A method for tractable dynamical studies of single and double shock compression,
 [doi:10.1103/PhysRevLett.90.235503](https://doi.org/10.1103/PhysRevLett.90.235503)
 { #reed2003 }
 
+**Richard et al. (2020).** D. Richard et al., Predicting plasticity in disordered
+solids from structural indicators, *Phys. Rev. Mater.* **4**, 113609 (2020).
+[doi:10.1103/PhysRevMaterials.4.113609](https://doi.org/10.1103/PhysRevMaterials.4.113609)
+{ #richard2020 }
+
 **Rosengaard and Johansson (1997).** N. M. Rosengaard and B. Johansson,
 Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, *Phys. Rev. B*
 **55**, 14975 (1997).
@@ -1543,6 +1548,11 @@ simulation tool for particle-based materials modeling at the atomic, meso,
 and continuum scales, *Comput. Phys. Commun.* **271**, 108171 (2022).
 [doi:10.1016/j.cpc.2021.108171](https://doi.org/10.1016/j.cpc.2021.108171)
 { #thompson2022 }
+
+**Tong and Xu (2014).** H. Tong and N. Xu, Order parameter for structural
+heterogeneity in disordered solids, *Phys. Rev. E* **90**, 010401 (2014).
+[doi:10.1103/PhysRevE.90.010401](https://doi.org/10.1103/PhysRevE.90.010401)
+{ #tong2014 }
 
 **Tranchida et al. (2018).** J. Tranchida, S. J. Plimpton, P. Thibaudeau and
 A. P. Thompson, Massively parallel symplectic algorithm for coupled magnetic spin

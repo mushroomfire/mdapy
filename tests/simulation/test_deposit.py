@@ -809,6 +809,20 @@ def test_refused_potentials():
             deposit=Deposit(element, every=5, energy=1.0))  # fmt: skip
 
 
+def test_swaps_refused_at_the_start():
+    """Not when the film has two elements to swap."""
+    lj = LennardJones({"Cu": (0.4, 2.34), "Al": (0.4, 2.34)}, 4.0)
+    deposit = Deposit("Al", every=5, energy=1.0)
+    for message, potential, distance in (
+        ("swaps need an EAM", lj, 3.0),
+        ("beyond the cutoff", ZHOU, 20.0),
+    ):
+        swaps = SwapAtoms(every=1, swaps=1, temperature=300.0, max_distance=distance)
+        with dynamics(slab(), potential) as md:
+            with pytest.raises(InvalidParameter, match=message):
+                md.run(1, controls=[deposit, swaps])
+
+
 def test_refused_in_lammps_and_under_mpi(monkeypatch):
     from . import processes
 
@@ -917,6 +931,39 @@ def coming_back(tmp_path, device):
         # until it meets the crystal
         md.run(300, controls=[Deposit(c, every=300, energy=20.0, seed=1)])
         return md.system
+
+
+def test_swaps_with_mirap():
+    """Elements that are not there at the start arrive and trade places, each
+    renumbering the species of the model: the energy is that of the arrivals
+    and of the swaps, and of the system at the end."""
+    from mdapy.calculators import MIRAP
+
+    from calculators.test_mirap import FILES
+
+    potential = MIRAP(FILES / "plain.txt")
+    c, b, a = potential.elements
+    system = slab(4, element=a, height=18.0)
+    swaps = SwapAtoms(every=10, swaps=200, temperature=20000.0, max_distance=3.4,
+                      seed=2, name="swap")  # fmt: skip
+    start = None
+    with dynamics(system, potential, timestep=0.0005) as md:
+        for element in (b, c):
+            film = Deposit(element, every=100, energy=30.0, seed=8, name="film")
+            md.run(200, thermo=10, controls=[film, swaps])
+            thermo = md.thermo.tail(20)
+            kept = (
+                thermo["total_energy"] - thermo["film_energy"] - thermo["swap_energy"]
+            )
+            start = md.thermo["total_energy"][0] if start is None else start
+            np.testing.assert_allclose(kept, start, atol=0.02)
+            assert thermo["swap_accepted"][-1] > 0
+            assert element in md.system["element"][: len(system)]
+            start = thermo["total_energy"][-1]
+        final = md.system
+    np.testing.assert_allclose(
+        thermo["potential_energy"][-1], potential.compute(final).energy, atol=1e-7
+    )
 
 
 def runs_after(potential):

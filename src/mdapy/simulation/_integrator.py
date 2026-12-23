@@ -1860,6 +1860,10 @@ class _Native:
                     "atoms that do not move freely do not swap: leave them out of the "
                     "mask of the SwapAtoms"
                 )
+        # now: the swaps of a film wait for two elements
+        from mdapy.simulation._swap import _check_potential
+
+        _check_potential(self.__calculator, control.max_distance)
         self.__swap_seed, drawn = self.__stream(_SWAP_STREAM, control.seed)
         self.__swap_drawn = drawn
         self.__swap_mask = control.mask

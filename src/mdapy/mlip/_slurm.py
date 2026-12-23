@@ -17,12 +17,12 @@ _STEPS = ("explore", "label", "train")
 
 def _command(words: list[str]) -> tuple[int, str, str]:
     """The exit status, the output and the errors of a command of Slurm. The
-    variables of a job this process runs in would otherwise become options of
-    the jobs it submits."""
+    variables of a job this process runs in are not for the jobs it submits;
+    those that say where Slurm is, SLURM_CONF and SLURM_CONF_SERVER, are."""
     environment = {
         name: value
         for name, value in os.environ.items()
-        if not name.startswith("SLURM_") or name == "SLURM_CONF"
+        if not name.startswith("SLURM_") or name.startswith(("SLURM_CONF", "SLURM_JWT"))
     }
     try:
         done = subprocess.run(
@@ -97,14 +97,14 @@ class Slurm:
             raise InvalidParameter(f"poll must not be negative, not {poll!r}")
         self.poll = float(poll)
 
-    def _queued(self, prefix: str) -> set[str] | None:
+    def _queued(self, prefix: str) -> tuple[set[str] | None, str]:
         """The names of the jobs in the queue that begin with ``prefix``, or
-        None where the queue cannot be read. No other job is ever looked at."""
-        status, out, _ = _command(["squeue", "--me", "--noheader", "--format=%j"])
+        None and why the queue cannot be read. No other job is ever looked at."""
+        status, out, err = _command(["squeue", "--me", "--noheader", "--format=%j"])
         if status:
-            return None
+            return None, err.strip() or f"squeue ended with status {status}"
         names = {line.strip() for line in out.splitlines()}
-        return {name for name in names if name.startswith(prefix)}
+        return {name for name in names if name.startswith(prefix)}, ""
 
     def _submit(
         self, step: str, name: str, command: str, tasks: int, script: Path

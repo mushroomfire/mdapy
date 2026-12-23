@@ -784,10 +784,10 @@ class ActiveLearning:
         self.__told_by_jobs(jobs, k, step)
         digest = hashlib.sha1(str(self.folder).encode()).hexdigest()[:8]
         prefix = f"mdapy-{digest}-"
-        queued = self.slurm._queued(prefix)
+        queued, why = self.slurm._queued(prefix)
         if queued is None:
             if self.__once(f"queue {k} {step}"):
-                self.__say("squeue does not answer; it is asked again")
+                self.__say(f"the queue cannot be read, it is asked again: {why}")
             return _WAIT
         n, record = self.__last_attempt(jobs, step)
         name = f"{prefix}{k:03d}-{step}-{n}"

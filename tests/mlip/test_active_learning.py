@@ -1027,7 +1027,7 @@ def test_jobs_of_others_are_never_touched(here, cluster):
     assert all(name.startswith(f"mdapy-{ours}-") for name in cluster.names())
     # what the loop learns of the queue holds no name but its own
     slurm = Slurm(explore="cpu.sh")
-    assert slurm._queued(f"mdapy-{ours}-") == set()
+    assert slurm._queued(f"mdapy-{ours}-") == (set(), "")
     # a second loop in another folder does not take them for its own
     other = make("other", slurm=Slurm(poll=0), rounds=1)
     other.step()
@@ -1103,7 +1103,7 @@ def test_a_queue_that_does_not_answer(here, cluster, capsys):
     for _ in range(3):
         loop.step()
     assert len(cluster.names()) == 1
-    assert capsys.readouterr().out.count("squeue does not answer") == 1
+    assert capsys.readouterr().out.count("Unable to contact controller") == 1
 
 
 def test_a_refused_job_is_submitted_later(here, cluster, capsys):
@@ -1249,8 +1249,11 @@ def test_slurm_parameters(here, cluster, monkeypatch):
     # the variables of the job the loop runs in are not for the jobs it submits
     monkeypatch.setenv("SLURM_MEM_PER_CPU", "1")
     monkeypatch.setenv("SLURM_CONF", "/etc/slurm.conf")
+    monkeypatch.setenv("SLURM_CONF_SERVER", "slurmctl")  # where it is the only one
     status, out, _ = slurm_module._command(["env"])
-    assert status == 0 and "SLURM_CONF" in out and "SLURM_MEM_PER_CPU" not in out
+    names = {line.partition("=")[0] for line in out.splitlines()}
+    assert status == 0 and {"SLURM_CONF", "SLURM_CONF_SERVER"} <= names
+    assert "SLURM_MEM_PER_CPU" not in names
     with pytest.raises(InvalidParameter, match="nowhere is not found"):
         slurm_module._command(["nowhere"])
 
@@ -1258,7 +1261,8 @@ def test_slurm_parameters(here, cluster, monkeypatch):
         raise subprocess.TimeoutExpired("squeue", 120)
 
     monkeypatch.setattr(subprocess, "run", late)
-    assert Slurm()._queued("mdapy") is None
+    queued, why = Slurm()._queued("mdapy")
+    assert queued is None and "no answer in 120 s" in why
 
 
 # ---------------------------------------------------------------- mirap itself

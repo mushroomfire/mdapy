@@ -99,8 +99,8 @@ struct NepTables {
 // the radial cutoff up to ends[2 s n + i], after those of the species before,
 // and the others from ends[(2 s + 1) n + i] on, before those of the species
 // before; and the nearby ones, which can come within the angular cutoff before
-// the next build, near of them within it at the build and first, with the places
-// of their reverses.
+// the next build, those within it at the build first, with the places of their
+// reverses.
 struct NepPairs {
     int species;                // how many of the types there are
     const std::int32_t* kinds;  // (species) the type of each
@@ -1397,11 +1397,12 @@ private:
         angular([&](auto m, auto l) { sums<m(), l()>(r); });
         MDAPY_LAUNCHED();
         const int dim = r.t.dim;
+        const bool single = sizeof(Real) == 4;  // registers for wider ones
         if (dim <= 40) {
             network<40>(r);
-        } else if (dim <= 64) {
+        } else if (single && dim <= 64) {
             network<64>(r);
-        } else if (dim <= 80) {
+        } else if (single && dim <= 80) {
             network<80>(r);
         } else {
             const auto wide = static_cast<unsigned>((r.centers + kPerBlock - 1) / kPerBlock);

@@ -1,0 +1,347 @@
+# Copyright (c) 2022-2026, Yongchao Wu
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
+
+"""The gradient of the loss of the training of MIRAP models: against central
+differences of the loss, against mirap where it is installed, and the GPU
+against the processor."""
+
+import itertools
+import sys
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from mdapy import _core
+from mdapy.errors import InvalidParameter
+from mdapy.mlip import _trainer
+
+RADIAL, ANGULAR = 5.0, 4.0
+WEIGHTS = (20.0, 20.0, 5.0)  # of the energies, forces and virials
+
+
+def gpu():
+    """The module _train with a GPU to run on, or the test skipped."""
+    try:
+        found = _trainer.module()
+    except InvalidParameter as error:
+        pytest.skip(str(error))
+    if found.device_count() == 0:
+        pytest.skip("no GPU")
+    return found
+
+
+@pytest.fixture(params=["processor", "gpu"])
+def compute(request):
+    return (_core.testing if request.param == "processor" else gpu()).mirap_gradient
+
+
+def zbl_table(types):
+    """Constants of ZBL like those of light metals, the pairs of the first
+    element with an inner radius."""
+    zbl = np.empty((types, types, 4))
+    zbl[...] = [2000.0, 8.0, 0.0, 2.2]
+    zbl[0, :, 2] = zbl[:, 0, 2] = 1.0
+    return zbl
+
+
+def frame(rng, species, length):
+    """Atoms at random in a periodic cube, none closer than 1.5 Å, with all
+    neighbors within the radial cutoff, images too. No pair is near a cutoff,
+    where the second derivative of the envelope jumps: central differences
+    must not take a pair across."""
+    while True:
+        counts, neighbors, vectors = any_frame(rng, species, length)
+        r = np.linalg.norm(np.reshape(vectors, (-1, 3)), axis=1)
+        if all((np.abs(r - c) > 0.002).all() for c in (RADIAL, ANGULAR, 2.2)):
+            return counts, neighbors, vectors
+
+
+def any_frame(rng, species, length):
+    images = np.array(list(itertools.product((-1, 0, 1), repeat=3))) * length
+    positions = []
+    while len(positions) < len(species):
+        x = rng.uniform(0, length, 3)
+        if all(np.linalg.norm(x - p + images, axis=1).min() > 1.5 for p in positions):
+            positions.append(x)
+    positions = np.array(positions)
+    reach = range(-int(np.ceil(RADIAL / length)), int(np.ceil(RADIAL / length)) + 1)
+    counts, neighbors, vectors = [], [], []
+    for i in range(len(species)):
+        first = len(neighbors)
+        for j in range(len(species)):
+            for shift in itertools.product(reach, repeat=3):
+                d = positions[j] + np.array(shift) * length - positions[i]
+                if (j != i or any(shift)) and np.linalg.norm(d) < RADIAL:
+                    neighbors.append(j)
+                    vectors.append(d)
+        counts.append(len(neighbors) - first)
+    return counts, neighbors, vectors
+
+
+def make_batch(types, seed=1):
+    """Five frames: two of one composition, one of fewer elements without
+    forces, one with nothing but forces and an atom alone."""
+    rng = np.random.default_rng(seed)
+    last = types - 1
+    species = [
+        [0, last // 2, last, last, 0, last // 2, 0],
+        [last, 0, last // 2, last, 0, 0, last // 2],
+        [0, last, 0, 0, last],
+        [last, last // 2, 0, last // 2],
+        [last],
+    ]
+    counts, neighbors, vectors, first = [], [], [], 0
+    for s, length in zip(species, (5.2, 5.6, 4.7, 4.4, 30.0)):
+        c, n, v = frame(rng, s, length)
+        counts += c
+        neighbors += [first + j for j in n]
+        vectors += v
+        first += len(s)
+    sizes = [len(s) for s in species]
+    n, count = sum(sizes), len(sizes)
+    has_forces = np.repeat([1, 1, 0, 1, 1], sizes)
+    return {
+        "species": np.concatenate(species).astype(np.int32),
+        "frames": np.cumsum([0, *sizes]),
+        "offsets": np.cumsum([0, *counts]),
+        "neighbors": np.array(neighbors),
+        "vectors": np.array(vectors),
+        "energy": rng.normal(size=count),
+        "forces": rng.normal(size=(n, 3)),
+        "virial": rng.normal(size=(count, 9)),
+        "weight": rng.uniform(0.5, 2.0, count),
+        "has_energy": np.array([1, 1, 1, 0, 1], dtype=np.uint8),
+        "has_forces": has_forces.astype(np.uint8),
+        "has_virial": np.array([1, 0, 1, 0, 0], dtype=np.uint8),
+    }
+
+
+class Model:
+    """A tier with random parameters."""
+
+    def __init__(self, tier, types, zbl=True, seed=2):
+        rng = np.random.default_rng(seed)
+        table = zbl_table(types) if zbl else None
+        self.architecture = _trainer.architecture(tier, types, RADIAL, ANGULAR, table)
+        self.shapes = dict(_core.testing.mirap_parameters(self.architecture))
+        values = []
+        for name, shape in self.shapes.items():
+            scale = 0.1
+            if name.startswith("w_hidden"):
+                scale = shape[-2] ** -0.5
+            elif name.startswith(("w_rad", "w_ang", "v_", "mole", "readout.probe")):
+                scale = 0.4
+            values.append(rng.normal(0, scale, shape))
+        self.parameters = np.concatenate([v.ravel() for v in values])
+        features = self.architecture["features"]
+        self.e_ref = rng.normal(size=types)
+        self.q_mean = rng.normal(0, 0.3, features)
+        self.q_inv_std = rng.uniform(0.2, 0.6, features)
+
+    def split(self, flat):
+        out, first = {}, 0
+        for name, shape in self.shapes.items():
+            size = int(np.prod(shape))
+            out[name] = flat[first : first + size].reshape(shape)
+            first += size
+        assert first == len(flat)
+        return out
+
+    def run(self, compute, batch, parameters=None):
+        p = self.parameters if parameters is None else parameters
+        return compute(
+            self.architecture,
+            p,
+            self.e_ref,
+            self.q_mean,
+            self.q_inv_std,
+            batch,
+            WEIGHTS,
+        )
+
+
+def difference(found, expected):
+    """The largest error relative to the largest number expected."""
+    return np.abs(found - expected).max() / np.abs(expected).max()
+
+
+@pytest.mark.parametrize(
+    "tier, types, zbl",
+    [("S", 1, True), ("S", 3, True), ("S", 3, False), ("M", 3, True), ("L", 3, True)],
+)
+def test_gradient_central_differences(compute, tier, types, zbl):
+    batch, model = make_batch(types), Model(tier, types, zbl)
+    gradient = model.split(model.run(compute, batch)[4])
+    rng = np.random.default_rng(3)
+    for name, g in gradient.items():
+        # along the gradient of the group and at random, for errors across it
+        along = rng.normal(size=g.shape)
+        along = g / np.linalg.norm(g) + along / np.linalg.norm(along)
+
+        def loss(step):
+            p = model.parameters.copy()
+            model.split(p)[name][...] += step * along  # noqa: B023
+            return model.run(compute, batch, p)[0]
+
+        h = 2e-4
+        slope = 8 * (loss(h) - loss(-h)) - (loss(2 * h) - loss(-2 * h))
+        assert slope / (12 * h) == pytest.approx((g * along).sum(), rel=1e-6), name
+
+
+@pytest.mark.parametrize("types", [1, 3])
+def test_forces_central_differences(compute, types):
+    """The forces and the virial against the energy of moved atoms."""
+    batch, model = make_batch(types), Model("M", types)
+    _, _, forces, virials, _ = model.run(compute, batch)
+    rng = np.random.default_rng(4)
+    n, h = len(batch["species"]), 2e-5
+    centers = np.repeat(np.arange(n), np.diff(batch["offsets"]))
+    of = np.repeat(np.arange(5), np.diff(batch["frames"]))
+    move, strain = rng.normal(size=(n, 3)), rng.normal(size=(3, 3))
+
+    def energies(step):
+        d = batch["vectors"] + step * (move[batch["neighbors"]] - move[centers])
+        moved = model.run(compute, batch | {"vectors": d})[1]
+        strained = batch["vectors"] @ (np.eye(3) + step * strain)
+        return moved, model.run(compute, batch | {"vectors": strained})[1]
+
+    values = [energies(s * h) for s in (1, -1, 2, -2)]
+    moved, strained = (
+        (8 * (a - b) - (c - d)) / (12 * h) for a, b, c, d in zip(*values)
+    )
+    work = -np.bincount(of, (forces.reshape(n, 3) * move).sum(1))
+    np.testing.assert_allclose(moved, work, rtol=1e-7, atol=1e-7)
+    expected = -(virials.reshape(5, 3, 3) * strain).sum((1, 2))
+    np.testing.assert_allclose(strained, expected, rtol=1e-7, atol=1e-7)
+
+
+def test_zero_errors_have_no_slope(compute):
+    batch, model = make_batch(3), Model("S", 3)
+    _, energies, forces, virials, _ = model.run(compute, batch)
+    exact = batch | {"energy": energies, "forces": forces, "virial": virials}
+    loss, *_, gradient = model.run(compute, exact)
+    # forces summed in another order on a GPU differ in their last digits
+    assert loss < 1e-10
+    if compute is _core.testing.mirap_gradient:
+        assert loss == 0
+        assert not gradient.any()
+
+
+@pytest.mark.parametrize("tier", ["S", "M", "L"])
+def test_gpu_as_processor(tier):
+    batch, model = make_batch(3), Model(tier, 3)
+    expected = model.run(_core.testing.mirap_gradient, batch)
+    found = model.run(gpu().mirap_gradient, batch)
+    assert found[0] == pytest.approx(expected[0], rel=1e-12)
+    for a, b in zip(found[1:4], expected[1:4]):
+        assert difference(a, b) < 1e-10
+    expected = model.split(expected[4])
+    for name, g in model.split(found[4]).items():
+        assert difference(g, expected[name]) < 1e-10, name
+
+
+@pytest.mark.parametrize(
+    "tier, types, zbl",
+    [(tier, types, zbl) for tier in "SML" for types in (1, 3) for zbl in (True, False)],
+)
+def test_gradient_as_mirap(compute, tier, types, zbl):
+    pytest.importorskip("mirap")
+    import torch
+    from mirap.model import (
+        MIRAPConfig,
+        MIRAPModel,
+        energy_forces_virial,
+        frame_composition,
+    )
+    from mirap.train import batch_terms, loss_from_terms
+
+    settings = {
+        "type_names": ["Al", "Ni", "Zr"][:types],
+        "cutoff_radial": RADIAL,
+        "cutoff_angular": ANGULAR,
+        "preset": tier,
+    }
+    if not zbl:
+        settings["zbl"] = False
+    theirs = MIRAPModel(MIRAPConfig.from_dict(settings), dtype=torch.float64)
+    model = Model(tier, types, False)
+    if zbl:
+        tables = ("zizj", "a_inv", "rc_inner", "rc_outer")
+        table = torch.stack([getattr(theirs, f"zbl_{t}_pair") for t in tables], -1)
+        model.architecture["zbl"] = table.ravel().tolist()
+    trained = {k: p for k, p in theirs.named_parameters() if p.requires_grad}
+    assert {k: list(p.shape) for k, p in trained.items()} == model.shapes
+    with torch.no_grad():
+        for name, value in model.split(model.parameters).items():
+            trained[name].copy_(torch.from_numpy(value))
+        for name in ("e_ref", "q_mean", "q_inv_std"):
+            getattr(theirs, name).copy_(torch.from_numpy(getattr(model, name)))
+        # mirap 1.1 holds the root of 2 of its Gram matrices in single precision
+        # in a model of double precision too
+        for name, scale in theirs.readout.named_buffers():
+            if name.startswith("gram_scale"):
+                scale[scale > 1] = 2**0.5
+
+    batch = make_batch(types)
+    t = {k: torch.from_numpy(np.asarray(v)) for k, v in batch.items()}
+    species = t["species"].long()
+    natoms = torch.diff(t["frames"])
+    index = torch.repeat_interleave(torch.arange(5), natoms)
+    i = torch.repeat_interleave(torch.arange(len(species)), torch.diff(t["offsets"]))
+    j, vectors = t["neighbors"], t["vectors"]
+    near = vectors.norm(dim=1) < ANGULAR
+    pairs = (vectors, vectors[near], i, j, i[near], j[near], species)
+    share = frame_composition(species, index, 5, types, torch.float64)
+    e, f, w = energy_forces_virial(
+        theirs, lambda a, b: theirs(a, b, *pairs[2:], comp=share), *pairs, True
+    )
+    labels = {
+        "num_structures": 5,
+        "struct_idx": index,
+        "natoms": natoms.double(),
+        "weight": t["weight"],
+        "energy": t["energy"],
+        "forces": t["forces"],
+        "virial": t["virial"],
+        "energy_mask": t["has_energy"].bool(),
+        "force_mask": t["has_forces"].bool(),
+        "virial_mask": t["has_virial"].bool(),
+        "volumes": torch.ones(5, dtype=torch.float64),
+    }
+    loss = loss_from_terms(batch_terms(e, f, w, labels), WEIGHTS)
+    gradient = torch.autograd.grad(loss, list(trained.values()))
+
+    found = model.run(compute, batch)
+    assert found[0] == pytest.approx(loss.item(), rel=1e-12)
+    energies = torch.zeros(5, dtype=torch.float64).index_add(0, index, e.detach())
+    virials = torch.zeros(5, 9, dtype=torch.float64).index_add(0, index, w.detach())
+    for ours, their in zip(found[1:4], (energies, f.detach(), virials)):
+        assert difference(ours, their.numpy().ravel()) < 1e-10
+    ours = model.split(found[4])
+    for name, g in zip(trained, gradient):
+        assert difference(ours[name], g.numpy()) < 1e-10, name
+
+
+def test_rejects_what_does_not_fit():
+    batch, model = make_batch(1), Model("S", 1)
+    compute = _core.testing.mirap_gradient
+    with pytest.raises(InvalidParameter, match='"S", "M" or "L"'):
+        _trainer.architecture("XL", 1, RADIAL, ANGULAR)
+    with pytest.raises(ValueError, match="the size of parameters"):
+        model.run(compute, batch, model.parameters[1:])
+    with pytest.raises(ValueError, match="an element the model does not have"):
+        model.run(compute, batch | {"species": batch["species"] + 1})
+    with pytest.raises(ValueError, match="another frame"):
+        model.run(compute, batch | {"neighbors": 0 * batch["neighbors"] + 9})
+
+
+@pytest.mark.parametrize("built", [False, True])
+def test_module_missing(monkeypatch, built):
+    part = SimpleNamespace(__name__="mdapy._cuda") if built else None
+    monkeypatch.setattr(_trainer._gpu, "module", lambda: part)
+    monkeypatch.setitem(sys.modules, "mdapy._train", None)
+    with pytest.raises(InvalidParameter, match="without the training|not installed"):
+        _trainer.module()

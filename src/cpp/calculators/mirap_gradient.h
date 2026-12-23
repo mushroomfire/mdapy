@@ -1,0 +1,1294 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+//
+// The loss of a batch of frames and its gradient by the parameters of a local
+// MIRAP model (S, M, L: no message layers), written once over a Backend: the
+// processor (mirap_gradient.cpp, the reference of the tests) or the GPU
+// (train/gradient.cu).
+//
+// With S^b_klm = sum_j chi f_k Y_lm and R^b_k = sum_j chi f_k over the
+// neighbors j of element b, the moments are A_clm = sum_bk C^b_kc S^b_klm over
+// sqrt(sum chi^2 + 1/4), the scalar ones from R alike, and
+//   C^b_kc = (1 + gamma_bc) W_kc + sum_m U_bcm V_km + delta_k0 beta_bc.
+// S and R do not depend on the parameters. The steps:
+//   1. S, R; the energy of each atom and, in reverse, dE/dS, dE/dR; the forces
+//      F and the virials W = -sum r^T dE/dr from the pairs.
+//   2. The loss L; w = dL/dE and Q = dL/dW of each frame, v = dL/dF.
+//   3. The same energy and reverse pass on the numbers x + eps x', the tangents
+//      x' those of the pair vectors r' = v_i - v_j - r Q, from the seed
+//      1 + eps w. For a linear map y = x P, dL/dP is the part in eps of
+//      sum x^T (dE/dy), over the atoms.
+//
+// A Backend has
+//   Array<T>       memory with data(), moved with its address: make<T>(n) of
+//                  zeros, upload(from, n); fill_zero(p, n), download(p, to, n)
+//   each(n, f)     f(i) for i < n, in any order and at once
+//   multiply(ta, tb, rows, columns, depth, a, a_row, b, b_row, c, c_row)
+//                  C += op(A) op(B), row-major, the rows a_row, b_row, c_row apart
+
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+#include "calculators/mirap_gradient_terms.h"
+
+namespace mdapy::calculators::training {
+
+// The architecture. The readout as the lists of calculators/mirap.h over
+// Z = [mixed moments of l = 1..l_max | probes], here of one atom: degree l at
+// mixed[l] + m widths[l] + c, its probes at probes[l] + m ranks[l] + k (the
+// mixed moments themselves where ranks[l] = widths[l]).
+struct Architecture {
+    int types = 0, basis = 0, modes = 0, l_max = 0;
+    std::vector<int> widths, ranks;
+    int embedding = 0;
+    std::vector<int> neurons;
+    int experts = 0;  // 0: none
+    int gate_embedding = 0, gate_hidden = 0;
+    double rc_radial = 0, rc_angular = 0;
+    int features = 0;  // widths[0] scalars, the invariants, then the two normalizers
+    int inter_size = 0;
+    std::vector<int> quad, cubic, inter, square;     // rows (f, u, v), (f, u, v, w), (k, u, v), (f, k)
+    std::vector<double> quad_c, cubic_c, inter_c;
+    std::vector<double> zbl;  // (types^2, 4), or empty: zbl_energy
+
+    // checked and completed by complete()
+    int z_size = 0, moments = 0;  // the entries of Z, the mixed moments among them
+    int mixed[kMaxL + 1] = {}, probes[kMaxL + 1] = {};
+
+    void complete() {
+        if (l_max < 1 || l_max > kMaxL || basis < 1 || basis > kMaxBasis || types < 1 ||
+            static_cast<int>(widths.size()) != l_max + 1 ||
+            static_cast<int>(ranks.size()) != l_max + 1 || neurons.empty() ||
+            static_cast<int>(neurons.size()) > kMaxLayers) {
+            throw std::invalid_argument("a MIRAP model this training does not support");
+        }
+        for (int l = 2; l <= l_max; ++l) {
+            if (widths[l] > widths[1]) throw std::invalid_argument("widths[l] > widths[1]");
+        }
+        z_size = 0;
+        for (int l = 1; l <= l_max; ++l) {
+            mixed[l] = z_size;
+            z_size += (2 * l + 1) * widths[l];
+        }
+        moments = z_size;
+        for (int l = 1; l <= l_max; ++l) {
+            probes[l] = mixed[l];
+            if (ranks[l] == widths[l]) continue;
+            probes[l] = z_size;
+            z_size += (2 * l + 1) * ranks[l];
+        }
+        const auto check = [](const std::vector<int>& list, std::size_t row, std::size_t terms,
+                              int first, int rest) {
+            if (list.size() != row * terms) throw std::invalid_argument("a list of the readout");
+            for (std::size_t k = 0; k < list.size(); ++k) {
+                if (list[k] < 0 || list[k] >= (k % row == 0 ? first : rest)) {
+                    throw std::invalid_argument("an index of the readout");
+                }
+            }
+        };
+        check(quad, 3, quad_c.size(), features, z_size);
+        check(cubic, 4, cubic_c.size(), features, z_size);
+        check(inter, 3, inter_c.size(), inter_size, z_size);
+        check(square, 2, square.size() / 2, features, inter_size);
+        if (!zbl.empty() && zbl.size() != 4u * types * types) {
+            throw std::invalid_argument("the ZBL table");
+        }
+    }
+};
+
+// A parameter: its name in mirap, its shape and its place in the flat vector
+// of all of them.
+struct Parameter {
+    std::string name;
+    std::vector<std::int64_t> shape;
+    std::int64_t offset = 0, size = 0;
+};
+
+// The places of the parameters.
+struct Layout {
+    std::vector<Parameter> list;
+    std::int64_t size = 0;
+    std::int64_t w[2], v[2], gamma[2], beta[2], u[2];  // radial, angular
+    std::int64_t mix[kMaxL + 1] = {}, probe[kMaxL + 1] = {};
+    std::int64_t emb = 0, hidden_w[kMaxLayers] = {}, hidden_b[kMaxLayers] = {};
+    std::int64_t w_out = 0, linear = 0;
+    std::int64_t gate_emb = 0, gate_w1 = 0, gate_b1 = 0, gate_w2 = 0, gate_b2 = 0;
+
+    explicit Layout(const Architecture& a) {
+        const char* tags[2] = {"rad", "ang"};
+        for (int s = 0; s < 2; ++s) {
+            const std::string tag = tags[s];
+            const int width = a.widths[s];
+            w[s] = add("w_" + tag, {a.basis, width});
+            v[s] = add("v_" + tag, {a.basis, a.modes});
+            gamma[s] = add("gamma_" + tag, {a.types, width});
+            beta[s] = add("beta_" + tag, {a.types, width});
+            u[s] = add("u_" + tag, {a.types, width, a.modes});
+        }
+        for (int l = 1; l <= a.l_max; ++l) {
+            mix[l] = add("readout.mix." + std::to_string(l), {a.widths[l], a.widths[l]});
+        }
+        for (int l = 1; l <= a.l_max; ++l) {
+            if (a.ranks[l] == a.widths[l]) continue;
+            probe[l] = add("readout.probe." + std::to_string(l), {a.widths[l], a.ranks[l]});
+        }
+        emb = add("type_emb", {a.types, a.embedding});
+        int in = a.features + a.embedding;
+        for (std::size_t i = 0; i < a.neurons.size(); ++i) {
+            const int out = a.neurons[i];
+            const std::string index = std::to_string(i);
+            hidden_w[i] = a.experts ? add("w_hidden." + index, {a.experts, in, out})
+                                    : add("w_hidden." + index, {in, out});
+            hidden_b[i] = a.experts ? add("b_hidden." + index, {a.experts, out})
+                                    : add("b_hidden." + index, {out});
+            in = out;
+        }
+        w_out = add("w_out", {a.types, in});
+        linear = add("lin_w", {a.types, a.features});
+        if (a.experts) {
+            gate_emb = add("mole_emb", {a.types, a.gate_embedding});
+            gate_w1 = add("mole_w1", {a.gate_embedding, a.gate_hidden});
+            gate_b1 = add("mole_b1", {a.gate_hidden});
+            gate_w2 = add("mole_w2", {a.gate_hidden, a.experts});
+            gate_b2 = add("mole_b2", {a.experts});
+        }
+    }
+
+private:
+    std::int64_t add(const std::string& name, std::vector<std::int64_t> shape) {
+        Parameter p;
+        p.name = name;
+        p.shape = std::move(shape);
+        p.offset = size;
+        p.size = 1;
+        for (const std::int64_t n : p.shape) p.size *= n;
+        size += p.size;
+        list.push_back(p);
+        return p.offset;
+    }
+};
+
+// The numbers of a model: the parameters in the places of its Layout, and
+// those that are not trained by the gradient.
+struct Numbers {
+    const double *parameters, *e_ref, *q_mean, *q_inv_std;
+};
+
+// Frames one after the other: the atoms of frame f are frames[f] ..
+// frames[f + 1] - 1, the neighbors of atom i offsets[i] .. offsets[i + 1] - 1,
+// a full list, each with its vector from i. Labels: the energy of a frame, the
+// forces of an atom and the virial of a frame (-sum r^T dE/dr, 9 numbers) count
+// where has_ is not zero.
+struct Batch {
+    std::int64_t atoms = 0, frames_count = 0;
+    const std::int32_t* species = nullptr;
+    const std::int64_t *frames = nullptr, *offsets = nullptr, *neighbors = nullptr;
+    const double* vectors = nullptr;
+    const double *energy = nullptr, *forces = nullptr, *virial = nullptr, *weight = nullptr;
+    const std::uint8_t *has_energy = nullptr, *has_forces = nullptr, *has_virial = nullptr;
+    double lambda_e = 0, lambda_f = 0, lambda_v = 0;
+};
+
+struct Outcome {
+    double loss = 0;
+    std::vector<double> energies, forces, virials;  // of the frames, the atoms, the frames
+    std::vector<double> gradient;                   // as the parameters
+};
+
+// A sum that several atoms may add to at once.
+template <class Real>
+MDAPY_HD inline void add_shared(Real* to, Real x) {
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
+    atomicAdd(to, x);
+#else
+    *to += x;
+#endif
+}
+
+// Numbers of which each is a Num: the values, and with a Jet the derivatives
+// after them.
+template <class Real>
+struct Pair {
+    Real* p = nullptr;
+    std::int64_t half = 0;
+};
+template <class Num, class Real>
+MDAPY_HD inline Num get(const Pair<Real>& a, std::int64_t i) {
+    if constexpr (std::is_same_v<Num, Real>) {
+        return a.p[i];
+    } else {
+        Num x;
+        x.v = a.p[i];
+        x.d[0] = a.p[a.half + i];
+        return x;
+    }
+}
+template <class Num, class Real>
+MDAPY_HD inline void put(const Pair<Real>& a, std::int64_t i, const Num& x) {
+    if constexpr (std::is_same_v<Num, Real>) {
+        a.p[i] = x;
+    } else {
+        a.p[i] = x.v;
+        a.p[a.half + i] = x.d[0];
+    }
+}
+
+// What the steps read and write. Blocks of a degree l lie one after the other,
+// each over all atoms, so that a matrix product can sum over the atoms and m:
+// S at ((slot n + i) (2l + 1) + m) basis + k from n slots (l^2 - 1) basis;
+// moments at (i (2l + 1) + m) width + c from n mixed[l] (or n probes[l]). A
+// slot is an element of the frame, by its place among those of its group.
+template <class Real>
+struct Work {
+    std::int64_t n, frames_count;
+    int types, slots, basis, l_max, features, embedding, z_size, inter_size;
+    int widths[kMaxL + 1], ranks[kMaxL + 1], mixed[kMaxL + 1], probes[kMaxL + 1];
+    int quads, cubics, inters, squares;
+    Real rc_radial, rc_angular;
+    const int *quad, *cubic, *inter, *square;
+    const Real *quad_c, *cubic_c, *inter_c, *zbl;
+    // of each entry of Z the block, its entries for an atom, the place in them
+    const int *z_block, *z_stride, *z_place;
+    const Real *c_radial, *c_angular;  // (types, basis, width)
+    const Real *mix[kMaxL + 1], *probe[kMaxL + 1];
+    const Real *emb, *w_out, *linear, *e_ref, *q_mean, *q_inv_std;
+    const std::int32_t *species, *frame, *slot;  // slot: the place of the atom's own element
+    const std::int32_t *elements, *slot_of;      // (frames, slots), -1 for none; (frames, types)
+    const std::int64_t *frames, *offsets, *neighbors;
+    const Real* vectors;
+    const Real *labels, *weight;  // of the forces; of the frames
+    const std::uint8_t* has_forces;
+    Real force_factor;
+    Real *energies, *forces, *virials, *forces_norm, *frame_energies, *frame_virials;
+    const Real *seed, *q;  // w and Q of the frames
+    Real* v;
+    Pair<Real> r, s, count_r, count_a;           // R, S, the sums of chi^2
+    Pair<Real> a0, x, z, coupled, input;         // moments and the input of the net
+    Pair<Real> a0_bar, x_bar, z_bar, input_bar;  // a0_bar, x_bar: of the sums before the norm
+    Pair<Real> one_hot;
+    Real *r_bar, *s_bar, *count_r_bar, *count_a_bar;
+
+    MDAPY_HD std::int64_t at_z(int u, std::int64_t i) const {
+        return n * z_block[u] + i * z_stride[u] + z_place[u];
+    }
+    MDAPY_HD std::int64_t at_s(int l, int b, std::int64_t i, int m) const {
+        return (n * slots * (l * l - 1) + (b * n + i) * (2 * l + 1) + m) * basis;
+    }
+    MDAPY_HD std::int64_t at_x(int l, std::int64_t i, int m) const {
+        return n * mixed[l] + (i * (2 * l + 1) + m) * widths[l];
+    }
+    MDAPY_HD std::int64_t at_p(int l, std::int64_t i, int m) const {
+        return n * probes[l] + (i * (2 * l + 1) + m) * ranks[l];
+    }
+};
+
+// The sums over the neighbors of an atom.
+template <class Num, class Real>
+struct PairSums {
+    Work<Real> w;
+    MDAPY_HD void operator()(std::int64_t i) const {
+        const std::int32_t frame = w.frame[i];
+        Num count_r(Real(0)), count_a(Real(0)), f[kMaxBasis];
+        Num y[(kMaxL + 1) * (kMaxL + 1)];
+        for (int b = 0; b < w.slots; ++b) {
+            for (int k = 0; k < w.basis; ++k) put<Num>(w.r, (b * w.n + i) * w.basis + k, Num(Real(0)));
+            for (int l = 1; l <= w.l_max; ++l) {
+                for (int m = 0; m < 2 * l + 1; ++m) {
+                    for (int k = 0; k < w.basis; ++k) put<Num>(w.s, w.at_s(l, b, i, m) + k, Num(Real(0)));
+                }
+            }
+        }
+        for (std::int64_t p = w.offsets[i]; p < w.offsets[i + 1]; ++p) {
+            const std::int64_t j = w.neighbors[p];
+            const Real* d = w.vectors + 3 * p;
+            Num e[3];
+            for (int a = 0; a < 3; ++a) {
+                e[a] = Num(d[a]);
+                if constexpr (!std::is_same_v<Num, Real>) {
+                    const Real* q = w.q + 9 * frame;
+                    e[a].d[0] = w.v[3 * i + a] - w.v[3 * j + a] -
+                                (d[0] * q[a] + d[1] * q[3 + a] + d[2] * q[6 + a]);
+                }
+            }
+            const Num r = root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+            const int b = w.slot[j];
+            if (value_of(r) < w.rc_radial) {
+                const Num chi = envelope(r, w.rc_radial);
+                radial_functions(r, w.rc_radial, w.basis, f);
+                for (int k = 0; k < w.basis; ++k) {
+                    const std::int64_t at = (b * w.n + i) * w.basis + k;
+                    put<Num>(w.r, at, get<Num>(w.r, at) + chi * f[k]);
+                }
+                count_r = count_r + chi * chi;
+            }
+            if (value_of(r) < w.rc_angular) {
+                const Num chi = envelope(r, w.rc_angular), one = inverse(r);
+                radial_functions(r, w.rc_angular, w.basis, f);
+                harmonics(e[0] * one, e[1] * one, e[2] * one, w.l_max, y);
+                for (int k = 0; k < w.basis; ++k) f[k] = chi * f[k];
+                for (int l = 1; l <= w.l_max; ++l) {
+                    for (int m = 0; m < 2 * l + 1; ++m) {
+                        const std::int64_t at = w.at_s(l, b, i, m);
+                        for (int k = 0; k < w.basis; ++k) {
+                            put<Num>(w.s, at + k, get<Num>(w.s, at + k) + f[k] * y[l * l + m]);
+                        }
+                    }
+                }
+                count_a = count_a + chi * chi;
+            }
+        }
+        put<Num>(w.count_r, i, count_r);
+        put<Num>(w.count_a, i, count_a);
+    }
+};
+
+// The moments of an atom, its invariants and the input of the net.
+template <class Num, class Real>
+struct Moments {
+    Work<Real> w;
+    MDAPY_HD void operator()(std::int64_t i) const {
+        const std::int32_t* elements = w.elements + std::int64_t(w.frame[i]) * w.slots;
+        const Num s0 = root(get<Num>(w.count_r, i) + Real(0.25));
+        const Num sa = root(get<Num>(w.count_a, i) + Real(0.25));
+        const Num inverse_0 = inverse(s0), inverse_a = inverse(sa);
+        const std::int64_t row = i * (w.features + w.embedding);
+        const auto feature = [&](int f, const Num& x) {
+            put<Num>(w.input, row + f, get<Num>(w.input, row + f) + x);
+        };
+        for (int f = 0; f < w.features; ++f) put<Num>(w.input, row + f, Num(Real(0)));
+        for (int c = 0; c < w.widths[0]; ++c) {
+            Num sum(Real(0));
+            for (int b = 0; b < w.slots && elements[b] >= 0; ++b) {
+                const Real* coef = w.c_radial + std::int64_t(elements[b]) * w.basis * w.widths[0] + c;
+                for (int k = 0; k < w.basis; ++k) {
+                    sum = sum + get<Num>(w.r, (b * w.n + i) * w.basis + k) * coef[k * w.widths[0]];
+                }
+            }
+            sum = sum * inverse_0;
+            put<Num>(w.a0, i * w.widths[0] + c, sum);
+            feature(c, sum);
+        }
+        for (int l = 1; l <= w.l_max; ++l) {
+            const int width = w.widths[l];
+            for (int m = 0; m < 2 * l + 1; ++m) {
+                const std::int64_t at = w.at_x(l, i, m);
+                for (int c = 0; c < width; ++c) {
+                    Num sum(Real(0));
+                    for (int b = 0; b < w.slots && elements[b] >= 0; ++b) {
+                        const Real* coef =
+                            w.c_angular + std::int64_t(elements[b]) * w.basis * w.widths[1] + c;
+                        const std::int64_t from = w.at_s(l, b, i, m);
+                        for (int k = 0; k < w.basis; ++k) {
+                            sum = sum + get<Num>(w.s, from + k) * coef[k * w.widths[1]];
+                        }
+                    }
+                    put<Num>(w.x, at + c, sum * inverse_a);
+                }
+                for (int c = 0; c < width; ++c) {
+                    Num sum = get<Num>(w.x, at + c);
+                    for (int a = 0; a < width; ++a) {
+                        sum = sum + get<Num>(w.x, at + a) * w.mix[l][a * width + c];
+                    }
+                    put<Num>(w.z, at + c, sum);
+                }
+                if (w.probe[l] == nullptr) continue;
+                for (int k = 0; k < w.ranks[l]; ++k) {
+                    Num sum(Real(0));
+                    for (int c = 0; c < width; ++c) {
+                        sum = sum + get<Num>(w.z, at + c) * w.probe[l][c * w.ranks[l] + k];
+                    }
+                    put<Num>(w.z, w.at_p(l, i, m) + k, sum);
+                }
+            }
+        }
+        const auto z = [&](int u) { return get<Num>(w.z, w.at_z(u, i)); };
+        for (int t = 0; t < w.quads; ++t) {
+            const int* q = w.quad + 3 * t;
+            feature(q[0], z(q[1]) * z(q[2]) * w.quad_c[t]);
+        }
+        for (int t = 0; t < w.cubics; ++t) {
+            const int* q = w.cubic + 4 * t;
+            feature(q[0], z(q[1]) * z(q[2]) * z(q[3]) * w.cubic_c[t]);
+        }
+        const std::int64_t first = i * w.inter_size;
+        for (int k = 0; k < w.inter_size; ++k) put<Num>(w.coupled, first + k, Num(Real(0)));
+        for (int t = 0; t < w.inters; ++t) {
+            const int* q = w.inter + 3 * t;
+            put<Num>(w.coupled, first + q[0],
+                     get<Num>(w.coupled, first + q[0]) + z(q[1]) * z(q[2]) * w.inter_c[t]);
+        }
+        for (int t = 0; t < w.squares; ++t) {
+            const Num x = get<Num>(w.coupled, first + w.square[2 * t + 1]);
+            feature(w.square[2 * t], x * x);
+        }
+        feature(w.features - 2, s0);
+        feature(w.features - 1, sa);
+        for (int f = 0; f < w.features; ++f) {
+            put<Num>(w.input, row + f, (get<Num>(w.input, row + f) - w.q_mean[f]) * w.q_inv_std[f]);
+        }
+        const Real* emb = w.emb + std::int64_t(w.species[i]) * w.embedding;
+        for (int e = 0; e < w.embedding; ++e) {
+            put<Num>(w.input, row + w.features + e, Num(emb[e]));
+        }
+    }
+};
+
+// The reverse of Moments, from input_bar; with Real, to dE/dR, dE/dS too.
+template <class Num, class Real>
+struct MomentsReverse {
+    Work<Real> w;
+    MDAPY_HD void operator()(std::int64_t i) const {
+        const std::int32_t* elements = w.elements + std::int64_t(w.frame[i]) * w.slots;
+        const std::int64_t row = i * (w.features + w.embedding), first = i * w.inter_size;
+        const auto bar = [&](int f) { return get<Num>(w.input_bar, row + f) * w.q_inv_std[f]; };
+        const auto z = [&](int u) { return get<Num>(w.z, w.at_z(u, i)); };
+        const auto add = [&](int u, const Num& x) {
+            const std::int64_t at = w.at_z(u, i);
+            put<Num>(w.z_bar, at, get<Num>(w.z_bar, at) + x);
+        };
+        for (int u = 0; u < w.z_size; ++u) put<Num>(w.z_bar, w.at_z(u, i), Num(Real(0)));
+        for (int t = 0; t < w.quads; ++t) {
+            const int* q = w.quad + 3 * t;
+            const Num y = bar(q[0]) * w.quad_c[t];
+            add(q[1], y * z(q[2]));
+            add(q[2], y * z(q[1]));
+        }
+        for (int t = 0; t < w.cubics; ++t) {
+            const int* q = w.cubic + 4 * t;
+            const Num y = bar(q[0]) * w.cubic_c[t];
+            const Num a = z(q[1]), b = z(q[2]), c = z(q[3]);
+            add(q[1], y * b * c);
+            add(q[2], y * a * c);
+            add(q[3], y * a * b);
+        }
+        // the coupled components in place: each value by its derivative
+        for (int t = 0; t < w.squares; ++t) {
+            const std::int64_t at = first + w.square[2 * t + 1];
+            put<Num>(w.coupled, at, get<Num>(w.coupled, at) * bar(w.square[2 * t]) * Real(2));
+        }
+        for (int t = 0; t < w.inters; ++t) {
+            const int* q = w.inter + 3 * t;
+            const Num y = get<Num>(w.coupled, first + q[0]) * w.inter_c[t];
+            add(q[1], y * z(q[2]));
+            add(q[2], y * z(q[1]));
+        }
+        const Num inverse_0 = inverse(root(get<Num>(w.count_r, i) + Real(0.25)));
+        const Num inverse_a = inverse(root(get<Num>(w.count_a, i) + Real(0.25)));
+        Num along_0(Real(0)), along_a(Real(0));  // sum A dE/dA
+        for (int c = 0; c < w.widths[0]; ++c) {
+            const Num y = bar(c);
+            along_0 = along_0 + y * get<Num>(w.a0, i * w.widths[0] + c);
+            put<Num>(w.a0_bar, i * w.widths[0] + c, y * inverse_0);
+        }
+        for (int l = 1; l <= w.l_max; ++l) {
+            const int width = w.widths[l];
+            for (int m = 0; m < 2 * l + 1; ++m) {
+                const std::int64_t at = w.at_x(l, i, m);
+                if (w.probe[l] != nullptr) {
+                    for (int c = 0; c < width; ++c) {
+                        Num sum = get<Num>(w.z_bar, at + c);
+                        for (int k = 0; k < w.ranks[l]; ++k) {
+                            sum = sum + get<Num>(w.z_bar, w.at_p(l, i, m) + k) *
+                                            w.probe[l][c * w.ranks[l] + k];
+                        }
+                        put<Num>(w.z_bar, at + c, sum);
+                    }
+                }
+                for (int c = 0; c < width; ++c) {
+                    Num sum = get<Num>(w.z_bar, at + c);
+                    for (int a = 0; a < width; ++a) {
+                        sum = sum + get<Num>(w.z_bar, at + a) * w.mix[l][c * width + a];
+                    }
+                    along_a = along_a + sum * get<Num>(w.x, at + c);
+                    put<Num>(w.x_bar, at + c, sum * inverse_a);
+                }
+            }
+        }
+        if constexpr (std::is_same_v<Num, Real>) {
+            w.count_r_bar[i] =
+                Real(0.5) * inverse_0 * (bar(w.features - 2) - along_0 * inverse_0);
+            w.count_a_bar[i] =
+                Real(0.5) * inverse_a * (bar(w.features - 1) - along_a * inverse_a);
+            for (int b = 0; b < w.slots && elements[b] >= 0; ++b) {
+                const Real* c0 = w.c_radial + std::int64_t(elements[b]) * w.basis * w.widths[0];
+                const Real* c1 = w.c_angular + std::int64_t(elements[b]) * w.basis * w.widths[1];
+                for (int k = 0; k < w.basis; ++k) {
+                    Real sum = 0;
+                    for (int c = 0; c < w.widths[0]; ++c) {
+                        sum += w.a0_bar.p[i * w.widths[0] + c] * c0[k * w.widths[0] + c];
+                    }
+                    w.r_bar[(b * w.n + i) * w.basis + k] = sum;
+                }
+                for (int l = 1; l <= w.l_max; ++l) {
+                    for (int m = 0; m < 2 * l + 1; ++m) {
+                        const Real* from = w.x_bar.p + w.at_x(l, i, m);
+                        for (int k = 0; k < w.basis; ++k) {
+                            Real sum = 0;
+                            for (int c = 0; c < w.widths[l]; ++c) {
+                                sum += from[c] * c1[k * w.widths[1] + c];
+                            }
+                            w.s_bar[w.at_s(l, b, i, m) + k] = sum;
+                        }
+                    }
+                }
+            }
+        }
+    }
+};
+
+// The forces and the virial of the pairs of an atom, and ZBL.
+template <class Real>
+struct PairForces {
+    Work<Real> w;
+    MDAPY_HD void operator()(std::int64_t i) const {
+        using Num = Jet<Real, 3>;
+        Num f[kMaxBasis], y[(kMaxL + 1) * (kMaxL + 1)];
+        Real own[3] = {0, 0, 0}, virial[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0}, zbl = 0;
+        for (std::int64_t p = w.offsets[i]; p < w.offsets[i + 1]; ++p) {
+            const std::int64_t j = w.neighbors[p];
+            Num e[3];
+            for (int a = 0; a < 3; ++a) {
+                e[a] = Num(w.vectors[3 * p + a]);
+                e[a].d[a] = 1;
+            }
+            const Num r = root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+            const int b = w.slot[j];
+            Num energy(Real(0));
+            if (r.v < w.rc_radial) {
+                const Num chi = envelope(r, w.rc_radial);
+                radial_functions(r, w.rc_radial, w.basis, f);
+                Num sum = chi * w.count_r_bar[i];
+                for (int k = 0; k < w.basis; ++k) {
+                    sum = sum + f[k] * w.r_bar[(b * w.n + i) * w.basis + k];
+                }
+                energy = energy + chi * sum;
+            }
+            if (r.v < w.rc_angular) {
+                const Num chi = envelope(r, w.rc_angular), one = inverse(r);
+                radial_functions(r, w.rc_angular, w.basis, f);
+                harmonics(e[0] * one, e[1] * one, e[2] * one, w.l_max, y);
+                Num sum = chi * w.count_a_bar[i];
+                for (int l = 1; l <= w.l_max; ++l) {
+                    for (int m = 0; m < 2 * l + 1; ++m) {
+                        const Real* from = w.s_bar + w.at_s(l, b, i, m);
+                        Num radial(Real(0));
+                        for (int k = 0; k < w.basis; ++k) radial = radial + f[k] * from[k];
+                        sum = sum + radial * y[l * l + m];
+                    }
+                }
+                energy = energy + chi * sum;
+                if (w.zbl != nullptr) {
+                    const Real* z = w.zbl + 4 * (w.species[i] * w.types + w.species[j]);
+                    if (r.v < z[3]) {
+                        const Num half = zbl_energy(r, z) * Real(0.5);
+                        energy = energy + half;
+                        zbl += half.v;
+                    }
+                }
+            }
+            for (int a = 0; a < 3; ++a) {
+                own[a] += energy.d[a];
+                add_shared(w.forces + 3 * j + a, -energy.d[a]);
+                for (int c = 0; c < 3; ++c) virial[3 * a + c] -= e[a].v * energy.d[c];
+            }
+        }
+        for (int a = 0; a < 3; ++a) add_shared(w.forces + 3 * i + a, own[a]);
+        for (int a = 0; a < 9; ++a) w.virials[9 * i + a] = virial[a];
+        w.energies[i] += zbl;
+    }
+};
+
+// The energy and the virial of a frame, and the sum of its force errors.
+template <class Real>
+struct FrameSums {
+    Work<Real> w;
+    MDAPY_HD void operator()(std::int64_t f) const {
+        Real energy = 0, norm = 0, virial[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+        for (std::int64_t i = w.frames[f]; i < w.frames[f + 1]; ++i) {
+            energy += w.energies[i];
+            for (int a = 0; a < 9; ++a) virial[a] += w.virials[9 * i + a];
+            if (w.has_forces[i]) {
+                Real square = 0;
+                for (int a = 0; a < 3; ++a) {
+                    const Real d = w.forces[3 * i + a] - w.labels[3 * i + a];
+                    square += d * d;
+                }
+                norm += root(square);
+            }
+        }
+        w.frame_energies[f] = energy;
+        w.forces_norm[f] = norm;
+        for (int a = 0; a < 9; ++a) w.frame_virials[9 * f + a] = virial[a];
+    }
+};
+
+// v = dL/dF of an atom, zero where the error is.
+template <class Real>
+struct ForceSlopes {
+    Work<Real> w;
+    MDAPY_HD void operator()(std::int64_t i) const {
+        Real d[3] = {0, 0, 0}, square = 0;
+        if (w.has_forces[i]) {
+            for (int a = 0; a < 3; ++a) {
+                d[a] = w.forces[3 * i + a] - w.labels[3 * i + a];
+                square += d[a] * d[a];
+            }
+        }
+        const Real factor =
+            square > 0 ? w.force_factor * w.weight[w.frame[i]] / root(square) : Real(0);
+        for (int a = 0; a < 3; ++a) w.v[3 * i + a] = factor * d[a];
+    }
+};
+
+// 1 (or 1 + eps w) at the slot of each atom's element.
+template <class Num, class Real>
+struct OneHot {
+    Work<Real> w;
+    MDAPY_HD void operator()(std::int64_t i) const {
+        for (int b = 0; b < w.slots; ++b) {
+            Num x(Real(b == w.slot[i] ? 1 : 0));
+            if constexpr (!std::is_same_v<Num, Real>) {
+                if (b == w.slot[i]) x.d[0] = w.seed[w.frame[i]];
+            }
+            put<Num>(w.one_hot, i * w.slots + b, x);
+        }
+    }
+};
+
+template <class Num, class Real>
+struct Activate {
+    Pair<Real> z, h;
+    const Real* bias;
+    std::int64_t first;  // of the group, in the atoms
+    int width;
+    MDAPY_HD void operator()(std::int64_t t) const {
+        const std::int64_t at = first * width + t;
+        const Num x = get<Num>(z, at) + bias[t % width];
+        put<Num>(z, at, x);
+        put<Num>(h, at, silu(x));
+    }
+};
+
+// dE/dh of the last layer, from the seed of the atom
+template <class Num, class Real>
+struct OutputReverse {
+    Work<Real> w;
+    Pair<Real> h_bar;
+    std::int64_t first;
+    int width;
+    MDAPY_HD void operator()(std::int64_t t) const {
+        const std::int64_t i = first + t / width;
+        const int c = static_cast<int>(t % width);
+        const Num seed = get<Num>(w.one_hot, i * w.slots + w.slot[i]);
+        put<Num>(h_bar, i * width + c, seed * w.w_out[std::int64_t(w.species[i]) * width + c]);
+    }
+};
+
+template <class Num, class Real>
+struct ActivateReverse {
+    Pair<Real> z, h_bar;  // h_bar becomes dE/dz
+    std::int64_t first;
+    int width;
+    MDAPY_HD void operator()(std::int64_t t) const {
+        const std::int64_t at = first * width + t;
+        put<Num>(h_bar, at, get<Num>(h_bar, at) * silu_slope(get<Num>(z, at)));
+    }
+};
+
+template <class Num, class Real>
+struct LinearReverse {
+    Work<Real> w;
+    std::int64_t first;
+    MDAPY_HD void operator()(std::int64_t t) const {
+        const std::int64_t i = first + t, row = i * (w.features + w.embedding);
+        const Num seed = get<Num>(w.one_hot, i * w.slots + w.slot[i]);
+        const Real* linear = w.linear + std::int64_t(w.species[i]) * w.features;
+        for (int f = 0; f < w.features; ++f) {
+            put<Num>(w.input_bar, row + f, get<Num>(w.input_bar, row + f) + seed * linear[f]);
+        }
+    }
+};
+
+template <class Real>
+struct Energies {
+    Work<Real> w;
+    const Real* h;
+    std::int64_t first;
+    int width;
+    MDAPY_HD void operator()(std::int64_t t) const {
+        const std::int64_t i = first + t, row = i * (w.features + w.embedding);
+        const std::int64_t type = w.species[i];
+        Real e = w.e_ref[type];
+        for (int c = 0; c < width; ++c) e += h[i * width + c] * w.w_out[type * width + c];
+        for (int f = 0; f < w.features; ++f) e += w.input.p[row + f] * w.linear[type * w.features + f];
+        w.energies[i] = e;
+    }
+};
+
+// Frames one after the other of one composition: they share the weights of
+// the net, mixed from the experts, and the elements of the slots.
+struct Group {
+    std::int64_t first = 0, last = 0;  // atoms
+    std::vector<std::int32_t> elements;
+    std::vector<double> fractions, alpha;
+};
+
+// The gate alpha = softmax(silu(c e w1 + b1) w2 + b2) and its reverse.
+struct Gate {
+    const Architecture& a;
+    const Layout& at;
+    const double* p;
+
+    void inner(const std::vector<double>& c, std::vector<double>& e, std::vector<double>& z) const {
+        e.assign(a.gate_embedding, 0.0);
+        z.assign(p + at.gate_b1, p + at.gate_b1 + a.gate_hidden);
+        for (int t = 0; t < a.types; ++t) {
+            for (int k = 0; k < a.gate_embedding; ++k) {
+                e[k] += c[t] * p[at.gate_emb + t * a.gate_embedding + k];
+            }
+        }
+        for (int k = 0; k < a.gate_embedding; ++k) {
+            for (int h = 0; h < a.gate_hidden; ++h) z[h] += e[k] * p[at.gate_w1 + k * a.gate_hidden + h];
+        }
+    }
+
+    std::vector<double> forward(const std::vector<double>& c) const {
+        if (a.experts == 0) return {1.0};
+        std::vector<double> e, z, y(p + at.gate_b2, p + at.gate_b2 + a.experts);
+        inner(c, e, z);
+        for (int h = 0; h < a.gate_hidden; ++h) {
+            for (int x = 0; x < a.experts; ++x) y[x] += silu(z[h]) * p[at.gate_w2 + h * a.experts + x];
+        }
+        const double top = *std::max_element(y.begin(), y.end());
+        double sum = 0;
+        for (double& x : y) sum += x = std::exp(x - top);
+        for (double& x : y) x /= sum;
+        return y;
+    }
+
+    // adds the gradient by the gate's parameters, bar = dL/dalpha
+    void reverse(const std::vector<double>& c, const std::vector<double>& alpha,
+                 const std::vector<double>& bar, double* g) const {
+        std::vector<double> e, z, y(a.experts), z_bar(a.gate_hidden), e_bar(a.gate_embedding);
+        inner(c, e, z);
+        double mean = 0;
+        for (int x = 0; x < a.experts; ++x) mean += alpha[x] * bar[x];
+        for (int x = 0; x < a.experts; ++x) {
+            y[x] = alpha[x] * (bar[x] - mean);
+            g[at.gate_b2 + x] += y[x];
+        }
+        for (int h = 0; h < a.gate_hidden; ++h) {
+            for (int x = 0; x < a.experts; ++x) {
+                g[at.gate_w2 + h * a.experts + x] += silu(z[h]) * y[x];
+                z_bar[h] += p[at.gate_w2 + h * a.experts + x] * y[x];
+            }
+            z_bar[h] *= silu_slope(z[h]);
+            g[at.gate_b1 + h] += z_bar[h];
+        }
+        for (int k = 0; k < a.gate_embedding; ++k) {
+            for (int h = 0; h < a.gate_hidden; ++h) {
+                g[at.gate_w1 + k * a.gate_hidden + h] += e[k] * z_bar[h];
+                e_bar[k] += p[at.gate_w1 + k * a.gate_hidden + h] * z_bar[h];
+            }
+        }
+        for (int t = 0; t < a.types; ++t) {
+            for (int k = 0; k < a.gate_embedding; ++k) {
+                g[at.gate_emb + t * a.gate_embedding + k] += c[t] * e_bar[k];
+            }
+        }
+    }
+};
+
+// C^b_kc of the radial (s = 0) or angular (1) functions, (types, basis, width).
+inline std::vector<double> coefficients(const Architecture& a, const Layout& at, const double* p,
+                                        int s) {
+    const int width = a.widths[s];
+    std::vector<double> c(static_cast<std::size_t>(a.types) * a.basis * width);
+    for (int t = 0; t < a.types; ++t) {
+        for (int k = 0; k < a.basis; ++k) {
+            for (int j = 0; j < width; ++j) {
+                double x = (1.0 + p[at.gamma[s] + t * width + j]) * p[at.w[s] + k * width + j];
+                if (k == 0) x += p[at.beta[s] + t * width + j];
+                for (int m = 0; m < a.modes; ++m) {
+                    x += p[at.u[s] + (t * width + j) * a.modes + m] * p[at.v[s] + k * a.modes + m];
+                }
+                c[(t * a.basis + k) * static_cast<std::size_t>(width) + j] = x;
+            }
+        }
+    }
+    return c;
+}
+
+inline void coefficients_reverse(const Architecture& a, const Layout& at, const double* p, int s,
+                                 const std::vector<double>& bar, double* g) {
+    const int width = a.widths[s];
+    for (int t = 0; t < a.types; ++t) {
+        for (int k = 0; k < a.basis; ++k) {
+            for (int j = 0; j < width; ++j) {
+                const double y = bar[(t * a.basis + k) * static_cast<std::size_t>(width) + j];
+                g[at.gamma[s] + t * width + j] += y * p[at.w[s] + k * width + j];
+                g[at.w[s] + k * width + j] += y * (1.0 + p[at.gamma[s] + t * width + j]);
+                if (k == 0) g[at.beta[s] + t * width + j] += y;
+                for (int m = 0; m < a.modes; ++m) {
+                    const std::int64_t u = at.u[s] + (t * width + j) * a.modes + m;
+                    const std::int64_t v = at.v[s] + k * a.modes + m;
+                    g[u] += y * p[v];
+                    g[v] += y * p[u];
+                }
+            }
+        }
+    }
+}
+
+inline void check_batch(const Architecture& a, const Batch& b) {
+    if (b.atoms < 1 || b.frames_count < 1 || b.frames[0] != 0 || b.frames[b.frames_count] != b.atoms ||
+        b.offsets[0] != 0) {
+        throw std::invalid_argument("the frames of the batch");
+    }
+    for (std::int64_t f = 0; f < b.frames_count; ++f) {
+        if (b.frames[f + 1] <= b.frames[f]) throw std::invalid_argument("a frame without atoms");
+        for (std::int64_t i = b.frames[f]; i < b.frames[f + 1]; ++i) {
+            if (b.species[i] < 0 || b.species[i] >= a.types) {
+                throw std::invalid_argument("an element the model does not have");
+            }
+            if (b.offsets[i + 1] < b.offsets[i]) throw std::invalid_argument("the neighbor list");
+            for (std::int64_t p = b.offsets[i]; p < b.offsets[i + 1]; ++p) {
+                if (b.neighbors[p] < b.frames[f] || b.neighbors[p] >= b.frames[f + 1]) {
+                    throw std::invalid_argument("a neighbor of another frame");
+                }
+            }
+        }
+    }
+}
+
+template <class Real, class Backend>
+class Gradient {
+public:
+    Gradient(Backend& backend, const Architecture& a, const Numbers& numbers, const Batch& b)
+        : on_(backend), a_(a), at_(a), numbers_(numbers), b_(b), gate_{a, at_, numbers.parameters} {
+        check_batch(a, b);
+        make_groups();
+        fill();
+    }
+
+    Outcome run() {
+        pass<Real>();
+        on_.each(w_.n, PairForces<Real>{w_});
+        on_.each(w_.frames_count, FrameSums<Real>{w_});
+        Outcome out;
+        slopes(out);
+        pass<Jet<Real, 1>>();
+        gradients(out);
+        return out;
+    }
+
+private:
+    template <class T>
+    using Array = typename Backend::template Array<T>;
+
+    Backend& on_;
+    const Architecture& a_;
+    const Layout at_;
+    const Numbers numbers_;
+    const Batch& b_;
+    const Gate gate_;
+    std::vector<Group> groups_;
+    Work<Real> w_{};
+    // the memory behind w_
+    std::vector<Array<Real>> reals_;
+    std::vector<Array<int>> ints_;
+    std::vector<Array<std::int32_t>> species_;
+    std::vector<Array<std::int64_t>> longs_;
+    std::vector<Array<std::uint8_t>> bytes_;
+    Real *parameters_ = nullptr, *gradient_ = nullptr;
+    Real *net_ = nullptr, *net_bar_ = nullptr;  // the mixed weights and biases of a group
+    Real *alpha_ = nullptr, *ones_ = nullptr;
+    std::vector<Real*> alpha_bars_;  // dL/dalpha of each group
+    Real *c_bar_[2] = {nullptr, nullptr};
+    std::int64_t net_size_ = 0, layer_w_[kMaxLayers] = {}, layer_b_[kMaxLayers] = {};
+    int inputs_[kMaxLayers] = {};
+    Pair<Real> z_[kMaxLayers], h_[kMaxLayers], h_bar_[kMaxLayers];
+
+    void make_groups() {
+        for (std::int64_t f = 0; f < b_.frames_count; ++f) {
+            const std::int64_t first = b_.frames[f], last = b_.frames[f + 1];
+            std::vector<std::int64_t> count(a_.types);
+            for (std::int64_t i = first; i < last; ++i) ++count[b_.species[i]];
+            Group g;
+            g.first = first;
+            g.last = last;
+            for (int t = 0; t < a_.types; ++t) {
+                g.fractions.push_back(static_cast<double>(count[t]) / static_cast<double>(last - first));
+                if (count[t] > 0) g.elements.push_back(t);
+            }
+            if (!groups_.empty() && groups_.back().fractions == g.fractions) {
+                groups_.back().last = last;
+            } else {
+                g.alpha = gate_.forward(g.fractions);
+                groups_.push_back(std::move(g));
+            }
+        }
+    }
+
+    Real* zeros(std::int64_t n) {
+        reals_.push_back(on_.template make<Real>(n));
+        return reals_.back().data();
+    }
+    Pair<Real> pair(std::int64_t n) { return {zeros(2 * n), n}; }
+    Real* numbers(const double* from, std::int64_t n) {
+        const std::vector<Real> x(from, from + n);
+        reals_.push_back(on_.upload(x.data(), n));
+        return reals_.back().data();
+    }
+    template <class T>
+    const T* keep(std::vector<Array<T>>& in, const std::vector<T>& x) {
+        in.push_back(on_.upload(x.data(), static_cast<std::int64_t>(x.size())));
+        return in.back().data();
+    }
+    const int* list(const std::vector<int>& x) { return keep(ints_, x); }
+
+    void fill() {
+        const double* p = numbers_.parameters;
+        const std::int64_t n = b_.atoms, frames = b_.frames_count;
+        w_.n = n;
+        w_.frames_count = frames;
+        w_.types = a_.types;
+        for (const Group& g : groups_) w_.slots = std::max(w_.slots, static_cast<int>(g.elements.size()));
+        w_.basis = a_.basis;
+        w_.l_max = a_.l_max;
+        w_.features = a_.features;
+        w_.embedding = a_.embedding;
+        w_.z_size = a_.z_size;
+        w_.inter_size = a_.inter_size;
+        w_.rc_radial = static_cast<Real>(a_.rc_radial);
+        w_.rc_angular = static_cast<Real>(a_.rc_angular);
+        w_.quads = static_cast<int>(a_.quad_c.size());
+        w_.cubics = static_cast<int>(a_.cubic_c.size());
+        w_.inters = static_cast<int>(a_.inter_c.size());
+        w_.squares = static_cast<int>(a_.square.size() / 2);
+        w_.quad = list(a_.quad);
+        w_.cubic = list(a_.cubic);
+        w_.inter = list(a_.inter);
+        w_.square = list(a_.square);
+        w_.quad_c = numbers(a_.quad_c.data(), w_.quads);
+        w_.cubic_c = numbers(a_.cubic_c.data(), w_.cubics);
+        w_.inter_c = numbers(a_.inter_c.data(), w_.inters);
+        if (!a_.zbl.empty()) w_.zbl = numbers(a_.zbl.data(), static_cast<std::int64_t>(a_.zbl.size()));
+
+        parameters_ = numbers(p, at_.size);
+        gradient_ = zeros(at_.size);
+        std::vector<int> block(a_.z_size), stride(a_.z_size), place(a_.z_size);
+        for (int l = 0; l <= a_.l_max; ++l) {
+            w_.widths[l] = a_.widths[l];
+            w_.ranks[l] = a_.ranks[l];
+            w_.mixed[l] = a_.mixed[l];
+            w_.probes[l] = a_.probes[l];
+            if (l == 0) continue;
+            w_.mix[l] = parameters_ + at_.mix[l];
+            const bool own = a_.ranks[l] != a_.widths[l];
+            if (own) w_.probe[l] = parameters_ + at_.probe[l];
+            for (int k = 0; k < (own ? 2 : 1); ++k) {
+                const int from = k == 0 ? a_.mixed[l] : a_.probes[l];
+                const int size = (2 * l + 1) * (k == 0 ? a_.widths[l] : a_.ranks[l]);
+                for (int u = 0; u < size; ++u) {
+                    block[from + u] = from;
+                    stride[from + u] = size;
+                    place[from + u] = u;
+                }
+            }
+        }
+        w_.z_block = list(block);
+        w_.z_stride = list(stride);
+        w_.z_place = list(place);
+        w_.emb = parameters_ + at_.emb;
+        w_.w_out = parameters_ + at_.w_out;
+        w_.linear = parameters_ + at_.linear;
+        w_.e_ref = numbers(numbers_.e_ref, a_.types);
+        w_.q_mean = numbers(numbers_.q_mean, a_.features);
+        w_.q_inv_std = numbers(numbers_.q_inv_std, a_.features);
+        const std::vector<double> c0 = coefficients(a_, at_, p, 0), c1 = coefficients(a_, at_, p, 1);
+        w_.c_radial = numbers(c0.data(), static_cast<std::int64_t>(c0.size()));
+        w_.c_angular = numbers(c1.data(), static_cast<std::int64_t>(c1.size()));
+        c_bar_[0] = zeros(static_cast<std::int64_t>(c0.size()));
+        c_bar_[1] = zeros(static_cast<std::int64_t>(c1.size()));
+
+        std::vector<std::int32_t> frame(n), slot(n), elements(frames * w_.slots, -1);
+        std::size_t g = 0;
+        for (std::int64_t f = 0; f < frames; ++f) {
+            while (b_.frames[f] >= groups_[g].last) ++g;
+            const std::vector<std::int32_t>& present = groups_[g].elements;
+            std::copy(present.begin(), present.end(), elements.begin() + f * w_.slots);
+            for (std::int64_t i = b_.frames[f]; i < b_.frames[f + 1]; ++i) {
+                frame[i] = static_cast<std::int32_t>(f);
+                slot[i] = static_cast<std::int32_t>(
+                    std::lower_bound(present.begin(), present.end(), b_.species[i]) - present.begin());
+            }
+        }
+        const std::int64_t pairs = b_.offsets[n];
+        w_.species = keep(species_, std::vector<std::int32_t>(b_.species, b_.species + n));
+        w_.frame = keep(species_, frame);
+        w_.slot = keep(species_, slot);
+        w_.elements = keep(species_, elements);
+        w_.frames = keep(longs_, std::vector<std::int64_t>(b_.frames, b_.frames + frames + 1));
+        w_.offsets = keep(longs_, std::vector<std::int64_t>(b_.offsets, b_.offsets + n + 1));
+        w_.neighbors = keep(longs_, std::vector<std::int64_t>(b_.neighbors, b_.neighbors + pairs));
+        w_.has_forces = keep(bytes_, std::vector<std::uint8_t>(b_.has_forces, b_.has_forces + n));
+        w_.vectors = numbers(b_.vectors, 3 * pairs);
+        w_.labels = numbers(b_.forces, 3 * n);
+        w_.weight = numbers(b_.weight, frames);
+        std::int64_t labeled = 0;
+        for (std::int64_t i = 0; i < n; ++i) labeled += b_.has_forces[i] != 0;
+        w_.force_factor =
+            static_cast<Real>(b_.lambda_f / static_cast<double>(std::max<std::int64_t>(labeled, 1)));
+
+        w_.energies = zeros(n);
+        w_.forces = zeros(3 * n);
+        w_.virials = zeros(9 * n);
+        w_.forces_norm = zeros(frames);
+        w_.frame_energies = zeros(frames);
+        w_.frame_virials = zeros(9 * frames);
+        w_.v = zeros(3 * n);
+        const std::int64_t sums = n * w_.slots * w_.basis;
+        const int harmonics_count = (a_.l_max + 1) * (a_.l_max + 1) - 1;
+        w_.r = pair(sums);
+        w_.s = pair(sums * harmonics_count);
+        w_.r_bar = zeros(sums);
+        w_.s_bar = zeros(sums * harmonics_count);
+        w_.count_r = pair(n);
+        w_.count_a = pair(n);
+        w_.count_r_bar = zeros(n);
+        w_.count_a_bar = zeros(n);
+        w_.a0 = pair(n * a_.widths[0]);
+        w_.a0_bar = pair(n * a_.widths[0]);
+        w_.x = pair(n * a_.moments);
+        w_.x_bar = pair(n * a_.moments);
+        w_.z = pair(n * a_.z_size);
+        w_.z_bar = pair(n * a_.z_size);
+        w_.coupled = pair(n * a_.inter_size);
+        w_.input = pair(n * (a_.features + a_.embedding));
+        w_.input_bar = pair(n * (a_.features + a_.embedding));
+        w_.one_hot = pair(n * w_.slots);
+
+        int in = a_.features + a_.embedding;
+        for (std::size_t i = 0; i < a_.neurons.size(); ++i) {
+            const int out = a_.neurons[i];
+            inputs_[i] = in;
+            layer_w_[i] = net_size_;
+            layer_b_[i] = net_size_ + std::int64_t(in) * out;
+            net_size_ = layer_b_[i] + out;
+            z_[i] = pair(n * out);
+            h_[i] = pair(n * out);
+            h_bar_[i] = pair(n * out);
+            in = out;
+        }
+        net_ = zeros(net_size_);
+        net_bar_ = zeros(net_size_);
+        const std::vector<double> ones(static_cast<std::size_t>(n), 1.0);
+        ones_ = numbers(ones.data(), n);
+    }
+
+    int experts() const { return std::max(a_.experts, 1); }
+
+    // the weights of the net of a group, sum_x alpha_x W_x
+    void mix_experts(const Group& g) {
+        alpha_ = numbers(g.alpha.data(), experts());
+        on_.fill_zero(net_, net_size_);
+        for (std::size_t i = 0; i < a_.neurons.size(); ++i) {
+            const int out = a_.neurons[i], size = inputs_[i] * out;
+            on_.multiply(false, false, 1, size, experts(), alpha_, experts(),
+                         parameters_ + at_.hidden_w[i], size, net_ + layer_w_[i], size);
+            on_.multiply(false, false, 1, out, experts(), alpha_, experts(),
+                         parameters_ + at_.hidden_b[i], out, net_ + layer_b_[i], out);
+        }
+    }
+
+    template <class Num>
+    void pass() {
+        constexpr int halves = std::is_same_v<Num, Real> ? 1 : 2;
+        constexpr bool second = halves == 2;
+        on_.each(w_.n, PairSums<Num, Real>{w_});
+        on_.each(w_.n, Moments<Num, Real>{w_});
+        on_.each(w_.n, OneHot<Num, Real>{w_});
+        const int layers = static_cast<int>(a_.neurons.size());
+        for (int i = 0; i < layers; ++i) on_.fill_zero(z_[i].p, 2 * z_[i].half);
+        for (int i = 0; i < layers; ++i) on_.fill_zero(h_bar_[i].p, 2 * h_bar_[i].half);
+        on_.fill_zero(w_.input_bar.p, 2 * w_.input_bar.half);
+        for (const Group& g : groups_) {
+            const std::int64_t count = g.last - g.first;
+            mix_experts(g);
+            for (int i = 0; i < layers; ++i) {
+                const int in = inputs_[i], out = a_.neurons[i];
+                const Pair<Real>& from = i == 0 ? w_.input : h_[i - 1];
+                for (int k = 0; k < halves; ++k) {
+                    on_.multiply(false, false, count, out, in, from.p + k * from.half + g.first * in, in,
+                                 net_ + layer_w_[i], out, z_[i].p + k * z_[i].half + g.first * out, out);
+                }
+                on_.each(count * out,
+                         Activate<Num, Real>{z_[i], h_[i], net_ + layer_b_[i], g.first, out});
+            }
+            const int last = layers - 1, width = a_.neurons[last];
+            if constexpr (!second) on_.each(count, Energies<Real>{w_, h_[last].p, g.first, width});
+            on_.each(count * width, OutputReverse<Num, Real>{w_, h_bar_[last], g.first, width});
+            for (int i = last; i >= 0; --i) {
+                const int in = inputs_[i], out = a_.neurons[i];
+                const Pair<Real>& to = i == 0 ? w_.input_bar : h_bar_[i - 1];
+                on_.each(count * out, ActivateReverse<Num, Real>{z_[i], h_bar_[i], g.first, out});
+                for (int k = 0; k < halves; ++k) {
+                    on_.multiply(false, true, count, in, out,
+                                 h_bar_[i].p + k * h_bar_[i].half + g.first * out, out,
+                                 net_ + layer_w_[i], out, to.p + k * to.half + g.first * in, in);
+                }
+            }
+            on_.each(count, LinearReverse<Num, Real>{w_, g.first});
+            if constexpr (second) net_gradients(g);
+        }
+        on_.each(w_.n, MomentsReverse<Num, Real>{w_});
+    }
+
+    // out += the part in eps of x^T y over rows of x (depth) and y (columns)
+    void tangent_product(std::int64_t rows, int depth, int columns, const Pair<Real>& x,
+                         std::int64_t x_at, int x_row, const Pair<Real>& y, std::int64_t y_at,
+                         int y_row, Real* out, int out_row) {
+        on_.multiply(true, false, depth, columns, rows, x.p + x_at, x_row, y.p + y.half + y_at, y_row,
+                     out, out_row);
+        on_.multiply(true, false, depth, columns, rows, x.p + x.half + x_at, x_row, y.p + y_at, y_row,
+                     out, out_row);
+    }
+
+    // the gradients by the net of a group, its experts and its elements
+    void net_gradients(const Group& g) {
+        const std::int64_t count = g.last - g.first;
+        const int layers = static_cast<int>(a_.neurons.size()), inputs = inputs_[0];
+        on_.fill_zero(net_bar_, net_size_);
+        Real* alpha_bar = zeros(experts());
+        for (int i = 0; i < layers; ++i) {
+            const int in = inputs_[i], out = a_.neurons[i], size = in * out;
+            const Pair<Real>& from = i == 0 ? w_.input : h_[i - 1];
+            Real *w_bar = net_bar_ + layer_w_[i], *b_bar = net_bar_ + layer_b_[i];
+            tangent_product(count, in, out, from, g.first * in, in, h_bar_[i], g.first * out, out,
+                            w_bar, out);
+            on_.multiply(true, false, 1, out, count, ones_, 1, h_bar_[i].p + h_bar_[i].half + g.first * out,
+                         out, b_bar, out);
+            // dL/dW_x = alpha_x dL/dW, dL/dalpha_x = <W_x, dL/dW>
+            on_.multiply(true, false, experts(), size, 1, alpha_, experts(), w_bar, size,
+                         gradient_ + at_.hidden_w[i], size);
+            on_.multiply(true, false, experts(), out, 1, alpha_, experts(), b_bar, out,
+                         gradient_ + at_.hidden_b[i], out);
+            on_.multiply(false, true, experts(), 1, size, parameters_ + at_.hidden_w[i], size, w_bar,
+                         size, alpha_bar, 1);
+            on_.multiply(false, true, experts(), 1, out, parameters_ + at_.hidden_b[i], out, b_bar, out,
+                         alpha_bar, 1);
+        }
+        alpha_bars_.push_back(alpha_bar);
+        const int width = a_.neurons[layers - 1];
+        for (std::size_t b = 0; b < g.elements.size(); ++b) {
+            const std::int64_t type = g.elements[b], hot = g.first * w_.slots + static_cast<int>(b);
+            tangent_product(count, 1, width, w_.one_hot, hot, w_.slots, h_[layers - 1], g.first * width,
+                            width, gradient_ + at_.w_out + type * width, width);
+            tangent_product(count, 1, a_.features, w_.one_hot, hot, w_.slots, w_.input, g.first * inputs,
+                            inputs, gradient_ + at_.linear + type * a_.features, a_.features);
+            // the embedding is no function of the atoms, and the seed is in input_bar
+            on_.multiply(true, false, 1, a_.embedding, count, w_.one_hot.p + hot, w_.slots,
+                         w_.input_bar.p + w_.input_bar.half + g.first * inputs + a_.features, inputs,
+                         gradient_ + at_.emb + type * a_.embedding, a_.embedding);
+        }
+    }
+
+    std::vector<double> fetch(const Real* from, std::int64_t n) {
+        std::vector<Real> x(static_cast<std::size_t>(n));
+        on_.download(from, x.data(), n);
+        return std::vector<double>(x.begin(), x.end());
+    }
+
+    // the loss, and w, Q, v
+    void slopes(Outcome& out) {
+        const std::int64_t frames = b_.frames_count;
+        out.energies = fetch(w_.frame_energies, frames);
+        out.virials = fetch(w_.frame_virials, 9 * frames);
+        out.forces = fetch(w_.forces, 3 * b_.atoms);
+        const std::vector<double> norms = fetch(w_.forces_norm, frames);
+        double energies = 0, virials = 0;
+        for (std::int64_t f = 0; f < frames; ++f) {
+            energies += b_.has_energy[f] != 0;
+            virials += b_.has_virial[f] != 0;
+        }
+        const double e_factor = b_.lambda_e / std::max(energies, 1.0);
+        const double v_factor = b_.lambda_v / std::max(virials, 1.0) / 6.0;
+        std::vector<double> seed(frames), q(9 * frames);
+        const auto sign = [](double x) { return x > 0 ? 1.0 : (x < 0 ? -1.0 : 0.0); };
+        for (std::int64_t f = 0; f < frames; ++f) {
+            const double atoms = static_cast<double>(b_.frames[f + 1] - b_.frames[f]);
+            if (b_.has_energy[f]) {
+                const double d = out.energies[f] - b_.energy[f];
+                out.loss += e_factor * b_.weight[f] * std::abs(d) / atoms;
+                seed[f] = e_factor * b_.weight[f] * sign(d) / atoms;
+            }
+            if (b_.has_virial[f]) {
+                for (const int k : {0, 4, 8, 1, 5, 6}) {
+                    const double d = out.virials[9 * f + k] - b_.virial[9 * f + k];
+                    out.loss += v_factor * b_.weight[f] * std::abs(d) / atoms;
+                    q[9 * f + k] = v_factor * b_.weight[f] * sign(d) / atoms;
+                }
+            }
+            out.loss += static_cast<double>(w_.force_factor) * b_.weight[f] * norms[f];
+        }
+        w_.seed = numbers(seed.data(), frames);
+        w_.q = numbers(q.data(), 9 * frames);
+        on_.each(w_.n, ForceSlopes<Real>{w_});
+    }
+
+    void gradients(Outcome& out) {
+        for (const Group& g : groups_) {
+            const std::int64_t count = g.last - g.first;
+            const int wide = a_.widths[1];
+            for (std::size_t b = 0; b < g.elements.size(); ++b) {
+                const std::int64_t type = g.elements[b];
+                tangent_product(count, a_.basis, a_.widths[0], w_.r,
+                                (static_cast<std::int64_t>(b) * w_.n + g.first) * a_.basis, a_.basis,
+                                w_.a0_bar, g.first * a_.widths[0], a_.widths[0],
+                                c_bar_[0] + type * a_.basis * a_.widths[0], a_.widths[0]);
+                for (int l = 1; l <= a_.l_max; ++l) {
+                    tangent_product(count * (2 * l + 1), a_.basis, a_.widths[l], w_.s,
+                                    w_.at_s(l, static_cast<int>(b), g.first, 0), a_.basis, w_.x_bar,
+                                    w_.at_x(l, g.first, 0), a_.widths[l],
+                                    c_bar_[1] + type * a_.basis * wide, wide);
+                }
+            }
+        }
+        for (int l = 1; l <= a_.l_max; ++l) {
+            const std::int64_t rows = w_.n * (2 * l + 1);
+            const int width = a_.widths[l], rank = a_.ranks[l];
+            tangent_product(rows, width, width, w_.x, w_.at_x(l, 0, 0), width, w_.z_bar,
+                            w_.at_x(l, 0, 0), width, gradient_ + at_.mix[l], width);
+            if (rank != width) {
+                tangent_product(rows, width, rank, w_.z, w_.at_x(l, 0, 0), width, w_.z_bar,
+                                w_.at_p(l, 0, 0), rank, gradient_ + at_.probe[l], rank);
+            }
+        }
+        out.gradient = fetch(gradient_, at_.size);
+        double* g = out.gradient.data();
+        for (int s = 0; s < 2; ++s) {
+            const std::int64_t size = std::int64_t(a_.types) * a_.basis * a_.widths[s];
+            coefficients_reverse(a_, at_, numbers_.parameters, s, fetch(c_bar_[s], size), g);
+        }
+        if (a_.experts == 0) return;
+        for (std::size_t k = 0; k < groups_.size(); ++k) {
+            gate_.reverse(groups_[k].fractions, groups_[k].alpha, fetch(alpha_bars_[k], a_.experts), g);
+        }
+    }
+};
+
+// On the processor, in double: the reference of the tests.
+Outcome mirap_gradient(const Architecture& a, const Numbers& numbers, const Batch& batch);
+
+}  // namespace mdapy::calculators::training

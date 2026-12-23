@@ -3,8 +3,9 @@
 // v. 2.0. If a copy of the MPL was not distributed with this file, You can
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
-// Small kernels that exercise the thread pool from Python. They are internal
-// and exist only for the test suite.
+// Small kernels that exercise the thread pool from Python, and the gradient of
+// the training of MIRAP models on the processor, the reference of the GPU's.
+// They are internal and exist only for the test suite.
 
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
@@ -20,6 +21,7 @@
 #include <thread>
 
 #include "bindings/control.h"
+#include "bindings/mirap_gradient.h"
 #include "core/parallel.h"
 #include "io/powers_of_five.h"
 
@@ -189,6 +191,7 @@ void bind_testing(nb::module_& m) {
     m.def("fail_at", &fail_at, nb::arg("n"), nb::arg("index"), nb::arg("grain") = 1);
     m.def("nested_sum", &nested_sum, nb::arg("n_outer"), nb::arg("n_inner"));
     m.def("count_threads", &count_threads, nb::arg("n"), nb::arg("seconds_per_item"));
+    bind_training_gradient(m, &calculators::training::mirap_gradient);
 }
 
 }  // namespace mdapy::bindings

@@ -70,6 +70,7 @@ def _split():
     return [scalar_part(pp) for pp in files], [spin_orbit.couplings(pp) for pp in files]
 
 
+@pytest.fixture(scope="module")
 def spiral_of_the_supercell():
     """The spiral of q = b1 / 3 and its first order (N, 3), hartree."""
     from mdapy.calculators._dft import scf
@@ -155,13 +156,13 @@ def chiral(spiral, axis: int, scale: float, **changes):
 
 
 @pytest.mark.parametrize("axis", [0, 1, 2])
-def test_first_order_is_that_of_the_supercell(axis):
+def test_first_order_is_that_of_the_supercell(axis, spiral_of_the_supercell):
     """A spiral in a crystal without any symmetry: the part of the free energy
     of its supercell that is odd in the sense of the moments and in a small
     spin-orbit coupling, all of L.S, is the first order on the bands of the
     spiral, in value and sign; at the density of the spiral and in the
     self-consistent fields of the supercell."""
-    spiral, first = spiral_of_the_supercell()
+    spiral, first = spiral_of_the_supercell
     # the coupling turns the moments slowly off the spiral, which is then no
     # stationary state: the residual falls to 1e-10 hartree and stays there
     found, runs = chiral(spiral, axis, 0.05, energy_tolerance=1e-9, density_tolerance=1e-9)  # fmt: skip

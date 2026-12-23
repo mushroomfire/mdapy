@@ -64,6 +64,7 @@ def test_a_whole_lattice_vector_makes_no_fault(potential, layers):
     assert abs(result.energy[0]) < 3 * result.error[0] + 2e-3
 
 
+@pytest.mark.long_dynamics
 def test_cold_as_at_rest(potential, layers):
     direction = partial(layers)
     plane = _between_layers(layers, 2)
@@ -82,6 +83,7 @@ def test_cold_as_at_rest(potential, layers):
     assert not result.energy.flags.writeable
 
 
+@pytest.mark.long_dynamics
 def test_warm_as_its_harmonic_vibrations(potential, layers):
     """At a moderate temperature in a fixed size: the classical vibrations of the
     two cells, by the phonons of each."""

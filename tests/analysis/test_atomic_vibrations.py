@@ -139,6 +139,7 @@ def test_harmonic_frames_give_the_displacements_of_the_phonons():
     np.testing.assert_allclose(result.tensor, expected, atol=1e-4 * expected.max())
 
 
+@pytest.mark.long_dynamics
 def test_dynamics_at_low_temperature():
     # the vibrations of a run are those of the phonons within the error of
     # its blocks, for each element

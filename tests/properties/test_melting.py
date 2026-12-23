@@ -21,6 +21,8 @@ from mdapy.simulation import MolecularDynamics, minimize
 EPSILON, SIGMA, CUT = 0.0104, 3.4, 8.5
 BOLTZMANN = 8.617333262e-5
 FAST = dict(timestep=0.005, equilibration=4.0, coexistence=50.0, seed=2)
+# long runs, for time in LAMMPS only: the search is the same in either engine
+IN_LAMMPS = pytest.mark.parametrize("potential", ["lammps"], indirect=True)
 
 
 @pytest.fixture(scope="module", params=["mdapy", "lammps"])
@@ -208,26 +210,22 @@ def test_a_run_far_too_hot_melts_at_once(potential, argon):
     assert [a.outcome for a in run.attempts] == ["melted"]
 
 
+@IN_LAMMPS
 def test_a_run_too_cold_freezes(potential, argon):
-    if not isinstance(potential, LAMMPS):
-        pytest.skip("a long run, in LAMMPS only")
     run = run_at(potential, argon, 30.0, coexistence=20000)
     assert run.attempts[-1].outcome == "frozen"
 
 
+@IN_LAMMPS
 def test_a_run_too_hot_melts(potential, argon):
-    if not isinstance(potential, LAMMPS):
-        pytest.skip("a long run, in LAMMPS only")
     run = run_at(potential, argon, 95.0, coexistence=20000)
     assert run.attempts[-1].outcome == "melted"
 
 
+@IN_LAMMPS
 def test_from_guesses_on_both_sides(potential, argon):
     """Guesses far from the melting point end in one place, within the noise
-    of a small box and short runs; in LAMMPS, for time, as the search is the
-    same in either engine."""
-    if not isinstance(potential, LAMMPS):
-        pytest.skip("a search of many runs, in LAMMPS only")
+    of a small box and short runs."""
     found = [
         melting_point(
             argon,

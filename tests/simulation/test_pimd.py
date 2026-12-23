@@ -392,6 +392,7 @@ def test_errors(monkeypatch):
                 md.run(1, **options)
 
 
+@pytest.mark.long_dynamics
 def test_the_classical_volume_of_heavy_atoms():
     """Argon a hundred times as heavy, at a pressure: its quantum effects
     gone, the ring polymers sample the volume of the classical crystal, of

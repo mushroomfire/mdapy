@@ -88,6 +88,7 @@ def test_cold_crystal_has_the_static_constants(copper):
     )
 
 
+@pytest.mark.long_dynamics
 def test_hot_crystal_is_softer(copper):
     eam, potential, relaxed = copper
     cold = md_elastic_constants(
@@ -151,6 +152,7 @@ def test_fluctuations_of_a_cold_crystal_give_the_static_constants(copper):
     assert result.errors.shape == (6, 6) and result.errors.max() < 0.05
 
 
+@pytest.mark.long_dynamics
 def test_fluctuations_and_strains_agree(copper):
     """The two methods of the same hot crystal within their errors."""
     _, potential, relaxed = copper
@@ -164,6 +166,7 @@ def test_fluctuations_and_strains_agree(copper):
         assert abs(strained.constants[a, b] - fluctuating.constants[a, b]) < 4 * spread
 
 
+@pytest.mark.long_dynamics
 @pytest.mark.parametrize("engine", ["mdapy", "lammps"])
 def test_fluctuations_of_an_ideal_gas(engine):
     """Atoms without forces: no Born term and no fluctuations of the virial,

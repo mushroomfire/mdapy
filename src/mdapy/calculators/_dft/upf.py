@@ -314,6 +314,7 @@ def read_upf(path: str | Path) -> Pseudopotential:
         Orbital(attributes.get("label", ""), int(attributes["l"]),
                 _float(attributes.get("occupation", "0")), _numbers(body)[:mesh], j_chi.get(i))
         for i, (attributes, body) in enumerate(_indexed(text, "PP_CHI"))
+        if _numbers(body)[:mesh].any()  # some files hold orbitals of zeros alone
     )  # fmt: skip
     q = augmentation = None
     if ultrasoft:
@@ -661,9 +662,9 @@ def _read_v1(path: Path, raw: bytes, text: str) -> Pseudopotential:
         wavefunctions, re.M | re.S,
     ):  # fmt: skip
         label, angular, occupation, body = found.groups()
-        orbitals.append(
-            Orbital(label, int(angular), _float(occupation), _numbers(body)[:mesh])
-        )
+        chi = _numbers(body)[:mesh]
+        if chi.any():
+            orbitals.append(Orbital(label, int(angular), _float(occupation), chi))
     q = augmentation = None
     if kind == "US":
         q, augmentation = _augmentation_v1(

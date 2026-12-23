@@ -257,10 +257,15 @@ def neutral_atom(pp) -> np.ndarray:
     of the density 10^4 eV and more. Here they go into the most diffuse s
     pseudo-orbital, r chi(r)^2 normalized, as in the neutral atom. pp.atom
     itself, the same array, when it holds the valence to 0.05 or more, or
-    the file has no s pseudo-orbital."""
+    the file has no s pseudo-orbital. A file without a density of the free
+    atom, zeros alone (the analytical pseudopotentials of Goedecker, Teter and
+    Hutter), starts from the valence in a Gaussian exp(-r^2 / 4), of about
+    the width of an atom."""
 
     def make():
         n = reach(pp.r)
+        if not np.any(pp.atom):
+            return pp.valence * pp.r**2 * np.exp(-0.25 * pp.r**2) / (2 * math.sqrt(math.pi))  # fmt: skip
         missing = pp.valence - simpson(pp.atom, pp.rab, n)
         shells = [o.r_chi**2 for o in pp.orbitals if o.angular == 0]
         if missing < 0.05 or not shells:

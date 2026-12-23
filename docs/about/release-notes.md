@@ -16,6 +16,9 @@
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to
   the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
   their own, were not affected.
+- Fixed: `DFT` stopped with a division by zero for a pseudopotential whose file holds zeros
+  as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
+  It now starts from its valence electrons in a Gaussian; `hirshfeld` refuses such a file.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes

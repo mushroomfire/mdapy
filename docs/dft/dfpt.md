@@ -63,8 +63,12 @@ response = structure.dielectric(10)
 polar = structure.phonons(4).with_dielectric(response.epsilon, response.born_charges)
 ```
 
-The density of the self-consistent field stays fixed, so converge it well (`tolerance`
-of the calculator): what it lacks enters the frequencies directly. The wave vectors of
+The density of the self-consistent field stays fixed, and what it lacks enters the force
+constants to first order, where the energy feels it only to second. So `phonons` first
+goes on with the field from its density until the density changes by less than 1e-12 eV,
+whatever the `tolerance` of the calculator is; the structure keeps that field for all
+that is asked of it afterwards. The steps are few, 0.3 to 3 s for two atoms. The wave
+vectors of
 the electrons are those of `mesh` and, for each **q**, those moved by **q**. For a metal
 the `mesh` must be a multiple of `supercell`, else the two meshes differ and can turn
 frequencies imaginary, of which `phonons` warns

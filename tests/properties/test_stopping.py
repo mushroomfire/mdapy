@@ -190,7 +190,7 @@ def test_the_log_is_a_table(system, tmp_path):
     assert last[4] == pytest.approx(s.gains[1][-1], abs=1e-5)
     assert last[5] == pytest.approx(last[4], rel=1e-3)  # the work
     assert last[6] == pytest.approx(s.forces[1][-1], abs=1e-5)
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert "electronic stopping" in text and "1.0000 atomic units" in text
     assert "ground state: step" in text and "  1 -190.00000000 1.00e-03" in text
     assert f"stopping {s.stopping[1]:.5f} eV/Å from the energy" in text

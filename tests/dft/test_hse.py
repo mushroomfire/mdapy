@@ -955,6 +955,9 @@ def test_what_hse_refuses():
             gamma=True,
             functional="hse",
         )
+    with pytest.raises(ValueError, match="hse takes none of smearing 'methfessel"):
+        scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", symmetry=False,
+                smearing="methfessel-paxton", sigma=0.01)  # fmt: skip
     with pytest.raises(ValueError, match="hse takes none of adaptive_damping"):
         scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", symmetry=False,
                 adaptive_damping=True)  # fmt: skip

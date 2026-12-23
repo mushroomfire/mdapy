@@ -97,6 +97,27 @@ def fft_factors(symmetry: Symmetry) -> tuple[int, int, int]:
     return tuple(factors)
 
 
+def on_grid(symmetry: Symmetry, grid) -> Symmetry:
+    """The operations that take every point of the FFT grid (three sizes) to
+    another, for what is moved on the grid itself, as the bands of the exact
+    exchange; they are a group. The others are dropped, as Quantum ESPRESSO
+    drops those of the first kind for every functional: a translation between
+    the points, such as that of the inversion about the middle of two atoms
+    off their sites, or a rotation that mixes two cell vectors whose numbers
+    of points do not fit."""
+    sizes = np.asarray(grid, dtype=float)
+    translations = np.round(symmetry.translations * sizes) / sizes
+    turned = symmetry.rotations * (sizes[:, None] / sizes[None])
+    keep = np.flatnonzero(
+        (np.abs(symmetry.translations - translations).max(axis=1) < 1e-5)
+        & (np.abs(turned - np.round(turned)).max(axis=(1, 2)) < 1e-9)
+    )
+    return Symmetry(
+        symmetry.rotations[keep], translations[keep], symmetry.cartesian[keep],
+        symmetry.atoms[keep], symmetry.reversals[keep],
+    )  # fmt: skip
+
+
 def operations(
     cell, fractions, kinds, magmoms=None, tolerance: float = 1e-5
 ) -> Symmetry:

@@ -391,6 +391,13 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   [DFT](#the-calculator-against-quantum-espresso)).
   Through `electronic_structure`, with the grids the calculator chooses, silicon
   agrees to 3e-7 eV and PAW iron to 1e-6 eV.
+- **Bands of HSE06.** At wave vectors off the mesh of the field, against the matrix of the
+  Hamiltonian in NumPy, its exact exchange summed over the occupied bands without a grid or a
+  compression, for a small cell of silicon without symmetry: the lowest bands agree within
+  1e-6 eV without spin, with spin, of spinors and with spin-orbit coupling. The bands of a cell
+  twice as long at Γ are those of the short one on a mesh of two, folded: within 5e-7 eV at
+  14 hartree, norm-conserving, ultrasoft and PAW. On the mesh they are the eigenvalues of the
+  field to 2e-6 eV.
 - **Spinors.** Gold with spin-orbit coupling (PseudoDojo FR) in a sheared cell, against
   `pw.x` with `lspinorb` and `calculation = "bands"`: through `electronic_structure` the
   eigenvalues agree to 1.3e-6 eV; k and −k have the same levels, and the levels come in
@@ -497,6 +504,18 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   correction and the change of the potential takes its limit; without that limit the
   matrix was 5e-3 off with PBEsol (with PBE and no spin the corrections of exchange and
   correlation cancel there).
+- **The field of a response.** The error of the density of the self-consistent field enters
+  a response to first order. Two atoms off their sites in strained cells at Γ, with
+  ultrasoft pseudopotentials and spin, the mean of the rows over the atoms taken away:
+  against a field of 1e-13 eV one column of the matrix is off by 0.05 eV/Å² for iron and
+  0.24 for cobalt, of 7, with the field at 1e-6 eV, by 6e-4 and 0.04 at 1e-8, by 1e-3 and
+  8e-4 at 1e-10, and by 3e-5 at most at 1e-12, to which MDAPY converges it; silicon by
+  4e-5 of 14 at 1e-6. Derivatives of the forces by differences part there from
+  perturbation theory by 5e-4 for iron, their step, and 3e-5 for cobalt. `phonons` takes
+  the block of an atom with itself from the others, by the sum rule, and with it most of
+  the error: its force constants change by up to 4e-4 eV/Å² and its frequencies by up to
+  3e-4 THz from a field at 1e-6 eV to one at 1e-12. The dielectric constant of 3C-SiC changes
+  by 3e-4 and its Born charges by 7e-5.
 - **Phonons by perturbation theory with symmetry.** The dynamical matrix of a wave
   vector from the wave vectors of the electrons and the atoms that its operations do
   not relate, against that of the whole mesh with every atom displaced, made symmetric

@@ -159,7 +159,7 @@ electrons tightly and the empty ones loosely, as they do not enter the density: 
 aluminium the first agreed with bands solved to the end within 1e-6 eV, the empty ones within
 4e-3 eV; the lowest empty one of silicon within 3e-4 eV. A gap read from the file has the
 error of its empty band. The [electronic structure](electronic-structure.md) solves every
-band to the end, but does not take HSE06 and constrained moments yet.
+band to the end, but does not take constrained moments yet.
 
 `spins` is 1 without spin and 2 with; of spinors ([noncollinear magnetism](noncollinear.md))
 the density and `becsum` have four parts, that of the electrons and those of the magnetization

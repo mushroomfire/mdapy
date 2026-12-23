@@ -1441,10 +1441,12 @@ NB_MODULE(_dft, m) {
            nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred, bool spiral_flat,
            nb::object spin_couplings,
            nb::object total_magnetization, nb::object followed, bool follow, nb::object core_tau,
-           nb::object core_tau_slopes) {
+           nb::object core_tau_slopes, nb::object held_exchange) {
             mdapy::dft::ScfInput in;
-            if (!exchange_mesh.is_none()) {  // of a hybrid on irreducible k-points: the whole mesh
-                nb::dict d = nb::cast<nb::dict>(exchange_mesh);
+            // of a hybrid on irreducible k-points: the whole mesh
+            const auto read_mesh = [](nb::object given, mdapy::dft::ScfInput::ExchangeMesh& whole) {
+                if (given.is_none()) return;
+                nb::dict d = nb::cast<nb::dict>(given);
                 auto q = nb::cast<Rows>(d["kpoints"]);
                 auto owner = nb::cast<nb::ndarray<const int, nb::ndim<1>, nb::c_contig, nb::device::cpu>>(d["owner"]);
                 auto sign = nb::cast<nb::ndarray<const int, nb::ndim<1>, nb::c_contig, nb::device::cpu>>(d["sign"]);
@@ -1457,7 +1459,6 @@ NB_MODULE(_dft, m) {
                     shift.shape(0) != count || shift.shape(1) != 3)
                     throw std::invalid_argument("the whole mesh of the exchange: kpoints, owner, sign, rotation, "
                                                 "translation and shift of each wave vector");
-                auto& whole = in.exchange_mesh;
                 for (std::size_t i = 0; i < count; ++i) {
                     whole.kpoints.push_back(Vec3{q.data()[3 * i], q.data()[3 * i + 1], q.data()[3 * i + 2]});
                     whole.owner.push_back(owner.data()[i]);
@@ -1468,6 +1469,39 @@ NB_MODULE(_dft, m) {
                     whole.translation.push_back(
                         Vec3{translation.data()[3 * i], translation.data()[3 * i + 1], translation.data()[3 * i + 2]});
                     whole.shift.push_back(Int3{shift.data()[3 * i], shift.data()[3 * i + 1], shift.data()[3 * i + 2]});
+                }
+            };
+            read_mesh(exchange_mesh, in.exchange_mesh);
+            if (!held_exchange.is_none()) {
+                // of a hybrid, the bands whose exchange stays as it is: kpoints
+                // (K, 3), weights (K,), mesh as exchange_mesh, and for (s, k) at
+                // s nk + k the occupations (bands,) and the Miller indices (n, 3)
+                // with the coefficients (bands, n), of spinors (bands, 2 n)
+                nb::dict d = nb::cast<nb::dict>(held_exchange);
+                auto& to = in.held_exchange;
+                auto k = nb::cast<Rows>(d["kpoints"]);
+                auto w = nb::cast<nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>>(d["weights"]);
+                if (k.shape(1) != 3 || w.shape(0) != k.shape(0)) throw std::invalid_argument("k-points and a weight of each");
+                for (std::size_t i = 0; i < k.shape(0); ++i)
+                    to.kpoints.push_back(Vec3{k.data()[3 * i], k.data()[3 * i + 1], k.data()[3 * i + 2]});
+                to.weights.assign(w.data(), w.data() + w.size());
+                read_mesh(d["mesh"], to.mesh);
+                for (nb::handle f : nb::cast<nb::list>(d["occupations"])) {
+                    const auto filled = nb::cast<nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>>(f);
+                    to.occupations.emplace_back(filled.data(), filled.data() + filled.size());
+                }
+                for (nb::handle pair : nb::cast<nb::list>(d["bands"])) {
+                    nb::tuple t = nb::cast<nb::tuple>(pair);
+                    const auto waves = nb::cast<nb::ndarray<const int, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(t[0]);
+                    const auto c =
+                        nb::cast<nb::ndarray<const std::complex<double>, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(t[1]);
+                    if (waves.shape(1) != 3) throw std::invalid_argument("the Miller indices of the plane waves (n, 3)");
+                    std::vector<Int3> miller(waves.shape(0));
+                    for (std::size_t g = 0; g < miller.size(); ++g)
+                        miller[g] = Int3{waves.data()[3 * g], waves.data()[3 * g + 1], waves.data()[3 * g + 2]};
+                    to.millers.push_back(std::move(miller));
+                    const auto* first = reinterpret_cast<const Complex*>(c.data());
+                    to.bands.emplace_back(first, first + c.size());
                 }
             }
             if (!exchange_occupations.is_none()) {  // of a hybrid, (sets, k-points, bands)
@@ -1883,6 +1917,7 @@ NB_MODULE(_dft, m) {
             out["iterations"] = r.iterations;
             out["top_occupation"] = r.top_occupation;
             out["window_repairs"] = r.window_repairs;
+            if (in.held_exchange.any()) out["held_rounds"] = r.held_rounds;
             out["energy"] = r.energy;
             out["band"] = r.band;
             out["one_electron"] = r.one_electron;
@@ -1917,7 +1952,7 @@ NB_MODULE(_dft, m) {
                 out["moment"] = array_of(std::vector<double>(r.moment.begin(), r.moment.end()), {3});
             out["density"] = array_of(r.density, {ns_, static_cast<std::size_t>(grid[0]),
                                                   static_cast<std::size_t>(grid[1]), static_cast<std::size_t>(grid[2])});
-            if (mdapy::dft::xc::hybrid(opt.functional)) {
+            if (mdapy::dft::xc::hybrid(opt.functional) && !in.held_exchange.any()) {
                 out["exchange_energy"] = r.exchange_energy;
                 out["exchange_ace"] = r.exchange_ace;
                 out["exchange_builds"] = r.exchange_builds;
@@ -2031,7 +2066,7 @@ NB_MODULE(_dft, m) {
         nb::arg("spiral_flat") = false, nb::arg("spin_couplings").none() = nb::none(),
         nb::arg("total_magnetization").none() = nb::none(), nb::arg("followed").none() = nb::none(),
         nb::arg("follow") = true, nb::arg("core_tau").none() = nb::none(),
-        nb::arg("core_tau_slopes").none() = nb::none());
+        nb::arg("core_tau_slopes").none() = nb::none(), nb::arg("held_exchange").none() = nb::none());
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each
@@ -2145,14 +2180,13 @@ NB_MODULE(_dft, m) {
         // The bands of a spin and k-point that the last run kept, copied to the
         // processor: the Miller indices of their plane waves (n, 3) and their
         // coefficients (bands, n), of spinors (bands, 2, n), up then down (one
-        // set, spin 0), complex bands only.
+        // set, spin 0); the real bands of Gamma on both halves of the sphere.
         .def(
             "bands",
             [](const mdapy::dft::ScfState& s, int spin, std::size_t k) {
                 const bool spinors = s.spins == 4;
                 if (spin < 0 || spin >= (spinors ? 1 : s.spins) || k >= s.kpoints.size())
                     throw std::invalid_argument("no bands of this spin and k-point");
-                if (s.gamma) throw std::invalid_argument("the real bands of Gamma are not given");
                 const std::size_t row = static_cast<std::size_t>(spin) * s.kpoints.size() + k;
                 const auto& miller = s.millers[k];
                 const std::size_t n = miller.size(), nb = static_cast<std::size_t>(s.bands),
@@ -2160,10 +2194,27 @@ NB_MODULE(_dft, m) {
                 if (s.psi.size(row) != parts * n * nb)
                     throw std::invalid_argument("the bands of this k-point are another pool's");
                 int* rows = nullptr;
+                std::complex<double>* c = nullptr;
+                if (s.gamma) {  // c(-G) = conj(c(G)) after those kept, but of G = 0
+                    std::vector<std::complex<double>> kept(nb * n);
+                    s.psi.download(row, reinterpret_cast<Complex*>(kept.data()));
+                    std::vector<std::size_t> others;
+                    for (std::size_t g = 0; g < n; ++g)
+                        if (miller[g] != Int3{0, 0, 0}) others.push_back(g);
+                    const std::size_t whole = n + others.size();
+                    auto indices = new_array<int>({whole, 3}, rows);
+                    auto coefficients = new_array<std::complex<double>>({nb, whole}, c);
+                    for (std::size_t g = 0; g < whole; ++g) {
+                        const std::size_t from = g < n ? g : others[g - n];
+                        for (std::size_t d = 0; d < 3; ++d) rows[3 * g + d] = g < n ? miller[from][d] : -miller[from][d];
+                        for (std::size_t b = 0; b < nb; ++b)
+                            c[b * whole + g] = g < n ? kept[b * n + from] : std::conj(kept[b * n + from]);
+                    }
+                    return nb::make_tuple(indices, coefficients);
+                }
                 auto indices = new_array<int>({n, 3}, rows);
                 for (std::size_t g = 0; g < n; ++g)
                     for (std::size_t d = 0; d < 3; ++d) rows[3 * g + d] = miller[g][d];
-                std::complex<double>* c = nullptr;
                 if (spinors) {
                     auto coefficients = new_array<std::complex<double>>({nb, parts, n}, c);
                     s.psi.download(row, reinterpret_cast<Complex*>(c));

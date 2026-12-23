@@ -55,7 +55,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
     "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
-    "bands_on_host", "charge", "spiral_centred", "follow",
+    "bands_on_host", "charge", "spiral_centred", "follow", "keep_exchange",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -113,6 +113,19 @@ _FIRST_ORDER_OCCUPATION = 1e-4
 # leaves 2e-8 hartree/bohr^2 in the matrix
 _PHONON_BANDS = 1e-8
 _PHONON_TOLERANCE = 1e-8
+# the steps its mixing keeps (PhononOptions::history), and the bytes they may
+# take on the host for the perturbations solved together
+_PHONON_HISTORY = 30
+_PHONON_HISTORY_MEMORY = 8.0e9
+
+# eV: the Hartree energy of the change of the density to which a field is
+# converged before a response is taken at it. The error of the density enters
+# a response to first order and the energy to second. The matrix of two atoms
+# off their sites (ultrasoft, 7 eV/Å²), the mean of its rows taken away, was
+# wrong by 0.05 eV/Å² for iron and 0.24 for cobalt at 1e-6 eV, the default of
+# tolerance, by 0.04 for cobalt at 1e-8, and by 3e-5 at most at 1e-12. Of it
+# phonons() keeps 4e-4: it takes the block of an atom with itself from the others
+_RESPONSE_TOLERANCE = 1e-12
 
 # what a field of HSE06 that does not converge can do about it
 _HYBRID_HINT = (
@@ -314,8 +327,8 @@ class DFT(Calculator):
         as VASP's KSPACING. Default 0.25.
     smearing : str, optional
         ``"gaussian"`` (default), ``"fermi-dirac"``, ``"methfessel-paxton"``
-        (first order), ``"marzari-vanderbilt"``, or ``"fixed"`` for
-        insulators.
+        (first order; not with ``"hse"``), ``"marzari-vanderbilt"``, or
+        ``"fixed"`` for insulators.
     sigma : float64, optional
         The width of the smearing in eV. Default 0.1.
     electron_temperature : float64, optional
@@ -897,6 +910,12 @@ class DFT(Calculator):
         if kernels not in ("mdapy", "vendor"):
             raise InvalidParameter("kernels must be 'mdapy' or 'vendor'")
         self.kernels = kernels
+        if functional == "hse" and self.smearing == "methfessel-paxton":
+            raise InvalidParameter(
+                'functional="hse" does not take smearing="methfessel-paxton", whose '
+                "occupations fall below zero, which the exact exchange cannot take: "
+                "use 'gaussian', 'fermi-dirac', 'marzari-vanderbilt' or 'fixed'"
+            )
         if bands_on_host and functional == "hse":
             raise InvalidParameter("bands_on_host does not take the hybrid 'hse'")
         self.bands_on_host = bool(bands_on_host)
@@ -979,6 +998,7 @@ class DFT(Calculator):
         # what a pass at the density of the last computation needs (_fixed_density)
         self.__fixed: dict[str, Any] | None = None
         self.__kinetic = False  # the kinetic energy density of the next computation
+        self.__continued = None  # the field the next computation goes on from
         self.cutoff = 0.0
         self.elements = None
         self.last: dict[str, Any] = {}
@@ -1673,6 +1693,7 @@ class DFT(Calculator):
             options["dipole"] = (self.dipole_correction, start, width)
         if self.__kinetic:  # for the electronic structure
             options["kinetic"] = True
+            options["keep_exchange"] = True
         if self.spin_orbit:
             options["spin_orbit"] = True
         if self.spin_spiral is not None:
@@ -1705,6 +1726,13 @@ class DFT(Calculator):
                 )
             options["constraint"] = {"targets": targets, "radii": inner,
                                      "strength": self.constraint_strength / HARTREE}  # fmt: skip
+        if self.__continued is not None:  # for a response
+            options["density_tolerance"] = (
+                min(self.tolerance, _RESPONSE_TOLERANCE) / HARTREE
+            )
+            options["start_density"] = self.__continued["density"]
+            options["start_becsum"] = self.__continued["becsum"]
+            options["first_tolerance"] = _STARTED_TOLERANCE
         started = self.__start
         if started is not None:
             ground.check(started, self.start, elements, cell, system["positions"],
@@ -1731,6 +1759,9 @@ class DFT(Calculator):
             record.update(
                 self.__record(pseudos, species, kinds, mesh, ecutrho, mixing, radius, setup, options)
             )  # fmt: skip
+            if self.__continued is not None:  # tighter than tolerance
+                tight = options["density_tolerance"] * HARTREE
+                record["internal"]["density_tolerance"] = tight
             if writer.on:
                 writer.start(
                     number, _description(elements, species, mesh, setup), record
@@ -2046,6 +2077,8 @@ class DFT(Calculator):
             "excited": self.excitation is not None,
             "symmetric": int(r["operations"]) > 1,
             "dipole": options.get("dipole"),
+            # of HSE06 the bands whose exact exchange its bands feel
+            "held_exchange": r.get("held_exchange"),
         }
         if "mesh" in r:
             # symmetric spinors: the whole mesh, each k-point with the
@@ -2472,6 +2505,39 @@ class DFT(Calculator):
             self.__kinetic = False
         return dict(self.__fixed)
 
+    def _response_density(
+        self, system: System, ground: dict[str, Any]
+    ) -> dict[str, Any]:
+        """The self-consistent state of a system converged as a response
+        needs it, whatever ``tolerance`` is: the field goes on from its
+        density until the density changes by less than 1e-12 eV.
+
+        Parameters
+        ----------
+        system : System
+            That of ``ground``.
+        ground : dict
+            The state of ``_fixed_density``, which ``_check_response`` let pass.
+
+        Returns
+        -------
+        dict
+            As ``_fixed_density`` returns; ``ground`` itself if its field was
+            converged so.
+
+        Raises
+        ------
+        CalculationFailed
+            If the field does not converge.
+        """
+        if self.tolerance <= _RESPONSE_TOLERANCE:
+            return ground
+        self.__continued = ground
+        try:
+            return self._fixed_density(system)
+        finally:
+            self.__continued = None
+
     def _check_response(self, ground: dict[str, Any], response: str) -> None:
         """Refuses what a response does not take: the one place that knows.
         What a response leaves out of its pass it would leave out in silence.
@@ -2517,10 +2583,13 @@ class DFT(Calculator):
                 + (instead if response == "phonons" else "")
             )
 
-    def __check_bands(self, ground: dict[str, Any], what: str) -> None:
+    def __check_bands(
+        self, ground: dict[str, Any], what: str, bands: bool = False
+    ) -> None:
         """Refuses the settings whose part of the Hamiltonian a pass at the
-        density of the field leaves out: the exact exchange, for which it would
-        solve the bands of PBE, and the field that holds the moments.
+        density of the field leaves out: the field that holds the moments, and
+        but for the bands themselves the exact exchange, without which they
+        would be those of PBE.
 
         Parameters
         ----------
@@ -2528,19 +2597,24 @@ class DFT(Calculator):
             The state of ``_fixed_density``.
         what : str
             What the pass gives, for the message.
+        bands : bool, optional
+            Whether it gives the bands alone, which feel the exact exchange of
+            HSE06. Default False.
 
         Raises
         ------
         InvalidParameter
-            With HSE06 or constrained moments.
+            With constrained moments, or HSE06.
         """
         from mdapy.calculators._dft import scf
 
         functional = self.functional or scf.functional_of(ground["pseudos"])
-        if functional == "hse":
+        if functional == "hse" and not bands:
+            raise InvalidParameter(f'{what} does not take functional="hse" yet')
+        if functional == "hse" and ground.get("held_exchange") is None:
             raise InvalidParameter(
-                f'{what} does not take functional="hse" yet; the eigenvalues at the '
-                "k-points of the field are in the file that DFT.save(path) writes"
+                f'{what} does not take functional="hse" with more processes than '
+                "the field has k-points (of each spin), which then share the bands"
             )
         if self.constrain_moments:
             raise InvalidParameter(
@@ -2930,12 +3004,16 @@ class DFT(Calculator):
         volume = abs(np.linalg.det(ground["cell"]))
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
         each = 32.0 * waves * needed * len(weights)
-        batch = max(1, min(3 * moved, int(memory // each)))
+        # and on the host the history of the mixing of their potentials
+        kept = 32.0 * np.prod(ground["grid"]) * ground["spins"] * _PHONON_HISTORY
+        batch = min(int(memory // each), int(_PHONON_HISTORY_MEMORY // kept))
+        batch = max(1, min(3 * moved, batch))
         if batch >= 3 or operations is not None:
             batch = max(3, batch - batch % 3)
         if keep and operations is not None:
             batch = 3 * moved  # the operations take any atom to any other
-        phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch}
+        phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch,
+                  "history": _PHONON_HISTORY}  # fmt: skip
         phonon["keep"] = keep
         if atoms is not None:
             phonon["atoms"] = [int(a) for a in atoms]
@@ -3124,13 +3202,13 @@ class DFT(Calculator):
         ------
         InvalidParameter
             For k-points that are not (K, 3) or bands that are not positive, with
-            HSE06 or constrained moments.
+            constrained moments, or HSE06 whose bands several processes shared.
         CalculationFailed
             If a band does not converge, on every process.
         """
         from mdapy.calculators._dft import scf
 
-        self.__check_bands(ground, "the pass of the bands at the density")
+        self.__check_bands(ground, "the pass of the bands at the density", True)
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
             raise InvalidParameter("kpoints must be (K, 3)")
@@ -3178,7 +3256,7 @@ class DFT(Calculator):
                     first_held=count, state=state, dipole=ground["dipole"],
                     hubbard=ground.get("hubbard"), charge=ground["charge"],
                     total_magnetization=ground.get("total_magnetization"),
-                    **(extra or {}),
+                    held_exchange=ground.get("held_exchange"), **(extra or {}),
                 )  # fmt: skip
                 if int(r["unconverged"][0]) > 0:
                     failure = (

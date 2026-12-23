@@ -7,9 +7,14 @@
 one run for one input, another for another input, pseudopotential or program,
 and none kept without the folder or of a run that failed."""
 
+import sys
+
 import pytest
 
 from dft import espresso
+
+if sys.platform == "win32":
+    pytest.skip("the stand-in for pw.x is not a program there", allow_module_level=True)
 
 
 @pytest.fixture

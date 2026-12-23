@@ -111,6 +111,53 @@ def test_without_symmetry(silicon):
     np.testing.assert_allclose(whole.force_constants, found.force_constants, atol=2e-5)
 
 
+def test_the_field_is_converged_for_the_response():
+    """Silicon off its sites at a loose tolerance: the field goes on from its
+    density to 1e-12 eV, and the matrix at Gamma is that of a field of 1e-12
+    eV, which that of the loose one is not; phonons does so once and keeps
+    the field."""
+    system = crystal(5.43, [[0.0, 0.0, 0.0], [0.27, 0.24, 0.25]], ["Si", "Si"])
+    given = dict(kpoints=(2, 2, 2), smearing="fixed", symmetry=False,
+                 pseudopotentials={"Si": espresso.pseudo("Si_std.upf")})  # fmt: skip
+    counts, gamma = np.array([2, 2, 2]), np.zeros(3)
+    tight = DFT(8 * HARTREE, tolerance=1e-12, **given)
+    field = tight._fixed_density(system)
+    assert tight._response_density(system, field) is field  # tight enough
+    expected = tight._dynamical(field, counts, gamma)
+    dft = DFT(8 * HARTREE, tolerance=1e-2, **given)
+    loose = dft._fixed_density(system)
+    fresh = dft.last["calculation"]
+    apart = np.abs(dft._dynamical(loose, counts, gamma) - expected).max()
+    found = dft._dynamical(dft._response_density(system, loose), counts, gamma)
+    # each response is solved to 2e-6 eV/Å² (_PHONON_TOLERANCE), its field apart
+    np.testing.assert_allclose(found, expected, atol=1e-5)
+    assert apart > 1e-4
+    assert dft.last["calculation"] == fresh + 1
+    record = dft.last["parameters"]
+    assert record["arguments"]["tolerance"] == 1e-2
+    assert record["internal"]["density_tolerance"] == pytest.approx(1e-12)
+
+    structure = electronic_structure(system, dft)
+    before = dft.last["calculation"]
+    structure.phonons(1, symmetry=False)
+    assert dft.last["calculation"] == before + 1
+    assert abs(structure.fermi - field["fermi"]) < 1e-5
+    structure.phonons(1, symmetry=False)
+    assert dft.last["calculation"] == before + 1
+
+
+def test_no_field_for_a_response_that_is_refused():
+    """A field that no response takes is not converged further first."""
+    system = crystal(4.05, [[0.0, 0.0, 0.0]], ["Al"])
+    dft = DFT(8 * HARTREE, kpoints=(2, 2, 2), charge=0.1,
+              pseudopotentials={"Al": espresso.pseudo("Al_std.upf")})  # fmt: skip
+    structure = electronic_structure(system, dft)
+    count = dft.last["calculation"]
+    with pytest.raises(InvalidParameter, match="charge"):
+        structure.phonons(2)
+    assert dft.last["calculation"] == count
+
+
 def test_aluminium_against_displacements():
     """A metal: the occupations of its perturbed bands, and the supercell
     of the displacements with the same smearing."""

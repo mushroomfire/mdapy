@@ -315,7 +315,11 @@ def electronic(comm=None):
     dos = structure.dos(3, sigma=0.2)
     projected = structure.projected_dos(2, sigma=0.2)
     unfolded = structure.unfold(system, path, points=5)
+    # the bands of HSE06, in the exchange of those that all processes hold
+    hse = DFT(8 * 27.211386245988, kpoints=(2, 1, 1), smearing="fixed", functional="hse",
+              pseudopotentials=files, tolerance=1e-9, comm=comm)  # fmt: skip
     return {
+        "hybrid": electronic_structure(system, hse).energies(k, bands=6).tolist(),
         "dielectric": response.epsilon.tolist(),
         "born_charges": response.born_charges.tolist(),
         "density": float(np.abs(structure.density().values).sum()),
@@ -478,7 +482,7 @@ def test_the_electronic_structure(tmp_path):
     for key in one:
         # the states themselves, solved in other passes from other starts, to
         # the tolerance of the bands: their projections to 1e-7
-        loose = key in ("projected", "populations", "unfolded", "phonons")
+        loose = key in ("projected", "populations", "unfolded", "phonons", "hybrid")
         np.testing.assert_allclose(many[key], one[key], rtol=0, atol=1e-7 if loose else 1e-9, err_msg=key)  # fmt: skip
 
 

@@ -189,8 +189,9 @@ def test_partials_as_those_of_the_atoms(nickel, character, margin):
     except InvalidParameter:
         found = disregistry(atoms, perfect, -b)
     assert model.width == pytest.approx(found.width, rel=margin)
-    # half way, the slip of the stacking fault: a partial
-    middle = model.disregistry[np.argmin(np.abs(model.x))]
+    # half way, the slip of the stacking fault: a partial; between two rows of
+    # atoms, equally far from it, in the screw
+    middle = [np.interp(0.0, model.x, u) for u in model.disregistry.T]
     assert np.linalg.norm(middle) == pytest.approx(a / np.sqrt(6), rel=0.06)
 
 

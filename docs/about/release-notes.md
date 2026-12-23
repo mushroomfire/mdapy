@@ -22,6 +22,10 @@
   whole training from the same first parameters.
 - New: `Phonons.infrared_intensities(born_charges)`, the
   [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
+- New: the [bands of HSE06](../dft/functionals.md#hse06-bands) at any wave vector, with
+  the densities of states and projections: `electronic_structure` takes
+  `DFT(functional="hse")`, with norm-conserving, ultrasoft and PAW pseudopotentials, spin,
+  and spinors with norm-conserving ones.
 - `DFT(functional="r2scan")` takes [PAW datasets](../dft/functionals.md#the-r2scan-meta-gga),
   without spin or with collinear spins: energies, forces and stresses, DFT+U, the electronic
   structure. MDAPY makes the kinetic energy density of the core that the datasets do not hold.
@@ -49,6 +53,11 @@
 - Fixed: `DFT` stopped with a division by zero for a pseudopotential whose file holds zeros
   as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
   It now starts from its valence electrons in a Gaussian; `hirshfeld` refuses such a file.
+- Fixed: HSE06 of `DFT` on a mesh of k-points stopped with "an operation of the symmetry off
+  the grid of the bands" where an operation of the crystal does not keep the points of the FFT
+  grid: for atoms off their sites, as many displaced atoms of phonons, whose crystal has an
+  operation with a translation between the points, and in cells whose operations mix two vectors
+  with different numbers of points. Such operations are now left out of the exchange.
 - Fixed: phonons by perturbation theory and the dielectric response of a `DFT` with `hubbard`
   left out U in silence, as did the phonons and the electron-phonon coupling with
   `functional="hse"` the exact exchange, and the dielectric response with
@@ -62,12 +71,24 @@
   `zero_field_splitting`), were with `functional="hse"` those of PBE at the density of HSE06,
   in silence: silicon had a gap of 0.61 eV on a 2 × 2 × 2 mesh, that of its HSE06 field is
   1.81 eV. In 2.4.0a2; 2.4.0a1 stopped with an `IndexError`, 2.3.0 with a segmentation
-  fault. With `constrain_moments` the bands left out the field that holds the moments, up to
-  0.8 eV off in silicon held at 0.3 Bohr magneton an atom, in 2.3.0 and the previews of 2.4;
-  `mesh_error` and `magnetic_anisotropy` left it out too. All now raise `InvalidParameter`, as
-  from 2.3.1.
+  fault. They are now those of HSE06 (above); 2.3.1 refuses them, as `mesh_error` and
+  `magnetic_anisotropy` still do. With `constrain_moments` the bands left out the field that
+  holds the moments, up to 0.8 eV off in silicon held at 0.3 Bohr magneton an atom, in 2.3.0
+  and the previews of 2.4; `mesh_error` and `magnetic_anisotropy` left it out too. With
+  `constrain_moments` all now raise `InvalidParameter`, as from 2.3.1.
+- Fixed: HSE06 of `DFT` with `smearing="methfessel-paxton"` left the bands of negative
+  occupation out of the exact exchange but not out of the rest of the energy: aluminium came
+  out too low by some 6 meV per atom at a `sigma` of 0.54 eV and 1.3 meV at 0.27 eV (estimated
+  to first order). Since 2.3.0. The two now raise `InvalidParameter`; the other smearings,
+  whose occupations are never negative, were not affected.
 - Fixed: HSE06 of `DFT` stopped with "the exchange of the bands is not negative definite" when
   one spin held no electron, as in a hydrogen atom. That spin now has no exact exchange.
+- [Phonons by perturbation theory](../dft/dfpt.md), the [dielectric response](../dft/dielectric.md)
+  and the [electron-phonon coupling](../dft/electron-phonon.md) converge the density of the
+  self-consistent field to 1e-12 eV first, whatever the `tolerance` of the `DFT`: at its
+  default ε∞ of 3C-SiC was 3e-4 off, the frequencies of iron up to 3e-4 THz. The response of
+  magnetic cells of several atoms converges where it did not: its mixing keeps 30 steps in
+  place of 8, on the host.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes

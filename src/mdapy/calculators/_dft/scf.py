@@ -474,6 +474,36 @@ def _in_plane(magmoms: np.ndarray, density: np.ndarray) -> bool:
     return not np.any(magmoms[:, 2]) and not np.any(density[3])
 
 
+def _density_cutoff(pseudos, cutoff: float) -> float:
+    """The cutoff of the density by default, that of the bands cutoff."""
+    return (8.0 if any(pp.ultrasoft for pp in pseudos) else 4.0) * cutoff
+
+
+def _grids(
+    cell, cutoff, density_cutoff, ops, grid=None, smooth_grid=None, products=None
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """The FFT grids of the density and of the bands, those given or the
+    smallest that hold their spheres and fit the fractional translations of
+    the operations ops, as Quantum ESPRESSO's. Of a spiral, whose products of
+    bands reach products, the one grid holds the sphere of the density and
+    those products without aliasing into it: its reach plus theirs."""
+    factors = (1, 1, 1) if ops is None else symmetries.fft_factors(ops)
+
+    def fit(reach):
+        return tuple(loader.module().fft_grid(cell, reach, factors))
+
+    if grid is None:
+        reach = density_cutoff
+        if products is not None:
+            wide = 0.125 * (math.sqrt(2.0 * density_cutoff) + products) ** 2
+            reach = max(density_cutoff, wide)
+        grid = fit(reach)
+    if smooth_grid is None:
+        one = products is not None or density_cutoff <= 4.0 * cutoff
+        smooth_grid = grid if one else fit(4.0 * cutoff)
+    return tuple(grid), tuple(smooth_grid)
+
+
 def run(
     cell,
     positions,
@@ -551,6 +581,8 @@ def run(
     excitation=None,
     followed=None,
     follow: bool = True,
+    keep_exchange: bool = False,
+    held_exchange=None,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -802,7 +834,15 @@ def run(
     bands of state takes followed, the orbitals (spin, band in the ground
     state, occupation, band of the state), whose bands it follows by their
     overlap, or by their index without follow, and gives followed_bands and
-    followed_overlaps."""
+    followed_overlaps. keep_exchange, of a converged field of "hse", keeps the
+    occupied bands of its mesh in the result as held_exchange (_held_exchange;
+    None where several processes share the bands of a k-point). Given to a run
+    of one step at the density of that field, held_exchange is the exact
+    exchange of those bands, a fixed operator, in which the run finds its
+    bands at any kpoints: every eigenvalue of the first first_held bands to
+    4e-8 hartree in the rounds of the operator compressed on the bands
+    (held_rounds, the most a k-point took); the energy and the forces of such
+    a run leave the exact exchange out."""
     if excitation is not None:
         arguments = dict(locals())
         return excited.field(run, arguments)
@@ -811,7 +851,10 @@ def run(
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
         soft = any(pp.ultrasoft for pp in pseudos)
+        # negative occupations: the matrix of the exchange that is compressed
+        # would lose its sign where a spin holds no other band
         refused = {"adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+                   "smearing 'methfessel-paxton'": smearing == "methfessel-paxton",
                    "ultrasoft or PAW pseudopotentials with spinors, spin_orbit, hubbard or real bands":
                        soft and (np.ndim(magmoms) == 2 or spin_orbit or hubbard is not None or bool(gamma)),
                    "spin_spiral": spin_spiral is not None and bool(np.any(spin_spiral))}  # fmt: skip
@@ -823,7 +866,7 @@ def run(
                 + ", ".join(k for k, v in refused.items() if v)
                 + " yet"
             )
-        if exchange_occupations is None:
+        if exchange_occupations is None and held_exchange is None:
             return _hybrid(arguments)
     spiral = None
     if spin_spiral is not None:
@@ -851,7 +894,7 @@ def run(
         products = math.sqrt(8.0 * cutoff) + wave
     if density_cutoff is None:
         # ultrasoft augmentation charges need more of the density
-        density_cutoff = (8.0 if any(pp.ultrasoft for pp in pseudos) else 4.0) * cutoff
+        density_cutoff = _density_cutoff(pseudos, cutoff)
         if products is not None:
             density_cutoff = max(density_cutoff, 0.5 * products**2)
     volume = abs(np.linalg.det(cell))
@@ -1004,27 +1047,11 @@ def run(
         ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
             ops = None
-    # the grids fit the fractional translations of the operations, as QE's
-    factors = (1, 1, 1) if ops is None else symmetries.fft_factors(ops)
-    # of a spiral the grid holds the sphere of the density and the products of
-    # the bands without aliasing into it: its reach plus theirs
-    reach = (
-        density_cutoff
-        if products is None
-        else max(
-            density_cutoff, 0.125 * (math.sqrt(2.0 * density_cutoff) + products) ** 2
-        )
+    grid, smooth_grid = _grids(
+        cell, cutoff, density_cutoff, ops, grid, smooth_grid, products
     )
-    grid = tuple(_dft.fft_grid(cell, reach, factors)) if grid is None else tuple(grid)
-    if smooth_grid is None and spiral is not None:
-        smooth_grid = grid
-    if smooth_grid is None:
-        smooth_grid = (
-            grid
-            if density_cutoff <= 4.0 * cutoff
-            else tuple(_dft.fft_grid(cell, 4.0 * cutoff, factors))
-        )
-    smooth_grid = tuple(smooth_grid)
+    if exchange_mesh is not None and ops is not None:
+        ops = symmetries.on_grid(ops, smooth_grid)  # those of _exchange_mesh
     # the G of the sphere of the density in the order of the GPU's
     chooser = (
         cell if basis_cell is None else np.ascontiguousarray(basis_cell, dtype=float)
@@ -1209,6 +1236,10 @@ def run(
             # the pairs of bands at k - k' + G, k - k' within the reciprocal vectors
             b = 2 * math.pi * np.linalg.inv(cell)
             reach = float(np.linalg.norm(b, axis=0).sum())
+            if held_exchange is not None:  # and with those held
+                held = held_exchange["mesh"] or held_exchange
+                apart = kpoints[:, None] - np.asarray(held["kpoints"])[None]
+                reach = float(np.linalg.norm(apart @ b.T, axis=-1).max())
         augmented = [
             augmentation.terms(pp, math.sqrt(2 * density_cutoff) + 1 + reach, volume)
             if pp.ultrasoft
@@ -1282,7 +1313,7 @@ def run(
             None if core_q is None else np.ascontiguousarray(core_q),
             float(phonon.get("tolerance", 1e-10)), int(phonon.get("batch", 0)),
             float(phonon.get("solver", 0.001)), float(phonon.get("mixing", 0.7)),
-            int(phonon.get("history", 8)),
+            int(phonon.get("history", 30)),
             [int(a) for a in phonon.get("atoms", ())],
             None if phonon.get("operations") is None else phonon_operations(
                 max(density_cutoff, 4.0 * cutoff), grid, positions, kinds, wave,
@@ -1362,6 +1393,13 @@ def run(
         follow=bool(follow),
         core_tau=core_tau_f,
         core_tau_slopes=core_tau_s,
+        held_exchange=None if held_exchange is None else {
+            "kpoints": held_exchange["kpoints"], "weights": held_exchange["weights"],
+            "mesh": held_exchange["mesh"],
+            "occupations": [f for each in held_exchange["occupations"] for f in each],
+            "bands": [(m, c.reshape(len(c), c.size // max(len(c), 1)))
+                      for each in held_exchange["bands"] for m, c in each],
+        },
         )  # fmt: skip
     finally:
         for c in split:
@@ -1544,7 +1582,8 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
     its index among them), the operation x -> R x + t and the sign s with q =
     s R^T k + G0 (rotation (K, 9), translation (K, 3), sign (K,), shift G0
     (K, 3)), and owner_index, the index in full of the first of its star;
-    None without symmetry, and of spinors (noncollinear spin or spin-orbit
+    of the operations that keep the grid of the bands. None without symmetry,
+    and of spinors (noncollinear spin or spin-orbit
     coupling), whose images are not those of bands of one component."""
     magmoms = arguments["magmoms"]
     spinors = arguments["spin_orbit"] or (magmoms is not None and np.ndim(magmoms) == 2)
@@ -1560,6 +1599,15 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
         np.asarray(arguments["kinds"]),
         None if magmoms is None else np.asarray(magmoms, dtype=float),
     )
+    cutoff, density_cutoff = arguments["cutoff"], arguments["density_cutoff"]
+    if density_cutoff is None:
+        density_cutoff = _density_cutoff(arguments["pseudos"], cutoff)
+    # the grid of the bands, that of run
+    _, smooth_grid = _grids(
+        np.ascontiguousarray(arguments["cell"], dtype=float), cutoff, density_cutoff,
+        ops, arguments["grid"], arguments["smooth_grid"],
+    )  # fmt: skip
+    ops = symmetries.on_grid(ops, smooth_grid)
     if len(ops) == 1:
         return None
     owner, operation, signs = symmetries.star_operations(full, ops.rotations, True)
@@ -1579,6 +1627,47 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
         "shift": np.ascontiguousarray(shift),
         "owner_index": owner,
     }
+
+
+def _held_exchange(arguments: dict, r: dict) -> dict | None:
+    """The occupied bands of the converged field r of a hybrid, whose exact
+    exchange acts on the bands of other k-points (held_exchange of run), on
+    the processor and on every process: kpoints (K, 3) and weights (K,) of the
+    field, mesh the whole mesh of its irreducible k-points (_exchange_mesh,
+    None without), spinors, and of each spin the lists over the k-points of
+    occupations (B,), of one state each, and of bands, the Miller indices (n,
+    3) and the coefficients (B, n), of spinors (B, 2, n). None where the
+    processes share the plane waves of the bands (band groups)."""
+    state, comm = arguments["state"], arguments["comm"]
+    kpoints = np.ascontiguousarray(r["kpoints"], dtype=float)
+    occupations = np.asarray(r["occupations"], dtype=float)
+    occupations = occupations.reshape(-1, len(kpoints), occupations.shape[-1])
+    held = {
+        "kpoints": kpoints,
+        "weights": np.ascontiguousarray(r["weights"], dtype=float),
+        "mesh": arguments["exchange_mesh"],
+        "spinors": int(r["spins"]) == 4,
+        "occupations": [],
+        "bands": [],
+    }
+    for s, of_spin in enumerate(occupations):
+        held["occupations"].append([])
+        held["bands"].append([])
+        for k, f in enumerate(of_spin):
+            count = int(np.flatnonzero(f > 0.0)[-1]) + 1 if (f > 0.0).any() else 0
+            try:
+                miller, c = state.bands(s, k)
+                pair = (np.ascontiguousarray(miller, np.int32), c[:count].copy())
+            except ValueError:  # those of another process
+                pair = None
+            if comm is not None and comm.Get_size() > 1:
+                owners = comm.allgather(pair is not None)
+                if not any(owners):
+                    return None
+                pair = comm.bcast(pair, root=owners.index(True))
+            held["occupations"][s].append(f[:count].copy())
+            held["bands"][s].append(pair)
+    return held
 
 
 def _hybrid(arguments: dict) -> dict:
@@ -1620,6 +1709,8 @@ def _hybrid(arguments: dict) -> dict:
         r["hybrid_steps"] = r["exchange_builds"]
         r["restarted"] = restarted
         r["converged"] = bool(r["converged"]) and abs(change) < tolerance
+        if arguments["keep_exchange"] and r["converged"]:
+            r["held_exchange"] = _held_exchange(arguments, r)
         return r
 
     each = dict(

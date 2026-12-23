@@ -8,11 +8,13 @@ energies, what the kept values gather, the transitions of the kernel against
 the enumerated matrix where the reach of a pair depends on its elements, and
 the potentials that are refused."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
 from mdapy.build import build_crystal, random_alloy
-from mdapy.calculators import NEP, LennardJones, Overlay
+from mdapy.calculators import NEP, LennardJones, Overlay, _gpu
 from mdapy.core.threads import num_threads
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.neighbor import NeighborList
@@ -243,7 +245,35 @@ def test_in_molecular_dynamics(potentials, tmp_path):
 # -- what is refused -----------------------------------------------------------
 
 
-def test_what_is_refused(potentials, tmp_path, monkeypatch):
+def test_the_model_given_to_the_gpu(tmp_path, monkeypatch):
+    """A NEP on the GPU gives its swaps there the model and the atoms."""
+    made = []
+
+    class Chain:
+        near = 0
+
+        def __init__(self, *given):
+            made.append(given)
+
+        def place(self, *given):
+            made.append(given)
+
+    module = SimpleNamespace(make_nep=lambda *given: given, SwapChain=Chain)
+    monkeypatch.setattr(_gpu, "cuda", lambda: module)
+    potential = NEP(write_nep(tmp_path / "nep.txt"), device="cuda")
+    system = alloy((3, 3, 3))
+    mask = system["positions"][:, 0] < 5.0
+    neighbors = NeighborList.build(system, potential.cutoff)
+    chain = _Swaps(potential, system, None, mask, 3).chain(system, neighbors)
+    assert isinstance(chain, Chain)
+    model, atoms = made
+    assert model[0][0] == 2 and model[-3:] == ([(1, 0)], 3, 0.0)
+    np.testing.assert_array_equal(atoms[0], potential._species(system))
+    np.testing.assert_array_equal(atoms[4], neighbors.j)
+    np.testing.assert_array_equal(atoms[-1], mask)
+
+
+def test_what_is_refused(potentials, tmp_path):
     system = alloy((3, 3, 3))
     potential = potentials["plain"]
     options = {"temperature": 300.0, "swaps": 10}
@@ -264,9 +294,6 @@ def test_what_is_refused(potentials, tmp_path, monkeypatch):
         path.write_text(text.replace("nep4 ", kind + " ", 1))
         with pytest.raises(FileFormatError, match="unsupported model"):
             NEP(path)
-    monkeypatch.setattr(potential, "device", "cuda")
-    with pytest.raises(InvalidParameter, match="NEP run on the processor"):
-        swap_monte_carlo(system, potential, **options)
 
 
 def test_the_kernel_checks_the_species(potentials, monkeypatch):

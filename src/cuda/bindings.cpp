@@ -118,6 +118,40 @@ mdapy::calculators::EamPotential eam_of(Table embedding, Table density, Table pa
         dr, cutoff, rho_max);
 }
 
+// The model of a NEP, as mdapy._core.make_nep takes it.
+mdapy::calculators::NepModel nep_of(const std::vector<int>& sizes, Flat rc_radial, Flat rc_angular,
+                                    Flat w0, Flat b0, Flat w1, double b1, Flat c_radial,
+                                    Flat c_angular, Flat q_scaler, Flat zbl) {
+    if (sizes.size() != 9) {
+        throw std::invalid_argument("a NEP needs 9 sizes");
+    }
+    const auto flat = [](Flat values) {
+        return std::vector<double>(values.data(), values.data() + values.shape(0));
+    };
+    mdapy::calculators::NepModel model;
+    model.types = sizes[0];
+    model.n_radial = sizes[1];
+    model.n_angular = sizes[2];
+    model.k_radial = sizes[3];
+    model.k_angular = sizes[4];
+    model.l_max = sizes[5];
+    model.four_body = sizes[6] != 0;
+    model.five_body = sizes[7] != 0;
+    model.neurons = sizes[8];
+    model.rc_radial = flat(rc_radial);
+    model.rc_angular = flat(rc_angular);
+    model.w0 = flat(w0);
+    model.b0 = flat(b0);
+    model.w1 = flat(w1);
+    model.b1 = b1;
+    model.c_radial = flat(c_radial);
+    model.c_angular = flat(c_angular);
+    model.q_scaler = flat(q_scaler);
+    model.zbl = flat(zbl);
+    model.prepare();
+    return model;
+}
+
 }  // namespace
 
 #ifndef MDAPY_GPU_MODULE
@@ -871,6 +905,20 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             nb::arg("embedding"), nb::arg("density"), nb::arg("pair"), nb::arg("drho"),
             nb::arg("dr"), nb::arg("cutoff"), nb::arg("rho_max"), nb::arg("pairs"),
             nb::arg("seed"), nb::arg("max_distance"))
+        .def(
+            "__init__",
+            [](SwapChain* self, const std::vector<int>& sizes, Flat rc_radial, Flat rc_angular,
+               Flat w0, Flat b0, Flat w1, double b1, Flat c_radial, Flat c_angular, Flat q_scaler,
+               Flat zbl, const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+               double max_distance) {
+                new (self) SwapChain(nep_of(sizes, rc_radial, rc_angular, w0, b0, w1, b1, c_radial,
+                                            c_angular, q_scaler, zbl),
+                                     pairs, seed, max_distance);
+            },
+            nb::arg("sizes"), nb::arg("rc_radial"), nb::arg("rc_angular"), nb::arg("w0"),
+            nb::arg("b0"), nb::arg("w1"), nb::arg("b1"), nb::arg("c_radial"),
+            nb::arg("c_angular"), nb::arg("q_scaler"), nb::arg("zbl"), nb::arg("pairs"),
+            nb::arg("seed"), nb::arg("max_distance"))
         .def_prop_ro("near", &SwapChain::near)
         .def(
             "place",
@@ -1011,33 +1059,8 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         [](const std::vector<int>& sizes, Flat rc_radial, Flat rc_angular, Flat w0, Flat b0,
            Flat w1, double b1, Flat c_radial, Flat c_angular, Flat q_scaler, Flat zbl,
            const std::string& precision) {
-            if (sizes.size() != 9) {
-                throw std::invalid_argument("make_nep needs 9 sizes");
-            }
-            const auto flat = [](Flat values) {
-                return std::vector<double>(values.data(), values.data() + values.shape(0));
-            };
-            mdapy::calculators::NepModel model;
-            model.types = sizes[0];
-            model.n_radial = sizes[1];
-            model.n_angular = sizes[2];
-            model.k_radial = sizes[3];
-            model.k_angular = sizes[4];
-            model.l_max = sizes[5];
-            model.four_body = sizes[6] != 0;
-            model.five_body = sizes[7] != 0;
-            model.neurons = sizes[8];
-            model.rc_radial = flat(rc_radial);
-            model.rc_angular = flat(rc_angular);
-            model.w0 = flat(w0);
-            model.b0 = flat(b0);
-            model.w1 = flat(w1);
-            model.b1 = b1;
-            model.c_radial = flat(c_radial);
-            model.c_angular = flat(c_angular);
-            model.q_scaler = flat(q_scaler);
-            model.zbl = flat(zbl);
-            model.prepare();
+            const auto model = nep_of(sizes, rc_radial, rc_angular, w0, b0, w1, b1, c_radial,
+                                      c_angular, q_scaler, zbl);
             return mdapy::cuda::make_nep(model, precision_of(precision));
         },
         nb::arg("sizes"), nb::arg("rc_radial"), nb::arg("rc_angular"), nb::arg("w0"),

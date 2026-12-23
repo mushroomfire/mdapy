@@ -3,8 +3,8 @@
 ## Unreleased
 
 - `swap_monte_carlo` and `SwapAtoms` take a [NEP](../simulation/swap-monte-carlo.md#with-a-nep-potential)
-  too, on the processor. Only the atoms around a swap are computed again. Checked against
-  whole energies and the exact probabilities of small systems.
+  too, on the processor and on the GPU. Only the atoms around a swap are computed again.
+  Checked against whole energies and the exact probabilities of small systems.
 - `swap_monte_carlo` and `SwapAtoms` swap only [neighbors](../simulation/swap-monte-carlo.md#swaps-of-neighbors)
   with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
   local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against

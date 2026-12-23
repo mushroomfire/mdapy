@@ -89,7 +89,44 @@ def radial_pairs(pp) -> list[tuple[int, int]]:
     return [(p, q) for q in range(n) for p in range(q + 1)]
 
 
-def onecenter(pp, gga: bool) -> dict:
+def slope(f: np.ndarray, r: np.ndarray) -> np.ndarray:
+    """df/dr of the rows of f on a logarithmic mesh, by differences of fourth
+    order in log r, of second at its ends."""
+    step = math.log(r[1] / r[0])
+    out = np.gradient(f, step, axis=-1)
+    out[..., 2:-2] = (
+        f[..., :-4] - 8 * f[..., 1:-3] + 8 * f[..., 3:-1] - f[..., 4:]
+    ) / (12 * step)
+    return out / r
+
+
+def kinetic_pairs(pp, waves: np.ndarray) -> np.ndarray:
+    """(Q, lmax_rho + 1, M) float64 r^2 times the kinetic energy densities of
+    the radial pairs of the partial waves r phi (P, M) of a PAW species, by the
+    L of their product: 1/2 grad(phi_a) . grad(phi_b) = sum_LM G(LM, a, b)
+    Y_LM t^L(r),
+
+      t^L = 1/2 {R_p' R_q' + [l_p (l_p + 1) + l_q (l_q + 1) - L (L + 1)] / 2
+            R_p R_q / r^2}, R = phi radial,
+
+    from grad f . grad g = (lap(f g) - f lap g - g lap f) / 2 on the sphere.
+    The waves end at the augmentation points, the slopes there are one-sided."""
+    r, n = np.asarray(pp.r), pp.paw.augmentation_points
+    shape = np.asarray(waves)[:, :n] / r[:n]
+    slopes = slope(shape, r[:n])
+    ells = [b.angular for b in pp.projectors]
+    pairs = radial_pairs(pp)
+    out = np.zeros((len(pairs), pp.paw.lmax_rho + 1, len(r)))
+    for i, (p, q) in enumerate(pairs):
+        for big in range(pp.paw.lmax_rho + 1):
+            turn = ells[p] * (ells[p] + 1) + ells[q] * (ells[q] + 1) - big * (big + 1)
+            out[i, big, :n] = 0.5 * (
+                r[:n] ** 2 * slopes[p] * slopes[q] + 0.5 * turn * shape[p] * shape[q]
+            )
+    return out
+
+
+def onecenter(pp, gga: bool, core_kinetic=None) -> dict:
     """The one-center data of a PAW species for the GPU:
     - the radial mesh r, rab, dx, its points mesh, kkbeta and the weights of
       Simpson's rule over the mesh (whole) and up to kkbeta (inner);
@@ -101,7 +138,11 @@ def onecenter(pp, gga: bool) -> dict:
       direction;
     - coef (P, l2) the Gaunt coefficients G(LM, a, b) of the pairs a <= b of
       projector functions, pair (P,) their radial pair;
-    - the AE and PS core charges."""
+    - the AE and PS core charges;
+    - of a meta-GGA, given the kinetic energy densities core_kinetic of the
+      core and of its smooth counterpart (core_kinetic.core_kinetic), those as
+      ae_core_tau and ps_core_tau (M,), and ae_tau and ps_tau (Q, lmax_rho +
+      1, M), kinetic_pairs of the AE and PS partial waves."""
     data = pp.paw
     if data is None:
         raise ValueError(f"{pp.element}: not a PAW dataset")
@@ -143,6 +184,10 @@ def onecenter(pp, gga: bool) -> dict:
     )  # fmt: skip
     if small is not None:
         out["small"] = np.ascontiguousarray(small)
+    if core_kinetic is not None:
+        out["ae_core_tau"], out["ps_core_tau"] = core_kinetic
+        out["ae_tau"] = kinetic_pairs(pp, data.ae_waves)
+        out["ps_tau"] = kinetic_pairs(pp, data.ps_waves)
     return out
 
 

@@ -28,6 +28,7 @@ import math
 import numpy as np
 
 from mdapy.calculators._dft import paw, radial
+from mdapy.calculators._dft.paw import slope
 from mdapy.errors import CalculationFailed
 
 LIGHT = 137.035999177  # the speed of light, CODATA 2022
@@ -133,17 +134,6 @@ def contact_weights(r: np.ndarray, rab: np.ndarray, z: float, relativistic: bool
         * np.exp(-power * x) * (1 + 2 * z * (r[0] - inner))
     ).sum()  # fmt: skip
     return out
-
-
-def slope(f: np.ndarray, r: np.ndarray) -> np.ndarray:
-    """df/dr of the rows of f on a logarithmic mesh, by differences of fourth
-    order in log r, of second at its ends."""
-    step = math.log(r[1] / r[0])
-    out = np.gradient(f, step, axis=-1)
-    out[..., 2:-2] = (
-        f[..., :-4] - 8 * f[..., 1:-3] + 8 * f[..., 3:-1] - f[..., 4:]
-    ) / (12 * step)
-    return out / r
 
 
 def elements(r: np.ndarray, z: float, reach: float, power: float) -> tuple:

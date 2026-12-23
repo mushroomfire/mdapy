@@ -151,7 +151,7 @@ The keys of `last`:
 | `single_steps` | int32 | | with `precision="mixed"`, the steps in single precision |
 | `basis_derivative` | float64 | eV per atom | with `basis_correction`, dE/dln(`encut`) ([the Pulay stress](convergence.md#the-pulay-stress)) |
 | `basis_correction` | (3, 3) float64 | eV | with `basis_correction`, the virial added |
-| `hybrid_steps` | int32 | | with `functional="hse"`, the fields of the outer loop ([the HSE06 hybrid](functionals.md#the-hse06-hybrid)) |
+| `hybrid_steps` | int32 | | with `functional="hse"`, the exact exchanges made ([the HSE06 hybrid](functionals.md#the-hse06-hybrid)) |
 | `exchange_energy` | float64 | eV | with `functional="hse"`, the share of the exact exchange |
 | **With spin** | | | |
 | `magnetization`, `absolute_magnetization` | float64; noncollinear, `magnetization` (3,) float64 | Bohr magneton | of the whole cell |

@@ -40,6 +40,21 @@ void steinhardt(const neighbor::ListView& list, std::int64_t n, const double* we
 void solid_bonds(const neighbor::ListView& list, std::int64_t n, const double* weights, int l,
                  double threshold, std::int32_t* bonds, const Control& control = {});
 
+// The correlation of the harmonics of pairs of atoms by their distance: over
+// the ordered pairs (i, j) closer than r_max, periodic images included, in
+// bins of equal width, the products of the harmonics of i and j summed over
+// m (sums: degrees x bins) and the number of pairs (counts: bins). squares
+// (degrees): the products of the harmonics of each atom with themselves, over
+// all atoms. The harmonics of an atom are those of its pairs in list, as in
+// steinhardt without averaging; the pairs of the correlation are found on a
+// cell grid and not stored (positions: n x 3; matrix: rows a, b, c; origin:
+// 3; pbc: 3).
+void bond_correlation(const neighbor::ListView& list, std::int64_t n, const double* weights,
+                      const std::vector<int>& degrees, const double* positions,
+                      const double* matrix, const double* origin, const bool* pbc, double r_max,
+                      int bins, double* sums, std::int64_t* counts, double* squares,
+                      const Control& control = {});
+
 // steinhardt without averaging, with the k nearest neighbors of every atom
 // found by a k-d tree as it goes, without a list (positions: n x 3; matrix:
 // rows a, b, c; origin: 3; pbc: 3). Throws as a search of the k nearest

@@ -72,6 +72,12 @@
 
 ::: mdapy.analysis.SteinhardtResult
 
+## Bond-orientational correlation
+
+::: mdapy.analysis.BondOrientationalCorrelation
+
+::: mdapy.analysis.BondOrientationalCorrelationResult
+
 ## Warren-Cowley parameters
 
 ::: mdapy.analysis.WarrenCowley

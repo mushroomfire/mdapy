@@ -6,6 +6,17 @@
   with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
   local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against
   the exact probabilities of small systems, swaps over any distance and a random walk.
+- New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
+  crystal that the usual tests miss, found by its Voronoi neighborhoods.
+- New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)
+  of two atoms with their distance, G<sub>l</sub>(r), for the degrees and neighbors of
+  `SteinhardtParameters` (`BondOrientationalCorrelationResult`): how far crystalline order
+  reaches. A million atoms take seconds. Checked against the angles between the bonds, by the
+  addition theorem of the harmonics, and freud.
+- New: `AtomicVibrations`, the [vibration of each atom](../analysis/atomic-vibrations.md) about
+  its mean position over a run (`AtomicVibrationsResult`): Debye–Waller factors, and which
+  atoms of a glass are held loosely. Checked against the phonons in the classical limit, by the modes of
+  the Hessian and by molecular dynamics.
 - New: `VoronoiConnections`, the [connections between the clusters](../analysis/voronoi-connections.md)
   around atoms of a Voronoi index, such as the icosahedra of a metallic glass: by a vertex, an
   edge or a face that they share, or interpenetrating, and the networks they make
@@ -65,6 +76,17 @@
   `DisregistryResult`; `plot.differential_displacement` and `plot.disregistry` draw them.
   `dislocation_cylinder` and `dislocation_quadrupole` take `displaced=False`, which gives
   the perfect crystal of the same atoms.
+- HSE06 makes the exact exchange fewer times and faster, with the same results to the
+  tolerance of the field: the density now converges in the field of one exchange before the
+  next is made from its bands, in the place of a new one at each step; at Γ with
+  norm-conserving pseudopotentials each pair of bands is made once instead of twice, and in
+  single precision for all exchanges but the last of the field and that of the energy and
+  the stress (in double precision throughout with a `tolerance` below 3e-8 eV). A field
+  that does not converge raises `CalculationFailed` with its last energies, in the place
+  of a second scheme that could end above the ground state, and `last["hybrid_steps"]` now
+  counts the exact exchanges made, no longer the fields of the outer loop. With
+  `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
+  goes on from the bands and the exchange of the last, without a field of PBE.
 - [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
   [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
   tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and

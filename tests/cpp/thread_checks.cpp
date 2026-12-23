@@ -951,6 +951,7 @@ void structure_identification() {
     std::vector<double> first_temperature, first_searched, first_searched_temperature;
     std::vector<std::int8_t> first_types, first_water, first_aja;
     std::vector<std::int32_t> first_solid;
+    std::vector<double> first_turned;
     std::vector<double> first_csp, first_q, first_entropy, first_factor, first_modes;
     std::vector<double> first_cnp;
     std::vector<double> first_volumes, first_areas, first_vertices;
@@ -1046,6 +1047,16 @@ void structure_identification() {
                                             found_q.data());
         check(found_q == listed_q,
               "Steinhardt parameters find the nearest neighbors as the list has them");
+        std::vector<double> turned(degrees.size() * 20), squares(degrees.size());
+        std::vector<std::int64_t> apart(20);
+        mdapy::analysis::bond_correlation(nearest(12), n, nullptr, degrees, positions.data(),
+                                          matrix, origin, pbc, 8.0, 20, turned.data(),
+                                          apart.data(), squares.data());
+        if (threads == kThreads[0]) {
+            first_turned = turned;
+        }
+        check(turned == first_turned,
+              "the correlation of bond orientations is the same for any thread count");
         std::vector<std::int32_t> solid(static_cast<std::size_t>(n));
         mdapy::analysis::solid_bonds(nearest(12), n, nullptr, 6, 0.7, solid.data());
         if (threads == kThreads[0]) {

@@ -10,7 +10,9 @@ and absolute magnetization, the Fermi level and the occupied eigenvalues.
 Without moments the spins give the paramagnetic result. The first moments
 held while the total density settles: for the first steps alone, never from
 a density given, with zero moments or with adaptive damping, and the same
-ground state with and without."""
+ground state with and without. A molecule in a vacuum has the energy without
+spin when its spins are equal, and the field of an atom whose other spin holds
+no electron converges."""
 
 import numpy as np
 import pytest
@@ -106,6 +108,44 @@ def test_no_moments_is_paramagnetic():
     assert abs(two["magnetization"]) < 1e-12 and two["absolute_magnetization"] < 1e-12
     np.testing.assert_allclose(two["eigenvalues"][0], one["eigenvalues"], atol=1e-7)
     np.testing.assert_allclose(two["density"].sum(axis=0), one["density"], atol=1e-8)
+
+
+@pytest.mark.parametrize("functional", ["lda_pw", "pbe_pw"])
+def test_a_molecule_of_equal_spins(functional):
+    """Water in a box: two equal spins have the energy, the forces and the
+    levels of the field without spin, in the vacuum too, where the density is
+    small and rings about zero."""
+    names = ["O_std.upf", "H_std.upf"]
+    pps = [read_upf(espresso.pseudo(name)) for name in names]
+    cell = np.diag([6.0, 6.2, 6.4]) / BOHR
+    places = np.array([[3.0, 3.0, 3.0], [3.76, 3.0, 3.59], [2.24, 3.0, 3.59]])
+    settings = dict(kgrid=(1, 1, 1), functional=functional, symmetry=False, stress=False,
+                    smearing="gaussian", sigma=0.002, bands=8,
+                    density_tolerance=1e-12, energy_tolerance=1e-10)  # fmt: skip
+    one, two = (
+        scf.run(cell, places / BOHR @ np.linalg.inv(cell), [0, 1, 1], pps, 20.0, **settings, **spin)
+        for spin in ({}, {"magmoms": [0.0] * 3})
+    )  # fmt: skip
+    assert one["converged"] and two["converged"] and two["spins"] == 2
+    assert two["energy"] == pytest.approx(one["energy"], abs=1e-7)
+    np.testing.assert_allclose(two["forces"], one["forces"], atol=1e-5)
+    np.testing.assert_allclose(two["eigenvalues"][0], one["eigenvalues"], atol=1e-5)
+
+
+@pytest.mark.parametrize("ratio", [4, 12])
+def test_an_atom_with_an_empty_spin_converges(ratio):
+    """Hydrogen: the potential of the spin without electrons goes smoothly to
+    that of no density, so the field settles as that of any atom."""
+    pp = read_upf(espresso.pseudo("H_std.upf"))
+    cell = np.diag([12.0, 12.4, 9.0])
+    r = scf.run(
+        cell, np.array([[3.4, 3.6, 4.4]]) @ np.linalg.inv(cell), [0], [pp], 20.0,
+        density_cutoff=ratio * 20.0, kgrid=(1, 1, 1), functional="lda_pw", symmetry=False, stress=False,
+        smearing="gaussian", sigma=0.002, bands=4, magmoms=[1.0], max_iterations=40,
+        energy_tolerance=1e-12, density_tolerance=1e-14,
+    )  # fmt: skip
+    assert r["converged"]
+    assert r["magnetization"] == pytest.approx(1.0, abs=1e-9)
 
 
 def iron(**options):

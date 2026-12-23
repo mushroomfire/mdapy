@@ -106,6 +106,30 @@
   version that takes two spins.
 - HSE06 of `DFT` also ends where its exact exchange swings between two states far below the
   tolerance, where it ran out of steps or began again from PBE.
+- Results that change: energies of `DFT` in cells with vacuum. MDAPY left the gradient
+  corrections of PBE, PBEsol and HSE06 out below thresholds that differed with spin and
+  without, as Quantum ESPRESSO does, so that a cell of two equal spins had another energy than
+  the same without spin: 40 meV for a water molecule at 544 eV, now 0.1 µeV. There is one
+  functional now, whose potential is its exact derivative, and which stays bounded where
+  the densities of the spins have opposite signs. With PBE at 544 eV the energy of that
+  molecule with two spins rises by 40 meV, that of O₂ by 64 meV with `ecutrho` of four times
+  `encut` and by 0.01 meV with eight; iron and aluminium slabs of five atoms change by
+  0.02 meV, one of iron with PAW by 0.4 meV; LDA by at most 0.01 meV. The energies of bulk
+  cells and of molecules without spin do not change, the electrostatic potential around a
+  molecule by up to 0.03 meV. Its stress with PBE now agrees with differences of the energy
+  as that with LDA does: to 2e-8 hartree per unit strain for water, before to 3e-6.
+- Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
+  not converge with a tight `tolerance`. Since 2.3.0.
+- `phonons` of `electronic_structure` warns where the density cutoff is too low for the
+  [response in a vacuum](../dft/dfpt.md#molecules-and-surfaces).
+- Fixed: HSE06 of `DFT` with noncollinear spins could give values that are not numbers at
+  points of a vacuum with spin densities near 7.4e-9 e/bohr³, where the second derivatives
+  of its short-range exchange overflowed.
+- Fixed: `DFT` with noncollinear spins and PAW left the one-center exchange-correlation
+  energy of the local density out at points without a magnetization (below 1e-12 e/bohr³),
+  though not their potential.
+- The response of `DFT` (phonons, dielectric constants, electron-phonon coupling) takes the
+  exact second derivatives of the functional, where it took differences of the potential.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes

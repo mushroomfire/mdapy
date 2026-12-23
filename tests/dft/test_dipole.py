@@ -12,9 +12,8 @@ dipfield on the same jump: a water molecule (norm-conserving) and a slab of
 aluminium with silicon on one side (ultrasoft), their energies, forces and
 dipoles, water's electrostatic potential and work functions; pw.x gives no
 stress with the field, so the stress against central differences of the
-energy at a fixed basis, with LDA (PBE's stress of a molecule in vacuum is
-off its differences by 1e-5 hartree, 0.001 kbar here, with the correction or
-without); the vacuum flat on both sides of the jump, which is the step of the
+energy at a fixed basis, with LDA and PBE;
+the vacuum flat on both sides of the jump, which is the step of the
 dipole layer; a slab alike on both sides without a field, its work function
 that of the same slab without the correction."""
 
@@ -29,6 +28,7 @@ from mdapy.errors import InvalidParameter
 from mdapy.properties.electronic import VolumetricField
 
 from dft import espresso, gpu
+from dft.gradient_cut import left_out
 
 BOHR = 0.529177210903
 HARTREE = 27.211386245988
@@ -167,9 +167,11 @@ def water():
     from mdapy.calculators import DFT
     from mdapy.properties.electronic import electronic_structure
 
+    # with LDA: around a molecule pw.x leaves gradient terms of PBE out, which
+    # moves the potential there by 3e-5 eV; the slab below runs with PBE
     files = {"O": espresso.pseudo("O_std.upf"), "H": espresso.pseudo("H_std.upf")}
     system = _water()
-    dft = DFT(encut=30 * HARTREE, kpoints=(1, 1, 1), smearing="fixed", functional="pbe_pw",
+    dft = DFT(encut=30 * HARTREE, kpoints=(1, 1, 1), smearing="fixed", functional="lda_pw",
               tolerance=1e-11, pseudopotentials=files, symmetry=False,
               dipole_correction="z")  # fmt: skip
     result = dft.compute(system)
@@ -180,7 +182,8 @@ def water():
     start, width, _ = dipole.region(cell, fractions, 2)
     qe = espresso.run(cell, fractions, ["O", "H", "H"], files, 30.0, [[0.0, 0.0, 0.0]], [1.0],
                       conv_thr=1e-14, control="tefield = .true., dipfield = .true.",
-                      extra=f"edir = 3, emaxpos = {start:.15f}, eopreg = {width:.15f}, eamp = 0.0",
+                      extra=f"edir = 3, emaxpos = {start:.15f}, eopreg = {width:.15f}, eamp = 0.0, "
+                      "input_dft = 'sla+pw'",
                       plots=(11,))  # fmt: skip
     assert last["grid"] == qe["grid"]
     return system, result, last, structure, qe, (start, width)
@@ -261,7 +264,8 @@ def test_the_vacuum_is_flat_and_the_jump_is_the_dipole_layer(water):
         structure.work_function("x")
 
 
-def test_water_stress_against_differences():
+@pytest.mark.parametrize("functional", ["lda_pw", "pbe_pw"])
+def test_water_stress_against_differences(functional):
     gpu.device()
     from mdapy.calculators._dft import scf
     from mdapy.calculators._dft.upf import read_upf
@@ -276,7 +280,7 @@ def test_water_stress_against_differences():
     start, width, _ = dipole.region(cell, fractions, 2)
     options = dict(kinds=[0, 1, 1], pseudos=pseudos, cutoff=30.0, dipole=(2, start, width),
                    symmetry=False, density_tolerance=1e-15, energy_tolerance=1e-13,
-                   functional="lda_pw")  # fmt: skip
+                   functional=functional)  # fmt: skip
     r = scf.run(cell, fractions, **options)
     # the energy of the last input density, the field of the output
     assert r["dipole_energy"] == pytest.approx(
@@ -323,7 +327,10 @@ def test_an_ultrasoft_slab_against_quantum_espresso_and_its_differences():
     r = scf.run(cell, fractions, **options, functional="pbe_pw", grid=qe["grid"],
                 smooth_grid=qe["smooth_grid"], stress=False)  # fmt: skip
     assert r["converged"]
-    _against_qe("Al3Si", r["energy"], r["forces"], r["dipole"], qe)
+    # pw.x leaves gradient terms out in the vacuum, 4.5e-7 hartree
+    tail = left_out(r, cell, fractions, options["kinds"], pseudos, 8 * cutoff)
+    print(f"\nleft out by pw.x: {tail:.2e} Ha")
+    _against_qe("Al3Si", r["energy"] - tail, r["forces"], r["dipole"], qe)
     # the stress with LDA: the augmentation charges in the sawtooth too
     options["functional"] = "lda_pw"
     r = scf.run(cell, fractions, **options)

@@ -443,6 +443,7 @@ struct ScfResult {
     int phonon_iterations = 0;
     int phonon_solver_iterations = 0;  // of conjugate gradients, the slowest column of each solve
     double phonon_residual = 0.0;
+    double phonon_crossing = 0.0;  // Potentials::crossing, hartree / bohr^2
     std::vector<double> phonon_residuals;  // of each step of the first batch
     bool phonon_converged = false;
     // PAW: how far the change of the one-center strengths with the occupations is from symmetric

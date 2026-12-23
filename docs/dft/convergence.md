@@ -82,7 +82,35 @@ electrons spread into the vacuum. The mean force on the atoms, zero in an exact 
 shows it: MDAPY takes it off the forces and keeps it in `last["net_force"]` (eV/Å). The
 error left in single forces can be somewhat larger than it, so a net force that is not
 small against the forces wanted calls for a higher `encut` or a denser grid, `ecutrho`
-above its default of four times `encut`:
+above its default of four times `encut`. A symmetry that turns the atoms into each other, such
+as the inversion of a dimer, removes the net force before it is taken off: `net_force` is
+then zero and does not show the error, and `symmetry=False` does.
+
+With norm-conserving files whose partial core charge is compact, as that of oxygen, the
+density at four times a low `encut` also cuts that core: it rings about zero where there is
+nothing but vacuum. The largest value it keeps 3 to 8 bohr from the nucleus, of PseudoDojo's
+files:
+
+| File | `encut` (eV) | `ecutrho` 4 `encut` | 8 `encut` | 12 `encut` |
+|---|---|---|---|---|
+| O | 544 | 5e-3 e/Å³ | 9e-6 | 6e-9 |
+| O | 1088 | 9e-6 | | |
+| C | 544 | 2e-7 | | |
+| Fe | 1088 | 4e-8 | | |
+
+With a gradient correction four times `encut` is then too coarse for a cell with vacuum.
+Triplet O₂ in a box of 5.5 × 5.7 × 6.5 Å, PBE at 544 eV, the energy against that at 16
+times `encut` and the force along the bond, which is −0.7150 eV/Å there:
+
+| `ecutrho` | Energy (meV) | Force (eV/Å) | Change with the place on the grid |
+|---|---|---|---|
+| 4 `encut` | −175 | −0.648 | 3 meV, 0.03 eV/Å |
+| 6 `encut` | −0.09 | −0.713 | 0.01 meV, 4e-4 eV/Å |
+| 8 `encut` | −0.15 | −0.721 | 0.02 meV, 2e-4 eV/Å |
+| 12 `encut` | −0.02 | −0.715 | 4e-3 meV, 2e-5 eV/Å |
+
+Take `ecutrho` of eight times `encut` for molecules and surfaces with such atoms at a low
+`encut`, and for [their phonons](dfpt.md#molecules-and-surfaces). For a molecule with charge:
 
 <!-- skip-test -->
 ```python

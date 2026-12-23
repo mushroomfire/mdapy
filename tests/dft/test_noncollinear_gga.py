@@ -141,6 +141,43 @@ def test_collinear_moments_give_the_collinear_functional(region, functional, wit
     )
 
 
+@pytest.mark.parametrize("functional", ["pbe", "hse"])
+def test_the_collinear_functional_in_a_vacuum(functional):
+    """Densities down to the threshold and below zero, and moments larger
+    than the density, as ringing leaves them: along one direction the
+    collinear functional, whose energy is odd. The potentials of HSE06 are
+    looser where a spin density is 5e-9 to 5e-8: its form cancels there and
+    its collinear potential is itself rounded to 2.5e-8 hartree."""
+    rng = np.random.default_rng(8)
+    count = 600
+    n = 10 ** rng.uniform(-9, -3, count) * rng.choice([1.0, -1.0], count)
+    s = np.abs(n) * rng.uniform(0.55, 1.6, count) * rng.choice([1.0, -1.0], count)
+    size = np.abs(n) ** (4 / 3)
+    gn, gs = (rng.normal(size=(3, count)) * size for _ in range(2))
+    u = np.array([1.0, 2.0, -2.0]) / 3
+    rho = np.vstack([n, u[:, None] * s])
+    gm = (u[:, None, None] * gs[None]).reshape(9, count)
+    f, vn, vm, hn, _ = evaluate(rho, None, gn, gm, functional)
+    gu, gd = 0.5 * (gn + gs), 0.5 * (gn - gs)
+    spins = np.stack([0.5 * (n + s), 0.5 * (n - s)], axis=1)
+    sigma = np.stack([(gu * gu).sum(0), (gu * gd).sum(0), (gd * gd).sum(0)], axis=1)
+    f2, v2, vs2 = _dft.xc(functional, spins, sigma)
+    assert np.abs(f2).min() > 0
+    small = ((np.abs(spins) > 5e-9) & (np.abs(spins) < 5e-8)).any(axis=1)
+    loose = small if functional == "hse" else np.zeros(count, bool)
+    hu = 2 * vs2[:, 0] * gu + vs2[:, 1] * gd
+    hd = 2 * vs2[:, 2] * gd + vs2[:, 1] * gu
+    np.testing.assert_allclose(f, f2, rtol=1e-8)
+    for found, expected in ((vn, 0.5 * (v2[:, 0] + v2[:, 1])), (vm, u[:, None] * 0.5 * (v2[:, 0] - v2[:, 1])),
+                            (hn, 0.5 * (hu + hd))):  # fmt: skip
+        off = np.abs(found - expected).reshape(-1, count).max(axis=0)
+        size = np.abs(expected).max()
+        assert off[~loose].max() < 1e-8 * size and off.max() < 1e-7
+    g = evaluate(-rho, None, gn, gm, functional)
+    np.testing.assert_allclose(g[0], -f, rtol=1e-12)
+    np.testing.assert_allclose(g[2], vm, rtol=1e-12, atol=1e-300)
+
+
 @pytest.mark.parametrize("region", ["node", "flat", *REGIONS])
 @pytest.mark.parametrize("functional", ["pbe", "hse"])
 def test_the_derivatives_against_differences(region, functional):

@@ -86,10 +86,8 @@ CO_SITES = np.array([[4.0, 4.2, 3.6], [4.1, 4.3, 5.8]])
 def carbon_monoxide(sites=CO_SITES, box=CO_BOX, kind="nc", **options):
     """The carbon monoxide molecule. Its density to eight times the cutoff of
     the bands with norm-conserving pseudopotentials too: at four times, the
-    partial core charge, cut off there, swings below zero in the vacuum, where
-    the exchange-correlation energy with spin holds zeta within [-1, 1] and
-    its potential is no exact derivative (of dE/df 2e-5 hartree; 7e-9 without
-    the core charge, 1e-8 at eight times)."""
+    partial core charge, cut off there, swings below zero in the vacuum, and a
+    gradient correction has a cusp where a density changes sign."""
     files = {"nc": ["C_std.upf", "O_std.upf"],
              "paw": ["sssp/C.pbe-n-kjpaw_psl.1.0.0.UPF", "sssp/O.pbe-n-kjpaw_psl.0.1.UPF"]}[kind]  # fmt: skip
     options = {"density_cutoff": 160.0, **options}
@@ -282,15 +280,17 @@ def test_the_spin_of_an_atom_turned_over():
     assert np.isnan(r["spin_fermi_levels"][0])
 
 
-def test_an_electron_moved_to_the_other_spin_is_that_moment():
+@pytest.mark.parametrize("functional", ["lda_pw", "pbe_pw"])
+def test_an_electron_moved_to_the_other_spin_is_that_moment(functional):
     """The electron of spin down of a hydrogen molecule in the lowest empty
     level of spin up: the lowest two bands of spin up, the same determinant
-    as with total_magnetization=2. With the local density: the gradient terms
-    of PBE are noise where the density of a spin without electrons is left
-    over in the vacuum."""
-    lda = dict(functional="lda_pw")
-    flipped = dihydrogen(excitation={("down", 0): -1, ("up", 1): 1}, **lda)
-    fixed = dihydrogen(total_magnetization=2.0, **lda)
+    as with total_magnetization=2; the other spin holds no electron. Both
+    without symmetry, as an excitation is: the centre of the molecule lies off
+    the grid, whose gradient terms a symmetrized density of the fixed moment
+    would see otherwise (1e-10 hartree)."""
+    options = dict(functional=functional, symmetry=False)
+    flipped = dihydrogen(excitation={("down", 0): -1, ("up", 1): 1}, **options)
+    fixed = dihydrogen(total_magnetization=2.0, **options)
     assert flipped["converged"] and fixed["converged"]
     assert flipped["magnetization"] == pytest.approx(2.0, abs=1e-10)
     assert flipped["energy"] > flipped["ground_energy"] + 0.2

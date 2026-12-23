@@ -1482,6 +1482,11 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         result.iterations = std::max(result.iterations, std::min(iteration, options.max_iterations));
         result.residual = std::max(result.residual, residual);
         result.converged = result.converged && converged;
+        for (std::size_t p = 0; p < count; ++p)
+            result.crossing =
+                std::max(result.crossing, pot.crossing(dn.data() + p * points,
+                                                       has_core ? dcore_batch.data() + p * points : nullptr,
+                                                       kCrossingReach, field));
         if (options.keep) {
             result.potential.resize(2 * modes * spins * points);
             for (std::size_t p = 0; p < count; ++p)

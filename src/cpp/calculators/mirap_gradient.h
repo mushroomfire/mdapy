@@ -1001,18 +1001,87 @@ struct OneHot {
 template <class Num, class Real>
 struct Activate {
     Pair<Real> z, h;
-    const Real* bias;           // of the first group of the bundle, the next net numbers on
-    std::int64_t first, atoms;  // the first atom of the bundle, the atoms of each group
-    std::int64_t net;
+    const Real* bias;                 // of the first group of the bundle, the next step numbers on
+    const std::int32_t* group;        // of each atom
+    std::int64_t first, first_group;  // of the bundle
+    std::int64_t step;
     int width;
     MDAPY_HD void operator()(std::int64_t t) const {
         const std::int64_t at = first * width + t;
         if constexpr (std::is_same_v<Num, Real>) {
-            const Real x = z.p[at] + bias[t / width / atoms * net + t % width];
+            const Real x = z.p[at] + bias[(group[first + t / width] - first_group) * step + t % width];
             z.p[at] = x;
             h.p[at] = silu(x);
         } else {
             h.p[h.half + at] = silu(get<Num>(z, at)).d[0];
+        }
+    }
+};
+
+// The inputs of a layer for all experts at once, [alpha_1 x, .., alpha_K x] of
+// each atom: their product with the weights W_1 .. W_K one below the other is
+// x sum_k alpha_k W_k without the sum of the weights.
+template <class Real>
+struct ScaleInputs {
+    const Real *x, *alpha;  // of all atoms, of all groups
+    const std::int32_t* group;
+    Real* out;  // of the atoms from first on
+    std::int64_t first;
+    int in, experts;
+    MDAPY_HD void operator()(std::int64_t t) const {
+        const std::int64_t atom = first + t / (std::int64_t(experts) * in);
+        const int k = static_cast<int>(t / in % experts), f = static_cast<int>(t % in);
+        out[t] = alpha[std::int64_t(group[atom]) * experts + k] * x[atom * in + f];
+    }
+};
+
+// Its reverse: the slopes by x from those u_k = dE/dy W_k^T of each expert.
+template <class Real>
+struct MixSlopes {
+    const Real *u, *alpha;
+    const std::int32_t* group;
+    Real* out;
+    std::int64_t first;
+    int in, experts;
+    MDAPY_HD void operator()(std::int64_t t) const {
+        const std::int64_t row = t / in;
+        const Real* a = alpha + std::int64_t(group[first + row]) * experts;
+        const Real* from = u + row * experts * in + t % in;
+        Real sum = 0;
+        for (int k = 0; k < experts; ++k) sum += a[k] * from[std::int64_t(k) * in];
+        out[first * in + t] = sum;
+    }
+};
+
+// Adds sum x u_k over the atoms of a group to dL/dalpha_k, and with b_bar
+// sum b_bar b_k.
+template <class Real>
+struct ShareSlopes {
+    const Real *x, *u, *b_bar, *b;
+    const std::int64_t* starts;  // the first atom of each group
+    Real* bar;
+    std::int64_t first, first_group;
+    int in, out, experts;
+    static int scratch(int experts) { return experts * kTeam; }
+
+    MDAPY_HD void operator()(std::int64_t t, const Team<Real>& team) const {
+        const std::int64_t g = first_group + t, start = starts[g], atoms = starts[g + 1] - start;
+        for (int k = 0; k < experts; ++k) {
+            Real sum = 0;
+            for (std::int64_t e = team.rank; e < atoms * in; e += team.size) {
+                const std::int64_t i = start + e / in, f = e % in;
+                sum += x[i * in + f] * u[((i - first) * experts + k) * in + f];
+            }
+            for (std::int64_t e = team.rank; b_bar != nullptr && e < atoms * out; e += team.size) {
+                sum += b_bar[start * out + e] * b[std::int64_t(k) * out + e % out];
+            }
+            team.scratch[k * kTeam + team.rank] = sum;
+        }
+        team.barrier();
+        for (int k = team.rank; k < experts; k += team.size) {
+            Real sum = 0;
+            for (int e = 0; e < team.size; ++e) sum += team.scratch[k * kTeam + e];
+            bar[g * experts + k] += sum;
         }
     }
 };
@@ -1128,11 +1197,18 @@ struct Group {
     std::vector<double> fractions;
 };
 
-// Groups one after the other of as many atoms each.
+// Groups one after the other that are computed at once: of as many atoms each,
+// with their mixed weights, or small ones, whose atoms go through all experts.
 struct Bundle {
     std::size_t first = 0;  // group
-    std::int64_t groups = 0, atoms = 0;
+    std::int64_t groups = 0, atoms = 0;  // atoms: of each group, or of all where not mixed
+    bool mixed = true;
 };
+// Mixed weights cost a group as much as its atoms, however few; without them an
+// atom needs a product with each expert. Both take as long at about so many
+// atoms, whatever the size of the net, since both costs grow with it.
+constexpr std::int64_t kUnmixedAtoms = 12;
+constexpr int kUnmixedExperts = 16;  // at most, for the scratch of ShareSlopes
 
 // The gate alpha = softmax(silu(c e w1 + b1) w2 + b2) of each group, and its reverse:
 // what is between the products of the matrices.
@@ -1348,6 +1424,8 @@ private:
         const Real* piece_types = nullptr;  // (pieces, types), 1 at the element of its slot
         const Real* ones = nullptr;
         const Real* fractions = nullptr;  // (groups, types)
+        const std::int32_t* group = nullptr;    // of each atom
+        const std::int64_t* starts = nullptr;   // the first atom of each group
         std::int64_t piece_count = 0;
         std::vector<std::int64_t> frames;
         std::vector<double> energy, virial, weight;
@@ -1369,7 +1447,9 @@ private:
     Real *parameters_ = nullptr, *gradient_ = nullptr, *q_mean_ = nullptr, *q_inv_std_ = nullptr;
     double* e_ref_ = nullptr;
     Real *c_[2] = {nullptr, nullptr}, *c_bar_[2] = {nullptr, nullptr};
-    Real *net_ = nullptr, *net_bar_ = nullptr;           // the mixed weights and biases of a bundle
+    // the mixed weights and biases of a bundle and their slopes; where not mixed,
+    // the numbers of its atoms by expert, and its biases
+    Real *net_ = nullptr, *net_bar_ = nullptr;
     Real* piece_sums_ = nullptr;
     Real *alphas_ = nullptr, *alpha_bars_ = nullptr;     // (groups, experts)
     Real *gate_e_ = nullptr, *gate_z_ = nullptr, *gate_h_ = nullptr;  // of the gate, by group
@@ -1635,6 +1715,15 @@ private:
             fractions.insert(fractions.end(), group.fractions.begin(), group.fractions.end());
         }
         in.fractions = numbers(in.memory, fractions.data(), static_cast<std::int64_t>(fractions.size()));
+        std::vector<std::int32_t> group(static_cast<std::size_t>(n));
+        std::vector<std::int64_t> starts;
+        for (const Group& x : in.groups) {
+            std::fill(group.begin() + x.first, group.begin() + x.last, static_cast<std::int32_t>(starts.size()));
+            starts.push_back(x.first);
+        }
+        starts.push_back(n);
+        in.group = keep(in.memory, group);
+        in.starts = keep(in.memory, starts);
     }
 
     // the memory of the steps on the batch
@@ -1675,10 +1764,13 @@ private:
             z_bar_[i] = pair(n * a_.neurons[i]);
             h_bar_[i] = batch_.template take<Real>(n * a_.neurons[i]);
         }
-        std::int64_t largest = 1;
-        for (const Bundle& bundle : input_->bundles) largest = std::max(largest, bundle.groups);
-        net_ = batch_.template take<Real>(largest * net_size_);
-        net_bar_ = batch_.template take<Real>(largest * net_size_);
+        std::int64_t weights = 1, slopes = 1;
+        for (const Bundle& bundle : input_->bundles) {
+            weights = std::max(weights, bundle.mixed ? bundle.groups * net_size_ : bundle.atoms * by_expert());
+            slopes = std::max(slopes, bundle.groups * (bundle.mixed ? net_size_ : widest()));
+        }
+        net_ = batch_.template take<Real>(weights);
+        net_bar_ = batch_.template take<Real>(slopes);
         piece_sums_ = batch_.template take<Real>(input_->piece_count * a_.basis * (a_.widths[0] + a_.widths[1]));
         const std::int64_t groups = group_count();
         alphas_ = batch_.template take<Real>(groups * experts());
@@ -1688,14 +1780,30 @@ private:
         gate_h_ = batch_.template take<Real>(groups * a_.gate_hidden);
     }
 
-    // the nets of a bundle take at most 256 MB in single precision, or are of one group
+    // the most outputs of a layer, and the most numbers of an atom for all experts
+    std::int64_t widest() const { return *std::max_element(a_.neurons.begin(), a_.neurons.end()); }
+    std::int64_t by_expert() const {
+        return std::int64_t(experts()) * *std::max_element(inputs_, inputs_ + a_.neurons.size());
+    }
+
+    // net_ takes at most 256 MB in single precision, or is of one group
     void make_bundles(Input& in) const {
         const std::vector<Group>& groups = in.groups;
-        const std::int64_t most = std::max<std::int64_t>(1, (std::int64_t(1) << 26) / net_size_);
+        constexpr std::int64_t numbers = std::int64_t(1) << 26;
+        const std::int64_t most = std::max<std::int64_t>(1, numbers / net_size_);
+        const std::int64_t most_atoms = std::max(kUnmixedAtoms, numbers / by_expert());
+        const bool unmixed = a_.experts > 0 && a_.experts <= kUnmixedExperts;
         for (std::size_t k = 0; k < groups.size(); ++k) {
             const std::int64_t atoms = groups[k].last - groups[k].first;
-            if (in.bundles.empty() || in.bundles.back().atoms != atoms || in.bundles.back().groups == most) {
-                in.bundles.push_back({k, 0, atoms});
+            Bundle* last = in.bundles.empty() ? nullptr : &in.bundles.back();
+            if (unmixed && atoms <= kUnmixedAtoms) {
+                if (last == nullptr || last->mixed || last->atoms + atoms > most_atoms) {
+                    in.bundles.push_back({k, 0, 0, false});
+                    last = &in.bundles.back();
+                }
+                last->atoms += atoms;
+            } else if (last == nullptr || !last->mixed || last->atoms != atoms || last->groups == most) {
+                in.bundles.push_back({k, 0, atoms, true});
             }
             ++in.bundles.back().groups;
         }
@@ -1790,6 +1898,83 @@ private:
         return std::is_same_v<Num, Real> ? x.p : x.p + x.half;
     }
 
+    const Pair<Real>& input_of(int layer) const { return layer == 0 ? w_.input : h_[layer - 1]; }
+
+    // z = x W of a layer, the bias apart, and dE/dx = dE/dz W^T, by the mixed weights
+    template <class Num>
+    void mixed_layer(const Bundle& bundle, std::int64_t first, int i) {
+        const int in = inputs_[i], out = a_.neurons[i];
+        on_.multiply_each(bundle.groups, bundle.atoms * in, net_size_, bundle.atoms * out, false, false, bundle.atoms,
+                          out, in, part<Num>(input_of(i)) + first * in, in, net_ + layer_w_[i], out,
+                          part<Num>(z_[i]) + first * out, out, false);
+    }
+    template <class Num>
+    void mixed_reverse(const Bundle& bundle, std::int64_t first, int i, Real* to) {
+        const int in = inputs_[i], out = a_.neurons[i];
+        on_.multiply_each(bundle.groups, bundle.atoms * out, net_size_, bundle.atoms * in, false, true, bundle.atoms,
+                          in, out, part<Num>(z_bar_[i]) + first * out, out, net_ + layer_w_[i], out,
+                          to + first * in, in, false);
+    }
+
+    // to net_: numbers x of the atoms of a bundle for all experts
+    void scale(const Bundle& bundle, std::int64_t first, const Real* x, int in) {
+        on_.each(bundle.atoms * experts() * in,
+                 ScaleInputs<Real>{x, alphas_, input_->group, net_, first, in, experts()});
+    }
+    // to net_: y W_k^T of each expert, y the numbers of all atoms
+    void by_experts(const Bundle& bundle, std::int64_t first, int i, const Real* y) {
+        const int in = inputs_[i], out = a_.neurons[i], all = experts() * in;
+        on_.multiply(false, true, bundle.atoms, all, out, y + first * out, out, parameters_ + at_.hidden_w[i], out,
+                     net_, all, false);
+    }
+
+    // the same by the weights of the experts as they are; the biases of the
+    // groups to net_bar_
+    template <class Num>
+    void unmixed_layer(const Bundle& bundle, std::int64_t first, int i) {
+        const int in = inputs_[i], out = a_.neurons[i], all = experts() * in;
+        scale(bundle, first, part<Num>(input_of(i)), in);
+        on_.multiply(false, false, bundle.atoms, out, all, net_, all, parameters_ + at_.hidden_w[i], out,
+                     part<Num>(z_[i]) + first * out, out, false);
+        if constexpr (std::is_same_v<Num, Real>) {
+            on_.multiply(false, false, bundle.groups, out, experts(), alphas_ + bundle.first * experts(), experts(),
+                         parameters_ + at_.hidden_b[i], out, net_bar_, out, false);
+        }
+    }
+    template <class Num>
+    void unmixed_reverse(const Bundle& bundle, std::int64_t first, int i, Real* to) {
+        by_experts(bundle, first, i, part<Num>(z_bar_[i]));
+        on_.each(bundle.atoms * inputs_[i],
+                 MixSlopes<Real>{net_, alphas_, input_->group, to, first, inputs_[i], experts()});
+        if constexpr (!std::is_same_v<Num, Real>) unmixed_gradients(bundle, first, i);
+    }
+
+    // The gradients by the experts of a layer and by their shares, the part in eps
+    // of dL/dW_k = sum alpha_k x^T dE/dz and dL/dalpha_k = sum x (dE/dz W_k^T) over
+    // the atoms. net_ holds the derivatives of dE/dz W_k^T.
+    void unmixed_gradients(const Bundle& bundle, std::int64_t first, int i) {
+        const int in = inputs_[i], out = a_.neurons[i], all = experts() * in;
+        const Pair<Real>&x = input_of(i), &y = z_bar_[i];
+        const Real* y_tangent = y.p + y.half;
+        const auto shares = [&](const Real* of, const Real* b_bar) {
+            on_.template teams<Real>(bundle.groups, ShareSlopes<Real>::scratch(experts()),
+                                     ShareSlopes<Real>{of, net_, b_bar, parameters_ + at_.hidden_b[i],
+                                                       input_->starts, alpha_bars_, first,
+                                                       static_cast<std::int64_t>(bundle.first), in, out, experts()});
+        };
+        shares(x.p, y_tangent);
+        by_experts(bundle, first, i, y.p);
+        shares(x.p + x.half, nullptr);
+        for (int k = 0; k < 2; ++k) {
+            scale(bundle, first, x.p + k * x.half, in);
+            on_.multiply(true, false, all, out, bundle.atoms, net_, all, y.p + (1 - k) * y.half + first * out, out,
+                         gradient_ + at_.hidden_w[i], out, true);
+        }
+        scale(bundle, first, input_->ones, 1);
+        on_.multiply(true, false, experts(), out, bundle.atoms, net_, experts(), y_tangent + first * out, out,
+                     gradient_ + at_.hidden_b[i], out, true);
+    }
+
     template <class Num>
     void pass() {
         constexpr bool second = !std::is_same_v<Num, Real>;
@@ -1799,30 +1984,38 @@ private:
         on_.each(w_.n, OneHot<Num, Real>{w_});
         const int layers = static_cast<int>(a_.neurons.size());
         for (const Bundle& bundle : input_->bundles) {
-            const std::int64_t first = input_->groups[bundle.first].first, atoms = bundle.atoms;
-            const std::int64_t count = bundle.groups * atoms;
-            mix_experts(bundle);
+            const std::int64_t first = input_->groups[bundle.first].first;
+            const std::int64_t count = bundle.mixed ? bundle.groups * bundle.atoms : bundle.atoms;
+            if (bundle.mixed) mix_experts(bundle);
             for (int i = 0; i < layers; ++i) {
-                const int in = inputs_[i], out = a_.neurons[i];
-                const Pair<Real>& from = i == 0 ? w_.input : h_[i - 1];
-                on_.multiply_each(bundle.groups, atoms * in, net_size_, atoms * out, false, false, atoms, out, in,
-                                  part<Num>(from) + first * in, in, net_ + layer_w_[i], out,
-                                  part<Num>(z_[i]) + first * out, out, false);
-                on_.each(count * out, Activate<Num, Real>{z_[i], h_[i], net_ + layer_b_[i], first, atoms,
-                                                          net_size_, out});
+                const int out = a_.neurons[i];
+                const Real* bias = net_ + layer_b_[i];
+                if (bundle.mixed) {
+                    mixed_layer<Num>(bundle, first, i);
+                } else {
+                    bias = net_bar_;
+                    unmixed_layer<Num>(bundle, first, i);
+                }
+                on_.each(count * out, Activate<Num, Real>{z_[i], h_[i], bias, input_->group, first,
+                                                          static_cast<std::int64_t>(bundle.first),
+                                                          bundle.mixed ? net_size_ : out, out});
             }
             const int last = layers - 1, width = a_.neurons[last];
             on_.each(count * width, OutputReverse<Num, Real>{w_, h_bar_[last], z_bar_[last], first, width});
             for (int i = last; i >= 0; --i) {
-                const int in = inputs_[i], out = a_.neurons[i];
-                on_.each(count * out, ActivateReverse<Num, Real>{z_[i], h_bar_[i], z_bar_[i], first, out});
+                on_.each(count * a_.neurons[i],
+                         ActivateReverse<Num, Real>{z_[i], h_bar_[i], z_bar_[i], first, a_.neurons[i]});
                 Real* to = i == 0 ? part<Num>(w_.input_bar)
                                   : (second ? part<Num>(z_bar_[i - 1]) : h_bar_[i - 1]);
-                on_.multiply_each(bundle.groups, atoms * out, net_size_, atoms * in, false, true, atoms, in, out,
-                                  part<Num>(z_bar_[i]) + first * out, out, net_ + layer_w_[i], out,
-                                  to + first * in, in, false);
+                if (bundle.mixed) {
+                    mixed_reverse<Num>(bundle, first, i, to);
+                } else {
+                    unmixed_reverse<Num>(bundle, first, i, to);
+                }
             }
-            if constexpr (second) net_gradients(bundle);
+            if constexpr (second) {
+                if (bundle.mixed) net_gradients(bundle);
+            }
         }
         if constexpr (!second) {
             on_.template teams<Real>(w_.n, Energies<Real>::scratch(),

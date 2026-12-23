@@ -210,14 +210,14 @@ RINNER = 0.3  # bohr, within which version 1 pseudizes the charges
 NQF = 10  # the coefficients of the polynomials there
 
 
-def with_core_tau(path: Path, out: Path) -> Path:
-    """The file at path, which has a core charge n, with the kinetic energy
-    density of a uniform gas of n, (3 / 10) (3 pi^2)^(2/3) n^(5/3), as that of
-    its core (PP_TAUMOD), written to out."""
+def with_core_tau(path: Path, out: Path, part: float = 1.0) -> Path:
+    """The file at path, which has a core charge n, with the part given of the
+    kinetic energy density of a uniform gas of n, (3 / 10) (3 pi^2)^(2/3)
+    n^(5/3), as that of its core (PP_TAUMOD), written to out."""
     text = Path(path).read_text(encoding="utf-8")
     found = re.search(r"<PP_NLCC\b[^>]*>(.*?)</PP_NLCC>", text, re.S)
     n = np.array([float(x) for x in found.group(1).split()])
-    tau = 0.3 * (3 * math.pi**2) ** (2 / 3) * np.maximum(n, 0.0) ** (5 / 3)
+    tau = part * 0.3 * (3 * math.pi**2) ** (2 / 3) * np.maximum(n, 0.0) ** (5 / 3)
     text = text.replace("<PP_HEADER", '<PP_HEADER with_metagga_info="T"', 1)
     text = text.replace("</PP_NLCC>", "</PP_NLCC>\n" + _block("PP_TAUMOD", tau), 1)
     Path(out).write_text(text, encoding="utf-8")

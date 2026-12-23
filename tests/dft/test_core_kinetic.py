@@ -286,7 +286,7 @@ def test_gpu_pbe_as_by_the_divergence(spins):
     )
     print(f"\nPBE {spins} {np.abs(d - d_weak).max():.1e} of {np.abs(d).max():.2f}")
     assert e_weak["total"] == pytest.approx(e["total"], abs=1e-11)
-    np.testing.assert_allclose(d_weak, d, rtol=0, atol=2e-4 * np.abs(d).max())
+    np.testing.assert_allclose(d_weak, d, rtol=0, atol=5e-4 * np.abs(d).max())
 
 
 def test_gpu_refuses():

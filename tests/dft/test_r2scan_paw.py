@@ -13,6 +13,8 @@ crystal, the real bands of Gamma and the bands at a fixed density against the
 plain run; adaptive damping and mixed precision. The one-center terms by
 themselves are in test_core_kinetic.py."""
 
+import warnings
+
 import numpy as np
 import pytest
 
@@ -144,6 +146,30 @@ def test_adaptive_damping_and_mixed_precision(case):
         r = run(case, **changed)
         print(f"\n{case} {changed} {len(r['accuracy'])} steps, plain {len(plain['accuracy'])}, E {r['energy'] - plain['energy']:.1e}")  # fmt: skip
         assert r["energy"] == pytest.approx(plain["energy"], abs=1e-8)
+
+
+def test_the_calculator():
+    """Without a word about the core, whose kinetic energy density is made; the
+    bands at the density of the field, and the electron localization function."""
+    from mdapy import Box, System
+    from mdapy.calculators import DFT
+    from mdapy.properties.electronic import electronic_structure
+
+    a = 3.567
+    diamond = System(np.array([[0.0, 0.0, 0.0], [a / 4, a / 4, a / 4]]), Box(DIAMOND * BOHR),
+                     elements=["C", "C"])  # fmt: skip
+    dft = DFT(400.0, kpoints=(2, 2, 2), functional="r2scan", tolerance=1e-9,
+              pseudopotentials={"C": public.path("C.pbe-n-kjpaw_psl.1.0.0.UPF")})  # fmt: skip
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        result = dft.compute(diamond, ("energy", "forces", "virial"))
+    np.testing.assert_allclose(result.forces, 0.0, atol=1e-6)
+    structure = electronic_structure(diamond, dft)
+    levels = structure.energies([0.0, 0.0, 0.0], bands=5)[0]
+    # the top of the valence bands threefold, the gap above
+    assert np.ptp(levels[1:4]) < 1e-4 < 1.0 < levels[4] - levels[3]
+    elf = structure.elf().values
+    assert 0.0 <= elf.min() and 0.9 < elf.max() <= 1.0
 
 
 def test_an_ultrasoft_file_is_refused():

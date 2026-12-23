@@ -155,8 +155,11 @@ __global__ void MDAPY_BOUNDS(kXcThreads) meta_kernel(std::size_t count, const do
     vs[3 * i] = e.d[2];
     vs[3 * i + 1] = e.d[3];
     vs[3 * i + 2] = e.d[4];
-    vt[2 * i] = e.d[5];
-    vt[2 * i + 1] = e.d[6];
+    // nor does it change with tau below its floor, as beside a core whose tau
+    // the grid does not resolve
+    const double both = tau[2 * i] + tau[2 * i + 1];
+    vt[2 * i] = (polarized ? tau[2 * i] < 1e-10 : both < 1e-12) ? 0.0 : e.d[5];
+    vt[2 * i + 1] = (polarized ? tau[2 * i + 1] < 1e-10 : both < 1e-12) ? 0.0 : e.d[6];
 }
 
 __global__ void MDAPY_BOUNDS(kXcThreads)

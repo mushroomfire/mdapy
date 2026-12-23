@@ -4676,6 +4676,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#with-a-mirap-potential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With a MIRAP potential
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#on-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13727,6 +13738,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#with-a-mirap-potential" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With a MIRAP potential
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#on-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13802,7 +13824,7 @@
 
 
 <h1 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor and on the <a href="../gpu/">GPU</a>, with an <a href="../potentials/eam/">EAM</a> or a <a href="../potentials/nep/">NEP</a> potential</p>
+<p class="runs-on"><strong>Runs on</strong> the processor and on the <a href="../gpu/">GPU</a>, with an <a href="../potentials/eam/">EAM</a> or a <a href="../potentials/nep/">NEP</a> potential; on the processor with a <a href="../potentials/mirap/">MIRAP</a> model</p>
 <p><code>mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
 progress=None, cancel=None)</code> brings the arrangement of the elements of an alloy to equilibrium at a
@@ -14067,6 +14089,19 @@ for each swap would be thousands of times slower.</p>
 atom and the forces once more: as long as N/14 to N/8 attempts among N atoms on one
 thread and N/12 on 20, from 55 296 to 442 368 atoms. Attempt at least some N/10 swaps a
 round, which is <code>swaps</code> of about N/5, and make rounds less often instead.</p>
+<h2 id="with-a-mirap-potential">With a MIRAP potential<a class="headerlink" href="#with-a-mirap-potential" title="Permanent link">&para;</a></h2>
+<p>A <a href="../potentials/mirap/"><code>MIRAP</code></a> model without message layers, one of mirap's sizes S, M
+and L, is given in the same way, on the processor:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap-m-matpes-r2scan.txt.xz"</span><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">700.0</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">20_000</span><span class="p">)</span>
+</code></pre></div>
+<p>A model with message layers, such as the size XL, is refused: through them a swap
+reaches atoms twice as far away. So is a <a href="../potentials/mirap/#magnetic-models">magnetic model</a>,
+and one with <code>device="cuda"</code>. The <a href="../potentials/mirap/#the-model-of-a-system">composition experts</a>
+of a model are mixed for the whole box, whose composition the swaps keep.</p>
 <h2 id="on-the-gpu">On the GPU<a class="headerlink" href="#on-the-gpu" title="Permanent link">&para;</a></h2>
 <p>A potential on the GPU, such as <code>EAM.zhou(["Cu", "Au"], device="cuda")</code> or
 <code>NEP("nep.txt", device="cuda")</code>, makes the swaps there, of <code>swap_monte_carlo</code> and of
@@ -14108,10 +14143,10 @@ swaps, 6.6 GB without.</p>
 </tr>
 <tr>
 <td><code>calculator</code></td>
-<td><code>EAM</code> or <code>NEP</code></td>
+<td><code>EAM</code>, <code>NEP</code> or <code>MIRAP</code></td>
 <td></td>
 <td></td>
-<td>the potential; with <code>device="cuda"</code> it makes the swaps <a href="#on-the-gpu">on the GPU</a></td>
+<td>the potential; an <code>EAM</code> or a <code>NEP</code> with <code>device="cuda"</code> makes the swaps <a href="#on-the-gpu">on the GPU</a></td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
@@ -14239,10 +14274,11 @@ there. Forces, energies and virials per atom of the system given are dropped.</p
 <p>Averages over <code>records</code> belong to equilibrium only once the energy no longer drifts:
 leave out the rows before.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for an option out of range, a potential that is neither an EAM nor a
-NEP one, an average-atom EAM, an <code>Overlay</code> of potentials, fewer than two elements among
-the atoms that may move, a pair of which an element has no atom among them, a
-<code>max_distance</code> beyond the cutoff of the potential, or no two atoms closer than it;
+<p><code>InvalidParameter</code> for an option out of range, a potential other than EAM, NEP and
+MIRAP, a MIRAP model with message layers, magnetic or on the GPU, an average-atom EAM, an
+<code>Overlay</code> of potentials, fewer than two elements among the atoms that may move, a pair of
+which an element has no atom among them, a <code>max_distance</code> beyond the cutoff of the
+potential, or no two atoms closer than it;
 <code>MissingProperty</code> if the system has no elements; <code>CalculationFailed</code> if the energy is
 not finite; <code>Cancelled</code> if cancelled. <code>SwapAtoms</code> raises <code>InvalidParameter</code> for an
 option out of range, and <code>run</code> and <code>iterate</code> for what it does not go with.</p>
@@ -14267,6 +14303,12 @@ a swap changes the energies of the same atoms as with EAM: the two and their nei
 within the largest cutoff of the model. The sums over the neighbors that make the
 descriptors of each atom, and the inputs of its neurons, are kept: around a swap only the
 pairs with its two atoms are computed again, not all those of their neighbors.</p>
+<p><strong>With MIRAP.</strong> The same holds for a model without message layers. Kept of each atom are its
+moments and their normalizers, the inputs of its first layer of neurons and its energy.
+The two atoms of a swap are computed anew, and of those around them the change by their
+pairs with the two. An atom that sees both beyond the angular cutoff keeps its angular
+moments, and few of its descriptors change: its neurons are corrected for these alone.
+The net takes most of the time, so the threads share the atoms of each swap.</p>
 <p><strong>Swaps of neighbors.</strong> The pairs of places closer than <code>max_distance</code> are listed once and
 one of them is drawn, all alike. Every draw claims its atoms and their neighbors, also one
 with nothing to swap: which swaps are dropped then depends on the draws and the places

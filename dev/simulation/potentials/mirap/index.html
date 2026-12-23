@@ -3056,6 +3056,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#monte-carlo-of-swaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monte Carlo of swaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#magnetic-models" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13650,6 +13661,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#monte-carlo-of-swaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monte Carlo of swaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#magnetic-models" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13813,6 +13835,11 @@ every run of the same atoms.</p>
 mirap's and give the heat flux, so that <a href="../../../properties/green-kubo/">Green–Kubo</a>
 and <a href="../../../properties/hnemd/">HNEMD</a> take the model; with more message layers they
 do not, and those two refuse it.</p>
+<h2 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h2>
+<p>The models without message layers, mirap's sizes S, M and L, also drive the
+<a href="../../swap-monte-carlo/#with-a-mirap-potential">Monte Carlo of swaps</a>, on the processor:
+atoms of different elements trade places until the arrangement of an alloy is that of
+equilibrium.</p>
 <h2 id="magnetic-models">Magnetic models<a class="headerlink" href="#magnetic-models" title="Permanent link">&para;</a></h2>
 <p>A magnetic model of mirap takes the moments of the atoms too, the column <code>magmoms</code>,
 (N, 3) in Bohr magnetons, and also gives <code>mforces</code>, the field −∂E/∂<strong>m</strong> on each moment

@@ -5607,6 +5607,8 @@
       
         
       
+        
+      
     
     
     
@@ -5723,6 +5725,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../dft/warm-dense-matter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shocks and warm dense matter
   
 
     
@@ -7067,6 +7097,8 @@
       
         
       
+        
+      
     
     
     
@@ -7183,6 +7215,34 @@
     
   
     Melting point
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../properties/shock-hugoniot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hugoniot of a shock
   
 
     
@@ -12854,6 +12914,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#hugoniot-of-a-shock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hugoniot of a shock
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hugoniot of a shock">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.shock_hugoniot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        shock_hugoniot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.ShockHugoniot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ShockHugoniot
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#phase-diagrams" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14243,6 +14342,45 @@
     <span class="md-ellipsis">
       
         MeltingAttempt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hugoniot-of-a-shock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hugoniot of a shock
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hugoniot of a shock">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.shock_hugoniot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        shock_hugoniot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.ShockHugoniot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ShockHugoniot
       
     </span>
   </a>
@@ -16607,6 +16745,456 @@ other guesses or seeds.</p>
               <div class="doc-md-description">
                 <p>How much in K the mean temperature changed from the third quarter of
 the run to the last.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="hugoniot-of-a-shock">Hugoniot of a shock<a class="headerlink" href="#hugoniot-of-a-shock" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.thermodynamics.shock_hugoniot" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">shock_hugoniot</span>
+
+
+<a href="#mdapy.properties.thermodynamics.shock_hugoniot" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">shock_hugoniot</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">hugoniot</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">runs</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">phases</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>States on the Hugoniot of a shock from runs at constant volume and
+temperature: at each volume the temperature between those of the runs
+where the internal energy is that of the Hugoniot.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>crystal</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cell of the runs, at any volume: its atoms and their masses.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>hugoniot</code>
+            </td>
+            <td>
+                  <code>(float64, float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The state before the shock, as the ensemble <code>"nphug"</code> takes it: the
+internal energy in eV and the volume in Å³ of as many atoms as those
+of <code>crystal</code>, and the pressure in GPa.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperatures</code>
+            </td>
+            <td>
+                  <code>sequence of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(R,) temperature of the thermostat of each run in K.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>runs</code>
+            </td>
+            <td>
+                  <code>sequence of polars.DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The <code>thermo</code> of each run without its equilibration, from
+<code>MolecularDynamics</code> with <code>ensemble="nvt"</code>, evenly spaced in time;
+two temperatures or more at each volume.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>phases</code>
+            </td>
+            <td>
+                  <code>sequence of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(R,) name of the phase of each run, such as "solid" and "liquid": the
+states of each phase are found from its runs alone. Default None, all
+of one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ShockHugoniot
+
+
+  
+      dataclass
+   (mdapy.properties._shock.ShockHugoniot)" href="#mdapy.properties.thermodynamics.ShockHugoniot">ShockHugoniot</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The states, their velocities and errors, and the table of the runs.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="UserWarning">UserWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If no state lies between the temperatures at a volume, if several do,
+if a run is short against its correlation time, or if its mean
+temperature is not that of its thermostat.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the numbers of runs, temperatures and phases differ, a value is
+out of range, the volume of a run changes, the runs have another
+number of atoms than the crystal, or two runs of one phase have the
+same volume and temperature.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a run lacks a column, or the crystal both masses and elements.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.thermodynamics.ShockHugoniot" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ShockHugoniot</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.thermodynamics.ShockHugoniot" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ShockHugoniot</span><span class="p">(</span><span class="n">phases</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">temperature_error</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">pressure_error</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">shock_velocity</span><span class="p">,</span> <span class="n">shock_velocity_error</span><span class="p">,</span> <span class="n">particle_velocity</span><span class="p">,</span> <span class="n">particle_velocity_error</span><span class="p">,</span> <span class="n">curvature</span><span class="p">,</span> <span class="n">states</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>States on the Hugoniot of a shock, one per phase and volume, from the
+largest volume to the smallest; NaN where the runs at a volume do not
+enclose one. The errors are standard errors of the runs.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.phases">phases</span></code></td>
+            <td>
+                  <code>tuple of str or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The phase of each state, or None without <code>phases</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.volume">volume</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 volumes of the cell in Å³.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.density">density</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 densities in g/cm³.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.temperature">temperature</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 temperatures in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.temperature_error">temperature_error</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 errors of <code>temperature</code> in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.pressure">pressure</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 pressures in GPa.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.pressure_error">pressure_error</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 errors of <code>pressure</code> in GPa.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.energy">energy</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 internal energies of the cell in eV, those of the
+Hugoniot.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.shock_velocity">shock_velocity</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 velocities of the shock in Å/ps.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.shock_velocity_error">shock_velocity_error</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 errors of <code>shock_velocity</code> in Å/ps.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.particle_velocity">particle_velocity</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 velocities of the matter behind the shock in Å/ps.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.particle_velocity_error">particle_velocity_error</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64 errors of <code>particle_velocity</code> in Å/ps.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.curvature">curvature</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S,) float64, how much in K the temperature moves from a line between
+the two runs that enclose it to the parabola through three; NaN with
+two temperatures.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ShockHugoniot.states">states</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A row for each run: <code>phase</code>, <code>volume</code> (Å³), <code>temperature</code> (K),
+<code>pressure</code> and <code>pressure_error</code> (GPa), <code>energy</code> and
+<code>energy_error</code>, the internal energy (eV), <code>distance</code> and
+<code>distance_error</code>, the internal energy less that of the Hugoniot at
+its volume and pressure (eV), <code>kinetic_missing</code>, the kinetic energy
+added to that of the run (eV), and <code>correlation_time</code> of the
+distance in rows of the run.</p>
               </div>
             </td>
           </tr>

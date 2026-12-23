@@ -5607,6 +5607,8 @@
       
         
       
+        
+      
     
     
     
@@ -5723,6 +5725,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/warm-dense-matter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shocks and warm dense matter
   
 
     
@@ -7067,6 +7097,8 @@
       
         
       
+        
+      
     
     
     
@@ -7183,6 +7215,34 @@
     
   
     Melting point
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/shock-hugoniot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hugoniot of a shock
   
 
     
@@ -14451,6 +14511,10 @@ the top of the page finds any name.</p>
 <td>the states a steady shock wave can leave behind it from a reference state of energy E₀, volume V₀ and pressure P₀: those with E − E₀ = ½(P + P₀)(V₀ − V)</td>
 </tr>
 <tr>
+<td><code>shock_hugoniot</code></td>
+<td>the Hugoniot from finished runs at constant volume and temperature: at each volume the temperature between the runs where the internal energy is that of the Hugoniot, as <code>ShockHugoniot</code>. See <a href="../../properties/shock-hugoniot/">Hugoniot of a shock</a></td>
+</tr>
+<tr>
 <td>Hugoniostat, <code>"nphug"</code></td>
 <td>molecular dynamics at a pressure, along one axis or alike along every axis, whose thermostat drives the energy to the Hugoniot, as LAMMPS's <code>fix nphug</code>: a point of the Hugoniot without a shock wave</td>
 </tr>
@@ -14692,6 +14756,18 @@ the top of the page finds any name.</p>
 <tr>
 <td>electron temperature, hot electrons</td>
 <td>electrons at a temperature of their own, far above that of the atoms, as after a femtosecond laser pulse: <code>DFT(electron_temperature=...)</code>, Fermi-Dirac occupations of the width k_B T with the bands they need, whose energy is the free energy of Mermin, E − TS; <code>hot_electrons</code> gives their heat capacity, pressure and coupling as <code>HotElectrons</code>. See <a href="../../dft/hot-electrons/">Hot electrons</a></td>
+</tr>
+<tr>
+<td><code>entropy_term</code>, <code>internal_energy</code></td>
+<td>−TS of electrons at a temperature in eV, which the <code>energy</code> of a <code>DFT</code> with an <code>electron_temperature</code> holds, as it is their free energy; the internal energy is <code>energy</code> less it, in <code>thermo</code> with the kinetic energy of the atoms as <code>internal_energy</code>. None for every other calculator. See <a href="../../dft/warm-dense-matter/#free-energy-and-internal-energy">Shocks and warm dense matter</a></td>
+</tr>
+<tr>
+<td>warm dense matter</td>
+<td>matter as dense as a solid or denser at thousands to hundreds of thousands of kelvin, its electrons excited with its atoms</td>
+</tr>
+<tr>
+<td><code>core_overlap</code></td>
+<td>how deep the core spheres of two pseudopotentials overlap, 1 less the distance over the sum of the radii where their projectors end</td>
 </tr>
 <tr>
 <td>electron-phonon coupling, <code>coupling_moment</code></td>

@@ -5605,6 +5605,8 @@
       
         
       
+        
+      
     
     
     
@@ -5721,6 +5723,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/warm-dense-matter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shocks and warm dense matter
   
 
     
@@ -7065,6 +7095,8 @@
       
         
       
+        
+      
     
     
     
@@ -7181,6 +7213,34 @@
     
   
     Melting point
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/shock-hugoniot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hugoniot of a shock
   
 
     
@@ -15644,6 +15704,19 @@
   the table that <code>ElectronicStopping</code> takes. LDA, PBE and PBEsol with norm-conserving
   pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
   pseudopotential of the moving atom carries the phase of its motion.</li>
+<li><a href="../../properties/shock-hugoniot/"><code>shock_hugoniot</code></a> in
+  <code>mdapy.properties.thermodynamics</code> finds the Hugoniot of a shock, as <code>ShockHugoniot</code>,
+  from finished runs at constant volume and temperature: density, temperature, pressure and
+  the velocities of the shock and of the matter behind it, with the errors of the runs from
+  their autocorrelation times. <a href="../../dft/warm-dense-matter/">Shocks and warm dense matter</a>
+  shows it with DFT.</li>
+<li>Fixed: the Hugoniostat (<code>"nphug"</code>) and the distance from the Hugoniot of <code>"msst"</code> took the
+  free energy of a <code>DFT</code> with an <code>electron_temperature</code> for its internal energy. The result of
+  such a <code>DFT</code> now holds −TS as <code>CalculatorResult.entropy_term</code>, which goes into the <code>info</code>
+  of a label, sums in an <code>Overlay</code>, and gives <code>thermo</code> the column <code>internal_energy</code>. Results
+  without it are as before.</li>
+<li><code>DFT</code> tells how deep the cores of its pseudopotentials overlap in compressed matter,
+  <code>last["core_overlap"]</code>, and warns once where they do too much.</li>
 <li>New: the <a href="../../dft/dmi/">Dzyaloshinskii–Moriya interaction</a> of ferromagnets without
   inversion symmetry. <code>spiralization</code> in <code>mdapy.properties.magnetism</code> takes the spin-orbit
   coupling in first order on flat spin spirals of small wave vector and gives the tensor per

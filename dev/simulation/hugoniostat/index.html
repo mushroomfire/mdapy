@@ -5731,6 +5731,8 @@
       
         
       
+        
+      
     
     
     
@@ -5847,6 +5849,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/warm-dense-matter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shocks and warm dense matter
   
 
     
@@ -7191,6 +7221,8 @@
       
         
       
+        
+      
     
     
     
@@ -7307,6 +7339,34 @@
     
   
     Melting point
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/shock-hugoniot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hugoniot of a shock
   
 
     
@@ -14028,7 +14088,7 @@ their parameters:</p>
 <td>(float64, float64, float64)</td>
 <td><code>None</code></td>
 <td>eV, Å³, GPa</td>
-<td>the reference state: its total energy, volume and pressure, along the axis of a barostat along one axis; <code>None</code>, the state at the start of the run</td>
+<td>the reference state: its internal energy, volume and pressure, along the axis of a barostat along one axis; <code>None</code>, the state at the start of the run</td>
 </tr>
 <tr>
 <td><code>thermostat_damping</code></td>
@@ -14084,6 +14144,11 @@ their parameters:</p>
   temperature is the temperature now plus the distance from the Hugoniot, so the
   energy follows the Hugoniot as the box is compressed. P is the pressure along the
   axis of a barostat along one axis, else the mean of the diagonal.</li>
+<li>E is the internal energy with the kinetic energy of the atoms: <code>total_energy</code>, less the
+  <code>entropy_term</code> of a calculator whose energy is a free energy of hot electrons, a
+  <a href="../../dft/warm-dense-matter/#with-the-hugoniostat">DFT with an <code>electron_temperature</code></a>, while
+  the forces and the pressure stay those of the free energy. The electrons keep the temperature
+  given: the state is on the Hugoniot only where the mean temperature of the atoms is theirs.</li>
 <li>The masses of the thermostats and of the barostat are those of the temperature at
   the start of the run, and stay so; the reference state is that of the start unless
   <code>hugoniot</code> gives it. A run that goes on from another needs the same <code>hugoniot</code>.</li>

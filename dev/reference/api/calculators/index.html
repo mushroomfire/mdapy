@@ -5607,6 +5607,8 @@
       
         
       
+        
+      
     
     
     
@@ -5723,6 +5725,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dft/warm-dense-matter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shocks and warm dense matter
   
 
     
@@ -7067,6 +7097,8 @@
       
         
       
+        
+      
     
     
     
@@ -7183,6 +7215,34 @@
     
   
     Melting point
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../properties/shock-hugoniot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hugoniot of a shock
   
 
     
@@ -15137,7 +15197,7 @@ fit the system.</p>
   </span>
 
 <a href="#mdapy.calculators.CalculatorResult" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">CalculatorResult</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">forces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">virial</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_virials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mforces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">per_atom</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">CalculatorResult</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">forces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">virial</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">atomic_virials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mforces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">per_atom</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">entropy_term</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -15267,6 +15327,20 @@ such as <code>hirshfeld_charge</code> of a DFT.</p>
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.CalculatorResult.entropy_term">entropy_term</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Minus the temperature times the entropy of the electrons in eV, which
+<code>energy</code> holds where it is a free energy of electrons at a
+temperature, as of a DFT with <code>electron_temperature</code>: the internal
+energy is <code>energy</code> less it. None where <code>energy</code> holds no such term.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -15351,8 +15425,9 @@ such as <code>hirshfeld_charge</code> of a DFT.</p>
 
         <p>The system with these values as columns and information.</p>
 <p><code>forces</code>, <code>atomic_energies</code>, <code>atomic_virials</code>, <code>mforces</code> and
-the entries of <code>per_atom</code> become columns; <code>energy</code>, <code>virial</code> and the
-entries of <code>info</code> become entries of the system's <code>info</code>.</p>
+the entries of <code>per_atom</code> become columns; <code>energy</code>, <code>virial</code>,
+<code>entropy_term</code> and the entries of <code>info</code> become entries of the
+system's <code>info</code>.</p>
 
 
     </div>
@@ -21113,6 +21188,9 @@ minus the temperature times the entropy of the electrons), <code>bands</code>
 (those solved at each k-point and spin),
 <code>top_occupation</code> (the largest occupation of the highest band, a
 fraction of a full band: above about 1e-3 the bands are too few),
+<code>core_overlap</code> (how deep the cores of the two closest atoms overlap,
+1 less their distance over the sum of the radii where the projectors of
+their pseudopotentials end; 0 where none do),
 <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with
 spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin:
 the magnetization density, spin up minus spin down of the density on
@@ -21195,7 +21273,8 @@ as <code>sphere_moment</code>, and with <code>constrain_moments</code> the force
 <code>last["constraint_fields"]</code>, as <code>mforces</code>; with <code>hirshfeld</code>
 <code>hirshfeld_charge</code> and <code>hirshfeld_moment</code>, with <code>bader</code>
 <code>bader_charge</code>, <code>bader_volume</code> and <code>bader_moment</code>. <code>info</code>:
-<code>energy</code>, <code>virial</code>, <code>charge</code>, <code>fermi</code>, where computed <code>fermi_levels</code>,
+<code>energy</code>, <code>virial</code>, with <code>electron_temperature</code> <code>entropy_term</code>
+(eV, <code>last["entropy"]</code>), <code>charge</code>, <code>fermi</code>, where computed <code>fermi_levels</code>,
 <code>magnetization</code>, <code>absolute_magnetization</code>, <code>constraint_energy</code>, <code>hubbard_energy</code>,
 <code>exchange_energy</code> and <code>dipole</code>, in the units of <code>last</code>, and <code>dft</code>,
 the parameters with the steps of the field, its last residual and what

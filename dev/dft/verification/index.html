@@ -5619,6 +5619,8 @@
       
         
       
+        
+      
     
     
     
@@ -5738,6 +5740,34 @@
     
   
     Hot electrons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../warm-dense-matter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shocks and warm dense matter
   
 
     
@@ -6337,6 +6367,17 @@
     <span class="md-ellipsis">
       
         Hot electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hugoniot-of-a-shock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Hugoniot of a shock
       
     </span>
   </a>
@@ -7549,6 +7590,8 @@
       
         
       
+        
+      
     
     
     
@@ -7665,6 +7708,34 @@
     
   
     Melting point
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../properties/shock-hugoniot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hugoniot of a shock
   
 
     
@@ -14391,6 +14462,17 @@
     <span class="md-ellipsis">
       
         Hot electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hugoniot-of-a-shock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Hugoniot of a shock
       
     </span>
   </a>
@@ -22707,6 +22789,402 @@ temperature are those of every smearing, checked with the rest of the calculator
 <a href="#the-calculator-against-quantum-espresso">against Quantum ESPRESSO</a>; what this
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.</p>
+<h2 id="the-hugoniot-of-a-shock">The Hugoniot of a shock<a class="headerlink" href="#the-hugoniot-of-a-shock" title="Permanent link">&para;</a></h2>
+<p><a href="../warm-dense-matter/">Shocks and warm dense matter</a> rest on the internal energy of hot
+electrons, on dynamics that use it, and on
+<a href="../../properties/shock-hugoniot/"><code>shock_hugoniot</code></a>. The tests check, each time:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Against</th>
+<th>Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the conserved quantity of <a href="../../simulation/hugoniostat/"><code>"nphug"</code></a> with electrons whose free energy is a closed form of the volume and of T, 6.2 eV of heat exchanged</td>
+<td>a constant</td>
+<td>drifts by 0.011, 0.0025 and 0.0008 eV at steps of 4, 2 and 1 fs, by a factor of 4.5 and 3.0 for half the step</td>
+</tr>
+<tr>
+<td>the mean temperature of the same run</td>
+<td>the one where the internal energy is on the Hugoniot</td>
+<td>5 K; with the free energy in its place it would be 604 K away</td>
+</tr>
+<tr>
+<td>the states of <code>shock_hugoniot</code> on series drawn from a closed equation of state</td>
+<td>the root of that equation</td>
+<td>within the errors given: over many draws the deviations over the errors have a standard deviation of 1.04 in the temperature and 1.03 in the pressure</td>
+</tr>
+</tbody>
+</table>
+<p>The entropy term itself is a derivative of the free energy, −TS = T dF/dT at fixed volume.
+Eight atoms of carbon off their sites, 1000 eV, central differences in T:</p>
+<table>
+<thead>
+<tr>
+<th>T (K)</th>
+<th><code>entropy_term</code> (eV)</th>
+<th>T dF/dT (eV)</th>
+<th>bands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 000</td>
+<td>−0.38810</td>
+<td>−0.38817</td>
+<td>28</td>
+</tr>
+<tr>
+<td>20 000</td>
+<td>−4.01258</td>
+<td>−4.01321</td>
+<td>33</td>
+</tr>
+<tr>
+<td>50 000</td>
+<td>−55.81123</td>
+<td>−55.81128</td>
+<td>57</td>
+</tr>
+</tbody>
+</table>
+<p>Copper with an EAM potential, the <a href="../../properties/shock-hugoniot/">example of the page</a>, from 19
+to 87 GPa: <code>shock_hugoniot</code> on two runs of 20 ps at each volume, against the mean of three
+runs of 120 ps with <code>"nphug"</code> at the pressures it found. The temperatures differ by 1.1, 1.7,
+1.0 and 0.3 K, with errors of 0.8, 1.0, 1.5 and 2.6 K of both together, and the volumes by at most 1e-4.</p>
+<p><strong>Overlapping cores.</strong> Two pseudopotentials of carbon with four electrons, PBE, against one with all six and
+a core radius of 0.7 bohr, made for this with <a href="https://github.com/oncvpsp/oncvpsp">ONCVPSP</a> and
+converged at 10 000 eV (0.01 GPa from 12 000 eV): the norm-conserving one of PseudoDojo (NC, radius 1.31 bohr,
+2500 eV) and <code>C.pbe-n-kjpaw_psl.1.0.0</code> (PAW, 1.58 bohr, 1600 eV). Cold diamond, 6 × 6 × 6 k-points,
+the energy from that at 3.515 g/cm³:</p>
+<table>
+<thead>
+<tr>
+<th>Density (g/cm³)</th>
+<th>P, six electrons (GPa)</th>
+<th>NC</th>
+<th>PAW</th>
+<th>E, six electrons (eV per atom)</th>
+<th>NC</th>
+<th>PAW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.515</td>
+<td>2.91</td>
+<td>−1.03</td>
+<td>−0.81</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4.174</td>
+<td>106.70</td>
+<td>−1.67</td>
+<td>−0.73</td>
+<td>0.270</td>
+<td>−0.007</td>
+<td>−0.004</td>
+</tr>
+<tr>
+<td>5.000</td>
+<td>295.06</td>
+<td>−2.52</td>
+<td>+0.05</td>
+<td>1.205</td>
+<td>−0.017</td>
+<td>−0.006</td>
+</tr>
+<tr>
+<td>6.458</td>
+<td>785.54</td>
+<td>−4.87</td>
+<td>+3.32</td>
+<td>4.032</td>
+<td>−0.037</td>
+<td>+0.001</td>
+</tr>
+<tr>
+<td>7.500</td>
+<td>1257.96</td>
+<td>−6.99</td>
+<td>+8.39</td>
+<td>6.715</td>
+<td>−0.054</td>
+<td>+0.015</td>
+</tr>
+<tr>
+<td>8.500</td>
+<td>1803.81</td>
+<td>−7.18</td>
+<td>+18.99</td>
+<td>9.668</td>
+<td>−0.067</td>
+<td>+0.041</td>
+</tr>
+<tr>
+<td>10.333</td>
+<td>3040.25</td>
+<td>−8.42</td>
+<td>+51.51</td>
+<td>15.789</td>
+<td>−0.088</td>
+<td>+0.125</td>
+</tr>
+</tbody>
+</table>
+<p>Eight atoms off their sites by 0.08 and 0.14 Å in each direction, electrons at 10 000 K, 3 × 3 × 3
+k-points; the errors of the forces are root mean squares over that of the forces:</p>
+<table>
+<thead>
+<tr>
+<th>Density (g/cm³)</th>
+<th>Closest pair (Å)</th>
+<th>Overlap, NC</th>
+<th>Forces</th>
+<th>Pressure</th>
+<th>Overlap, PAW</th>
+<th>Forces</th>
+<th>Pressure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.174</td>
+<td>1.317</td>
+<td>0.05</td>
+<td>0.2 %</td>
+<td>−1.2 %</td>
+<td>0.21</td>
+<td>0.2 %</td>
+<td>−0.5 %</td>
+</tr>
+<tr>
+<td>4.174</td>
+<td>1.149</td>
+<td>0.17</td>
+<td>0.3 %</td>
+<td>−0.7 %</td>
+<td>0.31</td>
+<td>0.5 %</td>
+<td>−0.1 %</td>
+</tr>
+<tr>
+<td>6.458</td>
+<td>1.095</td>
+<td>0.21</td>
+<td>0.5 %</td>
+<td>−0.5 %</td>
+<td>0.35</td>
+<td>1.1 %</td>
+<td>+0.6 %</td>
+</tr>
+<tr>
+<td>8.500</td>
+<td>0.944</td>
+<td>0.32</td>
+<td>0.8 %</td>
+<td>−0.2 %</td>
+<td>0.44</td>
+<td>2.8 %</td>
+<td>+1.6 %</td>
+</tr>
+<tr>
+<td>8.500</td>
+<td>0.941</td>
+<td>0.32</td>
+<td>0.5 %</td>
+<td>−0.3 %</td>
+<td>0.44</td>
+<td>2.5 %</td>
+<td>+1.4 %</td>
+</tr>
+<tr>
+<td>6.458</td>
+<td>0.864</td>
+<td>0.38</td>
+<td>0.8 %</td>
+<td>−0.6 %</td>
+<td>0.48</td>
+<td>2.7 %</td>
+<td>+1.3 %</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Shocked diamond.</strong> 64 atoms of carbon, PBE, the norm-conserving pseudopotential of PseudoDojo, 1000 eV, Γ,
+Langevin dynamics of 3000 steps of 0.5 fs (0.25 fs above 20 000 K), the first 500 left out, the electrons at the
+temperature of the thermostat. On 26 frames of each run the energy and the pressure were computed again with
+2 × 2 × 2 k-points and with 1600 eV, and the mean differences added. E₀ is the energy at 3.515 g/cm³ with the
+vibrations at 300 K, 0.186 eV per atom, P₀ zero. Three temperatures at each density, their parabola within 40 K of the line:</p>
+<table>
+<thead>
+<tr>
+<th>Density (g/cm³)</th>
+<th>T (K)</th>
+<th>P (GPa)</th>
+<th>U<sub>s</sub> (km/s)</th>
+<th>u<sub>p</sub> (km/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.5, diamond</td>
+<td>4570 ± 60</td>
+<td>471.5 ± 0.2</td>
+<td>19.28</td>
+<td>6.96</td>
+</tr>
+<tr>
+<td>7.5, liquid</td>
+<td>16 750 ± 80</td>
+<td>1365.9 ± 2.2</td>
+<td>27.04 ± 0.02</td>
+<td>14.37</td>
+</tr>
+<tr>
+<td>8.0, liquid</td>
+<td>31 830 ± 90</td>
+<td>1827.9 ± 7.7</td>
+<td>30.46 ± 0.06</td>
+<td>17.07</td>
+</tr>
+<tr>
+<td>8.5, liquid</td>
+<td>50 830 ± 80</td>
+<td>2418.5 ± 4.6</td>
+<td>34.25 ± 0.03</td>
+<td>20.09</td>
+</tr>
+</tbody>
+</table>
+<p>These errors are of the length of the runs. At 5.5 g/cm³ two of the three runs are only 16 and 18 correlation times
+long, and theirs may be larger. What else moves the states:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>5.5</th>
+<th>7.5</th>
+<th>8.0</th>
+<th>8.5 g/cm³</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the frames of Γ weighted as 2 × 2 × 2 would</td>
+<td>+25 K, +0.2 GPa</td>
+<td>−150 K, −6 GPa</td>
+<td>+10 K, −4 GPa</td>
+<td>0 K, −1 GPa</td>
+</tr>
+<tr>
+<td>the errors of the pseudopotential on cold diamond, above</td>
+<td>−40 K, +3 GPa</td>
+<td>+130 K, +9 GPa</td>
+<td>+200 K, +12 GPa</td>
+<td>+240 K, +14 GPa</td>
+</tr>
+<tr>
+<td>E₀ without vibrations</td>
+<td>−850 K, −6 GPa</td>
+<td>−1370 K, −19 GPa</td>
+<td>−1490 K, −25 GPa</td>
+<td>−1350 K, −27 GPa</td>
+</tr>
+</tbody>
+</table>
+<p>Not checked are larger cells and longer runs. In the runs at 50 000 and 56 000 K the closest atoms overlap by up to 0.44 and 0.50,
+beyond the 0.38 to which the pseudopotential was measured.</p>
+<p><em>Against measurements.</em> <a href="../../reference/references/#gregor2017">Gregor et al. (2017)</a>, diamond along ⟨110⟩, the table of the paper:</p>
+<table>
+<thead>
+<tr>
+<th>u<sub>p</sub> (km/s)</th>
+<th>U<sub>s</sub> (km/s)</th>
+<th>P (GPa)</th>
+<th>Density (g/cm³)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15.98 ± 0.16</td>
+<td>28.47 ± 0.10</td>
+<td>1600 ± 16</td>
+<td>8.02 ± 0.11</td>
+</tr>
+<tr>
+<td>16.85 ± 0.16</td>
+<td>29.56 ± 0.10</td>
+<td>1751 ± 17</td>
+<td>8.17 ± 0.12</td>
+</tr>
+<tr>
+<td>20.00 ± 0.16</td>
+<td>33.84 ± 0.06</td>
+<td>2379 ± 19</td>
+<td>8.59 ± 0.10</td>
+</tr>
+<tr>
+<td>20.16 ± 0.15</td>
+<td>34.07 ± 0.06</td>
+<td>2415 ± 18</td>
+<td>8.61 ± 0.10</td>
+</tr>
+</tbody>
+</table>
+<p>On the line between the neighboring measurements, U<sub>s</sub> of MDAPY is 2.0 % higher at u<sub>p</sub> = 17.07 km/s, about
+2.5 of the measured errors, and 0.8 % higher at 20.09 km/s, about one. The calculated Hugoniot is the stiffer one.</p>
+<p><em>Against FPEOS</em>, the tables of <a href="../../reference/references/#militzer2021">Militzer et al. (2021)</a>, made with DFT molecular dynamics
+at these temperatures; energies per atom from diamond at rest without vibrations:</p>
+<table>
+<thead>
+<tr>
+<th>Density (g/cm³), T (K)</th>
+<th>P, FPEOS (GPa)</th>
+<th>P, MDAPY</th>
+<th>E, FPEOS (eV)</th>
+<th>E, MDAPY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6.46, 10 000</td>
+<td>819.7</td>
+<td>848.9 ± 1.6</td>
+<td>8.36</td>
+<td>8.74</td>
+</tr>
+<tr>
+<td>8.50, 10 000</td>
+<td>1715.3</td>
+<td>1768.0 ± 1.7</td>
+<td>13.31</td>
+<td>13.85</td>
+</tr>
+<tr>
+<td>8.50, 50 000</td>
+<td>2398.3</td>
+<td>2402.1 ± 4.8</td>
+<td>25.36</td>
+<td>25.02</td>
+</tr>
+</tbody>
+</table>
+<p>The pressures at 10 000 K are 3 to 4 % higher here. The tables do not say whether carbon was computed with LDA or
+PBE. On the same frames LDA is 9 to 10 GPa lower than PBE, a third of the difference at 6.46 g/cm³ and a fifth
+at 8.50. The rest is not explained, nor is the energy between 10 000 and 50 000 K, 12.0 eV there and 11.2 eV here. A line
+between their points at 10 000 and 50 000 K crosses the Hugoniot of 8.50 g/cm³ at 46 200 K and 2334 GPa, with their own E₀.</p>
+<p><em>Where it melts.</em> At 6.46 g/cm³ there is no state of one phase. The energy less that of the Hugoniot is −1.04 eV per atom at 7000 K and
+−0.14 ± 0.05 eV at 10 000 K in the solid, which melted by itself at 11 000 K, and +1.22 and +1.70 eV in the liquid
+at 8000 and 10 000 K. The equilibrium state is a mixture of the two if diamond melts there below about 10 000 K.
+MDAPY's runs do not give the melting temperature. <a href="../../reference/references/#eggert2010">Eggert et al. (2010)</a> measured the melting on
+the Hugoniot from 650 ± 60 GPa and 9000 ± 800 K to 1090 ± 50 GPa and 8400 ± 800 K; the runs at this density are at 830 to 870 GPa, between the two.
+The atoms of every run called liquid moved apart without end, and those of every solid but the one that melted stayed at their sites.</p>
 <h2 id="electronic-stopping">Electronic stopping<a class="headerlink" href="#electronic-stopping" title="Permanent link">&para;</a></h2>
 <p>The electrons in real time of <a href="../electronic-stopping/"><code>electronic_stopping</code></a> are
 checked against what is known without another program, in the tests, each time they

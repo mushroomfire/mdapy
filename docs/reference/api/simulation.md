@@ -71,3 +71,5 @@
 ::: mdapy.simulation.controls.TwoTemperature
 
 ::: mdapy.simulation.controls.SpinLangevin
+
+::: mdapy.simulation.controls.SwapAtoms

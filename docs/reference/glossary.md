@@ -123,7 +123,7 @@ the top of the page finds any name.
 | event catalog | the events out of a state found by `find_events`: the barrier, reverse barrier, rate and number of searches that found each, with its saddle point and product; `EventCatalog` |
 | confidence (of searches for events) | of `find_events`: the expected share of the relevant events found, each weighted by how often a search finds it, from the number of events found and of searches that found them; not the probability that all were found |
 | window (of events) | of `find_events`: the barriers within `window` kT of the lowest, those of the relevant events |
-| Monte Carlo of swaps | atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; `swap_monte_carlo` |
+| Monte Carlo of swaps | atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; `swap_monte_carlo`, and `SwapAtoms` during molecular dynamics |
 | drawn, attempted, accepted (swaps) | of the Monte Carlo of swaps: picked at random; of these, not overlapping an earlier one of the same batch, so that the energy change was computed; and of these, made |
 | climbing image | the image of highest energy of a band, which feels no springs and the force along the band reversed, and so climbs to the saddle point; `climb` |
 | solid-state band | a nudged elastic band whose images change their boxes as well as their atoms, the strain of each box a variable of the band beside the positions, at a pressure: the path of least enthalpy of a phase transition; `cell` of `neb` |

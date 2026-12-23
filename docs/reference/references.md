@@ -1244,6 +1244,12 @@ time-dependent systems, *Phys. Rev. Lett.* **52**, 997 (1984).
 [doi:10.1103/PhysRevLett.52.997](https://doi.org/10.1103/PhysRevLett.52.997)
 { #runge1984 }
 
+**Sadigh et al. (2012).** B. Sadigh, P. Erhart, A. Stukowski, A. Caro, E. Martinez and
+L. Zepeda-Ruiz, Scalable parallel Monte Carlo algorithm for atomistic simulations of
+precipitation in alloys, *Phys. Rev. B* **85**, 184203 (2012).
+[doi:10.1103/PhysRevB.85.184203](https://doi.org/10.1103/PhysRevB.85.184203)
+{ #sadigh2012 }
+
 **Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
 Projection of plane-wave calculations into atomic orbitals,
 *Solid State Commun.* **95**, 685 (1995).

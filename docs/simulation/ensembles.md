@@ -79,7 +79,7 @@ stopped, so that `run(300)` then `run(700)` with the same seed is `run(1000)`, a
 noise of a loop of short runs or of an equilibration and the run after it never
 repeats, as a fix of LAMMPS that stays defined keeps its random numbers over the runs
 of a script. This holds for the `seed` of `run` and for those of the `Langevin`,
-`TwoTemperature` and `SpinLangevin` controls, on the processor, the GPU and
+`TwoTemperature`, `SpinLangevin` and `SwapAtoms` controls, on the processor, the GPU and
 [many processes](processes.md), and through a [restart file](restart.md), which keeps
 how far each seed has come. Each kind of noise counts its own seeds, and a seed that
 comes for the first time starts at its first numbers; baths of one seed in the same run
@@ -123,7 +123,7 @@ flowchart TB
     F["<b>forces</b>: the calculator, on a neighbor list with a 1 Å skin, rebuilt when atoms move too far<br/>then the Switch's mix · Indenter · ElectronicStopping · AddForce<br/>last Hold and Move set their atoms' velocities"] --> G
     G["<b>half kick</b>"] --> H
     H["<b>second half of the thermostats</b>, in the reverse order"] --> I
-    I["<b>end of the step</b>: Deform changes the box · AdaptiveTimestep sets the next step"] --> R{"a record<br/>due?"}
+    I["<b>end of the step</b>: SwapAtoms trades atoms, then the forces again · Deform changes the box · AdaptiveTimestep sets the next step"] --> R{"a record<br/>due?"}
     R -- "yes" --> W["thermo · frame · log · restart"]
     R -- "no" --> N(["the next step, from the top"])
     W --> N

@@ -84,7 +84,67 @@ neither expands nor vibrates, not a prediction for the alloy.
     number of swaps whose energy was computed, the one to compare with the attempts of
     other programs.
 
+## Swaps in molecular dynamics
+
+`SwapAtoms`, a [control](controls.md) of a run of [molecular dynamics](running.md), makes
+the same swaps every so many steps. Between them the atoms move, relax around their new
+neighbors, vibrate, and the box expands: the elements and the positions reach
+equilibrium together ([Sadigh et al. 2012](../reference/references.md#sadigh2012)
+combine the two so). The same alloy at 600 K and no pressure, from the random and from
+the ordered arrangement:
+
+```python
+from mdapy.simulation import MolecularDynamics
+from mdapy.simulation.controls import SwapAtoms
+
+ordered = build_crystal("l1_2", 3.85, elements=["Cu", "Au"], repeat=(6, 6, 6))
+random = random_alloy(ordered, {"Cu": 0.75, "Au": 0.25}, seed=1)
+swaps = SwapAtoms(every=10, swaps=200, seed=1, name="swaps")
+
+for start in (random, ordered):
+    with MolecularDynamics(start, potential, timestep=0.002) as md:
+        md.velocities(600, seed=1)
+        md.run(2000, ensemble="npt", temperature=600, pressure=0.0, controls=[swaps])
+        order.compute(md.system)["Cu", "Au"]
+        # -0.130 and 0.029 from the random, -0.128 and 0.027 from the ordered alloy
+        md.thermo["swaps_accepted"]  # those accepted so far, at each record
+```
+
+Without the swaps, 4 ps of dynamics leave the two as they were.
+
+`SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, seed=None,
+name=None)`:
+
+| Name | Type | Default | Unit | Meaning |
+|---|---|---|---|---|
+| `every` | int32 | | | steps between the swaps, which are made at the end of a step |
+| `swaps` | int64 | | | number of swaps drawn each time, rounded up to whole batches |
+| `temperature` | float64 or (float64, float64) | `None` | K | temperature of the swaps, or its values at the start and the end of the run; by default that of the thermostat of `"nvt"` or `"npt"`, along its ramp too; `"nve"` and `"nph"` need one |
+| `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, as below |
+| `mask` | (N,) bool | `None` | | the places whose atoms may trade; by default all |
+| `seed` | int32 | `None` | | seed of the draws, positive; unpredictable when `None`; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
+| `name` | str | `None` | | with a name, `thermo` records `<name>_attempted` and `<name>_accepted` (int64), the swaps attempted and accepted since the run began, and `<name>_energy` (float64, eV), the potential energy they added |
+
+- The two atoms take their masses and velocities along, so that the kinetic energy and
+  the momentum do not change, and the forces are computed again: one more computation
+  in a step with swaps.
+- A row of the system is a place, not an atom: its `element`, `type` and `mass` change
+  between frames. An analysis over time that follows atoms by their rows, such as the
+  diffusion or the velocity correlation of each element, needs frames of a run without
+  swaps.
+- With `"nve"` or `"nph"` the swaps exchange heat with the atoms: they are a thermostat,
+  and the energy is no longer constant. The temperature they hold lies a little below
+  their own, by an error that falls with the square of the time step: use a thermostat,
+  or a small time step. A temperature of the swaps other than that of the thermostat gives no
+  equilibrium.
+- They run in MDAPY's dynamics on the processor, in one process; not in LAMMPS, whose
+  own `fix atom/swap` a `md.command` defines, nor with `beads`, magnetic moments,
+  `"nphug"`, `"msst"`, a `Switch`, an `ElectronicStopping` or a `TwoTemperature`. Atoms
+  that are held, moved or not free along some direction must be outside `mask`.
+
 ## Parameters
+
+Of `swap_monte_carlo`:
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -126,7 +186,8 @@ leave out the rows before.
 average-atom one or runs on the GPU, fewer than two elements among the atoms that may
 move, or a pair of which an element has no atom among them; `MissingProperty` if the
 system has no elements; `CalculationFailed` if the energy is not finite; `Cancelled` if
-cancelled.
+cancelled. `SwapAtoms` raises `InvalidParameter` for an option out of range, and `run`
+and `iterate` for what it does not go with.
 
 ## The method
 
@@ -149,8 +210,10 @@ made one by one.
 
 **What is held fixed.** The atoms do not relax around their new neighbors. Elements of
 very different size then trade places less often than they would with room to relax, and
-order and segregation differ. [`minimize`](minimize.md) relaxes the atoms at the end of
-a run.
+order and segregation differ. `SwapAtoms` in molecular dynamics lets them relax;
+[`minimize`](minimize.md) relaxes them at the end of a run.
 
 !!! quote "Please cite"
-    [Metropolis et al. (1953)](../reference/references.md#metropolis1953).
+    [Metropolis et al. (1953)](../reference/references.md#metropolis1953), and
+    [Sadigh et al. (2012)](../reference/references.md#sadigh2012) for swaps in molecular
+    dynamics.

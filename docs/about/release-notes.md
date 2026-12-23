@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: `mdapy.simulation.controls.SwapAtoms`, the same swaps
+  [during molecular dynamics](../simulation/swap-monte-carlo.md#swaps-in-molecular-dynamics),
+  every so many steps, at the temperature of the thermostat or one of their own. The two
+  atoms take their velocities along, so that the kinetic energy and the momentum stay.
+  In MDAPY's dynamics on the processor.
 - New: `mdapy.simulation.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
   of atoms of different elements, which brings the order of an alloy to equilibrium at a
   temperature and at constant composition, with an EAM potential on the processor. Swaps far

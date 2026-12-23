@@ -39,7 +39,7 @@ flowchart TB
     WL --> R
     WG --> R
     WC --> R
-    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature<br/><i>records</i>: thermo · frames · log · restart"]
+    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SwapAtoms<br/><i>records</i>: thermo · frames · log · restart"]
     R --> T["<b>md.thermo</b><br/>a table of the state"]
     R --> F["<b>md.frames · md.system</b><br/>the atoms"]
     R --> L["<b>files</b><br/>log · restart"]
@@ -127,6 +127,7 @@ included, and take their steps in MDAPY.
 | find the events out of a state, and walk from event to event over long times | [`find_events`, `kinetic_monte_carlo`](kinetic-monte-carlo.md) | ✓ | forces | — |
 | **Order of alloys** | | | | |
 | bring the arrangement of the elements to equilibrium by swaps of atoms | [`swap_monte_carlo`](swap-monte-carlo.md) | ✓ | — | — |
+| do so during molecular dynamics, the atoms relaxing between the swaps | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | ✓ | — | — |
 
 [Shock compression](shock.md) compares the three ways of a shock. The GPU needs the GPU
 part of MDAPY: see [Installation](../getting-started/installation.md).

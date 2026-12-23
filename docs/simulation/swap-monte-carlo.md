@@ -283,16 +283,16 @@ swaps, 6.6 GB without.
 With MIRAP it pays from some thousand atoms too. For a random CrCoNi, the V100 against the
 Xeon Gold 6248 with 20 threads, in swaps attempted a second:
 
-| Atoms | S, GPU | S, processor | M, GPU | M, processor |
-|---|---|---|---|---|
-| 6912 | 8 700 | 5 800 | 4 400 | 2 100 |
-| 55 296 | 54 000 | 9 600 | 26 000 | 3 100 |
-| 442 368 | 120 000 | 8 300 | 41 000 | 2 300 |
+| Atoms | S, GPU | S, processor | M, GPU | M, processor | L, GPU | L, processor |
+|---|---|---|---|---|---|---|
+| 6912 | 8 700 | 5 800 | 4 400 | 2 100 | 2 600 | 820 |
+| 55 296 | 54 000 | 9 600 | 26 000 | 3 100 | 12 000 | 990 |
+| 442 368 | 120 000 | 8 300 | 41 000 | 2 300 | 17 000 | 570 |
 
 A round costs, besides its swaps, as much as 4 to 7 steps. One million atoms take 2.5 GB of
-the GPU's memory with S and 4.6 GB with M in `swap_monte_carlo`; in mixed molecular dynamics
-the swaps add 2.0 GB with S to 8.9 GB. The first swaps of a potential read the model again,
-which takes about a second.
+the GPU's memory with S, 4.6 GB with M and 6.1 GB with L in `swap_monte_carlo`; in mixed
+molecular dynamics the swaps add 2.0 GB with S to 8.9 GB. The first swaps of a potential
+read the model again, which takes 0.6 s with S and 2.4 s with L.
 
 ## Parameters
 

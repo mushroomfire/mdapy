@@ -74,6 +74,10 @@
   MPI: from 1300 atoms on, a step of molecular dynamics on an Intel Xeon takes 1.5 to 1.7
   times less. The results are still the same to the last bit for any number of threads, and
   differ from those of 2.4.0a2 in the last digits.
+- `MIRAP` in double precision on the GPU takes about half the time with the sizes L and XL:
+  on a V100 (PCIe) 7.8 ms a step in place of 17.3 ms with L and 15.0 ms in place of 30.2 ms
+  with XL for 6912 atoms, and 1.7 and 1.6 times less for 55 296, with 0.9 and 1.1 GB less
+  memory. The results are the same up to rounding.
 - `MIRAP` is about twice as fast on the processor: 1.6 to 2.6 times for the released models,
   from S to XL, on an Apple M5 and an Intel Xeon. The results are the same up to rounding:
   energies and forces differ from those of 2.4.0a2 in the last digits.

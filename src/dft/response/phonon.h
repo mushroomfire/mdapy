@@ -196,6 +196,12 @@ struct PhononInput {
     std::function<double(const std::vector<std::vector<double>>&, std::vector<std::vector<double>>&)> one_center;
     std::vector<std::vector<double>> one_center_strengths;
     PhononSymmetry symmetry;
+    // At q = 0 alone, without operations: the k-points given stand for
+    // themselves and their opposites, with the weights of both. The bands of
+    // -k are the conjugates of those of k (without spin or with collinear
+    // spins), so that of what the two give the imaginary parts cancel: the
+    // changes of the density and of the pairs and the matrix are real
+    bool time_reversal = false;
     // The elements of the electron-phonon coupling instead of the response:
     // with dV_Hxc^p of every displacement (PhononResult::potential of a
     // response at the same q, on any k-points),

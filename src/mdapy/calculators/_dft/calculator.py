@@ -2975,8 +2975,10 @@ class DFT(Calculator):
 
         _dft = loader.module()
         q = np.asarray(q, dtype=float).reshape(3)
+        # at Γ the bands of -k are the conjugates of those of k: one of the two
+        opposites = operations is None and not q.any()
         mesh, weights = _dft.monkhorst_pack(
-            [int(c) for c in counts], [0.0, 0.0, 0.0], False
+            [int(c) for c in counts], [0.0, 0.0, 0.0], opposites
         )
         mesh, weights = np.asarray(mesh, dtype=float), np.asarray(weights, dtype=float)
         if operations is not None:
@@ -3013,7 +3015,7 @@ class DFT(Calculator):
         if keep and operations is not None:
             batch = 3 * moved  # the operations take any atom to any other
         phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch,
-                  "history": _PHONON_HISTORY}  # fmt: skip
+                  "history": _PHONON_HISTORY, "time_reversal": opposites}  # fmt: skip
         phonon["keep"] = keep
         if atoms is not None:
             phonon["atoms"] = [int(a) for a in atoms]

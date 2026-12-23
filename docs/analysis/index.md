@@ -26,7 +26,7 @@ The groups are those of the navigation.
 | what is the space group of a crystal? | [space group](space-group.md) |
 | **Local order** | |
 | how are the neighbors spread in distance, number, angle and bond length? | [RDF](rdf.md), [coordination](coordination.md), [bond angles](bond-angles.md), [bond lengths](bond-lengths.md) |
-| how far does order reach? | [spatial correlation](spatial-correlation.md) |
+| how far does order reach? | [spatial correlation](spatial-correlation.md), [bond-orientational correlation](bond-orientational-correlation.md) |
 | solid or liquid, and which local symmetry? | [Steinhardt parameters](steinhardt.md), [entropy fingerprint](entropy.md) |
 | is an alloy ordered at short range, and on which sublattices? | [Warren–Cowley](warren-cowley.md), [sublattice order](sublattice-order.md) |
 | what is the volume and the shape of each atom's cell? | [Voronoi analysis](voronoi.md) |
@@ -48,6 +48,7 @@ The groups are those of the navigation.
 | do all the atoms move alike, or do some jump while others stay? | [self Van Hove function](van-hove.md) |
 | how do the atoms vibrate at a temperature, and what do inelastic neutrons and X-rays see? | [velocity autocorrelation](velocity-autocorrelation.md), [dynamic structure factor](dynamic-structure-factor.md) |
 | what are the spin waves of moving moments at a temperature? | [spin structure factor](spin-structure-factor.md) |
+| how far does each atom vibrate about its place? | [atomic vibrations](atomic-vibrations.md) |
 | how hot is each region? | [atomic temperature](temperature.md), [center-of-mass drift](drift.md) |
 | **Along a trajectory** | |
 | a value averaged, followed or compared over the frames | [time averages](time-average.md), [time series](time-series.md), [differences](frame-difference.md), [frozen values](freeze.md), [smoothing](smooth-trajectory.md), [lines](trajectory-lines.md) |

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
+  crystal that the usual tests miss, found by its Voronoi neighborhoods.
+- New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)
+  of two atoms with their distance, G<sub>l</sub>(r), for the degrees and neighbors of
+  `SteinhardtParameters` (`BondOrientationalCorrelationResult`): how far crystalline order
+  reaches. A million atoms take seconds. Checked against the angles between the bonds, by the
+  addition theorem of the harmonics, and freud.
+- New: `AtomicVibrations`, the [vibration of each atom](../analysis/atomic-vibrations.md) about
+  its mean position over a run (`AtomicVibrationsResult`): Debye–Waller factors, and which
+  atoms of a glass are held loosely. Checked against the phonons in the classical limit, by the modes of
+  the Hessian and by molecular dynamics.
 - New: `VoronoiConnections`, the [connections between the clusters](../analysis/voronoi-connections.md)
   around atoms of a Voronoi index, such as the icosahedra of a metallic glass: by a vertex, an
   edge or a face that they share, or interpenetrating, and the networks they make

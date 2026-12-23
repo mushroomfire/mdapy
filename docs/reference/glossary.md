@@ -322,6 +322,9 @@ the top of the page finds any name.
 | magnon, spin wave | a wave of moments that turn about their axis one after the other, of energy hν; `Exchange.magnons` in linear theory, `SpinStructureFactor` from a run |
 | self Van Hove function | G<sub>s</sub>(r, t), the density of the places atoms reach a time t after their start, given as the distribution of the distances, 4πr² G<sub>s</sub> (1/Å); `SelfVanHove` |
 | non-Gaussian parameter | α₂ = 3⟨r⁴⟩ / (5⟨r²⟩²) − 1 of the displacements in a time, 0 when they are Gaussian and larger the more unevenly the atoms move; `SelfVanHoveResult.non_gaussian` |
+| bond-orientational correlation | G<sub>l</sub>(r), how far the bonds of two atoms at a distance r are turned alike, by the harmonics q<sub>lm</sub> of the Steinhardt parameters: 1 in one crystal, 0 between environments that know nothing of each other; `BondOrientationalCorrelation`. |
+| vibrality | The sum over the vibrations of a solid of the squared part of an atom in each, over the squared frequency: the mean square displacement of the atom at low temperature over k<sub>B</sub>T. Large where a glass is soft; `AtomicVibrations` measures it in a run. |
+| athermal quasistatic shear | Shear in small steps with the energy minimized after each: deformation at 0 K, slower than any motion of the atoms. |
 | current | Σ **v**<sub>j</sub> exp(−i**q** · **r**<sub>j</sub>), longitudinal along **q** and transverse across it, whose spectra show the phonons of a crystal; `DynamicStructureFactor(currents=True)` |
 | `WaveVectors` | wave vectors that fit a periodic box, on a path, in shells of their length or given, in groups that are averaged |
 | `resolution` | of a spectrum of a trajectory: the full width at half maximum (THz) of the Gaussian that broadens it, which sets the longest lag, 1.5 / `resolution` |
@@ -429,6 +432,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | `entropy` | float64 | k<sub>B</sub> | pair entropy fingerprint, with the options in the name: `entropy_average`, `entropy_local_density`, `entropy_average_local_density` |
 | `temperature` | float64 | K | temperature of an atom and its neighbors |
 | `lindemann` | float64 | | Lindemann index of an atom over a trajectory |
+| `vibration` | float64 | Å² | mean square displacement of an atom from its mean position over a run (`AtomicVibrations`) |
 | `displacement`, `displacement_magnitude` | (3,) float64, float64 | Å, Å | displacement of an atom from a reference, and its length (`AtomicDisplacement`) |
 | `site`, `occupancy` | `index_dtype`, int64 | | the nearest reference site of an atom, and the number of atoms on it |
 | `ptm_rmsd`, `ptm_interatomic_distance` | float64 | , Å | deviation from the best template of polyhedral template matching, and the distance between nearest neighbors of its lattice |

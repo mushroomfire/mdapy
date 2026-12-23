@@ -3,7 +3,7 @@
 `AtomicVibrations` gives the mean square displacement of each atom about its own
 mean position, over a run in which the atoms stay in place. In a crystal it gives the
 Debye–Waller factors; in a glass at low temperature it shows which atoms are held loosely
-and which firmly. For atoms that wander, use the
+and which firmly, and so where it is likely to rearrange first under load. For atoms that wander, use the
 [mean squared displacement](msd.md); for the spectrum of the vibrations, the
 [velocity autocorrelation](velocity-autocorrelation.md).
 
@@ -89,15 +89,38 @@ write_png(
 
 *The glass cut open at its first rearrangement, seen along z. Left: the vibration at 10 K, before any load, from dark
 (small) to bright (large). Right: $D^2_\text{min}$ of the first rearrangement under shear.
-Both on a logarithmic scale. One glass and one direction of shear: an example, from which no
-rule follows.*
+Both on a logarithmic scale.*
+
+**How well this works.** In 40 other glasses of Cu<sub>64</sub>Zr<sub>36</sub>, of 2000 atoms and
+with the same potential, each sheared in six directions with steps of 0.0005, the atom that
+moved most in the first rearrangement ($D^2_\text{min}$ > 0.5 Å²) was ranked among all atoms:
+C is the fraction of atoms with a smaller value less the fraction with a larger one, 0 by
+chance and 1 for the largest. Means over 20 glasses for each rate of cooling, each glass the
+mean of its directions, with standard errors:
+
+| | C, cooled at 500 K/ps | C, at 20 K/ps | in the top tenth, 500 K/ps | at 20 K/ps |
+|---|---|---|---|---|
+| vibration at 10 K | 0.85 ± 0.03 | 0.87 ± 0.02 | 76 ± 5 % | 80 ± 4 % |
+| Voronoi volume | −0.28 ± 0.05 | −0.14 ± 0.05 | 3 ± 2 % | 2 ± 1 % |
+| volume less the mean of its element | 0.00 ± 0.05 | 0.10 ± 0.07 | 8 ± 4 % | 18 ± 5 % |
+| the element alone | 0.28 ± 0.03 | 0.22 ± 0.04 | | |
+
+So the vibrations tell much that the volume and the element do not, but not which of the loosely
+held atoms goes first: that depends on the direction of the load too. The
+numbers hold for the first rearrangement in this model, not for later ones. In the very stable
+glasses that only swap Monte Carlo makes, indicators from the vibrations do worse, and the
+residual plastic strength, the stress that must be added to make the surroundings of an atom yield, keeps
+its worth ([Richard et al. (2020)](../reference/references.md#richard2020), for models in two
+dimensions); MDAPY does not compute it.
 
 !!! warning "Start from a stable minimum"
     A quickly cooled glass, minimized once, may rest where the smallest push makes it
     rearrange. The first step of the strain then only finishes the relaxation: of 20 glasses of
     2000 atoms cooled at 500 K/ps, 7 rearranged at a strain of 0.0005 in each of six
     directions. Minimize the last frame of the run at 10 K too: if an atom has moved to
-    another place, go on from the new minimum, and measure its vibrations again.
+    another place, go on from the new minimum, and measure its vibrations again. The glasses of
+    the table needed up to 4 such runs. Without them, 20 others for each rate gave a C of
+    0.67 ± 0.07 at 500 K/ps and 0.79 ± 0.05 at 20 K/ps.
 
 ## Parameters
 
@@ -114,8 +137,9 @@ is kept. The atoms are matched by their ids and followed through the boundaries 
 **How to run.** The box must be fixed: `nve` or `nvt`, not `npt`. For a glass:
 
 - **Minimize first**, then hold a temperature of 1 to 10 K. Where an atom jumps to
-  another place during the run, the jump counts as vibration, and hides the rest. In
-  quickly cooled glasses atoms may jump already at 50 K.
+  another place during the run, the jump counts as vibration, and hides the rest. At
+  50 K atoms had jumped in all 20 glasses of the table cooled at 500 K/ps, and in 13 of the 20
+  cooled at 20 K/ps.
 - **Use the `langevin` thermostat.** At so low a temperature the vibrations hardly
   exchange energy, and random forces give each of them its share.
 - **Measure 20 ps or more.** Shorter runs miss the slow vibrations, which are the largest.

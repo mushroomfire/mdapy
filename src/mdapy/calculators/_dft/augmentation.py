@@ -9,6 +9,8 @@ projectors and of m from -l to l, their pairs a <= b, and for each pair the
 terms (L, M) of Q_ab(G) = sum_L (-i)^L Q^L_pq(|G|) sum_M c(a, b, L M) Y_LM(G)
 whose Gaunt coefficient c is not zero, with the radial table of each."""
 
+import math
+
 import numpy as np
 
 from . import angular, radial
@@ -22,7 +24,8 @@ def functions(pp) -> list[tuple[int, int, int]]:
 
 def terms(pp, qmax: float, volume: float) -> dict:
     """The augmentation of pp for the GPU: functions, pair_start, term_lm,
-    term_l, term_table, term_coef, lmax, points and tables (tables, points)."""
+    term_l, term_table, term_coef, lmax, points, tables (tables, points) and
+    dipoles."""
     f = functions(pp)
     keys, tables = radial.augmentation_tables(pp, qmax, volume)
     where = {k: i for i, k in enumerate(keys)}
@@ -51,7 +54,30 @@ def terms(pp, qmax: float, volume: float) -> dict:
         "functions": len(f), "pair_start": start, "term_lm": lm, "term_l": ls,
         "term_table": table, "term_coef": coef, "lmax": 2 * lmax,
         "points": tables.shape[1], "tables": np.ascontiguousarray(tables),
+        "dipoles": dipoles(pp),
     }  # fmt: skip
+
+
+def dipoles(pp) -> np.ndarray:
+    """(3, w, w) float64 the dipoles int (r - tau)_d Q_ab(r) dr along x, y and
+    z of the augmentation charges of the w projector functions about their
+    atom, in bohr: their terms of L = 1, the slope of Q_ab(G) at G = 0."""
+    f = functions(pp)
+    gaunt = angular.gaunt(pp.lmax)
+    moments = {
+        (p, q): radial.simpson(charge * pp.r, pp.rab, pp.kkbeta)
+        for (p, q, ell), charge in pp.augmentation.items()
+        if ell == 1
+    }
+    out = np.zeros((3, len(f), len(f)))
+    for a, (pa, la, ma) in enumerate(f):
+        for b, (pb, lb, mb) in enumerate(f):
+            moment = moments.get((min(pa, pb), max(pa, pb)))
+            if moment is not None:
+                harmonics = gaunt[angular.index(la, ma), angular.index(lb, mb)]
+                for d, m in enumerate((1, -1, 0)):  # Y_1m along x, y and z
+                    out[d, a, b] = moment * harmonics[angular.index(1, m)]
+    return math.sqrt(4 * math.pi / 3) * out
 
 
 def pairs(pp) -> list[tuple[int, int]]:

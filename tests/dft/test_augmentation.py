@@ -106,6 +106,53 @@ def test_the_terms_of_pslibrary(name, tolerance):
     check_terms(read_upf(public.path(name)), tolerance)
 
 
+def check_dipoles(pp):
+    """int r_d Q_ab dr is i times the slope of Omega Q_ab(G) at G = 0: of the
+    terms on the radial tables, by differences."""
+    volume, step = 250.0, 1e-3
+    data = augmentation.terms(pp, 2.0, volume)
+    w = data["functions"]
+    assert data["dipoles"].shape == (3, w, w)
+    for d in range(3):
+        g = step * np.eye(3)[[d, d]] * [[1.0], [-1.0]]
+        ahead, behind = reference_q(pp, g, data["tables"], data)
+        slope = 1j * volume * (ahead - behind) / (2 * step)
+        matrix = np.zeros((w, w), dtype=complex)
+        for k, (a, b) in enumerate(augmentation.pairs(pp)):
+            matrix[a, b] = matrix[b, a] = slope[k]
+        np.testing.assert_allclose(data["dipoles"][d], matrix, atol=2e-6)
+    assert np.abs(data["dipoles"]).max() > 1e-3
+
+
+@pytest.mark.parametrize("kind", ["US", "PAW"])
+def test_dipoles(tmp_path, kind):
+    check_dipoles(synthetic(tmp_path, kind))
+
+
+@pytest.mark.parametrize(
+    "name", ["Al.pbe-n-rrkjus_psl.1.0.0.UPF", "Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"]
+)
+def test_dipoles_of_pslibrary(name):
+    """The slope of the tables, and with PAW the dipole of the partial waves
+    of a file, which the pseudized charges keep."""
+    pp = read_upf(public.path(name))
+    check_dipoles(pp)
+    if pp.paw is None:
+        return
+    n = 0
+    for (p, q, ell), charge in pp.augmentation.items():
+        if ell == 1:
+            waves = pp.paw.ae_waves[p] * pp.paw.ae_waves[q] - (
+                pp.paw.ps_waves[p] * pp.paw.ps_waves[q]
+            )
+            ours, theirs = (
+                radial.simpson(x * pp.r, pp.rab, pp.kkbeta) for x in (charge, waves)
+            )
+            assert ours == pytest.approx(theirs, abs=1e-6)
+            n += 1
+    assert n > 0
+
+
 def reference_q(pp, sphere_g, tables, data):
     """Q_ab(G) of NumPy, (n, pairs)."""
     q = np.linalg.norm(sphere_g, axis=1)

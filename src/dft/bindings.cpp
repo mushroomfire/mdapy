@@ -43,6 +43,7 @@
 #include "dft/lattice/lattice.h"
 #include "dft/propagation/chebyshev.h"
 #include "dft/propagation/propagation.h"
+#include "dft/response/velocity.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/occupations.h"
 #include "dft/scf/operator_changes.h"
@@ -171,6 +172,11 @@ std::vector<mdapy::dft::SpeciesProjectors> species_of(nb::list tables, nb::list 
 
 using Coefficients1 = nb::ndarray<const std::complex<double>, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 
+std::vector<double> doubles_of(nb::handle h) {
+    auto a = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(h);
+    return std::vector<double>(a.data(), a.data() + a.size());
+}
+
 mdapy::dft::SpeciesAugmentation augmentation_of(nb::handle item) {
     mdapy::dft::SpeciesAugmentation sp;
     if (item.is_none()) return sp;
@@ -185,12 +191,8 @@ mdapy::dft::SpeciesAugmentation augmentation_of(nb::handle item) {
     sp.points = nb::cast<int>(d["points"]);
     auto t = nb::cast<Rows>(d["tables"]);
     sp.tables.assign(t.data(), t.data() + t.size());
+    sp.dipoles = doubles_of(d["dipoles"]);
     return sp;
-}
-
-std::vector<double> doubles_of(nb::handle h) {
-    auto a = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(h);
-    return std::vector<double>(a.data(), a.data() + a.size());
 }
 
 // the one-center data of a PAW species (paw.onecenter), or none
@@ -974,18 +976,40 @@ NB_MODULE(_dft, m) {
             b.download(reinterpret_cast<Complex*>(out), b.size());
             return result;
         })
-        // dH_k/dk_d of the bands (count, rows), d a Cartesian direction
-        .def("apply_velocity", [](mdapy::dft::Hamiltonian& h, Coefficients psi, int d) {
+        // dH_k/dk_d of the bands (count, rows), d a Cartesian direction; with
+        // an overlap dH_k/dk_d - e dS_k/dk_d, e (count) of the bands
+        .def("apply_velocity", [](mdapy::dft::Hamiltonian& h, Coefficients psi, int d, nb::object energies) {
             const int count = static_cast<int>(psi.shape(0));
             const std::size_t n = psi.shape(1);
             if (n != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
             DeviceArray<Complex> a, b(static_cast<std::size_t>(count) * n);
             a.upload(as_device(psi.data()), psi.size());
-            h.apply_velocity(a.data(), b.data(), count, d);
+            const auto e = energies.is_none() ? std::vector<double>() : doubles_of(energies);
+            if (!energies.is_none() && e.size() != psi.shape(0)) throw std::invalid_argument("one energy for each band");
+            h.apply_velocity(a.data(), b.data(), count, d, e.empty() ? nullptr : e.data());
             std::complex<double>* out = nullptr;
             auto result = new_array<std::complex<double>>({static_cast<std::size_t>(count), n}, out);
             b.download(reinterpret_cast<Complex*>(out), b.size());
             return result;
+        }, nb::arg("psi"), nb::arg("d"), nb::arg("energies") = nb::none())
+        // (3, count, count) <psi_n|v_d|psi_m> of bands of energies e at the
+        // k-point set (dft/response/velocity.h)
+        .def("velocity_matrices", [](mdapy::dft::Hamiltonian& h, Coefficients psi, nb::object energies) {
+            const std::size_t count = psi.shape(0);
+            if (psi.shape(1) != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
+            const auto e = doubles_of(energies);
+            if (e.size() != count) throw std::invalid_argument("one energy for each band");
+            DeviceArray<Complex> a;
+            a.upload(as_device(psi.data()), psi.size());
+            mdapy::dft::Blas blas(h.kernels());
+            const auto v = mdapy::dft::velocity_matrices(h, blas, a.data(), e.data(), static_cast<int>(count));
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>({3, count, count}, out);
+            for (std::size_t i = 0; i < v.size(); ++i) out[i] = {v[i].x, v[i].y};
+            return result;
+        })
+        .def("set_dipoles", [](mdapy::dft::Hamiltonian& h, nb::ndarray<const double, nb::c_contig, nb::device::cpu> d) {
+            h.set_dipoles(std::vector<double>(d.data(), d.data() + d.size()));
         })
         .def_prop_ro("miller", [](const mdapy::dft::Hamiltonian& h) {
             const auto& sphere = h.sphere();

@@ -30,6 +30,9 @@ namespace mdapy::dft {
 struct PotentialEnergies {
     double hartree = 0.0;     // E_H
     double xc = 0.0;          // E_xc of the density with the core charge
+    // of a functional of the temperature (Potentials::set_temperature), whose
+    // xc is a free energy: kT dF_xc/dkT, minus kT times its entropy
+    double xc_entropy = 0.0;
     // sum over spins of int (V_H + V_xc,s + V_dip) rho_s, and of a meta-GGA int
     // V_tau,s tau_s too (tau_density)
     double hxc_density = 0.0;
@@ -60,6 +63,11 @@ public:
     // each spin. int V_tau tau of the energies is without it, as int V rho is
     // without the core charge.
     void set_core_tau(const double* tau);
+
+    // kT of the electrons in hartree, for the functionals that depend on it
+    // (xc::thermal_functional), which compute refuses without one; not used by
+    // the others.
+    void set_temperature(double kt) noexcept { kt_ = kt; }
 
     // The dipole correction of a slab (Bengtsson), as Quantum ESPRESSO's
     // dipfield: with x the fraction of the cell along the vector axis (0, 1
@@ -106,8 +114,9 @@ public:
     // device), the derivative of compute along drho, into dhxc: V_H of drho
     // without G = 0, and the derivatives of v_s and of the flux of GGA by the
     // second derivatives of the functional at each point (evaluate_xc_second),
-    // through the gradients and the divergence of compute. Not of a meta-GGA,
-    // nor of noncollinear spins; the state of compute is that of rho after it.
+    // through the gradients and the divergence of compute. Not of a meta-GGA
+    // or a functional of the temperature, nor of noncollinear spins; the state
+    // of compute is that of rho after it.
     void respond(const double* rho, const double* drho, double* dhxc);
 
     // The same of a change of wave vector q (Cartesian, 1/bohr), exp(iq.r)
@@ -199,13 +208,14 @@ private:
     Functional functional_;
     int spins_;
     double threshold_;
+    double kt_ = 0.0;  // set_temperature
     Fft fft_;
     Sphere sphere_;
     DeviceArray<std::int64_t> box_;
     DeviceArray<double> g_;   // (n, 3) the Cartesian G of the sphere
     DeviceArray<double> core_, core_tau_;
     DeviceArray<Complex> boxes_, components_;
-    DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_, taus_, vt_;
+    DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_, taus_, vt_, tf_;
     DeviceArray<Complex> spare_;  // components of the spins and of the gradients
     DeviceArray<double> along_, along_hxc_;  // noncollinear: up and down along m, their potentials
     DeviceArray<double> local_;  // noncollinear with terms: the LDA part at |m| and at |g|

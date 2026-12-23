@@ -36,7 +36,8 @@
 namespace mdapy::dft {
 
 enum class Functional : int {
-    LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5, R2scan = 6, Hse = 7
+    LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5, R2scan = 6, Hse = 7,
+    LdaGdsmfb = 8  // a free energy, of electrons at a temperature (dft/xc/thermal.h)
 };
 
 namespace xc {
@@ -55,6 +56,10 @@ constexpr double kHseFraction = 0.25, kHseScreening = 0.106;
 
 // Whether it takes the kinetic energy densities too (r2SCAN)
 MDAPY_HD constexpr bool meta(Functional f) { return f == Functional::R2scan; }
+
+// Whether it is a free energy that depends on the temperature of the
+// electrons (evaluate_thermal of dft/xc/thermal.h)
+MDAPY_HD constexpr bool thermal_functional(Functional f) { return f == Functional::LdaGdsmfb; }
 
 // Whether it takes the constants of PW92 correlation with libxc's digits
 // (lda_c_pw_mod) rather than those of the paper, as Quantum ESPRESSO does

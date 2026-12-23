@@ -54,6 +54,7 @@
 #include "dft/scf/structure.h"
 #include "dft/solver/davidson.h"
 #include "dft/solver/davidson_single.h"
+#include "dft/xc/thermal.h"
 #include "dft/xc/xc.h"
 
 namespace nb = nanobind;
@@ -86,6 +87,7 @@ mdapy::dft::Functional functional_of(const std::string& name) {
     if (name == "pbesol_pw") return mdapy::dft::Functional::PbeSolPw;
     if (name == "r2scan") return mdapy::dft::Functional::R2scan;
     if (name == "hse") return mdapy::dft::Functional::Hse;
+    if (name == "lda_gdsmfb") return mdapy::dft::Functional::LdaGdsmfb;
     throw std::invalid_argument("no functional named " + name);
 }
 
@@ -856,6 +858,29 @@ NB_MODULE(_dft, m) {
             return result;
         },
         nb::arg("name"), nb::arg("rho"), nb::arg("sigma"), nb::arg("threshold") = 1e-10, nb::arg("polarized") = true);
+
+    // a functional of the electron temperature at points: rho (n, 2) the spin
+    // densities and kt in hartree; the free energy per volume (n), its
+    // derivatives by the densities (n, 2) and kt times that by kt (n)
+    m.def(
+        "xc_thermal",
+        [](const std::string& name, Rows rho, double kt, double threshold) {
+            const std::size_t n = rho.shape(0);
+            if (rho.shape(1) != 2) throw std::invalid_argument("rho is (n, 2)");
+            DeviceArray<double> r, f(n), v(2 * n), tf(n);
+            r.upload(rho.data(), 2 * n);
+            mdapy::dft::evaluate_thermal(functional_of(name), n, r.data(), kt, threshold, f.data(), v.data(),
+                                         tf.data());
+            double *fo = nullptr, *vo = nullptr, *to = nullptr;
+            auto f_out = new_array<double>({n}, fo);
+            auto v_out = new_array<double>({n, 2}, vo);
+            auto t_out = new_array<double>({n}, to);
+            f.download(fo, n);
+            v.download(vo, 2 * n);
+            tf.download(to, n);
+            return nb::make_tuple(f_out, v_out, t_out);
+        },
+        nb::arg("name"), nb::arg("rho"), nb::arg("kt"), nb::arg("threshold") = 1e-10);
 
     // the Hamiltonian of one k-point, for the tests: tables (list of (P, nq)
     // arrays), angular (list of lists), dij (list of (P, P)), the atoms by their
@@ -1976,6 +2001,7 @@ NB_MODULE(_dft, m) {
             out["xc"] = r.xc;
             out["ewald"] = r.ewald;
             out["entropy"] = r.entropy;
+            out["xc_entropy"] = r.xc_entropy;
             if (!r.constraint_moments.empty()) {
                 out["constraint_energy"] = r.constraint_energy;
                 out["constraint_moments"] = array_of(r.constraint_moments, {r.constraint_moments.size()});

@@ -6,6 +6,7 @@
 #include "dft/scf/potentials.h"
 
 #include "dft/core/sums.cuh"
+#include "dft/xc/thermal.h"
 
 #include <algorithm>
 
@@ -994,6 +995,12 @@ PotentialEnergies Potentials::compute_parts(const double* rho, double* hxc, cons
             launched("int V_tau tau");
             out.tau_density += dv * total(sum, blocks(points));
         }
+    } else if (xc::thermal_functional(functional_)) {  // of the temperature, with its entropy
+        tf_.resize(points);
+        evaluate_thermal(functional_, points, rho_.data(), kt_, threshold_, f_.data(), v_.data(), tf_.data());
+        dot_kernel<<<blocks(points), kThreads>>>(points, tf_.data(), nullptr, sum.data());
+        launched("the entropy of XC");
+        out.xc_entropy = dv * total(sum, blocks(points));
     } else {
         evaluate_xc(functional_, points, rho_.data(), sigma_.data(), threshold_, f_.data(), v_.data(), vs_.data());
     }
@@ -1091,6 +1098,8 @@ void Potentials::second_derivatives() {
 
 void Potentials::respond(const double* rho, const double* drho, double* dhxc) {
     if (xc::meta(functional_)) throw std::invalid_argument("the response of a meta-GGA is not yet");
+    if (xc::thermal_functional(functional_))
+        throw std::invalid_argument("the response of a functional of the electron temperature is not yet");
     const std::size_t points = fft_.points(), n = sphere_.size();
     DeviceArray<double> base(static_cast<std::size_t>(spins_) * points);
     compute(rho, base.data());  // the state at rho: its densities, gradients, sigma, v and vs
@@ -1172,6 +1181,8 @@ void Potentials::respond(const double* rho, const double* drho, double* dhxc) {
 void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore,
                            Complex* dhxc, Complex* dxc, bool prepared, std::size_t stride) {
     if (xc::meta(functional_)) throw std::invalid_argument("the response of a meta-GGA is not yet");
+    if (xc::thermal_functional(functional_))
+        throw std::invalid_argument("the response of a functional of the electron temperature is not yet");
     if (spins_ == 2) {
         respond_q_spins(rho, q, drho, dcore, dhxc, dxc, prepared, stride);
         return;

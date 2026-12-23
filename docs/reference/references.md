@@ -608,6 +608,12 @@ diamond shocked up to 26 Mbar, *Phys. Rev. B* **95**, 144114 (2017).
 functions*, dissertation, Heinrich-Heine-Universität Düsseldorf (2008).
 { #gilka2008 }
 
+**Groth et al. (2017).** S. Groth, T. Dornheim, T. Sjostrom, F. D. Malone, W. M. C.
+Foulkes and M. Bonitz, Ab initio exchange-correlation free energy of the uniform electron
+gas at warm dense matter conditions, *Phys. Rev. Lett.* **119**, 135001 (2017).
+[doi:10.1103/PhysRevLett.119.135001](https://doi.org/10.1103/PhysRevLett.119.135001)
+{ #groth2017 }
+
 **Grytsiuk et al. (2019).** S. Grytsiuk, M. Hoffmann, J.-P. Hanke, P. Mavropoulos,
 Y. Mokrousov, G. Bihlmayer and S. Blügel, Ab initio analysis of magnetic properties of the
 prototype B20 chiral magnet FeGe, *Phys. Rev. B* **100**, 214406 (2019).

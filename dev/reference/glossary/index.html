@@ -14278,7 +14278,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>controls</td>
-<td>of a run of molecular dynamics: <code>Hold</code>, <code>Move</code>, <code>AddForce</code> and <code>Langevin</code>, what is done to groups of atoms during the run, <code>Deform</code>, what is done to the box, <code>AdaptiveTimestep</code>, how long the steps are, <code>Switch</code>, the potential turned into another, <code>Wall</code>, flat walls that reflect the atoms, <code>Indenter</code>, indenters that push them, <code>ElectronicStopping</code>, the friction of the electrons on the fast atoms, <code>TwoTemperature</code>, the electrons of a two-temperature model, and <code>Deposit</code>, the atoms that arrive at a surface, given by <code>controls</code> of <code>run</code> or <code>iterate</code></td>
+<td>of a run of molecular dynamics: <code>Hold</code>, <code>Move</code>, <code>AddForce</code> and <code>Langevin</code>, what is done to groups of atoms during the run, <code>Deform</code>, what is done to the box, <code>AdaptiveTimestep</code>, how long the steps are, <code>Switch</code>, the potential turned into another, <code>Wall</code>, flat walls that reflect the atoms, <code>Indenter</code>, indenters that push them, <code>ElectronicStopping</code>, the friction of the electrons on the fast atoms, <code>TwoTemperature</code>, the electrons of a two-temperature model, <code>SpinLangevin</code>, the bath of magnetic moments, <code>SwapAtoms</code>, atoms of different elements that trade places, and <code>Deposit</code>, the atoms that arrive at a surface, given by <code>controls</code> of <code>run</code> or <code>iterate</code></td>
 </tr>
 <tr>
 <td>wall</td>
@@ -14407,6 +14407,10 @@ the top of the page finds any name.</p>
 <tr>
 <td>saddle point</td>
 <td>a stationary point of the energy that is a maximum along one direction and a minimum along all others; the barrier is its energy above the initial state</td>
+</tr>
+<tr>
+<td>dimer</td>
+<td>two images of a system a small distance apart, which turn toward the direction of lowest curvature of the energy and climb along it to a saddle point, from one state and the forces alone; <code>dimer</code></td>
 </tr>
 <tr>
 <td>kinetic Monte Carlo</td>
@@ -14657,7 +14661,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>reduced Hamiltonian</td>
-<td>the Hamiltonian of a crystal on a few functions made of the bands of a coarse mesh of wave vectors, whose energies at any wave vector cost a small part of those of the plane waves; <code>ElectronicStructure.mesh_error</code> takes it. See <a href="../../dft/electronic-structure/">Electronic structure</a></td>
+<td>the Hamiltonian of a crystal on a few functions made of the bands of a coarse mesh of wave vectors, whose energies at any wave vector cost a small part of those of the plane waves; <code>ElectronicStructure.mesh_error</code> takes it. See <a href="../../dft/convergence/">Cutoffs, k-points and their errors</a></td>
 </tr>
 <tr>
 <td>spinor</td>
@@ -14753,6 +14757,10 @@ the top of the page finds any name.</p>
 <tr>
 <td>finite-size correction</td>
 <td>of a charged defect: what is added to the energy of its cell to give that of one defect in an endless crystal, the energy of the point charge with its images and background in the dielectric medium, and the alignment of the potential: <code>FiniteSizeResult</code>, from <code>finite_size_correction</code>. See <a href="../../properties/charged-defects/">Charged defects</a></td>
+</tr>
+<tr>
+<td>band filling</td>
+<td>of a charged defect: the electrons of the cell above the conduction band minimum of the crystal and the holes below its valence band maximum, which are no charge of the defect; <code>band_filling</code></td>
 </tr>
 <tr>
 <td>site potential</td>
@@ -15410,6 +15418,10 @@ the top of the page finds any name.</p>
 <tr>
 <td>farthest point sampling</td>
 <td>Choosing points one by one, each the farthest from those chosen before.</td>
+</tr>
+<tr>
+<td>principal components</td>
+<td>The directions along which a set of points, such as structure descriptors, spreads most; <code>principal_components</code> projects the points onto them.</td>
 </tr>
 <tr>
 <td>label (of a training set)</td>
@@ -16245,8 +16257,8 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <li><strong>Analyses</strong> are classes named after what they compute, such as
   <code>CommonNeighborAnalysis</code>. Parameters are given to the constructor and
   validated there; <code>compute(system, ...)</code> returns a result object.</li>
-<li><strong>Changing a <code>System</code></strong> uses <code>with_*</code> methods and <code>select</code>, which return a
-  new <code>System</code>; a <code>System</code> itself has no other methods. Geometric
+<li><strong>Changing a <code>System</code></strong> uses its methods, such as <code>with_columns</code>, <code>select</code>, <code>filter</code>
+  and <code>sort</code>, which return a new <code>System</code>. Geometric
   transformations such as <code>replicate</code> and <code>wrap</code> are functions in
   <code>mdapy.transform</code>.</li>
 <li><strong>Building structures</strong> uses <code>build_*</code> functions.</li>
@@ -16258,8 +16270,8 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
   <code>swap_monte_carlo</code>, <code>thermal_velocities</code>, <code>set_pka</code>, and the controls of a run in
   <code>mdapy.simulation.controls</code>.</li>
 <li><strong>Properties of materials</strong> are functions in <code>mdapy.properties</code>, grouped by what
-  they give, whatever the method: <code>defects</code>, <code>elastic</code>, <code>phonons</code>, <code>transport</code>
-  and <code>thermodynamics</code>, such as
+  they give, whatever the method: <code>defects</code>, <code>elastic</code>, <code>phonons</code>, <code>transport</code>,
+  <code>thermodynamics</code>, <code>electronic</code> and <code>magnetism</code>, such as
   <code>mdapy.properties.elastic.elastic_constants</code>.</li>
 <li><code>get_*</code> only reads a value; it never starts a computation.</li>
 </ul>

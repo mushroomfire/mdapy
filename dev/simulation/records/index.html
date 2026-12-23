@@ -13949,10 +13949,10 @@ of each run, and at its start and end.</p>
 <td>with a <a href="../two-temperature/#results"><code>TwoTemperature</code></a>, the mean temperature of the electrons over the cells that hold them and their energy</td>
 </tr>
 <tr>
-<td><code>magnetization</code>, <code>magnetic_energy</code>, <code>spin_temperature</code></td>
-<td>(3,) float64, float64, float64</td>
-<td>μ<sub>B</sub>, eV, K</td>
-<td>with a <a href="../spin-lattice/#results"><code>SpinHamiltonian</code></a> in the potential, the mean magnetic moment of the atoms, the energy of the moments and their temperature</td>
+<td><code>magnetization</code>, <code>mean_moment</code>, <code>magnetic_energy</code>, <code>spin_temperature</code></td>
+<td>(3,) float64, float64, float64, float64</td>
+<td>μ<sub>B</sub>, μ<sub>B</sub>, eV, K</td>
+<td>with <a href="../spin-lattice/#results">magnetic moments that move</a>, the mean moment of the atoms, the mean size of the moments, the energy of the moments and their temperature</td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_attempted</code>, <code>&lt;name&gt;_accepted</code></td>

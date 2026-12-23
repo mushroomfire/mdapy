@@ -13746,8 +13746,9 @@ such as those of <a href="http://www.pseudo-dojo.org">PseudoDojo</a> or
 <code>MDAPY_PSEUDO_DIR</code> or the argument <code>pseudopotentials</code> names. Cells of up to a few
 hundred atoms run on one GPU; one cell can also share several.</p>
 <p><strong>What it does not do.</strong> It does not run without a GPU. A molecule or a slab is
-computed in a periodic cell with vacuum around it. Excited states beyond the dielectric
-response, such as GW or spectra from time-dependent DFT, are not computed.</p>
+computed in a periodic cell with vacuum around it. Of excited states it computes those of
+<a href="excited-states/">an electron moved to another level</a> and the electrons
+<a href="electronic-stopping/">around a fast atom</a> in real time, not GW or optical spectra.</p>
 <p><strong>Start here:</strong> <a href="first/">A first calculation</a> goes from installing to the bands of
 silicon; <a href="dft/">The DFT calculator</a> lists every parameter.</p>
 <h2 id="a-self-consistent-field">A self-consistent field<a class="headerlink" href="#a-self-consistent-field" title="Permanent link">&para;</a></h2>
@@ -13784,7 +13785,8 @@ flowchart TB
 <a href="projections/">projected densities of states</a>, <a href="bonding/">bonds</a>, <a href="unfolding/">unfolded bands</a>,
 <a href="fields/">fields on the grid</a>, <a href="charges/">charges and moments of the atoms</a>,
 <a href="dielectric/">dielectric response</a>, <a href="dfpt/">phonons by perturbation theory</a>,
-<a href="magnetic-anisotropy/">magnetic anisotropy</a>, <a href="zero-field-splitting/">zero-field splitting</a>, <a href="hyperfine/">hyperfine tensors</a>; the <a href="electronic-structure/">electronic structure</a>
+<a href="magnetic-anisotropy/">magnetic anisotropy</a>, <a href="zero-field-splitting/">zero-field splitting</a>, <a href="hyperfine/">hyperfine tensors</a>,
+<a href="electron-phonon/">electron-phonon coupling</a>; the <a href="electronic-structure/">electronic structure</a>
 gives the whole interface.</p>
 <h2 id="what-it-can-do">What it can do<a class="headerlink" href="#what-it-can-do" title="Permanent link">&para;</a></h2>
 <table>
@@ -13855,6 +13857,21 @@ gives the whole interface.</p>
 <td>noncollinear moments and spin-orbit coupling</td>
 <td><code>magmoms</code> of vectors, <code>spin_orbit</code></td>
 <td><a href="noncollinear/">Noncollinear magnetism</a></td>
+</tr>
+<tr>
+<td>the energy of a spin spiral of any wave vector, in the cell of its atoms</td>
+<td><code>spin_spiral</code></td>
+<td><a href="spin-spirals/">Spin spirals</a></td>
+</tr>
+<tr>
+<td>the exchange interactions of a ferromagnet, its spin waves and Curie temperature</td>
+<td><code>exchange</code></td>
+<td><a href="exchange/">Exchange interactions</a></td>
+</tr>
+<tr>
+<td>the Dzyaloshinskii–Moriya interaction of a crystal without inversion</td>
+<td><code>spiralization</code></td>
+<td><a href="dmi/">Dzyaloshinskii–Moriya interaction</a></td>
 </tr>
 <tr>
 <td>the energy of the direction of the magnetization</td>

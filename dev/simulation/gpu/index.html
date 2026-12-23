@@ -14059,7 +14059,7 @@ there too. Other calculators on the GPU, such as the <a href="../../dft/dft/">pl
 and models of torch, compute there and return their forces; the steps of their atoms
 run on the processor, which costs nothing beside them. A potential on the GPU runs
 every ensemble, <code>"nve"</code>, <code>"nvt"</code>,
-<code>"npt"</code> and <code>"nph"</code>, with every barostat and both thermostats, as
+<code>"npt"</code>, <code>"nph"</code>, <code>"nphug"</code> and <code>"msst"</code>, with every barostat and both thermostats, as
 <a href="../ensembles/#how-mdapy-integrates">MDAPY's own dynamics</a> does on the
 processor. Along every periodic direction the box must be thicker than the cutoff of
 the potential and the skin, 1 Å, at every step, also as a barostat changes it; where it

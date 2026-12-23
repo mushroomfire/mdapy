@@ -14255,8 +14255,8 @@ so B = 0.53 Å².</p>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">isotropic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
 </code></pre></div>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>phonons</code> raises <code>InvalidParameter</code> for a box that is not periodic in every
-direction or has no atoms, an atom with neither element nor mass, a
+<p><code>phonons</code> raises <code>InvalidParameter</code> for a box that is neither periodic in every
+direction nor that of a <a href="../sheets/">sheet</a>, or has no atoms, an atom with neither element nor mass, a
 calculator that does not compute forces, a supercell that is not positive
 integers or a matrix of integers with a positive determinant, and a
 displacement that is not positive;

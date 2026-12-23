@@ -13984,8 +13984,9 @@ it changes on a mesh <code>fold</code> times denser along each reciprocal lattic
 potential of the field: a reduced Hamiltonian, made of the bands of a coarse mesh,
 gives the bands at any wave vector at a small part of their cost, and its band free energy
 on the two meshes differs as the energy does.</p>
-<p>It takes norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
-collinear spin, not spinors, r2SCAN, HSE06 or the dipole correction.</p>
+<p>It takes norm-conserving pseudopotentials, or ultrasoft ones or PAW datasets for every
+species, with or without collinear spin, not spinors, a fixed total moment, r2SCAN, HSE06,
+DFT+U or the dipole correction.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>

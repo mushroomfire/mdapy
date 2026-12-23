@@ -13926,7 +13926,7 @@ any kind goes wherever another does.</p>
 <td><code>SpinHamiltonian</code></td>
 <td>magnetic moments on the atoms: exchange, an easy axis and a magnetic field, added to the potential of the atoms</td>
 <td>parameters</td>
-<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
 <td><a href="../../spin-lattice/">Spin-lattice dynamics</a></td>
 </tr>
 <tr>
@@ -14050,7 +14050,8 @@ any kind goes wherever another does.</p>
 </table>
 <p><code>properties</code> is any of <code>"energy"</code>, <code>"atomic_energies"</code>, <code>"forces"</code>,
 <code>"virial"</code> and <code>"atomic_virials"</code> (<code>mdapy.calculators.PROPERTIES</code>); a
-calculator may compute more than requested. <code>neighbors</code> is a
+calculator may compute more than requested. One of magnetic moments also gives
+<code>"mforces"</code>: see <a href="../../spin-lattice/">Spin-lattice dynamics</a>. <code>neighbors</code> is a
 <a href="../../../structures/neighbor/"><code>NeighborList</code></a> of the same system built with a cutoff of at
 least <code>calculator.cutoff</code>, so that several calculators and analyses share
 one search; it is built when not given.</p>

@@ -14117,7 +14117,7 @@ is written whole or not at all, by the first process under MPI. It holds:</p>
 </tr>
 <tr>
 <td><code>magnetic_moments</code></td>
-<td>(N,) float64</td>
+<td>(N,) float64; noncollinear (N, 3) float64</td>
 <td>Bohr magneton</td>
 <td>with spin, as <code>last["magnetic_moments"]</code></td>
 </tr>
@@ -14129,12 +14129,14 @@ is written whole or not at all, by the first process under MPI. It holds:</p>
 </tr>
 </tbody>
 </table>
-<p><code>spins</code> is 1 without spin and 2 with. The wave functions are not kept: the density
+<p><code>spins</code> is 1 without spin and 2 with; of spinors (<a href="../noncollinear/">noncollinear magnetism</a>)
+the density and <code>becsum</code> have four parts, that of the electrons and those of the magnetization
+along x, y and z, and the bands one. The wave functions are not kept: the density
 takes a computation back to its ground state in a few steps.</p>
 <p>A computation started from a file must be of its elements, in the same order, its cell
-and atoms to 1e-6 Å (an atom moved by a vector of the cell is the same), and its
-pseudopotentials by their SHA-256; and, as the density is on its grid, of its cutoffs,
-symmetry and spin. <code>InvalidParameter</code> says which differs. <code>save</code> before a computation
+and atoms to 1e-6 Å (an atom moved by a vector of the cell is the same), its
+pseudopotentials by their SHA-256, and its charge; and, as the density is on its
+grid, of its cutoffs, symmetry and spin. <code>InvalidParameter</code> says which differs. <code>save</code> before a computation
 raises <code>InvalidParameter</code>, as does a file that is not a ground state or one of a later
 version.</p>
 <h2 id="in-molecular-dynamics">In molecular dynamics<a class="headerlink" href="#in-molecular-dynamics" title="Permanent link">&para;</a></h2>

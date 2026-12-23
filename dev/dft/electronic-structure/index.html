@@ -14075,7 +14075,9 @@ HSE06, the dipole correction) and for a
 metal with <code>smearing="fixed"</code>, and <code>CalculationFailed</code> when a band or the response
 does not converge; <code>electron_phonon</code> raises what its <a href="../electron-phonon/#errors">page</a> lists. <code>mesh_error</code> raises <code>InvalidParameter</code> for a
 <code>fold</code> that is not an integer of 2 or more, for spinors, ultrasoft pseudopotentials or
-PAW datasets of some species only, r2SCAN, HSE06, DFT+U and the dipole correction.</p>
+PAW datasets of some species only, a fixed total moment, r2SCAN, HSE06, DFT+U and the
+dipole correction. <code>dielectric</code> and <code>phonons</code> also refuse a <a href="../charged-cells/#what-is-refused">charged cell</a>
+and a fixed total moment.</p>
 
 
 

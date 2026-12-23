@@ -13960,8 +13960,20 @@ is not made for, and how to run it on several threads or a GPU;
 <td><code>fix indent</code></td>
 </tr>
 <tr>
+<td><a href="../electronic-stopping/"><code>ElectronicStopping</code></a></td>
+<td><code>fix electron/stopping</code></td>
+</tr>
+<tr>
+<td><a href="../two-temperature/"><code>TwoTemperature</code></a></td>
+<td><code>fix ttm</code>, where it <a href="../two-temperature/#how-it-acts">can</a></td>
+</tr>
+<tr>
 <td><a href="../switching/"><code>Switch</code></a></td>
 <td>none: MDAPY's dynamics only, <code>engine="mdapy"</code></td>
+</tr>
+<tr>
+<td><a href="../spin-lattice/"><code>SpinLangevin</code></a></td>
+<td>none: MDAPY's dynamics only, with the potential of LAMMPS in an <code>Overlay</code></td>
 </tr>
 <tr>
 <td><a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a></td>
@@ -13979,7 +13991,7 @@ atoms, and LAMMPS computes the forces, the energy and the virial of each step. I
 gives any pair style of LAMMPS what the LAMMPS engine does not do:</p>
 <ul>
 <li><a href="../pimd/">path integrals</a> (<code>beads</code>) and a <code>movable</code> column;</li>
-<li><a href="../switching/"><code>Switch</code></a>;</li>
+<li><a href="../switching/"><code>Switch</code></a> and <a href="../deposition/"><code>Deposit</code></a>;</li>
 <li>a <a href="../two-temperature/"><code>TwoTemperature</code></a> whose heat capacity, conductivity or
   coupling changes with the temperature, that takes the energy of an
   <a href="../electronic-stopping/"><code>ElectronicStopping</code></a>, that couples atoms of several

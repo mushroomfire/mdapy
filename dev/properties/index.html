@@ -13734,7 +13734,8 @@ calculator will do: a potential of MDAPY, a machine-learned model, the
 <a href="../dft/">DFT</a> or LAMMPS; but the heat flux of <code>green_kubo</code> and <code>hnemd</code> needs a
 potential that gives the stress of each atom, EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff (or LAMMPS for
 <code>green_kubo</code>). The calls live in <code>mdapy.properties.defects</code>,
-<code>.elastic</code>, <code>.phonons</code>, <code>.transport</code> and <code>.thermodynamics</code>, named by what they give.</p>
+<code>.elastic</code>, <code>.phonons</code>, <code>.transport</code> and <code>.thermodynamics</code>, named by what they give;
+those of the electrons, in <code>.electronic</code> and <code>.magnetism</code>, are in <a href="../dft/">DFT</a>.</p>
 <p>Some properties come from static calculations: relaxations and the forces on displaced
 atoms, at 0 K or in the quasi-harmonic approximation. Others run
 <a href="../simulation/">molecular dynamics</a> themselves and hold every anharmonic effect
@@ -13800,6 +13801,12 @@ two most used; the electronic properties are in <a href="../dft/">DFT</a>.</p>
 <td><code>activation_volume</code></td>
 <td style="text-align: center;"></td>
 <td><a href="activation-volume/">Activation volumes</a></td>
+</tr>
+<tr>
+<td>the rate of a thermally activated event, such as the jump of a vacancy</td>
+<td><code>vineyard_rate</code></td>
+<td style="text-align: center;"></td>
+<td><a href="../simulation/transition-rates/">Rates from transition state theory</a></td>
 </tr>
 <tr>
 <td>the free energy of a stacking fault at temperatures</td>

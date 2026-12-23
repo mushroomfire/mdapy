@@ -83,6 +83,9 @@ class Paw:
     relativistic : bool
         Whether the partial waves solve a relativistic equation, scalar or
         full, by the header of the file.
+    ae_core_tau : numpy.ndarray or None
+        (M,) float64 the kinetic energy density of the core in hartree/bohr^3,
+        for a meta-GGA; no file holds it (core_kinetic.dataset).
     """
 
     lmax_rho: int
@@ -99,6 +102,7 @@ class Paw:
     core_energy: float
     ae_small_waves: np.ndarray | None = None
     relativistic: bool = True
+    ae_core_tau: np.ndarray | None = None
 
 
 @dataclass(frozen=True)

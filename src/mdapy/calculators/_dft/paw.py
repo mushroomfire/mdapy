@@ -53,16 +53,20 @@ def _harmonics(lmax: int, theta, phi) -> np.ndarray:
     return out
 
 
-def quadrature(lmax_rho: int, gga: bool) -> dict:
+def quadrature(lmax_rho: int, gga: bool, meta: bool = False) -> dict:
     """The directions of the one-center integrals as QE's PAW_rad_init: order
     3 lmax_rho, 2 more for the gradients of GGA (none for a spherical
-    density), Gauss-Legendre in cos(theta) and a uniform grid in phi. Gives
+    density), Gauss-Legendre in cos(theta) and a uniform grid in phi. A
+    meta-GGA, whose energy changes faster over the directions, takes 7
+    lmax_rho and no harmonics beyond the density's. Gives
     the weights ww (nx,), the harmonics of l up to lmax_rho + extra, extra 2
     with GGA (else 0), ylm (nx, lh), dY/dtheta (dylmt) and dY/dphi /
     sin(theta) (dylmp), the angles and the sin and cos of theta, l2 =
     (lmax_rho + 1)^2 and lh =
     (lmax_rho + 1 + extra)^2."""
     order, extra = (0, 0) if lmax_rho == 0 else (3 * lmax_rho, 2 if gga else 0)
+    if meta:
+        order, extra = 7 * lmax_rho, 0
     total = order + extra
     nphi = total + 1 + total % 2
     x, w = np.polynomial.legendre.leggauss((total + 2) // 2)
@@ -126,7 +130,7 @@ def kinetic_pairs(pp, waves: np.ndarray) -> np.ndarray:
     return out
 
 
-def onecenter(pp, gga: bool, core_kinetic=None) -> dict:
+def onecenter(pp, gga: bool, meta: bool = False) -> dict:
     """The one-center data of a PAW species for the GPU:
     - the radial mesh r, rab, dx, its points mesh, kkbeta and the weights of
       Simpson's rule over the mesh (whole) and up to kkbeta (inner);
@@ -139,10 +143,10 @@ def onecenter(pp, gga: bool, core_kinetic=None) -> dict:
     - coef (P, l2) the Gaunt coefficients G(LM, a, b) of the pairs a <= b of
       projector functions, pair (P,) their radial pair;
     - the AE and PS core charges;
-    - of a meta-GGA, given the kinetic energy densities core_kinetic of the
-      core and of its smooth counterpart (core_kinetic.core_kinetic), those as
-      ae_core_tau and ps_core_tau (M,), and ae_tau and ps_tau (Q, lmax_rho +
-      1, M), kinetic_pairs of the AE and PS partial waves."""
+    - with meta, for a meta-GGA, of a dataset that holds the kinetic energy
+      densities of its core (core_kinetic.dataset), those as ae_core_tau and
+      ps_core_tau (M,), and ae_tau and ps_tau (Q, lmax_rho + 1, M),
+      kinetic_pairs of the AE and PS partial waves."""
     data = pp.paw
     if data is None:
         raise ValueError(f"{pp.element}: not a PAW dataset")
@@ -173,7 +177,7 @@ def onecenter(pp, gga: bool, core_kinetic=None) -> dict:
             coef.append(gaunt[angular.index(la, ma), angular.index(lb, mb), :l2])
             pair.append(where[(min(pa, pb), max(pa, pb))])
     kkbeta = pp.kkbeta
-    out = quadrature(lmax_rho, gga)
+    out = quadrature(lmax_rho, gga, meta)
     out.update(
         mesh=m, kkbeta=kkbeta, r=pp.r, rab=pp.rab, dx=data.dx,
         whole=radial.simpson_weights(pp.rab), inner=radial.simpson_weights(pp.rab, kkbeta),
@@ -184,8 +188,8 @@ def onecenter(pp, gga: bool, core_kinetic=None) -> dict:
     )  # fmt: skip
     if small is not None:
         out["small"] = np.ascontiguousarray(small)
-    if core_kinetic is not None:
-        out["ae_core_tau"], out["ps_core_tau"] = core_kinetic
+    if meta:
+        out["ae_core_tau"], out["ps_core_tau"] = data.ae_core_tau, pp.core_tau
         out["ae_tau"] = kinetic_pairs(pp, data.ae_waves)
         out["ps_tau"] = kinetic_pairs(pp, data.ps_waves)
     return out

@@ -8,7 +8,9 @@ processor: of full shells against closed forms, of the frozen core of datasets
 against the von Weizsaecker bound, its smooth counterpart, what is refused; of
 the partial waves against their gradients on directions; the strengths of the
 one-center reference against differences of its energy, and PBE through it
-against the divergence form; r2SCAN of the reference against its limits."""
+against the divergence form; r2SCAN of the reference against its limits. With
+the GPU, its strengths and energies against the reference, and PBE by the weak
+form."""
 
 import dataclasses
 import math
@@ -20,7 +22,7 @@ from mdapy.calculators._dft import core_kinetic, paw
 from mdapy.calculators._dft.core_spin import slope
 from mdapy.calculators._dft.upf import read_upf
 
-from dft import paw_reference, public, r2scan_reference
+from dft import gpu, paw_reference, public, r2scan_reference
 
 CARBON = "C.pbe-n-kjpaw_psl.1.0.0.UPF"
 IRON = "Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"
@@ -28,6 +30,17 @@ IRON = "Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"
 
 def meta_xc(name):
     return lambda rho, sigma, tau: r2scan_reference.xc(name, rho, sigma, tau)
+
+
+def gpu_xc(name, spins):
+    """The functional on the GPU, with its thresholds: name of a GGA."""
+    _dft = gpu.module()
+
+    def xc(rho, sigma, tau):
+        return *_dft.xc(name, np.ascontiguousarray(rho), np.ascontiguousarray(sigma),
+                        polarized=spins == 2, signed_gradient=spins == 2)[:3], 0 * tau  # fmt: skip
+
+    return xc
 
 
 def occupations(pp, spins):
@@ -106,6 +119,21 @@ def test_without_a_core():
     np.testing.assert_array_equal(tau, smooth)
 
 
+def test_the_dataset_with_its_core():
+    carbon = read_upf(public.path(CARBON))
+    made = core_kinetic.dataset(carbon, "pbe")
+    tau, smooth = core_kinetic.core_kinetic(carbon, "pbe")
+    np.testing.assert_array_equal(made.paw.ae_core_tau, tau)
+    np.testing.assert_array_equal(made.core_tau, smooth)
+    assert made.projectors is carbon.projectors and carbon.core_tau is None
+    # the same one as long as that of the file lives
+    assert core_kinetic.dataset(carbon, "pbe") is made
+    assert core_kinetic.dataset(made, "pbe") is made
+    key = id(carbon)
+    del carbon
+    assert key not in core_kinetic._DATASETS
+
+
 def test_a_core_that_is_not_that_of_the_dataset():
     carbon = read_upf(public.path(CARBON))
     r = carbon.r
@@ -120,7 +148,7 @@ def test_partial_waves_against_their_gradients():
     """1/2 sum becsum grad(phi_a) . grad(phi_b) on the directions, from the
     gradients of each partial wave, against its expansion in harmonics."""
     pp = read_upf(public.path(IRON))
-    data = paw.onecenter(pp, True, (np.zeros(len(pp.r)),) * 2)
+    data = paw.onecenter(core_kinetic.dataset(pp, "pbe"), True, True)
     b, _ = occupations(pp, 1)
     r, y = data["r"], data["ylm"]
     n = pp.paw.augmentation_points
@@ -155,8 +183,7 @@ def test_partial_waves_against_their_gradients():
 def test_strengths_are_the_derivatives(spins, functional):
     pp = read_upf(public.path(CARBON))
     meta = functional == "r2scan"
-    core = core_kinetic.core_kinetic(pp, "pbe") if meta else None
-    data = paw.onecenter(pp, True, core)
+    data = paw.onecenter(core_kinetic.dataset(pp, "pbe"), True, meta)
     b, x = occupations(pp, spins)
     xc = meta_xc(functional)
     _, d = paw_reference.weak(data, b, xc)
@@ -206,3 +233,67 @@ def test_the_reference_functional():
     assert exchange == pytest.approx(-0.3125, abs=5e-4)
     vt = r2scan_reference.xc("pbe", half, np.zeros((3, 3)), np.stack([tau] * 2, 1))[3]
     assert not vt.any()
+
+
+@pytest.mark.parametrize("spins", [1, 2])
+@pytest.mark.parametrize("name, functional", [(CARBON, "r2scan"), (IRON, "r2scan"), (CARBON, "pbe"), (IRON, "pbe")])  # fmt: skip
+def test_gpu_against_reference(name, functional, spins):
+    """Two atoms of different occupations, atom by atom: the exchange and
+    correlation by the weak form of the reference, the Hartree terms those of
+    PBE."""
+    _dft = gpu.device()
+    pp = read_upf(public.path(name))
+    meta = functional == "r2scan"
+    data = paw.onecenter(core_kinetic.dataset(pp, "pbe"), True, meta)
+    xc = meta_xc(functional) if meta else gpu_xc(functional, spins)
+    width = data["functions"]
+    first, x = occupations(pp, spins)
+    atoms = [first, first + x]
+    one = _dft.OneCenter([data], [0, 0], [width, width], spins, functional, weak=True)
+    e, d = one.compute(np.ascontiguousarray(np.concatenate(atoms, axis=1)))
+    count = first.shape[1]
+    found = {"xc_ae": 0.0, "xc_ps": 0.0}
+    zero = lambda rho, sigma, polarized, signed: (np.zeros(len(rho)), 0 * rho, 0 * sigma)  # fmt: skip # noqa: E731
+    plain = paw.onecenter(pp, True)
+    hartree = {"hartree_ae": 0.0, "hartree_ps": 0.0}
+    for i, b in enumerate(atoms):
+        parts, expected = paw_reference.weak(data, b, xc)
+        coulomb, more = paw_reference.onecenter(plain, b, "pbe", zero)
+        for k in found:
+            found[k] += parts[k]
+        for k in hartree:
+            hartree[k] += coulomb[k]
+        part = d[:, i * count : (i + 1) * count]
+        scale = np.abs(expected + more).max()
+        print(f"\n{name} {functional} {spins} D {np.abs(part - expected - more).max() / scale:.1e}")  # fmt: skip
+        np.testing.assert_allclose(part, expected + more, rtol=0, atol=1e-11 * scale)
+    for k, value in {**found, **hartree}.items():
+        assert e[k] == pytest.approx(value, rel=1e-11, abs=1e-11), k
+
+
+@pytest.mark.parametrize("spins", [1, 2])
+def test_gpu_pbe_as_by_the_divergence(spins):
+    _dft = gpu.device()
+    pp = read_upf(public.path(IRON))
+    data = paw.onecenter(pp, True)
+    b, _ = occupations(pp, spins)
+    b = np.ascontiguousarray(b)
+    (e, d), (e_weak, d_weak) = (
+        _dft.OneCenter([data], [0], [data["functions"]], spins, "pbe", weak=w).compute(
+            b
+        )  # fmt: skip
+        for w in (False, True)
+    )
+    print(f"\nPBE {spins} {np.abs(d - d_weak).max():.1e} of {np.abs(d).max():.2f}")
+    assert e_weak["total"] == pytest.approx(e["total"], abs=1e-11)
+    np.testing.assert_allclose(d_weak, d, rtol=0, atol=2e-4 * np.abs(d).max())
+
+
+def test_gpu_refuses():
+    _dft = gpu.device()
+    pp = read_upf(public.path(CARBON))
+    data = paw.onecenter(pp, True)
+    with pytest.raises(ValueError, match="takes the kinetic energy densities"):
+        _dft.OneCenter([data], [0], [data["functions"]], 1, "r2scan")
+    with pytest.raises(ValueError, match="collinear spins"):
+        _dft.OneCenter([data], [0], [data["functions"]], 4, "pbe", weak=True)

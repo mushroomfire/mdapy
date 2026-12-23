@@ -14,7 +14,9 @@ R the large component, which holds the whole norm as in the charge of the
 file; and a smooth one that equals it where the pseudo core charge equals the
 core charge."""
 
+import dataclasses
 import math
+import weakref
 
 import numpy as np
 
@@ -77,6 +79,41 @@ def core_kinetic(pp, functional: str) -> tuple[np.ndarray, np.ndarray]:
             f"dataset (off by {mismatch:.1e} of its electrons)"
         )
     return kinetic, _smooth(pp, kinetic)
+
+
+_DATASETS: dict[int, object] = {}  # those of dataset, while the first live
+
+
+def dataset(pp, functional: str):
+    """A PAW dataset with the kinetic energy densities of its core: ``core_tau``
+    the smooth one of the grid and ``paw.ae_core_tau`` that of the core
+    orbitals; made the first time and kept while pp lives.
+
+    Parameters
+    ----------
+    pp : Pseudopotential
+        With its PAW dataset, not fully relativistic.
+    functional : str
+        The functional it was made with, as core_kinetic takes it.
+
+    Returns
+    -------
+    Pseudopotential
+        ``pp`` itself if it holds them.
+    """
+    if pp.paw.ae_core_tau is not None:
+        return pp
+    made = _DATASETS.get(id(pp))
+    if made is None:
+        kinetic, smooth = core_kinetic(pp, functional)
+        made = dataclasses.replace(
+            pp,
+            core_tau=smooth,
+            paw=dataclasses.replace(pp.paw, ae_core_tau=kinetic),
+        )
+        _DATASETS[id(pp)] = made
+        weakref.finalize(pp, _DATASETS.pop, id(pp), None)
+    return made
 
 
 def _smooth(pp, kinetic: np.ndarray) -> np.ndarray:

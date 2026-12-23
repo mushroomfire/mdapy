@@ -1795,10 +1795,12 @@ NB_MODULE(_dft, m) {
                 // (operations, 2 atoms); last the k-points solved in one
                 // launch (PhononOptions::together), whether to keep the changes
                 // of the potential, None or those of every displacement (3 N
-                // spins, 2 points): the elements of the coupling instead, and
-                // whether the k-points stand for their opposites too
+                // spins, 2 points): the elements of the coupling instead,
+                // whether the k-points stand for their opposites too, and None
+                // or the spheres of the moments: offsets and points int64, and
+                // the weights (points, 2) as real and imaginary parts
                 const nb::tuple given = nb::cast<nb::tuple>(phonon);
-                if (given.size() != 14) throw std::invalid_argument("phonon takes fourteen values");
+                if (given.size() != 15) throw std::invalid_argument("phonon takes fifteen values");
                 opt.phonon = true;
                 opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
                 const auto local_q = nb::cast<Rows>(given[1]);
@@ -1816,6 +1818,18 @@ NB_MODULE(_dft, m) {
                 opt.phonon_together = nb::cast<int>(given[10]);
                 opt.phonon_keep = nb::cast<bool>(given[11]);
                 opt.phonon_time_reversal = nb::cast<bool>(given[13]);
+                if (!given[14].is_none()) {
+                    using Long = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
+                    const nb::tuple parts = nb::cast<nb::tuple>(given[14]);
+                    if (parts.size() != 3) throw std::invalid_argument("the spheres of phonon take three arrays");
+                    const auto offsets = nb::cast<Long>(parts[0]);
+                    const auto places = nb::cast<Long>(parts[1]);
+                    const auto shares = nb::cast<Rows>(parts[2]);
+                    opt.phonon_sphere_offsets.assign(offsets.data(), offsets.data() + offsets.size());
+                    opt.phonon_sphere_points.assign(places.data(), places.data() + places.size());
+                    for (std::size_t i = 0; i + 1 < shares.size(); i += 2)
+                        opt.phonon_sphere_weights.emplace_back(shares.data()[i], shares.data()[i + 1]);
+                }
                 if (!given[12].is_none()) {
                     const auto screened = nb::cast<Rows>(given[12]);
                     opt.phonon_screened.assign(screened.data(), screened.data() + screened.size());
@@ -1980,6 +1994,10 @@ NB_MODULE(_dft, m) {
                 const std::size_t fields = 3 * in.atoms.size() * static_cast<std::size_t>(spins);
                 out["phonon_potential"] =
                     array_of(r.phonon_potential, {fields, r.phonon_potential.size() / (2 * fields), std::size_t{2}});
+            }
+            if (!r.phonon_moments.empty()) {  // (3 N, spheres, 2)
+                const std::size_t modes = 3 * in.atoms.size();
+                out["phonon_moments"] = array_of(r.phonon_moments, {modes, r.phonon_moments.size() / (2 * modes), std::size_t{2}});
             }
             if (!r.phonon_elements.empty())  // flat: (spins, k-points, 3 N, bands, bands, 2)
                 out["phonon_elements"] = array_of(r.phonon_elements, {r.phonon_elements.size()});

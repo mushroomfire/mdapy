@@ -314,6 +314,9 @@ struct ScfOptions {
     std::vector<int> phonon_atoms;
     PhononSymmetry phonon_symmetry;
     bool phonon_time_reversal = false;  // PhononInput::time_reversal
+    // PhononInput::sphere_offsets, sphere_points and sphere_weights
+    std::vector<std::int64_t> phonon_sphere_offsets, phonon_sphere_points;
+    std::vector<std::complex<double>> phonon_sphere_weights;
     double phonon_tolerance = 1e-10;
     int phonon_batch = 0;
     double phonon_solver = 0.001;  // PhononOptions::solver
@@ -452,6 +455,7 @@ struct ScfResult {
     // PAW: how far the change of the one-center strengths with the occupations is from symmetric
     double phonon_one_center_asymmetry = 0.0;
     std::vector<double> phonon_potential, phonon_elements;  // PhononResult::potential and elements
+    std::vector<double> phonon_moments;                     // PhononResult::moments
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,
     // without the Ewald forces of the ions
     std::vector<double> forces;

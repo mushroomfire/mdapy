@@ -32,9 +32,10 @@
   `zero_field_splitting`), were with `functional="hse"` those of PBE at the density of HSE06,
   in silence: silicon had a gap of 0.61 eV on a 2 × 2 × 2 mesh, that of its HSE06 field is
   1.81 eV. In 2.4.0a2; 2.4.0a1 stopped with an `IndexError`, 2.3.0 with a segmentation
-  fault. With `constrain_moments` they left out the field that holds the moments, as did `mesh_error` and
-  `magnetic_anisotropy`, up to 0.8 eV off in silicon held at 0.3 Bohr magneton an atom,
-  in 2.3.0 and the previews of 2.4. All now raise `InvalidParameter`, as from 2.3.1.
+  fault. With `constrain_moments` the bands left out the field that holds the moments, up to
+  0.8 eV off in silicon held at 0.3 Bohr magneton an atom, in 2.3.0 and the previews of 2.4;
+  `mesh_error` and `magnetic_anisotropy` left it out too. All now raise `InvalidParameter`, as
+  from 2.3.1.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes

@@ -14,9 +14,9 @@
   during molecular dynamics, for films, sputtering and implantation: their elements, energies
   and angles drawn from what is given, thermal or of tens of eV, together with `AdaptiveTimestep`,
   `ElectronicStopping` and `SwapAtoms`. Atoms that leave are taken out and listed in
-  `MolecularDynamics.departed`. In MDAPY's dynamics, on the processor. Checked by the
-  energy and momentum that the atoms bring, the distributions they are drawn from, and
-  LAMMPS with the same atoms.
+  `MolecularDynamics.departed`. In MDAPY's dynamics, on the processor and on the GPU.
+  Checked by the energy and momentum that the atoms bring, the distributions they are
+  drawn from, and LAMMPS with the same atoms.
 - `swap_monte_carlo` and `SwapAtoms` take a [NEP](../simulation/swap-monte-carlo.md#with-a-nep-potential)
   too, on the processor and on the GPU. Only the atoms around a swap are computed again.
   Checked against whole energies and the exact probabilities of small systems.

@@ -23,7 +23,7 @@ that heats and cools the atoms, a [`SpinLangevin`](spin-lattice.md) is the bath 
 magnetic moments, a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)
 lets atoms of different elements trade places by Monte Carlo, and with a
 [`Deposit`](deposition.md) atoms arrive at a surface. All of them act in
-MDAPY, on the processor and, but for `Deposit`, on the [GPU](gpu.md); all but the
+MDAPY, on the processor and on the [GPU](gpu.md); all but the
 `Switch`, `SpinLangevin`, `SwapAtoms` and `Deposit` act in LAMMPS too. They live in their own module, beside `MolecularDynamics`:
 `from mdapy.simulation.controls import Hold, Move`.
 

@@ -120,7 +120,7 @@ included, and take their steps in MDAPY.
 | move magnetic moments with the atoms, coupled by their exchange | [`SpinHamiltonian`, `SpinLangevin`](spin-lattice.md) | ✓ | — | — |
 | **Quantum nuclei** | | | | |
 | treat light atoms or cold crystals as quantum particles, with path integrals | [`beads`](pimd.md) | ✓ | forces | — |
-| let atoms arrive at a surface: films, sputtering, implantation | [`Deposit`](deposition.md) | ✓ | — | — |
+| let atoms arrive at a surface: films, sputtering, implantation | [`Deposit`](deposition.md) | ✓ | ✓ | — |
 | **Paths and barriers** | | | | |
 | find the minimum energy path and the barrier between two states | [`neb`](neb.md) | ✓ | forces | — |
 | find a saddle point from one state, without the final one | [`dimer`](dimer.md) | ✓ | forces | — |

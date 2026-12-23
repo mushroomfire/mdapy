@@ -796,7 +796,7 @@ class DeviceAtoms:
         """The table of each species on the device, zero for one whose atoms
         do not feel the stopping."""
         energies, values = self._tables
-        table = np.zeros((max(self._kinds, default=0) + 1, len(energies)))
+        table = np.zeros((int(self._species.max(initial=0)) + 1, len(energies)))
         for species, kind in self._kinds.items():
             table[species] = values[kind]
         self._stopper = self._module.Stopping(

@@ -1,6 +1,6 @@
 # Deposition
 
-<p class="runs-on" markdown>**Runs on** the processor, in one process · not the [GPU](gpu.md) yet · not [LAMMPS](in-lammps.md)</p>
+<p class="runs-on" markdown>**Runs on** the processor and the [GPU](gpu.md), in one process · not [LAMMPS](in-lammps.md)</p>
 
 !!! tip "With a LAMMPS potential"
     `MolecularDynamics(..., engine="mdapy")` with a LAMMPS calculator runs a `Deposit` in
@@ -248,10 +248,11 @@ A [restart file](restart.md) keeps all of it, and the run goes on with the same 
 
 ## Errors
 
-`InvalidParameter` for options out of range; another ensemble than `"nve"`; the `beads` of [path integrals](pimd.md); an element the
-potential, or the table of an `ElectronicStopping`, does not have; a box not as above; atoms above the plane;
+`InvalidParameter` for options out of range; another ensemble than `"nve"`; the `beads` of
+[path integrals](pimd.md); an element the potential, or the table of an
+`ElectronicStopping`, does not have; a box not as above; atoms above the plane;
 a potential without a cutoff, or a [MIRAP](potentials/mirap.md) model with experts, which
 are merged by the composition; columns of the system other than `element`, `id`, `mass` and
 `movable`, for which the arrivals would have no value, such as `type`: drop them; magnetic
-moments; the GPU; several processes; and a `Deform`, a `Switch`, a `TwoTemperature`, a
+moments; several processes; and a `Deform`, a `Switch`, a `TwoTemperature`, a
 `SwapAtoms` without `max_distance` or a high `Wall` across z in the same run.

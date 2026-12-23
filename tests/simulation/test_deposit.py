@@ -311,7 +311,9 @@ def drift(energy, timestep, scale, potential=ZHOU, **options):
     with dynamics(slab(layers=4, height=30.0), potential, timestep=timestep) as md:
         md.run(600 * scale, thermo=30 * scale, controls=controls)
         thermo = md.thermo
-    np.testing.assert_allclose(thermo["film_energy"][-1], 4 * energy, rtol=1e-9)
+    # single precision sums the same energy differently for another order of atoms
+    rounding = 1e-5 if potential.precision == "mixed" else 1e-9
+    np.testing.assert_allclose(thermo["film_energy"][-1], 4 * energy, atol=rounding)
     e = thermo["total_energy"] - thermo["film_energy"]
     if options.get("stopping"):
         assert thermo["electronic_loss"][-1] > 5.0

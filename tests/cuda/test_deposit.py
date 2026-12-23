@@ -204,6 +204,28 @@ def test_swaps_in_a_film_that_grows(tmp_path, name):
     fixed.same(again.system, y, 1e-7)
 
 
+def test_the_energy_of_nep_in_mixed_precision(tmp_path):
+    """That of double precision, but for the rounding: an atom alone has an
+    energy there, which each brings."""
+    path = write_nep(tmp_path / "nep.txt", zbl="universal")
+    added, kept = [], []
+    for precision in ("double", "mixed"):
+        potential = NEP(path, device="cuda", precision=precision)
+        a, b = potential.elements[:2]
+        with MolecularDynamics(
+            film(a, "fcc", 3.615, (6, 6, 4), 12.0), potential, timestep=0.0005
+        ) as md:
+            md.run(200, thermo=5, controls=[
+                Deposit(b, every=50, energy=30.0, seed=4, name="film")])  # fmt: skip
+            thermo = md.thermo
+        added.append(thermo["film_energy"].to_numpy())
+        kept.append((thermo["total_energy"] - thermo["film_energy"]).to_numpy())
+    np.testing.assert_allclose(added[1], added[0], atol=2e-3)
+    stray = [np.abs(e - e[0]).max() for e in kept]
+    print("off by, in double and in mixed precision:", stray, "eV")
+    assert stray[1] < stray[0] + 5e-3
+
+
 @pytest.mark.parametrize("precision", ["mixed", "double"])
 @pytest.mark.parametrize(
     "energy, timestep, options, order, most",

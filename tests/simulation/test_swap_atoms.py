@@ -17,6 +17,7 @@ from mdapy.build import build_crystal, random_alloy
 from mdapy.calculators import EAM, LAMMPS, LennardJones, Overlay, SpinHamiltonian
 from mdapy.core.threads import num_threads
 from mdapy.errors import InvalidParameter
+from mdapy.neighbor import NeighborList
 from mdapy.simulation import MolecularDynamics, _integrator
 from mdapy.simulation.controls import (
     AdaptiveTimestep,
@@ -284,6 +285,56 @@ def test_mask_and_pairs(potential):
     assert f"{int((~low).sum())} atoms, every=2" in repr(swaps)
 
 
+def test_swaps_of_neighbors(potential, tmp_path):
+    """Only atoms next to each other where they are trade places: nothing goes
+    far in a phase; the sweeps are recorded, and go on over a restart."""
+    system = alloy(5)
+    near = {"every": 1, "swaps": 200, "temperature": 900.0, "seed": 4, "name": "mc"}
+    swaps = SwapAtoms(max_distance=2.8, **near)
+    without = dynamics(system, potential)
+    without.run(1, ensemble="nve")
+    md = dynamics(system, potential)
+    md.run(1, ensemble="nve", controls=[swaps])
+    before, after = without.system, md.system
+    traded = np.flatnonzero(before["element"] != after["element"])
+    assert len(traded) > 10
+    x = before["positions"]
+    d = before.box.minimum_image((x[traded][:, None] - x[traded]).reshape(-1, 3))
+    r = np.linalg.norm(d, axis=1).reshape(len(traded), -1) + 9.0 * np.eye(len(traded))
+    assert (r.min(axis=1) < 2.8).all()
+    pairs = len(NeighborList.build(before, 2.8).j) // 2
+    last = md.thermo[-1]
+    kept = last["mc_sweeps"][0] * pairs
+    assert kept == pytest.approx(round(kept), abs=1e-9)
+    assert last["mc_attempted"][0] < kept <= 200 + 8
+    assert last["potential_energy"][0] == pytest.approx(
+        potential.compute(after).energy, abs=1e-9
+    )
+
+    path = tmp_path / "md.restart"
+    whole = dynamics(system, potential)
+    whole.run(12, thermo=4, ensemble="nve", controls=[swaps])
+    stopped = dynamics(system, potential)
+    frames = stopped.iterate(
+        12, thermo=4, save_every=4, restart=path, restart_every=8, ensemble="nve",
+        controls=[swaps],
+    )  # fmt: skip
+    for _ in range(4):
+        next(frames)
+    again = MolecularDynamics.load(path, potential)
+    frames.close()
+    again.resume()
+    a, b = again.thermo[-1], whole.thermo[-1]
+    assert a["mc_sweeps"][0] == pytest.approx(b["mc_sweeps"][0], rel=1e-12)
+    assert (again.system["element"] == whole.system["element"]).all()
+    md.run(1, ensemble="nve", controls=[SwapAtoms(**near | {"name": "other"})])
+    assert "other_sweeps" not in md.thermo.columns
+    with pytest.raises(InvalidParameter, match="beyond the cutoff"):
+        md.run(1, ensemble="nve", controls=[SwapAtoms(max_distance=50.0, **near)])
+    with pytest.raises(InvalidParameter, match="no two atoms"):
+        md.run(1, ensemble="nve", controls=[SwapAtoms(max_distance=0.5, **near)])
+
+
 def test_the_log_names_the_swaps(potential):
     stream = io.StringIO()
     md = dynamics(alloy(), potential, log=stream)
@@ -295,7 +346,7 @@ def test_the_log_names_the_swaps(potential):
     )
     assert (
         "SwapAtoms(every atom, every=1, swaps=1, temperature=None, pairs=None, "
-        "seed=None, name=None)" in stream.getvalue()
+        "max_distance=None, seed=None, name=None)" in stream.getvalue()
     )
     assert "temperature=300.0 K" in repr(SwapAtoms(every=1, swaps=1, temperature=300))
     assert "300.0 to 400.0 K" in repr(
@@ -309,6 +360,7 @@ def test_the_log_names_the_swaps(potential):
         ({"every": 0}, "every must be a positive integer"),
         ({"every": True}, "every must be a positive integer"),
         ({"swaps": 1.5}, "swaps must be a positive integer"),
+        ({"max_distance": -1.0}, "max_distance must be a positive number"),
         ({"seed": 0}, "seed must be a positive integer"),
         ({"temperature": 0.0}, "temperature must be positive"),
         ({"temperature": (1, 2, 3)}, "temperature must be positive"),
@@ -356,7 +408,11 @@ def test_refusals(potential):
     refused("two elements", [SwapAtoms(every=1, swaps=1, temperature=1.0, mask=system["element"] == "Cu")])  # fmt: skip
     movable = system.with_columns(movable=np.repeat(~some[:, None], 3, axis=1))
     refused("do not move freely", [swaps], dynamics(movable, potential))
-    refused("EAM potential", [swaps], dynamics(system, LennardJones([0.1, 2.3], 5.0)))
+    refused(
+        "an EAM or a NEP potential",
+        [swaps],
+        dynamics(system, LennardJones([0.1, 2.3], 5.0)),
+    )
     beads = dynamics(system, potential, beads=2)
     refused("no controls", [swaps], beads)
     # the refused runs left nothing behind

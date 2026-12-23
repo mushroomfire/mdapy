@@ -507,6 +507,7 @@ nav:
           - Bond length distribution: analysis/bond-lengths.md
           - Spatial correlation function: analysis/spatial-correlation.md
           - Steinhardt parameters: analysis/steinhardt.md
+          - Bond-orientational correlation: analysis/bond-orientational-correlation.md
           - Warren–Cowley parameters: analysis/warren-cowley.md
           - Sublattice order: analysis/sublattice-order.md
           - Voronoi analysis: analysis/voronoi.md
@@ -533,6 +534,7 @@ nav:
           - Chemical species: analysis/species.md
       - Dynamics:
           - Mean squared displacement: analysis/msd.md
+          - Atomic vibrations: analysis/atomic-vibrations.md
           - Velocity autocorrelation: analysis/velocity-autocorrelation.md
           - Dynamic structure factor: analysis/dynamic-structure-factor.md
           - Spin structure factor: analysis/spin-structure-factor.md
@@ -589,6 +591,7 @@ nav:
           - Radiation damage in tungsten and MoNbTaVW: examples/radiation-cascade.md
           - Isotopes of lithium hydride: examples/lih-isotopes.md
           - Shock and spall in copper: examples/shock.md
+          - A crystal hidden in a glass: examples/crystal-in-glass.md
           - Running LAMMPS from MDAPY: examples/molecular-dynamics.md
       - Properties:
           - Defect energies of copper: examples/defect-energies.md

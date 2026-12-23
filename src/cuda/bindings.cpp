@@ -300,14 +300,14 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             "draw_noise",
             [](Atoms& a, double c2, double kt, std::uint64_t seed, std::uint64_t counter) {
                 double* data;
-                nb::object out = new_array({3}, data);
+                nb::object out = new_array({4}, data);
                 a.draw_noise(c2, kt, seed, counter, data);
                 return out;
             },
             nb::arg("c2"), nb::arg("kt"), nb::arg("seed"), nb::arg("counter"))
         .def(
-            "keep_noise", [](Atoms& a, double c1, Vector share) { a.keep_noise(c1, share.data()); },
-            nb::arg("c1"), nb::arg("share"))
+            "keep_noise", [](Atoms& a, double c1, Vector center) { a.keep_noise(c1, center.data()); },
+            nb::arg("c1"), nb::arg("center"))
         .def("stash_forces", &Atoms::stash_forces)
         .def("mix_forces", &Atoms::mix_forces, nb::arg("weight"), nb::arg("other"))
         .def(
@@ -863,13 +863,15 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             "__init__",
             [](SwapChain* self, Table embedding, Table density, Table pair, double drho,
                double dr, double cutoff, double rho_max,
-               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed) {
+               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+               double max_distance) {
                 new (self) SwapChain(eam_of(embedding, density, pair, drho, dr, cutoff, rho_max),
-                                     pairs, seed);
+                                     pairs, seed, max_distance);
             },
             nb::arg("embedding"), nb::arg("density"), nb::arg("pair"), nb::arg("drho"),
             nb::arg("dr"), nb::arg("cutoff"), nb::arg("rho_max"), nb::arg("pairs"),
-            nb::arg("seed"))
+            nb::arg("seed"), nb::arg("max_distance"))
+        .def_prop_ro("near", &SwapChain::near)
         .def(
             "place",
             [](SwapChain& c, Species species, Positions positions, Matrix matrix, Ids offsets,
@@ -912,7 +914,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                     counts = c.run(batches, first, kt);
                 }
                 return nb::make_tuple(counts.drawn, counts.attempted, counts.accepted,
-                                      counts.energy);
+                                      counts.energy, counts.kept);
             },
             nb::arg("batches"), nb::arg("first"), nb::arg("kt"))
         .def(

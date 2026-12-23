@@ -9,6 +9,7 @@
 #include <chrono>
 #include <cmath>
 #include <stdexcept>
+#include <tuple>
 #include <utility>
 
 #include "core/philox.h"
@@ -19,7 +20,7 @@ namespace mdapy::monte_carlo {
 
 namespace {
 
-constexpr std::int64_t kGrain = 8;  // swaps of a chunk
+constexpr std::int64_t kGrain = 8;  // draws of a chunk
 
 }  // namespace
 
@@ -107,6 +108,7 @@ double EamSwaps::refresh(const std::int32_t* species, const Control& control) {
 
 double EamSwaps::change(const std::int32_t* species, std::int64_t a, std::int64_t b,
                         Trial& trial) {
+    trial.atoms.clear();
     trial.values.clear();
     const int sa = species[a], sb = species[b];
     double energy = 0.0;
@@ -134,7 +136,8 @@ double EamSwaps::change(const std::int32_t* species, std::int64_t a, std::int64_
             }
         }
         energy += embedding(to, rho) - embedding(from, rho_[i]);
-        trial.values.emplace_back(i, rho);
+        trial.atoms.push_back(i);
+        trial.values.push_back(rho);
     }
     // the atoms around them, each once: its change is taken at its first pair
     for (const std::int64_t i : sites) {
@@ -144,7 +147,8 @@ double EamSwaps::change(const std::int32_t* species, std::int64_t a, std::int64_
                 const double rho = rho_[j] + added_[j];
                 added_[j] = 0.0;
                 energy += embedding(species[j], rho) - embedding(species[j], rho_[j]);
-                trial.values.emplace_back(j, rho);
+                trial.atoms.push_back(j);
+                trial.values.push_back(rho);
             }
         }
     }
@@ -152,8 +156,8 @@ double EamSwaps::change(const std::int32_t* species, std::int64_t a, std::int64_
 }
 
 void EamSwaps::accept(const Trial& trial) {
-    for (const auto& [atom, rho] : trial.values) {
-        rho_[atom] = rho;
+    for (std::size_t k = 0; k < trial.atoms.size(); ++k) {
+        rho_[trial.atoms[k]] = trial.values[k];
     }
 }
 
@@ -161,14 +165,27 @@ SwapChain::SwapChain(const calculators::EamPotential& potential, std::int64_t n,
                      const std::int32_t* species, const double* positions, const double* matrix,
                      const std::int64_t* offsets, const index_t* neighbors,
                      const std::int8_t* shifts, std::vector<std::pair<int, int>> pairs,
-                     const std::uint8_t* mask, std::uint64_t seed)
+                     const std::uint8_t* mask, std::uint64_t seed, double max_distance)
+    : SwapChain(
+          potential.elements, potential.cutoff,
+          [&](const Rows& rows) { return std::make_unique<EamSwaps>(potential, rows); }, n,
+          species, positions, matrix, offsets, neighbors, shifts, std::move(pairs), mask, seed,
+          max_distance) {}
+
+SwapChain::SwapChain(int elements, double cutoff, const Make& make, std::int64_t n,
+                     const std::int32_t* species, const double* positions, const double* matrix,
+                     const std::int64_t* offsets, const index_t* neighbors,
+                     const std::int8_t* shifts, std::vector<std::pair<int, int>> pairs,
+                     const std::uint8_t* mask, std::uint64_t seed, double max_distance)
     : seed_(seed),
-      rows_(rows_within(potential.cutoff, n, positions, matrix, offsets, neighbors, shifts)),
-      energy_(std::make_unique<EamSwaps>(potential, rows_)),
+      rows_(rows_within(cutoff, n, positions, matrix, offsets, neighbors, shifts)),
+      energy_(make(rows_)),
       species_(species, species + n),
       origin_(static_cast<std::size_t>(n)),
       pairs_(std::move(pairs)),
-      lists_(static_cast<std::size_t>(potential.elements)),
+      trade_(static_cast<std::size_t>(elements) * static_cast<std::size_t>(elements)),
+      neighbors_only_(max_distance != 0.0),
+      lists_(static_cast<std::size_t>(elements)),
       place_(static_cast<std::size_t>(n), 0),
       claims_(new std::atomic<std::uint64_t>[static_cast<std::size_t>(n)]),
       round_(kLastRound) {
@@ -187,9 +204,27 @@ SwapChain::SwapChain(const calculators::EamPotential& potential, std::int64_t n,
         throw std::invalid_argument("swaps need a pair of species");
     }
     for (const auto& [one, other] : pairs_) {
-        if (one < 0 || other < 0 || one >= potential.elements || other >= potential.elements ||
+        if (one < 0 || other < 0 || one >= elements || other >= elements ||
             one == other || lists_[one].empty() || lists_[other].empty()) {
             throw std::invalid_argument("a pair of species has no atoms to swap");
+        }
+        trade_[one * elements + other] = trade_[other * elements + one] = 1;
+    }
+    if (neighbors_only_) {
+        if (!(max_distance > 0.0 && max_distance <= cutoff)) {
+            throw std::invalid_argument("the distance of neighbors is beyond the cutoff");
+        }
+        for (std::int64_t i = 0; i < n; ++i) {
+            if (mask != nullptr && mask[i] == 0) continue;
+            const auto start = near_.size();
+            for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
+                const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
+                if (j > i && rows_.distances[p] < max_distance &&
+                    (mask == nullptr || mask[j] != 0)) {
+                    near_.emplace_back(i, j);
+                }
+            }
+            std::sort(near_.begin() + static_cast<std::ptrdiff_t>(start), near_.end());
         }
     }
     set_size(batch_size(movable, rows_.offsets.back(), n));
@@ -217,10 +252,14 @@ void SwapChain::each_claimed(const Swap& swap, Body&& body) const {
 void SwapChain::draw(std::int64_t index, std::int64_t batch) {
     const random::Block words = words_of(seed_, static_cast<std::uint64_t>(index),
                                          static_cast<std::uint64_t>(batch));
-    const auto& [one, other] = pairs_[below(words.v[0], pairs_.size())];
     Swap& swap = swaps_[index];
-    swap.a = lists_[one][below(words.v[1], lists_[one].size())];
-    swap.b = lists_[other][below(words.v[2], lists_[other].size())];
+    if (neighbors_only_) {
+        std::tie(swap.a, swap.b) = near_[below(words.v[1], near_.size())];
+    } else {
+        const auto& [one, other] = pairs_[below(words.v[0], pairs_.size())];
+        swap.a = lists_[one][below(words.v[1], lists_[one].size())];
+        swap.b = lists_[other][below(words.v[2], lists_[other].size())];
+    }
     swap.uniform = random::open_uniform(words.v[3]);
     if (size_ == 1) {
         return;
@@ -240,7 +279,7 @@ void SwapChain::draw(std::int64_t index, std::int64_t batch) {
 void SwapChain::decide(std::int64_t index, double beta) {
     Swap& swap = swaps_[index];
     swap.kept = true;
-    swap.accepted = false;
+    swap.attempted = swap.accepted = false;
     if (size_ > 1) {
         const std::uint64_t claim = claim_of(round_, index);
         each_claimed(swap, [&](std::int64_t j) {
@@ -250,6 +289,11 @@ void SwapChain::decide(std::int64_t index, double beta) {
             return;
         }
     }
+    const auto elements = static_cast<std::int64_t>(lists_.size());
+    if (trade_[species_[swap.a] * elements + species_[swap.b]] == 0) {
+        return;
+    }
+    swap.attempted = true;
     thread_local Trial trial;
     swap.change = energy_->change(species_.data(), swap.a, swap.b, trial);
     // also false for a change that is not a number
@@ -276,6 +320,9 @@ SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
     if (!(kt > 0.0) || batches < 0) {
         throw std::invalid_argument("swaps need a positive temperature");
     }
+    if (neighbors_only_ && near_.empty()) {
+        throw std::invalid_argument("no two atoms are near enough to swap");
+    }
     if (!fresh_) {
         energy();
     }
@@ -287,7 +334,7 @@ SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
         parallel_for(size_, kGrain, [&](std::int64_t begin, std::int64_t end) {
             for (std::int64_t i = begin; i < end; ++i) draw(i, first + batch);
         });
-        parallel_for(size_, kGrain, [&](std::int64_t begin, std::int64_t end) {
+        parallel_for(size_, energy_->grain(), [&](std::int64_t begin, std::int64_t end) {
             for (std::int64_t i = begin; i < end; ++i) decide(i, beta);
         });
         if (--round_ == 0) {  // after 2^32 batches the claims start again
@@ -298,7 +345,8 @@ SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
         }
         counts.drawn += size_;
         for (const Swap& swap : swaps_) {
-            counts.attempted += swap.kept;
+            counts.kept += swap.kept;
+            counts.attempted += swap.attempted;
             if (swap.accepted) {
                 ++counts.accepted;
                 counts.energy += swap.change;

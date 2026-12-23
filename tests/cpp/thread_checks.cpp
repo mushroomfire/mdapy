@@ -55,6 +55,7 @@
 #include "identify/ptm.h"
 #include "identify/structure.h"
 #include "io/text.h"
+#include "monte_carlo/nep_swaps.h"
 #include "monte_carlo/swap.h"
 #include "neighbor/cell_list.h"
 #include "neighbor/frames.h"
@@ -542,27 +543,29 @@ void classic_potentials(const Pairs& p, const mdapy::calculators::EamPotential& 
 
 // The Monte Carlo of swaps: the same atoms and energies for any thread count,
 // the energy kept that of the species.
-void swaps(const mdapy::calculators::EamPotential& eam, const Pairs& p) {
-    std::vector<std::int32_t> first;
-    std::int64_t first_accepted = 0;
-    for (int threads : kThreads) {
-        mdapy::set_num_threads(threads);
-        mdapy::monte_carlo::SwapChain chain(
-            eam, p.n, p.species.data(), p.positions.data(), p.matrix, p.pairs.offsets.data(),
-            p.pairs.neighbors.data(), p.pairs.shifts.data(), {{0, 1}}, nullptr, 3);
-        chain.set_size(64);  // many overlap, so that the claims are contested
-        const double before = chain.energy();
-        const mdapy::monte_carlo::SwapCounts counts = chain.run(200, 0, 0.1);
-        check(counts.attempted < counts.drawn && counts.accepted > 0,
-              "swaps are dropped, and some accepted");
-        check(std::abs(chain.energy() - before - counts.energy) < 1e-7,
-              "the changes of the swaps add up to that of the energy");
-        if (first.empty()) {
-            first = chain.species();
-            first_accepted = counts.accepted;
+// make: the chain of a seed and a distance.
+template <class Make>
+void swaps(Make&& make) {
+    for (double max_distance : {0.0, 3.0}) {  // atoms at any distance, neighbors
+        std::vector<std::int32_t> first;
+        std::int64_t first_accepted = 0;
+        for (int threads : kThreads) {
+            mdapy::set_num_threads(threads);
+            mdapy::monte_carlo::SwapChain chain = make(max_distance);
+            chain.set_size(64);  // many overlap, so that the claims are contested
+            const double before = chain.energy();
+            const mdapy::monte_carlo::SwapCounts counts = chain.run(200, 0, 0.1);
+            check(counts.attempted < counts.drawn && counts.accepted > 0,
+                  "swaps are dropped, and some accepted");
+            check(std::abs(chain.energy() - before - counts.energy) < 1e-7,
+                  "the changes of the swaps add up to that of the energy");
+            if (first.empty()) {
+                first = chain.species();
+                first_accepted = counts.accepted;
+            }
+            check(chain.species() == first && counts.accepted == first_accepted,
+                  "swaps are the same for any thread count");
         }
-        check(chain.species() == first && counts.accepted == first_accepted,
-              "swaps are the same for any thread count");
     }
 }
 
@@ -596,7 +599,20 @@ void calculators() {
         }
         eam.pair.emplace_back(z.data(), nr, dr);
     }
-    swaps(eam, p);
+    const auto chain_of = [&](int types, double reach, const auto& make, double max_distance) {
+        return mdapy::monte_carlo::SwapChain(
+            types, reach, make, p.n, p.species.data(), p.positions.data(), p.matrix,
+            p.pairs.offsets.data(), p.pairs.neighbors.data(), p.pairs.shifts.data(), {{0, 1}},
+            nullptr, 3, max_distance);
+    };
+    swaps([&](double max_distance) {
+        return chain_of(
+            eam.elements, eam.cutoff,
+            [&](const mdapy::monte_carlo::Rows& rows) {
+                return std::make_unique<mdapy::monte_carlo::EamSwaps>(eam, rows);
+            },
+            max_distance);
+    });
 
     // NEP with random parameters and ZBL
     mdapy::calculators::NepModel nep;
@@ -632,6 +648,16 @@ void calculators() {
         nep.zbl.insert(nep.zbl.end(), row, row + 12);
     }
     nep.prepare();
+    swaps([&](double max_distance) {
+        return chain_of(
+            nep.types, nep.cutoff(),
+            [&](const mdapy::monte_carlo::Rows& rows) {
+                return std::make_unique<mdapy::monte_carlo::NepSwaps>(
+                    nep, rows, p.positions.data(), p.matrix, p.pairs.offsets.data(),
+                    p.pairs.neighbors.data(), p.pairs.shifts.data());
+            },
+            max_distance);
+    });
 
     const std::size_t n = static_cast<std::size_t>(p.n);
     std::vector<double> first[2][3];
@@ -948,6 +974,7 @@ void structure_identification() {
     std::vector<double> first_temperature, first_searched, first_searched_temperature;
     std::vector<std::int8_t> first_types, first_water, first_aja;
     std::vector<std::int32_t> first_solid;
+    std::vector<double> first_turned;
     std::vector<double> first_csp, first_q, first_entropy, first_factor, first_modes;
     std::vector<double> first_cnp;
     std::vector<double> first_volumes, first_areas, first_vertices;
@@ -1043,6 +1070,16 @@ void structure_identification() {
                                             found_q.data());
         check(found_q == listed_q,
               "Steinhardt parameters find the nearest neighbors as the list has them");
+        std::vector<double> turned(degrees.size() * 20), squares(degrees.size());
+        std::vector<std::int64_t> apart(20);
+        mdapy::analysis::bond_correlation(nearest(12), n, nullptr, degrees, positions.data(),
+                                          matrix, origin, pbc, 8.0, 20, turned.data(),
+                                          apart.data(), squares.data());
+        if (threads == kThreads[0]) {
+            first_turned = turned;
+        }
+        check(turned == first_turned,
+              "the correlation of bond orientations is the same for any thread count");
         std::vector<std::int32_t> solid(static_cast<std::size_t>(n));
         mdapy::analysis::solid_bonds(nearest(12), n, nullptr, 6, 0.7, solid.data());
         if (threads == kThreads[0]) {

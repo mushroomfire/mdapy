@@ -142,14 +142,27 @@ result = dft.compute(silicon, ("energy", "virial"))  # the whole mesh, 64 k-poin
 
 The exact exchange of the occupied bands is built from the products of every pair of
 them on the grid of the density, compressed as
-[Lin (2016)](../reference/references.md#lin2016) does, and built again from the bands
-of every step of the self-consistent field, which a first field of PBE starts. Quantum
-ESPRESSO keeps it fixed through each field and builds it again between fields; the two
-reach the same ground state, this one in about a fifth of the steps for silicon. Should
-one field not reach it, more follow, each with the exact exchange of the last bands held
-fixed (`last["hybrid_steps"]` counts the fields). The energy is that of the last bands
-with their own exact exchange, `last["exchange_energy"]` its share (eV), and the forces
-and the stress are its derivatives. On a mesh of k-points each band of k exchanges with
+[Lin (2016)](../reference/references.md#lin2016) does. A first field of PBE starts it.
+The density then converges in the field of this exchange, until its residual is a tenth of
+that of the first step, and the exchange is built again from the bands, until bands and
+exchange agree: some five to eight times with a gap, tens of times or more for a metal
+with few k-points and for degenerate levels partly filled, where each exchange changes
+the bands by nearly as much as the last; `last["hybrid_steps"]` counts them. A field
+that has not converged after three times `max_iterations` steps raises
+`CalculationFailed` with its last energies: raise `max_iterations`, or `tolerance` where
+it lies below the noise of the energy, some 5e-8 eV for an O₂⁻ ion in vacuum, which no
+number of steps reaches. A `tolerance` below about 3e-10 eV (1e-11 hartree) can
+reach the rounding of the exchange, and then only costs steps. At Γ with norm-conserving pseudopotentials and a `tolerance` of
+3e-8 eV or more the products and their potentials are made in single precision, but in
+double precision for the last exchange of the field and for the energy and the stress,
+which then agree with those of double precision alone within the tolerance of the field.
+With `restart=True` a computation whose atoms moved by at most 0.03 Å (root mean square)
+since the last starts from its bands and exchange, without the field of PBE. The energy
+is that of the last bands with their own exact exchange, `last["exchange_energy"]` its
+share (eV), and the forces
+and the stress are its derivatives (how to see the error that the grid leaves in them:
+[forces and the grid of the density](convergence.md#forces-and-the-grid-of-the-density)).
+On a mesh of k-points each band of k exchanges with
 the occupied bands of every k' of the mesh, through the screened interaction at
 k − k' + **G** (the q of Quantum ESPRESSO the same mesh), whose cost grows as the square of
 its k-points. With the symmetry of the crystal the fields of PBE and HSE06 solve the

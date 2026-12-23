@@ -1,10 +1,10 @@
 # Monte Carlo of swaps
 
-<p class="runs-on" markdown>**Runs on** the processor and the [GPU](gpu.md), with an [EAM](potentials/eam.md) potential</p>
+<p class="runs-on" markdown>**Runs on** the processor, with an [EAM](potentials/eam.md) or a [NEP](potentials/nep.md) potential, and on the [GPU](gpu.md) with an EAM potential</p>
 
 `mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
-pairs=None, mask=None, record_every=None, seed=0, log=None, progress=None,
-cancel=None)` brings the arrangement of the elements of an alloy to equilibrium at a
+pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
+progress=None, cancel=None)` brings the arrangement of the elements of an alloy to equilibrium at a
 temperature: atoms of different elements trade places, and each trade is accepted or
 rejected by the change of the energy, the rule of
 [Metropolis et al. (1953)](../reference/references.md#metropolis1953). The composition
@@ -84,6 +84,65 @@ neither expands nor vibrates, not a prediction for the alloy.
     number of swaps whose energy was computed, the one to compare with the attempts of
     other programs.
 
+## Swaps of neighbors
+
+With `max_distance` only atoms closer than this trade places. The equilibrium is the same;
+the way there is another one: atoms no longer jump across the box, so the composition
+is conserved locally and moves by diffusion, as when layers mix or precipitates grow. A
+layer of gold in copper, on fixed places at 1500 K:
+
+```python
+crystal = build_crystal("fcc", 3.75, repeat=(6, 6, 24))
+z = crystal["positions"][:, 2]
+layer = np.where((z > 33.0) & (z < 56.0), "Au", "Cu")
+layered = crystal.with_columns(element=list(layer))
+near = {"temperature": 1500.0, "max_distance": 3.2, "seed": 1}  # Å
+
+short = swap_monte_carlo(layered, potential, swaps=20_000, **near)
+longer = swap_monte_carlo(layered, potential, swaps=100_000, **near)
+far = swap_monte_carlo(layered, potential, temperature=1500.0, swaps=20_000, seed=1)
+short.sweeps, longer.sweeps  # 0.88 and 4.4: how often each pair of neighbors was tried
+
+
+def gold(system):
+    # the fraction of gold in slabs of one lattice constant
+    slab = (z / 3.75 + 1e-6).astype(int)
+    return np.bincount(slab, system["element"] == "Au") / np.bincount(slab)
+
+
+with plot.style():
+    fig, ax = plot.figure("single", 70)
+    height = 3.75 * (np.arange(24) + 0.5)
+    ax.plot(height, gold(layered), "k:", label="start")
+    ax.plot(height, gold(short.system), "o-", label="neighbors, 20 000 swaps")
+    ax.plot(height, gold(longer.system), "s-", label="neighbors, 100 000 swaps")
+    ax.plot(height, gold(far.system), "^-", label="any distance, 20 000 swaps")
+    ax.set_xlabel("z (Å)")
+    ax.set_ylabel("Fraction of gold")
+    ax.set_ylim(-0.05, 1.45)
+    ax.legend()
+    plot.save(fig, "images/swap-neighbors", formats=("png",))
+```
+
+![A layer of gold in copper spreads by swaps of neighbors](images/swap-neighbors.png)
+
+*The gold spreads from its layer when neighbors swap, and is found everywhere at once
+when atoms at any distance do.*
+
+- `max_distance` belongs between the first and the second shell of neighbors, whose
+  distances depend on the crystal; there is no default. It is at most the cutoff of the
+  potential.
+- Every pair of places closer than `max_distance` is drawn as often as any other, whatever
+  its atoms. Pairs of elements are then tried as often as they are neighbors, not alike.
+  A pair with nothing to swap, two atoms of one element or of a pair not in `pairs`, is
+  drawn but not `attempted`. In a dilute alloy that is nearly every draw, 98 of 100 with 1 % of an
+  element: where only the equilibrium counts, swap atoms at any distance.
+- Compare runs by `sweeps`, not by the swaps drawn: the draws that were not dropped, those
+  with nothing to swap too, over the number of pairs. A sweep is no time in seconds.
+  Real alloys mostly diffuse by vacancies, over barriers that the swaps do not know.
+- `fix neighbor/swap` of LAMMPS draws an atom and then one of its neighbors, with
+  weights, a different choice of the pairs, and so it gives other averages.
+
 ## Swaps in molecular dynamics
 
 `SwapAtoms`, a [control](controls.md) of a run of [molecular dynamics](running.md), makes
@@ -112,8 +171,8 @@ for start in (random, ordered):
 
 Without the swaps, 4 ps of dynamics leave the two as they were.
 
-`SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, seed=None,
-name=None)`:
+`SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None,
+seed=None, name=None)`:
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -122,8 +181,9 @@ name=None)`:
 | `temperature` | float64 or (float64, float64) | `None` | K | temperature of the swaps, or its values at the start and the end of the run; by default that of the thermostat of `"nvt"` or `"npt"`, along its ramp too; `"nve"` and `"nph"` need one |
 | `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, as below |
 | `mask` | (N,) bool | `None` | | the places whose atoms may trade; by default all |
+| `max_distance` | float64 | `None` | Å | only atoms closer than this, where they are when the swaps are made, trade places: [swaps of neighbors](#swaps-of-neighbors) |
 | `seed` | int32 | `None` | | seed of the draws, positive; unpredictable when `None`; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
-| `name` | str | `None` | | with a name, `thermo` records `<name>_attempted` and `<name>_accepted` (int64), the swaps attempted and accepted since the run began, and `<name>_energy` (float64, eV), the potential energy they added |
+| `name` | str | `None` | | with a name, `thermo` records `<name>_attempted` and `<name>_accepted` (int64), the swaps attempted and accepted since the run began, and `<name>_energy` (float64, eV), the potential energy they added; with `max_distance` also `<name>_sweeps` (float64) |
 
 - The two atoms take their masses and velocities along, so that the kinetic energy and
   the momentum do not change, and the forces are computed again: one more computation
@@ -142,9 +202,37 @@ name=None)`:
   `"nphug"`, `"msst"`, a `Switch`, an `ElectronicStopping` or a `TwoTemperature`. Atoms
   that are held, moved or not free along some direction must be outside `mask`.
 
+## With a NEP potential
+
+A [`NEP`](potentials/nep.md) on the processor is given in place of the EAM potential:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import NEP
+
+potential = NEP("nep.txt")  # of chromium, cobalt and nickel
+alloy = random_alloy(
+    build_crystal("fcc", 3.55, repeat=(10, 10, 10)),
+    {"Cr": 1 / 3, "Co": 1 / 3, "Ni": 1 / 3},
+)
+result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=200_000)
+swaps = SwapAtoms(every=100, swaps=2000, temperature=700.0)
+```
+
+A swap costs far more than with EAM: in 55 296 atoms of CrCoNi (cutoffs 6 and 4 Å, 80
+neurons) a Xeon Gold 6230 attempts 1100 swaps a second on one thread and 17 000 on 20, where
+an EAM potential of nickel and cobalt makes 120 000 and 370 000. The energy and forces of all the
+atoms take as long as some 2500 to 3000 attempts there, so that computing the whole energy
+for each swap would be thousands of times slower.
+
+In molecular dynamics each round of swaps costs, besides its swaps, what is kept of each
+atom and the forces once more: as long as N/14 to N/8 attempts among N atoms on one
+thread and N/12 on 20, from 55 296 to 442 368 atoms. Attempt at least some N/10 swaps a
+round, which is `swaps` of about N/5, and make rounds less often instead.
+
 ## On the GPU
 
-A potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")`, makes the swaps
+An EAM potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")`, makes the swaps
 there, of `swap_monte_carlo` and of `SwapAtoms` alike. They are always computed in double
 precision, also with a potential in mixed precision, whose dynamics stay in mixed: with
 one `seed` the swaps are those of the processor, but for the rounding of the energy
@@ -164,11 +252,12 @@ Of `swap_monte_carlo`:
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms, with an `element` column |
-| `calculator` | `EAM` | | | the potential; with `device="cuda"` the swaps are made [on the GPU](#on-the-gpu) |
+| `calculator` | `EAM` or `NEP` | | | the potential; an `EAM` with `device="cuda"` makes the swaps [on the GPU](#on-the-gpu) |
 | `temperature` | float64 | | K | the temperature, positive |
 | `swaps` | int64 | | | number of swaps drawn, rounded up to whole batches |
 | `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, such as `[("Cu", "Au")]`, each drawn as often as any other whatever its number of atoms; by default every two elements of the atoms that may move |
 | `mask` | (N,) bool | `None` | | the atoms that may move; by default all |
+| `max_distance` | float64 | `None` | Å | only atoms closer than this trade places: [swaps of neighbors](#swaps-of-neighbors) |
 | `record_every` | int64 | `None` | | records the energy every this many swaps drawn, rounded up to whole batches; by default as many as there are atoms that may move |
 | `seed` | int64 | 0 | | seed of the draws: the same seed, the same swaps, for any number of threads |
 | `log` | str, path or stream | `None` | | writes each record to this file, which it overwrites, or to this stream |
@@ -182,11 +271,12 @@ A `SwapMonteCarloResult`:
 | Attribute | Type | Meaning |
 |---|---|---|
 | `system` | `System` | the atoms after the last swap, with their `energy` in `info` |
-| `records` | `polars.DataFrame` | the start, then a row every `record_every` swaps drawn: `drawn`, `attempted` and `accepted` (int64, the swaps so far) and `energy` (float64, eV) |
+| `records` | `polars.DataFrame` | the start, then a row every `record_every` swaps drawn: `drawn`, `attempted` and `accepted` (int64, the swaps so far) and `energy` (float64, eV); with `max_distance` also `sweeps` (float64) |
 | `drawn` | int64 | number of swaps drawn |
 | `attempted` | int64 | number of swaps whose energy change was computed |
 | `accepted` | int64 | number of swaps accepted |
-| `acceptance` | float64 | `accepted` over `attempted` |
+| `acceptance` | float64 | `accepted` over `attempted`, NaN if none was attempted |
+| `sweeps` | float64 or `None` | with `max_distance`, how often each pair of neighbors was tried in the mean |
 
 A row of `system` is a place: its position and its other columns stay, while `element`,
 and `type`, `mass` and `velocities` where the system has them, are those of the atom now
@@ -197,9 +287,10 @@ leave out the rows before.
 
 ## Errors
 
-`InvalidParameter` for an option out of range, a potential that is not an EAM one or is an
-average-atom one, fewer than two elements among the atoms that may
-move, or a pair of which an element has no atom among them; `MissingProperty` if the
+`InvalidParameter` for an option out of range, a potential that is neither an EAM nor a
+NEP one, a NEP on the GPU, an average-atom EAM, an `Overlay` of potentials, fewer than two elements among the atoms that may
+move, a pair of which an element has no atom among them, a `max_distance` beyond the
+cutoff of the potential, or no two atoms closer than it; `MissingProperty` if the
 system has no elements; `CalculationFailed` if the energy is not finite; `Cancelled` if
 cancelled. `SwapAtoms` raises `InvalidParameter` for an option out of range, and `run`
 and `iterate` for what it does not go with.
@@ -222,6 +313,17 @@ rejected on its own, on any thread. The number drawn at once depends on the numb
 atoms and of their neighbors only, and the swaps dropped are the same after a batch as
 before it: every batch keeps detailed balance, and the distribution is that of swaps
 made one by one.
+
+**With NEP.** The energy of an atom depends on its element and on those of its neighbors, so
+a swap changes the energies of the same atoms as with EAM: the two and their neighbors
+within the largest cutoff of the model. The sums over the neighbors that make the
+descriptors of each atom, and the inputs of its neurons, are kept: around a swap only the
+pairs with its two atoms are computed again, not all those of their neighbors.
+
+**Swaps of neighbors.** The pairs of places closer than `max_distance` are listed once and
+one of them is drawn, all alike. Every draw claims its atoms and their neighbors, also one
+with nothing to swap: which swaps are dropped then depends on the draws and the places
+only, not on the elements, and the balance holds.
 
 **What is held fixed.** The atoms do not relax around their new neighbors. Elements of
 very different size then trade places less often than they would with room to relax, and

@@ -19,6 +19,7 @@ import polars as pl
 
 from mdapy import units
 from mdapy.calculators._lammps import LAMMPS, _close, _lammps
+from mdapy.core._together import together
 from mdapy.core.box import Box, _det
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken
@@ -1001,8 +1002,8 @@ create_box {len(potential.elements)} box
                 raise InvalidParameter(f"a Switch needs {_IN_MDAPY}")
             elif isinstance(control, _controls.SwapAtoms):
                 raise InvalidParameter(
-                    "a SwapAtoms needs MDAPY's own dynamics with an EAM potential of "
-                    "MDAPY, mdapy.calculators.EAM; in LAMMPS, "
+                    "a SwapAtoms needs MDAPY's own dynamics with an EAM or a NEP "
+                    "potential of MDAPY, of mdapy.calculators; in LAMMPS, "
                     'md.command("fix ... atom/swap ...") swaps atoms, with its '
                     "package MC"
                 )
@@ -1187,30 +1188,33 @@ class MolecularDynamics:
                       *_domain.of_system(system), float(timestep), int(beads),
                       type(potential).__name__)  # fmt: skip
         self.__comm = shared
-        if in_lammps:
-            if beads > 1:
-                raise InvalidParameter(f"path-integral dynamics needs {_IN_MDAPY}")
-            self.__engine: _Lammps | _Native | _RingPolymer = _Lammps(
-                system, potential, timestep, comm
-            )
-        elif beads > 1:
-            if _spins.sources(potential):
-                raise InvalidParameter(
-                    "path-integral dynamics does not move magnetic moments"
-                )
-            self.__engine = _RingPolymer(
-                system, potential, timestep, int(beads), shared
-            )
-        else:
-            self.__engine = _Native(system, potential, timestep, shared)
+        self.__engine: Any = None  # _Lammps, _Native or _RingPolymer
         try:
-            _apart(log, potential)
-            self.__log = _Log(log, active=self.__engine.writes)
-        except InvalidParameter:
-            self.__engine.close()
+            with together(shared):
+                if in_lammps:
+                    if beads > 1:
+                        raise InvalidParameter(
+                            f"path-integral dynamics needs {_IN_MDAPY}"
+                        )
+                    self.__engine = _Lammps(system, potential, timestep, comm)
+                elif beads > 1:
+                    if _spins.sources(potential):
+                        raise InvalidParameter(
+                            "path-integral dynamics does not move magnetic moments"
+                        )
+                    self.__engine = _RingPolymer(
+                        system, potential, timestep, int(beads), shared
+                    )
+                else:
+                    self.__engine = _Native(system, potential, timestep, shared)
+                _apart(log, potential)
+                self.__log = _Log(log, active=self.__engine.writes)
+                if self.__log.on:
+                    self.__heading(system, potential)
+        except BaseException:
+            if self.__engine is not None:
+                self.__engine.close()
             raise
-        if self.__log.on:
-            self.__heading(system, potential)
 
     # -- the LAMMPS instance --------------------------------------------
 
@@ -1323,7 +1327,9 @@ class MolecularDynamics:
         named ``Langevin`` bath gave since its run began, null in the other
         runs; ``<name>_attempted``, ``<name>_accepted`` (int64) and
         ``<name>_energy`` (eV), the swaps of a named ``SwapAtoms`` since its
-        run began and the energy they added; with magnetic moments that move, magnetization ((3,) Bohr
+        run began and the energy they added, with its ``max_distance`` also
+        ``<name>_sweeps``, how often each pair of neighbors was tried in the
+        mean; with magnetic moments that move, magnetization ((3,) Bohr
         magnetons, the mean magnetic moment of the atoms that have one),
         mean_moment (Bohr magnetons, the mean size of those moments),
         magnetic_energy (eV, with a ``SpinHamiltonian`` alone) and
@@ -1440,7 +1446,8 @@ class MolecularDynamics:
             LAMMPS calculator, or if the file cannot be written.
         """
         self.__idle()
-        self.__write_restart(os.fspath(path), self.__pending)
+        with together(self.__comm):
+            self.__write_restart(os.fspath(path), self.__pending)
 
     @classmethod
     def load(
@@ -1480,11 +1487,22 @@ class MolecularDynamics:
             For a file that is not a restart file of this version of MDAPY,
             a potential of another kind than the file's, or too few others.
         """
+        with together(_domain.resolved(comm)):
+            return cls.__loaded(path, potential, others, log, comm)
+
+    @classmethod
+    def __loaded(
+        cls, path: Any, potential: Any, others: Any, log: Any, comm: Any
+    ) -> "MolecularDynamics":
         _apart(log, potential)
         state, names = _restart.read(path, [potential, *others])
-        if names and not names[0].startswith(type(potential).__name__ + "("):
+        kind = type(potential).__name__
+        # the repr of a class without one of its own holds its name and address
+        if names and not (
+            names[0].startswith(f"{kind}(") or f".{kind} object at 0x" in names[0]
+        ):
             raise InvalidParameter(
-                f"this restart file ran with {names[0]}, not a {type(potential).__name__}"
+                f"this restart file ran with {names[0]}, not a {kind}"
             )
         md = cls(
             state["system"],
@@ -1637,7 +1655,8 @@ class MolecularDynamics:
             run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
-            the total momentum, as LAMMPS's fix langevin zero yes; with no
+            the total momentum: each atom gives up a share of their sum by its
+            mass, in LAMMPS (fix langevin zero yes) an equal share; with no
             atoms held or moved. Default False.
         hugoniot : (float64, float64, float64), optional
             For "nphug" and "msst", the reference state of the Hugoniot: its
@@ -1793,7 +1812,8 @@ class MolecularDynamics:
             run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
-            the total momentum, as LAMMPS's fix langevin zero yes; with no
+            the total momentum: each atom gives up a share of their sum by its
+            mass, in LAMMPS (fix langevin zero yes) an equal share; with no
             atoms held or moved. Default False.
         hugoniot : (float64, float64, float64), optional
             For "nphug" and "msst", the reference state of the Hugoniot: its
@@ -2095,43 +2115,51 @@ class MolecularDynamics:
             log.columns(_LOG_COLUMNS)
         began = time.perf_counter()
         try:
-            if resumed is None:
-                engine.start(spec)
-                start = engine.step
-                if not self.__rows or self.__rows[-1]["step"] != start:
-                    self.__record()
-                if every is not None and self.__saved != start:
-                    self.__saved = start
-                    yield engine.system
-            time0 = self.__rows[-1]["time"]
-            stops = set(range(thermo, steps, thermo)) | {steps}
-            if every is not None:
-                stops |= set(range(every, steps + 1, every))
-            if restart is not None:
-                stops |= set(range(restart_every, steps, restart_every))
-            stops = {s for s in stops if s > done} | ({0} if steps == 0 else set())
-            stops.discard(0)  # a run of no steps: the start only, once
-            for stop in sorted(stops):
-                # every process stops when one is cancelled
-                if engine.anywhere(cancel is not None and cancel.cancelled):
-                    raise Cancelled("molecular dynamics cancelled")
-                engine.advance(stop - done)
-                done = stop
-                if done % thermo == 0 or done == steps:
-                    self.__record()
-                if progress is not None:
-                    progress(done, steps)
-                if every is not None and done % every == 0:
-                    self.__saved = engine.step
-                    yield engine.system
-                if restart is not None and done % restart_every == 0 and done < steps:
-                    self.__write_restart(restart, (spec, done))
-            finished = True
+            with together(self.__comm):
+                if resumed is None:
+                    engine.start(spec)
+                    start = engine.step
+                    if not self.__rows or self.__rows[-1]["step"] != start:
+                        self.__record()
+                    if every is not None and self.__saved != start:
+                        self.__saved = start
+                        yield engine.system
+                time0 = self.__rows[-1]["time"]
+                stops = set(range(thermo, steps, thermo)) | {steps}
+                if every is not None:
+                    stops |= set(range(every, steps + 1, every))
+                if restart is not None:
+                    stops |= set(range(restart_every, steps, restart_every))
+                stops = {s for s in stops if s > done} | ({0} if steps == 0 else set())
+                stops.discard(0)  # a run of no steps: the start only, once
+                for stop in sorted(stops):
+                    # every process stops when one is cancelled
+                    if engine.anywhere(cancel is not None and cancel.cancelled):
+                        raise Cancelled("molecular dynamics cancelled")
+                    engine.advance(stop - done)
+                    done = stop
+                    if done % thermo == 0 or done == steps:
+                        self.__record()
+                    if progress is not None:
+                        progress(done, steps)
+                    if every is not None and done % every == 0:
+                        self.__saved = engine.step
+                        yield engine.system
+                    if (
+                        restart is not None
+                        and done % restart_every == 0
+                        and done < steps
+                    ):
+                        self.__write_restart(restart, (spec, done))
+                finished = True
+                if not engine.closed:
+                    engine.finish()
+                if restart is not None:
+                    self.__write_restart(restart, None)
         finally:
-            if not engine.closed:
+            # after the others know of a failure: LAMMPS ends a run together
+            if not finished and not engine.closed:
                 engine.finish()
-            if finished and restart is not None:
-                self.__write_restart(restart, None)
             if log.on:
                 seconds = time.perf_counter() - began
                 if not finished:

@@ -211,15 +211,7 @@ class SteinhardtParameters:
                 voronoi=self.voronoi,
                 weighted=self.weighted,
             )
-        if self.voronoi:
-            nl = _voronoi_given_or_built(system, neighbors)
-            count, cutoff = 0, 0.0
-        elif self.cutoff is not None:
-            nl = _given_or_built(system, self.cutoff, neighbors)
-            count, cutoff = 0, self.cutoff
-        else:
-            nl = _nearest_given_or_built(system, self.num_neighbors, neighbors)
-            count, cutoff = self.num_neighbors, 0.0
+        nl, count, cutoff = self._neighbors(system, neighbors)
         weights = nl.areas if self.weighted else None
         with nl._reading():
             q = _native.steinhardt(
@@ -259,6 +251,19 @@ class SteinhardtParameters:
             self.voronoi,
             self.weighted,
         )
+
+    def _neighbors(
+        self, system: System, neighbors: NeighborList | None
+    ) -> tuple[NeighborList, int, float]:
+        """The list that holds the bonds of each atom, given or built, and
+        which of its pairs they are: the first so many of each atom, 0 for
+        all, closer than a cutoff, 0 for any."""
+        if self.voronoi:
+            return _voronoi_given_or_built(system, neighbors), 0, 0.0
+        if self.cutoff is not None:
+            return _given_or_built(system, self.cutoff, neighbors), 0, self.cutoff
+        k = self.num_neighbors
+        return _nearest_given_or_built(system, k, neighbors), k, 0.0
 
     def __repr__(self) -> str:
         if self.voronoi:

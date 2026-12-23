@@ -158,12 +158,19 @@ electron has mixed with other bands, such as those of the valence band the level
 into, and the state is no longer the one named. A larger cell, or HSE06, which holds the
 levels in a wider gap, can bring it back.
 
-With HSE06 a field may not converge at all, whatever `tolerance` is, where the hole and the
-electron share the same few atoms and their levels come close: the exact exchange, made again
-from the bands of each step, then mixes the two more at every step. The lowest excitation of
-formaldehyde does so, and the computation ends in `CalculationFailed`; PBE converges there.
-For the negative nitrogen-vacancy centre in 63 atoms of diamond HSE06 converges with half an
-electron in each of the two e orbitals, and not with a whole one in one of them.
+With HSE06, where the hole and the electron share the same few atoms and their levels come
+close, the exact exchange made from the last bands can overshoot, so that the field swings
+between two states. MDAPY then takes only a part of each new exchange, as much as the last two
+changes ask for ([Irons and Tuck 1969](../reference/references.md#irons1969)); at the end the
+exchange is that of the bands themselves, as in every other field. Such a field takes more
+steps: 30 to 277 for the negative nitrogen-vacancy centre in 63 atoms of diamond with a whole
+electron in one of the two e orbitals, the most at the symmetric positions of the ground
+state, against 16 with half an electron in each. HSE06 may take three times `max_iterations`
+steps, 300 by default; raise `max_iterations` where the changes of the density still fall at
+the end. Where they do not, the computation ends in `CalculationFailed` whatever
+`max_iterations` is. One case is known: the lowest excitation of formaldehyde, whose hole and
+electron are 0.26 eV apart, converges near the positions of the ground state, but not with the
+C–O bond 0.03 Å longer.
 
 `last["ground_energy"]` and `last["excitation_energy"]` (eV) are there whenever the ground
 state was computed too, at the same positions.

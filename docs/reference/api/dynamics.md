@@ -6,6 +6,12 @@
 
 ::: mdapy.analysis.DisplacementResult
 
+## Atomic vibrations
+
+::: mdapy.analysis.AtomicVibrations
+
+::: mdapy.analysis.AtomicVibrationsResult
+
 ## Velocity autocorrelation
 
 ::: mdapy.analysis.VelocityAutocorrelation

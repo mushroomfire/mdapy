@@ -8,9 +8,11 @@
 #include "dft/core/profile.h"
 #include "dft/core/sums.cuh"
 #include "dft/hamiltonian/gamma.h"
+#include "dft/lapack/lapack.h"
 #include "dft/xc/dual.h"
 
 #include <algorithm>
+#include <atomic>
 #include <complex>
 #include <cstdlib>
 #include <cmath>
@@ -683,21 +685,34 @@ __global__ void hubbard_real_terms_kernel(int projectors, int m, const double* x
     h[i] = x[i] * y[t] + u[i] * v[t];
 }
 
-// of exact exchange: out_j = a_j b / volume of count real boxes a and one b
-__global__ void pair_kernel(std::size_t points, int count, const double* a, const double* b, double scale,
-                            double* out) {
-    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
-    if (i >= points * count) return;
-    out[i] = a[i] * b[i % points] * scale;
+// of exact exchange: out_k = scale u_p u_q of the pairs k of real boxes u,
+// p = pairs[k].x and q = pairs[k].y; T float or double
+template <class T>
+__global__ void pair_kernel(std::size_t points, int count, const int2* pairs, const T* u, T scale, T* out) {
+    const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (r >= points) return;
+    int q = -1;
+    T uq = 0;
+    for (int k = 0; k < count; ++k) {
+        const int2 pair = pairs[k];
+        if (pair.y != q) {  // the pairs of one q follow one another
+            q = pair.y;
+            uq = scale * u[static_cast<std::size_t>(q) * points + r];
+        }
+        out[static_cast<std::size_t>(k) * points + r] = u[static_cast<std::size_t>(pair.x) * points + r] * uq;
+    }
 }
 // spectra times the kernel and scale
-__global__ void kernel_times_kernel(std::size_t spectrum, int count, const double* kernel, double scale,
-                                    Complex* spectra) {
-    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
-    if (i >= spectrum * count) return;
-    const double f = kernel[i % spectrum] * scale;
-    spectra[i].x *= f;
-    spectra[i].y *= f;
+template <class T, class C>
+__global__ void kernel_times_kernel(std::size_t spectrum, int count, const double* kernel, double scale, C* spectra) {
+    const std::size_t g = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (g >= spectrum) return;
+    const T f = static_cast<T>(kernel[g] * scale);
+    for (int k = 0; k < count; ++k) {
+        C& x = spectra[static_cast<std::size_t>(k) * spectrum + g];
+        x.x *= f;
+        x.y *= f;
+    }
 }
 // partial sums of each block of sum_j w_j sum_q k_p(q) |s_j(q)|^2 for the six
 // p, of count spectra s and the kernels k (6, spectrum)
@@ -725,17 +740,29 @@ __global__ void exchange_strain_kernel(std::size_t spectrum, int count, const Co
         for (int p = 0; p < 6; ++p) partial[6 * blockIdx.x + p] = shared[p][0];
 }
 
-// acc -= sum_j w_j a_j v_j of count real boxes
-__global__ void exchange_sum_kernel(std::size_t points, int count, const double* a, const double* v, const double* w,
-                                    double* acc) {
+// of the potential v_k of each pair of real boxes u what both its bands take:
+// acc_q -= w_k.x u_p v_k and, of two different bands, acc_p -= w_k.y u_q v_k
+template <class T>
+__global__ void exchange_sum_kernel(std::size_t points, int count, const int2* pairs, const double2* w, const T* u,
+                                    const T* v, double* acc) {
     const std::size_t r = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (r >= points) return;
-    double sum = 0.0;
-    for (int j = 0; j < count; ++j) {
-        const std::size_t at = static_cast<std::size_t>(j) * points + r;
-        sum += w[j] * a[at] * v[at];
+    int q = -1;
+    double uq = 0.0, sum = 0.0;
+    for (int k = 0; k < count; ++k) {
+        const int2 pair = pairs[k];
+        if (pair.y != q) {
+            if (q >= 0) acc[static_cast<std::size_t>(q) * points + r] -= sum;
+            q = pair.y;
+            uq = u[static_cast<std::size_t>(q) * points + r];
+            sum = 0.0;
+        }
+        const double vk = v[static_cast<std::size_t>(k) * points + r];
+        const std::size_t at = static_cast<std::size_t>(pair.x) * points + r;
+        if (w[k].x != 0.0) sum += w[k].x * u[at] * vk;
+        if (pair.x != q) acc[at] -= w[k].y * uq * vk;
     }
-    acc[r] -= sum;
+    if (q >= 0) acc[static_cast<std::size_t>(q) * points + r] -= sum;
 }
 
 // y += a x of size complex values
@@ -2450,9 +2477,9 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
         const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0),
                       minus = make_cuDoubleComplex(-exchange_fraction_, 0.0);
         const int nn = static_cast<int>(rows);
-        blas_.gemm(Op::C, Op::N, exchange_count_, count, nn, one, exchange_xi_.data(), nn, psi, nn, zero, work,
+        blas_.gemm(Op::C, Op::N, exchange_count_, count, nn, one, exchange_xi(), nn, psi, nn, zero, work,
                    exchange_count_);
-        blas_.gemm(Op::N, Op::N, nn, count, exchange_count_, minus, exchange_xi_.data(), nn, work, exchange_count_, one,
+        blas_.gemm(Op::N, Op::N, nn, count, exchange_count_, minus, exchange_xi(), nn, work, exchange_count_, one,
                    hpsi, nn);
     };
     if (spinor_) {  // 2 count columns of n, up and down in turn
@@ -2508,9 +2535,9 @@ void Hamiltonian::apply_local(const Complex* psi, Complex* hpsi, int count) {
     }
     if (exchange_count_ > 0 && gamma_) {  // fraction V_x = -fraction xi (xi^T psi)
         exchange_work_.reserve(static_cast<std::size_t>(exchange_count_) * static_cast<std::size_t>(count));
-        gamma_inner(blas_, n, exchange_xi_.data(), exchange_count_, psi, count, exchange_work_.data(),
+        gamma_inner(blas_, n, exchange_xi(), exchange_count_, psi, count, exchange_work_.data(),
                     exchange_count_);
-        gamma_combine(blas_, n, exchange_xi_.data(), exchange_count_, exchange_work_.data(), exchange_count_, count,
+        gamma_combine(blas_, n, exchange_xi(), exchange_count_, exchange_work_.data(), exchange_count_, count,
                       -exchange_fraction_, 1.0, hpsi);
     } else if (exchange_count_ > 0) {
         add_exchange(n);
@@ -2524,16 +2551,37 @@ void Hamiltonian::use_exchange(int spin) {
     exchange_slot_ = spin;
     exchange_count_ = spin_count_[s];
     if (exchange_count_ == 0) return;
-    exchange_xi_.resize(spin_xi_[s].size());
-    check_cuda(cudaMemcpy(exchange_xi_.data(), spin_xi_[s].data(), spin_xi_[s].size() * sizeof(Complex),
-                          cudaMemcpyDeviceToDevice),
-               "cudaMemcpy");
     single_stale_ = true;  // xi rounded again
 }
 
+DeviceArray<Complex> Hamiltonian::take_exchange(int slot) {
+    reserve_slot(slot);
+    const std::size_t s = static_cast<std::size_t>(slot);
+    exchange_count_ = 0;
+    spin_count_[s] = 0;
+    return std::move(spin_xi_[s]);
+}
+
+void Hamiltonian::give_exchange(DeviceArray<Complex> xi, int slot, int count, double fraction) {
+    reserve_slot(slot);
+    const std::size_t s = static_cast<std::size_t>(slot);
+    exchange_count_ = 0;
+    spin_xi_[s] = std::move(xi);
+    spin_count_[s] = count;
+    exchange_fraction_ = fraction;
+}
+
+namespace {
+std::atomic<int> exchange_block{0};
+}
+
+void set_exchange_block(int bands) { exchange_block = bands; }
+
 double Hamiltonian::set_exchange(const Complex* psi, int count, const double* weights, double fraction,
-                                 double screening, double density_cutoff, int spin, std::array<double, 6>* strain) {
+                                 double screening, double density_cutoff, int spin, std::array<double, 6>* strain,
+                                 bool single_pairs) {
     MDAPY_SPAN("set_exchange");
+    if (single_pairs && strain != nullptr) throw std::logic_error("the strain of the exchange in double precision");
     if (!gamma_) throw std::logic_error("exact exchange takes the real bands of Gamma, for now");
     if (spinor_) throw std::logic_error("exact exchange is not yet of spinors");
     const std::size_t n = sphere_.size(), points = fft_.points(), spectrum = fft_.spectrum();
@@ -2578,116 +2626,204 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
     }
     exchange_count_ = 0;
     if (count == 0) return 0.0;
-    // the bands in real space, the held ones (w > 0) apart
-    std::vector<int> held;
+    reserve_slot(spin);  // the operator before this one given back first
+    const std::size_t slot = static_cast<std::size_t>(spin);
+    const double share = strain == nullptr && spin_count_[slot] > 0 ? exchange_kept_ : 0.0;
+    const DeviceArray<Complex> kept = share != 0.0 ? std::move(spin_xi_[slot]) : DeviceArray<Complex>();
+    const int kept_count = spin_count_[slot];
+    spin_xi_[slot] = DeviceArray<Complex>();
+    spin_count_[slot] = 0;
+    // W_i = V_x psi_i = -sum_j w_j u_j (v * u_j u_i) over the held bands
+    // (w > 0). The potential of a pair serves both its bands, so that each
+    // pair of held bands, and each of a held and an empty one, is made once.
+    // The bands are taken in blocks, the held ones first: a tile is a block Q
+    // of held bands and a block P from Q on, whose bands on the grid and what
+    // is summed for them alone are on the GPU, at one transform more in as
+    // many as a block has bands.
+    std::vector<int> order;
     for (int b = 0; b < count; ++b)
-        if (weights[b] > 0.0) held.push_back(b);
-    const std::size_t c = static_cast<std::size_t>(count), h = held.size();
-    DeviceArray<double> real_bands(c * points), held_bands(std::max<std::size_t>(h, 1) * points), held_w;
+        if (weights[b] > 0.0) order.push_back(b);
+    const std::size_t c = static_cast<std::size_t>(count), h = order.size();
+    for (int b = 0; b < count; ++b)
+        if (!(weights[b] > 0.0)) order.push_back(b);
+    // 4 GiB of boxes at most, from 16 to 128 bands; of a band group small
+    // enough for the tiles to be shared evenly
+    std::size_t block = std::clamp<std::size_t>((std::size_t{4} << 30) / (4 * points * sizeof(double)), 16, 128);
+    const std::size_t shares = split() ? static_cast<std::size_t>(group_->size()) : 1;
+    if (exchange_block > 0) block = static_cast<std::size_t>(exchange_block);
+    else if (shares > 1) block = std::min(block, std::max<std::size_t>(8, (h + 4 * shares - 1) / (4 * shares)));
+    struct Tile {
+        std::size_t q, nq, p, np;  // places in order
+        std::size_t pairs() const { return p == q ? nq * (nq + 1) / 2 : nq * np; }
+    };
+    std::vector<Tile> tiles;
+    for (std::size_t q = 0; q < h; q += block) {
+        const std::size_t nq = std::min(block, h - q);
+        for (std::size_t p = q; p < h; p += block) tiles.push_back({q, nq, p, std::min(block, h - p)});
+        for (std::size_t p = h; p < c; p += block) tiles.push_back({q, nq, p, std::min(block, c - p)});
+    }
+    if (shares > 1) {  // the largest tiles first, each to the process of the least work so far
+        std::vector<std::size_t> sorted(tiles.size()), work(shares, 0);
+        for (std::size_t t = 0; t < sorted.size(); ++t) sorted[t] = t;
+        std::stable_sort(sorted.begin(), sorted.end(),
+                         [&](std::size_t a, std::size_t b) { return tiles[a].pairs() > tiles[b].pairs(); });
+        std::vector<std::size_t> own;
+        for (const std::size_t t : sorted) {
+            const std::size_t least = static_cast<std::size_t>(std::min_element(work.begin(), work.end()) - work.begin());
+            work[least] += tiles[t].pairs() + tiles[t].nq + tiles[t].np;
+            if (least == static_cast<std::size_t>(group_->rank())) own.push_back(t);
+        }
+        std::sort(own.begin(), own.end());
+        std::vector<Tile> mine;
+        for (const std::size_t t : own) mine.push_back(tiles[t]);
+        tiles = std::move(mine);
+    }
+    // the slots of the bands on the grid, u, and of what is summed, acc: the
+    // block Q first, then P
+    const std::size_t of_p = std::min(block, h), slots = of_p + (h > block ? block : std::min(block, c - h));
+    // with single_pairs, u and the pairs in single precision, acc in double
+    DeviceArray<double> u(single_pairs ? 0 : slots * points), acc(slots * points), pairs;
+    DeviceArray<float> u_f(single_pairs ? slots * points : 0), pairs_f;
     const int window = fft_.window_of(window_);
-    const int step = std::min(batch(), count);
-    boxes_.reserve(points * static_cast<std::size_t>(step));
-    for (int first = 0; first < count; first += step) {
-        const int m = std::min(step, count - first);
-        scatter_window(psi + n * static_cast<std::size_t>(first), n, box_.data(), partner_.data(), m, boxes_.data(),
-                       spectrum_grid(), window);
-        fft_.to_real(boxes_.data(), real_bands.data() + points * static_cast<std::size_t>(first), m, window);
-    }
-    std::vector<double> w(h);
-    for (std::size_t j = 0; j < h; ++j) {
-        w[j] = weights[held[j]];
-        check_cuda(cudaMemcpy(held_bands.data() + j * points,
-                              real_bands.data() + static_cast<std::size_t>(held[j]) * points, points * sizeof(double),
-                              cudaMemcpyDeviceToDevice),
-                   "cudaMemcpy");
-    }
-    held_w.assign(w.data(), h);
-    // W_i = V_x psi_i: of each band, the pairs with the held ones in batches
-    DeviceArray<Complex> wx(n * c), spectra;
-    wx.zero();
-    DeviceArray<double> pairs, acc(points);
-    const int pstep = static_cast<int>(std::max<std::size_t>(1, std::min<std::size_t>(h, static_cast<std::size_t>(batch()))));
-    pairs.reserve(points * static_cast<std::size_t>(pstep));
-    spectra.reserve(spectrum * static_cast<std::size_t>(pstep));
+    const std::size_t step = std::min(static_cast<std::size_t>(batch()), c);
+    boxes_.reserve(points * step);
     const double inverse_volume = 1.0 / lattice_.volume, per_point = 1.0 / static_cast<double>(points);
+    DeviceArray<Complex> wx(n * c), spectra;
+    DeviceArray<cuComplex> spectra_f;
+    wx.zero();
+    pairs.reserve(points * step);  // in single precision the bands before they are rounded
+    if (single_pairs) {
+        pairs_f.reserve(points * step);
+        spectra_f.reserve(spectrum * step);
+    } else {
+        spectra.reserve(spectrum * step);
+    }
+    // f(first place, slot, bands) over runs of neighbouring bands of a block
+    auto runs = [&](std::size_t first, std::size_t size, std::size_t at_slot, auto&& f) {
+        for (std::size_t k = 0; k < size;) {
+            std::size_t m = 1;
+            while (m < step && k + m < size && order[first + k + m] == order[first + k] + static_cast<int>(m)) ++m;
+            f(static_cast<std::size_t>(order[first + k]), at_slot + k, static_cast<int>(m));
+            k += m;
+        }
+    };
+    auto load = [&](std::size_t first, std::size_t size, std::size_t at_slot) {
+        runs(first, size, at_slot, [&](std::size_t band, std::size_t at, int m) {
+            scatter_window(psi + n * band, n, box_.data(), partner_.data(), m, boxes_.data(), spectrum_grid(), window);
+            double* to = single_pairs ? pairs.data() : u.data() + points * at;
+            fft_.to_real(boxes_.data(), to, m, window);
+            if (single_pairs) {
+                const std::size_t size_m = points * static_cast<std::size_t>(m);
+                round_real_kernel<<<blocks(size_m), kThreads>>>(size_m, to, u_f.data() + points * at);
+                check_cuda(cudaGetLastError(), "the bands of the exact exchange");
+            }
+        });
+        check_cuda(cudaMemset(acc.data() + points * at_slot, 0, points * size * sizeof(double)), "cudaMemset");
+    };
+    auto store = [&](std::size_t first, std::size_t size, std::size_t at_slot) {
+        runs(first, size, at_slot, [&](std::size_t band, std::size_t at, int m) {
+            fft_.to_reciprocal(acc.data() + points * at, boxes_.data(), m, window);
+            gather_add(boxes_.data(), spectrum, box_.data(), n, m, per_point, wx.data() + n * band);
+        });
+    };
     const unsigned strain_grid = std::min<unsigned>(blocks(spectrum), 1024u);
-    DeviceArray<double> strain_partial(strain != nullptr ? 6 * static_cast<std::size_t>(strain_grid) : 0);
+    DeviceArray<double> strain_partial(strain != nullptr ? 6 * static_cast<std::size_t>(strain_grid) : 0), strain_w;
     std::vector<double> strain_host(strain_partial.size());
-    // of a band group, W of a share of the bands on each process, summed
-    const int lo = split() ? static_cast<int>(group_->first(c)) : 0,
-              hi = split() ? static_cast<int>(group_->first(c, group_->rank() + 1)) : count;
     std::array<double, 6> own{};
-    for (int i = lo; i < hi; ++i) {
-        acc.zero();
-        const double* bi = real_bands.data() + static_cast<std::size_t>(i) * points;
-        for (std::size_t first = 0; first < h; first += static_cast<std::size_t>(pstep)) {
-            const int m = static_cast<int>(std::min<std::size_t>(static_cast<std::size_t>(pstep), h - first));
-            const std::size_t size = points * static_cast<std::size_t>(m);
-            pair_kernel<<<blocks(size), kThreads>>>(points, m, held_bands.data() + first * points, bi, inverse_volume,
-                                                     pairs.data());
+    DeviceArray<int2> pair_d;
+    DeviceArray<double2> weight_d;
+    std::vector<int2> pair;
+    std::vector<double2> weight;
+    std::vector<double> strain_weight;
+    for (std::size_t t = 0; t < tiles.size(); ++t) {
+        const Tile& tile = tiles[t];
+        const bool diagonal = tile.p == tile.q;
+        const std::size_t p_slot = diagonal ? 0 : of_p;
+        if (t == 0 || tiles[t - 1].q != tile.q) load(tile.q, tile.nq, 0);
+        if (!diagonal) load(tile.p, tile.np, of_p);
+        pair.clear();
+        weight.clear();
+        strain_weight.clear();
+        for (std::size_t q = 0; q < tile.nq; ++q)
+            for (std::size_t p = diagonal ? q : 0; p < tile.np; ++p) {
+                const double wq = weights[order[tile.q + q]], wp = std::max(weights[order[tile.p + p]], 0.0);
+                pair.push_back(make_int2(static_cast<int>(p_slot + p), static_cast<int>(q)));
+                weight.push_back(make_double2(wp, wq));
+                strain_weight.push_back(wp * wq * (diagonal && p == q ? 1.0 : 2.0));
+            }
+        pair_d.assign(pair.data(), pair.size());
+        weight_d.assign(weight.data(), weight.size());
+        const bool strained = strain != nullptr && tile.p < h;
+        if (strained) strain_w.assign(strain_weight.data(), strain_weight.size());
+        for (std::size_t first = 0; first < pair.size(); first += step) {
+            const int m = static_cast<int>(std::min(step, pair.size() - first));
+            if (single_pairs) {
+                pair_kernel<float><<<blocks(points), kThreads>>>(points, m, pair_d.data() + first, u_f.data(),
+                                                                 static_cast<float>(inverse_volume), pairs_f.data());
+                fft_.to_reciprocal(pairs_f.data(), spectra_f.data(), m, -1);
+                kernel_times_kernel<float, cuComplex><<<blocks(spectrum), kThreads>>>(
+                    spectrum, m, exchange_kernel_.data(), per_point, spectra_f.data());
+                fft_.to_real(spectra_f.data(), pairs_f.data(), m, -1);
+                exchange_sum_kernel<float><<<blocks(points), kThreads>>>(points, m, pair_d.data() + first,
+                                                                         weight_d.data() + first, u_f.data(),
+                                                                         pairs_f.data(), acc.data());
+                check_cuda(cudaGetLastError(), "the exact exchange in single precision");
+                continue;
+            }
+            pair_kernel<double><<<blocks(points), kThreads>>>(points, m, pair_d.data() + first, u.data(),
+                                                              inverse_volume, pairs.data());
             fft_.to_reciprocal(pairs.data(), spectra.data(), m, -1);
-            if (strain != nullptr && weights[i] > 0.0) {  // w_i w_j Omega sum dv/dG^2 G_a G_b |rho_ij|^2
+            if (strained) {  // w_i w_j Omega sum dv/dG^2 G_a G_b |rho_ij|^2
                 exchange_strain_kernel<<<strain_grid, kThreads>>>(spectrum, m, spectra.data(), exchange_strain_.data(),
-                                                                  held_w.data() + first, strain_partial.data());
+                                                                  strain_w.data() + first, strain_partial.data());
                 check_cuda(cudaGetLastError(), "the strain of the exact exchange");
                 strain_partial.download(strain_host.data(), strain_host.size());
-                const double factor = weights[i] * lattice_.volume * per_point * per_point;
+                const double factor = lattice_.volume * per_point * per_point;
                 for (unsigned b = 0; b < strain_grid; ++b)
-                    for (int p = 0; p < 6; ++p)
-                        own[static_cast<std::size_t>(p)] += factor * strain_host[6 * b + static_cast<std::size_t>(p)];
+                    for (int d = 0; d < 6; ++d)
+                        own[static_cast<std::size_t>(d)] += factor * strain_host[6 * b + static_cast<std::size_t>(d)];
             }
-            kernel_times_kernel<<<blocks(spectrum * m), kThreads>>>(spectrum, m, exchange_kernel_.data(), per_point,
-                                                                    spectra.data());
+            kernel_times_kernel<double, Complex><<<blocks(spectrum), kThreads>>>(
+                spectrum, m, exchange_kernel_.data(), per_point, spectra.data());
             fft_.to_real(spectra.data(), pairs.data(), m, -1);
-            exchange_sum_kernel<<<blocks(points), kThreads>>>(points, m, held_bands.data() + first * points,
-                                                              pairs.data(), held_w.data() + first, acc.data());
+            exchange_sum_kernel<double><<<blocks(points), kThreads>>>(points, m, pair_d.data() + first,
+                                                                      weight_d.data() + first, u.data(), pairs.data(),
+                                                                      acc.data());
             check_cuda(cudaGetLastError(), "the exact exchange");
         }
-        // to the coefficients of the sphere
-        fft_.to_reciprocal(acc.data(), boxes_.data(), 1, window);
-        gather_add(boxes_.data(), spectrum, box_.data(), n, 1, per_point, wx.data() + n * static_cast<std::size_t>(i));
+        if (!diagonal) store(tile.p, tile.np, of_p);
+        if (t + 1 == tiles.size() || tiles[t + 1].q != tile.q) store(tile.q, tile.nq, 0);
     }
     gather_shares(reinterpret_cast<double*>(wx.data()), 2 * n * c, own, strain);
+    double of_kept = 0.0;
+    if (share != 0.0) {  // W = (1 - share) W - share xi (xi^T psi) of the operator before
+        DeviceArray<double> y_d(static_cast<std::size_t>(kept_count) * c);
+        gamma_inner(blas_, n, kept.data(), kept_count, psi, count, y_d.data(), kept_count);
+        gamma_combine(blas_, n, kept.data(), kept_count, y_d.data(), kept_count, count, -share, 1.0 - share, wx.data());
+        std::vector<double> y(y_d.size());
+        y_d.download(y.data(), y.size());
+        for (std::size_t b = 0; b < c; ++b)
+            for (std::size_t k = 0; k < static_cast<std::size_t>(kept_count); ++k)
+                of_kept -= weights[b] * y[b * static_cast<std::size_t>(kept_count) + k] *
+                           y[b * static_cast<std::size_t>(kept_count) + k];
+    }
     gamma_clean(n, count, wx.data());
-    // M = psi^T W, -M = L L^T on the host, xi = W L^-T
+    // M = psi^T W, -M = R^T R, xi = W R^-1
     DeviceArray<double> m_d(c * c);
     gamma_inner(blas_, n, psi, count, wx.data(), count, m_d.data(), count);
     std::vector<double> a(c * c);
     m_d.download(a.data(), a.size());
     double expectation = 0.0;
     for (std::size_t b = 0; b < c; ++b) expectation += weights[b] * a[b * c + b];
-    for (auto& x : a) x = -x;
-    std::vector<double> l(c * c, 0.0);  // column-major, lower
-    for (std::size_t j = 0; j < c; ++j) {
-        double d = 0.5 * (a[j * c + j] + a[j * c + j]);
-        for (std::size_t k = 0; k < j; ++k) d -= l[k * c + j] * l[k * c + j];
-        if (!(d > 0.0)) throw std::runtime_error("the exchange of the bands is not negative definite");
-        const double root = std::sqrt(d);
-        l[j * c + j] = root;
-        for (std::size_t i2 = j + 1; i2 < c; ++i2) {
-            double s = 0.5 * (a[j * c + i2] + a[i2 * c + j]);
-            for (std::size_t k = 0; k < j; ++k) s -= l[k * c + i2] * l[k * c + j];
-            l[j * c + i2] = s / root;
-        }
-    }
-    // R = L^-T, upper: solve L X = I for X = L^-1 (lower), R = X^T
-    std::vector<double> x(c * c, 0.0);
-    for (std::size_t col = 0; col < c; ++col)
-        for (std::size_t i2 = col; i2 < c; ++i2) {
-            double s = i2 == col ? 1.0 : 0.0;
-            for (std::size_t k = col; k < i2; ++k) s -= l[k * c + i2] * x[col * c + k];
-            x[col * c + i2] = s / l[i2 * c + i2];
-        }
-    std::vector<double> r(c * c, 0.0);
-    for (std::size_t i2 = 0; i2 < c; ++i2)
-        for (std::size_t j = 0; j < c; ++j) r[j * c + i2] = x[i2 * c + j];
-    DeviceArray<double> r_d;
-    r_d.assign(r.data(), r.size());
-    reserve_slot(spin);
-    const std::size_t slot = static_cast<std::size_t>(spin);
-    spin_xi_[slot].resize(n * c);
-    gamma_combine(blas_, n, wx.data(), count, r_d.data(), count, count, 1.0, 0.0, spin_xi_[slot].data());
+    for (std::size_t j = 0; j < c; ++j)
+        for (std::size_t i = 0; i <= j; ++i) a[j * c + i] = a[i * c + j] = -0.5 * (a[j * c + i] + a[i * c + j]);
+    m_d.assign(a.data(), a.size());
+    if (Lapack(blas_.kernels()).potrf(m_d.data(), count) != 0)
+        throw std::runtime_error("the exchange of the bands is not negative definite");
+    gamma_solve(blas_, n, count, m_d.data(), wx.data());
+    spin_xi_[slot] = std::move(wx);
     spin_count_[slot] = count;
+    expectation += share * of_kept;
     share_exchange(reinterpret_cast<double*>(spin_xi_[slot].data()), 2 * n * c, expectation);
     exchange_fraction_ = fraction;
     use_exchange(spin);
@@ -2899,9 +3035,28 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
     }
     slot_strengths_[static_cast<std::size_t>(slot)] = std::move(strengths);  // for the forces
     gather_shares(reinterpret_cast<double*>(wx.data()), 2 * rows * c, own, strain);
-    // M = psi^H W, -M = L L^H on the host, xi = W L^-H
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
     const int nn = static_cast<int>(rows);
+    reserve_slot(slot);
+    const std::size_t s_ = static_cast<std::size_t>(slot);
+    const int kept_count = spin_count_[s_];
+    const double share = strain == nullptr && kept_count > 0 ? exchange_kept_ : 0.0;
+    double of_kept = 0.0;
+    if (share != 0.0) {  // W = (1 - share) W - share xi (xi^H psi) of the operator before
+        DeviceArray<Complex> y_d(static_cast<std::size_t>(kept_count) * c);
+        blas_.gemm(Op::C, Op::N, kept_count, count, nn, one, spin_xi_[s_].data(), nn, psi, nn, zero, y_d.data(),
+                   kept_count);
+        blas_.gemm(Op::N, Op::N, nn, count, kept_count, make_cuDoubleComplex(-share, 0.0), spin_xi_[s_].data(), nn,
+                   y_d.data(), kept_count, make_cuDoubleComplex(1.0 - share, 0.0), wx.data(), nn);
+        std::vector<Complex> y(y_d.size());
+        y_d.download(y.data(), y.size());
+        for (std::size_t b = 0; b < c; ++b)
+            for (std::size_t k = 0; k < static_cast<std::size_t>(kept_count); ++k) {
+                const Complex v = y[b * static_cast<std::size_t>(kept_count) + k];
+                of_kept -= weights[b] * (v.x * v.x + v.y * v.y);
+            }
+    }
+    // M = psi^H W, -M = L L^H on the host, xi = W L^-H
     DeviceArray<Complex> m_d(c * c);
     blas_.gemm(Op::C, Op::N, count, count, nn, one, psi, nn, wx.data(), nn, zero, m_d.data(), count);
     std::vector<Complex> a(c * c);
@@ -2942,10 +3097,10 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
         }
     DeviceArray<Complex> r_d;
     r_d.assign(r.data(), r.size());
-    const std::size_t s_ = static_cast<std::size_t>(slot);
     spin_xi_[s_].resize(rows * c);
     blas_.gemm(Op::N, Op::N, nn, count, count, one, wx.data(), nn, r_d.data(), count, zero, spin_xi_[s_].data(), nn);
     spin_count_[s_] = count;
+    expectation += share * of_kept;
     share_exchange(reinterpret_cast<double*>(spin_xi_[s_].data()), 2 * rows * c, expectation);
     exchange_fraction_ = fraction;
     use_exchange(slot);
@@ -2963,7 +3118,7 @@ double Hamiltonian::exchange_expectation(const Complex* psi, int count, const do
     if (!gamma_) {  // complex bands: -sum_b w_b |xi^H psi_b|^2
         exchange_work_.reserve(2 * products);
         const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
-        blas_.gemm(Op::C, Op::N, exchange_count_, count, static_cast<int>(n), one, exchange_xi_.data() + first,
+        blas_.gemm(Op::C, Op::N, exchange_count_, count, static_cast<int>(n), one, exchange_xi() + first,
                    static_cast<int>(whole), psi, static_cast<int>(n), zero,
                    reinterpret_cast<Complex*>(exchange_work_.data()), exchange_count_);
         sum_parts(exchange_work_.data(), 2 * products * sizeof(double));
@@ -2980,7 +3135,7 @@ double Hamiltonian::exchange_expectation(const Complex* psi, int count, const do
         }
         return out;
     }
-    const Complex* xi = exchange_xi_.data();
+    const Complex* xi = exchange_xi();
     DeviceArray<Complex> rows;
     if (split()) {  // the rows of this process, packed
         rows.resize(std::max<std::size_t>(n * static_cast<std::size_t>(exchange_count_), 1));
@@ -3612,8 +3767,9 @@ void Hamiltonian::single() {
         }
     }
     if (exchange_count_ > 0) {  // the compressed exact exchange in use
-        exchange_xi_f_.resize(exchange_xi_.size());
-        round_complex_kernel<<<blocks(exchange_xi_.size()), kThreads>>>(exchange_xi_.size(), exchange_xi_.data(),
+        const std::size_t exchange_xi_size = spin_xi_[static_cast<std::size_t>(exchange_slot_)].size();
+        exchange_xi_f_.resize(exchange_xi_size);
+        round_complex_kernel<<<blocks(exchange_xi_size), kThreads>>>(exchange_xi_size, exchange_xi(),
                                                                         exchange_xi_f_.data());
     }
     check_cuda(cudaGetLastError(), "the single-precision Hamiltonian");

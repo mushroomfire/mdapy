@@ -720,6 +720,36 @@ nb::object steinhardt_nearest(Positions3 positions, Matrix3 matrix, Origin3 orig
     return result;
 }
 
+// The sums of products (degrees x bins), the pairs of each bin and the
+// squares of each degree, of the pairs steinhardt takes.
+nb::tuple bond_correlation(lists::Positions positions, lists::Matrix matrix,
+                           lists::Offsets offsets, lists::Neighbors neighbors,
+                           lists::Shifts shifts, lists::Distances distances, std::int64_t sorted,
+                           std::int64_t count, double cutoff, std::optional<Values> weights,
+                           const std::vector<int>& degrees, Origin3 origin, Periodic pbc,
+                           double r_max, int bins, nb::handle progress,
+                           const CancelToken* cancel) {
+    const neighbor::ListView list = lists::view(positions, matrix, offsets, neighbors, shifts,
+                                                distances, sorted, count, cutoff);
+    if (weights && weights->shape(0) != neighbors.shape(0)) {
+        throw std::invalid_argument("the weights do not fit the pairs");
+    }
+    const double* weight = weights ? weights->data() : nullptr;
+    const auto n = static_cast<std::int64_t>(positions.shape(0));
+    std::vector<double> sums(degrees.size() * static_cast<std::size_t>(bins));
+    std::vector<double> squares(degrees.size());
+    std::vector<std::int64_t> counts(static_cast<std::size_t>(bins));
+    run_released(
+        [&](const Control& control) {
+            analysis::bond_correlation(list, n, weight, degrees, positions.data(), matrix.data(),
+                                       origin.data(), pbc.data(), r_max, bins, sums.data(),
+                                       counts.data(), squares.data(), control);
+        },
+        progress, cancel);
+    return nb::make_tuple(as_array(std::move(sums)), as_array(std::move(counts)),
+                          as_array(std::move(squares)));
+}
+
 nb::object pair_histogram(Positions3 positions, Matrix3 matrix, Origin3 origin, Periodic pbc,
                           double r_max, int bins, Types type, int types, nb::handle progress,
                           const CancelToken* cancel) {
@@ -1284,6 +1314,11 @@ void bind_analysis(nb::module_& m) {
           nb::arg("shifts"), nb::arg("distances"), nb::arg("sorted"), nb::arg("count"),
           nb::arg("cutoff"), nb::arg("weights").none(), nb::arg("degrees"), nb::arg("average"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("bond_correlation", &bond_correlation, nb::arg("positions"), nb::arg("matrix"),
+          nb::arg("offsets"), nb::arg("neighbors"), nb::arg("shifts"), nb::arg("distances"),
+          nb::arg("sorted"), nb::arg("count"), nb::arg("cutoff"), nb::arg("weights").none(),
+          nb::arg("degrees"), nb::arg("origin"), nb::arg("pbc"), nb::arg("r_max"),
+          nb::arg("bins"), nb::arg("progress") = nb::none(), nb::arg("cancel") = nb::none());
     m.def("solid_bonds", &solid_bonds,
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("distances"), nb::arg("sorted"), nb::arg("count"),

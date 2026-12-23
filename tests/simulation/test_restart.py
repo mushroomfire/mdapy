@@ -303,6 +303,26 @@ def test_refused_files(tmp_path):
         _restart._Reader(io.BytesIO(evil.getvalue()), []).load()
 
 
+def test_a_calculator_without_a_repr(tmp_path):
+    """DFT and calculators of users may have none: the file knows their class."""
+
+    class Plain(EAM):
+        __repr__ = object.__repr__
+
+    crystal, path = copper(3), tmp_path / "md.restart"
+    with MolecularDynamics(crystal, Plain.zhou(["Cu"]), timestep=0.002) as md:
+        md.velocities(300, seed=1)
+        md.run(20, restart=path, restart_every=20)
+        md.run(20)
+        whole = md.system
+    with MolecularDynamics.load(path, Plain.zhou(["Cu"])) as md:
+        md.run(20)
+        again = md.system
+    np.testing.assert_allclose(again["positions"], whole["positions"], atol=1e-9)
+    with pytest.raises(InvalidParameter, match="Plain object at .*, not a EAM"):
+        MolecularDynamics.load(path, EAM.zhou(["Cu"]))
+
+
 def test_a_switch_needs_its_potential(tmp_path):
     crystal, potential = copper(3), EAM.zhou(["Cu"])
     springs = Springs(crystal["positions"], np.full(len(crystal), 2.0))

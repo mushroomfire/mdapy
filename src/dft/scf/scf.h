@@ -42,6 +42,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <stdexcept>
 #include <vector>
 
 #include "dft/core/device.h"
@@ -136,7 +137,9 @@ struct ScfInput {
     // of a hybrid functional (HSE06, at Gamma): the occupations of the bands
     // of the last run (sets, k-points, bands, of one state each), whose bands
     // the state restarts from: the exact exchange of those bands, compressed,
-    // stays fixed through the run
+    // stays fixed through the run; empty, those the state holds of a hybrid
+    // run, whose bands are then the start (NoHybridStart when it holds none
+    // that fits)
     std::vector<double> exchange_occupations;
     // of a hybrid on the irreducible k-points of the symmetry: the whole mesh
     // whose bands the exchange sums over, each wave vector q (fractions of the
@@ -253,9 +256,13 @@ struct ScfOptions {
     // the kinetic energy density of the last bands, ScfResult::kinetic_density
     // (always with a meta-GGA)
     bool kinetic = false;
-    // of a hybrid, the exact exchange made again from the bands of each step
-    // instead of kept from the start of the run
+    // of a hybrid, the exact exchange made again from the bands instead of
+    // kept from the start of the run: each time the density has converged in
+    // the field of the last, until bands and exchange agree
     bool exchange_each_step = false;
+    // of that, at Gamma, the pairs of bands in single precision but in the
+    // last exchange the bands are solved in, the energy and the stress
+    bool exchange_single = false;
     // the response of the last bands to a homogeneous electric field
     // (dft/response/dielectric.h): ScfResult::dielectric and
     // force_derivatives, to dielectric_tolerance of the root mean square of
@@ -338,6 +345,7 @@ struct ScfStep {
     double output_energy = 0.0;
     bool accepted = true;  // with adaptive damping, whether the step was taken
     bool single = false;   // the bands of the step in single precision
+    bool exchange_single = false;  // the pairs of its exact exchange in single precision
     bool held = false;     // the magnetization of its output not taken (ScfOptions::hold)
     double damping = 1.0;  // the factor on the step of the mixing it tried, times the scale of the mixing
     int davidson = 0;        // iterations of Davidson, summed over the k-points
@@ -390,6 +398,10 @@ struct ScfResult {
     // exact and by the compressed operator of the run, hartree (the energy
     // holds the latter; their difference measures the outer loop)
     double exchange_energy = 0.0, exchange_ace = 0.0;
+    int exchange_builds = 0;  // the times the exact exchange of the bands was made
+    // the part of each exchange made between the steps that its operator took,
+    // the rest of the operator before: 1 but in a field that swings
+    std::vector<double> exchange_shares;
     // with ScfOptions::dielectric: epsilon_inf (polarization, field) row by
     // row, the electrons' dF/dE (atoms, field, force), the steps of the field
     // and its last residual (hartree)
@@ -478,6 +490,12 @@ struct ScfState {
     };
     std::vector<Past> past;
     std::vector<double> occupations;  // of the bands at the last step, (s, k) at s nk + k
+    bool hybrid = false;              // the last run was of a hybrid functional
+    // of that, norm-conserving, the compressed exact exchange of the bands in
+    // each slot of the Hamiltonian, the sum of their exchange and the cell
+    std::vector<DeviceArray<Complex>> exchange;
+    double exchange_sum = 0.0;
+    Lattice lattice{};
     int steps = 1;  // runs kept for the extrapolation of the density: 1 (atomic) or 3 (second order)
     std::vector<std::vector<double>> becsum;      // the output occupations of each spin, PAW
     std::vector<double> hubbard_imaginary;        // and of spinors with DFT+U their imaginary parts
@@ -493,6 +511,12 @@ struct ScfState {
 std::array<double, 2> extrapolation_coefficients(const std::vector<Vec3>& before_last, const std::vector<Vec3>& last,
                                                  const std::vector<Vec3>& now, const std::vector<Vec3>& next,
                                                  const Lattice& lattice);
+
+// A hybrid run asked to start from the last hybrid run, whose state does not
+// fit: other atoms, bands or k-points, or atoms too far from where they were.
+struct NoHybridStart : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
 
 // state, when given, starts the run from the last one when it fits, and
 // keeps this one for the next.

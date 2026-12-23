@@ -953,16 +953,17 @@ class _HostAtoms:
         self.weight = 0.0
 
     def langevin(self, c1: float, c2: float, kt: float, keep: bool = False) -> None:
-        """v = c1 v + c2 sqrt(kt / m) g, g Gaussian; with keep, the noise of
-        each atom less an equal share of its total momentum, as the random
-        forces of LAMMPS's fix langevin zero yes."""
+        """v = c1 v + c2 sqrt(kt / m) g, g Gaussian; with keep, the noise
+        less the velocity of the center of mass that it gives: the momentum is
+        kept, and with it the equilibrium at a fixed momentum, whatever the
+        masses."""
         sigma = np.sqrt(kt / self._masses)[:, None]
         g = _native.normals(self._ids, self.__seed, _THERMOSTAT_STREAM, self.__draws)
         self.__draws += 1
         noise = c2 * sigma * self._restrict(g, self._rows)
         if keep:
-            momentum = self._total(self._masses @ noise)
-            noise -= momentum / self._count / self._masses[:, None]
+            total = self._total(np.append(self._masses @ noise, self._masses.sum()))
+            noise -= total[:3] / total[3]
         self._v = c1 * self._v + noise
         if self.prescribed is not None:
             self.restrict()
@@ -1049,11 +1050,11 @@ class _Native:
         self.__exchanging = False
         self.__electron_seed = 0
         self.__electron_draws = 0
-        # the SwapAtoms of the run, its swaps and those attempted and accepted
-        # since the run began, with the energy they added in eV
+        # the SwapAtoms of the run, its swaps, and since the run began those
+        # attempted, those accepted, the energy they added in eV and the sweeps
         self.__swapping: Any = None
         self.__swaps: Any = None
-        self.__swap_counts: tuple[int, int, float] = (0, 0, 0.0)
+        self.__swap_counts: tuple[int, int, float, float] = (0, 0, 0.0, 0.0)
         self.__swap_seed = 0
         # the random numbers: the draws made so far of each (stream, seed)
         # whose seed was given, from which the next run with that seed goes
@@ -1749,9 +1750,10 @@ class _Native:
             control.pairs,
             control.mask,
             self.__swap_seed,
+            control.max_distance,
         )
         self.__swaps.batches = drawn
-        self.__swap_counts = (0, 0, 0.0)
+        self.__swap_counts = (0, 0, 0.0, 0.0)
         self.__swapping = control
 
     def __swap(self, step: int, full: bool) -> None:
@@ -1766,12 +1768,12 @@ class _Native:
             t0, t1 = control.temperature
             temperature = t0 + self.__fraction(step) * (t1 - t0)
         chain = self.__atoms.swap_chain(self.__swaps, self.__table, self.__box())
-        _, tried, made, energy = self.__swaps.advance(
+        _, tried, made, energy, sweeps = self.__swaps.advance(
             chain, -(-control.swaps // chain.size), temperature
         )
         before = self.__swap_counts
         self.__swap_counts = (
-            before[0] + tried, before[1] + made, before[2] + energy
+            before[0] + tried, before[1] + made, before[2] + energy, before[3] + sweeps
         )  # fmt: skip
         if made:
             origin = chain.origin
@@ -1785,12 +1787,15 @@ class _Native:
         control = self.__swapping
         if control is None or control.name is None:
             return {}
-        attempted, accepted, energy = self.__swap_counts
-        return {
+        attempted, accepted, energy, sweeps = self.__swap_counts
+        record = {
             f"{control.name}_attempted": attempted,
             f"{control.name}_accepted": accepted,
             f"{control.name}_energy": energy,
         }
+        if control.max_distance is not None:
+            record[f"{control.name}_sweeps"] = sweeps
+        return record
 
     # -- velocities -------------------------------------------------------------
 

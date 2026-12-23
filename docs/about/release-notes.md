@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- `swap_monte_carlo` and `SwapAtoms` take a [NEP](../simulation/swap-monte-carlo.md#with-a-nep-potential)
+  too, on the processor. Only the atoms around a swap are computed again. Checked against
+  whole energies and the exact probabilities of small systems.
+- `swap_monte_carlo` and `SwapAtoms` swap only [neighbors](../simulation/swap-monte-carlo.md#swaps-of-neighbors)
+  with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
+  local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against
+  the exact probabilities of small systems, swaps over any distance and a random walk.
+- New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
+  crystal that the usual tests miss, found by its Voronoi neighborhoods.
+- New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)
+  of two atoms with their distance, G<sub>l</sub>(r), for the degrees and neighbors of
+  `SteinhardtParameters` (`BondOrientationalCorrelationResult`): how far crystalline order
+  reaches. A million atoms take seconds. Checked against the angles between the bonds, by the
+  addition theorem of the harmonics, and freud.
+- New: `AtomicVibrations`, the [vibration of each atom](../analysis/atomic-vibrations.md) about
+  its mean position over a run (`AtomicVibrationsResult`): Debye–Waller factors, and which
+  atoms of a glass are held loosely. Checked against the phonons in the classical limit, by the modes of
+  the Hessian and by molecular dynamics.
 - New: `VoronoiConnections`, the [connections between the clusters](../analysis/voronoi-connections.md)
   around atoms of a Voronoi index, such as the icosahedra of a metallic glass: by a vertex, an
   edge or a face that they share, or interpenetrating, and the networks they make
@@ -61,6 +79,23 @@
   `DisregistryResult`; `plot.differential_displacement` and `plot.disregistry` draw them.
   `dislocation_cylinder` and `dislocation_quadrupole` take `displaced=False`, which gives
   the perfect crystal of the same atoms.
+- HSE06 makes the exact exchange fewer times and faster, with the same results to the
+  tolerance of the field: the density now converges in the field of one exchange before the
+  next is made from its bands, in the place of a new one at each step; at Γ with
+  norm-conserving pseudopotentials each pair of bands is made once instead of twice, and in
+  single precision for all exchanges but the last of the field and that of the energy and
+  the stress (in double precision throughout with a `tolerance` below 3e-8 eV). A field
+  that does not converge raises `CalculationFailed` with its last energies, in the place
+  of a second scheme that could end above the ground state, and `last["hybrid_steps"]` now
+  counts the exact exchanges made, no longer the fields of the outer loop. With
+  `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
+  goes on from the bands and the exchange of the last, without a field of PBE.
+- Computations on several processes, a `DFT` with `comm`, `MolecularDynamics`, `minimize`
+  and `neb`, end the job with the error of the process that failed, such as one out of GPU
+  memory, in the place of the others waiting for ever.
+- An excited state with HSE06 whose field swings between two states now converges, as the
+  exact exchange is renewed in parts: a whole electron in one e orbital of the negative
+  nitrogen-vacancy centre in diamond.
 - [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
   [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
   tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and
@@ -116,6 +151,12 @@
   the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
   It and `ElectronicStructure.phonons` warn for a metal whose k-points are not a multiple
   of the supercell of the phonons, which can turn frequencies imaginary.
+- Fixed: Langevin dynamics with `keep_momentum=True` in MDAPY's dynamics were too hot for
+  atoms of unequal masses, by about 1/N of the temperature for N atoms (1.8 % for 32 atoms,
+  half of them four times as heavy as the others; 0.06 % for 1000): each atom gave up an equal
+  share of the momentum of the noise, as in LAMMPS, and now a share by its mass, which leaves
+  the [equilibrium](../simulation/ensembles.md#thermostats). This concerns also `free_energy`
+  of solids of several elements. Runs of equal masses are unchanged but for the rounding.
 
 ## 2.4.0a2
 
@@ -136,6 +177,8 @@ before 2.4.0.
 
 ### Molecular dynamics
 
+- Fixed: `MolecularDynamics.load` refused the restart files of runs with a `DFT`, or with a
+  calculator of your own without a `__repr__`. Files already written load too.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the
@@ -260,6 +303,9 @@ before 2.4.0.
   below those of the atomic sphere approximation and the measurements
   ([How it was checked](../dft/verification.md#exchange-interactions)).
   See [Exchange interactions](../dft/exchange.md).
+- Fixed: a program that made one `DFT` after another could, rarely, stop forever: when
+  Python freed the pseudopotentials of an old one while those of a new one were prepared.
+  2.3.0 has this too.
 - Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
   those of the last (the next image of a nudged elastic band, the other end of a hop) took
   the density, the magnetization and the bands of the old places: the moments could come

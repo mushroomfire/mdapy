@@ -158,16 +158,18 @@ public:
     void remap(const double* old_lo, const double* old_inverse, const double* lo,
                const double* h);
     // v = c1 v + c2 sqrt(kt / m) g, g Gaussian of a seed and a counter; with
-    // keep, the noise of each atom less an equal share of the momentum of
-    // all the noise, as fix langevin zero yes, so that the momentum is kept
+    // keep, the noise less the velocity of the center of mass that it gives
+    // (its momentum over the mass of all the atoms), so that the momentum is
+    // kept and the noise is that of the equilibrium at a fixed momentum
     void langevin(double c1, double c2, double kt, std::uint64_t seed, std::uint64_t counter,
                   bool keep = false);
-    // The two halves of langevin with keep, for a share of the momentum of
-    // the noise of every process: draw_noise draws it and gives the sum of
-    // m dv, (3,); keep_noise then sets v = c1 v + dv - share / m.
+    // The two halves of langevin with keep, for the noise of every process:
+    // draw_noise draws it and gives the sums of m dv and of m, (4,);
+    // keep_noise then sets v = c1 v + dv - center, (3,) the sum of m dv over
+    // that of m.
     void draw_noise(double c2, double kt, std::uint64_t seed, std::uint64_t counter,
                     double* total);
-    void keep_noise(double c1, const double* share);
+    void keep_noise(double c1, const double* center);
     void kinetic(double* tensor) const;  // (3, 3), the sum of m v v
     // The directions in which each atom may move, (n, 3) in the axes of the
     // system, whose vectors are those of the atoms times rotation (3, 3)
@@ -560,9 +562,10 @@ void end_turn(Atoms& atoms);
 // the draws of the processor, and its decisions but for rounding.
 class SwapChain {
 public:
-    // pairs: the species that trade places, each pair drawn as often as any other.
+    // pairs and max_distance as of monte_carlo::SwapChain.
     SwapChain(const calculators::EamPotential& potential,
-              const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed);
+              const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+              double max_distance);
     ~SwapChain();
     // The atoms where they are, which start the chain again with the batches of
     // batch_size: from a list of the host that holds every pair within the
@@ -580,6 +583,7 @@ public:
     void trade(Atoms& atoms);
     std::int64_t atoms() const;
     // As monte_carlo::SwapChain.
+    std::int64_t near() const;
     std::int64_t size() const;
     void set_size(std::int64_t size);
     monte_carlo::SwapCounts run(std::int64_t batches, std::int64_t first, double kt);

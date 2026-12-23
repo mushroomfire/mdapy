@@ -14,6 +14,7 @@ import numpy as np
 
 from mdapy import units
 from mdapy.calculators._base import Calculator
+from mdapy.core._together import together
 from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -451,82 +452,87 @@ def minimize(
     variables = system["positions"].copy()
     if cell:
         variables = np.vstack([variables - origin, scale * np.eye(3)])
-    current, result, largest, stress, forces, deviation = evaluate(variables)
-
-    def forces_at(variables: np.ndarray) -> np.ndarray:
-        nonlocal current, result, largest, stress, deviation
+    with together(lammps_comm if comm is None else comm):
         current, result, largest, stress, forces, deviation = evaluate(variables)
-        return forces
 
-    fire = _Fire(variables, forces, inverse_mass, timestep, max_step)
-    step = 0
-    frames: list[System] = []
+        def forces_at(variables: np.ndarray) -> np.ndarray:
+            nonlocal current, result, largest, stress, deviation
+            current, result, largest, stress, forces, deviation = evaluate(variables)
+            return forces
 
-    def frame() -> System:
-        out = result.attach(current)
-        return out if stress is None else out.with_info(stress=stress)
+        fire = _Fire(variables, forces, inverse_mass, timestep, max_step)
+        step = 0
+        frames: list[System] = []
 
-    def save() -> None:
-        frames.append(frame().with_info(timestep=step))
+        def frame() -> System:
+            out = result.attach(current)
+            return out if stress is None else out.with_info(stress=stress)
 
-    def done() -> bool:
-        return largest < max_force and deviation < max_stress
+        def save() -> None:
+            frames.append(frame().with_info(timestep=step))
 
-    if save_every is not None:
-        save()
-    _apart(log, calculator)
-    writer = _Log(
-        log, active=all(c is None or c.Get_rank() == 0 for c in (comm, lammps_comm))
-    )
-    if writer.on:
-        lengths = " ".join(f"{v:.4f}" for v in np.linalg.norm(box0.matrix, axis=1))
-        relax = (
-            f"the box relaxes ({cell}) at {pressure!r} GPa, max_stress {max_stress!r} GPa"
-            if cell
-            else "the box is kept"
+        def done() -> bool:
+            return largest < max_force and deviation < max_stress
+
+        if save_every is not None:
+            save()
+        _apart(log, calculator)
+        writer = _Log(
+            log, active=all(c is None or c.Get_rank() == 0 for c in (comm, lammps_comm))
         )
-        writer.title("energy minimization (FIRE 2.0)")
-        writer.comment(
-            f"{n} atoms; box vectors {lengths} Å long",
-            f"potential: {calculator!r}",
-            *([f"GPU: {on}"] if (on := _on_gpu(calculator)) is not None else []),
-            f"machine: {_machine()}",
-            f"max_force {max_force!r} eV/Å, max_steps {max_steps}, {relax}",
-            "",
-        )
-        writer.columns(_LOG_COLUMNS)
-
-    def write() -> None:
-        writer.row(step, float(result.energy), largest, deviation if cell else math.nan)
-
-    try:
-        write()
-        while not done() and step < max_steps:
-            fire.advance(forces_at)
-            step = fire.step
-            if save_every is not None and step % save_every == 0:
-                save()
-            if step % log_every == 0:
-                write()
-            if callback is not None and callback(step, current, result.energy, largest):
-                break
-        if step % log_every != 0:
-            write()
         if writer.on:
-            how = (
-                "converged"
-                if done()
-                else (
-                    "stopped by the callback"
-                    if step < max_steps
-                    else "reached max_steps"
-                )
+            lengths = " ".join(f"{v:.4f}" for v in np.linalg.norm(box0.matrix, axis=1))
+            relax = (
+                f"the box relaxes ({cell}) at {pressure!r} GPa, max_stress {max_stress!r} GPa"
+                if cell
+                else "the box is kept"
             )
-            writer.comment(f"{how} after {step} steps, {writer.wall:.2f} s")
-    finally:
-        writer.close()
-    if save_every is not None and frames[-1].info["timestep"] != step:
-        save()
+            writer.title("energy minimization (FIRE 2.0)")
+            writer.comment(
+                f"{n} atoms; box vectors {lengths} Å long",
+                f"potential: {calculator!r}",
+                *([f"GPU: {on}"] if (on := _on_gpu(calculator)) is not None else []),
+                f"machine: {_machine()}",
+                f"max_force {max_force!r} eV/Å, max_steps {max_steps}, {relax}",
+                "",
+            )
+            writer.columns(_LOG_COLUMNS)
+
+        def write() -> None:
+            writer.row(
+                step, float(result.energy), largest, deviation if cell else math.nan
+            )
+
+        try:
+            write()
+            while not done() and step < max_steps:
+                fire.advance(forces_at)
+                step = fire.step
+                if save_every is not None and step % save_every == 0:
+                    save()
+                if step % log_every == 0:
+                    write()
+                if callback is not None and callback(
+                    step, current, result.energy, largest
+                ):
+                    break
+            if step % log_every != 0:
+                write()
+            if writer.on:
+                how = (
+                    "converged"
+                    if done()
+                    else (
+                        "stopped by the callback"
+                        if step < max_steps
+                        else "reached max_steps"
+                    )
+                )
+                writer.comment(f"{how} after {step} steps, {writer.wall:.2f} s")
+        finally:
+            writer.close()
+        if save_every is not None and frames[-1].info["timestep"] != step:
+            save()
     return MinimizeResult(
         system=frame(),
         converged=done(),

@@ -14,6 +14,7 @@ import pytest
 
 import mdapy
 from mdapy.analysis import (
+    BondOrientationalCorrelation,
     ClusterAnalysis,
     MeanSquaredDisplacement,
     RadialDistributionFunction,
@@ -181,3 +182,21 @@ def test_solid_liquid(neighbors, query):
     sure = undecided == 0
     np.testing.assert_array_equal(ours.solid[sure], theirs.num_connections[sure] >= 7)
     assert 0.2 < ours.solid.mean() < 0.8
+
+
+@pytest.mark.parametrize("degree", [4, 6])
+def test_bond_orientational_correlation(degree):
+    system = copper()
+    parameters = SteinhardtParameters((degree,), num_neighbors=12)
+    ours = BondOrientationalCorrelation(parameters, cutoff=9.0, bins=30).compute(system)
+    box, points = freud_input(system)
+    theirs = freud.order.Steinhardt(l=degree)
+    theirs.compute((box, points), neighbors={"num_neighbors": 12, "exclude_ii": True})
+    # freud correlates one component at a time
+    total = 0.0
+    for values in theirs.particle_harmonics.T:
+        found = freud.density.CorrelationFunction(bins=30, r_max=9.0)
+        total = total + found.compute((box, points), values).correlation.real
+    filled = ours.pairs > 0
+    square = (np.abs(theirs.particle_harmonics) ** 2).sum(axis=1).mean()
+    np.testing.assert_allclose(ours[degree][filled], total[filled] / square, atol=2e-4)

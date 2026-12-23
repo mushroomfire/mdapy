@@ -89,6 +89,21 @@ def test_processes_of_one_simulation_refuse_what_differs(monkeypatch, differ, ma
         processes.run(2, task, monkeypatch)
 
 
+@pytest.mark.parametrize("beads", [1, 2])
+def test_a_failure_costs_a_run_one_duplicate(monkeypatch, beads):
+    """What ends all processes when one fails is of a run, not of a step."""
+
+    def duplicates(steps):
+        def task(rank):
+            nvt(300.0, steps=steps, beads=beads)
+            return processes.world().duplicates
+
+        return processes.run(2, task, monkeypatch)
+
+    # one of the dynamics and one of its run
+    assert duplicates(10) == duplicates(40) == [2, 2]
+
+
 def test_comm_must_be_a_communicator():
     for run in (
         lambda: MolecularDynamics(copper(3), EAM.zhou(["Cu"]), comm="world"),

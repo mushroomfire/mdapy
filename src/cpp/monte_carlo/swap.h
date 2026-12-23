@@ -17,11 +17,20 @@
 // shares an atom with a kept one comes after it and is dropped in both, and
 // what it claims around that atom the kept one claims before it; and each
 // decision has the opposite energy change, or the same for a rejected swap.
+//
+// Swaps of neighbors are drawn as pairs of places, alike among those closer
+// than a distance, whatever the elements there. Each draw claims, also one
+// with nothing to swap, equal elements or a pair of elements left out. So the
+// swaps kept depend on the draws and the places only, the same before and
+// after the batch, and the same draws undo what was accepted. If a draw with
+// nothing to swap claimed nothing, the swaps kept would change with the
+// elements, and the balance would be lost.
 
 #pragma once
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -48,9 +57,12 @@ Rows rows_within(double cutoff, std::int64_t n, const double* positions, const d
 // n of so many pairs in their rows: of these numbers only, never of the species.
 std::int64_t batch_size(std::int64_t movable, std::int64_t pairs, std::int64_t n);
 
-// What a swap changes, kept from the energy change until the decision.
+// What a swap changes, kept from the energy change until the decision: of some
+// of the atoms it claimed, what the potential keeps of them.
 struct Trial {
-    std::vector<std::pair<std::int64_t, double>> values;  // of the atoms it claimed
+    std::vector<std::int64_t> atoms;
+    std::vector<double> values;       // as many for each as the potential needs
+    std::vector<std::uint8_t> whole;  // whether all of them changed, where it matters
 };
 
 // The energy of the species on fixed positions and its change by a swap: what
@@ -67,6 +79,8 @@ public:
                           Trial& trial) = 0;
     // The swap of the trial is made: before the species change.
     virtual void accept(const Trial& trial) = 0;
+    // The swaps that a thread takes at a time: worth waking it for.
+    virtual std::int64_t grain() const = 0;
 };
 
 // The embedded atom method: the density at each atom is kept.
@@ -77,6 +91,7 @@ public:
     double change(const std::int32_t* species, std::int64_t a, std::int64_t b,
                   Trial& trial) override;
     void accept(const Trial& trial) override;
+    std::int64_t grain() const override { return 8; }
 
 private:
     double embedding(int species, double rho) const;
@@ -89,7 +104,8 @@ private:
 
 struct SwapCounts {
     std::int64_t drawn = 0;
-    std::int64_t attempted = 0;  // kept and decided
+    std::int64_t kept = 0;       // holding all they claimed
+    std::int64_t attempted = 0;  // of these, with something to swap: decided
     std::int64_t accepted = 0;
     double energy = 0.0;  // the sum of the changes accepted, eV
 };
@@ -97,15 +113,29 @@ struct SwapCounts {
 // The Markov chain of the swaps of atoms at fixed positions.
 class SwapChain {
 public:
-    // The potential must outlive the chain. pairs: the species that trade
+    // A potential of so many elements and a cutoff that no pair of them
+    // exceeds; make gives its energy on the rows within that cutoff, which it
+    // may keep. What it refers to must outlive the chain. pairs: the species that trade
     // places, each pair drawn as often as any other. mask: the atoms that may
     // move, or null for all. Every species of pairs needs an atom among them.
+    // max_distance, at most the cutoff of the potential: only atoms closer
+    // than this trade places, each such pair of places drawn as often as any
+    // other; 0 for any distance.
+    using Make = std::function<std::unique_ptr<SwapEnergy>(const Rows&)>;
+    SwapChain(int elements, double cutoff, const Make& make, std::int64_t n,
+              const std::int32_t* species, const double* positions, const double* matrix,
+              const std::int64_t* offsets, const index_t* neighbors, const std::int8_t* shifts,
+              std::vector<std::pair<int, int>> pairs, const std::uint8_t* mask,
+              std::uint64_t seed, double max_distance = 0.0);
     SwapChain(const calculators::EamPotential& potential, std::int64_t n,
               const std::int32_t* species, const double* positions, const double* matrix,
               const std::int64_t* offsets, const index_t* neighbors, const std::int8_t* shifts,
               std::vector<std::pair<int, int>> pairs, const std::uint8_t* mask,
-              std::uint64_t seed);
+              std::uint64_t seed, double max_distance = 0.0);
 
+    // The number of pairs of places closer than max_distance, a pair as often as
+    // its periodic images are; 0 for any distance.
+    std::int64_t near() const { return static_cast<std::int64_t>(near_.size()); }
     // The number of swaps drawn in a batch, at first that of batch_size.
     std::int64_t size() const { return size_; }
     void set_size(std::int64_t size);
@@ -123,7 +153,7 @@ private:
         std::int64_t a, b;
         double uniform;
         double change;
-        bool kept, accepted;
+        bool kept, attempted, accepted;
     };
     template <class Body>
     void each_claimed(const Swap& swap, Body&& body) const;
@@ -138,6 +168,9 @@ private:
     std::vector<std::int32_t> species_;
     std::vector<std::int64_t> origin_;
     std::vector<std::pair<int, int>> pairs_;
+    std::vector<std::uint8_t> trade_;  // whether species a and b do, at a * elements + b
+    bool neighbors_only_;
+    std::vector<std::pair<std::int64_t, std::int64_t>> near_;  // by the first, then the second
     // the atoms of each species that may move, and the place of each in its list
     std::vector<std::vector<std::int64_t>> lists_;
     std::vector<std::int64_t> place_;

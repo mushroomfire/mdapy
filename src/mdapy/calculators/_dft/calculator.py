@@ -24,6 +24,7 @@ import numpy as np
 from mdapy import units
 from mdapy.calculators._base import WITHOUT_VIRIAL, Calculator, CalculatorResult
 from mdapy.calculators._dft import loader
+from mdapy.core._together import together
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 
@@ -113,6 +114,13 @@ _FIRST_ORDER_OCCUPATION = 1e-4
 _PHONON_BANDS = 1e-8
 _PHONON_TOLERANCE = 1e-8
 
+# what a field of HSE06 that does not converge can do about it
+_HYBRID_HINT = (
+    ". HSE06 takes up to three times max_iterations steps, many for metals with few "
+    "k-points and degenerate levels partly filled: raise max_iterations, or tolerance "
+    "where it is under the noise of the energy (5e-8 eV, or 2e-9 hartree, for an ion "
+    "in vacuum), which cannot be reached"
+)
 # with an electron temperature: the largest occupation left in the highest
 # band (a heat capacity within 0.3 % of that of all the bands, the chemical
 # potential within 0.5 meV, for free electrons up to 10 eV), the fields with
@@ -1805,6 +1813,7 @@ class DFT(Calculator):
             raise CalculationFailed(
                 f"the self-consistent field did not converge in {steps} steps; the last "
                 f"energies (and the Hartree energies of the change of the density): {tail}"
+                + (_HYBRID_HINT if "hybrid_steps" in r else "")
             )
         # a field that ran away and settled where no density can be: more
         # magnetization in absolute value than there are electrons (a density that
@@ -1998,7 +2007,7 @@ class DFT(Calculator):
         if "hubbard_energy" in r:
             self.last["hubbard_energy"] = float(r["hubbard_energy"]) * HARTREE
             self.last["hubbard_occupations"] = r["hubbard_occupations"]
-        # the fields of the outer loop of a hybrid, and its exact exchange
+        # of a hybrid the exact exchanges made, and the energy of the last
         if "hybrid_steps" in r:
             self.last["hybrid_steps"] = int(r["hybrid_steps"])
             self.last["exchange_energy"] = float(r["exchange_energy"]) * HARTREE
@@ -3018,41 +3027,42 @@ class DFT(Calculator):
         size, rank = (1, 0) if self.comm is None else (self.comm.Get_size(), self.comm.Get_rank())  # fmt: skip
         # the block of k-points of this process
         lo, hi = len(kpoints) * rank // size, len(kpoints) * (rank + 1) // size
-        self.__select_device()
         parts, failure = [np.zeros((sets, 0, count))], None
-        for first in range(lo, hi, step):
-            last = min(first + step, hi)
-            state = loader.module().State() if on_pass is not None else None
-            r = scf.run(
-                ground["cell"], ground["positions"], ground["kinds"], ground["pseudos"],
-                cutoff,
-                density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
-                kpoints=kpoints[first:last],
-                smearing=self.smearing, sigma=self.sigma / HARTREE, bands=solved,
-                grid=ground["grid"], smooth_grid=ground["smooth_grid"],
-                max_iterations=1, davidson_iterations=300, seed=self.seed,
-                functional=self.functional, magmoms=ground["moments"],
-                spin_orbit=ground["spin_orbit"], stress=False,
-                symmetry=False, gamma=False, start_density=ground["density"],
-                start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
-                start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
-                first_held=count, state=state, dipole=ground["dipole"],
-                hubbard=ground.get("hubbard"), charge=ground["charge"],
-                total_magnetization=ground.get("total_magnetization"),
-                **(extra or {}),
-            )  # fmt: skip
-            if int(r["unconverged"][0]) > 0:
-                failure = (
-                    f"{int(r['unconverged'][0])} bands did not converge at the k-points "
-                    f"{first} to {last - 1}"
-                )
-                break
-            if on_pass is not None:
-                on_pass(first, state)
-            if on_result is not None:
-                on_result(first, r)
-            e = np.asarray(r["eigenvalues"]) * HARTREE
-            parts.append(e.reshape(sets, -1, solved)[:, :, :count])
+        with together(self.comm):
+            self.__select_device()
+            for first in range(lo, hi, step):
+                last = min(first + step, hi)
+                state = loader.module().State() if on_pass is not None else None
+                r = scf.run(
+                    ground["cell"], ground["positions"], ground["kinds"], ground["pseudos"],
+                    cutoff,
+                    density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
+                    kpoints=kpoints[first:last],
+                    smearing=self.smearing, sigma=self.sigma / HARTREE, bands=solved,
+                    grid=ground["grid"], smooth_grid=ground["smooth_grid"],
+                    max_iterations=1, davidson_iterations=300, seed=self.seed,
+                    functional=self.functional, magmoms=ground["moments"],
+                    spin_orbit=ground["spin_orbit"], stress=False,
+                    symmetry=False, gamma=False, start_density=ground["density"],
+                    start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
+                    start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
+                    first_held=count, state=state, dipole=ground["dipole"],
+                    hubbard=ground.get("hubbard"), charge=ground["charge"],
+                    total_magnetization=ground.get("total_magnetization"),
+                    **(extra or {}),
+                )  # fmt: skip
+                if int(r["unconverged"][0]) > 0:
+                    failure = (
+                        f"{int(r['unconverged'][0])} bands did not converge at the k-points "
+                        f"{first} to {last - 1}"
+                    )
+                    break
+                if on_pass is not None:
+                    on_pass(first, state)
+                if on_result is not None:
+                    on_result(first, r)
+                e = np.asarray(r["eigenvalues"]) * HARTREE
+                parts.append(e.reshape(sets, -1, solved)[:, :, :count])
         if size > 1:  # the failure of any process fails them all
             failure = next((f for f in self.comm.allgather(failure) if f), None)
         if failure is not None:

@@ -92,6 +92,9 @@ groups alike, each process holding its rows of both components. The
 `comm` shares its wave vectors among the processes too: its band structures, densities
 of states and dielectric response.
 
+Where one process fails while the others wait for it, as one whose GPU has too little
+memory left, it prints its error after 30 s and ends the job.
+
 <!-- skip-test -->
 ```python
 # mpirun -np 2 python silicon.py, on a machine of two GPUs

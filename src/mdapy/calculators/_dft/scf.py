@@ -8,7 +8,11 @@ setup on the host (the grid, the k-points, V_loc, the core charge and the first
 density from the pseudopotentials, the Ewald energy), then one call of
 the module _dft of the GPU part for the whole loop."""
 
+import contextlib
 import math
+import sys
+import time
+import traceback
 
 import numpy as np
 
@@ -1280,7 +1284,8 @@ def run(
                 spin_orbit_arrays.append(strengths)
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
     try:
-        result = _dft.scf(
+        with together(comm):
+            result = _dft.scf(
             cell, list(grid), cutoff, density_cutoff, tables, angular, dij, radial.DQ,
         positions, kinds, kpoints, weights, local_f, core_f, local_s, core_s,
         atom_f if correct_forces else None,
@@ -1639,6 +1644,50 @@ def _spin_axis(spins, magmoms, functional):
 # mailboxes) or "host"; "auto" takes NCCL if it loads, else "device"; the
 # tests run each
 _GROUP_TRANSPORT = "auto"
+
+
+# seconds a process that failed waits for the others to end or fail too
+_FAILURE_WAIT = 30.0
+
+
+@contextlib.contextmanager
+def together(comm):
+    """The work inside, shared by the processes of an mpi4py communicator (None
+    for one), ends on all of them when it fails on one. A process that failed
+    alone, as out of the memory of its GPU, leaves the others waiting in a sum
+    for ever: they get _FAILURE_WAIT seconds to end or fail too, and each then
+    raises its own error, those without one a RuntimeError; otherwise the error
+    is printed and the job aborted."""
+    if comm is None or comm.Get_size() == 1:
+        yield
+        return
+    ends = comm.Dup()  # its messages apart from those of the work
+    mine, failed = np.zeros((2, 1), dtype=np.int32)
+    try:
+        yield
+    except BaseException:
+        mine[0] = 1
+        request = ends.Iallreduce(mine, failed)  # the sum
+        limit = time.monotonic() + _FAILURE_WAIT
+        while not request.Test():
+            if time.monotonic() > limit:
+                traceback.print_exc()
+                print(
+                    f"MDAPY: process {comm.Get_rank()} of {comm.Get_size()} failed with the "
+                    "error above while the others wait for it: the job ends",
+                    file=sys.stderr, flush=True,
+                )  # fmt: skip
+                ends.Abort(1)
+            time.sleep(0.01)
+        ends.Free()
+        raise
+    ends.Iallreduce(mine, failed).Wait()
+    ends.Free()
+    if failed[0]:
+        raise RuntimeError(
+            f"the computation failed on {failed[0]} of {comm.Get_size()} processes; "
+            "see their errors"
+        )
 
 
 def _split(comm, pairs):

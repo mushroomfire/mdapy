@@ -88,6 +88,7 @@ mdapy::dft::Functional functional_of(const std::string& name) {
     if (name == "r2scan") return mdapy::dft::Functional::R2scan;
     if (name == "hse") return mdapy::dft::Functional::Hse;
     if (name == "lda_gdsmfb") return mdapy::dft::Functional::LdaGdsmfb;
+    if (name == "kdt16") return mdapy::dft::Functional::Kdt16;
     throw std::invalid_argument("no functional named " + name);
 }
 
@@ -860,27 +861,40 @@ NB_MODULE(_dft, m) {
         nb::arg("name"), nb::arg("rho"), nb::arg("sigma"), nb::arg("threshold") = 1e-10, nb::arg("polarized") = true);
 
     // a functional of the electron temperature at points: rho (n, 2) the spin
-    // densities and kt in hartree; the free energy per volume (n), its
-    // derivatives by the densities (n, 2) and kt times that by kt (n)
+    // densities, kt in hartree and, of KDT16, sigma (n, 3) the products of
+    // their gradients; the free energy per volume (n), its derivatives by the
+    // densities (n, 2), kt times that by kt (n) and those by sigma (n, 3)
     m.def(
         "xc_thermal",
-        [](const std::string& name, Rows rho, double kt, double threshold) {
+        [](const std::string& name, Rows rho, double kt, double threshold, nb::object sigma) {
             const std::size_t n = rho.shape(0);
             if (rho.shape(1) != 2) throw std::invalid_argument("rho is (n, 2)");
-            DeviceArray<double> r, f(n), v(2 * n), tf(n);
+            const mdapy::dft::Functional functional = functional_of(name);
+            DeviceArray<double> r, s(3 * n), f(n), v(2 * n), tf(n), vs(3 * n);
             r.upload(rho.data(), 2 * n);
-            mdapy::dft::evaluate_thermal(functional_of(name), n, r.data(), kt, threshold, f.data(), v.data(),
-                                         tf.data());
-            double *fo = nullptr, *vo = nullptr, *to = nullptr;
+            s.zero();
+            vs.zero();
+            if (!sigma.is_none()) {
+                const Rows products = nb::cast<Rows>(sigma);
+                if (products.shape(0) != n || products.shape(1) != 3) throw std::invalid_argument("sigma is (n, 3)");
+                s.upload(products.data(), 3 * n);
+            }
+            mdapy::dft::evaluate_thermal(functional, n, r.data(), s.data(), kt, threshold, f.data(), v.data(),
+                                         vs.data(), tf.data());
+            double *fo = nullptr, *vo = nullptr, *to = nullptr, *so = nullptr;
             auto f_out = new_array<double>({n}, fo);
             auto v_out = new_array<double>({n, 2}, vo);
             auto t_out = new_array<double>({n}, to);
+            auto s_out = new_array<double>({n, 3}, so);
             f.download(fo, n);
             v.download(vo, 2 * n);
             tf.download(to, n);
-            return nb::make_tuple(f_out, v_out, t_out);
+            vs.download(so, 3 * n);
+            if (sigma.is_none()) return nb::make_tuple(f_out, v_out, t_out);
+            return nb::make_tuple(f_out, v_out, t_out, s_out);
         },
-        nb::arg("name"), nb::arg("rho"), nb::arg("kt"), nb::arg("threshold") = 1e-10);
+        nb::arg("name"), nb::arg("rho"), nb::arg("kt"), nb::arg("threshold") = 1e-10,
+        nb::arg("sigma").none() = nb::none());
 
     // the Hamiltonian of one k-point, for the tests: tables (list of (P, nq)
     // arrays), angular (list of lists), dij (list of (P, P)), the atoms by their

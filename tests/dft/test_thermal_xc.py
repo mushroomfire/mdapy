@@ -4,9 +4,10 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """The free energies of exchange and correlation, functionals of the electron
-temperature. At points: the formulas of Groth et al. (2017) written again in
-NumPy, libxc where it takes the same, central differences, the limit of the
-ground state and that of hot electrons. In the field: minus T S, that of
+temperature. At points: the formulas of Groth et al. (2017) and of Karasiev et
+al. (2018) written again in NumPy, libxc where it takes the same, integrals of
+Fermi and Dirac, central differences, the limit of the ground state and that
+of hot electrons. In the field: minus T S, that of
 exchange and correlation with that of the occupations, against the derivative
 of the free energy by the temperature; the forces and the pressure against
 its differences by the atoms and the cell; spinors along any axis against
@@ -178,9 +179,148 @@ def test_the_kernel_refuses():
         _dft.xc_thermal("lda_gdsmfb", rho, 0.0)
     with pytest.raises(ValueError, match="takes a temperature"):
         _dft.potentials(np.eye(3) * 5, 5.0, "lda_gdsmfb", np.ones((1, 12, 12, 12)))
+    with pytest.raises(ValueError, match="without spin polarization"):
+        _dft.potentials(np.eye(3) * 5, 5.0, "kdt16", np.ones((2, 12, 12, 12)))
     with pytest.raises(ValueError, match="response"):
         grid = np.ones((1, 12, 12, 12))
         _dft.potential_response(np.eye(3) * 5, 5.0, "lda_gdsmfb", grid, grid)
+
+
+def fermi(j, eta):
+    """The integral of x^j / (1 + exp(x - eta)) from 0, by x = s^2."""
+    s = np.linspace(0, np.sqrt(max(eta, 0) + 45), 40001)
+    y = 2 * s ** (2 * j + 1) / (1 + np.exp(s**2 - eta))
+    return (s[1] - s[0]) / 3 * (y[0] + 4 * y[1::2].sum() + 2 * y[2:-1:2].sum() + y[-1])
+
+
+KSDT = ((0.342554, 9.141315, 0.448483, 18.553096), (0.875130, -0.256320, 0.953988),
+        (0.725917, 2.237347, 0.280748, 4.185911, 0.692183),
+        (0.255415, 0.931933, 0.115398, 17.234117, 0.451437))  # fmt: skip
+# a, b, c, d, e and f of the fit of B_c
+GRADIENT = np.array([
+    [0.30047773e3, -0.38706401e3, 0.25112237e4, 0.52243427e3, 0],
+    [-0.11166044e3, -0.45327975e2, -0.14507109e4, -0.30665095e2, 0],
+    [0.32175261e2, 0.61853048e2, 0.33585054e3, 0.12874241e3, 0],
+    [0.11077393e3, 0.32355494e3, 0.45509212e3, 0.10884352e4, 0.36112605],
+    [0.12854960e1, 0.13482659e2, 0.23416018e2, 0.24480831e2, 0.32161372e-8],
+    [0.41006057e-2, 0.18933118e-1, 0.24295413e-4, 0.18369776e-7, 0.69274681e-10],
+])  # fmt: skip
+
+
+def correction(correlation, q2):
+    """H of PBE of the correlation energy per electron of the uniform gas."""
+    beta, gamma = 0.06672455060314922, (1 - np.log(2)) / np.pi**2
+    big = beta / gamma / np.expm1(-correlation / gamma) * q2
+    return gamma * np.log(1 + beta / gamma * q2 * (1 + big) / (1 + big + big**2))
+
+
+def karasiev(n, squares, eta):
+    """KDT16 per volume of densities n and squares of their gradients at the
+    chemical potential eta in k_B T, and kt (n): A_x and B_x by the integrals
+    of Fermi and Dirac that the functional takes from fits."""
+    ladder = np.linspace(-40, eta, 401)
+    square = [fermi(-0.5, x) ** 2 for x in ladder]
+    step = ladder[1] - ladder[0]
+    half = fermi(0.5, eta)
+    t = (1.5 * half) ** (-2 / 3)
+    ax = t**2 / 2 * step / 3 * (
+        square[0] + 4 * sum(square[1::2]) + 2 * sum(square[2:-1:2]) + square[-1])  # fmt: skip
+    minus, at, plus = (fermi(-0.5, eta + x) for x in (-0.02, 0.0, 0.02))
+    first, second = (plus - minus) / 0.04, (plus - 2 * at + minus) / 0.02**2
+    bx = (1.5 * half) ** (4 / 3) * ((first / at) ** 2 - 3 * second / at)
+    kt = t * (3 * np.pi**2 * n) ** (2 / 3) / 2
+    rs = np.cbrt(3 / (4 * np.pi * n))
+    b, c, d, e = KSDT
+
+    def pade(p):
+        return (p[0] + p[1] * t**2 + p[2] * t**4) / (1 + p[3] * t**2 + p[4] * t**4)
+
+    a = (
+        0.610887
+        * np.tanh(1 / t)
+        * (0.75 + 3.04363 * t**2 - 0.09227 * t**3 + 1.7035 * t**4)
+    )
+    a = a / (1 + 8.31051 * t**2 + 5.1105 * t**4)
+    b = np.tanh(t**-0.5) * pade((*b, np.sqrt(1.5) / LAMBDA * b[2]))
+    d = np.tanh(t**-0.5) * pade(d)
+    e = np.tanh(1 / t) * pade(e)
+    c = (c[0] + c[1] * np.exp(-c[2] / t)) * e
+    root = np.sqrt(rs)
+    uniform = -(a + b * root + c * rs) / (rs * (1 + d * root + e * rs))
+    exchange = -0.75 * np.cbrt(3 * n / np.pi) * ax
+    powers = [t ** (13 / 4 * (i + 1)) for i in range(5)]
+    a, b, c, d, e, f = (GRADIENT[:, :, None] * np.array(powers)[None, :, None]).sum(
+        axis=1
+    )
+    bc = (1 + a + b * root + c * rs) / (1 + d + e * rs**1.5 + f * rs**3)
+    s2 = squares / (4 * (3 * np.pi**2) ** (2 / 3) * n ** (8 / 3)) * bx / ax
+    q2 = squares / (16 * np.cbrt(3 * n / np.pi) * n**2) * bc
+    mu, kappa = 0.2195149727645171, 0.804
+    h = correction(uniform - exchange, q2)
+    return n * (uniform + exchange * mu * s2 / (1 + mu / kappa * np.abs(s2)) + h), kt
+
+
+def gradients(n, seed=0):
+    """sigma (n, 3) of the halves of densities, of reduced gradients to 4."""
+    s = np.random.default_rng(seed).uniform(0, 4, len(n))
+    whole = (2 * (3 * np.pi**2) ** (1 / 3) * s) ** 2 * n ** (8 / 3)
+    return np.repeat(whole[:, None] / 4, 3, axis=1)
+
+
+@pytest.mark.parametrize("eta", [-6.0, -1.0, 0.5, 2.0, 6.0, 14.0])
+def test_the_gradient_functional_is_that_of_the_paper(eta):
+    _dft = gpu.device()
+    n = 3 / (4 * np.pi * np.geomspace(0.1, 30, 40) ** 3)
+    sigma = gradients(n)
+    expected, kt = karasiev(n, sigma @ [1, 2, 1], eta)
+    f = [_dft.xc_thermal("kdt16", np.full((1, 2), x / 2), k, 0.0, s[None])[0][0]
+         for x, k, s in zip(n, kt, sigma)]  # fmt: skip
+    # the fits of A_x and B_x are within 1e-4 and 2e-3 of the integrals
+    np.testing.assert_allclose(f, expected, rtol=6e-4)
+
+
+def test_the_gradient_functional_is_pbe_of_cold_electrons():
+    """At kt = 0, PBE with the correlation of the uniform gas by KSDT in place
+    of that by Perdew and Wang, in its gradient correction too."""
+    _dft = gpu.device()
+    n = 3 / (4 * np.pi * np.geomspace(1.0, 10.0, 200) ** 3)
+    rho, sigma = np.stack([n / 2, n / 2], axis=1), gradients(n, 1)
+    cold, _, tf, _ = _dft.xc_thermal("kdt16", rho, 1e-8, 0.0, sigma)
+    pbe = _dft.xc("pbe", rho, sigma, polarized=False)[0]
+    uniform = _dft.xc_thermal("kdt16", rho, 1e-8, 0.0, 0 * sigma)[0]
+    lda = _dft.xc("lda_pw_mod", rho, 0 * sigma)[0]
+    slater = -0.75 * np.cbrt(3 * n / np.pi) * n
+    q2 = (sigma @ [1, 2, 1]) / (16 * np.cbrt(3 * n / np.pi) * n**2)
+    expected = pbe + uniform - lda
+    expected += n * (
+        correction((uniform - slater) / n, q2) - correction((lda - slater) / n, q2)
+    )
+    np.testing.assert_allclose(cold, expected, rtol=1e-11)
+    assert np.abs((cold - pbe) / n).max() < 1e-3
+    assert np.abs(tf / n).max() < 1e-7
+
+
+def test_the_derivatives_of_the_gradient_functional():
+    _dft = gpu.device()
+    h = 1e-5
+    for rho, kt in points(300, 3, 0.0):
+        sigma = gradients(rho.sum(axis=1), 2)
+
+        def f(a=0.0, b=0.0, c=0.0):
+            return _dft.xc_thermal(
+                "kdt16", rho * (1 + a), kt * (1 + c), 0.0, sigma * (1 + b)
+            )[0]
+
+        value, v, tf, vs = _dft.xc_thermal("kdt16", rho, kt, 0.0, sigma)
+        found = ((v * rho).sum(axis=1), (vs * sigma).sum(axis=1), tf)
+        for expected, step in zip(found, np.eye(3) * h):
+            numeric = (f(*step) - f(*-step)) / (2 * h)
+            assert np.abs((numeric - expected) / value).max() < 3e-7
+        np.testing.assert_array_equal(vs[:, 1], 2 * vs[:, 0])
+        opposite = _dft.xc_thermal("kdt16", -rho, kt, 0.0, sigma)
+        np.testing.assert_array_equal(opposite[0], -value)
+        np.testing.assert_array_equal(opposite[1], v)
+        np.testing.assert_array_equal(opposite[3], -vs)
 
 
 @pytest.fixture(scope="module")
@@ -207,11 +347,14 @@ def quiet(dft, system, properties=("energy",)):
 SHIFT = np.array([0.11, -0.07, 0.05])
 
 
-@pytest.mark.parametrize("kt", [0.5, 4.0])
-def test_the_entropy_the_forces_and_the_pressure_of_the_field(folder, kt):
+@pytest.mark.parametrize(
+    ("functional", "kt"),
+    [("lda_gdsmfb", 0.5), ("lda_gdsmfb", 4.0), ("kdt16", 0.5), ("kdt16", 4.0)],
+)
+def test_the_entropy_the_forces_and_the_pressure_of_the_field(folder, functional, kt):
     system = pair("Al", 2.86, 4.04, SHIFT)
     options = dict(pseudopotentials=folder, kpoints=(3, 3, 3), symmetry=False,
-                   functional="lda_gdsmfb", tolerance=1e-10)  # fmt: skip
+                   functional=functional, tolerance=1e-10)  # fmt: skip
     dft = DFT(350.0, electron_temperature=kt * EV, **options)
     result = dft.compute(system, ("energy", "forces", "virial"))
     last = dft.last
@@ -224,7 +367,7 @@ def test_the_entropy_the_forces_and_the_pressure_of_the_field(folder, kt):
     # -T S = T dF/dT, with and without the share of exchange and correlation
     h = 0.01
     slope = (free_energy(warmer=1 + h) - free_energy(warmer=1 - h)) / (2 * h)
-    print(f"\n{kt} eV: -TS {result.entropy_term:.6f}, of XC {last['xc_entropy']:.6f}, "
+    print(f"\n{functional} {kt} eV: -TS {result.entropy_term:.6f}, of XC {last['xc_entropy']:.6f}, "
           f"T dF/dT {slope:.6f} eV")  # fmt: skip
     assert result.entropy_term == last["entropy"]
     assert result.entropy_term == pytest.approx(slope, rel=5e-4)
@@ -329,5 +472,7 @@ def test_the_field_refuses(folder):
         scf.run(*where, paw, **call)
     with pytest.raises(ValueError, match="none of dielectric yet"):
         scf.run(*where, soft, dielectric=True, **call)
+    with pytest.raises(ValueError, match="kdt16 takes none of spin yet"):
+        scf.run(*where, soft, magmoms=[1.0], **{**call, "functional": "kdt16"})
     with pytest.raises(ValueError, match="depends on the temperature"):
         scf.run(*where, soft, **{**call, "smearing": "gaussian"})

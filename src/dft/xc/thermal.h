@@ -16,6 +16,15 @@
 //        them too, but the spin interpolation of KSDT (Phys. Rev. Lett. 112,
 //        076403) in place of the paper's: the two agree without polarization
 //        and at full polarization, and differ by up to 0.4 % between.
+//   GGA (KDT16): the functional of Karasiev, Dufty and Trickey, Phys. Rev.
+//        Lett. 120, 076401 (2018), without spin polarization, for which alone
+//        it was made. Its LDA is KSDT with the constants corrected there; the
+//        gradient corrections are those of PBE of reduced gradients that
+//        depend on the temperature by the second-order gradient expansion.
+//        The constants are those of the supplement of Karasiev, Mihaylov and
+//        Hu, Phys. Rev. B 105, L081109 (2022), which lists them all; kappa,
+//        mu, beta and gamma those of PBE with all their digits. At kT = 0 it
+//        is PBE but for the correlation of the uniform gas, KSDT's.
 
 #pragma once
 
@@ -81,6 +90,15 @@ MDAPY_HD GasParameters gdsmfb(bool polarized) {
             {0.25388214, 0.815795138599, 0.0646844410481, 15.0984620477, 0.230761357474}};
 }
 
+// KSDT without polarization, its constants corrected
+MDAPY_HD GasParameters corrected_ksdt() {
+    return {1.0,
+            {0.342554, 9.141315, 0.448483, 18.553096},
+            {0.875130, -0.256320, 0.953988},
+            {0.725917, 2.237347, 0.280748, 4.185911, 0.692183},
+            {0.255415, 0.931933, 0.115398, 17.234117, 0.451437}};
+}
+
 // The interpolation between the polarizations, 0 at zeta = 0 and 1 at 1, t
 // the reduced temperature of the gas without polarization; beyond zeta of 1,
 // where a density of one spin is negative, on along its slope there
@@ -113,14 +131,96 @@ MDAPY_HD T lda(const T& up, const T& down, const T& kt) {
     return n * (f0 + (f1 - f0) * interpolation(rs, t, zeta));
 }
 
+// Of the exchange of the uniform gas at a reduced temperature t, the factor
+// Ax on its energy at t = 0, and Bx, that on the coefficient of its gradient
+// expansion: fits to integrals of Fermi and Dirac of Karasiev, Chakraborty
+// and Trickey, Comput. Phys. Commun. 192, 114 (2015), in u = y^(2/3) with y =
+// 2 / (3 t^(3/2))
+template <class T>
+MDAPY_HD void exchange_factors(const T& t, T& ax, T& bx) {
+    using std::log;
+    using std::sqrt;
+    const T u = 0.76314282836888790 / t, v = u * u;
+    const T ax_top = v * v * v * (1.5 * -0.0475410604245741) * log(u) - 0.1065378473507800 * v * sqrt(u) +
+                     u * (0.5823869764908659 +
+                          u * (-0.0068339509356661 +
+                               u * (11.5469239288490009 +
+                                    u * (-0.8465428870889800 +
+                                         u * (-0.1212525366470300 + u * (1.9902818786101000 + v * 0.0744389046707120))))));
+    ax = ax_top / (1.0 + v * (19.9256144707979992 +
+                              v * (5.1663994545590004 + v * (2.0463164858237000 + v * 0.0744389046707120))));
+    const T bx_top = v * (-3.4341427276599950 +
+                          u * (-0.9066069544311700 +
+                               u * (2.2386316137237001 +
+                                    u * (2.4232553178542000 +
+                                         u * (-0.1339278564306200 +
+                                              u * (0.4392739633708200 +
+                                                   u * (-0.0497109675177910 + v * 0.0028609701106953)))))));
+    bx = bx_top / (1.0 + u * (0.7098198258073800 +
+                              u * (4.6311326377185997 +
+                                   u * (-2.9243190977647000 +
+                                        u * (6.1688157841895004 +
+                                             u * (-1.3435764191535999 +
+                                                  u * (0.1576046383295400 +
+                                                       u * (0.4365792821186800 +
+                                                            u * (-0.0620444574606262 + v * 0.0028609701106953)))))))));
+}
+
+// Bc, the factor of the temperature on the coefficient of the gradient
+// expansion of the correlation, a ratio of polynomials in t^(13/4)
+template <class T>
+MDAPY_HD T correlation_factor(const T& rs, const T& t) {
+    using std::sqrt;
+    constexpr double a[4] = {300.47773, -387.06401, 2511.2237, 522.43427};
+    constexpr double b[4] = {-111.66044, -45.327975, -1450.7109, -30.665095};
+    constexpr double c[4] = {32.175261, 61.853048, 335.85054, 128.74241};
+    constexpr double d[5] = {110.77393, 323.55494, 455.09212, 1088.4352, 0.36112605};
+    constexpr double e[5] = {1.2854960, 13.482659, 23.416018, 24.480831, 0.32161372e-8};
+    constexpr double f[5] = {0.41006057e-2, 0.18933118e-1, 0.24295413e-4, 0.18369776e-7, 0.69274681e-10};
+    const T root = sqrt(rs), three = rs * root, six = three * three, u = t * t * t * sqrt(sqrt(t));
+    T top(0.0), bottom(0.0);
+    for (int i = 3; i >= 0; --i) top = u * (a[i] + b[i] * root + c[i] * rs + top);
+    for (int i = 4; i >= 0; --i) bottom = u * (d[i] + e[i] * three + f[i] * six + bottom);
+    return (1.0 + top) / (1.0 + bottom);
+}
+
+// The free energy per volume of KDT16, of a positive density n without spin
+// and g2 = |grad n|^2
+template <class T>
+MDAPY_HD T kdt16(const T& n, const T& g2, const T& kt) {
+    using std::cbrt;
+    using std::exp;
+    using std::log;
+    const double kappa = 0.804, mu = 0.2195149727645171, beta = 0.06672455060314922;
+    const double gamma = (1.0 - 0.69314718055994531) / (kPi * kPi);
+    const T third = cbrt(n), rs = 0.62035049089940009 / third;
+    const T t = 2.0 * kt / (9.5707800006273049 * third * third);
+    T ax, bx;
+    exchange_factors(t, ax, bx);
+    const T uniform = gas(rs, t, corrected_ksdt());
+    const T exchange = -0.45816529328314287 / rs * ax, correlation = uniform - exchange;
+    // of the exchange, s^2 Bx / Ax, of either sign
+    const T n2 = n * n;
+    const T s2 = g2 / (4.0 * 9.5707800006273049 * third * third * n2) * bx / ax;
+    const T size = value_of(s2) < 0.0 ? -s2 : s2;
+    // of the correlation, H of PBE at q^2 Bc
+    const T q2 = g2 / (16.0 * 0.98474502184269654 * third * n2) * correlation_factor(rs, t);  // (3 / pi)^(1/3)
+    const T aq = beta / gamma / (exp(-correlation / gamma) - 1.0) * q2;
+    const T h = gamma * log(1.0 + beta / gamma * q2 * (1.0 + aq) / (1.0 + aq + aq * aq));
+    return n * (uniform + exchange * mu * s2 / (1.0 + mu / kappa * size) + h);
+}
+
 }  // namespace xc::thermal
 
 // A free energy (xc::thermal) at each of count points of the spin densities
 // rho (2 per point) at the temperature kt: f per volume, v (2 per point) its
 // derivatives by the two densities and tf = kt df/dkt. Odd in the density:
 // a point of negative total density gives minus the energy of its opposite,
-// one of |n| not above threshold zero.
-void evaluate_thermal(Functional functional, std::size_t count, const double* rho, double kt, double threshold,
-                      double* f, double* v, double* tf);
+// one of |n| not above threshold zero. KDT16 takes the total density, whatever
+// its spins, and sigma (3 per point), the products uu, ud and dd of the
+// gradients of the two halves, and gives vs (3 per point), its derivatives by
+// them; the LDA uses neither.
+void evaluate_thermal(Functional functional, std::size_t count, const double* rho, const double* sigma, double kt,
+                      double threshold, double* f, double* v, double* vs, double* tf);
 
 }  // namespace mdapy::dft

@@ -34,7 +34,7 @@ _FUNCTIONALS = {
 }
 # the free energies of exchange and correlation, which depend on the
 # temperature of the electrons
-THERMAL = ("lda_gdsmfb",)
+THERMAL = ("lda_gdsmfb", "kdt16")
 # the occupation below which the highest bands do not enter a propagation:
 # together less than 1e-8 of an electron
 _LEFT_OUT = 1e-10
@@ -984,7 +984,8 @@ def run(
                 "'fermi-dirac' of the width k_B T"
             )
         refused = {"PAW datasets": any(pp.paw is not None for pp in pseudos),
-                   "dielectric": bool(dielectric), "phonon": phonon is not None}  # fmt: skip
+                   "dielectric": bool(dielectric), "phonon": phonon is not None,
+                   "spin": functional == "kdt16" and spins != 1}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 f"{functional} takes none of "

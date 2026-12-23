@@ -103,8 +103,8 @@ keep the core electrons frozen, which such temperatures begin to excite. Above 1
 raises.
 
 LDA, PBE and the other functionals are those of cold electrons, at any
-`electron_temperature`. `functional="lda_gdsmfb"` is the
-[free energy of exchange and correlation](functionals.md#free-energies-for-hot-electrons) at
+`electron_temperature`. `functional="kdt16"` (GGA) and `"lda_gdsmfb"` (LDA) are
+[free energies of exchange and correlation](functionals.md#free-energies-for-hot-electrons) at
 the temperature of the electrons.
 
 ## Heat capacity, pressure and coupling

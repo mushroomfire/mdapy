@@ -440,13 +440,14 @@ class DFT(Calculator):
         ``"lda_pw"``, ``"lda_pw_mod"``, ``"r2scan"`` (the meta-GGA, on
         norm-conserving pseudopotentials or PAW datasets of another
         functional, not on ultrasoft ones, and collinear spins), ``"hse"``
-        (the hybrid HSE06, at Γ or on a mesh of k-points, the irreducible ones with symmetry; of spinors, every
-        k-point of the mesh) or, for electrons at an
-        ``electron_temperature``, which it needs, ``"lda_gdsmfb"`` (the free
-        energy of the uniform electron gas at that temperature, on
-        norm-conserving or ultrasoft pseudopotentials). Default that of the pseudopotentials as
-        Quantum ESPRESSO takes it: ``"pbe_pw"``, ``"pbesol_pw"`` or
-        ``"lda_pw"``.
+        (the hybrid HSE06, at Γ or on a mesh of k-points, the irreducible
+        ones with symmetry; of spinors, every k-point of the mesh) or, for
+        electrons at an ``electron_temperature``, which they need,
+        ``"lda_gdsmfb"`` (the free energy of the uniform electron gas at that
+        temperature) or ``"kdt16"`` (its GGA, PBE of cold electrons, without
+        spin), both on norm-conserving or ultrasoft pseudopotentials. Default
+        that of the pseudopotentials as Quantum ESPRESSO takes it:
+        ``"pbe_pw"``, ``"pbesol_pw"`` or ``"lda_pw"``.
     tolerance : float64, optional
         The self-consistent field stops when the energy changes by less than
         this between two steps and the Hartree energy of the change of the
@@ -2601,7 +2602,7 @@ class DFT(Calculator):
         functional = self.functional or scf.functional_of(ground["pseudos"])
         settings = {
             "hubbard": bool(ground["hubbard"]),
-            f'functional="{functional}"': functional in ("hse", "r2scan"),
+            f'functional="{functional}"': functional in ("hse", "r2scan", *scf.THERMAL),
             "excitation": self.excitation is not None,
             "total_magnetization": self.total_magnetization is not None,
             "constrain_moments": bool(self.constrain_moments),

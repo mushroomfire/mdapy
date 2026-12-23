@@ -514,6 +514,8 @@ Potentials::Potentials(const Lattice& lattice, const Int3& grid, double cutoff, 
       threshold_(threshold),
       fft_(grid, kernels) {
     if (spins != 1 && spins != 2) throw std::invalid_argument("one or two spins");
+    if (functional == Functional::Kdt16 && spins != 1)
+        throw std::invalid_argument("KDT16 is a functional without spin polarization");
     sphere_ = make_sphere(lattice, basis, Vec3{0.0, 0.0, 0.0}, cutoff, grid, false);
     box_.upload(sphere_.box.data(), sphere_.size());
     std::vector<double> g(3 * sphere_.size());
@@ -997,7 +999,8 @@ PotentialEnergies Potentials::compute_parts(const double* rho, double* hxc, cons
         }
     } else if (xc::thermal_functional(functional_)) {  // of the temperature, with its entropy
         tf_.resize(points);
-        evaluate_thermal(functional_, points, rho_.data(), kt_, threshold_, f_.data(), v_.data(), tf_.data());
+        evaluate_thermal(functional_, points, rho_.data(), sigma_.data(), kt_, threshold_, f_.data(), v_.data(),
+                         vs_.data(), tf_.data());
         dot_kernel<<<blocks(points), kThreads>>>(points, tf_.data(), nullptr, sum.data());
         launched("the entropy of XC");
         out.xc_entropy = dv * total(sum, blocks(points));

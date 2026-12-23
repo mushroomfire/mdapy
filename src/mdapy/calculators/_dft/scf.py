@@ -185,6 +185,12 @@ def phonon_operations(
     )
 
 
+def _pairs(values) -> np.ndarray:
+    """Complex values as pairs (re, im) along the last axis, one row of the
+    grid after another."""
+    return np.ascontiguousarray(values, dtype=complex).view(float)
+
+
 def first_density(atom_f, positions, kinds, pseudos, miller, magmoms=None):
     """rho_atom(G) and the magnetization of the atoms (None without magmoms) on
     the sphere of the density, from the form factors of the free atoms (species,
@@ -439,6 +445,12 @@ def mixed_precision(precision: str) -> bool:
     return not full_double()
 
 
+def _in_plane(magmoms: np.ndarray, density: np.ndarray) -> bool:
+    """Whether the moments (N, 3) and the density (n, mx, my, mz) of spinors
+    have nothing along z."""
+    return not np.any(magmoms[:, 2]) and not np.any(density[3])
+
+
 def run(
     cell,
     positions,
@@ -494,6 +506,7 @@ def run(
     start_tau=None,
     exchange_occupations=None,
     exchange_each_step: bool = False,
+    exchange_single: bool | None = None,
     exchange_mesh=None,
     first_held: int = 0,
     preconditioner: str = "kerker",
@@ -509,6 +522,7 @@ def run(
     constraint=None,
     spin_spiral=None,
     spiral_centred: bool = False,
+    spin_couplings=None,
     total_magnetization: float | None = None,
     charge: float = 0.0,
     excitation=None,
@@ -625,7 +639,15 @@ def run(
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
     phonon_iterations, phonon_residual, phonon_converged and, of PAW,
     phonon_one_center_asymmetry (how far the change of the one-center
-    strengths with the occupations is from symmetric); without spin
+    strengths with the occupations is from symmetric); with keep in phonon
+    also phonon_potential (3 N, spins, grid) complex, the periodic part of the
+    change of the Hartree and exchange-correlation potential of every
+    displacement, hartree / bohr, at q = 0 less the shift of the Fermi level.
+    With that array as screened in phonon no response is solved: the result
+    holds phonon_elements (spins, k-points, 3 N, bands, bands) complex,
+    <psi_k+q,m|dV^p|psi_k,n> of the whole change of the potential, hartree /
+    bohr, the bands n of k before the m of k + q, the first_held lowest of
+    each (all without), norm-conserving on one grid; without spin
     or with collinear spins (magmoms (N,)), and with what dielectric takes,
     ultrasoft pseudopotentials and PAW datasets (without operations) and a
     second grid too. bands_on_host: the bands of every spin
@@ -698,15 +720,18 @@ def run(
     the whole mesh at k - k' + G (with symmetry on the irreducible k-points,
     the bands of the others their images, exchange_mesh, _exchange_mesh; of
     spinors the whole mesh), with spin or without, of spinors too: a field of
-    PBE first, then a field from its
-    bands (exchange_occupations, their occupations, and a state) whose exact
-    exchange is made again from the bands of each step (exchange_each_step;
-    without, that of the bands it starts from all through); should that one
-    not converge, PBE again and fields of a fixed exact exchange, each from the
-    bands of the last, until that of the last bands differs from the one the
-    field held by less than energy_tolerance;
+    PBE first, then a field from its bands (exchange_occupations, their
+    occupations, or "state", those of the last hybrid run in the state, and a
+    state) whose exact exchange is made again from the bands of each step
+    (exchange_each_step; without, that of the bands it starts from all
+    through), the latter at once from the state of such a field whose atoms
+    were at most 0.03 angstrom away, root mean square, in at most three times
+    max_iterations steps; exchange_single: at Gamma, the pairs of bands of all
+    exchanges but the last in single precision, by default with a
+    density_tolerance of _SINGLE_EXCHANGE or more;
     the result then holds exchange_energy (hartree) and hybrid_steps, the
-    energy that of the last bands with their own exact exchange. spin_spiral,
+    exact exchanges made, the energy that of the last bands with their own
+    exact exchange. spin_spiral,
     three fractions of the reciprocal vectors q, a spin spiral of that wave
     vector by the generalized Bloch theorem, of magmoms vectors (those of
     the atoms of the cell given; the cell at R turns them by 2 pi q . R about
@@ -720,7 +745,15 @@ def run(
     there those of magmoms turned back by 2 pi q . x_I, and magnetization (0,
     0, mz), as the transverse parts cancel over the crystal; the density
     cutoff by default the reach of the products of the bands, (sqrt(8
-    cutoff) + |q|)^2 / 2, on one grid; None or zeros for none. charge, in e,
+    cutoff) + |q|)^2 / 2, on one grid; of a flat spiral (no z of magmoms or
+    of start_density) k and -k of the mesh of kgrid are one, whose spinors
+    time reversal and half a turn of the spins about z take into each other;
+    None or zeros for none. spin_couplings,
+    spin_orbit.couplings of each pseudopotential, of magmoms vectors without
+    spin_orbit: the result then holds band_couplings (K, bands, N, 3), of
+    each band the expectation value on each atom of L_a S_z of the
+    spin-orbit coupling, a = x, y, z of the crystal and S along the z of the
+    spins (hartree, of one electron, whatever the occupation). charge, in e,
     positive with electrons removed: the cell holds the valence of its atoms
     less the charge, in a uniform background that makes it neutral; the
     energy is that of the ions, the electrons and the background (the terms
@@ -1096,7 +1129,7 @@ def run(
         np.ascontiguousarray(positions @ cell),
         np.ascontiguousarray(charges, dtype=float),
     )
-    mesh = None
+    mesh, flat = None, False
     if kpoints is not None:
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
@@ -1109,8 +1142,13 @@ def run(
     elif weights is not None:
         raise ValueError("weights come with kpoints")
     elif ops is None:
-        # noncollinear moments are not those of -k: no time reversal
-        kpoints, weights = _dft.monkhorst_pack(list(kgrid), list(offset), spins != 4)
+        # noncollinear moments are not those of -k: no time reversal, but of a
+        # flat spiral, whose bands at -k are those of k with the spins turned
+        # by half a turn about z after it
+        flat = spiral is not None and _in_plane(magmoms, density)
+        kpoints, weights = _dft.monkhorst_pack(
+            list(kgrid), list(offset), spins != 4 or flat
+        )
     else:
         full, _ = _dft.monkhorst_pack(list(kgrid), list(offset), False)
         # magnetized spinors: k as tau R^T k, without time reversal
@@ -1218,7 +1256,9 @@ def run(
                 max(density_cutoff, 4.0 * cutoff), grid, positions, kinds, wave,
                 *phonon["operations"], cell,
             ),
-            int(phonon.get("together", -1)),
+            int(phonon.get("together", -1)), bool(phonon.get("keep", False)),
+            None if phonon.get("screened") is None
+            else _pairs(phonon["screened"]).reshape(3 * len(kinds) * spins, -1),
         )  # fmt: skip
     spin_orbit_arrays = None
     if spin_orbit:  # D on spinors of each species, with F of a fully relativistic one
@@ -1265,9 +1305,12 @@ def run(
         start_tau=None if start_tau is None else np.ascontiguousarray(start_tau, dtype=float),
         kinetic=bool(kinetic),
         exchange_occupations=None
-        if exchange_occupations is None
+        if exchange_occupations is None or isinstance(exchange_occupations, str)
         else np.ascontiguousarray(exchange_occupations, dtype=float),
         exchange_each_step=bool(exchange_each_step),
+        exchange_single=density_tolerance >= _SINGLE_EXCHANGE
+        if exchange_single is None
+        else bool(exchange_single),
         exchange_mesh=exchange_mesh,
         dielectric=bool(dielectric),
         dielectric_tolerance=float(dielectric_tolerance),
@@ -1277,6 +1320,10 @@ def run(
         bands_on_host=bool(bands_on_host),
         spiral=None if spiral is None else [float(x) for x in spiral],
         spiral_centred=bool(spiral_centred) and spiral is not None,
+        spiral_flat=flat,
+        spin_couplings=None
+        if spin_couplings is None
+        else [np.ascontiguousarray(x, dtype=float) for x in spin_couplings],
         total_magnetization=total_magnetization,
         followed=followed,
         follow=bool(follow),
@@ -1298,6 +1345,18 @@ def run(
         result["born_charges"] = np.asarray(result.pop("force_derivatives")) + valence[
             :, None, None
         ] * np.eye(3)
+    if "phonon_potential" in result:
+        kept = np.asarray(result["phonon_potential"])
+        result["phonon_potential"] = (kept[..., 0] + 1j * kept[..., 1]).reshape(
+            3 * len(kinds), spins, *grid
+        )
+    if "phonon_elements" in result:
+        flat = np.asarray(result["phonon_elements"]).view(complex)
+        solved = int(first_held) or bands
+        half = len(kpoints) // (2 if np.any(phonon["q"]) else 1)
+        result["phonon_elements"] = flat.reshape(
+            spins, half, 3 * len(kinds), solved, solved
+        )
     if "dynamical" in result:  # of the electrons: the ions' Ewald term with it
         electrons_part = np.asarray(result.pop("dynamical"))
         result["dynamical_electrons"] = (
@@ -1379,8 +1438,10 @@ def run(
     return result
 
 
-# the fields of a hybrid at most, after that of PBE
-_HYBRID_STEPS = 100
+# the density_tolerance (hartree) from which the pairs of bands of the exact
+# exchange are made in single precision: below, their rounding costs exchanges
+# where the field is hard to converge (O2- in vacuum)
+_SINGLE_EXCHANGE = 1e-9
 
 
 def propagation(
@@ -1487,9 +1548,8 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
 
 def _hybrid(arguments: dict) -> dict:
     """The loop of HSE06 (see run): PBE, then a field of the exact exchange
-    made again at every step from its bands; should it not converge, PBE again
-    and fields of the exact exchange of the bands before, each kept fixed, as
-    Quantum ESPRESSO's outer loop."""
+    made again from its bands, or, from the state of such a field, at once
+    that field, without PBE."""
     tolerance = arguments["energy_tolerance"]
     if (
         arguments["kpoints"] is None
@@ -1519,36 +1579,33 @@ def _hybrid(arguments: dict) -> dict:
     if arguments["state"] is None:
         arguments["state"] = loader.module().State()
 
-    def finish(r, step):  # the energy of the last bands with their own exact exchange
+    def finish(r):  # the energy of the last bands with their own exact exchange
         change = r["exchange_energy"] - r["exchange_ace"]
         r["energy"] = r["energy"] + change
-        r["hybrid_steps"] = step
+        r["hybrid_steps"] = r["exchange_builds"]
         r["restarted"] = restarted
-        return change
-
-    r = run(**dict(arguments, functional="pbe_pw"))
-    restarted = r["restarted"]  # the fields after it all start from the one before
-    if not r["converged"]:
+        r["converged"] = bool(r["converged"]) and abs(change) < tolerance
         return r
-    # every step: some five times fewer steps than fields of a fixed exchange
+
     each = dict(
         arguments,
         exchange_each_step=True,
         max_iterations=3 * arguments["max_iterations"],
     )
-    r = run(**dict(each, exchange_occupations=np.asarray(r["occupations"])))
-    if r["converged"] and abs(finish(r, 1)) < tolerance:
-        return r
+    if arguments["state"].hybrid:  # from the last hybrid field, without PBE
+        restarted = True
+        try:
+            r = run(**dict(each, exchange_occupations="state"))
+        except loader.module().NoHybridStart:
+            pass  # other bands or k-points, or atoms far from where they were
+        else:
+            if finish(r)["converged"]:
+                return r
     r = run(**dict(arguments, functional="pbe_pw"))
-    for step in range(1, _HYBRID_STEPS + 1):
-        r = run(**dict(arguments, exchange_occupations=np.asarray(r["occupations"])))
-        change = finish(r, step + 1)
-        if not r["converged"]:
-            return r
-        if abs(change) < tolerance:
-            return r
-    r["converged"] = False
-    return r
+    restarted = r["restarted"]  # the fields after it all start from the one before
+    if not r["converged"]:
+        return r
+    return finish(run(**dict(each, exchange_occupations=np.asarray(r["occupations"]))))
 
 
 def _parallel_axis(spins, magmoms):

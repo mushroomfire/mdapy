@@ -2,6 +2,117 @@
 
 ## Unreleased
 
+- Fixed: `MolecularDynamics.load` refused the restart files of runs with a `DFT`, or with a
+  calculator of your own without a `__repr__`. Files already written load too.
+- New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
+  crystal that the usual tests miss, found by its Voronoi neighborhoods.
+- New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)
+  of two atoms with their distance, G<sub>l</sub>(r), for the degrees and neighbors of
+  `SteinhardtParameters` (`BondOrientationalCorrelationResult`): how far crystalline order
+  reaches. A million atoms take seconds. Checked against the angles between the bonds, by the
+  addition theorem of the harmonics, and freud.
+- New: `AtomicVibrations`, the [vibration of each atom](../analysis/atomic-vibrations.md) about
+  its mean position over a run (`AtomicVibrationsResult`): Debye–Waller factors, and which
+  atoms of a glass are held loosely. Checked against the phonons in the classical limit, by the modes of
+  the Hessian and by molecular dynamics.
+- New: `VoronoiConnections`, the [connections between the clusters](../analysis/voronoi-connections.md)
+  around atoms of a Voronoi index, such as the icosahedra of a metallic glass: by a vertex, an
+  edge or a face that they share, or interpenetrating, and the networks they make
+  (`VoronoiConnectionsResult`). Checked against the Laves phase C15, lattices and a count over
+  all pairs.
+- New: `mdapy.simulation.controls.SwapAtoms`, the same swaps
+  [during molecular dynamics](../simulation/swap-monte-carlo.md#swaps-in-molecular-dynamics),
+  every so many steps, at the temperature of the thermostat or one of their own. The two
+  atoms take their velocities along, so that the kinetic energy and the momentum stay.
+  In MDAPY's dynamics, on the processor and on the GPU.
+- New: `mdapy.simulation.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
+  of atoms of different elements, which brings the order of an alloy to equilibrium at a
+  temperature and at constant composition, with an EAM potential on the processor
+  or on the GPU. Swaps far enough apart are decided at once, with the same result on any number
+  of threads. It gives a `SwapMonteCarloResult`. Checked against the exact probabilities of small systems, the energy
+  of the square Ising lattice and `fix atom/swap` of LAMMPS.
+- New: `SelfVanHove`, the [self part of the Van Hove function](../analysis/van-hove.md): the
+  distribution of the distances that atoms go in given times, the mean squared displacement and
+  the non-Gaussian parameter, of all the atoms and of each element (`SelfVanHoveResult`), drawn
+  by `plot.van_hove`.
+- Twin boundaries of hexagonal crystals such as magnesium, titanium and zirconium, and their
+  energies: `build_bicrystal` and `grain_boundary_energy` take a `TwinBoundary`, given by its
+  plane (hkil), at any c/a. Checked against the published twin energies of zirconium and
+  LAMMPS. See [Grain boundaries](../structures/build/grain-boundaries.md).
+- `grain_boundary_energy` does not take a structure in which the two boundaries of the box
+  met, as mobile ones do in thin grains: its energy is not that of a boundary.
+- `build_polycrystal` no longer copies the energies and virials per atom of the unit, as
+  `minimize` leaves them, to the atoms of the grains.
+- New: `SpinStructureFactor`, the [dynamic structure factor of the magnetic moments](../analysis/spin-structure-factor.md)
+  of a trajectory, along and across an axis, which shows the spin waves of a ferromagnet or an
+  antiferromagnet at a temperature. The result is a `SpinStructureFactorResult`, which
+  `plot.dynamic_structure_factor` draws too.
+- New: time correlations of trajectories. `VelocityAutocorrelation` gives the
+  [velocity autocorrelation](../analysis/velocity-autocorrelation.md), the vibrational density
+  of states and the diffusion coefficient, of all the atoms and of each element;
+  `DynamicStructureFactor` the [dynamic structure factor](../analysis/dynamic-structure-factor.md)
+  S(q, ν) with its parts by pairs of elements, the spectra of the longitudinal and transverse
+  currents and the incoherent part, at the wave vectors that `WaveVectors` takes from the box:
+  on the path of a band structure, in shells, or given. They read the frames once, also as a
+  run makes them, broaden by one resolution, average several runs and give standard errors.
+  The results are a `VelocityAutocorrelationResult` and a `DynamicStructureFactorResult`;
+  `plot.velocity_autocorrelation`, `plot.vibrational_dos` and `plot.dynamic_structure_factor`
+  draw them.
+- New: the [Peierls–Nabarro model](../properties/peierls-nabarro.md) of dislocation cores.
+  `peierls_nabarro` gives the disregistry of a dislocation, its width or the distance between
+  its partials, and the order of magnitude of its Peierls energy and stress, from the energy
+  of slip and the elastic constants, as a `PeierlsNabarroResult`. `gamma_surface` gives the
+  energy of every slip in a plane, as a `GammaSurfaceResult` whose `at` gives it between the
+  points too. A new [example](../examples/peierls-stress.md) moves the screw dislocation of
+  iron with a stress, atom by atom.
+- New: [dislocation cores](../analysis/dislocation-cores.md). `DifferentialDisplacement`
+  gives the differential displacements between the columns of atoms along a line, as Vitek
+  maps them; `NyeTensor` the Nye tensor of each atom, in any crystal, and
+  `NyeTensorResult.burgers` the Burgers vector through a circle; `disregistry` the
+  disregistry across the glide plane and the width of the core or the distance between its
+  partials. The results are a `DifferentialDisplacementResult`, a `NyeTensorResult` and a
+  `DisregistryResult`; `plot.differential_displacement` and `plot.disregistry` draw them.
+  `dislocation_cylinder` and `dislocation_quadrupole` take `displaced=False`, which gives
+  the perfect crystal of the same atoms.
+- HSE06 makes the exact exchange fewer times and faster, with the same results to the
+  tolerance of the field: the density now converges in the field of one exchange before the
+  next is made from its bands, in the place of a new one at each step; at Γ with
+  norm-conserving pseudopotentials each pair of bands is made once instead of twice, and in
+  single precision for all exchanges but the last of the field and that of the energy and
+  the stress (in double precision throughout with a `tolerance` below 3e-8 eV). A field
+  that does not converge raises `CalculationFailed` with its last energies, in the place
+  of a second scheme that could end above the ground state, and `last["hybrid_steps"]` now
+  counts the exact exchanges made, no longer the fields of the outer loop. With
+  `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
+  goes on from the bands and the exchange of the last, without a field of PBE.
+- [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
+  [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
+  tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and
+  `build_bicrystal` builds two grains with it in a periodic box. `grain_boundary_energy` in
+  `mdapy.properties.defects` finds the structure of lowest energy with any calculator, over the
+  translations of the grains and the atoms at the boundary, and gives a
+  `GrainBoundaryResult`. Checked against LAMMPS and published energies of copper.
+- `minimize(cell="c")` relaxes the third box vector alone, in length and direction, as an
+  interface between two crystals needs. See
+  [Energy minimization](../simulation/minimize.md). The minimizations and bands with
+  `cell="full"` change in the last bit, from the order of a sum.
+- `ElectronicStructure.hyperfine()`: the hyperfine tensors of the nuclei of a defect or a
+  radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
+  PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization
+  of the core, the dipolar part, the principal values and axes, for the usual isotopes or
+  those given. Checked against all-electron calculations of radicals, GPAW and the
+  published tensors of the nitrogen-vacancy centre of diamond. See
+  [Hyperfine tensors](../dft/hyperfine.md).
+- New: [luminescence and absorption bands of point defects](../properties/luminescence.md)
+  with their phonons. `huang_rhys` gives the Huang–Rhys factor of each phonon from the
+  structures or the forces of the two states and the force constants of the ground state,
+  of any program or potential, and the bands at any temperature by the generating
+  function; `configuration_coordinate` the diagram of two states along one coordinate, its
+  factors and its bands from the overlaps of two oscillators; `configuration_displacement`
+  the displacement between the structures. `plot.huang_rhys_factors`, `plot.lineshape` and
+  `plot.configuration_coordinate` draw them. The results are a `HuangRhysResult`, a
+  `ConfigurationCoordinateResult`, a `DisplacementResult`, and for each band a
+  `LineshapeResult`.
 - [Electronic stopping from TDDFT](../dft/electronic-stopping.md) (experimental):
   `electronic_stopping` in `mdapy.properties.electronic` takes an atom through a crystal
   at constant velocity while the electrons follow in real time by time-dependent density
@@ -20,12 +131,28 @@
   such a `DFT` now holds −TS as `CalculatorResult.entropy_term`, which goes into the `info`
   of a label, sums in an `Overlay`, and gives `thermo` the column `internal_energy`. Results
   without it are as before.
-- Fixed: `MolecularDynamics.load` refused the restart files of runs with a `DFT`, or with a
-  calculator of your own without a `__repr__`, in another process. Files already written load too.
 - `DFT` tells how deep the cores of its pseudopotentials overlap in compressed matter,
   `last["core_overlap"]`, and warns once where they do too much.
+- New: the [Dzyaloshinskii–Moriya interaction](../dft/dmi.md) of ferromagnets without
+  inversion symmetry. `spiralization` in `mdapy.properties.magnetism` takes the spin-orbit
+  coupling in first order on flat spin spirals of small wave vector and gives the tensor per
+  cell and per volume, the error of its fit and the exchange stiffness (`Spiralization`);
+  `spiral_energies(..., spin_orbit=True)` gives the first order of any spiral and the part of
+  each atom. Fully relativistic norm-conserving pseudopotentials.
+- Flat spin spirals of the DFT, and with them `exchange` and `spiral_energies`, take
+  **k** and −**k** as one, half of the k-points they took.
 - `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo
   (`SLA PW NOGX NOGC`) without `functional="lda_pw"`.
+- [Electron-phonon coupling](../dft/electron-phonon.md) from first principles:
+  `ElectronicStructure.electron_phonon` finds the matrix elements between the electrons
+  of a metal and its phonons from the potentials that its phonons by perturbation theory
+  already make. The new `ElectronPhononCoupling` gives the coupling G of the
+  two-temperature model with the temperature of the electrons, whose `table` goes into
+  `TwoTemperature`, λ of each phonon and in sum, λ⟨ω²⟩ and the Eliashberg spectral
+  function. Norm-conserving pseudopotentials, LDA or GGA, without spin. Checked against
+  the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
+  It and `ElectronicStructure.phonons` warn for a metal whose k-points are not a multiple
+  of the supercell of the phonons, which can turn frequencies imaginary.
 
 ## 2.4.0a2
 

@@ -73,6 +73,35 @@ need the pressure within some 0.1 GPa, which takes a higher cutoff, or the Pulay
 stress below. A metal needs a denser mesh than silicon, the denser the smaller its
 smearing `sigma`.
 
+## Forces and the grid of the density
+
+The energy depends a little on where the atoms sit between the points of the grid of the
+density, and the forces hold that error too. It is largest for light atoms with hard
+pseudopotentials at a low `encut`, and for charged molecules and ions, whose outer
+electrons spread into the vacuum. The mean force on the atoms, zero in an exact field,
+shows it: MDAPY takes it off the forces and keeps it in `last["net_force"]` (eV/Å). The
+error left in single forces can be somewhat larger than it, so a net force that is not
+small against the forces wanted calls for a higher `encut` or a denser grid, `ecutrho`
+above its default of four times `encut`:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+
+# molecule: a System of O2 in a periodic cell
+for factor in (4, 8):
+    dft = DFT(680.0, ecutrho=factor * 680.0, kpoints=(1, 1, 1), charge=-1.0,
+              total_magnetization=3.0, magmoms=[1.5, 1.5], smearing="gaussian")  # fmt: skip
+    dft.compute(molecule)
+    print(factor, dft.last["net_force"])
+```
+
+For O₂⁻ in a cell of 5.8 × 4.8 × 5.0 Å the net force along the molecule falls from 24
+meV/Å with four times `encut` (680 eV) to 0.4 meV/Å with eight times. Forces against the
+slope of the energy were off by up to 40 meV/Å on the first grid, with PBE and HSE06
+alike, and by less than 0.5 meV/Å on the second or with an `encut` of 1225 eV, a usual
+one for oxygen.
+
 ## The Pulay stress
 
 A strained cell keeps the plane waves of its sphere in the derivative that gives the

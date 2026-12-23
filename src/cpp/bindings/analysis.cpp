@@ -27,6 +27,7 @@
 #include "analysis/geometry.h"
 #include "analysis/isosurface.h"
 #include "analysis/nufft.h"
+#include "analysis/nye_tensor.h"
 #include "analysis/phonon_scattering.h"
 #include "analysis/rings.h"
 #include "analysis/quests.h"
@@ -37,6 +38,7 @@
 #include "analysis/strain.h"
 #include "analysis/surface_mesh.h"
 #include "analysis/voronoi.h"
+#include "analysis/wave_modes.h"
 #include "bindings/control.h"
 #include "bindings/frames.h"
 #include "bindings/list_view.h"
@@ -588,6 +590,35 @@ nb::tuple elastic_strain(Positions3 positions, Matrix3 matrix, Matrix3 inverse, 
     return nb::make_tuple(as_array(std::move(found.structure)), as_array(std::move(found.strain)));
 }
 
+// The pairs are those of the atoms within a cutoff; the ideal vectors of the
+// sites of the perfect crystal come one site after the other.
+nb::tuple nye_tensor(Positions3 positions, Matrix3 matrix, Offsets offsets, Neighbors neighbors,
+                     Shifts3 shifts, Offsets ideal_offsets, Positions3 ideal, double cosine,
+                     nb::handle progress, const CancelToken* cancel) {
+    analysis::NyeInput input;
+    input.n = static_cast<std::int64_t>(positions.shape(0));
+    input.sites = static_cast<std::int64_t>(ideal_offsets.shape(0)) - 1;
+    if (offsets.shape(0) != positions.shape(0) + 1 || shifts.shape(0) != neighbors.shape(0) ||
+        offsets.data()[input.n] != static_cast<std::int64_t>(neighbors.shape(0)) ||
+        input.sites < 1 ||
+        ideal_offsets.data()[input.sites] != static_cast<std::int64_t>(ideal.shape(0))) {
+        throw std::invalid_argument("the pairs do not fit the atoms");
+    }
+    input.positions = positions.data();
+    input.matrix = matrix.data();
+    input.offsets = offsets.data();
+    input.neighbors = neighbors.data();
+    input.shifts = shifts.data();
+    input.ideal_offsets = ideal_offsets.data();
+    input.ideal = ideal.data();
+    input.cosine = cosine;
+    analysis::NyeOutput found;
+    run_released([&](const Control& control) { found = analysis::nye_tensor(input, control); },
+                 progress, cancel);
+    return nb::make_tuple(as_array(std::move(found.correspondence)),
+                          as_array(std::move(found.gradient)), as_array(std::move(found.matched)));
+}
+
 using Doubles = nb::ndarray<const double, nb::c_contig, nb::device::cpu>;
 
 // The complex numbers of an array of float64 pairs, real and imaginary.
@@ -687,6 +718,36 @@ nb::object steinhardt_nearest(Positions3 positions, Matrix3 matrix, Origin3 orig
         },
         progress, cancel);
     return result;
+}
+
+// The sums of products (degrees x bins), the pairs of each bin and the
+// squares of each degree, of the pairs steinhardt takes.
+nb::tuple bond_correlation(lists::Positions positions, lists::Matrix matrix,
+                           lists::Offsets offsets, lists::Neighbors neighbors,
+                           lists::Shifts shifts, lists::Distances distances, std::int64_t sorted,
+                           std::int64_t count, double cutoff, std::optional<Values> weights,
+                           const std::vector<int>& degrees, Origin3 origin, Periodic pbc,
+                           double r_max, int bins, nb::handle progress,
+                           const CancelToken* cancel) {
+    const neighbor::ListView list = lists::view(positions, matrix, offsets, neighbors, shifts,
+                                                distances, sorted, count, cutoff);
+    if (weights && weights->shape(0) != neighbors.shape(0)) {
+        throw std::invalid_argument("the weights do not fit the pairs");
+    }
+    const double* weight = weights ? weights->data() : nullptr;
+    const auto n = static_cast<std::int64_t>(positions.shape(0));
+    std::vector<double> sums(degrees.size() * static_cast<std::size_t>(bins));
+    std::vector<double> squares(degrees.size());
+    std::vector<std::int64_t> counts(static_cast<std::size_t>(bins));
+    run_released(
+        [&](const Control& control) {
+            analysis::bond_correlation(list, n, weight, degrees, positions.data(), matrix.data(),
+                                       origin.data(), pbc.data(), r_max, bins, sums.data(),
+                                       counts.data(), squares.data(), control);
+        },
+        progress, cancel);
+    return nb::make_tuple(as_array(std::move(sums)), as_array(std::move(counts)),
+                          as_array(std::move(squares)));
 }
 
 nb::object pair_histogram(Positions3 positions, Matrix3 matrix, Origin3 origin, Periodic pbc,
@@ -909,6 +970,50 @@ nb::object es_spread(Positions3 fractional, Values strength, Int3 shift, Int3 gr
         [&](const Control& control) {
             analysis::spread_es(fractional.data(), n, strength.data(), shift.data(), g, width,
                                 beta, values, control);
+        },
+        progress, cancel);
+    return result;
+}
+
+using Frames3 = nb::ndarray<const double, nb::shape<-1, -1, 3>, nb::c_contig, nb::device::cpu>;
+using FrameValues = nb::ndarray<const double, nb::ndim<3>, nb::c_contig, nb::device::cpu>;
+using Indices3 = nb::ndarray<const std::int32_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
+
+// The modes of frames, (frames, waves, types, strengths, 2) doubles.
+nb::object wave_modes(Frames3 fractional, Types type, int types, Indices3 hkl,
+                      std::optional<FrameValues> strengths, bool density, nb::handle progress,
+                      const CancelToken* cancel) {
+    const auto frames = static_cast<std::int64_t>(fractional.shape(0));
+    const auto n = static_cast<std::int64_t>(fractional.shape(1));
+    const auto count = static_cast<std::int64_t>(hkl.shape(0));
+    if (type.shape(0) != fractional.shape(1) || types < 1 ||
+        (strengths && (strengths->shape(0) != fractional.shape(0) ||
+                       strengths->shape(1) != fractional.shape(1)))) {
+        throw std::invalid_argument("invalid arguments to the wave modes");
+    }
+    for (std::int64_t i = 0; i < n; ++i) {
+        if (type.data()[i] < 0 || type.data()[i] >= types) {
+            throw std::invalid_argument("a type is outside the range");
+        }
+    }
+    for (std::int64_t i = 0; i < 3 * count; ++i) {
+        // indices whose tables of phases fit in memory
+        if (std::abs(static_cast<std::int64_t>(hkl.data()[i])) > 100000) {
+            throw std::invalid_argument("an index of a wave vector is too large");
+        }
+    }
+    const int given = strengths ? static_cast<int>(strengths->shape(2)) : 0;
+    const std::size_t shape[5] = {fractional.shape(0), hkl.shape(0),
+                                  static_cast<std::size_t>(types),
+                                  static_cast<std::size_t>(given + (density ? 1 : 0)), 2};
+    auto* values = new double[shape[0] * shape[1] * shape[2] * shape[3] * shape[4]];
+    nb::capsule owner(values, [](void* p) noexcept { delete[] static_cast<double*>(p); });
+    nb::object result = nb::ndarray<nb::numpy, double>(values, 5, shape, owner).cast();
+    run_released(
+        [&](const Control& control) {
+            analysis::wave_modes(fractional.data(), frames, n, type.data(), types, hkl.data(),
+                                 count, strengths ? strengths->data() : nullptr, given, density,
+                                 values, control);
         },
         progress, cancel);
     return result;
@@ -1209,6 +1314,11 @@ void bind_analysis(nb::module_& m) {
           nb::arg("shifts"), nb::arg("distances"), nb::arg("sorted"), nb::arg("count"),
           nb::arg("cutoff"), nb::arg("weights").none(), nb::arg("degrees"), nb::arg("average"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("bond_correlation", &bond_correlation, nb::arg("positions"), nb::arg("matrix"),
+          nb::arg("offsets"), nb::arg("neighbors"), nb::arg("shifts"), nb::arg("distances"),
+          nb::arg("sorted"), nb::arg("count"), nb::arg("cutoff"), nb::arg("weights").none(),
+          nb::arg("degrees"), nb::arg("origin"), nb::arg("pbc"), nb::arg("r_max"),
+          nb::arg("bins"), nb::arg("progress") = nb::none(), nb::arg("cancel") = nb::none());
     m.def("solid_bonds", &solid_bonds,
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("distances"), nb::arg("sorted"), nb::arg("count"),
@@ -1264,6 +1374,10 @@ void bind_analysis(nb::module_& m) {
     m.def("elastic_strain", &elastic_strain, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("inverse"), nb::arg("origin"), nb::arg("pbc"), nb::arg("crystal"), nb::arg("a"),
           nb::arg("axial"), nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
+    m.def("nye_tensor", &nye_tensor, nb::arg("positions"), nb::arg("matrix"),
+          nb::arg("offsets"), nb::arg("neighbors"), nb::arg("shifts"), nb::arg("ideal_offsets"),
+          nb::arg("ideal"), nb::arg("cosine"), nb::arg("progress") = nb::none(),
+          nb::arg("cancel").none() = nullptr);
     m.def("delaunay_tetrahedra", &delaunay_tetrahedra, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("origin"), nb::arg("pbc"), nb::arg("window") = 1e-10);
     m.def("surface_mesh", &surface_mesh, nb::arg("positions"), nb::arg("jittered"),
@@ -1291,6 +1405,9 @@ void bind_analysis(nb::module_& m) {
     m.def("wave_densities_at", &wave_densities_at, nb::arg("positions"), nb::arg("matrix"),
           nb::arg("type"), nb::arg("types"), nb::arg("hkl"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr);
+    m.def("wave_modes", &wave_modes, nb::arg("fractional"), nb::arg("type"), nb::arg("types"),
+          nb::arg("hkl"), nb::arg("strengths").none() = nb::none(), nb::arg("density") = true,
+          nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
     m.def("es_spread", &es_spread, nb::arg("fractional"), nb::arg("strength"), nb::arg("shift"),
           nb::arg("grid"), nb::arg("width"), nb::arg("beta"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr);

@@ -98,7 +98,8 @@ times as large, gives values lower by 0.04 eV for the line and 0.09 eV for the e
 
 The zero-phonon line here is the difference of the two minima of the energy. The
 measured line holds the difference of the zero-point energies of the two states as well,
-which is not computed.
+which is not computed. The bands around the line, with the phonons, are on the page
+[Luminescence of defects](../properties/luminescence.md).
 
 ## The two partners of a degenerate level
 
@@ -158,11 +159,12 @@ into, and the state is no longer the one named. A larger cell, or HSE06, which h
 levels in a wider gap, can bring it back.
 
 With HSE06 a field may not converge at all, whatever `tolerance` is, where the hole and the
-electron share the same few atoms and their levels come close: the exact exchange, made again
-from the bands of each step, then mixes the two more at every step. The lowest excitation of
-formaldehyde does so, and the computation ends in `CalculationFailed`; PBE converges there.
-For the negative nitrogen-vacancy centre in 63 atoms of diamond HSE06 converges with half an
-electron in each of the two e orbitals, and not with a whole one in one of them.
+electron share the same few atoms and their levels come close: each exact exchange made from
+the bands of the last changes them by as much again, and the field swings between two states
+for ever. The computation then ends in `CalculationFailed`. Two cases are known: the lowest
+excitation of formaldehyde, where PBE converges, and the negative nitrogen-vacancy centre in
+63 atoms of diamond with a whole electron in one of the two e orbitals; with half an electron
+in each it converges.
 
 `last["ground_energy"]` and `last["excitation_energy"]` (eV) are there whenever the ground
 state was computed too, at the same positions.

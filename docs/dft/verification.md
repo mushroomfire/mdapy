@@ -26,7 +26,9 @@ functional, where what remains is the error of the pseudopotentials.
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
+| hyperfine tensors of radicals and of NV⁻ | closed forms and all-electron radial atoms, in the tests; all-electron calculations in Gaussian functions; GPAW, `gipaw.x`; published and measured values | dipolar part 1 to 3 %; contact 1 MHz (¹H), 3 MHz (¹⁴N), 2 % (¹³C); NV⁻ 1 % (¹³C) and 3 % (¹⁴N) of published PBE values | [Hyperfine tensors](#hyperfine-tensors) |
 | the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
+| the luminescence and absorption of a defect with its phonons | closed forms, sums over levels, exact arithmetic; nonrad, PyPhotonics; the energies along the path against the force constants, with the DFT | bands 1e-6 of their peak, overlaps 2e-13; the quantum along the path within 0.1 % | [Luminescence of defects](#luminescence-of-defects) |
 
 ## Its own derivatives
 
@@ -1517,6 +1519,7 @@ check, each time they run:
 | flat, **q** = **b**₃/2, one atom | the collinear antiferromagnet of the cell twice as long | energy 6e-14 hartree, dE/dε 5e-9 |
 | flat, **q** = 0.137 **b**₃, two atoms, PBE | central differences of its own energy | forces 7e-8 hartree/bohr, dE/dε 1.1e-7 |
 | the same | the spiral of −**q** with its moments mirrored | energy 2e-13 hartree, forces 1e-14 hartree/bohr, dE/dε 1e-13 |
+| flat, **k** and −**k** as one | the whole mesh of k-points | energy 1e-13 hartree, forces 7e-13 hartree/bohr, dE/dε 2e-12; `exchange` 5e-10 meV |
 
 The energy of a spiral and of its supercell agree to the last digits once the supercell
 takes the density cutoff of the spiral, about (√(8 E<sub>cut</sub>) + |**q**|)²/2,
@@ -1942,6 +1945,79 @@ stiffness two to a job on six GH200, each job with its own ferromagnet, whose en
 agree to 1e-5 meV. The smearings and the LDA of the
 last table were run apart, with the same settings but for the one named.
 
+## Dzyaloshinskii–Moriya interaction
+
+The [Dzyaloshinskii–Moriya interaction](dmi.md) is the first order of the spin-orbit
+coupling on flat spin spirals. The checks run on a small crystal of iron and platinum, 3.1 × 3.1 × 4.2 Å with
+the platinum off the centre, in the tests: LDA, 20 hartree, 2.7 to 3.1 μ<sub>B</sub> per iron in every
+field. It is a test crystal, not a material; platinum makes the coupling strong.
+
+### The supercell with the whole coupling
+
+A spiral of **q** = 1/3 fits a cell three times as long. There ordinary spinors carry the moments,
+turning about x, y or z, and the whole λ **L** · **S** enters the self-consistent field; the
+generalized Bloch theorem and the first order are not used. The interaction is the part of the energy that is odd in the
+sense of the moments. The table holds that part, also odd in λ, over λ times the first order
+**n** · **A** of the spiral, which is 0.0155, 0.2560 and −0.0858 meV per cell. No symmetry is left in the crystal:
+
+| λ | About x, y, z at the density of the spiral | Self-consistent |
+|---:|---|---|
+| 0.02 | 0.9999, 0.9999, 0.9999 | 0.9999, 0.9999, 1.0000 |
+| 0.05 | 0.9998, 0.9996, 0.9996 | 0.9997, 0.9996, 0.9999 |
+| 0.25 | 0.995, 0.991, 0.991 | 0.992, 0.990, 0.996 |
+| 1 | 0.93, 0.86, 0.85 | 0.90, 0.85, 0.93 |
+
+Value and sign agree for all three axes, and at the density of the spiral what is left falls as λ².
+**At the full coupling, λ = 1, the first order is 7 to 18 % larger than the supercell.**
+That is the limit of a first-order method in a crystal with platinum; it was not measured for
+other crystals. The self-consistent fields are read at their eighth step. With λ the spiral is no
+stationary state, and after about ten steps some of them drift from it, by up to 1.6 %.
+
+The part odd in λ alone would not do: it holds a term λ³ of −0.12 eV per cell, the same for the
+three axes, from the coupling of platinum without regard to the moments.
+
+### Symmetry and the k-points
+
+| Check | Result |
+|---|---|
+| **A**(−**q**) = −**A**(**q**), at ±1/3 along x with the symmetry 4mm | ±0.337726 meV about y, equal to 1e-4 of it; none about x and z |
+| the mirror image of the crystal; the crystal with inversion | −**A**; zero, to 1e-4 of **A** |
+| no moments, six k-points along **q** | 1e-11 and 1e-10 hartree at q = 1/3 and 1/6, 1e-5 at q = 0.1, no k-point: an artefact of the mesh |
+| the pass at a fixed density against the field, on the same k-points | 1e-4 of **A** |
+| k and −k as one: energy, forces, density; `exchange` | 1e-13 hartree, 1e-12, 4e-11; 5e-10 meV |
+
+### FeGe: published values
+
+D of FeGe in meV Å per cell of four formula units, as
+[Grytsiuk et al. (2019)](../reference/references.md#grytsiuk2019) compute and collect them:
+
+| Method | LDA | GGA |
+|---|---|---|
+| spin spirals, first order, as here | −4.5, −4.7 | −5.9, −5.5, −6.5 |
+| Green functions, small rotations | −4.5, −9 | |
+| Berry phase | −5.3 | −6.5 |
+| spin currents; spin susceptibility | | −7; −1 (another work with the susceptibility gives −10.1) |
+
+Methods and works thus spread by a factor of ten, and spirals alone by a fifth within one functional.
+
+**Compare the sizes, not the signs.** Their crystal has iron at (u, u, u),
+(½ − u, −u, ½ + u) and so on with u = 0.134 and germanium with 0.842; the mirror image has the
+opposite sign. Their equations leave the sign open: the energy of a helix that turns
+counterclockwise along **q** is −D q in their Eqs. 11 and 12, but D q in the text on their
+Fig. 2 and in the wave vector of least energy, −D/2A. Here it is +D q: a negative D favours the helix
+**e** = (cos qz, sin qz, 0) with q > 0, a right-handed screw.
+
+[Borisov et al. (2021)](../reference/references.md#borisov2021) find 0.18 mJ/m² where
+−5.9 meV Å per cell is 0.93 mJ/m², **a factor of five that is not explained here**. The
+definitions do not make it. Their Hamiltonian lacks the factor ½ of Grytsiuk et al., their
+sum over the pairs, Σ **D**<sub>ij</sub> ⊗ **R**<sub>ij</sub>, has twice the prefactor, and the two cancel. Both are per
+cell of four iron atoms, over a volume that differs by 2 %.
+Per formula unit −5.9 meV Å would be 0.23 mJ/m², but the exchange stiffness of the two
+works, 10 and 7.9 pJ/m, leaves no room for a factor of four in the volume.
+
+Experiment gives the pitch of the helix, 700 Å, half of what the spirals of
+Grytsiuk et al. give (1390 to 1560 Å); agreement with it is no check of a calculation.
+
 ## Charged cells
 
 [A cell with a charge](charged-cells.md) is checked in four ways, in the tests.
@@ -2114,6 +2190,102 @@ natural orbitals whose eigenvalues have a product below 1e-5 are left out. Bikta
 the spurious part, with PAW and 512 sites ([2020](../reference/references.md#biktagirov2020)); measured are 2872
 ([Felton et al. 2009](../reference/references.md#felton2009)).
 
+## Hyperfine tensors
+
+[The hyperfine tensors](hyperfine.md) are the sum of a part on the plane waves, one of the
+spheres and one of the core, each checked by itself in the tests, without a GPU:
+
+| Part | Against | Agreement |
+|---|---|---|
+| the plane waves | the density and the dipolar field of Gaussians in a triclinic box, in closed form | 1e-6 and 2e-5 atomic units |
+| the constants | the 1s electron of hydrogen, 1422.8 MHz without the corrections of quantum electrodynamics; two spins 1 Å apart | rounding |
+| the spheres | sums over directions of the products of the partial waves | 3e-4 |
+| the finite elements of the core | the energies of the hydrogen-like atoms of Schrödinger and, for silicon and gold, of Dirac; the density at the nucleus | 2e-6; 1e-4 |
+| the exact exchange of the core | ⟨1s1s\|1s1s⟩ = 5Z/8 and ⟨1s2p\|2p1s⟩ = 112Z/6561 | 1e-6 |
+| the polarized core of a model atom, LDA, PBE and HSE06 | solvers of the tests in Laguerre functions and in linear elements | 0.6 % of the sum of the shells |
+| the core densities of the datasets of N and Fe | those the files hold | 0.3 % at the nucleus |
+
+The trace of the dipolar part is zero to rounding. A field with the spin down gives the
+same tensors, and turning a molecule by any angles turns them, to 0.13 MHz of 166 for CH₃ at
+800 eV, which is what the grid changes.
+
+**Atoms.** The 1s shell of the free nitrogen atom, polarized by three 2p electrons,
+contributes −47.96 MHz; an all-electron radial calculation with PBE −47.65 MHz, and `ld1.x` of Quantum
+ESPRESSO 7.6 the same density to 2e-4 bohr⁻³. The valence contributes 38.8 MHz where the
+all-electron atom has 46.4, GPAW 40.3: inside the sphere the two s partial waves do not span
+the change of the orbital with the spin, while outside the density is that of the atom to
+1e-3. A dataset with a smaller sphere (0.9 bohr) gives 40.8. As the parts cancel, the sum is
+−9.2 for −1.2 MHz. Hydrogen, one 1s electron, has 1459 MHz of 1469.
+
+**Radicals** with PBE, the datasets of pslibrary 1.0.0 at 800 eV in a cube of 8 Å, against all-electron calculations
+without relativity by PySCF 2.15 ([Sun et al. 2020](../reference/references.md#sun2020)) in uncontracted aug-cc-pCVTZ with
+tight s functions, in MHz. The dipolar value is the principal one of largest size:
+
+| | contact | all-electron | dipolar | all-electron |
+|---|---|---|---|---|
+| CH₃, ¹³C | 66.5 | 68.2 | 165.4 | 166.3 |
+| CH₃, ¹H | −65.0 | −64.3 | −40.4 | −40.3 |
+| CH₃ bent to 109.5°, ¹³C | 334.4 | 334.0 | 148.3 | 149.4 |
+| NH₂, ¹⁴N | 18.5 | 20.5 | 92.2 | 91.4 |
+| NH₂, ¹H | −57.4 | −57.5 | 59.3 | 59.6 |
+| CH₂, ¹³C | 215.1 | 217.8 | −80.4 | −80.6 |
+| CH₂, ¹H | −16.1 | −16.1 | 37.4 | 37.5 |
+| CN, ¹³C | 496.8 | 505.0 | 120.8 | 122.7 |
+| CN, ¹⁴N | −15.2 | −12.3 | 44.5 | 43.9 |
+| NO₂, ¹⁴N | 142.4 | 144.7 | 38.9 | 37.7 |
+| NO₂, ¹⁷O | −46.2 | −52.2 | −109.7 | −108.9 |
+
+The contact of ¹³C in CH₃ is 65.8, 66.9, 66.5, 66.1 and 66.0 MHz at 500, 600, 800, 1000 and
+1200 eV, and 67.7, 66.5, 66.4 and 66.4 MHz in cubes of 6, 8, 10 and 12 Å.
+
+**Other PAW programs.** Without the core, so that only the valence is compared, in MHz:
+
+| | MDAPY | `gipaw.x` 7.6 | GPAW 26.11 |
+|---|---|---|---|
+| CH₃, ¹³C, contact; dipolar | 163.0; 165.4 | 166.1; 166.1 | 165.4; 163.8 |
+| NH₂, ¹⁴N | 62.8; 92.2 | 64.6; 92.3 | 63.9; 91.7 |
+| CN, ¹³C | 561.9; 120.8 | 568.0; 120.4 | 567.9; 120.9 |
+| CN, ¹⁴N | −0.6; 44.5 | −0.5; 44.2 | −0.4; 43.9 |
+| CH₂, ¹³C | 302.6; −80.4 | 306.8; −80.7 | |
+
+`gipaw.x` reads the same files but projects on their partial waves with projectors of its
+own, GPAW has its own datasets. For the bent CH₃ GPAW has 339.6 MHz with its core, MDAPY 334.4.
+`gipaw.x` gives twice the values above for the triplet CH₂, as it does not divide by 2S. The
+core of `gipaw.x` cannot be compared: with these files it finds the 1s level of carbon
+near −10⁷ Ry and a core part of +9 or −2988 MHz, by its method, where the others have −97 and −93.
+
+**HSE06**, for the same molecules in the same cube of 8 Å at 800 eV, on a Tesla V100,
+gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.9 in CN, the all-electron HSE06 74.8,
+225.1 and 599.5. PBE0, of the same exact exchange without a screening, has 82.2, 231.9 and
+606.2: hybrids that differ in the exchange far from the nucleus alone are 8 MHz apart. The
+core of MDAPY takes the exact exchange as unscreened (the screening length is 9 bohr) with
+valence orbitals of the PBE datasets.
+
+**Measured.** ¹⁴N in CN has −13.86 MHz and 40.3 MHz of the dipolar part along the bond (b =
+−33.99, c = 60.39 MHz in the
+[tables of NIST](https://physics.nist.gov/PhysRefData/MolSpec/Diatomic/Html/Tables/CN.html)),
+computed −15.2 and 44.5. ¹³C in CH₃ has 38.3 G, 107 MHz
+([Fessenden 1967](../reference/references.md#fessenden1967)), of a molecule whose vibrations
+add 44 % to the value at rest ([Adam et al. 2015](../reference/references.md#adam2015)).
+
+**NV⁻ in diamond**, PBE at 600 eV, each cell relaxed to 0.02 eV/Å (that of 63 atoms with
+norm-conserving pseudopotentials), A∥ and A⊥ in MHz:
+
+| | ¹⁴N | ¹³C beside the vacancy | the same without the core |
+|---|---|---|---|
+| 63 atoms | −2.41, −2.34 | 148.8, 68.0 | 179.5, 98.7 |
+| 215 atoms | −1.81, −2.17 | 166.8, 87.0 | 196.1, 116.3 |
+| 511 atoms | −1.66, −2.07 | 169.6, 90.1 | 198.6, 119.1 |
+| [Szász et al. 2013](../reference/references.md#szasz2013), PBE, 512 sites | −1.71, −2.12 | | 199.8, 119.8 |
+| the same, HSE06 | −2.38, −2.79 | 228.8, 144.5 | |
+| measured ([Felton et al. 2009](../reference/references.md#felton2009)) | −2.14, −2.70 | 199.7, 120.3 | |
+
+The values of Szász et al. are those that [Körner et al.
+(2021)](../reference/references.md#korner2021) cite, who say that those of PBE are without
+the core. HSE06 in the cell of 63 atoms, at the same structure, 600 eV and Γ, on a Tesla
+V100, gives 161.1 and 76.4 MHz for ¹³C, 8 to 12 % more than PBE, and −3.30 and −3.26 for
+¹⁴N.
+
 ## Charged defects
 
 The [correction of a charged defect](../properties/charged-defects.md) needs no DFT, and the
@@ -2199,3 +2371,135 @@ cell, MDAPY, as the paper, the one that touches the Wigner–Seitz cell. For a G
 medium of constants 5, 7.5 and 3.2, in a cell of 2 × 3 × 4 cubes, the energy alone is known: the
 corrected one misses it by 0.021 eV with the sphere of the paper and by 0.034 eV with the
 larger one, for a width of 0.7 Å, and by 0.057 and 0.097 eV for 1.2 Å.
+
+## Electron-phonon coupling
+
+The [coupling of the electrons to the phonons](electron-phonon.md) is checked from its
+matrix elements up: they are derivatives of energy levels, which displaced crystals give
+without any perturbation theory; the sums over them have closed forms in two limits; and
+Quantum ESPRESSO's `ph.x` 7.6 gives the coupling of each phonon. The tests check each
+time, with aluminium at 272 eV unless said otherwise:
+
+| What | Against | Agreement |
+|---|---|---|
+| the elements between k and k + **q**, **q** = L | half the splitting per displacement of the two levels in a doubled cell with the wave frozen in, 1.8 eV/bohr | 1e-6 hartree/bohr |
+| the elements of a level with itself at Γ, two atoms off their sites | the derivative of the level from the Fermi level, by differences | 1e-7 hartree/bohr |
+| a translation of the crystal | no element between a level and itself; the others an energy difference times a momentum | 1e-6 of 1e-2 hartree/bohr |
+| the squares summed over a degenerate level | the same with other random numbers in the eigensolver, which change each element | 1e-8 |
+| λ of the six phonons of two wave vectors of two atoms, four broadenings each, 6 × 6 × 6 wave vectors | `ph.x` with the same cutoff, mesh and Gaussians | 1e-4 + 2e-4 of the largest |
+| the sum over pairs of states of free electrons | π / 2q, its closed form | 3 % on 40 × 40 × 40 |
+| G with one matrix element for every state | the expression of [`hot_electrons`](hot-electrons.md#the-coupling); Allen's constant at 300 K | 1e-5; 1e-4 |
+| Σ λω² over the phonons | the trace that needs no phonon, at the Fermi level | 0.2 % |
+| with the operations of the crystal, each star from one wave vector | every wave vector by itself, on a mesh of its own | within the error of the mesh |
+
+`ph.x` prints λ with four decimals. It takes its double sum with two Gaussians, but the
+density of states that divides it, and the Fermi level, with the first order of
+[Methfessel and Paxton (1989)](../reference/references.md#methfessel1989), whatever its
+output says; the test does the same with the levels of MDAPY and finds its density of
+states to 1e-4. Two processes give the coupling of one.
+
+**The width of the Gaussians.** Each of the two delta functions is a Gaussian as wide as
+0.7 times what its argument changes over a step of the mesh. The factor is chosen by
+convergence alone. H(ε<sub>F</sub>), which G at low temperature is proportional to, in µeV with
+4<sup>3</sup> wave vectors of the phonons:
+
+| Metal | Factor | `mesh` 8 | 12 | 16 | 24 |
+|---|---|---|---|---|---|
+| aluminium | 0.7 | 33.7 | 33.2 | 34.1 | 34.4 |
+| | 1.0 | 35.7 | 35.1 | 35.1 | 34.5 |
+| copper | 0.7 | 4.73 | 4.22 | 4.04 | |
+| | 1.0 | 6.43 | 5.15 | 4.49 | 4.09 |
+
+Both factors go to one limit, 34.4 in aluminium and 4.0 to 4.1 in copper; 0.7 is within
+5 % of it from 12<sup>3</sup> on in both. With 1.0 the Gaussians of copper reach its d bands,
+1.5 eV below the Fermi level, and the error at 12<sup>3</sup> is 26 %. Narrower ones than 0.7 lose
+the smooth sum first in aluminium, 8 % low at 12<sup>3</sup> with 0.5.
+
+**The meshes** of the phonons and the electrons are converged on
+[the page](electron-phonon.md#convergence): with PBE G at 300 K is
+5.6 × 10<sup>17</sup> W/(m³ K) in aluminium, 0.90 in copper and 0.21 in gold, each within 5 %,
+and λ 0.45 ± 0.03, 0.12 ± 0.01 and 0.15 ± 0.01.
+
+**Other first-principles values.** G in
+10<sup>17</sup> W/(m³ K); those of [Brown et al. (2016)](../reference/references.md#brown2016) are read
+from the curves of their Fig. 7, to about 1 %, not from a table:
+
+| Metal | T<sub>e</sub> (K) | MDAPY | Brown et al. |
+|---|---|---|---|
+| aluminium | 1000 | 5.62 | 5.56 |
+| | 5000 | 5.63 | 5.74 |
+| | 7900 | 5.66 | 5.80 |
+| copper | 1000 | 0.89 | 1.08 |
+| | 5000 | 1.62 | 1.51 |
+| | 7900 | 2.73 | 2.64 |
+| gold | 1000 | 0.21 | 0.26 |
+| | 5000 | 0.28 | 0.31 |
+| | 7900 | 0.49 | 0.49 |
+
+They take the same expansion in matrix elements with spin-orbit coupling, PBEsol, and a U on
+the d electrons of the noble metals; MDAPY here PBE without spin-orbit coupling or U.
+The lower values at 1000 K in copper and gold, by a fifth, are beyond the error of the meshes, and which of these
+differences makes them was not separated. The LDA values of λ of
+[Savrasov and Savrasov (1996)](../reference/references.md#savrasov1996), 0.44 for aluminium
+and 0.14 for copper, are 0.45 and 0.12 here. The first-principles coupling of aluminium
+of [Waldecker et al. (2016)](../reference/references.md#waldecker2016) is 5.1 to 5.9.
+The tables of [Lin et al. (2008b)](../reference/references.md#lin2008b) hold 2.5 for
+aluminium at 300 K: their λ⟨ω²⟩ comes from an experiment, in which, as
+[Brown et al.](../reference/references.md#brown2016) argue, the electrons were still coming to
+one temperature among themselves. For copper at 10 000 K they hold 5.3, with one matrix element for
+all states, against 3.3 with those of each energy.
+
+## Luminescence of defects
+
+The [bands of a defect with its phonons](../properties/luminescence.md) are mathematics on
+given structures and force constants, and the tests check them where the answer is known.
+
+**Bands in closed form.** The quantum and the factor of a molecule of two atoms by hand in SI
+units. One mode at 0 K gives the Poisson weights e<sup>−S</sup>S<sup>n</sup>/n!, for S of 0.02 to
+12; at 80 to 900 K the lines of one mode with modified Bessel functions; two modes all pairs of
+their lines; each within 1e-6 of the peak. For twelve random modes, with and without `smearing`,
+at 0 and 400 K, the band has the norm 1, the mean Σ S E and the variance Σ S (E² + σ²) coth(E/2kT),
+to what the ends of the Lorentzians take.
+
+**Overlaps of two oscillators**, displaced by a factor of up to 30 and with quanta up to 7.5
+times apart: the recursion of the ladder operators with 120 digits, within 2e-13. In double
+precision that recursion is wrong by any amount between high levels, so MDAPY sums over a
+grid. Integrals with NumPy's Hermite polynomials and the Laguerre form for equal
+quanta agree as well, and the sum over 500 levels is 1 within 1e-12. The mean of a band of two
+oscillators with other quanta, at 0 and 500 K, is that of the difference of the two parabolas.
+With equal quanta at 0 K the band is that of one mode by the generating function.
+
+**Displacement and forces.** In a harmonic crystal without symmetry both give the same factor for each
+mode within 1e-12, and the energy of the springs; a shift by more than half the box, other images,
+another cell of the same lattice and another order of the atoms change nothing. In a Lennard-Jones
+crystal with a vacancy whose neighbors are pushed, the two part by 1.1 % for a small force and
+by 2.3 % for twice the force: a difference in proportion to the displacement, that of the third
+derivatives of the energy.
+
+**Against other programs**, on one harmonic crystal of 16 atoms. nonrad 1.2
+([Turiansky et al. 2021](../reference/references.md#turiansky2021)): the overlaps of the first 12 and 6
+levels within 4e-14, ΔQ within 1e-5, the difference of the tables of masses, once the common
+translation is taken out of the structures, which it leaves in. PyPhotonics 0.2.1
+([Tawfik and Russo 2022](../reference/references.md#tawfik2022)): S of 7.4965 against 7.4967, each
+mode within 2e-5, with the atoms in the files in the order in which it sorts them. The constant of
+its Fourier transform, 2π on a range of 5 eV, weights the coupling by 2π/5: its band is that of
+MDAPY for factors 1.257 times as large, within 1e-3 of the peak, and not for the factors
+themselves.
+
+**The nitrogen-vacancy centre of diamond**, 63 atoms, PBE, half an electron in each e orbital. The
+force constants, from 78 displacements, and the energies of nine structures on the path are
+separate computations: the quantum along the path is 78.38 meV from the first and 78.43 meV from the second
+with a polynomial of degree 4, the energy given to the phonons 0.1258 and 0.1256 eV. The factor
+is 1.503 from the displacement and 1.476 from the forces at the excited structure. From those at the
+ground structure it is 1.884, as the excited state is 10 % stiffer along the path (its quantum is
+82.3 meV): 1.503 times the square of that ratio is 1.83. The two modes that couple most
+have 58.0 and 76.3 meV; published for the same cell are 60.4 and 77.8 meV
+([Alkauskas et al. 2014](../reference/references.md#alkauskas2014)).
+
+With 215 atoms in the same way, 250 displacements: the quantum along the path is 65.59 meV from the
+force constants and 65.63 meV from the energies, the energy given to the phonons 0.1705 and
+0.1681 eV, 1.4 % apart by the anharmonicity over the longer path. The factor is 2.46 from the
+displacement, 2.35 from the forces at the excited structure and 3.09 from those at the ground
+structure, where the stiffness of the excited state, 12.7 % larger, lets one expect 3.13. ΔQ is
+0.414 amu<sup>1/2</sup> Å in the smaller cell and 0.576 in the larger one, S 1.50 and 2.46; the
+published values of PBE are 0.62 with 512 sites and 2.78 converged.

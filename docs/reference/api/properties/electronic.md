@@ -18,11 +18,15 @@
 
 ::: mdapy.properties.electronic.CrystalOrbitalPopulations
 
+::: mdapy.properties.electronic.HyperfineTensors
+
 ::: mdapy.properties.electronic.ZeroFieldSplitting
 
 ::: mdapy.properties.electronic.BaderResult
 
 ::: mdapy.properties.electronic.UnfoldedBandStructure
+
+::: mdapy.properties.electronic.ElectronPhononCoupling
 
 ::: mdapy.properties.electronic.hot_electrons
 

@@ -72,6 +72,12 @@
 
 ::: mdapy.analysis.SteinhardtResult
 
+## Bond-orientational correlation
+
+::: mdapy.analysis.BondOrientationalCorrelation
+
+::: mdapy.analysis.BondOrientationalCorrelationResult
+
 ## Warren-Cowley parameters
 
 ::: mdapy.analysis.WarrenCowley
@@ -91,6 +97,12 @@
 ::: mdapy.analysis.VoronoiResult
 
 ::: mdapy.analysis.VoronoiPolyhedra
+
+## Connected clusters
+
+::: mdapy.analysis.VoronoiConnections
+
+::: mdapy.analysis.VoronoiConnectionsResult
 
 ## Ring statistics
 

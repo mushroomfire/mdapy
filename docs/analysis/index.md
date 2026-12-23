@@ -26,15 +26,17 @@ The groups are those of the navigation.
 | what is the space group of a crystal? | [space group](space-group.md) |
 | **Local order** | |
 | how are the neighbors spread in distance, number, angle and bond length? | [RDF](rdf.md), [coordination](coordination.md), [bond angles](bond-angles.md), [bond lengths](bond-lengths.md) |
-| how far does order reach? | [spatial correlation](spatial-correlation.md) |
+| how far does order reach? | [spatial correlation](spatial-correlation.md), [bond-orientational correlation](bond-orientational-correlation.md) |
 | solid or liquid, and which local symmetry? | [Steinhardt parameters](steinhardt.md), [entropy fingerprint](entropy.md) |
 | is an alloy ordered at short range, and on which sublattices? | [Warren–Cowley](warren-cowley.md), [sublattice order](sublattice-order.md) |
 | what is the volume and the shape of each atom's cell? | [Voronoi analysis](voronoi.md) |
+| how are the icosahedra of a glass connected? | [connected clusters](voronoi-connections.md) |
 | what rings does a network form? | [ring statistics](rings.md) |
 | **Scattering and diffraction** | |
 | what would X-rays, neutrons or electrons see? | [structure factor](structure-factor.md), [total scattering](total-scattering.md), [diffuse scattering](diffuse-scattering.md), [powder diffraction](powder-diffraction.md), [electron diffraction](electron-diffraction.md) |
 | **Defects and deformation** | |
 | where are the dislocations and what are their Burgers vectors? | [dislocation analysis](dislocations.md) |
+| what does the core of a dislocation look like? | [dislocation cores](dislocation-cores.md) |
 | where are the vacancies and interstitials? | [Wigner–Seitz analysis](wigner-seitz.md) |
 | how far did each atom move, and how strained is its neighborhood? | [displacement](displacement.md), [atomic strain](atomic-strain.md), [elastic strain](elastic-strain.md) |
 | **Clusters, surfaces and molecules** | |
@@ -43,6 +45,10 @@ The groups are those of the navigation.
 | which molecules are there? | [chemical species](species.md) |
 | **Dynamics** | |
 | how fast do atoms diffuse, and when does a solid melt? | [mean squared displacement](msd.md), [Lindemann index](lindemann.md) |
+| do all the atoms move alike, or do some jump while others stay? | [self Van Hove function](van-hove.md) |
+| how do the atoms vibrate at a temperature, and what do inelastic neutrons and X-rays see? | [velocity autocorrelation](velocity-autocorrelation.md), [dynamic structure factor](dynamic-structure-factor.md) |
+| what are the spin waves of moving moments at a temperature? | [spin structure factor](spin-structure-factor.md) |
+| how far does each atom vibrate about its place? | [atomic vibrations](atomic-vibrations.md) |
 | how hot is each region? | [atomic temperature](temperature.md), [center-of-mass drift](drift.md) |
 | **Along a trajectory** | |
 | a value averaged, followed or compared over the frames | [time averages](time-average.md), [time series](time-series.md), [differences](frame-difference.md), [frozen values](freeze.md), [smoothing](smooth-trajectory.md), [lines](trajectory-lines.md) |
@@ -102,8 +108,8 @@ wrong value fails before any computation. `compute` takes:
 
 Analyses of a trajectory, such as the mean squared displacement and the
 Lindemann index, take a sequence of systems, `frames`, instead of `system`. The
-Voronoi analysis takes no neighbor list: it searches as far as each cell
-needs.
+Voronoi analysis and the connected clusters take no neighbor list: they search as
+far as each cell needs.
 
 A neighbor list passed as `neighbors` must fit the system: the one it was
 built for, or any with the same positions in the same box. An analysis of the neighbors within a cutoff needs a list with at

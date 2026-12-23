@@ -3,10 +3,12 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The energies of defects: of a vacancy, a surface and a stacking fault at 0 K,
-and the free energy of a stacking fault at a temperature; the elastic dipole of a
+"""The energies of defects: of a vacancy, a surface, a stacking fault and a grain
+boundary at 0 K, and the free energy of a stacking fault at a temperature; the elastic dipole of a
 point defect and its relaxation volume, and the activation volume of an event;
-the formation energies of charged point defects and their transition levels.
+the formation energies of charged point defects and their transition levels; the
+luminescence and absorption lineshapes of a defect from its phonons; the gamma
+surface of a plane, and the core of a dislocation in it by the Peierls-Nabarro model.
 
 >>> from mdapy.properties.defects import vacancy_formation_energy
 """
@@ -26,9 +28,11 @@ from mdapy.properties._charged_defects import (
     finite_size_correction,
 )
 from mdapy.properties._defect_energies import (
+    GammaSurfaceResult,
     StackingFaultResult,
     SurfaceResult,
     VacancyResult,
+    gamma_surface,
     stacking_fault_energy,
     surface_energy,
     vacancy_formation_energy,
@@ -38,14 +42,38 @@ from mdapy.properties._fault_free_energy import (
     FaultFreeEnergyResult,
     stacking_fault_free_energy,
 )
+from mdapy.properties._grain_boundary import (
+    GrainBoundaryResult,
+    grain_boundary_energy,
+)
+from mdapy.properties._luminescence import (
+    ConfigurationCoordinateResult,
+    DisplacementResult,
+    HuangRhysResult,
+    LineshapeResult,
+    configuration_coordinate,
+    configuration_displacement,
+    huang_rhys,
+)
+from mdapy.properties._peierls_nabarro import (
+    PeierlsNabarroResult,
+    peierls_nabarro,
+)
 
 __all__ = [
     "ActivationVolumeResult",
     "BandFillingResult",
+    "ConfigurationCoordinateResult",
     "DefectFormationResult",
+    "DisplacementResult",
     "ElasticDipoleResult",
     "FaultFreeEnergyResult",
     "FiniteSizeResult",
+    "GammaSurfaceResult",
+    "GrainBoundaryResult",
+    "HuangRhysResult",
+    "LineshapeResult",
+    "PeierlsNabarroResult",
     "StackingFaultResult",
     "SurfaceResult",
     "TransitionLevelsResult",
@@ -53,9 +81,15 @@ __all__ = [
     "activation_volume",
     "band_filling",
     "charge_transition_levels",
+    "configuration_coordinate",
+    "configuration_displacement",
     "defect_formation_energy",
     "elastic_dipole",
     "finite_size_correction",
+    "gamma_surface",
+    "grain_boundary_energy",
+    "huang_rhys",
+    "peierls_nabarro",
     "stacking_fault_energy",
     "stacking_fault_free_energy",
     "surface_energy",

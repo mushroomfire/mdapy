@@ -293,6 +293,7 @@ _native = _core.core
 # the streams of the counter-based noise (core/philox.h), the same on the GPU
 _THERMOSTAT_STREAM = 0
 _BATH_STREAM = 1
+_SWAP_STREAM = 7  # of a SwapAtoms: kStream of monte_carlo/draw.h
 _ELECTRON_STREAM = 4  # of a TwoTemperature (2 and 3 are those of PIMD)
 
 
@@ -523,6 +524,21 @@ class _HostAtoms:
             work,
             result,
         )
+
+    def swap_chain(self, swaps: Any, table: pl.DataFrame, box: Box) -> Any:
+        """The Monte Carlo of swaps of the atoms at their places now, from
+        the list of the potential."""
+        current = System(table=table.with_columns(
+            pl.Series("positions", self._x.copy(), dtype=pl.Array(pl.Float64, 3))
+        ), box=box)  # fmt: skip
+        neighbors = self._neighbors("potential", current, self._calculator)
+        return swaps.chain(current, neighbors)
+
+    def trade(self, origin: np.ndarray) -> None:
+        """At each place the atom that was at the place origin, with its mass
+        and velocity."""
+        self._masses = self._masses[origin]
+        self._v = self._v[origin]
 
     def spin_terms(self, model: Any, table: pl.DataFrame, box: Box) -> Any:
         """The terms of the magnetic moments of a SpinHamiltonian at the
@@ -1044,6 +1060,12 @@ class _Native:
         self.__exchanging = False
         self.__electron_seed = 0
         self.__electron_draws = 0
+        # the SwapAtoms of the run, its swaps and those attempted and accepted
+        # since the run began, with the energy they added in eV
+        self.__swapping: Any = None
+        self.__swaps: Any = None
+        self.__swap_counts: tuple[int, int, float] = (0, 0, 0.0)
+        self.__swap_seed = 0
         # the random numbers: the draws made so far of each (stream, seed)
         # whose seed was given, from which the next run with that seed goes
         # on, and those of the run
@@ -1330,7 +1352,7 @@ class _Native:
             f"{bath.name}_energy": heat
             for (bath, _), heat in zip(self.__baths, self.__heat)
             if bath.name is not None
-        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record()  # fmt: skip
+        } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record() | self.__electron_record() | self.__spin_record() | self.__swap_record()  # fmt: skip
 
     # -- magnetic moments --------------------------------------------------
 
@@ -1721,6 +1743,76 @@ class _Native:
         self.__atoms.weight = switch.weight(0.0)
         self.__switch = switch
 
+    # -- swaps of atoms -----------------------------------------------------------
+
+    def __set_swaps(self, control: Any) -> None:
+        """The Monte Carlo of a SwapAtoms, or None for none."""
+        self.__swapping = self.__swaps = None
+        if control is None:
+            return
+        from mdapy.simulation._swap import _Swaps
+
+        if self.__comm is not None:
+            raise InvalidParameter("a SwapAtoms runs in one process, not under MPI")
+        if self.__spins is not None:
+            raise InvalidParameter("a SwapAtoms with magnetic moments is not supported")
+        if self.__free is not None:
+            still = ~self.__free.all(axis=1)
+            if (still if control.mask is None else still & control.mask).any():
+                raise InvalidParameter(
+                    "atoms that do not move freely do not swap: leave them out of the "
+                    "mask of the SwapAtoms"
+                )
+        self.__swap_seed, drawn = self.__stream(_SWAP_STREAM, control.seed)
+        self.__swaps = _Swaps(
+            self.__calculator,
+            self.system,
+            control.pairs,
+            control.mask,
+            self.__swap_seed,
+        )
+        self.__swaps.batches = drawn
+        self.__swap_counts = (0, 0, 0.0)
+        self.__swapping = control
+
+    def __swap(self, step: int, full: bool) -> None:
+        """Swaps of the atoms where they are, at the end of a step, when the
+        velocities are those of the positions; then the forces again."""
+        from mdapy.simulation._swap import _traded
+
+        control = self.__swapping
+        if control.temperature is None:
+            temperature = self.__t_target(step)
+        else:
+            t0, t1 = control.temperature
+            temperature = t0 + self.__fraction(step) * (t1 - t0)
+        chain = self.__atoms.swap_chain(self.__swaps, self.__table, self.__box())
+        _, tried, made, energy = self.__swaps.advance(
+            chain, -(-control.swaps // chain.size), temperature
+        )
+        before = self.__swap_counts
+        self.__swap_counts = (
+            before[0] + tried, before[1] + made, before[2] + energy
+        )  # fmt: skip
+        if made:
+            origin = chain.origin
+            self.__table = _traded(self.__table, origin)
+            self.__masses = self.__masses[origin]
+            self.__atoms.trade(origin)
+            self.__compute(full)
+
+    def __swap_record(self) -> dict[str, float]:
+        """The swaps of a named SwapAtoms since the run began."""
+        control = self.__swapping
+        if control is None or control.name is None:
+            return {}
+        attempted, accepted, energy = self.__swap_counts
+        return {
+            f"{control.name}_attempted": attempted,
+            f"{control.name}_accepted": accepted,
+            f"{control.name}_energy": energy,
+        }
+
     # -- velocities -------------------------------------------------------------
 
     def velocities(self, temperature: float, seed: int) -> None:
@@ -1825,6 +1917,9 @@ class _Native:
             next((c for c in controls if isinstance(c, _controls._HeatField)), None)
         )
         self.__set_spins(controls, ensemble)
+        self.__set_swaps(
+            next((c for c in controls if isinstance(c, _controls.SwapAtoms)), None)
+        )
         self.__keep = bool(run.get("keep_momentum", False))
         if self.__keep:
             if self.__free is not None:
@@ -2197,6 +2292,7 @@ class _Native:
                     _controls.ElectronicStopping,
                     _controls.TwoTemperature,
                     _controls.SpinLangevin,
+                    _controls.SwapAtoms,
                     _controls._HeatField,
                 ),
             ):
@@ -2276,6 +2372,8 @@ class _Native:
                 (_spins._SPIN_STREAM, seed, draws),
                 (_spins._SIZE_STREAM, seed, kicks),
             ]
+        if self.__swaps is not None:
+            made.append((_SWAP_STREAM, self.__swap_seed, self.__swaps.batches))
         for stream, seed, draws in made:
             if (stream, seed) in self.__given:
                 self.__noise[stream, seed] = max(
@@ -2306,6 +2404,7 @@ class _Native:
             self.__atoms.set_electrons(None)
             self.__exchanging = False
         self.__spin_bath = None
+        self.__swapping = self.__swaps = None
         if self.__controlled:
             self.__reset_controls()
 
@@ -2412,6 +2511,11 @@ class _Native:
             # the cells that hold electrons, of the atoms where they are now
             self.__electrons.switch(self.__atoms.electron_counts())
             self.__electrons.diffuse(dt)
+        if (
+            self.__swapping is not None
+            and (step - self.__first) % self.__swapping.every == 0
+        ):
+            self.__swap(step, full)
         if self.__deform is not None:
             self.__apply_deform(step)  # at the end of the step, as fix deform 1
             self.__spin_fresh = False

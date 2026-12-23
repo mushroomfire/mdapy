@@ -338,6 +338,7 @@ nav:
           - Surfaces and slip systems: structures/build/slip-systems.md
           - Dislocations: structures/build/dislocations.md
           - Polycrystals and twins: structures/build/polycrystals.md
+          - Grain boundaries: structures/build/grain-boundaries.md
           - Graphene on grain boundaries: structures/build/graphene.md
       - Transforming:
           - Periodic copies and images: structures/build/transform.md
@@ -413,6 +414,7 @@ nav:
           - Saddle points from one state: simulation/dimer.md
           - Rates from transition state theory: simulation/transition-rates.md
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
+          - Monte Carlo of swaps: simulation/swap-monte-carlo.md
   - DFT:
       - dft/index.md
       - A first calculation: dft/first.md
@@ -430,6 +432,7 @@ nav:
           - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
           - Spin spirals: dft/spin-spirals.md
           - Exchange interactions: dft/exchange.md
+          - Dzyaloshinskii–Moriya interaction: dft/dmi.md
           - Magnetic anisotropy: dft/magnetic-anisotropy.md
       - Surfaces and charges:
           - Slabs, dipoles and work functions: dft/slabs.md
@@ -445,17 +448,22 @@ nav:
           - Projected densities of states: dft/projections.md
           - Bonds, COHP and COOP: dft/bonding.md
           - Zero-field splitting: dft/zero-field-splitting.md
+          - Hyperfine tensors: dft/hyperfine.md
           - Unfolded bands: dft/unfolding.md
           - Densities and potentials on the grid: dft/fields.md
           - Dielectric response: dft/dielectric.md
           - Phonons by perturbation theory: dft/dfpt.md
+          - Electron-phonon coupling: dft/electron-phonon.md
       - How it was checked:
           - Verification: dft/verification.md
   - Properties:
       - properties/index.md
       - Defects:
           - Defect energies: properties/defect-energies.md
+          - Peierls–Nabarro model: properties/peierls-nabarro.md
+          - Grain boundary energy: properties/grain-boundary-energy.md
           - Charged defects: properties/charged-defects.md
+          - Luminescence of defects: properties/luminescence.md
           - Elastic dipoles: properties/elastic-dipole.md
           - Activation volumes: properties/activation-volume.md
           - Stacking faults at finite temperature: properties/stacking-fault-temperature.md
@@ -501,9 +509,11 @@ nav:
           - Bond length distribution: analysis/bond-lengths.md
           - Spatial correlation function: analysis/spatial-correlation.md
           - Steinhardt parameters: analysis/steinhardt.md
+          - Bond-orientational correlation: analysis/bond-orientational-correlation.md
           - Warren–Cowley parameters: analysis/warren-cowley.md
           - Sublattice order: analysis/sublattice-order.md
           - Voronoi analysis: analysis/voronoi.md
+          - Connected clusters: analysis/voronoi-connections.md
           - Ring statistics: analysis/rings.md
           - Entropy fingerprint: analysis/entropy.md
       - Scattering and diffraction:
@@ -514,6 +524,7 @@ nav:
           - Electron diffraction: analysis/electron-diffraction.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
+          - Dislocation cores: analysis/dislocation-cores.md
           - Wigner–Seitz analysis: analysis/wigner-seitz.md
           - Atomic displacement: analysis/displacement.md
           - Atomic strain: analysis/atomic-strain.md
@@ -525,6 +536,11 @@ nav:
           - Chemical species: analysis/species.md
       - Dynamics:
           - Mean squared displacement: analysis/msd.md
+          - Atomic vibrations: analysis/atomic-vibrations.md
+          - Velocity autocorrelation: analysis/velocity-autocorrelation.md
+          - Dynamic structure factor: analysis/dynamic-structure-factor.md
+          - Spin structure factor: analysis/spin-structure-factor.md
+          - Self Van Hove function: analysis/van-hove.md
           - Lindemann index: analysis/lindemann.md
           - Atomic temperature: analysis/temperature.md
           - Center-of-mass drift: analysis/drift.md
@@ -577,10 +593,12 @@ nav:
           - Radiation damage in tungsten and MoNbTaVW: examples/radiation-cascade.md
           - Isotopes of lithium hydride: examples/lih-isotopes.md
           - Shock and spall in copper: examples/shock.md
+          - A crystal hidden in a glass: examples/crystal-in-glass.md
           - Running LAMMPS from MDAPY: examples/molecular-dynamics.md
       - Properties:
           - Defect energies of copper: examples/defect-energies.md
           - Gamma surfaces of copper and tungsten: examples/gamma-surface.md
+          - Peierls stress of a screw dislocation in iron: examples/peierls-stress.md
           - Elastic anisotropy of copper and titanium: examples/elastic-anisotropy.md
           - Lattice dynamics of solid argon: examples/argon.md
           - Elastic constants of graphene: examples/graphene-elastic.md

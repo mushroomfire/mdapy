@@ -32,6 +32,7 @@
 #include "analysis/dislocations.h"
 #include "analysis/geometry.h"
 #include "analysis/nufft.h"
+#include "analysis/wave_modes.h"
 #include "analysis/quests.h"
 #include "analysis/scaled_basis.h"
 #include "analysis/steinhardt.h"
@@ -919,7 +920,7 @@ void structure_identification() {
     std::vector<double> first_temperature, first_searched, first_searched_temperature;
     std::vector<std::int8_t> first_types, first_water, first_aja;
     std::vector<std::int32_t> first_solid;
-    std::vector<double> first_csp, first_q, first_entropy, first_factor;
+    std::vector<double> first_csp, first_q, first_entropy, first_factor, first_modes;
     std::vector<double> first_cnp;
     std::vector<double> first_volumes, first_areas, first_vertices;
     std::vector<double> first_strain;
@@ -1155,6 +1156,16 @@ void structure_identification() {
             first_factor = factor;
         }
         check(factor == first_factor, "the structure factor is the same for any thread count");
+        // the modes of two frames, the second the first with its atoms as strengths
+        const std::int32_t waves[6] = {1, 0, 0, -2, 1, 3};
+        std::vector<double> twice(positions), modes(2 * 2 * 4 * 2);
+        twice.insert(twice.end(), positions.begin(), positions.end());
+        mdapy::analysis::wave_modes(twice.data(), 2, n, species.data(), 1, waves, 2, twice.data(),
+                                    3, true, modes.data());
+        if (threads == kThreads[0]) {
+            first_modes = modes;
+        }
+        check(modes == first_modes, "the wave modes are the same for any thread count");
         // the strain of the crystal against itself moved by its jitter again
         std::vector<double> current(positions.size()), inverse(9, 0.0);
         for (std::size_t k = 0; k < positions.size(); ++k) {

@@ -16,6 +16,22 @@
 
 ::: mdapy.properties.defects.StackingFaultResult
 
+::: mdapy.properties.defects.gamma_surface
+
+::: mdapy.properties.defects.GammaSurfaceResult
+
+## Peierls–Nabarro model
+
+::: mdapy.properties.defects.peierls_nabarro
+
+::: mdapy.properties.defects.PeierlsNabarroResult
+
+## Grain boundaries
+
+::: mdapy.properties.defects.grain_boundary_energy
+
+::: mdapy.properties.defects.GrainBoundaryResult
+
 ## Charged defects
 
 ::: mdapy.properties.defects.finite_size_correction

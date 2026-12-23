@@ -3,6 +3,8 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -393,6 +395,152 @@ def test_only_periodic_directions_relax(potential):
     isotropic = minimize(slab, potential, cell="isotropic", max_stress=1e-4)
     m = isotropic.system.box.matrix
     assert m[0, 0] == pytest.approx(m[1, 1]) and m[2, 2] == slab.box.matrix[2, 2]
+
+
+def oblique(repeat=2, seed=5):
+    """Shaken copper in a box whose vectors are along no axis, a strain that is not
+    symmetric away from the crystal."""
+    start = copper(3.32, repeat)
+    shift = np.random.default_rng(seed).normal(0, 0.05, (len(start), 3))
+    start = start.with_columns(positions=start["positions"] + shift)
+    strain = np.array([[1.0, 0.02, 0.06], [0.0, 0.99, -0.03], [0.04, 0.01, 1.02]])
+    return start.with_box(
+        mdapy.Box(start.box.matrix @ strain.T, origin=[1.0, -2.0, 3.0]),
+        scale_positions=True,
+    )
+
+
+def test_the_third_vector_relaxes_alone(potential):
+    start = oblique()
+    for pressure in (0.0, 4.0):
+        result = minimize(
+            start,
+            potential,
+            cell="c",
+            pressure=pressure,
+            max_force=1e-6,
+            max_stress=1e-5,
+            max_steps=5000,
+        )
+        assert result.converged
+        matrix = result.system.box.matrix
+        np.testing.assert_array_equal(matrix[:2], start.box.matrix[:2])
+        # the deformation is not symmetric
+        deformation = np.linalg.solve(start.box.matrix, matrix).T
+        assert np.abs(deformation - deformation.T).max() > 1e-3
+        # the pressure on the plane of the first two vectors, and no shear there; the
+        # stress along the plane is that of its fixed strain
+        normal = np.cross(matrix[0], matrix[1])
+        normal /= np.linalg.norm(normal)
+        np.testing.assert_allclose(
+            result.stress @ normal, -pressure * normal, atol=1.001e-5
+        )
+        along = matrix[0] / np.linalg.norm(matrix[0])
+        assert abs(along @ result.stress @ along + pressure) > 0.1
+
+        # the least enthalpy: any small change of the third vector raises it
+        def enthalpy(change):
+            c = matrix.copy()
+            c[2] += change
+            moved = result.system.with_box(
+                mdapy.Box(c, origin=start.box.origin), scale_positions=True
+            )
+            work = pressure * mdapy.units.GPA_TO_EV_PER_A3 * moved.box.volume
+            return potential.compute(moved).energy + work
+
+        for step in 1e-3 * np.eye(3):
+            here = enthalpy(0.0)
+            assert enthalpy(step) > here and enthalpy(-step) > here
+            assert abs(enthalpy(step) - enthalpy(-step)) < 1e-7
+
+
+def test_forces_on_the_third_vector(potential, monkeypatch):
+    """The forces that the minimizer uses are the derivatives of the energy with respect
+    to its variables, where the deformation is not symmetric."""
+    from mdapy.simulation import _minimize
+
+    seen = []
+
+    class Recorder(_minimize._Fire):
+        def advance(self, evaluate):
+            super().advance(evaluate)
+            seen.append((self.variables.copy(), self.forces.copy(), evaluate))
+
+    monkeypatch.setattr(_minimize, "_Fire", Recorder)
+    pressure, energies = 3.0, []
+
+    def record(step, system, energy, max_force):
+        volume = system.box.volume * mdapy.units.GPA_TO_EV_PER_A3
+        energies.append(energy + pressure * volume)
+
+    start = oblique()
+    for cell in ("c", "full"):
+        seen.clear()
+        minimize(start, potential, cell=cell, pressure=pressure, max_steps=20)
+        variables, forces, evaluate = seen[-1]
+        n = len(start)
+        scale = n ** (1 / 6) * start.box.volume ** (1 / 3)
+        strain = variables[n:] / scale
+        skew = np.abs(strain - strain.T).max()
+        assert skew > 1e-3 if cell == "c" else skew < 1e-14
+
+        def enthalpy(x, n=n, scale=scale):
+            f = x[n:] / scale
+            box = mdapy.Box(start.box.matrix @ f.T, origin=start.box.origin)
+            moved = start.with_box(box).with_columns(
+                positions=start.box.origin + x[:n] @ f.T
+            )
+            work = pressure * mdapy.units.GPA_TO_EV_PER_A3 * box.volume
+            return potential.compute(moved).energy + work
+
+        rng = np.random.default_rng(1)
+        for _ in range(4):
+            # a random change of the atoms and of the box the mode allows
+            change = rng.normal(size=variables.shape)
+            if cell == "c":
+                normal = np.cross(start.box.matrix[0], start.box.matrix[1])
+                normal /= np.linalg.norm(normal)
+                change[n:] = np.outer(change[n:] @ normal, normal)
+            else:
+                change[n:] = change[n:] + change[n:].T
+            h = 1e-5
+            slope = enthalpy(variables + h * change) - enthalpy(variables - h * change)
+            assert -slope / (2 * h) == pytest.approx((forces * change).sum(), rel=1e-6)
+
+
+def test_the_third_vector_needs_a_period(potential):
+    slab = copper(3.4).with_box(mdapy.Box(2 * 3.4, pbc=(True, True, False)))
+    with pytest.raises(InvalidParameter, match="periodic along its third vector"):
+        minimize(slab, potential, cell="c")
+
+
+def test_the_third_vector_with_forces_in_single_precision(potential):
+    class Single:
+        """The potential with its values rounded to float32, as of a network."""
+
+        implemented = potential.implemented
+        cutoff = potential.cutoff
+
+        def compute(self, system, properties=("energy", "forces"), neighbors=None):
+            result = potential.compute(system, properties, neighbors=neighbors)
+            changes = {
+                name: np.asarray(getattr(result, name), dtype=np.float32).astype(float)
+                for name in ("forces", "virial", "atomic_energies")
+                if getattr(result, name) is not None
+            }
+            return dataclasses.replace(
+                result, energy=float(np.float32(result.energy)), **changes
+            )
+
+    start = oblique()
+    options = {"cell": "c", "max_force": 1e-4, "max_stress": 1e-3, "max_steps": 2000}
+    single = minimize(start, Single(), **options)
+    double = minimize(start, potential, **options)
+    assert single.converged and double.converged
+    assert single.energy == pytest.approx(double.energy, abs=1e-4)
+    np.testing.assert_allclose(
+        single.system.box.matrix, double.system.box.matrix, atol=1e-3
+    )
 
 
 def test_cell_options(potential):

@@ -48,6 +48,7 @@ polars code works on it.
 | vacancies, interstitials, substitutions, stacking faults, surfaces | `add_vacancies`, `slip`, `add_vacuum` | [Point defects](build/defects.md), [Slip systems](build/slip-systems.md) |
 | dislocations: edge, screw, dipoles and quadrupoles | `edge_dislocation`, `insert_dislocation` | [Dislocations](build/dislocations.md) |
 | polycrystals, gradient grains and twin lamellae | `build_polycrystal`, `twin_lamellae` | [Polycrystals and twins](build/polycrystals.md) |
+| bicrystals with a coincidence boundary, and the list of these boundaries | `build_bicrystal`, `coincidence_boundaries` | [Grain boundaries](build/grain-boundaries.md) |
 | graphene on the grain boundaries of a polycrystal | `add_graphene` | [Graphene on grain boundaries](build/graphene.md) |
 | **Transforming** | | |
 | periodic copies, wrapping and unwrapping | `replicate`, `wrap`, `unwrap` | [Periodic copies and images](build/transform.md) |

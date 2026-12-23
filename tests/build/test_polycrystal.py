@@ -19,6 +19,7 @@ from mdapy.build import (
     twin_lamellae,
 )
 from mdapy.build._polycrystal import _whole_molecules
+from mdapy.calculators import EAM
 from mdapy.core.threads import get_num_threads, set_num_threads
 from mdapy.core.topology import Topology
 from mdapy.errors import InvalidParameter
@@ -28,6 +29,9 @@ from mdapy.transform import unwrap
 
 A = 3.615
 FCC111 = [(1, 1, -2), (-1, 1, 0), (1, 1, 1)]
+
+
+CALCULATED = ("forces", "atomic_energies", "atomic_virials")
 
 
 def unit():
@@ -318,6 +322,15 @@ def test_gradient_seeds_errors(sizes, message):
 def test_gradient_seeds_not_along_the_columns():
     with pytest.raises(InvalidParameter, match="along the columns"):
         gradient_seeds(mdapy.Box(100.0), [(0, 20), (1, 30)], axis="z", columns=2)
+
+
+def test_what_a_calculator_gave_stays_with_the_unit():
+    calculator = EAM.zhou(["Cu"])
+    unit = build_crystal("fcc", 3.615, elements="Cu").with_columns(charge=np.ones(4))
+    unit = unit.with_columns(calculator.compute(unit, CALCULATED))
+    assert set(CALCULATED) <= set(unit.table.columns)
+    grains = build_polycrystal(unit, mdapy.Box(20.0), 2, seed=1)
+    assert set(grains.table.columns) == {"positions", "element", "grain", "charge"}
 
 
 def _water(a=6.35):

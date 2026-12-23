@@ -40,6 +40,10 @@ the top of the page finds any name.
 | file of a frame | `Trajectory.file_of(i)`, the path of the file that holds frame `i` of a trajectory, without reading the frame. |
 | molecular polycrystal | A polycrystal of whole molecules, from a unit with a `molecule` column: `build_polycrystal`. |
 | gradient polycrystal | A polycrystal whose grain size changes along one direction, from the seeds of `gradient_seeds`. |
+| bicrystal | Two grains of one crystal in a periodic box, with two like boundaries between them: `build_bicrystal`. See [Grain boundaries](../structures/build/grain-boundaries.md). |
+| coincidence site lattice | The lattice sites that two grains have in common; one in sigma (Σ) sites belongs to it, `GrainBoundary.sigma`. |
+| tilt and twist boundary | A grain boundary with the rotation axis in its plane, or normal to it: `GrainBoundary.kind`; a tilt boundary is symmetric when its plane is of the same family {hkl} in both grains. |
+| twin boundary | The boundary between two grains that are mirror images of each other in its plane: `TwinBoundary` in hexagonal crystals, `twin_lamellae` in fcc. |
 
 ## Potentials
 
@@ -193,6 +197,8 @@ the top of the page finds any name.
 | elastic constants | (6, 6) (GPa) in Voigt order xx, yy, zz, yz, xz, xy |
 | attempt frequency | of a thermally activated event in harmonic transition state theory, the product of the frequencies of the initial state over that of the stable modes of the saddle point (THz): `VineyardResult.prefactor`, from `vineyard_rate`, whose `rate(temperature)` multiplies it by exp(−barrier / k_B T) |
 | elastic dipole | of a point defect, (3, 3) (eV): minus the volume times the stress it leaves in the box of the perfect crystal, positive for a defect that pushes the crystal apart: `ElasticDipoleResult.dipole`, from `elastic_dipole` |
+| grain boundary energy | the energy a grain boundary adds to the crystal per area (J/m²), least over the translations of the grains and the atoms at the boundary: `GrainBoundaryResult.energy`, from `grain_boundary_energy`. See [Grain boundary energy](../properties/grain-boundary-energy.md) |
+| excess volume | of a grain boundary: the volume it adds to the crystal per area (Å): `GrainBoundaryResult.excess_volume` |
 | finite-size correction | of a charged defect: what is added to the energy of its cell to give that of one defect in an endless crystal, the energy of the point charge with its images and background in the dielectric medium, and the alignment of the potential: `FiniteSizeResult`, from `finite_size_correction`. See [Charged defects](../properties/charged-defects.md) |
 | site potential | the electrostatic potential energy of an electron averaged around an atom with a narrow Gaussian, `VolumetricField.at(positions)` (eV); its difference between a cell with a defect and the perfect crystal shows the potential of the defect |
 | formation energy | of a point defect in a charge state, the energy to make it from the perfect crystal with atoms from their reservoirs and electrons at the Fermi level (eV): `DefectFormationResult`, from `defect_formation_energy` |
@@ -294,10 +300,23 @@ the top of the page finds any name.
 | Nye tensor | The density of dislocations at an atom in 1/Å: component [i, j] is the Burgers vector along i, per area, of the lines along j; `NyeTensor`. |
 | correspondence | Of an atom, the matrix that takes the vectors to its neighbors to those of the perfect crystal: the inverse of the elastic deformation gradient. |
 | disregistry | How far the plane of atoms above the glide plane of a dislocation moved relative to that below, along the glide plane: from 0 to the Burgers vector across the core; `disregistry`. |
+| gamma surface | The energy per area of a crystal slipped along a plane by every vector in it, the atoms relaxed along the normal: the generalized stacking fault energy as a map; `gamma_surface`. |
+| Peierls stress | The shear stress that moves a straight dislocation through the crystal at 0 K; the Peierls energy is the barrier to the next row of atoms without stress. `peierls_nabarro` gives their order of magnitude. |
 | width of a dislocation core | The distance between the places where the disregistry reaches a quarter and three quarters of the Burgers vector. |
 | family of Burgers vectors | The Burgers vectors of one kind, the same in any order and sign of their components, such as `1/2<110>` or `1/6<112>`. |
 | CA file | OVITO's crystal analysis file: the box, the structures and their families of Burgers vectors, the crystal clusters, the dislocation lines with their junctions and the defect mesh, as `DislocationResult.write` writes it and `read_dislocations` reads it. |
 | form factor | how strongly an atom scatters X-rays at a wave number, about its number of electrons at q = 0 and falling with q; `xray_form_factors` |
+| velocity autocorrelation | the mean of **v**(t) · **v**(0) over atoms and time origins (Å²/ps²), whose integral over 3 is the diffusion coefficient; `VelocityAutocorrelation` |
+| vibrational density of states | the vibrations per THz and atom of moving atoms, from their velocities, 3 in all, that of the phonons in a harmonic crystal; `VelocityAutocorrelationResult.dos` |
+| intermediate scattering function | F(**q**, t), the correlation in time of the density at a wave vector, over the number of atoms; incoherent or self, that of each atom with itself; `DynamicStructureFactorResult.f`, `incoherent_f` |
+| dynamic structure factor | S(**q**, ν) (1/THz), the spectrum of F(**q**, t), measured by inelastic scattering of neutrons and X-rays; `DynamicStructureFactor` |
+| spin structure factor | S(**q**, ν) (μ<sub>B</sub>²/THz) of the magnetic moments, whose lines across the axis of the moments are the spin waves; `SpinStructureFactor` |
+| magnon, spin wave | a wave of moments that turn about their axis one after the other, of energy hν; `Exchange.magnons` in linear theory, `SpinStructureFactor` from a run |
+| self Van Hove function | G<sub>s</sub>(r, t), the density of the places atoms reach a time t after their start, given as the distribution of the distances, 4πr² G<sub>s</sub> (1/Å); `SelfVanHove` |
+| non-Gaussian parameter | α₂ = 3⟨r⁴⟩ / (5⟨r²⟩²) − 1 of the displacements in a time, 0 when they are Gaussian and larger the more unevenly the atoms move; `SelfVanHoveResult.non_gaussian` |
+| current | Σ **v**<sub>j</sub> exp(−i**q** · **r**<sub>j</sub>), longitudinal along **q** and transverse across it, whose spectra show the phonons of a crystal; `DynamicStructureFactor(currents=True)` |
+| `WaveVectors` | wave vectors that fit a periodic box, on a path, in shells of their length or given, in groups that are averaged |
+| `resolution` | of a spectrum of a trajectory: the full width at half maximum (THz) of the Gaussian that broadens it, which sets the longest lag, 1.5 / `resolution` |
 | scattering length | how strongly a nucleus scatters neutrons, in fm, the same at every q, different for each isotope and negative for some, as H and Ti; `neutron_scattering_lengths` |
 | total scattering | the structure factor S(q) and the pair distribution function G(r) that X-rays or neutrons measure, each pair of elements weighted by their form factors or scattering lengths; `TotalScattering` |
 | diffuse scattering | the intensity a crystal scatters between and around its Bragg peaks, from its chemical short-range order, antiphase domains and the displacements of its atoms, in a cube of reciprocal space; `DiffuseScattering` |
@@ -489,7 +508,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | a log of a run, a minimization or the self-consistent field of DFT, and the interval of its rows | `log` (a path or a stream), `log_every`; the rows of molecular dynamics follow `thermo`, those of DFT are its steps | `logfile`, `log_file`, `verbose` |
 | convergence of a minimization or a band | `max_force` (eV/Å), `max_stress` (GPa) | `fmax`, `ftol`, `etol` |
 | the images of a band between its two states, and the constant of its springs (eV/Å²) | `images`, `spring` | `nimages`, `n_images`, `k`, `kspring` |
-| how the box may relax | `cell` (`None`, `"isotropic"`, `"axes"`, `"full"`) | `relax_box`, `box_relax` |
+| how the box may relax | `cell` (`None`, `"isotropic"`, `"axes"`, `"full"`, `"c"`) | `relax_box`, `box_relax` |
 | external hydrostatic pressure (GPa) | `pressure` | `press`, `p` |
 | magnitude of an applied strain | `strain` | `delta`, `eps` |
 | size of random displacements of atoms (Å) | `displacement` | `atom_pert_distance`, `sigma` |
@@ -502,6 +521,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | bounces of light in a picture | `bounces`, `samples` | `depth`, `spp` |
 | direction of the highlights, metals, light everywhere, lighting the colors as given | `highlight`, `metalness`, `base_light`, `srgb` | `spec_dir`, `metallic`, `emission`, `gamma` |
 | where the rays of a picture are traced | `device` (`"cpu"`, `"gpu"`, `"auto"`) | `backend`, `use_gpu` |
+| thickness of each grain of a bicrystal (Å), shift of its second grain along the boundary (Å) and atoms removed there | `thickness`, `translation`, `removed` | `size`, `shift`, `rbt`, `delete` |
 | whether the positions relax | `relax` (bool) | `relax_atoms`, `minimize` |
 | INCAR tags, mesh of k-points, folder of POTCARs and the POTCAR of each element | `incar`, `kpoints`, `potcars`, `setups` | `params`, `kpts`, `pp_path`, `potcar_map` |
 | command that runs a program, the folder it runs in | `command`, `directory` | `exe`, `workdir`, `label` |

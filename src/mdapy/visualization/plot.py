@@ -561,6 +561,228 @@ def msd(
     return ax
 
 
+def velocity_autocorrelation(
+    result: Any, *, ax: Any = None, partial: bool = False
+) -> Any:
+    """The velocity autocorrelation of a
+    ``mdapy.analysis.VelocityAutocorrelationResult`` against time, over its
+    value at zero.
+
+    Parameters
+    ----------
+    result : VelocityAutocorrelationResult
+        The correlation.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    partial : bool, optional
+        Also those of the atoms of each element. Default False.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    ax = _axes(ax)
+    curves = {"all": result.correlation}
+    if partial:
+        curves |= result.partial_correlation
+    for name, values in curves.items():
+        ax.plot(result.times, values / values[0], label=name)
+    if len(curves) > 1:
+        ax.legend()
+    ax.axhline(0.0, color="0.75", lw=0.5, zorder=0)
+    ax.set_xlabel("time (ps)")
+    ax.set_ylabel("velocity autocorrelation")
+    return ax
+
+
+def vibrational_dos(result: Any, *, ax: Any = None, partial: bool = False) -> Any:
+    """The vibrational density of states of a
+    ``mdapy.analysis.VelocityAutocorrelationResult`` against the frequency,
+    with a band of its standard error where it has one.
+
+    Parameters
+    ----------
+    result : VelocityAutocorrelationResult
+        The density of states.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    partial : bool, optional
+        Also those of the atoms of each element. Default False.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    ax = _axes(ax)
+    (line,) = ax.plot(result.frequencies, result.dos, label="all")
+    if result.dos_error is not None:
+        ax.fill_between(
+            result.frequencies,
+            result.dos - result.dos_error,
+            result.dos + result.dos_error,
+            color=line.get_color(),
+            alpha=0.3,
+            lw=0,
+        )
+    if partial:
+        for name, values in result.partial_dos.items():
+            ax.plot(result.frequencies, values, label=name)
+        ax.legend()
+    ax.set_xlabel("frequency (THz)")
+    ax.set_ylabel("density of states (1/THz)")
+    ax.set_xlim(0, None)
+    return ax
+
+
+#: What ``dynamic_structure_factor`` draws, and the label of its colors.
+_SPECTRA = {
+    "s": "S(q, ν) (1/THz)",
+    "incoherent": "incoherent S(q, ν) (1/THz)",
+    "longitudinal": "longitudinal current (Å²/ps² THz)",
+    "transverse": "transverse current (Å²/ps² THz)",
+}
+#: The same of a ``SpinStructureFactorResult``.
+_SPIN_SPECTRA = {
+    "total": "S(q, ν) of the moments ($\\mu_B^2$/THz)",
+    "longitudinal": "longitudinal S(q, ν) ($\\mu_B^2$/THz)",
+    "transverse": "transverse S(q, ν) ($\\mu_B^2$/THz)",
+}
+
+
+def dynamic_structure_factor(
+    result: Any,
+    quantity: str = "s",
+    *,
+    ax: Any = None,
+    unit: str = "THz",
+    log: bool = False,
+    vmax: float | None = None,
+    cmap: str = "viridis",
+) -> Any:
+    """A spectrum of a ``mdapy.analysis.DynamicStructureFactorResult`` or a
+    ``mdapy.analysis.SpinStructureFactorResult`` as a map of colors, the
+    frequencies upward and the wave vectors along x: along
+    their path with the special points marked, by their length for shells, or
+    in their order for points given one by one.
+
+    Parameters
+    ----------
+    result : DynamicStructureFactorResult or SpinStructureFactorResult
+        The spectra.
+    quantity : {"s", "incoherent", "longitudinal", "transverse"}, optional
+        Which one; of moments "total", "longitudinal" or "transverse".
+        Default "s".
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    unit : {"THz", "meV"}, optional
+        The unit of the frequencies. Default "THz".
+    log : bool, optional
+        Colors by the logarithm, over four decades. Default False.
+    vmax : float64, optional
+        The value of the last color. Default the largest value.
+    cmap : str, optional
+        The colormap. Default "viridis".
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    spectra = _SPIN_SPECTRA if hasattr(result, "tensor") else _SPECTRA
+    if quantity not in spectra:
+        raise InvalidParameter(
+            f"quantity must be one of {tuple(spectra)}, not {quantity!r}"
+        )
+    if unit not in ("THz", "meV"):
+        raise InvalidParameter(f'unit must be "THz" or "meV", not {unit!r}')
+    values = getattr(result, quantity)
+    if values is None:
+        raise InvalidParameter(f"the result was computed without the {quantity} part")
+    from matplotlib.colors import LogNorm, Normalize
+
+    waves = result.waves
+    if waves.distances is not None:
+        x = waves.distances
+    elif waves.q is None:
+        x = waves.length
+    else:
+        x = np.arange(len(waves), dtype=float)
+    y = result.frequencies if unit == "THz" else result.energies
+
+    def edges(at: np.ndarray) -> np.ndarray:
+        middle = 0.5 * (at[1:] + at[:-1])
+        return np.concatenate([at[:1], middle, at[-1:]])
+
+    ends = edges(x) if len(x) > 1 else np.array([x[0] - 0.5, x[0] + 0.5])
+    if vmax is None:
+        vmax = float(np.nanmax(values))
+    norm = LogNorm(vmax * 1e-4, vmax, clip=True) if log else Normalize(0.0, vmax)
+    ax = _axes(ax)
+    image = ax.pcolormesh(
+        ends, edges(y), values.T, cmap=cmap, norm=norm, rasterized=True
+    )
+    ax.figure.colorbar(image, ax=ax).set_label(spectra[quantity])
+    if waves.labels is not None:
+        for at, _ in waves.labels:
+            ax.axvline(at, color="0.75", lw=0.5)
+        ax.set_xticks(
+            [at for at, _ in waves.labels], [name for _, name in waves.labels]
+        )
+        ax.set_xlim(waves.labels[0][0], waves.labels[-1][0])
+    else:
+        ax.set_xlabel("q (1/Å)" if waves.q is None else "wave vector")
+    ax.set_ylabel(f"frequency ({unit})" if unit == "THz" else "energy (meV)")
+    return ax
+
+
+def van_hove(
+    result: Any, *, ax: Any = None, element: str | None = None, gaussian: bool = False
+) -> Any:
+    """The density of the displacements of a
+    ``mdapy.analysis.SelfVanHoveResult``, a curve for each time.
+
+    Parameters
+    ----------
+    result : SelfVanHoveResult
+        The densities.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    element : str, optional
+        Those of the atoms of an element. Default all the atoms.
+    gaussian : bool, optional
+        Also, dashed, those of a Gaussian motion of the same mean squared
+        displacement. Default False.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    density, msd = result.density, result.msd
+    if element is not None:
+        if element not in result.partial_density:
+            raise InvalidParameter(
+                f"element must be one of {tuple(result.partial_density)}, "
+                f"not {element!r}"
+            )
+        density, msd = result.partial_density[element], result.partial_msd[element]
+    ax = _axes(ax)
+    r = result.r
+    for time, values, square in zip(result.times, density, msd):
+        (line,) = ax.plot(r, values, label=f"{time:.4g} ps")
+        if gaussian and square > 0:
+            shape = np.exp(-1.5 * r**2 / square) * (1.5 / (np.pi * square)) ** 1.5
+            ax.plot(r, 4 * np.pi * r**2 * shape, "--", color=line.get_color(), lw=0.6)
+    ax.legend()
+    ax.set_xlabel("displacement (Å)")
+    ax.set_ylabel("4πr² G$_s$(r, t) (1/Å)")
+    ax.set_xlim(0, None)
+    ax.set_ylim(0, None)
+    return ax
+
+
 def stacking_fault(result: Any, *, ax: Any = None, **options: Any) -> Any:
     """The generalized stacking fault energy of a
     ``mdapy.properties.defects.StackingFaultResult``, in mJ/m²: a point for each

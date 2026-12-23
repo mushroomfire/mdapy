@@ -33,43 +33,16 @@ tungsten = slab("bcc", 3.165, "W", [(1, -1, 0), (0, 0, 1), (1, 1, 0)])
 
 ## The map
 
-At each slip vector, [`slip`](../structures/build/defects.md) moves the upper half of
-the crystal by it, and the atoms relax along the normal of the plane only, as for
-`stacking_fault_energy`; the energy above that of the crystal relaxed in the same way,
-per area of the plane, is the map. The crystal without slip is relaxed once, and a whole
-period of the plane brings the crystal back onto itself, so that the last row and column
-of the map are its first:
+[`gamma_surface`](../properties/defect-energies.md) moves the upper half of the crystal by
+each slip vector over one period of the box, relaxes the atoms along the normal of the plane
+only, as `stacking_fault_energy` does, and gives the energy above that of the crystal without
+slip, per area of the plane:
 
 ```python
-from mdapy import units
-from mdapy.build import slip
-from mdapy.simulation import minimize
+from mdapy.properties.defects import gamma_surface
 
-
-def relaxed_energy(crystal, potential):
-    """The energy with the atoms relaxed along z only."""
-    along_z = np.zeros((len(crystal), 3), dtype=bool)
-    along_z[:, 2] = True
-    return minimize(crystal.with_columns(movable=along_z), potential).energy
-
-
-def gamma_surface(crystal, potential, nx, ny):
-    lx, ly = crystal.box.lengths[:2]
-    x, y = np.linspace(0.0, lx, nx), np.linspace(0.0, ly, ny)
-    area = np.linalg.norm(np.cross(*crystal.box.matrix[:2]))
-    at_rest = relaxed_energy(crystal, potential)
-    inner = np.array(
-        [
-            [relaxed_energy(slip(crystal, [a, b, 0.0]), potential) for a in x[:-1]]
-            for b in y[:-1]
-        ]
-    )
-    energy = np.pad(inner - at_rest, ((0, 1), (0, 1)), mode="wrap")
-    return x, y, energy / area * units.EV_PER_A2_TO_J_PER_M2
-
-
-fcc = gamma_surface(copper, EAM.zhou(["Cu"]), 37, 19)
-bcc = gamma_surface(tungsten, EAM.zhou(["W"]), 25, 17)
+fcc = gamma_surface(copper, EAM.zhou(["Cu"]), (36, 18))
+bcc = gamma_surface(tungsten, EAM.zhou(["W"]), (24, 16))
 ```
 
 ## What it shows
@@ -81,14 +54,13 @@ lx, ly = copper.box.lengths[:2]
 wx, wy = tungsten.box.lengths[:2]
 with plot.style():
     fig, axes = plot.figure("double", ncols=2)
-    for ax, (x, y, energy), title in zip(axes, (fcc, bcc), ("Cu {111}", "W {110}")):
-        shown = ax.imshow(
-            energy,
-            origin="lower",
-            extent=(0.0, x[-1], 0.0, y[-1]),
-            cmap="viridis",
-            interpolation="bicubic",
-            aspect="auto",
+    for ax, surface, title in zip(axes, (fcc, bcc), ("Cu {111}", "W {110}")):
+        # between its points the result gives the energy of any slip, by at()
+        x = np.linspace(0.0, surface.vectors[0, 0], 145)
+        y = np.linspace(0.0, surface.vectors[1, 1], 97)
+        slips = np.stack([*np.meshgrid(x, y), np.zeros((97, 145))], axis=-1)
+        shown = ax.pcolormesh(
+            x, y, surface.at(slips), cmap="viridis", shading="gouraud", rasterized=True
         )
         ax.set_title(title)
         fig.colorbar(shown, ax=ax, label="γ (J/m²)")
@@ -106,8 +78,14 @@ with plot.style():
     axes[1].annotate("b", (wx / 2, wy / 2), (wx / 2 + 0.1, wy / 2), color="white")
     plot.save(fig, "images/gamma-surface", formats=("png",))
 
-fcc[2][0, 12], fcc[2][0, 6]  # 0.0224 and 0.111 J/m²: the fault, and the way to it
-bcc[2][4, 6], bcc[2].max()  # 1.73 at the middle of b; 3.57 J/m², atoms over atoms
+(
+    fcc.energy[12, 0],
+    fcc.energy[6, 0],
+)  # 0.0225 and 0.111 J/m²: the fault, and the way to it
+(
+    bcc.energy[6, 4],
+    bcc.energy.max(),
+)  # 1.73 at the middle of b; 3.57 J/m², atoms over atoms
 ```
 
 ![Gamma surfaces of copper and tungsten](images/gamma-surface.png)
@@ -124,10 +102,12 @@ energy, and each map is its own mirror image.
 
 ## See also
 
+- [Peierls–Nabarro model](../properties/peierls-nabarro.md), which makes dislocation cores
+  of these maps.
 - [Defect energies](../properties/defect-energies.md) and
   [Point defects, stacking faults and surfaces](../structures/build/defects.md).
 - [EAM](../simulation/potentials/eam.md) and
   [Energy minimization](../simulation/minimize.md).
 - [Plots](../analysis/visualization/plots.md).
 
-Next: [Elastic anisotropy of copper and titanium](elastic-anisotropy.md).
+Next: [Peierls stress of a screw dislocation in iron](peierls-stress.md).

@@ -842,3 +842,77 @@ def test_elastic_section_dashes_negative_values():
 def test_elastic_section_errors(options, message):
     with pytest.raises(InvalidParameter, match=message):
         plot.elastic_section(elastic_result(), **options)
+
+
+def test_time_correlations():
+    from mdapy.analysis import (
+        DynamicStructureFactor,
+        SelfVanHove,
+        SpinStructureFactor,
+        VelocityAutocorrelation,
+        WaveVectors,
+    )
+
+    rng = np.random.default_rng(0)
+    crystal = random_alloy(
+        build_crystal("fcc", 4.0, repeat=(3, 3, 3)), {"Cu": 1, "Ni": 1}, seed=1
+    )
+    frames = [
+        crystal.with_columns(velocities=rng.normal(size=(108, 3))) for _ in range(80)
+    ]
+    result = VelocityAutocorrelation(10.0).compute(frames, interval=0.01)
+    ax = plot.velocity_autocorrelation(result)
+    assert ax.lines[0].get_ydata()[0] == 1.0 and ax.get_legend() is None
+    ax = plot.velocity_autocorrelation(result, partial=True)
+    assert len(ax.get_legend().get_texts()) == 3
+    ax = plot.vibrational_dos(result, partial=True)
+    assert len(ax.lines) == 3 and len(ax.collections) == 1
+    few = VelocityAutocorrelation(10.0).compute(frames[:20], interval=0.01)
+    assert few.dos_error is None and not plot.vibrational_dos(few).collections
+
+    cell = build_crystal("fcc", 4.0, elements="Cu")
+    path = WaveVectors.path(crystal, cell, "fcc")
+    shells = WaveVectors.shells(crystal, 3.0, 4, most=5)
+    points = WaveVectors.points(crystal, [[1 / 3, 0, 0], [0, 1, 0]], cell=cell)
+    one = WaveVectors.points(crystal, [1 / 3, 0, 0], cell=cell)
+    for waves, label in (
+        (path, ""),
+        (shells, "q (1/Å)"),
+        (points, "wave vector"),
+        (one, "wave vector"),
+    ):
+        found = DynamicStructureFactor(waves, 10.0, currents=True).compute(
+            frames, interval=0.01
+        )
+        ax = plot.dynamic_structure_factor(found, "transverse", log=waves is shells)
+        assert ax.get_xlabel() == label and ax.get_ylabel() == "frequency (THz)"
+        assert ax.collections[0].get_array().size == found.s.size
+    ax = plot.dynamic_structure_factor(found, unit="meV", vmax=2.0)
+    assert ax.get_ylabel() == "energy (meV)" and ax.collections[0].get_clim()[1] == 2.0
+    with pytest.raises(InvalidParameter, match="quantity"):
+        plot.dynamic_structure_factor(found, "f")
+    with pytest.raises(InvalidParameter, match="unit"):
+        plot.dynamic_structure_factor(found, unit="K")
+    with pytest.raises(InvalidParameter, match="without"):
+        plot.dynamic_structure_factor(found, "incoherent")
+
+    magnet = [f.with_columns(magmoms=rng.normal(size=(108, 3))) for f in frames]
+    found = SpinStructureFactor(path, 10.0, axis=(0, 0, 1)).compute(
+        magnet, interval=0.01
+    )
+    ax = plot.dynamic_structure_factor(found, "transverse")
+    assert "mu_B" in ax.figure.axes[-1].get_ylabel()
+    with pytest.raises(InvalidParameter, match="total"):
+        plot.dynamic_structure_factor(found)
+
+    found = SelfVanHove([0.01, 0.05]).compute(frames, interval=0.01)
+    assert len(plot.van_hove(found).lines) == 2  # atoms at rest
+    moving = [
+        f.with_columns(positions=f["positions"] + 0.1 * rng.normal(size=(108, 3)))
+        for f in frames
+    ]
+    found = SelfVanHove([0.01, 0.05]).compute(moving, interval=0.01)
+    ax = plot.van_hove(found, element="Ni", gaussian=True)
+    assert len(ax.lines) == 4 and ax.get_legend().get_texts()[1].get_text() == "0.05 ps"
+    with pytest.raises(InvalidParameter, match="element"):
+        plot.van_hove(found, element="Fe")

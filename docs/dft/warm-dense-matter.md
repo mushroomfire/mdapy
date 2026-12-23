@@ -11,9 +11,67 @@ equilibrium state, on the Hugoniot where its energy, volume and pressure satisfy
 E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures enclose it, and
 [`shock_hugoniot`](../properties/shock-hugoniot.md) finds it.
 
-Diamond, compressed to @@RHO@@ g/cm³:
+Diamond, compressed to 8 g/cm³, 64 atoms at two temperatures:
 
-@@EXAMPLE@@
+<!-- skip-test -->
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.properties.thermodynamics import shock_hugoniot
+from mdapy.simulation import MolecularDynamics
+
+
+def lattice(density):  # Å, of diamond at a density in g/cm³
+    return (8 * 12.011 / (density * 0.602214)) ** (1 / 3)
+
+
+def state(density, temperature):
+    """The thermo of 64 atoms with their electrons at a temperature."""
+    dft = DFT(1000.0, kpoints=(2, 2, 2), electron_temperature=temperature,
+              restart="second_order", symmetry=False)  # fmt: skip
+    melt = DFT(1000.0, kpoints=(1, 1, 1), electron_temperature=1.5 * temperature,
+               restart="second_order", symmetry=False)  # fmt: skip
+    cell = build_crystal("diamond", lattice(density), elements="C", repeat=2)
+    with MolecularDynamics(cell, melt, timestep=0.00025) as md:
+        md.velocities(3 * temperature, seed=1)
+        md.run(800, ensemble="nvt", temperature=1.5 * temperature,
+               thermostat_damping=0.03)  # fmt: skip
+        cell = md.system
+    with MolecularDynamics(cell, dft, timestep=0.00025) as md:
+        md.run(3000, ensemble="nvt", temperature=temperature, thermostat="langevin",
+               thermostat_damping=0.05, seed=7, thermo=1,
+               restart=f"{temperature:.0f}.restart", restart_every=25)  # fmt: skip
+        return md.thermo[500:]
+
+
+temperatures = [29000.0, 35000.0]
+runs = [state(8.0, t) for t in temperatures]  # each a job of its own
+
+crystal = build_crystal("diamond", lattice(3.515), elements="C", repeat=2)
+e0 = 64 * -163.594  # eV, the crystal at rest: see below
+shock = shock_hugoniot(crystal, (e0, crystal.box.volume, 0.0), temperatures, runs)
+```
+
+The states of carbon found so, but sampled at Γ and corrected as [below](#bands-cutoff-and-cell):
+
+| Density (g/cm³) | Phase | T (K) | P (GPa) | U<sub>s</sub> (km/s) | u<sub>p</sub> (km/s) |
+|---|---|---|---|---|---|
+| 5.5 | diamond | 4570 ± 60 | 471.5 ± 0.2 | 19.28 | 6.96 |
+| 7.5 | liquid | 16 750 ± 80 | 1366 ± 2 | 27.04 | 14.37 |
+| 8.0 | liquid | 31 830 ± 90 | 1828 ± 8 | 30.46 | 17.07 |
+| 8.5 | liquid | 50 830 ± 80 | 2419 ± 5 | 34.25 | 20.09 |
+
+![The Hugoniot of diamond: pressure against density, shock velocity against particle velocity, temperature against pressure](images/warm-dense-matter.png)
+
+*Diamond shocked from 3.515 g/cm³: MDAPY (PBE), the measurements of
+[Gregor et al. (2017)](../reference/references.md#gregor2017) along ⟨110⟩, and the state between two points of the tables of
+[Militzer et al. (2021)](../reference/references.md#militzer2021) (FPEOS). The errors of MDAPY are those of the length of the runs alone;
+[the others](verification.md#the-hugoniot-of-a-shock) are larger.*
+
+**Where it melts.** At 6.46 g/cm³ neither phase has a state on the Hugoniot: at 10 000 K the solid, superheated,
+is still below it, at 11 000 K it melts, and the liquid is above it at 8000 K already. The matter there is
+a mixture of both, whose fractions a cell of one phase does not give. Give `phases`, look at both, and check with the
+[mean squared displacement](../analysis/msd.md) that each run stayed what it was called.
 
 ## Free energy and internal energy
 
@@ -29,8 +87,9 @@ laws, in the Hugoniot and in a heat capacity, is the internal energy, `energy` l
 
 `potential_energy` and `total_energy` hold the free energy: `total_energy` is what a run of
 `"nve"` keeps, `internal_energy` changes in it as the electrons, held at their temperature,
-take up and give heat. Of carbon at 6.46 g/cm³ and 20 000 K −TS is @@TS@@ eV per atom: with the
-free energy in its place the Hugoniot would be @@SHIFT@@.
+take up and give heat. Of carbon at 8 g/cm³ −TS is −1.3 eV per atom at 20 000 K and −4.0 eV at
+35 000 K: with the free energy in place of the internal one, the state at 35 000 K would still lie below the
+Hugoniot, which is at 31 800 K.
 
 ## The state before the shock
 
@@ -46,7 +105,9 @@ well above its Debye temperature has the classical energy 3k<sub>B</sub>T per at
 <!-- skip-test -->
 ```python
 from mdapy.properties.electronic import electronic_structure
+from mdapy.properties.phonons import primitive_cell
 
+primitive = primitive_cell(build_crystal("diamond", lattice(3.515), elements="C"))
 cold = DFT(1000.0, kpoints=(8, 8, 8), smearing="fixed", tolerance=1e-10)
 static = cold.compute(primitive).energy / 2  # eV per atom, at V0
 vibrations = electronic_structure(primitive, cold).phonons(3)
@@ -54,7 +115,8 @@ e0 = static + vibrations.thermal([300.0]).energy[0]
 ```
 
 For diamond at 3.515 g/cm³ this is 0.186 eV per atom at 300 K, of which 0.180 eV is there at 0 K:
-the classical energy at 300 K, 0.078 eV, would leave out more than half of it.
+the classical energy at 300 K, 0.078 eV, would leave out more than half of it. Without any
+vibrations in E₀ the state at 8 g/cm³ above would come out 1500 K colder.
 
 ## Classical atoms
 
@@ -77,8 +139,8 @@ pair, with the radii where the projectors in the files end, and the calculator w
 Measured on carbon, eight atoms off their sites at 4.2 to 8.5 g/cm³ and 10 000 K, against a
 pseudopotential with all six electrons and a core radius of 0.7 bohr
 ([the numbers](verification.md#the-hugoniot-of-a-shock)): the forces of the norm-conserving file of PseudoDojo
-(1.31 bohr) and of a PAW file (1.58 bohr) are within 1.1 % up to an overlap of 0.35, and 2.5 to 2.8 % off at 0.44 to 0.48. The
-threshold is a sign to check, not a limit of the error: it was measured on carbon alone.
+(1.31 bohr) and of a PAW file (1.58 bohr) are within 1.1 % up to an overlap of 0.35, and
+2.5 to 2.8 % off at 0.44 to 0.48 (PAW). The threshold is a sign to check, not a limit of the error: it was measured on carbon alone.
 
 Prefer the file with the smallest radii, listed at the top of most files, and check the pressure and
 the forces at the highest density with a harder one, or one with more electrons in the valence.
@@ -103,7 +165,25 @@ levels in the valence.
   6.46 g/cm³ and 10 000 K, 3 × 3 × 3 k-points lower the internal energy by 0.15 eV per atom and
   the pressure by 4 GPa, and 2 × 2 × 2 are within 5 meV and 0.2 GPa of them. Run with
   2 × 2 × 2, or run with Γ and correct the means: compute some twenty frames of the run far
-  apart in time with both, and add the mean difference to the columns of `thermo`. @@KPOINTS@@
+  apart in time with both, and add the mean difference to the columns of `thermo`. This is how the states above
+  were made:
+
+    <!-- skip-test -->
+    ```python
+    import numpy as np
+
+    low = DFT(1000.0, kpoints=(1, 1, 1), electron_temperature=t, symmetry=False)
+    high = DFT(1000.0, kpoints=(2, 2, 2), electron_temperature=t, symmetry=False)
+    change = []
+    for frame in frames:  # t and frames: the temperature and some configurations of a run
+        a, b = (dft.compute(frame, ("energy", "forces", "virial")) for dft in (low, high))
+        change.append((b.energy - b.entropy_term - a.energy + a.entropy_term,
+                       (np.trace(a.stress) - np.trace(b.stress)) / 3))  # fmt: skip
+    energy, pressure = np.mean(change, axis=0)  # eV and GPa
+    run = run.with_columns(run["internal_energy"] + energy, run["pressure"] + pressure)
+    ```
+
+    Of 64 atoms it was −0.11 to −0.20 eV per atom and −5 to −9 GPa.
 - **Size and time.** Pressures and energies converge fast with the size of the cell; the
   melting line does not: a small periodic crystal superheats by thousands of kelvin.
 

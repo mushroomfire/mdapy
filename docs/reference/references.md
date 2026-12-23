@@ -448,6 +448,12 @@ Three-dimensional alpha shapes, *ACM Trans. Graph.* **13**, 43 (1994).
 [doi:10.1145/174462.156635](https://doi.org/10.1145/174462.156635)
 { #edelsbrunner1994 }
 
+**Eggert et al. (2010).** J. H. Eggert, D. G. Hicks, P. M. Celliers, D. K. Bradley,
+R. S. McWilliams, R. Jeanloz, J. E. Miller, T. R. Boehly and G. W. Collins, Melting
+temperature of diamond at ultrahigh pressure, *Nat. Phys.* **6**, 40–43 (2010).
+[doi:10.1038/nphys1438](https://doi.org/10.1038/nphys1438)
+{ #eggert2010 }
+
 **Ehlert et al. (2021).** S. Ehlert, U. Huniar, J. Ning, J. W. Furness, J. Sun,
 A. D. Kaplan, J. P. Perdew and J. G. Brandenburg, r²SCAN-D4: Dispersion corrected
 meta-generalized gradient approximation for general chemical applications, *J. Chem.

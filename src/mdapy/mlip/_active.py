@@ -280,13 +280,13 @@ class ActiveLearning:
         The most frames to label in a round. Default 60.
     random : float64, optional
         The share of them drawn at random, whatever their grade, on which the
-        errors are measured. Default 0.25.
+        errors are measured; the others are chosen by their grade. Default 1.
     closest : float64, optional
         A run ends when two atoms are closer than this fraction of the sum of their
         covalent radii. Default 0.5.
     max_grade : float64, optional
         A run gives no frames after its first of a higher extrapolation grade.
-        Default 10.
+        None, only with ``random`` 1, for a loop without grades. Default 10.
     target : dict, optional
         The errors at which the loop ends: ``"energy"`` in eV per atom,
         ``"forces"`` in eV/Å, or one of them.
@@ -323,9 +323,9 @@ class ActiveLearning:
         train: str | os.PathLike,
         test: Callable[[], Iterable[System]] | None = None,
         labels: int = 60,
-        random: float = 0.25,
+        random: float = 1.0,
         closest: float = 0.5,
-        max_grade: float = 10.0,
+        max_grade: float | None = 10.0,
         target: Mapping[str, float] | None = None,
         rounds: int = 10,
         steps: int = 20_000,
@@ -354,9 +354,17 @@ class ActiveLearning:
             raise InvalidParameter(f"random must be from 0 to 1, not {random!r}")
         self.random = float(random)
         for name, value in (("closest", closest), ("max_grade", max_grade)):
+            if name == "max_grade" and value is None:
+                continue
             if not value > 0:
                 raise InvalidParameter(f"{name} must be positive, not {value!r}")
-        self.closest, self.max_grade = float(closest), float(max_grade)
+        if max_grade is None and self.random < 1:
+            raise InvalidParameter(
+                "max_grade=None computes no grades, and with random below 1 frames are "
+                "chosen by them"
+            )
+        self.closest = float(closest)
+        self.max_grade = None if max_grade is None else float(max_grade)
         self.target = dict(target or {})
         if set(self.target) - {"energy", "forces"} or not all(
             value > 0 for value in self.target.values()
@@ -415,7 +423,7 @@ class ActiveLearning:
             The path of the file, for ``MIRAP``.
         """
         count = 0
-        while (self.__round(count) / "train" / "active.pt").exists():
+        while (self.__round(count) / "train" / "trained").exists():
             count += 1
         k = round + count if round < 0 else round
         if not 0 <= k < count:
@@ -508,7 +516,7 @@ class ActiveLearning:
                 return _GO
             if missing := self.__missing(0, "label"):
                 return self.__work(0, "label", missing)
-        if not (here / "train" / "active.pt").exists():
+        if not (here / "train" / "trained").exists():
             return self.__work(k, "train", None)
         if missing := self.__missing(k, "explore"):
             if self.__once(f"trained {k}"):
@@ -517,7 +525,9 @@ class ActiveLearning:
             return self.__work(k, "explore", missing)
         if not (after / "to-label.xyz").exists():
             if not (here / "grade" / "choice.json").exists():
-                return self.__work(k, "grade", None)
+                if self.max_grade is not None:
+                    return self.__work(k, "grade", None)
+                self.__draw(k)
             self.__choose(k)
             return _GO
         if missing := self.__missing(k + 1, "label"):
@@ -655,7 +665,7 @@ class ActiveLearning:
             raise CalculationFailed(
                 f"round {k}, {step} failed; the end of {output}:\n{_tail(output)}"
             )
-        if step == "train" and not (self.__round(k) / "train" / "active.pt").exists():
+        if step == "train" and not (self.__round(k) / "train" / "trained").exists():
             self.__say(f"round {k}, train: not at its last epoch yet, goes on")
         return _GO
 
@@ -1066,7 +1076,9 @@ class ActiveLearning:
         """All frames of the runs in one file, and what the choice needs."""
         folder = self.__round(k) / "grade"
         if (folder / "input.json").exists():
-            return
+            before = _read_json(folder / "input.json")["max_grade"]
+            if (before is None) == (self.max_grade is None):
+                return
         folder.mkdir(parents=True, exist_ok=True)
         run: list[int] = []
         with open_output(folder / "runs.xyz") as file:
@@ -1095,6 +1107,26 @@ class ActiveLearning:
         }
         _write_json(folder / "input.json", options)
 
+    def __draw(self, k: int) -> None:
+        """Draws the frames where no grades are asked for, as the grade step does
+        where no run is cut."""
+        self.__prepare_grades(k)
+        folder = self.__round(k) / "grade"
+        options = _read_json(folder / "input.json")
+        order = np.random.default_rng(options["seed"]).permutation(len(options["run"]))
+        drawn = np.sort(order[: options["random"]]).tolist()
+        _write_json(folder / "choice.json", {"random": drawn, "chosen": []})
+
+    def __grades(self, k: int) -> tuple[np.ndarray, np.ndarray, float] | None:
+        """The grade and the run of each frame, and the limit of the grade, or None
+        for a round without grades."""
+        folder = self.__round(k) / "grade"
+        options = _read_json(folder / "input.json")
+        if options["max_grade"] is None:
+            return None
+        grades = _mirap_steps.read_grades(folder / "grades.npz")
+        return grades, np.array(options["run"]), options["max_grade"]
+
     def __runs(self, k: int) -> list[tuple[int, dict]]:
         paths = sorted((self.__round(k) / "runs").glob("*.json"))
         return [(int(p.stem), _read_json(p)) for p in paths]
@@ -1103,19 +1135,24 @@ class ActiveLearning:
         """The frames to label next, from what the grades left."""
         folder = self.__round(k) / "grade"
         frames = _read_frames(folder / "runs.xyz")
-        grades = _mirap_steps.read_grades(folder / "grades.npz")
         choice = _read_json(folder / "choice.json")
         drawn, chosen = choice["random"], choice["chosen"]
         kinds = ["random"] * len(drawn) + ["grade"] * len(chosen)
-        picked = [
-            frames[i].with_info(kind=kind, grade=float(grades[i]))
-            for i, kind in zip(drawn + chosen, kinds)
-        ]
+        picked = [frames[i].with_info(kind=x) for i, x in zip(drawn + chosen, kinds)]
+        if graded := self.__grades(k):
+            picked = [
+                f.with_info(grade=float(graded[0][i]))
+                for i, f in zip(drawn + chosen, picked)
+            ]
+            train = self.__round(k) / "train"
+            for note in _mirap_steps.active_set_notes(train):
+                self.__say(f"round {k}, grade: {note}")
         if picked:
             _write_text(self.__round(k) / "chosen.csv", _listed(picked).write_csv())
         self.__say(
-            f"round {k}: {len(drawn)} frames drawn at random and {len(chosen)} chosen "
-            f"by their grade, of {len(frames)}"
+            f"round {k}: {len(drawn)} frames drawn at random"
+            + (f" and {len(chosen)} chosen by their grade" if self.random < 1 else "")
+            + f", of {len(frames)}"
         )
         self.__write_to_label(k + 1, picked)
 
@@ -1139,7 +1176,7 @@ class ActiveLearning:
         errors = self.__errors(model, frames)
         kind = np.array([f.info["kind"] for f in frames])
         run = np.array([f.info["run"] for f in frames])
-        grade = np.array([f.info["grade"] for f in frames], dtype=np.float64)
+        graded = self.__grades(k)
         test = [f for f in self.__labelled(0) if f.info["kind"] == "test"]
         on_test = self.__errors(model, test)
         size, one = errors["components"], np.ones(len(frames))
@@ -1157,20 +1194,21 @@ class ActiveLearning:
         row["test_energy"] = _rmse(on_test["energy"], np.ones(len(test)))
         row["test_forces"] = _rmse(on_test["forces"], on_test["components"])
         of_frames = np.sqrt(errors["forces"] / size)
-        row["rank"] = _rank_correlation(grade, of_frames)
         runs = self.__runs(k)
-        options = _read_json(self.__round(k) / "grade" / "input.json")
-        grades = _mirap_steps.read_grades(self.__round(k) / "grade" / "grades.npz")
-        of_run = np.array(options["run"])
-        beyond = [
-            _mirap_steps.is_beyond(grades[of_run == r], options["max_grade"])
-            for r in np.unique(of_run)
-        ]
-        kept = _mirap_steps.candidates(grades, of_run, options["max_grade"])
+        row["rank"] = row["beyond"] = row["cut"] = None
+        ending = ""
+        grade = np.zeros(0)
+        if graded:
+            grades, of_run, limit = graded
+            beyond = _mirap_steps.is_beyond(grades, limit)
+            kept = _mirap_steps.candidates(grades, of_run, limit)
+            grade = np.array([f.info["grade"] for f in frames], dtype=np.float64)
+            row["rank"] = _rank_correlation(grade, of_frames)
+            row["beyond"] = len(np.unique(of_run[beyond]))
+            row["cut"] = 1.0 - len(kept) / len(of_run)
+            ending = f", {row['beyond']} beyond grade {limit:g}"
         row["runs"] = len(runs)
         row["broken"] = sum(record["ended"] is not None for _, record in runs)
-        row["beyond"] = sum(bool(b.any()) for b in beyond)
-        row["cut"] = 1.0 - len(kept) / len(of_run)
         row["labels"] = len(frames)
         row["failed"] = _count(self.__round(k + 1) / "to-label.xyz") - len(frames)
         if frames:
@@ -1182,7 +1220,7 @@ class ActiveLearning:
         self.__say(
             f"round {k}: on the random frames {1000 * row['random_energy']:.1f} "
             f"meV/atom and {1000 * row['random_forces']:.0f} meV/Å, {row['broken']} "
-            f"runs broken, {row['beyond']} beyond grade {options['max_grade']:g}"
+            f"runs broken{ending}"
         )
         for low, high in zip((-np.inf, *_GRADES), (*_GRADES, np.inf)):
             at = (grade > low) & (grade <= high)
@@ -1210,7 +1248,7 @@ class ActiveLearning:
     def __good(self, row: dict[str, Any]) -> bool:
         return (
             row["broken"] == 0
-            and row["beyond"] == 0
+            and not row["beyond"]
             and all(
                 row[f"random_{name}"] + row[f"random_{name}_error"] <= limit
                 for name, limit in self.target.items()
@@ -1251,7 +1289,7 @@ def _listed(frames: list[System]) -> pl.DataFrame:
         {
             "id": range(len(frames)),
             "kind": [f.info["kind"] for f in frames],
-            "grade": [float(f.info["grade"]) for f in frames],
+            "grade": pl.Series([f.info.get("grade") for f in frames], dtype=pl.Float64),
             "run": [f.info["run"] for f in frames],
             "frame": [f.info["frame"] for f in frames],
             "atoms": [len(f) for f in frames],

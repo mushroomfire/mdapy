@@ -16,6 +16,7 @@ import functools
 import hashlib
 import os
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -130,6 +131,9 @@ def path(name: str) -> Path:
         with urllib.request.urlopen(site + name, timeout=120) as response:
             data = response.read()
     except OSError as error:
+        if isinstance(error, urllib.error.HTTPError):
+            # it holds the connection, which would be reported in a later test
+            error.close()
         pytest.skip(f"{name} could not be downloaded from {site}: {error}")
     if _digest(data) != digest:
         pytest.fail(f"{site}{name} is not the file of SHA-256 {digest}")

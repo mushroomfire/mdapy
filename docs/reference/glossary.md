@@ -120,6 +120,10 @@ the top of the page finds any name.
 | NEB | the nudged elastic band: images between two states, pulled down across the band by the forces of the potential and kept apart along it by springs, which relax to the minimum energy path; `neb` |
 | minimum energy path | the path between two minima of the energy along which the force has no part across it; its highest point is a saddle point |
 | saddle point | a stationary point of the energy that is a maximum along one direction and a minimum along all others; the barrier is its energy above the initial state |
+| parallel tempering | the same atoms at several temperatures at once, neighbors among which trade their temperatures now and then, by a rule that keeps each in equilibrium: states found while hot reach the low temperatures; also called replica exchange; `ParallelTempering` |
+| replica | of parallel tempering: one of the copies of the atoms, which keeps its atoms while its temperature changes; `replica` counts them from 0, by the temperature each started at |
+| round trip | of parallel tempering: a replica's way from the lowest temperature to the highest and back; `round_trips` |
+| acceptance (of an exchange) | of parallel tempering: the share of the attempts in which two neighboring temperatures traded; `exchanges` |
 | dimer | two images of a system a small distance apart, which turn toward the direction of lowest curvature of the energy and climb along it to a saddle point, from one state and the forces alone; `dimer` |
 | kinetic Monte Carlo | a walk from state to state, one thermally activated event at a time, drawn with the probability of its rate, the time advancing by a random time of waiting in the state of mean 1 / Σ k; adaptive when the events of each state are found by searches, not listed beforehand; `kinetic_monte_carlo` |
 | event catalog | the events out of a state found by `find_events`: the barrier, reverse barrier, rate and number of searches that found each, with its saddle point and product; `EventCatalog` |
@@ -186,7 +190,7 @@ the top of the page finds any name.
 | phonons by perturbation theory, DFPT | the dynamical matrices of a crystal from the response of the electrons to displacements of the atoms of each wave vector, by density-functional perturbation theory, in the cell itself: `ElectronicStructure.phonons(supercell)` finds them at the wave vectors of a supercell and gives the `Phonons` of its force constants. See [Phonons by perturbation theory](../dft/dfpt.md#definition) |
 | ELF | the electron localization function of Becke and Edgecombe, from the kinetic energy density of the bands, near 1 where electrons pair, ½ in the uniform gas: `ElectronicStructure.elf()`. See [Densities and potentials on the grid](../dft/fields.md#definition) |
 | HSE06 | the hybrid of Heyd, Scuseria and Ernzerhof, `DFT(functional="hse")`: a quarter of the exchange of short range exact, screened by erfc(0.106 r)/r, the rest PBE. See [The HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid) |
-| r2SCAN | the meta-GGA of Furness et al. (2020), `DFT(functional="r2scan")`: exchange and correlation of the density, its gradient and the kinetic energy density of the bands, τ = ½ Σ f \|∇ψ\|² of each spin. See [The r2SCAN meta-GGA](../dft/functionals.md#the-r2scan-meta-gga) |
+| r2SCAN | the meta-GGA of Furness et al. (2020), `DFT(functional="r2scan")`: exchange and correlation of the density, its gradient and the kinetic energy density of the bands, τ = ½ Σ f \|∇ψ\|² of each spin; with norm-conserving pseudopotentials and PAW datasets. See [The r2SCAN meta-GGA](../dft/functionals.md#the-r2scan-meta-gga) |
 | relaxation of the moments | of the DFT with spin, `relax_moments`: proximal steps, fields that hold each moment near that of the field before by a penalty whose strength adapts, until minus the derivative of the energy by the moments vanishes, for fields that wander among magnetic arrangements of nearly one energy. See [DFT](../dft/dft.md) |
 | reduced Hamiltonian | the Hamiltonian of a crystal on a few functions made of the bands of a coarse mesh of wave vectors, whose energies at any wave vector cost a small part of those of the plane waves; `ElectronicStructure.mesh_error` takes it. See [Cutoffs, k-points and their errors](../dft/convergence.md) |
 | spinor | a band of noncollinear spins or of spin-orbit coupling, of a spin-up and a spin-down part, holding one electron; `ElectronicStructure.spinors`. See [Electronic structure](../dft/electronic-structure.md) |
@@ -394,9 +398,9 @@ the top of the page finds any name.
 | committee | Several models of one system, such as models trained with other seeds; the spread of their predictions marks where they were not trained enough. |
 | model deviation | The largest over the atoms of a frame of the spread of the forces of a committee, as DP-GEN chooses frames by it. |
 | novelty | The distance of a frame from the nearest frame of a training set in the space of descriptors. |
-| active learning | Rounds of labels, training and molecular dynamics with the model, in which the frames the model is unsure of are labelled next: `ActiveLearning`. |
+| active learning | Rounds of labels, training and molecular dynamics with the model, in which frames of these runs are labelled next: `ActiveLearning`. |
 | extrapolation grade | Of an environment, the largest coefficient when it is written in the basis of the training environments that span the largest volume (MaxVol): up to 1 among them, above 1 outside. Of a frame, that of its worst atom. |
-| `max_grade` | The extrapolation grade above which a run of active learning gives no more frames. |
+| `max_grade` | The extrapolation grade above which a run of active learning gives no more frames; None for a loop without grades. |
 | `explore`, `starts` | Of active learning: the function that runs molecular dynamics with a model, and the structures it starts from. |
 | QUESTS | A descriptor of the neighborhood of an atom from the distances to its nearest neighbors and between them, whatever their elements, and the measures of a set of descriptors made for it: entropy and information gain. |
 | entropy of a set | How much of descriptor space a set of points covers, such as the descriptors of the atoms of a training set: zero when all are the same, the logarithm of their number when no two are close. |
@@ -573,7 +577,8 @@ Boolean options are named positively, for example `include_self=True`.
   `from_*` functions.
 - **Running a simulation** lives in `mdapy.simulation`: `MolecularDynamics`,
   `minimize`, `neb`, `dimer`, `find_events`, `kinetic_monte_carlo`,
-  `swap_monte_carlo`, `thermal_velocities`, `set_pka`, and the controls of a run in
+  `swap_monte_carlo`, `ParallelTempering`, `temperature_ladder`,
+  `thermal_velocities`, `set_pka`, and the controls of a run in
   `mdapy.simulation.controls`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,

@@ -1,4 +1,4 @@
-# Choosing frames
+# Choosing frames by farthest point sampling
 
 A training set grows best with frames unlike those it has.
 `structure_descriptors` gives each frame the mean of the descriptors of its

@@ -64,8 +64,8 @@ The documentation is written as a book. Its tabs are its parts, and the director
 |---|---|---|
 | Getting started | `getting-started/` | installation, the quick tour, the lessons and the cheat sheet in `getting-started/learn/` |
 | Structures | `structures/` | systems, the box, selecting atoms, files and trajectories, the builders in `build/`, neighbor lists and threads, and other programs in `interop/` |
-| Simulation | `simulation/` | the potentials in `potentials/`, minimization, molecular dynamics and its controls, paths and barriers |
-| DFT | `dft/` | the plane-wave DFT: the calculator, magnetism, surfaces and charges, the electronic structure, and how it was checked |
+| Simulation | `simulation/` | the potentials in `potentials/`, minimization, paths and rates, molecular dynamics and its controls, Monte Carlo |
+| DFT | `dft/` | the plane-wave DFT: the calculator, magnetism, the electronic structure, phonons and response, surfaces and defects, hot electrons and fast atoms, and how it was checked |
 | Properties | `properties/` | defects, elasticity, phonons, thermal conductivity and thermodynamics |
 | Analysis | `analysis/` | the analyses, pictures in `visualization/`, figures and fits in `fitting/` |
 | MLIP | `mlip/` | training sets and the measures of models |
@@ -74,27 +74,37 @@ The documentation is written as a book. Its tabs are its parts, and the director
 | Reference | `reference/` | the Python API in `reference/api/`, units and conventions, elements, the glossary, the references, file formats |
 | About | `about/` | the release notes, compatibility, the history of the code, reporting a problem, this page |
 
-Each part opens with a page, `index.md` (`analysis/index.md` for Analysis), built
-the same way:
+Each part opens with a page, its `index.md`, built the same way from Structures to MLIP, so
+that a reader sees at a glance what the part can do:
 
 1. what the part lets a reader do, in two or three sentences, and what it does not do;
 2. **Start here**: the two or three pages everyone needs;
-3. a flowchart where the part has a process, as a `mermaid` block in ink and grays
+3. a card for each chapter of the navigation (`<div class="grid cards overview" markdown>`):
+   a picture that is clear when small, the name and one short line; two small chapters may
+   share a card;
+4. for each chapter, under its name, a list of its pages (`<div class="features" markdown>`),
+   one line each: the linked name, what the page does in a dozen words, no more than the
+   page itself says, and the calls; in Simulation also where it runs;
+5. a flowchart where the part has a process, as a `mermaid` block in ink and grays
    (a run of molecular dynamics, the self-consistent field, the loop of a training
-   set), 8 to 14 boxes;
-4. **What it can do**: one table, "to do this → use this → page", its rows grouped by
-   the chapters of the navigation in bold rows; in Simulation also where each runs;
-5. **What comes out**: what the part gives and which part takes it next.
+   set), and the needs and limits of the part, if it has any;
+6. **What comes out**: what the part gives and which part takes it next.
+
+The pictures are those of the feature pages; those of one opening weigh less than 1.2 MB
+together. `tests/test_docs.py` checks that every page of a part is linked from its
+opening. The examples open with a gallery of cards, one for each.
 
 A chapter with alternatives has a chooser, a table of the alternatives (what each takes,
 gives and costs) and a line "use it for ..." for each, as
-[Shock compression](../simulation/shock.md) does.
+[Shock compression](../simulation/shock.md) does; on an opening it is folded
+(`??? note "Which ... to use"`).
 
 Each feature has its own page, named after it (`eam.md`, `minimize.md`), in the chapter
 of its part that fits it; closely tied classes, such as an analysis and its result,
 share the page. A class with many tasks, such as `DFT` or `ElectronicStructure`, spans
 several pages, one per task, with its full parameter table on one of them. A new page
-is added to the navigation in `mkdocs.yml` and to the table of its part's opening.
+is added to the navigation in `mkdocs.yml` and, as one line, to the list of its chapter on
+its part's opening.
 
 Every page of molecular dynamics, and of a property that runs dynamics, starts, under
 the title, with the line that says where it runs:
@@ -256,7 +266,7 @@ following.
 pip install -e ".[dev]"
 pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
     symfc==1.7.3 dscribe==2.1.2 quests==2026.2.22 pymatgen-core networkx \
-    torch torchnep pymirap==1.0.0 dftd3==1.7.0 dynasor==2.5
+    torch torchnep pymirap==1.1.0 dftd3==1.7.0 dynasor==2.5
 ```
 
 | Package | Tested with it |

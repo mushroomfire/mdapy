@@ -16,6 +16,7 @@ metal whose wave vectors the mesh of the electrons does not hold, with a
 calculator that computes nothing."""
 
 import warnings
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -178,7 +179,8 @@ def test_a_mesh_that_does_not_hold_the_phonons(monkeypatch, tmp_path):
     monkeypatch.setenv("MDAPY_PSEUDO_DIR", str(tmp_path))
     monkeypatch.setattr(loader, "module", lambda: None)  # no GPU: nothing runs
     system = primitive_cell(build_crystal("fcc", 3.615, elements="Cu"))
-    fixed = {"fermi": 0.0, "spins": 1, "bands": 10, "moments": None, "pseudos": [],
+    fixed = {"fermi": 0.0, "spins": 1, "bands": 10, "moments": None, "hubbard": None,
+             "pseudos": [SimpleNamespace(functional="PBE", ultrasoft=False)],
              "mesh": (4, 4, 4), "positions": np.zeros((1, 3)), "grid": (8, 8, 8)}  # fmt: skip
     monkeypatch.setattr(DFT, "_fixed_density", lambda self, system: fixed)
     monkeypatch.setattr(DFT, "_dynamical", lambda *a, **k: np.zeros((3, 3), complex))

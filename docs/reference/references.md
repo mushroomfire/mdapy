@@ -146,6 +146,11 @@ Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation 
 [doi:10.1016/j.cpc.2025.109759](https://doi.org/10.1016/j.cpc.2025.109759)
 { #berger2025 }
 
+**Berthier and Reichman (2023).** L. Berthier and D. R. Reichman, Modern
+computational studies of the glass transition, *Nat. Rev. Phys.* **5**, 102 (2023).
+[doi:10.1038/s42254-022-00548-x](https://doi.org/10.1038/s42254-022-00548-x)
+{ #berthier2023 }
+
 **Biktagirov et al. (2020).** T. Biktagirov, W. G. Schmidt and U. Gerstmann, Spin
 decontamination for magnetic dipolar coupling calculations: Application to high-spin
 molecules and solid-state spin qubits, *Phys. Rev. Research* **2**, 022024 (2020).
@@ -448,6 +453,11 @@ ferromagnetism of antiferromagnetics, *J. Phys. Chem. Solids* **4**, 241 (1958).
 [doi:10.1016/0022-3697(58)90076-3](https://doi.org/10.1016/0022-3697(58)90076-3)
 { #dzyaloshinsky1958 }
 
+**Earl and Deem (2005).** D. J. Earl and M. W. Deem, Parallel tempering: Theory,
+applications, and new perspectives, *Phys. Chem. Chem. Phys.* **7**, 3910 (2005).
+[doi:10.1039/B509983H](https://doi.org/10.1039/B509983H)
+{ #earl2005 }
+
 **Edelsbrunner and Mücke (1994).** H. Edelsbrunner and E. P. Mücke,
 Three-dimensional alpha shapes, *ACM Trans. Graph.* **13**, 43 (1994).
 [doi:10.1145/174462.156635](https://doi.org/10.1145/174462.156635)
@@ -542,6 +552,11 @@ corrections to total energy pseudopotential calculations, *J. Phys.: Condens. Ma
 **2**, 4395 (1990).
 [doi:10.1088/0953-8984/2/19/007](https://doi.org/10.1088/0953-8984/2/19/007)
 { #francis1990 }
+
+**Frantz (1995).** D. D. Frantz, Magic numbers for classical Lennard-Jones
+cluster heat capacities, *J. Chem. Phys.* **102**, 3747 (1995).
+[doi:10.1063/1.468557](https://doi.org/10.1063/1.468557)
+{ #frantz1995 }
 
 **Franzblau (1991).** D. S. Franzblau, Computation of ring statistics for
 network models of solids, *Phys. Rev. B* **44**, 4925 (1991).
@@ -772,6 +787,11 @@ trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems
 *J. Am. Chem. Soc.* **105**, 3528 (1983).
 [doi:10.1021/ja00349a027](https://doi.org/10.1021/ja00349a027)
 { #hughbanks1983 }
+
+**Hukushima and Nemoto (1996).** K. Hukushima and K. Nemoto, Exchange Monte Carlo
+method and application to spin glass simulations, *J. Phys. Soc. Jpn.* **65**, 1604
+(1996). [doi:10.1143/JPSJ.65.1604](https://doi.org/10.1143/JPSJ.65.1604)
+{ #hukushima1996 }
 
 **Irons and Tuck (1969).** B. M. Irons and R. C. Tuck, A version of the Aitken
 accelerator for computer iteration, *Int. J. Numer. Methods Eng.* **1**, 275 (1969).
@@ -1131,6 +1151,11 @@ first-principles calculations and atomistic simulations, *Acta Mater.* **53**,
 some molecular crystals, *J. Phys. Chem. C* **118**, 7615 (2014).
 [doi:10.1021/jp501237c](https://doi.org/10.1021/jp501237c)
 { #moellmann2014 }
+
+**Mori and Okamoto (2010).** Y. Mori and Y. Okamoto, Generalized-ensemble algorithms
+for the isobaric–isothermal ensemble, *J. Phys. Soc. Jpn.* **79**, 074003 (2010).
+[doi:10.1143/JPSJ.79.074003](https://doi.org/10.1143/JPSJ.79.074003)
+{ #mori2010 }
 
 **Moriya (1960).** T. Moriya, Anisotropic superexchange interaction and weak
 ferromagnetism, *Phys. Rev.* **120**, 91 (1960).
@@ -1553,6 +1578,11 @@ defects in semiconductors by hybrid density functional calculations: The role of
 polarization, *Phys. Rev. B* **88**, 075202 (2013).
 [doi:10.1103/PhysRevB.88.075202](https://doi.org/10.1103/PhysRevB.88.075202)
 { #szasz2013 }
+
+**Syed et al. (2022).** S. Syed, A. Bouchard-Côté, G. Deligiannidis and A. Doucet,
+Non-reversible parallel tempering: A scalable highly parallel MCMC scheme, *J. R. Stat.
+Soc. B* **84**, 321 (2022). [doi:10.1111/rssb.12464](https://doi.org/10.1111/rssb.12464)
+{ #syed2022 }
 
 **Tal-Ezer and Kosloff (1984).** H. Tal-Ezer and R. Kosloff, An accurate and efficient
 scheme for propagating the time dependent Schrödinger equation, *J. Chem. Phys.* **81**,

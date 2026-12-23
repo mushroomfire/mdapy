@@ -2,10 +2,19 @@
 
 ## Unreleased
 
+- New: `mdapy.simulation.ParallelTempering`, [parallel tempering](../simulation/parallel-tempering.md)
+  (replica exchange): the same atoms at several temperatures that trade places, for clusters,
+  small alloys and defects whose states barriers separate, at constant volume or pressure, with
+  `SwapAtoms` too. `temperature_ladder` finds the temperatures from a few short runs. In
+  MDAPY's dynamics, on the processor, on the GPU and over many processes. Checked
+  against exact averages and `temper` of LAMMPS.
+- Several molecular dynamics that share one `NEP` potential on the GPU give the same results to the
+  last bit as each with a potential of its own; before, they differed by rounding. The kernel
+  now sums over the pairs in the order of the places at the last build of the neighbor list,
+  so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
-  potentials: rounds of labels, training by mirap, molecular dynamics, and the choice of the
-  next frames by mirap's extrapolation grade, a part of them at random to measure the
-  errors. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
+  potentials: rounds of labels, training by mirap, molecular dynamics, and the next
+  frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
   on where it was stopped.
 - New: `mdapy.mlip.train_mirap` trains MIRAP models of the sizes S, M and L on an NVIDIA GPU
   without PyTorch, with the recipe of mirap, and returns a `MIRAPTraining`; the same call
@@ -13,6 +22,14 @@
   whole training from the same first parameters.
 - New: `Phonons.infrared_intensities(born_charges)`, the
   [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
+- `DFT(functional="r2scan")` takes [PAW datasets](../dft/functionals.md#the-r2scan-meta-gga),
+  without spin or with collinear spins: energies, forces and stresses, DFT+U, the electronic
+  structure. MDAPY makes the kinetic energy density of the core that the datasets do not hold.
+  Ultrasoft pseudopotentials that are no PAW datasets stay refused.
+- r2SCAN with a norm-conserving pseudopotential takes the kinetic energy density of the core
+  from a UPF file that holds it (`PP_TAUMOD`), as Quantum ESPRESSO: the lattice constant of silicon with
+  a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
+  a core charge without it.
 - Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result
@@ -32,6 +49,23 @@
 - Fixed: `DFT` stopped with a division by zero for a pseudopotential whose file holds zeros
   as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
   It now starts from its valence electrons in a Gaussian; `hirshfeld` refuses such a file.
+- Fixed: phonons by perturbation theory and the dielectric response of a `DFT` with `hubbard`
+  left out U in silence, as did the phonons and the electron-phonon coupling with
+  `functional="hse"` the exact exchange, and the dielectric response with
+  `constrain_moments` the field of the constraint: the results were wrong. The optical mode
+  of silicon with U = 4 eV on 3p came out at 17.49 THz in place of 17.71. All responses now
+  refuse every setting that they do not take, by name. Compute such phonons from
+  [displaced atoms](../properties/phonons.md). In 2.3.0 `hubbard` and
+  `constrain_moments` are concerned, refused from 2.3.1.
+- Fixed: the bands of `electronic_structure`, and what is made of them (`energies`,
+  `band_structure`, `dos`, `projected_dos`, `populations`, `unfold`, `thermal`,
+  `zero_field_splitting`), were with `functional="hse"` those of PBE at the density of HSE06,
+  in silence: silicon had a gap of 0.61 eV on a 2 × 2 × 2 mesh, that of its HSE06 field is
+  1.81 eV. In 2.4.0a2; 2.4.0a1 stopped with an `IndexError`, 2.3.0 with a segmentation
+  fault. With `constrain_moments` the bands left out the field that holds the moments, up to
+  0.8 eV off in silicon held at 0.3 Bohr magneton an atom, in 2.3.0 and the previews of 2.4;
+  `mesh_error` and `magnetic_anisotropy` left it out too. All now raise `InvalidParameter`, as
+  from 2.3.1.
 - Fixed: HSE06 of `DFT` stopped with "the exchange of the bands is not negative definite" when
   one spin held no electron, as in a hydrogen atom. That spin now has no exact exchange.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
@@ -44,6 +78,10 @@
   MPI: from 1300 atoms on, a step of molecular dynamics on an Intel Xeon takes 1.5 to 1.7
   times less. The results are still the same to the last bit for any number of threads, and
   differ from those of 2.4.0a2 in the last digits.
+- `MIRAP` in double precision on the GPU takes about half the time with the sizes L and XL:
+  on a V100 (PCIe) 7.8 ms a step in place of 17.3 ms with L and 15.0 ms in place of 30.2 ms
+  with XL for 6912 atoms, and 1.7 and 1.6 times less for 55 296, with 0.9 and 1.1 GB less
+  memory. The results are the same up to rounding.
 - `MIRAP` is about twice as fast on the processor: 1.6 to 2.6 times for the released models,
   from S to XL, on an Apple M5 and an Intel Xeon. The results are the same up to rounding:
   energies and forces differ from those of 2.4.0a2 in the last digits.
@@ -691,12 +729,34 @@ details may still change before 2.4.0.
 
 ## 2.3.1
 
-Four fixes and nothing else: noise that repeats in molecular dynamics, wrong forces from a
-neighbor list that an analysis has sorted, a DFT calculation that could wait forever, and an
-error with two MIRAP models on one GPU.
+Fixes of 2.3.0 and nothing else. Some results of 2.3.0 were wrong without an error: phonons
+and dielectric tensors of the DFT with DFT+U, its bands with constrained moments, averages
+over runs of molecular dynamics that repeat one seed, and forces from a neighbor list that an
+analysis has sorted. Please read whether yours are among them.
 Restart files are read only by the version that wrote them: finish runs from files of 2.3.0
 with 2.3.0.
 
+- Fixed: **wrong phonons and dielectric tensors with DFT+U.** `phonons` and `dielectric` of
+  `electronic_structure` left out the U of a `DFT(hubbard=...)` in the response: the optical
+  mode of silicon with U = 4 eV came out at 17.49 THz, where displaced atoms give 17.71 THz,
+  and its ε∞ and Born effective charges lacked the U too. Both now raise `InvalidParameter`.
+  Please compute phonons with DFT+U again from displaced atoms, with
+  [`phonons(system, DFT(...))`](../properties/phonons.md), and do not use ε∞ and charges
+  computed with DFT+U.
+- Fixed: **wrong bands with constrained moments.** `energies`, `band_structure`, `dos`,
+  `projected_dos`, `populations`, `unfold`, `thermal`, `mesh_error`, `magnetic_anisotropy` and
+  `dielectric` of a `DFT(constrain_moments=...)`, `True` or `"penalty"`, left out the field
+  that holds the moments: bands of silicon held at 0.3 Bohr magneton an atom were wrong by up
+  to 0.8 eV. They now raise `InvalidParameter`; please do not use such results of 2.3.0. The
+  density, the magnetization, Bader's charges and the other fields on the grid are
+  those of the held state, as before.
+- Fixed: `electronic_structure` ended the process with a segmentation fault with
+  `DFT(functional="hse")`, and failed with `DFT(restart=...)` for every functional. The
+  density, `elf`, `bader`, the potential and the work function of a field of HSE06 are now
+  given. Its bands at other wave vectors, the densities of states and the phonons and
+  dielectric tensors by perturbation theory are not computed yet and raise
+  `InvalidParameter`; the eigenvalues at the k-points of the field are in the file of
+  [`DFT.save`](../dft/logs.md#the-ground-state-in-a-file).
 - Fixed: **a noise that repeats.** Every run with a `seed` started the random numbers of that
   seed again, so that consecutive runs of one `MolecularDynamics` with the same seed (a loop
   of short runs with one seeded `Langevin`, the `"langevin"` thermostat of `run` with one

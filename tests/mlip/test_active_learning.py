@@ -10,6 +10,7 @@ whose jobs the tests run, lose or refuse."""
 import contextlib
 import json
 import os
+import re
 import shutil
 import signal
 import socket
@@ -78,6 +79,7 @@ def settings(**changed):
         train="input.toml",
         atom_energies={"Ni": 1.5},
         labels=4,
+        random=0.25,
         rounds=2,
         steps=10,
         mirap=os.path.abspath("bin/mirap"),
@@ -307,6 +309,70 @@ def test_a_run_gives_frames_up_to_its_first_beyond_the_limit():
     assert kept.tolist() == [0, 1]
 
 
+def test_all_frames_are_drawn_at_random_by_default(here, in_process):
+    given = NAMES["settings"](rounds=1, labels=8)
+    del given["random"]
+    loop = ActiveLearning("loop", **given)
+    loop.run()
+    kinds = [f.info["kind"] for f in loop.frames()]
+    assert kinds == ["initial"] * 4 + ["random"] * 8
+    row = loop.table.row(0, named=True)
+    assert row["labels"] == 8 and np.isfinite(row["random_forces"])
+    assert row["chosen_forces"] is None or np.isnan(row["chosen_forces"])
+
+
+def test_a_loop_without_grades(here, in_process):
+    behave(here, grade=6.0)
+    make("graded", random=1, labels=6, max_grade=1e9).run()
+    behave(here, grade=6.0, die="build")  # and so would every grade
+    loop = make(random=1, labels=6, max_grade=None)
+    loop.run()
+    # the same frames, models and errors as where no grade is too high
+    drawn = (here / "loop/round-001/to-label.xyz").read_text()
+    other = (here / "graded/round-001/to-label.xyz").read_text()
+    assert drawn == re.sub(r" grade=\S+", "", other) != other
+    graded = make("graded", random=1, max_grade=1e9)
+    lost = ["rank", "beyond", "cut"]
+    assert loop.table.drop(lost).equals(graded.table.drop(lost), null_equal=True)
+    assert loop.table.select(lost).null_count().row(0) == (2, 2, 2)
+    assert not list(here.glob("loop/round-*/train/active.pt"))
+    assert not list(here.glob("loop/round-*/grade/*.xyz"))
+    listed = pl.read_csv(here / "loop/round-000/chosen.csv")
+    assert listed["grade"].null_count() == len(listed) == 6
+    assert "grade" not in (here / "loop/loop.log").read_text()
+    # a target asks for unbroken runs alone
+    target = {"energy": 1e3, "forces": 1e3}
+    loop = make("target", random=1, max_grade=None, target=target, rounds=9)
+    loop.run()
+    assert loop.rounds_done == 2
+
+
+def test_grades_can_be_left_out_and_come_back(here, in_process):
+    make(random=1, max_grade=None, rounds=1).run()
+    make(random=0.5, rounds=2).run()
+    loop = make(random=1, max_grade=None, rounds=3)
+    loop.run()
+    assert loop.table["beyond"].to_list() == [None, 0, None]
+    trained = [here / f"loop/round-00{k}/train/active.pt" for k in range(3)]
+    assert [path.exists() for path in trained] == [False, True, False]
+    # between the preparation of a grade step and its end
+    for first, then in (({}, None), ({"max_grade": None}, 10.0)):
+        folder = here / f"changed-{then}"
+        loop = make(folder, random=1, rounds=1, **first)
+        behave(here, die="grade")
+        while not (folder / "round-000/grade/input.json").exists():
+            try:
+                loop.step()
+            except CalculationFailed:
+                break
+        (folder / "round-000/grade/choice.json").unlink(missing_ok=True)
+        shutil.rmtree(folder / "round-001", ignore_errors=True)
+        behave(here)
+        loop = make(folder, random=1, rounds=1, max_grade=then)
+        loop.run()
+        assert loop.table["beyond"].to_list() == [None if then is None else 0]
+
+
 def test_random_frames_do_not_look_at_the_grade(here, in_process):
     drawn = {}
     for name, scale in (("low", 0.1), ("high", 2.0)):
@@ -470,7 +536,7 @@ def test_nothing_to_train_on(here, in_process):
 
 def test_an_item_that_kills_its_process_is_given_up(here, in_process):
     loop = make(rounds=1)
-    while not (here / "loop/round-000/train/active.pt").exists():
+    while not (here / "loop/round-000/train/trained").exists():
         loop.step()
     for path in ("labels/00001", "runs/0001"):
         path = here / "loop/round-000" / path
@@ -616,6 +682,7 @@ def test_settings_are_told_apart():
         ({"random": 1.5}, "random must be from 0 to 1"),
         ({"closest": 0}, "closest must be positive"),
         ({"max_grade": float("nan")}, "max_grade must be positive"),
+        ({"max_grade": None}, "with random below 1 frames are chosen by them"),
         ({"target": {"virial": 1.0}}, "target must hold"),
         ({"target": {"energy": 0.0}}, "target must hold"),
         ({"target": {"energy": 1.0}, "random": 0}, "needs random frames"),
@@ -683,8 +750,9 @@ def test_the_files_of_mirap_1_1(here, in_process):
     assert "active set did not converge: grades of its own training frames reach 1.3" in log  # fmt: skip
     # the model of mirap is whole, and not exported again
     output = (here / "loop/round-000/jobs/train.out").read_text()
-    assert "export" not in output and "--out-report" in output
-    assert "--out-grades" in (here / "loop/round-000/jobs/grade.out").read_text()
+    assert "export" not in output
+    output = (here / "loop/round-000/jobs/grade.out").read_text()
+    assert "--out-report" in output and "--out-grades" in output
 
 
 def test_how_a_training_ended(tmp_path):
@@ -707,25 +775,23 @@ def test_how_a_training_ended(tmp_path):
 
 
 def test_a_whole_training_is_not_repeated(tmp_path, monkeypatch):
-    # killed after mirap wrote result.json: only the active set is missing
+    # killed after mirap wrote result.json
     ran = []
 
     def run(words):
         ran.append(words[1])
         if words[1] == "export":
             Path(words[3]).write_text("model")
-        elif words[1] == "extrapolation":
-            Path(words[words.index("--out") + 1]).write_text("set")
 
     monkeypatch.setattr(mirap_steps, "_run", run)
     result = {"finished": True, "lammps_error": None}
     (tmp_path / "result.json").write_text(json.dumps(result))
     mirap_steps.train(tmp_path, "mirap")
-    assert ran == ["extrapolation"] and (tmp_path / "active.pt").exists()
+    assert ran == [] and (tmp_path / "trained").exists()
     # a model file that mirap could not write is asked for, to see why
     (tmp_path / "result.json").write_text(json.dumps(result | {"lammps_error": "why"}))
     mirap_steps.train(tmp_path, "mirap")
-    assert ran[1:] == ["export", "extrapolation"]
+    assert ran == ["export"]
 
 
 def test_an_element_without_training_atoms(here, in_process):
@@ -763,10 +829,12 @@ class Killed(BaseException):
     pass
 
 
-def test_killed_at_every_rename(here, in_process, monkeypatch):
+@pytest.mark.parametrize(
+    "settings", [{"max_grade": 2.0}, {"max_grade": None, "random": 1}]
+)
+def test_killed_at_every_rename(here, in_process, monkeypatch, settings):
     """Every file comes into place by a rename. The loop dies before and after
     each of them and is started again; it must end with the same files."""
-    settings = dict(labels=4, max_grade=2.0)
     make(**settings).run()
     reference = files_of(here / "loop")
     (here / "loop").rename(here / "reference")
@@ -792,7 +860,7 @@ def test_killed_at_every_rename(here, in_process, monkeypatch):
             deaths += 1
             assert deaths < 1000
     monkeypatch.undo()
-    assert deaths > 60 and len(seen) > 40
+    assert deaths > 50 and len(seen) > 35
     check_same(here / "loop", reference)
 
 
@@ -805,7 +873,8 @@ def test_really_killed(here):
     reference = files_of(here / "loop")
     (here / "loop").rename(here / "reference")
     kills = 0
-    # each life a little longer than the last, from the time the imports take
+    # from the time the imports take, in time long enough for the longest step
+    # of a slow machine
     for k in range(200):
         process = subprocess.Popen(
             words,
@@ -817,7 +886,7 @@ def test_really_killed(here):
         if not first:
             assert process.wait() == 0, process.stderr.read().decode()
         else:
-            time.sleep(0.02 + 0.13 * (k % 5))
+            time.sleep(0.02 + 0.13 * (k % 5) + 0.02 * k)
         ended = process.poll()
         if ended is None:
             os.killpg(process.pid, signal.SIGKILL)
@@ -1004,17 +1073,29 @@ def test_the_loop_with_jobs(here, cluster):
     assert options == {"--parsable", "--job-name", "--output", "--array"}
 
 
+def test_no_job_for_grades_that_nobody_asks_for(here, cluster):
+    drive(on_cluster(rounds=2, random=1, max_grade=None), cluster)
+    steps = [name.split("-", 2)[2] for name in cluster.names()]
+    assert steps == [
+        "000-start-1", "000-label-1", "000-train-1", "000-explore-1",
+        "001-label-1", "001-train-1", "001-explore-1", "002-label-1",
+    ]  # fmt: skip
+
+
 def test_run_waits_for_the_jobs(here, cluster, monkeypatch):
     waits = []
+    real = time.sleep
 
     def sleep(seconds):
+        if seconds:  # of subprocess, while a command takes long
+            return real(seconds)
         waits.append(seconds)
         cluster.work()
 
     monkeypatch.setattr(active.time, "sleep", sleep)
     loop = on_cluster(rounds=1)
     loop.run()
-    assert loop.rounds_done == 1 and set(waits) == {0.0}
+    assert loop.rounds_done == 1 and waits
 
 
 def test_a_script_started_again_says_what_it_waits_for(here, cluster, capsys):

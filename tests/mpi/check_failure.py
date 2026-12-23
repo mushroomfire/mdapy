@@ -33,9 +33,13 @@ class Nothing(DFT):
 
     def __init__(self, comm):
         self.comm, self.smearing = comm, "fixed"
+        # the settings that a response asks for
+        self.functional, self.excitation, self.total_magnetization = "pbe", None, None
+        self.constrain_moments, self.charge, self.dipole_correction = False, 0.0, None
+        self.spin_orbit, self.spin_spiral = False, None
 
     def _fixed_density(self, system):
-        return {"fermi": 0.0, "spins": 1, "bands": 4, "moments": None, "mesh": (1, 1, 1),
+        return {"fermi": 0.0, "spins": 1, "bands": 4, "moments": None, "mesh": (1, 1, 1), "hubbard": None,
                 "positions": np.zeros((1, 3)), "pseudos": [SimpleNamespace(ultrasoft=False)]}  # fmt: skip
 
     def _dynamical(self, fixed, counts, q, **given):

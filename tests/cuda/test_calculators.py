@@ -33,6 +33,7 @@ from mdapy.neighbor import NeighborList
 from calculators.eam_files import write_funcfl, write_setfl
 from calculators.meam_files import CASES as MEAM_CASES
 from calculators.meam_files import write_library, write_parameters
+from calculators.mirap_files_of_any_size import write_mirap
 from calculators.nep_files import write_nep
 from calculators.potential_files import write_adp, write_sw, write_tersoff
 from calculators.test_meam import crystal as meam_crystal
@@ -583,6 +584,17 @@ def test_mirap_generated_readouts_serve_their_programs(tmp_path, monkeypatch):
     assert generated_readouts(TIER_S) == [""]
 
 
+def mirap_cpu(path, system, species):
+    """Energies, forces and virials of each atom on the processor."""
+    model = _native.read_mirap(str(path))
+    positions = np.ascontiguousarray(system["positions"])
+    matrix = np.ascontiguousarray(system.box.matrix)
+    nl = NeighborList.build(system, model.cutoff)
+    with nl._reading():
+        lists = nl.offsets, nl.j, nl.shifts, True, None, None, nl._reverse()
+        return _native.compute_mirap(model, species, positions, matrix, *lists)
+
+
 def mirap_gpu(path, precision, system, species):
     """Energies, forces and virials of each atom of the MIRAP model file;
     computed again without the energies, the forces and virials the same."""
@@ -616,24 +628,7 @@ def test_mirap_generated_readout_against_the_general_one(monkeypatch):
     elements = ("Cr", "Co", "Ni")
     system = shaken(3.56, elements, 5, tilt=0.3)
     species = np.array([elements.index(e) for e in system["element"]], dtype=np.int32)
-    model = _native.read_mirap(str(TIER_S))
-    positions = np.ascontiguousarray(system["positions"])
-    matrix = np.ascontiguousarray(system.box.matrix)
-    nl = NeighborList.build(system, model.cutoff)
-    with nl._reading():
-        expected = _native.compute_mirap(
-            model,
-            species,
-            positions,
-            matrix,
-            nl.offsets,
-            nl.j,
-            nl.shifts,
-            True,
-            None,
-            None,
-            nl._reverse(),
-        )
+    expected = mirap_cpu(TIER_S, system, species)
     generated = mirap_gpu(TIER_S, "mixed", system, species)
     monkeypatch.setenv("MDAPY_MIRAP_READOUTS", "0")
     general = mirap_gpu(TIER_S, "mixed", system, species)
@@ -702,6 +697,40 @@ def test_mirap_after_a_smaller_model_is_made(monkeypatch, precision):
         assert np.array_equal(getattr(after, key), getattr(before, key))
 
 
+def mirap_system():
+    elements = ("Cr", "Co", "Ni")
+    system = shaken(3.56, elements, 5, tilt=0.3)
+    species = [elements.index(e) for e in system["element"]]
+    return system, np.array(species, dtype=np.int32)
+
+
+def same_values(a, b):
+    for one, two in zip(a, b, strict=True):
+        scale = TOLERANCE["double"] * np.abs(two).max()
+        np.testing.assert_allclose(one, two, rtol=0, atol=scale)
+
+
+# channels of the degrees, ranks of the probes and neurons: of values that fit
+# in the shared memory of a block with 32 atoms in double precision, 71 kB, and
+# not on every device, 121 kB; and of values that just fit in 96 kB with 32 atoms
+# and with 16, whose features are staged in many parts
+SIZES = {
+    "fits": ((8, 12, 8, 6, 4), (4, 4, 3, 3), (16,)),
+    "large": ((32, 20, 16, 12, 8), (10, 6, 4, 3), (40, 32, 24)),
+    "most of 32": ((32, 24, 16, 10, 6), (3, 2, 1, 1), (16,)),
+    "most of 16": ((32, 16, 16, 16, 16), (11, 11, 12, 11), (16,)),
+}
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_mirap_of_many_moments(tmp_path, size):
+    path = write_mirap(tmp_path / "model.txt", *SIZES[size])
+    system, species = mirap_system()
+    same_values(
+        mirap_gpu(path, "double", system, species), mirap_cpu(path, system, species)
+    )
+
+
 MAGNETIC = ["magnetic", "magnetic_message", "magnetic_wide"]
 
 
@@ -738,6 +767,32 @@ def test_magnetic_mirap(precision, name):
         again = gpu.compute(system, wanted)
         for key in ("atomic_energies", "forces", "mforces"):
             assert np.array_equal(getattr(again, key), getattr(a, key)), key
+
+
+@pytest.mark.parametrize("team", [32, 16, 0])
+@pytest.mark.parametrize(
+    "name", ["experts", "two_messages", "tier_s", "magnetic", "magnetic_message"]
+)
+def test_mirap_readouts_by_teams(monkeypatch, name, team):
+    """Double precision with readouts by teams of 32 atoms, of 16, and by a
+    thread for each atom, of the local descriptor and of message layers; those
+    of the moments add to what they wrote."""
+    make, teams = cuda.make_mirap, []
+
+    def make_mirap(*args):
+        teams.append(team)
+        return make(*args, team=team)
+
+    monkeypatch.setattr(cuda, "make_mirap", make_mirap)
+    path, system = MIRAP_FILES / f"{name}.txt", mirap_system()[0]
+    keys = ["atomic_energies", "forces", "atomic_virials"]
+    if name in MAGNETIC:
+        system = magnetic_system(("Cr", "Co", "Ni"), tilt=0.3)
+        keys.append("mforces")
+    gpu = MIRAP(path, device="cuda", precision="double").compute(system, keys)
+    assert teams and set(teams) == {team}
+    cpu = MIRAP(path).compute(system, keys)
+    same_values([getattr(gpu, k) for k in keys], [getattr(cpu, k) for k in keys])
 
 
 @pytest.mark.parametrize("precision", ["double", "mixed"])

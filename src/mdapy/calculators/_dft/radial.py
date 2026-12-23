@@ -232,7 +232,7 @@ def density_table(
 ) -> np.ndarray:
     """(nq,) int f(r) j0(qr) dr / Omega every DQ from 0, times r^2 4 pi when
     weight_r2; kept for the densities of the pseudopotential, pp.atom,
-    pp.core and neutral_atom(pp)."""
+    pp.core, pp.core_tau and neutral_atom(pp)."""
 
     def make():
         n = reach(pp.r)
@@ -240,7 +240,9 @@ def density_table(
         g = f[:n] * (4 * math.pi * r * r if weight_r2 else 1.0)
         return transforms(g[None], [0], r, simpson_weights(rab), DQ * np.arange(nq))[0]
 
-    which = next((a for a in ("atom", "core") if getattr(pp, a, None) is f), None)
+    which = next(
+        (a for a in ("atom", "core", "core_tau") if getattr(pp, a, None) is f), None
+    )
     if which is None and _TABLES.get(id(pp), {}).get(("neutral atom", 0)) is f:
         which = "neutral"
     if which is None:

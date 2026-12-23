@@ -1133,10 +1133,12 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
     m.def(
         "make_mirap",
         [](const std::string& path, const std::vector<int>& keep,
-           const std::vector<double>& amount, const std::string& precision) {
-            return mdapy::cuda::make_mirap(mirap_of(path, keep, amount), precision_of(precision));
+           const std::vector<double>& amount, const std::string& precision, int team) {
+            return mdapy::cuda::make_mirap(mirap_of(path, keep, amount), precision_of(precision),
+                                           team);
         },
-        nb::arg("path"), nb::arg("keep"), nb::arg("amount"), nb::arg("precision"));
+        nb::arg("path"), nb::arg("keep"), nb::arg("amount"), nb::arg("precision"),
+        nb::arg("team") = 32);
     m.def(
         "_mirap_generated_readouts",
         [](const std::string& path) {

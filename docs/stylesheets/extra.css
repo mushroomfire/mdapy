@@ -102,6 +102,66 @@
   object-fit: contain;
 }
 
+/* The opening of a part, such as dft/index.md: cards with a picture, one for
+   each chapter, three to a row, and below them the features of each chapter. */
+.md-typeset .grid.cards.overview {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+/* four cards stand in one row where there is room, rather than three and one */
+.md-typeset .grid.cards.overview:has(> ul > li:nth-child(4):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+}
+.md-typeset .grid.cards.overview > ul > li {
+  padding: 0.5rem 0.7rem 0.6rem;
+}
+.md-typeset .grid.cards.overview p {
+  margin: 0.35rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+.md-typeset .grid.cards.overview p:nth-child(2) {
+  font-size: 0.8rem;
+}
+.md-typeset .grid.cards.overview p:first-child {
+  margin: 0;
+}
+.md-typeset .grid.cards.overview img:not(.twemoji) {
+  height: 6.5rem;
+  background: #ffffff; /* the pictures are made for paper */
+  border-radius: 0.1rem;
+}
+.md-typeset .features > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: 0.8rem 1.2rem;
+  margin: 0.8rem 0 1.2rem;
+  list-style: none;
+}
+.md-typeset .features > ul > li {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+.md-typeset .features > ul > li > strong:first-child {
+  display: block;
+  font-size: 0.75rem;
+}
+/* on a phone the picture stands beside the text, so that all cards fit two screens */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .grid.cards.overview > ul > li {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 0.7rem;
+  }
+  .md-typeset .grid.cards.overview p:first-child {
+    grid-row: 1 / 3;
+  }
+  .md-typeset .grid.cards.overview img:not(.twemoji) {
+    height: 4.6rem;
+  }
+}
+
 /* names in the first column of a table, such as parameters and keys, on one line */
 .md-typeset table:not([class]) td:first-child code {
   white-space: nowrap;

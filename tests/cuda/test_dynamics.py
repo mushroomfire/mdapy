@@ -185,6 +185,81 @@ def test_mirap_runs_as_on_the_processor():
         np.testing.assert_allclose(tx[column], ty[column], rtol=1e-8, atol=1e-8)
 
 
+@pytest.mark.parametrize("precision", ["mixed", "double"])
+@pytest.mark.parametrize("kind", ["eam", "nep", "mirap"])
+def test_runs_that_share_a_potential_are_those_with_their_own(
+    tmp_path, kind, precision
+):
+    """Three runs of other sizes and temperatures, a few steps of each in turn:
+    to the last bit what each gives with a potential that it has alone."""
+    from mdapy.calculators import MIRAP, NEP
+
+    from calculators.nep_files import write_nep
+    from calculators.test_mirap import FILES
+
+    options = {"device": "cuda", "precision": precision}
+    path = write_nep(tmp_path / "nep.txt", zbl="universal")
+    make = {
+        "eam": lambda: EAM.zhou(["Cu", "Ni"], **options),
+        "nep": lambda: NEP(path, **options),
+        "mirap": lambda: MIRAP(FILES / "experts.txt", **options),
+    }[kind]
+    settings = [
+        {"ensemble": "nvt", "thermostat": "langevin", "seed": 5},
+        {"ensemble": "npt", "pressure": 0.0},
+        {"ensemble": "nvt"},
+    ]
+
+    def frames(k, potential):
+        system = crystal(5 - k, seed=k)
+        if kind == "mirap":
+            names = system.table["element"].replace("Cu", "Cr")
+            system = system.with_columns(element=names)
+        md = MolecularDynamics(system, potential, timestep=0.002)
+        md.velocities(600 + 200 * k, seed=k + 1)
+        read = md.iterate(60, save_every=7, thermo=3, temperature=600 + 200 * k,
+                          **settings[k])  # fmt: skip
+        return md, read
+
+    alone = []
+    for k in range(3):
+        md, read = frames(k, make())
+        for _ in read:
+            pass
+        alone.append(md)
+    shared = make()
+    runs = [frames(k, shared) for k in range(3)]
+    left = [read for _, read in runs]
+    while left:
+        left = [read for read in left if next(read, None) is not None]
+    for (a, _), b in zip(runs, alone):
+        for column in ("positions", "velocities"):
+            np.testing.assert_array_equal(a.system[column], b.system[column])
+        assert a.thermo.equals(b.thermo)
+
+
+def test_parallel_tempering_as_on_the_processor():
+    """The same exchanges, and the same atoms to rounding."""
+    from mdapy.simulation import ParallelTempering
+
+    done = []
+    for device in ("cpu", "cuda"):
+        more = {} if device == "cpu" else {"precision": "double"}
+        potential = EAM.zhou(["Cu", "Ni"], device=device, **more)
+        pt = ParallelTempering(crystal(3), potential, [600, 630, 660, 700],
+                               timestep=0.002, seed=2)  # fmt: skip
+        pt.run(100, exchange_every=5, ensemble="npt", pressure=0.0, thermo=20)
+        done.append((pt, pt.systems))
+    (a, xa), (b, xb) = done
+    assert a.exchanges.equals(b.exchanges) and a.exchanges["accepted"].sum() > 5
+    assert a.thermo["replica"].equals(b.thermo["replica"])
+    for x, y in zip(xa, xb):
+        np.testing.assert_allclose(x.box.matrix, y.box.matrix, atol=1e-8)
+        d = x["positions"] - y["positions"]
+        d -= np.round(d @ np.linalg.inv(y.box.matrix)) @ y.box.matrix
+        assert np.abs(d).max() < 1e-7
+
+
 def test_mixed_precision_keeps_the_energy():
     system = crystal(repeat=8)
     gpu = EAM.zhou(["Cu", "Ni"], device="cuda")

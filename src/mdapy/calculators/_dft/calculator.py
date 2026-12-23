@@ -55,7 +55,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
     "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
-    "bands_on_host", "charge", "spiral_centred", "follow",
+    "bands_on_host", "charge", "spiral_centred", "follow", "keep_exchange",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a
@@ -1673,6 +1673,7 @@ class DFT(Calculator):
             options["dipole"] = (self.dipole_correction, start, width)
         if self.__kinetic:  # for the electronic structure
             options["kinetic"] = True
+            options["keep_exchange"] = True
         if self.spin_orbit:
             options["spin_orbit"] = True
         if self.spin_spiral is not None:
@@ -2046,6 +2047,8 @@ class DFT(Calculator):
             "excited": self.excitation is not None,
             "symmetric": int(r["operations"]) > 1,
             "dipole": options.get("dipole"),
+            # of HSE06 the bands whose exact exchange its bands feel
+            "held_exchange": r.get("held_exchange"),
         }
         if "mesh" in r:
             # symmetric spinors: the whole mesh, each k-point with the
@@ -2517,10 +2520,13 @@ class DFT(Calculator):
                 + (instead if response == "phonons" else "")
             )
 
-    def __check_bands(self, ground: dict[str, Any], what: str) -> None:
+    def __check_bands(
+        self, ground: dict[str, Any], what: str, bands: bool = False
+    ) -> None:
         """Refuses the settings whose part of the Hamiltonian a pass at the
-        density of the field leaves out: the exact exchange, for which it would
-        solve the bands of PBE, and the field that holds the moments.
+        density of the field leaves out: the field that holds the moments, and
+        but for the bands themselves the exact exchange, without which they
+        would be those of PBE.
 
         Parameters
         ----------
@@ -2528,19 +2534,24 @@ class DFT(Calculator):
             The state of ``_fixed_density``.
         what : str
             What the pass gives, for the message.
+        bands : bool, optional
+            Whether it gives the bands alone, which feel the exact exchange of
+            HSE06. Default False.
 
         Raises
         ------
         InvalidParameter
-            With HSE06 or constrained moments.
+            With constrained moments, or HSE06.
         """
         from mdapy.calculators._dft import scf
 
         functional = self.functional or scf.functional_of(ground["pseudos"])
-        if functional == "hse":
+        if functional == "hse" and not bands:
+            raise InvalidParameter(f'{what} does not take functional="hse" yet')
+        if functional == "hse" and ground.get("held_exchange") is None:
             raise InvalidParameter(
-                f'{what} does not take functional="hse" yet; the eigenvalues at the '
-                "k-points of the field are in the file that DFT.save(path) writes"
+                f'{what} does not take functional="hse" with more processes than '
+                "the field has k-points (of each spin), which then share the bands"
             )
         if self.constrain_moments:
             raise InvalidParameter(
@@ -3124,13 +3135,13 @@ class DFT(Calculator):
         ------
         InvalidParameter
             For k-points that are not (K, 3) or bands that are not positive, with
-            HSE06 or constrained moments.
+            constrained moments, or HSE06 whose bands several processes shared.
         CalculationFailed
             If a band does not converge, on every process.
         """
         from mdapy.calculators._dft import scf
 
-        self.__check_bands(ground, "the pass of the bands at the density")
+        self.__check_bands(ground, "the pass of the bands at the density", True)
         kpoints = np.ascontiguousarray(kpoints, dtype=float)
         if kpoints.ndim != 2 or kpoints.shape[1] != 3 or len(kpoints) == 0:
             raise InvalidParameter("kpoints must be (K, 3)")
@@ -3178,7 +3189,7 @@ class DFT(Calculator):
                     first_held=count, state=state, dipole=ground["dipole"],
                     hubbard=ground.get("hubbard"), charge=ground["charge"],
                     total_magnetization=ground.get("total_magnetization"),
-                    **(extra or {}),
+                    held_exchange=ground.get("held_exchange"), **(extra or {}),
                 )  # fmt: skip
                 if int(r["unconverged"][0]) > 0:
                     failure = (

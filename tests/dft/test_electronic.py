@@ -55,6 +55,11 @@ def silicon():
     return mdapy.System(FRACTIONS @ CELL, mdapy.Box(CELL), elements=["Si", "Si"])
 
 
+def diamond_moved():
+    moved = FRACTIONS @ CELL + [[0.0, 0.0, 0.0], [0.05, 0.02, 0.0]]
+    return mdapy.System(moved, mdapy.Box(CELL), elements=["Si", "Si"])
+
+
 @pytest.fixture(scope="module")
 def folder():
     espresso.pseudo("Si_std.upf")
@@ -261,8 +266,9 @@ def test_a_calculator_with_restart(folder, restart):
 @pytest.mark.parametrize("mesh", [(1, 1, 1), (2, 2, 2)])
 def test_hse(folder, tmp_path, mesh):
     """The fields of HSE06, whose bands are always kept, near those of PBE;
-    no bands, whose pass would be one of PBE."""
-    options = dict(encut=12 * HARTREE, kpoints=mesh, smearing="fixed", tolerance=1e-8,
+    its bands those of its own exact exchange, at the k-points of the field
+    its eigenvalues."""
+    options = dict(encut=12 * HARTREE, kpoints=mesh, smearing="fixed", tolerance=1e-10,
                    pseudopotentials=folder, symmetry=False)  # fmt: skip
     dft = DFT(**options, functional="hse")
     hse = electronic_structure(silicon(), dft)
@@ -276,17 +282,28 @@ def test_hse(folder, tmp_path, mesh):
     assert np.corrcoef(kinetic[0].ravel(), kinetic[1].ravel())[0, 1] > 0.99
     elf = hse.elf().values
     assert elf.min() >= 0.0 and elf.max() <= 1.0
-    with pytest.raises(InvalidParameter, match=r"DFT.save\(path\)"):
-        hse.dos(2)
-    # the eigenvalues of the field, where the message says, with the wider gap
+    with pytest.raises(InvalidParameter, match='mesh does not take functional="hse"'):
+        hse.mesh_error()
     dft.save(tmp_path / "hse.npz")
     with np.load(tmp_path / "hse.npz") as saved:
         e = saved["eigenvalues"]
-        assert e.shape[:2] == (1, len(saved["kpoints"]))
+        kpoints = saved["kpoints"]
+        assert e.shape[:2] == (1, len(kpoints))
         assert e[0, :, :4].max() == pytest.approx(hse.fermi, abs=1e-6)
     of_pbe = pbe.energies(np.asarray([[0.0, 0.0, 0.0]]), bands=5)[0, 0]
     if mesh == (1, 1, 1):
         assert e[0, 0, 4] - e[0, 0, 3] > of_pbe[4] - of_pbe[3] + 0.3
+    # another field of the calculator in between changes nothing
+    dft.compute(diamond_moved())
+    again = hse.energies(kpoints, bands=5)
+    np.testing.assert_allclose(again[0, :, :4], e[0, :, :4] - hse.fermi, atol=1e-5)
+    path = hse.energies(np.array([[0.1, 0.2, 0.3], [-0.1, -0.2, -0.3]]), bands=5)
+    np.testing.assert_allclose(path[0, 0], path[0, 1], atol=1e-6)
+    # the density of states of those bands: 8 electrons below their gap
+    dos = hse.dos(mesh, sigma=0.05, energies=np.linspace(-14.0, 0.3, 1431))
+    assert np.trapezoid(dos.dos.sum(axis=0), dos.energies) == pytest.approx(
+        8.0, abs=1e-3
+    )
     with pytest.raises(InvalidParameter, match='functional="hse"'):
         hse.phonons(1)
 

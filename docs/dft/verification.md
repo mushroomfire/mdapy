@@ -391,6 +391,13 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   [DFT](#the-calculator-against-quantum-espresso)).
   Through `electronic_structure`, with the grids the calculator chooses, silicon
   agrees to 3e-7 eV and PAW iron to 1e-6 eV.
+- **Bands of HSE06.** At wave vectors off the mesh of the field, against the matrix of the
+  Hamiltonian in NumPy, its exact exchange summed over the occupied bands without a grid or a
+  compression, for a small cell of silicon without symmetry: the lowest bands agree within
+  1e-6 eV without spin, with spin, of spinors and with spin-orbit coupling. The bands of a cell
+  twice as long at Γ are those of the short one on a mesh of two, folded: within 5e-7 eV at
+  14 hartree, norm-conserving, ultrasoft and PAW. On the mesh they are the eigenvalues of the
+  field to 2e-6 eV.
 - **Spinors.** Gold with spin-orbit coupling (PseudoDojo FR) in a sheared cell, against
   `pw.x` with `lspinorb` and `calculation = "bands"`: through `electronic_structure` the
   eigenvalues agree to 1.3e-6 eV; k and −k have the same levels, and the levels come in

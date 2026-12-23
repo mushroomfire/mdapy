@@ -12,6 +12,8 @@ fractional translations, the energy, the levels and the strain derivative;
 silicon with an atom moved along [111], the forces; a crystal of triplet O2,
 with spin. On the processor, the images of the mesh."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -52,6 +54,58 @@ def test_the_images_of_the_mesh():
     assert (
         scf._exchange_mesh(dict(arguments, magmoms=[[0.0, 0.0, 1.0]] * 2), full) is None
     )
+
+
+class Comm:
+    """Two processes that work in turn: what one gives, the other gets."""
+
+    def __init__(self, rank, owned):
+        self.rank, self.owned, self.at = rank, owned, -1
+
+    def Get_size(self):
+        return 2
+
+    def allgather(self, mine):
+        self.at += 1
+        owners = [self.at in o for o in self.owned]
+        assert owners[self.rank] == mine
+        return owners
+
+    def bcast(self, pair, root):
+        return pair if root == self.rank else ("from", root)
+
+
+def test_the_bands_held_of_each_process():
+    """The occupied bands of every spin and k-point, from the process that
+    solved them; none where no process has them whole."""
+    f = np.array([[[1.0, 0.5, 0.0], [1.0, 0.0, 0.0]], [[0.0] * 3, [1.0, 1.0, 1.0]]])
+    miller = np.zeros((5, 3), dtype=np.int64)
+
+    def state(mine):
+        def bands(s, k):
+            if (s, k) not in mine:
+                raise ValueError("the bands of this k-point are another pool's")
+            return miller, np.arange(15.0).reshape(3, 5) + 0j
+
+        return SimpleNamespace(bands=bands)
+
+    r = {"kpoints": np.zeros((2, 3)), "weights": [0.25, 0.75], "spins": 2, "occupations": f}  # fmt: skip
+    every = [(0, 0), (0, 1), (1, 0), (1, 1)]
+    held = scf._held_exchange({"state": state(every), "comm": None, "exchange_mesh": None}, r)  # fmt: skip
+    assert held["mesh"] is None and held["spinors"] is False
+    counts = [[2, 1], [0, 3]]
+    assert [[len(x) for x in each] for each in held["occupations"]] == counts
+    assert [[c.shape for _, c in each] for each in held["bands"]] == [
+        [(n, 5) for n in each] for each in counts
+    ]
+    assert held["bands"][0][0][0].dtype == np.int32
+    # the pairs 0 and 2 of the first process, the others of the second
+    arguments = {"state": state(every[::2]), "comm": Comm(0, ({0, 2}, {1, 3})), "exchange_mesh": None}  # fmt: skip
+    held = scf._held_exchange(arguments, r)
+    assert held["bands"][0][1] == held["bands"][1][1] == ("from", 1)
+    assert held["bands"][1][0][1].shape == (0, 5)
+    arguments.update(state=state([]), comm=Comm(0, (set(), set())))
+    assert scf._held_exchange(arguments, r) is None
 
 
 def with_and_without(*args, **options):

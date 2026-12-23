@@ -237,10 +237,32 @@ GPUs](gpus.md#many-gpus)), each pool
 holding the occupied bands of every k-point on the grid for the exchange of its own, and
 the processes of a band group, as for a large cell at Γ, share the exchange of the bands,
 each process that of its part of them, each holding every occupied band whole.
-The [electronic structure](electronic-structure.md) gives the fields of HSE06 on the grid,
-not yet its bands at other wave vectors, densities of states or responses. The eigenvalues and
-occupations at the k-points of the field are in the file that
-[`DFT.save`](logs.md#the-ground-state-in-a-file) writes.
+
+### HSE06 bands
+
+[`electronic_structure`](electronic-structure.md) takes HSE06 as any other functional, and
+gives its bands, densities of states and projections at any wave vectors, on the mesh of
+the field or off it:
+
+<!-- skip-test -->
+```python
+from mdapy.properties.electronic import electronic_structure
+
+dft = DFT(500.0, kpoints=(6, 6, 6), functional="hse", smearing="fixed")
+structure = electronic_structure(silicon, dft)
+bands = structure.band_structure("fcc", bands=8)
+```
+
+The occupied bands of the field stay as they are, and their exact exchange, summed over
+the whole mesh of the field, acts on the bands of each wave vector. Nothing is interpolated.
+The mesh of the field is what they converge with: in silicon (400 eV) the lowest eight bands
+at six wave vectors, from the top of the valence band, are within 0.07 eV of those of a mesh
+of 10 × 10 × 10 on 4 × 4 × 4, 0.012 eV on 6 × 6 × 6 and 0.002 eV on 8 × 8 × 8. On a Tesla
+V100 the field on 6 × 6 × 6 takes 22 s, and a path of 51 wave vectors 28 s more.
+
+Noncollinear spins and spin-orbit coupling take norm-conserving pseudopotentials with HSE06.
+`mesh_error` and `magnetic_anisotropy` raise `InvalidParameter` with it, as do the bands where
+several processes share those of one k-point.
 
 ## Definition
 

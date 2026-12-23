@@ -158,6 +158,23 @@ struct ScfInput {
         std::vector<Int3> shift;
         bool any() const noexcept { return !kpoints.empty(); }
     } exchange_mesh;
+    // of a hybrid functional, the bands of a field before this run, whose exact
+    // exchange stays as it is: a linear operator, that this run finds the
+    // bands of at any k-points (a pass at the density of that field, at those
+    // k-points or others). The k-points of the field with their weights (of
+    // the irreducible ones those of mesh, which holds the whole mesh), and for
+    // each spin and k-point, (s, k) at s nk + k, the plane waves, the
+    // occupations of its first bands, of one state each, and their
+    // coefficients (bands, components n); no k-points for none
+    struct HeldExchange {
+        std::vector<Vec3> kpoints;
+        std::vector<double> weights;
+        std::vector<std::vector<Int3>> millers;
+        std::vector<std::vector<double>> occupations;
+        std::vector<std::vector<Complex>> bands;
+        ExchangeMesh mesh;
+        bool any() const noexcept { return !kpoints.empty(); }
+    } held_exchange;
     double ewald = 0.0;
     // PAW: the one-center terms of the atoms, from the occupations becsum of
     // each spin (the pairs a <= b of the projector functions of each atom, as
@@ -266,6 +283,10 @@ struct ScfOptions {
     // of that, at Gamma, the pairs of bands in single precision but in the
     // last exchange the bands are solved in, the energy and the stress
     bool exchange_single = false;
+    // with ScfInput::held_exchange, the change (hartree) of every eigenvalue
+    // of the first first_held bands that ends the rounds of its operator
+    // compressed on the bands and the bands solved with it
+    double held_tolerance = 4e-8;
     // the response of the last bands to a homogeneous electric field
     // (dft/response/dielectric.h): ScfResult::dielectric and
     // force_derivatives, to dielectric_tolerance of the root mean square of
@@ -402,6 +423,8 @@ struct ScfResult {
     // holds the latter; their difference measures the outer loop)
     double exchange_energy = 0.0, exchange_ace = 0.0;
     int exchange_builds = 0;  // the times the exact exchange of the bands was made
+    // with ScfInput::held_exchange, the most rounds that a k-point took
+    int held_rounds = 0;
     // the part of each exchange made between the steps that its operator took,
     // the rest of the operator before: 1 but in a field that swings
     std::vector<double> exchange_shares;

@@ -508,7 +508,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // density and the potentials of four functions, (n, m) and (V, B)
     const bool nc = ns == 4;
     const bool meta = xc::meta(options.functional);  // r2SCAN: of the kinetic energy densities too
-    const bool hybrid = xc::hybrid(options.functional);  // HSE06: exact exchange of the bands
+    // HSE06: the exact exchange of the bands of the run; or of bands that are
+    // held, no part of the field
+    const bool with_held = input.held_exchange.any();
+    const bool hybrid = xc::hybrid(options.functional) && !with_held;
     const std::size_t spins = nc ? 1 : static_cast<std::size_t>(ns), parts = static_cast<std::size_t>(ns);
     const std::size_t bands = static_cast<std::size_t>(nb);
     if (nk == 0 || input.weights.size() != nk) throw std::invalid_argument("k-points and their weights");
@@ -1274,7 +1277,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // bands of the entries [first, end) of a set, of k-point k, made those of
     // each other wave vector q of the whole mesh it stands for, u_q(x) =
     // exp(-2 pi i G0 . x) u_k(R x + t), conjugated by time reversal
-    const auto& mesh = input.exchange_mesh;
+    const auto& mesh = with_held ? input.held_exchange.mesh : input.exchange_mesh;
     if (mesh.any() && (input.gamma || nc))
         throw std::invalid_argument("the whole mesh of the exchange is of collinear bands on k-points");
     auto add_images = [&](ExchangeBands& set, std::size_t first, std::size_t k) {
@@ -1353,16 +1356,18 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // added up in pair_augmentation and the strengths of each slot kept
     // with inside, the part of its sum that PAW's one-center exchange makes,
     // -inside, added up there: the volume of the cell does not scale it
+    auto augment_pairs = [&] {
+        if (!ultrasoft || input.gamma || pair_augmentation != nullptr) return;
+        pair_augmentation = std::make_unique<PairAugmentation>(input.lattice, basis, smooth, exchange_cutoff,
+                                                               input.atoms, augmented, h.atom_blocks(), input.kernels);
+        // PAW: the exchange inside the spheres of the atoms
+        std::vector<std::vector<double>> fock(input.species.size());
+        for (std::size_t s = 0; s < input.paw.size() && s < fock.size(); ++s) fock[s] = input.paw[s].fock;
+        pair_augmentation->set_fock(std::move(fock));
+    };
     auto build_exchange = [&](const double* occupations, std::array<double, 6>* strain, bool forces = false,
                               double* inside = nullptr) {
-        if (ultrasoft && !input.gamma && pair_augmentation == nullptr) {
-            pair_augmentation = std::make_unique<PairAugmentation>(input.lattice, basis, smooth, exchange_cutoff,
-                                                                   input.atoms, augmented, h.atom_blocks(), input.kernels);
-            // PAW: the exchange inside the spheres of the atoms
-            std::vector<std::vector<double>> fock(input.species.size());
-            for (std::size_t s = 0; s < input.paw.size() && s < fock.size(); ++s) fock[s] = input.paw[s].fock;
-            pair_augmentation->set_fock(std::move(fock));
-        }
+        augment_pairs();
         ++exchange_builds;
         double total = 0.0;
         for (std::size_t s = 0; s < spins; ++s) {
@@ -1419,6 +1424,56 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         return total;
     };
+    // the bands of ScfInput::held_exchange of a spin, on the grid of the bands
+    auto held_bands = [&](std::size_t s) {
+        const auto& from = input.held_exchange;
+        const std::size_t count = from.kpoints.size(), parts_ = nc ? 2 : 1;
+        ExchangeBands set;
+        set.augmented = ultrasoft;
+        for (std::size_t k = 0; k < count; ++k) {
+            const std::size_t row = s * count + k;
+            const auto& miller = from.millers[row];
+            const std::size_t m = miller.size(), b = from.occupations[row].size();
+            h.set_k(from.kpoints[k]);
+            const std::size_t n = h.plane_waves();
+            const auto index = match(miller, h.sphere().miller);
+            if (n != m || std::find(index.begin(), index.end(), -1) != index.end())
+                throw std::invalid_argument("the bands of the exchange held are of other plane waves");
+            std::vector<Complex> host(b * parts_ * n);
+            for (std::size_t c = 0; c < b * parts_; ++c)
+                for (std::size_t g = 0; g < n; ++g)
+                    host[c * n + g] = from.bands[row][c * m + static_cast<std::size_t>(index[g])];
+            std::vector<double> shares_(from.occupations[row]);
+            for (double& f : shares_) f *= mesh.any() ? 1.0 / static_cast<double>(mesh.kpoints.size()) : from.weights[k];
+            DeviceArray<Complex> of_k;
+            of_k.upload(host.data(), host.size());
+            const std::size_t before = set.weights.size();
+            h.add_exchange_bands(of_k.data(), static_cast<int>(b), shares_.data(), set);
+            if (mesh.any()) add_images(set, before, k);
+        }
+        set.finish();
+        set.host = std::vector<Complex>();
+        return set;
+    };
+    if (with_held) {
+        const auto& from = input.held_exchange;
+        const std::size_t rows = spins * from.kpoints.size();
+        if (!xc::hybrid(options.functional)) throw std::invalid_argument("the exchange of bands held of a hybrid functional");
+        if (options.max_iterations != 1 || input.gamma || group.shared() || options.bands_on_host || excited ||
+            options.mixed_precision)
+            throw std::invalid_argument("the exchange of bands held is of one pass of complex bands, on one GPU each, in "
+                                        "double precision");
+        if (ultrasoft && (nc || hubbard))
+            throw std::invalid_argument("a hybrid functional with ultrasoft or PAW pseudopotentials takes collinear "
+                                        "bands without DFT+U, for now");
+        if (from.weights.size() != from.kpoints.size() || from.millers.size() != rows || from.occupations.size() != rows ||
+            from.bands.size() != rows)
+            throw std::invalid_argument("the bands of the exchange held of every spin and k-point");
+        for (std::size_t row = 0; row < rows; ++row)
+            if (from.bands[row].size() != from.occupations[row].size() * (nc ? 2 : 1) * from.millers[row].size())
+                throw std::invalid_argument("the coefficients of each band of the exchange held");
+        augment_pairs();
+    }
     // the sum of build_exchange over the bands whose exchange H holds
     double operator_exchange = 0.0;
     bool operator_single = exchange_single;  // whether its pairs were made in single precision
@@ -1838,7 +1893,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     int threads = options.kpoint_threads;
     if (threads == 0) threads = (input.gamma || tasks.size() < 4 || largest * bands > 500000) ? 1 : 8;
     threads = static_cast<int>(std::min<std::size_t>(static_cast<std::size_t>(std::max(threads, 1)), tasks.size()));
-    if (input.gamma || nc || group.shared() || hybrid || excited) threads = 1;
+    if (input.gamma || nc || group.shared() || hybrid || with_held || excited) threads = 1;
     struct Worker {
         Hamiltonian h;
         Davidson davidson;
@@ -2148,6 +2203,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // run at most so many times
     constexpr int kWindowChecks = 8;
     int window_checks = 0;
+    // the most rounds of the exchange of bands held at a k-point
+    constexpr int kHeldRounds = 30;
     for (int iteration = 1; iteration <= options.max_iterations; ++iteration) {
         // the potential of rho_in
         if (iteration == 1) result.times.setup += clock.lap();
@@ -2251,54 +2308,96 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 step.unconverged += worker->unconverged;
             }
         }
-        for (std::size_t k = 0; k < nk && threads == 1; ++k) {
+        // the bands of (s, k), H at k; with a set, in the exact exchange of its
+        // bands (ScfInput::held_exchange)
+        auto solve_bands = [&](std::size_t s, std::size_t k, const ExchangeBands* set) {
+            add_kernel<<<blocks(points), kThreads>>>(points, local.data(), hxc.data() + s * points, veff.data());
+            check_cuda(cudaGetLastError(), "the effective potential");
+            if (nc)  // and B
+                check_cuda(cudaMemcpy(veff.data() + points, hxc.data() + points, 3 * points * sizeof(double),
+                                      cudaMemcpyDeviceToDevice),
+                           "cudaMemcpy");
+            set_potential(veff);
+            if (meta) h.set_tau_potential(vtau_b + s * points_b);
+            if (hybrid) h.use_exchange(exchange_slot(s, k));
+            if (ultrasoft || hubbard) set_strengths_of(h, s);
+            const double loose = std::max(tolerance, 1e-2);
+            for (std::size_t b = 0; b < bands; ++b) {
+                const double f = held.empty() ? (first_held > 0 && b >= first_held ? 0.0 : 1.0)
+                                               : std::abs(held[(s * nk + k) * bands + b]);
+                limits[b] = f > 1e-10 ? std::min(loose, tolerance / std::sqrt(std::min(f, 1.0))) : loose;
+                if (single_phase) limits[b] = std::max(limits[b], single_floor);
+            }
+            if (iteration == 1 && !restart && h.atomic_functions() > 0) {
+                start_atomic(s * nk + k);
+                // the double-precision solver of the start not kept beside
+                // the single-precision one (250 tungsten atoms: 29 GB)
+                if (single_phase) davidson.release();
+            }
+            Complex* of_k = psi.open(s * nk + k, slot);
+            if (set != nullptr)  // the first bands without the exchange, for the first round
+                for (double& limit : limits) limit = std::max(limit, 1e-4);
+            auto r = single_phase
+                         ? (single_solver ? *single_solver
+                                          : *(single_solver = std::make_unique<DavidsonSingle>(input.kernels)))
+                               .solve(h, of_k, nb, values, limits, options.davidson_iterations,
+                                      options.davidson_basis * nb)
+                         : davidson.solve(h, of_k, nb, values, limits, options.davidson_iterations,
+                                          options.davidson_basis * nb,
+                                          buffer_of(iteration == 1 && !restart, s * nk + k));
+            if (set != nullptr) {
+                // V_x of the bands held is a fixed linear operator. Lin's
+                // compression of it on the bands is exact on their span
+                // and above V_x elsewhere: the bands found with it, V_x
+                // compressed on them, and so on, the eigenvalues from
+                // above to those of V_x itself
+                const std::size_t wanted = first_held > 0 ? std::min(first_held, bands) : bands;
+                const std::vector<double> none(bands, 0.0);
+                for (std::size_t b = 0; b < bands; ++b) limits[b] = b < wanted ? tolerance : std::max(tolerance, 1e-2);
+                double change = std::numeric_limits<double>::infinity();
+                int rounds = 0;
+                for (; rounds < kHeldRounds && change > options.held_tolerance; ++rounds) {
+                    step.davidson += r.iterations;
+                    h.set_exchange_k(of_k, nb, none.data(), *set, xc::kHseFraction, xc::kHseScreening, exchange_cutoff,
+                                     0, nullptr, pair_augmentation.get());
+                    const std::vector<double> last = values;
+                    r = davidson.solve(h, of_k, nb, values, limits, options.davidson_iterations,
+                                       options.davidson_basis * nb, 0);
+                    change = 0.0;
+                    for (std::size_t b = 0; b < wanted; ++b) change = std::max(change, std::abs(values[b] - last[b]));
+                }
+                if (change > options.held_tolerance) step.unconverged += static_cast<int>(wanted);
+                result.held_rounds = std::max(result.held_rounds, rounds);
+                h.clear_exchange();
+            }
+            psi.keep(s * nk + k, slot);
+            step.davidson += r.iterations;
+            step.unconverged += nb - r.converged;
+            std::copy(values.begin(), values.end(),
+                      eigenvalues.begin() + static_cast<std::ptrdiff_t>((s * nk + k) * bands));
+            if (group.shared()) {  // the share of whole columns of this process
+                shares[s * nk + k].resize(h.rows() * static_cast<std::size_t>(share_count));
+                group.to_columns(psi.device(s * nk + k).data(), h.plane_waves(), nb, shares[s * nk + k].data(),
+                                 nc ? 2 : 1);
+            }
+        };
+        for (std::size_t s = 0; s < spins && with_held; ++s) {
+            const ExchangeBands set = held_bands(s);
+            if (pair_augmentation != nullptr) {
+                pair_augmentation->hold(set);
+                pair_augmentation->set_forces(0.0);
+            }
+            for (std::size_t k = 0; k < nk; ++k) {
+                if (!mine(s, k)) continue;
+                h.set_k(input.kpoints[k]);
+                solve_bands(s, k, &set);
+            }
+        }
+        for (std::size_t k = 0; k < nk && threads == 1 && !with_held; ++k) {
             if (!any_mine(k)) continue;
             h.set_k(input.kpoints[k]);
-            for (std::size_t s = 0; s < spins; ++s) {
-                if (!mine(s, k)) continue;
-                add_kernel<<<blocks(points), kThreads>>>(points, local.data(), hxc.data() + s * points, veff.data());
-                check_cuda(cudaGetLastError(), "the effective potential");
-                if (nc)  // and B
-                    check_cuda(cudaMemcpy(veff.data() + points, hxc.data() + points, 3 * points * sizeof(double),
-                                          cudaMemcpyDeviceToDevice),
-                               "cudaMemcpy");
-                set_potential(veff);
-                if (meta) h.set_tau_potential(vtau_b + s * points_b);
-                if (hybrid) h.use_exchange(exchange_slot(s, k));
-                if (ultrasoft || hubbard) set_strengths_of(h, s);
-                const double loose = std::max(tolerance, 1e-2);
-                for (std::size_t b = 0; b < bands; ++b) {
-                    const double f = held.empty() ? (first_held > 0 && b >= first_held ? 0.0 : 1.0)
-                                                   : std::abs(held[(s * nk + k) * bands + b]);
-                    limits[b] = f > 1e-10 ? std::min(loose, tolerance / std::sqrt(std::min(f, 1.0))) : loose;
-                    if (single_phase) limits[b] = std::max(limits[b], single_floor);
-                }
-                if (iteration == 1 && !restart && h.atomic_functions() > 0) {
-                    start_atomic(s * nk + k);
-                    // the double-precision solver of the start not kept beside
-                    // the single-precision one (250 tungsten atoms: 29 GB)
-                    if (single_phase) davidson.release();
-                }
-                Complex* of_k = psi.open(s * nk + k, slot);
-                const auto r = single_phase
-                                   ? (single_solver ? *single_solver
-                                                    : *(single_solver = std::make_unique<DavidsonSingle>(input.kernels)))
-                                         .solve(h, of_k, nb, values, limits, options.davidson_iterations,
-                                                options.davidson_basis * nb)
-                                   : davidson.solve(h, of_k, nb, values, limits, options.davidson_iterations,
-                                                    options.davidson_basis * nb,
-                                                    buffer_of(iteration == 1 && !restart, s * nk + k));
-                psi.keep(s * nk + k, slot);
-                step.davidson += r.iterations;
-                step.unconverged += nb - r.converged;
-                std::copy(values.begin(), values.end(),
-                          eigenvalues.begin() + static_cast<std::ptrdiff_t>((s * nk + k) * bands));
-                if (group.shared()) {  // the share of whole columns of this process
-                    shares[s * nk + k].resize(h.rows() * static_cast<std::size_t>(share_count));
-                    group.to_columns(psi.device(s * nk + k).data(), h.plane_waves(), nb, shares[s * nk + k].data(),
-                                     nc ? 2 : 1);
-                }
-            }
+            for (std::size_t s = 0; s < spins; ++s)
+                if (mine(s, k)) solve_bands(s, k, nullptr);
         }
         if (input.ranks > 1) {  // the eigenvalues of every pool
             for (std::size_t s = 0; s < spins; ++s)

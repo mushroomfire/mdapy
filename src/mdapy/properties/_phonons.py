@@ -1263,6 +1263,38 @@ class Phonons:
             return frequencies[0], vectors[0]
         return frequencies, vectors
 
+    def infrared_intensities(self, born_charges: ArrayLike) -> np.ndarray:
+        """Infrared intensities of the modes at Γ, those that light excites.
+
+        Parameters
+        ----------
+        born_charges : array_like of float64
+            (n, 3, 3) the Born effective charge of each atom of the cell, in
+            its order, in e, the field along the rows, such as
+            ``DielectricResponse.born_charges``.
+
+        Returns
+        -------
+        numpy.ndarray
+            (3n,) float64 the squared length of the change of the dipole of
+            the cell along each normal coordinate, in e²/amu, the modes in
+            the order of ``frequencies([0, 0, 0])``; of modes of one
+            frequency their sum counts.
+
+        Raises
+        ------
+        InvalidParameter
+            For charges of another shape.
+        """
+        born = np.asarray(born_charges, dtype=float)
+        n = len(self.cell)
+        if born.shape != (n, 3, 3) or not np.isfinite(born).all():
+            raise InvalidParameter(f"born_charges is ({n}, 3, 3)")
+        _, vectors = self.modes([0.0, 0.0, 0.0])
+        moving = vectors / np.sqrt(self.__masses)[:, None]
+        dipoles = np.einsum("axg,mag->mx", born, moving)
+        return (np.abs(dipoles) ** 2).sum(axis=1)
+
     def group_velocities(
         self, q: ArrayLike, *, symmetry: bool | None = None
     ) -> np.ndarray:

@@ -7587,6 +7587,8 @@
       
         
       
+        
+      
     
     
     
@@ -7871,6 +7873,34 @@
     
   
     Voronoi analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/voronoi-connections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connected clusters
   
 
     
@@ -15107,6 +15137,11 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <code>VoronoiConnections</code>, the <a href="../../analysis/voronoi-connections/">connections between the clusters</a>
+  around atoms of a Voronoi index, such as the icosahedra of a metallic glass: by a vertex, an
+  edge or a face that they share, or interpenetrating, and the networks they make
+  (<code>VoronoiConnectionsResult</code>). Checked against the Laves phase C15, lattices and a count over
+  all pairs.</li>
 <li>New: <code>mdapy.simulation.controls.SwapAtoms</code>, the same swaps
   <a href="../../simulation/swap-monte-carlo/#swaps-in-molecular-dynamics">during molecular dynamics</a>,
   every so many steps, at the temperature of the thermostat or one of their own. The two

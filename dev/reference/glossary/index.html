@@ -7589,6 +7589,8 @@
       
         
       
+        
+      
     
     
     
@@ -7873,6 +7875,34 @@
     
   
     Voronoi analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/voronoi-connections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connected clusters
   
 
     
@@ -14810,6 +14840,14 @@ the top of the page finds any name.</p>
 <td>A cluster that joins a periodic image of itself through its bonds, so that it has no unbroken position.</td>
 </tr>
 <tr>
+<td>shell, center</td>
+<td>Of a Voronoi analysis: a center is an atom chosen by its Voronoi index, such as that of an icosahedron, and its shell the atoms across the faces of its cell that count; <code>VoronoiConnections</code>.</td>
+</tr>
+<tr>
+<td>interpenetrating</td>
+<td>Two centers, each in the shell of the other. Centers that are not neighbors are connected by a vertex, an edge or a face, by 1, 2 or 3 atoms that both shells hold.</td>
+</tr>
+<tr>
 <td>ring</td>
 <td>A closed path of bonds through distinct atoms; a shortest-path ring has no two atoms closer through the network than along it.</td>
 </tr>
@@ -15364,7 +15402,7 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
 <td><code>cluster</code></td>
 <td>int64</td>
 <td></td>
-<td>cluster of bonded atoms, numbered by decreasing size</td>
+<td>cluster of bonded atoms (<code>ClusterAnalysis</code>) or network of connected centers, −1 for the other atoms (<code>VoronoiConnections</code>), numbered by decreasing size</td>
 </tr>
 <tr>
 <td><code>surface</code></td>

@@ -7589,6 +7589,8 @@
       
         
       
+        
+      
     
     
     
@@ -7873,6 +7875,34 @@
     
   
     Voronoi analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/voronoi-connections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connected clusters
   
 
     
@@ -13528,6 +13558,79 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#connected-clusters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connected clusters
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Connected clusters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.VoronoiConnections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VoronoiConnections
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="VoronoiConnections">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.VoronoiConnections.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.VoronoiConnectionsResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VoronoiConnectionsResult
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="VoronoiConnectionsResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.VoronoiConnectionsResult.counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ring-statistics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -15680,6 +15783,79 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connected-clusters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connected clusters
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Connected clusters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.VoronoiConnections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VoronoiConnections
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="VoronoiConnections">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.VoronoiConnections.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.VoronoiConnectionsResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VoronoiConnectionsResult
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="VoronoiConnectionsResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.VoronoiConnectionsResult.counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -23819,6 +23995,462 @@ the cell.</p>
 
 
 
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="connected-clusters">Connected clusters<a class="headerlink" href="#connected-clusters" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.VoronoiConnections" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">VoronoiConnections</span>
+
+
+<a href="#mdapy.analysis.VoronoiConnections" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">VoronoiConnections</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="o">*</span><span class="p">,</span> <span class="n">network</span><span class="o">=</span><span class="n">_KINDS</span><span class="p">,</span> <span class="n">face_threshold</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">relative_face_threshold</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">edge_threshold</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Connections between atoms with a chosen Voronoi index, by the atoms
+their shells share, and the clusters they make. The shell of an atom is
+the atoms across the faces of its Voronoi cell that count.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>index</code>
+            </td>
+            <td>
+                  <code>sequence of int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The Voronoi index of the centers: the number of faces with 3, 4, 5,
+... edges; the numbers left out are zero. Default (0, 0, 12, 0), the
+icosahedron.</p>
+              </div>
+            </td>
+            <td>
+                  <code>(0, 0, 12, 0)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>network</code>
+            </td>
+            <td>
+                  <code>sequence of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The kinds of connections that join centers into clusters, from
+<code>"vertex"</code>, <code>"edge"</code>, <code>"face"</code> (1, 2 or 3 atoms shared),
+<code>"four"</code> (4 or more) and <code>"interpenetrating"</code> (each center in the
+shell of the other). Default all of them.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.analysis._voronoi_connections._KINDS">_KINDS</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>face_threshold</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Faces of this area or less, in Å², do not count. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>relative_face_threshold</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Faces of this fraction of the surface of their cell or less do not
+count, from 0 to below 1. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>edge_threshold</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Edges shorter than this, in Å, do not count; faces with fewer than
+three edges that count do not count. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.analysis.VoronoiConnections.compute" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">compute</span>
+
+
+<a href="#mdapy.analysis.VoronoiConnections.compute" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The connections of a system.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms, no two at the same position.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>centers</code>
+            </td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool, the centers, instead of the atoms with the index.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="VoronoiConnectionsResult
+
+
+  
+      dataclass
+   (mdapy.analysis._voronoi_connections.VoronoiConnectionsResult)" href="#mdapy.analysis.VoronoiConnectionsResult">VoronoiConnectionsResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The connections and the clusters.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.VoronoiConnectionsResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">VoronoiConnectionsResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.analysis.VoronoiConnectionsResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">VoronoiConnectionsResult</span><span class="p">(</span><span class="n">centers</span><span class="p">,</span> <span class="n">pairs</span><span class="p">,</span> <span class="n">shifts</span><span class="p">,</span> <span class="n">shared</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">cluster</span><span class="p">,</span> <span class="n">sizes</span><span class="p">,</span> <span class="n">spanning</span><span class="p">,</span> <span class="n">members</span><span class="p">,</span> <span class="n">kinds</span><span class="o">=</span><span class="n">_KINDS</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The connections between centers, and the clusters they make.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.centers">centers</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool, whether an atom is a center.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.pairs">pairs</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P, 2) int64, the two centers of each connection, each connection once
+and the smaller index first.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.shifts">shifts</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P, 3) int64 periodic image of the second center.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.shared">shared</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P,) int64 number of atoms that are in the shells of both centers.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.kind">kind</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P,) int8 kind of each connection, an index into <code>kinds</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.cluster">cluster</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) int64 cluster of each center, numbered from 0 by decreasing size;
+-1 for the other atoms.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.sizes">sizes</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(clusters,) int64 number of centers of each cluster.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.spanning">spanning</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(clusters,) bool, whether the cluster joins another periodic image of
+itself, spanning the box.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.members">members</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool, whether an atom is a center or in the shell of one.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.VoronoiConnectionsResult.kinds">kinds</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The names of the kinds: vertex, edge, face, four, interpenetrating.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mdapy.analysis.VoronoiConnectionsResult.counts" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">counts</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mdapy.analysis.VoronoiConnectionsResult.counts" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">counts</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The number of connections of each kind, each counted once.</p>
+
+    </div>
+
+</div>
 
 
 

@@ -7595,6 +7595,8 @@
       
         
       
+        
+      
     
     
     
@@ -7882,6 +7884,34 @@
     
   
     Voronoi analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="voronoi-connections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connected clusters
   
 
     
@@ -13598,6 +13628,10 @@ then <a href="cna/">Common neighbor analysis</a> and the
 <td><a href="voronoi/">Voronoi analysis</a></td>
 </tr>
 <tr>
+<td>how are the icosahedra of a glass connected?</td>
+<td><a href="voronoi-connections/">connected clusters</a></td>
+</tr>
+<tr>
 <td>what rings does a network form?</td>
 <td><a href="rings/">ring statistics</a></td>
 </tr>
@@ -13809,8 +13843,8 @@ wrong value fails before any computation. <code>compute</code> takes:</p>
 </table>
 <p>Analyses of a trajectory, such as the mean squared displacement and the
 Lindemann index, take a sequence of systems, <code>frames</code>, instead of <code>system</code>. The
-Voronoi analysis takes no neighbor list: it searches as far as each cell
-needs.</p>
+Voronoi analysis and the connected clusters take no neighbor list: they search as
+far as each cell needs.</p>
 <p>A neighbor list passed as <code>neighbors</code> must fit the system: the one it was
 built for, or any with the same positions in the same box. An analysis of the neighbors within a cutoff needs a list with at
 least that cutoff. An analysis of the k nearest neighbors of each atom takes

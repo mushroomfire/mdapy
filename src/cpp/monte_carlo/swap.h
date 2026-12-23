@@ -40,6 +40,14 @@ struct Rows {
     std::vector<double> distances;
 };
 
+// The rows of n atoms from a list that holds every pair within the cutoff.
+Rows rows_within(double cutoff, std::int64_t n, const double* positions, const double* matrix,
+                 const std::int64_t* offsets, const index_t* neighbors, const std::int8_t* shifts);
+
+// The number of swaps drawn in a batch, for movable atoms that may move among
+// n of so many pairs in their rows: of these numbers only, never of the species.
+std::int64_t batch_size(std::int64_t movable, std::int64_t pairs, std::int64_t n);
+
 // What a swap changes, kept from the energy change until the decision.
 struct Trial {
     std::vector<std::pair<std::int64_t, double>> values;  // of the atoms it claimed
@@ -98,8 +106,7 @@ public:
               std::vector<std::pair<int, int>> pairs, const std::uint8_t* mask,
               std::uint64_t seed);
 
-    // The number of swaps drawn in a batch: of the number of atoms and of
-    // their neighbors only, never of the species.
+    // The number of swaps drawn in a batch, at first that of batch_size.
     std::int64_t size() const { return size_; }
     void set_size(std::int64_t size);
     // Batches of swaps at kt in eV, numbered from first: the random numbers of

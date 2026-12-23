@@ -10,6 +10,8 @@
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
 #include <nanobind/stl/array.h>
+#include <nanobind/stl/optional.h>
+#include <nanobind/stl/pair.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/unique_ptr.h>
 #include <nanobind/stl/vector.h>
@@ -17,8 +19,11 @@
 #include <array>
 #include <cstdint>
 #include <cstring>
+#include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "cuda/cuda.h"
 
@@ -43,6 +48,9 @@ using Array = nb::ndarray<const double, nb::c_contig, nb::device::cpu>;
 using Masses = Flat;
 using Ids = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 using Movable = nb::ndarray<const bool, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
+using Mask = nb::ndarray<const bool, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+using Indices = nb::ndarray<const mdapy::index_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+using Shifts = nb::ndarray<const std::int8_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
 
 template <class T>
 nb::object new_array(std::initializer_list<std::size_t> dims, T*& data) {
@@ -88,6 +96,26 @@ Precision precision_of(const std::string& name) {
     if (name == "mixed") return Precision::Mixed;
     if (name == "double") return Precision::Double;
     throw std::invalid_argument("precision must be mixed or double, not " + name);
+}
+
+// The mask of n atoms for the Monte Carlo of swaps, null for none.
+const std::uint8_t* mask_of(const std::optional<Mask>& mask, std::size_t n) {
+    if (!mask) return nullptr;
+    if (mask->shape(0) != n) throw std::invalid_argument("the mask does not fit the atoms");
+    return reinterpret_cast<const std::uint8_t*>(mask->data());
+}
+
+// The tables of an EAM potential, as mdapy._core takes them.
+mdapy::calculators::EamPotential eam_of(Table embedding, Table density, Table pair, double drho,
+                                        double dr, double cutoff, double rho_max) {
+    if (pair.shape(1) != density.shape(1)) {
+        throw std::invalid_argument("inconsistent EAM tables");
+    }
+    return mdapy::calculators::make_eam_potential(
+        embedding.data(), static_cast<int>(embedding.shape(0)),
+        static_cast<int>(embedding.shape(1)), density.data(), static_cast<int>(density.shape(0)),
+        pair.data(), static_cast<int>(pair.shape(0)), static_cast<int>(density.shape(1)), drho,
+        dr, cutoff, rho_max);
 }
 
 }  // namespace
@@ -824,19 +852,89 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         "make_eam",
         [](Table embedding, Table density, Table pair, double drho, double dr, double cutoff,
            double rho_max, const std::string& precision) {
-            if (pair.shape(1) != density.shape(1)) {
-                throw std::invalid_argument("inconsistent EAM tables");
-            }
-            const auto potential = mdapy::calculators::make_eam_potential(
-                embedding.data(), static_cast<int>(embedding.shape(0)),
-                static_cast<int>(embedding.shape(1)), density.data(),
-                static_cast<int>(density.shape(0)), pair.data(),
-                static_cast<int>(pair.shape(0)), static_cast<int>(density.shape(1)), drho, dr,
-                cutoff, rho_max);
+            const auto potential = eam_of(embedding, density, pair, drho, dr, cutoff, rho_max);
             return mdapy::cuda::make_eam(potential, precision_of(precision));
         },
         nb::arg("embedding"), nb::arg("density"), nb::arg("pair"), nb::arg("drho"),
         nb::arg("dr"), nb::arg("cutoff"), nb::arg("rho_max"), nb::arg("precision"));
+    using mdapy::cuda::SwapChain;
+    nb::class_<SwapChain>(m, "SwapChain")
+        .def(
+            "__init__",
+            [](SwapChain* self, Table embedding, Table density, Table pair, double drho,
+               double dr, double cutoff, double rho_max,
+               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed) {
+                new (self) SwapChain(eam_of(embedding, density, pair, drho, dr, cutoff, rho_max),
+                                     pairs, seed);
+            },
+            nb::arg("embedding"), nb::arg("density"), nb::arg("pair"), nb::arg("drho"),
+            nb::arg("dr"), nb::arg("cutoff"), nb::arg("rho_max"), nb::arg("pairs"),
+            nb::arg("seed"))
+        .def(
+            "place",
+            [](SwapChain& c, Species species, Positions positions, Matrix matrix, Ids offsets,
+               Indices neighbors, Shifts shifts, std::optional<Mask> mask) {
+                const std::size_t n = species.shape(0);
+                if (n == 0 || positions.shape(0) != n || offsets.shape(0) != n + 1 ||
+                    neighbors.shape(0) != shifts.shape(0) ||
+                    offsets.data()[n] != static_cast<std::int64_t>(neighbors.shape(0))) {
+                    throw std::invalid_argument("the neighbor list does not fit the atoms");
+                }
+                const std::uint8_t* may = mask_of(mask, n);
+                nb::gil_scoped_release release;
+                c.place(static_cast<std::int64_t>(n), species.data(), positions.data(),
+                        matrix.data(), offsets.data(), neighbors.data(), shifts.data(), may);
+            },
+            nb::arg("species"), nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"),
+            nb::arg("neighbors"), nb::arg("shifts"), nb::arg("mask").none())
+        .def(
+            "place_atoms",
+            [](SwapChain& c, const Atoms& atoms, Neighbors& neighbors, Matrix h, Vector lo,
+               std::array<bool, 3> pbc, Species species, std::optional<Mask> mask) {
+                const std::size_t n = species.shape(0);
+                if (static_cast<std::int64_t>(n) != atoms.size()) {
+                    throw std::invalid_argument("one species per atom");
+                }
+                const Box box = make_box(h, lo, pbc);
+                const std::uint8_t* may = mask_of(mask, n);
+                nb::gil_scoped_release release;
+                c.place(atoms, neighbors, box, species.data(), may);
+            },
+            nb::keep_alive<1, 2>(), nb::keep_alive<1, 3>(),
+            nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"),
+            nb::arg("species"), nb::arg("mask").none())
+        .def(
+            "run",
+            [](SwapChain& c, std::int64_t batches, std::int64_t first, double kt) {
+                mdapy::monte_carlo::SwapCounts counts;
+                {
+                    nb::gil_scoped_release release;
+                    counts = c.run(batches, first, kt);
+                }
+                return nb::make_tuple(counts.drawn, counts.attempted, counts.accepted,
+                                      counts.energy);
+            },
+            nb::arg("batches"), nb::arg("first"), nb::arg("kt"))
+        .def("trade", &SwapChain::trade, nb::arg("atoms"))
+        .def("energy",
+             [](SwapChain& c) {
+                 nb::gil_scoped_release release;
+                 return c.energy();
+             })
+        .def_prop_rw("size", &SwapChain::size, &SwapChain::set_size)
+        .def_prop_ro("species",
+                     [](const SwapChain& c) {
+                         std::int32_t* data;
+                         nb::object out = new_array({static_cast<std::size_t>(c.atoms())}, data);
+                         c.species(data);
+                         return out;
+                     })
+        .def_prop_ro("origin", [](const SwapChain& c) {
+            std::int64_t* data;
+            nb::object out = new_array({static_cast<std::size_t>(c.atoms())}, data);
+            c.origin(data);
+            return out;
+        });
     m.def(
         "make_adp",
         [](Table embedding, Table density, Table pair, Table dipole, Table quadrupole,

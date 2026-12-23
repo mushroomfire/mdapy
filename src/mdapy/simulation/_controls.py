@@ -1014,8 +1014,8 @@ class SwapAtoms:
     change of the potential energy at a temperature, at constant composition.
     The two atoms take their velocities along, so that the kinetic energy and
     the momentum stay, and the forces are computed again. The dynamics
-    relaxes the atoms between the swaps. For an EAM potential on the
-    processor, in MDAPY's dynamics.
+    relaxes the atoms between the swaps. For an EAM potential, in
+    MDAPY's dynamics.
 
     Parameters
     ----------

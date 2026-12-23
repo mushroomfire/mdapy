@@ -22,7 +22,12 @@ from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.elements import SYMBOLS
-from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
+from mdapy.errors import (
+    CalculationFailed,
+    Cancelled,
+    InvalidParameter,
+    MissingProperty,
+)
 from mdapy.neighbor import NeighborList
 from mdapy.simulation._kmc import _count, _positive
 from mdapy.simulation._log import _apart, _Log, _machine
@@ -32,6 +37,8 @@ from mdapy.units import BOLTZMANN
 # what was computed of the atoms before, which no longer holds
 _WITH_THE_ATOM = ("element", "type", "mass", "velocities")
 _COMPUTED = ("forces", "atomic_energies", "atomic_virials")
+
+_AT_ONCE = 5000  # batches on the GPU, some tenths of a second
 
 _COLUMNS = (
     ("drawn", "{:d}", 14),
@@ -120,16 +127,14 @@ class _Swaps:
             raise InvalidParameter(
                 f"swaps need an EAM potential, not {type(calculator).__name__}"
             )
-        if getattr(calculator, "device", "cpu") != "cpu":
-            raise InvalidParameter(
-                "swaps run on the processor: give the potential without a device"
-            )
         if "element" not in system.table.columns:
             raise MissingProperty("swaps need the element column")
         self.__calculator = calculator
         self.__mask = _mask_of(mask, len(system))
         self.__seed = seed
         self.batches = 0
+        self.__on_gpu = getattr(calculator, "device", "cpu") == "cuda"
+        self.__placed: Any = None  # the chain of a run on the GPU, used again
         names = _pairs_of(pairs)
         elements = system.table["element"].to_physical().to_numpy()
         if self.__mask is not None:
@@ -164,12 +169,28 @@ class _Swaps:
         self.pairs = names
         self.__indices = [(first[a], first[b]) for a, b in names]
 
+    def __getstate__(self) -> dict[str, Any]:
+        """For a restart: without what is on the GPU, made again when used."""
+        return self.__dict__ | {"_Swaps__placed": None}
+
     def chain(self, system: System, neighbors: NeighborList) -> Any:
         """The chain of the atoms as they are, from a list that holds every
         pair within the cutoff."""
         return self.__calculator._swap_chain(
             system, neighbors, self.__indices, self.__mask, self.__seed
         )
+
+    def chain_on_device(
+        self, atoms: Any, neighbors: Any, box: tuple, species: np.ndarray
+    ) -> Any:
+        """The chain of the atoms of the dynamics on the GPU as they are, from
+        its list; species: (N,) int32, of the atoms now."""
+        if self.__placed is None:
+            self.__placed = self.__calculator._swap_chain_on_device(
+                self.__indices, self.__seed
+            )
+        self.__placed.place_atoms(atoms, neighbors, *box, species, self.__mask)
+        return self.__placed
 
     def advance(
         self,
@@ -181,15 +202,26 @@ class _Swaps:
     ) -> tuple[int, int, int, float]:
         """The next batches of the chain: the swaps drawn, attempted and
         accepted, and the sum of the energy changes in eV."""
-        counts = chain.run(
-            batches,
-            self.batches,
-            BOLTZMANN * temperature,
-            progress,
-            _native_token(cancel),
-        )
+        first, kt = self.batches, BOLTZMANN * temperature
         self.batches += batches
-        return counts
+        token = _native_token(cancel)
+        if not self.__on_gpu:
+            return chain.run(batches, first, kt, progress, token)
+        # the GPU takes many batches at once, and is asked to stop between them
+        drawn = attempted = accepted = 0
+        energy = 0.0
+        for start in range(0, batches, _AT_ONCE):
+            if token is not None and token.cancelled:
+                raise Cancelled("the swaps were cancelled")
+            count = min(_AT_ONCE, batches - start)
+            counts = chain.run(count, first + start, kt)
+            drawn += counts[0]
+            attempted += counts[1]
+            accepted += counts[2]
+            energy += counts[3]
+            if progress is not None:
+                progress(start + count, batches)
+        return drawn, attempted, accepted, energy
 
 
 def _traded(table: pl.DataFrame, origin: np.ndarray) -> pl.DataFrame:
@@ -221,7 +253,8 @@ def swap_monte_carlo(
     system : System
         The atoms, with an ``element`` column.
     calculator : EAM
-        The potential, on the processor.
+        The potential, on the processor or on the GPU, which computes the
+        swaps in double precision.
     temperature : float64
         Temperature in K, positive.
     swaps : int64
@@ -256,8 +289,8 @@ def swap_monte_carlo(
     Raises
     ------
     InvalidParameter
-        For invalid options, a potential other than EAM or on the GPU, fewer
-        than two elements, or a pair without atoms.
+        For invalid options, a potential other than EAM, fewer than two
+        elements, or a pair without atoms.
     MissingProperty
         If the system has no elements.
     CalculationFailed

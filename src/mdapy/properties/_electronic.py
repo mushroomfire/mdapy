@@ -1501,6 +1501,8 @@ class ElectronicStructure:
         the wave vector q, the place-th of count that the symmetry does not
         relate and the index-th of the mesh, from the change of the potential
         that the calculator's ``_dynamical`` keeps."""
+        from mdapy.calculators._dft import scf
+
         fixed = self.__fixed
         if self.spinors:
             raise InvalidParameter(
@@ -1551,42 +1553,43 @@ class ElectronicStructure:
             coupled[int(index)] = tensors(place, len(first), int(index), q, potential)
             return matrix
 
-        for place, index in enumerate(first):
-            if place % size != rank:
-                continue
-            q = points[index] - np.rint(points[index])
-            try:
-                if operations is None or whole:
-                    known[int(index)] = response(place, index, q)
+        with scf.together(comm):
+            for place, index in enumerate(first):
+                if place % size != rank:
                     continue
-                # the operations that keep q, and the grid of the density: the
-                # displacements of the atoms they do not relate, on the wave
-                # vectors of the electrons they do not
-                group, reversals = _dynamical.small_group(
-                    q, counts, rotations, operations.translations, fixed["grid"]
-                )
-                known[int(index)] = [
-                    (
-                        response(
-                            place, index, q,
-                            **({} if tensors else {"atoms": moved}),
-                            operations=(
-                                rotations[group[keeping]],
-                                operations.translations[group[keeping]],
-                                reversals[keeping],
+                q = points[index] - np.rint(points[index])
+                try:
+                    if operations is None or whole:
+                        known[int(index)] = response(place, index, q)
+                        continue
+                    # the operations that keep q, and the grid of the density: the
+                    # displacements of the atoms they do not relate, on the wave
+                    # vectors of the electrons they do not
+                    group, reversals = _dynamical.small_group(
+                        q, counts, rotations, operations.translations, fixed["grid"]
+                    )
+                    known[int(index)] = [
+                        (
+                            response(
+                                place, index, q,
+                                **({} if tensors else {"atoms": moved}),
+                                operations=(
+                                    rotations[group[keeping]],
+                                    operations.translations[group[keeping]],
+                                    reversals[keeping],
+                                ),
                             ),
-                        ),
-                        moved,
-                    )
-                    for moved, keeping in _dynamical.unrelated_atoms(
-                        atoms[group], together=tensors is not None
-                    )
-                ]  # fmt: skip
-            except (CalculationFailed, InvalidParameter) as error:
-                if size == 1:
-                    raise
-                failure = f"{type(error).__name__}: {error}"
-                break
+                            moved,
+                        )
+                        for moved, keeping in _dynamical.unrelated_atoms(
+                            atoms[group], together=tensors is not None
+                        )
+                    ]  # fmt: skip
+                except (CalculationFailed, InvalidParameter) as error:
+                    if size == 1:
+                        raise
+                    failure = f"{type(error).__name__}: {error}"
+                    break
         if size > 1:  # the failure of any process fails them all
             failure = next((f for f in comm.allgather(failure) if f), None)
             if failure is not None:

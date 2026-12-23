@@ -3026,41 +3026,42 @@ class DFT(Calculator):
         size, rank = (1, 0) if self.comm is None else (self.comm.Get_size(), self.comm.Get_rank())  # fmt: skip
         # the block of k-points of this process
         lo, hi = len(kpoints) * rank // size, len(kpoints) * (rank + 1) // size
-        self.__select_device()
         parts, failure = [np.zeros((sets, 0, count))], None
-        for first in range(lo, hi, step):
-            last = min(first + step, hi)
-            state = loader.module().State() if on_pass is not None else None
-            r = scf.run(
-                ground["cell"], ground["positions"], ground["kinds"], ground["pseudos"],
-                cutoff,
-                density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
-                kpoints=kpoints[first:last],
-                smearing=self.smearing, sigma=self.sigma / HARTREE, bands=solved,
-                grid=ground["grid"], smooth_grid=ground["smooth_grid"],
-                max_iterations=1, davidson_iterations=300, seed=self.seed,
-                functional=self.functional, magmoms=ground["moments"],
-                spin_orbit=ground["spin_orbit"], stress=False,
-                symmetry=False, gamma=False, start_density=ground["density"],
-                start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
-                start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
-                first_held=count, state=state, dipole=ground["dipole"],
-                hubbard=ground.get("hubbard"), charge=ground["charge"],
-                total_magnetization=ground.get("total_magnetization"),
-                **(extra or {}),
-            )  # fmt: skip
-            if int(r["unconverged"][0]) > 0:
-                failure = (
-                    f"{int(r['unconverged'][0])} bands did not converge at the k-points "
-                    f"{first} to {last - 1}"
-                )
-                break
-            if on_pass is not None:
-                on_pass(first, state)
-            if on_result is not None:
-                on_result(first, r)
-            e = np.asarray(r["eigenvalues"]) * HARTREE
-            parts.append(e.reshape(sets, -1, solved)[:, :, :count])
+        with scf.together(self.comm):
+            self.__select_device()
+            for first in range(lo, hi, step):
+                last = min(first + step, hi)
+                state = loader.module().State() if on_pass is not None else None
+                r = scf.run(
+                    ground["cell"], ground["positions"], ground["kinds"], ground["pseudos"],
+                    cutoff,
+                    density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
+                    kpoints=kpoints[first:last],
+                    smearing=self.smearing, sigma=self.sigma / HARTREE, bands=solved,
+                    grid=ground["grid"], smooth_grid=ground["smooth_grid"],
+                    max_iterations=1, davidson_iterations=300, seed=self.seed,
+                    functional=self.functional, magmoms=ground["moments"],
+                    spin_orbit=ground["spin_orbit"], stress=False,
+                    symmetry=False, gamma=False, start_density=ground["density"],
+                    start_becsum=ground["becsum"], first_tolerance=_BAND_TOLERANCE,
+                    start_tau=ground["kinetic_density"] if self.functional == "r2scan" else None,
+                    first_held=count, state=state, dipole=ground["dipole"],
+                    hubbard=ground.get("hubbard"), charge=ground["charge"],
+                    total_magnetization=ground.get("total_magnetization"),
+                    **(extra or {}),
+                )  # fmt: skip
+                if int(r["unconverged"][0]) > 0:
+                    failure = (
+                        f"{int(r['unconverged'][0])} bands did not converge at the k-points "
+                        f"{first} to {last - 1}"
+                    )
+                    break
+                if on_pass is not None:
+                    on_pass(first, state)
+                if on_result is not None:
+                    on_result(first, r)
+                e = np.asarray(r["eigenvalues"]) * HARTREE
+                parts.append(e.reshape(sets, -1, solved)[:, :, :count])
         if size > 1:  # the failure of any process fails them all
             failure = next((f for f in self.comm.allgather(failure) if f), None)
         if failure is not None:

@@ -1017,6 +1017,16 @@ def test_run_waits_for_the_jobs(here, cluster, monkeypatch):
     assert loop.rounds_done == 1 and set(waits) == {0.0}
 
 
+def test_a_script_started_again_says_what_it_waits_for(here, cluster, capsys):
+    on_cluster().step()  # submits, and is killed
+    loop = on_cluster()
+    capsys.readouterr()
+    loop.step()
+    loop.step()
+    said = capsys.readouterr().out
+    assert said == f"round 0, start: waits for the job {cluster.names()[0]}\n"
+
+
 def test_jobs_of_others_are_never_touched(here, cluster):
     # foreign jobs are in the queue all the time, some with names much like ours:
     # they are neither waited for nor cancelled, and all are there at the end

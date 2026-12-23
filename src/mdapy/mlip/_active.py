@@ -793,6 +793,8 @@ class ActiveLearning:
         name = f"{prefix}{k:03d}-{step}-{n}"
         path = jobs / f"{step}-{n}.json"
         if n and name in queued:
+            if self.__once(name):  # started again while the job is there
+                print(f"round {k}, {step}: waits for the job {name}", flush=True)
             return _WAIT
         if n and record["job"] is not None:
             # a shared file system may show the files of a job late: a job counts
@@ -830,6 +832,7 @@ class ActiveLearning:
                 self.__say(f"round {k}, {step}: sbatch refused, tried again: {why}")
             return _WAIT
         _write_json(path, record | {"job": job})
+        self.__once(name)
         what = "" if items is None else f", {len(items)} to do in {tasks} tasks"
         self.__say(f"round {k}, {step}: submitted job {job}{what}")
         return _WAIT

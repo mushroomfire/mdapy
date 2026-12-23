@@ -983,6 +983,7 @@ class DFT(Calculator):
         self.elements = None
         self.last: dict[str, Any] = {}
         self.__read: dict[str, Any] = {}
+        self.__told_core = False  # of core charges without tau, once
         self.__files: dict[str, str] = {}
 
     def _check_spirals(self, symmetry: bool = False) -> None:
@@ -1552,6 +1553,21 @@ class DFT(Calculator):
                 for pp in files
             ]
         )
+        if self.functional == "r2scan" and not self.__told_core:
+            without = [
+                pp.element
+                for pp in files
+                if pp.core is not None and pp.core_tau is None
+            ]
+            if without:
+                self.__told_core = True
+                warnings.warn(
+                    f"the pseudopotential of {', '.join(without)} has a core charge "
+                    "without its kinetic energy density (PP_TAUMOD): r2SCAN then takes "
+                    "the two of different electrons where the core is, which is not "
+                    "consistent. A file made with a meta-GGA holds it",
+                    stacklevel=2,
+                )
         kinds = [species.index(e) for e in elements]
         cell = system.box.matrix
         fractional = system.box.to_fractional(system["positions"]) % 1.0

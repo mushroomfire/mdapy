@@ -118,9 +118,13 @@ __global__ void MDAPY_BOUNDS(kXcThreads) meta_kernel(std::size_t count, const do
     for (int k = 0; k < 3; ++k) vs[3 * i + k] = 0.0;
     const double floor = 1e-12;  // libxc's density threshold as QE sets it
     double in[7];
+    // the energy is that of |n|: its derivative by n takes the sign of n
+    double sign_u = 1.0, sign_d = 1.0;
     if (polarized) {
         const double u = fabs(rho[2 * i]), d = fabs(rho[2 * i + 1]);
         if (u + d < floor) return;
+        if (rho[2 * i] < 0.0) sign_u = -1.0;
+        if (rho[2 * i + 1] < 0.0) sign_d = -1.0;
         in[0] = fmax(u, floor);
         in[1] = fmax(d, floor);
         in[2] = fmax(sigma[3 * i], 1e-24);
@@ -132,6 +136,7 @@ __global__ void MDAPY_BOUNDS(kXcThreads) meta_kernel(std::size_t count, const do
     } else {
         const double n = fabs(rho[2 * i] + rho[2 * i + 1]);
         if (n < floor) return;
+        if (rho[2 * i] + rho[2 * i + 1] < 0.0) sign_u = sign_d = -1.0;
         const double g2 = fmax(sigma[3 * i] + 2.0 * sigma[3 * i + 1] + sigma[3 * i + 2], 1e-24);
         const double t = fmax(tau[2 * i] + tau[2 * i + 1], 1e-12);
         in[0] = in[1] = 0.5 * fmax(n, floor);
@@ -145,8 +150,8 @@ __global__ void MDAPY_BOUNDS(kXcThreads) meta_kernel(std::size_t count, const do
     if (in[0] > floor) e = e + xc::r2scan::exchange_spin(x[0], x[2], x[5]);
     if (in[1] > floor) e = e + xc::r2scan::exchange_spin(x[1], x[4], x[6]);
     f[i] = e.v;
-    v[2 * i] = e.d[0];
-    v[2 * i + 1] = e.d[1];
+    v[2 * i] = sign_u * e.d[0];
+    v[2 * i + 1] = sign_d * e.d[1];
     vs[3 * i] = e.d[2];
     vs[3 * i + 1] = e.d[3];
     vs[3 * i + 2] = e.d[4];

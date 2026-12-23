@@ -122,6 +122,9 @@ class Pseudopotential:
     core : numpy.ndarray or None
         (M,) float64 the core charge density of the nonlinear core correction,
         rho_core(r), or None without it.
+    core_tau : numpy.ndarray or None
+        (M,) float64 the kinetic energy density of that core in hartree /
+        bohr^3 (PP_TAUMOD), for a meta-GGA, or None without it.
     atom : numpy.ndarray
         (M,) float64 the charge of the free atom, 4 pi r^2 rho(r), which
         integrates to the valence.
@@ -154,6 +157,7 @@ class Pseudopotential:
     q: np.ndarray | None = None
     augmentation: dict | None = None
     paw: Paw | None = None
+    core_tau: np.ndarray | None = None
 
     @property
     def ultrasoft(self) -> bool:
@@ -323,6 +327,10 @@ def read_upf(path: str | Path) -> Pseudopotential:
             count, count
         )  # Ry to Ha
     core = radial("PP_NLCC") if _flag(head.get("core_correction", "F")) else None
+    # as Quantum ESPRESSO reads it: of sum f |grad psi|^2 / 2, in hartree
+    core_tau = (
+        radial("PP_TAUMOD") if _flag(head.get("with_metagga_info", "F")) else None
+    )
     orbitals = tuple(
         Orbital(attributes.get("label", ""), int(attributes["l"]),
                 _float(attributes.get("occupation", "0")), _numbers(body)[:mesh], j_chi.get(i))
@@ -397,6 +405,7 @@ def read_upf(path: str | Path) -> Pseudopotential:
         q=q,
         augmentation=augmentation,
         paw=paw,
+        core_tau=core_tau,
     )
 
 

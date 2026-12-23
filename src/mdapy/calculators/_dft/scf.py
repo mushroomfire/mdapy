@@ -100,6 +100,27 @@ def form_factors(cell, pseudos, miller, slopes=False, neutral=True):
     return local, core, atom, local_slope, core_slope
 
 
+def core_tau_factors(cell, pseudos, miller, slopes=False) -> tuple:
+    """The form factors (species, n) of the kinetic energy density of the
+    cores, as form_factors gives those of rho_core, and with slopes their
+    derivatives by |G|, None without; (None, None) if no species has any."""
+    if all(pp.core_tau is None for pp in pseudos):
+        return None, None
+    volume = abs(np.linalg.det(cell))
+    q = np.linalg.norm(miller @ (2 * math.pi * np.linalg.inv(cell).T), axis=1)
+
+    def each(transform):
+        return np.array([
+            np.zeros(len(q)) if pp.core_tau is None
+            else transform(pp.core_tau, pp, q, volume, True)
+            for pp in pseudos
+        ])  # fmt: skip
+
+    return each(radial.radial_density), each(
+        radial.radial_density_slope
+    ) if slopes else None
+
+
 def phonon_operations(
     cutoff, grid, positions, kinds, q, rotations, translations, reversals, cell
 ):
@@ -1010,6 +1031,9 @@ def run(
         )
     else:
         local_f, core_f, atom_f = form_factors(cell, pseudos, miller)
+    core_tau_f = core_tau_s = None
+    if functional == "r2scan":
+        core_tau_f, core_tau_s = core_tau_factors(cell, pseudos, miller, bool(stress))
     atom_g, moment_g = first_density(
         atom_f, positions, kinds, pseudos, miller, magmoms if spins == 2 else None
     )
@@ -1330,6 +1354,8 @@ def run(
         total_magnetization=total_magnetization,
         followed=followed,
         follow=bool(follow),
+        core_tau=core_tau_f,
+        core_tau_slopes=core_tau_s,
         )  # fmt: skip
     finally:
         for c in split:

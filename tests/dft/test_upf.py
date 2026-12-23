@@ -20,7 +20,7 @@ from xml.etree import ElementTree
 import numpy as np
 import pytest
 
-from mdapy.calculators._dft import radial
+from mdapy.calculators._dft import radial, scf
 from mdapy.calculators._dft.upf import Orbital, Projector, read_upf, scalar_relativistic
 from mdapy.errors import InvalidParameter
 
@@ -87,6 +87,38 @@ def test_the_mesh_of_an_atompaw_file(tmp_path):
     # without a count in PP_MESH, that of the header
     path.write_text(text.replace(f' mesh="{len(whole.r)}"', ""))
     np.testing.assert_array_equal(read_upf(path).r, whole.r)
+
+
+def test_core_kinetic_energy_density(tmp_path):
+    """PP_TAUMOD as it stands, in hartree, and its form factors: those of a
+    Gaussian in closed form, zeros for a species without it."""
+    path = upf_files.write(tmp_path / "X.upf", "NC")
+    plain = read_upf(path)
+    pp = read_upf(upf_files.with_core_tau(path, tmp_path / "Y.upf"))
+    assert plain.core_tau is None
+    expected = 0.3 * (3 * math.pi**2) ** (2 / 3) * plain.core ** (5 / 3)
+    np.testing.assert_allclose(pp.core_tau, expected, rtol=1e-12)
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("<PP_HEADER", '<PP_HEADER with_metagga_info="T"', 1))
+    with pytest.raises(InvalidParameter, match="no PP_TAUMOD"):
+        read_upf(path)
+    cell = np.diag([7.0, 8.0, 9.0])
+    miller = np.array([[0, 0, 0], [1, 0, 0], [1, 2, 0], [2, 1, 3]])
+    assert scf.core_tau_factors(cell, [plain], miller, True) == (None, None)
+    width = 0.6
+    r = np.geomspace(1e-4, 12.0, 1201)
+    gaussian = dataclasses.replace(
+        pp, r=r, rab=r * math.log(r[1] / r[0]), core_tau=np.exp(-((r / width) ** 2))
+    )
+    factors, slopes = scf.core_tau_factors(cell, [plain, gaussian], miller, True)
+    assert not factors[0].any() and not slopes[0].any()
+    q = np.linalg.norm(2 * math.pi * miller / np.diag(cell), axis=1)
+    exact = (
+        math.pi**1.5 * width**3 * np.exp(-((q * width) ** 2) / 4) / np.linalg.det(cell)
+    )
+    np.testing.assert_allclose(factors[1], exact, rtol=1e-5)
+    np.testing.assert_allclose(slopes[1], -q * width**2 / 2 * exact, atol=1e-6)
+    assert scf.core_tau_factors(cell, [gaussian], miller)[1] is None
 
 
 def test_spin_orbit(tmp_path):

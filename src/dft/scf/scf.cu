@@ -650,6 +650,26 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         core.download(host.data(), points);
         pot.set_core(host.data());
     }
+    if (meta && !input.core_tau_factors.empty()) {
+        ions.set_core_tau(input.core_tau_factors, input.core_tau_slopes);
+        DeviceArray<double> core(points);
+        ions.core_tau_components(components.data());
+        pot.from_sphere(components.data(), core.data(), 1);
+        std::vector<double> host(points);
+        core.download(host.data(), points);
+        pot.set_core_tau(host.data());
+    }
+    // V_tau(G) averaged over the spins, what tau of the cores is in
+    auto mean_vtau = [&](const DeviceArray<double>& of) {
+        pot.to_sphere(of.data(), components.data(), static_cast<int>(spins));
+        std::vector<Complex> v(spins * ng);
+        components.download(v.data(), v.size());
+        if (spins == 2)
+            for (std::size_t g = 0; g < ng; ++g)
+                v[g] = make_cuDoubleComplex(0.5 * (v[g].x + v[ng + g].x), 0.5 * (v[g].y + v[ng + g].y));
+        v.resize(ng);
+        return v;
+    };
     // ultrasoft species: their augmentation, the overlaps and the strengths of
     // the bare D for each atom
     std::vector<SpeciesAugmentation> augmented = input.augmentation;
@@ -3179,6 +3199,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         vxc_g.upload(v.data(), ng);
         result.forces = ions.forces(rho_g.data(), vxc_g.data());
+        if (ions.has_core_tau()) {
+            vxc_g.upload(mean_vtau(vtau).data(), ng);
+            const auto f = ions.core_tau_forces(vxc_g.data());
+            for (std::size_t i = 0; i < f.size(); ++i) result.forces[i] += f[i];
+        }
         if (ultrasoft)  // the augmentation in the potential of the bands, V of rho_in (and B of spinors)
             for (std::size_t s = 0; s < sets; ++s) {
                 if (nc)
@@ -3329,6 +3354,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             vxc_core *= omega;
             add_shells([&](std::size_t g) {
                 return -omega * (v[g].x * cslope[g].x + v[g].y * cslope[g].y) / std::sqrt(g2_of(g));
+            });
+        }
+        if (ions.has_core_tau()) {  // tau of the cores in V_tau, as the core charge in V_xc
+            const auto vt = mean_vtau(vtau_out);
+            const auto core = download(&Ions::core_tau_components);
+            const auto cslope = download(&Ions::core_tau_slope_components);
+            for (std::size_t g = 0; g < ng; ++g) vxc_core += omega * (vt[g].x * core[g].x + vt[g].y * core[g].y);
+            add_shells([&](std::size_t g) {
+                return -omega * (vt[g].x * cslope[g].x + vt[g].y * cslope[g].y) / std::sqrt(g2_of(g));
             });
         }
         add_diagonal(e.xc - (e.hxc_density - e.dipole_density - e.constraint_density - 2.0 * e.hartree) - vxc_core);

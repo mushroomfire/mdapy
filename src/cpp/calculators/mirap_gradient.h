@@ -411,7 +411,13 @@ struct Work {
     const double* e_ref;
     const std::int32_t *species, *frame, *slot;  // slot: the place of the atom's own element
     const std::int32_t *elements, *slot_of;      // (frames, slots), -1 for none; (frames, types)
-    const std::int64_t *frames, *offsets;
+    const std::int64_t* frames;
+    // The pairs of atom i with neighbors in slot b: pair_first[i slots + b] ..
+    // pair_first[i slots + b + 1] - 1, those within the angular cutoff first, up
+    // to angular_last[i slots + b]; the most pairs a team takes at a time, of all
+    // and within the angular cutoff.
+    const std::int64_t *pair_first, *angular_last;
+    int most_radial, most_angular;
     const std::int32_t* neighbors;
     const Real* vectors;
     const Real *labels, *weight;  // of the forces; of the frames
@@ -442,63 +448,118 @@ struct Work {
     }
 };
 
-// The sums over the neighbors of an atom.
+// l of the harmonic l^2 + l + m
+MDAPY_HD inline int degree_of(int lm) {
+    int l = 0;
+    while ((l + 1) * (l + 1) <= lm) ++l;
+    return l;
+}
+
+// The vector of pair p of atom i.
+template <class Num, class Real>
+MDAPY_HD inline void pair_vector(const Work<Real>& w, std::int64_t i, std::int64_t p, Num* e) {
+    const Real* d = w.vectors + 3 * p;
+    for (int a = 0; a < 3; ++a) {
+        e[a] = Num(d[a]);
+        if constexpr (!std::is_same_v<Num, Real>) {
+            const std::int64_t j = w.neighbors[p];
+            const Real* q = w.q + 9 * std::int64_t(w.frame[i]);
+            e[a].d[0] = w.v[3 * i + a] - w.v[3 * j + a] - (d[0] * q[a] + d[1] * q[3 + a] + d[2] * q[6 + a]);
+        }
+    }
+}
+
+// The sums over the neighbors of an atom. A thread takes a pair and writes its
+// functions to the scratch, then takes sums and adds the pairs of each.
 template <class Num, class Real>
 struct PairSums {
     Work<Real> w;
-    MDAPY_HD void operator()(std::int64_t i) const {
-        const std::int32_t frame = w.frame[i];
-        Num count_r(Real(0)), count_a(Real(0)), f[kMaxBasis];
-        Num y[(kMaxL + 1) * (kMaxL + 1)];
-        for (int b = 0; b < w.slots; ++b) {
-            for (int k = 0; k < w.basis; ++k) put<Num>(w.r, (b * w.n + i) * w.basis + k, Num(Real(0)));
-            for (int l = 1; l <= w.l_max; ++l) {
-                for (int m = 0; m < 2 * l + 1; ++m) {
-                    for (int k = 0; k < w.basis; ++k) put<Num>(w.s, w.at_s(l, b, i, m) + k, Num(Real(0)));
-                }
-            }
+    static int half(const Work<Real>& w) {
+        const int harmonics_count = (w.l_max + 1) * (w.l_max + 1) - 1;
+        return std::max(w.most_radial * (w.basis + 1), w.most_angular * (w.basis + harmonics_count + 1));
+    }
+    static int scratch(const Work<Real>& w) { return numbers_in<Num> * half(w); }
+    int half_size;
+
+    // the sum over pairs first .. last - 1 of the scratch of function f, times
+    // function g where it is not negative; added to the sum at `to` but for the
+    // first ones
+    MDAPY_HD void add(const Pair<Real>& of, int most, int f, int g, int first, int last, bool more,
+                      const Pair<Real>& to, std::int64_t at) const {
+        Num sum = more ? get<Num>(to, at) : Num(Real(0));
+        for (int p = first; p < last; ++p) {
+            const Num x = get<Num>(of, f * most + p);
+            sum = sum + (g < 0 ? x : x * get<Num>(of, g * most + p));
         }
-        for (std::int64_t p = w.offsets[i]; p < w.offsets[i + 1]; ++p) {
-            const std::int64_t j = w.neighbors[p];
-            const Real* d = w.vectors + 3 * p;
-            Num e[3];
-            for (int a = 0; a < 3; ++a) {
-                e[a] = Num(d[a]);
-                if constexpr (!std::is_same_v<Num, Real>) {
-                    const Real* q = w.q + 9 * frame;
-                    e[a].d[0] = w.v[3 * i + a] - w.v[3 * j + a] -
-                                (d[0] * q[a] + d[1] * q[3 + a] + d[2] * q[6 + a]);
-                }
-            }
-            const Num r = root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
-            const int b = w.slot[j];
-            if (value_of(r) < w.rc_radial) {
-                const Num chi = envelope(r, w.rc_radial);
+        put<Num>(to, at, sum);
+    }
+
+    MDAPY_HD void operator()(std::int64_t i, const Team<Real>& team) const {
+        const Pair<Real> of{team.scratch, half_size};
+        const std::int64_t* first = w.pair_first + i * w.slots;
+        const std::int64_t* angular = w.angular_last + i * w.slots;
+        const int harmonics_count = (w.l_max + 1) * (w.l_max + 1) - 1, all = harmonics_count * w.basis;
+        Num e[3], f[kMaxBasis];
+        // the radial functions, over the pairs of all slots
+        const int pairs = static_cast<int>(first[w.slots] - first[0]);
+        for (int start = 0; start == 0 || start < pairs; start += w.most_radial) {
+            const int count = pairs - start < w.most_radial ? pairs - start : w.most_radial;
+            team.barrier();
+            for (int p = team.rank; p < count; p += team.size) {
+                pair_vector(w, i, first[0] + start + p, e);
+                const Num r = root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+                Num chi(Real(0));
+                if (value_of(r) < w.rc_radial) chi = envelope(r, w.rc_radial);
                 radial_functions(r, w.rc_radial, w.basis, f);
-                for (int k = 0; k < w.basis; ++k) {
-                    const std::int64_t at = (b * w.n + i) * w.basis + k;
-                    put<Num>(w.r, at, get<Num>(w.r, at) + chi * f[k]);
-                }
-                count_r = count_r + chi * chi;
+                for (int k = 0; k < w.basis; ++k) put<Num>(of, k * w.most_radial + p, chi * f[k]);
+                put<Num>(of, w.basis * w.most_radial + p, chi * chi);
             }
-            if (value_of(r) < w.rc_angular) {
-                const Num chi = envelope(r, w.rc_angular), one = inverse(r);
-                radial_functions(r, w.rc_angular, w.basis, f);
-                harmonics(e[0] * one, e[1] * one, e[2] * one, w.l_max, y);
-                for (int k = 0; k < w.basis; ++k) f[k] = chi * f[k];
-                for (int l = 1; l <= w.l_max; ++l) {
-                    for (int m = 0; m < 2 * l + 1; ++m) {
-                        const std::int64_t at = w.at_s(l, b, i, m);
-                        for (int k = 0; k < w.basis; ++k) {
-                            put<Num>(w.s, at + k, get<Num>(w.s, at + k) + f[k] * y[l * l + m]);
-                        }
-                    }
+            team.barrier();
+            for (int t = team.rank; t <= w.slots * w.basis; t += team.size) {
+                if (t == w.slots * w.basis) {
+                    add(of, w.most_radial, w.basis, -1, 0, count, start > 0, w.count_r, i);
+                    continue;
                 }
-                count_a = count_a + chi * chi;
+                const int b = t / w.basis, k = t % w.basis;
+                const int from = static_cast<int>(first[b] - first[0]) - start;
+                const int to = static_cast<int>(first[b + 1] - first[0]) - start;
+                add(of, w.most_radial, k, -1, from > 0 ? from : 0, to < count ? to : count, start > 0, w.r,
+                    (b * w.n + i) * w.basis + k);
             }
         }
-        put<Num>(w.count_r, i, count_r);
-        put<Num>(w.count_a, i, count_a);
+        // the angular ones, slot by slot
+        bool counted = false;
+        for (int b = 0; b < w.slots; ++b) {
+            const int near = static_cast<int>(angular[b] - first[b]);
+            for (int start = 0; start == 0 || start < near; start += w.most_angular) {
+                const int count = near - start < w.most_angular ? near - start : w.most_angular;
+                team.barrier();
+                for (int p = team.rank; p < count; p += team.size) {
+                    Num y[(kMaxL + 1) * (kMaxL + 1)];
+                    pair_vector(w, i, first[b] + start + p, e);
+                    const Num r = root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]), one = inverse(r);
+                    const Num chi = envelope(r, w.rc_angular);
+                    radial_functions(r, w.rc_angular, w.basis, f);
+                    harmonics(e[0] * one, e[1] * one, e[2] * one, w.l_max, y);
+                    for (int k = 0; k < w.basis; ++k) put<Num>(of, k * w.most_angular + p, chi * f[k]);
+                    for (int lm = 0; lm < harmonics_count; ++lm) {
+                        put<Num>(of, (w.basis + lm) * w.most_angular + p, y[lm + 1]);
+                    }
+                    put<Num>(of, (w.basis + harmonics_count) * w.most_angular + p, chi * chi);
+                }
+                team.barrier();
+                for (int t = team.rank; t <= all; t += team.size) {
+                    if (t == all) {
+                        add(of, w.most_angular, w.basis + harmonics_count, -1, 0, count, counted, w.count_a, i);
+                        continue;
+                    }
+                    const int lm = t / w.basis, k = t % w.basis, l = degree_of(lm + 1);
+                    add(of, w.most_angular, k, w.basis + lm, 0, count, start > 0, w.s,
+                        w.at_s(l, b, i, lm + 1 - l * l) + k);
+                }
+                counted = true;
+            }
+        }
     }
 };
 
@@ -683,9 +744,7 @@ struct MomentsReverse {
                     w.r_bar[(b * w.n + i) * w.basis + k] = sum;
                 }
                 for (int t = team.rank; t < harmonics * w.basis; t += team.size) {
-                    const int lm = t / w.basis + 1, k = t % w.basis;
-                    int l = 1;
-                    while ((l + 1) * (l + 1) <= lm) ++l;
+                    const int lm = t / w.basis + 1, k = t % w.basis, l = degree_of(lm);
                     const int m = lm - l * l, first = w.mixed[l] + m * w.widths[l];
                     Real sum = 0;
                     for (int c = 0; c < w.widths[l]; ++c) sum += x_bar.p[first + c] * c1[k * w.widths[1] + c];
@@ -696,65 +755,89 @@ struct MomentsReverse {
     }
 };
 
-// The forces and the virial of the pairs of an atom, and ZBL.
+// The forces and the virial of the pairs of an atom, and ZBL; a thread takes a
+// pair. In the scratch, what the threads add up for the atom.
 template <class Real>
 struct PairForces {
     Work<Real> w;
-    MDAPY_HD void operator()(std::int64_t i) const {
-        using Num = Jet<Real, 3>;
-        Num f[kMaxBasis], y[(kMaxL + 1) * (kMaxL + 1)];
-        Real own[3] = {0, 0, 0}, virial[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0}, zbl = 0;
-        for (std::int64_t p = w.offsets[i]; p < w.offsets[i + 1]; ++p) {
+    static constexpr int kSums = 13;  // the force, the virial, ZBL
+    static int scratch() { return kSums * kTeam; }
+
+    MDAPY_HD void operator()(std::int64_t i, const Team<Real>& team) const {
+        using Radial = Jet<Real, 1>;
+        using Vector = Jet<Real, 3>;
+        const std::int64_t* first = w.pair_first + i * w.slots;
+        Real sums[kSums] = {};
+        Radial f[kMaxBasis];
+        Vector y[(kMaxL + 1) * (kMaxL + 1)];
+        int b = 0;
+        for (std::int64_t p = first[0] + team.rank; p < first[w.slots]; p += team.size) {
+            while (p >= first[b + 1]) ++b;
             const std::int64_t j = w.neighbors[p];
-            Num e[3];
-            for (int a = 0; a < 3; ++a) {
-                e[a] = Num(w.vectors[3 * p + a]);
-                e[a].d[a] = 1;
-            }
-            const Num r = root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
-            const int b = w.slot[j];
-            Num energy(Real(0));
+            const Real* d = w.vectors + 3 * p;
+            Radial r(root(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]));
+            r.d[0] = 1;
+            const Real one = inverse(r.v);
+            Real along = 0, slope[3] = {0, 0, 0};  // dE/dr, and dE/d(r / |r|)
             if (r.v < w.rc_radial) {
-                const Num chi = envelope(r, w.rc_radial);
+                const Radial chi = envelope(r, w.rc_radial);
                 radial_functions(r, w.rc_radial, w.basis, f);
-                Num sum = chi * w.count_r_bar[i];
-                for (int k = 0; k < w.basis; ++k) {
-                    sum = sum + f[k] * w.r_bar[(b * w.n + i) * w.basis + k];
-                }
-                energy = energy + chi * sum;
+                Radial sum = chi * w.count_r_bar[i];
+                for (int k = 0; k < w.basis; ++k) sum = sum + f[k] * w.r_bar[(b * w.n + i) * w.basis + k];
+                along += (chi * sum).d[0];
             }
             if (r.v < w.rc_angular) {
-                const Num chi = envelope(r, w.rc_angular), one = inverse(r);
+                const Radial chi = envelope(r, w.rc_angular);
                 radial_functions(r, w.rc_angular, w.basis, f);
-                harmonics(e[0] * one, e[1] * one, e[2] * one, w.l_max, y);
-                Num sum = chi * w.count_a_bar[i];
+                along += (chi * chi * w.count_a_bar[i]).d[0];
+                Vector e[3];
+                for (int a = 0; a < 3; ++a) {
+                    e[a] = Vector(d[a] * one);
+                    e[a].d[a] = 1;
+                }
+                harmonics(e[0], e[1], e[2], w.l_max, y);
                 for (int l = 1; l <= w.l_max; ++l) {
                     for (int m = 0; m < 2 * l + 1; ++m) {
                         const Real* from = w.s_bar + w.at_s(l, b, i, m);
-                        Num radial(Real(0));
-                        for (int k = 0; k < w.basis; ++k) radial = radial + f[k] * from[k];
-                        sum = sum + radial * y[l * l + m];
+                        Radial sum(Real(0));
+                        for (int k = 0; k < w.basis; ++k) sum = sum + f[k] * from[k];
+                        sum = sum * chi;
+                        const Vector& q = y[l * l + m];
+                        along += sum.d[0] * q.v;
+                        for (int a = 0; a < 3; ++a) slope[a] += sum.v * q.d[a];
                     }
                 }
-                energy = energy + chi * sum;
                 if (w.zbl != nullptr) {
                     const Real* z = w.zbl + 4 * (w.species[i] * w.types + w.species[j]);
                     if (r.v < z[3]) {
-                        const Num half = zbl_energy(r, z) * Real(0.5);
-                        energy = energy + half;
-                        zbl += half.v;
+                        const Radial half = zbl_energy(r, z) * Real(0.5);
+                        along += half.d[0];
+                        sums[12] += half.v;
                     }
                 }
             }
+            const Real radial = (slope[0] * d[0] + slope[1] * d[1] + slope[2] * d[2]) * one * one;
+            Real g[3];
+            for (int a = 0; a < 3; ++a) g[a] = (slope[a] + d[a] * (along - radial)) * one;
             for (int a = 0; a < 3; ++a) {
-                own[a] += energy.d[a];
-                add_shared(w.forces + 3 * j + a, -energy.d[a]);
-                for (int c = 0; c < 3; ++c) virial[3 * a + c] -= e[a].v * energy.d[c];
+                sums[a] += g[a];
+                add_shared(w.forces + 3 * j + a, -g[a]);
+                for (int c = 0; c < 3; ++c) sums[3 + 3 * a + c] -= d[a] * g[c];
             }
         }
-        for (int a = 0; a < 3; ++a) add_shared(w.forces + 3 * i + a, own[a]);
-        for (int a = 0; a < 9; ++a) w.virials[9 * i + a] = virial[a];
-        w.energies[i] += zbl;
+        for (int t = 0; t < kSums; ++t) team.scratch[t * kTeam + team.rank] = sums[t];
+        team.barrier();
+        for (int t = team.rank; t < kSums; t += team.size) {
+            Real sum = 0;
+            for (int k = 0; k < team.size; ++k) sum += team.scratch[t * kTeam + k];
+            if (t < 3) {
+                add_shared(w.forces + 3 * i + t, sum);
+            } else if (t < 12) {
+                w.virials[9 * i + t - 3] = sum;
+            } else {
+                w.energies[i] += sum;
+            }
+        }
     }
 };
 
@@ -1049,7 +1132,7 @@ public:
         on_.fill_zero(gradient_, at_.size);
         on_.fill_zero(w_.forces, 3 * w_.n);
         pass<Real>();
-        on_.each(w_.n, PairForces<Real>{w_});
+        on_.template teams<Real>(w_.n, PairForces<Real>::scratch(), PairForces<Real>{w_});
         on_.each(w_.frames_count, FrameSums<Real>{w_});
         slopes();
         pass<Jet<Real, 1>>();
@@ -1306,16 +1389,13 @@ private:
                     std::lower_bound(present.begin(), present.end(), b.species[i]) - present.begin());
             }
         }
-        const std::int64_t pairs = b.offsets[n];
         w_.species = keep(batch_, std::vector<std::int32_t>(b.species, b.species + n));
         w_.frame = keep(batch_, frame);
         w_.slot = keep(batch_, slot);
         w_.elements = keep(batch_, elements);
         w_.frames = keep(batch_, std::vector<std::int64_t>(b.frames, b.frames + frames + 1));
-        w_.offsets = keep(batch_, std::vector<std::int64_t>(b.offsets, b.offsets + n + 1));
-        w_.neighbors = keep(batch_, std::vector<std::int32_t>(b.neighbors, b.neighbors + pairs));
         w_.has_forces = keep(batch_, std::vector<std::uint8_t>(b.has_forces, b.has_forces + n));
-        w_.vectors = numbers(batch_, b.vectors, 3 * pairs);
+        sort_pairs(b, slot);
         w_.labels = numbers(batch_, b.forces, 3 * n);
         w_.weight = numbers(batch_, b.weight, frames);
         frames_.assign(b.frames, b.frames + frames + 1);
@@ -1372,6 +1452,50 @@ private:
         ones_ = numbers(batch_, ones.data(), n);
     }
 
+    // the pairs of each atom by the slot of the neighbor, near ones first
+    void sort_pairs(const Batch& b, const std::vector<std::int32_t>& slot) {
+        const std::int64_t n = b.atoms, pairs = b.offsets[n];
+        const int slots = w_.slots;
+        std::vector<std::int64_t> first(n * slots + 1), last(n * slots), at(2 * slots + 1);
+        std::vector<std::int32_t> neighbors(pairs);
+        std::vector<Real> vectors(3 * pairs);
+        std::vector<int> bin;
+        std::int64_t most = 1, most_near = 1;
+        for (std::int64_t i = 0; i < n; ++i) {
+            const std::int64_t begin = b.offsets[i], end = b.offsets[i + 1];
+            bin.resize(static_cast<std::size_t>(end - begin));
+            std::fill(at.begin(), at.end(), 0);
+            for (std::int64_t p = begin; p < end; ++p) {
+                // as the kernels see it, in Real
+                const Real x = static_cast<Real>(b.vectors[3 * p]), y = static_cast<Real>(b.vectors[3 * p + 1]),
+                           z = static_cast<Real>(b.vectors[3 * p + 2]);
+                const bool near = root(x * x + y * y + z * z) < w_.rc_angular;
+                bin[p - begin] = 2 * slot[b.neighbors[p]] + (near ? 0 : 1);
+                ++at[bin[p - begin] + 1];
+            }
+            at[0] = begin;
+            for (int k = 0; k < 2 * slots; ++k) at[k + 1] += at[k];
+            for (int k = 0; k < slots; ++k) {
+                first[i * slots + k] = at[2 * k];
+                last[i * slots + k] = at[2 * k + 1];
+                most_near = std::max(most_near, at[2 * k + 1] - at[2 * k]);
+            }
+            most = std::max(most, end - begin);
+            for (std::int64_t p = begin; p < end; ++p) {
+                const std::int64_t to = at[bin[p - begin]]++;
+                neighbors[to] = static_cast<std::int32_t>(b.neighbors[p]);
+                for (int a = 0; a < 3; ++a) vectors[3 * to + a] = static_cast<Real>(b.vectors[3 * p + a]);
+            }
+        }
+        first[n * slots] = pairs;
+        w_.most_radial = static_cast<int>(std::min<std::int64_t>(most, kTeam));
+        w_.most_angular = static_cast<int>(std::min<std::int64_t>(most_near, kTeam));
+        w_.pair_first = keep(batch_, first);
+        w_.angular_last = keep(batch_, last);
+        w_.neighbors = keep(batch_, neighbors);
+        w_.vectors = keep(batch_, vectors);
+    }
+
     // C and the weights of the experts of each group, from the parameters as
     // they are now
     void coefficients_of_model() {
@@ -1412,7 +1536,8 @@ private:
     void pass() {
         constexpr int halves = std::is_same_v<Num, Real> ? 1 : 2;
         constexpr bool second = halves == 2;
-        on_.each(w_.n, PairSums<Num, Real>{w_});
+        using Sums = PairSums<Num, Real>;
+        on_.template teams<Real>(w_.n, Sums::scratch(w_), Sums{w_, Sums::half(w_)});
         on_.template teams<Real>(w_.n, Moments<Num, Real>::scratch(w_), Moments<Num, Real>{w_});
         on_.each(w_.n, OneHot<Num, Real>{w_});
         const int layers = static_cast<int>(a_.neurons.size());

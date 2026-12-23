@@ -2833,13 +2833,13 @@ def hot_electrons(
             "the field: method='fixed-dos' is the one for lower temperatures"
         )
     if consistent:
-        from mdapy.calculators._dft.calculator import _HOT_MOST, _electron_sigma
+        from mdapy.calculators._dft.calculator import _HOT_CUT, _electron_sigma
 
-        most = _HOT_MOST / units.BOLTZMANN / (1.0 + _HOT_STEP)
+        most = _HOT_CUT / units.BOLTZMANN / (1.0 + _HOT_STEP)
         if temperatures.max() > most:
             raise InvalidParameter(
                 f"the self-consistent method reaches {math.floor(most)} K, whose fields "
-                f"{_HOT_STEP:.0%} above it are at k_B T of {_HOT_MOST:g} eV, not "
+                f"{_HOT_STEP:.0%} above it are at k_B T of {_HOT_CUT:g} eV, not "
                 f"{temperatures.max():g} K"
             )
         for t in temperatures:

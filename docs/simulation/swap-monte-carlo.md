@@ -246,6 +246,13 @@ potential = MIRAP("mirap-m-matpes-r2scan.txt.xz")
 result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 ```
 
+In 32 000 atoms of CrCoNi a Xeon Gold 6248 attempts 630 swaps a second with the size S, 180
+with M and 60 with L on one thread, and 11 000, 3900 and 1500 on all its 40 cores, the best
+number there. In 4000 atoms, where few swaps are far enough apart to be tried at once, it
+is 4800, 1700 and 690 on 20 threads, and more threads help L alone, by a quarter. The energy
+and forces of all the atoms take as long as some 500 to 700 attempts in 32 000 atoms, and
+35 to 90 in 4000.
+
 A model with message layers, such as the size XL, is refused: through them a swap
 reaches atoms twice as far away. So is a [magnetic model](potentials/mirap.md#magnetic-models),
 and one with `device="cuda"`. The [composition experts](potentials/mirap.md#the-model-of-a-system)

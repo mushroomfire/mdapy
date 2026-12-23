@@ -157,6 +157,9 @@
   share of the momentum of the noise, as in LAMMPS, and now a share by its mass, which leaves
   the [equilibrium](../simulation/ensembles.md#thermostats). This concerns also `free_energy`
   of solids of several elements. Runs of equal masses are unchanged but for the rounding.
+- NEP on the GPU is 1.6 to 4 times as fast as before in mixed precision and about twice as
+  fast in double precision, by the model, the elements and the number of atoms. MIRAP gains
+  too, from a faster step after each build of the neighbor list.
 
 ## 2.4.0a2
 

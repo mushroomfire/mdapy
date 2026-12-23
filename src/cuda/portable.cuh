@@ -47,6 +47,10 @@
 
 // The value of the lane offset higher among the lanes of its group.
 #define MDAPY_SHUFFLE_DOWN(value, offset) __shfl_down((value), (offset), ::mdapy::cuda::kLanes)
+// The same among the lanes of a mask alone, which all come to it while others of
+// the group may be elsewhere.
+#define MDAPY_SHUFFLE_AMONG(mask, value, offset) \
+    (static_cast<void>(mask), __shfl_down((value), (offset), ::mdapy::cuda::kLanes))
 // The predicate of each lane of its group, a bit each, lane 0 the lowest: the
 // half of the ballot of the wavefront that holds the group.
 #define MDAPY_BALLOT(predicate) \
@@ -78,6 +82,8 @@
 
 #define MDAPY_SHUFFLE_DOWN(value, offset) \
     __shfl_down_sync(0xffffffffu, (value), (offset), ::mdapy::cuda::kLanes)
+#define MDAPY_SHUFFLE_AMONG(mask, value, offset) \
+    __shfl_down_sync((mask), (value), (offset), ::mdapy::cuda::kLanes)
 #define MDAPY_BALLOT(predicate) __ballot_sync(0xffffffffu, (predicate))
 #define MDAPY_SYNC_BLOCK() __syncthreads()
 #define MDAPY_SYNC_LANES() __syncwarp()

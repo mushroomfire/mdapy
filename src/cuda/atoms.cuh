@@ -31,6 +31,7 @@ struct Atoms::Impl {
     std::uint64_t version = 0;         // of x
     std::uint64_t single_version = 0;  // of x_single, 0 for none
     Buffer<std::int32_t> species;
+    std::uint64_t species_version = 0;  // of the species
     Buffer<double> forces;    // (n, 3)
     Buffer<double> energies;  // (n,)
     Buffer<double> virials;   // 9 columns of n, xx xy xz yx yy yz zx zy zz

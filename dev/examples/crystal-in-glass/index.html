@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/examples/crystal-in-glass/">
       
       
-        <link rel="prev" href="../shock/">
+        <link rel="prev" href="../glass-film/">
       
       
         <link rel="next" href="../molecular-dynamics/">
@@ -10787,6 +10787,8 @@
       
         
       
+        
+      
     
     
     
@@ -10934,6 +10936,34 @@
     
   
     Shock and spall in copper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glass-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A metallic glass film
   
 
     
@@ -13857,7 +13887,9 @@ nothing. This page hides a small Laves crystal in a glass and finds it again wit
 <p>The Laves phase C15 of Cu<sub>2</sub>Zr, 4 × 4 × 4 cells. All of its atoms are scrambled,
 melted at 2500 K and quenched in 10 ps for the first glass. For the second, a sphere of
 radius 9 Å in the middle is kept still until the rest is a glass around it; then the energy of
-both is minimized with every atom free:</p>
+both is minimized with every atom free. The potential,
+<a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley"><code>EAM.zhou</code></a>,
+is not fitted to this alloy and stands here for the use of the functions:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -14028,7 +14060,7 @@ one in a larger glass, disappears in them, while the neighborhoods still find it
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../shock/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Shock and spall in copper">
+          <a href="../glass-film/" class="md-footer__link md-footer__link--prev" aria-label="Previous: A metallic glass film">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -14038,7 +14070,7 @@ one in a larger glass, disappears in them, while the neighborhoods still find it
                 Previous
               </span>
               <div class="md-ellipsis">
-                Shock and spall in copper
+                A metallic glass film
               </div>
             </div>
           </a>

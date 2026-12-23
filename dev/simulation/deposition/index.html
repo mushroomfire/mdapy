@@ -10944,6 +10944,8 @@
       
         
       
+        
+      
     
     
     
@@ -11088,6 +11090,34 @@
     
   
     Shock and spall in copper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/glass-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A metallic glass film
   
 
     
@@ -14051,19 +14081,22 @@ Atoms of 60 eV, one at a time:</p>
 <h2 id="an-alloy-film">An alloy film<a class="headerlink" href="#an-alloy-film" title="Permanent link">&para;</a></h2>
 <p><code>elements</code> takes the fraction of each element. The substrate may be of another one, as
 long as the potential has all of them. With <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a>
-neighbors of the film trade places while it grows:</p>
+neighbors of the film trade places while it grows. The potential, that of
+<a href="../../reference/references/#cheng2009">Cheng et al. (2009)</a>, is fitted to the alloy;
+<a href="../../examples/glass-film/">A metallic glass film</a> tells where to get it and grows a film
+with it:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">SwapAtoms</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Al"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zr"</span><span class="p">])</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="p">(</span><span class="s2">"ZrCuAl.lammps.eam"</span><span class="p">)</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">arrivals</span> <span class="o">=</span> <span class="n">Deposit</span><span class="p">(</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="mf">0.10</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.45</span><span class="p">,</span> <span class="s2">"Zr"</span><span class="p">:</span> <span class="mf">0.45</span><span class="p">},</span> <span class="n">every</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">energy</span><span class="o">=</span><span class="n">vapour</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"film"</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="p">{</span><span class="s2">"Zr"</span><span class="p">:</span> <span class="mf">0.47</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.46</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">:</span> <span class="mf">0.07</span><span class="p">},</span> <span class="n">every</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">energy</span><span class="o">=</span><span class="n">vapour</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"film"</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">)</span>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">swaps</span> <span class="o">=</span> <span class="n">SwapAtoms</span><span class="p">(</span><span class="n">every</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">max_distance</span><span class="o">=</span><span class="mf">3.6</span><span class="p">,</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>                  <span class="n">mask</span><span class="o">=~</span><span class="n">bottom</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2_000_000</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="o">*</span><span class="n">layers</span><span class="p">,</span> <span class="n">arrivals</span><span class="p">,</span> <span class="n">swaps</span><span class="p">],</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">200_000</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="o">*</span><span class="n">layers</span><span class="p">,</span> <span class="n">arrivals</span><span class="p">,</span> <span class="n">swaps</span><span class="p">],</span>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>           <span class="n">restart</span><span class="o">=</span><span class="s2">"film.restart"</span><span class="p">,</span> <span class="n">restart_every</span><span class="o">=</span><span class="mi">50_000</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
 <p><code>max_distance</code> is needed: without it, atoms in flight trade places with atoms of the film.

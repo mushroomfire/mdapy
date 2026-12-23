@@ -26,7 +26,7 @@ The groups are those of the navigation.
 | what is the space group of a crystal? | [space group](space-group.md) |
 | **Local order** | |
 | how are the neighbors spread in distance, number, angle and bond length? | [RDF](rdf.md), [coordination](coordination.md), [bond angles](bond-angles.md), [bond lengths](bond-lengths.md) |
-| how far does order reach? | [spatial correlation](spatial-correlation.md) |
+| how far does order reach? | [spatial correlation](spatial-correlation.md), [bond-orientational correlation](bond-orientational-correlation.md) |
 | solid or liquid, and which local symmetry? | [Steinhardt parameters](steinhardt.md), [entropy fingerprint](entropy.md) |
 | is an alloy ordered at short range, and on which sublattices? | [Warren–Cowley](warren-cowley.md), [sublattice order](sublattice-order.md) |
 | what is the volume and the shape of each atom's cell? | [Voronoi analysis](voronoi.md) |

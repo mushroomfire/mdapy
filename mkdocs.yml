@@ -507,6 +507,7 @@ nav:
           - Bond length distribution: analysis/bond-lengths.md
           - Spatial correlation function: analysis/spatial-correlation.md
           - Steinhardt parameters: analysis/steinhardt.md
+          - Bond-orientational correlation: analysis/bond-orientational-correlation.md
           - Warren–Cowley parameters: analysis/warren-cowley.md
           - Sublattice order: analysis/sublattice-order.md
           - Voronoi analysis: analysis/voronoi.md

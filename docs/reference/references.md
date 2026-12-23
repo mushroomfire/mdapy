@@ -403,6 +403,12 @@ dynamics of solids, *Phys. Rev.* **188**, 1407 (1969).
 [doi:10.1103/PhysRev.188.1407](https://doi.org/10.1103/PhysRev.188.1407)
 { #dickey1969 }
 
+**Ding et al. (2015).** J. Ding, E. Ma, M. Asta and R. O. Ritchie,
+Second-nearest-neighbor correlations from connection of atomic packing motifs in
+metallic glasses and liquids, *Sci. Rep.* **5**, 17429 (2015).
+[doi:10.1038/srep17429](https://doi.org/10.1038/srep17429)
+{ #ding2015 }
+
 **Dronskowski and Blöchl (1993).** R. Dronskowski and P. E. Blöchl, Crystal orbital
 Hamilton populations (COHP): energy-resolved visualization of chemical bonding in
 solids based on density-functional calculations, *J. Phys. Chem.* **97**, 8617 (1993).
@@ -902,6 +908,12 @@ density functional theory calculations of solids, *Science* **351**, aad3000
 (2016). [doi:10.1126/science.aad3000](https://doi.org/10.1126/science.aad3000)
 { #lejaeghere2016 }
 
+**Leocmach and Tanaka (2012).** M. Leocmach and H. Tanaka, Roles of
+icosahedral and crystal-like order in the hard spheres glass transition, *Nat.
+Commun.* **3**, 974 (2012).
+[doi:10.1038/ncomms1974](https://doi.org/10.1038/ncomms1974)
+{ #leocmach2012 }
+
 **Lin (2016).** L. Lin, Adaptively compressed exchange operator, *J. Chem. Theory
 Comput.* **12**, 2242 (2016).
 [doi:10.1021/acs.jctc.6b00092](https://doi.org/10.1021/acs.jctc.6b00092)
@@ -1290,6 +1302,13 @@ L. Zepeda-Ruiz, Scalable parallel Monte Carlo algorithm for atomistic simulation
 precipitation in alloys, *Phys. Rev. B* **85**, 184203 (2012).
 [doi:10.1103/PhysRevB.85.184203](https://doi.org/10.1103/PhysRevB.85.184203)
 { #sadigh2012 }
+
+**Soklaski et al. (2013).** R. Soklaski, Z. Nussinov, Z. Markow, K. F.
+Kelton and L. Yang, Connectivity of icosahedral network and a dramatically
+growing static length scale in Cu-Zr binary metallic glasses, *Phys. Rev. B*
+**87**, 184203 (2013).
+[doi:10.1103/PhysRevB.87.184203](https://doi.org/10.1103/PhysRevB.87.184203)
+{ #soklaski2013 }
 
 **Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
 Projection of plane-wave calculations into atomic orbitals,

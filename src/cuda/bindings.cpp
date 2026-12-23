@@ -863,13 +863,15 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             "__init__",
             [](SwapChain* self, Table embedding, Table density, Table pair, double drho,
                double dr, double cutoff, double rho_max,
-               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed) {
+               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+               double max_distance) {
                 new (self) SwapChain(eam_of(embedding, density, pair, drho, dr, cutoff, rho_max),
-                                     pairs, seed);
+                                     pairs, seed, max_distance);
             },
             nb::arg("embedding"), nb::arg("density"), nb::arg("pair"), nb::arg("drho"),
             nb::arg("dr"), nb::arg("cutoff"), nb::arg("rho_max"), nb::arg("pairs"),
-            nb::arg("seed"))
+            nb::arg("seed"), nb::arg("max_distance"))
+        .def_prop_ro("near", &SwapChain::near)
         .def(
             "place",
             [](SwapChain& c, Species species, Positions positions, Matrix matrix, Ids offsets,
@@ -912,7 +914,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                     counts = c.run(batches, first, kt);
                 }
                 return nb::make_tuple(counts.drawn, counts.attempted, counts.accepted,
-                                      counts.energy);
+                                      counts.energy, counts.kept);
             },
             nb::arg("batches"), nb::arg("first"), nb::arg("kt"))
         .def("trade", &SwapChain::trade, nb::arg("atoms"))

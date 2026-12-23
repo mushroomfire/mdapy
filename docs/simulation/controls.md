@@ -104,7 +104,7 @@ the force at one step, which the vibrations of the atoms shake.*
 | `ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)` | the friction of the electrons on the atoms faster than an energy, the energy it took recorded: see [Electronic stopping](electronic-stopping.md) |
 | `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | the electrons on a grid of cells with a temperature of their own, which conduct heat and exchange it with the atoms: see [Two-temperature model](two-temperature.md) |
 | `SpinLangevin(temperature, damping, *, seed=None)` | the bath of the magnetic moments of a `SpinHamiltonian`, damping and random fields at a temperature: see [Spin-lattice dynamics](spin-lattice.md) |
-| `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, seed=None, name=None)` | Monte Carlo of swaps every so many steps: atoms of different elements trade places, accepted by the change of the energy: see [Monte Carlo of swaps](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
+| `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)` | Monte Carlo of swaps every so many steps: atoms of different elements trade places, accepted by the change of the energy: see [Monte Carlo of swaps](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
 
 | Parameter | Type | Default | Unit | Meaning |
 |---|---|---|---|---|

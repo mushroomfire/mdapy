@@ -30,6 +30,7 @@ of each run, and at its start and end.
 | `electron_temperature`, `electron_energy` | float64 | K, eV | with a [`TwoTemperature`](two-temperature.md#results), the mean temperature of the electrons over the cells that hold them and their energy |
 | `magnetization`, `magnetic_energy`, `spin_temperature` | (3,) float64, float64, float64 | μ<sub>B</sub>, eV, K | with a [`SpinHamiltonian`](spin-lattice.md#results) in the potential, the mean magnetic moment of the atoms, the energy of the moments and their temperature |
 | `<name>_attempted`, `<name>_accepted` | int64 | | with a named [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics), the swaps attempted and accepted since the run began; its `<name>_energy` is the potential energy they added |
+| `<name>_sweeps` | float64 | | with a named `SwapAtoms` that has a `max_distance`, how often each [pair of neighbors](swap-monte-carlo.md#swaps-of-neighbors) was tried in the mean since the run began |
 | `<name>_lambda` | float64 | | with a named [`Switch`](switching.md), λ |
 | `<name>_difference` | float64 | eV | with a named `Switch`, the energy of the target less that of the potential |
 

@@ -15231,8 +15231,6 @@
   with <code>max_distance</code>, on the processor and on the GPU: the same equilibrium, reached by
   local exchanges, with the <code>sweeps</code> over the pairs of neighbors recorded. Checked against
   the exact probabilities of small systems, swaps over any distance and a random walk.</li>
-<li>Fixed: <code>MolecularDynamics.load</code> refused the restart files of runs with a <code>DFT</code>, or with a
-  calculator of your own without a <code>__repr__</code>. Files already written load too.</li>
 <li>New example: <a href="../../examples/crystal-in-glass/">a crystal hidden in a glass</a>, a small Laves
   crystal that the usual tests miss, found by its Voronoi neighborhoods.</li>
 <li>New: <code>BondOrientationalCorrelation</code>, the <a href="../../analysis/bond-orientational-correlation/">correlation of the bond orientations</a>
@@ -15386,6 +15384,8 @@ a <code>mask</code> that leaves out a part of the material. As a preview, detail
 before 2.4.0.</p>
 <h3 id="molecular-dynamics">Molecular dynamics<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h3>
 <ul>
+<li>Fixed: <code>MolecularDynamics.load</code> refused the restart files of runs with a <code>DFT</code>, or with a
+  calculator of your own without a <code>__repr__</code>. Files already written load too.</li>
 <li>Fixed: every run with a <code>seed</code> started the random numbers of that seed again, so
   that consecutive runs of one <code>MolecularDynamics</code> with the same seed (a loop of short
   runs with one seeded <code>Langevin</code>, <code>TwoTemperature</code> or <code>SpinLangevin</code>, the
@@ -15510,6 +15510,9 @@ before 2.4.0.</p>
   below those of the atomic sphere approximation and the measurements
   (<a href="../../dft/verification/#exchange-interactions">How it was checked</a>).
   See <a href="../../dft/exchange/">Exchange interactions</a>.</li>
+<li>Fixed: a program that made one <code>DFT</code> after another could, rarely, stop forever: when
+  Python freed the pseudopotentials of an old one while those of a new one were prepared.
+  2.3.0 has this too.</li>
 <li>Fixed: with <code>DFT(restart=True)</code> or <code>"second_order"</code>, a computation of atoms far from
   those of the last (the next image of a nudged elastic band, the other end of a hop) took
   the density, the magnetization and the bands of the old places: the moments could come

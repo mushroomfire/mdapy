@@ -22,6 +22,7 @@ from mdapy.core.threads import num_threads
 from mdapy.errors import InvalidParameter
 from mdapy.neighbor import NeighborList
 from mdapy.simulation import MolecularDynamics, swap_monte_carlo
+from mdapy.simulation._swap import _Swaps
 from mdapy.simulation.controls import SwapAtoms
 from simulation.test_swap import _KT, Exact, chain_of, excess, ring, transitions
 
@@ -255,24 +256,27 @@ def test_what_the_kept_values_gather(potentials):
     assert abs(off) < 1e-8
 
 
-def test_the_kernel_makes_the_transitions_of_the_rule(tmp_path_factory):
-    """As for EAM, with cutoffs that depend on the elements and an energy that
-    tells the arrangements apart."""
-    folder = tmp_path_factory.mktemp("ring")
-    potential = MIRAP(
-        edited(
-            "per_type_cutoffs",
-            folder / "ring.txt",
-            {
-                "cutoff_per_type": lambda v: [v[0], 5.0, 5.0, 3.4, 2.7, 4.0, 4.0],
-                # the linear term, in proportion to the features
-                "linear": lambda v: 40.0 * v,
-            },
-        )
+def ring_of(folder):
+    """The ring of the enumerated transitions and the file of a model with cutoffs
+    that depend on the elements and an energy that tells the arrangements
+    apart."""
+    path = edited(
+        "per_type_cutoffs",
+        folder / "ring.txt",
+        {
+            "cutoff_per_type": lambda v: [v[0], 5.0, 5.0, 3.4, 2.7, 4.0, 4.0],
+            # the linear term, in proportion to the features
+            "linear": lambda v: 40.0 * v,
+        },
     )
     copper = ring((8, 2))
     names = ["Cr" if e == "Cu" else "Co" for e in copper["element"]]
-    system = copper.with_columns(element=names)
+    return copper.with_columns(element=names), path
+
+
+def test_the_kernel_makes_the_transitions_of_the_rule(tmp_path):
+    system, path = ring_of(tmp_path)
+    potential = MIRAP(path)
     exact = Exact(system, potential)
     assert np.ptp(exact.energies) > 2 * _KT
     right = exact.matrix(3)
@@ -325,7 +329,7 @@ def test_in_molecular_dynamics(potentials):
 # -- what is refused -----------------------------------------------------------
 
 
-def test_models_refused(potentials, monkeypatch):
+def test_models_refused(potentials):
     system = alloy((3, 3, 3))
     options = {"temperature": 300.0, "swaps": 10}
     for name, message in (
@@ -342,10 +346,55 @@ def test_models_refused(potentials, monkeypatch):
             potential._swap_chain(
                 system, NeighborList.build(system, potential.cutoff), [(0, 1)], None, 0
             )
-    monkeypatch.setattr(_gpu, "cuda", lambda: SimpleNamespace())
-    potential = MIRAP(FILES / "plain.txt", device="cuda")
-    with pytest.raises(InvalidParameter, match="on the processor only"):
-        swap_monte_carlo(system, potential, **options)
     with pytest.raises(InvalidParameter, match="an EAM, a NEP or a MIRAP potential"):
         both = Overlay([potentials["plain"], LennardJones([0.1, 2.5], 5.0)])
         swap_monte_carlo(system, both, **options)
+
+
+def test_the_model_given_to_the_gpu(monkeypatch):
+    """A MIRAP on the GPU gives its swaps there the file, the elements and the
+    amounts of the atoms at hand, and the atoms; it reads the file once."""
+    made, reads = [], []
+
+    class Chain:
+        near = 0
+
+        def __init__(self, *given):
+            made.append(given)
+
+        def place(self, *given):
+            made.append(given)
+
+        def place_atoms(self, *given):
+            made.append(given)
+
+    def read(*given):
+        reads.append(given)
+        return given
+
+    module = SimpleNamespace(
+        make_mirap=lambda *given: given, SwapMirap=read, SwapChain=Chain
+    )
+    monkeypatch.setattr(_gpu, "cuda", lambda: module)
+    path = FILES / "experts.txt"
+    potential = MIRAP(path, device="cuda")
+    system = alloy((3, 3, 3)).with_columns(element=["Cr", "Ni", "Ni"] * 36)
+    mask = system["positions"][:, 0] < 5.0
+    neighbors = NeighborList.build(system, potential.cutoff)
+    swaps = _Swaps(potential, system, None, mask, 3)
+    assert isinstance(swaps.chain(system, neighbors), Chain)
+    model, atoms = made
+    # Cr and Ni of the three elements of the file, one to two
+    assert reads == [(str(path), [0, 2], [1.0, 2.0])]
+    assert model == (reads[0], [(0, 1)], 3, 0.0)
+    np.testing.assert_array_equal(atoms[0], potential._species(system))
+    np.testing.assert_array_equal(atoms[4], neighbors.j)
+    np.testing.assert_array_equal(atoms[-1], mask)
+    # and in the dynamics, whatever the potential has computed since
+    potential._species(alloy((3, 3, 3)))
+    swaps.chain_on_device("atoms", "list", ("box",), atoms[0])
+    assert made[2] == model and made[3][:3] == ("atoms", "list", "box")
+    assert len(reads) == 1
+    swaps = _Swaps(potential, alloy((3, 3, 3)), None, None, 3)
+    swaps.chain(alloy((3, 3, 3)), neighbors)
+    assert len(reads) == 2 and made[4][0] == reads[1] != reads[0]

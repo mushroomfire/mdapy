@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <cstring>
 #include <map>
+#include <mutex>
 #include <numeric>
 #include <stdexcept>
 #include <tuple>
@@ -426,6 +427,28 @@ __device__ inline void features_forward(const Program<Real>& p, V a0, V z, V int
 // (mirap_readout).
 constexpr int kTeamWarps = 16;
 constexpr int kTeamThreads = kTeamWarps * kLanes;
+// Where the values of kLanes atoms are more than the shared memory holds, a
+// team may be of Lanes atoms, fewer, by more groups of as many threads, still
+// called warps.
+template <int Lanes>
+constexpr int team_warps() {
+    static_assert(Lanes == kLanes || Lanes == kLanes / 2, "a warp or half of one");
+    return kTeamThreads / Lanes;
+}
+
+// The barrier of the lanes of this thread's group. Two groups that share a warp
+// go through loops of their own, so each waits for its own lanes alone.
+template <int Lanes>
+__device__ __forceinline__ void team_sync() {
+#if !defined(MDAPY_GPU_HIP)
+    if constexpr (Lanes < kLanes) {
+        const unsigned first = threadIdx.x / Lanes % (kLanes / Lanes) * Lanes;
+        __syncwarp(((1u << Lanes) - 1u) << first);
+        return;
+    }
+#endif
+    MDAPY_SYNC_LANES();
+}
 
 // The bounds of the kernels of a team readout: the rows a warp owns
 // backwards and the channels of a degree l >= 1, at most.
@@ -490,8 +513,10 @@ struct Team {
 
 // The first of items numbered from base, dealt to the warps in turn, that
 // is this warp's.
+template <int Lanes = kLanes>
 __device__ __forceinline__ int team_first(int base, int warp) {
-    return ((warp - base) % kTeamWarps + kTeamWarps) % kTeamWarps;
+    constexpr int W = team_warps<Lanes>();
+    return ((warp - base) % W + W) % W;
 }
 
 // Calls f(W) with the channels w, from W to Most, as a constant.
@@ -515,23 +540,23 @@ struct TeamStream {
     Real* c;
 };
 
-template <class Real>
+template <class Real, int Lanes = kLanes>
 constexpr int team_batch() {
-    return std::is_same_v<Real, float> ? kLanes : kLanes / 2;
+    return std::is_same_v<Real, float> ? Lanes : Lanes / 2;
 }
 
-template <class Real>
+template <class Real, int Lanes = kLanes>
 constexpr std::size_t team_stream_bytes() {
-    return static_cast<std::size_t>(kTeamWarps) * team_batch<Real>() *
+    return static_cast<std::size_t>(team_warps<Lanes>()) * team_batch<Real, Lanes>() *
            (sizeof(int4) + (std::is_same_v<Real, float> ? 0 : sizeof(Real)));
 }
 
-template <class Real>
+template <class Real, int Lanes = kLanes>
 __device__ __forceinline__ TeamStream<Real> team_stream_of(unsigned char* shared, int warp) {
-    constexpr int B = team_batch<Real>();
+    constexpr int B = team_batch<Real, Lanes>();
     TeamStream<Real> st;
     st.e = reinterpret_cast<int4*>(shared) + warp * B;
-    st.c = reinterpret_cast<Real*>(shared + kTeamWarps * B * sizeof(int4)) + warp * B;
+    st.c = reinterpret_cast<Real*>(shared + team_warps<Lanes>() * B * sizeof(int4)) + warp * B;
     return st;
 }
 
@@ -573,11 +598,11 @@ __device__ __forceinline__ Real team_run(const TeamStream<Real>& st, int k, int 
 // sum). The warp reads the entries into its stream team_batch at a time, the
 // next ones while it sums the last; with Ahead, each run while it sums the
 // one before (two registers more).
-template <bool Ahead, class Real, class Flush>
+template <bool Ahead, int Lanes = kLanes, class Real, class Flush>
 __device__ inline void team_stream(const int4* list, const Real* coef, const int2* runs, int r0,
                                    int r1, int q, const unsigned char* vb, int lane,
                                    const TeamStream<Real>& st, Flush&& flush) {
-    constexpr int B = team_batch<Real>();
+    constexpr int B = team_batch<Real, Lanes>();
     if (r0 == r1) return;
     const int end = __ldg(runs + r1 - 1).y;
     int r = r0;
@@ -595,12 +620,12 @@ __device__ inline void team_stream(const int4* list, const Real* coef, const int
     fetch(q + lane);
     Real sum = 0;
     for (int b = q; b < end; b += B) {
-        MDAPY_SYNC_LANES();
+        team_sync<Lanes>();
         if (lane < B) {
             st.e[lane] = e;
             if constexpr (!std::is_same_v<Real, float>) st.c[lane] = c;
         }
-        MDAPY_SYNC_LANES();
+        team_sync<Lanes>();
         fetch(b + B + lane);
         const int m = end - b < B ? end - b : B;
         int k = 0;
@@ -623,40 +648,41 @@ __device__ inline void team_stream(const int4* list, const Real* coef, const int
     for (; r < r1; ++r) flush(__ldg(runs + r).x, Real(0));  // no entries at all
 }
 
-// The W channels of a moment, rows kLanes apart from row, mixed in place.
-template <int W, class Real>
+// The W channels of a moment, rows Lanes apart from row, mixed in place.
+template <int W, int Lanes = kLanes, class Real>
 __device__ __forceinline__ void team_mix_group(Real* row, const Real* mix) {
     Real out[W];
 #pragma unroll
-    for (int c2 = 0; c2 < W; ++c2) out[c2] = row[c2 * kLanes];
+    for (int c2 = 0; c2 < W; ++c2) out[c2] = row[c2 * Lanes];
 #pragma unroll 1
     for (int c = 0; c < W; ++c) {
-        const Real xc = row[c * kLanes];
+        const Real xc = row[c * Lanes];
         const Real* mc = mix + c * W;
 #pragma unroll
         for (int c2 = 0; c2 < W; ++c2) out[c2] += xc * __ldg(mc + c2);
     }
 #pragma unroll
-    for (int c2 = 0; c2 < W; ++c2) row[c2 * kLanes] = out[c2];
+    for (int c2 = 0; c2 < W; ++c2) row[c2 * Lanes] = out[c2];
 }
 
 // The normalized angular moments x(k) of the lane's atoms into the rows of
 // their mixed moments (the same places), then mixed in place, each (l, m) by
 // a warp, at most Width channels; then the probes. Ends with the block's
 // barrier.
-template <int Width, class Real, class X>
+template <int Width, int Lanes = kLanes, class Real, class X>
 __device__ inline void team_mix(const Program<Real>& p, Real* v, int warp, int lane, X&& x) {
+    constexpr int warps = team_warps<Lanes>();
 #pragma unroll 4
-    for (int k = warp; k < p.angular_size; k += kTeamWarps) v[k * kLanes + lane] = x(k);
+    for (int k = warp; k < p.angular_size; k += warps) v[k * Lanes + lane] = x(k);
     MDAPY_SYNC_BLOCK();
     int group = 0;
     for (int l = 1; l <= p.l_max; ++l) {
         const int w = p.widths[l], zo = p.mixed_offset[l];
         const Real* mix = p.mix + p.mix_start[l];
-        for (int m = team_first(group, warp); m < 2 * l + 1; m += kTeamWarps) {
-            Real* row = v + (zo + m * w) * kLanes + lane;
+        for (int m = team_first<Lanes>(group, warp); m < 2 * l + 1; m += warps) {
+            Real* row = v + (zo + m * w) * Lanes + lane;
             with_channels<1, Width>(w, [&](auto channels) {
-                team_mix_group<decltype(channels)::value>(row, mix);
+                team_mix_group<decltype(channels)::value, Lanes>(row, mix);
             });
         }
         group += 2 * l + 1;
@@ -668,13 +694,13 @@ __device__ inline void team_mix(const Program<Real>& p, Real* v, int warp, int l
         const int w = p.widths[l], k_count = p.ranks[l], zo = p.mixed_offset[l];
         const int po = p.probe_offset[l], items = (2 * l + 1) * k_count;
         const Real* probe = p.probe + p.probe_start[l];
-        for (int t = team_first(at, warp); t < items; t += kTeamWarps) {
+        for (int t = team_first<Lanes>(at, warp); t < items; t += warps) {
             const int m = t / k_count, k = t - m * k_count;
             Real s = 0;
             for (int c = 0; c < w; ++c) {
-                s += v[(zo + m * w + c) * kLanes + lane] * __ldg(probe + c * k_count + k);
+                s += v[(zo + m * w + c) * Lanes + lane] * __ldg(probe + c * k_count + k);
             }
-            v[(po + m * k_count + k) * kLanes + lane] = s;
+            v[(po + m * k_count + k) * Lanes + lane] = s;
         }
         at += items;
     }
@@ -684,20 +710,21 @@ __device__ inline void team_mix(const Program<Real>& p, Real* v, int warp, int l
 // The products of list part (0: the coupled components, 1: the features)
 // of the targets this warp owns, each sum passed to store(target, sum); vb
 // the values of the lane's atom.
-template <class Real, class Store>
+template <int Lanes = kLanes, class Real, class Store>
 __device__ inline void team_products(const Team<Real>& tm, int part, const unsigned char* vb,
                                      int warp, int lane, const TeamStream<Real>& st,
                                      Store&& store) {
-    const int* at = tm.fwd_at + part * (kTeamWarps + 1);
+    const int* at = tm.fwd_at + part * (team_warps<Lanes>() + 1);
     const int g0 = at[warp], g1 = at[warp + 1];
     const int q = g0 == 0 ? 0 : __ldg(tm.segs + g0 - 1).y;
-    team_stream<false>(tm.fwd, tm.fwd_c, tm.segs, g0, g1, q, vb, lane, st, store);
+    team_stream<false, Lanes>(tm.fwd, tm.fwd_c, tm.segs, g0, g1, q, vb, lane, st, store);
 }
 
 // The atom of a lane of a team; lanes past the atoms compute the last one
 // again and write nothing.
+template <int Lanes = kLanes>
 __device__ inline std::int64_t team_atom(std::int64_t n, int lane, bool& here) {
-    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * kLanes + lane;
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * Lanes + lane;
     here = i < n;
     return here ? i : n - 1;
 }
@@ -1023,7 +1050,7 @@ void describe(const MirapModel& m, const MirapProgram& local, Tables<Real>& t,
 template <class Real>
 struct TeamReadout {
     bool ok = false;
-    int shape = 0;
+    int shape = 0, lanes = 0;  // the atoms of a team
     Team<Real> view{};
     std::size_t forward_bytes = 0, backward_bytes = 0;
     Buffer<int> ints;
@@ -1040,9 +1067,9 @@ struct TeamTerm {
 
 // The entry of a product c a b d of three rows: their places in bytes (the
 // coefficient in float; in double it is apart).
-template <class Real>
+template <class Real, int Lanes>
 int4 team_entry(int a, int b, int d, double c) {
-    constexpr int row = kLanes * static_cast<int>(sizeof(Real));
+    constexpr int row = Lanes * static_cast<int>(sizeof(Real));
     int4 e;
     e.x = a * row;
     e.y = b * row;
@@ -1061,10 +1088,10 @@ int4 team_entry(int a, int b, int d, double c) {
 // blocks may share an SM (as the shape lets them), at most most. The
 // derivatives of a product by each row are merged over the terms of the same
 // rows.
-template <class Real>
+template <class Real, int Lanes = kLanes>
 void team_readout(const MirapProgram& p, bool local, std::size_t shared, std::size_t most,
                   TeamReadout<Real>& out) {
-    constexpr int W = kTeamWarps;
+    constexpr int W = team_warps<Lanes>();
     out.ok = false;
     int wide = 0;
     for (int l = 1; l <= p.l_max; ++l) {
@@ -1110,7 +1137,7 @@ void team_readout(const MirapProgram& p, bool local, std::size_t shared, std::si
         if (!features[f].empty()) used.push_back(f);
     }
     const int nu = static_cast<int>(used.size());
-    const std::size_t row_bytes = kLanes * sizeof(Real), stream = team_stream_bytes<Real>();
+    const std::size_t row_bytes = Lanes * sizeof(Real), stream = team_stream_bytes<Real, Lanes>();
     const int need = W + (local ? p.widths[0] : 0);
     const int pick = std::max(kTeamShapeSlots[shape], kTeamShapeWidth[shape]);
     const std::size_t budget = team_blocks<Real>(pick) == 2 ? std::min(shared, most) : most;
@@ -1151,7 +1178,7 @@ void team_readout(const MirapProgram& p, bool local, std::size_t shared, std::si
             std::sort(mine[w].begin(), mine[w].end());
             for (int k : mine[w]) {
                 for (const TeamTerm& t : of[k]) {
-                    fwd.push_back(team_entry<Real>(t.a, t.b, t.d, t.c));
+                    fwd.push_back(team_entry<Real, Lanes>(t.a, t.b, t.d, t.c));
                     fwd_c.push_back(static_cast<Real>(t.c));
                 }
                 segs.push_back({k, static_cast<int>(fwd.size())});
@@ -1216,7 +1243,7 @@ void team_readout(const MirapProgram& p, bool local, std::size_t shared, std::si
         } else if (target >= z) {
             return;  // a coupled component of another
         }
-        placed.push_back({phase, slot_of[target], team_entry<Real>(row, o1, o2, c), c});
+        placed.push_back({phase, slot_of[target], team_entry<Real, Lanes>(row, o1, o2, c), c});
     }
     // sorted through indices: a stable sort of the 16-byte aligned entries
     // themselves does not compile with MSVC
@@ -1297,10 +1324,29 @@ void team_readout(const MirapProgram& p, bool local, std::size_t shared, std::si
         t.bwd_c = out.coefficients.data() + fwd_c.size();
     }
     out.shape = shape;
+    out.lanes = Lanes;
     out.forward_bytes = stream + rows * row_bytes;
     out.backward_bytes = stream + (rows + stage) * row_bytes;
     out.ok = true;
 }
+
+#if !defined(MDAPY_GPU_HIP)
+// Lets a kernel have bytes of dynamic shared memory, or the most asked for
+// it on this device before: the models of a process share their kernels.
+template <class Kernel>
+void allow_shared(Kernel* kernel, std::size_t bytes) {
+    static std::mutex mutex;
+    static std::map<std::pair<int, const void*>, std::size_t> allowed;
+    int device = 0;
+    MDAPY_CUDA(cudaGetDevice(&device));
+    const std::lock_guard<std::mutex> lock(mutex);
+    std::size_t& most = allowed[{device, reinterpret_cast<const void*>(kernel)}];
+    if (bytes <= most) return;
+    MDAPY_CUDA(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize,
+                                    static_cast<int>(bytes)));
+    most = bytes;
+}
+#endif
 
 // Calls f(K) with the bound of the radial functions of the local descriptor
 // as a constant.

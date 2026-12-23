@@ -4,7 +4,7 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
 // What the swaps on the device (swap.cu) share with the energies of each
-// potential (eam_swaps.cu, nep_swaps.cu): the atoms and their pairs, and the
+// potential (eam_swaps.cu, nep_swaps.cu, mirap_swaps.cu): the atoms and their pairs, and the
 // class that decides the swaps of a batch, as SwapEnergy of monte_carlo/swap.h.
 
 #pragma once
@@ -141,6 +141,34 @@ __device__ inline double block_sum(double* parts, double value) {
     return sum;
 }
 
+// The next pair of the same atom after pair e of count, -1 for none.
+__device__ inline std::int32_t next_of(const std::int32_t* atoms, int e, int count) {
+    for (int f = e + 1; f < count; ++f) {
+        if (atoms[f] == atoms[e]) return f;
+    }
+    return -1;
+}
+
+// The place in a list of each thread of a block whose flag is set, in their
+// order, after the count there; the count with them. For all threads at once;
+// masks a word of shared memory for each group of lanes.
+template <int Threads>
+__device__ inline int listed(bool flag, unsigned* masks, int& count) {
+    const int lane = static_cast<int>(threadIdx.x) % kLanes;
+    const int warp = static_cast<int>(threadIdx.x) / kLanes;
+    const unsigned mine = MDAPY_BALLOT(flag);
+    if (lane == 0) masks[warp] = mine;
+    MDAPY_SYNC_BLOCK();
+    int place = count + __popc(mine & ((1u << lane) - 1u));
+    for (int w = 0; w < Threads / kLanes; ++w) {
+        const int more = __popc(masks[w]);
+        if (w < warp) place += more;
+        count += more;
+    }
+    MDAPY_SYNC_BLOCK();
+    return place;
+}
+
 // Metropolis; also false for a change that is not a number.
 __device__ inline bool accepts(const SwapView& v, int index, double beta, double energy) {
     return energy <= 0.0 || v.uniform[index] < exp(-beta * energy);
@@ -185,5 +213,9 @@ public:
 
 std::unique_ptr<DeviceSwapEnergy> make_eam_swaps(const calculators::EamPotential& potential);
 std::unique_ptr<DeviceSwapEnergy> make_nep_swaps(const calculators::NepModel& model);
+// at_once: the atoms whose energies are computed together, about; team: the most
+// atoms whose readouts are computed by one block, 32, 16 or 0 for a thread each.
+std::unique_ptr<DeviceSwapEnergy> make_mirap_swaps(const calculators::MirapModel& model,
+                                                   std::int64_t at_once, int team);
 
 }  // namespace mdapy::cuda

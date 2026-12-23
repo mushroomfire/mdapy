@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `MIRAP` is about twice as fast on the processor: 1.6 to 2.6 times for the released models,
+  from S to XL, on an Apple M5 and an Intel Xeon. The results are the same up to rounding:
+  energies and forces differ from those of 2.4.0a2 in the last digits.
 - `swap_monte_carlo` and `SwapAtoms` take a [NEP](../simulation/swap-monte-carlo.md#with-a-nep-potential)
   too, on the processor and on the GPU. Only the atoms around a swap are computed again.
   Checked against whole energies and the exact probabilities of small systems.

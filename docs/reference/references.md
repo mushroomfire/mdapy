@@ -1297,12 +1297,6 @@ Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, *Phys. R
 [doi:10.1103/PhysRevB.55.14975](https://doi.org/10.1103/PhysRevB.55.14975)
 { #rosengaard1997 }
 
-**Ruan, Patinet and Falk (2022).** D. Ruan, S. Patinet and M. L. Falk, Predicting
-plastic events and quantifying the local yield surface in 3D model glasses, *J.
-Mech. Phys. Solids* **158**, 104671 (2022).
-[doi:10.1016/j.jmps.2021.104671](https://doi.org/10.1016/j.jmps.2021.104671)
-{ #ruan2022 }
-
 **Runge and Gross (1984).** E. Runge and E. K. U. Gross, Density-functional theory for
 time-dependent systems, *Phys. Rev. Lett.* **52**, 997 (1984).
 [doi:10.1103/PhysRevLett.52.997](https://doi.org/10.1103/PhysRevLett.52.997)

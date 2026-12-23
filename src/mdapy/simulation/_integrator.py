@@ -1091,6 +1091,7 @@ class _Native:
         self.__pbc = box.pbc
         lengths = lammps_box.hi - lammps_box.lo
         xy, xz, yz = (float(t) for t in lammps_box.tilt)
+        self.__last_box: Box | None = None  # that __box gave last
         self.__h = np.array(
             [[lengths[0], 0.0, 0.0], [xy, lengths[1], 0.0], [xz, yz, lengths[2]]]
         )
@@ -1254,7 +1255,7 @@ class _Native:
         """What a restart keeps: every variable of the dynamics and of its
         controls, and the atoms; not the calculator."""
         skip = ("_Native__calculator", "_Native__atoms", "_Native__comm",
-                "_Native__spin_model")  # fmt: skip
+                "_Native__spin_model", "_Native__last_box")  # fmt: skip
         self.__spin_sync()
         return {
             "native": {k: v for k, v in vars(self).items() if k not in skip},
@@ -1333,7 +1334,17 @@ class _Native:
         return self.__to_frame(self.__from_frame(vectors) * self.__free[rows])
 
     def __box(self) -> Box:
-        return Box(self.__h, origin=self.__lo, pbc=self.__frame_pbc)
+        """The box now, the one of the step before while it is the same."""
+        box = self.__last_box
+        if (
+            box is None
+            or not np.array_equal(box.matrix, self.__h)
+            or not np.array_equal(box.origin, self.__lo)
+        ):
+            self.__last_box = box = Box(
+                self.__h, origin=self.__lo, pbc=self.__frame_pbc
+            )
+        return box
 
     def __grown(self) -> tuple[np.ndarray, np.ndarray]:
         """The box in the frame, its vectors and origin, grown along each

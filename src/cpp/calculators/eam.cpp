@@ -9,6 +9,8 @@
 #include <cmath>
 #include <stdexcept>
 
+#include "calculators/once.h"
+
 namespace mdapy::calculators {
 
 Spline::Spline(const double* values, int n, double delta)
@@ -203,11 +205,11 @@ void eam_densities_once(const EamPotential& potential, std::int64_t centers,
                         const std::int32_t* species, const double* positions,
                         const double* matrix, const std::int64_t* offsets,
                         const index_t* neighbors, const std::int8_t* shifts,
-                        double* rho) {
+                        double* rho, const Control& control) {
     const double cutoff2 = potential.cutoff * potential.cutoff;
-    for (std::int64_t i = 0; i < centers; ++i) {
+    in_order(centers, control, [&](std::int64_t i) {
         const int si = species[i];
-        double rho_i = 0.0;  // the density its pairs give i, added once
+        double rho_i = rho[i];  // goes on from what the rows before gave i
         for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(neighbors[p]);
             double r[3];
@@ -224,8 +226,8 @@ void eam_densities_once(const EamPotential& potential, std::int64_t centers,
             rho_i += to_i;
             rho[j] += &gives == &takes ? to_i : gives.value(distance);
         }
-        rho[i] += rho_i;
-    }
+        rho[i] = rho_i;
+    });
 }
 
 void eam_embedding(const EamPotential& potential, std::int64_t centers,
@@ -246,13 +248,16 @@ void eam_forces_once(const EamPotential& potential, std::int64_t centers,
                      const std::int32_t* species, const double* positions, const double* matrix,
                      const std::int64_t* offsets, const index_t* neighbors,
                      const std::int8_t* shifts, const double* slope,
-                     double* energies, double* forces, double* virials, bool heat) {
+                     double* energies, double* forces, double* virials, bool heat,
+                     const Control& control) {
     const double cutoff2 = potential.cutoff * potential.cutoff;
-    for (std::int64_t i = 0; i < centers; ++i) {
+    in_order(centers, control, [&](std::int64_t i) {
         const int si = species[i];
-        // what the pairs of i give it, summed here and added once
-        double fi[3] = {0.0, 0.0, 0.0}, ei = 0.0;
+        // the sums of i go on from what the rows before gave it
+        double fi[3] = {forces[3 * i], forces[3 * i + 1], forces[3 * i + 2]};
+        double ei = energies[i];
         double wi[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        if (virials != nullptr) std::copy_n(virials + 9 * i, 9, wi);
         const double slope_i = slope[i];
         for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(neighbors[p]);
@@ -302,19 +307,33 @@ void eam_forces_once(const EamPotential& potential, std::int64_t centers,
                 }
             }
         }
-        for (int a = 0; a < 3; ++a) forces[3 * i + a] += fi[a];
-        energies[i] += ei;
-        if (virials != nullptr) {
-            for (int a = 0; a < 9; ++a) virials[9 * i + a] += wi[a];
-        }
-    }
+        std::copy_n(fi, 3, forces + 3 * i);
+        energies[i] = ei;
+        if (virials != nullptr) std::copy_n(wi, 9, virials + 9 * i);
+    });
 }
 
 void compute_eam(const EamPotential& potential, std::int64_t n, const std::int32_t* species,
                  const double* positions, const double* matrix, const std::int64_t* offsets,
                  const index_t* neighbors, const std::int8_t* shifts, double* energies,
-                 double* forces, double* virials, const Control& control, bool heat) {
+                 double* forces, double* virials, const Control& control, bool heat,
+                 bool once) {
     std::vector<double> slopes(static_cast<std::size_t>(n), 0.0);  // F'(rho)
+    if (once) {
+        std::vector<double> values(static_cast<std::size_t>(n), 0.0);
+        eam_densities_once(potential, n, species, positions, matrix, offsets, neighbors, shifts,
+                           values.data(), stage(control, 0, 2));
+        eam_embedding(potential, n, species, values.data(), values.data(), slopes.data());
+        std::fill_n(energies, n, 0.0);
+        std::fill_n(forces, 3 * n, 0.0);
+        if (virials != nullptr) std::fill_n(virials, 9 * n, 0.0);
+        eam_forces_once(potential, n, species, positions, matrix, offsets, neighbors, shifts,
+                        slopes.data(), energies, forces, virials, heat, stage(control, 1, 2));
+        for (std::int64_t i = 0; i < n; ++i) {
+            energies[i] += values[static_cast<std::size_t>(i)];
+        }
+        return;
+    }
     // Electron density at each atom, from the density function of each
     // neighbor; then the forces, pair energies and virials, each atom
     // gathering from its own pairs.

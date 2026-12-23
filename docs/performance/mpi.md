@@ -33,8 +33,7 @@ MDAPY: above 1 MDAPY is the faster.*
   on 2 048 000 atoms, at 0.91 and 0.90 of LAMMPS on 4 and 40 processes.
 - Each process of one thread computes each pair of atoms and each term of three bodies
   once, as LAMMPS does with `newton on`, the pairs across the faces of its brick shared
-  half and half with the processes beside it. On one process MDAPY computes each pair
-  from both its atoms, so that a run repeats to the last bit for any number of threads.
+  half and half with the processes beside it.
 
 ### Times
 

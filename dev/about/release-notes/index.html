@@ -15315,6 +15315,8 @@
   counts the exact exchanges made, no longer the fields of the outer loop. With
   <code>DFT(restart=True)</code> a computation whose atoms moved little (0.03 Å, root mean square)
   goes on from the bands and the exchange of the last, without a field of PBE.</li>
+<li>A <code>DFT</code> on several processes (<code>comm</code>) ends the job with the error of the process that
+  failed, such as one out of GPU memory, in the place of the others waiting for ever.</li>
 <li>An excited state with HSE06 whose field swings between two states now converges, as the
   exact exchange is renewed in parts: a whole electron in one e orbital of the negative
   nitrogen-vacancy centre in diamond.</li>
@@ -15373,6 +15375,12 @@
   the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's <code>ph.x</code>.
   It and <code>ElectronicStructure.phonons</code> warn for a metal whose k-points are not a multiple
   of the supercell of the phonons, which can turn frequencies imaginary.</li>
+<li>Fixed: Langevin dynamics with <code>keep_momentum=True</code> in MDAPY's dynamics were too hot for
+  atoms of unequal masses, by about 1/N of the temperature for N atoms (1.8 % for 32 atoms,
+  half of them four times as heavy as the others; 0.06 % for 1000): each atom gave up an equal
+  share of the momentum of the noise, as in LAMMPS, and now a share by its mass, which leaves
+  the <a href="../../simulation/ensembles/#thermostats">equilibrium</a>. This concerns also <code>free_energy</code>
+  of solids of several elements. Runs of equal masses are unchanged but for the rounding.</li>
 </ul>
 <h2 id="240a2">2.4.0a2<a class="headerlink" href="#240a2" title="Permanent link">&para;</a></h2>
 <p>The second preview of MDAPY 2.4. Molecular dynamics: moments of free sizes that move with

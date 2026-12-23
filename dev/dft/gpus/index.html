@@ -13861,6 +13861,8 @@ groups alike, each process holding its rows of both components. The
 <a href="../electronic-structure/#results">electronic structure</a> of a <code>DFT</code> with
 <code>comm</code> shares its wave vectors among the processes too: its band structures, densities
 of states and dielectric response.</p>
+<p>Where one process fails while the others wait for it, as one whose GPU has too little
+memory left, it prints its error after 30 s and ends the job.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># mpirun -np 2 python silicon.py, on a machine of two GPUs</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>

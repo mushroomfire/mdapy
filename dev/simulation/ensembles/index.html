@@ -4522,6 +4522,8 @@
       
         
       
+        
+      
     
     
     
@@ -4669,6 +4671,34 @@
     
   
     Kinetic Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../swap-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo of swaps
   
 
     
@@ -13697,7 +13727,7 @@ stopped, so that <code>run(300)</code> then <code>run(700)</code> with the same 
 noise of a loop of short runs or of an equilibration and the run after it never
 repeats, as a fix of LAMMPS that stays defined keeps its random numbers over the runs
 of a script. This holds for the <code>seed</code> of <code>run</code> and for those of the <code>Langevin</code>,
-<code>TwoTemperature</code> and <code>SpinLangevin</code> controls, on the processor, the GPU and
+<code>TwoTemperature</code>, <code>SpinLangevin</code> and <code>SwapAtoms</code> controls, on the processor, the GPU and
 <a href="../processes/">many processes</a>, and through a <a href="../restart/">restart file</a>, which keeps
 how far each seed has come. Each kind of noise counts its own seeds, and a seed that
 comes for the first time starts at its first numbers; baths of one seed in the same run
@@ -13761,7 +13791,7 @@ flowchart TB
     F["&lt;b&gt;forces&lt;/b&gt;: the calculator, on a neighbor list with a 1 Å skin, rebuilt when atoms move too far&lt;br/&gt;then the Switch's mix · Indenter · ElectronicStopping · AddForce&lt;br/&gt;last Hold and Move set their atoms' velocities"] --&gt; G
     G["&lt;b&gt;half kick&lt;/b&gt;"] --&gt; H
     H["&lt;b&gt;second half of the thermostats&lt;/b&gt;, in the reverse order"] --&gt; I
-    I["&lt;b&gt;end of the step&lt;/b&gt;: Deform changes the box · AdaptiveTimestep sets the next step"] --&gt; R{"a record&lt;br/&gt;due?"}
+    I["&lt;b&gt;end of the step&lt;/b&gt;: SwapAtoms trades atoms, then the forces again · Deform changes the box · AdaptiveTimestep sets the next step"] --&gt; R{"a record&lt;br/&gt;due?"}
     R -- "yes" --&gt; W["thermo · frame · log · restart"]
     R -- "no" --&gt; N(["the next step, from the top"])
     W --&gt; N</code></pre>

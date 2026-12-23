@@ -4379,6 +4379,8 @@
       
         
       
+        
+      
     
     
     
@@ -4523,6 +4525,34 @@
     
   
     Kinetic Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../simulation/swap-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo of swaps
   
 
     
@@ -12248,6 +12278,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#monte-carlo-of-swaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monte Carlo of swaps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Monte Carlo of swaps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.swap_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        swap_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.SwapMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SwapMonteCarloResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12674,6 +12743,17 @@
     <span class="md-ellipsis">
       
         SpinLangevin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.controls.SwapAtoms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SwapAtoms
       
     </span>
   </a>
@@ -14262,6 +14342,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#monte-carlo-of-swaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monte Carlo of swaps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Monte Carlo of swaps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.swap_monte_carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        swap_monte_carlo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.SwapMonteCarloResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SwapMonteCarloResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14688,6 +14807,17 @@
     <span class="md-ellipsis">
       
         SpinLangevin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.simulation.controls.SwapAtoms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SwapAtoms
       
     </span>
   </a>
@@ -17674,6 +17804,454 @@ visits; <code>catalogs[i].system</code> is state i.</p>
 
     </div>
 
+</div><h2 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.simulation.swap_monte_carlo" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">swap_monte_carlo</span>
+
+
+<a href="#mdapy.simulation.swap_monte_carlo" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">swap_monte_carlo</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">swaps</span><span class="p">,</span> <span class="n">pairs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">record_every</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Metropolis Monte Carlo of the arrangement of the elements: atoms of
+different elements trade places, at constant composition and with every
+place fixed.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms, with an <code>element</code> column.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code>EAM</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The potential, on the processor.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature in K, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>swaps</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of swaps drawn, rounded up to whole batches. Fewer are
+attempted, about half in a large system: a swap that overlaps an
+earlier one of its batch is dropped and counts for nothing.
+<code>attempted</code> of the result gives their number.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>pairs</code>
+            </td>
+            <td>
+                  <code>sequence of (str, str)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The pairs of elements that trade places, each drawn as often as any
+other. Default every two elements of the atoms that may move.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask</code>
+            </td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool, the atoms that may move. Default all.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>record_every</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Records the energy every this many swaps drawn, rounded up to whole
+batches. Default as many as there are atoms that may move.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the draws, not negative: the same seed, the same swaps, for
+any number of threads. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, PathLike or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Writes each record to this file, which it overwrites, or to this
+stream. Default None, writing none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the swaps drawn.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the run, which raises <code>mdapy.errors.Cancelled</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="SwapMonteCarloResult
+
+
+  
+      dataclass
+   (mdapy.simulation._swap.SwapMonteCarloResult)" href="#mdapy.simulation.SwapMonteCarloResult">SwapMonteCarloResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms at the end, the records and the numbers of swaps.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For invalid options, a potential other than EAM or on the GPU, fewer
+than two elements, or a pair without atoms.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the system has no elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the energy is not finite.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code>Cancelled</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If cancelled.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.SwapMonteCarloResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SwapMonteCarloResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.simulation.SwapMonteCarloResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SwapMonteCarloResult</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">records</span><span class="p">,</span> <span class="n">drawn</span><span class="p">,</span> <span class="n">attempted</span><span class="p">,</span> <span class="n">accepted</span><span class="p">,</span> <span class="n">acceptance</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The outcome of <code>swap_monte_carlo</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.SwapMonteCarloResult.system">system</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms after the last swap, with <code>energy</code> in <code>info</code>: the
+element, and the type, the mass and the velocity where the system has
+them, are those of the atom now at each place; the other columns stay
+with the place.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.SwapMonteCarloResult.records">records</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The start and then one row every <code>record_every</code> swaps drawn:
+<code>drawn</code>, <code>attempted</code> and <code>accepted</code> (int64, the swaps so far)
+and <code>energy</code> (float64, eV).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.SwapMonteCarloResult.drawn">drawn</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of swaps drawn.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.SwapMonteCarloResult.attempted">attempted</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of swaps attempted: of those drawn, the ones that did not
+overlap an earlier one of their batch, whose energy change was
+computed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.SwapMonteCarloResult.accepted">accepted</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of swaps accepted.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.simulation.SwapMonteCarloResult.acceptance">acceptance</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>accepted</code> over <code>attempted</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
 </div><h2 id="molecular-dynamics">Molecular dynamics<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h2>
 
 
@@ -18089,7 +18667,9 @@ time (ps), temperature (K), potential, kinetic and total energy
 positive under tension), <code>&lt;name&gt;_force</code>, (3,) eV/Å, for each named
 group a <code>Move</code> moved, and <code>&lt;name&gt;_energy</code> (eV), the heat each
 named <code>Langevin</code> bath gave since its run began, null in the other
-runs; with magnetic moments that move, magnetization ((3,) Bohr
+runs; <code>&lt;name&gt;_attempted</code>, <code>&lt;name&gt;_accepted</code> (int64) and
+<code>&lt;name&gt;_energy</code> (eV), the swaps of a named <code>SwapAtoms</code> since its
+run began and the energy they added; with magnetic moments that move, magnetization ((3,) Bohr
 magnetons, the mean magnetic moment of the atoms that have one),
 mean_moment (Bohr magnetons, the mean size of those moments),
 magnetic_energy (eV, with a <code>SpinHamiltonian</code> alone) and
@@ -18960,11 +19540,12 @@ None, keeping none.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Hold, Move, AddForce, Langevin, Deform or AdaptiveTimestep: what
-is done to groups of atoms, the box or the time step during the
-run: atoms held, moved at a velocity, pushed, or kept at a
-temperature, the box deformed at constant rates, the time step
-set by the fastest atom. Held and
+                <p>Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep or
+SwapAtoms: what is done to groups of atoms, the box or the time
+step during the run: atoms held, moved at a velocity, pushed, or
+kept at a temperature, the box deformed at constant rates, the
+time step set by the fastest atom, atoms of different elements
+that trade places by Monte Carlo. Held and
 moved atoms take no part in the thermostat, and the temperature
 counts the directions that move freely; held or moved atoms not
 with a barostat or a deformation, baths not with the thermostat
@@ -19408,11 +19989,12 @@ the start and the end. Default 100.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Hold, Move, AddForce, Langevin, Deform or AdaptiveTimestep: what
-is done to groups of atoms, the box or the time step during the
-run: atoms held, moved at a velocity, pushed, or kept at a
-temperature, the box deformed at constant rates, the time step
-set by the fastest atom. Held and
+                <p>Hold, Move, AddForce, Langevin, Deform, AdaptiveTimestep or
+SwapAtoms: what is done to groups of atoms, the box or the time
+step during the run: atoms held, moved at a velocity, pushed, or
+kept at a temperature, the box deformed at constant rates, the
+time step set by the fastest atom, atoms of different elements
+that trade places by Monte Carlo. Held and
 moved atoms take no part in the thermostat, and the temperature
 counts the directions that move freely; held or moved atoms not
 with a barostat or a deformation, baths not with the thermostat
@@ -21875,6 +22457,197 @@ Default True.</p>
 runs of one MolecularDynamics with a seed draw one sequence of
 random numbers, each run going on where the last with that seed
 stopped.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.simulation.controls.SwapAtoms" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SwapAtoms</span>
+
+
+<a href="#mdapy.simulation.controls.SwapAtoms" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SwapAtoms</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">every</span><span class="p">,</span> <span class="n">swaps</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pairs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Monte Carlo of swaps during a run: every so many steps, atoms of
+different elements trade places, each swap accepted or rejected by the
+change of the potential energy at a temperature, at constant composition.
+The two atoms take their velocities along, so that the kinetic energy and
+the momentum stay, and the forces are computed again. The dynamics
+relaxes the atoms between the swaps. For an EAM potential on the
+processor, in MDAPY's dynamics.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>every</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Steps between the swaps, positive: they are done at the end of a
+step, first after <code>every</code> steps of the run.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>swaps</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of swaps drawn each time, positive, rounded up to whole
+batches. Fewer are attempted: a swap that overlaps an earlier one of
+its batch is dropped.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64 or (float64, float64)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature of the swaps in K, positive, or its values at the start
+and the end of the run. Default None, that of the thermostat of
+"nvt" or "npt" at the step; "nve" and "nph" need one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>pairs</code>
+            </td>
+            <td>
+                  <code>sequence of (str, str)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The pairs of elements that trade places, each drawn as often as any
+other. Default every two elements of the atoms that may move.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mask</code>
+            </td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(N,) bool, the places whose atoms may trade. Default all.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the draws, positive; unpredictable when None. The runs of
+one MolecularDynamics with a seed draw one sequence of random
+numbers, each run going on where the last with that seed stopped.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With a name, <code>thermo</code> records <code>&lt;name&gt;_attempted</code> and
+<code>&lt;name&gt;_accepted</code>, the swaps attempted and accepted since the run
+began, and <code>&lt;name&gt;_energy</code>, the potential energy they added in eV.
+Default None, recording none.</p>
               </div>
             </td>
             <td>

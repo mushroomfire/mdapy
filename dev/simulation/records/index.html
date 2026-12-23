@@ -4505,6 +4505,8 @@
       
         
       
+        
+      
     
     
     
@@ -4652,6 +4654,34 @@
     
   
     Kinetic Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../swap-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo of swaps
   
 
     
@@ -13676,6 +13706,12 @@ of each run, and at its start and end.</p>
 <td>(3,) float64, float64, float64</td>
 <td>μ<sub>B</sub>, eV, K</td>
 <td>with a <a href="../spin-lattice/#results"><code>SpinHamiltonian</code></a> in the potential, the mean magnetic moment of the atoms, the energy of the moments and their temperature</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;_attempted</code>, <code>&lt;name&gt;_accepted</code></td>
+<td>int64</td>
+<td></td>
+<td>with a named <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a>, the swaps attempted and accepted since the run began; its <code>&lt;name&gt;_energy</code> is the potential energy they added</td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_lambda</code></td>

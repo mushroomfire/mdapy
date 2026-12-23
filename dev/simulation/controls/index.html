@@ -4494,6 +4494,8 @@
       
         
       
+        
+      
     
     
     
@@ -4641,6 +4643,34 @@
     
   
     Kinetic Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../swap-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo of swaps
   
 
     
@@ -13561,10 +13591,11 @@ whole run: a <a href="../deformation/"><code>Deform</code></a> deforms the box, 
 an <a href="../indentation/"><code>Indenter</code></a> pushes the atoms that reach it, an
 <a href="../electronic-stopping/"><code>ElectronicStopping</code></a> slows the fast atoms, a
 <a href="../two-temperature/"><code>TwoTemperature</code></a> gives the electrons a temperature of their own
-that heats and cools the atoms, and a <a href="../spin-lattice/"><code>SpinLangevin</code></a> is the bath of
-magnetic moments. All of them act in
-MDAPY, on the processor and on the <a href="../gpu/">GPU</a>; all but the <code>Switch</code> act in LAMMPS
-too. They live in their own module, beside <code>MolecularDynamics</code>:
+that heats and cools the atoms, a <a href="../spin-lattice/"><code>SpinLangevin</code></a> is the bath of
+magnetic moments, and a <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a>
+lets atoms of different elements trade places by Monte Carlo. All of them act in
+MDAPY, on the processor and, but for <code>SwapAtoms</code>, on the <a href="../gpu/">GPU</a>; all but the
+<code>Switch</code>, <code>SpinLangevin</code> and <code>SwapAtoms</code> act in LAMMPS too. They live in their own module, beside <code>MolecularDynamics</code>:
 <code>from mdapy.simulation.controls import Hold, Move</code>.</p>
 <p>Copper sheared between two walls at 300 K: the bottom wall held, the top
 one moved along x at 0.2 Å/ps, 20 m/s, the force of the crystal on it
@@ -13676,6 +13707,10 @@ the force at one step, which the vibrations of the atoms shake.</em></p>
 <tr>
 <td><code>SpinLangevin(temperature, damping, *, seed=None)</code></td>
 <td>the bath of the magnetic moments of a <code>SpinHamiltonian</code>, damping and random fields at a temperature: see <a href="../spin-lattice/">Spin-lattice dynamics</a></td>
+</tr>
+<tr>
+<td><code>SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, seed=None, name=None)</code></td>
+<td>Monte Carlo of swaps every so many steps: atoms of different elements trade places, accepted by the change of the energy: see <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics">Monte Carlo of swaps</a></td>
 </tr>
 </tbody>
 </table>
@@ -13797,7 +13832,7 @@ control acts in a step.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>run</code> and <code>iterate</code> raise <code>InvalidParameter</code> for a control that is not a
 <code>Hold</code>, <code>Move</code>, <code>AddForce</code>, <code>Langevin</code>, <code>Deform</code>, <code>AdaptiveTimestep</code>, <code>Switch</code>, <code>Wall</code>,
-<code>Indenter</code>, <code>ElectronicStopping</code> or <code>TwoTemperature</code>, a group of another number of atoms,
+<code>Indenter</code>, <code>ElectronicStopping</code>, <code>TwoTemperature</code>, <code>SpinLangevin</code> or <code>SwapAtoms</code>, a group of another number of atoms,
 an atom both held and moved, moved by two controls, moved and in a bath, or
 in two baths, two controls of one name, held or moved atoms with a barostat or a <code>Deform</code>,
 a bath with the thermostat of <code>"nvt"</code> or <code>"npt"</code>, on the GPU more than 31

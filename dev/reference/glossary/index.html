@@ -4379,6 +4379,8 @@
       
         
       
+        
+      
     
     
     
@@ -4523,6 +4525,34 @@
     
   
     Kinetic Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/swap-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo of swaps
   
 
     
@@ -14151,6 +14181,14 @@ the top of the page finds any name.</p>
 <td>of <code>find_events</code>: the barriers within <code>window</code> kT of the lowest, those of the relevant events</td>
 </tr>
 <tr>
+<td>Monte Carlo of swaps</td>
+<td>atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; <code>swap_monte_carlo</code>, and <code>SwapAtoms</code> during molecular dynamics</td>
+</tr>
+<tr>
+<td>drawn, attempted, accepted (swaps)</td>
+<td>of the Monte Carlo of swaps: picked at random; of these, not overlapping an earlier one of the same batch, so that the energy change was computed; and of these, made</td>
+</tr>
+<tr>
 <td>climbing image</td>
 <td>the image of highest energy of a band, which feels no springs and the force along the band reversed, and so climbs to the saddle point; <code>climb</code></td>
 </tr>
@@ -15915,7 +15953,7 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
   <code>from_*</code> functions.</li>
 <li><strong>Running a simulation</strong> lives in <code>mdapy.simulation</code>: <code>MolecularDynamics</code>,
   <code>minimize</code>, <code>neb</code>, <code>dimer</code>, <code>find_events</code>, <code>kinetic_monte_carlo</code>,
-  <code>thermal_velocities</code>, <code>set_pka</code>, and the controls of a run in
+  <code>swap_monte_carlo</code>, <code>thermal_velocities</code>, <code>set_pka</code>, and the controls of a run in
   <code>mdapy.simulation.controls</code>.</li>
 <li><strong>Properties of materials</strong> are functions in <code>mdapy.properties</code>, grouped by what
   they give, whatever the method: <code>defects</code>, <code>elastic</code>, <code>phonons</code>, <code>transport</code>

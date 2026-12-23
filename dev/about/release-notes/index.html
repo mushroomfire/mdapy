@@ -4377,6 +4377,8 @@
       
         
       
+        
+      
     
     
     
@@ -4521,6 +4523,34 @@
     
   
     Kinetic Monte Carlo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/swap-monte-carlo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo of swaps
   
 
     
@@ -15077,6 +15107,17 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <code>mdapy.simulation.controls.SwapAtoms</code>, the same swaps
+  <a href="../../simulation/swap-monte-carlo/#swaps-in-molecular-dynamics">during molecular dynamics</a>,
+  every so many steps, at the temperature of the thermostat or one of their own. The two
+  atoms take their velocities along, so that the kinetic energy and the momentum stay.
+  In MDAPY's dynamics on the processor.</li>
+<li>New: <code>mdapy.simulation.swap_monte_carlo</code>, the <a href="../../simulation/swap-monte-carlo/">Monte Carlo of swaps</a>
+  of atoms of different elements, which brings the order of an alloy to equilibrium at a
+  temperature and at constant composition, with an EAM potential on the processor. Swaps far
+  enough apart are decided at once, on any number of threads with the same result. It gives a
+  <code>SwapMonteCarloResult</code>. Checked against the exact probabilities of small systems, the energy
+  of the square Ising lattice and <code>fix atom/swap</code> of LAMMPS.</li>
 <li>New: <code>SelfVanHove</code>, the <a href="../../analysis/van-hove/">self part of the Van Hove function</a>: the
   distribution of the distances that atoms go in given times, the mean squared displacement and
   the non-Gaussian parameter, of all the atoms and of each element (<code>SelfVanHoveResult</code>), drawn

@@ -21,6 +21,9 @@ namespace mdapy::monte_carlo {
 namespace {
 
 constexpr std::int64_t kGrain = 8;  // draws of a chunk
+// swaps whose energy changes are computed together: enough for many threads,
+// and what they change stays small in memory
+constexpr std::int64_t kTogether = 32;
 
 }  // namespace
 
@@ -305,10 +308,8 @@ void SwapChain::draw(std::int64_t index, std::int64_t batch) {
     });
 }
 
-// Whether the swap is kept, and if so its energy change, the decision and,
-// when accepted, the swap. All of what it writes is of atoms it claimed or in
-// the places of its two atoms in the lists.
-void SwapChain::decide(std::int64_t index, double beta) {
+// Whether the swap is kept and has something to swap, so that it is attempted.
+bool SwapChain::keep(std::int64_t index) {
     Swap& swap = swaps_[index];
     swap.kept = true;
     swap.attempted = swap.accepted = false;
@@ -318,16 +319,19 @@ void SwapChain::decide(std::int64_t index, double beta) {
             swap.kept = swap.kept && claims_[j].load(std::memory_order_relaxed) == claim;
         });
         if (!swap.kept) {
-            return;
+            return false;
         }
     }
     const auto elements = static_cast<std::int64_t>(lists_.size());
-    if (trade_[species_[swap.a] * elements + species_[swap.b]] == 0) {
-        return;
-    }
-    swap.attempted = true;
-    thread_local Trial trial;
-    swap.change = energy_->change(species_.data(), swap.a, swap.b, trial);
+    swap.attempted = trade_[species_[swap.a] * elements + species_[swap.b]] != 0;
+    return swap.attempted;
+}
+
+// The decision on a swap attempted and, when accepted, the swap. All of what it
+// writes is of atoms it claimed or in the places of its two atoms in the lists.
+void SwapChain::settle(std::int64_t index, double beta, const Trial& trial) {
+    Swap& swap = swaps_[index];
+    swap.change = trial.energy;
     // also false for a change that is not a number
     if (!(swap.change <= 0.0 || swap.uniform < std::exp(-beta * swap.change))) {
         return;
@@ -338,6 +342,43 @@ void SwapChain::decide(std::int64_t index, double beta) {
     std::swap(place_[swap.a], place_[swap.b]);
     std::swap(species_[swap.a], species_[swap.b]);
     std::swap(origin_[swap.a], origin_[swap.b]);
+}
+
+void SwapChain::decide(std::int64_t index, double beta) {
+    if (keep(index)) {
+        thread_local Trial trial;
+        const Pair pair{swaps_[index].a, swaps_[index].b};
+        energy_->changes(species_.data(), &pair, 1, &trial);
+        settle(index, beta, trial);
+    }
+}
+
+// The decisions on the whole batch, some swaps at a time, whose energy changes
+// the threads compute together: a small batch would leave most without one.
+void SwapChain::decide_together(double beta) {
+    parallel_for(size_, kGrain, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) keep(i);
+    });
+    attempts_.clear();
+    partners_.clear();
+    for (std::int64_t i = 0; i < size_; ++i) {
+        const Swap& swap = swaps_[i];
+        if (swap.attempted) {
+            attempts_.push_back(i);
+            partners_.emplace_back(swap.a, swap.b);
+        }
+    }
+    const auto count = static_cast<std::int64_t>(attempts_.size());
+    trials_.resize(static_cast<std::size_t>(kTogether));
+    for (std::int64_t first = 0; first < count; first += kTogether) {
+        const std::int64_t some = std::min(kTogether, count - first);
+        energy_->changes(species_.data(), partners_.data() + first, some, trials_.data());
+        parallel_for(some, 1, [&](std::int64_t begin, std::int64_t end) {
+            for (std::int64_t k = begin; k < end; ++k) {
+                settle(attempts_[first + k], beta, trials_[k]);
+            }
+        });
+    }
 }
 
 double SwapChain::energy(const Control& control) {
@@ -366,9 +407,13 @@ SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
         parallel_for(size_, kGrain, [&](std::int64_t begin, std::int64_t end) {
             for (std::int64_t i = begin; i < end; ++i) draw(i, first + batch);
         });
-        parallel_for(size_, energy_->grain(), [&](std::int64_t begin, std::int64_t end) {
-            for (std::int64_t i = begin; i < end; ++i) decide(i, beta);
-        });
+        if (energy_->grain() == 0) {
+            decide_together(beta);
+        } else {
+            parallel_for(size_, energy_->grain(), [&](std::int64_t begin, std::int64_t end) {
+                for (std::int64_t i = begin; i < end; ++i) decide(i, beta);
+            });
+        }
         if (--round_ == 0) {  // after 2^32 batches the claims start again
             for (std::size_t i = 0; i < species_.size(); ++i) {
                 claims_[i].store(kUnclaimed, std::memory_order_relaxed);

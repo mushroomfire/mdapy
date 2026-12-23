@@ -51,7 +51,6 @@ struct MirapSwaps::Work {
     std::vector<std::int64_t> atoms;
     std::vector<double> added;
     std::vector<std::uint8_t> whole;
-    std::vector<std::size_t> order;
     // of a block of atoms, in lanes
     std::vector<double> a0, x, z, inter, out, input, net, next, slope;
 
@@ -432,64 +431,110 @@ double MirapSwaps::refresh(const std::int32_t* species, const Control& control) 
                            [](double a, double b) { return a + b; }, control);
 }
 
-double MirapSwaps::change(const std::int32_t* species, std::int64_t a, std::int64_t b,
-                          Trial& trial) {
+// What a swap of a and b changes, but for the nets: into the trial the atoms, a
+// and b first and those that change as a whole before the others, with their
+// moments and norms after the swap; and the change of the repulsion.
+void MirapSwaps::gather(const std::int32_t* species, std::int64_t a, std::int64_t b,
+                        Trial& trial) {
     thread_local Work work;
     work.prepare(model_);
-    work.atoms.assign({a, b});
-    work.whole.assign(2, 1);
-    work.added.assign(2 * inputs_, 0.0);
-    double energy = 0.0;
+    work.atoms.clear();
+    work.whole.clear();
+    work.added.clear();
     work.two.resize(2 * inputs_);
-    add_row(species, a, a, b, work.two.data(), work, &energy);
-    add_row(species, b, a, b, work.two.data() + inputs_, work, &energy);
+    trial.energy = 0.0;
+    add_row(species, a, a, b, work.two.data(), work, &trial.energy);
+    add_row(species, b, a, b, work.two.data() + inputs_, work, &trial.energy);
 
-    // the moments and norms after the swap
-    const std::size_t atoms = work.atoms.size();
-    trial.atoms = work.atoms;
-    trial.whole = work.whole;
-    trial.values.resize(atoms * stride_);
-    std::copy_n(work.two.begin(), inputs_, trial.values.begin());
-    std::copy_n(work.two.begin() + static_cast<std::ptrdiff_t>(inputs_), inputs_,
-                trial.values.begin() + static_cast<std::ptrdiff_t>(stride_));
-    const auto kept_of = [&](std::size_t slot) {
-        return &kept_[static_cast<std::size_t>(work.atoms[slot]) * stride_];
-    };
-    for (std::size_t slot = 2; slot < atoms; ++slot) {
-        slot_[work.atoms[slot]] = -1;
-        const double *before = kept_of(slot), *added = &work.added[slot * inputs_];
-        double* after = &trial.values[slot * stride_];
-        for (std::size_t k = 0; k < inputs_; ++k) after[k] = before[k] + added[k];
-    }
-
-    // the atoms in blocks, first those that change as a whole, then the others
-    work.order.clear();
+    const std::size_t around = work.atoms.size();
+    trial.atoms.assign({a, b});
+    trial.whole.assign(2, 1);
+    trial.values.resize((around + 2) * stride_);
+    std::copy_n(work.two.data(), inputs_, trial.values.data());
+    std::copy_n(work.two.data() + inputs_, inputs_, trial.values.data() + stride_);
     for (const int whole : {1, 0}) {
-        const std::size_t start = work.order.size();
-        for (std::size_t slot = 0; slot < atoms; ++slot) {
-            if (work.whole[slot] == whole) work.order.push_back(slot);
-        }
-        for (std::size_t first = start; first < work.order.size(); first += V) {
-            const int count = static_cast<int>(std::min<std::size_t>(V, work.order.size() - first));
-            double* after[V];
-            const double* before[V];
-            int elements[V];
-            for (int k = 0; k < count; ++k) {
-                const std::size_t slot = work.order[first + static_cast<std::size_t>(k)];
-                after[k] = &trial.values[slot * stride_];
-                before[k] = kept_of(slot);
-                elements[k] = species[slot == 0 ? b : slot == 1 ? a : work.atoms[slot]];
+        for (std::size_t slot = 0; slot < around; ++slot) {
+            if (work.whole[slot] != whole) {
+                continue;
             }
-            evaluate(count, elements, after, whole == 1 ? nullptr : before, work);
+            const std::int64_t i = work.atoms[slot];
+            const double* before = &kept_[static_cast<std::size_t>(i) * stride_];
+            const double* added = &work.added[slot * inputs_];
+            double* after = &trial.values[trial.atoms.size() * stride_];
+            for (std::size_t k = 0; k < inputs_; ++k) after[k] = before[k] + added[k];
+            trial.atoms.push_back(i);
+            trial.whole.push_back(static_cast<std::uint8_t>(whole));
+            slot_[i] = -1;
         }
     }
-    // the reference energies of the elements of a and b add up to the same
-    for (std::size_t slot = 0; slot < atoms; ++slot) {
-        const double *before = kept_of(slot), *after = &trial.values[slot * stride_];
-        energy += (after[stride_ - 2] - before[stride_ - 2]) +
-                  (after[stride_ - 1] - before[stride_ - 1]);
+}
+
+namespace {
+
+// The atoms of a trial that change as a whole, its first ones; and the blocks
+// of these and of the others.
+struct Blocks {
+    std::int64_t whole, whole_blocks, blocks;
+    explicit Blocks(const Trial& trial) {
+        const auto atoms = static_cast<std::int64_t>(trial.atoms.size());
+        whole = std::count(trial.whole.begin(), trial.whole.end(), 1);
+        whole_blocks = (whole + V - 1) / V;
+        blocks = whole_blocks + (atoms - whole + V - 1) / V;
     }
-    return energy;
+};
+
+}  // namespace
+
+void MirapSwaps::evaluate_block(const std::int32_t* species, Trial& trial,
+                                std::int64_t block) const {
+    thread_local Work work;
+    work.prepare(model_);
+    const Blocks blocks(trial);
+    const bool whole = block < blocks.whole_blocks;
+    const std::int64_t first =
+        whole ? V * block : blocks.whole + V * (block - blocks.whole_blocks);
+    const auto end = whole ? blocks.whole : static_cast<std::int64_t>(trial.atoms.size());
+    const int count = static_cast<int>(std::min<std::int64_t>(V, end - first));
+    double* after[V];
+    const double* before[V];
+    int elements[V];
+    for (int k = 0; k < count; ++k) {
+        const auto slot = static_cast<std::size_t>(first + k);
+        after[k] = &trial.values[slot * stride_];
+        before[k] = &kept_[static_cast<std::size_t>(trial.atoms[slot]) * stride_];
+        elements[k] = species[trial.atoms[slot < 2 ? 1 - slot : slot]];
+    }
+    evaluate(count, elements, after, whole ? nullptr : before, work);
+}
+
+void MirapSwaps::changes(const std::int32_t* species, const Pair* pairs, std::int64_t count,
+                         Trial* trials) {
+    parallel_for(count, 1, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t k = begin; k < end; ++k) {
+            gather(species, pairs[k].first, pairs[k].second, trials[k]);
+        }
+    });
+    std::vector<std::int64_t> starts(static_cast<std::size_t>(count) + 1, 0);
+    for (std::int64_t k = 0; k < count; ++k) {
+        starts[k + 1] = starts[k] + Blocks(trials[k]).blocks;
+    }
+    parallel_for(starts.back(), 1, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t block = begin; block < end; ++block) {
+            const auto k = std::upper_bound(starts.begin(), starts.end(), block) -
+                           starts.begin() - 1;
+            evaluate_block(species, trials[k], block - starts[k]);
+        }
+    });
+    // the reference energies of the elements of the two add up to the same
+    for (std::int64_t k = 0; k < count; ++k) {
+        Trial& trial = trials[k];
+        for (std::size_t slot = 0; slot < trial.atoms.size(); ++slot) {
+            const double* before = &kept_[static_cast<std::size_t>(trial.atoms[slot]) * stride_];
+            const double* after = &trial.values[slot * stride_];
+            trial.energy += (after[stride_ - 2] - before[stride_ - 2]) +
+                            (after[stride_ - 1] - before[stride_ - 1]);
+        }
+    }
 }
 
 void MirapSwaps::accept(const Trial& trial) {

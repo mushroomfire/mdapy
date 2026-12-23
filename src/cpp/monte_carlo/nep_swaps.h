@@ -30,13 +30,18 @@ public:
              const double* matrix, const std::int64_t* offsets, const index_t* neighbors,
              const std::int8_t* shifts);
     double refresh(const std::int32_t* species, const Control& control) override;
-    double change(const std::int32_t* species, std::int64_t a, std::int64_t b,
-                  Trial& trial) override;
+    void changes(const std::int32_t* species, const Pair* pairs, std::int64_t count,
+                 Trial* trials) override {
+        for (std::int64_t k = 0; k < count; ++k) {
+            trials[k].energy = change(species, pairs[k].first, pairs[k].second, trials[k]);
+        }
+    }
     void accept(const Trial& trial) override;
     std::int64_t grain() const override { return 1; }
 
 private:
     struct Work;
+    double change(const std::int32_t* species, std::int64_t a, std::int64_t b, Trial& trial);
     double radial_cutoff(int a, int b) const {
         return 0.5 * (model_.rc_radial[a] + model_.rc_radial[b]);
     }

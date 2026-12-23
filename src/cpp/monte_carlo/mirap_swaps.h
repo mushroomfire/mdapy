@@ -31,6 +31,10 @@ namespace mdapy::monte_carlo {
 // The ZBL repulsion is that of the pairs of a and b, and needs nothing kept.
 // The composition of the model's experts is that of all the atoms, which
 // swaps keep.
+//
+// The nets take nine tenths of the time, in blocks of kMirapLanes atoms, and
+// one swap has some twenty blocks: the threads share those of all the swaps
+// at hand.
 class MirapSwaps final : public SwapEnergy {
 public:
     // The list the rows were made from, for the directions of the pairs.
@@ -38,10 +42,10 @@ public:
                const double* matrix, const std::int64_t* offsets, const index_t* neighbors,
                const std::int8_t* shifts);
     double refresh(const std::int32_t* species, const Control& control) override;
-    double change(const std::int32_t* species, std::int64_t a, std::int64_t b,
-                  Trial& trial) override;
+    void changes(const std::int32_t* species, const Pair* pairs, std::int64_t count,
+                 Trial* trials) override;
     void accept(const Trial& trial) override;
-    std::int64_t grain() const override { return 1; }
+    std::int64_t grain() const override { return 0; }
 
 private:
     struct Terms;
@@ -65,6 +69,8 @@ private:
                  double* own, Work& work, double* repulsion);
     void add_around(const std::int32_t* species, int from, int to, std::int64_t a, std::int64_t b,
                     Work& work);
+    void gather(const std::int32_t* species, std::int64_t a, std::int64_t b, Trial& trial);
+    void evaluate_block(const std::int32_t* species, Trial& trial, std::int64_t block) const;
     void evaluate(int count, const int* elements, double* const* kept,
                   const double* const* before, Work& work) const;
 

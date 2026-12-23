@@ -40,7 +40,7 @@ with plot.style():
 
 *The bands of 15 silicon atoms and one carbon atom unfolded onto the path of silicon's
 primitive cell, each state a dot of area proportional to its weight: along most of the
-path the bands of silicon, as on the first picture; near X, L and W the bands of
+path the [bands of silicon](bands.md); near X, L and W the bands of
 silicon split, and faint states with little weight anywhere lie between them.*
 
 `primitive` is the primitive cell whose lattice vectors the box of the system is an

@@ -43,11 +43,12 @@ NVIDIA's libraries. Without it, `DFT` raises an error that says what to install.
 ```text
 DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
     smearing="gaussian", sigma=0.1, electron_temperature=None, charge=0.0,
-    magmoms=None, total_magnetization=None, hubbard=None, spin_orbit=False,
-    functional=None, tolerance=1e-6, max_iterations=100, mixing=None,
-    magnetic_mixing=1.0, kerker=1.5, preconditioner="kerker", bands=None, seed=0,
-    gpu=None, restart=False, symmetry=None, moment_radius=None, hirshfeld=False,
-    bader=False, basis_correction=False, constrain_moments=False, relax_moments=False,
+    magmoms=None, total_magnetization=None, excitation=None, hubbard=None,
+    spin_orbit=False, spin_spiral=None, functional=None, tolerance=1e-6,
+    max_iterations=100, mixing=None, magnetic_mixing=1.0, kerker=1.5,
+    preconditioner="kerker", bands=None, seed=0, gpu=None,
+    restart=False, symmetry=None, moment_radius=None, hirshfeld=False, bader=False,
+    basis_correction=False, constrain_moments=False, relax_moments=False,
     constraint_strength=1.0, dipole_correction=None, precision="double",
     kernels="mdapy", bands_on_host=False, comm=None, log=None, start=None)
 ```
@@ -78,6 +79,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `total_magnetization` | float64 | `None` | Bohr magneton | hold the magnetic moment of the cell at this value: collinear spins with (N + M) / 2 of the N electrons of spin up and (N − M) / 2 of spin down, each spin with its own Fermi level; `magmoms` still give the first moments; by default the moment is free ([fixed total moment](fixed-moment.md)) |
 | `excitation` | mapping of (str, int32) to float64 | `None` | electrons | an excited state: the change of the occupation of orbitals, each a spin and a place counted from the highest occupied band of that spin, such as `{("down", 0): -1, ("down", 1): 1}`; with `smearing="fixed"`, `total_magnetization` and `kpoints=(1, 1, 1)` ([excited states of defects](excited-states.md)) |
 | `spin_orbit` | bool | `False` | | spin-orbit coupling on spinors, with fully relativistic pseudopotentials ([spin-orbit coupling](noncollinear.md#spin-orbit-coupling)) |
+| `spin_spiral` | (3,) float64 | `None` | | the wave vector **q** of a spin spiral, fractions of the reciprocal lattice vectors: the moments of the cell, `magmoms` of vectors, turned by 2π **q** · **R** about z in the cell at **R** ([spin spirals](spin-spirals.md)) |
 | `hubbard` | mapping of str to (str, float64) | `None` | eV | DFT+U: for an element the label of one of its pseudo-orbitals, such as `"3d"`, and U |
 | `dipole_correction` | int32 or str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | for a slab, or a molecule, with vacuum along that cell vector: a sawtooth potential cancels the field of the dipoles of its periodic images ([slabs and the dipole correction](slabs.md#slabs-and-the-dipole-correction)) |
 
@@ -160,6 +162,8 @@ The keys of `last`:
 | `sphere_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | the moments within the spheres of `moment_radius`, also with `constrain_moments`, whose `magnetic_moments` are those of its own spheres |
 | `held_steps` | int32 | | the first steps whose magnetization stayed that of `magmoms` |
 | `moments_lost` | bool | | whether the moments it started with are gone ([the first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state)) |
+| **With `spin_spiral`** | | | ([spin spirals](spin-spirals.md)) |
+| `spin_spiral` | (3,) float64 | | the wave vector |
 | **With `total_magnetization`** | | | ([fixed total moment](fixed-moment.md)) |
 | `total_magnetization` | float64 | Bohr magneton | the moment held |
 | `fermi_levels` | (2,) float64 | eV | the Fermi levels of spin up and of spin down; NaN of a spin without electrons |
@@ -170,13 +174,13 @@ The keys of `last`:
 | `magnetic_moments` | | Bohr magneton | those of the spheres of the constraint |
 | `constraint_radii` | (N,) float64 | Å | the outer radii of the spheres |
 | `constraint_energy` | float64 | eV | the energy of the constraint |
-| `constraint_fields` | (N,) float64 | eV per Bohr magneton | the fields that hold the moments |
+| `constraint_fields` | (N,) float64; noncollinear (N, 3) float64 | eV per Bohr magneton | the fields that hold the moments |
 | `constraint_steps` | int32 | | the self-consistent fields run until the moments are held, 1 with `"penalty"` |
 | **With `relax_moments`**, after a relaxation | | | |
 | `moment_relaxation` | dict | | the largest field of each held field (eV per Bohr magneton), their strengths (eV per Bohr magneton²), their steps and those of the free field |
 | **With `hirshfeld` or `bader`** | | | |
 | `hirshfeld_charges`, `bader_charges` | (N,) float64 | elementary charge | the charge of each atom |
-| `hirshfeld_moments`, `bader_moments` | (N,) float64 | Bohr magneton | with spin, the moment of each atom |
+| `hirshfeld_moments`, `bader_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | with spin, the moment of each atom |
 | `bader_volumes` | (N,) float64 | Å³ | the volume of each atom |
 | **With `dipole_correction`** | | | |
 | `dipole` | float64 | e·Å | the dipole of the cell across the vacuum, the ions positive |

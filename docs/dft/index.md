@@ -22,8 +22,9 @@ such as those of [PseudoDojo](http://www.pseudo-dojo.org) or
 hundred atoms run on one GPU; one cell can also share several.
 
 **What it does not do.** It does not run without a GPU. A molecule or a slab is
-computed in a periodic cell with vacuum around it. Excited states beyond the dielectric
-response, such as GW or spectra from time-dependent DFT, are not computed.
+computed in a periodic cell with vacuum around it. Of excited states it computes those of
+[an electron moved to another level](excited-states.md) and the electrons
+[around a fast atom](electronic-stopping.md) in real time, not GW or optical spectra.
 
 **Start here:** [A first calculation](first.md) goes from installing to the bands of
 silicon; [The DFT calculator](dft.md) lists every parameter.
@@ -72,7 +73,8 @@ The pages: [bands and densities of states](bands.md),
 [projected densities of states](projections.md), [bonds](bonding.md), [unfolded bands](unfolding.md),
 [fields on the grid](fields.md), [charges and moments of the atoms](charges.md),
 [dielectric response](dielectric.md), [phonons by perturbation theory](dfpt.md),
-[magnetic anisotropy](magnetic-anisotropy.md), [zero-field splitting](zero-field-splitting.md), [hyperfine tensors](hyperfine.md); the [electronic structure](electronic-structure.md)
+[magnetic anisotropy](magnetic-anisotropy.md), [zero-field splitting](zero-field-splitting.md), [hyperfine tensors](hyperfine.md),
+[electron-phonon coupling](electron-phonon.md); the [electronic structure](electronic-structure.md)
 gives the whole interface.
 
 ## What it can do
@@ -91,6 +93,9 @@ gives the whole interface.
 | hold the moment of each atom at a value | `constrain_moments` | [Constrained moments](constraints.md) |
 | hold the moment of the cell at a value: fixed-spin-moment curves, spin states of defects | `total_magnetization` | [Fixed total moment](fixed-moment.md) |
 | noncollinear moments and spin-orbit coupling | `magmoms` of vectors, `spin_orbit` | [Noncollinear magnetism](noncollinear.md) |
+| the energy of a spin spiral of any wave vector, in the cell of its atoms | `spin_spiral` | [Spin spirals](spin-spirals.md) |
+| the exchange interactions of a ferromagnet, its spin waves and Curie temperature | `exchange` | [Exchange interactions](exchange.md) |
+| the Dzyaloshinskii–Moriya interaction of a crystal without inversion | `spiralization` | [Dzyaloshinskii–Moriya interaction](dmi.md) |
 | the energy of the direction of the magnetization | `magnetic_anisotropy` | [Magnetic anisotropy](magnetic-anisotropy.md) |
 | **Surfaces and charges** | | |
 | correct the field across the vacuum of a slab; the work functions of its surfaces | `dipole_correction`, `work_function` | [Slabs and work functions](slabs.md) |

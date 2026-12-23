@@ -41,7 +41,10 @@ is not made for, and how to run it on several threads or a GPU;
 | [`AdaptiveTimestep`](adaptive-timestep.md) | `fix dt/reset` |
 | [`Wall`](walls.md) | `fix wall/reflect`, or `fix wall/piston` for a moving one, from below along z only |
 | [`Indenter`](indentation.md) | `fix indent` |
+| [`ElectronicStopping`](electronic-stopping.md) | `fix electron/stopping` |
+| [`TwoTemperature`](two-temperature.md) | `fix ttm`, where it [can](two-temperature.md#how-it-acts) |
 | [`Switch`](switching.md) | none: MDAPY's dynamics only, `engine="mdapy"` |
+| [`SpinLangevin`](spin-lattice.md) | none: MDAPY's dynamics only, with the potential of LAMMPS in an `Overlay` |
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | none: MDAPY's dynamics with an `EAM`, a `NEP` or a `MIRAP` of MDAPY only; `md.command` defines LAMMPS's own `fix atom/swap` |
 | [`Deposit`](deposition.md) | none: MDAPY's dynamics only, `engine="mdapy"` |
 
@@ -52,7 +55,7 @@ atoms, and LAMMPS computes the forces, the energy and the virial of each step. I
 gives any pair style of LAMMPS what the LAMMPS engine does not do:
 
 - [path integrals](pimd.md) (`beads`) and a `movable` column;
-- [`Switch`](switching.md);
+- [`Switch`](switching.md) and [`Deposit`](deposition.md);
 - a [`TwoTemperature`](two-temperature.md) whose heat capacity, conductivity or
   coupling changes with the temperature, that takes the energy of an
   [`ElectronicStopping`](electronic-stopping.md), that couples atoms of several

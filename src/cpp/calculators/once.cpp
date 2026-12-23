@@ -133,4 +133,60 @@ OncePairs build_once(const double* positions, std::int64_t n, const double* matr
     return out;
 }
 
+OncePairs rows_in_order(std::int64_t n, const std::int64_t* offsets, const index_t* neighbors,
+                        const std::int8_t* shifts, const Control& control) {
+    OncePairs out;
+    const auto count = static_cast<std::size_t>(offsets[n]);
+    out.offsets.assign(offsets, offsets + n + 1);
+    out.neighbors.resize(count);
+    out.shifts.resize(3 * count);
+    parallel_for(
+        n, 0,
+        [&](std::int64_t begin, std::int64_t end) {
+            std::vector<std::pair<index_t, std::int64_t>> before;
+            for (std::int64_t i = begin; i < end; ++i) {
+                before.clear();
+                for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
+                    if (neighbors[p] < i) before.emplace_back(neighbors[p], p);
+                }
+                std::sort(before.begin(), before.end());
+                auto to = static_cast<std::size_t>(offsets[i]);
+                const auto put = [&](std::int64_t p) {
+                    out.neighbors[to] = neighbors[p];
+                    std::copy_n(shifts + 3 * p, 3, out.shifts.data() + 3 * to);
+                    ++to;
+                };
+                for (const auto& pair : before) put(pair.second);
+                for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
+                    if (!(neighbors[p] < i)) put(p);
+                }
+            }
+        },
+        control);
+    return out;
+}
+
+OncePairs later_halves(std::int64_t n, const std::int64_t* offsets, const index_t* neighbors,
+                       const std::int8_t* shifts) {
+    OncePairs out;
+    // half the pairs, and one place more for the last one written over
+    const auto room = static_cast<std::size_t>(offsets[n] / 2 + 1);
+    out.offsets.assign(static_cast<std::size_t>(n) + 1, 0);
+    out.neighbors.resize(room);
+    out.shifts.resize(3 * room);
+    std::size_t size = 0;
+    for (std::int64_t i = 0; i < n; ++i) {
+        for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
+            if (size == room) throw std::invalid_argument("the neighbor list is not symmetric");
+            out.neighbors[size] = neighbors[p];
+            std::copy_n(shifts + 3 * p, 3, out.shifts.data() + 3 * size);
+            size += neighbors[p] > i ? 1 : 0;
+        }
+        out.offsets[static_cast<std::size_t>(i) + 1] = static_cast<std::int64_t>(size);
+    }
+    out.neighbors.resize(size);
+    out.shifts.resize(3 * size);
+    return out;
+}
+
 }  // namespace mdapy::calculators

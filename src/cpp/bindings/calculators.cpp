@@ -355,7 +355,7 @@ nb::tuple eam_forces(const calculators::EamPotential& potential, Species species
 nb::tuple compute_eam(const calculators::EamPotential& potential, Species species,
                       Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
                       Shifts shifts, nb::handle progress, const CancelToken* cancel,
-                      bool heat, bool virial) {
+                      bool heat, bool virial, bool once) {
     const auto n = static_cast<std::int64_t>(species.shape(0));
     if (positions.shape(0) != species.shape(0) ||
         offsets.shape(0) != static_cast<std::size_t>(n) + 1 ||
@@ -383,7 +383,7 @@ nb::tuple compute_eam(const calculators::EamPotential& potential, Species specie
             calculators::compute_eam(potential, n, species.data(), positions.data(),
                                      matrix.data(), offsets.data(), neighbors.data(),
                                      shifts.data(), energies, forces, virials, control,
-                                     heat);
+                                     heat, once);
         },
         progress, cancel);
     return nb::make_tuple(e, f, w);
@@ -438,6 +438,24 @@ nb::tuple pair_arrays(calculators::OncePairs&& pairs, bool distances) {
     nb::object c = to_array(std::move(pairs.shifts), {count, 3});
     if (!distances) return nb::make_tuple(a, b, c);
     return nb::make_tuple(a, b, c, to_array(std::move(pairs.distances), {count}));
+}
+
+// The pairs of a full list in the order that sums alike on one thread and on
+// several, or with half those that one thread computes (calculators/once.h).
+nb::tuple pairs_in_order(Offsets offsets, Neighbors neighbors, Shifts shifts, bool half) {
+    const auto n = static_cast<std::int64_t>(offsets.shape(0)) - 1;
+    if (n < 0 || neighbors.shape(0) != shifts.shape(0) ||
+        offsets.data()[n] != static_cast<std::int64_t>(neighbors.shape(0))) {
+        throw std::invalid_argument("the neighbor list does not fit the atoms");
+    }
+    calculators::OncePairs pairs;
+    {
+        nb::gil_scoped_release release;
+        pairs = half ? calculators::later_halves(n, offsets.data(), neighbors.data(), shifts.data())
+                     : calculators::rows_in_order(n, offsets.data(), neighbors.data(),
+                                                  shifts.data());
+    }
+    return pair_arrays(std::move(pairs), false);
 }
 
 // The pairs each process of MPI computes once of its first centers atoms,
@@ -586,7 +604,8 @@ nb::tuple compute_pair_once(const calculators::PairPotential& potential, Species
 
 nb::tuple compute_pair(const calculators::PairPotential& potential, Species species,
                        Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
-                       Shifts shifts, nb::handle progress, const CancelToken* cancel, bool virial) {
+                       Shifts shifts, nb::handle progress, const CancelToken* cancel, bool virial,
+                       bool once) {
     check_input(potential.species, species, positions, offsets, neighbors, shifts);
     const auto n = static_cast<std::int64_t>(species.shape(0));
     double *energies, *forces, *virials = nullptr;
@@ -600,7 +619,7 @@ nb::tuple compute_pair(const calculators::PairPotential& potential, Species spec
         [&](const Control& control) {
             calculators::compute_pair(potential, n, species.data(), positions.data(),
                                       matrix.data(), offsets.data(), neighbors.data(),
-                                      shifts.data(), energies, forces, virials, control);
+                                      shifts.data(), energies, forces, virials, control, once);
         },
         progress, cancel);
     return nb::make_tuple(e, f, w);
@@ -1357,7 +1376,7 @@ void bind_calculators(nb::module_& m) {
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr,
-          nb::arg("virial") = true);
+          nb::arg("virial") = true, nb::arg("once") = false);
     nb::class_<calculators::D3Potential>(m, "D3Potential")
         .def_ro("species", &calculators::D3Potential::species)
         .def_ro("reach", &calculators::D3Potential::reach);
@@ -1381,7 +1400,9 @@ void bind_calculators(nb::module_& m) {
           nb::arg("shifts"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr,
           nb::arg("heat") = false,
-          nb::arg("virial") = true);
+          nb::arg("virial") = true, nb::arg("once") = false);
+    m.def("pairs_in_order", &pairs_in_order, nb::arg("offsets"), nb::arg("neighbors"),
+          nb::arg("shifts"), nb::arg("half"));
     m.def("eam_densities", &eam_densities, nb::arg("potential"), nb::arg("species"),
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("centers"));

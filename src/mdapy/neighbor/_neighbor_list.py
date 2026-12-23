@@ -18,7 +18,7 @@ from mdapy._core import calculators as _calculators
 from mdapy._core import neighbor as _native
 from mdapy.core.indices import index_dtype
 from mdapy.core.system import System
-from mdapy.core.threads import _native_token
+from mdapy.core.threads import _native_token, get_num_threads
 from mdapy.errors import InvalidParameter
 
 
@@ -111,7 +111,7 @@ class NeighborList:
         self.__lock = threading.RLock()
         # what is found from the pairs alone, in their order, shared by the
         # lists that reuse them as they are
-        self.__derived: dict[str, np.ndarray] = {}
+        self.__derived: dict[str, Any] = {}
 
     @classmethod
     def build(
@@ -423,9 +423,7 @@ class NeighborList:
             self.num_neighbors is not None
             or self.voronoi
             or len(system) != len(old)
-            or not np.array_equal(system.box.matrix, old.box.matrix)
-            or not np.array_equal(system.box.origin, old.box.origin)
-            or not np.array_equal(system.box.pbc, old.box.pbc)
+            or (system.box is not old.box and system.box != old.box)
         ):
             return True
         step = system["positions"] - old["positions"]
@@ -454,6 +452,24 @@ class NeighborList:
             reverse.flags.writeable = False
             self.__derived["reverse"] = reverse
         return reverse
+
+    def _summed(self) -> tuple[tuple[np.ndarray, ...], bool]:
+        """The offsets, atoms and shifts of the pairs of this list, symmetric,
+        for a kernel that sums over them, and whether they are the half that
+        it computes once on one thread. On several threads each atom gathers
+        all its pairs, in the order in which one thread adds them up, so that
+        the sums have the same bits. In a box so thin that a row may hold an
+        atom twice, or the atom itself, the pairs as they are."""
+        box = self.system.box
+        if (box.thickness[box.pbc] <= 2.0 * self.cutoff).any():
+            return (self.offsets, self.j, self.shifts), False
+        half = get_num_threads() == 1
+        name = "half" if half else "rows"
+        pairs = self.__derived.get(name)
+        if pairs is None:
+            pairs = _calculators.pairs_in_order(self.offsets, self.j, self.shifts, half)
+            self.__derived[name] = pairs
+        return pairs, half
 
     def _follow(self, system: System, cutoff: float) -> "NeighborList | None":
         """The pairs of NeighborList.build(system, cutoff), in another order,

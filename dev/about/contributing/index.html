@@ -14561,7 +14561,9 @@ its Python module installed from the wheel that the build leaves:</p>
   <code>progress</code> and <code>cancel</code>.</li>
 <li>Code compiles without warnings with <code>-Wall -Wextra -Wpedantic -Wshadow</code>; CI
   builds with warnings as errors and also runs the tests under
-  AddressSanitizer and UndefinedBehaviorSanitizer.</li>
+  AddressSanitizer and UndefinedBehaviorSanitizer. Long runs for the statistics of a
+  result, marked <code>long_dynamics</code>, are left out there: short tests must reach the same
+  kernels.</li>
 <li><code>tests/cpp/thread_checks.cpp</code> checks the thread pool and the parallel
   kernels without Python; CI runs it under ThreadSanitizer. New parallel
   kernels get a check there.</li>

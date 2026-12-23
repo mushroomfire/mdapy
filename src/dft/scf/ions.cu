@@ -64,6 +64,29 @@ __global__ void force_kernel(std::size_t n, const int* miller, const double* g, 
         for (int d = 0; d < 3; ++d) out[3 * a + d] = partial[d][0];
 }
 
+// one block per atom: sum_G Re[f(G) exp(-i G.tau) conj(x(G))]
+__global__ void overlap_kernel(std::size_t n, const int* miller, const double* tau, const int* kinds,
+                               const double* factors, const Complex* x, double* out) {
+    const int a = static_cast<int>(blockIdx.x);
+    const double t0 = tau[3 * a], t1 = tau[3 * a + 1], t2 = tau[3 * a + 2];
+    const std::size_t offset = static_cast<std::size_t>(kinds[a]) * n;
+    double sum = 0.0;
+    for (std::size_t i = threadIdx.x; i < n; i += blockDim.x) {
+        const double phase = -kTwoPi * (miller[3 * i] * t0 + miller[3 * i + 1] * t1 + miller[3 * i + 2] * t2);
+        double s, c;
+        sincos(phase, &s, &c);
+        sum += factors[offset + i] * (c * x[i].x + s * x[i].y);
+    }
+    __shared__ double partial[kThreads];
+    partial[threadIdx.x] = sum;
+    MDAPY_SYNC_BLOCK();
+    for (int k = kThreads / 2; k > 0; k >>= 1) {
+        if (static_cast<int>(threadIdx.x) < k) partial[threadIdx.x] += partial[threadIdx.x + k];
+        MDAPY_SYNC_BLOCK();
+    }
+    if (threadIdx.x == 0) out[a] = partial[0];
+}
+
 }  // namespace
 
 Ions::Ions(const Lattice& lattice, const Sphere& sphere, const std::vector<Atom>& atoms, int species,
@@ -154,6 +177,18 @@ std::vector<double> Ions::forces_of(const DeviceArray<double>& factors, const Co
     check_cuda(cudaGetLastError(), "the forces of densities moving with the atoms");
     f.download(out.data(), out.size());
     for (double& v : out) v *= lattice_.volume;
+    return out;
+}
+
+std::vector<double> Ions::atom_overlaps(const Complex* x) const {
+    if (!has_atom_factors()) throw std::logic_error("no form factors of the atoms");
+    std::vector<double> out(static_cast<std::size_t>(atoms_), 0.0);
+    if (atoms_ == 0) return out;
+    DeviceArray<double> f(out.size());
+    overlap_kernel<<<static_cast<unsigned>(atoms_), kThreads>>>(n_, miller_.data(), tau_.data(), kinds_.data(),
+                                                                atom_.data(), x, f.data());
+    check_cuda(cudaGetLastError(), "the overlaps of the atoms' densities");
+    f.download(out.data(), out.size());
     return out;
 }
 

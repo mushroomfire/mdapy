@@ -3387,24 +3387,52 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     result.constraint_moments = e_out.moments;
     result.constraint_fields = e_out.fields;
     if (ions.has_atom_factors()) {
-        // dV = V_Hxc[rho_out] - V_Hxc[rho_in], averaged over the spins; of
-        // noncollinear spins that of the charge
-        const std::size_t averaged = nc ? 1 : spins;
-        std::vector<double> a(parts * points), b(parts * points);
+        // dV + p.dB of dV and dB = V_Hxc[rho_out] - V_Hxc[rho_in], of the charge
+        // and of the moment (V_up,down = V +- B): each atom's density moves with
+        // it, polarized by p = <a|m> / <a|n>, the moment and the charge of
+        // rho_out seen by the density a of the free atom. So the potential of a
+        // spin without electrons, which nothing converges, has no part, and no
+        // ratio of the small densities of a vacuum enters
+        const std::size_t axes = nc ? 3 : parts - 1;
+        std::vector<double> a(parts * points), b(parts * points), n(axes > 0 ? parts * points : 0);
         hxc_out.download(a.data(), a.size());
         hxc.download(b.data(), b.size());
-        std::vector<double> dv(points);
-        for (std::size_t i = 0; i < points; ++i) {
-            double x = 0.0;
-            for (std::size_t s = 0; s < averaged; ++s) x += a[s * points + i] - b[s * points + i];
-            dv[i] = x / static_cast<double>(averaged);
+        for (std::size_t i = 0; i < a.size(); ++i) a[i] -= b[i];
+        if (axes > 0) rho_out.download(n.data(), n.size());
+        if (parts == 2)
+            for (std::size_t i = 0; i < points; ++i) {
+                const double up = a[i], down = a[points + i], n_up = n[i], n_down = n[points + i];
+                a[i] = 0.5 * (up + down);
+                a[points + i] = 0.5 * (up - down);
+                n[i] = n_up + n_down;
+                n[points + i] = n_up - n_down;
+            }
+        DeviceArray<double> field;
+        DeviceArray<Complex> field_g(ng);
+        const auto on_sphere = [&](const std::vector<double>& of, std::size_t part) {
+            field.upload(of.data() + part * points, points);
+            pot.to_sphere(field.data(), field_g.data(), 1);
+            return field_g.data();
+        };
+        const auto of_charge = ions.correction_forces(on_sphere(a, 0));
+        for (std::size_t i = 0; i < of_charge.size(); ++i) result.forces[i] += of_charge[i];
+        if (axes > 0) {
+            const std::size_t atoms = of_charge.size() / 3;
+            const auto charge = ions.atom_overlaps(on_sphere(n, 0));
+            std::vector<double> p(axes * atoms), size(atoms, 0.0);
+            for (std::size_t c = 0; c < axes; ++c) {
+                const auto moment = ions.atom_overlaps(on_sphere(n, c + 1));
+                for (std::size_t i = 0; i < atoms; ++i) {
+                    p[c * atoms + i] = charge[i] > 0.0 ? moment[i] / charge[i] : 0.0;
+                    size[i] += p[c * atoms + i] * p[c * atoms + i];
+                }
+            }
+            for (std::size_t c = 0; c < axes; ++c) {
+                const auto of_moment = ions.correction_forces(on_sphere(a, c + 1));
+                for (std::size_t i = 0; i < of_moment.size(); ++i)  // |p| <= 1, whatever the density rings
+                    result.forces[i] += p[c * atoms + i / 3] / std::max(1.0, std::sqrt(size[i / 3])) * of_moment[i];
+            }
         }
-        DeviceArray<double> dv_r;
-        dv_r.upload(dv.data(), points);
-        DeviceArray<Complex> dv_g(ng);
-        pot.to_sphere(dv_r.data(), dv_g.data(), 1);
-        const auto correction = ions.correction_forces(dv_g.data());
-        for (std::size_t i = 0; i < correction.size(); ++i) result.forces[i] += correction[i];
     }
     result.times.forces += clock.lap();
     // the strain derivative of the energy of Kohn and Sham of the last bands

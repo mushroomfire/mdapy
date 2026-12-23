@@ -85,6 +85,12 @@
   default ε∞ of 3C-SiC was 3e-4 off, the frequencies of iron up to 3e-4 THz. The response of
   magnetic cells of several atoms converges where it did not: its mixing keeps 30 steps in
   place of 8, on the host.
+- Fixed: wrong forces of `DFT` on atoms around which one spin holds no electron: hydrogen atoms
+  apart from one another, or one far from a surface or a molecule, in a cell with spin. With PBE
+  they were wrong by 1 eV/Å and more, with the local density by 0.01 eV/Å, without a warning,
+  and a tighter `tolerance` did not help; energies were right. The correction for a field that is not
+  fully converged took the potential of the empty spin, which nothing converges; each atom's
+  density now takes the polarization of the field around it. Since 2.3.0.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes

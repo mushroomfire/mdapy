@@ -1323,7 +1323,9 @@ class MolecularDynamics:
         named ``Langevin`` bath gave since its run began, null in the other
         runs; ``<name>_attempted``, ``<name>_accepted`` (int64) and
         ``<name>_energy`` (eV), the swaps of a named ``SwapAtoms`` since its
-        run began and the energy they added; with magnetic moments that move, magnetization ((3,) Bohr
+        run began and the energy they added, with its ``max_distance`` also
+        ``<name>_sweeps``, how often each pair of neighbors was tried in the
+        mean; with magnetic moments that move, magnetization ((3,) Bohr
         magnetons, the mean magnetic moment of the atoms that have one),
         mean_moment (Bohr magnetons, the mean size of those moments),
         magnetic_energy (eV, with a ``SpinHamiltonian`` alone) and
@@ -1482,9 +1484,13 @@ class MolecularDynamics:
         """
         _apart(log, potential)
         state, names = _restart.read(path, [potential, *others])
-        if names and not names[0].startswith(type(potential).__name__ + "("):
+        kind = type(potential).__name__
+        # the repr of a class without one of its own holds its name and address
+        if names and not (
+            names[0].startswith(f"{kind}(") or f".{kind} object at 0x" in names[0]
+        ):
             raise InvalidParameter(
-                f"this restart file ran with {names[0]}, not a {type(potential).__name__}"
+                f"this restart file ran with {names[0]}, not a {kind}"
             )
         md = cls(
             state["system"],

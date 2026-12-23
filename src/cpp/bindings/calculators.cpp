@@ -228,7 +228,7 @@ using Values = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::
 void make_eam_swaps(monte_carlo::SwapChain* chain, const calculators::EamPotential& potential,
                     Species species, Positions positions, Matrix matrix, Offsets offsets,
                     Neighbors neighbors, Shifts shifts, std::vector<std::pair<int, int>> pairs,
-                    std::optional<Mask> mask, std::uint64_t seed) {
+                    std::optional<Mask> mask, std::uint64_t seed, double max_distance) {
     const auto n = static_cast<std::int64_t>(species.shape(0));
     if (n == 0 || positions.shape(0) != species.shape(0) ||
         offsets.shape(0) != static_cast<std::size_t>(n) + 1 ||
@@ -246,7 +246,7 @@ void make_eam_swaps(monte_carlo::SwapChain* chain, const calculators::EamPotenti
     new (chain) monte_carlo::SwapChain(
         potential, n, species.data(), positions.data(), matrix.data(), offsets.data(),
         neighbors.data(), shifts.data(), std::move(pairs),
-        mask ? reinterpret_cast<const std::uint8_t*>(mask->data()) : nullptr, seed);
+        mask ? reinterpret_cast<const std::uint8_t*>(mask->data()) : nullptr, seed, max_distance);
 }
 
 nb::tuple run_swaps(monte_carlo::SwapChain& chain, std::int64_t batches, std::int64_t first,
@@ -254,7 +254,8 @@ nb::tuple run_swaps(monte_carlo::SwapChain& chain, std::int64_t batches, std::in
     monte_carlo::SwapCounts counts;
     run_released([&](const Control& control) { counts = chain.run(batches, first, kt, control); },
                  progress, cancel);
-    return nb::make_tuple(counts.drawn, counts.attempted, counts.accepted, counts.energy);
+    return nb::make_tuple(counts.drawn, counts.attempted, counts.accepted, counts.energy,
+                          counts.kept);
 }
 
 template <class T>
@@ -1358,7 +1359,8 @@ void bind_calculators(nb::module_& m) {
         .def("__init__", &make_eam_swaps, nb::keep_alive<1, 2>(), nb::arg("potential"),
              nb::arg("species"), nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"),
              nb::arg("neighbors"), nb::arg("shifts"), nb::arg("pairs"), nb::arg("mask").none(),
-             nb::arg("seed"))
+             nb::arg("seed"), nb::arg("max_distance") = 0.0)
+        .def_prop_ro("near", &monte_carlo::SwapChain::near)
         .def("run", &run_swaps, nb::arg("batches"), nb::arg("first"), nb::arg("kt"),
              nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr)
         .def("energy",

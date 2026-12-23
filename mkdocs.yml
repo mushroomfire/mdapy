@@ -580,6 +580,7 @@ nav:
       - Measuring a model:
           - Errors of a model: mlip/errors.md
           - Uncertainty and novelty: mlip/uncertainty.md
+      - Active learning: mlip/active-learning.md
   - Examples:
       - examples/index.md
       - Building structures:

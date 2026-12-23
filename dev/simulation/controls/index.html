@@ -13624,7 +13624,7 @@ an <a href="../indentation/"><code>Indenter</code></a> pushes the atoms that rea
 that heats and cools the atoms, a <a href="../spin-lattice/"><code>SpinLangevin</code></a> is the bath of
 magnetic moments, and a <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a>
 lets atoms of different elements trade places by Monte Carlo. All of them act in
-MDAPY, on the processor and, but for <code>SwapAtoms</code>, on the <a href="../gpu/">GPU</a>; all but the
+MDAPY, on the processor and on the <a href="../gpu/">GPU</a>; all but the
 <code>Switch</code>, <code>SpinLangevin</code> and <code>SwapAtoms</code> act in LAMMPS too. They live in their own module, beside <code>MolecularDynamics</code>:
 <code>from mdapy.simulation.controls import Hold, Move</code>.</p>
 <p>Copper sheared between two walls at 300 K: the bottom wall held, the top

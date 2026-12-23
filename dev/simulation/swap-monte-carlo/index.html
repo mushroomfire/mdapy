@@ -4654,6 +4654,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#on-the-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the GPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13582,6 +13593,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#on-the-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the GPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13646,7 +13668,7 @@
 
 
 <h1 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, with an <a href="../potentials/eam/">EAM</a> potential</p>
+<p class="runs-on"><strong>Runs on</strong> the processor and the <a href="../gpu/">GPU</a>, with an <a href="../potentials/eam/">EAM</a> potential</p>
 <p><code>mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, record_every=None, seed=0, log=None, progress=None,
 cancel=None)</code> brings the arrangement of the elements of an alloy to equilibrium at a
@@ -13820,11 +13842,23 @@ name=None)</code>:</p>
   their own, by an error that falls with the square of the time step: use a thermostat,
   or a small time step. A temperature of the swaps other than that of the thermostat gives no
   equilibrium.</li>
-<li>They run in MDAPY's dynamics on the processor, in one process; not in LAMMPS, whose
-  own <code>fix atom/swap</code> a <code>md.command</code> defines, nor with <code>beads</code>, magnetic moments,
+<li>They run in MDAPY's dynamics, in one process; not in LAMMPS, whose own <code>fix atom/swap</code>
+  a <code>md.command</code> defines, nor with <code>beads</code>, magnetic moments,
   <code>"nphug"</code>, <code>"msst"</code>, a <code>Switch</code>, an <code>ElectronicStopping</code> or a <code>TwoTemperature</code>. Atoms
   that are held, moved or not free along some direction must be outside <code>mask</code>.</li>
 </ul>
+<h2 id="on-the-gpu">On the GPU<a class="headerlink" href="#on-the-gpu" title="Permanent link">&para;</a></h2>
+<p>A potential on the GPU, such as <code>EAM.zhou(["Cu", "Au"], device="cuda")</code>, makes the swaps
+there, of <code>swap_monte_carlo</code> and of <code>SwapAtoms</code> alike. They are always computed in double
+precision, also with a potential in mixed precision, whose dynamics stay in mixed: with
+one <code>seed</code> the swaps are those of the processor, but for the rounding of the energy
+changes, and a run on the GPU repeats itself to the last bit in a box more than twice the
+cutoff of the potential wide.</p>
+<p>It pays from some ten thousand atoms. An NVIDIA V100 attempts 0.12 million swaps a second
+in 6912 atoms, as many as a Xeon Gold 6248 with up to 20 threads; in 55 296 atoms 0.8
+million, four times as many, and in 442 368 atoms 3.7 million, six times. In molecular
+dynamics each round of swaps costs, besides the swaps, about as much as four to seven
+steps there: make many swaps at a time rather than a few very often.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p>Of <code>swap_monte_carlo</code>:</p>
 <table>
@@ -13850,7 +13884,7 @@ name=None)</code>:</p>
 <td><code>EAM</code></td>
 <td></td>
 <td></td>
-<td>the potential, on the processor</td>
+<td>the potential; with <code>device="cuda"</code> the swaps are made <a href="#on-the-gpu">on the GPU</a></td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
@@ -13966,8 +14000,8 @@ there. Forces, energies and virials per atom of the system given are dropped.</p
 <p>Averages over <code>records</code> belong to equilibrium only once the energy no longer drifts:
 leave out the rows before.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for an option out of range, a potential that is not an EAM one, is an
-average-atom one or runs on the GPU, fewer than two elements among the atoms that may
+<p><code>InvalidParameter</code> for an option out of range, a potential that is not an EAM one or is an
+average-atom one, fewer than two elements among the atoms that may
 move, or a pair of which an element has no atom among them; <code>MissingProperty</code> if the
 system has no elements; <code>CalculationFailed</code> if the energy is not finite; <code>Cancelled</code> if
 cancelled. <code>SwapAtoms</code> raises <code>InvalidParameter</code> for an option out of range, and <code>run</code>

@@ -17891,7 +17891,8 @@ place fixed.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The potential, on the processor.</p>
+                <p>The potential, on the processor or on the GPU, which computes the
+swaps in double precision.</p>
               </div>
             </td>
             <td>
@@ -18096,8 +18097,8 @@ stream. Default None, writing none.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For invalid options, a potential other than EAM or on the GPU, fewer
-than two elements, or a pair without atoms.</p>
+                <p>For invalid options, a potential other than EAM, fewer than two
+elements, or a pair without atoms.</p>
               </div>
             </td>
           </tr>
@@ -18123,7 +18124,7 @@ than two elements, or a pair without atoms.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code>Cancelled</code>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -22546,8 +22547,8 @@ different elements trade places, each swap accepted or rejected by the
 change of the potential energy at a temperature, at constant composition.
 The two atoms take their velocities along, so that the kinetic energy and
 the momentum stay, and the forces are computed again. The dynamics
-relaxes the atoms between the swaps. For an EAM potential on the
-processor, in MDAPY's dynamics.</p>
+relaxes the atoms between the swaps. For an EAM potential, in
+MDAPY's dynamics.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>

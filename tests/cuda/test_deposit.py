@@ -56,8 +56,18 @@ def test_the_runs_of_the_processor(tmp_path, of, stop):
     )
 
 
-def test_mirap():
+def test_mirap(tmp_path):
     fixed.same(fixed.with_mirap("cpu"), fixed.with_mirap("cuda"), 1e-8)
+    back = [fixed.coming_back(tmp_path, device) for device in ("cpu", "cuda")]
+    fixed.same(*back, 1e-8)
+
+
+def test_a_run_after_the_arrivals():
+    fixed.same(
+        fixed.runs_after(fixed.ZHOU),
+        fixed.runs_after(EAM.zhou(["Al", "Cu", "Zr"], **DOUBLE)),
+        1e-8,
+    )
 
 
 def film(element, structure, a, cells, room):

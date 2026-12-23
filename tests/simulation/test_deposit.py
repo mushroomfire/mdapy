@@ -210,7 +210,8 @@ def test_the_steps_on_the_gpu(tmp_path, monkeypatch, of, stop):
     from calculators.gpu_stand_in import stand_in
 
     monkeypatch.setattr(_gpu, "cuda", stand_in)
-    as_on_the_processor(tmp_path, of, stop, EAM.zhou(["Al", "Cu", "Zr"], device="cuda"))
+    gpu = EAM.zhou(["Al", "Cu", "Zr"], device="cuda")
+    as_on_the_processor(tmp_path, of, stop, gpu)
 
 
 def test_the_masks_of_a_run_for_the_atoms_now():
@@ -894,11 +895,60 @@ def with_mirap(device):
         return md.system
 
 
-def test_mirap(monkeypatch):
+def coming_back(tmp_path, device):
+    """The only atom of an element leaves, and another arrives after a restart,
+    which knew of one element: with the species of the model then."""
+    from mdapy.calculators import MIRAP
+
+    from calculators.test_mirap import FILES
+
+    options = {} if device == "cpu" else {"device": device, "precision": "double"}
+    potential = MIRAP(FILES / "plain.txt", **options)
+    c, _, a = potential.elements
+    system = shooting(slab(4, element=a), 23.0)
+    system = system.with_columns(element=[c] + [a] * (len(system) - 1))
+    path = tmp_path / f"{device}.restart"
+    with dynamics(system, potential, timestep=0.001) as md:
+        md.run(60, controls=[Deposit(a, every=50, energy=20.0, seed=1)])
+        assert md.departed["element"].to_list() == [c]
+        md.save(path)
+    with MolecularDynamics.load(path, potential) as md:
+        md.run(40, controls=[Deposit(c, every=20, energy=20.0, seed=1)])
+        return md.system
+
+
+def runs_after(potential):
+    """A run without controls after one with arrivals, of a system whose
+    movable column holds the bottom: those that arrived move on."""
+    system = slab()
+    held, _ = layers_of(system)
+    system = system.with_columns(movable=np.repeat(~held[:, None], 3, axis=1))
+    with dynamics(system, potential) as md:
+        md.run(20, controls=[Deposit("Cu", every=10, energy=20.0, seed=1)])
+        between = md.system
+        md.run(20)
+        after = md.system
+    moved = np.abs(after["positions"] - between["positions"]).max(axis=1) > 0
+    assert (moved == np.append(~held, [True, True])).all()
+    return after
+
+
+def test_mirap(tmp_path, monkeypatch):
     from mdapy.calculators import _gpu
 
     from calculators.gpu_stand_in import stand_in
 
-    one = with_mirap("cpu")
+    one, back = with_mirap("cpu"), coming_back(tmp_path, "cpu")
     monkeypatch.setattr(_gpu, "cuda", stand_in)
     same(one, with_mirap("cuda"))
+    same(back, coming_back(tmp_path, "cuda"))
+
+
+def test_a_run_after_the_arrivals(monkeypatch):
+    from mdapy.calculators import _gpu
+
+    from calculators.gpu_stand_in import stand_in
+
+    one = runs_after(ZHOU)
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    same(one, runs_after(EAM.zhou(["Al", "Cu", "Zr"], device="cuda")))

@@ -25,5 +25,9 @@ which answer different questions:
   matter behind a shock of a given velocity heats, yields or transforms as time goes
   on.
 
+With [DFT](../dft/warm-dense-matter.md), and wherever the equation of state is wanted with the
+Hugoniot, runs at constant volume and temperature give it instead:
+[`shock_hugoniot`](../properties/shock-hugoniot.md).
+
 A [still wall](walls.md) is a momentum mirror: a crystal that moves against it is
 shocked as by a piston of its velocity.

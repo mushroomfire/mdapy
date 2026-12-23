@@ -100,7 +100,7 @@ their parameters:
 |---|---|---|---|---|
 | `pressure` | float64 | | GPa | the pressure, one value |
 | `barostat` | str | `"iso"` | | the pressure alike along every axis, with the box changing alike (`"iso"`), along each axis (`"aniso"`) or in any way (`"tri"`); or along one axis alone, a uniaxial compression (`"x"`, `"y"` or `"z"`), in a box with its first vector along x and its second in the xy plane |
-| `hugoniot` | (float64, float64, float64) | `None` | eV, Å³, GPa | the reference state: its total energy, volume and pressure, along the axis of a barostat along one axis; `None`, the state at the start of the run |
+| `hugoniot` | (float64, float64, float64) | `None` | eV, Å³, GPa | the reference state: its internal energy, volume and pressure, along the axis of a barostat along one axis; `None`, the state at the start of the run |
 | `thermostat_damping` | float64 | 100 time steps | ps | the damping time of the thermostat |
 | `barostat_damping` | float64 | 1000 time steps | ps | the damping time of the barostat |
 
@@ -119,6 +119,11 @@ their parameters:
   temperature is the temperature now plus the distance from the Hugoniot, so the
   energy follows the Hugoniot as the box is compressed. P is the pressure along the
   axis of a barostat along one axis, else the mean of the diagonal.
+- E is the internal energy with the kinetic energy of the atoms: `total_energy`, less the
+  `entropy_term` of a calculator whose energy is a free energy of hot electrons, a
+  [DFT with an `electron_temperature`](../dft/warm-dense-matter.md#with-the-hugoniostat), while
+  the forces and the pressure stay those of the free energy. The electrons keep the temperature
+  given: the state is on the Hugoniot only where the mean temperature of the atoms is theirs.
 - The masses of the thermostats and of the barostat are those of the temperature at
   the start of the run, and stay so; the reference state is that of the start unless
   `hugoniot` gives it. A run that goes on from another needs the same `hugoniot`.

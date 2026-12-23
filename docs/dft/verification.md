@@ -1578,6 +1578,118 @@ temperature are those of every smearing, checked with the rest of the calculator
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
 
+## The Hugoniot of a shock
+
+[Shocks and warm dense matter](warm-dense-matter.md) rest on the internal energy of hot
+electrons, on dynamics that use it, and on
+[`shock_hugoniot`](../properties/shock-hugoniot.md). The tests check, each time:
+
+| What | Against | Agreement |
+|---|---|---|
+| the conserved quantity of [`"nphug"`](../simulation/hugoniostat.md) with electrons whose free energy is a closed form of the volume and of T, 6.2 eV of heat exchanged | a constant | drifts by 0.011, 0.0025 and 0.0008 eV at steps of 4, 2 and 1 fs, by a factor of 4.5 and 3.0 for half the step |
+| the mean temperature of the same run | the one where the internal energy is on the Hugoniot | 5 K; with the free energy in its place it would be 604 K away |
+| the states of `shock_hugoniot` on series drawn from a closed equation of state | the root of that equation | within the errors given: over many draws the deviations over the errors have a standard deviation of 1.04 in the temperature and 1.03 in the pressure |
+
+The entropy term itself is a derivative of the free energy, −TS = T dF/dT at fixed volume.
+Eight atoms of carbon off their sites, 1000 eV, central differences in T:
+
+| T (K) | `entropy_term` (eV) | T dF/dT (eV) | bands |
+|---|---|---|---|
+| 10 000 | −0.38810 | −0.38817 | 28 |
+| 20 000 | −4.01258 | −4.01321 | 33 |
+| 50 000 | −55.81123 | −55.81128 | 57 |
+
+Copper with an EAM potential, the [example of the page](../properties/shock-hugoniot.md), from 19
+to 87 GPa: `shock_hugoniot` on two runs of 20 ps at each volume, against the mean of three
+runs of 120 ps with `"nphug"` at the pressures it found. The temperatures differ by 1.1, 1.7,
+1.0 and 0.3 K, with errors of 0.8, 1.0, 1.5 and 2.6 K of both together, and the volumes by at most 1e-4.
+
+**Overlapping cores.** Two pseudopotentials of carbon with four electrons, PBE, against one with all six and
+a core radius of 0.7 bohr, made for this with [ONCVPSP](https://github.com/oncvpsp/oncvpsp) and
+converged at 10 000 eV (0.01 GPa from 12 000 eV): the norm-conserving one of PseudoDojo (NC, radius 1.31 bohr,
+2500 eV) and `C.pbe-n-kjpaw_psl.1.0.0` (PAW, 1.58 bohr, 1600 eV). Cold diamond, 6 × 6 × 6 k-points,
+the energy from that at 3.515 g/cm³:
+
+| Density (g/cm³) | P, six electrons (GPa) | NC | PAW | E, six electrons (eV per atom) | NC | PAW |
+|---|---|---|---|---|---|---|
+| 3.515 | 2.91 | −1.03 | −0.81 | 0 | 0 | 0 |
+| 4.174 | 106.70 | −1.67 | −0.73 | 0.270 | −0.007 | −0.004 |
+| 5.000 | 295.06 | −2.52 | +0.05 | 1.205 | −0.017 | −0.006 |
+| 6.458 | 785.54 | −4.87 | +3.32 | 4.032 | −0.037 | +0.001 |
+| 7.500 | 1257.96 | −6.99 | +8.39 | 6.715 | −0.054 | +0.015 |
+| 8.500 | 1803.81 | −7.18 | +18.99 | 9.668 | −0.067 | +0.041 |
+| 10.333 | 3040.25 | −8.42 | +51.51 | 15.789 | −0.088 | +0.125 |
+
+Eight atoms off their sites by 0.08 and 0.14 Å in each direction, electrons at 10 000 K, 3 × 3 × 3
+k-points; the errors of the forces are root mean squares over that of the forces:
+
+| Density (g/cm³) | Closest pair (Å) | Overlap, NC | Forces | Pressure | Overlap, PAW | Forces | Pressure |
+|---|---|---|---|---|---|---|---|
+| 4.174 | 1.317 | 0.05 | 0.2 % | −1.2 % | 0.21 | 0.2 % | −0.5 % |
+| 4.174 | 1.149 | 0.17 | 0.3 % | −0.7 % | 0.31 | 0.5 % | −0.1 % |
+| 6.458 | 1.095 | 0.21 | 0.5 % | −0.5 % | 0.35 | 1.1 % | +0.6 % |
+| 8.500 | 0.944 | 0.32 | 0.8 % | −0.2 % | 0.44 | 2.8 % | +1.6 % |
+| 8.500 | 0.941 | 0.32 | 0.5 % | −0.3 % | 0.44 | 2.5 % | +1.4 % |
+| 6.458 | 0.864 | 0.38 | 0.8 % | −0.6 % | 0.48 | 2.7 % | +1.3 % |
+
+**Shocked diamond.** 64 atoms of carbon, PBE, the norm-conserving pseudopotential of PseudoDojo, 1000 eV, Γ,
+Langevin dynamics of 3000 steps of 0.5 fs (0.25 fs above 20 000 K), the first 500 left out, the electrons at the
+temperature of the thermostat. On 26 frames of each run the energy and the pressure were computed again with
+2 × 2 × 2 k-points and with 1600 eV, and the mean differences added. E₀ is the energy at 3.515 g/cm³ with the
+vibrations at 300 K, 0.186 eV per atom, P₀ zero. Three temperatures at each density, their parabola within 40 K of the line:
+
+| Density (g/cm³) | T (K) | P (GPa) | U<sub>s</sub> (km/s) | u<sub>p</sub> (km/s) |
+|---|---|---|---|---|
+| 5.5, diamond | 4570 ± 60 | 471.5 ± 0.2 | 19.28 | 6.96 |
+| 7.5, liquid | 16 750 ± 80 | 1365.9 ± 2.2 | 27.04 ± 0.02 | 14.37 |
+| 8.0, liquid | 31 830 ± 90 | 1827.9 ± 7.7 | 30.46 ± 0.06 | 17.07 |
+| 8.5, liquid | 50 830 ± 80 | 2418.5 ± 4.6 | 34.25 ± 0.03 | 20.09 |
+
+These errors are of the length of the runs. At 5.5 g/cm³ two of the three runs are only 16 and 18 correlation times
+long, and theirs may be larger. What else moves the states:
+
+| | 5.5 | 7.5 | 8.0 | 8.5 g/cm³ |
+|---|---|---|---|---|
+| the frames of Γ weighted as 2 × 2 × 2 would | +25 K, +0.2 GPa | −150 K, −6 GPa | +10 K, −4 GPa | 0 K, −1 GPa |
+| the errors of the pseudopotential on cold diamond, above | −40 K, +3 GPa | +130 K, +9 GPa | +200 K, +12 GPa | +240 K, +14 GPa |
+| E₀ without vibrations | −850 K, −6 GPa | −1370 K, −19 GPa | −1490 K, −25 GPa | −1350 K, −27 GPa |
+
+Not checked are larger cells and longer runs. In the runs at 50 000 and 56 000 K the closest atoms overlap by up to 0.44 and 0.50,
+beyond the 0.38 to which the pseudopotential was measured.
+
+*Against measurements.* [Gregor et al. (2017)](../reference/references.md#gregor2017), diamond along ⟨110⟩, the table of the paper:
+
+| u<sub>p</sub> (km/s) | U<sub>s</sub> (km/s) | P (GPa) | Density (g/cm³) |
+|---|---|---|---|
+| 15.98 ± 0.16 | 28.47 ± 0.10 | 1600 ± 16 | 8.02 ± 0.11 |
+| 16.85 ± 0.16 | 29.56 ± 0.10 | 1751 ± 17 | 8.17 ± 0.12 |
+| 20.00 ± 0.16 | 33.84 ± 0.06 | 2379 ± 19 | 8.59 ± 0.10 |
+| 20.16 ± 0.15 | 34.07 ± 0.06 | 2415 ± 18 | 8.61 ± 0.10 |
+
+On the line between the neighboring measurements, U<sub>s</sub> of MDAPY is 2.0 % higher at u<sub>p</sub> = 17.07 km/s, about
+2.5 of the measured errors, and 0.8 % higher at 20.09 km/s, about one. The calculated Hugoniot is the stiffer one.
+
+*Against FPEOS*, the tables of [Militzer et al. (2021)](../reference/references.md#militzer2021), made with DFT molecular dynamics
+at these temperatures; energies per atom from diamond at rest without vibrations:
+
+| Density (g/cm³), T (K) | P, FPEOS (GPa) | P, MDAPY | E, FPEOS (eV) | E, MDAPY |
+|---|---|---|---|---|
+| 6.46, 10 000 | 819.7 | 848.9 ± 1.6 | 8.36 | 8.74 |
+| 8.50, 10 000 | 1715.3 | 1768.0 ± 1.7 | 13.31 | 13.85 |
+| 8.50, 50 000 | 2398.3 | 2402.1 ± 4.8 | 25.36 | 25.02 |
+
+The pressures at 10 000 K are 3 to 4 % higher here. The tables do not say whether carbon was computed with LDA or
+PBE. On the same frames LDA is 9 to 10 GPa lower than PBE, a third of the difference at 6.46 g/cm³ and a fifth
+at 8.50. The rest is not explained, nor is the energy between 10 000 and 50 000 K, 12.0 eV there and 11.2 eV here. A line
+between their points at 10 000 and 50 000 K crosses the Hugoniot of 8.50 g/cm³ at 46 200 K and 2334 GPa, with their own E₀.
+
+*Where it melts.* At 6.46 g/cm³ there is no state of one phase. The energy less that of the Hugoniot is −1.04 eV per atom at 7000 K and
+−0.14 ± 0.05 eV at 10 000 K in the solid, which melted by itself at 11 000 K, and +1.22 and +1.70 eV in the liquid
+at 8000 and 10 000 K. The equilibrium state is a mixture of the two if diamond melts there below about 10 000 K.
+MDAPY's runs do not give the melting temperature. [Eggert et al. (2010)](../reference/references.md#eggert2010) measured the melting on
+the Hugoniot from 650 ± 60 GPa and 9000 ± 800 K to 1090 ± 50 GPa and 8400 ± 800 K; the runs at this density are at 830 to 870 GPa, between the two.
+The atoms of every run called liquid moved apart without end, and those of every solid but the one that melted stayed at their sites.
+
 ## Electronic stopping
 
 The electrons in real time of [`electronic_stopping`](electronic-stopping.md) are

@@ -84,7 +84,7 @@ their parameters:
 | `barostat` | str | | | the axis of the shock, `"x"`, `"y"` or `"z"`, in a box periodic in every direction with its first vector along x and its second in the xy plane |
 | `shock_velocity` | float64 | | Å/ps | the velocity of the shock, not negative |
 | `msst` | dict | `None` | | its settings, any of: `"q"`, the mass of the box in amu²/Å⁴ (default 10); `"mu"`, an artificial viscosity in amu/(Å ps) that damps the motion of the box (default 0); `"tscale"`, the share of the kinetic energy of the atoms given to the compression at the start, which sets it off (default 0.01) |
-| `hugoniot` | (float64, float64, float64) | `None` | eV, Å³, GPa | the reference state: its total energy, volume and pressure along the axis; `None`, the state at the start of the run |
+| `hugoniot` | (float64, float64, float64) | `None` | eV, Å³, GPa | the reference state: its internal energy, volume and pressure along the axis; `None`, the state at the start of the run |
 
 `thermo` records, besides the usual columns:
 

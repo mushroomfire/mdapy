@@ -130,6 +130,11 @@ electron localization in atomic and molecular systems, *J. Chem. Phys.* **92**, 
 [doi:10.1063/1.458517](https://doi.org/10.1063/1.458517)
 { #becke1990 }
 
+**Benedict et al. (2014).** L. X. Benedict et al., Multiphase equation of state for
+carbon addressing high pressures and temperatures, *Phys. Rev. B* **89**, 224109 (2014).
+[doi:10.1103/PhysRevB.89.224109](https://doi.org/10.1103/PhysRevB.89.224109)
+{ #benedict2014 }
+
 **Bengtsson (1999).** L. Bengtsson, Dipole correction for surface supercell
 calculations, *Phys. Rev. B* **59**, 12301 (1999).
 [doi:10.1103/PhysRevB.59.12301](https://doi.org/10.1103/PhysRevB.59.12301)
@@ -448,6 +453,12 @@ Three-dimensional alpha shapes, *ACM Trans. Graph.* **13**, 43 (1994).
 [doi:10.1145/174462.156635](https://doi.org/10.1145/174462.156635)
 { #edelsbrunner1994 }
 
+**Eggert et al. (2010).** J. H. Eggert, D. G. Hicks, P. M. Celliers, D. K. Bradley,
+R. S. McWilliams, R. Jeanloz, J. E. Miller, T. R. Boehly and G. W. Collins, Melting
+temperature of diamond at ultrahigh pressure, *Nat. Phys.* **6**, 40–43 (2010).
+[doi:10.1038/nphys1438](https://doi.org/10.1038/nphys1438)
+{ #eggert2010 }
+
 **Ehlert et al. (2021).** S. Ehlert, U. Huniar, J. Ning, J. W. Furness, J. Sun,
 A. D. Kaplan, J. P. Perdew and J. G. Brandenburg, r²SCAN-D4: Dispersion corrected
 meta-generalized gradient approximation for general chemical applications, *J. Chem.
@@ -566,6 +577,11 @@ Self-consistent field calculations of excited states using the maximum overlap m
 (MOM), *J. Phys. Chem. A* **112**, 13164 (2008).
 [doi:10.1021/jp801738f](https://doi.org/10.1021/jp801738f)
 { #gilbert2008 }
+
+**Gregor et al. (2017).** M. C. Gregor et al., Hugoniot and release measurements in
+diamond shocked up to 26 Mbar, *Phys. Rev. B* **95**, 144114 (2017).
+[doi:10.1103/PhysRevB.95.144114](https://doi.org/10.1103/PhysRevB.95.144114)
+{ #gregor2017 }
 
 **Gilka (2008).** N. Gilka, *Electron spin-spin coupling from multireference CI wave
 functions*, dissertation, Heinrich-Heine-Universität Düsseldorf (2008).
@@ -1091,6 +1107,12 @@ analysis of disordered particulate matter, *J. Chem. Phys.* **138**, 044501
 (2013).
 [doi:10.1063/1.4774084](https://doi.org/10.1063/1.4774084)
 { #mickel2013 }
+
+**Militzer et al. (2021).** B. Militzer, F. González-Cataldo, S. Zhang, K. P. Driver
+and F. Soubiran, First-principles equation of state database for warm dense matter
+computation, *Phys. Rev. E* **103**, 013203 (2021).
+[doi:10.1103/PhysRevE.103.013203](https://doi.org/10.1103/PhysRevE.103.013203)
+{ #militzer2021 }
 
 **Mishin et al. (2001).** Y. Mishin, M. J. Mehl, D. A. Papaconstantopoulos, A. F. Voter and
 J. D. Kress, Structural stability and lattice defects in copper: *Ab initio*, tight-binding,
@@ -1744,6 +1766,11 @@ corrections to the full actinides series, *Phys. Chem. Chem. Phys.* **26**, 2137
 (2024).
 [doi:10.1039/D4CP01514B](https://doi.org/10.1039/D4CP01514B)
 { #wittmann2024 }
+
+**Wolff (2004).** U. Wolff, Monte Carlo errors with less errors, *Comput. Phys.
+Commun.* **156**, 143 (2004).
+[doi:10.1016/S0010-4655(03)00467-3](https://doi.org/10.1016/S0010-4655(03)00467-3)
+{ #wolff2004 }
 
 **Wu and Shao (2023).** Y.-C. Wu and J.-L. Shao, mdapy: A flexible and
 efficient analysis software for molecular dynamics simulations, *Comput.

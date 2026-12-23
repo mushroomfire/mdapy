@@ -126,6 +126,8 @@ _HYBRID_HINT = (
 # potential within 0.5 meV, for free electrons up to 10 eV), the fields with
 # more bands at most, and k_B T in eV above which it warns and is refused
 _TOP_OCCUPATION = 1e-5
+# the overlap of two cores, 1 - d / (r_i + r_j), above which it warns
+_CORE_OVERLAP = 0.35
 _HOT_TRIES = 6
 _HOT_WARN = 5.0
 _HOT_MOST = 10.0
@@ -193,6 +195,32 @@ def _hot_bands(electrons: float, volume: float, kt: float) -> int:
     depth = (0.5 * electrons / states) ** (2.0 / 3.0)
     reach = kt * math.log(1.0 / _TOP_OCCUPATION)
     return math.ceil(states * (depth + reach) ** 1.5) + 2
+
+
+def _core_overlap(
+    system: System, kinds: Sequence[int], radii: Sequence[float]
+) -> tuple[float, tuple[int, int, float] | None]:
+    """How deep the cores of two atoms overlap at most, 1 - d / (r_i + r_j) of
+    their distance d and the radii in Å of their kinds, 0 where none do; and
+    the two atoms with their distance in Å, or None."""
+    from mdapy.neighbor import NeighborList
+
+    reach = 2.0 * max(radii)
+    if not reach > 0.0:
+        return 0.0, None
+    pairs = NeighborList.build(system, reach)
+    if not len(pairs):
+        return 0.0, None
+    each = np.asarray(radii, dtype=float)[np.asarray(kinds)]
+    both = each[pairs.i] + each[pairs.j]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        depth = np.where(both > 0.0, 1.0 - pairs.distances / both, 0.0)
+    k = int(np.argmax(depth))
+    if not depth[k] > 0.0:
+        return 0.0, None
+    return float(depth[k]), (
+        int(pairs.i[k]), int(pairs.j[k]), float(pairs.distances[k])
+    )  # fmt: skip
 
 
 def _more_hot_bands(
@@ -580,6 +608,9 @@ class DFT(Calculator):
         (those solved at each k-point and spin),
         ``top_occupation`` (the largest occupation of the highest band, a
         fraction of a full band: above about 1e-3 the bands are too few),
+        ``core_overlap`` (how deep the cores of the two closest atoms overlap,
+        1 less their distance over the sum of the radii where the projectors of
+        their pseudopotentials end; 0 where none do),
         ``magnetization`` and ``absolute_magnetization`` (Bohr magnetons, with
         spin), ``magnetic_moments`` ((N,) float64 Bohr magnetons, with spin:
         the magnetization density, spin up minus spin down of the density on
@@ -638,7 +669,8 @@ class DFT(Calculator):
     ``last["constraint_fields"]``, as ``mforces``; with ``hirshfeld``
     ``hirshfeld_charge`` and ``hirshfeld_moment``, with ``bader``
     ``bader_charge``, ``bader_volume`` and ``bader_moment``. ``info``:
-    ``energy``, ``virial``, ``charge``, ``fermi``, where computed ``fermi_levels``,
+    ``energy``, ``virial``, with ``electron_temperature`` ``entropy_term``
+    (eV, ``last["entropy"]``), ``charge``, ``fermi``, where computed ``fermi_levels``,
     ``magnetization``, ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
     ``exchange_energy`` and ``dipole``, in the units of ``last``, and ``dft``,
     the parameters with the steps of the field, its last residual and what
@@ -941,6 +973,7 @@ class DFT(Calculator):
         self.__calculations = [0]  # shared with the copies of _heated
         # the bands an electron temperature took, by the atoms and electrons
         self.__hot_bands: dict[tuple[int, float], int] = {}
+        self.__overlap_told = False  # whether it has warned of cores that overlap
         self.__state = None
         self.__state_charge = self.charge  # that of the fields the state holds
         # what a pass at the density of the last computation needs (_fixed_density)
@@ -1902,6 +1935,21 @@ class DFT(Calculator):
             if lost:
                 summary += "; the moments it started with are gone"
             writer.end(summary)
+        overlap, closest = _core_overlap(
+            system, kinds, [pp.core_radius * BOHR for pp in pseudos]
+        )
+        if overlap > _CORE_OVERLAP and not self.__overlap_told:
+            self.__overlap_told = True  # once, not at each step of a dynamics
+            i, j, d = closest
+            a, b = elements[i], elements[j]
+            warnings.warn(
+                f"atoms {i} ({a}) and {j} ({b}) are {d:.3f} Å apart, and the cores of "
+                f"their pseudopotentials reach {d / (1.0 - overlap):.3f} Å: they overlap "
+                f"by {100 * overlap:.0f} %, where forces and pressures may be wrong; "
+                "pseudopotentials with smaller core radii hold closer atoms. This "
+                "calculator tells it once, last['core_overlap'] each time",
+                stacklevel=2,
+            )
         self.last = {
             "calculation": number,
             "iterations": int(r["iterations"]),
@@ -1914,6 +1962,7 @@ class DFT(Calculator):
             "entropy": float(r["entropy"]) * HARTREE,
             "bands": int(r["bands"]),
             "top_occupation": float(r["top_occupation"]),
+            "core_overlap": overlap,
             "net_force": r["net_force"] * HARTREE / BOHR,
             "kpoints": mesh,
             "grid": tuple(r["grid"]),
@@ -2191,6 +2240,10 @@ class DFT(Calculator):
             volume=system.box.volume,
             info=info,
             per_atom=per_atom,
+            # of electrons at a temperature; that of a smearing is numerical
+            entropy_term=(
+                None if self.electron_temperature is None else self.last["entropy"]
+            ),
         )
 
     def __basis_derivative(self, r, cell, fractional, kinds, pseudos, options) -> float:

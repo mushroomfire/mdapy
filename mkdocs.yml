@@ -446,6 +446,7 @@ nav:
           - Electronic structure: dft/electronic-structure.md
           - Bands and densities of states: dft/bands.md
           - Hot electrons: dft/hot-electrons.md
+          - Shocks and warm dense matter: dft/warm-dense-matter.md
           - Electronic stopping from TDDFT: dft/electronic-stopping.md
           - Projected densities of states: dft/projections.md
           - Bonds, COHP and COOP: dft/bonding.md
@@ -488,6 +489,7 @@ nav:
           - Quasi-harmonic approximation: properties/quasi-harmonic.md
           - Free energy: properties/free-energy.md
           - Melting point: properties/melting-point.md
+          - Hugoniot of a shock: properties/shock-hugoniot.md
           - Phase diagrams of two elements: properties/phase-diagram.md
           - Pressure-temperature diagrams: properties/pressure-temperature.md
   - Analysis:

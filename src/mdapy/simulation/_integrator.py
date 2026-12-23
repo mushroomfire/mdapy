@@ -417,6 +417,8 @@ class _HostAtoms:
         # calculator gives: asked with the forces then, and kept
         self.moments = False
         self.mforces: np.ndarray | None = None
+        # the entropy term the energy of the last computation holds, or None
+        self.entropy_term: float | None = None
 
     # the rows of this process's atoms in arrays of all the atoms: all of them
     _rows: Any = slice(None)
@@ -656,6 +658,7 @@ class _HostAtoms:
         energy, forces, work, result = self._evaluate(
             "potential", self._calculator, table, box, wanted
         )
+        self.entropy_term = getattr(result, "entropy_term", None)
         if self.moments:
             self.mforces = np.asarray(result.mforces, dtype=float)
         if self.__field is not None:
@@ -851,11 +854,19 @@ class _HostAtoms:
         target, weight = self._target, self.weight
         if target is None:  # the ideal gas
             other, pulls, push = 0.0, np.zeros_like(forces), np.zeros((3, 3))
+            term = None
         else:
             wanted = ("energy", "forces") + (
                 ("virial",) if "virial" in target.implemented else ()
             )
-            other, pulls, push, _ = self._evaluate("target", target, table, box, wanted)
+            other, pulls, push, result = self._evaluate(
+                "target", target, table, box, wanted
+            )
+            term = getattr(result, "entropy_term", None)
+        if term is not None or self.entropy_term is not None:
+            self.entropy_term = (1.0 - weight) * (self.entropy_term or 0.0) + (
+                weight * (term or 0.0)
+            )
         return other, (1.0 - weight) * forces + weight * pulls, push
 
     def kick(self, c: float) -> None:
@@ -1083,7 +1094,7 @@ class _Native:
         self.__info = {
             k: v
             for k, v in system.info.items()
-            if k not in ("energy", "virial", "stress")
+            if k not in ("energy", "virial", "stress", "entropy_term")
         }
         box = system.box
         lammps_box = box.to_lammps()
@@ -1249,6 +1260,7 @@ class _Native:
         self.__computed = False
         self.__pstat = False
         self.__energy = math.nan
+        self.__entropy: float | None = None  # the entropy term in it, or None
         self.__virial = np.full((3, 3), np.nan)
         self.__run: dict[str, Any] = {}
 
@@ -1425,6 +1437,12 @@ class _Native:
     def __volume(self) -> float:
         return float(self.__h[0, 0] * self.__h[1, 1] * self.__h[2, 2])
 
+    def __internal_energy(self) -> float:
+        """The kinetic energy of the atoms and the internal energy: that of the
+        calculator without the entropy term of its electrons, if it has one."""
+        energy = self.__energy + 0.5 * self.__twice_kinetic()
+        return energy if self.__entropy is None else energy - self.__entropy
+
     def __pressure_tensor(self) -> np.ndarray:
         """The pressure tensor in eV/Å³, in the frame of LAMMPS."""
         return (self.__mvv() + self.__virial) / self.__volume()
@@ -1451,7 +1469,10 @@ class _Native:
             "volume": volume,
             "stress": [float(stress[a, b]) for a, b in
                        ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))],
-        } | {
+        } | (
+            {} if self.__entropy is None
+            else {"internal_energy": self.__energy + kinetic - self.__entropy}
+        ) | {
             f"{name}_force": self.__from_frame(total[None, :])[0].tolist()
             for name, total in zip(self.__moves, getattr(self.__atoms, "sums", ()))
             if name is not None
@@ -2235,6 +2256,7 @@ class _Native:
             self.__spins.fields = self.__atoms.mforces
         if full:
             self.__energy = energy
+            self.__entropy = getattr(self.__atoms, "entropy_term", None)
             if self.__together:
                 self.__spin_row = self.__spin_measures()
             elif self.__spins is not None:
@@ -2436,7 +2458,7 @@ class _Native:
         self.__hug_axis = int(np.flatnonzero(flags)[0]) if flags.sum() == 1 else None
         if reference is None:
             p = self.__p_current
-            e0 = self.__energy + 0.5 * self.__twice_kinetic()
+            e0 = self.__internal_energy()
             v0 = self.__volume()
             k = self.__hug_axis
             p0 = float(p[k]) if k is not None else float(p[:3].sum() / 3.0)
@@ -2455,7 +2477,7 @@ class _Native:
         k = self.__hug_axis
         p = float(tensor[k, k]) if k is not None else float(np.trace(tensor)) / 3.0
         v = self.__volume()
-        e = self.__energy + 0.5 * self.__twice_kinetic()
+        e = self.__internal_energy()
         distance = (0.5 * (p + p0) * (v0 - v) + e0 - e) / (self.__dof * _KB)
         strain = 1.0 - v / v0
         shock = (
@@ -2485,7 +2507,7 @@ class _Native:
         settings = run["msst"]
         reference = run["hugoniot"]
         if reference is None:
-            e0 = self.__energy + 0.5 * self.__twice_kinetic()
+            e0 = self.__internal_energy()
             v0 = self.__volume()
             p0 = float(self.__pressure_tensor()[axis, axis])
         else:
@@ -2509,7 +2531,7 @@ class _Native:
         if msst is None:
             return {}
         k = msst.axis
-        energy = self.__energy + 0.5 * self.__twice_kinetic()
+        energy = self.__internal_energy()
         p = float(self.__pressure_tensor()[k, k])
         return msst.records(energy, p, self.__volume(), self.__dof)
 

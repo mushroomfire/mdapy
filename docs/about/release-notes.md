@@ -179,6 +179,19 @@
   the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
   pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
   pseudopotential of the moving atom carries the phase of its motion.
+- [`shock_hugoniot`](../properties/shock-hugoniot.md) in
+  `mdapy.properties.thermodynamics` finds the Hugoniot of a shock, as `ShockHugoniot`,
+  from finished runs at constant volume and temperature: density, temperature, pressure and
+  the velocities of the shock and of the matter behind it, with the errors of the runs from
+  their autocorrelation times. [Shocks and warm dense matter](../dft/warm-dense-matter.md)
+  shows it with DFT.
+- Fixed: the Hugoniostat (`"nphug"`) and the distance from the Hugoniot of `"msst"` took the
+  free energy of a `DFT` with an `electron_temperature` for its internal energy. The result of
+  such a `DFT` now holds −TS as `CalculatorResult.entropy_term`, which goes into the `info`
+  of a label, sums in an `Overlay`, and gives `thermo` the column `internal_energy`. Results
+  without it are as before.
+- `DFT` tells how deep the cores of its pseudopotentials overlap in compressed matter,
+  `last["core_overlap"]`, and warns once where they do too much.
 - New: the [Dzyaloshinskii–Moriya interaction](../dft/dmi.md) of ferromagnets without
   inversion symmetry. `spiralization` in `mdapy.properties.magnetism` takes the spin-orbit
   coupling in first order on flat spin spirals of small wave vector and gives the tensor per

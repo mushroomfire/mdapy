@@ -403,6 +403,12 @@ dynamics of solids, *Phys. Rev.* **188**, 1407 (1969).
 [doi:10.1103/PhysRev.188.1407](https://doi.org/10.1103/PhysRev.188.1407)
 { #dickey1969 }
 
+**Ding et al. (2015).** J. Ding, E. Ma, M. Asta and R. O. Ritchie,
+Second-nearest-neighbor correlations from connection of atomic packing motifs in
+metallic glasses and liquids, *Sci. Rep.* **5**, 17429 (2015).
+[doi:10.1038/srep17429](https://doi.org/10.1038/srep17429)
+{ #ding2015 }
+
 **Dronskowski and Blöchl (1993).** R. Dronskowski and P. E. Blöchl, Crystal orbital
 Hamilton populations (COHP): energy-resolved visualization of chemical bonding in
 solids based on density-functional calculations, *J. Phys. Chem.* **97**, 8617 (1993).
@@ -780,6 +786,11 @@ Chem. Phys.* **15**, 16426 (2013).
 [doi:10.1039/c3cp52568f](https://doi.org/10.1039/c3cp52568f)
 { #jost2013 }
 
+**Kawasaki (1966).** K. Kawasaki, Diffusion constants near the critical point for
+time-dependent Ising models. I, *Phys. Rev.* **145**, 224–230 (1966).
+[doi:10.1103/PhysRev.145.224](https://doi.org/10.1103/PhysRev.145.224)
+{ #kawasaki1966 }
+
 **Keen (2001).** D. A. Keen, A comparison of various commonly used correlation
 functions for describing total scattering, *J. Appl. Cryst.* **34**, 172 (2001).
 [doi:10.1107/S0021889800019993](https://doi.org/10.1107/S0021889800019993)
@@ -896,6 +907,12 @@ construction of stochastic numerical methods for molecular sampling,
 density functional theory calculations of solids, *Science* **351**, aad3000
 (2016). [doi:10.1126/science.aad3000](https://doi.org/10.1126/science.aad3000)
 { #lejaeghere2016 }
+
+**Leocmach and Tanaka (2012).** M. Leocmach and H. Tanaka, Roles of
+icosahedral and crystal-like order in the hard spheres glass transition, *Nat.
+Commun.* **3**, 974 (2012).
+[doi:10.1038/ncomms1974](https://doi.org/10.1038/ncomms1974)
+{ #leocmach2012 }
 
 **Lin (2016).** L. Lin, Adaptively compressed exchange operator, *J. Chem. Theory
 Comput.* **12**, 2242 (2016).
@@ -1045,6 +1062,12 @@ High-precision sampling for Brillouin-zone integration in metals, *Phys. Rev.
 B* **40**, 3616 (1989).
 [doi:10.1103/PhysRevB.40.3616](https://doi.org/10.1103/PhysRevB.40.3616)
 { #methfessel1989 }
+
+**Metropolis et al. (1953).** N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H.
+Teller and E. Teller, Equation of state calculations by fast computing machines,
+*J. Chem. Phys.* **21**, 1087–1092 (1953).
+[doi:10.1063/1.1699114](https://doi.org/10.1063/1.1699114)
+{ #metropolis1953 }
 
 **Mickel et al. (2013).** W. Mickel, S. C. Kapfer, G. E. Schröder-Turk and
 K. Mecke, Shortcomings of the bond orientational order parameters for the
@@ -1273,6 +1296,19 @@ Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, *Phys. R
 time-dependent systems, *Phys. Rev. Lett.* **52**, 997 (1984).
 [doi:10.1103/PhysRevLett.52.997](https://doi.org/10.1103/PhysRevLett.52.997)
 { #runge1984 }
+
+**Sadigh et al. (2012).** B. Sadigh, P. Erhart, A. Stukowski, A. Caro, E. Martinez and
+L. Zepeda-Ruiz, Scalable parallel Monte Carlo algorithm for atomistic simulations of
+precipitation in alloys, *Phys. Rev. B* **85**, 184203 (2012).
+[doi:10.1103/PhysRevB.85.184203](https://doi.org/10.1103/PhysRevB.85.184203)
+{ #sadigh2012 }
+
+**Soklaski et al. (2013).** R. Soklaski, Z. Nussinov, Z. Markow, K. F.
+Kelton and L. Yang, Connectivity of icosahedral network and a dramatically
+growing static length scale in Cu-Zr binary metallic glasses, *Phys. Rev. B*
+**87**, 184203 (2013).
+[doi:10.1103/PhysRevB.87.184203](https://doi.org/10.1103/PhysRevB.87.184203)
+{ #soklaski2013 }
 
 **Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
 Projection of plane-wave calculations into atomic orbitals,

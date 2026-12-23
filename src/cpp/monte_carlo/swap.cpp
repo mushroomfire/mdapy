@@ -1,0 +1,324 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+
+#include "monte_carlo/swap.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <stdexcept>
+#include <utility>
+
+#include "core/philox.h"
+#include "monte_carlo/draw.h"
+#include "neighbor/frame.h"
+
+namespace mdapy::monte_carlo {
+
+namespace {
+
+constexpr std::int64_t kGrain = 8;  // swaps of a chunk
+
+}  // namespace
+
+Rows rows_within(double cutoff, std::int64_t n, const double* positions, const double* matrix,
+                 const std::int64_t* offsets, const index_t* neighbors, const std::int8_t* shifts) {
+    const double cutoff2 = cutoff * cutoff;
+    const auto within = [&](std::int64_t i, std::int64_t p, double& r2) {
+        double v[3];
+        r2 = neighbor::pair_vector(positions + 3 * i,
+                                   positions + 3 * static_cast<std::int64_t>(neighbors[p]),
+                                   shifts + 3 * p, matrix, v);
+        return r2 < cutoff2;
+    };
+    Rows rows;
+    rows.offsets.assign(static_cast<std::size_t>(n) + 1, 0);
+    parallel_for(n, 0, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) {
+            std::int64_t count = 0;
+            double r2;
+            for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
+                count += within(i, p, r2);
+            }
+            rows.offsets[static_cast<std::size_t>(i) + 1] = count;
+        }
+    });
+    prefix_sum(rows.offsets.data(), n + 1);
+    const auto pairs = static_cast<std::size_t>(rows.offsets.back());
+    rows.neighbors.resize(pairs);
+    rows.distances.resize(pairs);
+    parallel_for(n, 0, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) {
+            auto k = static_cast<std::size_t>(rows.offsets[static_cast<std::size_t>(i)]);
+            double r2;
+            for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
+                if (within(i, p, r2)) {
+                    rows.neighbors[k] = neighbors[p];
+                    rows.distances[k++] = std::sqrt(r2);
+                }
+            }
+        }
+    });
+    return rows;
+}
+
+std::int64_t batch_size(std::int64_t movable, std::int64_t pairs, std::int64_t n) {
+    // About half of the swaps drawn are kept, and of the most that a batch can
+    // keep some four fifths.
+    const double around = static_cast<double>(pairs) / static_cast<double>(n) + 1.0;
+    return std::max<std::int64_t>(
+        1, static_cast<std::int64_t>(static_cast<double>(movable) / (16.0 * around)));
+}
+
+EamSwaps::EamSwaps(const calculators::EamPotential& potential, const Rows& rows)
+    : potential_(potential),
+      rows_(rows),
+      rho_(rows.offsets.size() - 1, 0.0),
+      added_(rows.offsets.size() - 1, 0.0) {}
+
+double EamSwaps::embedding(int species, double rho) const {
+    double value, slope;
+    potential_.embedding[static_cast<std::size_t>(species)].evaluate(rho, value, slope);
+    return rho > potential_.rho_max ? value + slope * (rho - potential_.rho_max) : value;
+}
+
+double EamSwaps::refresh(const std::int32_t* species, const Control& control) {
+    const auto n = static_cast<std::int64_t>(rho_.size());
+    const auto sum = [&](std::int64_t begin, std::int64_t end) {
+        double energy = 0.0;
+        for (std::int64_t i = begin; i < end; ++i) {
+            const int si = species[i];
+            double rho = 0.0, pair = 0.0;
+            for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
+                const int sj = species[rows_.neighbors[p]];
+                const double r = rows_.distances[p];
+                rho += potential_.density_of(sj, si).value(r);
+                pair += potential_.pair_of(si, sj).value(r) / r;
+            }
+            rho_[i] = rho;
+            energy += embedding(si, rho) + 0.5 * pair;
+        }
+        return energy;
+    };
+    return parallel_reduce(n, 0, 0.0, sum, [](double a, double b) { return a + b; }, control);
+}
+
+double EamSwaps::change(const std::int32_t* species, std::int64_t a, std::int64_t b,
+                        Trial& trial) {
+    trial.values.clear();
+    const int sa = species[a], sb = species[b];
+    double energy = 0.0;
+    const std::int64_t sites[2] = {a, b};
+    // The two atoms: their whole new densities, and their pairs. A pair of a
+    // with b, or of either with an image of itself, is in both rows or twice in
+    // one: half of it each time.
+    for (int side = 0; side < 2; ++side) {
+        const std::int64_t i = sites[side];
+        const int from = side == 0 ? sa : sb, to = side == 0 ? sb : sa;
+        double rho = 0.0;
+        for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
+            const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
+            const double r = rows_.distances[p];
+            const int before = species[j];
+            const int after = j == a ? sb : j == b ? sa : before;
+            const bool inside = j == a || j == b;
+            rho += potential_.density_of(after, to).value(r);
+            energy += (inside ? 0.5 : 1.0) *
+                      (potential_.pair_of(to, after).value(r) -
+                       potential_.pair_of(from, before).value(r)) / r;
+            if (!inside) {
+                added_[j] += potential_.density_of(to, before).value(r) -
+                             potential_.density_of(from, before).value(r);
+            }
+        }
+        energy += embedding(to, rho) - embedding(from, rho_[i]);
+        trial.values.emplace_back(i, rho);
+    }
+    // the atoms around them, each once: its change is taken at its first pair
+    for (const std::int64_t i : sites) {
+        for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
+            const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
+            if (added_[j] != 0.0) {
+                const double rho = rho_[j] + added_[j];
+                added_[j] = 0.0;
+                energy += embedding(species[j], rho) - embedding(species[j], rho_[j]);
+                trial.values.emplace_back(j, rho);
+            }
+        }
+    }
+    return energy;
+}
+
+void EamSwaps::accept(const Trial& trial) {
+    for (const auto& [atom, rho] : trial.values) {
+        rho_[atom] = rho;
+    }
+}
+
+SwapChain::SwapChain(const calculators::EamPotential& potential, std::int64_t n,
+                     const std::int32_t* species, const double* positions, const double* matrix,
+                     const std::int64_t* offsets, const index_t* neighbors,
+                     const std::int8_t* shifts, std::vector<std::pair<int, int>> pairs,
+                     const std::uint8_t* mask, std::uint64_t seed)
+    : seed_(seed),
+      rows_(rows_within(potential.cutoff, n, positions, matrix, offsets, neighbors, shifts)),
+      energy_(std::make_unique<EamSwaps>(potential, rows_)),
+      species_(species, species + n),
+      origin_(static_cast<std::size_t>(n)),
+      pairs_(std::move(pairs)),
+      lists_(static_cast<std::size_t>(potential.elements)),
+      place_(static_cast<std::size_t>(n), 0),
+      claims_(new std::atomic<std::uint64_t>[static_cast<std::size_t>(n)]),
+      round_(kLastRound) {
+    std::int64_t movable = 0;
+    for (std::int64_t i = 0; i < n; ++i) {
+        origin_[i] = i;
+        claims_[i].store(kUnclaimed, std::memory_order_relaxed);
+        if (mask == nullptr || mask[i] != 0) {
+            auto& list = lists_[species[i]];
+            place_[i] = static_cast<std::int64_t>(list.size());
+            list.push_back(i);
+            ++movable;
+        }
+    }
+    if (pairs_.empty()) {
+        throw std::invalid_argument("swaps need a pair of species");
+    }
+    for (const auto& [one, other] : pairs_) {
+        if (one < 0 || other < 0 || one >= potential.elements || other >= potential.elements ||
+            one == other || lists_[one].empty() || lists_[other].empty()) {
+            throw std::invalid_argument("a pair of species has no atoms to swap");
+        }
+    }
+    set_size(batch_size(movable, rows_.offsets.back(), n));
+}
+
+void SwapChain::set_size(std::int64_t size) {
+    if (size < 1 || size > 0x7fffffff) {
+        throw std::invalid_argument("a batch needs from 1 to 2^31 - 1 swaps");
+    }
+    size_ = size;
+    swaps_.resize(static_cast<std::size_t>(size));
+}
+
+template <class Body>
+void SwapChain::each_claimed(const Swap& swap, Body&& body) const {
+    for (const std::int64_t i : {swap.a, swap.b}) {
+        body(i);
+        for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
+            body(static_cast<std::int64_t>(rows_.neighbors[p]));
+        }
+    }
+}
+
+// Swap index of a batch: its atoms and its random number, and its claims.
+void SwapChain::draw(std::int64_t index, std::int64_t batch) {
+    const random::Block words = words_of(seed_, static_cast<std::uint64_t>(index),
+                                         static_cast<std::uint64_t>(batch));
+    const auto& [one, other] = pairs_[below(words.v[0], pairs_.size())];
+    Swap& swap = swaps_[index];
+    swap.a = lists_[one][below(words.v[1], lists_[one].size())];
+    swap.b = lists_[other][below(words.v[2], lists_[other].size())];
+    swap.uniform = random::open_uniform(words.v[3]);
+    if (size_ == 1) {
+        return;
+    }
+    const std::uint64_t claim = claim_of(round_, index);
+    each_claimed(swap, [&](std::int64_t j) {
+        std::uint64_t held = claims_[j].load(std::memory_order_relaxed);
+        while (claim < held && !claims_[j].compare_exchange_weak(held, claim,
+                                                                 std::memory_order_relaxed)) {
+        }
+    });
+}
+
+// Whether the swap is kept, and if so its energy change, the decision and,
+// when accepted, the swap. All of what it writes is of atoms it claimed or in
+// the places of its two atoms in the lists.
+void SwapChain::decide(std::int64_t index, double beta) {
+    Swap& swap = swaps_[index];
+    swap.kept = true;
+    swap.accepted = false;
+    if (size_ > 1) {
+        const std::uint64_t claim = claim_of(round_, index);
+        each_claimed(swap, [&](std::int64_t j) {
+            swap.kept = swap.kept && claims_[j].load(std::memory_order_relaxed) == claim;
+        });
+        if (!swap.kept) {
+            return;
+        }
+    }
+    thread_local Trial trial;
+    swap.change = energy_->change(species_.data(), swap.a, swap.b, trial);
+    // also false for a change that is not a number
+    if (!(swap.change <= 0.0 || swap.uniform < std::exp(-beta * swap.change))) {
+        return;
+    }
+    swap.accepted = true;
+    energy_->accept(trial);
+    std::swap(lists_[species_[swap.a]][place_[swap.a]], lists_[species_[swap.b]][place_[swap.b]]);
+    std::swap(place_[swap.a], place_[swap.b]);
+    std::swap(species_[swap.a], species_[swap.b]);
+    std::swap(origin_[swap.a], origin_[swap.b]);
+}
+
+double SwapChain::energy(const Control& control) {
+    const double energy = energy_->refresh(species_.data(), control);
+    fresh_ = true;
+    return energy;
+}
+
+SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt,
+                          const Control& control) {
+    using Clock = std::chrono::steady_clock;
+    if (!(kt > 0.0) || batches < 0) {
+        throw std::invalid_argument("swaps need a positive temperature");
+    }
+    if (!fresh_) {
+        energy();
+    }
+    fresh_ = false;  // from here on by the changes of the swaps
+    const double beta = 1.0 / kt;
+    SwapCounts counts;
+    auto shown = Clock::now();
+    for (std::int64_t batch = 0; batch < batches; ++batch) {
+        parallel_for(size_, kGrain, [&](std::int64_t begin, std::int64_t end) {
+            for (std::int64_t i = begin; i < end; ++i) draw(i, first + batch);
+        });
+        parallel_for(size_, kGrain, [&](std::int64_t begin, std::int64_t end) {
+            for (std::int64_t i = begin; i < end; ++i) decide(i, beta);
+        });
+        if (--round_ == 0) {  // after 2^32 batches the claims start again
+            for (std::size_t i = 0; i < species_.size(); ++i) {
+                claims_[i].store(kUnclaimed, std::memory_order_relaxed);
+            }
+            round_ = kLastRound;
+        }
+        counts.drawn += size_;
+        for (const Swap& swap : swaps_) {
+            counts.attempted += swap.kept;
+            if (swap.accepted) {
+                ++counts.accepted;
+                counts.energy += swap.change;
+            }
+        }
+        if (control.cancel != nullptr && control.cancel->cancelled()) {
+            throw Cancelled();
+        }
+        const auto now = Clock::now();
+        if (control.monitor && now - shown > std::chrono::milliseconds(50)) {
+            shown = now;
+            if (!control.monitor(batch + 1, batches)) {
+                throw Cancelled();
+            }
+        }
+    }
+    if (control.monitor && !control.monitor(batches, batches)) {
+        throw Cancelled();
+    }
+    return counts;
+}
+
+}  // namespace mdapy::monte_carlo

@@ -123,6 +123,8 @@ the top of the page finds any name.
 | event catalog | the events out of a state found by `find_events`: the barrier, reverse barrier, rate and number of searches that found each, with its saddle point and product; `EventCatalog` |
 | confidence (of searches for events) | of `find_events`: the expected share of the relevant events found, each weighted by how often a search finds it, from the number of events found and of searches that found them; not the probability that all were found |
 | window (of events) | of `find_events`: the barriers within `window` kT of the lowest, those of the relevant events |
+| Monte Carlo of swaps | atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; `swap_monte_carlo`, and `SwapAtoms` during molecular dynamics |
+| drawn, attempted, accepted (swaps) | of the Monte Carlo of swaps: picked at random; of these, not overlapping an earlier one of the same batch, so that the energy change was computed; and of these, made |
 | climbing image | the image of highest energy of a band, which feels no springs and the force along the band reversed, and so climbs to the saddle point; `climb` |
 | solid-state band | a nudged elastic band whose images change their boxes as well as their atoms, the strain of each box a variable of the band beside the positions, at a pressure: the path of least enthalpy of a phase transition; `cell` of `neb` |
 | path of Bain | the transformation of bcc into fcc by stretching a cube of two atoms along one axis, to c/a = √2, its other two axes shrinking |
@@ -285,6 +287,8 @@ the top of the page finds any name.
 | drift | The motion of the center of mass of all the atoms, or of some, over a trajectory; `remove_drift` moves each frame to keep the center of mass where it is in a reference frame. |
 | space group | the operations that map a crystal onto itself, from `SpaceGroup`: `number` (1 to 230), `symbol` (Hermann–Mauguin), `rotations` and `translations` (Cartesian, Å) |
 | spanning cluster | A cluster that joins a periodic image of itself through its bonds, so that it has no unbroken position. |
+| shell, center | Of a Voronoi analysis: a center is an atom chosen by its Voronoi index, such as that of an icosahedron, and its shell the atoms across the faces of its cell that count; `VoronoiConnections`. |
+| interpenetrating | Two centers, each in the shell of the other. Centers that are not neighbors are connected by a vertex, an edge or a face, by 1, 2 or 3 atoms that both shells hold. |
 | ring | A closed path of bonds through distinct atoms; a shortest-path ring has no two atoms closer through the network than along it. |
 | covalent bond | A pair of atoms closer than the sum of their covalent radii and 0.45 Å, as pictures draw them. |
 | bond length distribution | The counts of the lengths of the bonds of a topology, each measured to the nearest periodic image, in total and for each pair of elements. |
@@ -417,7 +421,7 @@ column of fixed-size arrays of length 3 and use the plural name.
 | `coordination` | int64 | | number of neighbors; `coordination_<element>` counts those of one element |
 | `q4`, `q6`, … | float64 | | Steinhardt order parameters, with the options in the name: `q4_average`, `q4_voronoi`, `q4_average_voronoi`, `q4_voronoi_weighted` |
 | `solid`, `solid_bonds` | bool, int32 | | whether an atom is solid-like, and its number of solid-like bonds (Steinhardt `solid=True`) |
-| `cluster` | int64 | | cluster of bonded atoms, numbered by decreasing size |
+| `cluster` | int64 | | cluster of bonded atoms (`ClusterAnalysis`) or network of connected centers, −1 for the other atoms (`VoronoiConnections`), numbered by decreasing size |
 | `surface` | bool | | whether an atom lies on the surface of the solid (`SurfaceMesh`, `surface=True`) |
 | `dxa_structure`, `dxa_crystal_cluster` | int8, int64 | | structure of an atom and its crystal cluster, −1 for none, in the dislocation analysis (`DislocationAnalysis`) |
 | `dxa_core_atoms` | int64 | | the dislocation line whose core holds an atom, an index into the lines, −1 for none, with `core_atoms=True` (`DislocationAnalysis`) |
@@ -549,7 +553,7 @@ Boolean options are named positively, for example `include_self=True`.
   `from_*` functions.
 - **Running a simulation** lives in `mdapy.simulation`: `MolecularDynamics`,
   `minimize`, `neb`, `dimer`, `find_events`, `kinetic_monte_carlo`,
-  `thermal_velocities`, `set_pka`, and the controls of a run in
+  `swap_monte_carlo`, `thermal_velocities`, `set_pka`, and the controls of a run in
   `mdapy.simulation.controls`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`

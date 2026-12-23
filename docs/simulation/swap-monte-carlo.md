@@ -1,0 +1,234 @@
+# Monte Carlo of swaps
+
+<p class="runs-on" markdown>**Runs on** the processor and the [GPU](gpu.md), with an [EAM](potentials/eam.md) potential</p>
+
+`mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
+pairs=None, mask=None, record_every=None, seed=0, log=None, progress=None,
+cancel=None)` brings the arrangement of the elements of an alloy to equilibrium at a
+temperature: atoms of different elements trade places, and each trade is accepted or
+rejected by the change of the energy, the rule of
+[Metropolis et al. (1953)](../reference/references.md#metropolis1953). The composition
+is constant and every place stays where it is. Diffusion does the same work in a
+crystal, over times far beyond molecular dynamics; here only the arrangements in
+equilibrium have a meaning, not the way to them, which is no path in time.
+
+A random alloy of three copper atoms to one of gold, at 700 K:
+
+```python
+import numpy as np
+from mdapy.analysis import WarrenCowley
+from mdapy.build import build_crystal, random_alloy
+from mdapy.calculators import EAM
+from mdapy.simulation import swap_monte_carlo
+from mdapy.visualization import plot
+
+potential = EAM.zhou(["Cu", "Au"])
+ordered = build_crystal("l1_2", 3.75, elements=["Cu", "Au"], repeat=(8, 8, 8))
+random = random_alloy(ordered, {"Cu": 0.75, "Au": 0.25}, seed=1)
+
+result = swap_monte_carlo(random, potential, temperature=700.0, swaps=200_000, seed=1)
+result.system  # the atoms at the end
+result.acceptance  # 0.18
+result.records["energy"]  # falls from -7567.6 eV to about -7607 eV, then fluctuates
+```
+
+The Warren–Cowley parameter of the second shell is 1 in the ordered crystal, where all
+second neighbors of gold are gold, and 0 in a random alloy. Heating the ordered crystal
+and cooling the random alloy step by step shows where the order is lost:
+
+```python
+order = WarrenCowley(num_neighbors=(12, 6))
+
+
+def sweep(system, temperatures):
+    # each temperature starts from the arrangement of the one before
+    second = []
+    for k, temperature in enumerate(temperatures):
+        system = swap_monte_carlo(
+            system, potential, temperature=temperature, swaps=200_000, seed=k
+        ).system
+        second.append(order.compute(system)["Cu", "Au", 1])
+    return second
+
+
+warm = np.arange(250.0, 801.0, 50.0)
+heated = sweep(ordered, warm)
+cooled = sweep(random, warm[::-1])
+
+with plot.style():
+    fig, ax = plot.figure("single", 70)
+    ax.plot(warm, heated, "o-", label="heated")
+    ax.plot(warm[::-1], cooled, "s-", label="cooled")
+    ax.set_xlabel("Temperature (K)")
+    ax.set_ylabel("Warren–Cowley parameter, second shell")
+    ax.legend()
+    plot.save(fig, "images/swap-monte-carlo", formats=("png",))
+```
+
+![The order of Cu3Au heated and cooled](images/swap-monte-carlo.png)
+
+*The order of 2048 atoms of Cu<sub>3</sub>Au on a rigid lattice, heated and cooled with
+200 000 swaps at each temperature.*
+
+Above 500 K both ways agree: that is equilibrium. Below, they do not: on cooling,
+ordered domains form on different sublattices and few swaps are still accepted, so
+the run is too short. Starting from both sides is the simplest check that a run is long
+enough. The temperature of the transition is that of this potential on a lattice that
+neither expands nor vibrates, not a prediction for the alloy.
+
+!!! warning "Swaps drawn and swaps attempted"
+    `swaps` is the number of swaps **drawn**. In a large system many are drawn at once,
+    and those that overlap an earlier one of their batch are dropped without computing
+    their energy: about half are left, 0.62 of them in 6912 atoms and 0.53 in 131 072
+    atoms of this alloy; in small systems, as here, all of them. `attempted` gives the
+    number of swaps whose energy was computed, the one to compare with the attempts of
+    other programs.
+
+## Swaps in molecular dynamics
+
+`SwapAtoms`, a [control](controls.md) of a run of [molecular dynamics](running.md), makes
+the same swaps every so many steps. Between them the atoms move, relax around their new
+neighbors, vibrate, and the box expands: the elements and the positions reach
+equilibrium together ([Sadigh et al. 2012](../reference/references.md#sadigh2012)
+combine the two so). The same alloy at 600 K and no pressure, from the random and from
+the ordered arrangement:
+
+```python
+from mdapy.simulation import MolecularDynamics
+from mdapy.simulation.controls import SwapAtoms
+
+ordered = build_crystal("l1_2", 3.85, elements=["Cu", "Au"], repeat=(6, 6, 6))
+random = random_alloy(ordered, {"Cu": 0.75, "Au": 0.25}, seed=1)
+swaps = SwapAtoms(every=10, swaps=200, seed=1, name="swaps")
+
+for start in (random, ordered):
+    with MolecularDynamics(start, potential, timestep=0.002) as md:
+        md.velocities(600, seed=1)
+        md.run(2000, ensemble="npt", temperature=600, pressure=0.0, controls=[swaps])
+        order.compute(md.system)["Cu", "Au"]
+        # -0.130 and 0.029 from the random, -0.128 and 0.027 from the ordered alloy
+        md.thermo["swaps_accepted"]  # those accepted so far, at each record
+```
+
+Without the swaps, 4 ps of dynamics leave the two as they were.
+
+`SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, seed=None,
+name=None)`:
+
+| Name | Type | Default | Unit | Meaning |
+|---|---|---|---|---|
+| `every` | int32 | | | steps between the swaps, which are made at the end of a step |
+| `swaps` | int64 | | | number of swaps drawn each time, rounded up to whole batches |
+| `temperature` | float64 or (float64, float64) | `None` | K | temperature of the swaps, or its values at the start and the end of the run; by default that of the thermostat of `"nvt"` or `"npt"`, along its ramp too; `"nve"` and `"nph"` need one |
+| `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, as below |
+| `mask` | (N,) bool | `None` | | the places whose atoms may trade; by default all |
+| `seed` | int32 | `None` | | seed of the draws, positive; unpredictable when `None`; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
+| `name` | str | `None` | | with a name, `thermo` records `<name>_attempted` and `<name>_accepted` (int64), the swaps attempted and accepted since the run began, and `<name>_energy` (float64, eV), the potential energy they added |
+
+- The two atoms take their masses and velocities along, so that the kinetic energy and
+  the momentum do not change, and the forces are computed again: one more computation
+  in a step with swaps.
+- A row of the system is a place, not an atom: its `element`, `type` and `mass` change
+  between frames. An analysis over time that follows atoms by their rows, such as the
+  diffusion or the velocity correlation of each element, needs frames of a run without
+  swaps.
+- With `"nve"` or `"nph"` the swaps exchange heat with the atoms: they are a thermostat,
+  and the energy is no longer constant. The temperature they hold lies a little below
+  their own, by an error that falls with the square of the time step: use a thermostat,
+  or a small time step. A temperature of the swaps other than that of the thermostat gives no
+  equilibrium.
+- They run in MDAPY's dynamics, in one process; not in LAMMPS, whose own `fix atom/swap`
+  a `md.command` defines, nor with `beads`, magnetic moments,
+  `"nphug"`, `"msst"`, a `Switch`, an `ElectronicStopping` or a `TwoTemperature`. Atoms
+  that are held, moved or not free along some direction must be outside `mask`.
+
+## On the GPU
+
+A potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")`, makes the swaps
+there, of `swap_monte_carlo` and of `SwapAtoms` alike. They are always computed in double
+precision, also with a potential in mixed precision, whose dynamics stay in mixed: with
+one `seed` the swaps are those of the processor, but for the rounding of the energy
+changes, and a run on the GPU repeats itself to the last bit in a box more than twice the
+cutoff of the potential wide.
+
+It pays from some ten thousand atoms. An NVIDIA V100 attempts 0.12 million swaps a second
+in 6912 atoms, as many as a Xeon Gold 6248 with up to 20 threads; in 55 296 atoms 0.8
+million, four times as many, and in 442 368 atoms 3.7 million, six times. In molecular
+dynamics each round of swaps costs, besides the swaps, about as much as four to seven
+steps there: make many swaps at a time rather than a few very often.
+
+## Parameters
+
+Of `swap_monte_carlo`:
+
+| Name | Type | Default | Unit | Meaning |
+|---|---|---|---|---|
+| `system` | `System` | | | the atoms, with an `element` column |
+| `calculator` | `EAM` | | | the potential; with `device="cuda"` the swaps are made [on the GPU](#on-the-gpu) |
+| `temperature` | float64 | | K | the temperature, positive |
+| `swaps` | int64 | | | number of swaps drawn, rounded up to whole batches |
+| `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, such as `[("Cu", "Au")]`, each drawn as often as any other whatever its number of atoms; by default every two elements of the atoms that may move |
+| `mask` | (N,) bool | `None` | | the atoms that may move; by default all |
+| `record_every` | int64 | `None` | | records the energy every this many swaps drawn, rounded up to whole batches; by default as many as there are atoms that may move |
+| `seed` | int64 | 0 | | seed of the draws: the same seed, the same swaps, for any number of threads |
+| `log` | str, path or stream | `None` | | writes each record to this file, which it overwrites, or to this stream |
+| `progress` | callable | `None` | | called as `progress(done, total)` with the swaps drawn |
+| `cancel` | `CancelToken` | `None` | | stops the run, which raises `Cancelled` |
+
+## Results
+
+A `SwapMonteCarloResult`:
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `system` | `System` | the atoms after the last swap, with their `energy` in `info` |
+| `records` | `polars.DataFrame` | the start, then a row every `record_every` swaps drawn: `drawn`, `attempted` and `accepted` (int64, the swaps so far) and `energy` (float64, eV) |
+| `drawn` | int64 | number of swaps drawn |
+| `attempted` | int64 | number of swaps whose energy change was computed |
+| `accepted` | int64 | number of swaps accepted |
+| `acceptance` | float64 | `accepted` over `attempted` |
+
+A row of `system` is a place: its position and its other columns stay, while `element`,
+and `type`, `mass` and `velocities` where the system has them, are those of the atom now
+there. Forces, energies and virials per atom of the system given are dropped.
+
+Averages over `records` belong to equilibrium only once the energy no longer drifts:
+leave out the rows before.
+
+## Errors
+
+`InvalidParameter` for an option out of range, a potential that is not an EAM one or is an
+average-atom one, fewer than two elements among the atoms that may
+move, or a pair of which an element has no atom among them; `MissingProperty` if the
+system has no elements; `CalculationFailed` if the energy is not finite; `Cancelled` if
+cancelled. `SwapAtoms` raises `InvalidParameter` for an option out of range, and `run`
+and `iterate` for what it does not go with.
+
+## The method
+
+**One swap.** A pair of elements is drawn, then an atom of each. The swap is accepted
+with the probability $\min(1, \exp(-\Delta E / k_\mathrm{B} T))$ and else undone, which
+leads to the arrangements with their Boltzmann probabilities at constant composition.
+[Kawasaki (1966)](../reference/references.md#kawasaki1966) exchanged the spins of a
+lattice at constant magnetization for its dynamics; here the two atoms may be at any
+distance and only the equilibrium counts.
+Only the atoms within the cutoff of the two change their energy, so an attempt costs the
+same in a system of any size.
+
+**Many swaps at once.** Each swap of a batch claims its two atoms and all their
+neighbors within the cutoff. A swap that claims an atom claimed by one before it in the
+batch is dropped. The energy changes of the others add exactly, so each is accepted or
+rejected on its own, on any thread. The number drawn at once depends on the number of
+atoms and of their neighbors only, and the swaps dropped are the same after a batch as
+before it: every batch keeps detailed balance, and the distribution is that of swaps
+made one by one.
+
+**What is held fixed.** The atoms do not relax around their new neighbors. Elements of
+very different size then trade places less often than they would with room to relax, and
+order and segregation differ. `SwapAtoms` in molecular dynamics lets them relax;
+[`minimize`](minimize.md) relaxes them at the end of a run.
+
+!!! quote "Please cite"
+    [Metropolis et al. (1953)](../reference/references.md#metropolis1953), and
+    [Sadigh et al. (2012)](../reference/references.md#sadigh2012) for swaps in molecular
+    dynamics.

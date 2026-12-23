@@ -30,6 +30,7 @@ The groups are those of the navigation.
 | solid or liquid, and which local symmetry? | [Steinhardt parameters](steinhardt.md), [entropy fingerprint](entropy.md) |
 | is an alloy ordered at short range, and on which sublattices? | [Warren–Cowley](warren-cowley.md), [sublattice order](sublattice-order.md) |
 | what is the volume and the shape of each atom's cell? | [Voronoi analysis](voronoi.md) |
+| how are the icosahedra of a glass connected? | [connected clusters](voronoi-connections.md) |
 | what rings does a network form? | [ring statistics](rings.md) |
 | **Scattering and diffraction** | |
 | what would X-rays, neutrons or electrons see? | [structure factor](structure-factor.md), [total scattering](total-scattering.md), [diffuse scattering](diffuse-scattering.md), [powder diffraction](powder-diffraction.md), [electron diffraction](electron-diffraction.md) |
@@ -106,8 +107,8 @@ wrong value fails before any computation. `compute` takes:
 
 Analyses of a trajectory, such as the mean squared displacement and the
 Lindemann index, take a sequence of systems, `frames`, instead of `system`. The
-Voronoi analysis takes no neighbor list: it searches as far as each cell
-needs.
+Voronoi analysis and the connected clusters take no neighbor list: they search as
+far as each cell needs.
 
 A neighbor list passed as `neighbors` must fit the system: the one it was
 built for, or any with the same positions in the same box. An analysis of the neighbors within a cutoff needs a list with at

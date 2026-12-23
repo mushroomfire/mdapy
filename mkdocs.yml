@@ -414,6 +414,7 @@ nav:
           - Saddle points from one state: simulation/dimer.md
           - Rates from transition state theory: simulation/transition-rates.md
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
+          - Monte Carlo of swaps: simulation/swap-monte-carlo.md
   - DFT:
       - dft/index.md
       - A first calculation: dft/first.md
@@ -509,6 +510,7 @@ nav:
           - Warren–Cowley parameters: analysis/warren-cowley.md
           - Sublattice order: analysis/sublattice-order.md
           - Voronoi analysis: analysis/voronoi.md
+          - Connected clusters: analysis/voronoi-connections.md
           - Ring statistics: analysis/rings.md
           - Entropy fingerprint: analysis/entropy.md
       - Scattering and diffraction:

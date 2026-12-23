@@ -382,6 +382,9 @@ struct ScfResult {
     // holds the latter; their difference measures the outer loop)
     double exchange_energy = 0.0, exchange_ace = 0.0;
     int exchange_builds = 0;  // the times the exact exchange of the bands was made
+    // the part of each exchange made between the steps that its operator took,
+    // the rest of the operator before: 1 but in a field that swings
+    std::vector<double> exchange_shares;
     // with ScfOptions::dielectric: epsilon_inf (polarization, field) row by
     // row, the electrons' dF/dE (atoms, field, force), the steps of the field
     // and its last residual (hartree)

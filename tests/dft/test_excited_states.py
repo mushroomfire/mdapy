@@ -499,7 +499,7 @@ def test_a_hybrid_whose_field_swings():
                    energy_tolerance=1e-9)  # fmt: skip
     state = _dft.State()
     r = formaldehyde(state=state, **options)
-    assert r["converged"]
+    assert r["converged"] and r["exchange_shares"].min() < 0.5
     assert all(o["overlap"] > 0.99 for o in r["excitation"])
     np.testing.assert_allclose(held(r, 1)[4:8], [1.0, 0.0, 1.0, 0.0])
     hole, electron = r["excitation"]

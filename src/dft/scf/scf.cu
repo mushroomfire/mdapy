@@ -3038,16 +3038,16 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             // in double precision once it is expected to be the last
             if (accuracy < options.density_tolerance || expected_accuracy < 3.0 * options.density_tolerance)
                 exchange_single = false;
-            // Aitken's relaxation (Irons and Tuck 1969): where the density
-            // answers a change of the operator by one of the other sign and
-            // about its size or more, as with a hole and an electron in
-            // levels close to each other, whole operators swing between two
-            // fields for ever. The residuals of the last two give the share
-            // that takes most of such a change away (0.05 to 0.6 of the fields
-            // seen), the whole where it says nothing. Whole operators as long
-            // as no share is below 0.8, the quicker way where the field does
-            // not swing. Changes that grow without turning, as next to a
-            // crossing of the two levels, no share stops
+            // Whole operators, except in a field that swings between two states:
+            // the change of the density that a whole operator made comes back
+            // turned over and no smaller with the next, so that whole ones
+            // never end, as with a hole and an electron in levels close to each
+            // other. That of a field that ends comes back smaller; one below
+            // the tolerance is rounding. From there on Aitken's relaxation
+            // (Irons and Tuck 1969): the share that takes most of the change of
+            // the last two away, the whole where it says nothing. Changes that
+            // grow without turning, as next to a crossing of the two levels, no
+            // share stops
             const std::size_t size = out_d.size();
             const bool first = operator_density.size() == 0;
             double share = 1.0;
@@ -3065,7 +3065,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                  now = mixer.residual_energy(none.data(), next_residual.data()),
                                  change = mixer.residual_energy(operator_residual.data(), next_residual.data());
                     if (change > 0.0) share = 0.5 * operator_share * (before + change - now) / change;
-                    swings = swings || (share > 0.0 && share < 0.8);
+                    // (r, r') <= -(r, r) of the residuals r and r'
+                    swings = swings || (before > options.density_tolerance && change >= now + 3.0 * before);
                     share = !swings || share <= 0.0 ? 1.0 : std::clamp(share, 0.02, 1.0);
                 }
                 std::swap(operator_residual, next_residual);
@@ -3086,6 +3087,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 check_cuda(cudaGetLastError(), "the density of the exchange");
             }
             operator_share = share;
+            result.exchange_shares.push_back(share);
             // of a mixture with its own exchange: its square in the projectors
             operator_exchange = share * made + (1.0 - share) * (1.0 - share) * operator_exchange;
             operator_steps = 0;

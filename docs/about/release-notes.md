@@ -2,8 +2,49 @@
 
 ## Unreleased
 
-- Fixed: `MolecularDynamics.load` refused the restart files of runs with a `DFT`, or with a
-  calculator of your own without a `__repr__`. Files already written load too.
+- Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
+  another model that needs less memory was made after it in the same process: in double
+  precision, and in mixed precision for models of other sizes than mirap's own. No result
+  was wrong. Since 2.3.0.
+- Fixed: wrong forces of `NEP`, `MIRAP`, `MEAM`, `Tersoff` and `StillingerWeber` on the
+  processor from a `NeighborList` given to them, then to an analysis that sorts the nearest
+  neighbors, such as polyhedral template matching or common neighbor analysis, and then to
+  the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
+  their own, were not affected.
+- Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
+  cell, keep a neighbor list on the processor while the box changes a little, where they
+  built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes
+  2.8 to 3 times less on one thread of an Intel Xeon and 2.3 times less on four. On many
+  processes the ghosts are kept too. The pairs are those of a new search at every step,
+  checked in runs that heat, shear and compress the box.
+- `EAM`, `LennardJones`, `Morse` and `ZBL` compute each pair once on one thread, also without
+  MPI: from 1300 atoms on, a step of molecular dynamics on an Intel Xeon takes 1.5 to 1.7
+  times less. The results are still the same to the last bit for any number of threads, and
+  differ from those of 2.4.0a2 in the last digits.
+- `MIRAP` is about twice as fast on the processor: 1.6 to 2.6 times for the released models,
+  from S to XL, on an Apple M5 and an Intel Xeon. The results are the same up to rounding:
+  energies and forces differ from those of 2.4.0a2 in the last digits.
+- `swap_monte_carlo` and `SwapAtoms` take [MIRAP](../simulation/swap-monte-carlo.md#with-a-mirap-potential)
+  models without message layers too, on the processor. Only the atoms around a swap are
+  computed again. Checked against whole energies, for cutoffs that depend on the elements,
+  the ZBL repulsion and composition experts too, and the exact probabilities of a small
+  system.
+- New: `mdapy.simulation.controls.Deposit`, [atoms that arrive at a surface](../simulation/deposition.md)
+  during molecular dynamics, for films, sputtering and implantation: their elements, energies
+  and angles drawn from what is given, thermal or of tens of eV, together with `AdaptiveTimestep`,
+  `ElectronicStopping` and `SwapAtoms`. Atoms that leave are taken out and listed in
+  `MolecularDynamics.departed`. In MDAPY's dynamics, on the processor and on the GPU.
+  Checked by the energy and momentum that the atoms bring, the distributions they are
+  drawn from, and LAMMPS with the same atoms.
+- `AdaptiveTimestep` finds its time step on the GPU, without copying the atoms back: with
+  1 000 000 atoms and an EAM potential on an A100, 5.7 ms a step in place of 63 ms.
+- `swap_monte_carlo` and `SwapAtoms` take a [NEP](../simulation/swap-monte-carlo.md#with-a-nep-potential)
+  too, on the processor and on the GPU. Only the atoms around a swap are computed again.
+  Checked against whole energies and the exact probabilities of small systems.
+- `swap_monte_carlo` and `SwapAtoms` swap only [neighbors](../simulation/swap-monte-carlo.md#swaps-of-neighbors)
+  with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
+  local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against
+  the exact probabilities of small systems, swaps over any distance and a random walk.
 - New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
   crystal that the usual tests miss, found by its Voronoi neighborhoods.
 - New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)
@@ -85,6 +126,12 @@
   counts the exact exchanges made, no longer the fields of the outer loop. With
   `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
   goes on from the bands and the exchange of the last, without a field of PBE.
+- Computations on several processes, a `DFT` with `comm`, `MolecularDynamics`, `minimize`
+  and `neb`, end the job with the error of the process that failed, such as one out of GPU
+  memory, in the place of the others waiting for ever.
+- An excited state with HSE06 whose field swings between two states now converges, as the
+  exact exchange is renewed in parts: a whole electron in one e orbital of the negative
+  nitrogen-vacancy centre in diamond.
 - [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
   [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
   tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and
@@ -153,6 +200,15 @@
   the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
   It and `ElectronicStructure.phonons` warn for a metal whose k-points are not a multiple
   of the supercell of the phonons, which can turn frequencies imaginary.
+- Fixed: Langevin dynamics with `keep_momentum=True` in MDAPY's dynamics were too hot for
+  atoms of unequal masses, by about 1/N of the temperature for N atoms (1.8 % for 32 atoms,
+  half of them four times as heavy as the others; 0.06 % for 1000): each atom gave up an equal
+  share of the momentum of the noise, as in LAMMPS, and now a share by its mass, which leaves
+  the [equilibrium](../simulation/ensembles.md#thermostats). This concerns also `free_energy`
+  of solids of several elements. Runs of equal masses are unchanged but for the rounding.
+- NEP on the GPU is 1.6 to 4 times as fast as before in mixed precision and about twice as
+  fast in double precision, by the model, the elements and the number of atoms. MIRAP gains
+  too, from a faster step after each build of the neighbor list.
 
 ## 2.4.0a2
 
@@ -173,6 +229,8 @@ before 2.4.0.
 
 ### Molecular dynamics
 
+- Fixed: `MolecularDynamics.load` refused the restart files of runs with a `DFT`, or with a
+  calculator of your own without a `__repr__`. Files already written load too.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the
@@ -297,6 +355,9 @@ before 2.4.0.
   below those of the atomic sphere approximation and the measurements
   ([How it was checked](../dft/verification.md#exchange-interactions)).
   See [Exchange interactions](../dft/exchange.md).
+- Fixed: a program that made one `DFT` after another could, rarely, stop forever: when
+  Python freed the pseudopotentials of an old one while those of a new one were prepared.
+  2.3.0 has this too.
 - Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
   those of the last (the next image of a nudged elastic band, the other end of a hop) took
   the density, the magnetization and the bands of the old places: the moments could come

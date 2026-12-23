@@ -30,6 +30,14 @@ class _World:
         self.lock = threading.Lock()
         self.barrier = threading.Barrier(size, timeout=TIMEOUT)
         self.slots: list = [None] * size
+        self.duplicates: list[_World] = []
+
+    def duplicate(self, number: int) -> "_World":
+        """The number-th duplicate, the same for every process."""
+        with self.lock:
+            if number == len(self.duplicates):
+                self.duplicates.append(_World(self.size))
+            return self.duplicates[number]
 
     def box(self, source: int, dest: int, tag: int) -> queue.Queue:
         with self.lock:
@@ -46,11 +54,46 @@ class _Done:
         self.__wait()
 
 
+class _Sum:
+    """The request of an Iallreduce."""
+
+    def __init__(self, boxes: list[queue.Queue], out: np.ndarray):
+        self.__boxes, self.__out = boxes, out
+
+    def Test(self) -> bool:  # noqa: N802
+        if any(box.empty() for box in self.__boxes):
+            return False
+        self.Wait()
+        return True
+
+    def Wait(self) -> None:  # noqa: N802
+        parts = [pickle.loads(box.get(timeout=TIMEOUT)) for box in self.__boxes]
+        self.__out[...] = np.sum(parts, axis=0)
+
+
 class Comm:
     """The communicator of one process."""
 
     def __init__(self, world: _World, rank: int):
         self.__world, self.__rank = world, rank
+        self.duplicates = 0  # how often it was duplicated
+
+    def Dup(self) -> "Comm":  # noqa: N802
+        self.duplicates += 1
+        return Comm(self.__world.duplicate(self.duplicates - 1), self.__rank)
+
+    def Free(self) -> None:  # noqa: N802
+        pass
+
+    def Iallreduce(self, sendbuf: Any, recvbuf: Any) -> "_Sum":  # noqa: N802
+        """As mpi4py's, of buffers, the sum."""
+        for dest in range(self.Get_size()):
+            self.send(np.array(sendbuf), dest)
+        boxes = [
+            self.__world.mail[(source, self.__rank)]
+            for source in range(self.Get_size())
+        ]
+        return _Sum(boxes, recvbuf)
 
     def Get_size(self) -> int:  # noqa: N802, as mpi4py names it
         return self.__world.size

@@ -562,10 +562,34 @@ void parse_message(Tokens& tokens, MirapMessage& message, int t, int types) {
     tokens.reals(message.inv_std, static_cast<std::size_t>(readout.dim));
 }
 
+// The panels of the fitting net, after its weights changed.
+void pack_net(MirapModel& m) {
+    for (int n = 0; n < m.layers; ++n) {
+        m.panels[n] = mirap_panels(m.weights[n], n ? m.neurons[n - 1] : m.net_inputs, m.neurons[n]);
+    }
+}
+
 // The expert layers merged for the amounts of the elements; the weights alpha.
 std::vector<double> merge_in_place(MirapModel& m, const std::vector<double>& amount);
 
 }  // namespace
+
+MirapPanels mirap_panels(const std::vector<double>& weights, int in, int out) {
+    const auto pack = [&](int from, int to, int from_step, int to_step) {
+        const auto count = static_cast<std::size_t>((to + kMirapPanel - 1) / kMirapPanel);
+        std::vector<double> packed(count * from * kMirapPanel, 0.0);
+        for (int o = 0; o < to; ++o) {
+            double* panel = &packed[static_cast<std::size_t>(o / kMirapPanel) * from * kMirapPanel];
+            for (int q = 0; q < from; ++q) {
+                panel[q * kMirapPanel + o % kMirapPanel] =
+                    weights[static_cast<std::size_t>(q) * from_step +
+                            static_cast<std::size_t>(o) * to_step];
+            }
+        }
+        return packed;
+    };
+    return {in, out, pack(in, out, out, 1), pack(out, in, 1, out)};
+}
 
 double MirapModel::cutoff() const {
     double rc = std::max(rc_radial, rc_angular);
@@ -733,6 +757,14 @@ MirapModel read_mirap(const std::string& path) {
         }
     }
     tokens.expect("end");
+    pack_net(m);
+    for (MirapMessage& message : m.messages) {
+        const int first = message.hidden > 0 ? message.hidden : message.features;
+        message.panels1 = mirap_panels(message.w1, message.inputs, first);
+        if (message.hidden > 0) {
+            message.panels2 = mirap_panels(message.w2, message.hidden, message.features);
+        }
+    }
     return m;
 }
 
@@ -907,6 +939,7 @@ std::vector<double> merge_in_place(MirapModel& m, const std::vector<double>& amo
 MirapModel select_mirap_types(const MirapModel& model, const std::vector<int>& keep) {
     MirapModel m = model;
     select_in_place(m, keep);
+    pack_net(m);
     return m;
 }
 
@@ -914,6 +947,7 @@ std::pair<MirapModel, std::vector<double>> merge_mirap_experts(const MirapModel&
                                                                const std::vector<double>& amount) {
     MirapModel m = model;
     std::vector<double> alpha = merge_in_place(m, amount);
+    pack_net(m);
     return {std::move(m), std::move(alpha)};
 }
 

@@ -26,6 +26,7 @@ from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
 
 _MVV2E = units.AMU_A2_PER_PS2_TO_EV
+_FTM2V = 1.0 / _MVV2E
 _NOT_FINITE = "the energy or the forces are not finite: atoms may overlap"
 
 
@@ -52,11 +53,15 @@ class DeviceAtoms:
                 f"{type(calculator).__name__} has no molecular dynamics on the GPU"
             )
         self._module = _gpu.cuda()
+        self._calculator = calculator
         self._system = system
         # of all the atoms
         self._species = np.ascontiguousarray(calculator._species(system))
         self._masses = np.asarray(masses, dtype=np.float64)
         self._count = len(system)
+        # the rows of the atoms there are in arrays of every atom there has
+        # been, by which they draw their noise; none before a Deposit
+        self._rows: np.ndarray | None = None
         self._rotation = np.ascontiguousarray(
             np.eye(3) if rotation is None else rotation, dtype=np.float64
         )
@@ -73,6 +78,8 @@ class DeviceAtoms:
         self._stopper: Any = None
         self._stopping: Any = None
         self._stopping_mask: np.ndarray | None = None
+        self._tables: tuple = ()  # (energies, values) of set_stopping
+        self._kinds: dict[int, int] = {}  # the table of each species
         self.electronic_power = 0.0
         # the electrons of a two-temperature model, as set_electrons takes them,
         # the bit of the group of the coupled atoms (-1 for all), and the losses
@@ -126,6 +133,10 @@ class DeviceAtoms:
         """What the main process has, on every process."""
         return value
 
+    def _least(self, value: Any) -> Any:
+        """The smallest over the processes."""
+        return value
+
     def _update(self, box: Box, h: np.ndarray, lo: np.ndarray, pbc: Any) -> tuple:
         """The neighbor list built again when the atoms moved enough; the box
         the potentials compute in."""
@@ -140,12 +151,98 @@ class DeviceAtoms:
     def _finish_forces(self) -> None:
         """After a potential computed: the forces on the ghosts sent back."""
 
+    # -- atoms that arrive and leave ---------------------------------------
+
+    def beyond(
+        self, normal: np.ndarray, offset: float
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """As _HostAtoms.beyond, found on the device."""
+        rows = self._atoms.chosen(0, np.ascontiguousarray(normal), float(offset))
+        return rows[:, 6].astype(np.int64), rows[:, :3], rows[:, 3:6]
+
+    def beside(self, normal: np.ndarray, offset: float, reach: float) -> np.ndarray:
+        """As _HostAtoms.beside, found on the device."""
+        plane = np.ascontiguousarray(normal), float(offset)
+        return self._atoms.chosen(1, *plane, float(reach))[:, :3]
+
+    def erase(self, kept: np.ndarray) -> None:
+        """The atoms of the mask kept alone."""
+        rows = np.arange(self._count) if self._rows is None else self._rows
+        self._atoms.erase(np.flatnonzero(~kept).astype(np.int32))
+        self._species, self._masses = self._species[kept], self._masses[kept]
+        self._rows = rows[kept]
+        self._count = len(self._rows)
+
+    def insert(
+        self,
+        x: np.ndarray,
+        v: np.ndarray,
+        masses: np.ndarray,
+        first: int,
+        kinds: np.ndarray | None,
+        system: System,
+    ) -> None:
+        """New atoms after the others, as _HostAtoms.insert; what the
+        controls set on every atom stays, and _present fills it for them. The
+        potential may be another with their elements, and count the species
+        in another way."""
+        n, count = self._count, len(x)
+        rows = np.arange(n) if self._rows is None else self._rows
+        old = self._species
+        species = np.ascontiguousarray(self._calculator._species(system))
+        self._potential = self._calculator._on_device.potential
+        self._atoms.insert(
+            np.ascontiguousarray(x, dtype=np.float64),
+            np.ascontiguousarray(v, dtype=np.float64),
+            masses, species[n:], first, self.__groups_of_arrivals(),
+        )  # fmt: skip
+        self._species, self._masses = species, np.concatenate([self._masses, masses])
+        self._rows = np.append(rows, np.arange(first, first + count))
+        self._count = n + count
+        counted_anew = not np.array_equal(species[:n], old)
+        if counted_anew:
+            self._atoms.set_species(species)
+        if kinds is not None:
+            if counted_anew:
+                was = zip(*np.unique(old, return_index=True))
+                self._kinds = {
+                    int(species[k]): self._kinds[int(s)]
+                    for s, k in was
+                    if int(s) in self._kinds
+                }
+            new = dict(zip(species[n:].tolist(), kinds.tolist()))
+            if counted_anew or not new.keys() <= self._kinds.keys():
+                self._kinds |= new
+                self.__make_stopper()
+
+    def __groups_of_arrivals(self) -> int:
+        """The bits of the groups of an atom that arrives: that of the atoms
+        an electronic stopping may slow."""
+        if self._stopping is None or self._stopping[3] < 0:
+            return 0
+        return 1 << self._stopping[3]
+
+    def _present(self, values: np.ndarray, fill: Any) -> np.ndarray:
+        """The rows of the atoms on the device of an array of every atom
+        there had been when it was made, fill for those that came since."""
+        rows = self._rows
+        if rows is None:
+            return self._rows_of(values)
+        out = np.full((len(rows), *values.shape[1:]), fill, dtype=values.dtype)
+        there = rows < len(values)
+        out[there] = values[rows[there]]
+        return self._rows_of(out)
+
     # the module, the atoms and the neighbor list on the device, the
     # potentials there, and the system: given again or built again, not kept
-    # in a restart, whose system holds the positions and the velocities
+    # in a restart, whose system holds the positions, the velocities and the
+    # elements, which a potential may count in another way by then
     _TRANSIENT = (
         "_module",
+        "_calculator",
         "_atoms",
+        "_species",
+        "_kinds",
         "_system",
         "_neighbors",
         "_potential",
@@ -175,6 +272,8 @@ class DeviceAtoms:
         forces = state.pop("forces")
         positions = state.pop("positions", None)
         vars(self).update({k: v for k, v in state.items() if k not in self._TRANSIENT})
+        if self._rows is not None:
+            self._atoms.set_ids(self._rows)
         if positions is not None:
             self._atoms.set_positions(
                 np.ascontiguousarray(self._rows_of(positions), dtype=np.float64)
@@ -207,10 +306,9 @@ class DeviceAtoms:
         return float(np.trace(self._total(self._atoms.kinetic()))) * _MVV2E
 
     def step_limit(self, distance: float) -> float:
-        """As on the processor, from the velocities and forces copied back."""
-        from mdapy.simulation._integrator import _step_limit
-
-        return _step_limit(self.velocities, self.forces, self._masses, distance)
+        """As on the processor."""
+        self._potential.check()
+        return self._atoms.step_limit(float(distance), _FTM2V)
 
     def extent(self, lo: np.ndarray, h: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """As on the processor, from the positions copied back."""
@@ -591,7 +689,8 @@ class DeviceAtoms:
         self._free = free
         if free is not None:
             self._atoms.set_movable(
-                np.ascontiguousarray(self._rows_of(free), dtype=bool), self._rotation
+                np.ascontiguousarray(self._present(free, True), dtype=bool),
+                self._rotation,
             )
         else:
             self._atoms.clear_movable()
@@ -628,13 +727,15 @@ class DeviceAtoms:
             atoms.clear_prescribed()
         else:
             atoms.set_prescribed(
-                np.ascontiguousarray(self._rows_of(self._prescribed), dtype=np.float64)
+                np.ascontiguousarray(
+                    self._present(self._prescribed, 0.0), dtype=np.float64
+                )
             )
         if self._added is None:
             atoms.clear_added()
         else:
             atoms.set_added(
-                np.ascontiguousarray(self._rows_of(self._added), dtype=np.float64)
+                np.ascontiguousarray(self._present(self._added, 0.0), dtype=np.float64)
             )
         self._set_groups()
 
@@ -657,7 +758,7 @@ class DeviceAtoms:
             bits = np.zeros(len(masks[0]), dtype=np.int32)
             for k, mask in enumerate(masks):
                 bits[mask] |= np.int32(1 << k)
-            self._atoms.set_groups(self._rows_of(bits))
+            self._atoms.set_groups(self._present(bits, self.__groups_of_arrivals()))
         else:
             self._atoms.clear_groups()
 
@@ -674,15 +775,13 @@ class DeviceAtoms:
             return
         energies, values, kinds, least, needed, mask, cutoff = spec
         species = self._species
-        table = np.zeros((int(species.max(initial=0)) + 1, len(energies)))
-        feel = np.ones(len(species), dtype=bool) if mask is None else mask
+        rows = slice(None) if self._rows is None else self._rows
+        feel = np.ones(len(species), dtype=bool) if mask is None else mask[rows]
         # MDAPY's potentials give each element its own species
-        first = np.unique(species[feel], return_index=True)
-        table[first[0]] = values[kinds[np.flatnonzero(feel)[first[1]]]]
-        self._stopper = self._module.Stopping(
-            np.ascontiguousarray(energies, dtype=np.float64),
-            np.ascontiguousarray(table),
-        )
+        there, at = np.unique(species[feel], return_index=True)
+        self._kinds = dict(zip(there.tolist(), kinds[rows][feel][at].tolist()))
+        self._tables = (energies, values)
+        self.__make_stopper()
         if mask is not None and len(self._masks) > 30:
             raise InvalidParameter(
                 "the GPU takes at most 31 groups moved, bathed or stopped"
@@ -692,6 +791,17 @@ class DeviceAtoms:
         self._stopping = (float(least), int(needed), float(cutoff), bit,
                           float(energies[-1]))  # fmt: skip
         self._set_groups()
+
+    def __make_stopper(self) -> None:
+        """The table of each species on the device, zero for one whose atoms
+        do not feel the stopping."""
+        energies, values = self._tables
+        table = np.zeros((int(self._species.max(initial=0)) + 1, len(energies)))
+        for species, kind in self._kinds.items():
+            table[species] = values[kind]
+        self._stopper = self._module.Stopping(
+            np.ascontiguousarray(energies, dtype=np.float64), table
+        )
 
     def clear_controls(self) -> None:
         self._prescribed = self._added = None
@@ -770,8 +880,8 @@ class DeviceAtoms:
 
     def langevin(self, c1: float, c2: float, kt: float, keep: bool = False) -> None:
         """v = c1 v + c2 sqrt(kt / m) g, g Gaussian of the seed and a counter,
-        with the noise of held directions removed; with keep, less an equal
-        share of the momentum of the noise."""
+        with the noise of held directions removed; with keep, as
+        _HostAtoms.langevin."""
         self._atoms.langevin(c1, c2, kt, self._seed, self._counter, keep)
         self._counter += 1
         if self._free is not None:

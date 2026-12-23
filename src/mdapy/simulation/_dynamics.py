@@ -19,6 +19,7 @@ import polars as pl
 
 from mdapy import units
 from mdapy.calculators._lammps import LAMMPS, _close, _lammps
+from mdapy.core._together import together
 from mdapy.core.box import Box, _det
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken
@@ -355,6 +356,11 @@ create_box {len(potential.elements)} box
         if not self.__holder:
             raise InvalidParameter("this molecular dynamics is closed")
         return self.__holder[0]
+
+    @property
+    def count(self) -> int:
+        """The number of atoms."""
+        return self.__n
 
     @property
     def closed(self) -> bool:
@@ -1001,10 +1007,15 @@ create_box {len(potential.elements)} box
                 raise InvalidParameter(f"a Switch needs {_IN_MDAPY}")
             elif isinstance(control, _controls.SwapAtoms):
                 raise InvalidParameter(
-                    "a SwapAtoms needs MDAPY's own dynamics with an EAM potential of "
-                    "MDAPY, mdapy.calculators.EAM; in LAMMPS, "
+                    "a SwapAtoms needs MDAPY's own dynamics with an EAM, a NEP "
+                    "or a MIRAP potential of MDAPY, of mdapy.calculators; in LAMMPS, "
                     'md.command("fix ... atom/swap ...") swaps atoms, with its '
                     "package MC"
+                )
+            elif isinstance(control, _controls.Deposit):
+                raise InvalidParameter(
+                    "a Deposit needs MDAPY's own dynamics, which a potential of LAMMPS "
+                    'runs in too: MolecularDynamics(..., engine="mdapy")'
                 )
             elif isinstance(control, _controls.SpinLangevin):
                 raise InvalidParameter(
@@ -1158,7 +1169,6 @@ class MolecularDynamics:
         if isinstance(beads, bool) or int(beads) != beads or beads < 1:
             raise InvalidParameter(f"beads must be a positive integer, not {beads!r}")
         self.timestep = float(timestep)
-        self.__n = len(system)
         self.__pbc = system.box.pbc
         self.__rows: list[dict] = []
         self.__frames: list[System] = []
@@ -1187,30 +1197,33 @@ class MolecularDynamics:
                       *_domain.of_system(system), float(timestep), int(beads),
                       type(potential).__name__)  # fmt: skip
         self.__comm = shared
-        if in_lammps:
-            if beads > 1:
-                raise InvalidParameter(f"path-integral dynamics needs {_IN_MDAPY}")
-            self.__engine: _Lammps | _Native | _RingPolymer = _Lammps(
-                system, potential, timestep, comm
-            )
-        elif beads > 1:
-            if _spins.sources(potential):
-                raise InvalidParameter(
-                    "path-integral dynamics does not move magnetic moments"
-                )
-            self.__engine = _RingPolymer(
-                system, potential, timestep, int(beads), shared
-            )
-        else:
-            self.__engine = _Native(system, potential, timestep, shared)
+        self.__engine: Any = None  # _Lammps, _Native or _RingPolymer
         try:
-            _apart(log, potential)
-            self.__log = _Log(log, active=self.__engine.writes)
-        except InvalidParameter:
-            self.__engine.close()
+            with together(shared):
+                if in_lammps:
+                    if beads > 1:
+                        raise InvalidParameter(
+                            f"path-integral dynamics needs {_IN_MDAPY}"
+                        )
+                    self.__engine = _Lammps(system, potential, timestep, comm)
+                elif beads > 1:
+                    if _spins.sources(potential):
+                        raise InvalidParameter(
+                            "path-integral dynamics does not move magnetic moments"
+                        )
+                    self.__engine = _RingPolymer(
+                        system, potential, timestep, int(beads), shared
+                    )
+                else:
+                    self.__engine = _Native(system, potential, timestep, shared)
+                _apart(log, potential)
+                self.__log = _Log(log, active=self.__engine.writes)
+                if self.__log.on:
+                    self.__heading(system, potential)
+        except BaseException:
+            if self.__engine is not None:
+                self.__engine.close()
             raise
-        if self.__log.on:
-            self.__heading(system, potential)
 
     # -- the LAMMPS instance --------------------------------------------
 
@@ -1243,7 +1256,8 @@ class MolecularDynamics:
         periodic = " ".join("abc"[k] for k in range(3) if box.pbc[k]) or "none"
         self.__log.title("molecular dynamics")
         self.__log.comment(
-            f"{self.__n} atoms; box vectors {lengths} Å long, periodic along {periodic}",
+            f"{self.__engine.count} atoms; box vectors {lengths} Å long, "
+            f"periodic along {periodic}",
             f"engine: {self.__engine.describe()}",
             f"machine: {_machine()}",
             f"potential: {potential!r}",
@@ -1258,7 +1272,7 @@ class MolecularDynamics:
 
     def __repr__(self) -> str:
         state = "closed" if self.__engine.closed else f"step {self.step}"
-        return f"MolecularDynamics({self.__n} atoms, {state})"
+        return f"MolecularDynamics({self.__engine.count} atoms, {state})"
 
     def command(self, commands: str) -> None:
         """Runs LAMMPS commands, one or several lines (with a LAMMPS
@@ -1314,6 +1328,20 @@ class MolecularDynamics:
         return None if grid is None else np.array(grid, dtype=float)
 
     @property
+    def departed(self) -> pl.DataFrame:
+        """The atoms that the ``Deposit`` controls of the runs took out, in
+        that order: id (int64), element, step (int64), when they were taken
+        out, positions ((3,) float64, Å) and velocities ((3,) float64, Å/ps)
+        then; no rows without."""
+        if isinstance(self.__engine, _Native):
+            return self.__engine.departed
+        vectors = pl.Array(pl.Float64, 3)
+        return pl.DataFrame(
+            schema={"id": pl.Int64, "element": pl.String, "step": pl.Int64,
+                    "positions": vectors, "velocities": vectors}
+        )  # fmt: skip
+
+    @property
     def thermo(self) -> pl.DataFrame:
         """The thermodynamic state every ``thermo`` steps of the runs: step,
         time (ps), temperature (K), potential, kinetic and total energy
@@ -1325,11 +1353,16 @@ class MolecularDynamics:
         named ``Langevin`` bath gave since its run began, null in the other
         runs; ``<name>_attempted``, ``<name>_accepted`` (int64) and
         ``<name>_energy`` (eV), the swaps of a named ``SwapAtoms`` since its
-        run began and the energy they added; with magnetic moments that move, magnetization ((3,) Bohr
-        magnetons, the mean magnetic moment of the atoms that have one),
-        mean_moment (Bohr magnetons, the mean size of those moments),
-        magnetic_energy (eV, with a ``SpinHamiltonian`` alone) and
-        spin_temperature (K)."""
+        run began and the energy they added, with its ``max_distance`` also
+        ``<name>_sweeps``, how often each pair of neighbors was tried in the
+        mean; with a ``Deposit`` atoms (int64), their number, and of a named
+        one ``<name>_arrived``, ``<name>_left`` (int64) and
+        ``<name>_energy`` (eV), the atoms that arrived and those taken out
+        since its run began and the energy both added; with magnetic moments
+        that move, magnetization ((3,) Bohr magnetons, the mean magnetic
+        moment of the atoms that have one), mean_moment (Bohr magnetons, the
+        mean size of those moments), magnetic_energy (eV, with a
+        ``SpinHamiltonian`` alone) and spin_temperature (K)."""
         schema = {
             "step": pl.Int64,
             "time": pl.Float64,
@@ -1442,7 +1475,8 @@ class MolecularDynamics:
             LAMMPS calculator, or if the file cannot be written.
         """
         self.__idle()
-        self.__write_restart(os.fspath(path), self.__pending)
+        with together(self.__comm):
+            self.__write_restart(os.fspath(path), self.__pending)
 
     @classmethod
     def load(
@@ -1482,6 +1516,13 @@ class MolecularDynamics:
             For a file that is not a restart file of this version of MDAPY,
             a potential of another kind than the file's, or too few others.
         """
+        with together(_domain.resolved(comm)):
+            return cls.__loaded(path, potential, others, log, comm)
+
+    @classmethod
+    def __loaded(
+        cls, path: Any, potential: Any, others: Any, log: Any, comm: Any
+    ) -> "MolecularDynamics":
         _apart(log, potential)
         state, names = _restart.read(path, [potential, *others])
         kind = type(potential).__name__
@@ -1500,11 +1541,8 @@ class MolecularDynamics:
             comm=comm,
             engine="mdapy",  # restart files are those of MDAPY's own dynamics
         )
-        if state["pending"] is not None:
-            # the controls of the run set up, on the GPU too, as at its start;
-            # its variables then as the file kept them
-            md.__engine.start(state["pending"][0])
-        md.__engine.restore(state["engine"])
+        pending = state["pending"]
+        md.__engine.restore(state["engine"], None if pending is None else pending[0])
         md.__rows = list(state["rows"])
         md.__runs = state["runs"]
         md.__saved = state["saved"]
@@ -1643,7 +1681,8 @@ class MolecularDynamics:
             run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
-            the total momentum, as LAMMPS's fix langevin zero yes; with no
+            the total momentum: each atom gives up a share of their sum by its
+            mass, in LAMMPS (fix langevin zero yes) an equal share; with no
             atoms held or moved. Default False.
         hugoniot : (float64, float64, float64), optional
             For "nphug" and "msst", the reference state of the Hugoniot: its
@@ -1799,7 +1838,8 @@ class MolecularDynamics:
             run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
-            the total momentum, as LAMMPS's fix langevin zero yes; with no
+            the total momentum: each atom gives up a share of their sum by its
+            mass, in LAMMPS (fix langevin zero yes) an equal share; with no
             atoms held or moved. Default False.
         hugoniot : (float64, float64, float64), optional
             For "nphug" and "msst", the reference state of the Hugoniot: its
@@ -1886,6 +1926,8 @@ class MolecularDynamics:
         while they are being read, from the first to the last or until they
         are closed."""
         self.__idle()
+        # a run since then may have changed the number of atoms
+        _controls.checked(spec["controls"], self.__engine.count)
         frames = self.__steps(spec, progress, cancel)
         try:
             first = next(frames)
@@ -1919,7 +1961,7 @@ class MolecularDynamics:
         msst: dict[str, float] | None = None,
     ) -> dict[str, Any]:
         """The checked options of a run."""
-        checked = _controls.checked(controls, self.__n)
+        checked = _controls.checked(controls, self.__engine.count)
         electrons = next(
             (c for c in checked if isinstance(c, _controls.TwoTemperature)), None
         )
@@ -1927,6 +1969,11 @@ class MolecularDynamics:
             raise InvalidParameter(
                 "a TwoTemperature takes the place of the thermostat and needs a box "
                 'that does not change: use it with "nve"'
+            )
+        if ensemble != "nve" and any(isinstance(c, _controls.Deposit) for c in checked):
+            raise InvalidParameter(
+                'a Deposit needs "nve": a thermostat or a barostat of every atom acts on '
+                "those in flight. Langevin controls hold the temperature of a layer"
             )
         if ensemble in ("nvt", "npt", "nphug") and any(
             isinstance(c, _controls.Langevin) for c in checked
@@ -2101,43 +2148,51 @@ class MolecularDynamics:
             log.columns(_LOG_COLUMNS)
         began = time.perf_counter()
         try:
-            if resumed is None:
-                engine.start(spec)
-                start = engine.step
-                if not self.__rows or self.__rows[-1]["step"] != start:
-                    self.__record()
-                if every is not None and self.__saved != start:
-                    self.__saved = start
-                    yield engine.system
-            time0 = self.__rows[-1]["time"]
-            stops = set(range(thermo, steps, thermo)) | {steps}
-            if every is not None:
-                stops |= set(range(every, steps + 1, every))
-            if restart is not None:
-                stops |= set(range(restart_every, steps, restart_every))
-            stops = {s for s in stops if s > done} | ({0} if steps == 0 else set())
-            stops.discard(0)  # a run of no steps: the start only, once
-            for stop in sorted(stops):
-                # every process stops when one is cancelled
-                if engine.anywhere(cancel is not None and cancel.cancelled):
-                    raise Cancelled("molecular dynamics cancelled")
-                engine.advance(stop - done)
-                done = stop
-                if done % thermo == 0 or done == steps:
-                    self.__record()
-                if progress is not None:
-                    progress(done, steps)
-                if every is not None and done % every == 0:
-                    self.__saved = engine.step
-                    yield engine.system
-                if restart is not None and done % restart_every == 0 and done < steps:
-                    self.__write_restart(restart, (spec, done))
-            finished = True
+            with together(self.__comm):
+                if resumed is None:
+                    engine.start(spec)
+                    start = engine.step
+                    if not self.__rows or self.__rows[-1]["step"] != start:
+                        self.__record()
+                    if every is not None and self.__saved != start:
+                        self.__saved = start
+                        yield engine.system
+                time0 = self.__rows[-1]["time"]
+                stops = set(range(thermo, steps, thermo)) | {steps}
+                if every is not None:
+                    stops |= set(range(every, steps + 1, every))
+                if restart is not None:
+                    stops |= set(range(restart_every, steps, restart_every))
+                stops = {s for s in stops if s > done} | ({0} if steps == 0 else set())
+                stops.discard(0)  # a run of no steps: the start only, once
+                for stop in sorted(stops):
+                    # every process stops when one is cancelled
+                    if engine.anywhere(cancel is not None and cancel.cancelled):
+                        raise Cancelled("molecular dynamics cancelled")
+                    engine.advance(stop - done)
+                    done = stop
+                    if done % thermo == 0 or done == steps:
+                        self.__record()
+                    if progress is not None:
+                        progress(done, steps)
+                    if every is not None and done % every == 0:
+                        self.__saved = engine.step
+                        yield engine.system
+                    if (
+                        restart is not None
+                        and done % restart_every == 0
+                        and done < steps
+                    ):
+                        self.__write_restart(restart, (spec, done))
+                finished = True
+                if not engine.closed:
+                    engine.finish()
+                if restart is not None:
+                    self.__write_restart(restart, None)
         finally:
-            if not engine.closed:
+            # after the others know of a failure: LAMMPS ends a run together
+            if not finished and not engine.closed:
                 engine.finish()
-            if finished and restart is not None:
-                self.__write_restart(restart, None)
             if log.on:
                 seconds = time.perf_counter() - began
                 if not finished:
@@ -2152,7 +2207,8 @@ class MolecularDynamics:
                     log.comment(
                         f"run {self.__runs}: {done} steps in {seconds:.2f} s; "
                         f"{done / seconds:.1f} steps/s, "
-                        f"{self.__n * done / seconds / 1e6:.4g} million atom-steps/s, "
+                        f"{engine.count * done / seconds / 1e6:.4g} million "
+                        f"atom-steps/s, "
                         f"{simulated * 86.4 / seconds:.4g} ns/day"
                     )
 

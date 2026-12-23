@@ -768,6 +768,11 @@ trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems
 [doi:10.1021/ja00349a027](https://doi.org/10.1021/ja00349a027)
 { #hughbanks1983 }
 
+**Irons and Tuck (1969).** B. M. Irons and R. C. Tuck, A version of the Aitken
+accelerator for computer iteration, *Int. J. Numer. Methods Eng.* **1**, 275 (1969).
+[doi:10.1002/nme.1620010306](https://doi.org/10.1002/nme.1620010306)
+{ #irons1969 }
+
 **Ivanov and Zhigilei (2003).** D. S. Ivanov and L. V. Zhigilei, Combined
 atomistic-continuum modeling of short-pulse laser melting and disintegration of metal
 films, *Phys. Rev. B* **68**, 064114 (2003).
@@ -1570,6 +1575,11 @@ spin-orbit coupling in solids using relativistic fully separable ab initio
 pseudopotentials, *Phys. Rev. B* **64**, 073106 (2001).
 [doi:10.1103/PhysRevB.64.073106](https://doi.org/10.1103/PhysRevB.64.073106)
 { #theurich2001 }
+
+**Thompson (1968).** M. W. Thompson, II. The energy spectrum of ejected atoms during the
+high energy sputtering of gold, *Philos. Mag.* **18**, 377 (1968).
+[doi:10.1080/14786436808227358](https://doi.org/10.1080/14786436808227358)
+{ #thompson1968 }
 
 **Thompson et al. (2022).** A. P. Thompson et al., LAMMPS - a flexible
 simulation tool for particle-based materials modeling at the atomic, meso,

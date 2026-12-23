@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -50,6 +51,11 @@ struct NepModel {
 
     // Fills dim, harmonics and the swapped arrays from the other members.
     void prepare();
+    // The largest of all elements, radial or angular.
+    double cutoff() const {
+        return std::max(*std::max_element(rc_radial.begin(), rc_radial.end()),
+                        *std::max_element(rc_angular.begin(), rc_angular.end()));
+    }
     int harmonic_count() const { return (l_max + 1) * (l_max + 1) - 1; }
 };
 

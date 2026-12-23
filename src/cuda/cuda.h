@@ -117,6 +117,9 @@ public:
     // periodic directions, their images counted.
     void wrap(const double* h, const double* lo, const bool* pbc);
     void set_species(const std::int32_t* species);  // (n,)
+    // After a kernel wrote other species on the device: what is kept by species
+    // is made again.
+    void species_changed();
     void set_positions(const double* positions);    // (n, 3)
     // In the box along its periodic directions after a neighbor list was
     // built, which wraps them; images counts the boxes they were moved by.
@@ -145,6 +148,21 @@ public:
     // The fields on the moments that SpinModel::fields computed last, (n, 3)
     // eV per Bohr magneton.
     void get_spin_fields(double* fields) const;
+    // Atoms that come and go between two steps (simulation/_controls.py,
+    // Deposit), the others where they are with what the controls set on
+    // them; the forces, energies and virials computed are gone, and the next
+    // update of a neighbor list builds it. chosen: which 0, the atoms with
+    // x . normal > offset that move along the normal, 1 those with
+    // |x . normal - offset| < reach, in the order of the caller, (count, 7)
+    // the position, the velocity and the index of each. erase takes out the
+    // atoms of ascending indices (count,), the later ones moved up. insert puts count
+    // atoms after the others, their ids from first on, free, with no force
+    // added and in the groups of the bits.
+    std::vector<double> chosen(int which, const double* normal, double offset, double reach);
+    void erase(const std::int32_t* gone, std::int64_t count);
+    void insert(std::int64_t count, const double* positions, const double* velocities,
+                const double* masses, const std::int32_t* species, std::int64_t first,
+                std::int32_t groups);
     void kick(double c);                            // v += c f / m
     void drift(double dt);                          // x += dt v
     void kick_drift(double c, double dt);           // kick(c), then drift(dt)
@@ -155,16 +173,18 @@ public:
     void remap(const double* old_lo, const double* old_inverse, const double* lo,
                const double* h);
     // v = c1 v + c2 sqrt(kt / m) g, g Gaussian of a seed and a counter; with
-    // keep, the noise of each atom less an equal share of the momentum of
-    // all the noise, as fix langevin zero yes, so that the momentum is kept
+    // keep, the noise less the velocity of the center of mass that it gives
+    // (its momentum over the mass of all the atoms), so that the momentum is
+    // kept and the noise is that of the equilibrium at a fixed momentum
     void langevin(double c1, double c2, double kt, std::uint64_t seed, std::uint64_t counter,
                   bool keep = false);
-    // The two halves of langevin with keep, for a share of the momentum of
-    // the noise of every process: draw_noise draws it and gives the sum of
-    // m dv, (3,); keep_noise then sets v = c1 v + dv - share / m.
+    // The two halves of langevin with keep, for the noise of every process:
+    // draw_noise draws it and gives the sums of m dv and of m, (4,);
+    // keep_noise then sets v = c1 v + dv - center, (3,) the sum of m dv over
+    // that of m.
     void draw_noise(double c2, double kt, std::uint64_t seed, std::uint64_t counter,
                     double* total);
-    void keep_noise(double c1, const double* share);
+    void keep_noise(double c1, const double* center);
     void kinetic(double* tensor) const;  // (3, 3), the sum of m v v
     // The directions in which each atom may move, (n, 3) in the axes of the
     // system, whose vectors are those of the atoms times rotation (3, 3)
@@ -250,6 +270,9 @@ public:
     // d t, with c = ftm2v f / m and d = base / m, less axial along the axis,
     // kept unless trial; the sum of their squares.
     double speed_squares() const;
+    // The largest time step in which no atom moves farther than distance by
+    // its velocity and its force, as LAMMPS's fix dt/reset.
+    double step_limit(double distance, double ftm2v) const;
     // A virtual indenter (LAMMPS's fix indent): kind 0 a sphere about at, 1 a
     // cylinder through at along the axis, 2 the region beyond the plane at[0]
     // across the axis; K (R - r)^2 out of a sphere or a cylinder (sign 1) or
@@ -553,13 +576,17 @@ void mix_moments(Atoms& atoms, const double* weights);
 void end_turn(Atoms& atoms);
 
 // The Monte Carlo of swaps of monte_carlo/swap.h with the embedded atom method
-// on the device, in double precision: from the same places, species and seed
+// or a neuroevolution potential on the device, in double precision: from the same places, species and seed
 // the draws of the processor, and its decisions but for rounding.
 class SwapChain {
 public:
-    // pairs: the species that trade places, each pair drawn as often as any other.
+    // pairs and max_distance as of monte_carlo::SwapChain.
     SwapChain(const calculators::EamPotential& potential,
-              const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed);
+              const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+              double max_distance);
+    // model prepared (NepModel::prepare)
+    SwapChain(const calculators::NepModel& model, const std::vector<std::pair<int, int>>& pairs,
+              std::uint64_t seed, double max_distance);
     ~SwapChain();
     // The atoms where they are, which start the chain again with the batches of
     // batch_size: from a list of the host that holds every pair within the
@@ -577,6 +604,7 @@ public:
     void trade(Atoms& atoms);
     std::int64_t atoms() const;
     // As monte_carlo::SwapChain.
+    std::int64_t near() const;
     std::int64_t size() const;
     void set_size(std::int64_t size);
     monte_carlo::SwapCounts run(std::int64_t batches, std::int64_t first, double kt);

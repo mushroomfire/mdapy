@@ -118,6 +118,40 @@ mdapy::calculators::EamPotential eam_of(Table embedding, Table density, Table pa
         dr, cutoff, rho_max);
 }
 
+// The model of a NEP, as mdapy._core.make_nep takes it.
+mdapy::calculators::NepModel nep_of(const std::vector<int>& sizes, Flat rc_radial, Flat rc_angular,
+                                    Flat w0, Flat b0, Flat w1, double b1, Flat c_radial,
+                                    Flat c_angular, Flat q_scaler, Flat zbl) {
+    if (sizes.size() != 9) {
+        throw std::invalid_argument("a NEP needs 9 sizes");
+    }
+    const auto flat = [](Flat values) {
+        return std::vector<double>(values.data(), values.data() + values.shape(0));
+    };
+    mdapy::calculators::NepModel model;
+    model.types = sizes[0];
+    model.n_radial = sizes[1];
+    model.n_angular = sizes[2];
+    model.k_radial = sizes[3];
+    model.k_angular = sizes[4];
+    model.l_max = sizes[5];
+    model.four_body = sizes[6] != 0;
+    model.five_body = sizes[7] != 0;
+    model.neurons = sizes[8];
+    model.rc_radial = flat(rc_radial);
+    model.rc_angular = flat(rc_angular);
+    model.w0 = flat(w0);
+    model.b0 = flat(b0);
+    model.w1 = flat(w1);
+    model.b1 = b1;
+    model.c_radial = flat(c_radial);
+    model.c_angular = flat(c_angular);
+    model.q_scaler = flat(q_scaler);
+    model.zbl = flat(zbl);
+    model.prepare();
+    return model;
+}
+
 }  // namespace
 
 #ifndef MDAPY_GPU_MODULE
@@ -282,6 +316,36 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                  a.get_spin_fields(data);
                  return out;
              })
+        .def(
+            "chosen",
+            [](Atoms& a, int which, Vector normal, double offset, double reach) {
+                const std::vector<double> rows = a.chosen(which, normal.data(), offset, reach);
+                double* data;
+                nb::object out = new_array({rows.size() / 7, 7}, data);
+                std::copy(rows.begin(), rows.end(), data);
+                return out;
+            },
+            nb::arg("which"), nb::arg("normal"), nb::arg("offset"), nb::arg("reach") = 0.0)
+        .def(
+            "erase",
+            [](Atoms& a, Species gone) {
+                a.erase(gone.data(), static_cast<std::int64_t>(gone.shape(0)));
+            },
+            nb::arg("gone"))
+        .def(
+            "insert",
+            [](Atoms& a, Positions positions, Positions velocities, Masses masses,
+               Species species, std::int64_t first, std::int32_t groups) {
+                const std::size_t count = positions.shape(0);
+                if (velocities.shape(0) != count || masses.shape(0) != count ||
+                    species.shape(0) != count) {
+                    throw std::invalid_argument("a velocity, a mass and a species per atom");
+                }
+                a.insert(static_cast<std::int64_t>(count), positions.data(), velocities.data(),
+                         masses.data(), species.data(), first, groups);
+            },
+            nb::arg("positions"), nb::arg("velocities"), nb::arg("masses"), nb::arg("species"),
+            nb::arg("first"), nb::arg("groups"))
         .def("kick", &Atoms::kick, nb::arg("c"))
         .def("drift", &Atoms::drift, nb::arg("dt"))
         .def("kick_drift", &Atoms::kick_drift, nb::arg("c"), nb::arg("dt"))
@@ -300,14 +364,14 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             "draw_noise",
             [](Atoms& a, double c2, double kt, std::uint64_t seed, std::uint64_t counter) {
                 double* data;
-                nb::object out = new_array({3}, data);
+                nb::object out = new_array({4}, data);
                 a.draw_noise(c2, kt, seed, counter, data);
                 return out;
             },
             nb::arg("c2"), nb::arg("kt"), nb::arg("seed"), nb::arg("counter"))
         .def(
-            "keep_noise", [](Atoms& a, double c1, Vector share) { a.keep_noise(c1, share.data()); },
-            nb::arg("c1"), nb::arg("share"))
+            "keep_noise", [](Atoms& a, double c1, Vector center) { a.keep_noise(c1, center.data()); },
+            nb::arg("c1"), nb::arg("center"))
         .def("stash_forces", &Atoms::stash_forces)
         .def("mix_forces", &Atoms::mix_forces, nb::arg("weight"), nb::arg("other"))
         .def(
@@ -354,6 +418,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             },
             nb::arg("mvv2e"))
         .def("speed_squares", &Atoms::speed_squares)
+        .def("step_limit", &Atoms::step_limit, nb::arg("distance"), nb::arg("ftm2v"))
         .def(
             "indent",
             [](Atoms& a, int kind, int axis, double sign, double k, double radius, Vector at,
@@ -863,13 +928,29 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             "__init__",
             [](SwapChain* self, Table embedding, Table density, Table pair, double drho,
                double dr, double cutoff, double rho_max,
-               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed) {
+               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+               double max_distance) {
                 new (self) SwapChain(eam_of(embedding, density, pair, drho, dr, cutoff, rho_max),
-                                     pairs, seed);
+                                     pairs, seed, max_distance);
             },
             nb::arg("embedding"), nb::arg("density"), nb::arg("pair"), nb::arg("drho"),
             nb::arg("dr"), nb::arg("cutoff"), nb::arg("rho_max"), nb::arg("pairs"),
-            nb::arg("seed"))
+            nb::arg("seed"), nb::arg("max_distance"))
+        .def(
+            "__init__",
+            [](SwapChain* self, const std::vector<int>& sizes, Flat rc_radial, Flat rc_angular,
+               Flat w0, Flat b0, Flat w1, double b1, Flat c_radial, Flat c_angular, Flat q_scaler,
+               Flat zbl, const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+               double max_distance) {
+                new (self) SwapChain(nep_of(sizes, rc_radial, rc_angular, w0, b0, w1, b1, c_radial,
+                                            c_angular, q_scaler, zbl),
+                                     pairs, seed, max_distance);
+            },
+            nb::arg("sizes"), nb::arg("rc_radial"), nb::arg("rc_angular"), nb::arg("w0"),
+            nb::arg("b0"), nb::arg("w1"), nb::arg("b1"), nb::arg("c_radial"),
+            nb::arg("c_angular"), nb::arg("q_scaler"), nb::arg("zbl"), nb::arg("pairs"),
+            nb::arg("seed"), nb::arg("max_distance"))
+        .def_prop_ro("near", &SwapChain::near)
         .def(
             "place",
             [](SwapChain& c, Species species, Positions positions, Matrix matrix, Ids offsets,
@@ -912,10 +993,16 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                     counts = c.run(batches, first, kt);
                 }
                 return nb::make_tuple(counts.drawn, counts.attempted, counts.accepted,
-                                      counts.energy);
+                                      counts.energy, counts.kept);
             },
             nb::arg("batches"), nb::arg("first"), nb::arg("kt"))
-        .def("trade", &SwapChain::trade, nb::arg("atoms"))
+        .def(
+            "trade",
+            [](SwapChain& c, Atoms& a) {
+                c.trade(a);
+                a.species_changed();
+            },
+            nb::arg("atoms"))
         .def("energy",
              [](SwapChain& c) {
                  nb::gil_scoped_release release;
@@ -1003,33 +1090,8 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         [](const std::vector<int>& sizes, Flat rc_radial, Flat rc_angular, Flat w0, Flat b0,
            Flat w1, double b1, Flat c_radial, Flat c_angular, Flat q_scaler, Flat zbl,
            const std::string& precision) {
-            if (sizes.size() != 9) {
-                throw std::invalid_argument("make_nep needs 9 sizes");
-            }
-            const auto flat = [](Flat values) {
-                return std::vector<double>(values.data(), values.data() + values.shape(0));
-            };
-            mdapy::calculators::NepModel model;
-            model.types = sizes[0];
-            model.n_radial = sizes[1];
-            model.n_angular = sizes[2];
-            model.k_radial = sizes[3];
-            model.k_angular = sizes[4];
-            model.l_max = sizes[5];
-            model.four_body = sizes[6] != 0;
-            model.five_body = sizes[7] != 0;
-            model.neurons = sizes[8];
-            model.rc_radial = flat(rc_radial);
-            model.rc_angular = flat(rc_angular);
-            model.w0 = flat(w0);
-            model.b0 = flat(b0);
-            model.w1 = flat(w1);
-            model.b1 = b1;
-            model.c_radial = flat(c_radial);
-            model.c_angular = flat(c_angular);
-            model.q_scaler = flat(q_scaler);
-            model.zbl = flat(zbl);
-            model.prepare();
+            const auto model = nep_of(sizes, rc_radial, rc_angular, w0, b0, w1, b1, c_radial,
+                                      c_angular, q_scaler, zbl);
             return mdapy::cuda::make_nep(model, precision_of(precision));
         },
         nb::arg("sizes"), nb::arg("rc_radial"), nb::arg("rc_angular"), nb::arg("w0"),

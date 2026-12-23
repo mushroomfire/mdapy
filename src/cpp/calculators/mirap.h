@@ -37,6 +37,16 @@ namespace mdapy::calculators {
 constexpr int kMirapMaxL = 6;
 constexpr int kMirapMaxLayers = 4;
 
+// The weights [in][out] of a layer of a net as the kernels of the processor read
+// them: in panels of kMirapPanel outputs, [panel][in][output of the panel], the
+// last one filled up with zeros; backward the same of the transposed weights.
+constexpr int kMirapPanel = 4;
+struct MirapPanels {
+    int in = 0, out = 0;
+    std::vector<double> forward, backward;
+};
+MirapPanels mirap_panels(const std::vector<double>& weights, int in, int out);
+
 // One feature block of a readout, as the model file lists it: its kind, its
 // degrees, its first feature and size, and its Gaunt coefficients (for the
 // table-driven kernels of the GPU).
@@ -108,6 +118,7 @@ struct MirapMessage {
     std::vector<double> coef;  // [a][b][k][c], types^2 basis channels
     int hidden = 0, features = 0, inputs = 0;  // feature net: hidden width (0: linear), k, d_in
     std::vector<double> w1, b1, w2;  // [in][out] inputs n1, per element types n1, [hidden][k]
+    MirapPanels panels1, panels2;    // of w1 and w2
     std::vector<double> mean, inv_std;  // (readout.dim)
     int offset = 0;  // first column of m in the net's input
 };
@@ -163,6 +174,7 @@ struct MirapModel : MirapProgram {
     int layers = 0;
     int neurons[kMirapMaxLayers] = {};
     std::vector<double> weights[kMirapMaxLayers];  // in out
+    MirapPanels panels[kMirapMaxLayers];           // of the weights
     std::vector<double> biases[kMirapMaxLayers];   // layer 0: types out; others: out
     std::vector<double> w_out;                     // (types, last width)
     std::vector<double> e_ref;                     // (types)

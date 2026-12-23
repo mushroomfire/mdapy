@@ -46,6 +46,7 @@ _COLUMNS = (
     ("accepted", "{:d}", 14),
     ("energy", "{:.6f}", 18),
 )
+_SWEEPS = ("sweeps", "{:.4f}", 14)  # with a max_distance
 
 
 @dataclass(frozen=True)
@@ -62,17 +63,24 @@ class SwapMonteCarloResult(Result):
     records : polars.DataFrame
         The start and then one row every ``record_every`` swaps drawn:
         ``drawn``, ``attempted`` and ``accepted`` (int64, the swaps so far)
-        and ``energy`` (float64, eV).
+        and ``energy`` (float64, eV); with ``max_distance`` also ``sweeps``
+        (float64).
     drawn : int64
         Number of swaps drawn.
     attempted : int64
         Number of swaps attempted: of those drawn, the ones that did not
         overlap an earlier one of their batch, whose energy change was
-        computed.
+        computed. With ``max_distance``, those of two atoms with nothing to
+        swap, such as two of one element, do not count.
     accepted : int64
         Number of swaps accepted.
     acceptance : float64
-        ``accepted`` over ``attempted``.
+        ``accepted`` over ``attempted``, NaN if none was attempted.
+    sweeps : float64 or None
+        With ``max_distance``, how often each pair of neighbors was tried in
+        the mean: the swaps drawn that did not overlap an earlier one of
+        their batch, those with nothing to swap too, over the number of
+        pairs. None without.
     """
 
     system: System
@@ -81,6 +89,7 @@ class SwapMonteCarloResult(Result):
     attempted: int
     accepted: int
     acceptance: float
+    sweeps: float | None = None
 
 
 def _mask_of(mask: Any, n: int) -> np.ndarray | None:
@@ -90,6 +99,10 @@ def _mask_of(mask: Any, n: int) -> np.ndarray | None:
     if out.dtype != bool or out.shape != (n,):
         raise InvalidParameter(f"mask must be a ({n},) bool array, one value per atom")
     return out.copy()
+
+
+def _distance_of(max_distance: Any) -> float | None:
+    return None if max_distance is None else _positive("max_distance", max_distance)
 
 
 def _pairs_of(pairs: Any) -> tuple[tuple[str, str], ...] | None:
@@ -116,24 +129,47 @@ def _pairs_of(pairs: Any) -> tuple[tuple[str, str], ...] | None:
     return tuple(out)
 
 
+def _check_potential(calculator: Calculator, max_distance: float | None) -> None:
+    """Refuses a potential that swaps do not take, or a distance beyond its
+    cutoff."""
+    if not hasattr(calculator, "_swap_chain"):
+        raise InvalidParameter(
+            "swaps need an EAM, a NEP or a MIRAP potential, not "
+            f"{type(calculator).__name__}"
+        )
+    refused = getattr(calculator, "_no_swaps", None)
+    if refused is not None:
+        raise InvalidParameter(refused)
+    if max_distance is not None and max_distance > calculator.cutoff:
+        raise InvalidParameter(
+            f"max_distance is {max_distance} Å, beyond the cutoff of the "
+            f"potential, {calculator.cutoff} Å"
+        )
+
+
 class _Swaps:
     """The swaps of a system, which may be done in several phases: what trades
     places, and the batches drawn so far."""
 
     def __init__(
-        self, calculator: Calculator, system: System, pairs: Any, mask: Any, seed: int
+        self,
+        calculator: Calculator,
+        system: System,
+        pairs: Any,
+        mask: Any,
+        seed: int,
+        max_distance: float | None = None,
     ):
-        if not hasattr(calculator, "_swap_chain"):
-            raise InvalidParameter(
-                f"swaps need an EAM potential, not {type(calculator).__name__}"
-            )
+        _check_potential(calculator, max_distance)
+        self.__on_gpu = getattr(calculator, "device", "cpu") == "cuda"
         if "element" not in system.table.columns:
             raise MissingProperty("swaps need the element column")
         self.__calculator = calculator
         self.__mask = _mask_of(mask, len(system))
         self.__seed = seed
+        self.__max_distance = max_distance
         self.batches = 0
-        self.__on_gpu = getattr(calculator, "device", "cpu") == "cuda"
+        self.scattered = False  # whether there may be no pair of neighbors to swap
         self.__placed: Any = None  # the chain of a run on the GPU, used again
         names = _pairs_of(pairs)
         elements = system.table["element"].to_physical().to_numpy()
@@ -176,9 +212,23 @@ class _Swaps:
     def chain(self, system: System, neighbors: NeighborList) -> Any:
         """The chain of the atoms as they are, from a list that holds every
         pair within the cutoff."""
-        return self.__calculator._swap_chain(
-            system, neighbors, self.__indices, self.__mask, self.__seed
+        chain = self.__calculator._swap_chain(
+            system,
+            neighbors,
+            self.__indices,
+            self.__mask,
+            self.__seed,
+            self.__max_distance or 0.0,
         )
+        return self.__checked(chain)
+
+    def __checked(self, chain: Any) -> Any:
+        if self.__max_distance is not None and chain.near == 0 and not self.scattered:
+            raise InvalidParameter(
+                "no two atoms that may move are closer than max_distance, "
+                f"{self.__max_distance} Å"
+            )
+        return chain
 
     def chain_on_device(
         self, atoms: Any, neighbors: Any, box: tuple, species: np.ndarray
@@ -187,10 +237,10 @@ class _Swaps:
         its list; species: (N,) int32, of the atoms now."""
         if self.__placed is None:
             self.__placed = self.__calculator._swap_chain_on_device(
-                self.__indices, self.__seed
+                self.__indices, self.__seed, self.__max_distance or 0.0
             )
         self.__placed.place_atoms(atoms, neighbors, *box, species, self.__mask)
-        return self.__placed
+        return self.__checked(self.__placed)
 
     def advance(
         self,
@@ -199,16 +249,18 @@ class _Swaps:
         temperature: float,
         progress: Any = None,
         cancel: Any = None,
-    ) -> tuple[int, int, int, float]:
+    ) -> tuple[int, int, int, float, float]:
         """The next batches of the chain: the swaps drawn, attempted and
-        accepted, and the sum of the energy changes in eV."""
+        accepted, the sum of the energy changes in eV, and the sweeps over
+        the pairs of neighbors, 0 without a max_distance."""
         first, kt = self.batches, BOLTZMANN * temperature
         self.batches += batches
         token = _native_token(cancel)
         if not self.__on_gpu:
-            return chain.run(batches, first, kt, progress, token)
+            *counts, kept = chain.run(batches, first, kt, progress, token)
+            return *counts, self.__sweeps(chain, kept)
         # the GPU takes many batches at once, and is asked to stop between them
-        drawn = attempted = accepted = 0
+        drawn = attempted = accepted = kept = 0
         energy = 0.0
         for start in range(0, batches, _AT_ONCE):
             if token is not None and token.cancelled:
@@ -219,9 +271,13 @@ class _Swaps:
             attempted += counts[1]
             accepted += counts[2]
             energy += counts[3]
+            kept += counts[4]
             if progress is not None:
                 progress(start + count, batches)
-        return drawn, attempted, accepted, energy
+        return drawn, attempted, accepted, energy, self.__sweeps(chain, kept)
+
+    def __sweeps(self, chain: Any, kept: int) -> float:
+        return 0.0 if self.__max_distance is None else kept / chain.near
 
 
 def _traded(table: pl.DataFrame, origin: np.ndarray) -> pl.DataFrame:
@@ -238,6 +294,7 @@ def swap_monte_carlo(
     swaps: int,
     pairs: Sequence[tuple[str, str]] | None = None,
     mask: Any = None,
+    max_distance: float | None = None,
     record_every: int | None = None,
     seed: int = 0,
     log: Any = None,
@@ -252,9 +309,10 @@ def swap_monte_carlo(
     ----------
     system : System
         The atoms, with an ``element`` column.
-    calculator : EAM
-        The potential, on the processor or on the GPU, which computes the
-        swaps in double precision.
+    calculator : EAM, NEP or MIRAP
+        The potential, an EAM or a NEP on the processor or on the GPU, a MIRAP
+        without message layers and magnetic moments on the processor. The
+        swaps are computed in double precision.
     temperature : float64
         Temperature in K, positive.
     swaps : int64
@@ -267,6 +325,11 @@ def swap_monte_carlo(
         other. Default every two elements of the atoms that may move.
     mask : numpy.ndarray, optional
         (N,) bool, the atoms that may move. Default all.
+    max_distance : float64, optional
+        Only atoms closer than this, in Å, trade places, at most the cutoff
+        of the potential. Every two such places are then drawn alike, also
+        when their atoms have nothing to swap, and so each pair of elements
+        as often as it is found there. Default None, atoms at any distance.
     record_every : int64, optional
         Records the energy every this many swaps drawn, rounded up to whole
         batches. Default as many as there are atoms that may move.
@@ -289,8 +352,9 @@ def swap_monte_carlo(
     Raises
     ------
     InvalidParameter
-        For invalid options, a potential other than EAM, fewer than two
-        elements, or a pair without atoms.
+        For invalid options, a potential that swaps do not take, fewer
+        than two elements, a pair without atoms, or no two atoms closer than
+        ``max_distance``.
     MissingProperty
         If the system has no elements.
     CalculationFailed
@@ -303,7 +367,8 @@ def swap_monte_carlo(
     seed = _count("seed", seed, 0)
     if seed >= 2**64:
         raise InvalidParameter("seed must be below 2^64")
-    move = _Swaps(calculator, system, pairs, mask, seed)
+    max_distance = _distance_of(max_distance)
+    move = _Swaps(calculator, system, pairs, mask, seed, max_distance)
     movable = len(system) if mask is None else int(np.count_nonzero(mask))
     every = movable if record_every is None else _count("record_every", record_every, 1)
     _apart(log, calculator)
@@ -317,7 +382,8 @@ def swap_monte_carlo(
             raise CalculationFailed("the energy is not finite: atoms may overlap")
         return energy
 
-    rows = [(0, 0, 0, checked(energy))]
+    columns = _COLUMNS if max_distance is None else (*_COLUMNS, _SWEEPS)
+    rows: list[tuple] = [(0, 0, 0, checked(energy), 0.0)[: len(columns)]]
     writer = _Log(log)
     try:
         if writer.on:
@@ -327,26 +393,30 @@ def swap_monte_carlo(
                 f"potential: {calculator!r}",
                 f"machine: {_machine()}",
                 f"temperature {temperature!r} K, pairs {', '.join('-'.join(p) for p in move.pairs)}, "
-                f"{size} swaps a batch, seed {seed}",
+                f"{size} swaps a batch, seed {seed}"
+                + ("" if max_distance is None else f", max_distance {max_distance} Å"),
                 "",
             )
-            writer.columns(_COLUMNS)
+            writer.columns(columns)
             writer.row(*rows[0])
         attempted = accepted = 0
+        sweeps = 0.0
         for start in range(0, batches, every):
             count = min(every, batches - start)
 
             def shown(done: int, _: int, start: int = start) -> None:
                 progress((start + done) * size, batches * size)
 
-            _, tried, made, _ = move.advance(
+            _, tried, made, _, swept = move.advance(
                 chain, count, temperature, None if progress is None else shown, cancel
             )
             attempted += tried
             accepted += made
+            sweeps += swept
             # computed again, not summed: the kept densities gather no rounding
             energy = checked(chain.energy())
-            rows.append(((start + count) * size, attempted, accepted, energy))
+            row = ((start + count) * size, attempted, accepted, energy, sweeps)
+            rows.append(row[: len(columns)])
             writer.row(*rows[-1])
     finally:
         writer.close()
@@ -361,15 +431,14 @@ def swap_monte_carlo(
         records=pl.DataFrame(
             rows,
             schema={
-                "drawn": pl.Int64,
-                "attempted": pl.Int64,
-                "accepted": pl.Int64,
-                "energy": pl.Float64,
+                name: pl.Int64 if form == "{:d}" else pl.Float64
+                for name, form, _ in columns
             },
             orient="row",
         ),
         drawn=batches * size,
         attempted=attempted,
         accepted=accepted,
-        acceptance=accepted / attempted,
+        acceptance=accepted / attempted if attempted else math.nan,
+        sweeps=None if max_distance is None else sweeps,
     )

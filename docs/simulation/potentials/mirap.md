@@ -67,6 +67,13 @@ mirap's and give the heat flux, so that [Green–Kubo](../../properties/green-ku
 and [HNEMD](../../properties/hnemd.md) take the model; with more message layers they
 do not, and those two refuse it.
 
+## Monte Carlo of swaps
+
+The models without message layers, mirap's sizes S, M and L, also drive the
+[Monte Carlo of swaps](../swap-monte-carlo.md#with-a-mirap-potential), on the processor:
+atoms of different elements trade places until the arrangement of an alloy is that of
+equilibrium.
+
 ## Magnetic models
 
 A magnetic model of mirap takes the moments of the atoms too, the column `magmoms`,

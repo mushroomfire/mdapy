@@ -117,8 +117,10 @@ def cases():
             {"ensemble": "npt", "temperature": 300, "pressure": 1.0, "barostat": "tri"},
         ),
         "nph aniso": (crystal, eam, {"ensemble": "nph", "pressure": 1.0, "barostat": "aniso"}),
+        # atoms of two masses, whose noise gives up shares by mass
         "langevin": (
-            crystal,
+            crystal.with_columns(
+                mass=np.where(np.arange(len(crystal)) % 3 == 0, 254.184, 63.546)),
             eam,
             {"ensemble": "nvt", "temperature": 400, "thermostat": "langevin", "seed": 5,
              "keep_momentum": True},
@@ -177,13 +179,20 @@ def cases():
                   {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
         "mirap message": (alloy(), MIRAP(MIRAPS / "one_message.txt"),
                           {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
+        # hot, a barostat of six components moving the box by 6 %: the
+        # neighbor lists and the ghosts serve some steps and are found again
+        "hot npt tri": (copper(tilt=0.1), eam,
+                        {"ensemble": "npt", "temperature": 2500, "pressure": 12.0,
+                         "barostat": "tri", "barostat_damping": 0.05,
+                         "start": 5000, "steps": 100}),
     }  # fmt: skip
 
 
 def run(crystal, potential, options, steps=40):
-    log = io.StringIO()
+    log, options = io.StringIO(), dict(options)
+    steps = options.pop("steps", steps)
     with MolecularDynamics(crystal, potential, timestep=0.002, log=log) as md:
-        md.velocities(300, seed=1)
+        md.velocities(options.pop("start", 300), seed=1)
         md.run(steps, thermo=10, **options)
         out = md.system, md.thermo, md.electron_temperatures
     split = _domain.world() is not None
@@ -233,9 +242,22 @@ def finish(path, potential):
 
 names = sys.argv[1:] or list(cases())
 everything = cases()
+builds = [0]
+borders = _domain.Bricks.borders
+
+
+def counted(self, *args):
+    builds[0] += 1
+    return borders(self, *args)
+
+
+_domain.Bricks.borders = counted
 for name in names:
     crystal, potential, options = everything[name]
+    builds[0] = 0
     split = run(crystal, potential, options)
+    if name == "hot npt tri" and comm.Get_size() > 1:
+        assert 4 < builds[0] < 40, f"{name}: {builds[0]} builds in 100 steps"
     if rank == 0:
         _domain.world = lambda: None
         try:

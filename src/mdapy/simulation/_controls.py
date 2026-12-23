@@ -6,10 +6,13 @@
 """Controls of a molecular dynamics run: what is done to groups of atoms,
 each a boolean mask over the atoms of the system, during one run."""
 
+import copy
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
 
+from mdapy.elements import SYMBOLS
 from mdapy.errors import InvalidParameter
 
 
@@ -1014,8 +1017,8 @@ class SwapAtoms:
     change of the potential energy at a temperature, at constant composition.
     The two atoms take their velocities along, so that the kinetic energy and
     the momentum stay, and the forces are computed again. The dynamics
-    relaxes the atoms between the swaps. For an EAM potential, in
-    MDAPY's dynamics.
+    relaxes the atoms between the swaps. For an EAM, a
+    NEP or a MIRAP potential, in MDAPY's dynamics.
 
     Parameters
     ----------
@@ -1035,6 +1038,11 @@ class SwapAtoms:
         other. Default every two elements of the atoms that may move.
     mask : numpy.ndarray, optional
         (N,) bool, the places whose atoms may trade. Default all.
+    max_distance : float64, optional
+        Only atoms closer than this, in Å, where they are when the swaps are
+        made, trade places, at most the cutoff of the potential. Every two
+        such places are then drawn alike, also when their atoms have nothing
+        to swap. Default None, atoms at any distance.
     seed : int32, optional
         Seed of the draws, positive; unpredictable when None. The runs of
         one MolecularDynamics with a seed draw one sequence of random
@@ -1042,8 +1050,9 @@ class SwapAtoms:
     name : str, optional
         With a name, ``thermo`` records ``<name>_attempted`` and
         ``<name>_accepted``, the swaps attempted and accepted since the run
-        began, and ``<name>_energy``, the potential energy they added in eV.
-        Default None, recording none.
+        began, and ``<name>_energy``, the potential energy they added in eV;
+        with ``max_distance`` also ``<name>_sweeps``, how often each pair of
+        neighbors was tried in the mean. Default None, recording none.
     """
 
     def __init__(
@@ -1054,10 +1063,11 @@ class SwapAtoms:
         temperature: Any = None,
         pairs: Any = None,
         mask: Any = None,
+        max_distance: float | None = None,
         seed: int | None = None,
         name: str | None = None,
     ):
-        from mdapy.simulation._swap import _pairs_of
+        from mdapy.simulation._swap import _distance_of, _pairs_of
 
         def positive(value: Any, what: str) -> int:
             if (
@@ -1089,6 +1099,7 @@ class SwapAtoms:
             self.temperature = (float(values[0]), float(values[1]))
         self.pairs = _pairs_of(pairs)
         self.mask = None if mask is None else _mask(mask)
+        self.max_distance = _distance_of(max_distance)
         self.seed = None if seed is None else positive(seed, "seed")
         self.name = _name(name)
 
@@ -1101,8 +1112,149 @@ class SwapAtoms:
             heat = f"{first!r} K" if first == last else f"{first!r} to {last!r} K"
         return (
             f"SwapAtoms({atoms}, every={self.every!r}, swaps={self.swaps!r}, "
-            f"temperature={heat}, pairs={self.pairs!r}, seed={self.seed!r}, "
+            f"temperature={heat}, pairs={self.pairs!r}, "
+            f"max_distance={self.max_distance!r}, seed={self.seed!r}, "
             f"name={self.name!r})"
+        )
+
+
+class Deposit:
+    """Atoms that arrive at a surface during a run, for the growth of films,
+    sputtering and implantation: every so many steps, atoms start on a plane
+    above the surface, normal to z, at random places and move down, and the
+    atoms above the plane that move up are taken out. In the ensemble "nve",
+    with ``Langevin`` layers that take the heat away.
+
+    ``thermo`` records ``atoms`` (int64), their number, and
+    ``MolecularDynamics.departed`` lists those taken out. The atoms that
+    arrive are in no group of the run.
+
+    Parameters
+    ----------
+    elements : str or mapping of str to float64
+        The element of the atoms, or the fraction of each element, positive,
+        normalized to sum to 1, by which that of each atom is drawn.
+    every : int32
+        Steps between the arrivals, positive: the first come at the start of
+        the run.
+    energy : float64 or numpy.ndarray
+        The kinetic energy of each atom in eV, positive, or (K,) float64,
+        samples of which each atom draws one, all alike.
+    atoms : int32, optional
+        Atoms that arrive at a time, positive. Default 1.
+    angle : float64 or numpy.ndarray, optional
+        The angle in degrees between the velocity and the normal, from 0 to
+        below 90, or (K,) float64, samples of which each atom draws one, all
+        alike, whatever its energy. Default 0, straight down.
+    azimuth : float64, optional
+        The direction of the velocity in the plane, in degrees from x towards
+        y. Default None, drawn for each atom.
+    position : float64, optional
+        The z of the plane in Å, above every atom. Default None, the upper
+        face of the box.
+    seed : int32, optional
+        Seed of the draws, positive; unpredictable when None. The runs of
+        one MolecularDynamics with a seed draw one sequence of random
+        numbers, each run going on where the last with that seed stopped.
+    name : str, optional
+        With a name, ``thermo`` records ``<name>_arrived`` and
+        ``<name>_left``, the atoms that arrived and those taken out since the
+        run began, and ``<name>_energy``, the energy that both added in eV.
+        Default None, recording none.
+    """
+
+    def __init__(
+        self,
+        elements: Any,
+        *,
+        every: int,
+        energy: Any,
+        atoms: int = 1,
+        angle: Any = 0.0,
+        azimuth: float | None = None,
+        position: float | None = None,
+        seed: int | None = None,
+        name: str | None = None,
+    ):
+        if isinstance(elements, str):
+            elements = {elements: 1.0}
+        if not isinstance(elements, Mapping) or not elements:
+            raise InvalidParameter(
+                f"elements must be an element or the fractions of some, not {elements!r}"
+            )
+        for element, fraction in elements.items():
+            if element not in SYMBOLS[1:]:
+                raise InvalidParameter(f"unknown element {element!r} in elements")
+            if not 0 < fraction < np.inf:
+                raise InvalidParameter(f"the fraction of {element} must be positive")
+        total = float(sum(elements.values()))
+        self.elements = {e: float(f) / total for e, f in elements.items()}
+
+        def whole(value: Any, what: str) -> int:
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, np.integer))
+                or value < 1
+            ):
+                raise InvalidParameter(
+                    f"{what} must be a positive integer, not {value!r}"
+                )
+            return int(value)
+
+        def samples(values: Any, what: str) -> np.ndarray:
+            out = np.atleast_1d(np.array(values, dtype=float))
+            if out.ndim != 1 or not len(out) or not np.isfinite(out).all():
+                raise InvalidParameter(
+                    f"{what} must be a finite number or (K,) samples, not {values!r}"
+                )
+            return out
+
+        self.every = whole(every, "every")
+        self.atoms = whole(atoms, "atoms")
+        self.energy = samples(energy, "energy")
+        if not (self.energy > 0).all():
+            raise InvalidParameter("energy must be positive")
+        self.angle = samples(angle, "angle")
+        if not ((self.angle >= 0) & (self.angle < 90)).all():
+            raise InvalidParameter("angle must be from 0 to below 90 degrees")
+        for value, what in ((azimuth, "azimuth"), (position, "position")):
+            if value is not None and not np.isfinite(value):
+                raise InvalidParameter(f"{what} must be finite, not {value!r}")
+        self.azimuth = None if azimuth is None else float(azimuth)
+        self.position = None if position is None else float(position)
+        self.seed = None if seed is None else whole(seed, "seed")
+        self.name = _name(name)
+
+    def _drawn(self, u: np.ndarray) -> tuple[str, float, np.ndarray]:
+        """The element, the energy and the direction of the velocity of an
+        atom, of four random numbers from 0 to below 1."""
+        names = list(self.elements)
+        below = np.cumsum([self.elements[e] for e in names])
+        element = names[min(int(np.searchsorted(below, u[0], "right")), len(names) - 1)]
+        energy = float(self.energy[int(u[1] * len(self.energy))])
+        angle = np.radians(self.angle[int(u[2] * len(self.angle))])
+        turn = 2.0 * np.pi * u[3] if self.azimuth is None else np.radians(self.azimuth)
+        along = np.sin(angle)
+        return element, energy, np.array(
+            [along * np.cos(turn), along * np.sin(turn), -np.cos(angle)]
+        )  # fmt: skip
+
+    def __repr__(self) -> str:
+        def shown(values: np.ndarray) -> str:
+            if len(values) == 1:
+                return repr(float(values[0]))
+            return f"{len(values)} samples of mean {float(values.mean()):.6g}"
+
+        elements = (
+            repr(next(iter(self.elements)))
+            if len(self.elements) == 1
+            else repr(self.elements)
+        )
+        return (
+            f"Deposit({elements}, every={self.every!r}, energy={shown(self.energy)}, "
+            f"atoms={self.atoms!r}, angle={shown(self.angle)}, "
+            f"azimuth={self.azimuth!r}, position={self.position!r}, "
+            f"seed={self.seed!r}, name={self.name!r})"
         )
 
 
@@ -1137,8 +1289,27 @@ CONTROLS = (
     TwoTemperature,
     SpinLangevin,
     SwapAtoms,
+    Deposit,
     _HeatField,
 )
+
+
+def of_atoms(controls: tuple, before: np.ndarray, now: np.ndarray) -> tuple:
+    """The controls of a run whose masks are of the atoms of the rows before,
+    with masks of the atoms of the rows now, some gone and others arrived
+    since: those are in no group, but swap and feel the electronic
+    stopping."""
+    kept = np.isin(before, now)
+    arrived = len(now) - int(kept.sum())
+    out = []
+    for control in controls:
+        mask = getattr(control, "mask", None)
+        if mask is not None:
+            control = copy.copy(control)
+            feel = isinstance(control, (SwapAtoms, ElectronicStopping))
+            control.mask = np.append(mask[kept], np.full(arrived, feel))
+        out.append(control)
+    return tuple(out)
 
 
 def checked(controls: Any, n: int) -> tuple:
@@ -1156,6 +1327,7 @@ def checked(controls: Any, n: int) -> tuple:
     deforms = adaptive = switches = fields = stopping = spin_baths = 0
     electrons: TwoTemperature | None = None
     trades: SwapAtoms | None = None
+    deposit: Deposit | None = None
     walls: set = set()
     moving_walls = False
     indenters = moving_indenters = 0
@@ -1164,8 +1336,17 @@ def checked(controls: Any, n: int) -> tuple:
             raise InvalidParameter(
                 "a control must be one of Hold, Move, AddForce, Langevin, Deform, "
                 "AdaptiveTimestep, Switch, Wall, Indenter, ElectronicStopping, "
-                f"TwoTemperature, SpinLangevin or SwapAtoms, not {control!r}"
+                f"TwoTemperature, SpinLangevin, SwapAtoms or Deposit, not {control!r}"
             )
+        if isinstance(control, Deposit):
+            if deposit is not None:
+                raise InvalidParameter("a run takes one Deposit")
+            deposit = control
+            if control.name is not None:
+                if control.name in names:
+                    raise InvalidParameter(f"two controls are named {control.name!r}")
+                names.add(control.name)
+            continue
         if isinstance(control, SpinLangevin):
             if spin_baths:
                 raise InvalidParameter("a run takes one SpinLangevin")
@@ -1309,6 +1490,24 @@ def checked(controls: Any, n: int) -> tuple:
             raise InvalidParameter(
                 "atoms held or moved do not swap: leave them out of the mask of the "
                 "SwapAtoms"
+            )
+    if deposit is not None:
+        if (
+            switches
+            or deforms
+            or fields
+            or spin_baths
+            or electrons is not None
+            or ("z", "high") in walls
+        ):
+            raise InvalidParameter(
+                "a Deposit with a Deform, a Switch, a TwoTemperature, a SpinLangevin, "
+                "a heat field or a high wall across z is not supported"
+            )
+        if trades is not None and trades.max_distance is None:
+            raise InvalidParameter(
+                "a SwapAtoms with a Deposit needs max_distance: without it the atoms "
+                "in flight trade places with those of the film"
             )
     if walls and deforms:
         raise InvalidParameter("a wall with a Deform is not supported")

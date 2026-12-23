@@ -40,20 +40,24 @@ public:
     Buffer& operator=(const Buffer&) = delete;
 
     // Its contents are lost when the size changes; the memory stays when
-    // it holds the new size.
+    // it holds the new size. A size a little larger than the memory takes a
+    // sixteenth more, as atoms arrive a few at a time.
     void resize(std::size_t n) {
         if (n <= capacity_) {
             size_ = n;
             return;
         }
+        const std::size_t more = capacity_ + capacity_ / 16;
+        const std::size_t room = std::max(n, more);
         if (data_ != nullptr) {
             cudaFree(data_);
         }
         data_ = nullptr;
         size_ = capacity_ = 0;
         if (n > 0) {
-            MDAPY_CUDA(cudaMalloc(reinterpret_cast<void**>(&data_), n * sizeof(T)));
-            size_ = capacity_ = n;
+            MDAPY_CUDA(cudaMalloc(reinterpret_cast<void**>(&data_), room * sizeof(T)));
+            size_ = n;
+            capacity_ = room;
         }
     }
     // A size of n keeping the contents of the first, with room to grow by

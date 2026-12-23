@@ -5,6 +5,7 @@ Skipped without the GPU part of MDAPY or a device."""
 
 import numpy as np
 import pytest
+from simulation import kept_momentum
 from simulation.two_temperature_cases import Before, filled_run, flying, in_parts, slab
 
 import mdapy
@@ -450,6 +451,26 @@ def test_adaptive_timestep_as_on_the_processor():
     np.testing.assert_allclose(a["velocities"], b["velocities"], rtol=0, atol=1e-6)
 
 
+def test_the_step_of_the_fastest_atom():
+    """By its velocity, by its force and by both, and for atoms at rest."""
+    from mdapy.simulation._integrator import _FTM2V, _step_limit
+
+    rng = np.random.default_rng(2)
+    n = 500
+    masses = rng.uniform(1.0, 200.0, n)
+    atoms = _gpu.cuda().Atoms(n)
+    atoms.set_masses(masses)
+    for speed, force in ((1.0, 1.0), (50.0, 1e-3), (1e-3, 80.0), (30.0, 40.0),
+                         (0.0, 0.0)):  # fmt: skip
+        v, f = speed * rng.normal(size=(n, 3)), force * rng.normal(size=(n, 3))
+        v[:7] = 0.0
+        f[3:11] = 0.0
+        atoms.set_velocities(v)
+        atoms.set_forces(f)
+        expected = _step_limit(v, f, masses, 0.05)
+        assert atoms.step_limit(0.05, _FTM2V) == pytest.approx(expected, rel=1e-13)
+
+
 @pytest.mark.parametrize("target", ["ufm", "springs", "gas"])
 def test_a_switch_as_on_the_processor(target):
     """A Switch on the GPU to the Uhlenbeck-Ford model (one kind of atom, its
@@ -513,6 +534,14 @@ def test_the_kept_momentum(precision):
         momenta.append(np.abs(masses @ end["velocities"]).max())
     kept, free = momenta
     assert kept < (1e-8 if precision == "double" else 1e-3 * free)
+
+
+@pytest.mark.parametrize("halves", [False, True])
+def test_the_kept_momentum_leaves_the_equilibrium(halves):
+    """The noise of atoms of unequal masses keeps the covariance of their
+    velocities at zero momentum, in one call and in the two that the processes
+    of a split run make."""
+    kept_momentum.check(kept_momentum.on_device(cuda, halves))
 
 
 def test_the_free_energy_of_a_solid():

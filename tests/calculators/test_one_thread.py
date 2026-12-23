@@ -1,0 +1,199 @@
+# Copyright (c) 2022-2026, Yongchao Wu
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
+
+"""EAM and the pair potentials on one thread, which computes each pair once:
+the same bits as on several threads, where each atom gathers all its pairs,
+and the numbers of the pairs as the list has them."""
+
+import numpy as np
+import pytest
+
+import mdapy
+from mdapy import NeighborList
+from mdapy.build import build_crystal
+from mdapy.calculators import EAM, ZBL, LennardJones, Morse
+from mdapy.calculators._base import HEAT_FLUX_TERMS
+from mdapy.core.threads import CancelToken
+from mdapy.errors import Cancelled
+from mdapy.identify import CommonNeighborAnalysis
+from mdapy.simulation import MolecularDynamics, minimize
+
+from .eam_files import alloy, write_setfl
+
+PAIRS = {
+    "Cu": (0.34, 1.36, 2.87),
+    "Ni": (0.42, 1.4, 2.8),
+    ("Cu", "Ni"): (0.38, 1.38, 2.83),
+}
+EVERY = ("energy", "forces", "virial", "atomic_virials")
+
+
+@pytest.fixture(params=["alloy", "fs", "lj", "morse", "zbl"])
+def potential(request, tmp_path):
+    return {
+        "alloy": lambda: EAM(write_setfl(tmp_path / "CuNi.eam.alloy")),
+        "fs": lambda: EAM(write_setfl(tmp_path / "CuNi.eam.fs", fs=True)),
+        "lj": lambda: LennardJones({"Cu": (0.4, 2.3), "Ni": (0.5, 2.2)}, 5.0),
+        "morse": lambda: Morse(PAIRS, 5.0),
+        "zbl": lambda: ZBL(["Cu", "Ni"], 3.0, 4.0),
+    }[request.param]()
+
+
+def tilted(pbc, repeat=5):
+    system = alloy(seed=3, repeat=repeat, pbc=pbc)
+    matrix = system.box.matrix.copy()
+    matrix[1, 0] += 0.9
+    matrix[2, 1] -= 0.6
+    return mdapy.System(
+        system["positions"], mdapy.Box(matrix, pbc=pbc), elements=system["element"]
+    )
+
+
+def same(results):
+    for other in results[1:]:
+        assert other.energy == results[0].energy
+        for name in ("atomic_energies", "forces", "virial", "atomic_virials"):
+            a, b = getattr(results[0], name), getattr(other, name)
+            assert (a is None) == (b is None)
+            if a is not None:
+                np.testing.assert_array_equal(a, b)
+
+
+def on_threads(run, threads=(1, 2, 4)):
+    results = []
+    for n in threads:
+        with mdapy.num_threads(n):
+            results.append(run())
+    return results
+
+
+@pytest.mark.parametrize("pbc", [True, (True, False, True), False])
+@pytest.mark.parametrize("skin", [0.0, 0.7])
+def test_the_bits_of_several_threads(potential, pbc, skin):
+    system = tilted(pbc)
+
+    def run(properties=EVERY):
+        # a list of its own, and one for every number of threads
+        given = NeighborList.build(system, potential.cutoff + skin)
+        return potential.compute(system, properties, neighbors=given)
+
+    same(on_threads(run))
+    same(on_threads(lambda: run(("energy", "forces"))))
+    shared = NeighborList.build(system, potential.cutoff + skin)
+    assert shared._summed()[1] == (mdapy.get_num_threads() == 1)
+    same(on_threads(lambda: potential.compute(system, EVERY, neighbors=shared)))
+
+
+@pytest.mark.parametrize("pbc", [True, False])
+def test_the_numbers_of_all_pairs(potential, monkeypatch, pbc):
+    system = tilted(pbc)
+    with mdapy.num_threads(1):
+        once = potential.compute(system, EVERY)
+        monkeypatch.setattr(
+            NeighborList,
+            "_summed",
+            lambda self: ((self.offsets, self.j, self.shifts), False),
+        )
+        whole = potential.compute(system, EVERY)
+    assert once.energy == pytest.approx(whole.energy, rel=1e-13)
+    for name in ("atomic_energies", "forces", "atomic_virials"):
+        a, b = getattr(once, name), getattr(whole, name)
+        np.testing.assert_allclose(a, b, rtol=0, atol=1e-13 * max(1, np.abs(b).max()))
+
+
+def test_a_thin_box_takes_all_pairs(potential):
+    """An atom with the same neighbor, or itself, across a thin box twice."""
+    system = tilted(True, repeat=2)
+    given = NeighborList.build(system, potential.cutoff)
+    assert system.box.thickness.min() <= 2 * potential.cutoff
+    with mdapy.num_threads(1):
+        pairs, once = given._summed()
+        assert not once and pairs[1] is given.j
+    same(on_threads(lambda: potential.compute(system, EVERY, neighbors=given)))
+
+
+def test_a_list_that_an_analysis_sorted(potential):
+    system = tilted(True)
+    given = NeighborList.build(system, potential.cutoff)
+    with mdapy.num_threads(1):
+        before = potential.compute(system, EVERY, neighbors=given)
+        CommonNeighborAnalysis().compute(system, neighbors=given)
+    results = on_threads(lambda: potential.compute(system, EVERY, neighbors=given))
+    same(results)
+    np.testing.assert_allclose(results[0].forces, before.forces, atol=1e-11)
+
+
+def test_dynamics_and_minimization(potential):
+    system = tilted(True)
+
+    def run():
+        md = MolecularDynamics(system, potential, timestep=0.001)
+        md.velocities(900, seed=2)
+        md.run(60)
+        return md.system
+
+    first, *others = on_threads(run)
+    for other in others:
+        np.testing.assert_array_equal(first["positions"], other["positions"])
+        np.testing.assert_array_equal(first["velocities"], other["velocities"])
+    first, second = on_threads(
+        lambda: minimize(system, potential, max_steps=20).system, (1, 4)
+    )
+    np.testing.assert_array_equal(first["positions"], second["positions"])
+
+
+def test_heat_flux_terms(tmp_path):
+    potential = EAM(write_setfl(tmp_path / "CuNi.eam.alloy"))
+    system = tilted(True)
+    results = on_threads(lambda: potential.compute(system, (*EVERY, HEAT_FLUX_TERMS)))
+    same(results)
+    plain = potential.compute(system, EVERY)
+    assert np.abs(results[0].atomic_virials - plain.atomic_virials).max() > 1e-3
+
+
+def test_progress_and_cancel_on_one_thread(potential):
+    system = build_crystal("fcc", 3.6, elements="Cu", repeat=22)
+    token = CancelToken()
+    seen = []
+
+    with mdapy.num_threads(1):
+        given = NeighborList.build(system, potential.cutoff)
+        given._summed()
+        potential.compute(
+            system, neighbors=given, progress=lambda d, t: seen.append((d, t))
+        )
+        assert seen == sorted(seen) and seen[-1][0] == seen[-1][1]
+        token.cancel()
+        with pytest.raises(Cancelled):
+            potential.compute(system, neighbors=given, cancel=token)
+
+
+def test_a_list_without_the_rows_of_the_last_atoms(potential):
+    """As the processes of MPI cut it: the pairs of the first atoms, the
+    centers, alone; the atoms with only centers around them get the same on
+    any threads."""
+    system = tilted(True)
+    whole = NeighborList.build(system, potential.cutoff)
+    centers = 420
+    end = whole.offsets[centers]
+    given = NeighborList(
+        system,
+        whole.cutoff,
+        np.minimum(whole.offsets, end),
+        whole.j[:end],
+        whole.shifts[:end],
+        whole.distances[:end],
+    )
+    outer = np.zeros(len(system), bool)
+    outer[whole.i[whole.j >= centers]] = True
+    inside = np.flatnonzero(~outer[:centers])
+    assert len(inside) > 20
+    results = on_threads(lambda: potential.compute(system, EVERY, neighbors=given))
+    results.append(potential.compute(system, EVERY, neighbors=whole))
+    for other in results[1:]:
+        for name in ("atomic_energies", "forces", "atomic_virials"):
+            np.testing.assert_array_equal(
+                getattr(results[0], name)[inside], getattr(other, name)[inside]
+            )

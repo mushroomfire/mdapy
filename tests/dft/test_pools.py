@@ -167,10 +167,20 @@ def groups():
             cell=[[0, a / 2, a / 2], [a / 2, 0, a / 2], [a / 2, a / 2, 0]], positions=[[0, 0, 0], [0.26, 0.25, 0.24]],
             kinds=[0, 0], pseudos=[si], cutoff=10.0, kpoints=[[0.25, 0.125, 0.0]], weights=[1.0], functional="hse",
         ),
+        # an excited field that swings, each process taking the same part of
+        # the new exchange
+        "formaldehyde excited of HSE06": dict(
+            cell=np.diag([11.0, 10.0, 9.5]), positions=np.array([[5.5, 5.0, 4.0], [5.5, 5.0, 6.28], [5.5, 6.78, 2.89], [5.5, 3.22, 2.89]]) / [11.0, 10.0, 9.5],
+            kinds=[0, 1, 2, 2], pseudos=[c, o, hydrogen], cutoff=20.0, density_cutoff=160.0, gamma=True, functional="hse",
+            smearing="fixed", total_magnetization=0.0, excitation={("down", 0): -1.0, ("down", 1): 1.0}, stress=False,
+            energy_tolerance=1e-9, density_tolerance=1e-10,
+        ),
         "oxygen at Gamma of HSE06 with spin": dict(
             cell=np.diag([8.5, 8.0, 8.5]), positions=[[0.3, 0.5, 0.5], [0.3 + 2.28 / 8.5, 0.52, 0.49]], kinds=[0, 0],
             pseudos=[o], cutoff=25.0, gamma=True, functional="hse", smearing="gaussian", sigma=0.005,
             magmoms=[1.0, 1.0], stress=False,
+            # the rounding of the exchange holds the residual at some 1e-14
+            energy_tolerance=1e-10, density_tolerance=1e-11,
         ),
         "triplet CH2 of noncollinear spin, tilted, at one k-point": dict(
             cell=box, positions=ch2, kinds=[0, 1, 1], pseudos=[c, hydrogen], cutoff=20.0, kpoints=[[0.25, 0.0, 0.0]],
@@ -487,6 +497,19 @@ class Partner:
 
     def Allreduce(self, *args):  # noqa: N802
         raise AssertionError("not called by the bands")
+
+    def Dup(self):  # noqa: N802
+        return self
+
+    def Free(self):  # noqa: N802
+        pass
+
+    def Iallreduce(self, mine, total):  # noqa: N802
+        total[...] = mine
+        return self
+
+    def Wait(self):  # noqa: N802
+        pass
 
     def allgather(self, x):
         return [x, self.failure] if x is None or isinstance(x, str) else [x, x]

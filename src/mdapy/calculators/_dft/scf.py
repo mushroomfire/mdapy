@@ -12,6 +12,8 @@ import math
 
 import numpy as np
 
+from mdapy.core._together import together
+
 from . import augmentation, excited, loader, paw, radial
 from . import constraint as constraints
 from . import dipole as dipoles
@@ -1280,7 +1282,8 @@ def run(
                 spin_orbit_arrays.append(strengths)
     pools, group, split = _split(comm, (spins if spins == 2 else 1) * len(kpoints))
     try:
-        result = _dft.scf(
+        with together(comm):
+            result = _dft.scf(
             cell, list(grid), cutoff, density_cutoff, tables, angular, dij, radial.DQ,
         positions, kinds, kpoints, weights, local_f, core_f, local_s, core_s,
         atom_f if correct_forces else None,

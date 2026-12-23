@@ -63,13 +63,27 @@ target that rises from 300 K to 900 K, and the box follows it at zero pressure.*
 `thermostat="nose-hoover"`, the default, is a chain of three Nosé–Hoover thermostats:
 deterministic, the same run for the same start. `thermostat="langevin"` adds friction
 and random forces to every atom, as LAMMPS's `fix langevin` with `fix nve` or `fix nph`,
-with the random numbers of `seed`; `keep_momentum=True` makes the random forces sum to
-zero, so that the total momentum is kept, as `fix langevin ... zero yes`: each atom's
-noise less an equal share of their total momentum, with no atoms held or moved. In mixed
-precision on the GPU the forces, of single precision, move the momentum a little
-themselves. `thermostat_damping`, 100 time steps by default, is the time over which
-the thermostat brings the temperature to its target. A
+with the random numbers of `seed`. `thermostat_damping`, 100 time steps by default, is
+the time over which the thermostat brings the temperature to its target. A
 [`Langevin` control](controls.md) is a heat bath on a group of atoms alone.
+
+`keep_momentum=True` makes the random forces sum to zero, so that the total momentum is
+kept, with no atoms held or moved. Each atom gives up a share of their sum by its mass,
+which is the velocity that the noise gives the center of mass: the velocities are then
+those of the equilibrium at a fixed momentum, whatever the masses. In mixed precision on
+the GPU the forces, of single precision, move the momentum a little themselves.
+
+With LAMMPS as the engine this is `fix langevin ... zero yes`, which takes an equal share
+from each atom. For equal masses that is the same; for unequal ones the temperature is
+too high, by the fraction
+
+$$
+\frac{\langle m \rangle \langle 1/m \rangle - 1}{N - 1}
+$$
+
+of the target for $N$ atoms, with the means of the masses $m$ and of their inverses over
+the atoms: 1.8 % for 32 atoms, half of them four times as heavy as the others, and
+0.06 % for 1000.
 
 ### Seeds over several runs
 
@@ -79,7 +93,7 @@ stopped, so that `run(300)` then `run(700)` with the same seed is `run(1000)`, a
 noise of a loop of short runs or of an equilibration and the run after it never
 repeats, as a fix of LAMMPS that stays defined keeps its random numbers over the runs
 of a script. This holds for the `seed` of `run` and for those of the `Langevin`,
-`TwoTemperature`, `SpinLangevin` and `SwapAtoms` controls, on the processor, the GPU and
+`TwoTemperature`, `SpinLangevin`, `SwapAtoms` and `Deposit` controls, on the processor, the GPU and
 [many processes](processes.md), and through a [restart file](restart.md), which keeps
 how far each seed has come. Each kind of noise counts its own seeds, and a seed that
 comes for the first time starts at its first numbers; baths of one seed in the same run
@@ -115,7 +129,7 @@ One step of a run, in the order MDAPY takes it ([MSST](msst.md) has its own):
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TB
-    A["<b>start of the step</b>: the weight of a Switch"] --> B
+    A["<b>start of the step</b>: a Deposit takes atoms out and puts others in, then the forces again · the weight of a Switch"] --> B
     B["<b>first half of the thermostats</b><br/>Langevin and heat baths: friction and noise for half a step<br/>Nosé–Hoover chains of the barostat and of the atoms; the barostat's velocity"] --> C
     C["<b>half kick</b>: the velocities, by half a step of the forces"] --> D
     D["<b>drift</b>: the positions, by a whole step; the box too under a barostat"] --> E
@@ -141,9 +155,11 @@ on the lengths and tilts of the box. Its constants of nature are those of
 MDAPY (CODATA 2018), which differ from those of LAMMPS's metal units by about
 one part in a million. Langevin dynamics adds friction and random forces for
 half a step before and after each step. Every step calls the calculator
-once; a neighbor list with a skin of 1 Å serves several steps while the box
-keeps its shape. The masses are those of the `mass` column, or of the
-elements; LAMMPS takes those of some potential files, such as EAM's.
+once; a neighbor list with a skin of 1 Å serves several steps, also while a
+barostat or a `Deform` changes the box, until the motion of the atoms and the
+strain of the box together could bring a pair that is not in it within the
+cutoff. The masses are those of the `mass` column, or of the elements; LAMMPS
+takes those of some potential files, such as EAM's.
 
 ## Errors
 

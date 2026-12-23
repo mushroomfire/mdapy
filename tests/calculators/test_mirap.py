@@ -34,6 +34,7 @@ MODELS = [
     "two_messages",
     "tier_s",
 ]
+WANTED = ("energy", "atomic_energies", "forces", "virial", "atomic_virials")
 
 
 def crystal(elements, repeat=3, a=3.56, jitter=0.15, seed=0, vacuum=0.0):
@@ -57,6 +58,21 @@ def triclinic(elements, seed=0):
     return mdapy.System(positions, mdapy.Box(matrix)).with_columns(element=chosen)
 
 
+def scattered(elements, seed=0):
+    """Atoms alone, a pair far apart but for the radial functions of the small
+    models (radial cutoffs of 4.8 to 5 Å, angular ones to 4 Å), a close pair
+    and three atoms, in a box mostly empty."""
+    rng = np.random.default_rng(seed)
+    positions = np.array(
+        [[25.0, 25.0, 25.0], [35.0, 35.0, 35.0], [39.6, 35.0, 35.0]]
+        + [[10.0, 10.0, 10.0], [12.0, 10.0, 10.0]]
+        + [[10.0, 35.0, 10.0], [10.0, 37.1, 10.0], [11.5, 36.0, 10.5]]
+    )
+    chosen = np.asarray(elements)[rng.integers(0, len(elements), len(positions))]
+    box = mdapy.Box(50.0 * np.eye(3))
+    return mdapy.System(positions, box).with_columns(element=chosen)
+
+
 def with_moments(system, seed=0, largest=2.5):
     """The system with moments of random directions and sizes up to largest."""
     rng = np.random.default_rng(seed)
@@ -74,6 +90,9 @@ def systems():
         # parts the slab from its images there
         "slab": crystal(["Cr", "Co", "Ni"], seed=3, vacuum=12.0),
         "triclinic": triclinic(["Cr", "Co", "Ni"], seed=4),
+        # pairs within the ZBL and its takeover
+        "squeezed": crystal(["Cr", "Co", "Ni"], a=2.9, jitter=0.1, seed=8),
+        "scattered": scattered(["Cr", "Co", "Ni"], seed=1),
     }
 
 
@@ -266,17 +285,97 @@ def test_compressed_files(tmp_path, suffix):
         MIRAP(broken)
 
 
-def test_same_result_for_any_thread_count():
-    system = crystal(["Cr", "Co", "Ni"], seed=7)
-    potential = MIRAP(FILES / "one_message.txt")
-    wanted = ("energy", "forces", "virial", "atomic_virials")
+@pytest.mark.parametrize("name", ["plain", "one_message", "magnetic"])
+def test_same_result_for_any_thread_count(name):
+    system = with_moments(crystal(["Cr", "Co", "Ni"], seed=7))
+    potential = MIRAP(FILES / f"{name}.txt")
     results = []
-    for threads in (1, 4):
+    for threads in (1, 2, 4):
         with mdapy.num_threads(threads):
-            results.append(potential.compute(system, wanted))
-    for name in ("forces", "virial", "atomic_virials"):
-        assert np.array_equal(getattr(results[0], name), getattr(results[1], name))
-    assert results[0].energy == results[1].energy
+            results.append(potential.compute(system, WANTED))
+    for other in results[1:]:
+        for key in WANTED:
+            assert np.array_equal(getattr(results[0], key), getattr(other, key)), key
+
+
+@pytest.mark.parametrize("name", MODELS)
+def test_atoms_in_any_block(name):
+    """The atoms are computed eight at a time: each gets the same, to
+    rounding, in any order and with any number of others, a last block filled
+    in part or not; and the same bits beside atoms out of reach, its pairs in
+    the same order."""
+    from mdapy.neighbor import NeighborList
+
+    potential = MIRAP(FILES / f"{name}.txt")
+    rng = np.random.default_rng(3)
+    names = np.array(["Cr", "Co", "Ni"])[rng.integers(0, 3, 17)]
+    grid = np.argwhere(np.ones((3, 3, 3))) * 2.5
+    for count in (1, 7, 8, 9, 17):
+        positions = grid[:count] + rng.normal(scale=0.1, size=(count, 3)) + 5.0
+        elements = names[:count]
+        box = mdapy.Box(60.0 * np.eye(3))
+        # the experts take the composition: the far atoms double it
+        both = mdapy.System(np.vstack([positions, positions + 30.0]), box)
+        both = both.with_columns(element=np.tile(elements, 2))
+        alone = mdapy.System(positions, box).with_columns(element=elements)
+        order = rng.permutation(count)
+        turned = mdapy.System(positions[order], box).with_columns(
+            element=elements[order]
+        )
+        a, b = potential.compute(alone, WANTED), potential.compute(turned, WANTED)
+        rows = NeighborList.build(alone, potential.cutoff)
+        twice = NeighborList(
+            both,
+            potential.cutoff,
+            np.concatenate([rows.offsets, rows.offsets[1:] + len(rows.j)]),
+            np.concatenate([rows.j, rows.j + count]).astype(rows.j.dtype),
+            np.tile(rows.shifts, (2, 1)),
+            np.tile(rows.distances, 2),
+        )
+        a_again = potential.compute(alone, WANTED, neighbors=rows)
+        c = potential.compute(both, WANTED, neighbors=twice)
+        for key in ("atomic_energies", "forces", "atomic_virials"):
+            value = getattr(a, key)
+            assert np.isfinite(value).all()
+            np.testing.assert_allclose(
+                getattr(b, key), value[order], rtol=1e-11, atol=1e-11
+            )
+            again = getattr(a_again, key)
+            assert np.array_equal(getattr(c, key)[:count], again)
+
+
+def test_the_net_far_out(tmp_path, mirap_reference):
+    """Inputs of the neurons of some thousands, where the exponential of the
+    net overflows on one side and vanishes on the other."""
+    import torch
+    from mirap.export import read_mirap
+    from mirap.model import MIRAPConfig
+
+    lines = (FILES / "plain.txt").read_text().splitlines()
+    at = lines.index("fitting 1 16") + 1  # the weights of the first layer
+    lines[at] = " ".join(f"{1e4 * float(w):.12e}" for w in lines[at].split())
+    path = tmp_path / "steep.txt"
+    path.write_text("\n".join(lines) + "\n")
+    checkpoint = torch.load(FILES / "plain.pt", map_location="cpu", weights_only=False)
+    config = MIRAPConfig.from_dict(checkpoint["config"])
+    system = crystal(["Cr", "Co", "Ni"], repeat=2, seed=5)
+    n = len(system)
+    frame = {
+        "positions": np.asarray(system["positions"], dtype=np.float64),
+        "cell": np.asarray(system.box.matrix, dtype=np.float64),
+        "species": [str(e) for e in system["element"]],
+        "natoms": n,
+        "energy": 0.0,
+        "forces": np.zeros((n, 3)),
+        "virial": np.zeros(9),
+    }
+    expected = mirap_reference.reference(read_mirap(str(path)), config, frame)
+    result = MIRAP(path).compute(system, WANTED)
+    weights = np.array(lines[at].split(), dtype=float).reshape(-1, 16)
+    neurons = MIRAP(path).descriptors(system) @ weights
+    assert neurons.min() < -1e3 and neurons.max() > 1e3
+    np.testing.assert_allclose(result.atomic_energies, expected[0], rtol=1e-11)
+    np.testing.assert_allclose(result.forces, expected[1], rtol=0, atol=1e-8)
 
 
 def test_progress_and_cancel():

@@ -73,3 +73,5 @@
 ::: mdapy.simulation.controls.SpinLangevin
 
 ::: mdapy.simulation.controls.SwapAtoms
+
+::: mdapy.simulation.controls.Deposit

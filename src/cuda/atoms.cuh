@@ -31,6 +31,8 @@ struct Atoms::Impl {
     std::uint64_t version = 0;         // of x
     std::uint64_t single_version = 0;  // of x_single, 0 for none
     Buffer<std::int32_t> species;
+    std::uint64_t species_version = 0;  // of the species
+    std::uint64_t layout = 0;           // of the atoms, as they come and go (arrivals.cu)
     Buffer<double> forces;    // (n, 3)
     Buffer<double> energies;  // (n,)
     Buffer<double> virials;   // 9 columns of n, xx xy xz yx yy yz zx zy zz
@@ -80,6 +82,12 @@ struct Atoms::Impl {
     mutable std::vector<std::int32_t> host_original;  // its copy, when not stale
     mutable bool stale = false;
 
+    // Of the atoms that come and go: the places chosen last, and their number.
+    Buffer<std::int32_t> chosen;
+    Buffer<int> found;
+
+    // The order explicit in original, also while it is the caller's.
+    void ordered();
     // The places of the caller's atoms, empty for the caller's own order.
     const std::vector<std::int32_t>& order() const;
     // out[p] = in[original[p]] and out[original[p]] = in[p], width values each.

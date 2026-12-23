@@ -17,10 +17,13 @@
 
 #pragma once
 
+#include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <vector>
 
 #include "core/index.h"
+#include "core/parallel.h"
 #include "neighbor/cell_list.h"
 
 namespace mdapy::calculators {
@@ -89,5 +92,37 @@ OncePairs once_pairs(std::int64_t n, std::int64_t centers, const std::int64_t* o
 OncePairs build_once(const double* positions, std::int64_t n, const double* matrix,
                      const double* origin, const bool* pbc, double cutoff, std::int64_t centers,
                      const std::int64_t* ids, OncePairs* full);
+
+// A full list of n atoms, no atom twice or itself in a row, in the order that
+// gives the same sums on one thread, each pair computed once, and on several,
+// each from both its atoms. On one thread the rows go in order and give an
+// atom first the pairs with the atoms before it, in the order of these, then
+// its own row. rows_in_order puts each row so: the atoms before i ascending,
+// then the others in the order of the list. later_halves keeps the others
+// alone: the half that one thread goes through.
+OncePairs rows_in_order(std::int64_t n, const std::int64_t* offsets, const index_t* neighbors,
+                        const std::int8_t* shifts, const Control& control = {});
+OncePairs later_halves(std::int64_t n, const std::int64_t* offsets, const index_t* neighbors,
+                       const std::int8_t* shifts);
+
+// Calls body(i) for i from 0 to n - 1 in this order on the calling thread,
+// with the cancellation and the monitor of a parallel region.
+template <class Body>
+void in_order(std::int64_t n, const Control& control, const Body& body) {
+    using Clock = std::chrono::steady_clock;
+    constexpr std::int64_t kBlock = 256;
+    Clock::time_point last;
+    if (control.monitor) last = Clock::now();
+    for (std::int64_t begin = 0; begin < n; begin += kBlock) {
+        if (control.cancel != nullptr && control.cancel->cancelled()) throw Cancelled();
+        const std::int64_t end = std::min(n, begin + kBlock);
+        for (std::int64_t i = begin; i < end; ++i) body(i);
+        if (control.monitor && Clock::now() - last >= std::chrono::milliseconds(50)) {
+            if (!control.monitor(end, n)) throw Cancelled();
+            last = Clock::now();
+        }
+    }
+    if (control.monitor) control.monitor(n, n);
+}
 
 }  // namespace mdapy::calculators

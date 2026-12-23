@@ -36,34 +36,29 @@ import numpy as np
 DQ = 0.01  # 1/bohr, the step of the tables of the projectors
 _RCUT = 10.0  # bohr, the reach of the integrals of the local parts
 
-# (id of the pseudopotential, what, points) -> its table, without the factor of
-# the volume; the entries of a pseudopotential go with it
-_TABLES: dict[tuple, np.ndarray] = {}
-_WATCHED: set[int] = set()
+# id of the pseudopotential -> its tables, without the factor of the volume, by
+# (what, points). They go with the pseudopotential, taken out in one step and
+# without the lock: the garbage collector may take one anywhere, also while this
+# thread holds the lock for another.
+_TABLES: dict[int, dict[tuple[str, int], np.ndarray]] = {}
 _LOCK = threading.Lock()
-
-
-def _forget(key: int) -> None:
-    with _LOCK:
-        for k in [k for k in _TABLES if k[0] == key]:
-            del _TABLES[k]
-        _WATCHED.discard(key)
 
 
 def _kept(pp, what: str, nq: int, make) -> np.ndarray:
     """The table `what` of nq points of the pseudopotential pp, made by make()
     the first time and kept, read only, while pp lives."""
-    key = (id(pp), what, nq)
-    with _LOCK:
-        table = _TABLES.get(key)
+    tables = _TABLES.get(id(pp))
+    if tables is None:
+        with _LOCK:  # so that two threads do not watch pp twice
+            tables = _TABLES.get(id(pp))
+            if tables is None:
+                tables = _TABLES[id(pp)] = {}
+                weakref.finalize(pp, _TABLES.pop, id(pp), None)
+    table = tables.get((what, nq))
     if table is None:
         table = make()
         table.flags.writeable = False
-        with _LOCK:
-            if id(pp) not in _WATCHED:
-                _WATCHED.add(id(pp))
-                weakref.finalize(pp, _forget, id(pp))
-            _TABLES[key] = table
+        tables[what, nq] = table
     return table
 
 
@@ -246,10 +241,8 @@ def density_table(
         return transforms(g[None], [0], r, simpson_weights(rab), DQ * np.arange(nq))[0]
 
     which = next((a for a in ("atom", "core") if getattr(pp, a, None) is f), None)
-    if which is None:
-        with _LOCK:
-            if _TABLES.get((id(pp), "neutral atom", 0)) is f:
-                which = "neutral"
+    if which is None and _TABLES.get(id(pp), {}).get(("neutral atom", 0)) is f:
+        which = "neutral"
     if which is None:
         return make() / volume
     return _kept(pp, f"density {which} {weight_r2}", nq, make) / volume

@@ -26,6 +26,7 @@ struct Neighbors::Impl {
     Buffer<double4a> x_built;
     Box box_built{};
     std::uint64_t atoms_version = 0;
+    std::uint64_t layout = 0;  // of the atoms: others may have come for those that left
     // the cells
     Buffer<std::int32_t> keys, keys_sorted, order, order_sorted;
     Buffer<std::int32_t> cell_begin, cell_end;
@@ -59,9 +60,23 @@ struct Neighbors::Impl {
     // The positions l of the atoms for the potentials, in a precision.
     template <class Real>
     const Real4<Real>* local(const Atoms::Impl& atoms, const Box& box);
+    // The same of the atoms where they were at the last build, into out.
+    template <class Real>
+    void local_built(Buffer<Real4<Real>>& out) const;
     // The vectors h_k / n_k of the codes of the pairs.
     template <class Real>
     Images<Real> steps(const Box& box) const;
 };
+
+// For each pair (i, j) of a list of n atoms, columns as Neighbors::Impl::indices,
+// the place of (j, i) in the list of j; ordered when the pairs of an atom are
+// in the order of their packed values, as a list built with cells has them.
+// near: null, or how many pairs of each atom come first, apart from the others:
+// a pair and its reverse both among the first or both not, each part ordered.
+// Throws std::logic_error for a list that lacks a reverse. flag: a buffer to
+// work in.
+void reverse_pairs(std::int64_t n, bool ordered, const std::int32_t* indices,
+                   const std::int32_t* counts, const std::int32_t* near,
+                   std::int32_t* reverse, Buffer<int>& flag);
 
 }  // namespace mdapy::cuda

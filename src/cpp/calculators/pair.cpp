@@ -11,6 +11,8 @@
 
 #include "neighbor/frame.h"
 
+#include "calculators/once.h"
+
 namespace mdapy::calculators {
 
 namespace {
@@ -158,18 +160,20 @@ void compute_once(const PairPotential& potential, std::int64_t n, std::int64_t c
                   const std::int32_t* species, const double* positions, const double* matrix,
                   const std::int64_t* offsets, const index_t* neighbors,
                   const std::int8_t* shifts, double* energies,
-                  double* forces, double* virials) {
+                  double* forces, double* virials, const Control& control) {
     const auto t = static_cast<std::int64_t>(potential.species);
     std::fill(energies, energies + n, 0.0);
     std::fill(forces, forces + 3 * n, 0.0);
     if (virials != nullptr) {
         std::fill(virials, virials + 9 * n, 0.0);
     }
-    for (std::int64_t i = 0; i < centers; ++i) {
+    in_order(centers, control, [&](std::int64_t i) {
         const std::int64_t si = species[i];
-        // what the pairs of i give it, summed here and added once
-        double fi[3] = {0.0, 0.0, 0.0}, ei = 0.0;
+        // the sums of i go on from what the rows before gave it
+        double fi[3] = {forces[3 * i], forces[3 * i + 1], forces[3 * i + 2]};
+        double ei = energies[i];
         double wi[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        if (virials != nullptr) std::copy_n(virials + 9 * i, 9, wi);
         for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(neighbors[p]);
             double v[3];
@@ -200,12 +204,10 @@ void compute_once(const PairPotential& potential, std::int64_t n, std::int64_t c
                 }
             }
         }
-        for (int a = 0; a < 3; ++a) forces[3 * i + a] += fi[a];
-        energies[i] += ei;
-        if (virials != nullptr) {
-            for (int a = 0; a < 9; ++a) virials[9 * i + a] += wi[a];
-        }
-    }
+        std::copy_n(fi, 3, forces + 3 * i);
+        energies[i] = ei;
+        if (virials != nullptr) std::copy_n(wi, 9, virials + 9 * i);
+    });
 }
 
 }  // namespace
@@ -232,8 +234,11 @@ PairPotential make_pair_potential(PairStyle style, int species, const double* cu
 void compute_pair(const PairPotential& potential, std::int64_t n, const std::int32_t* species,
                   const double* positions, const double* matrix, const std::int64_t* offsets,
                   const index_t* neighbors, const std::int8_t* shifts, double* energies,
-                  double* forces, double* virials, const Control& control) {
-    if (potential.style == PairStyle::LennardJones) {
+                  double* forces, double* virials, const Control& control, bool once) {
+    if (once) {
+        compute_pair_once(potential, n, n, species, positions, matrix, offsets, neighbors, shifts,
+                          energies, forces, virials, control);
+    } else if (potential.style == PairStyle::LennardJones) {
         compute_style<PairStyle::LennardJones>(potential, n, species, positions, matrix, offsets,
                                          neighbors, shifts, energies, forces, virials, control);
     } else if (potential.style == PairStyle::Morse) {
@@ -254,22 +259,22 @@ void compute_pair_once(const PairPotential& potential, std::int64_t n, std::int6
                        const double* matrix, const std::int64_t* offsets,
                        const index_t* neighbors, const std::int8_t* shifts,
                        double* energies, double* forces,
-                       double* virials) {
+                       double* virials, const Control& control) {
     if (potential.style == PairStyle::LennardJones) {
         compute_once<PairStyle::LennardJones>(potential, n, centers, species, positions, matrix,
                                               offsets, neighbors, shifts, energies, forces,
-                                              virials);
+                                              virials, control);
     } else if (potential.style == PairStyle::Morse) {
         compute_once<PairStyle::Morse>(potential, n, centers, species, positions, matrix,
                                        offsets, neighbors, shifts, energies, forces,
-                                       virials);
+                                       virials, control);
     } else if (potential.style == PairStyle::UhlenbeckFord) {
         compute_once<PairStyle::UhlenbeckFord>(potential, n, centers, species, positions,
                                                matrix, offsets, neighbors, shifts,
-                                               energies, forces, virials);
+                                               energies, forces, virials, control);
     } else {
         compute_once<PairStyle::ZBL>(potential, n, centers, species, positions, matrix,
-                                     offsets, neighbors, shifts, energies, forces, virials);
+                                     offsets, neighbors, shifts, energies, forces, virials, control);
     }
 }
 

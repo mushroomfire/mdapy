@@ -31,6 +31,7 @@ from mdapy.core.threads import get_num_threads
 from mdapy.elements import atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
+from mdapy.neighbor._neighbor_list import _nearer
 from mdapy.simulation import _integrator
 from mdapy.simulation._log import _on_gpu
 
@@ -186,7 +187,9 @@ class _RingPolymer:
         )
         return {"pimd": {k: v for k, v in vars(self).items() if k not in skip}}
 
-    def restore(self, state: dict[str, Any]) -> None:
+    def restore(self, state: dict[str, Any], run: dict[str, Any] | None = None) -> None:
+        if run is not None:
+            self.start(run)
         vars(self).update(state["pimd"])
         self.__lists = [None] * self.__p
         for k, bead in enumerate(self.__beads):
@@ -216,6 +219,11 @@ class _RingPolymer:
     def shared(self, value: Any) -> Any:
         """What the main process has, on every process."""
         return value if self.__comm is None else self.__comm.bcast(value, root=0)
+
+    @property
+    def count(self) -> int:
+        """The number of atoms."""
+        return self.__n
 
     @property
     def closed(self) -> bool:
@@ -322,20 +330,17 @@ class _RingPolymer:
             x = np.ascontiguousarray(self.__x[k])
             kept = self.__lists[k]
             if kept is not None:
-                step = x - kept[1]
-                moved = math.sqrt(float((step * step).sum(axis=1).max(initial=0.0)))
-                if not 2.0 * moved < _integrator._SKIN or not np.array_equal(
-                    kept[2], matrix
-                ):
-                    kept = None  # moved too far, or the barostat changed the box
+                reach = cutoff + _integrator._SKIN
+                nearer = _nearer(x, matrix, box.origin, kept[1], reach)
+                if not cutoff + nearer < reach:
+                    kept = None  # the atoms or the box moved too far
             if kept is None:
                 current = System(table=self.__table.with_columns(
                     pl.Series("positions", x.copy(), dtype=pl.Array(pl.Float64, 3))
                 ), box=box)  # fmt: skip
                 kept = self.__lists[k] = (
                     NeighborList.build(current, cutoff + _integrator._SKIN),
-                    x.copy(),
-                    matrix.copy(),
+                    (x.copy(), matrix.copy(), np.array(box.origin)),
                 )
             part = calculator._split((self.__species, x, matrix), wanted, kept[0],
                                      self.__n, _same, _same, self.__ids)  # fmt: skip

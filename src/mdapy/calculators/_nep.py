@@ -301,7 +301,7 @@ class NEP(Calculator):
         self.path = os.fspath(path)
         self.elements = model["elements"]
         self.cutoff = float(max(model["rc_radial"].max(), model["rc_angular"].max()))
-        arguments = (
+        self.__arguments = (
             [
                 len(self.elements),
                 model["n_radial"],
@@ -324,11 +324,11 @@ class NEP(Calculator):
             model["q_scaler"],
             _zbl_table(model).ravel(),
         )
-        self.__model = _native.make_nep(*arguments)
+        self.__model = _native.make_nep(*self.__arguments)
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
             try:
-                made = _gpu.cuda().make_nep(*arguments, self.precision)
+                made = _gpu.cuda().make_nep(*self.__arguments, self.precision)
             except ValueError as error:  # too large for the GPU
                 raise InvalidParameter(str(error)) from None
             self.__gpu = _gpu.OnDevice(made, self.cutoff)
@@ -336,6 +336,37 @@ class NEP(Calculator):
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the potential, (N,) int32."""
         return _element_indices(system, self.elements, "NEP")
+
+    def _swap_chain(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        pairs: list[tuple[int, int]],
+        mask: np.ndarray | None,
+        seed: int,
+        max_distance: float = 0.0,
+    ) -> Any:
+        """The Monte Carlo of swaps, as that of EAM."""
+        place = (
+            self._species(system),
+            np.ascontiguousarray(system["positions"]),
+            np.ascontiguousarray(system.box.matrix),
+        )
+        with neighbors._reading():
+            rows = (neighbors.offsets, neighbors.j, neighbors.shifts)
+            if self.__gpu is None:
+                return _native.SwapChain(
+                    self.__model, *place, *rows, pairs, mask, seed, max_distance
+                )
+            chain = self._swap_chain_on_device(pairs, seed, max_distance)
+            chain.place(*place, *rows, mask)
+            return chain
+
+    def _swap_chain_on_device(
+        self, pairs: list[tuple[int, int]], seed: int, max_distance: float = 0.0
+    ) -> Any:
+        """The same on the GPU, as that of EAM."""
+        return _gpu.cuda().SwapChain(*self.__arguments, pairs, seed, max_distance)
 
     @property
     def _on_device(self) -> _gpu.OnDevice | None:

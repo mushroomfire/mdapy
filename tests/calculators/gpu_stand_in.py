@@ -194,6 +194,46 @@ class Atoms:
     def total_virial(self):
         return self.result[2][: self.m].sum(axis=0)
 
+    # -- atoms that come and go ----------------------------------------------
+
+    layout = 0
+
+    def chosen(self, which, normal, offset, reach=0.0):
+        past = self.x @ normal - offset
+        rows = np.flatnonzero(
+            (past > 0) & (self.v @ normal > 0) if which == 0 else np.abs(past) < reach
+        )
+        return np.column_stack([self.x[rows], self.v[rows], rows.astype(float)])
+
+    def __each(self, change):
+        """change(values, fill of new atoms) of what each atom keeps."""
+        for name, fill in (("x", None), ("species", None), ("masses", None), ("v", None),
+                           ("index", None), ("image", 0), ("movable", True),
+                           ("prescribed", 0.0), ("added", 0.0), ("groups", None)):  # fmt: skip
+            if getattr(self, name) is not None:
+                setattr(self, name, change(name, getattr(self, name), fill))
+        self.size = self.m = len(self.x)
+        self.result = None
+        self.layout += 1
+
+    def erase(self, gone):
+        assert gone.dtype == np.int32 and (np.diff(gone) > 0).all()
+        self.__each(lambda name, values, fill: np.delete(values, gone, axis=0))
+
+    def insert(self, positions, velocities, masses, species, first, groups):
+        count = len(positions)
+        new = {"x": positions, "v": velocities, "masses": masses, "species": species,
+               "index": np.arange(first, first + count),
+               "groups": np.full(count, groups, dtype=np.int32)}  # fmt: skip
+
+        def longer(name, values, fill):
+            more = new.get(name)
+            if more is None:
+                more = np.full((count, *values.shape[1:]), fill, dtype=values.dtype)
+            return np.concatenate([values, more])
+
+        self.__each(longer)
+
     def kick(self, c):
         m = self.m
         self.v[:m] += c * self.result[1][:m] / self.masses[:m, None]
@@ -222,6 +262,13 @@ class Atoms:
     def speed_squares(self):
         v = self.v[: self.m]
         return float((v * v).sum())
+
+    def step_limit(self, distance, ftm2v):
+        from mdapy.simulation._integrator import _FTM2V, _step_limit
+
+        assert ftm2v == _FTM2V
+        m = self.m
+        return _step_limit(self.v[:m], self.result[1][:m], self.masses[:m], distance)
 
     def msst_kick(self, half, base, axial, axis, trial, ftm2v):
         n = self.m
@@ -269,17 +316,18 @@ class Atoms:
     def langevin(self, c1, c2, kt, seed, counter, keep=False):
         m = self.m
         noise = self.__noise(c2, kt, seed, counter)
-        if keep:  # less an equal share of the momentum of the noise
-            noise -= (self.masses[:m] @ noise) / m / self.masses[:m, None]
+        if keep:  # less the velocity of the center of mass that it gives
+            noise -= self.masses[:m] @ noise / self.masses[:m].sum()
         self.v[:m] = c1 * self.v[:m] + noise
 
     def draw_noise(self, c2, kt, seed, counter):
         self.noise = self.__noise(c2, kt, seed, counter)
-        return self.masses[: self.m] @ self.noise
+        masses = self.masses[: self.m]
+        return np.append(masses @ self.noise, masses.sum())
 
-    def keep_noise(self, c1, share):
+    def keep_noise(self, c1, center):
         m = self.m
-        self.v[:m] = c1 * self.v[:m] + self.noise - share / self.masses[:m, None]
+        self.v[:m] = c1 * self.v[:m] + self.noise - center
 
     stash = sites = constants = None
 
@@ -472,11 +520,12 @@ class Neighbors:
         if (
             last is None
             or len(last[0]) != atoms.size
+            or last[2] != atoms.layout
             or not np.array_equal(last[1], h)
             or 2.0 * np.sqrt(((atoms.x - last[0]) ** 2).sum(axis=1).max()) > self.skin
         ):
             self.builds += 1
-            self.__counted = (atoms.x.copy(), np.array(h))
+            self.__counted = (atoms.x.copy(), np.array(h), atoms.layout)
         self.build(atoms, h, lo, pbc)
         return True
 

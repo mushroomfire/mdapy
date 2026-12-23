@@ -402,6 +402,8 @@ nav:
           - Walls: simulation/walls.md
           - Hugoniostat: simulation/hugoniostat.md
           - Multiscale shock technique: simulation/msst.md
+      - Growth of films:
+          - Deposition: simulation/deposition.md
       - Radiation damage:
           - Electronic stopping: simulation/electronic-stopping.md
           - Two-temperature model: simulation/two-temperature.md

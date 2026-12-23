@@ -435,6 +435,70 @@ def test_the_list_is_built_again_when_the_atoms_moved_enough():
         neighbors.update(atoms, h * 1.2, lo, (True,) * 3)
 
 
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("repeat", [3, 6])  # images of the box, and cells
+def test_nep_between_two_builds(tmp_path, precision, repeat):
+    """NEP keeps pairs of its own from each build of the list: pairs that come
+    within the cutoffs or leave them before the next one, in a box that changes
+    shape, the first computation after the atoms moved, other species."""
+    path = write_nep(tmp_path / "nep.txt", zbl="universal", cutoffs=((5.0, 3.6),))
+    system = shaken(3.6, ("Cu", "Ni"), repeat, jitter=0.05)
+    n, h = len(system), np.ascontiguousarray(system.box.matrix)
+    lo, pbc = np.zeros(3), (True,) * 3
+    x = np.asarray(system["positions"])
+    x = x - np.floor(x @ np.linalg.inv(h)) @ h  # as a build of the list puts them
+    kinds = np.array([("Cu", "Ni").index(e) for e in system["element"]], dtype=np.int32)
+    gpu = NEP(path, device="cuda", precision=precision)._on_device.potential
+    late = NEP(path, device="cuda", precision=precision)._on_device.potential
+    cpu = NEP(path)
+    atoms, neighbors = cuda.Atoms(n), cuda.Neighbors(gpu.cutoff, 1.0)
+
+    def check(potential, x, h, kinds):
+        atoms.set_species(kinds)
+        atoms.set_positions(np.ascontiguousarray(x))
+        neighbors.update(atoms, h, lo, pbc)
+        potential.compute(atoms, neighbors, h, lo, pbc, True, True, True)
+        names = [("Cu", "Ni")[k] for k in kinds]
+        moved = mdapy.System(x, mdapy.Box(h), elements=names)
+        wanted = cpu.compute(moved, ALL)
+        for name, found in (
+            ("forces", atoms.forces()),
+            ("atomic_energies", atoms.energies()),
+            ("atomic_virials", atoms.virials()),
+        ):
+            y = getattr(wanted, name)
+            scale = TOLERANCE[precision] * np.abs(y).max()
+            np.testing.assert_allclose(
+                found.reshape(y.shape), y, rtol=0, atol=scale, err_msg=name
+            )
+
+    def within(x, h, cutoff):
+        d = x[None] - x[:, None]
+        d -= np.round(d @ np.linalg.inv(h)) @ h
+        return np.linalg.norm(d, axis=2) < cutoff
+
+    check(gpu, x, h, kinds)
+    # each atom by at most 0.45 A, the box sheared a little
+    rng = np.random.default_rng(3)
+    step = rng.normal(size=(n, 3))
+    step *= 0.45 / np.linalg.norm(step, axis=1)[:, None]
+    strain = np.eye(3)
+    strain[1, 0] = 0.01
+    turned = np.ascontiguousarray(h @ strain)
+    after = (x @ strain) + step
+    for cutoff in (3.6, 5.0):
+        before, now = within(x, h, cutoff), within(after, turned, cutoff)
+        assert (before & ~now).any() and (now & ~before).any()
+    check(gpu, after, turned, kinds)
+    check(late, after, turned, kinds)
+    # back, and on to the other side
+    check(late, 2 * (x @ strain) - after, turned, kinds)
+    check(gpu, x, h, kinds)
+    check(gpu, x, h, 1 - kinds)
+    check(gpu, x, h, np.zeros(n, dtype=np.int32))
+    assert neighbors.builds == 1
+
+
 MIRAP_FILES = Path(__file__).parents[1] / "calculators" / "mirap_files"
 
 
@@ -621,6 +685,21 @@ def test_mirap(precision, name):
         again = gpu.compute(system, ALL)
         assert np.array_equal(again.forces, a.forces)
         assert np.array_equal(again.atomic_energies, a.atomic_energies)
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+def test_mirap_after_a_smaller_model_is_made(monkeypatch, precision):
+    """Models share their kernels: the one made last, whose moments need less
+    shared memory, leaves the first what it needs."""
+    monkeypatch.setenv("MDAPY_MIRAP_READOUTS", "0")
+    system = shaken(3.56, ("Cr", "Co", "Ni"), 5)
+    large = MIRAP(TIER_S, device="cuda", precision=precision)
+    before = large.compute(system, ALL)
+    small = MIRAP(MIRAP_FILES / "plain.txt", device="cuda", precision=precision)
+    small.compute(system, ALL)
+    after = large.compute(system, ALL)
+    for key in ("atomic_energies", "forces", "atomic_virials"):
+        assert np.array_equal(getattr(after, key), getattr(before, key))
 
 
 MAGNETIC = ["magnetic", "magnetic_message", "magnetic_wide"]

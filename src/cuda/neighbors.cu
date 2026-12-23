@@ -318,9 +318,12 @@ __global__ void moved(std::int64_t n, const double4a* x, const double4a* x0, dou
 // The place of (j, i) in the list of j for each pair (i, j): the code of the
 // reverse pair is 26 minus that of the pair, the cell around and the image
 // of the box both reversed; -1 where it is missing, which a list built from
-// the same distances both ways never has.
-__global__ void find_reverse(std::int64_t n, const std::int32_t* indices,
-                             const std::int32_t* counts, std::int32_t* reverse, int* missing) {
+// the same distances both ways never has. A list built with cells holds the
+// pairs of an atom in the order of their packed values, by the cell around and
+// then the place, so that the place is found by halves.
+__global__ void find_reverse(std::int64_t n, bool ordered, const std::int32_t* indices,
+                             const std::int32_t* counts, const std::int32_t* near,
+                             std::int32_t* reverse, int* missing) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (i >= n) return;
     const int count = counts[i];
@@ -329,10 +332,17 @@ __global__ void find_reverse(std::int64_t n, const std::int32_t* indices,
         const std::int64_t j = packed & kIndexMask;
         const std::uint32_t wanted =
             static_cast<std::uint32_t>(i) | ((26u - (packed >> kIndexBits)) << kIndexBits);
-        int found = -1;
-        const int others = counts[j];
-        for (int m = 0; m < others; ++m) {
-            if (static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(m) * n + j]) == wanted) {
+        const auto entry = [&](int m) {
+            return static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(m) * n + j]);
+        };
+        int found = -1, low = 0, high = counts[j];
+        if (near != nullptr) (k < near[i] ? high : low) = near[j];
+        while (ordered && low + 1 < high) {  // wanted is in [low, high)
+            const int middle = (low + high) / 2;
+            (entry(middle) <= wanted ? low : high) = middle;
+        }
+        for (int m = low; m < high; ++m) {
+            if (entry(m) == wanted) {
                 found = m;
                 break;
             }
@@ -344,18 +354,26 @@ __global__ void find_reverse(std::int64_t n, const std::int32_t* indices,
 
 }  // namespace
 
+void reverse_pairs(std::int64_t n, bool ordered, const std::int32_t* indices,
+                   const std::int32_t* counts, const std::int32_t* near,
+                   std::int32_t* reverse, Buffer<int>& flag) {
+    flag.resize(1);
+    flag.zero();
+    find_reverse<<<blocks(n), kBlock>>>(n, ordered, indices, counts, near, reverse,
+                                        flag.data());
+    MDAPY_LAUNCHED();
+    int missing = 0;
+    flag.download(&missing, 1);
+    if (missing) {
+        throw std::logic_error("the neighbor list is not symmetric");
+    }
+}
+
 const std::int32_t* Neighbors::Impl::reversed() {
     if (reverse_build != builds) {
         reverse.resize(static_cast<std::size_t>(most) * static_cast<std::size_t>(n));
-        found.zero();
-        find_reverse<<<blocks(n), kBlock>>>(n, indices.data(), counts.data(), reverse.data(),
-                                            found.data());
-        MDAPY_LAUNCHED();
-        int missing = 0;
-        found.download(&missing, 1);
-        if (missing) {
-            throw std::logic_error("the neighbor list is not symmetric");
-        }
+        reverse_pairs(n, with_cells, indices.data(), counts.data(), nullptr, reverse.data(),
+                      found);
         reverse_build = builds;
     }
     return reverse.data();
@@ -386,6 +404,17 @@ const Real4<Real>* Neighbors::Impl::local(const Atoms::Impl& atoms, const Box& b
 }
 
 template <class Real>
+void Neighbors::Impl::local_built(Buffer<Real4<Real>>& out) const {
+    out.resize(static_cast<std::size_t>(n));
+    Matrix h{};
+    std::memcpy(h.m, box_built.h, sizeof(h.m));
+    to_local<Real><<<blocks(n), kBlock>>>(
+        n, x_built.data(), keys_sorted.data(), cells, with_cells ? 1 : 0, h,
+        make_double3(box_built.lo[0], box_built.lo[1], box_built.lo[2]), out.data());
+    MDAPY_LAUNCHED();
+}
+
+template <class Real>
 Images<Real> Neighbors::Impl::steps(const Box& box) const {
     Images<Real> out{};
     const int count[3] = {cells.x, cells.y, cells.z};
@@ -398,6 +427,8 @@ Images<Real> Neighbors::Impl::steps(const Box& box) const {
 
 template const float4* Neighbors::Impl::local<float>(const Atoms::Impl&, const Box&);
 template const double4a* Neighbors::Impl::local<double>(const Atoms::Impl&, const Box&);
+template void Neighbors::Impl::local_built<float>(Buffer<float4>&) const;
+template void Neighbors::Impl::local_built<double>(Buffer<double4a>&) const;
 template Images<float> Neighbors::Impl::steps<float>(const Box&) const;
 template Images<double> Neighbors::Impl::steps<double>(const Box&) const;
 
@@ -451,7 +482,7 @@ bool Neighbors::stale(Atoms& atoms, const Box& box) {
     double thick[3];
     check_thickness(box, reach, thick);
     const std::int64_t n = a.n;
-    bool build = l.builds == 0 || l.n != n;
+    bool build = l.builds == 0 || l.n != n || l.layout != a.layout;
     if (!build && l.atoms_version == a.version &&
         std::memcmp(&l.box_built, &box, sizeof(Box)) == 0) {
         return false;  // nothing moved
@@ -616,6 +647,7 @@ void Neighbors::build(Atoms& atoms, const Box& box) {
                           cudaMemcpyDeviceToDevice));
     l.box_built = box;
     l.atoms_version = a.version;
+    l.layout = a.layout;
     l.n = n;
     ++l.builds;
     static std::atomic<std::uint64_t> serials{0};

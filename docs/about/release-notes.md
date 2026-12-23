@@ -9,6 +9,14 @@
   on where it was stopped.
 - New: `Phonons.infrared_intensities(born_charges)`, the
   [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
+- `DFT(functional="r2scan")` takes [PAW datasets](../dft/functionals.md#the-r2scan-meta-gga),
+  without spin or with collinear spins: energies, forces and stresses, DFT+U, the electronic
+  structure. MDAPY makes the kinetic energy density of the core that the datasets do not hold.
+  Ultrasoft pseudopotentials that are no PAW datasets stay refused.
+- r2SCAN with a norm-conserving pseudopotential takes the kinetic energy density of the core
+  from a UPF file that holds it (`PP_TAUMOD`), as Quantum ESPRESSO: the lattice constant of silicon with
+  a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
+  a core charge without it.
 - Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result

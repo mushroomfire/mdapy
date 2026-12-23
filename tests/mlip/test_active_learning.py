@@ -493,6 +493,36 @@ def test_an_item_that_kills_its_process_is_given_up(here, in_process):
     assert not list((here / "second").rglob("*.started"))
 
 
+@pytest.mark.parametrize(
+    ("lines", "job", "restart", "given_up"),
+    [
+        # one job, preempted three times and queued again by Slurm
+        (["t 7 0", "t 7 1", "t 7 2"], "7", "3", False),
+        # and after its end: only its last start may have been the item's fault
+        (["t 7 0", "t 7 1", "t 7 2"], None, None, False),
+        (["t 7 0", "t 7 1", "t 8 0", "t 9 0"], "10", None, True),
+        # processes that died one after the other in one interactive job
+        (["t 7 0", "t 7 0", "t 7 0"], "7", None, True),
+        (["t", "t", "t 7 0"], None, None, True),
+        (["t", "t", "t 7 0"], "7", "1", False),
+    ],
+)
+def test_a_preempted_job_is_not_counted_against_its_item(
+    here, in_process, monkeypatch, lines, job, restart, given_up
+):
+    for name, value in (("SLURM_JOB_ID", job), ("SLURM_RESTART_COUNT", restart)):
+        if value is None:
+            monkeypatch.delenv(name, raising=False)
+        else:
+            monkeypatch.setenv(name, value)
+    labels = here / "loop/round-000/labels"
+    labels.mkdir(parents=True)
+    (labels / "00001.started").write_text("\n".join(lines) + "\n")
+    make(rounds=1).run()
+    assert (labels / "00001.failed").exists() == given_up
+    assert (labels / "00001.xyz").exists() != given_up
+
+
 def test_columns_and_information_pass_through(here, in_process):
     box = NAMES["box"]
 

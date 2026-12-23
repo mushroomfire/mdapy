@@ -239,6 +239,13 @@ class _Lock:
         self.__path.unlink(missing_ok=True)
 
 
+def _slurm_job() -> tuple[str, ...]:
+    """The number of the Slurm job around this process and how often Slurm has
+    queued it again, empty outside of a job."""
+    job = os.environ.get("SLURM_JOB_ID")
+    return (job, os.environ.get("SLURM_RESTART_COUNT") or "0") if job else ()
+
+
 class ActiveLearning:
     """A loop that improves a MIRAP potential in rounds: label frames, train, run
     molecular dynamics with the model, choose the frames to label next.
@@ -687,7 +694,8 @@ class ActiveLearning:
                 calculator = self.label()
                 self.__same_calculator(calculator)
             with open(mark, "a", encoding="utf-8") as file:
-                file.write(time.strftime("%Y-%m-%d %H:%M:%S\n"))
+                now = time.strftime("%Y-%m-%dT%H:%M:%S")
+                file.write(" ".join([now, *_slurm_job()]) + "\n")
             try:
                 if step == "label":
                     self.__compute(frames[item], calculator, done)
@@ -698,12 +706,21 @@ class ActiveLearning:
                 mark.unlink(missing_ok=True)
 
     def __started(self, k: int, step: str, item: int) -> int:
-        """How often an item was started by a process that did not live to end it."""
+        """How often an item was started by a process that did not live to end it.
+
+        Slurm queues a job again, under its number, after a preemption or the
+        failure of its node, not after the death of its process: a start that
+        a later one of the same job followed says nothing about the item."""
         try:
             path = self.__result(k, step, item).with_suffix(".started")
-            return len(path.read_text(encoding="utf-8").splitlines())
+            lines = path.read_text(encoding="utf-8").splitlines()
         except FileNotFoundError:
             return 0
+        starts = [line.split()[1:] for line in lines]
+        last: dict[str, int] = {}
+        for job, restart in [*filter(None, starts), _slurm_job() or ("", 0)]:
+            last[job] = max(int(restart), last.get(job, 0))
+        return sum(not start or int(start[1]) == last[start[0]] for start in starts)
 
     def __compute(self, frame: System, calculator: Any, path: Path) -> None:
         wanted = [

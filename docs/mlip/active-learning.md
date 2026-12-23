@@ -165,6 +165,9 @@ computes itself. It may be killed at any time and started again.
   soon as it is there, so a job at its time limit loses only what it was at. What a job left
   undone, through a time limit, a node or preemption, goes into the next one; a training goes
   on from its checkpoint.
+- Choose the time limit of the jobs well above the time of one run and of one label: either
+  starts from its beginning in the next job, is [given up](#errors) after three, and a run
+  gives none of its frames before it ends.
 - The loop looks only at jobs whose names it made, `mdapy-` with a number of its folder, and
   cancels none. To stop a loop, end the process and cancel its jobs with `scancel`.
 - Where a process may not live for days, call `loop.step()` in place of `run()`, from a
@@ -294,7 +297,8 @@ frames below it are far off.
   the output. After the cause is mended, the same script goes on.
 
 A label, or a run, that was started three times and never ended is given up, as one
-that takes its process down.
+that takes its process down. A preemption is not counted when Slurm queues the same job
+again, as `#SBATCH --requeue` asks for; it is counted when the job is cancelled for it.
 
 !!! quote "Please cite"
     The grade and the choice by it:

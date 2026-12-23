@@ -15330,6 +15330,12 @@
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to
   the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
   their own, were not affected.</li>
+<li>Molecular dynamics with a barostat, <code>Deform</code>, <code>nphug</code> or <code>msst</code>, and <code>minimize</code> with its
+  cell, keep a neighbor list on the processor while the box changes a little, where they
+  built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes
+  2.8 to 3 times less on one thread of an Intel Xeon and 2.3 times less on four. On many
+  processes the ghosts are kept too. The pairs are those of a new search at every step,
+  checked in runs that heat, shear and compress the box.</li>
 <li><code>EAM</code>, <code>LennardJones</code>, <code>Morse</code> and <code>ZBL</code> compute each pair once on one thread, also without
   MPI: from 1300 atoms on, a step of molecular dynamics on an Intel Xeon takes 1.5 to 1.7
   times less. The results are still the same to the last bit for any number of threads, and

@@ -44,6 +44,12 @@
 
 ::: mdapy.simulation.set_pka
 
+## Parallel tempering
+
+::: mdapy.simulation.ParallelTempering
+
+::: mdapy.simulation.temperature_ladder
+
 ## Controls
 
 `from mdapy.simulation.controls import ...`

@@ -120,6 +120,10 @@ the top of the page finds any name.
 | NEB | the nudged elastic band: images between two states, pulled down across the band by the forces of the potential and kept apart along it by springs, which relax to the minimum energy path; `neb` |
 | minimum energy path | the path between two minima of the energy along which the force has no part across it; its highest point is a saddle point |
 | saddle point | a stationary point of the energy that is a maximum along one direction and a minimum along all others; the barrier is its energy above the initial state |
+| parallel tempering | the same atoms at several temperatures at once, neighbors among which trade their temperatures now and then, by a rule that keeps each in equilibrium: states found while hot reach the low temperatures; also called replica exchange; `ParallelTempering` |
+| replica | of parallel tempering: one of the copies of the atoms, which keeps its atoms while its temperature changes; `replica` counts them from 0, by the temperature each started at |
+| round trip | of parallel tempering: a replica's way from the lowest temperature to the highest and back; `round_trips` |
+| acceptance (of an exchange) | of parallel tempering: the share of the attempts in which two neighboring temperatures traded; `exchanges` |
 | dimer | two images of a system a small distance apart, which turn toward the direction of lowest curvature of the energy and climb along it to a saddle point, from one state and the forces alone; `dimer` |
 | kinetic Monte Carlo | a walk from state to state, one thermally activated event at a time, drawn with the probability of its rate, the time advancing by a random time of waiting in the state of mean 1 / Σ k; adaptive when the events of each state are found by searches, not listed beforehand; `kinetic_monte_carlo` |
 | event catalog | the events out of a state found by `find_events`: the barrier, reverse barrier, rate and number of searches that found each, with its saddle point and product; `EventCatalog` |
@@ -573,7 +577,8 @@ Boolean options are named positively, for example `include_self=True`.
   `from_*` functions.
 - **Running a simulation** lives in `mdapy.simulation`: `MolecularDynamics`,
   `minimize`, `neb`, `dimer`, `find_events`, `kinetic_monte_carlo`,
-  `swap_monte_carlo`, `thermal_velocities`, `set_pka`, and the controls of a run in
+  `swap_monte_carlo`, `ParallelTempering`, `temperature_ladder`,
+  `thermal_velocities`, `set_pka`, and the controls of a run in
   `mdapy.simulation.controls`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
   they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,

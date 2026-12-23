@@ -299,10 +299,11 @@ __global__ void nep_species(std::int64_t n, const std::int32_t* species, std::in
 }
 
 // The pairs of each atom by the species of the neighbor: those within the radial
-// cutoff now from the first place on, species after species, the others from the
-// last place back. Until the next build most of the first stay within and most of
-// the others beyond: the threads of a warp go through each part together and find
-// their next pair within after about as many turns.
+// cutoff at the build from the first place on, species after species, the others
+// from the last place back: x and images are those of the build. Until the next
+// one most of the first stay within and most of the others beyond: the threads of
+// a warp go through each part together and find their next pair within after about
+// as many turns.
 template <class Real>
 __global__ void nep_sort(std::int64_t n, const Real4<Real>* x, Images<Real> images,
                          const Real* rc_radial, const std::int32_t* species,
@@ -317,7 +318,7 @@ __global__ void nep_sort(std::int64_t n, const Real4<Real>* x, Images<Real> imag
     int within = 0, beyond = count;
     for (int s = 0; s < there; ++s) {
         const std::int32_t kind = kinds[s];
-        const Real rc = mean(rc_radial, static_cast<int>(xi.w), kind);
+        const Real rc = mean(rc_radial, species[i], kind);
         for (int k = 0; k < count; ++k) {
             const std::int32_t entry = indices[static_cast<std::int64_t>(k) * n + i];
             if (species[static_cast<std::uint32_t>(entry) & kIndexMask] != kind) continue;
@@ -1016,7 +1017,7 @@ private:
         const std::int64_t centers = centred ? a.active() : n;
         const Real4<Real>* x = l.local<Real>(a, box);
         const Images<Real> b = l.steps<Real>(box);
-        make_pairs(a, l, centers, x, b);
+        make_pairs(a, l, centers);
         const int na = model_.n_angular + 1;
         q_.resize(static_cast<std::size_t>(n * 4 * fours(model_.dim)));
         const int rounds = rounds_of(na, together_), full = model_.l_max > 4 ? 80 : 24;
@@ -1065,9 +1066,7 @@ private:
 
     // The pairs of NEP, made again after a build of the list; those by species
     // after a change of the species or of the centres too, with their order.
-    // x and images are those of now.
-    void make_pairs(const Atoms::Impl& a, const Neighbors::Impl& l, std::int64_t centers,
-                    const Real4<Real>* x, const Images<Real>& images) {
+    void make_pairs(const Atoms::Impl& a, const Neighbors::Impl& l, std::int64_t centers) {
         const auto n = static_cast<std::size_t>(l.n);
         const bool built = serial_ != l.serial;
         if (built) {
@@ -1124,9 +1123,13 @@ private:
             pairs_.rank = rank_.data();
             sorted_.resize(n * static_cast<std::size_t>(l.most));
             ends_.resize(n * 2 * kinds.size());
+            // by the places at the build, so that the order, and with it the
+            // rounding of the sums, is that of the list alone, whatever other
+            // atoms the potential computed in between
             nep_sort<Real><<<blocks(l.n), kBlock>>>(
-                l.n, x, images, rc_radial_.data(), a.species.data(), l.indices.data(),
-                l.counts.data(), pairs_.species, kinds_.data(), sorted_.data(), ends_.data());
+                l.n, built_.data(), l.steps<Real>(l.box_built), rc_radial_.data(),
+                a.species.data(), l.indices.data(), l.counts.data(), pairs_.species,
+                kinds_.data(), sorted_.data(), ends_.data());
             MDAPY_LAUNCHED();
             pairs_.sorted = sorted_.data();
             pairs_.counts = l.counts.data();

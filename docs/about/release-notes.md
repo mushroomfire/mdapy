@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- New: `mdapy.simulation.ParallelTempering`, [parallel tempering](../simulation/parallel-tempering.md)
+  (replica exchange): the same atoms at several temperatures that trade places, for clusters,
+  small alloys and defects whose states barriers separate, at constant volume or pressure, with
+  `SwapAtoms` too. `temperature_ladder` finds the temperatures from a few short runs. In
+  MDAPY's dynamics, on the processor, on the GPU and over many processes. Checked
+  against exact averages and `temper` of LAMMPS.
+- Several molecular dynamics that share one `NEP` potential on the GPU give the same results to the
+  last bit as each with a potential of its own; before, they differed by rounding. The kernel
+  now sums over the pairs in the order of the places at the last build of the neighbor list,
+  so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
   potentials: rounds of labels, training by mirap, molecular dynamics, and the choice of the
   next frames by mirap's extrapolation grade, a part of them at random to measure the

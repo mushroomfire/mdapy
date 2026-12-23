@@ -418,6 +418,7 @@ nav:
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
       - Order of alloys:
           - Monte Carlo of swaps: simulation/swap-monte-carlo.md
+          - Parallel tempering: simulation/parallel-tempering.md
   - DFT:
       - dft/index.md
       - A first calculation: dft/first.md

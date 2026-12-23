@@ -42,7 +42,7 @@ is not made for, and how to run it on several threads or a GPU;
 | [`Wall`](walls.md) | `fix wall/reflect`, or `fix wall/piston` for a moving one, from below along z only |
 | [`Indenter`](indentation.md) | `fix indent` |
 | [`Switch`](switching.md) | none: MDAPY's dynamics only, `engine="mdapy"` |
-| [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | none: MDAPY's dynamics with an `EAM` or a `NEP` of MDAPY only; `md.command` defines LAMMPS's own `fix atom/swap` |
+| [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | none: MDAPY's dynamics with an `EAM`, a `NEP` or a `MIRAP` of MDAPY only; `md.command` defines LAMMPS's own `fix atom/swap` |
 
 ## A LAMMPS potential in MDAPY's dynamics
 

@@ -256,7 +256,7 @@ following.
 pip install -e ".[dev]"
 pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
     symfc==1.7.3 dscribe==2.1.2 quests==2026.2.22 pymatgen-core networkx \
-    torch torchnep pymirap==1.0.0 dftd3==1.7.0 dynasor==2.5
+    torch torchnep pymirap==1.1.0 dftd3==1.7.0 dynasor==2.5
 ```
 
 | Package | Tested with it |

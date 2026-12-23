@@ -15,7 +15,7 @@ with spin. On the processor, the images of the mesh."""
 import numpy as np
 import pytest
 
-from mdapy.calculators._dft import scf
+from mdapy.calculators._dft import scf, symmetry
 from mdapy.calculators._dft.upf import read_upf
 
 from dft import espresso, gpu
@@ -35,7 +35,8 @@ def test_the_images_of_the_mesh():
         -1, 3
     )
     arguments = dict(symmetry=True, basis_cell=None, magmoms=None, spin_orbit=False, cell=silicon(),
-                     positions=DIAMOND, kinds=[0, 0])  # fmt: skip
+                     positions=DIAMOND, kinds=[0, 0], cutoff=10.0, density_cutoff=40.0, grid=(16, 16, 16),
+                     smooth_grid=None)  # fmt: skip
     mesh = scf._exchange_mesh(arguments, full)
     first = np.unique(mesh["owner_index"])
     k = full[first][mesh["owner"]]
@@ -83,7 +84,8 @@ def test_silicon():
     # the levels of every k-point of the mesh: those of its irreducible one
     full = np.asarray(b["kpoints"])
     mesh = scf._exchange_mesh(dict(symmetry=True, basis_cell=None, magmoms=None, spin_orbit=False, cell=silicon(),
-                                   positions=DIAMOND, kinds=[0, 0]), full)  # fmt: skip
+                                   positions=DIAMOND, kinds=[0, 0], cutoff=10.0, density_cutoff=40.0,
+                                   grid=a["grid"], smooth_grid=a["smooth_grid"]), full)  # fmt: skip
     ours = np.asarray(a["eigenvalues"]).reshape(len(a["kpoints"]), -1)[mesh["owner"]]
     whole = np.asarray(b["eigenvalues"]).reshape(len(full), -1)
     np.testing.assert_allclose(ours[:, :4], whole[:, :4], atol=1e-8)
@@ -100,6 +102,108 @@ def test_silicon_moved_along_111():
           f"k-points, E {a['energy'] - b['energy']:.1e} Ha, forces "
           f"{np.abs(a['forces'] - b['forces']).max():.1e} of {np.abs(b['forces']).max():.1e}")  # fmt: skip
     assert np.abs(b["forces"]).max() > 1e-3
+    assert a["energy"] == pytest.approx(b["energy"], abs=1e-10)
+    np.testing.assert_allclose(a["forces"], b["forces"], atol=1e-8)
+
+
+def test_the_operations_on_the_grid():
+    """Of silicon every operation, with its translations of a quarter; with an
+    atom off its site those that keep the points of the grid."""
+    every = symmetry.operations(silicon(), DIAMOND, [0, 0])
+    kept = symmetry.on_grid(every, (16, 16, 16))
+    assert len(kept) == len(every) == 48
+    np.testing.assert_allclose(kept.translations, every.translations, atol=1e-7)
+    assert len(symmetry.on_grid(every, (18, 18, 18))) == 24  # no quarters
+    moved = DIAMOND + [[0.0, 0.0, 0.0], [0.011, -0.011, 0.0]]
+    all_ = symmetry.operations(silicon(), moved, [0, 0])
+    some = symmetry.on_grid(all_, (16, 16, 16))
+    assert 1 < len(some) < len(all_)
+    assert np.array_equal(some.translations, np.zeros((len(some), 3)))
+
+
+CELLS = {
+    "fcc": silicon(),
+    "hexagonal": np.array([[6.0, 0, 0], [-3.0, 27**0.5, 0], [0, 0, 10.0]]),
+    "tetragonal": np.diag([7.0, 7.0, 10.0]),
+    "centred": np.array([[6.0, 0, 0], [3.0, 7.3, 0], [0, 0, 8.0]]),
+    "body-centred": np.array([[7.0, 0, 0], [0, 7.0, 0], [3.5, 3.5, 6.0]]),
+    "square, askew": np.array([[7.0, 0, 0], [7.0, 7.0, 0], [0, 0, 8.0]]),
+}
+
+
+@pytest.mark.parametrize("name", CELLS)
+def test_random_crystals_on_random_grids(name):
+    """The operations kept are those that take every point of the grid to a
+    point, of any three sizes; they are a group, and every wave vector of a
+    mesh is the image of its first, itself the image of no other."""
+    cell, rng = CELLS[name], np.random.default_rng(3)
+    mesh = np.stack(np.meshgrid(*[np.arange(3) / 3] * 3, indexing="ij"), -1)
+    mesh = mesh.reshape(-1, 3)
+    dropped = mixed = 0
+    for _ in range(150):
+        extra = rng.choice([0.0, 0.5, 0.25, 1 / 3, 0.13], (rng.integers(1, 4), 3))
+        atoms = np.unique(np.vstack([np.zeros(3), extra]), axis=0)
+        every = symmetry.operations(cell, atoms, [0] * len(atoms))
+        n = rng.choice([4, 6, 8, 9, 12], 3)
+        x = np.stack(np.meshgrid(*[np.arange(m) for m in n], indexing="ij"), -1)
+        x = x.reshape(-1, 3) / n
+        good = []
+        for r, t in zip(every.rotations, every.translations):
+            y = (x @ r.T + t) * n
+            good.append(np.abs(y - np.round(y)).max() < 1e-3)
+        kept = symmetry.on_grid(every, n)
+        assert np.array_equal(kept.rotations, every.rotations[good])
+        np.testing.assert_allclose(
+            kept.translations, every.translations[good], atol=1e-5
+        )
+        dropped += len(kept) < len(every)
+        mixed += len(kept) > 1 and len(set(n)) > 1
+
+        def key(r, t):
+            return (*np.ravel(r), *(np.round(t * n).astype(int) % n))
+
+        held = {key(r, t) for r, t in zip(kept.rotations, kept.translations)}
+        for r, t in zip(kept.rotations, kept.translations):
+            for q, u in zip(kept.rotations, kept.translations):
+                assert key(r @ q, r @ u + t) in held
+        owner, operation, signs = symmetry.star_operations(mesh, kept.rotations, True)
+        assert np.array_equal(owner[owner], owner)
+        image = np.einsum("qji,qj->qi", kept.rotations[operation], mesh[owner])
+        off = mesh - signs[:, None] * image
+        np.testing.assert_allclose(off, np.round(off), atol=1e-9)
+        arguments = dict(symmetry=True, basis_cell=None, magmoms=None, spin_orbit=False, cell=cell, positions=atoms,
+                         kinds=[0] * len(atoms), cutoff=1.0, density_cutoff=4.0, grid=tuple(n),
+                         smooth_grid=None)  # fmt: skip
+        images = scf._exchange_mesh(arguments, mesh)
+        assert (images is None) == (len(kept) == 1)
+        if images is not None:
+            assert np.array_equal(images["owner_index"], owner)
+    assert dropped > 5 and mixed > 5
+
+
+def test_silicon_moved_off_the_grid():
+    """An atom moved along [1, -1, 0]: the operations left have translations
+    off the grid, whose images of the bands the grid does not hold."""
+    pp = read_upf(espresso.pseudo("Si_std.upf"))
+    moved = DIAMOND + [[0.0, 0.0, 0.0], [0.011, -0.011, 0.0]]
+    a, b = with_and_without(silicon(), moved, [0, 0], [pp], 10.0, kgrid=(3, 3, 3), stress=False,
+                            energy_tolerance=1e-12, density_tolerance=1e-14)  # fmt: skip
+    assert len(a["kpoints"]) < len(b["kpoints"])
+    assert a["energy"] == pytest.approx(b["energy"], abs=1e-10)
+    np.testing.assert_allclose(a["forces"], b["forces"], atol=1e-8)
+
+
+def test_a_cell_of_mixed_vectors():
+    """A hydrogen molecule in a centred cell, (a, 0) and (a / 2, b / 2), whose
+    mirror takes the second vector to the first less the second: grids of 27
+    and 30 points along them do not hold it, though it has no translation."""
+    cell = np.array([[6.0, 0.0, 0.0], [3.0, 5.5, 0.0], [0.0, 0.0, 7.0]])
+    positions = np.array([[-0.7 / 6, 0.0, 0.0], [0.7 / 6, 0.0, 0.0]])
+    pp = read_upf(espresso.pseudo("H_std.upf"))
+    a, b = with_and_without(cell, positions, [0, 0], [pp], 25.0, kgrid=(3, 3, 1), stress=False,
+                            energy_tolerance=1e-12, density_tolerance=1e-14)  # fmt: skip
+    assert a["smooth_grid"][0] != a["smooth_grid"][1]
+    assert 1 < a["operations"] < 8 and len(a["kpoints"]) < len(b["kpoints"])
     assert a["energy"] == pytest.approx(b["energy"], abs=1e-10)
     np.testing.assert_allclose(a["forces"], b["forces"], atol=1e-8)
 

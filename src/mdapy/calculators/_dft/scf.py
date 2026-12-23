@@ -474,6 +474,36 @@ def _in_plane(magmoms: np.ndarray, density: np.ndarray) -> bool:
     return not np.any(magmoms[:, 2]) and not np.any(density[3])
 
 
+def _density_cutoff(pseudos, cutoff: float) -> float:
+    """The cutoff of the density by default, that of the bands cutoff."""
+    return (8.0 if any(pp.ultrasoft for pp in pseudos) else 4.0) * cutoff
+
+
+def _grids(
+    cell, cutoff, density_cutoff, ops, grid=None, smooth_grid=None, products=None
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """The FFT grids of the density and of the bands, those given or the
+    smallest that hold their spheres and fit the fractional translations of
+    the operations ops, as Quantum ESPRESSO's. Of a spiral, whose products of
+    bands reach products, the one grid holds the sphere of the density and
+    those products without aliasing into it: its reach plus theirs."""
+    factors = (1, 1, 1) if ops is None else symmetries.fft_factors(ops)
+
+    def fit(reach):
+        return tuple(loader.module().fft_grid(cell, reach, factors))
+
+    if grid is None:
+        reach = density_cutoff
+        if products is not None:
+            wide = 0.125 * (math.sqrt(2.0 * density_cutoff) + products) ** 2
+            reach = max(density_cutoff, wide)
+        grid = fit(reach)
+    if smooth_grid is None:
+        one = products is not None or density_cutoff <= 4.0 * cutoff
+        smooth_grid = grid if one else fit(4.0 * cutoff)
+    return tuple(grid), tuple(smooth_grid)
+
+
 def run(
     cell,
     positions,
@@ -851,7 +881,7 @@ def run(
         products = math.sqrt(8.0 * cutoff) + wave
     if density_cutoff is None:
         # ultrasoft augmentation charges need more of the density
-        density_cutoff = (8.0 if any(pp.ultrasoft for pp in pseudos) else 4.0) * cutoff
+        density_cutoff = _density_cutoff(pseudos, cutoff)
         if products is not None:
             density_cutoff = max(density_cutoff, 0.5 * products**2)
     volume = abs(np.linalg.det(cell))
@@ -1004,27 +1034,11 @@ def run(
         ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
             ops = None
-    # the grids fit the fractional translations of the operations, as QE's
-    factors = (1, 1, 1) if ops is None else symmetries.fft_factors(ops)
-    # of a spiral the grid holds the sphere of the density and the products of
-    # the bands without aliasing into it: its reach plus theirs
-    reach = (
-        density_cutoff
-        if products is None
-        else max(
-            density_cutoff, 0.125 * (math.sqrt(2.0 * density_cutoff) + products) ** 2
-        )
+    grid, smooth_grid = _grids(
+        cell, cutoff, density_cutoff, ops, grid, smooth_grid, products
     )
-    grid = tuple(_dft.fft_grid(cell, reach, factors)) if grid is None else tuple(grid)
-    if smooth_grid is None and spiral is not None:
-        smooth_grid = grid
-    if smooth_grid is None:
-        smooth_grid = (
-            grid
-            if density_cutoff <= 4.0 * cutoff
-            else tuple(_dft.fft_grid(cell, 4.0 * cutoff, factors))
-        )
-    smooth_grid = tuple(smooth_grid)
+    if exchange_mesh is not None and ops is not None:
+        ops = symmetries.on_grid(ops, smooth_grid)  # those of _exchange_mesh
     # the G of the sphere of the density in the order of the GPU's
     chooser = (
         cell if basis_cell is None else np.ascontiguousarray(basis_cell, dtype=float)
@@ -1544,7 +1558,8 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
     its index among them), the operation x -> R x + t and the sign s with q =
     s R^T k + G0 (rotation (K, 9), translation (K, 3), sign (K,), shift G0
     (K, 3)), and owner_index, the index in full of the first of its star;
-    None without symmetry, and of spinors (noncollinear spin or spin-orbit
+    of the operations that keep the grid of the bands. None without symmetry,
+    and of spinors (noncollinear spin or spin-orbit
     coupling), whose images are not those of bands of one component."""
     magmoms = arguments["magmoms"]
     spinors = arguments["spin_orbit"] or (magmoms is not None and np.ndim(magmoms) == 2)
@@ -1560,6 +1575,15 @@ def _exchange_mesh(arguments: dict, full: np.ndarray) -> dict | None:
         np.asarray(arguments["kinds"]),
         None if magmoms is None else np.asarray(magmoms, dtype=float),
     )
+    cutoff, density_cutoff = arguments["cutoff"], arguments["density_cutoff"]
+    if density_cutoff is None:
+        density_cutoff = _density_cutoff(arguments["pseudos"], cutoff)
+    # the grid of the bands, that of run
+    _, smooth_grid = _grids(
+        np.ascontiguousarray(arguments["cell"], dtype=float), cutoff, density_cutoff,
+        ops, arguments["grid"], arguments["smooth_grid"],
+    )  # fmt: skip
+    ops = symmetries.on_grid(ops, smooth_grid)
     if len(ops) == 1:
         return None
     owner, operation, signs = symmetries.star_operations(full, ops.rotations, True)

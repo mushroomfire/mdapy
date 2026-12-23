@@ -198,7 +198,11 @@ irreducible k-points alone, and the exchange takes the bands of each other k' of
 as the images of those of its irreducible one: rotated and moved on the grid by the
 operation that relates them, conjugated by time reversal. Silicon on 3 × 3 × 3 solves 4 of
 the 27 k-points and agrees with the whole mesh to 1e-13 hartree; without symmetry, or
-with `symmetry=False`, every k-point of the mesh is solved. DFT+U and the
+with `symmetry=False`, every k-point of the mesh is solved. Operations that do not take
+the points of the FFT grid to each other are left out there: those whose translation lies
+between the points, as crystals with atoms off their sites have, and those that mix two cell
+vectors with different numbers of points, as in a centred cell given by (a, 0) and
+(a/2, b/2). DFT+U and the
 [constraint of the moments](constraints.md) take HSE06 as they take PBE, the occupations of
 the orbitals carried from the field of PBE to the next. Noncollinear spins and spin-orbit
 coupling take it on a mesh of k-points: each band is a spinor, and two bands exchange

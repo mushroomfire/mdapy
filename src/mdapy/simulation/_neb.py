@@ -20,6 +20,7 @@ import numpy as np
 
 from mdapy import units
 from mdapy.calculators._base import Calculator
+from mdapy.core._together import together
 from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -650,160 +651,174 @@ def neb(
             [_rows_times(forces, strain), 0.5 * (on_box + on_box.T)]
         )
 
-    first_system, last_system = place(band[0]), place(end)
-    first = computed(calculators[0], first_system, ends[0])
-    last = computed(calculators[-1], last_system, ends[1])
-    systems: list[System] = [initial] * count
-    results: list[Any] = [None] * count
-    # under MPI, the images shared among the processes, each computing its
-    # own whole, image k on process k modulo their number, every process
-    # then holding the whole band
-    rank, size = (0, 1) if comm is None else (comm.Get_rank(), comm.Get_size())
-    mine = [k for k in range(count) if k % size == rank]
-
-    def compute(moving: np.ndarray) -> None:
-        for k in range(count):
-            systems[k] = place(moving[k])
-
-        def run(indices: list[int]) -> None:
-            for k in indices:
-                results[k] = computed(calculators[k], systems[k], lists[k])
-
-        if pool is None:
-            run(mine)
-        else:
-            shares = [[k for k in g if k in mine] for g in groups.values()]
-            for done in [pool.submit(run, share) for share in shares if share]:
-                done.result()
-        if comm is not None:
-            for part in comm.allgather({k: results[k] for k in mine}):
-                for k, result in part.items():
-                    results[k] = result
-
-    energies = np.empty(count + 2)
-    energies[0] = generalized(band[0], first)[0]
-    energies[-1] = generalized(end, last)[0]
-    climber: int | None = None
-    largest, stress = math.inf, math.inf if cell else 0.0
-    rows = band
-
-    def measured(out: np.ndarray) -> tuple[float, float]:
-        # the largest force of the band on an atom, in eV/Å, and with cell
-        # the largest stress of the band on a box, in GPa
-        if not cell:
-            return _largest(out), 0.0
-        force, stress = 0.0, 0.0
-        for row, f in zip(rows[1:-1], out):
-            strain = row[n:] / scale
-            force = max(force, _largest(_rows_times(f[:n], np.linalg.inv(strain))))
-            on_box = scale * f[n:] @ strain.T
-            volume = box.volume * np.linalg.det(strain)
-            component = float(np.abs(on_box + on_box.T).max()) / 2 / volume
-            stress = max(stress, component * units.EV_PER_A3_TO_GPA)
-        return force, stress
-
-    def evaluate(variables: np.ndarray) -> np.ndarray:
-        nonlocal climber, largest, stress, rows
-        moving = variables.reshape(count, *first_row.shape)
-        compute(moving)
-        done = [generalized(row, r) for row, r in zip(moving, results)]
-        forces = np.stack([f for _, f in done])
-        if movable is not None:
-            forces = forces * movable
-        energies[1:-1] = [e for e, _ in done]
-        climber = 1 + int(np.argmax(energies[1:-1])) if climb else None
-        rows = np.concatenate([band[:1], moving, end[None]])
-        out = _band_forces(
-            unshifted(rows), energies, unshifted(forces), spring, climber
-        )
-        if movable is not None:
-            out = out * movable
-        largest, stress = measured(out)
-        return out.reshape(-1, 3)
-
-    inverse_mass = np.tile((_FTM2V / masses)[:, None], (count, 1))
-    writer = _Log(
-        log,
-        active=rank == 0 and all(c is None or c.Get_rank() == 0 for c in lammps_comms),
-    )
-
-    def band_now() -> tuple[System, ...]:
-        middle = tuple(r.attach(s) for r, s in zip(results, systems))
-        return (first.attach(first_system),) + middle + (last.attach(last_system),)
-
-    def converged() -> bool:
-        return largest < max_force and (not cell or stress < max_stress)
-
-    def write() -> None:
-        top = int(np.argmax(energies))
-        writer.row(
-            fire.step,
-            largest,
-            float(energies[top] - energies[0]),
-            top,
-            stress if cell else math.nan,
-        )
-
-    variables = band[1:-1].reshape(-1, 3).copy()
-    fire = _Fire(variables, evaluate(variables), inverse_mass, timestep, max_step)
+    shared = next((c for c in (comm, *lammps_comms) if c is not None), None)
     try:
-        if writer.on:
-            writer.title("nudged elastic band (FIRE 2.0)")
-            writer.comment(
-                f"{len(initial)} atoms; {count} images between the states, "
-                f"{'with' if climb else 'without'} a climbing image; "
-                f"interpolation {interpolation}",
-                f"potential: {calculators[0]!r}",
-                *(
-                    [f"GPU: {on}"]
-                    if (on := _on_gpu(calculators[0])) is not None
-                    else []
-                ),
-                f"machine: {_machine()}",
-                *(
-                    [f"{size} processes, the images shared among them"]
-                    if size > 1
-                    else []
-                ),
-                f"spring {spring!r} eV/Å², max_force {max_force!r} eV/Å, "
-                f"max_steps {max_steps}, "
-                + (
-                    f"the boxes change ({cell}) at {pressure!r} GPa, "
-                    f"max_stress {max_stress!r} GPa"
-                    if cell
-                    else "the box is kept"
-                ),
-                "",
-            )
-            writer.columns(_LOG_COLUMNS)
-            write()
-        while not converged() and fire.step < max_steps:
-            fire.advance(evaluate)
-            if fire.step % log_every == 0:
-                write()
-            stop = callback is not None and bool(
-                callback(fire.step, band_now(), energies.copy(), largest)
-            )
-            # every process stops when the callback of one says so
-            if comm is not None:
-                stop = bool(comm.allreduce(int(stop)))
-            if stop:
-                break
-        if writer.on:
-            if fire.step % log_every != 0:
-                write()
-            how = (
-                "converged"
-                if converged()
-                else (
-                    "stopped by the callback"
-                    if fire.step < max_steps
-                    else "reached max_steps"
+        with together(shared):
+            first_system, last_system = place(band[0]), place(end)
+            first = computed(calculators[0], first_system, ends[0])
+            last = computed(calculators[-1], last_system, ends[1])
+            systems: list[System] = [initial] * count
+            results: list[Any] = [None] * count
+            # under MPI, the images shared among the processes, each computing its
+            # own whole, image k on process k modulo their number, every process
+            # then holding the whole band
+            rank, size = (0, 1) if comm is None else (comm.Get_rank(), comm.Get_size())
+            mine = [k for k in range(count) if k % size == rank]
+
+            def compute(moving: np.ndarray) -> None:
+                for k in range(count):
+                    systems[k] = place(moving[k])
+
+                def run(indices: list[int]) -> None:
+                    for k in indices:
+                        results[k] = computed(calculators[k], systems[k], lists[k])
+
+                if pool is None:
+                    run(mine)
+                else:
+                    shares = [[k for k in g if k in mine] for g in groups.values()]
+                    for done in [pool.submit(run, share) for share in shares if share]:
+                        done.result()
+                if comm is not None:
+                    for part in comm.allgather({k: results[k] for k in mine}):
+                        for k, result in part.items():
+                            results[k] = result
+
+            energies = np.empty(count + 2)
+            energies[0] = generalized(band[0], first)[0]
+            energies[-1] = generalized(end, last)[0]
+            climber: int | None = None
+            largest, stress = math.inf, math.inf if cell else 0.0
+            rows = band
+
+            def measured(out: np.ndarray) -> tuple[float, float]:
+                # the largest force of the band on an atom, in eV/Å, and with cell
+                # the largest stress of the band on a box, in GPa
+                if not cell:
+                    return _largest(out), 0.0
+                force, stress = 0.0, 0.0
+                for row, f in zip(rows[1:-1], out):
+                    strain = row[n:] / scale
+                    force = max(
+                        force, _largest(_rows_times(f[:n], np.linalg.inv(strain)))
+                    )
+                    on_box = scale * f[n:] @ strain.T
+                    volume = box.volume * np.linalg.det(strain)
+                    component = float(np.abs(on_box + on_box.T).max()) / 2 / volume
+                    stress = max(stress, component * units.EV_PER_A3_TO_GPA)
+                return force, stress
+
+            def evaluate(variables: np.ndarray) -> np.ndarray:
+                nonlocal climber, largest, stress, rows
+                moving = variables.reshape(count, *first_row.shape)
+                compute(moving)
+                done = [generalized(row, r) for row, r in zip(moving, results)]
+                forces = np.stack([f for _, f in done])
+                if movable is not None:
+                    forces = forces * movable
+                energies[1:-1] = [e for e, _ in done]
+                climber = 1 + int(np.argmax(energies[1:-1])) if climb else None
+                rows = np.concatenate([band[:1], moving, end[None]])
+                out = _band_forces(
+                    unshifted(rows), energies, unshifted(forces), spring, climber
                 )
+                if movable is not None:
+                    out = out * movable
+                largest, stress = measured(out)
+                return out.reshape(-1, 3)
+
+            inverse_mass = np.tile((_FTM2V / masses)[:, None], (count, 1))
+            writer = _Log(
+                log,
+                active=rank == 0
+                and all(c is None or c.Get_rank() == 0 for c in lammps_comms),
             )
-            writer.comment(f"{how} after {fire.step} steps, {writer.wall:.2f} s")
+
+            def band_now() -> tuple[System, ...]:
+                middle = tuple(r.attach(s) for r, s in zip(results, systems))
+                return (
+                    (first.attach(first_system),) + middle + (last.attach(last_system),)
+                )
+
+            def converged() -> bool:
+                return largest < max_force and (not cell or stress < max_stress)
+
+            def write() -> None:
+                top = int(np.argmax(energies))
+                writer.row(
+                    fire.step,
+                    largest,
+                    float(energies[top] - energies[0]),
+                    top,
+                    stress if cell else math.nan,
+                )
+
+            variables = band[1:-1].reshape(-1, 3).copy()
+            fire = _Fire(
+                variables, evaluate(variables), inverse_mass, timestep, max_step
+            )
+            try:
+                if writer.on:
+                    writer.title("nudged elastic band (FIRE 2.0)")
+                    writer.comment(
+                        f"{len(initial)} atoms; {count} images between the states, "
+                        f"{'with' if climb else 'without'} a climbing image; "
+                        f"interpolation {interpolation}",
+                        f"potential: {calculators[0]!r}",
+                        *(
+                            [f"GPU: {on}"]
+                            if (on := _on_gpu(calculators[0])) is not None
+                            else []
+                        ),
+                        f"machine: {_machine()}",
+                        *(
+                            [f"{size} processes, the images shared among them"]
+                            if size > 1
+                            else []
+                        ),
+                        f"spring {spring!r} eV/Å², max_force {max_force!r} eV/Å, "
+                        f"max_steps {max_steps}, "
+                        + (
+                            f"the boxes change ({cell}) at {pressure!r} GPa, "
+                            f"max_stress {max_stress!r} GPa"
+                            if cell
+                            else "the box is kept"
+                        ),
+                        "",
+                    )
+                    writer.columns(_LOG_COLUMNS)
+                    write()
+                while not converged() and fire.step < max_steps:
+                    fire.advance(evaluate)
+                    if fire.step % log_every == 0:
+                        write()
+                    stop = callback is not None and bool(
+                        callback(fire.step, band_now(), energies.copy(), largest)
+                    )
+                    # every process stops when the callback of one says so
+                    if comm is not None:
+                        stop = bool(comm.allreduce(int(stop)))
+                    if stop:
+                        break
+                if writer.on:
+                    if fire.step % log_every != 0:
+                        write()
+                    how = (
+                        "converged"
+                        if converged()
+                        else (
+                            "stopped by the callback"
+                            if fire.step < max_steps
+                            else "reached max_steps"
+                        )
+                    )
+                    writer.comment(
+                        f"{how} after {fire.step} steps, {writer.wall:.2f} s"
+                    )
+            finally:
+                writer.close()
     finally:
-        writer.close()
+        # after the others know of a failure: an image may wait for them
         if pool is not None:
             pool.shutdown()
 

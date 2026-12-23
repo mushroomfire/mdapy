@@ -19,6 +19,7 @@ from numpy.typing import ArrayLike
 from mdapy import units
 from mdapy.analysis._symmetry import _Operations, _symmetry
 from mdapy.calculators._base import Calculator
+from mdapy.core._together import together
 from mdapy.core.box import Box
 from mdapy.core.mesh import TriangleMesh
 from mdapy.core.result import Result
@@ -1501,8 +1502,6 @@ class ElectronicStructure:
         the wave vector q, the place-th of count that the symmetry does not
         relate and the index-th of the mesh, from the change of the potential
         that the calculator's ``_dynamical`` keeps."""
-        from mdapy.calculators._dft import scf
-
         fixed = self.__fixed
         if self.spinors:
             raise InvalidParameter(
@@ -1553,7 +1552,7 @@ class ElectronicStructure:
             coupled[int(index)] = tensors(place, len(first), int(index), q, potential)
             return matrix
 
-        with scf.together(comm):
+        with together(comm):
             for place, index in enumerate(first):
                 if place % size != rank:
                     continue

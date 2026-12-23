@@ -222,7 +222,8 @@ def test_silicon_symmetry_against_the_whole_mesh():
     )
     full = np.asarray(b["kpoints"])
     mesh = scf._exchange_mesh(dict(symmetry=True, basis_cell=None, magmoms=None, spin_orbit=False, cell=cell,
-                                   positions=diamond, kinds=[0, 0]), full)  # fmt: skip
+                                   positions=diamond, kinds=[0, 0], cutoff=10.0, density_cutoff=80.0,
+                                   grid=a["grid"], smooth_grid=a["smooth_grid"]), full)  # fmt: skip
     ours = np.asarray(a["eigenvalues"]).reshape(len(a["kpoints"]), -1)[mesh["owner"]]
     whole = np.asarray(b["eigenvalues"]).reshape(len(full), -1)
     np.testing.assert_allclose(ours[:, :4], whole[:, :4], atol=5e-8)

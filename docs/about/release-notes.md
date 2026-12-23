@@ -45,6 +45,11 @@
 - Fixed: `DFT` stopped with a division by zero for a pseudopotential whose file holds zeros
   as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
   It now starts from its valence electrons in a Gaussian; `hirshfeld` refuses such a file.
+- Fixed: HSE06 of `DFT` on a mesh of k-points stopped with "an operation of the symmetry off
+  the grid of the bands" where an operation of the crystal does not keep the points of the FFT
+  grid: for atoms off their sites, as many displaced atoms of phonons, whose crystal has an
+  operation with a translation between the points, and in cells whose operations mix two vectors
+  with different numbers of points. Such operations are now left out of the exchange.
 - Fixed: phonons by perturbation theory and the dielectric response of a `DFT` with `hubbard`
   left out U in silence, as did the phonons and the electron-phonon coupling with
   `functional="hse"` the exact exchange, and the dielectric response with

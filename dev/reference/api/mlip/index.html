@@ -17085,7 +17085,7 @@ distance from the nearest.</p>
 
 
 <a href="#mdapy.mlip.ActiveLearning" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ActiveLearning</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">initial</span><span class="p">,</span> <span class="n">starts</span><span class="p">,</span> <span class="n">explore</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">train</span><span class="p">,</span> <span class="n">test</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">random</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">closest</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">max_grade</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">rounds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span> <span class="n">atom_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mirap</span><span class="o">=</span><span class="s1">'mirap'</span><span class="p">,</span> <span class="n">slurm</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ActiveLearning</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">initial</span><span class="p">,</span> <span class="n">starts</span><span class="p">,</span> <span class="n">explore</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">train</span><span class="p">,</span> <span class="n">test</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">random</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">closest</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">max_grade</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">rounds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span> <span class="n">atom_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mirap</span><span class="o">=</span><span class="s1">'mirap'</span><span class="p">,</span> <span class="n">slurm</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -17254,11 +17254,11 @@ trained on. Called once.</p>
             <td>
               <div class="doc-md-description">
                 <p>The share of them drawn at random, whatever their grade, on which the
-errors are measured. Default 0.25.</p>
+errors are measured; the others are chosen by their grade. Default 1.</p>
               </div>
             </td>
             <td>
-                  <code>0.25</code>
+                  <code>1.0</code>
             </td>
           </tr>
           <tr class="doc-section-item">

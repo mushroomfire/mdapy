@@ -14101,8 +14101,7 @@
 <h1 id="active-learning">Active learning<a class="headerlink" href="#active-learning" title="Permanent link">&para;</a></h1>
 <p><code>ActiveLearning</code> improves a <a href="../../simulation/potentials/mirap/">MIRAP</a> potential in rounds:
 it labels frames, trains a model with <a href="https://github.com/mushroomfire/mirap">mirap</a>, runs
-molecular dynamics with that model, finds the frames the model is unsure of and labels
-those next. It takes a script of functions that would be written anyway, in this process or
+molecular dynamics with that model, and labels frames of these runs next. It takes a script of functions that would be written anyway, in this process or
 as jobs of a cluster, and goes on where it was stopped. For a set that is made once, without
 a model, see <a href="../generation/">Generated structures</a>; to choose from frames that are
 there, see <a href="../selection/">Choosing frames</a>.</p>
@@ -14181,8 +14180,8 @@ then starts from that model.</p>
 <li><strong>Grade.</strong> mirap gives each frame its <a href="#the-choice-of-frames">extrapolation grade</a>. A run
    gives frames up to and including its first above <code>max_grade</code>: beyond it the model may
    drive the atoms to states that no real material visits.</li>
-<li><strong>Choose.</strong> The share <code>random</code> of the <code>labels</code> is drawn from these frames whatever their
-   grade; the others are taken from the highest grade down, each only if it is still new
+<li><strong>Choose.</strong> The share <code>random</code> of the <code>labels</code>, by default all, is drawn from these frames
+   whatever their grade; the others are taken from the highest grade down, each only if it is still new
    after those taken before it. When fewer are new, fewer are labelled.</li>
 <li><strong>Measure.</strong> The chosen frames are labelled, and the errors of the model on them, which it
    was not trained on, go into the <a href="#the-table">table</a>. They join the training set of
@@ -14328,9 +14327,9 @@ computes itself. It may be killed at any time and started again.</p>
 <tr>
 <td><code>random</code></td>
 <td>float64</td>
-<td>0.25</td>
+<td>1</td>
 <td></td>
-<td>the share of them drawn at random</td>
+<td>the share of them drawn at random; the others are <a href="#the-choice-of-frames">chosen by their grade</a></td>
 </tr>
 <tr>
 <td><code>closest</code></td>
@@ -14523,7 +14522,7 @@ computes itself. It may be killed at any time and started again.</p>
 <tr>
 <td><code>chosen_energy</code>, <code>chosen_forces</code></td>
 <td>eV per atom, eV/Å</td>
-<td>the errors on the frames chosen by grade</td>
+<td>the errors on the frames chosen by grade, with <code>random</code> below 1</td>
 </tr>
 <tr>
 <td><code>test_energy</code>, <code>test_forces</code></td>
@@ -14598,6 +14597,39 @@ known one. Its scale depends on the model and its training, so that no <code>max
 <code>loop.log</code> lists the errors of each round by grade, and <code>chosen.csv</code> those of each frame.
 Raise the limit when the frames just above it still have small errors, and lower it when
 frames below it are far off.</p>
+<p><strong>Random or by grade.</strong> With <code>random=0.25</code> three quarters of the frames are chosen by their
+grade. It did not make a better model than frames drawn at random where we compared them:
+liquids and glasses of Al-Zr-Cu with labels of an <a href="../../simulation/potentials/eam/">EAM potential</a>,
+five rounds of up to 40 labels, five loops of each kind that share the first model, tier S, errors on 300 other cells:</p>
+<table>
+<thead>
+<tr>
+<th>Frames</th>
+<th style="text-align: right;">Forces (eV/Å)</th>
+<th style="text-align: right;">Energy (meV per atom)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>before the first round</td>
+<td style="text-align: right;">0.0607 ± 0.0011</td>
+<td style="text-align: right;">16.5 ± 3.4</td>
+</tr>
+<tr>
+<td>at random</td>
+<td style="text-align: right;">0.0242 ± 0.0005</td>
+<td style="text-align: right;">8.1 ± 1.7</td>
+</tr>
+<tr>
+<td>three quarters by grade</td>
+<td style="text-align: right;">0.0242 ± 0.0004</td>
+<td style="text-align: right;">8.4 ± 2.0</td>
+</tr>
+</tbody>
+</table>
+<p>So all are drawn at random by default, which also measures the errors on more frames. This is one
+case, with runs in which most frames are alike in kind; where rare states matter, such as a
+reaction or a defect that forms in few runs, the grade may find what chance misses.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>InvalidParameter</code>: a parameter that is not valid, a job script without <code>{command}</code>, a

@@ -3383,6 +3383,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Thermostats">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#seeds-over-several-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeds over several runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -12541,6 +12558,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Thermostats">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#seeds-over-several-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeds over several runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -12689,6 +12723,25 @@ precision on the GPU the forces, of single precision, move the momentum a little
 themselves. <code>thermostat_damping</code>, 100 time steps by default, is the time over which
 the thermostat brings the temperature to its target. A
 <a href="../controls/"><code>Langevin</code> control</a> is a heat bath on a group of atoms alone.</p>
+<h3 id="seeds-over-several-runs">Seeds over several runs<a class="headerlink" href="#seeds-over-several-runs" title="Permanent link">&para;</a></h3>
+<p>In MDAPY's dynamics the random numbers of a <code>seed</code> are one sequence over the runs of a
+<code>MolecularDynamics</code>: a run with a seed goes on where the last run with that seed
+stopped, so that <code>run(300)</code> then <code>run(700)</code> with the same seed is <code>run(1000)</code>, and the
+noise of a loop of short runs or of an equilibration and the run after it never
+repeats, as a fix of LAMMPS that stays defined keeps its random numbers over the runs
+of a script. This holds for the <code>seed</code> of <code>run</code> and for those of the <code>Langevin</code> controls,
+on the processor, the GPU and
+<a href="../processes/">many processes</a>, and through a <a href="../restart/">restart file</a>, which keeps
+how far each seed has come. Each kind of noise counts its own seeds, and a seed that
+comes for the first time starts at its first numbers; baths of one seed in the same run
+draw the same numbers of the sequence, each for its own atoms. Without a seed every
+run draws a new one.</p>
+<p>With the LAMMPS engine the sequence does not go on from run to run, as MDAPY defines
+the fix of each run anew, but no run draws the numbers of an earlier one again: the
+first run with a seed gives LAMMPS the seed itself, and each later run with it another
+seed, made from the seed, the kind of noise and the number of the run. The same runs
+in the same order give the same atoms; <code>run(300)</code> then <code>run(700)</code> is not <code>run(1000)</code>
+there.</p>
 <h2 id="barostats">Barostats<a class="headerlink" href="#barostats" title="Permanent link">&para;</a></h2>
 <p><code>barostat_damping</code>, 1000 time steps by default, is the time over which the barostat
 brings the pressure to its target. <code>barostat</code> says how the box may change:</p>

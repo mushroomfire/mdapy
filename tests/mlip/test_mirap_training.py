@@ -374,9 +374,83 @@ def test_goes_on(compute, frames, tmp_path):
             train(tmp_path / "parts", frames, **options)
     with pytest.raises(InvalidParameter, match="other train frames"):
         train(tmp_path / "parts", frames[1:], epochs=3)
-    (tmp_path / "parts" / "training.npz").unlink()
-    with pytest.raises(InvalidParameter, match="another program"):
-        train(tmp_path / "parts", frames, epochs=3)
+
+
+def test_a_folder_with_a_part_of_its_files(compute, frames, tmp_path, monkeypatch):
+    """What a training that is killed leaves goes on or starts again; one without
+    its checkpoint is left alone."""
+    limit = 0 if compute is _core.testing else 1e-6
+    models = {}
+
+    def watch(done, total):  # the model after the checkpoint of epoch 1
+        if done == 11:
+            models["whole"] = (tmp_path / "whole" / "mirap.txt").read_text()
+
+    whole = train(tmp_path / "whole", frames, progress=watch)
+    folder = tmp_path / "killed"
+
+    def killed(*_):
+        raise KeyboardInterrupt
+
+    def go_on(limit):
+        end = train(folder, frames)
+        assert end.finished
+        for name, errors in whole.errors.items():
+            assert end.errors[name] == pytest.approx(errors, rel=limit, abs=0)
+
+    def names():
+        return {path.name for path in folder.iterdir()}
+
+    # in the first epoch, then between its errors and its checkpoint
+    with pytest.raises(KeyboardInterrupt):
+        train(folder, frames, progress=killed)
+    assert names() == {"input.toml", "train.log", "loss.out"}
+    with monkeypatch.context() as patch:
+        patch.setattr(training._Training, "_Training__save", killed)
+        with pytest.raises(KeyboardInterrupt):
+            train(folder, frames)
+    assert names() == {"input.toml", "train.log", "loss.out"}
+    assert len(np.loadtxt(folder / "loss.out", ndmin=2)) == 1
+    # between the checkpoint and the model, which is missing, then an older one
+    with monkeypatch.context() as patch:
+        patch.setattr(training._files, "write_model", killed)
+        with pytest.raises(KeyboardInterrupt):
+            train(folder, frames)
+    assert "training.npz" in names() and "mirap.txt" not in names()
+
+    for left in (None, "older"):
+        if left:
+            (folder / "mirap.txt").write_text(left)
+
+        def look(done, total):
+            models["killed"] = (folder / "mirap.txt").read_text()
+            raise KeyboardInterrupt
+
+        with pytest.raises(KeyboardInterrupt):
+            train(folder, frames, progress=look)
+        assert models["killed"].startswith("mirap 4")
+        if compute is _core.testing:
+            assert models["killed"] == models["whole"]
+    go_on(limit)
+
+    # ended: the model lost, the result lost, the checkpoint lost; the end done
+    # again computes energies that it shifted before
+    last = (folder / "mirap.txt").read_text()
+    for name in ("mirap.txt", "result.json"):
+        (folder / name).unlink()
+        go_on(limit or 1e-12)
+        if compute is _core.testing:
+            assert (folder / "mirap.txt").read_text() == last
+    (folder / "training.npz").unlink()
+    before = {path.name: path.read_bytes() for path in folder.iterdir()}
+    with pytest.raises(
+        InvalidParameter, match="mirap.txt, but training.npz is missing"
+    ):
+        train(folder, frames)
+    assert before == {path.name: path.read_bytes() for path in folder.iterdir()}
+    (folder / "mirap.txt").unlink()
+    with pytest.raises(InvalidParameter, match="result.json, but training.npz is miss"):
+        train(folder, frames)
 
 
 def test_single_precision_on_the_gpu(frames, tmp_path, monkeypatch):

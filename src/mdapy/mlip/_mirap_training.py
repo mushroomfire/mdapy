@@ -163,14 +163,17 @@ class _Training:
         return {"model": self.model, "train": train, "frames": frames}
 
     def __read(self) -> dict[str, Any] | None:
-        """The last checkpoint, checked to be of this training."""
+        """The last checkpoint, checked to be of this training; None before the
+        first one, also where a training ended before it."""
         path = self.folder / _STATE
         if not path.exists():
-            if (self.folder / _MODEL).exists():
-                raise InvalidParameter(
-                    f"{self.folder} holds a {_MODEL} but no {_STATE}: another program's; "
-                    "train in another folder"
-                )
+            # both come after the first checkpoint, unlike loss.out
+            for name in (_MODEL, _RESULT):
+                if (self.folder / name).exists():
+                    raise InvalidParameter(
+                        f"{self.folder} holds {name}, but {_STATE} is missing: put it back "
+                        "to go on, or train in another folder"
+                    )
             return None
         with np.load(path, allow_pickle=False) as file:
             found = dict(file)
@@ -194,7 +197,8 @@ class _Training:
         return found
 
     def __save(self) -> None:
-        """Writes the checkpoint, then the model."""
+        """Writes the checkpoint, then the model: a training stopped between them
+        writes the model when it goes on."""
         first, second, highest, steps = self.session.optimizer_state()
         state = {
             "identity": self.__identity(),
@@ -415,7 +419,7 @@ class _Training:
             ]
             if ended.exists():
                 found = json.loads(ended.read_text(encoding="utf-8"))
-                if found["finished"]:
+                if found["finished"] and (self.folder / _MODEL).exists():
                     errors = {
                         k: _files.from_mirap(e) for k, e in found["errors"].items()
                     }
@@ -431,6 +435,8 @@ class _Training:
         _files.write_loss(self.folder / "loss.out", self.history)
         self.__head()
         self.__begin(state)
+        if state is not None:
+            self.__write_model()  # missing or older after a stop in __save
         self.log(f"        neighbors and start in {time.monotonic() - begin:.1f} s")
         self.__epochs(0 if state is None else state["step"])
         return self.__end(time.monotonic() - begin)

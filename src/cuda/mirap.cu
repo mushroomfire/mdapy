@@ -39,6 +39,7 @@
 #include <limits>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <numeric>
 #include <stdexcept>
 #include <string>
@@ -1758,6 +1759,24 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
     total = team_total(total, v + tm.rows * kLanes, warp, lane);
     if (warp == 0 && here) out[s.raw] = -Real(0.5) * total * is * is;
 }
+
+#if !defined(MDAPY_GPU_HIP)
+// Lets a kernel have bytes of dynamic shared memory, or the most asked for
+// it on this device before: the models of a process share their kernels.
+template <class Kernel>
+void allow_shared(Kernel* kernel, std::size_t bytes) {
+    static std::mutex mutex;
+    static std::map<std::pair<int, const void*>, std::size_t> allowed;
+    int device = 0;
+    MDAPY_CUDA(cudaGetDevice(&device));
+    const std::lock_guard<std::mutex> lock(mutex);
+    std::size_t& most = allowed[{device, reinterpret_cast<const void*>(kernel)}];
+    if (bytes <= most) return;
+    MDAPY_CUDA(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize,
+                                    static_cast<int>(bytes)));
+    most = bytes;
+}
+#endif
 
 // The radial functions of a pair at length r under the cutoff rc and the
 // takeover of the pair (the table, none null): the envelope chi, its slope, f
@@ -3975,35 +3994,20 @@ private:
         for (std::size_t k = 0; k < model_.messages.size(); ++k) {
             team_readout<Real>(model_.messages[k].readout, false, shared, most, teams_[1 + k]);
         }
-        // the shared memory of each kernel: the most of the readouts it runs
-        std::map<const void*, std::size_t> bytes;
-        const auto need = [&](const void* kernel, std::size_t size) {
-            std::size_t& b = bytes[kernel];
-            b = std::max(b, size);
-        };
         for (std::size_t k = 0; k < count; ++k) {
             const TeamReadout<Real>& t = teams_[k];
             if (!t.ok) continue;
             with_team_shape(t.shape, [&](auto shape) {
                 using Shape = decltype(shape);
                 if (k == 0) {
-                    need(reinterpret_cast<const void*>(mirap_team_readout<Real, Shape::width>),
-                         t.forward_bytes);
-                    need(reinterpret_cast<const void*>(mirap_team_readout_backward<Real, Shape>),
-                         t.backward_bytes);
+                    allow_shared(mirap_team_readout<Real, Shape::width>, t.forward_bytes);
+                    allow_shared(mirap_team_readout_backward<Real, Shape>, t.backward_bytes);
                 } else {
-                    need(reinterpret_cast<const void*>(
-                             mirap_team_message_readout<Real, Shape::width>),
-                         t.forward_bytes);
-                    need(reinterpret_cast<const void*>(
-                             mirap_team_message_readout_backward<Real, Shape>),
-                         t.backward_bytes);
+                    allow_shared(mirap_team_message_readout<Real, Shape::width>, t.forward_bytes);
+                    allow_shared(mirap_team_message_readout_backward<Real, Shape>,
+                                 t.backward_bytes);
                 }
             });
-        }
-        for (const auto& [kernel, size] : bytes) {
-            MDAPY_CUDA(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize,
-                                            static_cast<int>(size)));
         }
 #endif
         threads_ = false;

@@ -2,8 +2,9 @@
 
 ## 2.3.1
 
-Three fixes and nothing else: noise that repeats in molecular dynamics, wrong forces from a
-neighbor list that an analysis has sorted, and a DFT calculation that could wait forever.
+Four fixes and nothing else: noise that repeats in molecular dynamics, wrong forces from a
+neighbor list that an analysis has sorted, a DFT calculation that could wait forever, and an
+error with two MIRAP models on one GPU.
 Restart files are read only by the version that wrote them: finish runs from files of 2.3.0
 with 2.3.0.
 
@@ -26,6 +27,10 @@ with 2.3.0.
   which keep lists of their own, were not affected.
 - Fixed: a `DFT` calculation could, rarely, wait forever when the memory of an earlier
   pseudopotential was freed while the tables of another were kept.
+- Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
+  another model that needs less memory was made after it in the same process: in double
+  precision, and in mixed precision for models of other sizes than mirap's own. No result
+  was wrong.
 
 ## 2.3.0
 

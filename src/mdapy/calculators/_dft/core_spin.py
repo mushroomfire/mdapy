@@ -271,6 +271,8 @@ class CoreSpin:
         v, _, w, _ = potentials(
             self.functional, half, half, *[slope(half, r)] * 2
         )  # fmt: skip
+        # the potential in the mass holds that of exchange and correlation too
+        whole = potential + v - slope(w * r * r, r) / (r * r)
         for n, ell in self.shells:
             power = (
                 math.sqrt(1 - (z / LIGHT) ** 2) - 1
@@ -279,13 +281,13 @@ class CoreSpin:
             )
             points, weights, values, slopes = elements(r, z, 12.0, power)
             self.points, self.measure = points, weights * r[points] ** 2
-            measure, local = self.measure, potential[points]
+            measure, local, full = self.measure, potential[points], whole[points]
             make = np.linalg.inv(np.linalg.cholesky((values * measure) @ values.T))
             values, slopes = make @ values, make @ slopes
             energy = 0.0
             mean = self.elements(values, slopes, v, w)
             for _ in range(12 if relativistic else 1):
-                mass = 1 + (energy - local) / (2 * LIGHT**2) if relativistic else 1.0
+                mass = 1 + (energy - full) / (2 * LIGHT**2) if relativistic else 1.0
                 fixed = 0.5 * (slopes * measure / mass) @ slopes.T
                 fixed += 0.5 * ell * (ell + 1) * (values * weights / mass) @ values.T
                 fixed += (values * measure * local) @ values.T

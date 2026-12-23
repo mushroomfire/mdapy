@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: `VoronoiConnections`, the [connections between the clusters](../analysis/voronoi-connections.md)
+  around atoms of a Voronoi index, such as the icosahedra of a metallic glass: by a vertex, an
+  edge or a face that they share, or interpenetrating, and the networks they make
+  (`VoronoiConnectionsResult`). Checked against the Laves phase C15, lattices and a count over
+  all pairs.
 - New: `mdapy.simulation.controls.SwapAtoms`, the same swaps
   [during molecular dynamics](../simulation/swap-monte-carlo.md#swaps-in-molecular-dynamics),
   every so many steps, at the temperature of the thermostat or one of their own. The two

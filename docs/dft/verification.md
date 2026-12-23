@@ -2259,14 +2259,14 @@ spheres and one of the core, each checked by itself in the tests, without a GPU:
 | the finite elements of the core | the energies of the hydrogen-like atoms of Schrödinger and, for silicon and gold, of Dirac; the density at the nucleus | 2e-6; 1e-4 |
 | the exact exchange of the core | ⟨1s1s\|1s1s⟩ = 5Z/8 and ⟨1s2p\|2p1s⟩ = 112Z/6561 | 1e-6 |
 | the polarized core of a model atom, LDA, PBE and HSE06 | solvers of the tests in Laguerre functions and in linear elements | 0.6 % of the sum of the shells |
-| the core densities of the datasets of N and Fe | those the files hold | 0.3 % at the nucleus |
+| the core densities of the datasets of N and Fe | those the files hold | 0.05 % at the nucleus |
 
 The trace of the dipolar part is zero to rounding. A field with the spin down gives the
 same tensors, and turning a molecule by any angles turns them, to 0.13 MHz of 166 for CH₃ at
 800 eV, which is what the grid changes.
 
 **Atoms.** The 1s shell of the free nitrogen atom, polarized by three 2p electrons,
-contributes −47.96 MHz; an all-electron radial calculation with PBE −47.65 MHz, and `ld1.x` of Quantum
+contributes −47.97 MHz; an all-electron radial calculation with PBE −47.66 MHz, and `ld1.x` of Quantum
 ESPRESSO 7.6 the same density to 2e-4 bohr⁻³. The valence contributes 38.8 MHz where the
 all-electron atom has 46.4, GPAW 40.3: inside the sphere the two s partial waves do not span
 the change of the orbital with the spin, while outside the density is that of the atom to
@@ -2311,7 +2311,7 @@ core of `gipaw.x` cannot be compared: with these files it finds the 1s level of 
 near −10⁷ Ry and a core part of +9 or −2988 MHz, by its method, where the others have −97 and −93.
 
 **HSE06**, for the same molecules in the same cube of 8 Å at 800 eV, on a Tesla V100,
-gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.9 in CN, the all-electron HSE06 74.8,
+gives 66.4 MHz for ¹³C in CH₃, 215.2 in CH₂ and 609.6 in CN, the all-electron HSE06 74.8,
 225.1 and 599.5. PBE0, of the same exact exchange without a screening, has 82.2, 231.9 and
 606.2: hybrids that differ in the exchange far from the nucleus alone are 8 MHz apart. The
 core of MDAPY takes the exact exchange as unscreened (the screening length is 9 bohr) with

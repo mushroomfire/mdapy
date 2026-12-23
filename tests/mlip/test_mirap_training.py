@@ -379,6 +379,17 @@ def test_goes_on(compute, frames, tmp_path):
         train(tmp_path / "parts", frames, epochs=3)
 
 
+def test_single_precision_on_the_gpu(frames, tmp_path, monkeypatch):
+    """As a user calls it, against double precision on the processor."""
+    gpu()
+    found = train(tmp_path / "gpu", frames)
+    monkeypatch.setattr(training, "_backend", lambda: (_core.testing, False, "a test"))
+    exact = train(tmp_path / "processor", frames)
+    for name, errors in exact.errors.items():
+        assert found.errors[name] == pytest.approx(errors, rel=1e-3), name
+    assert "float32" in (tmp_path / "gpu" / "train.log").read_text(encoding="utf-8")
+
+
 def test_rare_settings(compute, frames, tmp_path, monkeypatch):
     """Errors and checkpoints not after each epoch, a sample of the frames for the
     errors, lines within an epoch, and a net without experts and ZBL."""

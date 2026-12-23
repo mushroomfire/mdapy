@@ -331,11 +331,8 @@ class _Training:
         except ValueError as error:
             raise InvalidParameter(f"the model: {error}") from None
         self.random = np.random.default_rng(self.train["seed"])
-        for name, frames in self.sets.items():
-            if state is None and name == "test":
-                pass  # found when it is needed: at the end
-            else:
-                self.__find_neighbors(frames)
+        for name in ("train", "valid"):  # those of the test at the end
+            self.__find_neighbors(self.sets[name])
         if state is None:
             self.e_ref = energy_references(self.sets["train"])
             self.parameters = _start_values(self.shapes, self.train["seed"])

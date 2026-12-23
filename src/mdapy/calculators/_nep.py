@@ -337,6 +337,31 @@ class NEP(Calculator):
         """The index of each atom in the potential, (N,) int32."""
         return _element_indices(system, self.elements, "NEP")
 
+    def _swap_chain(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        pairs: list[tuple[int, int]],
+        mask: np.ndarray | None,
+        seed: int,
+        max_distance: float = 0.0,
+    ) -> Any:
+        """The Monte Carlo of swaps, as that of EAM, on the processor."""
+        with neighbors._reading():
+            return _native.SwapChain(
+                self.__model,
+                self._species(system),
+                np.ascontiguousarray(system["positions"]),
+                np.ascontiguousarray(system.box.matrix),
+                neighbors.offsets,
+                neighbors.j,
+                neighbors.shifts,
+                pairs,
+                mask,
+                seed,
+                max_distance,
+            )
+
     @property
     def _on_device(self) -> _gpu.OnDevice | None:
         """The potential on the GPU, for its molecular dynamics there."""

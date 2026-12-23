@@ -7591,6 +7591,8 @@
       
         
       
+        
+      
     
     
     
@@ -7791,6 +7793,34 @@
     
   
     Steinhardt parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/bond-orientational-correlation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bond-orientational correlation
   
 
     
@@ -13362,6 +13392,62 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bond-orientational-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bond-orientational correlation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Bond-orientational correlation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.BondOrientationalCorrelation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BondOrientationalCorrelation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="BondOrientationalCorrelation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.BondOrientationalCorrelation.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.BondOrientationalCorrelationResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BondOrientationalCorrelationResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#warren-cowley-parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -15584,6 +15670,62 @@
     <span class="md-ellipsis">
       
         SteinhardtResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bond-orientational-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bond-orientational correlation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Bond-orientational correlation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.BondOrientationalCorrelation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BondOrientationalCorrelation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="BondOrientationalCorrelation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.BondOrientationalCorrelation.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.analysis.BondOrientationalCorrelationResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BondOrientationalCorrelationResult
       
     </span>
   </a>
@@ -22527,6 +22669,346 @@ also the solid-like bonds and atoms.</p>
             <td>
               <div class="doc-md-description">
                 <p>Whether they are weighted by the areas of the faces.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="bond-orientational-correlation">Bond-orientational correlation<a class="headerlink" href="#bond-orientational-correlation" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.BondOrientationalCorrelation" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">BondOrientationalCorrelation</span>
+
+
+<a href="#mdapy.analysis.BondOrientationalCorrelation" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BondOrientationalCorrelation</span><span class="p">(</span><span class="n">parameters</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">75</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>How the orientations of the bonds of two atoms are correlated, by the
+distance between the atoms.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>parameters</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="SteinhardtParameters (mdapy.analysis._steinhardt.SteinhardtParameters)" href="#mdapy.analysis.SteinhardtParameters">SteinhardtParameters</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The degrees and the neighbors of each atom, without <code>average</code> and
+<code>solid</code>. Default degree 6 with the neighbors across the faces of the
+Voronoi cell, weighted by the area of the face.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Largest distance between two atoms in Å. Default 15.</p>
+              </div>
+            </td>
+            <td>
+                  <code>15.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>bins</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of bins of equal width. Default 75.</p>
+              </div>
+            </td>
+            <td>
+                  <code>75</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.analysis.BondOrientationalCorrelation.compute" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">compute</span>
+
+
+<a href="#mdapy.analysis.BondOrientationalCorrelation.compute" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">neighbors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The correlation in a system.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>neighbors</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="NeighborList (mdapy.neighbor.NeighborList)" href="../structures/#mdapy.NeighborList">NeighborList</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The neighbors that give the bonds of each atom, as
+<code>parameters</code> takes them. The pairs up to <code>cutoff</code> are always
+searched.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="BondOrientationalCorrelationResult
+
+
+  
+      dataclass
+   (mdapy.analysis._bond_correlation.BondOrientationalCorrelationResult)" href="#mdapy.analysis.BondOrientationalCorrelationResult">BondOrientationalCorrelationResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The correlation of each degree in each bin.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.analysis.BondOrientationalCorrelationResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">BondOrientationalCorrelationResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.analysis.BondOrientationalCorrelationResult" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BondOrientationalCorrelationResult</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">correlation</span><span class="p">,</span> <span class="n">pairs</span><span class="p">,</span> <span class="n">degrees</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The correlation of the bond orientations of pairs of atoms.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.BondOrientationalCorrelationResult.r">r</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(bins,) float64 centers of the bins in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.BondOrientationalCorrelationResult.edges">edges</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(bins + 1,) float64 edges of the bins in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.BondOrientationalCorrelationResult.correlation">correlation</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(degrees, bins) float64 correlation at each distance: 1 for
+environments alike and turned alike, 0 without correlation; NaN in a
+bin without pairs, and for a degree that vanishes for every atom.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.BondOrientationalCorrelationResult.pairs">pairs</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(bins,) int64 number of pairs of atoms in each bin, each counted once.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.analysis.BondOrientationalCorrelationResult.degrees">degrees</span></code></td>
+            <td>
+                  <code>tuple of int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The degree l of each row.</p>
               </div>
             </td>
           </tr>

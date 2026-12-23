@@ -87,6 +87,9 @@
   counts the exact exchanges made, no longer the fields of the outer loop. With
   `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
   goes on from the bands and the exchange of the last, without a field of PBE.
+- An excited state with HSE06 whose field swings between two states now converges, as the
+  exact exchange is renewed in parts: a whole electron in one e orbital of the negative
+  nitrogen-vacancy centre in diamond.
 - [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
   [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
   tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and

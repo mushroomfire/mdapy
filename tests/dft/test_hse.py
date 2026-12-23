@@ -648,6 +648,31 @@ def test_the_exchange_in_single_precision():
         assert off["forces"] < 2e-6 and off["strain_derivative"] < 2e-6
 
 
+def test_whole_exchanges_where_the_field_ends():
+    """An insulator, a metal of slow steps and O2-, whose last steps are
+    rounding: every operator is the exchange of the last bands whole, none
+    mixed with the one before, as in a field that swings between two states
+    (test_a_hybrid_whose_field_swings), so that the steps are those without
+    that remedy."""
+    cell, positions, rest, options = restart_case("gamma")
+    box, pair, molecule, spin = restart_case("spin")
+    fcc = np.array([[0, 0, 0], [0, 2, 2], [2, 0, 2], [2, 2, 0]]) / 4
+    fcc = fcc + np.random.default_rng(1).normal(scale=0.01, size=fcc.shape)
+    aluminium = read_upf(espresso.pseudo("Al_std.upf"))
+    ion = dict(charge=-1.0, magmoms=[1.5, 1.5], total_magnetization=3.0)
+    cases = {
+        "diamond": ((cell, positions, *rest), options),
+        "aluminium": ((np.eye(3) * 4.05 / BOHR, fcc, [0] * 4, [aluminium], 10.0),
+                      dict(options, bands=16, smearing="gaussian", sigma=0.01)),
+        "O2-": ((box, pair, *molecule), dict(spin, **ion, density_tolerance=1e-11)),
+    }  # fmt: skip
+    for name, (args, case) in cases.items():
+        r = scf.run(*args, exchange_single=False, **case)
+        print(name, "steps", r["iterations"], "exchanges", r["exchange_builds"])
+        assert r["converged"] and len(r["exchange_shares"]) > 5, name
+        np.testing.assert_array_equal(r["exchange_shares"], 1.0, err_msg=name)
+
+
 def test_spinors_are_two_spins():
     """Spinors without spin-orbit coupling: the crystal of triplet O2 on 2 x
     1 x 1 with its moments along z and along a slanted axis, each band of two

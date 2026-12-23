@@ -2628,6 +2628,9 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
     if (count == 0) return 0.0;
     reserve_slot(spin);  // the operator before this one given back first
     const std::size_t slot = static_cast<std::size_t>(spin);
+    const double share = strain == nullptr && spin_count_[slot] > 0 ? exchange_kept_ : 0.0;
+    const DeviceArray<Complex> kept = share != 0.0 ? std::move(spin_xi_[slot]) : DeviceArray<Complex>();
+    const int kept_count = spin_count_[slot];
     spin_xi_[slot] = DeviceArray<Complex>();
     spin_count_[slot] = 0;
     // W_i = V_x psi_i = -sum_j w_j u_j (v * u_j u_i) over the held bands
@@ -2792,6 +2795,18 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
         if (t + 1 == tiles.size() || tiles[t + 1].q != tile.q) store(tile.q, tile.nq, 0);
     }
     gather_shares(reinterpret_cast<double*>(wx.data()), 2 * n * c, own, strain);
+    double of_kept = 0.0;
+    if (share != 0.0) {  // W = (1 - share) W - share xi (xi^T psi) of the operator before
+        DeviceArray<double> y_d(static_cast<std::size_t>(kept_count) * c);
+        gamma_inner(blas_, n, kept.data(), kept_count, psi, count, y_d.data(), kept_count);
+        gamma_combine(blas_, n, kept.data(), kept_count, y_d.data(), kept_count, count, -share, 1.0 - share, wx.data());
+        std::vector<double> y(y_d.size());
+        y_d.download(y.data(), y.size());
+        for (std::size_t b = 0; b < c; ++b)
+            for (std::size_t k = 0; k < static_cast<std::size_t>(kept_count); ++k)
+                of_kept -= weights[b] * y[b * static_cast<std::size_t>(kept_count) + k] *
+                           y[b * static_cast<std::size_t>(kept_count) + k];
+    }
     gamma_clean(n, count, wx.data());
     // M = psi^T W, -M = R^T R, xi = W R^-1
     DeviceArray<double> m_d(c * c);
@@ -2808,6 +2823,7 @@ double Hamiltonian::set_exchange(const Complex* psi, int count, const double* we
     gamma_solve(blas_, n, count, m_d.data(), wx.data());
     spin_xi_[slot] = std::move(wx);
     spin_count_[slot] = count;
+    expectation += share * of_kept;
     share_exchange(reinterpret_cast<double*>(spin_xi_[slot].data()), 2 * n * c, expectation);
     exchange_fraction_ = fraction;
     use_exchange(spin);
@@ -3019,9 +3035,28 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
     }
     slot_strengths_[static_cast<std::size_t>(slot)] = std::move(strengths);  // for the forces
     gather_shares(reinterpret_cast<double*>(wx.data()), 2 * rows * c, own, strain);
-    // M = psi^H W, -M = L L^H on the host, xi = W L^-H
     const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
     const int nn = static_cast<int>(rows);
+    reserve_slot(slot);
+    const std::size_t s_ = static_cast<std::size_t>(slot);
+    const int kept_count = spin_count_[s_];
+    const double share = strain == nullptr && kept_count > 0 ? exchange_kept_ : 0.0;
+    double of_kept = 0.0;
+    if (share != 0.0) {  // W = (1 - share) W - share xi (xi^H psi) of the operator before
+        DeviceArray<Complex> y_d(static_cast<std::size_t>(kept_count) * c);
+        blas_.gemm(Op::C, Op::N, kept_count, count, nn, one, spin_xi_[s_].data(), nn, psi, nn, zero, y_d.data(),
+                   kept_count);
+        blas_.gemm(Op::N, Op::N, nn, count, kept_count, make_cuDoubleComplex(-share, 0.0), spin_xi_[s_].data(), nn,
+                   y_d.data(), kept_count, make_cuDoubleComplex(1.0 - share, 0.0), wx.data(), nn);
+        std::vector<Complex> y(y_d.size());
+        y_d.download(y.data(), y.size());
+        for (std::size_t b = 0; b < c; ++b)
+            for (std::size_t k = 0; k < static_cast<std::size_t>(kept_count); ++k) {
+                const Complex v = y[b * static_cast<std::size_t>(kept_count) + k];
+                of_kept -= weights[b] * (v.x * v.x + v.y * v.y);
+            }
+    }
+    // M = psi^H W, -M = L L^H on the host, xi = W L^-H
     DeviceArray<Complex> m_d(c * c);
     blas_.gemm(Op::C, Op::N, count, count, nn, one, psi, nn, wx.data(), nn, zero, m_d.data(), count);
     std::vector<Complex> a(c * c);
@@ -3062,10 +3097,10 @@ double Hamiltonian::set_exchange_k(const Complex* psi, int count, const double* 
         }
     DeviceArray<Complex> r_d;
     r_d.assign(r.data(), r.size());
-    const std::size_t s_ = static_cast<std::size_t>(slot);
     spin_xi_[s_].resize(rows * c);
     blas_.gemm(Op::N, Op::N, nn, count, count, one, wx.data(), nn, r_d.data(), count, zero, spin_xi_[s_].data(), nn);
     spin_count_[s_] = count;
+    expectation += share * of_kept;
     share_exchange(reinterpret_cast<double*>(spin_xi_[s_].data()), 2 * rows * c, expectation);
     exchange_fraction_ = fraction;
     use_exchange(slot);

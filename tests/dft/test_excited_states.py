@@ -96,10 +96,10 @@ def carbon_monoxide(sites=CO_SITES, box=CO_BOX, kind="nc", **options):
     return molecule(box, sites, files, [0, 1], 20.0, **options)
 
 
-def formaldehyde(**options):
+def formaldehyde(shift=0.0, **options):
     """The formaldehyde molecule, whose highest level and lowest empty one are
-    single."""
-    sites = np.array([[5.5, 5.0, 4.0], [5.5, 5.0, 6.28], [5.5, 6.78, 2.89], [5.5, 3.22, 2.89]])  # fmt: skip
+    single, its oxygen moved along the bond by shift (bohr)."""
+    sites = np.array([[5.5, 5.0, 4.0], [5.5, 5.0, 6.28 + shift], [5.5, 6.78, 2.89], [5.5, 3.22, 2.89]])  # fmt: skip
     files = ["C_std.upf", "O_std.upf", "H_std.upf"]
     options = {"density_cutoff": 160.0, **options}
     return molecule((11.0, 10.0, 9.5), sites, files, [0, 1, 2, 2], 20.0, **options)
@@ -487,6 +487,43 @@ def test_the_forces_of_a_hybrid():
         return out["energy"]
 
     assert raw[1, 2] == pytest.approx(-derivative(energy, 0.02), abs=5e-6)
+
+
+def test_a_hybrid_whose_field_swings():
+    """The lowest excitation of formaldehyde, n to pi*: with HSE06 the hole and
+    the electron come within 0.01 hartree, and each whole exchange made from the
+    last bands turned the field over, for ever. The state is the one named: a
+    hole in the plane of the molecule, x = 5.5 bohr, and an electron out of it;
+    its force along the bond is that of the energy, and complex bands give the same."""
+    options = dict(functional="hse", excitation=DOWN, density_tolerance=1e-10,
+                   energy_tolerance=1e-9)  # fmt: skip
+    state = _dft.State()
+    r = formaldehyde(state=state, **options)
+    assert r["converged"] and r["exchange_shares"].min() < 0.5
+    assert all(o["overlap"] > 0.99 for o in r["excitation"])
+    np.testing.assert_allclose(held(r, 1)[4:8], [1.0, 0.0, 1.0, 0.0])
+    hole, electron = r["excitation"]
+    assert abs(electron["energy"] - hole["energy"]) < 0.02
+    ground = formaldehyde(functional="hse")
+    assert ground["energy"] == pytest.approx(r["ground_energy"], abs=1e-8)
+    change = (r["density"][1] - ground["density"][1]).reshape(r["grid"])
+    x = 11.0 * np.arange(r["grid"][0]) / r["grid"][0] - 5.5
+    lost, gained = (
+        np.clip(sign * change, 0, None).sum(axis=(1, 2)) for sign in (-1, 1)
+    )
+    plane = np.argmin(np.abs(x))
+    assert np.argmax(lost) == plane and gained[plane] < 0.05 * gained.max()
+    whole = formaldehyde(gamma=False, **options)
+    assert whole["converged"]
+    assert whole["energy"] == pytest.approx(r["energy"], abs=1e-8)
+
+    def energy(step):
+        out = formaldehyde(shift=step, state=state, **options)
+        assert out["converged"]
+        return out["energy"]
+
+    raw = r["forces"] + r["net_force"]
+    assert raw[1, 2] == pytest.approx(-derivative(energy, 0.02), abs=2e-5)
 
 
 @pytest.mark.parametrize(

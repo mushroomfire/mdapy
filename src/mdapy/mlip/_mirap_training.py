@@ -502,6 +502,10 @@ class _Training:
             f"{of['lr_min']:.1e} · λ E/F/V {of['lambda_e']:g}/{of['lambda_f']:g}/"
             f"{of['lambda_v']:g}"
         )
+        self.log(
+            "        energy references: least squares on the epoch's residuals after "
+            "each epoch; the final model's: an L1 refit on every training frame"
+        )
         if self.epoch:
             self.log(f"resume  after epoch {self.epoch} of {epochs}")
         for line in ("", *_files.TABLE_HEAD):
@@ -535,8 +539,11 @@ class _Training:
         """The last change of the energy references, on all frames of the training,
         the model and its errors."""
         frames = self.sets["train"]
+        start = time.monotonic()
         self.__measure("train", np.arange(frames.count))
-        self.__shift(last_shift(frames, self.measured["train"].energy))
+        shift = last_shift(frames, self.measured["train"].energy)
+        self.__shift(shift)
+        refit = self.__refit_lines(frames, shift, time.monotonic() - start)
         self.__write_model(self.session.parameters(), self.e_ref)
         errors = {}
         for name, of in self.sets.items():
@@ -551,12 +558,27 @@ class _Training:
                 f"stop    the next epoch would not fit in {self.train['max_hours']:g} h: "
                 "the same call goes on"
             )
+        for line in refit:
+            log(line)
         for name, e in errors.items():
-            log(
-                f"{'final' if name == 'train' else '':8}{name:5} {_files.errors_line(e)}"
-            )
+            log(f"        {name:5} {_files.errors_line(e)}")
         log(f"model   {self.folder / _MODEL}")
         return self.__result(errors)
+
+    def __refit_lines(self, frames, shift: np.ndarray, seconds: float) -> list[str]:
+        """What the log tells of the last change of the energy references."""
+        has = frames.has_energy != 0
+        start = f"final   epoch {self.epoch} · energy references "
+        if not has.any():
+            return [start + "unchanged: no training frame has an energy"]
+        change = 1000 * np.abs(shift)
+        held = (frames.counts[has] > 0).sum(axis=0)
+        big = int(change.argmax())
+        return [
+            f"{start}refit (L1) on all {has.sum():,} training frames in {seconds:.1f} s",
+            f"        their change: median {np.median(change[held > 0]):.2f} meV, largest "
+            f"{change[big]:.1f} meV ({self.elements[big]}, in {held[big]:,} frames)",
+        ]
 
     def __write_result(self, errors: dict[str, dict[str, float]]) -> None:
         import mdapy

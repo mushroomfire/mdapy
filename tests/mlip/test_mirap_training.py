@@ -8,6 +8,7 @@ it is installed, the folder, and going on. On the processor in double precision;
 with a GPU, on it too."""
 
 import json
+import re
 import threading
 import time
 import tomllib
@@ -326,6 +327,14 @@ def test_training_as_mirap(compute, frames, tmp_path, monkeypatch, batch_atoms, 
     np.testing.assert_allclose(x, y, rtol=1e-4, atol=1e-6)
 
 
+def test_references_without_energies(monkeypatch, tmp_path, capsys):
+    """Forces and virials alone train, and leave the energy references."""
+    monkeypatch.setattr(training, "_backend", lambda: (_core.testing, False, "a test"))
+    frames = [f.with_info(energy=None) for f in labeled(12)]
+    train(tmp_path, frames, 0.2, epochs=1, log=True)
+    assert "references unchanged: no training frame" in capsys.readouterr().out
+
+
 def test_model_file_and_folder(compute, frames, tmp_path, capsys):
     """The model computes what the training told of it, and the input is one of
     mirap and of the same training."""
@@ -344,6 +353,12 @@ def test_model_file_and_folder(compute, frames, tmp_path, capsys):
     printed = capsys.readouterr().out
     assert printed == (tmp_path / "a" / "train.log").read_text(encoding="utf-8")
     assert "valid_F" in printed and found.model in printed
+    count = found.frames["train"]
+    assert f"refit (L1) on all {count:,} training frames" in printed
+    assert re.search(
+        r"change: median \d+\.\d\d meV, largest \d+\.\d meV \((Al|Ni), in \d+ frames\)",
+        printed,
+    )
     again = train(tmp_path / "a", frames, test=frames[:4], log=True)
     assert "has ended" in capsys.readouterr().out
     assert again.table.equals(found.table)

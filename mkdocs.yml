@@ -13,7 +13,6 @@ theme:
   favicon: assets/favicon.png
   features:
     - navigation.tabs
-    - navigation.sections
     - navigation.indexes
     - navigation.top
     - navigation.footer
@@ -372,6 +371,7 @@ nav:
           - Pair potentials and ZBL: simulation/potentials/pair-potentials.md
           - Overlaid potentials: simulation/potentials/overlay.md
           - DFT-D3 dispersion: simulation/potentials/d3.md
+      - Machine-learned and other calculators:
           - MIRAP: simulation/potentials/mirap.md
           - NEP: simulation/potentials/nep.md
           - Models of PyTorch: simulation/potentials/torch.md
@@ -379,8 +379,12 @@ nav:
           - The VASP calculator: simulation/potentials/vasp.md
           - ASE calculators: simulation/potentials/ase-calculators.md
           - Writing a calculator: simulation/potentials/writing.md
-      - Relaxation:
+      - Relaxation, paths and rates:
           - Energy minimization: simulation/minimize.md
+          - Minimum energy paths: simulation/neb.md
+          - Saddle points from one state: simulation/dimer.md
+          - Rates from transition state theory: simulation/transition-rates.md
+          - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
       - Running molecular dynamics:
           - Running molecular dynamics: simulation/running.md
           - Ensembles: simulation/ensembles.md
@@ -394,29 +398,21 @@ nav:
           - Groups and controls: simulation/controls.md
           - Adaptive time step: simulation/adaptive-timestep.md
           - Switching between potentials: simulation/switching.md
-      - Mechanical loading:
+      - Loading and shock:
           - Deformation: simulation/deformation.md
           - Indentation: simulation/indentation.md
-      - Shock compression:
-          - Choosing a method: simulation/shock.md
+          - Choosing a shock method: simulation/shock.md
           - Walls: simulation/walls.md
           - Hugoniostat: simulation/hugoniostat.md
           - Multiscale shock technique: simulation/msst.md
-      - Growth of films:
+      - Films and radiation:
           - Deposition: simulation/deposition.md
-      - Radiation damage:
           - Electronic stopping: simulation/electronic-stopping.md
           - Two-temperature model: simulation/two-temperature.md
-      - Magnetism:
+      - Spins and quantum nuclei:
           - Spin-lattice dynamics: simulation/spin-lattice.md
-      - Quantum nuclei:
           - Path integrals: simulation/pimd.md
-      - Paths and barriers:
-          - Minimum energy paths: simulation/neb.md
-          - Saddle points from one state: simulation/dimer.md
-          - Rates from transition state theory: simulation/transition-rates.md
-          - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
-      - Order of alloys:
+      - Sampling equilibrium:
           - Monte Carlo of swaps: simulation/swap-monte-carlo.md
           - Parallel tempering: simulation/parallel-tempering.md
   - DFT:
@@ -438,28 +434,29 @@ nav:
           - Exchange interactions: dft/exchange.md
           - Dzyaloshinskii–Moriya interaction: dft/dmi.md
           - Magnetic anisotropy: dft/magnetic-anisotropy.md
-      - Surfaces and charges:
-          - Slabs, dipoles and work functions: dft/slabs.md
-          - Charged cells: dft/charged-cells.md
-          - Excited states of defects: dft/excited-states.md
-          - Charges and moments of the atoms: dft/charges.md
       - Electronic structure:
           - Electronic structure: dft/electronic-structure.md
           - Bands and densities of states: dft/bands.md
+          - Projected densities of states: dft/projections.md
+          - Bonds, COHP and COOP: dft/bonding.md
+          - Unfolded bands: dft/unfolding.md
+          - Densities and potentials on the grid: dft/fields.md
+          - Charges and moments of the atoms: dft/charges.md
+      - Phonons and response:
+          - Phonons by perturbation theory: dft/dfpt.md
+          - Dielectric response: dft/dielectric.md
+          - Electron-phonon coupling: dft/electron-phonon.md
+      - Surfaces and defects:
+          - Slabs, dipoles and work functions: dft/slabs.md
+          - Charged cells: dft/charged-cells.md
+          - Excited states of defects: dft/excited-states.md
+          - Zero-field splitting: dft/zero-field-splitting.md
+          - Hyperfine tensors: dft/hyperfine.md
+      - Hot electrons and fast atoms:
           - Hot electrons: dft/hot-electrons.md
           - Shocks and warm dense matter: dft/warm-dense-matter.md
           - Electronic stopping from TDDFT: dft/electronic-stopping.md
-          - Projected densities of states: dft/projections.md
-          - Bonds, COHP and COOP: dft/bonding.md
-          - Zero-field splitting: dft/zero-field-splitting.md
-          - Hyperfine tensors: dft/hyperfine.md
-          - Unfolded bands: dft/unfolding.md
-          - Densities and potentials on the grid: dft/fields.md
-          - Dielectric response: dft/dielectric.md
-          - Phonons by perturbation theory: dft/dfpt.md
-          - Electron-phonon coupling: dft/electron-phonon.md
-      - How it was checked:
-          - Verification: dft/verification.md
+      - How it was checked: dft/verification.md
   - Properties:
       - properties/index.md
       - Defects:
@@ -506,20 +503,21 @@ nav:
           - Planar faults: analysis/planar-faults.md
           - Grain segmentation: analysis/grain-segmentation.md
           - Space group: analysis/space-group.md
-      - Local order:
+      - Neighbors and their shapes:
           - Radial distribution function: analysis/rdf.md
           - Coordination number: analysis/coordination.md
           - Bond angle distribution: analysis/bond-angles.md
           - Bond length distribution: analysis/bond-lengths.md
-          - Spatial correlation function: analysis/spatial-correlation.md
-          - Steinhardt parameters: analysis/steinhardt.md
-          - Bond-orientational correlation: analysis/bond-orientational-correlation.md
-          - Warren–Cowley parameters: analysis/warren-cowley.md
-          - Sublattice order: analysis/sublattice-order.md
           - Voronoi analysis: analysis/voronoi.md
           - Connected clusters: analysis/voronoi-connections.md
           - Ring statistics: analysis/rings.md
+      - Order and disorder:
+          - Steinhardt parameters: analysis/steinhardt.md
           - Entropy fingerprint: analysis/entropy.md
+          - Spatial correlation function: analysis/spatial-correlation.md
+          - Bond-orientational correlation: analysis/bond-orientational-correlation.md
+          - Warren–Cowley parameters: analysis/warren-cowley.md
+          - Sublattice order: analysis/sublattice-order.md
       - Scattering and diffraction:
           - Structure factor: analysis/structure-factor.md
           - Total scattering: analysis/total-scattering.md
@@ -540,31 +538,29 @@ nav:
           - Chemical species: analysis/species.md
       - Dynamics:
           - Mean squared displacement: analysis/msd.md
+          - Self Van Hove function: analysis/van-hove.md
+          - Lindemann index: analysis/lindemann.md
           - Atomic vibrations: analysis/atomic-vibrations.md
           - Velocity autocorrelation: analysis/velocity-autocorrelation.md
           - Dynamic structure factor: analysis/dynamic-structure-factor.md
           - Spin structure factor: analysis/spin-structure-factor.md
-          - Self Van Hove function: analysis/van-hove.md
-          - Lindemann index: analysis/lindemann.md
           - Atomic temperature: analysis/temperature.md
           - Center-of-mass drift: analysis/drift.md
-      - Along a trajectory:
+      - Trajectories and statistics:
           - Time averages: analysis/time-average.md
           - Time series: analysis/time-series.md
           - Difference between frames: analysis/frame-difference.md
           - Frozen values: analysis/freeze.md
           - Smoothed trajectories: analysis/smooth-trajectory.md
           - Trajectory lines: analysis/trajectory-lines.md
-      - Binning and statistics:
           - Spatial binning: analysis/spatial-binning.md
           - Histograms: analysis/histogram.md
           - Reductions: analysis/reduce.md
-      - Pictures:
+      - Pictures, figures and fits:
           - Rendering: analysis/visualization/rendering.md
           - Coloring atoms: analysis/visualization/colors.md
           - Coordination polyhedra: analysis/visualization/polyhedra.md
           - Movies: analysis/visualization/movies.md
-      - Figures and fitting:
           - Plots: analysis/visualization/plots.md
           - Interpolation: analysis/fitting/interpolation.md
           - Curve fitting: analysis/fitting/curve-fitting.md
@@ -580,7 +576,7 @@ nav:
       - Choosing frames:
           - SOAP descriptors: mlip/soap.md
           - Coverage of descriptor space: mlip/coverage.md
-          - Choosing frames: mlip/selection.md
+          - Farthest point sampling: mlip/selection.md
       - Measuring a model:
           - Errors of a model: mlip/errors.md
           - Uncertainty and novelty: mlip/uncertainty.md
@@ -608,7 +604,7 @@ nav:
           - Elastic anisotropy of copper and titanium: examples/elastic-anisotropy.md
           - Lattice dynamics of solid argon: examples/argon.md
           - Elastic constants of graphene: examples/graphene-elastic.md
-      - Machine-learned potentials:
+      - Machine-learned potentials and DFT:
           - A machine-learned potential for CrCoNi: examples/crconi.md
           - Generated training sets for aluminium: examples/aluminium-training.md
           - A potential from MDAPY's DFT: examples/dft-potential.md

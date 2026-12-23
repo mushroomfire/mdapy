@@ -1,15 +1,160 @@
+---
+hide:
+  - toc
+---
+
 # Structures
 
 This part is about the object every other part takes: a `System`, one configuration of
-atoms. It is a table with one row per atom (positions, elements and any other column), a
-[simulation box](box.md) and a few global values such as the energy. Systems come from
-files, from the builders of MDAPY or from other programs; they are cut, combined and
-transformed; and they go on to the calculators, the simulations and the analyses of the
-other parts.
+atoms. It is a table with one row per atom, a [simulation box](box.md) and a few global
+values such as the energy. Systems come from files, from the builders of MDAPY or from
+other programs, and go on to the calculators, the simulations and the analyses.
 
 **Start here:** [Systems](system.md) and [Reading and writing files](io.md); lessons
 [1](../getting-started/learn/table.md) and [4](../getting-started/learn/your-files.md)
 teach both step by step.
+
+<div class="grid cards overview" markdown>
+
+-   [![Atoms selected from a crystal: every fourth atom, a cylinder, a sphere and a slab](images/selecting.png)](#the-system)
+
+    **[The system](#the-system)**
+
+    Atoms, box and bonds in one object; atoms selected and changed.
+
+-   [![Half of a copper cluster at 300, 900 and 1500 K, colored by structure](../examples/images/cluster-melting-atoms.png)](#files-and-trajectories)
+
+    **[Files and trajectories](#files-and-trajectories)**
+
+    LAMMPS, VASP, XYZ, CIF and PDB files, and long trajectories frame by frame.
+
+-   [![Three polycrystals: the grains, their boundaries alone, and columnar grains from above](build/images/polycrystals.png)](#building)
+
+    **[Building](#building)**
+
+    Crystals, alloys, defects, dislocations, polycrystals and grain boundaries.
+
+-   [![A gold cluster above a copper slab, two systems combined in one box](build/images/combine.png)](#transforming)
+
+    **[Transforming](#transforming)**
+
+    Repeat, rotate, strain, cut and join systems; make bonds.
+
+-   [![An atom in red and its twelve nearest neighbors in orange, in a triclinic box](images/neighbor.png)](#neighbors-and-threads)
+
+    **[Neighbors and threads](#neighbors-and-threads)**
+
+    The neighbors of each atom, and the threads of MDAPY.
+
+-   [![A slice through a void in copper, run in LAMMPS and drawn by MDAPY](../examples/images/mpi.png)](#with-other-programs)
+
+    **[With other programs](#with-other-programs)**
+
+    Systems to and from ASE, OVITO, pymatgen and freud; files of LAMMPS, VASP, GPUMD.
+
+</div>
+
+## The system
+
+<div class="features" markdown>
+
+- **[Systems](system.md)** Positions, elements and any other column, one row per atom,
+  with a box and global values. `System`
+- **[Simulation box](box.md)** Three vectors of any shape, periodic or not along each.
+  `Box`
+- **[Selecting and ordering atoms](selecting.md)** By any condition on the columns.
+  `filter`, `where`, `sort`
+- **[Changing a system](changing.md)** Columns and values added, changed or removed, in a
+  new system. `with_columns`, `with_info`
+- **[Topology](topology.md)** The bonds, angles, dihedrals and impropers of molecules.
+  `Topology`
+
+</div>
+
+## Files and trajectories
+
+<div class="features" markdown>
+
+- **[Reading and writing files](io.md)** The format found from the name, compressed files
+  too. `read`, `write`
+- **[Trajectories](trajectory.md)** Frames read when they are used, so that a long file
+  need not fit in memory. `read_trajectory`
+
+</div>
+
+## Building
+
+<div class="features" markdown>
+
+- **[Crystals](build/crystals.md)** Of one element or ordered compounds, along any
+  directions. `build_crystal`
+- **[Random alloys](build/alloys.md)** Elements placed at random, in exact numbers.
+  `random_alloy`
+- **[Special quasirandom structures](build/sqs.md)** Small cells whose near pairs are
+  those of a random alloy. `sqs_alloy`
+- **[Point defects, stacking faults and surfaces](build/defects.md)** Vacancies,
+  interstitials, substitutions, slip and vacuum. `add_vacancies`, `slip`, `add_vacuum`
+- **[Surfaces and slip systems](build/slip-systems.md)** The orientations of the common
+  ones, in tables.
+- **[Dislocations](build/dislocations.md)** One in a crystal, in a cylinder, or a periodic
+  quadrupole. `insert_dislocation`, `dislocation_quadrupole`
+- **[Polycrystals and twins](build/polycrystals.md)** Grains that fill a periodic box, and
+  twin lamellae. `build_polycrystal`, `twin_lamellae`
+- **[Grain boundaries](build/grain-boundaries.md)** Coincidence boundaries of cubic and
+  hexagonal crystals, listed and built. `coincidence_boundaries`, `build_bicrystal`
+- **[Graphene on grain boundaries](build/graphene.md)** Sheets of graphene along the
+  boundaries of a polycrystal. `add_graphene`
+
+</div>
+
+## Transforming
+
+<div class="features" markdown>
+
+- **[Periodic copies and images](build/transform.md)** Repeat the box, wrap atoms into it,
+  or follow them out of it. `replicate`, `wrap`, `unwrap`
+- **[Orthogonal cells](build/orthogonal-cell.md)** A box of right angles for the same
+  crystal. `orthogonal_cell`
+- **[Affine transformation](build/affine.md)** Move, rotate, shear or scale. `affine`
+- **[Slices](build/slice.md)** Keep one side of a plane, or a slab about it. `slice`
+- **[Combining systems](build/combine.md)** Add the atoms of one system to another.
+  `combine`
+- **[Creating bonds](build/bonds.md)** Between near atoms, by a cutoff or by covalent
+  radii. `create_bonds`
+- **[Expanding a selection](expand-selection.md)** By the neighbors or the bonded atoms of
+  those selected. `expand_selection`
+- **[Overlapping atoms](overlapping.md)** Atoms that clash where structures meet, to
+  delete them. `find_overlapping`
+
+</div>
+
+## Neighbors and threads
+
+<div class="features" markdown>
+
+- **[Neighbor lists](neighbor.md)** Within a cutoff, the nearest k, or the neighbors by
+  Voronoi cells. `NeighborList`
+- **[Parallelism](parallelism.md)** The number of threads, progress reports, and stopping a
+  computation. `set_num_threads`
+
+</div>
+
+## With other programs
+
+<div class="features" markdown>
+
+- **[ASE](interop/ase.md)** `to_ase`, `from_ase`
+- **[OVITO](interop/ovito.md)** `to_ovito`, `from_ovito`
+- **[pymatgen](interop/pymatgen.md)** `to_pymatgen`, `from_pymatgen`
+- **[freud](interop/freud.md)** Box and points. `to_freud`, `from_freud`
+- **[MDAPY and LAMMPS](interop/lammps.md)** Data and dump files, and LAMMPS run from
+  Python.
+- **[MDAPY and VASP](interop/vasp.md)** POSCAR and OUTCAR files, and VASP run as a
+  calculator.
+- **[MDAPY and GPUMD](interop/gpumd.md)** Extended XYZ files, NEP models and training
+  sets.
+
+</div>
 
 ## Where systems come from and where they go
 
@@ -29,42 +174,6 @@ flowchart LR
 A system never changes: every operation returns a new one. Its table is a
 [polars](https://pola.rs) DataFrame and its columns are NumPy arrays, so any NumPy or
 polars code works on it.
-
-## What it can do
-
-| To | Use | Page |
-|---|---|---|
-| **The system** | | |
-| make a system from positions, elements and a box | `System`, `Box` | [Systems](system.md), [Simulation box](box.md) |
-| select atoms by a condition, sort and reorder them | `filter`, `sort`, masks | [Selecting and ordering atoms](selecting.md) |
-| add, change or remove columns and atoms | `with_columns`, `with_info` | [Changing a system](changing.md) |
-| keep the bonds, angles and dihedrals of molecules | `Topology` | [Topology](topology.md) |
-| **Files and trajectories** | | |
-| read and write LAMMPS data and dump, POSCAR, OUTCAR, extended XYZ, CIF, PDB | `read`, `write` | [Reading and writing files](io.md) |
-| go through the frames of a long trajectory without holding them all | `read_trajectory` | [Trajectories](trajectory.md) |
-| **Building** | | |
-| crystals of any lattice, orientation and size | `build_crystal` | [Crystals](build/crystals.md) |
-| random alloys and special quasirandom structures | `random_alloy`, `sqs_alloy` | [Random alloys](build/alloys.md), [SQS](build/sqs.md) |
-| vacancies, interstitials, substitutions, stacking faults, surfaces | `add_vacancies`, `slip`, `add_vacuum` | [Point defects](build/defects.md), [Slip systems](build/slip-systems.md) |
-| dislocations: edge, screw, dipoles and quadrupoles | `edge_dislocation`, `insert_dislocation` | [Dislocations](build/dislocations.md) |
-| polycrystals, gradient grains and twin lamellae | `build_polycrystal`, `twin_lamellae` | [Polycrystals and twins](build/polycrystals.md) |
-| bicrystals with a coincidence boundary, and the list of these boundaries | `build_bicrystal`, `coincidence_boundaries` | [Grain boundaries](build/grain-boundaries.md) |
-| graphene on the grain boundaries of a polycrystal | `add_graphene` | [Graphene on grain boundaries](build/graphene.md) |
-| **Transforming** | | |
-| periodic copies, wrapping and unwrapping | `replicate`, `wrap`, `unwrap` | [Periodic copies and images](build/transform.md) |
-| an orthogonal cell of a triclinic crystal | `orthogonal_cell` | [Orthogonal cells](build/orthogonal-cell.md) |
-| strain, rotate or shear a system | `affine` | [Affine transformation](build/affine.md) |
-| cut a slab, a sphere or a region | `slice` | [Slices](build/slice.md) |
-| join systems side by side or into one box | `combine` | [Combining systems](build/combine.md) |
-| bonds between near atoms, by a cutoff or covalent radii | `create_bonds` | [Creating bonds](build/bonds.md) |
-| grow a selection by the neighbors of its atoms | `expand_selection` | [Expanding a selection](expand-selection.md) |
-| find atoms that clash where structures meet, to delete them | `find_overlapping` | [Overlapping atoms](overlapping.md) |
-| **Neighbors and threads** | | |
-| the neighbors of each atom within a cutoff, or the nearest k | `NeighborList` | [Neighbor lists](neighbor.md) |
-| how many threads MDAPY takes | `set_num_threads` | [Parallelism](parallelism.md) |
-| **With other programs** | | |
-| exchange systems with ASE, OVITO, pymatgen and freud | `to_ase`, `from_ovito`, … | [ASE](interop/ase.md), [OVITO](interop/ovito.md), [pymatgen](interop/pymatgen.md), [freud](interop/freud.md) |
-| what goes between MDAPY and LAMMPS, VASP or GPUMD | | [LAMMPS](interop/lammps.md), [VASP](interop/vasp.md), [GPUMD](interop/gpumd.md) |
 
 ## What comes out
 

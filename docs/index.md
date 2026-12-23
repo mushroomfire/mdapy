@@ -14,54 +14,51 @@ seekpath.**
 
 ## The parts
 
-<div class="grid cards" markdown>
+<div class="grid cards overview" markdown>
 
--   :gem:{ .lg .middle } **[Structures](structures/index.md)**
+-   [![Three polycrystals: the grains, their boundaries alone, and columnar grains from above](structures/build/images/polycrystals.png)](structures/index.md)
 
-    ---
+    **[Structures](structures/index.md)**
 
-    The `System`, a table of atoms in a box. Crystals, alloys, defects, dislocations
-    and polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and
-    freud.
+    The `System`, a table of atoms in a box. Crystals, alloys, defects, dislocations and
+    polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and freud.
 
--   :rocket:{ .lg .middle } **[Simulation](simulation/index.md)**
+-   [![A copper crystal in gray and the atoms that arrived on it](simulation/images/deposition.png)](simulation/index.md)
 
-    ---
+    **[Simulation](simulation/index.md)**
 
-    Potentials, from EAM to the machine-learned MIRAP and any LAMMPS or ASE calculator;
-    energy minimization;
-    its own molecular dynamics on the processor, on GPUs and over many processes; shock,
-    deformation, path integrals and minimum energy paths.
+    Potentials from EAM to MIRAP, and any LAMMPS or ASE calculator; minimization, energy
+    paths and Monte Carlo; molecular dynamics on processors and GPUs, with loading, shock,
+    films, radiation, spins and path integrals.
 
--   :atom:{ .lg .middle } **[DFT](dft/index.md)**
+-   [![The valence density of silicon, on the bonds between neighboring atoms](dft/images/electronic-density.png)](dft/index.md)
 
-    ---
+    **[DFT](dft/index.md)**
 
-    Plane-wave density functional theory on NVIDIA and AMD GPUs, with magnetism and
-    spin–orbit coupling: labels, relaxations, bands, densities of states, charges and
-    magnetic anisotropy.
+    Plane-wave density functional theory on NVIDIA and AMD GPUs: labels and relaxations,
+    magnetism with spin–orbit coupling, bands, bonds and charges, phonons, and defects.
 
--   :triangular_ruler:{ .lg .middle } **[Properties](properties/index.md)**
+-   [![The phonon bands of copper beside their density of states](properties/images/phonons.png)](properties/index.md)
 
-    ---
+    **[Properties](properties/index.md)**
 
     Defect energies, elastic constants, phonons, thermal conductivity, free energies,
     melting points and phase diagrams, each one call, nearly all with any calculator.
 
--   :microscope:{ .lg .middle } **[Analysis](analysis/index.md)**
+-   [![A copper polycrystal: fcc grains in blue, and the atoms of their boundaries alone](analysis/images/cna.png)](analysis/index.md)
 
-    ---
+    **[Analysis](analysis/index.md)**
 
-    More than 50 analyses of structure, local order, scattering, defects and dynamics;
-    ray-traced pictures, movies and plots.
+    More than 50 analyses of structure, order, scattering, defects and dynamics;
+    ray-traced pictures, movies, plots and fits.
 
--   :brain:{ .lg .middle } **[MLIP](mlip/index.md)**
+-   [![Candidate frames on a map of their descriptors, the chosen ones far from the training set](mlip/images/selection.png)](mlip/index.md)
 
-    ---
+    **[MLIP](mlip/index.md)**
 
-    [MIRAP](simulation/potentials/mirap.md), universal or trained on your own data, in
-    molecular dynamics on processors and GPUs; training sets made, labelled, checked and
-    chosen; the errors and the uncertainty of a model.
+    Training sets for machine-learned potentials, [MIRAP](simulation/potentials/mirap.md)
+    above all: made, labelled, checked and chosen; the errors and the uncertainty of a
+    model; active learning.
 
 </div>
 

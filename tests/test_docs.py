@@ -175,6 +175,29 @@ def test_the_gallery_of_the_readme_links_each_picture_to_its_page():
         assert (README.parent / picture).exists(), picture
 
 
+def openings() -> dict[str, list[str]]:
+    """The pages below each opening, the index.md of a tab of mkdocs.yml."""
+    navigation = (DOCS.parent / "mkdocs.yml").read_text(encoding="utf-8")
+    navigation = navigation.split("\nnav:\n")[1]
+    parts = {}
+    for tab in re.split(r"^  - ", navigation, flags=re.MULTILINE)[1:]:
+        opening = re.search(r"^ {6}- ([\w-]+/index\.md)$", tab, flags=re.MULTILINE)
+        if opening:
+            pages = re.findall(r"[\w./-]+\.md$", tab, flags=re.MULTILINE)
+            parts[opening[1]] = [page for page in pages if page != opening[1]]
+    return parts
+
+
+@pytest.mark.parametrize(("opening", "pages"), openings().items())
+def test_every_page_of_a_part_is_linked_from_its_opening(opening, pages):
+    text = (DOCS / opening).read_text(encoding="utf-8")
+    folder = (DOCS / opening).parent
+    links = re.findall(r"\]\(([\w./-]+\.md)(?:#[\w-]+)?\)", text)
+    linked = {(folder / link).resolve() for link in links}
+    assert pages
+    assert [page for page in pages if (DOCS / page).resolve() not in linked] == []
+
+
 def test_the_number_of_analyses_the_front_pages_name():
     """More than 50: the classes of mdapy.analysis and mdapy.identify that compute."""
     classes = {

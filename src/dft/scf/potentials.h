@@ -56,6 +56,10 @@ public:
 
     // The core charge on the grid, n1 n2 n3 values on the host; none by default.
     void set_core(const double* core);
+    // The kinetic energy density of the core for a meta-GGA, likewise; half to
+    // each spin. int V_tau tau of the energies is without it, as int V rho is
+    // without the core charge.
+    void set_core_tau(const double* tau);
 
     // The dipole correction of a slab (Bengtsson), as Quantum ESPRESSO's
     // dipfield: with x the fraction of the cell along the vector axis (0, 1
@@ -197,7 +201,7 @@ private:
     Sphere sphere_;
     DeviceArray<std::int64_t> box_;
     DeviceArray<double> g_;   // (n, 3) the Cartesian G of the sphere
-    DeviceArray<double> core_;
+    DeviceArray<double> core_, core_tau_;
     DeviceArray<Complex> boxes_, components_;
     DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_, taus_, vt_;
     DeviceArray<Complex> spare_;  // components of the spins and of the gradients

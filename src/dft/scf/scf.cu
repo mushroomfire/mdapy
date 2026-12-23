@@ -650,6 +650,26 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         core.download(host.data(), points);
         pot.set_core(host.data());
     }
+    if (meta && !input.core_tau_factors.empty()) {
+        ions.set_core_tau(input.core_tau_factors, input.core_tau_slopes);
+        DeviceArray<double> core(points);
+        ions.core_tau_components(components.data());
+        pot.from_sphere(components.data(), core.data(), 1);
+        std::vector<double> host(points);
+        core.download(host.data(), points);
+        pot.set_core_tau(host.data());
+    }
+    // V_tau(G) averaged over the spins, what tau of the cores is in
+    auto mean_vtau = [&](const DeviceArray<double>& of) {
+        pot.to_sphere(of.data(), components.data(), static_cast<int>(spins));
+        std::vector<Complex> v(spins * ng);
+        components.download(v.data(), v.size());
+        if (spins == 2)
+            for (std::size_t g = 0; g < ng; ++g)
+                v[g] = make_cuDoubleComplex(0.5 * (v[g].x + v[ng + g].x), 0.5 * (v[g].y + v[ng + g].y));
+        v.resize(ng);
+        return v;
+    };
     // ultrasoft species: their augmentation, the overlaps and the strengths of
     // the bare D for each atom
     std::vector<SpeciesAugmentation> augmented = input.augmentation;
@@ -1538,11 +1558,58 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // of a meta-GGA, the kinetic energy density of each spin, in and out, the
     // input mixed along with the density as Quantum ESPRESSO mixes it, and
     // V_tau of the input; Thomas and Fermi's first
-    if (meta && (nc || ultrasoft || two_grids))
-        throw std::invalid_argument("a meta-GGA takes only norm-conserving pseudopotentials, collinear spins and "
-                                    "one grid");
+    if (meta && nc) throw std::invalid_argument("a meta-GGA takes collinear spins");
+    if (meta && ultrasoft && !paw)
+        throw std::invalid_argument("a meta-GGA takes norm-conserving pseudopotentials or PAW datasets");
     DeviceArray<double> tau_in(meta ? spins * points : 0), tau_out(meta ? spins * points : 0),
         vtau(meta ? spins * points : 0);
+    // with two grids that of the bands is made on the smooth one and brought
+    // to the dense one through the sphere of the smooth density, as the
+    // density, and V_tau back to the bands likewise
+    const std::size_t points_b = two_grids ? points_s : points;
+    DeviceArray<double> tau_s(meta && two_grids ? spins * points_s : 0), vtau_s(meta && two_grids ? spins * points_s : 0);
+    DeviceArray<double>& tau_bands = two_grids ? tau_s : tau_out;  // what the bands add to
+    // that of all bands, on the grid of the density: of a band group and of
+    // the pools together, symmetric
+    const auto finish_tau = [&] {
+        if (group.shared()) group.sum(tau_bands.data(), spins * points_b);
+        if (input.ranks > 1) {
+            std::vector<double> kinetic(spins * points_b);
+            tau_bands.download(kinetic.data(), kinetic.size());
+            sum(kinetic.data(), kinetic.size());
+            tau_bands.upload(kinetic.data(), kinetic.size());
+        }
+        if (!two_grids && !symmetrizer.active()) return;
+        const int c = static_cast<int>(spins);
+        DeviceArray<Complex> tau_g(spins * ng);
+        if (two_grids) {
+            DeviceArray<Complex> coarse(spins * ng_s);
+            pot_s->to_sphere(tau_s.data(), coarse.data(), c);
+            tau_g.zero();
+            for (std::size_t s = 0; s < spins; ++s)
+                check_cuda(cudaMemcpy(tau_g.data() + s * ng, coarse.data() + s * ng_s, ng_s * sizeof(Complex),
+                                      cudaMemcpyDeviceToDevice),
+                           "cudaMemcpy");
+        } else {
+            pot.to_sphere(tau_out.data(), tau_g.data(), c);
+        }
+        symmetrizer.density(tau_g.data(), c);  // that of the k-points of the wedge made symmetric
+        pot.from_sphere(tau_g.data(), tau_out.data(), c);
+    };
+    // V_tau of each spin on the grid of the bands
+    const auto vtau_of_bands = [&](const DeviceArray<double>& v) -> const double* {
+        if (!two_grids) return v.data();
+        const int c = static_cast<int>(spins);
+        DeviceArray<Complex> dense(spins * ng), coarse(spins * ng_s);
+        pot.to_sphere(v.data(), dense.data(), c);
+        for (std::size_t s = 0; s < spins; ++s)
+            check_cuda(cudaMemcpy(coarse.data() + s * ng_s, dense.data() + s * ng, ng_s * sizeof(Complex),
+                                  cudaMemcpyDeviceToDevice),
+                       "cudaMemcpy");
+        pot_s->from_sphere(coarse.data(), vtau_s.data(), c);
+        return vtau_s.data();
+    };
+    const double* vtau_b = nullptr;  // that of the step
     if (meta && !input.start_tau.empty()) {
         if (input.start_tau.size() != spins * points)
             throw std::invalid_argument("the first kinetic energy density of each spin on the grid");
@@ -2088,6 +2155,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                        : pot.compute(rho_in.data(), hxc.data(), meta ? tau_in.data() : nullptr,
                                                      meta ? vtau.data() : nullptr);
         last_field = e.field;
+        if (meta) vtau_b = vtau_of_bands(vtau);
         update_strengths(hxc);
         double paw_energy = 0.0, hubbard_energy = 0.0, hubbard_vn = 0.0;
         if (paw) {
@@ -2124,7 +2192,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             side_by_side([&](Worker& wk, std::size_t s, std::size_t k) {
                 wk.h.set_k(input.kpoints[k]);
                 wk.h.set_potential(veff_spin[s].data());
-                if (meta) wk.h.set_tau_potential(vtau.data() + s * points);
+                if (meta) wk.h.set_tau_potential(vtau_b + s * points_b);
                 if (ultrasoft || hubbard) set_strengths_of(wk.h, s);
                 const double loose = std::max(tolerance, 1e-2);
                 for (std::size_t b = 0; b < bands; ++b) {
@@ -2195,7 +2263,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                           cudaMemcpyDeviceToDevice),
                                "cudaMemcpy");
                 set_potential(veff);
-                if (meta) h.set_tau_potential(vtau.data() + s * points);
+                if (meta) h.set_tau_potential(vtau_b + s * points_b);
                 if (hybrid) h.use_exchange(exchange_slot(s, k));
                 if (ultrasoft || hubbard) set_strengths_of(h, s);
                 const double loose = std::max(tolerance, 1e-2);
@@ -2261,7 +2329,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // the output density and the energy
         rho_out.zero();
         if (two_grids) rho_s.zero();
-        if (meta) tau_out.zero();
+        if (meta) tau_bands.zero();
         if (ultrasoft || hubbard) {
             for (auto& b : becsum) b.assign(pair_offsets.back(), 0.0);
             for (auto& b : becsum_d) b.resize((nc ? (hubbard ? 8 : 4) : 1) * pair_offsets.back());
@@ -2278,7 +2346,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 worker->rho.resize(spins * per);
                 worker->rho.zero();
                 if (meta) {
-                    worker->tau.resize(spins * points);
+                    worker->tau.resize(spins * points_b);
                     worker->tau.zero();
                 }
                 if (ultrasoft || hubbard)
@@ -2296,7 +2364,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 }
                 const Complex* of_k = psi.open(s * nk + k, wk.slot);
                 wk.h.add_density(of_k, nb, wk.w.data(), wk.rho.data() + s * per);
-                if (meta) wk.h.add_tau(of_k, nb, wk.w.data(), wk.tau.data() + s * points);
+                if (meta) wk.h.add_tau(of_k, nb, wk.w.data(), wk.tau.data() + s * points_b);
                 if (ultrasoft || hubbard) wk.h.add_becsum_device(of_k, nb, wk.w.data(), wk.becsum[s].data());
             }, true);
             DeviceArray<double>& target = two_grids ? rho_s : rho_out;
@@ -2306,8 +2374,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                                              target.data());
                 check_cuda(cudaGetLastError(), "the density of the workers");
                 if (meta) {
-                    add_kernel<<<blocks(spins * points), kThreads>>>(spins * points, tau_out.data(),
-                                                                     worker->tau.data(), tau_out.data());
+                    add_kernel<<<blocks(spins * points_b), kThreads>>>(spins * points_b, tau_bands.data(),
+                                                                       worker->tau.data(), tau_bands.data());
                     check_cuda(cudaGetLastError(), "the kinetic energy density of the workers");
                 }
                 if (ultrasoft || hubbard)
@@ -2336,7 +2404,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 const Complex* of_k = group.shared() ? psi.device(s * nk + k).data() : share;
                 h.add_density(share, share_count, w.data() + share_first,
                               two_grids ? rho_s.data() + s * points_s : rho_out.data() + s * points);
-                if (meta) h.add_tau(share, share_count, w.data() + share_first, tau_out.data() + s * points);
+                if (meta) h.add_tau(share, share_count, w.data() + share_first, tau_bands.data() + s * points_b);
                 if (hybrid) {
                     h.use_exchange(exchange_slot(s, k));
                     ace += weights[s * nk + k] * h.exchange_expectation(of_k, nb, occ.f.data() + row);
@@ -2347,7 +2415,6 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (group.shared()) {  // the shares of the band group, every component (of spinors n and m)
             if (!ultrasoft)  // with augmentation on the sphere, once each process has added a part of it
                 group.sum(two_grids ? rho_s.data() : rho_out.data(), parts * (two_grids ? points_s : points));
-            if (meta) group.sum(tau_out.data(), spins * points);
         }
         if ((ultrasoft || hubbard) && nc) {  // n, x, y, z of spinors in one
             const std::size_t pairs = pair_offsets.back();
@@ -2378,12 +2445,6 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 partial.download(host.data(), host.size());
                 sum(host.data(), host.size());
                 partial.upload(host.data(), host.size());
-            }
-            if (meta) {
-                std::vector<double> kinetic(spins * points);
-                tau_out.download(kinetic.data(), kinetic.size());
-                sum(kinetic.data(), kinetic.size());
-                tau_out.upload(kinetic.data(), kinetic.size());
             }
             if (ultrasoft || hubbard)
                 for (auto& b : becsum) sum(b.data(), b.size());
@@ -2469,12 +2530,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             symmetrizer.density(components.data(), ns);
         }
         if (ultrasoft || two_grids || symmetrizer.active()) pot.from_sphere(components.data(), rho_out.data(), ns);
-        if (meta && symmetrizer.active()) {  // tau of the k-points of the wedge made symmetric as the density
-            DeviceArray<Complex> tau_g(spins * ng);
-            pot.to_sphere(tau_out.data(), tau_g.data(), static_cast<int>(spins));
-            symmetrizer.density(tau_g.data(), static_cast<int>(spins));
-            pot.from_sphere(tau_g.data(), tau_out.data(), static_cast<int>(spins));
-        }
+        if (meta) finish_tau();
         if (ns == 2) {
             to_total_kernel<<<blocks(ng), kThreads>>>(ng, components.data(), out_d.data());
             check_cuda(cudaGetLastError(), "the total density");
@@ -2766,7 +2822,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     add_kernel<<<blocks(points), kThreads>>>(points, local.data(), hxc.data() + s * points, veff.data());
                     check_cuda(cudaGetLastError(), "the effective potential");
                     set_potential(veff);
-                    if (meta) h.set_tau_potential(vtau.data() + s * points);
+                    if (meta) h.set_tau_potential(vtau_b + s * points_b);
                     if (ultrasoft || hubbard) set_strengths_of(h, s);
                     DeviceArray<Complex> wide(n * static_cast<std::size_t>(wide_count));
                     Complex* of_k = psi.open(row, slot);
@@ -3179,6 +3235,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         vxc_g.upload(v.data(), ng);
         result.forces = ions.forces(rho_g.data(), vxc_g.data());
+        if (ions.has_core_tau()) {
+            vxc_g.upload(mean_vtau(vtau).data(), ng);
+            const auto f = ions.core_tau_forces(vxc_g.data());
+            for (std::size_t i = 0; i < f.size(); ++i) result.forces[i] += f[i];
+        }
         if (ultrasoft)  // the augmentation in the potential of the bands, V of rho_in (and B of spinors)
             for (std::size_t s = 0; s < sets; ++s) {
                 if (nc)
@@ -3331,6 +3392,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 return -omega * (v[g].x * cslope[g].x + v[g].y * cslope[g].y) / std::sqrt(g2_of(g));
             });
         }
+        if (ions.has_core_tau()) {  // tau of the cores in V_tau, as the core charge in V_xc
+            const auto vt = mean_vtau(vtau_out);
+            const auto core = download(&Ions::core_tau_components);
+            const auto cslope = download(&Ions::core_tau_slope_components);
+            for (std::size_t g = 0; g < ng; ++g) vxc_core += omega * (vt[g].x * core[g].x + vt[g].y * core[g].y);
+            add_shells([&](std::size_t g) {
+                return -omega * (vt[g].x * cslope[g].x + vt[g].y * cslope[g].y) / std::sqrt(g2_of(g));
+            });
+        }
         add_diagonal(e.xc - (e.hxc_density - e.dipole_density - e.constraint_density - 2.0 * e.hartree) - vxc_core);
         const auto gga = pot.gga_strain();
         for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += gga[static_cast<std::size_t>(d)];
@@ -3376,6 +3446,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         if (meta) {  // V_tau of rho_out on the gradients of the bands, a share of them on each process of a group
             std::array<double, 6> of_meta{};
+            vtau_b = vtau_of_bands(vtau_out);
             for (std::size_t k = 0; k < nk; ++k) {
                 if (!any_mine(k)) continue;
                 h.set_k(input.kpoints[k]);
@@ -3384,7 +3455,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     const std::size_t row = (s * nk + k) * bands;
                     for (std::size_t b = 0; b < bands; ++b)
                         w[b] = weights[s * nk + k] * f_max * result.occupations[row + b];
-                    h.set_tau_potential(vtau_out.data() + s * points);
+                    h.set_tau_potential(vtau_b + s * points_b);
                     h.meta_strain(bands_of(s * nk + k), share_count, w.data() + share_first, of_meta);
                 }
             }
@@ -3435,13 +3506,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // tau of the last bands: that of the last step with a meta-GGA, made
         // now otherwise, a share of the bands on each process of a group
         if (!meta) {  // of spinors that of the charge
-            // the bands are on the smooth grid with two: tau made there, then
-            // on the dense grid through the sphere of the smooth one, as the density
-            const std::size_t points_b = two_grids ? points_s : points;
             tau_out.resize(spins * points);
-            DeviceArray<double> tau_s(two_grids ? spins * points_s : 0);
-            DeviceArray<double>& tau = two_grids ? tau_s : tau_out;
-            tau.zero();
+            if (two_grids) tau_s.resize(spins * points_s);
+            tau_bands.zero();
             for (std::size_t k = 0; k < nk; ++k) {
                 if (!any_mine(k)) continue;
                 h.set_k(input.kpoints[k]);
@@ -3450,33 +3517,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     const std::size_t row = (s * nk + k) * bands;
                     for (std::size_t b = 0; b < bands; ++b)
                         w[b] = weights[s * nk + k] * f_max * result.occupations[row + b];
-                    h.add_tau(bands_of(s * nk + k), share_count, w.data() + share_first, tau.data() + s * points_b);
+                    h.add_tau(bands_of(s * nk + k), share_count, w.data() + share_first, tau_bands.data() + s * points_b);
                 }
             }
-            if (group.shared()) group.sum(tau.data(), spins * points_b);
-            if (input.ranks > 1) {
-                std::vector<double> kinetic(spins * points_b);
-                tau.download(kinetic.data(), kinetic.size());
-                sum(kinetic.data(), kinetic.size());
-                tau.upload(kinetic.data(), kinetic.size());
-            }
-            if (two_grids || symmetrizer.active()) {
-                const int c = static_cast<int>(spins);
-                DeviceArray<Complex> tau_g(spins * ng);
-                if (two_grids) {
-                    DeviceArray<Complex> coarse(spins * ng_s);
-                    pot_s->to_sphere(tau_s.data(), coarse.data(), c);
-                    tau_g.zero();
-                    for (std::size_t s = 0; s < spins; ++s)
-                        check_cuda(cudaMemcpy(tau_g.data() + s * ng, coarse.data() + s * ng_s, ng_s * sizeof(Complex),
-                                              cudaMemcpyDeviceToDevice),
-                                   "cudaMemcpy");
-                } else {
-                    pot.to_sphere(tau_out.data(), tau_g.data(), c);
-                }
-                symmetrizer.density(tau_g.data(), c);
-                pot.from_sphere(tau_g.data(), tau_out.data(), c);
-            }
+            finish_tau();
         }
         result.kinetic_density.resize(spins * points);
         tau_out.download(result.kinetic_density.data(), result.kinetic_density.size());

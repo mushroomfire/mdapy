@@ -54,16 +54,27 @@ public:
     // the forces (atoms, 3) on the host of rho(G) through V_loc and, with core
     // charges, of V_xc(G) through rho_core; both on the device
     std::vector<double> forces(const Complex* rho, const Complex* vxc) const;
+    // the kinetic energy density of the cores for a meta-GGA, tau_core(G) of
+    // the form factors (species, n), their slopes empty without the stress: its
+    // components, those of the slopes, and the forces of V_tau(G) through it
+    void set_core_tau(const std::vector<double>& factors, const std::vector<double>& slopes);
+    bool has_core_tau() const noexcept { return core_tau_.size() > 0; }
+    void core_tau_components(Complex* out) const;
+    void core_tau_slope_components(Complex* out) const;
+    std::vector<double> core_tau_forces(const Complex* vtau) const;
 
 private:
     void structure(const DeviceArray<double>& factors, Complex* out) const;
+    // Omega sum_G Re[i G f_s(G) exp(-i G.tau_I) conj(x(G))] (atoms, 3)
+    std::vector<double> forces_of(const DeviceArray<double>& factors, const Complex* x) const;
 
     Lattice lattice_;
     std::size_t n_;
     int atoms_, species_;
     bool has_core_;
     DeviceArray<int> miller_, kinds_;
-    DeviceArray<double> g_, tau_, local_, core_, local_slope_, core_slope_, atom_;
+    DeviceArray<double> g_, tau_, local_, core_, local_slope_, core_slope_, atom_,
+        core_tau_, core_tau_slope_;
 };
 
 }  // namespace mdapy::dft

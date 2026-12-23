@@ -408,9 +408,9 @@ class DFT(Calculator):
         ``"pbe"``, ``"pbe_pw"`` (PBE on the PW92 correlation of the paper, as
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
         ``"lda_pw"``, ``"lda_pw_mod"``, ``"r2scan"`` (the meta-GGA, on
-        norm-conserving pseudopotentials of another functional and collinear
-        spins) or ``"hse"`` (the hybrid HSE06, at Γ or on a mesh of
-        k-points, the irreducible ones with symmetry; of spinors, every
+        norm-conserving pseudopotentials or PAW datasets of another
+        functional, not on ultrasoft ones, and collinear spins) or ``"hse"``
+        (the hybrid HSE06, at Γ or on a mesh of k-points, the irreducible ones with symmetry; of spinors, every
         k-point of the mesh). Default that of the pseudopotentials as
         Quantum ESPRESSO takes it: ``"pbe_pw"``, ``"pbesol_pw"`` or
         ``"lda_pw"``.
@@ -983,6 +983,7 @@ class DFT(Calculator):
         self.elements = None
         self.last: dict[str, Any] = {}
         self.__read: dict[str, Any] = {}
+        self.__told_core = False  # of core charges without tau, once
         self.__files: dict[str, str] = {}
 
     def _check_spirals(self, symmetry: bool = False) -> None:
@@ -1552,6 +1553,21 @@ class DFT(Calculator):
                 for pp in files
             ]
         )
+        if self.functional == "r2scan" and not self.__told_core:
+            without = [
+                pp.element
+                for pp in files
+                if pp.core is not None and pp.core_tau is None and not pp.ultrasoft
+            ]
+            if without:
+                self.__told_core = True
+                warnings.warn(
+                    f"the pseudopotential of {', '.join(without)} has a core charge "
+                    "without its kinetic energy density (PP_TAUMOD): r2SCAN then takes "
+                    "the two of different electrons where the core is, which is not "
+                    "consistent. A file made with a meta-GGA holds it",
+                    stacklevel=2,
+                )
         kinds = [species.index(e) for e in elements]
         cell = system.box.matrix
         fractional = system.box.to_fractional(system["positions"]) % 1.0

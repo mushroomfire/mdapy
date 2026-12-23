@@ -310,7 +310,52 @@ With r2SCAN, `pw.x` 7.6 built with libxc 7.1.2 runs silicon and iron with spin i
 cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress
 to 0.002 kbar, the occupied levels to 1e-8 hartree and the magnetization to 1e-9 Bohr
 magneton; the stress agrees with differences of the energy to 1e-8 hartree, and the
-forces with them before their mean is taken out to 1e-9 hartree/bohr.
+forces with them before their mean is taken out to 1e-9 hartree/bohr. Compare with
+libxc 7 or newer: older ones cap the gradient where τ is below the bound of von Weizsäcker, which `pw.x`
+turns off only from 7 on, and its stress of iron is then off by 3e-6 hartree/bohr³ (0.9 kbar).
+
+**r2SCAN with PAW datasets**, which `pw.x` does not take, is checked otherwise:
+
+| Part | Against | Agreement |
+|---|---|---|
+| the one-center energies and their derivatives by the occupations, C and Fe, without and with spin | a NumPy implementation of the tests | 6e-12 of the largest |
+| the kinetic energy density of the core of C, Fe and Cu, of the JTH datasets | the program `atompaw` 4.2, which made them | 1e-5 to 3e-3 |
+| forces of diamond and of iron with spin, sheared cells | central differences of the energy | 5e-9 hartree/bohr |
+| the strain derivative of the same | the same | 3e-8 hartree |
+| the same with DFT+U on iron | the same | 2e-8 hartree/bohr, 1e-7 hartree |
+| the bands on their own grid, coarser than that of the density | both on the finer grid | 1e-9 hartree |
+
+Spin polarization of free atoms, the energy without spin less that with it, in
+millihartree. The all-electron atoms, scalar-relativistic with the same occupations, are of a radial
+program of our own, once with every electron relaxed and once with the core of PBE without spin, as in a
+dataset; MDAPY with pslibrary's datasets in a cube of 9 Å, `ecutrho` 14 times `encut`:
+
+| | PBE: relaxed, frozen core | MDAPY | r2SCAN: relaxed, frozen core | MDAPY |
+|---|---:|---:|---:|---:|
+| C, 4 unpaired electrons | −108.94, −109.05 | −109.11 | −59.62, −59.64 | −59.74 |
+| N, 3 | 106.29, 106.21 | 106.28 | 150.33, 150.01 | 150.20 |
+| Si, 4 | −132.59, −132.70 | −132.57 | −94.83, −95.37 | −95.07 |
+
+Lattice constants (Å) of the equation of state from five volumes, within 4 % of the middle one. MDAPY with
+pslibrary's datasets, for copper that with 3s and 3p in the core and that with them in the valence; GPAW 24.6
+with its own datasets at 800 eV; ABINIT 10.4.7 with the JTH datasets, to which the kinetic energy
+densities of the core made by MDAPY were added:
+
+| | PBE: MDAPY | GPAW | ABINIT | r2SCAN: MDAPY | GPAW | ABINIT |
+|---|---:|---:|---:|---:|---:|---:|
+| C | 3.573 | 3.573 | 3.573 | 3.562 | 3.561 | 3.561 |
+| Al | 4.043 | 4.047 | | 3.993 | 3.998 | |
+| Si | 5.470 | 5.477 | | 5.441 | 5.451 | |
+| Cu | 3.630, 3.633 | 3.643 | 3.628 | 3.576, 3.581 | 3.591 | 3.582 |
+
+Silicon with a norm-conserving pseudopotential made with r2SCAN, whose file holds the kinetic energy
+density of its core, has 5.440 Å. Such a file agrees with `pw.x` as those without it: silicon and iron with
+spin to 2e-8 hartree.
+
+The JTH datasets are made to leave their compensation charge out of the exchange-correlation
+energy, as ABINIT does; MDAPY has it in, as Quantum ESPRESSO. With them MDAPY finds 3.642 Å for copper with PBE
+and 3.555 Å with r2SCAN, off by 0.014 and 0.027 Å, but 3.572 and 3.559 Å for
+carbon. The field of JTH's silicon does not converge with r2SCAN; that of pslibrary's does.
 
 !!! quote "Please cite"
     The pseudopotentials ([van Setten et al. 2018](../reference/references.md#vansetten2018)

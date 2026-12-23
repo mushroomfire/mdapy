@@ -144,18 +144,45 @@ void Ions::set_atom_factors(const std::vector<double>& atom) {
     atom_.upload(atom.data(), atom.size());
 }
 
-std::vector<double> Ions::correction_forces(const Complex* dv) const {
+std::vector<double> Ions::forces_of(const DeviceArray<double>& factors, const Complex* x) const {
     std::vector<double> out(3 * static_cast<std::size_t>(atoms_), 0.0);
     if (atoms_ == 0) return out;
-    if (!has_atom_factors()) throw std::logic_error("no form factors of the atoms");
     DeviceArray<double> f(out.size());
     force_kernel<<<static_cast<unsigned>(atoms_), kThreads>>>(n_, miller_.data(), g_.data(), tau_.data(),
-                                                              kinds_.data(), atom_.data(), dv, nullptr, nullptr,
+                                                              kinds_.data(), factors.data(), x, nullptr, nullptr,
                                                               f.data());
-    check_cuda(cudaGetLastError(), "the correction of the forces");
+    check_cuda(cudaGetLastError(), "the forces of densities moving with the atoms");
     f.download(out.data(), out.size());
-    for (double& x : out) x *= lattice_.volume;
+    for (double& v : out) v *= lattice_.volume;
     return out;
+}
+
+std::vector<double> Ions::correction_forces(const Complex* dv) const {
+    if (!has_atom_factors()) throw std::logic_error("no form factors of the atoms");
+    return forces_of(atom_, dv);
+}
+
+void Ions::set_core_tau(const std::vector<double>& factors, const std::vector<double>& slopes) {
+    const std::size_t total = static_cast<std::size_t>(species_) * n_;
+    if (factors.size() != total || (!slopes.empty() && slopes.size() != total))
+        throw std::invalid_argument("the form factors of tau of the cores are (species, the sphere of the density)");
+    core_tau_.upload(factors.data(), factors.size());
+    if (!slopes.empty()) core_tau_slope_.upload(slopes.data(), slopes.size());
+}
+
+void Ions::core_tau_components(Complex* out) const {
+    if (!has_core_tau()) throw std::logic_error("no kinetic energy densities of the cores");
+    structure(core_tau_, out);
+}
+
+void Ions::core_tau_slope_components(Complex* out) const {
+    if (core_tau_slope_.size() == 0) throw std::logic_error("no slopes of the kinetic energy densities of the cores");
+    structure(core_tau_slope_, out);
+}
+
+std::vector<double> Ions::core_tau_forces(const Complex* vtau) const {
+    if (!has_core_tau()) throw std::logic_error("no kinetic energy densities of the cores");
+    return forces_of(core_tau_, vtau);
 }
 
 std::vector<double> Ions::forces(const Complex* rho, const Complex* vxc) const {

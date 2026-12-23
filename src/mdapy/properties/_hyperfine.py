@@ -353,6 +353,12 @@ def _hyperfine(
     from mdapy.calculators._dft.core_spin import CoreSpin
     from mdapy.elements import atomic_numbers
 
+    if functional == "r2scan":
+        raise InvalidParameter(
+            "the hyperfine tensors take no r2scan yet: the core polarizes in the "
+            "potential of a functional of the density and its gradient, such as PBE "
+            "or HSE06"
+        )
     moment = _moment(fixed)
     names, g = _nuclei(elements, isotopes)
     rho = np.asarray(fixed["density"], dtype=float)

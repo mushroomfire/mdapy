@@ -652,7 +652,8 @@ def test_columns_and_names(tmp_path):
         mass=np.full(n, 64.0),
     )  # fmt: skip
     log = tmp_path / "md.log"
-    deposit = Deposit({"Al": 1, "Cu": 3}, every=20, energy=[30.0, 40.0], name="film")
+    deposit = Deposit({"Al": 1, "Cu": 3}, every=20, energy=[30.0, 40.0], name="film",
+                      seed=2)  # fmt: skip
     with dynamics(system, timestep=0.001, log=log) as md:
         md.run(5)
         assert md.thermo.columns[-1] == "stress" and md.departed.height == 0

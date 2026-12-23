@@ -9,6 +9,7 @@ against the processor."""
 
 import itertools
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import numpy as np
@@ -119,6 +120,28 @@ def make_batch(types, seed=1):
     }
 
 
+def ordered(batch, types, single=False, chosen=None):
+    """The frames of a batch, or those chosen, as a session takes them."""
+    of = np.repeat(np.arange(len(batch["weight"])), np.diff(batch["frames"]))
+    of = np.repeat(of, np.diff(batch["offsets"]))
+    chosen = list(range(len(batch["weight"]))) if chosen is None else chosen
+    out = _core.training.frame_batch(
+        batch["frames"],
+        batch["species"],
+        batch["offsets"],
+        (batch["neighbors"] - batch["frames"][of]).astype(np.int32),
+        batch["vectors"].astype(np.float32 if single else np.float64),
+        chosen,
+        types,
+        ANGULAR,
+    )
+    for name in ("energy", "virial", "weight", "has_energy", "has_virial"):
+        out[name] = batch[name].reshape(len(batch["weight"]), -1)[chosen].ravel()
+    for name in ("forces", "has_forces"):
+        out[name] = batch[name].reshape(len(batch["species"]), -1)[out["atoms"]]
+    return out
+
+
 class Model:
     """A tier with random parameters."""
 
@@ -152,9 +175,13 @@ class Model:
 
     def run(self, compute, batch, parameters=None):
         session = self.session(compute, parameters)
-        session.load(batch, WEIGHTS)
+        self.load(session, batch)
         session.step()
         return session.outcome()
+
+    def load(self, session, batch, **options):
+        batch = ordered(batch, self.architecture["types"], **options)
+        session.load(session.prepare(batch, WEIGHTS))
 
     def session(self, compute, parameters=None, single=False):
         session = compute(self.architecture, single)
@@ -364,7 +391,7 @@ def test_optimizer_as_mirap(compute, monkeypatch, tier, types, steps):
         norm = torch.nn.utils.clip_grad_norm_(theirs.parameters(), 10.0)
         assert norm > 10
         optimizer.step()
-        session.load(batches[step % 2], WEIGHTS)
+        model.load(session, batches[step % 2])
         assert session.step() == pytest.approx(loss.item(), rel=1e-7)
         assert session.update(rate, 1e-3) == pytest.approx(float(norm), rel=1e-6)
     found = model.split(session.parameters())
@@ -391,7 +418,7 @@ def test_optimizer_state(compute, single):
 
     def steps(session, count):
         for _ in range(count):
-            session.load(batch, WEIGHTS)
+            model.load(session, batch, single=single)
             session.step()
             session.update(1e-3, 1e-3)
 
@@ -416,7 +443,7 @@ def test_optimizer_state(compute, single):
 def test_evaluate_and_references(compute):
     batch, model = make_batch(3), Model("S", 3)
     session = model.session(compute)
-    session.load(batch, WEIGHTS)
+    model.load(session, batch)
     loss = session.step()
     expected = session.outcome()
     assert session.evaluate() == pytest.approx(loss, rel=1e-13)
@@ -436,7 +463,7 @@ def test_feature_ranges(compute):
 
     batch = make_batch(3)
     session = model.session(compute)
-    session.load(batch, WEIGHTS)
+    model.load(session, batch)
     vectors = torch.from_numpy(batch["vectors"])
     i = torch.from_numpy(
         np.repeat(np.arange(len(batch["species"])), np.diff(batch["offsets"]))
@@ -458,7 +485,7 @@ def test_single_precision(compute, tier):
     batch, model = make_batch(3), Model(tier, 3)
     expected = model.run(_core.testing.mirap_session, batch)
     session = model.session(compute, single=True)
-    session.load(batch, WEIGHTS)
+    model.load(session, batch, single=True)
     assert session.step() == pytest.approx(expected[0], rel=1e-5)
     found = session.outcome()
     for a, b in zip(found[1:4], expected[1:4]):
@@ -476,56 +503,62 @@ def test_session_of_many_steps(compute):
     for batch, scale in ((big, 1.0), (small, 1.0), (big, 1.1), (big, 1.1), (big, 1.0)):
         p = scale * model.parameters
         session.set_model(p, model.e_ref, model.q_mean, model.q_inv_std)
-        session.load(batch, WEIGHTS)
+        model.load(session, batch)
         for _ in range(2):
             session.step()
         for a, b in zip(session.outcome(), model.run(compute, batch, p)):
             np.testing.assert_allclose(a, b, rtol=1e-11, atol=1e-13)
 
 
-def test_by_composition(compute):
+def test_order_of_frames(compute):
     """The order of the frames changes nothing but the order of the results."""
     batch, model = make_batch(3), Model("S", 3)
-    shuffled = make_batch(3)
-    parts = [0, 3, 1, 4, 2]  # the two frames of one composition apart
-    sizes = np.diff(batch["frames"])
-    atoms = np.concatenate([np.arange(*batch["frames"][f : f + 2]) for f in parts])
-    place = np.argsort(atoms)
-    counts = np.diff(batch["offsets"])
-    pairs = np.concatenate([np.arange(*batch["offsets"][i : i + 2]) for i in atoms])
-    for name in ("energy", "virial", "weight", "has_energy", "has_virial"):
-        shuffled[name] = batch[name][parts]
-    for name in ("species", "forces", "has_forces"):
-        shuffled[name] = batch[name][atoms]
-    shuffled["frames"] = np.cumsum([0, *sizes[parts]])
-    shuffled["offsets"] = np.cumsum([0, *counts[atoms]])
-    shuffled["neighbors"] = place[batch["neighbors"][pairs]]
-    shuffled["vectors"] = batch["vectors"][pairs]
-
-    ordered, order = _trainer.by_composition(shuffled)
-    at = [parts[k] for k in order]
-    assert abs(at.index(0) - at.index(1)) == 1
-    np.testing.assert_array_equal(ordered["energy"], batch["energy"][at])
-    expected, apart = model.run(compute, batch), model.run(compute, shuffled)
-    found = model.run(compute, ordered)
+    expected = model.run(compute, batch)
+    session, order = model.session(compute), [3, 0, 4, 2, 1]
+    model.load(session, batch, chosen=order)
+    session.step()
+    found = session.outcome()
     assert found[0] == pytest.approx(expected[0], rel=1e-13)
-    np.testing.assert_allclose(found[1], expected[1][at], rtol=1e-12)
-    for gradient in (found[4], apart[4]):
-        assert difference(gradient, expected[4]) < 1e-12
+    np.testing.assert_allclose(found[1], expected[1][order], rtol=1e-12)
+    np.testing.assert_array_equal(session.energies(), found[1])
+    assert difference(found[4], expected[4]) < 1e-12
+
+
+def test_prepared_ahead(compute):
+    """Batches prepared by another thread while the session takes steps."""
+    model = Model("S", 3)
+    batches = [make_batch(3, seed) for seed in (1, 7)] * 3
+    session = model.session(compute)
+    with ThreadPoolExecutor(1) as ahead:
+        ready = [
+            ahead.submit(lambda b: session.prepare(ordered(b, 3), WEIGHTS), batch)
+            for batch in batches
+        ]
+        found = []
+        for prepared in ready:
+            session.load(prepared.result())
+            found.append(session.step())
+    expected = [model.run(compute, batch)[0] for batch in batches[:2]] * 3
+    np.testing.assert_allclose(found, expected, rtol=1e-12)
+    with pytest.raises(ValueError, match="a batch is loaded once"):
+        session.load(prepared.result())
 
 
 def test_rejects_what_does_not_fit():
     batch, model = make_batch(1), Model("S", 1)
     compute = _core.testing.mirap_session
-    with pytest.raises(InvalidParameter, match='"S", "M" or "L"'):
-        _trainer.architecture("XL", 1, RADIAL, ANGULAR)
     with pytest.raises(ValueError, match="the size of parameters"):
         model.run(compute, batch, model.parameters[1:])
     with pytest.raises(ValueError, match="an element the model does not have"):
         model.run(compute, batch | {"species": batch["species"] + 1})
     with pytest.raises(ValueError, match="another frame"):
-        model.run(compute, batch | {"neighbors": 0 * batch["neighbors"] + 9})
+        model.run(compute, batch | {"neighbors": batch["neighbors"] + 9})
     session = model.session(compute)
+    for chosen, message in ([5], "the set does not have"), ([], "without atoms"):
+        with pytest.raises(ValueError, match=message):
+            model.load(session, batch, chosen=chosen)
+    with pytest.raises(ValueError, match="the precision of the vectors"):
+        model.load(session, batch, single=True)
     for call in (session.step, session.outcome):
         with pytest.raises(ValueError, match="needs a model and a batch"):
             call()

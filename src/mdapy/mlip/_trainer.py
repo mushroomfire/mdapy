@@ -3,10 +3,10 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The training of local MIRAP models on the GPU, so far the gradient of its
-loss: the architectures of the tiers S, M and L, their readout as lists of
-products for the kernels (src/cpp/calculators/mirap_gradient.h), and the
-module _train of the GPU part."""
+"""What the kernels of the training of local MIRAP models take
+(src/cpp/calculators/mirap_gradient.h): the architectures of the tiers S, M and L
+and their readout as lists of products, the schedule, and the module _train of the
+GPU part."""
 
 import importlib
 import itertools
@@ -31,6 +31,7 @@ _TIERS: dict[str, dict[str, Any]] = {
         "diagonal": (3,),
         "diagonal_triples": ((2, 2, 2), (1, 1, 2), (1, 2, 3), (2, 3, 3)),
         "neurons": (128, 128),
+        "experts": 8,
     },
     "M": {
         "widths": (24, 12, 10, 8, 6),
@@ -39,6 +40,7 @@ _TIERS: dict[str, dict[str, Any]] = {
         "diagonal": (3, 4),
         "diagonal_triples": ((2, 2, 2), (1, 1, 2), (1, 2, 3), (2, 3, 3), (1, 3, 4)),
         "neurons": (256, 256),
+        "experts": 8,
     },
     "L": {
         "widths": (32, 16, 12, 8, 6),
@@ -47,11 +49,12 @@ _TIERS: dict[str, dict[str, Any]] = {
         "diagonal": (3, 4),
         "diagonal_triples": ((2, 2, 2), (1, 1, 2), (1, 2, 3), (2, 3, 3), (1, 3, 4)),
         "neurons": (384, 384, 384),
+        "experts": 8,
     },
 }
 # the coupling (l1, l2) -> L whose norms are the invariants of fourth order
 _COUPLING = (2, 1, 1)
-_BASIS, _MODES, _EMBEDDING, _EXPERTS = 9, 4, 32, 8
+_BASIS, _MODES, _EMBEDDING = 9, 4, 32
 _GATE_EMBEDDING, _GATE_HIDDEN = 16, 32
 
 
@@ -118,6 +121,15 @@ def _orbits(degrees: Sequence[int], ranks: Sequence[int]) -> list[tuple[Any, flo
     return found
 
 
+def _triples(l_max: int) -> list[tuple[int, int, int]]:
+    """The degrees that couple to an invariant of third order."""
+    return [
+        t
+        for t in itertools.combinations_with_replacement(range(1, l_max + 1), 3)
+        if t[2] <= t[0] + t[1] and sum(t) % 2 == 0
+    ]
+
+
 def _readout(tier: dict[str, Any]) -> dict[str, Any]:
     """The invariants of a tier as lists of products of the moments, in the
     order of mirap's descriptors."""
@@ -153,9 +165,7 @@ def _readout(tier: dict[str, Any]) -> dict[str, Any]:
                 quad += [feature, moment(l, m, a), moment(l, m, b)]
                 quad_c.append(1.0 if a == b else math.sqrt(2))
             feature += 1
-    for t in itertools.combinations_with_replacement(range(1, l_max + 1), 3):
-        if t[2] > t[0] + t[1] or sum(t) % 2:
-            continue
+    for t in _triples(l_max):
         for channels, scale in _orbits(t, [ranks[l] for l in t]):  # noqa: E741
             for *m, g in _gaunt(*t):
                 cubic += [feature, *map(probe, t, m, channels)]
@@ -201,7 +211,7 @@ def _readout(tier: dict[str, Any]) -> dict[str, Any]:
 
 
 def architecture(
-    tier: str,
+    tier: str | dict[str, Any],
     types: int,
     cutoff_radial: float,
     cutoff_angular: float,
@@ -211,8 +221,8 @@ def architecture(
 
     Parameters
     ----------
-    tier : str
-        ``"S"``, ``"M"`` or ``"L"``.
+    tier : str or dict
+        ``"S"``, ``"M"`` or ``"L"``, or what these are in ``_TIERS``.
     types : int32
         The number of elements.
     cutoff_radial, cutoff_angular : float64
@@ -227,11 +237,7 @@ def architecture(
     dict
         The architecture as mirap_session takes it.
     """
-    if tier not in _TIERS:
-        raise InvalidParameter(
-            f'tier must be "S", "M" or "L", not {tier!r}: mirap trains the others'
-        )
-    of = _TIERS[tier]
+    of = tier if isinstance(tier, dict) else _TIERS[tier]
     return {
         "types": types,
         "basis": _BASIS,
@@ -241,7 +247,7 @@ def architecture(
         "ranks": [0, *of["ranks"]],
         "embedding": _EMBEDDING,
         "neurons": list(of["neurons"]),
-        "experts": _EXPERTS,
+        "experts": of["experts"],
         "gate_embedding": _GATE_EMBEDDING,
         "gate_hidden": _GATE_HIDDEN,
         "rc_radial": float(cutoff_radial),
@@ -249,58 +255,6 @@ def architecture(
         "zbl": [] if zbl is None else np.asarray(zbl, dtype=float).ravel().tolist(),
         **_readout(of),
     }
-
-
-def by_composition(
-    batch: dict[str, np.ndarray],
-) -> tuple[dict[str, np.ndarray], np.ndarray]:
-    """A batch with the frames of one composition one after the other: they
-    share the mixed weights of the net, and with them its matrix products. The
-    compositions go by their numbers of atoms: those with as many are
-    multiplied in one call.
-
-    Parameters
-    ----------
-    batch : dict
-        The arrays of a batch as mirap_session loads it.
-
-    Returns
-    -------
-    dict
-        The batch with its frames, and the atoms with them, in the new order.
-    np.ndarray
-        The place in the batch given of each frame of the new one.
-    """
-    frames, offsets = batch["frames"], batch["offsets"]
-    sizes = np.diff(frames)
-    counts = np.zeros((len(sizes), batch["species"].max() + 1))
-    np.add.at(counts, (np.repeat(np.arange(len(sizes)), sizes), batch["species"]), 1)
-    _, composition = np.unique(counts / sizes[:, None], axis=0, return_inverse=True)
-    composition = composition.ravel()
-    atoms = np.bincount(composition, sizes)[composition]
-    order = np.lexsort((composition, atoms))
-
-    def gather(first: np.ndarray, count: np.ndarray) -> np.ndarray:
-        """The integers of the ranges first .. first + count - 1, one after the
-        other."""
-        start = np.cumsum(count) - count
-        return np.arange(count.sum()) + np.repeat(first - start, count)
-
-    atoms = gather(frames[:-1][order], sizes[order])
-    place = np.empty(len(atoms), dtype=np.int64)
-    place[atoms] = np.arange(len(atoms))
-    counts = np.diff(offsets)[atoms]
-    pairs = gather(offsets[:-1][atoms], counts)
-    new = {k: batch[k][order] for k in ("energy", "weight", "has_energy", "has_virial")}
-    new["virial"] = batch["virial"].reshape(-1, 9)[order]
-    new["species"] = batch["species"][atoms]
-    new["forces"] = batch["forces"].reshape(-1, 3)[atoms]
-    new["has_forces"] = batch["has_forces"][atoms]
-    new["frames"] = np.concatenate([[0], np.cumsum(sizes[order])])
-    new["offsets"] = np.concatenate([[0], np.cumsum(counts)])
-    new["neighbors"] = place[batch["neighbors"][pairs]]
-    new["vectors"] = batch["vectors"].reshape(-1, 3)[pairs]
-    return new, order
 
 
 def learning_rate(

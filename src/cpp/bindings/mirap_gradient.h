@@ -87,15 +87,22 @@ inline void training_size(std::size_t size, std::size_t expected, const char* na
     if (size != expected) throw std::invalid_argument(std::string("the size of ") + name);
 }
 
+// A batch in the memory of a session, until it is loaded.
+template <class Module>
+struct PreparedBatch {
+    std::unique_ptr<training::Prepared> batch;
+};
+
 // A training::Session with the sizes of what Python gives it checked. Module: a
 // type of the module it is for, since nanobind knows a type once.
 template <class Module>
 class TrainingSession {
 public:
-    TrainingSession(const training::Architecture& a, std::unique_ptr<training::Session> session)
+    TrainingSession(const training::Architecture& a, bool single, std::unique_ptr<training::Session> session)
         : types_(static_cast<std::size_t>(a.types)),
           features_(static_cast<std::size_t>(a.features)),
           parameters_(static_cast<std::size_t>(training::Layout(a).size)),
+          single_(single),
           session_(std::move(session)) {}
 
     void set_model(const TrainingArray<double>& parameters, const TrainingArray<double>& e_ref,
@@ -112,13 +119,14 @@ public:
 
     // the arrays of training::Batch by name; the weights of the energies, the
     // forces and the virials
-    void load(const nb::dict& batch, const std::vector<double>& weights) {
+    std::unique_ptr<PreparedBatch<Module>> prepare(const nb::dict& batch, const std::vector<double>& weights) {
         training_size(weights.size(), 3, "weights");
         const auto species = nb::cast<TrainingArray<std::int32_t>>(batch["species"]);
         const auto frames = nb::cast<TrainingArray<std::int64_t>>(batch["frames"]);
-        const auto offsets = nb::cast<TrainingArray<std::int64_t>>(batch["offsets"]);
-        const auto neighbors = nb::cast<TrainingArray<std::int64_t>>(batch["neighbors"]);
-        const auto vectors = nb::cast<TrainingArray<double>>(batch["vectors"]);
+        const auto first = nb::cast<TrainingArray<std::int64_t>>(batch["first"]);
+        const auto near = nb::cast<TrainingArray<std::int64_t>>(batch["near"]);
+        const auto neighbors = nb::cast<TrainingArray<std::int32_t>>(batch["neighbors"]);
+        const auto vectors = nb::cast<nb::ndarray<nb::ro, nb::c_contig, nb::device::cpu>>(batch["vectors"]);
         const auto energy = nb::cast<TrainingArray<double>>(batch["energy"]);
         const auto forces = nb::cast<TrainingArray<double>>(batch["forces"]);
         const auto virial = nb::cast<TrainingArray<double>>(batch["virial"]);
@@ -126,23 +134,34 @@ public:
         const auto has_energy = nb::cast<TrainingArray<std::uint8_t>>(batch["has_energy"]);
         const auto has_forces = nb::cast<TrainingArray<std::uint8_t>>(batch["has_forces"]);
         const auto has_virial = nb::cast<TrainingArray<std::uint8_t>>(batch["has_virial"]);
+        training::Batch b;
+        b.slots = nb::cast<int>(batch["slots"]);
+        b.most = nb::cast<std::int64_t>(batch["most"]);
+        b.most_near = nb::cast<std::int64_t>(batch["most_near"]);
         const std::size_t n = species.size(), count = weight.size(), pairs = neighbors.size();
+        const std::size_t slots = static_cast<std::size_t>(b.slots);
+        if (n < 1 || count < 1 || b.slots < 1) throw std::invalid_argument("a batch without atoms");
         training_size(frames.size(), count + 1, "frames");
-        training_size(offsets.size(), n + 1, "offsets");
-        training_size(static_cast<std::size_t>(offsets.data()[n]), pairs, "neighbors");
+        training_size(static_cast<std::size_t>(frames.data()[count]), n, "species");
+        training_size(first.size(), n * slots + 1, "first");
+        training_size(near.size(), n * slots, "near");
+        training_size(static_cast<std::size_t>(first.data()[n * slots]), pairs, "neighbors");
         training_size(vectors.size(), 3 * pairs, "vectors");
+        if (vectors.dtype() != (single_ ? nb::dtype<float>() : nb::dtype<double>())) {
+            throw std::invalid_argument("the precision of the vectors is not that of the session");
+        }
         training_size(energy.size(), count, "energy");
         training_size(forces.size(), 3 * n, "forces");
         training_size(virial.size(), 9 * count, "virial");
         training_size(has_energy.size(), count, "has_energy");
         training_size(has_forces.size(), n, "has_forces");
         training_size(has_virial.size(), count, "has_virial");
-        training::Batch b;
         b.atoms = static_cast<std::int64_t>(n);
         b.frames_count = static_cast<std::int64_t>(count);
         b.species = species.data();
         b.frames = frames.data();
-        b.offsets = offsets.data();
+        b.first = first.data();
+        b.near = near.data();
         b.neighbors = neighbors.data();
         b.vectors = vectors.data();
         b.energy = energy.data();
@@ -155,9 +174,17 @@ public:
         b.lambda_e = weights[0];
         b.lambda_f = weights[1];
         b.lambda_v = weights[2];
+        auto out = std::make_unique<PreparedBatch<Module>>();
+        nb::gil_scoped_release release;
+        out->batch = session_->prepare(b);
+        return out;
+    }
+
+    void load(PreparedBatch<Module>& batch) {
+        if (batch.batch == nullptr) throw std::invalid_argument("a batch is loaded once");
         nb::gil_scoped_release release;
         loaded_ = false;
-        session_->load(b);
+        session_->load(std::move(batch.batch));
         loaded_ = true;
     }
 
@@ -214,6 +241,12 @@ public:
         return nb::make_tuple(training_array(r.mean), training_array(r.least), training_array(r.most));
     }
 
+    // of the frames, in the last step
+    nb::object energies() {
+        check();
+        return training_array(session_->energies());
+    }
+
     // loss, energies, forces, virials and gradient of the last step, the
     // gradient empty where there is none
     nb::tuple outcome() {
@@ -233,6 +266,7 @@ private:
     }
 
     std::size_t types_, features_, parameters_;
+    bool single_;
     std::unique_ptr<training::Session> session_;
     bool model_ = false, loaded_ = false;
 };
@@ -243,10 +277,12 @@ template <class Module>
 void bind_training_gradient(nb::module_& m, MakeTrainingSession make) {
     m.def("mirap_parameters", &training_parameters, nb::arg("architecture"));
     using Session = TrainingSession<Module>;
+    nb::class_<PreparedBatch<Module>>(m, "MirapBatch");
     nb::class_<Session>(m, "MirapSession")
         .def("set_model", &Session::set_model, nb::arg("parameters"), nb::arg("e_ref"),
              nb::arg("q_mean"), nb::arg("q_inv_std"))
-        .def("load", &Session::load, nb::arg("batch"), nb::arg("weights"))
+        .def("prepare", &Session::prepare, nb::arg("batch"), nb::arg("weights"))
+        .def("load", &Session::load, nb::arg("batch"))
         .def("step", &Session::step)
         .def("evaluate", &Session::evaluate)
         .def("update", &Session::update, nb::arg("rate"), nb::arg("decay"))
@@ -256,12 +292,13 @@ void bind_training_gradient(nb::module_& m, MakeTrainingSession make) {
         .def("set_optimizer_state", &Session::set_optimizer_state, nb::arg("first"), nb::arg("second"),
              nb::arg("highest"), nb::arg("steps"))
         .def("feature_ranges", &Session::feature_ranges)
+        .def("energies", &Session::energies)
         .def("outcome", &Session::outcome);
     m.def(
         "mirap_session",
         [make](const nb::dict& architecture, bool single) {
             const training::Architecture a = training_architecture(architecture);
-            return std::make_unique<Session>(a, make(a, single));
+            return std::make_unique<Session>(a, single, make(a, single));
         },
         nb::arg("architecture"), nb::arg("single") = false);
 }

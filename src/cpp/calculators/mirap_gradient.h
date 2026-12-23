@@ -198,18 +198,26 @@ struct Numbers {
 };
 
 // Frames one after the other: the atoms of frame f are frames[f] ..
-// frames[f + 1] - 1, the neighbors of atom i offsets[i] .. offsets[i + 1] - 1,
-// a full list, each with its vector from i. Labels: the energy of a frame, the
-// forces of an atom and the virial of a frame (-sum r^T dE/dr, 9 numbers) count
-// where has_ is not zero.
+// frames[f + 1] - 1, and their pairs in the order of FrameBatch
+// (calculators/mirap_batch.h), the vectors in the Real of the session. Labels: the
+// energy of a frame, the forces of an atom and the virial of a frame
+// (-sum r^T dE/dr, 9 numbers) count where has_ is not zero.
 struct Batch {
     std::int64_t atoms = 0, frames_count = 0;
+    int slots = 0;
+    std::int64_t most = 0, most_near = 0;
     const std::int32_t* species = nullptr;
-    const std::int64_t *frames = nullptr, *offsets = nullptr, *neighbors = nullptr;
-    const double* vectors = nullptr;
+    const std::int64_t *frames = nullptr, *first = nullptr, *near = nullptr;
+    const std::int32_t* neighbors = nullptr;
+    const void* vectors = nullptr;
     const double *energy = nullptr, *forces = nullptr, *virial = nullptr, *weight = nullptr;
     const std::uint8_t *has_energy = nullptr, *has_forces = nullptr, *has_virial = nullptr;
     double lambda_e = 0, lambda_f = 0, lambda_v = 0;
+};
+
+// A batch in the memory of a session's backend.
+struct Prepared {
+    virtual ~Prepared() = default;
 };
 
 struct Outcome {
@@ -254,11 +262,15 @@ struct FeatureRanges {
 struct Session {
     virtual ~Session() = default;
     virtual void set_model(const Numbers& numbers) = 0;
-    virtual void load(const Batch& batch) = 0;
+    // puts a batch into memory of its own, on any thread, also while another one
+    // is in a step
+    virtual std::unique_ptr<Prepared> prepare(const Batch& batch) = 0;
+    virtual void load(std::unique_ptr<Prepared> batch) = 0;  // the batch of the next steps
     virtual double step() = 0;       // the loss of the batch; its gradient stays in the session
     virtual double evaluate() = 0;   // the loss without its gradient, of which outcome has none then
     virtual void wait() = 0;         // until the work of step is done
     virtual Outcome outcome() = 0;   // of the last step
+    virtual const std::vector<double>& energies() const = 0;  // of its frames
     // changes the parameters by the gradient of the last step; its norm before it
     // was scaled down
     virtual double update(double rate, double decay) = 0;
@@ -1223,27 +1235,6 @@ inline void coefficients_reverse(const Architecture& a, const Layout& at, const 
     }
 }
 
-inline void check_batch(const Architecture& a, const Batch& b) {
-    if (b.atoms < 1 || b.frames_count < 1 || b.frames[0] != 0 || b.frames[b.frames_count] != b.atoms ||
-        b.offsets[0] != 0) {
-        throw std::invalid_argument("the frames of the batch");
-    }
-    for (std::int64_t f = 0; f < b.frames_count; ++f) {
-        if (b.frames[f + 1] <= b.frames[f]) throw std::invalid_argument("a frame without atoms");
-        for (std::int64_t i = b.frames[f]; i < b.frames[f + 1]; ++i) {
-            if (b.species[i] < 0 || b.species[i] >= a.types) {
-                throw std::invalid_argument("an element the model does not have");
-            }
-            if (b.offsets[i + 1] < b.offsets[i]) throw std::invalid_argument("the neighbor list");
-            for (std::int64_t p = b.offsets[i]; p < b.offsets[i + 1]; ++p) {
-                if (b.neighbors[p] < b.frames[f] || b.neighbors[p] >= b.frames[f + 1]) {
-                    throw std::invalid_argument("a neighbor of another frame");
-                }
-            }
-        }
-    }
-}
-
 template <class Real, class Backend>
 class Gradient final : public Session {
 public:
@@ -1257,12 +1248,23 @@ public:
         on_.wait();
     }
 
-    void load(const Batch& b) override {
-        check_batch(a_, b);
+    std::unique_ptr<Prepared> prepare(const Batch& b) override {
+        auto in = std::make_unique<Input>();
+        in->w = tables_;
+        in->groups = make_groups(b);
+        fill(b, *in);
+        on_.wait();
+        return in;
+    }
+
+    void load(std::unique_ptr<Prepared> batch) override {
+        auto* in = dynamic_cast<Input*>(batch.get());
+        if (in == nullptr) throw std::invalid_argument("a batch of another session");
+        batch.release();
+        input_.reset(in);
+        w_ = in->w;
         batch_.restart();
-        groups_.clear();
-        make_groups(b);
-        fill(b);
+        take_memory();
         on_.wait();
     }
 
@@ -1306,7 +1308,7 @@ public:
     }
 
     FeatureRanges feature_ranges() override {
-        if (groups_.empty()) throw std::invalid_argument("a step without a batch");
+        if (input_ == nullptr) throw std::invalid_argument("a step without a batch");
         coefficients_of_model();
         using Sums = PairSums<Real, Real>;
         on_.template teams<Real>(w_.n, Sums::scratch(w_), Sums{w_, Sums::half(w_)});
@@ -1323,6 +1325,7 @@ public:
     }
 
     void wait() override { on_.wait(); }
+    const std::vector<double>& energies() const override { return out_.energies; }
 
     Outcome outcome() override {
         out_.forces = fetch(w_.forces, 3 * w_.n);
@@ -1348,33 +1351,40 @@ private:
         std::size_t next_ = 0;
     };
 
+    // The batch where the kernels read it, and its labels by the frames.
+    struct Input final : Prepared {
+        Shelf memory;
+        Work<Real> w;
+        std::vector<Group> groups;
+        std::vector<Bundle> bundles;
+        const Piece* pieces = nullptr;
+        const Real* piece_types = nullptr;  // (pieces, types), 1 at the element of its slot
+        const Real* ones = nullptr;
+        std::int64_t piece_count = 0;
+        std::vector<std::int64_t> frames;
+        std::vector<double> energy, virial, weight;
+        std::vector<std::uint8_t> has_energy, has_virial;
+        double lambda_e = 0, lambda_v = 0, force_factor = 0;
+    };
+
     Backend on_;
     const Architecture a_;
     const Layout at_;
-    Shelf fixed_, batch_;  // of the model; of the batch
-    std::vector<Group> groups_;
-    std::vector<Bundle> bundles_;
-    Work<Real> w_{};
+    Shelf fixed_, batch_;  // of the model; of the steps on a batch
+    std::unique_ptr<Input> input_;
+    Work<Real> w_{}, tables_{};  // tables_: what does not depend on the batch
     Outcome out_;
     bool ready_ = false;  // the gradient is that of the last step
     std::unique_ptr<Optimizer<Real, Backend>> optimizer_;
     double* ranges_ = nullptr;
-    // the labels of the batch by the frames
-    std::vector<std::int64_t> frames_;
-    std::vector<double> energy_, virial_, weight_;
-    std::vector<std::uint8_t> has_energy_, has_virial_;
-    double lambda_e_ = 0, lambda_v_ = 0, force_factor_ = 0;
 
     Real *parameters_ = nullptr, *gradient_ = nullptr, *q_mean_ = nullptr, *q_inv_std_ = nullptr;
     double* e_ref_ = nullptr;
     Real *c_[2] = {nullptr, nullptr}, *c_bar_[2] = {nullptr, nullptr};
     Real *net_ = nullptr, *net_bar_ = nullptr;           // the mixed weights and biases of a bundle
-    const Piece* pieces_ = nullptr;
-    const Real* piece_types_ = nullptr;                  // (pieces, types), 1 at the element of its slot
     Real* piece_sums_ = nullptr;
-    std::int64_t piece_count_ = 0;
     Real *alphas_ = nullptr, *alpha_bars_ = nullptr;     // (groups, experts)
-    Real *seed_ = nullptr, *q_ = nullptr, *ones_ = nullptr;
+    Real *seed_ = nullptr, *q_ = nullptr;
     std::int64_t net_size_ = 0, layer_w_[kMaxLayers] = {}, layer_b_[kMaxLayers] = {};
     int inputs_[kMaxLayers] = {};
     Pair<Real> z_[kMaxLayers], h_[kMaxLayers], z_bar_[kMaxLayers];
@@ -1392,7 +1402,7 @@ private:
 
     // energies, forces, virials and the loss
     void values() {
-        if (groups_.empty()) throw std::invalid_argument("a step without a batch");
+        if (input_ == nullptr) throw std::invalid_argument("a step without a batch");
         ready_ = false;
         coefficients_of_model();
         on_.fill_zero(w_.forces, 3 * w_.n);
@@ -1412,7 +1422,8 @@ private:
         return *optimizer_;
     }
 
-    void make_groups(const Batch& b) {
+    std::vector<Group> make_groups(const Batch& b) const {
+        std::vector<Group> groups;
         for (std::int64_t f = 0; f < b.frames_count; ++f) {
             const std::int64_t first = b.frames[f], last = b.frames[f + 1];
             std::vector<std::int64_t> count(a_.types);
@@ -1424,12 +1435,13 @@ private:
                 g.fractions.push_back(static_cast<double>(count[t]) / static_cast<double>(last - first));
                 if (count[t] > 0) g.elements.push_back(t);
             }
-            if (!groups_.empty() && groups_.back().fractions == g.fractions) {
-                groups_.back().last = last;
+            if (!groups.empty() && groups.back().fractions == g.fractions) {
+                groups.back().last = last;
             } else {
-                groups_.push_back(std::move(g));
+                groups.push_back(std::move(g));
             }
         }
+        return groups;
     }
 
     void put_numbers(Real* to, const double* from, std::int64_t n) {
@@ -1446,10 +1458,14 @@ private:
         return p;
     }
     template <class T>
-    const T* keep(Shelf& in, const std::vector<T>& x) {
-        T* p = in.template take<T>(static_cast<std::int64_t>(x.size()));
-        on_.upload(p, x.data(), static_cast<std::int64_t>(x.size()));
+    const T* put(Shelf& in, const T* x, std::int64_t n) {
+        T* p = in.template take<T>(n);
+        on_.upload(p, x, n);
         return p;
+    }
+    template <class T>
+    const T* keep(Shelf& in, const std::vector<T>& x) {
+        return put(in, x.data(), static_cast<std::int64_t>(x.size()));
     }
     Pair<Real> pair(std::int64_t n) { return {batch_.template take<Real>(2 * n), n}; }
 
@@ -1528,6 +1544,7 @@ private:
             net_size_ = layer_b_[i] + out;
             in = out;
         }
+        tables_ = w_;
         on_.wait();
     }
 
@@ -1584,46 +1601,60 @@ private:
         w_.reverse_parts = back.parts.back();
     }
 
-    void fill(const Batch& b) {
+    void fill(const Batch& b, Input& in) {
         const std::int64_t n = b.atoms, frames = b.frames_count;
-        w_.n = n;
-        w_.frames_count = frames;
-        w_.slots = 0;
-        for (const Group& g : groups_) w_.slots = std::max(w_.slots, static_cast<int>(g.elements.size()));
-        std::vector<std::int32_t> frame(n), slot(n), elements(frames * w_.slots, -1);
+        Work<Real>& w = in.w;
+        w.n = n;
+        w.frames_count = frames;
+        w.slots = b.slots;
+        std::vector<std::int32_t> frame(n), slot(n), elements(frames * w.slots, -1);
         std::size_t g = 0;
         for (std::int64_t f = 0; f < frames; ++f) {
-            while (b.frames[f] >= groups_[g].last) ++g;
-            const std::vector<std::int32_t>& present = groups_[g].elements;
-            std::copy(present.begin(), present.end(), elements.begin() + f * w_.slots);
+            while (b.frames[f] >= in.groups[g].last) ++g;
+            const std::vector<std::int32_t>& present = in.groups[g].elements;
+            std::copy(present.begin(), present.end(), elements.begin() + f * w.slots);
             for (std::int64_t i = b.frames[f]; i < b.frames[f + 1]; ++i) {
                 frame[i] = static_cast<std::int32_t>(f);
                 slot[i] = static_cast<std::int32_t>(
                     std::lower_bound(present.begin(), present.end(), b.species[i]) - present.begin());
             }
         }
-        w_.species = keep(batch_, std::vector<std::int32_t>(b.species, b.species + n));
-        w_.frame = keep(batch_, frame);
-        w_.slot = keep(batch_, slot);
-        w_.elements = keep(batch_, elements);
-        w_.frames = keep(batch_, std::vector<std::int64_t>(b.frames, b.frames + frames + 1));
-        w_.has_forces = keep(batch_, std::vector<std::uint8_t>(b.has_forces, b.has_forces + n));
-        sort_pairs(b, slot);
-        w_.labels = numbers(batch_, b.forces, 3 * n);
-        w_.weight = numbers(batch_, b.weight, frames);
-        frames_.assign(b.frames, b.frames + frames + 1);
-        energy_.assign(b.energy, b.energy + frames);
-        virial_.assign(b.virial, b.virial + 9 * frames);
-        weight_.assign(b.weight, b.weight + frames);
-        has_energy_.assign(b.has_energy, b.has_energy + frames);
-        has_virial_.assign(b.has_virial, b.has_virial + frames);
-        lambda_e_ = b.lambda_e;
-        lambda_v_ = b.lambda_v;
+        w.species = put(in.memory, b.species, n);
+        w.frame = keep(in.memory, frame);
+        w.slot = keep(in.memory, slot);
+        w.elements = keep(in.memory, elements);
+        w.frames = put(in.memory, b.frames, frames + 1);
+        w.has_forces = put(in.memory, b.has_forces, n);
+        const std::int64_t pairs = b.first[n * w.slots];
+        w.pair_first = put(in.memory, b.first, n * w.slots + 1);
+        w.angular_last = put(in.memory, b.near, n * w.slots);
+        w.neighbors = put(in.memory, b.neighbors, pairs);
+        w.vectors = put(in.memory, static_cast<const Real*>(b.vectors), 3 * pairs);
+        w.most_radial = static_cast<int>(std::clamp<std::int64_t>(b.most, 1, kTeam));
+        w.most_angular = static_cast<int>(std::clamp<std::int64_t>(b.most_near, 1, kTeam / 2));
+        w.labels = numbers(in.memory, b.forces, 3 * n);
+        w.weight = numbers(in.memory, b.weight, frames);
+        in.frames.assign(b.frames, b.frames + frames + 1);
+        in.energy.assign(b.energy, b.energy + frames);
+        in.virial.assign(b.virial, b.virial + 9 * frames);
+        in.weight.assign(b.weight, b.weight + frames);
+        in.has_energy.assign(b.has_energy, b.has_energy + frames);
+        in.has_virial.assign(b.has_virial, b.has_virial + frames);
+        in.lambda_e = b.lambda_e;
+        in.lambda_v = b.lambda_v;
         std::int64_t labeled = 0;
         for (std::int64_t i = 0; i < n; ++i) labeled += b.has_forces[i] != 0;
-        force_factor_ = b.lambda_f / static_cast<double>(std::max<std::int64_t>(labeled, 1));
-        w_.force_factor = static_cast<Real>(force_factor_);
+        in.force_factor = b.lambda_f / static_cast<double>(std::max<std::int64_t>(labeled, 1));
+        w.force_factor = static_cast<Real>(in.force_factor);
+        make_bundles(in);
+        make_pieces(in);
+        const std::vector<double> ones(static_cast<std::size_t>(n), 1.0);
+        in.ones = numbers(in.memory, ones.data(), n);
+    }
 
+    // the memory of the steps on the batch
+    void take_memory() {
+        const std::int64_t n = w_.n, frames = w_.frames_count;
         w_.energies = batch_.template take<double>(n);
         w_.forces = batch_.template take<Real>(3 * n);
         w_.virials = batch_.template take<Real>(9 * n);
@@ -1659,35 +1690,33 @@ private:
             z_bar_[i] = pair(n * a_.neurons[i]);
             h_bar_[i] = batch_.template take<Real>(n * a_.neurons[i]);
         }
-        make_bundles();
-        make_pieces();
-        const std::int64_t count = static_cast<std::int64_t>(groups_.size()) * experts();
+        std::int64_t largest = 1;
+        for (const Bundle& bundle : input_->bundles) largest = std::max(largest, bundle.groups);
+        net_ = batch_.template take<Real>(largest * net_size_);
+        net_bar_ = batch_.template take<Real>(largest * net_size_);
+        piece_sums_ = batch_.template take<Real>(input_->piece_count * a_.basis * (a_.widths[0] + a_.widths[1]));
+        const std::int64_t count = static_cast<std::int64_t>(input_->groups.size()) * experts();
         alphas_ = batch_.template take<Real>(count);
         alpha_bars_ = batch_.template take<Real>(count);
-        const std::vector<double> ones(static_cast<std::size_t>(n), 1.0);
-        ones_ = numbers(batch_, ones.data(), n);
     }
 
     // the nets of a bundle take at most 256 MB in single precision, or are of one group
-    void make_bundles() {
-        bundles_.clear();
+    void make_bundles(Input& in) const {
+        const std::vector<Group>& groups = in.groups;
         const std::int64_t most = std::max<std::int64_t>(1, (std::int64_t(1) << 26) / net_size_);
-        std::int64_t largest = 1;
-        for (std::size_t k = 0; k < groups_.size(); ++k) {
-            const std::int64_t atoms = groups_[k].last - groups_[k].first;
-            if (bundles_.empty() || bundles_.back().atoms != atoms || bundles_.back().groups == most) {
-                bundles_.push_back({k, 0, atoms});
+        for (std::size_t k = 0; k < groups.size(); ++k) {
+            const std::int64_t atoms = groups[k].last - groups[k].first;
+            if (in.bundles.empty() || in.bundles.back().atoms != atoms || in.bundles.back().groups == most) {
+                in.bundles.push_back({k, 0, atoms});
             }
-            largest = std::max(largest, ++bundles_.back().groups);
+            ++in.bundles.back().groups;
         }
-        net_ = batch_.template take<Real>(largest * net_size_);
-        net_bar_ = batch_.template take<Real>(largest * net_size_);
     }
 
-    void make_pieces() {
+    void make_pieces(Input& in) {
         std::vector<Piece> pieces;
         std::vector<Real> types;
-        for (const Group& g : groups_) {
+        for (const Group& g : in.groups) {
             for (std::int64_t first = g.first; first < g.last; first += kPiece) {
                 for (std::size_t b = 0; b < g.elements.size(); ++b) {
                     pieces.push_back({static_cast<std::int32_t>(first),
@@ -1698,54 +1727,9 @@ private:
                 }
             }
         }
-        piece_count_ = static_cast<std::int64_t>(pieces.size());
-        pieces_ = keep(batch_, pieces);
-        piece_types_ = keep(batch_, types);
-        piece_sums_ = batch_.template take<Real>(piece_count_ * a_.basis * (a_.widths[0] + a_.widths[1]));
-    }
-
-    // the pairs of each atom by the slot of the neighbor, near ones first
-    void sort_pairs(const Batch& b, const std::vector<std::int32_t>& slot) {
-        const std::int64_t n = b.atoms, pairs = b.offsets[n];
-        const int slots = w_.slots;
-        std::vector<std::int64_t> first(n * slots + 1), last(n * slots), at(2 * slots + 1);
-        std::vector<std::int32_t> neighbors(pairs);
-        std::vector<Real> vectors(3 * pairs);
-        std::vector<int> bin;
-        std::int64_t most = 1, most_near = 1;
-        for (std::int64_t i = 0; i < n; ++i) {
-            const std::int64_t begin = b.offsets[i], end = b.offsets[i + 1];
-            bin.resize(static_cast<std::size_t>(end - begin));
-            std::fill(at.begin(), at.end(), 0);
-            for (std::int64_t p = begin; p < end; ++p) {
-                // as the kernels see it, in Real
-                const Real x = static_cast<Real>(b.vectors[3 * p]), y = static_cast<Real>(b.vectors[3 * p + 1]),
-                           z = static_cast<Real>(b.vectors[3 * p + 2]);
-                const bool near = root(x * x + y * y + z * z) < w_.rc_angular;
-                bin[p - begin] = 2 * slot[b.neighbors[p]] + (near ? 0 : 1);
-                ++at[bin[p - begin] + 1];
-            }
-            at[0] = begin;
-            for (int k = 0; k < 2 * slots; ++k) at[k + 1] += at[k];
-            for (int k = 0; k < slots; ++k) {
-                first[i * slots + k] = at[2 * k];
-                last[i * slots + k] = at[2 * k + 1];
-                most_near = std::max(most_near, at[2 * k + 1] - at[2 * k]);
-            }
-            most = std::max(most, end - begin);
-            for (std::int64_t p = begin; p < end; ++p) {
-                const std::int64_t to = at[bin[p - begin]]++;
-                neighbors[to] = static_cast<std::int32_t>(b.neighbors[p]);
-                for (int a = 0; a < 3; ++a) vectors[3 * to + a] = static_cast<Real>(b.vectors[3 * p + a]);
-            }
-        }
-        first[n * slots] = pairs;
-        w_.most_radial = static_cast<int>(std::min<std::int64_t>(most, kTeam));
-        w_.most_angular = static_cast<int>(std::min<std::int64_t>(most_near, kTeam / 2));
-        w_.pair_first = keep(batch_, first);
-        w_.angular_last = keep(batch_, last);
-        w_.neighbors = keep(batch_, neighbors);
-        w_.vectors = keep(batch_, vectors);
+        in.piece_count = static_cast<std::int64_t>(pieces.size());
+        in.pieces = keep(in.memory, pieces);
+        in.piece_types = keep(in.memory, types);
     }
 
     // C and the weights of the experts of each group, from the parameters as
@@ -1761,7 +1745,7 @@ private:
         }
         const Gate gate{a_, at_, host_.data()};
         std::vector<double> alphas;
-        for (Group& g : groups_) {
+        for (Group& g : input_->groups) {
             g.alpha = gate.forward(g.fractions);
             alphas.insert(alphas.end(), g.alpha.begin(), g.alpha.end());
         }
@@ -1798,8 +1782,8 @@ private:
         on_.template teams<Real>(w_.n, Moments<Num, Real>::scratch(w_), Moments<Num, Real>{w_});
         on_.each(w_.n, OneHot<Num, Real>{w_});
         const int layers = static_cast<int>(a_.neurons.size());
-        for (const Bundle& bundle : bundles_) {
-            const std::int64_t first = groups_[bundle.first].first, atoms = bundle.atoms;
+        for (const Bundle& bundle : input_->bundles) {
+            const std::int64_t first = input_->groups[bundle.first].first, atoms = bundle.atoms;
             const std::int64_t count = bundle.groups * atoms;
             mix_experts(bundle);
             for (int i = 0; i < layers; ++i) {
@@ -1845,7 +1829,7 @@ private:
     void net_gradients(const Bundle& bundle) {
         const Real* alpha = alphas_ + bundle.first * experts();
         Real* alpha_bar = alpha_bars_ + bundle.first * experts();
-        const std::int64_t first = groups_[bundle.first].first, atoms = bundle.atoms, groups = bundle.groups;
+        const std::int64_t first = input_->groups[bundle.first].first, atoms = bundle.atoms, groups = bundle.groups;
         const int layers = static_cast<int>(a_.neurons.size()), net = static_cast<int>(net_size_);
         for (int i = 0; i < layers; ++i) {
             const int in = inputs_[i], out = a_.neurons[i], size = in * out;
@@ -1856,7 +1840,7 @@ private:
                                   from.p + k * from.half + first * in, in, to.p + (1 - k) * to.half + first * out,
                                   out, w_bar, out, k > 0);
             }
-            on_.multiply_each(groups, atoms, atoms * out, net_size_, true, false, 1, out, atoms, ones_ + first, 1,
+            on_.multiply_each(groups, atoms, atoms * out, net_size_, true, false, 1, out, atoms, input_->ones + first, 1,
                               to.p + to.half + first * out, out, b_bar, out, false);
             // dL/dW_x = sum alpha_x dL/dW, dL/dalpha_x = <W_x, dL/dW>
             on_.multiply(true, false, experts(), size, groups, alpha, experts(), w_bar, net,
@@ -1892,6 +1876,7 @@ private:
 
     // the loss, and w, Q, v
     void slopes() {
+        const Input& in = *input_;
         const std::int64_t frames = w_.frames_count;
         out_.loss = 0;
         out_.energies = fetch(w_.frame_energies, frames);
@@ -1899,28 +1884,28 @@ private:
         const std::vector<double> norms = fetch(w_.forces_norm, frames);
         double energies = 0, virials = 0;
         for (std::int64_t f = 0; f < frames; ++f) {
-            energies += has_energy_[f] != 0;
-            virials += has_virial_[f] != 0;
+            energies += in.has_energy[f] != 0;
+            virials += in.has_virial[f] != 0;
         }
-        const double e_factor = lambda_e_ / std::max(energies, 1.0);
-        const double v_factor = lambda_v_ / std::max(virials, 1.0) / 6.0;
+        const double e_factor = in.lambda_e / std::max(energies, 1.0);
+        const double v_factor = in.lambda_v / std::max(virials, 1.0) / 6.0;
         std::vector<double> seed(frames), q(9 * frames);
         const auto sign = [](double x) { return x > 0 ? 1.0 : (x < 0 ? -1.0 : 0.0); };
         for (std::int64_t f = 0; f < frames; ++f) {
-            const double atoms = static_cast<double>(frames_[f + 1] - frames_[f]);
-            if (has_energy_[f]) {
-                const double d = out_.energies[f] - energy_[f];
-                out_.loss += e_factor * weight_[f] * std::abs(d) / atoms;
-                seed[f] = e_factor * weight_[f] * sign(d) / atoms;
+            const double atoms = static_cast<double>(in.frames[f + 1] - in.frames[f]);
+            if (in.has_energy[f]) {
+                const double d = out_.energies[f] - in.energy[f];
+                out_.loss += e_factor * in.weight[f] * std::abs(d) / atoms;
+                seed[f] = e_factor * in.weight[f] * sign(d) / atoms;
             }
-            if (has_virial_[f]) {
+            if (in.has_virial[f]) {
                 for (const int k : {0, 4, 8, 1, 5, 6}) {
-                    const double d = out_.virials[9 * f + k] - virial_[9 * f + k];
-                    out_.loss += v_factor * weight_[f] * std::abs(d) / atoms;
-                    q[9 * f + k] = v_factor * weight_[f] * sign(d) / atoms;
+                    const double d = out_.virials[9 * f + k] - in.virial[9 * f + k];
+                    out_.loss += v_factor * in.weight[f] * std::abs(d) / atoms;
+                    q[9 * f + k] = v_factor * in.weight[f] * sign(d) / atoms;
                 }
             }
-            out_.loss += force_factor_ * weight_[f] * norms[f];
+            out_.loss += in.force_factor * in.weight[f] * norms[f];
         }
         put_numbers(seed_, seed.data(), frames);
         put_numbers(q_, q.data(), 9 * frames);
@@ -1928,11 +1913,11 @@ private:
     }
 
     void gradients() {
-        on_.template teams<Real>(piece_count_, 0, CoefficientSums<Real>{w_, pieces_, piece_sums_});
+        on_.template teams<Real>(input_->piece_count, 0, CoefficientSums<Real>{w_, input_->pieces, piece_sums_});
         const int all = a_.basis * (a_.widths[0] + a_.widths[1]);
         for (int k = 0; k < 2; ++k) {
             const int size = a_.basis * a_.widths[k];
-            on_.multiply(true, false, a_.types, size, piece_count_, piece_types_, a_.types,
+            on_.multiply(true, false, a_.types, size, input_->piece_count, input_->piece_types, a_.types,
                          piece_sums_ + k * a_.basis * a_.widths[0], all, c_bar_[k], size, false);
         }
         for (int l = 1; l <= a_.l_max; ++l) {
@@ -1954,11 +1939,11 @@ private:
         }
         if (a_.experts > 0) {
             const Gate gate{a_, at_, host_.data()};
-            const std::int64_t count = static_cast<std::int64_t>(groups_.size()) * a_.experts;
+            const std::int64_t count = static_cast<std::int64_t>(input_->groups.size()) * a_.experts;
             const std::vector<double> bars = fetch(alpha_bars_, count);
-            for (std::size_t k = 0; k < groups_.size(); ++k) {
+            for (std::size_t k = 0; k < input_->groups.size(); ++k) {
                 const auto from = bars.begin() + static_cast<std::ptrdiff_t>(k) * a_.experts;
-                gate.reverse(groups_[k].fractions, groups_[k].alpha, {from, from + a_.experts}, g);
+                gate.reverse(input_->groups[k].fractions, input_->groups[k].alpha, {from, from + a_.experts}, g);
             }
         }
         for (const auto& [first, last] : host_ranges()) put_numbers(gradient_ + first, g + first, last - first);

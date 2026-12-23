@@ -154,6 +154,11 @@ In the cubic Laves phase C15, such as Cu<sub>2</sub>Mg, every atom of the smalle
 kind is the center of an icosahedron with 6 interpenetrating neighbors, and is
 connected to 18 others by a vertex, 6 by an edge and 12 by a face.
 
+In glasses cooled at 1 K/ps as by Soklaski et al., with the same potential, and counted at 300 K,
+29 ± 1 % of the atoms of Cu<sub>50</sub>Zr<sub>50</sub> and 57 ± 1 % of those of
+Cu<sub>64</sub>Zr<sub>36</sub> are in icosahedra (8 samples of 2000 atoms each, standard errors);
+they give roughly 28 % and 53 %, from 3 samples.
+
 !!! quote "Please cite"
     [Soklaski et al. (2013)](../reference/references.md#soklaski2013).
 

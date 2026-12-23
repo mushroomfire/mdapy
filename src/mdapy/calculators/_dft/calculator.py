@@ -1232,6 +1232,10 @@ class DFT(Calculator):
                 raise InvalidParameter(
                     f"{path} is a pseudopotential of {pp.element}, not {element}"
                 )
+            if self.hirshfeld and not pp.atom.any():
+                raise InvalidParameter(
+                    f"{path} holds no density of the free atom, which hirshfeld needs"
+                )
             self.__read[element] = pp
             self.__files[element] = Path(path).name
         return self.__read[element]

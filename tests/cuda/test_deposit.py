@@ -62,6 +62,14 @@ def test_mirap(tmp_path):
     fixed.same(*back, 1e-8)
 
 
+def test_swaps_with_mirap():
+    """The arrivals and the swaps of the processor."""
+    a, b = fixed.swaps_with_mirap(), fixed.swaps_with_mirap(**DOUBLE)
+    assert (a["element"] == b["element"]).all()
+    d = a.box.minimum_image(a["positions"] - b["positions"])
+    assert abs(d).max() < 1e-4
+
+
 def test_a_run_after_the_arrivals():
     fixed.same(
         fixed.runs_after(fixed.ZHOU),

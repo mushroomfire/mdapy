@@ -7,7 +7,7 @@ time at a temperature and a pressure, under load, in a shock or in a cascade, an
 [dimer method](dimer.md) a saddle point from one, and
 [kinetic Monte Carlo](kinetic-monte-carlo.md) walks from event to event over times far
 beyond molecular dynamics. The [Monte Carlo of swaps](swap-monte-carlo.md) brings the
-order of an alloy to equilibrium. The others take any
+order of an alloy to equilibrium, with an EAM, a NEP or a MIRAP potential. The others take any
 [calculator](potentials/calculators.md): a potential of MDAPY, a
 machine-learned model, the [plane-wave DFT](../dft/index.md) or LAMMPS.
 
@@ -39,7 +39,7 @@ flowchart TB
     WL --> R
     WG --> R
     WC --> R
-    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SwapAtoms · Deposit<br/><i>records</i>: thermo · frames · log · restart"]
+    R["<b>md.run</b>(steps, …), once or many times: equilibrate, then load<br/><i>ensemble</i>: nve · nvt · npt · nph · nphug · msst<br/><i>controls</i>: Hold · Move · AddForce · Langevin · Deform<br/>Indenter · Wall · AdaptiveTimestep · Switch · ElectronicStopping<br/>TwoTemperature · SpinLangevin · SwapAtoms · Deposit<br/><i>records</i>: thermo · frames · log · restart"]
     R --> T["<b>md.thermo</b><br/>a table of the state"]
     R --> F["<b>md.frames · md.system</b><br/>the atoms"]
     R --> L["<b>files</b><br/>log · restart"]
@@ -113,14 +113,15 @@ included, and take their steps in MDAPY.
 | drive a shock with a piston, or reflect the atoms at a still wall | [`Wall`](walls.md) | ✓ | ✓ | ✓ |
 | find states on the Hugoniot of a shock | [`ensemble="nphug"`](hugoniostat.md) | ✓ | ✓ | ✓ |
 | follow the matter behind a steady shock | [`ensemble="msst"`](msst.md) | ✓ | ✓ | ✓ |
+| **Growth of films** | | | | |
+| let atoms arrive at a surface: films, sputtering, implantation | [`Deposit`](deposition.md) | ✓ | ✓ | — |
 | **Radiation damage** | | | | |
 | slow fast atoms by the friction of the electrons | [`ElectronicStopping`](electronic-stopping.md) | ✓ | ✓ | ✓ |
 | give the electrons a temperature of their own, heated by a laser or a cascade | [`TwoTemperature`](two-temperature.md) | ✓ | ✓ | ✓ |
 | **Magnetism** | | | | |
-| move magnetic moments with the atoms, coupled by their exchange | [`SpinHamiltonian`, `SpinLangevin`](spin-lattice.md) | ✓ | — | — |
+| move magnetic moments with the atoms, coupled by their exchange | [`SpinHamiltonian`, `SpinLangevin`](spin-lattice.md) | ✓ | ✓ | — |
 | **Quantum nuclei** | | | | |
 | treat light atoms or cold crystals as quantum particles, with path integrals | [`beads`](pimd.md) | ✓ | forces | — |
-| let atoms arrive at a surface: films, sputtering, implantation | [`Deposit`](deposition.md) | ✓ | ✓ | — |
 | **Paths and barriers** | | | | |
 | find the minimum energy path and the barrier between two states | [`neb`](neb.md) | ✓ | forces | — |
 | find a saddle point from one state, without the final one | [`dimer`](dimer.md) | ✓ | forces | — |

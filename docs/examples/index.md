@@ -30,7 +30,7 @@ a laptop, which the tests of the documentation run.
 
     [![A polycrystal of graphene](images/graphene-polycrystal.png)](graphene-polycrystal.md)
 
-    Seven grains of graphene, their boundaries relaxed with NEP. *laptop*
+    Four grains of graphene, their boundaries relaxed with NEP. *laptop*
 
 -   **[A molecular polycrystal](molecular-polycrystal.md)**
 
@@ -68,6 +68,13 @@ a laptop, which the tests of the documentation run.
     [![Shock and spall in copper](images/shock-spall-wave.png)](shock.md)
 
     A piston drives a shock; the reflected wave spalls the crystal. *GPU, minutes*
+
+-   **[A metallic glass film](glass-film.md)**
+
+    [![A metallic glass film](images/glass-film.png)](glass-film.md)
+
+    Zr-Cu-Al deposited on copper from its vapour, and compared with the quenched glass.
+    *GPU, 30 minutes*
 
 -   **[A crystal hidden in a glass](crystal-in-glass.md)**
 

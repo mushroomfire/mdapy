@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
+  potentials: rounds of labels, training by mirap, molecular dynamics, and the choice of the
+  next frames by mirap's extrapolation grade, a part of them at random to measure the
+  errors. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
+  on where it was stopped.
 - Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result
@@ -11,6 +16,11 @@
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to
   the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
   their own, were not affected.
+- Fixed: `DFT` stopped with a division by zero for a pseudopotential whose file holds zeros
+  as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
+  It now starts from its valence electrons in a Gaussian; `hirshfeld` refuses such a file.
+- Fixed: HSE06 of `DFT` stopped with "the exchange of the bands is not negative definite" when
+  one spin held no electron, as in a hydrogen atom. That spin now has no exact exchange.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes
@@ -25,8 +35,8 @@
   from S to XL, on an Apple M5 and an Intel Xeon. The results are the same up to rounding:
   energies and forces differ from those of 2.4.0a2 in the last digits.
 - `swap_monte_carlo` and `SwapAtoms` take [MIRAP](../simulation/swap-monte-carlo.md#with-a-mirap-potential)
-  models without message layers too, on the processor. Only the atoms around a swap are
-  computed again. Checked against whole energies, for cutoffs that depend on the elements,
+  models without message layers too, on the processor and on the GPU. Only the atoms around
+  a swap are computed again. Checked against whole energies, for cutoffs that depend on the elements,
   the ZBL repulsion and composition experts too, and the exact probabilities of a small
   system.
 - New: `mdapy.simulation.controls.Deposit`, [atoms that arrive at a surface](../simulation/deposition.md)
@@ -45,6 +55,8 @@
   with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
   local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against
   the exact probabilities of small systems, swaps over any distance and a random walk.
+- New example: [a metallic glass film](../examples/glass-film.md), Zr-Cu-Al deposited on copper
+  from its vapour and compared with the quenched glass.
 - New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
   crystal that the usual tests miss, found by its Voronoi neighborhoods.
 - New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)

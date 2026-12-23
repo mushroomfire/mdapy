@@ -86,7 +86,7 @@ the top of the page finds any name.
 | mixed precision | on the GPU, the distance and the terms of each pair in single precision, the positions, the velocities and the sums in double |
 | `iterate` | of `MolecularDynamics`: a run that gives the atoms every `save_every` steps as it reaches them and keeps none, going on as they are read |
 | group | of molecular dynamics: an (N,) bool mask over the atoms of the system, on which a control acts |
-| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, `ElectronicStopping`, the friction of the electrons on the fast atoms, `TwoTemperature`, the electrons of a two-temperature model, and `Deposit`, the atoms that arrive at a surface, given by `controls` of `run` or `iterate` |
+| controls | of a run of molecular dynamics: `Hold`, `Move`, `AddForce` and `Langevin`, what is done to groups of atoms during the run, `Deform`, what is done to the box, `AdaptiveTimestep`, how long the steps are, `Switch`, the potential turned into another, `Wall`, flat walls that reflect the atoms, `Indenter`, indenters that push them, `ElectronicStopping`, the friction of the electrons on the fast atoms, `TwoTemperature`, the electrons of a two-temperature model, `SpinLangevin`, the bath of magnetic moments, `SwapAtoms`, atoms of different elements that trade places, and `Deposit`, the atoms that arrive at a surface, given by `controls` of `run` or `iterate` |
 | wall | of `Wall`: a plane across an axis that reflects the atoms that pass it, each put back by as far as it passed with its velocity across the plane turned to 2u − v, u that of the wall; a still wall is a momentum mirror, a moving one a piston |
 | piston, momentum mirror | a wall that moves into a crystal and drives a shock wave into it, and a still wall that a crystal moving towards it hits, the same shock seen from the piston |
 | electronic stopping | of `ElectronicStopping`: the energy a fast atom loses to the electrons it passes through, as a friction F = −S_e(E) v/|v| on the atoms of a kinetic energy E above a threshold, S_e the stopping power in eV/Å, from a table of each element as LAMMPS's `fix electron/stopping`; `electronic_loss` is the energy the electrons took |
@@ -120,6 +120,7 @@ the top of the page finds any name.
 | NEB | the nudged elastic band: images between two states, pulled down across the band by the forces of the potential and kept apart along it by springs, which relax to the minimum energy path; `neb` |
 | minimum energy path | the path between two minima of the energy along which the force has no part across it; its highest point is a saddle point |
 | saddle point | a stationary point of the energy that is a maximum along one direction and a minimum along all others; the barrier is its energy above the initial state |
+| dimer | two images of a system a small distance apart, which turn toward the direction of lowest curvature of the energy and climb along it to a saddle point, from one state and the forces alone; `dimer` |
 | kinetic Monte Carlo | a walk from state to state, one thermally activated event at a time, drawn with the probability of its rate, the time advancing by a random time of waiting in the state of mean 1 / Σ k; adaptive when the events of each state are found by searches, not listed beforehand; `kinetic_monte_carlo` |
 | event catalog | the events out of a state found by `find_events`: the barrier, reverse barrier, rate and number of searches that found each, with its saddle point and product; `EventCatalog` |
 | confidence (of searches for events) | of `find_events`: the expected share of the relevant events found, each weighted by how often a search finds it, from the number of events found and of searches that found them; not the probability that all were found |
@@ -187,7 +188,7 @@ the top of the page finds any name.
 | HSE06 | the hybrid of Heyd, Scuseria and Ernzerhof, `DFT(functional="hse")`: a quarter of the exchange of short range exact, screened by erfc(0.106 r)/r, the rest PBE. See [The HSE06 hybrid](../dft/functionals.md#the-hse06-hybrid) |
 | r2SCAN | the meta-GGA of Furness et al. (2020), `DFT(functional="r2scan")`: exchange and correlation of the density, its gradient and the kinetic energy density of the bands, τ = ½ Σ f \|∇ψ\|² of each spin. See [The r2SCAN meta-GGA](../dft/functionals.md#the-r2scan-meta-gga) |
 | relaxation of the moments | of the DFT with spin, `relax_moments`: proximal steps, fields that hold each moment near that of the field before by a penalty whose strength adapts, until minus the derivative of the energy by the moments vanishes, for fields that wander among magnetic arrangements of nearly one energy. See [DFT](../dft/dft.md) |
-| reduced Hamiltonian | the Hamiltonian of a crystal on a few functions made of the bands of a coarse mesh of wave vectors, whose energies at any wave vector cost a small part of those of the plane waves; `ElectronicStructure.mesh_error` takes it. See [Electronic structure](../dft/electronic-structure.md) |
+| reduced Hamiltonian | the Hamiltonian of a crystal on a few functions made of the bands of a coarse mesh of wave vectors, whose energies at any wave vector cost a small part of those of the plane waves; `ElectronicStructure.mesh_error` takes it. See [Cutoffs, k-points and their errors](../dft/convergence.md) |
 | spinor | a band of noncollinear spins or of spin-orbit coupling, of a spin-up and a spin-down part, holding one electron; `ElectronicStructure.spinors`. See [Electronic structure](../dft/electronic-structure.md) |
 | magnetic group | of the DFT with noncollinear spin or spin-orbit coupling: the operations of the crystal that take the moment of each atom, an axial vector, to that of the atom it moves to, and those that reverse it joined with time reversal; `DFT(symmetry=True)` reduces the k-points by them and makes the magnetization symmetric as an axial vector. See [Noncollinear magnetism](../dft/noncollinear.md#noncollinear-magnetism) |
 | magnetic anisotropy, force theorem | the energy of a magnet with its magnetization along one direction less that along another, by spin-orbit coupling; by the force theorem, `ElectronicStructure.magnetic_anisotropy`, the difference of the band free energies of spinors with spin-orbit coupling in the potential of one collinear field, its magnetization turned along each direction. See [Magnetic anisotropy](../dft/magnetic-anisotropy.md) |
@@ -214,6 +215,7 @@ the top of the page finds any name.
 | grain boundary energy | the energy a grain boundary adds to the crystal per area (J/m²), least over the translations of the grains and the atoms at the boundary: `GrainBoundaryResult.energy`, from `grain_boundary_energy`. See [Grain boundary energy](../properties/grain-boundary-energy.md) |
 | excess volume | of a grain boundary: the volume it adds to the crystal per area (Å): `GrainBoundaryResult.excess_volume` |
 | finite-size correction | of a charged defect: what is added to the energy of its cell to give that of one defect in an endless crystal, the energy of the point charge with its images and background in the dielectric medium, and the alignment of the potential: `FiniteSizeResult`, from `finite_size_correction`. See [Charged defects](../properties/charged-defects.md) |
+| band filling | of a charged defect: the electrons of the cell above the conduction band minimum of the crystal and the holes below its valence band maximum, which are no charge of the defect; `band_filling` |
 | site potential | the electrostatic potential energy of an electron averaged around an atom with a narrow Gaussian, `VolumetricField.at(positions)` (eV); its difference between a cell with a defect and the perfect crystal shows the potential of the defect |
 | formation energy | of a point defect in a charge state, the energy to make it from the perfect crystal with atoms from their reservoirs and electrons at the Fermi level (eV): `DefectFormationResult`, from `defect_formation_energy` |
 | charge transition level | the Fermi level at which two charge states of a defect have the same formation energy (eV above the valence band maximum): `TransitionLevelsResult.level`, from `charge_transition_levels` |
@@ -385,11 +387,16 @@ the top of the page finds any name.
 | descriptors | (N, dim) per-atom inputs of the network of a machine-learned potential, such as those of `NEP.descriptors` and `MIRAP.descriptors` |
 | structure descriptor | The mean of the descriptors of the atoms of a frame, one point per frame. |
 | farthest point sampling | Choosing points one by one, each the farthest from those chosen before. |
+| principal components | The directions along which a set of points, such as structure descriptors, spreads most; `principal_components` projects the points onto them. |
 | label (of a training set) | A reference energy, force or virial of a frame, usually from DFT, that a model is trained to predict. |
 | parity plot | The predictions of a model against the labels, one point each; on the diagonal where they agree. |
 | committee | Several models of one system, such as models trained with other seeds; the spread of their predictions marks where they were not trained enough. |
 | model deviation | The largest over the atoms of a frame of the spread of the forces of a committee, as DP-GEN chooses frames by it. |
 | novelty | The distance of a frame from the nearest frame of a training set in the space of descriptors. |
+| active learning | Rounds of labels, training and molecular dynamics with the model, in which the frames the model is unsure of are labelled next: `ActiveLearning`. |
+| extrapolation grade | Of an environment, the largest coefficient when it is written in the basis of the training environments that span the largest volume (MaxVol): up to 1 among them, above 1 outside. Of a frame, that of its worst atom. |
+| `max_grade` | The extrapolation grade above which a run of active learning gives no more frames. |
+| `explore`, `starts` | Of active learning: the function that runs molecular dynamics with a model, and the structures it starts from. |
 | QUESTS | A descriptor of the neighborhood of an atom from the distances to its nearest neighbors and between them, whatever their elements, and the measures of a set of descriptors made for it: entropy and information gain. |
 | entropy of a set | How much of descriptor space a set of points covers, such as the descriptors of the atoms of a training set: zero when all are the same, the logarithm of their number when no two are close. |
 | information gain | What a point adds to a set of reference points in descriptor space, the differential entropy of QUESTS: negative among them, positive away from them, where a model trained on them extrapolates. |
@@ -555,8 +562,8 @@ Boolean options are named positively, for example `include_self=True`.
 - **Analyses** are classes named after what they compute, such as
   `CommonNeighborAnalysis`. Parameters are given to the constructor and
   validated there; `compute(system, ...)` returns a result object.
-- **Changing a `System`** uses `with_*` methods and `select`, which return a
-  new `System`; a `System` itself has no other methods. Geometric
+- **Changing a `System`** uses its methods, such as `with_columns`, `select`, `filter`
+  and `sort`, which return a new `System`. Geometric
   transformations such as `replicate` and `wrap` are functions in
   `mdapy.transform`.
 - **Building structures** uses `build_*` functions.
@@ -568,8 +575,8 @@ Boolean options are named positively, for example `include_self=True`.
   `swap_monte_carlo`, `thermal_velocities`, `set_pka`, and the controls of a run in
   `mdapy.simulation.controls`.
 - **Properties of materials** are functions in `mdapy.properties`, grouped by what
-  they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`
-  and `thermodynamics`, such as
+  they give, whatever the method: `defects`, `elastic`, `phonons`, `transport`,
+  `thermodynamics`, `electronic` and `magnetism`, such as
   `mdapy.properties.elastic.elastic_constants`.
 - `get_*` only reads a value; it never starts a computation.
 

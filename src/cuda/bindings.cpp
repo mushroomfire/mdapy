@@ -118,6 +118,22 @@ mdapy::calculators::EamPotential eam_of(Table embedding, Table density, Table pa
         dr, cutoff, rho_max);
 }
 
+// The model of a MIRAP file for the elements keep, all of them when empty, its
+// experts merged for the amounts of these.
+mdapy::calculators::MirapModel mirap_of(const std::string& path, const std::vector<int>& keep,
+                                        const std::vector<double>& amount) {
+    mdapy::calculators::MirapModel model = mdapy::calculators::read_mirap(path);
+    if (!keep.empty()) model = mdapy::calculators::select_mirap_types(model, keep);
+    if (!amount.empty()) model = mdapy::calculators::merge_mirap_experts(model, amount).first;
+    return model;
+}
+
+// A model of mirap_of kept by the calculator, so that the file is not read for
+// each chain of swaps (a type of its own: mdapy._core has bound MirapModel).
+struct SwapMirap {
+    mdapy::calculators::MirapModel model;
+};
+
 // The model of a NEP, as mdapy._core.make_nep takes it.
 mdapy::calculators::NepModel nep_of(const std::vector<int>& sizes, Flat rc_radial, Flat rc_angular,
                                     Flat w0, Flat b0, Flat w1, double b1, Flat c_radial,
@@ -923,6 +939,14 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         nb::arg("embedding"), nb::arg("density"), nb::arg("pair"), nb::arg("drho"),
         nb::arg("dr"), nb::arg("cutoff"), nb::arg("rho_max"), nb::arg("precision"));
     using mdapy::cuda::SwapChain;
+    nb::class_<SwapMirap>(m, "SwapMirap")
+        .def(
+            "__init__",
+            [](SwapMirap* self, const std::string& path, const std::vector<int>& keep,
+               const std::vector<double>& amount) {
+                new (self) SwapMirap{mirap_of(path, keep, amount)};
+            },
+            nb::arg("path"), nb::arg("keep"), nb::arg("amount"));
     nb::class_<SwapChain>(m, "SwapChain")
         .def(
             "__init__",
@@ -950,6 +974,15 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             nb::arg("b0"), nb::arg("w1"), nb::arg("b1"), nb::arg("c_radial"),
             nb::arg("c_angular"), nb::arg("q_scaler"), nb::arg("zbl"), nb::arg("pairs"),
             nb::arg("seed"), nb::arg("max_distance"))
+        .def(
+            "__init__",
+            [](SwapChain* self, const SwapMirap& model,
+               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
+               double max_distance, std::int64_t at_once, int team) {
+                new (self) SwapChain(model.model, pairs, seed, max_distance, at_once, team);
+            },
+            nb::arg("model"), nb::arg("pairs"), nb::arg("seed"), nb::arg("max_distance"),
+            nb::arg("at_once") = 32768, nb::arg("team") = 32)
         .def_prop_ro("near", &SwapChain::near)
         .def(
             "place",
@@ -1101,14 +1134,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         "make_mirap",
         [](const std::string& path, const std::vector<int>& keep,
            const std::vector<double>& amount, const std::string& precision) {
-            mdapy::calculators::MirapModel model = mdapy::calculators::read_mirap(path);
-            if (!keep.empty()) {
-                model = mdapy::calculators::select_mirap_types(model, keep);
-            }
-            if (!amount.empty()) {
-                model = mdapy::calculators::merge_mirap_experts(model, amount).first;
-            }
-            return mdapy::cuda::make_mirap(model, precision_of(precision));
+            return mdapy::cuda::make_mirap(mirap_of(path, keep, amount), precision_of(precision));
         },
         nb::arg("path"), nb::arg("keep"), nb::arg("amount"), nb::arg("precision"));
     m.def(

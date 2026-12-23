@@ -119,8 +119,10 @@ $$
 | `device`, `precision` | str | `"cpu"`, `None` | | as for `EAM` |
 
 The parameters are fitted to the pure metals; the pair potentials between
-elements come from the rule above, not from a fit to alloys. An unknown or
-repeated element raises `InvalidParameter`.
+elements come from the rule above, not from a fit to alloys. Formation energies
+of alloys can be wrong even in sign: Al<sub>3</sub>Zr (L1<sub>2</sub>) comes out at
++0.09 eV per atom, where MIRAP models trained on density-functional theory give −0.47.
+Check them before using it for an alloy. An unknown or repeated element raises `InvalidParameter`.
 
 !!! warning "A cutoff on a shell of neighbors"
     The cutoff, $\sqrt{10}/2$ times the fcc lattice constant, is the distance of

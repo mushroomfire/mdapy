@@ -416,6 +416,7 @@ nav:
           - Saddle points from one state: simulation/dimer.md
           - Rates from transition state theory: simulation/transition-rates.md
           - Kinetic Monte Carlo: simulation/kinetic-monte-carlo.md
+      - Order of alloys:
           - Monte Carlo of swaps: simulation/swap-monte-carlo.md
   - DFT:
       - dft/index.md
@@ -582,6 +583,7 @@ nav:
       - Measuring a model:
           - Errors of a model: mlip/errors.md
           - Uncertainty and novelty: mlip/uncertainty.md
+      - Active learning: mlip/active-learning.md
   - Examples:
       - examples/index.md
       - Building structures:
@@ -595,6 +597,7 @@ nav:
           - Radiation damage in tungsten and MoNbTaVW: examples/radiation-cascade.md
           - Isotopes of lithium hydride: examples/lih-isotopes.md
           - Shock and spall in copper: examples/shock.md
+          - A metallic glass film: examples/glass-film.md
           - A crystal hidden in a glass: examples/crystal-in-glass.md
           - Running LAMMPS from MDAPY: examples/molecular-dynamics.md
       - Properties:

@@ -493,8 +493,9 @@ jobs:
           # the workers of pytest-xdist inherit the preloaded sanitizers; the
           # examples of the documentation, the same code at larger sizes that
           # the other jobs run, are left out (under the sanitizers their
-          # pictures alone took 50 minutes)
-          pytest -q -n auto --durations=15 --ignore=tests/test_docs.py
+          # pictures alone took 50 minutes), and so are the long runs for
+          # statistics, whose kernels short tests reach
+          pytest -q -n auto --durations=15 --ignore=tests/test_docs.py -m "not long_dynamics"
 
   # ThreadSanitizer checks the thread pool and the parallel kernels with a
   # C++ program: under a preloaded TSan, importing polars crashes on Linux,

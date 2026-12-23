@@ -13,7 +13,8 @@ train too, such as [torchnep](https://github.com/mushroomfire/torchnep) or the `
 
 **Start here:** [A potential from DFT](../examples/dft-potential.md) goes around the whole
 loop below for aluminium; [Generated training sets for aluminium](../examples/aluminium-training.md)
-compares ways of making the structures.
+compares ways of making the structures. [Active learning](active-learning.md) runs the loop by
+itself, on a cluster too.
 
 ## The loop of a training set
 
@@ -36,7 +37,7 @@ flowchart TB
 
 Each turn of the loop adds the frames the last model knew least about, until its errors
 on new frames are as small as those on the set it was trained on. The dashed box is the
-step MDAPY does not do.
+step MDAPY leaves to mirap. `ActiveLearning` goes around the loop by itself.
 
 ## What it can do
 
@@ -58,6 +59,8 @@ step MDAPY does not do.
 | **Measuring a model** | | |
 | the errors of a model against labels, frame by frame | `predict`, `read_gpumd` | [Errors of a model](errors.md) |
 | frames a model is unsure of, without labels | `committee`, `novelty` | [Uncertainty and novelty](uncertainty.md) |
+| **The whole loop** | | |
+| labels, training, molecular dynamics and the choice of frames in rounds, here or as jobs of a cluster | `ActiveLearning`, `Slurm` | [Active learning](active-learning.md) |
 
 ## What comes out
 

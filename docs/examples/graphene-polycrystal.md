@@ -1,6 +1,6 @@
 # A polycrystal of graphene
 
-Two-dimensional grains are a columnar polycrystal one layer thick. This page builds seven
+Two-dimensional grains are a columnar polycrystal one layer thick. This page builds four
 grains of graphene with [`build_polycrystal`](../structures/build/polycrystals.md), lets the
 atoms at the boundaries settle with a potential, and finds the boundaries from the rings of
 the sheet.
@@ -25,9 +25,9 @@ sheet = build_crystal(
     orientation=[(1, -1, 0, 0), (1, 1, -2, 0), (0, 0, 0, 1)],
 )
 flakes = build_polycrystal(
-    sheet, mp.Box([120.0, 120.0, 1.0]), 7, min_distance=1.2, seed=4
+    sheet, mp.Box([80.0, 80.0, 1.0]), 4, min_distance=1.2, seed=4
 )
-flakes.box.lengths  # 120, 120 and 10 Å
+flakes.box.lengths  # 80, 80 and 10 Å
 ```
 
 A unit with two kinds of atoms, such as boron nitride with `elements=["B", "N"]`, goes the
@@ -74,7 +74,7 @@ from mdapy.analysis import RingStatistics
 from mdapy.visualization import render, write_png
 
 rings = RingStatistics(20, cutoff=1.8).compute(settled)
-rings.counts[6] / rings.counts.sum()  # about 0.93 of the rings are hexagons
+rings.counts[6] / rings.counts.sum()  # about 0.91 of the rings are hexagons
 mesh, ring = rings.polygons(settled)
 colors = {
     3: (0.30, 0.69, 0.29),
@@ -113,9 +113,9 @@ write_png("images/graphene-polycrystal.png", np.hstack([by_grain, by_ring]))
 
 ![Grains of graphene](images/graphene-polycrystal.png)
 
-*Seven grains of graphene, turned about the normal of the sheet, after 3 ps at 300 K. Left:
+*Four grains of graphene, turned about the normal of the sheet, after 3 ps at 300 K. Left:
 the grains stay whole. Right: the rings up to 20 atoms, those of 10 or more in one color.
-Pentagons, heptagons and rings of up to nine atoms form where the boundaries closed; with
+Pentagons, heptagons and rings of four to nine atoms form where the boundaries closed; with
 this potential they closed whole, leaving no larger ring.*
 
 The elastic constants and phonons of a perfect sheet are on [Sheets](../properties/sheets.md).

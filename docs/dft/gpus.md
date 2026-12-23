@@ -131,8 +131,8 @@ the processors takes 109.6 s on one GPU, 43.8 s on four without NCCL and 38.2 s 
 | `"mixed"` | the first steps in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, and `last["single_steps"]` counts the steps in single |
 | `"auto"` | mixed on GPUs of little double precision, double on V100, A100, H100 and GH200 |
 
-Mixed precision holds about a tenth more of the GPU's memory at its peak: a cell that
-only just fits in double runs with `"double"`.
+Mixed precision holds 5 to 10 % more of the GPU's memory at its peak: a cell that only just
+fits in double runs with `"double"`.
 
 `kernels` chooses whose kernels run on the GPU:
 

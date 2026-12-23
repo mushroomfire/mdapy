@@ -387,6 +387,22 @@ def test_a_projector_of_zeros(tmp_path):
     assert read_upf(path).projectors[3].cutoff_index == 1
 
 
+@pytest.mark.parametrize("version", [1, 2])
+def test_orbitals_of_zeros(tmp_path, version):
+    """A pseudo-orbital that the file holds as zeros alone is none."""
+    path = (upf_files.write if version == 2 else upf_files.write_v1)(
+        tmp_path / "X.upf", "NC"
+    )
+    before = read_upf(path).orbitals
+    pattern = (r"(<PP_CHI\.1[^>]*>).*?(</PP_CHI\.1>)" if version == 2
+               else r"(<PP_PSWFC>\n[^\n]*Wavefunction)\n.*?(\n[^\n]*Wavefunction)")  # fmt: skip
+    text = re.sub(pattern, lambda m: m[1] + "\n" + " ".join(["0.0"] * MESH) + m[2],
+                  path.read_text(encoding="utf-8"), count=1, flags=re.S)  # fmt: skip
+    path.write_text(text)
+    after = read_upf(path).orbitals
+    assert [o.label for o in after] == [o.label for o in before[1:]]
+
+
 def xml_parts(path):
     """The elements of a UPF file of version 2 by an XML parser, PP_INFO left
     out (its text is not XML): the attributes of each and its numbers."""

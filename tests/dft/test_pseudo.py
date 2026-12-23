@@ -398,6 +398,14 @@ def test_the_free_atom_made_neutral():
     for other in (Neutral, WithoutS):
         assert radial.neutral_atom(other) is other.atom
 
+    class WithoutAtom(P):  # as the files of Goedecker, Teter and Hutter
+        atom = np.zeros(1201)
+        orbitals = ()
+
+    start = radial.neutral_atom(WithoutAtom)
+    assert radial.simpson(start, P.rab, n) == pytest.approx(9.0, abs=1e-6)
+    assert (start[1:] > 0).all()
+
 
 def test_the_local_potential_of_a_bare_erf():
     """V(r) = -Z erf(r) / r: what is left in real space is nothing; V(q) =

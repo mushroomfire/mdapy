@@ -153,8 +153,9 @@ potential of the field: a reduced Hamiltonian, made of the bands of a coarse mes
 gives the bands at any wave vector at a small part of their cost, and its band free energy
 on the two meshes differs as the energy does.
 
-It takes norm-conserving or ultrasoft pseudopotentials and PAW datasets, with or without
-collinear spin, not spinors, r2SCAN, HSE06 or the dipole correction.
+It takes norm-conserving pseudopotentials, or ultrasoft ones or PAW datasets for every
+species, with or without collinear spin, not spinors, a fixed total moment, r2SCAN, HSE06,
+DFT+U or the dipole correction.
 
 <!-- skip-test -->
 ```python

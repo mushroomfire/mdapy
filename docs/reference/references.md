@@ -306,6 +306,11 @@ Manolopoulos, Efficient stochastic thermostatting of path integral molecular dyn
 [doi:10.1063/1.3489925](https://doi.org/10.1063/1.3489925)
 { #ceriotti2010 }
 
+**Cheng et al. (2009).** Y. Q. Cheng, E. Ma and H. W. Sheng, Atomic level structure in
+multicomponent bulk metallic glass, *Phys. Rev. Lett.* **102**, 245501 (2009).
+[doi:10.1103/PhysRevLett.102.245501](https://doi.org/10.1103/PhysRevLett.102.245501)
+{ #cheng2009 }
+
 **Chill et al. (2014).** S. T. Chill, M. Welborn, R. Terrell, L. Zhang,
 J.-C. Berthet, A. Pedersen, H. Jónsson and G. Henkelman, EON: software for long time
 simulations of atomic scale systems, *Modelling Simul. Mater. Sci. Eng.* **22**, 055002
@@ -1003,6 +1008,12 @@ simulation of the spin-lattice dynamics in ferromagnetic iron,
 [doi:10.1103/PhysRevB.78.024434](https://doi.org/10.1103/PhysRevB.78.024434)
 { #ma2008 }
 
+**Lysogorskiy et al. (2023).** Y. Lysogorskiy, A. Bochkarev, M. Mrovec and R. Drautz,
+Active learning strategies for atomic cluster expansion models, *Phys. Rev. Materials*
+**7**, 043801 (2023).
+[doi:10.1103/PhysRevMaterials.7.043801](https://doi.org/10.1103/PhysRevMaterials.7.043801)
+{ #lysogorskiy2023 }
+
 **Ma and Dudarev (2012).** P.-W. Ma and S. L. Dudarev, Longitudinal magnetic
 fluctuations in Langevin spin dynamics, *Phys. Rev. B* **86**, 054416 (2012).
 [doi:10.1103/PhysRevB.86.054416](https://doi.org/10.1103/PhysRevB.86.054416)
@@ -1244,6 +1255,12 @@ based fingerprint for local crystalline order, *J. Chem. Phys.* **147**,
 114112 (2017).
 [doi:10.1063/1.4998408](https://doi.org/10.1063/1.4998408)
 { #piaggi2017 }
+
+**Podryabinkin and Shapeev (2017).** E. V. Podryabinkin and A. V. Shapeev, Active
+learning of linearly parametrized interatomic potentials, *Comput. Mater. Sci.* **140**,
+171 (2017).
+[doi:10.1016/j.commatsci.2017.08.031](https://doi.org/10.1016/j.commatsci.2017.08.031)
+{ #podryabinkin2017 }
 
 **Popescu and Zunger (2012).** V. Popescu and A. Zunger, Extracting E versus k⃗
 effective band structure from supercell calculations on alloys and impurities,

@@ -410,6 +410,7 @@ def test_neighbors_of_elements_left_out(potentials):
     assert attempted < kept < drawn
 
 
+@pytest.mark.long_dynamics
 def test_neighbors_reach_the_same_equilibrium(potentials):
     """The mean energy and the number of unlike neighbors of an alloy with
     swaps of neighbors, one at a time and many, against swaps over any

@@ -305,8 +305,8 @@ isotropic = np.trace(u, axis1=2, axis2=3) / 3
 
 ## Errors
 
-`phonons` raises `InvalidParameter` for a box that is not periodic in every
-direction or has no atoms, an atom with neither element nor mass, a
+`phonons` raises `InvalidParameter` for a box that is neither periodic in every
+direction nor that of a [sheet](sheets.md), or has no atoms, an atom with neither element nor mass, a
 calculator that does not compute forces, a supercell that is not positive
 integers or a matrix of integers with a positive determinant, and a
 displacement that is not positive;

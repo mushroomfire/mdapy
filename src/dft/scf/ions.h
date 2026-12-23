@@ -49,6 +49,9 @@ public:
     // forces of a change dV of the potential on densities of free atoms
     // moving with their atoms
     std::vector<double> correction_forces(const Complex* dv) const;
+    // sum_G Re[a_s(G) exp(-i G.tau_I) conj(x(G))] of each atom: the overlap of
+    // the density of the free atom with x, over the volume
+    std::vector<double> atom_overlaps(const Complex* x) const;
     // the forces (atoms, 3) on the host of rho(G) through V_loc and, with core
     // charges, of V_xc(G) through rho_core; both on the device
     std::vector<double> forces(const Complex* rho, const Complex* vxc) const;

@@ -91,11 +91,15 @@ levels in the valence.
 
 - **Bands.** Leave `bands` out: the calculator takes those the temperature needs and
   adds some where the highest still holds electrons
-  ([hot electrons](hot-electrons.md#the-calculator-with-hot-electrons)). @@BANDS@@
+  ([hot electrons](hot-electrons.md#the-calculator-with-hot-electrons)). 64 atoms of
+  carbon at 6.46 g/cm³, 128 filled bands when cold, take 158 at 6000 K, 186 at 10 000 K and 240 at 20 000 K.
 - **Cutoff.** A warning tells when the bands reach half of `encut`. The pressure of a fixed cutoff
   lacks the Pulay stress; compare the pressure of one configuration at a higher `encut`.
-- **k-points.** Γ alone serves a liquid of 64 atoms or more at these temperatures; check one
-  configuration of each density with 2 × 2 × 2. @@KPOINTS@@
+- **k-points.** Γ alone is not enough for 64 atoms: of one configuration of liquid carbon at
+  6.46 g/cm³ and 10 000 K, 3 × 3 × 3 k-points lower the internal energy by 0.15 eV per atom and
+  the pressure by 4 GPa, and 2 × 2 × 2 are within 5 meV and 0.2 GPa of them. Run with
+  2 × 2 × 2, or run with Γ and correct the means: compute some twenty frames of the run far
+  apart in time with both, and add the mean difference to the columns of `thermo`. @@KPOINTS@@
 - **Size and time.** Pressures and energies converge fast with the size of the cell; the
   melting line does not: a small periodic crystal superheats by thousands of kelvin.
 

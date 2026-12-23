@@ -5,13 +5,14 @@
 
 """The training of local MIRAP models on the GPU, with the recipe of mirap."""
 
+import functools
 import json
 import math
 import os
 import time
 from collections import deque
 from collections.abc import Callable, Iterator, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
@@ -150,9 +151,11 @@ class _Training:
         self.epoch = 0
         self.history: list[dict[str, float]] = []
         self.measured: dict[str, Measured] = {}
+        self.saving: Future[None] | None = None  # the last checkpoint
 
     # -- the folder ----------------------------------------------------------
 
+    @functools.cached_property
     def __identity(self) -> dict[str, Any]:
         """What a training that goes on must have as the one in the folder."""
         paths = ("train_xyz", "valid_xyz", "test_xyz")
@@ -177,7 +180,7 @@ class _Training:
         with np.load(path, allow_pickle=False) as file:
             found = dict(file)
         found.update(json.loads(str(found.pop("state"))))
-        was, now = found["identity"], json.loads(json.dumps(self.__identity()))
+        was, now = found["identity"], json.loads(json.dumps(self.__identity))
         for table in ("model", "train"):
             for key in now[table]:
                 a, b = was[table].get(key), now[table][key]
@@ -196,34 +199,44 @@ class _Training:
         return found
 
     def __save(self) -> None:
-        """Writes the checkpoint, then the model: a training stopped between them
-        writes the model when it goes on."""
+        """Copies the state of the training for another thread that writes it while
+        the training goes on, once the one before is written."""
+        self.__saved()
         first, second, highest, steps = self.session.optimizer_state()
         state = {
-            "identity": self.__identity(),
+            "identity": self.__identity,
             "epoch": self.epoch,
             "step": steps,
             "random": self.random.bit_generator.state,
         }
-        with open_output(self.folder / _STATE) as file:
-            np.savez(
-                file,
-                parameters=self.session.parameters(),
-                e_ref=self.e_ref,
-                q_mean=self.q_mean,
-                q_inv_std=self.q_inv_std,
-                first=first,
-                second=second,
-                highest=highest,
-                history=np.array(
-                    [[row[c] for c in _COLUMNS] for row in self.history]
-                ).reshape(-1, len(_COLUMNS)),
-                state=np.array(json.dumps(state)),
-            )
-        self.__write_model()
+        history = [[row[c] for c in _COLUMNS] for row in self.history]
+        arrays = {
+            "parameters": self.session.parameters(),
+            "e_ref": self.e_ref,
+            "q_mean": self.q_mean,
+            "q_inv_std": self.q_inv_std,
+            "first": first,
+            "second": second,
+            "highest": highest,
+            "history": np.array(history).reshape(-1, len(_COLUMNS)),
+            "state": np.array(json.dumps(state)),
+        }
+        self.saving = self.writer.submit(self.__write, arrays)
 
-    def __write_model(self) -> None:
-        flat, p, at = self.session.parameters(), {}, 0
+    def __saved(self) -> None:
+        """Waits until the last checkpoint is written, and raises what stopped it."""
+        if self.saving is not None:
+            self.saving.result()
+
+    def __write(self, arrays: dict[str, np.ndarray]) -> None:
+        """Writes a checkpoint, then the model: a training stopped between them
+        writes the model when it goes on."""
+        with open_output(self.folder / _STATE) as file:
+            np.savez(file, **arrays)
+        self.__write_model(arrays["parameters"], arrays["e_ref"])
+
+    def __write_model(self, flat: np.ndarray, e_ref: np.ndarray) -> None:
+        p, at = {}, 0
         for name, shape in self.shapes:
             size = math.prod(shape)
             p[name] = flat[at : at + size].reshape(shape)
@@ -234,7 +247,7 @@ class _Training:
             self.tier,
             self.architecture,
             p,
-            self.e_ref,
+            e_ref,
             self.q_mean,
             self.q_inv_std,
         )
@@ -435,9 +448,12 @@ class _Training:
         self.__head()
         self.__begin(state)
         if state is not None:
-            self.__write_model()  # missing or older after a stop in __save
+            # missing or older after a stop in __write
+            self.__write_model(self.parameters, state["e_ref"])
         self.log(f"        neighbors and start in {time.monotonic() - begin:.1f} s")
-        self.__epochs(0 if state is None else state["step"])
+        with ThreadPoolExecutor(1) as self.writer:
+            self.__epochs(0 if state is None else state["step"])
+            self.__saved()
         return self.__end(time.monotonic() - begin)
 
     def __head(self) -> None:
@@ -521,7 +537,7 @@ class _Training:
         frames = self.sets["train"]
         self.__measure("train", np.arange(frames.count))
         self.__shift(last_shift(frames, self.measured["train"].energy))
-        self.__write_model()
+        self.__write_model(self.session.parameters(), self.e_ref)
         errors = {}
         for name, of in self.sets.items():
             self.__find_neighbors(of)

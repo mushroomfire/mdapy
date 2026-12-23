@@ -8,6 +8,8 @@ it is installed, the folder, and going on. On the processor in double precision;
 with a GPU, on it too."""
 
 import json
+import threading
+import time
 import tomllib
 from types import SimpleNamespace
 
@@ -409,8 +411,11 @@ def test_a_folder_with_a_part_of_its_files(compute, frames, tmp_path, monkeypatc
     models = {}
 
     def watch(done, total):  # the model after the checkpoint of epoch 1
-        if done == 11:
-            models["whole"] = (tmp_path / "whole" / "mirap.txt").read_text()
+        if done == 20:
+            path, end = tmp_path / "whole" / "mirap.txt", time.monotonic() + 30
+            while not path.exists() and time.monotonic() < end:
+                time.sleep(0.01)  # another thread writes it
+            models["whole"] = path.read_text()
 
     whole = train(tmp_path / "whole", frames, progress=watch)
     folder = tmp_path / "killed"
@@ -477,6 +482,33 @@ def test_a_folder_with_a_part_of_its_files(compute, frames, tmp_path, monkeypatc
     (folder / "mirap.txt").unlink()
     with pytest.raises(InvalidParameter, match="result.json, but training.npz is miss"):
         train(folder, frames)
+
+
+def test_checkpoints_one_after_the_other(compute, frames, tmp_path, monkeypatch):
+    """The training goes on while its checkpoint is written, never two at once; one
+    that cannot be written ends the training."""
+    write, busy, seen = training.np.savez, threading.Lock(), []
+
+    def slow(file, **arrays):
+        assert busy.acquire(blocking=False)
+        seen.append(json.loads(str(arrays["state"]))["epoch"])
+        time.sleep(0.2)
+        write(file, **arrays)
+        busy.release()
+
+    monkeypatch.setattr(training.np, "savez", slow)
+    train(tmp_path / "a", frames[:20], epochs=4)
+    assert seen == [1, 2, 3, 4]
+    with np.load(tmp_path / "a" / "training.npz") as last:
+        assert json.loads(str(last["state"]))["epoch"] == 4
+
+    def full(*_, **__):
+        raise OSError("no space left")
+
+    monkeypatch.setattr(training.np, "savez", full)
+    with pytest.raises(OSError, match="no space left"):
+        train(tmp_path / "b", frames[:20], epochs=4)
+    assert not (tmp_path / "b" / "training.npz").exists()
 
 
 def test_single_precision_on_the_gpu(frames, tmp_path, monkeypatch):

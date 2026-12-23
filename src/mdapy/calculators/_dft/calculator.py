@@ -113,6 +113,19 @@ _FIRST_ORDER_OCCUPATION = 1e-4
 # leaves 2e-8 hartree/bohr^2 in the matrix
 _PHONON_BANDS = 1e-8
 _PHONON_TOLERANCE = 1e-8
+# the steps its mixing keeps (PhononOptions::history), and the bytes they may
+# take on the host for the perturbations solved together
+_PHONON_HISTORY = 30
+_PHONON_HISTORY_MEMORY = 8.0e9
+
+# eV: the Hartree energy of the change of the density to which a field is
+# converged before a response is taken at it. The error of the density enters
+# a response to first order and the energy to second. The matrix of two atoms
+# off their sites (ultrasoft, 7 eV/Å²), the mean of its rows taken away, was
+# wrong by 0.05 eV/Å² for iron and 0.24 for cobalt at 1e-6 eV, the default of
+# tolerance, by 0.04 for cobalt at 1e-8, and by 3e-5 at most at 1e-12. Of it
+# phonons() keeps 4e-4: it takes the block of an atom with itself from the others
+_RESPONSE_TOLERANCE = 1e-12
 
 # what a field of HSE06 that does not converge can do about it
 _HYBRID_HINT = (
@@ -985,6 +998,7 @@ class DFT(Calculator):
         # what a pass at the density of the last computation needs (_fixed_density)
         self.__fixed: dict[str, Any] | None = None
         self.__kinetic = False  # the kinetic energy density of the next computation
+        self.__continued = None  # the field the next computation goes on from
         self.cutoff = 0.0
         self.elements = None
         self.last: dict[str, Any] = {}
@@ -1712,6 +1726,13 @@ class DFT(Calculator):
                 )
             options["constraint"] = {"targets": targets, "radii": inner,
                                      "strength": self.constraint_strength / HARTREE}  # fmt: skip
+        if self.__continued is not None:  # for a response
+            options["density_tolerance"] = (
+                min(self.tolerance, _RESPONSE_TOLERANCE) / HARTREE
+            )
+            options["start_density"] = self.__continued["density"]
+            options["start_becsum"] = self.__continued["becsum"]
+            options["first_tolerance"] = _STARTED_TOLERANCE
         started = self.__start
         if started is not None:
             ground.check(started, self.start, elements, cell, system["positions"],
@@ -1738,6 +1759,9 @@ class DFT(Calculator):
             record.update(
                 self.__record(pseudos, species, kinds, mesh, ecutrho, mixing, radius, setup, options)
             )  # fmt: skip
+            if self.__continued is not None:  # tighter than tolerance
+                tight = options["density_tolerance"] * HARTREE
+                record["internal"]["density_tolerance"] = tight
             if writer.on:
                 writer.start(
                     number, _description(elements, species, mesh, setup), record
@@ -2481,6 +2505,39 @@ class DFT(Calculator):
             self.__kinetic = False
         return dict(self.__fixed)
 
+    def _response_density(
+        self, system: System, ground: dict[str, Any]
+    ) -> dict[str, Any]:
+        """The self-consistent state of a system converged as a response
+        needs it, whatever ``tolerance`` is: the field goes on from its
+        density until the density changes by less than 1e-12 eV.
+
+        Parameters
+        ----------
+        system : System
+            That of ``ground``.
+        ground : dict
+            The state of ``_fixed_density``, which ``_check_response`` let pass.
+
+        Returns
+        -------
+        dict
+            As ``_fixed_density`` returns; ``ground`` itself if its field was
+            converged so.
+
+        Raises
+        ------
+        CalculationFailed
+            If the field does not converge.
+        """
+        if self.tolerance <= _RESPONSE_TOLERANCE:
+            return ground
+        self.__continued = ground
+        try:
+            return self._fixed_density(system)
+        finally:
+            self.__continued = None
+
     def _check_response(self, ground: dict[str, Any], response: str) -> None:
         """Refuses what a response does not take: the one place that knows.
         What a response leaves out of its pass it would leave out in silence.
@@ -2947,12 +3004,16 @@ class DFT(Calculator):
         volume = abs(np.linalg.det(ground["cell"]))
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
         each = 32.0 * waves * needed * len(weights)
-        batch = max(1, min(3 * moved, int(memory // each)))
+        # and on the host the history of the mixing of their potentials
+        kept = 32.0 * np.prod(ground["grid"]) * ground["spins"] * _PHONON_HISTORY
+        batch = min(int(memory // each), int(_PHONON_HISTORY_MEMORY // kept))
+        batch = max(1, min(3 * moved, batch))
         if batch >= 3 or operations is not None:
             batch = max(3, batch - batch % 3)
         if keep and operations is not None:
             batch = 3 * moved  # the operations take any atom to any other
-        phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch}
+        phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch,
+                  "history": _PHONON_HISTORY}  # fmt: skip
         phonon["keep"] = keep
         if atoms is not None:
             phonon["atoms"] = [int(a) for a in atoms]

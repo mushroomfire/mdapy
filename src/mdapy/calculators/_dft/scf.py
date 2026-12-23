@@ -1313,7 +1313,7 @@ def run(
             None if core_q is None else np.ascontiguousarray(core_q),
             float(phonon.get("tolerance", 1e-10)), int(phonon.get("batch", 0)),
             float(phonon.get("solver", 0.001)), float(phonon.get("mixing", 0.7)),
-            int(phonon.get("history", 8)),
+            int(phonon.get("history", 30)),
             [int(a) for a in phonon.get("atoms", ())],
             None if phonon.get("operations") is None else phonon_operations(
                 max(density_cutoff, 4.0 * cutoff), grid, positions, kinds, wave,

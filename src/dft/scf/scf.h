@@ -317,7 +317,7 @@ struct ScfOptions {
     int phonon_batch = 0;
     double phonon_solver = 0.001;  // PhononOptions::solver
     double phonon_mixing = 0.7;  // PhononOptions::mixing and history
-    int phonon_history = 8;
+    int phonon_history = 30;
     int phonon_together = -1;  // PhononOptions::together
     bool phonon_keep = false;  // PhononOptions::keep
     std::vector<double> phonon_screened;  // PhononInput::screened

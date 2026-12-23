@@ -34,7 +34,17 @@ public:
             if (static_cast<int>(dxs_.size()) > history_) {
                 dxs_.erase(dxs_.begin());
                 dfs_.erase(dfs_.begin());
+                products_.erase(products_.begin());
+                for (auto& row : products_) row.erase(row.begin());
             }
+            // the products of the new difference with those kept
+            std::vector<double> row(dfs_.size());
+            for (std::size_t j = 0; j < dfs_.size(); ++j) {
+                double s = 0.0;
+                for (std::size_t k = 0; k < n; ++k) s += dfs_.back()[k] * dfs_[j][k];
+                row[j] = s;
+            }
+            products_.push_back(std::move(row));
         }
         last_x_ = x;
         last_f_ = f;
@@ -43,11 +53,7 @@ public:
         if (m > 0) {  // (df^T df) gamma = df^T f, by elimination with pivots
             std::vector<double> a(m * m), b(m);
             for (std::size_t i = 0; i < m; ++i) {
-                for (std::size_t j = 0; j <= i; ++j) {
-                    double s = 0.0;
-                    for (std::size_t k = 0; k < n; ++k) s += dfs_[i][k] * dfs_[j][k];
-                    a[i * m + j] = a[j * m + i] = s;
-                }
+                for (std::size_t j = 0; j <= i; ++j) a[i * m + j] = a[j * m + i] = products_[i][j];
                 double s = 0.0;
                 for (std::size_t k = 0; k < n; ++k) s += dfs_[i][k] * f[k];
                 b[i] = s;
@@ -93,6 +99,7 @@ private:
     int history_;
     std::vector<double> last_x_, last_f_;
     std::vector<std::vector<double>> dxs_, dfs_;
+    std::vector<std::vector<double>> products_;  // of df_i with df_j, j <= i
 };
 
 }  // namespace mdapy::dft

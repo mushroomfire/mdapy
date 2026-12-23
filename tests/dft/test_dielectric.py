@@ -240,6 +240,12 @@ def test_the_electronic_structure():
     )
     np.testing.assert_allclose(epsilon, r["dielectric"], atol=1e-5)
     np.testing.assert_allclose(born, r["born_charges"], atol=1e-5)
+    # at the default tolerance the field is converged for the response
+    loose = DFT(12 * 27.211386245988, kpoints=(4, 4, 4), smearing="fixed",
+                pseudopotentials=files)  # fmt: skip
+    again = electronic_structure(system, loose).dielectric(4)
+    np.testing.assert_allclose(again.epsilon, r["dielectric"], atol=1e-6)
+    np.testing.assert_allclose(again.born_charges, r["born_charges"], atol=1e-6)
     with pytest.raises(InvalidParameter, match="mesh"):
         structure.dielectric(0)
     al = mdapy.System(np.zeros((1, 3)), mdapy.Box(0.5 * 4.05 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])),

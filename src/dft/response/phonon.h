@@ -76,7 +76,10 @@ struct PhononOptions {
     double tolerance = 1e-10;
     int max_iterations = 100;
     double mixing = 0.7;  // the share of the residual
-    int history = 8;      // of Anderson's mixing
+    // of Anderson's mixing: two vectors of the potential on the host a step and
+    // a perturbation. With 8, eight atoms of ferromagnetic iron off their sites
+    // did not converge in 100 steps, with 30 in 42
+    int history = 30;
     // perturbations solved together, 0 for all; with symmetry whole atoms that
     // the operations take to one another
     int batch = 0;

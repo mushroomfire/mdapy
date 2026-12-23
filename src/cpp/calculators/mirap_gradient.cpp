@@ -66,6 +66,15 @@ struct Processor {
             }
         }
     }
+    template <class T>
+    void multiply_each(std::int64_t count, std::int64_t a_step, std::int64_t b_step, std::int64_t c_step, bool ta,
+                       bool tb, std::int64_t rows, std::int64_t columns, std::int64_t depth, const T* a,
+                       std::int64_t a_row, const T* b, std::int64_t b_row, T* c, std::int64_t c_row, bool add) {
+        for (std::int64_t k = 0; k < count; ++k) {
+            multiply(ta, tb, rows, columns, depth, a + k * a_step, a_row, b + k * b_step, b_row, c + k * c_step,
+                     c_row, add);
+        }
+    }
 };
 
 }  // namespace

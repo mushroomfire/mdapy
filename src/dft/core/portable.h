@@ -111,6 +111,7 @@
 #define cublasDgemm hipblasDgemm
 #define cublasCgemm hipblasCgemm
 #define cublasZgemm hipblasZgemm
+#define cublasSgemmStridedBatched hipblasSgemmStridedBatched
 #define cublasDgemmStridedBatched hipblasDgemmStridedBatched
 #define cublasStrsm hipblasStrsm
 #define cublasDtrsm hipblasDtrsm
@@ -207,6 +208,7 @@
 #undef cublasDgemm
 #undef cublasCgemm
 #undef cublasZgemm
+#undef cublasSgemmStridedBatched
 #undef cublasDgemmStridedBatched
 #undef cublasStrsm
 #undef cublasDtrsm
@@ -255,6 +257,7 @@
 #define cublasDgemm ::mdapy::dft::vendor::blas().dgemm
 #define cublasCgemm ::mdapy::dft::vendor::blas().cgemm
 #define cublasZgemm ::mdapy::dft::vendor::blas().zgemm
+#define cublasSgemmStridedBatched ::mdapy::dft::vendor::blas().sgemm_strided_batched
 #define cublasDgemmStridedBatched ::mdapy::dft::vendor::blas().dgemm_strided_batched
 #define cublasStrsm ::mdapy::dft::vendor::blas().strsm
 #define cublasDtrsm ::mdapy::dft::vendor::blas().dtrsm

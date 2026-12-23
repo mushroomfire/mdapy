@@ -255,7 +255,9 @@ def by_composition(
     batch: dict[str, np.ndarray],
 ) -> tuple[dict[str, np.ndarray], np.ndarray]:
     """A batch with the frames of one composition one after the other: they
-    share the mixed weights of the net, and with them its matrix products.
+    share the mixed weights of the net, and with them its matrix products. The
+    compositions go by their numbers of atoms: those with as many are
+    multiplied in one call.
 
     Parameters
     ----------
@@ -274,7 +276,9 @@ def by_composition(
     counts = np.zeros((len(sizes), batch["species"].max() + 1))
     np.add.at(counts, (np.repeat(np.arange(len(sizes)), sizes), batch["species"]), 1)
     _, composition = np.unique(counts / sizes[:, None], axis=0, return_inverse=True)
-    order = np.argsort(composition.ravel(), kind="stable")
+    composition = composition.ravel()
+    atoms = np.bincount(composition, sizes)[composition]
+    order = np.lexsort((composition, atoms))
 
     def gather(first: np.ndarray, count: np.ndarray) -> np.ndarray:
         """The integers of the ranges first .. first + count - 1, one after the

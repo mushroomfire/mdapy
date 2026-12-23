@@ -4,9 +4,10 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
 // The backend of calculators/mirap_gradient.h on the GPU: a kernel of a thread
-// for each item or a block for the team of an atom, and the matrix products of cuBLAS, loaded at its first use as
-// the DFT does (dft/core/vendor.h). On the default stream of the calling
-// thread, as which this file is compiled (--default-stream per-thread).
+// for each item or a block for the team of an atom, and the matrix products of
+// cuBLAS, loaded at its first use as the DFT does (dft/core/vendor.h). On the
+// default stream of the calling thread, as which this file is compiled
+// (--default-stream per-thread).
 
 #include "train/gradient.h"
 
@@ -32,9 +33,11 @@ __global__ void run_each(F f, std::int64_t n) {
 
 template <class Real, class F>
 __global__ void run_teams(F f) {
-    extern __shared__ Real scratch[];
+    // one type for every instance: the compiler refuses the name with two
+    extern __shared__ double scratch[];
     f(static_cast<std::int64_t>(blockIdx.x),
-      calculators::training::Team<Real>{static_cast<int>(threadIdx.x), calculators::training::kTeam, scratch});
+      calculators::training::Team<Real>{static_cast<int>(threadIdx.x), calculators::training::kTeam,
+                                        reinterpret_cast<Real*>(scratch)});
 }
 
 class Gpu {
@@ -97,19 +100,32 @@ public:
     template <class T>
     void multiply(bool ta, bool tb, std::int64_t rows, std::int64_t columns, std::int64_t depth, const T* a,
                   std::int64_t a_row, const T* b, std::int64_t b_row, T* c, std::int64_t c_row, bool add) {
-        if (rows < 1 || columns < 1 || depth < 1) return;
-        for (const std::int64_t n : {rows, columns, depth, a_row, b_row, c_row}) {
+        multiply_each(1, 0, 0, 0, ta, tb, rows, columns, depth, a, a_row, b, b_row, c, c_row, add);
+    }
+    template <class T>
+    void multiply_each(std::int64_t count, std::int64_t a_step, std::int64_t b_step, std::int64_t c_step, bool ta,
+                       bool tb, std::int64_t rows, std::int64_t columns, std::int64_t depth, const T* a,
+                       std::int64_t a_row, const T* b, std::int64_t b_row, T* c, std::int64_t c_row, bool add) {
+        if (count < 1 || rows < 1 || columns < 1 || depth < 1) return;
+        for (const std::int64_t n : {count, rows, columns, depth, a_row, b_row, c_row}) {
             if (n > INT_MAX) throw std::runtime_error("a matrix product beyond 2^31 - 1 rows");
         }
         const T one = 1, factor = add ? 1 : 0;
         const auto op_b = tb ? CUBLAS_OP_T : CUBLAS_OP_N, op_a = ta ? CUBLAS_OP_T : CUBLAS_OP_N;
         const int m = static_cast<int>(columns), n = static_cast<int>(rows), k = static_cast<int>(depth);
         const int lb = static_cast<int>(b_row), la = static_cast<int>(a_row), lc = static_cast<int>(c_row);
+        const int batch = static_cast<int>(count);
+        cublasStatus_t status;
         if constexpr (std::is_same_v<T, float>) {
-            check(cublasSgemm(blas_, op_b, op_a, m, n, k, &one, b, lb, a, la, &factor, c, lc), "cublasSgemm");
+            status = count == 1 ? cublasSgemm(blas_, op_b, op_a, m, n, k, &one, b, lb, a, la, &factor, c, lc)
+                                : cublasSgemmStridedBatched(blas_, op_b, op_a, m, n, k, &one, b, lb, b_step, a, la,
+                                                            a_step, &factor, c, lc, c_step, batch);
         } else {
-            check(cublasDgemm(blas_, op_b, op_a, m, n, k, &one, b, lb, a, la, &factor, c, lc), "cublasDgemm");
+            status = count == 1 ? cublasDgemm(blas_, op_b, op_a, m, n, k, &one, b, lb, a, la, &factor, c, lc)
+                                : cublasDgemmStridedBatched(blas_, op_b, op_a, m, n, k, &one, b, lb, b_step, a, la,
+                                                            a_step, &factor, c, lc, c_step, batch);
         }
+        check(status, "a matrix product of cuBLAS");
     }
 
 private:

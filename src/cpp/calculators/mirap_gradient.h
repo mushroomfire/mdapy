@@ -35,6 +35,9 @@
 //   multiply(ta, tb, rows, columns, depth, a, a_row, b, b_row, c, c_row, add)
 //                  C = op(A) op(B), or C += with add, row-major, the rows a_row,
 //                  b_row, c_row apart
+//   multiply_each(count, a_step, b_step, c_step, ta, ...)
+//                  the same for count matrices A, B, C, each a_step, b_step, c_step
+//                  numbers after the one before
 
 #pragma once
 
@@ -883,17 +886,59 @@ struct ForceSlopes {
     }
 };
 
-// 1 (or 1 + eps w) at the slot of each atom's element.
+// Atoms of one group, at most kPiece, with their neighbors of one slot.
+struct Piece {
+    std::int32_t first, last, slot;
+};
+constexpr int kPiece = 32;
+
+// The part in eps of sum R^T dE/da0 and of sum S^T dE/dx over the atoms of a
+// piece: (basis, widths[0]), then (basis, widths[1]) numbers of `out`.
+template <class Real>
+struct CoefficientSums {
+    Work<Real> w;
+    const Piece* pieces;
+    Real* out;
+    MDAPY_HD void operator()(std::int64_t p, const Team<Real>& team) const {
+        const Piece piece = pieces[p];
+        const int radial = w.basis * w.widths[0], all = radial + w.basis * w.widths[1];
+        for (int t = team.rank; t < all; t += team.size) {
+            Real sum = 0;
+            if (t < radial) {
+                const int k = t / w.widths[0], c = t % w.widths[0];
+                for (std::int64_t i = piece.first; i < piece.last; ++i) {
+                    sum += tangent(w.r, (piece.slot * w.n + i) * w.basis + k, w.a0_bar, i * w.widths[0] + c);
+                }
+            } else {
+                const int k = (t - radial) / w.widths[1], c = (t - radial) % w.widths[1];
+                for (std::int64_t i = piece.first; i < piece.last; ++i) {
+                    for (int l = 1; l <= w.l_max; ++l) {
+                        if (c >= w.widths[l]) continue;
+                        for (int m = 0; m < 2 * l + 1; ++m) {
+                            sum += tangent(w.s, w.at_s(l, piece.slot, i, m) + k, w.x_bar, w.at_x(l, i, m) + c);
+                        }
+                    }
+                }
+            }
+            out[p * all + t] = sum;
+        }
+    }
+    MDAPY_HD static Real tangent(const Pair<Real>& x, std::int64_t i, const Pair<Real>& y, std::int64_t j) {
+        return x.p[i] * y.p[y.half + j] + x.p[x.half + i] * y.p[j];
+    }
+};
+
+// 1 (or 1 + eps w) at the element of each atom.
 template <class Num, class Real>
 struct OneHot {
     Work<Real> w;
     MDAPY_HD void operator()(std::int64_t i) const {
-        for (int b = 0; b < w.slots; ++b) {
-            Num x(Real(b == w.slot[i] ? 1 : 0));
+        for (int t = 0; t < w.types; ++t) {
+            Num x(Real(t == w.species[i] ? 1 : 0));
             if constexpr (!std::is_same_v<Num, Real>) {
-                if (b == w.slot[i]) x.d[0] = w.seed[w.frame[i]];
+                if (t == w.species[i]) x.d[0] = w.seed[w.frame[i]];
             }
-            put<Num>(w.one_hot, i * w.slots + b, x);
+            put<Num>(w.one_hot, i * w.types + t, x);
         }
     }
 };
@@ -903,13 +948,14 @@ struct OneHot {
 template <class Num, class Real>
 struct Activate {
     Pair<Real> z, h;
-    const Real* bias;
-    std::int64_t first;  // of the group, in the atoms
+    const Real* bias;           // of the first group of the bundle, the next net numbers on
+    std::int64_t first, atoms;  // the first atom of the bundle, the atoms of each group
+    std::int64_t net;
     int width;
     MDAPY_HD void operator()(std::int64_t t) const {
         const std::int64_t at = first * width + t;
         if constexpr (std::is_same_v<Num, Real>) {
-            const Real x = z.p[at] + bias[t % width];
+            const Real x = z.p[at] + bias[t / width / atoms * net + t % width];
             z.p[at] = x;
             h.p[at] = silu(x);
         } else {
@@ -929,7 +975,7 @@ struct OutputReverse {
     MDAPY_HD void operator()(std::int64_t t) const {
         const std::int64_t i = first + t / width;
         const int c = static_cast<int>(t % width);
-        const Num seed = get<Num>(w.one_hot, i * w.slots + w.slot[i]);
+        const Num seed = get<Num>(w.one_hot, i * w.types + w.species[i]);
         const Num x = seed * w.w_out[std::int64_t(w.species[i]) * width + c];
         if constexpr (std::is_same_v<Num, Real>) {
             h_bar[i * width + c] = x;
@@ -965,7 +1011,7 @@ struct LinearReverse {
     std::int64_t first;
     MDAPY_HD void operator()(std::int64_t t) const {
         const std::int64_t i = first + t, row = i * (w.features + w.embedding);
-        const Num seed = get<Num>(w.one_hot, i * w.slots + w.slot[i]);
+        const Num seed = get<Num>(w.one_hot, i * w.types + w.species[i]);
         const Real* linear = w.linear + std::int64_t(w.species[i]) * w.features;
         for (int f = 0; f < w.features; ++f) {
             if constexpr (std::is_same_v<Num, Real>) {
@@ -999,6 +1045,12 @@ struct Group {
     std::int64_t first = 0, last = 0;  // atoms
     std::vector<std::int32_t> elements;
     std::vector<double> fractions, alpha;
+};
+
+// Groups one after the other of as many atoms each.
+struct Bundle {
+    std::size_t first = 0;  // group
+    std::int64_t groups = 0, atoms = 0;
 };
 
 // The gate alpha = softmax(silu(c e w1 + b1) w2 + b2) and its reverse.
@@ -1195,6 +1247,7 @@ private:
     const Layout at_;
     Shelf fixed_, batch_;  // of the model; of the batch
     std::vector<Group> groups_;
+    std::vector<Bundle> bundles_;
     Work<Real> w_{};
     Outcome out_;
     // the labels of the batch by the frames
@@ -1206,7 +1259,11 @@ private:
     Real *parameters_ = nullptr, *gradient_ = nullptr, *q_mean_ = nullptr, *q_inv_std_ = nullptr;
     double* e_ref_ = nullptr;
     Real *c_[2] = {nullptr, nullptr}, *c_bar_[2] = {nullptr, nullptr};
-    Real *net_ = nullptr, *net_bar_ = nullptr;           // the mixed weights and biases of a group
+    Real *net_ = nullptr, *net_bar_ = nullptr;           // the mixed weights and biases of a bundle
+    const Piece* pieces_ = nullptr;
+    const Real* piece_types_ = nullptr;                  // (pieces, types), 1 at the element of its slot
+    Real* piece_sums_ = nullptr;
+    std::int64_t piece_count_ = 0;
     Real *alphas_ = nullptr, *alpha_bars_ = nullptr;     // (groups, experts)
     Real *seed_ = nullptr, *q_ = nullptr, *ones_ = nullptr;
     std::int64_t net_size_ = 0, layer_w_[kMaxLayers] = {}, layer_b_[kMaxLayers] = {};
@@ -1339,8 +1396,6 @@ private:
             net_size_ = layer_b_[i] + out;
             in = out;
         }
-        net_ = fixed_.template take<Real>(net_size_);
-        net_bar_ = fixed_.template take<Real>(net_size_);
         on_.wait();
     }
 
@@ -1465,18 +1520,56 @@ private:
         w_.coupled = pair(n * a_.inter_size);
         w_.input = pair(n * (a_.features + a_.embedding));
         w_.input_bar = pair(n * (a_.features + a_.embedding));
-        w_.one_hot = pair(n * w_.slots);
+        w_.one_hot = pair(n * a_.types);
         for (std::size_t i = 0; i < a_.neurons.size(); ++i) {
             z_[i] = pair(n * a_.neurons[i]);
             h_[i] = pair(n * a_.neurons[i]);
             z_bar_[i] = pair(n * a_.neurons[i]);
             h_bar_[i] = batch_.template take<Real>(n * a_.neurons[i]);
         }
+        make_bundles();
+        make_pieces();
         const std::int64_t count = static_cast<std::int64_t>(groups_.size()) * experts();
         alphas_ = batch_.template take<Real>(count);
         alpha_bars_ = batch_.template take<Real>(count);
         const std::vector<double> ones(static_cast<std::size_t>(n), 1.0);
         ones_ = numbers(batch_, ones.data(), n);
+    }
+
+    // the nets of a bundle take at most 256 MB in single precision, or are of one group
+    void make_bundles() {
+        bundles_.clear();
+        const std::int64_t most = std::max<std::int64_t>(1, (std::int64_t(1) << 26) / net_size_);
+        std::int64_t largest = 1;
+        for (std::size_t k = 0; k < groups_.size(); ++k) {
+            const std::int64_t atoms = groups_[k].last - groups_[k].first;
+            if (bundles_.empty() || bundles_.back().atoms != atoms || bundles_.back().groups == most) {
+                bundles_.push_back({k, 0, atoms});
+            }
+            largest = std::max(largest, ++bundles_.back().groups);
+        }
+        net_ = batch_.template take<Real>(largest * net_size_);
+        net_bar_ = batch_.template take<Real>(largest * net_size_);
+    }
+
+    void make_pieces() {
+        std::vector<Piece> pieces;
+        std::vector<Real> types;
+        for (const Group& g : groups_) {
+            for (std::int64_t first = g.first; first < g.last; first += kPiece) {
+                for (std::size_t b = 0; b < g.elements.size(); ++b) {
+                    pieces.push_back({static_cast<std::int32_t>(first),
+                                      static_cast<std::int32_t>(std::min<std::int64_t>(first + kPiece, g.last)),
+                                      static_cast<std::int32_t>(b)});
+                    types.resize(types.size() + static_cast<std::size_t>(a_.types));
+                    types[types.size() - static_cast<std::size_t>(a_.types - g.elements[b])] = 1;
+                }
+            }
+        }
+        piece_count_ = static_cast<std::int64_t>(pieces.size());
+        pieces_ = keep(batch_, pieces);
+        piece_types_ = keep(batch_, types);
+        piece_sums_ = batch_.template take<Real>(piece_count_ * a_.basis * (a_.widths[0] + a_.widths[1]));
     }
 
     // the pairs of each atom by the slot of the neighbor, near ones first
@@ -1533,7 +1626,6 @@ private:
         for (int s = 0; s < 2; ++s) {
             const std::vector<double> c = coefficients(a_, at_, host_.data(), s);
             put_numbers(c_[s], c.data(), static_cast<std::int64_t>(c.size()));
-            on_.fill_zero(c_bar_[s], static_cast<std::int64_t>(c.size()));
         }
         const Gate gate{a_, at_, host_.data()};
         std::vector<double> alphas;
@@ -1547,15 +1639,16 @@ private:
 
     int experts() const { return std::max(a_.experts, 1); }
 
-    // the weights of the net of a group, sum_x alpha_x W_x
-    void mix_experts(std::size_t group) {
-        const Real* alpha = alphas_ + group * experts();
+    // the weights of the nets of a bundle, sum_x alpha_x W_x
+    void mix_experts(const Bundle& bundle) {
+        const Real* alpha = alphas_ + bundle.first * experts();
+        const int net = static_cast<int>(net_size_);
         for (std::size_t i = 0; i < a_.neurons.size(); ++i) {
             const int out = a_.neurons[i], size = inputs_[i] * out;
-            on_.multiply(false, false, 1, size, experts(), alpha, experts(), parameters_ + at_.hidden_w[i],
-                         size, net_ + layer_w_[i], size, false);
-            on_.multiply(false, false, 1, out, experts(), alpha, experts(), parameters_ + at_.hidden_b[i],
-                         out, net_ + layer_b_[i], out, false);
+            on_.multiply(false, false, bundle.groups, size, experts(), alpha, experts(),
+                         parameters_ + at_.hidden_w[i], size, net_ + layer_w_[i], net, false);
+            on_.multiply(false, false, bundle.groups, out, experts(), alpha, experts(),
+                         parameters_ + at_.hidden_b[i], out, net_ + layer_b_[i], net, false);
         }
     }
 
@@ -1573,33 +1666,35 @@ private:
         on_.template teams<Real>(w_.n, Moments<Num, Real>::scratch(w_), Moments<Num, Real>{w_});
         on_.each(w_.n, OneHot<Num, Real>{w_});
         const int layers = static_cast<int>(a_.neurons.size());
-        for (std::size_t group = 0; group < groups_.size(); ++group) {
-            const Group& g = groups_[group];
-            const std::int64_t count = g.last - g.first;
-            mix_experts(group);
+        for (const Bundle& bundle : bundles_) {
+            const std::int64_t first = groups_[bundle.first].first, atoms = bundle.atoms;
+            const std::int64_t count = bundle.groups * atoms;
+            mix_experts(bundle);
             for (int i = 0; i < layers; ++i) {
                 const int in = inputs_[i], out = a_.neurons[i];
                 const Pair<Real>& from = i == 0 ? w_.input : h_[i - 1];
-                on_.multiply(false, false, count, out, in, part<Num>(from) + g.first * in, in,
-                             net_ + layer_w_[i], out, part<Num>(z_[i]) + g.first * out, out, false);
-                on_.each(count * out,
-                         Activate<Num, Real>{z_[i], h_[i], net_ + layer_b_[i], g.first, out});
+                on_.multiply_each(bundle.groups, atoms * in, net_size_, atoms * out, false, false, atoms, out, in,
+                                  part<Num>(from) + first * in, in, net_ + layer_w_[i], out,
+                                  part<Num>(z_[i]) + first * out, out, false);
+                on_.each(count * out, Activate<Num, Real>{z_[i], h_[i], net_ + layer_b_[i], first, atoms,
+                                                          net_size_, out});
             }
             const int last = layers - 1, width = a_.neurons[last];
-            if constexpr (!second) on_.each(count, Energies<Real>{w_, h_[last].p, g.first, width});
-            on_.each(count * width, OutputReverse<Num, Real>{w_, h_bar_[last], z_bar_[last], g.first, width});
+            if constexpr (!second) on_.each(count, Energies<Real>{w_, h_[last].p, first, width});
+            on_.each(count * width, OutputReverse<Num, Real>{w_, h_bar_[last], z_bar_[last], first, width});
             for (int i = last; i >= 0; --i) {
                 const int in = inputs_[i], out = a_.neurons[i];
-                on_.each(count * out,
-                         ActivateReverse<Num, Real>{z_[i], h_bar_[i], z_bar_[i], g.first, out});
+                on_.each(count * out, ActivateReverse<Num, Real>{z_[i], h_bar_[i], z_bar_[i], first, out});
                 Real* to = i == 0 ? part<Num>(w_.input_bar)
                                   : (second ? part<Num>(z_bar_[i - 1]) : h_bar_[i - 1]);
-                on_.multiply(false, true, count, in, out, part<Num>(z_bar_[i]) + g.first * out, out,
-                             net_ + layer_w_[i], out, to + g.first * in, in, false);
+                on_.multiply_each(bundle.groups, atoms * out, net_size_, atoms * in, false, true, atoms, in, out,
+                                  part<Num>(z_bar_[i]) + first * out, out, net_ + layer_w_[i], out,
+                                  to + first * in, in, false);
             }
-            on_.each(count, LinearReverse<Num, Real>{w_, g.first});
-            if constexpr (second) net_gradients(group);
+            on_.each(count, LinearReverse<Num, Real>{w_, first});
+            if constexpr (second) net_gradients(bundle);
         }
+        if constexpr (second) element_gradients();
         using Reverse = MomentsReverse<Num, Real>;
         on_.template teams<Real>(w_.n, Reverse::scratch(w_), Reverse{w_, Reverse::half(w_)});
     }
@@ -1614,44 +1709,46 @@ private:
                      out, out_row, true);
     }
 
-    // the gradients by the net of a group, its experts and its elements
-    void net_gradients(std::size_t group) {
-        const Group& g = groups_[group];
-        const Real* alpha = alphas_ + group * experts();
-        Real* alpha_bar = alpha_bars_ + group * experts();
-        const std::int64_t count = g.last - g.first;
-        const int layers = static_cast<int>(a_.neurons.size()), inputs = inputs_[0];
-        on_.fill_zero(net_bar_, net_size_);
+    // the gradients by the nets of a bundle and its experts
+    void net_gradients(const Bundle& bundle) {
+        const Real* alpha = alphas_ + bundle.first * experts();
+        Real* alpha_bar = alpha_bars_ + bundle.first * experts();
+        const std::int64_t first = groups_[bundle.first].first, atoms = bundle.atoms, groups = bundle.groups;
+        const int layers = static_cast<int>(a_.neurons.size()), net = static_cast<int>(net_size_);
         for (int i = 0; i < layers; ++i) {
             const int in = inputs_[i], out = a_.neurons[i], size = in * out;
-            const Pair<Real>& from = i == 0 ? w_.input : h_[i - 1];
+            const Pair<Real>&from = i == 0 ? w_.input : h_[i - 1], &to = z_bar_[i];
             Real *w_bar = net_bar_ + layer_w_[i], *b_bar = net_bar_ + layer_b_[i];
-            tangent_product(count, in, out, from, g.first * in, in, z_bar_[i], g.first * out, out,
-                            w_bar, out);
-            on_.multiply(true, false, 1, out, count, ones_, 1, z_bar_[i].p + z_bar_[i].half + g.first * out,
-                         out, b_bar, out, true);
-            // dL/dW_x = alpha_x dL/dW, dL/dalpha_x = <W_x, dL/dW>
-            on_.multiply(true, false, experts(), size, 1, alpha, experts(), w_bar, size,
+            for (int k = 0; k < 2; ++k) {
+                on_.multiply_each(groups, atoms * in, atoms * out, net_size_, true, false, in, out, atoms,
+                                  from.p + k * from.half + first * in, in, to.p + (1 - k) * to.half + first * out,
+                                  out, w_bar, out, k > 0);
+            }
+            on_.multiply_each(groups, atoms, atoms * out, net_size_, true, false, 1, out, atoms, ones_ + first, 1,
+                              to.p + to.half + first * out, out, b_bar, out, false);
+            // dL/dW_x = sum alpha_x dL/dW, dL/dalpha_x = <W_x, dL/dW>
+            on_.multiply(true, false, experts(), size, groups, alpha, experts(), w_bar, net,
                          gradient_ + at_.hidden_w[i], size, true);
-            on_.multiply(true, false, experts(), out, 1, alpha, experts(), b_bar, out,
+            on_.multiply(true, false, experts(), out, groups, alpha, experts(), b_bar, net,
                          gradient_ + at_.hidden_b[i], out, true);
-            on_.multiply(false, true, experts(), 1, size, parameters_ + at_.hidden_w[i], size, w_bar,
-                         size, alpha_bar, 1, true);
-            on_.multiply(false, true, experts(), 1, out, parameters_ + at_.hidden_b[i], out, b_bar, out,
-                         alpha_bar, 1, true);
+            on_.multiply(false, true, groups, experts(), size, w_bar, net, parameters_ + at_.hidden_w[i], size,
+                         alpha_bar, experts(), true);
+            on_.multiply(false, true, groups, experts(), out, b_bar, net, parameters_ + at_.hidden_b[i], out,
+                         alpha_bar, experts(), true);
         }
-        const int width = a_.neurons[layers - 1];
-        for (std::size_t b = 0; b < g.elements.size(); ++b) {
-            const std::int64_t type = g.elements[b], hot = g.first * w_.slots + static_cast<int>(b);
-            tangent_product(count, 1, width, w_.one_hot, hot, w_.slots, h_[layers - 1], g.first * width,
-                            width, gradient_ + at_.w_out + type * width, width);
-            tangent_product(count, 1, a_.features, w_.one_hot, hot, w_.slots, w_.input, g.first * inputs,
-                            inputs, gradient_ + at_.linear + type * a_.features, a_.features);
-            // the embedding is no function of the atoms, and the seed is in input_bar
-            on_.multiply(true, false, 1, a_.embedding, count, w_.one_hot.p + hot, w_.slots,
-                         w_.input_bar.p + w_.input_bar.half + g.first * inputs + a_.features, inputs,
-                         gradient_ + at_.emb + type * a_.embedding, a_.embedding, true);
-        }
+    }
+
+    // the gradients by what each element has of its own in the net
+    void element_gradients() {
+        const int last = static_cast<int>(a_.neurons.size()) - 1, width = a_.neurons[last], inputs = inputs_[0];
+        tangent_product(w_.n, a_.types, width, w_.one_hot, 0, a_.types, h_[last], 0, width,
+                        gradient_ + at_.w_out, width);
+        tangent_product(w_.n, a_.types, a_.features, w_.one_hot, 0, a_.types, w_.input, 0, inputs,
+                        gradient_ + at_.linear, a_.features);
+        // the embedding is no function of the atoms, and the seed is in input_bar
+        on_.multiply(true, false, a_.types, a_.embedding, w_.n, w_.one_hot.p, a_.types,
+                     w_.input_bar.p + w_.input_bar.half + a_.features, inputs, gradient_ + at_.emb, a_.embedding,
+                     true);
     }
 
     template <class T>
@@ -1699,22 +1796,12 @@ private:
     }
 
     void gradients() {
-        for (const Group& g : groups_) {
-            const std::int64_t count = g.last - g.first;
-            const int wide = a_.widths[1];
-            for (std::size_t b = 0; b < g.elements.size(); ++b) {
-                const std::int64_t type = g.elements[b];
-                tangent_product(count, a_.basis, a_.widths[0], w_.r,
-                                (static_cast<std::int64_t>(b) * w_.n + g.first) * a_.basis, a_.basis,
-                                w_.a0_bar, g.first * a_.widths[0], a_.widths[0],
-                                c_bar_[0] + type * a_.basis * a_.widths[0], a_.widths[0]);
-                for (int l = 1; l <= a_.l_max; ++l) {
-                    tangent_product(count * (2 * l + 1), a_.basis, a_.widths[l], w_.s,
-                                    w_.at_s(l, static_cast<int>(b), g.first, 0), a_.basis, w_.x_bar,
-                                    w_.at_x(l, g.first, 0), a_.widths[l],
-                                    c_bar_[1] + type * a_.basis * wide, wide);
-                }
-            }
+        on_.template teams<Real>(piece_count_, 0, CoefficientSums<Real>{w_, pieces_, piece_sums_});
+        const int all = a_.basis * (a_.widths[0] + a_.widths[1]);
+        for (int k = 0; k < 2; ++k) {
+            const int size = a_.basis * a_.widths[k];
+            on_.multiply(true, false, a_.types, size, piece_count_, piece_types_, a_.types,
+                         piece_sums_ + k * a_.basis * a_.widths[0], all, c_bar_[k], size, false);
         }
         for (int l = 1; l <= a_.l_max; ++l) {
             const std::int64_t rows = w_.n * (2 * l + 1);

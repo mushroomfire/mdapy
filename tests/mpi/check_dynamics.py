@@ -117,8 +117,10 @@ def cases():
             {"ensemble": "npt", "temperature": 300, "pressure": 1.0, "barostat": "tri"},
         ),
         "nph aniso": (crystal, eam, {"ensemble": "nph", "pressure": 1.0, "barostat": "aniso"}),
+        # atoms of two masses, whose noise gives up shares by mass
         "langevin": (
-            crystal,
+            crystal.with_columns(
+                mass=np.where(np.arange(len(crystal)) % 3 == 0, 254.184, 63.546)),
             eam,
             {"ensemble": "nvt", "temperature": 400, "thermostat": "langevin", "seed": 5,
              "keep_momentum": True},

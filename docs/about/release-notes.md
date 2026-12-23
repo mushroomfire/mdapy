@@ -170,6 +170,12 @@ before 2.4.0.
 
 ### Molecular dynamics
 
+- Fixed: Langevin dynamics with `keep_momentum=True` in MDAPY's dynamics were too hot for
+  atoms of unequal masses, by about 1/N of the temperature for N atoms (1.8 % for 32 atoms,
+  half of them four times as heavy as the others; 0.06 % for 1000): each atom gave up an equal
+  share of the momentum of the noise, as in LAMMPS, and now a share by its mass, which leaves
+  the [equilibrium](../simulation/ensembles.md#thermostats). This concerns also `free_energy`
+  of solids of several elements. Runs of equal masses are unchanged but for the rounding.
 - Fixed: `MolecularDynamics.load` refused the restart files of runs with a `DFT`, or with a
   calculator of your own without a `__repr__`. Files already written load too.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so

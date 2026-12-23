@@ -15315,8 +15315,9 @@
   counts the exact exchanges made, no longer the fields of the outer loop. With
   <code>DFT(restart=True)</code> a computation whose atoms moved little (0.03 Å, root mean square)
   goes on from the bands and the exchange of the last, without a field of PBE.</li>
-<li>A <code>DFT</code> on several processes (<code>comm</code>) ends the job with the error of the process that
-  failed, such as one out of GPU memory, in the place of the others waiting for ever.</li>
+<li>Computations on several processes, a <code>DFT</code> with <code>comm</code>, <code>MolecularDynamics</code>, <code>minimize</code>
+  and <code>neb</code>, end the job with the error of the process that failed, such as one out of GPU
+  memory, in the place of the others waiting for ever.</li>
 <li>An excited state with HSE06 whose field swings between two states now converges, as the
   exact exchange is renewed in parts: a whole electron in one e orbital of the negative
   nitrogen-vacancy centre in diamond.</li>

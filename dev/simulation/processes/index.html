@@ -13850,6 +13850,12 @@ Each checks it, at <code>MolecularDynamics</code>, <code>velocities</code> and e
 differs every process raises <code>InvalidParameter</code>. Without this check, a
 temperature of its own on each process would give one system made of the atoms
 of each process, each part at its own temperature.</p>
+<p>When one process fails during a run, every process ends: where all reach the end or fail
+too, each raises its own error, and those without one a <code>RuntimeError</code>; where the others
+wait for the one that failed, it prints its error after 30 s and ends the job, which would
+otherwise wait until the queue stops it. The same holds for <code>minimize</code>, <code>neb</code> and
+<a href="../pimd/">path-integral dynamics</a>. The frames of <code>iterate</code> are read by all to the same
+one: a process that stops reading alone leaves the others waiting.</p>
 <h2 id="a-simulation-on-each-process">A simulation on each process<a class="headerlink" href="#a-simulation-on-each-process" title="Permanent link">&para;</a></h2>
 <p>For many independent simulations, such as a temperature or a seed on each
 process, <code>comm=MPI.COMM_SELF</code> gives each process a simulation of its own, as if

@@ -147,11 +147,6 @@ class _Swaps:
                 f"swaps need an EAM or a NEP potential, not {type(calculator).__name__}"
             )
         self.__on_gpu = getattr(calculator, "device", "cpu") == "cuda"
-        if self.__on_gpu and not hasattr(calculator, "_swap_chain_on_device"):
-            raise InvalidParameter(
-                f"swaps with {type(calculator).__name__} run on the processor: use "
-                'device="cpu"'
-            )
         if "element" not in system.table.columns:
             raise MissingProperty("swaps need the element column")
         self.__calculator = calculator

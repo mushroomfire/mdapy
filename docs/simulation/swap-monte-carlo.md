@@ -1,6 +1,6 @@
 # Monte Carlo of swaps
 
-<p class="runs-on" markdown>**Runs on** the processor, with an [EAM](potentials/eam.md) or a [NEP](potentials/nep.md) potential, and on the [GPU](gpu.md) with an EAM potential</p>
+<p class="runs-on" markdown>**Runs on** the processor and on the [GPU](gpu.md), with an [EAM](potentials/eam.md) or a [NEP](potentials/nep.md) potential</p>
 
 `mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
@@ -207,7 +207,7 @@ seed=None, name=None)`:
 
 ## With a NEP potential
 
-A [`NEP`](potentials/nep.md) on the processor is given in place of the EAM potential:
+A [`NEP`](potentials/nep.md) is given in place of the EAM potential:
 
 <!-- skip-test -->
 ```python
@@ -235,18 +235,26 @@ round, which is `swaps` of about N/5, and make rounds less often instead.
 
 ## On the GPU
 
-An EAM potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")`, makes the swaps
-there, of `swap_monte_carlo` and of `SwapAtoms` alike. They are always computed in double
-precision, also with a potential in mixed precision, whose dynamics stay in mixed: with
-one `seed` the swaps are those of the processor, but for the rounding of the energy
-changes, and a run on the GPU repeats itself to the last bit in a box more than twice the
-cutoff of the potential wide.
+A potential on the GPU, such as `EAM.zhou(["Cu", "Au"], device="cuda")` or
+`NEP("nep.txt", device="cuda")`, makes the swaps there, of `swap_monte_carlo` and of
+`SwapAtoms` alike. They are always computed in double precision, also with a potential in
+mixed precision, whose dynamics stay in mixed: with one `seed` the swaps are those of the
+processor, but for the rounding of the energy changes, and a run on the GPU repeats itself
+to the last bit in a box more than twice the cutoff of the potential wide.
 
-It pays from some ten thousand atoms. An NVIDIA V100 attempts 0.12 million swaps a second
-in 6912 atoms, as many as a Xeon Gold 6248 with up to 20 threads; in 55 296 atoms 0.8
+With EAM it pays from some ten thousand atoms. An NVIDIA V100 attempts 0.12 million swaps a
+second in 6912 atoms, as many as a Xeon Gold 6248 with up to 20 threads; in 55 296 atoms 0.8
 million, four times as many, and in 442 368 atoms 3.7 million, six times. In molecular
 dynamics each round of swaps costs, besides the swaps, about as much as four to seven
 steps there: make many swaps at a time rather than a few very often.
+
+With NEP it pays from some thousand atoms. For the CrCoNi above a V100 attempts 21 000
+swaps a second in 6912 atoms, four times as many as the Xeon Gold 6230 with up to 20
+threads; in 55 296 atoms 120 000, seven times, and in 442 368 atoms 290 000, sixteen times.
+A round costs, besides its swaps, as much as 7 to 10 steps, or N/40 to N/13 attempts among N
+atoms: the `swaps` of about N/5 above are right here too. One million atoms take 3.9 GB of
+the GPU's memory in `swap_monte_carlo`, and in mixed molecular dynamics 9.4 GB with the
+swaps, 6.6 GB without.
 
 ## Parameters
 
@@ -255,7 +263,7 @@ Of `swap_monte_carlo`:
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms, with an `element` column |
-| `calculator` | `EAM` or `NEP` | | | the potential; an `EAM` with `device="cuda"` makes the swaps [on the GPU](#on-the-gpu) |
+| `calculator` | `EAM` or `NEP` | | | the potential; with `device="cuda"` it makes the swaps [on the GPU](#on-the-gpu) |
 | `temperature` | float64 | | K | the temperature, positive |
 | `swaps` | int64 | | | number of swaps drawn, rounded up to whole batches |
 | `pairs` | sequence of (str, str) | `None` | | the pairs of elements that trade places, such as `[("Cu", "Au")]`, each drawn as often as any other whatever its number of atoms; by default every two elements of the atoms that may move |
@@ -291,12 +299,12 @@ leave out the rows before.
 ## Errors
 
 `InvalidParameter` for an option out of range, a potential that is neither an EAM nor a
-NEP one, a NEP on the GPU, an average-atom EAM, an `Overlay` of potentials, fewer than two elements among the atoms that may
-move, a pair of which an element has no atom among them, a `max_distance` beyond the
-cutoff of the potential, or no two atoms closer than it; `MissingProperty` if the
-system has no elements; `CalculationFailed` if the energy is not finite; `Cancelled` if
-cancelled. `SwapAtoms` raises `InvalidParameter` for an option out of range, and `run`
-and `iterate` for what it does not go with.
+NEP one, an average-atom EAM, an `Overlay` of potentials, fewer than two elements among
+the atoms that may move, a pair of which an element has no atom among them, a
+`max_distance` beyond the cutoff of the potential, or no two atoms closer than it;
+`MissingProperty` if the system has no elements; `CalculationFailed` if the energy is
+not finite; `Cancelled` if cancelled. `SwapAtoms` raises `InvalidParameter` for an
+option out of range, and `run` and `iterate` for what it does not go with.
 
 ## The method
 

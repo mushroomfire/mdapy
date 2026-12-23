@@ -558,7 +558,7 @@ void mix_moments(Atoms& atoms, const double* weights);
 void end_turn(Atoms& atoms);
 
 // The Monte Carlo of swaps of monte_carlo/swap.h with the embedded atom method
-// on the device, in double precision: from the same places, species and seed
+// or a neuroevolution potential on the device, in double precision: from the same places, species and seed
 // the draws of the processor, and its decisions but for rounding.
 class SwapChain {
 public:
@@ -566,6 +566,9 @@ public:
     SwapChain(const calculators::EamPotential& potential,
               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
               double max_distance);
+    // model prepared (NepModel::prepare)
+    SwapChain(const calculators::NepModel& model, const std::vector<std::pair<int, int>>& pairs,
+              std::uint64_t seed, double max_distance);
     ~SwapChain();
     // The atoms where they are, which start the chain again with the batches of
     // batch_size: from a list of the host that holds every pair within the

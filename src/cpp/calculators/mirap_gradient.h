@@ -898,6 +898,8 @@ struct OneHot {
     }
 };
 
+// The net. Its second pass finds the values of the first one in place and
+// computes the derivatives alone.
 template <class Num, class Real>
 struct Activate {
     Pair<Real> z, h;
@@ -906,9 +908,13 @@ struct Activate {
     int width;
     MDAPY_HD void operator()(std::int64_t t) const {
         const std::int64_t at = first * width + t;
-        const Num x = get<Num>(z, at) + bias[t % width];
-        put<Num>(z, at, x);
-        put<Num>(h, at, silu(x));
+        if constexpr (std::is_same_v<Num, Real>) {
+            const Real x = z.p[at] + bias[t % width];
+            z.p[at] = x;
+            h.p[at] = silu(x);
+        } else {
+            h.p[h.half + at] = silu(get<Num>(z, at)).d[0];
+        }
     }
 };
 
@@ -916,25 +922,40 @@ struct Activate {
 template <class Num, class Real>
 struct OutputReverse {
     Work<Real> w;
-    Pair<Real> h_bar;
+    Real* h_bar;
+    Pair<Real> z_bar;
     std::int64_t first;
     int width;
     MDAPY_HD void operator()(std::int64_t t) const {
         const std::int64_t i = first + t / width;
         const int c = static_cast<int>(t % width);
         const Num seed = get<Num>(w.one_hot, i * w.slots + w.slot[i]);
-        put<Num>(h_bar, i * width + c, seed * w.w_out[std::int64_t(w.species[i]) * width + c]);
+        const Num x = seed * w.w_out[std::int64_t(w.species[i]) * width + c];
+        if constexpr (std::is_same_v<Num, Real>) {
+            h_bar[i * width + c] = x;
+        } else {
+            z_bar.p[z_bar.half + i * width + c] = x.d[0];
+        }
     }
 };
 
+// dE/dz from dE/dh, whose derivative is where that of dE/dz comes
 template <class Num, class Real>
 struct ActivateReverse {
-    Pair<Real> z, h_bar;  // h_bar becomes dE/dz
+    Pair<Real> z;
+    const Real* h_bar;
+    Pair<Real> z_bar;
     std::int64_t first;
     int width;
     MDAPY_HD void operator()(std::int64_t t) const {
         const std::int64_t at = first * width + t;
-        put<Num>(h_bar, at, get<Num>(h_bar, at) * silu_slope(get<Num>(z, at)));
+        if constexpr (std::is_same_v<Num, Real>) {
+            z_bar.p[at] = h_bar[at] * silu_slope(z.p[at]);
+        } else {
+            Num x(h_bar[at]);
+            x.d[0] = z_bar.p[z_bar.half + at];
+            z_bar.p[z_bar.half + at] = (x * silu_slope(get<Num>(z, at))).d[0];
+        }
     }
 };
 
@@ -947,7 +968,11 @@ struct LinearReverse {
         const Num seed = get<Num>(w.one_hot, i * w.slots + w.slot[i]);
         const Real* linear = w.linear + std::int64_t(w.species[i]) * w.features;
         for (int f = 0; f < w.features; ++f) {
-            put<Num>(w.input_bar, row + f, get<Num>(w.input_bar, row + f) + seed * linear[f]);
+            if constexpr (std::is_same_v<Num, Real>) {
+                w.input_bar.p[row + f] += seed * linear[f];
+            } else {
+                w.input_bar.p[w.input_bar.half + row + f] += seed.d[0] * linear[f];
+            }
         }
     }
 };
@@ -1186,7 +1211,8 @@ private:
     Real *seed_ = nullptr, *q_ = nullptr, *ones_ = nullptr;
     std::int64_t net_size_ = 0, layer_w_[kMaxLayers] = {}, layer_b_[kMaxLayers] = {};
     int inputs_[kMaxLayers] = {};
-    Pair<Real> z_[kMaxLayers], h_[kMaxLayers], h_bar_[kMaxLayers];
+    Pair<Real> z_[kMaxLayers], h_[kMaxLayers], z_bar_[kMaxLayers];
+    Real* h_bar_[kMaxLayers] = {};
     // the parameters behind the coefficients and the gate, and their gradient,
     // in the places of the Layout; the rest of both is not used
     std::vector<double> host_, host_bar_;
@@ -1443,7 +1469,8 @@ private:
         for (std::size_t i = 0; i < a_.neurons.size(); ++i) {
             z_[i] = pair(n * a_.neurons[i]);
             h_[i] = pair(n * a_.neurons[i]);
-            h_bar_[i] = pair(n * a_.neurons[i]);
+            z_bar_[i] = pair(n * a_.neurons[i]);
+            h_bar_[i] = batch_.template take<Real>(n * a_.neurons[i]);
         }
         const std::int64_t count = static_cast<std::int64_t>(groups_.size()) * experts();
         alphas_ = batch_.template take<Real>(count);
@@ -1489,7 +1516,7 @@ private:
         }
         first[n * slots] = pairs;
         w_.most_radial = static_cast<int>(std::min<std::int64_t>(most, kTeam));
-        w_.most_angular = static_cast<int>(std::min<std::int64_t>(most_near, kTeam));
+        w_.most_angular = static_cast<int>(std::min<std::int64_t>(most_near, kTeam / 2));
         w_.pair_first = keep(batch_, first);
         w_.angular_last = keep(batch_, last);
         w_.neighbors = keep(batch_, neighbors);
@@ -1532,10 +1559,15 @@ private:
         }
     }
 
+    // the values, or the derivatives in the second pass
+    template <class Num>
+    static Real* part(const Pair<Real>& x) {
+        return std::is_same_v<Num, Real> ? x.p : x.p + x.half;
+    }
+
     template <class Num>
     void pass() {
-        constexpr int halves = std::is_same_v<Num, Real> ? 1 : 2;
-        constexpr bool second = halves == 2;
+        constexpr bool second = !std::is_same_v<Num, Real>;
         using Sums = PairSums<Num, Real>;
         on_.template teams<Real>(w_.n, Sums::scratch(w_), Sums{w_, Sums::half(w_)});
         on_.template teams<Real>(w_.n, Moments<Num, Real>::scratch(w_), Moments<Num, Real>{w_});
@@ -1548,25 +1580,22 @@ private:
             for (int i = 0; i < layers; ++i) {
                 const int in = inputs_[i], out = a_.neurons[i];
                 const Pair<Real>& from = i == 0 ? w_.input : h_[i - 1];
-                for (int k = 0; k < halves; ++k) {
-                    on_.multiply(false, false, count, out, in, from.p + k * from.half + g.first * in, in,
-                                 net_ + layer_w_[i], out, z_[i].p + k * z_[i].half + g.first * out, out, false);
-                }
+                on_.multiply(false, false, count, out, in, part<Num>(from) + g.first * in, in,
+                             net_ + layer_w_[i], out, part<Num>(z_[i]) + g.first * out, out, false);
                 on_.each(count * out,
                          Activate<Num, Real>{z_[i], h_[i], net_ + layer_b_[i], g.first, out});
             }
             const int last = layers - 1, width = a_.neurons[last];
             if constexpr (!second) on_.each(count, Energies<Real>{w_, h_[last].p, g.first, width});
-            on_.each(count * width, OutputReverse<Num, Real>{w_, h_bar_[last], g.first, width});
+            on_.each(count * width, OutputReverse<Num, Real>{w_, h_bar_[last], z_bar_[last], g.first, width});
             for (int i = last; i >= 0; --i) {
                 const int in = inputs_[i], out = a_.neurons[i];
-                const Pair<Real>& to = i == 0 ? w_.input_bar : h_bar_[i - 1];
-                on_.each(count * out, ActivateReverse<Num, Real>{z_[i], h_bar_[i], g.first, out});
-                for (int k = 0; k < halves; ++k) {
-                    on_.multiply(false, true, count, in, out,
-                                 h_bar_[i].p + k * h_bar_[i].half + g.first * out, out,
-                                 net_ + layer_w_[i], out, to.p + k * to.half + g.first * in, in, false);
-                }
+                on_.each(count * out,
+                         ActivateReverse<Num, Real>{z_[i], h_bar_[i], z_bar_[i], g.first, out});
+                Real* to = i == 0 ? part<Num>(w_.input_bar)
+                                  : (second ? part<Num>(z_bar_[i - 1]) : h_bar_[i - 1]);
+                on_.multiply(false, true, count, in, out, part<Num>(z_bar_[i]) + g.first * out, out,
+                             net_ + layer_w_[i], out, to + g.first * in, in, false);
             }
             on_.each(count, LinearReverse<Num, Real>{w_, g.first});
             if constexpr (second) net_gradients(group);
@@ -1597,9 +1626,9 @@ private:
             const int in = inputs_[i], out = a_.neurons[i], size = in * out;
             const Pair<Real>& from = i == 0 ? w_.input : h_[i - 1];
             Real *w_bar = net_bar_ + layer_w_[i], *b_bar = net_bar_ + layer_b_[i];
-            tangent_product(count, in, out, from, g.first * in, in, h_bar_[i], g.first * out, out,
+            tangent_product(count, in, out, from, g.first * in, in, z_bar_[i], g.first * out, out,
                             w_bar, out);
-            on_.multiply(true, false, 1, out, count, ones_, 1, h_bar_[i].p + h_bar_[i].half + g.first * out,
+            on_.multiply(true, false, 1, out, count, ones_, 1, z_bar_[i].p + z_bar_[i].half + g.first * out,
                          out, b_bar, out, true);
             // dL/dW_x = alpha_x dL/dW, dL/dalpha_x = <W_x, dL/dW>
             on_.multiply(true, false, experts(), size, 1, alpha, experts(), w_bar, size,

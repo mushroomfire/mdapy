@@ -1035,6 +1035,11 @@ class SwapAtoms:
         other. Default every two elements of the atoms that may move.
     mask : numpy.ndarray, optional
         (N,) bool, the places whose atoms may trade. Default all.
+    max_distance : float64, optional
+        Only atoms closer than this, in Å, where they are when the swaps are
+        made, trade places, at most the cutoff of the potential. Every two
+        such places are then drawn alike, also when their atoms have nothing
+        to swap. Default None, atoms at any distance.
     seed : int32, optional
         Seed of the draws, positive; unpredictable when None. The runs of
         one MolecularDynamics with a seed draw one sequence of random
@@ -1042,8 +1047,9 @@ class SwapAtoms:
     name : str, optional
         With a name, ``thermo`` records ``<name>_attempted`` and
         ``<name>_accepted``, the swaps attempted and accepted since the run
-        began, and ``<name>_energy``, the potential energy they added in eV.
-        Default None, recording none.
+        began, and ``<name>_energy``, the potential energy they added in eV;
+        with ``max_distance`` also ``<name>_sweeps``, how often each pair of
+        neighbors was tried in the mean. Default None, recording none.
     """
 
     def __init__(
@@ -1054,10 +1060,11 @@ class SwapAtoms:
         temperature: Any = None,
         pairs: Any = None,
         mask: Any = None,
+        max_distance: float | None = None,
         seed: int | None = None,
         name: str | None = None,
     ):
-        from mdapy.simulation._swap import _pairs_of
+        from mdapy.simulation._swap import _distance_of, _pairs_of
 
         def positive(value: Any, what: str) -> int:
             if (
@@ -1089,6 +1096,7 @@ class SwapAtoms:
             self.temperature = (float(values[0]), float(values[1]))
         self.pairs = _pairs_of(pairs)
         self.mask = None if mask is None else _mask(mask)
+        self.max_distance = _distance_of(max_distance)
         self.seed = None if seed is None else positive(seed, "seed")
         self.name = _name(name)
 
@@ -1101,7 +1109,8 @@ class SwapAtoms:
             heat = f"{first!r} K" if first == last else f"{first!r} to {last!r} K"
         return (
             f"SwapAtoms({atoms}, every={self.every!r}, swaps={self.swaps!r}, "
-            f"temperature={heat}, pairs={self.pairs!r}, seed={self.seed!r}, "
+            f"temperature={heat}, pairs={self.pairs!r}, "
+            f"max_distance={self.max_distance!r}, seed={self.seed!r}, "
             f"name={self.name!r})"
         )
 

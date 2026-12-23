@@ -49,6 +49,7 @@ def potentials(tmp_path_factory):
     return out
 
 
+@pytest.mark.parametrize("max_distance", [None, 3.1])
 @pytest.mark.parametrize(
     "form, cells, size, matrix, pbc",
     [
@@ -60,7 +61,9 @@ def potentials(tmp_path_factory):
         ("fs", (2, 2, 2), 3, None, (True, True, True)),
     ],
 )
-def test_the_chain_of_the_processor(potentials, form, cells, size, matrix, pbc):
+def test_the_chain_of_the_processor(
+    potentials, form, cells, size, matrix, pbc, max_distance
+):
     """At least 10000 swaps drawn on the same places: the same ones attempted
     and accepted, in the same order, and the same energy."""
     system = fixed.alloy(cells, seed=3, matrix=matrix, pbc=pbc)
@@ -69,22 +72,25 @@ def test_the_chain_of_the_processor(potentials, form, cells, size, matrix, pbc):
         system = system.with_columns(element=list(kinds))
     mask = np.random.default_rng(1).random(len(system)) < 0.9
     a, b = (
-        fixed.chain_of(system, p, seed=7, size=size, mask=mask)
+        fixed.chain_of(
+            system, p, seed=7, size=size, mask=mask, max_distance=max_distance
+        )
         for p in potentials[form]
     )
-    assert a.size == b.size
+    assert a.size == b.size and a.near == b.near
+    assert (a.near > 0) == (max_distance is not None)
     assert a.energy() == pytest.approx(b.energy(), abs=1e-9)
     batches = max(100, -(-1000 // a.size))
     accepted = 0
     for part in range(10):
         one = a.run(batches, part * batches, 0.1)
         two = b.run(batches, part * batches, 0.1)
-        assert one[:3] == two[:3]
+        assert one[:3] == two[:3] and one[4] == two[4]
         assert one[3] == pytest.approx(two[3], abs=1e-9)
         np.testing.assert_array_equal(a.origin, b.origin)
         np.testing.assert_array_equal(a.species, b.species)
         accepted += two[2]
-    assert accepted > 200
+    assert accepted > 100  # so that there is something to compare
     assert a.energy() == pytest.approx(b.energy(), abs=1e-9)
     changed = b.origin != np.arange(len(system))
     assert changed.any() and not changed[~mask].any()
@@ -96,7 +102,7 @@ def test_the_changes_of_a_batch_add_up(potentials):
     chain = fixed.chain_of(system, gpu, size=200)
     energy = chain.energy()
     for batch in range(10):
-        _, attempted, accepted, change = chain.run(1, batch, 0.3)
+        _, attempted, accepted, change, _ = chain.run(1, batch, 0.3)
         assert attempted > 2 and accepted > 0
         now = cpu.compute(
             system.with_columns(element=system["element"][chain.origin])
@@ -115,12 +121,19 @@ def test_the_transitions_of_the_rule(potentials):
     away = fixed.excess(fixed.transitions(exact, chain, 100_000), exact.matrix(3))
     print("excess of chi squared, in its standard deviations:", away)
     assert away < 4.5
+    chain = fixed.chain_of(ring, gpu, seed=13, size=3, max_distance=fixed._NEAR)
+    counts = fixed.transitions(exact, chain, 100_000)
+    away = fixed.excess(counts, exact.matrix(3, near=True))
+    print("of neighbors:", away)
+    assert away < 4.5
 
 
-def test_the_function(potentials):
+@pytest.mark.parametrize("max_distance", [None, 3.0])
+def test_the_function(potentials, max_distance):
     """swap_monte_carlo in both places, its records and what stops it."""
     system = fixed.alloy((9, 9, 9), seed=2)
     options = {"temperature": 900.0, "swaps": 20_000, "record_every": 6_000, "seed": 5}
+    options["max_distance"] = max_distance
     seen = []
     cpu, gpu = potentials["alloy"]
     a = swap_monte_carlo(system, cpu, **options)
@@ -130,6 +143,7 @@ def test_the_function(potentials):
     assert seen[-1] == (b.drawn, b.drawn)
     for name in ("drawn", "attempted", "accepted"):
         assert a.records[name].equals(b.records[name])
+    assert a.sweeps == b.sweeps
     np.testing.assert_allclose(a.records["energy"], b.records["energy"], atol=1e-8)
     assert (a.system["element"] == b.system["element"]).all()
     again = swap_monte_carlo(system, gpu, **options)
@@ -157,6 +171,10 @@ def test_what_the_kernel_refuses(potentials):
     for pairs in ([], [(0, 0)], [(0, 9)]):
         with pytest.raises(ValueError, match="species"):
             gpu._swap_chain_on_device(pairs, 0)
+    with pytest.raises(ValueError, match="cutoff"):
+        gpu._swap_chain_on_device([(0, 1)], 0, 50.0)
+    with pytest.raises(InvalidParameter, match="no two atoms"):
+        fixed.chain_of(system, gpu, max_distance=0.5)
     with pytest.raises(InvalidParameter, match="two elements"):
         swap_monte_carlo(
             system.with_columns(element="Cu"), gpu, temperature=300.0, swaps=1
@@ -166,6 +184,7 @@ def test_what_the_kernel_refuses(potentials):
 # -- in the dynamics -------------------------------------------------------------
 
 
+@pytest.mark.parametrize("max_distance", [None, 2.8])
 @pytest.mark.parametrize(
     "options",
     [
@@ -173,12 +192,15 @@ def test_what_the_kernel_refuses(potentials):
         {"ensemble": "npt", "temperature": 900.0, "pressure": 0.0},
     ],
 )
-def test_the_run_of_the_processor(potentials, options, tmp_path):
+def test_the_run_of_the_processor(potentials, options, max_distance, tmp_path):
     """The atoms on the device are sorted by cells, the draws are not: the
     same swaps, and the same run after them; and a run from a restart file in
     the middle of one goes on as it did."""
     system = moving.alloy(8)
-    swaps = SwapAtoms(every=7, swaps=300, temperature=900.0, seed=6, name="mc")
+    swaps = SwapAtoms(
+        every=7, swaps=300, temperature=900.0, seed=6, name="mc",
+        max_distance=max_distance,
+    )  # fmt: skip
     out = []
     for potential in potentials["alloy"]:
         md = MolecularDynamics(system, potential, timestep=0.002)
@@ -194,6 +216,11 @@ def test_the_run_of_the_processor(potentials, options, tmp_path):
     ta, tb = (md.thermo for md in out)
     for name in ("mc_attempted", "mc_accepted"):
         assert ta[name].equals(tb[name])
+    if max_distance is not None:
+        assert ta["mc_sweeps"].drop_nulls()[-1] > 0
+        np.testing.assert_allclose(
+            ta["mc_sweeps"].drop_nulls(), tb["mc_sweeps"].drop_nulls(), rtol=1e-12
+        )
     for name in ("mc_energy", "potential_energy", "kinetic_energy", "pressure"):
         np.testing.assert_allclose(
             ta[name].drop_nulls(), tb[name].drop_nulls(), rtol=1e-8, atol=1e-7

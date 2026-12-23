@@ -63,8 +63,10 @@ def alloy(cells, seed=0, shake=0.1, matrix=None, pbc=(True, True, True)):
     return System(box=Box(box, pbc=pbc), positions=x, elements=system["element"])
 
 
-def chain_of(system, potential, *, seed=0, size=None, pairs=None, mask=None):
-    chain = _Swaps(potential, system, pairs, mask, seed).chain(
+def chain_of(
+    system, potential, *, seed=0, size=None, pairs=None, mask=None, max_distance=None
+):
+    chain = _Swaps(potential, system, pairs, mask, seed, max_distance).chain(
         system, NeighborList.build(system, potential.cutoff)
     )
     if size is not None:
@@ -97,8 +99,9 @@ def test_one_swap_changes_the_whole_energy_by_as_much(
     for seed in range(12):
         chain = chain_of(system, potential, seed=seed, size=1)
         assert chain.energy() == pytest.approx(before, abs=1e-10)
-        drawn, attempted, accepted, change = chain.run(1, 0, 1e6)  # so hot that all go
-        assert (drawn, attempted, accepted) == (1, 1, 1)
+        # so hot that all go
+        drawn, attempted, accepted, change, kept = chain.run(1, 0, 1e6)
+        assert (drawn, kept, attempted, accepted) == (1, 1, 1, 1)
         origin = chain.origin
         assert np.count_nonzero(origin != np.arange(len(system))) == 2
         after = potential.compute(
@@ -116,8 +119,8 @@ def test_the_changes_of_a_batch_add_up(potentials, form):
     chain = chain_of(system, potential, size=60)
     energy = chain.energy()
     for batch in range(20):
-        _, attempted, accepted, change = chain.run(1, batch, 0.3)
-        assert attempted > 2 and accepted > 0
+        _, attempted, accepted, change, kept = chain.run(1, batch, 0.3)
+        assert kept == attempted > 2 and accepted > 0
         # the kept densities follow the swaps: computed again they are the same
         now = potential.compute(
             system.with_columns(element=system["element"][chain.origin])
@@ -153,7 +156,8 @@ class Exact:
     overlap says which swaps exclude each other: "claims", an atom that is of,
     or a neighbor of, both; or, breaking the balance, "cutoff", only atoms of
     one within the cutoff of the other, which forgets the density at an atom
-    between them, and "atoms", only an atom of both."""
+    between them, and "atoms", only an atom of both; and for the swaps of
+    neighbors "unlike", where a pair of equal elements claims nothing."""
 
     def __init__(self, system, potential):
         self.n = len(system)
@@ -178,7 +182,27 @@ class Exact:
             for i in range(self.n)
         ]
 
-    def matrix(self, size, overlap="claims"):
+    def neighbors(self, state, pairs):
+        """The pairs of places next to each other, drawn alike: the chance of
+        each and that it is accepted, 1 for equal elements, which change
+        nothing, and 0 for elements left out."""
+        near = [(a, b) for a in range(self.n) for b in self.around[a] if a < b]
+        draws = dict.fromkeys(near, 1.0 / len(near))
+        chance = {}
+        for a, b in near:
+            names = {self.names[state[a]], self.names[state[b]]}
+            if pairs is not None and len(names) == 2 and names not in map(set, pairs):
+                chance[a, b] = 0.0
+                continue
+            rise = (
+                self.energies[self.index[swapped(state, (a, b))]]
+                - self.energies[self.index[state]]
+            )
+            chance[a, b] = min(1.0, math.exp(-rise / _KT))
+        return draws, chance
+
+    def matrix(self, size, overlap="claims", *, near=False, pairs=None):
+        """near: of swaps of neighbors, of the pairs of elements given."""
         out = np.zeros((len(self.states),) * 2)
         for k, state in enumerate(self.states):
             draws, chance, energy = {}, {}, self.energies[k]
@@ -190,8 +214,14 @@ class Exact:
                     draws[a, b] = 1.0 / (len(kinds) * len(first) * len(second))
                     rise = self.energies[self.index[swapped(state, (a, b))]] - energy
                     chance[a, b] = min(1.0, math.exp(-rise / _KT))
+            if near:
+                draws, chance = self.neighbors(state, pairs)
             clash = {
                 (p, q): self.clash(p, q, overlap)
+                and not (
+                    overlap == "unlike"
+                    and (state[p[0]] == state[p[1]] or state[q[0]] == state[q[1]])
+                )
                 for p, q in itertools.product(draws, repeat=2)
             }
             for batch in itertools.product(draws, repeat=size):
@@ -318,6 +348,202 @@ def test_the_kernel_makes_the_transitions_of_the_rule(two, potentials):
             counts[now, new] += 1
             now = new
         assert excess(counts, right) > 2 * limit
+
+
+# -- swaps of neighbors ----------------------------------------------------------
+
+_NEAR = 3.1  # Å, of the ring: beyond the first neighbors, short of the second
+
+
+def test_swaps_of_neighbors_keep_detailed_balance(two):
+    for size in (1, 3):
+        matrix = two.matrix(size, near=True)
+        np.testing.assert_allclose(matrix.sum(axis=1), 1.0, rtol=1e-11)
+        assert two.violation(matrix) < 1e-12
+        np.testing.assert_allclose(two.boltzmann @ matrix, two.boltzmann, atol=1e-13)
+    # rules that break it: of the distance, and equal elements that claim nothing
+    for overlap in ("cutoff", "atoms", "unlike"):
+        assert two.violation(two.matrix(2, overlap, near=True)) > 1e-4
+
+
+def test_the_kernel_swaps_neighbors_as_the_rule(two, potentials):
+    """As for atoms at any distance: transitions counted against the
+    enumerated matrix, and those of rules that break the balance."""
+    batches, limit = 100_000, 4.5
+    right = two.matrix(3, near=True)
+    chain = chain_of(
+        ring((8, 2)), potentials["fs"], seed=11, size=3, max_distance=_NEAR
+    )
+    assert chain.near == 10
+    away = excess(transitions(two, chain, batches), right)
+    print("excess of chi squared, in its standard deviations:", away)
+    assert away < limit
+    rng = np.random.default_rng(1)
+    for overlap in ("atoms", "unlike"):
+        steps = np.cumsum(two.matrix(3, overlap, near=True), axis=1)
+        counts = np.zeros_like(right)
+        now = 0
+        for u in rng.random(batches):
+            new = min(int(np.searchsorted(steps[now], u)), len(steps) - 1)
+            counts[now, new] += 1
+            now = new
+        away = excess(counts, right)
+        print(overlap, away)
+        assert away > 2 * limit
+
+
+def test_neighbors_of_elements_left_out(potentials):
+    """Three elements of which one pair does not trade: its draws claim too."""
+    system = ring((4, 2, 1))
+    system = system.with_columns(positions=system["positions"] * [1, 1, 1.35]).with_box(
+        Box(system.box.matrix * [[1], [1], [1.35]], pbc=system.box.pbc)
+    )
+    zhou = EAM.zhou(["Cu", "Ni", "Co"])
+    pairs = [("Cu", "Ni"), ("Co", "Cu")]
+    three = Exact(system, zhou)
+    right = three.matrix(2, near=True, pairs=pairs)
+    assert three.violation(right) < 1e-12
+    chain = chain_of(system, zhou, seed=2, size=2, pairs=pairs, max_distance=4.3)
+    assert chain.near == 7
+    assert excess(transitions(three, chain, 50_000), right) < 4.5
+    drawn, attempted, _, _, kept = chain.run(20_000, 50_000, _KT)
+    assert attempted < kept < drawn
+
+
+def test_neighbors_reach_the_same_equilibrium(potentials):
+    """The mean energy and the number of unlike neighbors of an alloy with
+    swaps of neighbors, one at a time and many, against swaps over any
+    distance."""
+    crystal = build_crystal("fcc", 3.3, repeat=(4, 4, 4))
+    potential = potentials["alloy"]
+    kt = 0.1
+    rows = NeighborList.build(crystal, 2.8)
+    first = np.repeat(np.arange(len(crystal)), np.diff(rows.offsets))
+    out = {}
+    # batches of 12 keep one to two swaps in so small a box
+    for name, distance, size, count in (
+        ("any", None, 1, 256),
+        ("one", 2.8, 1, 256),
+        ("many", 2.8, 12, 160),
+    ):
+        runs = []
+        for seed in range(16):
+            system = random_alloy(crystal, {"Cu": 0.5, "Ni": 0.5}, seed=seed)
+            chain = chain_of(
+                system, potential, seed=seed, size=size, max_distance=distance
+            )
+            chain.run(100 * count, 0, kt)
+            seen = []
+            for k in range(100, 400):
+                chain.run(count, k * count, kt)
+                s = chain.species
+                seen.append((chain.energy(), (s[first] != s[rows.j]).mean()))
+            runs.append(np.mean(seen, axis=0))
+        out[name] = np.mean(runs, axis=0), np.std(runs, axis=0, ddof=1) / 4.0
+        print(name, *out[name])
+    start = potential.compute(system).energy
+    mean, error = out["any"]
+    assert abs(mean[0] - start) > 20 * error[0]  # far from the random alloy
+    for name in ("one", "many"):
+        off = (out[name][0] - mean) / np.hypot(out[name][1], error)
+        print(name, "off by", off, "standard errors")
+        assert abs(off).max() < 4.0
+
+
+def walk(potential, crystal, distance, size, chunks):
+    """The mean squared displacement of one atom of a second element after
+    about a sweep, over that of a random walk, z d² for each sweep."""
+    elements = np.full(len(crystal), "Cu")
+    elements[0] = "Ni"
+    system = crystal.with_columns(element=list(elements))
+    chain = chain_of(system, potential, seed=4, size=size, max_distance=distance)
+    x, box = crystal["positions"], crystal.box
+    each = max(1, round(0.05 * chain.near / size))  # batches: some 0.6 hops
+    places, kept = [0], 0
+    for k in range(chunks):
+        kept += chain.run(each, k * each, 0.05)[4]
+        places.append(int(np.flatnonzero(chain.origin == 0)[0]))
+    path = np.cumsum(box.minimum_image(np.diff(x[places], axis=0)), axis=0)[19::20]
+    squared = (np.diff(path, axis=0) ** 2).sum(axis=1)
+    sweeps = 20 * kept / chain.near / chunks
+    z = 2 * chain.near / len(crystal)
+    d = np.linalg.norm(box.minimum_image(x[1:] - x[0]), axis=1).min()
+    ratio = squared / (z * d * d * sweeps)
+    return z, ratio.mean(), ratio.std(ddof=1) / math.sqrt(len(ratio))
+
+
+@pytest.mark.parametrize("size", [1, 8])
+def test_a_tracer_walks_at_random(tmp_path, size):
+    """Two elements alike in all but the name: every swap is accepted, and an
+    atom of the second walks at random, one hop for each of its pairs a sweep."""
+    zeros = "\n".join(["0.0"] * 400)
+    head = "equal\n\n\n2 Cu Ni\n400 0.1 400 0.01 3.5\n"
+    element = f"3 fcc\n{zeros}\n{zeros}\n"
+    path = tmp_path / "equal"
+    path.write_text(
+        f"{head}29 63.5 {element}28 58.7 {element}{zeros}\n{zeros}\n{zeros}\n"
+    )
+    crystal = build_crystal("fcc", 3.6, repeat=(6, 6, 6))
+    z, ratio, error = walk(EAM(path), crystal, 3.0, size, 60_000)
+    print("mean squared displacement over the exact:", ratio, "+-", error)
+    assert z == 12
+    assert error < 0.02
+    assert abs(ratio - 1.0) < 4.0 * error
+
+
+def test_what_neighbors_add_to_the_result(potentials, large):
+    potential = potentials["alloy"]
+    mask = large["positions"][:, 0] < 20.0
+    stream = io.StringIO()
+    options = {
+        "temperature": 900.0,
+        "swaps": 20_000,
+        "seed": 3,
+        "mask": mask,
+        "max_distance": 3.1,
+    }
+    results = []
+    for threads in (1, 3):
+        with num_threads(threads):
+            results.append(swap_monte_carlo(large, potential, log=stream, **options))
+    result, other = results
+    assert other.records.equals(result.records)
+    records = result.records
+    assert records.columns == ["drawn", "attempted", "accepted", "energy", "sweeps"]
+    assert records["sweeps"][0] == 0.0
+    assert (records["sweeps"].diff().drop_nulls() > 0).all()
+    assert records["sweeps"][-1] == result.sweeps
+    x, box = large["positions"], large.box
+    places = np.flatnonzero(mask)
+    near = sum(
+        (
+            np.linalg.norm(box.minimum_image(x[places[k + 1 :]] - x[i]), axis=1) < 3.1
+        ).sum()
+        for k, i in enumerate(places)
+    )
+    # the draws kept, some with nothing to swap
+    kept = result.sweeps * near
+    assert kept == pytest.approx(round(kept), abs=1e-6)
+    assert result.attempted < 0.7 * kept < 0.7 * result.drawn
+    changed = result.system["element"] != large["element"]
+    assert changed.any() and not changed[~mask].any()
+    assert "max_distance 3.1 Å" in stream.getvalue()
+    assert "sweeps" in stream.getvalue()
+    free = swap_monte_carlo(large, potential, temperature=900.0, swaps=10)
+    assert free.sweeps is None and "sweeps" not in free.records.columns
+
+
+def test_neighbors_with_nothing_to_swap(potentials):
+    """No attempt, no acceptance."""
+    system = build_crystal("fcc", 3.6, repeat=(4, 4, 4))
+    elements = np.full(len(system), "Cu")
+    elements[0] = "Ni"
+    result = swap_monte_carlo(
+        system.with_columns(element=list(elements)), potentials["alloy"],
+        temperature=300.0, swaps=1, max_distance=3.0,
+    )  # fmt: skip
+    assert result.attempted == 0 and math.isnan(result.acceptance)
+    assert result.sweeps == 1 / 1536
 
 
 # -- order and disorder --------------------------------------------------------
@@ -609,6 +835,9 @@ def test_cancel(potentials, large):
         ({"pairs": [("Cu", "Xx")]}, "different elements"),
         ({"pairs": [("Cu", "Ni"), ("Ni", "Cu")]}, "twice"),
         ({"pairs": [("Cu", "Co")]}, "no atom of"),
+        ({"max_distance": 0.0}, "max_distance"),
+        ({"max_distance": 9.0}, "beyond the cutoff"),
+        ({"max_distance": 1.0}, "no two atoms"),
     ],
 )
 def test_invalid_options(potentials, options, message):
@@ -668,3 +897,8 @@ def test_the_kernel_checks_what_it_is_given(potentials):
     ):
         with pytest.raises(ValueError):
             native.SwapChain(*given[:at], bad, *given[at + 1 :])
+    for distance in (-1.0, 5.1, math.nan):
+        with pytest.raises(ValueError, match="cutoff"):
+            native.SwapChain(*given, distance)
+    with pytest.raises(ValueError, match="near enough"):
+        native.SwapChain(*given, 0.5).run(1, 0, 0.1)

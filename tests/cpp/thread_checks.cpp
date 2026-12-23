@@ -543,26 +543,29 @@ void classic_potentials(const Pairs& p, const mdapy::calculators::EamPotential& 
 // The Monte Carlo of swaps: the same atoms and energies for any thread count,
 // the energy kept that of the species.
 void swaps(const mdapy::calculators::EamPotential& eam, const Pairs& p) {
-    std::vector<std::int32_t> first;
-    std::int64_t first_accepted = 0;
-    for (int threads : kThreads) {
-        mdapy::set_num_threads(threads);
-        mdapy::monte_carlo::SwapChain chain(
-            eam, p.n, p.species.data(), p.positions.data(), p.matrix, p.pairs.offsets.data(),
-            p.pairs.neighbors.data(), p.pairs.shifts.data(), {{0, 1}}, nullptr, 3);
-        chain.set_size(64);  // many overlap, so that the claims are contested
-        const double before = chain.energy();
-        const mdapy::monte_carlo::SwapCounts counts = chain.run(200, 0, 0.1);
-        check(counts.attempted < counts.drawn && counts.accepted > 0,
-              "swaps are dropped, and some accepted");
-        check(std::abs(chain.energy() - before - counts.energy) < 1e-7,
-              "the changes of the swaps add up to that of the energy");
-        if (first.empty()) {
-            first = chain.species();
-            first_accepted = counts.accepted;
+    for (double max_distance : {0.0, 3.0}) {  // atoms at any distance, neighbors
+        std::vector<std::int32_t> first;
+        std::int64_t first_accepted = 0;
+        for (int threads : kThreads) {
+            mdapy::set_num_threads(threads);
+            mdapy::monte_carlo::SwapChain chain(
+                eam, p.n, p.species.data(), p.positions.data(), p.matrix, p.pairs.offsets.data(),
+                p.pairs.neighbors.data(), p.pairs.shifts.data(), {{0, 1}}, nullptr, 3,
+                max_distance);
+            chain.set_size(64);  // many overlap, so that the claims are contested
+            const double before = chain.energy();
+            const mdapy::monte_carlo::SwapCounts counts = chain.run(200, 0, 0.1);
+            check(counts.attempted < counts.drawn && counts.accepted > 0,
+                  "swaps are dropped, and some accepted");
+            check(std::abs(chain.energy() - before - counts.energy) < 1e-7,
+                  "the changes of the swaps add up to that of the energy");
+            if (first.empty()) {
+                first = chain.species();
+                first_accepted = counts.accepted;
+            }
+            check(chain.species() == first && counts.accepted == first_accepted,
+                  "swaps are the same for any thread count");
         }
-        check(chain.species() == first && counts.accepted == first_accepted,
-              "swaps are the same for any thread count");
     }
 }
 

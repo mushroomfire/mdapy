@@ -667,10 +667,11 @@ class EAM(Calculator):
         pairs: list[tuple[int, int]],
         mask: np.ndarray | None,
         seed: int,
+        max_distance: float = 0.0,
     ) -> Any:
         """The Monte Carlo of swaps of the atoms where they are, of the pairs
         of species given (simulation/_swap.py), from a list that holds every
-        pair within the cutoff."""
+        pair within the cutoff; max_distance: of the atoms that swap, 0 for any."""
         place = (
             self._species(system),
             np.ascontiguousarray(system["positions"]),
@@ -680,13 +681,15 @@ class EAM(Calculator):
             rows = (neighbors.offsets, neighbors.j, neighbors.shifts)
             if self.__gpu is None:
                 return _native.SwapChain(
-                    self.__potential, *place, *rows, pairs, mask, seed
+                    self.__potential, *place, *rows, pairs, mask, seed, max_distance
                 )
-            chain = self._swap_chain_on_device(pairs, seed)
+            chain = self._swap_chain_on_device(pairs, seed, max_distance)
             chain.place(*place, *rows, mask)
             return chain
 
-    def _swap_chain_on_device(self, pairs: list[tuple[int, int]], seed: int) -> Any:
+    def _swap_chain_on_device(
+        self, pairs: list[tuple[int, int]], seed: int, max_distance: float = 0.0
+    ) -> Any:
         """The same on the GPU, in double precision whatever that of the
         potential, without its atoms yet."""
         tables = self.__tables
@@ -700,6 +703,7 @@ class EAM(Calculator):
             self.__potential.rho_max,
             pairs,
             seed,
+            max_distance,
         )
 
     def _species(self, system: System) -> np.ndarray:

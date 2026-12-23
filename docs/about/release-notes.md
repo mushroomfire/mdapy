@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `swap_monte_carlo` and `SwapAtoms` swap only [neighbors](../simulation/swap-monte-carlo.md#swaps-of-neighbors)
+  with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
+  local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against
+  the exact probabilities of small systems, swaps over any distance and a random walk.
 - New: `VoronoiConnections`, the [connections between the clusters](../analysis/voronoi-connections.md)
   around atoms of a Voronoi index, such as the icosahedra of a metallic glass: by a vertex, an
   edge or a face that they share, or interpenetrating, and the networks they make

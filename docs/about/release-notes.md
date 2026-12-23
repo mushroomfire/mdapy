@@ -19,6 +19,8 @@ before 2.4.0.
 
 ### Molecular dynamics
 
+- Fixed: `MolecularDynamics.load` refused the restart files of runs with a `DFT`, or with a
+  calculator of your own without a `__repr__`. Files already written load too.
 - Fixed: every run with a `seed` started the random numbers of that seed again, so
   that consecutive runs of one `MolecularDynamics` with the same seed (a loop of short
   runs with one seeded `Langevin`, `TwoTemperature` or `SpinLangevin`, the
@@ -143,6 +145,9 @@ before 2.4.0.
   below those of the atomic sphere approximation and the measurements
   ([How it was checked](../dft/verification.md#exchange-interactions)).
   See [Exchange interactions](../dft/exchange.md).
+- Fixed: a program that made one `DFT` after another could, rarely, stop forever: when
+  Python freed the pseudopotentials of an old one while those of a new one were prepared.
+  2.3.0 has this too.
 - Fixed: with `DFT(restart=True)` or `"second_order"`, a computation of atoms far from
   those of the last (the next image of a nudged elastic band, the other end of a hop) took
   the density, the magnetization and the bands of the old places: the moments could come

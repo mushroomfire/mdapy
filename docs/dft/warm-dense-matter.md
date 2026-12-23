@@ -61,6 +61,12 @@ The states of carbon found so, but sampled at Γ and corrected as [below](#bands
 | 8.0 | liquid | 31 830 ± 90 | 1828 ± 8 | 30.46 | 17.07 |
 | 8.5 | liquid | 50 830 ± 80 | 2419 ± 5 | 34.25 | 20.09 |
 
+Two cautions go with these numbers. The state at 8.5 g/cm³ lies between runs whose closest atoms
+overlap by up to 0.44 and 0.50, beyond the 0.38 to which this pseudopotential was
+[measured](#pseudopotentials). And U<sub>s</sub> at u<sub>p</sub> = 17.07 km/s, the first liquid state
+that can be compared, is 2.0 % above the measurements, about 2.5 of their errors, for a cause that is
+not known.
+
 ![The Hugoniot of diamond: pressure against density, shock velocity against particle velocity, temperature against pressure](images/warm-dense-matter.png)
 
 *Diamond shocked from 3.515 g/cm³: MDAPY (PBE), the measurements of
@@ -121,10 +127,10 @@ vibrations in E₀ the state at 8 g/cm³ above would come out 1500 K colder.
 ## Classical atoms
 
 The atoms of the runs are classical. What this leaves out at a temperature T is the energy
-of the quantum oscillators less 3k<sub>B</sub>T, about k<sub>B</sub>Θ²/(20 T) per atom of a
-Debye temperature Θ, from the phonons at the density of the run:
-23 meV per atom for
-diamond at 6.46 g/cm³ and 6000 K, 14 meV at 10 000 K, against a 3k<sub>B</sub>T of 1.55 and 2.59 eV.
+of the quantum oscillators less 3k<sub>B</sub>T, about 3k<sub>B</sub>Θ²/(20 T) per atom of a
+Debye temperature Θ, from the phonons at the density of the run: 23 meV per atom for
+diamond at 6.46 g/cm³ and 6000 K, 14 meV at 10 000 K, against a 3k<sub>B</sub>T of 1.55 and
+2.59 eV. These are sums over its phonons; the formula gives the same with Θ = 3270 K.
 At lower temperatures [path integrals](../simulation/pimd.md), `beads=`, make the atoms quantum,
 at the cost of a DFT for each bead.
 

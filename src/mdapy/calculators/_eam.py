@@ -660,6 +660,31 @@ class EAM(Calculator):
             virials,
         )
 
+    def _swap_chain(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        pairs: list[tuple[int, int]],
+        mask: np.ndarray | None,
+        seed: int,
+    ) -> Any:
+        """The Monte Carlo of swaps of the atoms where they are, of the pairs
+        of species given (simulation/_swap.py), from a list that holds every
+        pair within the cutoff."""
+        with neighbors._reading():
+            return _native.SwapChain(
+                self.__potential,
+                self._species(system),
+                np.ascontiguousarray(system["positions"]),
+                np.ascontiguousarray(system.box.matrix),
+                neighbors.offsets,
+                neighbors.j,
+                neighbors.shifts,
+                pairs,
+                mask,
+                seed,
+            )
+
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the tables, (N,) int32."""
         if self.__average:

@@ -780,6 +780,11 @@ Chem. Phys.* **15**, 16426 (2013).
 [doi:10.1039/c3cp52568f](https://doi.org/10.1039/c3cp52568f)
 { #jost2013 }
 
+**Kawasaki (1966).** K. Kawasaki, Diffusion constants near the critical point for
+time-dependent Ising models. I, *Phys. Rev.* **145**, 224–230 (1966).
+[doi:10.1103/PhysRev.145.224](https://doi.org/10.1103/PhysRev.145.224)
+{ #kawasaki1966 }
+
 **Keen (2001).** D. A. Keen, A comparison of various commonly used correlation
 functions for describing total scattering, *J. Appl. Cryst.* **34**, 172 (2001).
 [doi:10.1107/S0021889800019993](https://doi.org/10.1107/S0021889800019993)
@@ -1046,6 +1051,12 @@ B* **40**, 3616 (1989).
 [doi:10.1103/PhysRevB.40.3616](https://doi.org/10.1103/PhysRevB.40.3616)
 { #methfessel1989 }
 
+**Metropolis et al. (1953).** N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H.
+Teller and E. Teller, Equation of state calculations by fast computing machines,
+*J. Chem. Phys.* **21**, 1087–1092 (1953).
+[doi:10.1063/1.1699114](https://doi.org/10.1063/1.1699114)
+{ #metropolis1953 }
+
 **Mickel et al. (2013).** W. Mickel, S. C. Kapfer, G. E. Schröder-Turk and
 K. Mecke, Shortcomings of the bond orientational order parameters for the
 analysis of disordered particulate matter, *J. Chem. Phys.* **138**, 044501
@@ -1273,6 +1284,12 @@ Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, *Phys. R
 time-dependent systems, *Phys. Rev. Lett.* **52**, 997 (1984).
 [doi:10.1103/PhysRevLett.52.997](https://doi.org/10.1103/PhysRevLett.52.997)
 { #runge1984 }
+
+**Sadigh et al. (2012).** B. Sadigh, P. Erhart, A. Stukowski, A. Caro, E. Martinez and
+L. Zepeda-Ruiz, Scalable parallel Monte Carlo algorithm for atomistic simulations of
+precipitation in alloys, *Phys. Rev. B* **85**, 184203 (2012).
+[doi:10.1103/PhysRevB.85.184203](https://doi.org/10.1103/PhysRevB.85.184203)
+{ #sadigh2012 }
 
 **Sánchez-Portal et al. (1995).** D. Sánchez-Portal, E. Artacho and J. M. Soler,
 Projection of plane-wave calculations into atomic orbitals,

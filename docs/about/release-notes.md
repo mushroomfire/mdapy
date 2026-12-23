@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- New: `mdapy.simulation.controls.SwapAtoms`, the same swaps
+  [during molecular dynamics](../simulation/swap-monte-carlo.md#swaps-in-molecular-dynamics),
+  every so many steps, at the temperature of the thermostat or one of their own. The two
+  atoms take their velocities along, so that the kinetic energy and the momentum stay.
+  In MDAPY's dynamics on the processor.
+- New: `mdapy.simulation.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
+  of atoms of different elements, which brings the order of an alloy to equilibrium at a
+  temperature and at constant composition, with an EAM potential on the processor. Swaps far
+  enough apart are decided at once, on any number of threads with the same result. It gives a
+  `SwapMonteCarloResult`. Checked against the exact probabilities of small systems, the energy
+  of the square Ising lattice and `fix atom/swap` of LAMMPS.
 - New: `SelfVanHove`, the [self part of the Van Hove function](../analysis/van-hove.md): the
   distribution of the distances that atoms go in given times, the mean squared displacement and
   the non-Gaussian parameter, of all the atoms and of each element (`SelfVanHoveResult`), drawn

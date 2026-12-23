@@ -39,6 +39,7 @@
 #include "neighbor/frames.h"
 #include "core/index.h"
 #include "core/parallel.h"
+#include "monte_carlo/swap.h"
 
 namespace mdapy::bindings {
 namespace {
@@ -50,6 +51,7 @@ using Neighbors = nb::ndarray<const index_t, nb::ndim<1>, nb::c_contig, nb::devi
 using Positions = nb::ndarray<const double, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
 using Matrix = nb::ndarray<const double, nb::shape<3, 3>, nb::c_contig, nb::device::cpu>;
 using Shifts = nb::ndarray<const std::int8_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
+using Mask = nb::ndarray<const bool, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 using Flat = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 
 template <class T>
@@ -221,6 +223,48 @@ void check_input(std::int64_t count, Species species, Positions positions, Offse
 }
 
 using Values = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+
+// pairs: (P, 2) species that trade places; mask: (n,) the atoms that may.
+void make_eam_swaps(monte_carlo::SwapChain* chain, const calculators::EamPotential& potential,
+                    Species species, Positions positions, Matrix matrix, Offsets offsets,
+                    Neighbors neighbors, Shifts shifts, std::vector<std::pair<int, int>> pairs,
+                    std::optional<Mask> mask, std::uint64_t seed) {
+    const auto n = static_cast<std::int64_t>(species.shape(0));
+    if (n == 0 || positions.shape(0) != species.shape(0) ||
+        offsets.shape(0) != static_cast<std::size_t>(n) + 1 ||
+        neighbors.shape(0) != shifts.shape(0) || (mask && mask->shape(0) != species.shape(0)) ||
+        offsets.data()[n] != static_cast<std::int64_t>(neighbors.shape(0)) ||
+        !within(neighbors.data(), static_cast<std::int64_t>(neighbors.shape(0)), n)) {
+        throw std::invalid_argument("the neighbor list or the mask does not fit the atoms");
+    }
+    for (std::int64_t i = 0; i < n; ++i) {
+        if (species.data()[i] < 0 || species.data()[i] >= potential.elements) {
+            throw std::invalid_argument("a species index is outside the potential");
+        }
+    }
+    nb::gil_scoped_release release;
+    new (chain) monte_carlo::SwapChain(
+        potential, n, species.data(), positions.data(), matrix.data(), offsets.data(),
+        neighbors.data(), shifts.data(), std::move(pairs),
+        mask ? reinterpret_cast<const std::uint8_t*>(mask->data()) : nullptr, seed);
+}
+
+nb::tuple run_swaps(monte_carlo::SwapChain& chain, std::int64_t batches, std::int64_t first,
+                    double kt, nb::handle progress, const CancelToken* cancel) {
+    monte_carlo::SwapCounts counts;
+    run_released([&](const Control& control) { counts = chain.run(batches, first, kt, control); },
+                 progress, cancel);
+    return nb::make_tuple(counts.drawn, counts.attempted, counts.accepted, counts.energy);
+}
+
+template <class T>
+nb::object copied(const std::vector<T>& values) {
+    T* data;
+    const std::size_t shape[1] = {values.size()};
+    nb::object out = new_array(1, shape, data);
+    std::copy(values.begin(), values.end(), data);
+    return out;
+}
 
 // The first pass of EAM for the first centers atoms: their embedding
 // energies and the slopes of their embedding functions.
@@ -1310,6 +1354,23 @@ void bind_calculators(nb::module_& m) {
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("slopes"), nb::arg("embedding"), nb::arg("virial"),
           nb::arg("heat") = false);
+    nb::class_<monte_carlo::SwapChain>(m, "SwapChain")
+        .def("__init__", &make_eam_swaps, nb::keep_alive<1, 2>(), nb::arg("potential"),
+             nb::arg("species"), nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"),
+             nb::arg("neighbors"), nb::arg("shifts"), nb::arg("pairs"), nb::arg("mask").none(),
+             nb::arg("seed"))
+        .def("run", &run_swaps, nb::arg("batches"), nb::arg("first"), nb::arg("kt"),
+             nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr)
+        .def("energy",
+             [](monte_carlo::SwapChain& chain) {
+                 nb::gil_scoped_release release;
+                 return chain.energy();
+             })
+        .def_prop_rw("size", &monte_carlo::SwapChain::size, &monte_carlo::SwapChain::set_size)
+        .def_prop_ro("species",
+                     [](const monte_carlo::SwapChain& chain) { return copied(chain.species()); })
+        .def_prop_ro("origin",
+                     [](const monte_carlo::SwapChain& chain) { return copied(chain.origin()); });
     nb::class_<calculators::NepModel>(m, "NepModel")
         .def_ro("types", &calculators::NepModel::types)
         .def_ro("dim", &calculators::NepModel::dim);

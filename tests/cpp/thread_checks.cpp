@@ -55,6 +55,7 @@
 #include "identify/ptm.h"
 #include "identify/structure.h"
 #include "io/text.h"
+#include "monte_carlo/swap.h"
 #include "neighbor/cell_list.h"
 #include "neighbor/frames.h"
 #include "neighbor/kd_tree.h"
@@ -539,6 +540,32 @@ Pairs alloy_pairs(double cutoff) {
 void many_frames(const mdapy::calculators::NepModel& nep);
 void classic_potentials(const Pairs& p, const mdapy::calculators::EamPotential& eam);
 
+// The Monte Carlo of swaps: the same atoms and energies for any thread count,
+// the energy kept that of the species.
+void swaps(const mdapy::calculators::EamPotential& eam, const Pairs& p) {
+    std::vector<std::int32_t> first;
+    std::int64_t first_accepted = 0;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        mdapy::monte_carlo::SwapChain chain(
+            eam, p.n, p.species.data(), p.positions.data(), p.matrix, p.pairs.offsets.data(),
+            p.pairs.neighbors.data(), p.pairs.shifts.data(), {{0, 1}}, nullptr, 3);
+        chain.set_size(64);  // many overlap, so that the claims are contested
+        const double before = chain.energy();
+        const mdapy::monte_carlo::SwapCounts counts = chain.run(200, 0, 0.1);
+        check(counts.attempted < counts.drawn && counts.accepted > 0,
+              "swaps are dropped, and some accepted");
+        check(std::abs(chain.energy() - before - counts.energy) < 1e-7,
+              "the changes of the swaps add up to that of the energy");
+        if (first.empty()) {
+            first = chain.species();
+            first_accepted = counts.accepted;
+        }
+        check(chain.species() == first && counts.accepted == first_accepted,
+              "swaps are the same for any thread count");
+    }
+}
+
 void calculators() {
     // EAM with smooth analytic tables
     const double cutoff = 4.5;
@@ -569,6 +596,7 @@ void calculators() {
         }
         eam.pair.emplace_back(z.data(), nr, dr);
     }
+    swaps(eam, p);
 
     // NEP with random parameters and ZBL
     mdapy::calculators::NepModel nep;

@@ -1256,7 +1256,8 @@ class MolecularDynamics:
         periodic = " ".join("abc"[k] for k in range(3) if box.pbc[k]) or "none"
         self.__log.title("molecular dynamics")
         self.__log.comment(
-            f"{self.__engine.count} atoms; box vectors {lengths} Å long, periodic along {periodic}",
+            f"{self.__engine.count} atoms; box vectors {lengths} Å long, "
+            f"periodic along {periodic}",
             f"engine: {self.__engine.describe()}",
             f"machine: {_machine()}",
             f"potential: {potential!r}",
@@ -1355,11 +1356,11 @@ class MolecularDynamics:
         mean; with a ``Deposit`` atoms (int64), their number, and of a named
         one ``<name>_arrived``, ``<name>_left`` (int64) and
         ``<name>_energy`` (eV), the atoms that arrived and those taken out
-        since its run began and the energy both added; with magnetic moments that move, magnetization ((3,) Bohr
-        magnetons, the mean magnetic moment of the atoms that have one),
-        mean_moment (Bohr magnetons, the mean size of those moments),
-        magnetic_energy (eV, with a ``SpinHamiltonian`` alone) and
-        spin_temperature (K)."""
+        since its run began and the energy both added; with magnetic moments
+        that move, magnetization ((3,) Bohr magnetons, the mean magnetic
+        moment of the atoms that have one), mean_moment (Bohr magnetons, the
+        mean size of those moments), magnetic_energy (eV, with a
+        ``SpinHamiltonian`` alone) and spin_temperature (K)."""
         schema = {
             "step": pl.Int64,
             "time": pl.Float64,
@@ -2204,7 +2205,8 @@ class MolecularDynamics:
                     log.comment(
                         f"run {self.__runs}: {done} steps in {seconds:.2f} s; "
                         f"{done / seconds:.1f} steps/s, "
-                        f"{engine.count * done / seconds / 1e6:.4g} million atom-steps/s, "
+                        f"{engine.count * done / seconds / 1e6:.4g} million "
+                        f"atom-steps/s, "
                         f"{simulated * 86.4 / seconds:.4g} ns/day"
                     )
 

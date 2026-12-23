@@ -704,6 +704,9 @@ def test_refusals():
     system = slab(3)
     n = len(system)
     refused('needs "nve"', system, ensemble="nvt", temperature=300.0)
+    with dynamics(system, beads=2) as md:
+        with pytest.raises(InvalidParameter, match="takes no controls"):
+            md.run(5, controls=[Deposit("Cu", every=5, energy=1.0)])
     every = np.ones(n, dtype=bool)
     for other in (
         Deform(xx=0.1),
@@ -796,3 +799,28 @@ def test_nep(tmp_path):
     np.testing.assert_allclose(thermo["film_energy"], [0.0, 10 + own, 20 + 2 * own])
     e = thermo["total_energy"] - thermo["film_energy"]
     assert np.abs(e - e[0]).max() < 1e-2
+
+
+def test_mirap():
+    """An element that is not there at the start arrives: the model, made for
+    the elements of the atoms, is made again, and gives the others the
+    energy it gave before."""
+    from mdapy.calculators import MIRAP
+
+    from calculators.test_mirap import FILES
+
+    potential = MIRAP(FILES / "plain.txt")
+    a, b = potential.elements[:2]
+    system = slab(3, element=a)
+    alone = mdapy.System(np.zeros((1, 3)), mdapy.Box([50.0] * 3), elements=b)
+    own = float(potential.compute(alone, ("energy",)).energy)
+    with dynamics(system, potential, timestep=0.0005) as md:
+        md.run(10, thermo=5, controls=[Deposit(b, every=5, energy=10.0, seed=1,
+                                               name="film")])  # fmt: skip
+        thermo, after = md.thermo, md.system
+    assert (after["element"] == b).sum() == 2
+    np.testing.assert_allclose(
+        thermo["film_energy"], [0.0, 10 + own, 20 + 2 * own], atol=1e-7
+    )
+    e = (thermo["total_energy"] - thermo["film_energy"]).to_numpy()
+    assert np.abs(e - e[0]).max() < 1e-2 * np.ptp(thermo["kinetic_energy"].to_numpy())

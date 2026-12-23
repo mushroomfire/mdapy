@@ -248,7 +248,7 @@ A [restart file](restart.md) keeps all of it, and the run goes on with the same 
 
 ## Errors
 
-`InvalidParameter` for options out of range; another ensemble than `"nve"`; an element the
+`InvalidParameter` for options out of range; another ensemble than `"nve"`; the `beads` of [path integrals](pimd.md); an element the
 potential, or the table of an `ElectronicStopping`, does not have; a box not as above; atoms above the plane;
 a potential without a cutoff, or a [MIRAP](potentials/mirap.md) model with experts, which
 are merged by the composition; columns of the system other than `element`, `id`, `mass` and

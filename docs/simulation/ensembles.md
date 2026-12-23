@@ -155,9 +155,11 @@ on the lengths and tilts of the box. Its constants of nature are those of
 MDAPY (CODATA 2018), which differ from those of LAMMPS's metal units by about
 one part in a million. Langevin dynamics adds friction and random forces for
 half a step before and after each step. Every step calls the calculator
-once; a neighbor list with a skin of 1 Å serves several steps while the box
-keeps its shape. The masses are those of the `mass` column, or of the
-elements; LAMMPS takes those of some potential files, such as EAM's.
+once; a neighbor list with a skin of 1 Å serves several steps, also while a
+barostat or a `Deform` changes the box, until the motion of the atoms and the
+strain of the box together could bring a pair that is not in it within the
+cutoff. The masses are those of the `mass` column, or of the elements; LAMMPS
+takes those of some potential files, such as EAM's.
 
 ## Errors
 

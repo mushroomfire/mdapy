@@ -604,10 +604,10 @@ def test_follow_moved_atoms_without_a_search(box_name):
             == vectors
         )
         assert followed.system is moved and followed.cutoff == 2.5
-    # too far, another box, or a list of nearest neighbors
+    # too far, a box that changed much, or a list of nearest neighbors
     far = system.with_columns(positions=system["positions"] + [0.26, 0.0, 0.0])
     assert wide._follow(far, 2.5) is None
-    assert wide._follow(system.with_box(system.box.matrix * 1.01), 2.5) is None
+    assert wide._follow(system.with_box(system.box.matrix * 1.1), 2.5) is None
     assert NeighborList.build(system, num_neighbors=4)._follow(system, 0.1) is None
 
 

@@ -20,7 +20,6 @@ ghosts as far as the force on an atom reaches (twice the cutoff of a many-body
 potential), so that the calculators need no change."""
 
 import hashlib
-import math
 import os
 import sys
 from types import SimpleNamespace
@@ -30,7 +29,6 @@ import numpy as np
 import polars as pl
 
 from mdapy._core import calculators as _native_calculators
-from mdapy._core import core as _native_core
 from mdapy.calculators._base import HEAT_FLUX_TERMS, WITHOUT_VIRIAL, Calculator
 from mdapy.calculators._springs import Springs
 from mdapy.core.box import Box
@@ -38,6 +36,7 @@ from mdapy.core.system import System
 from mdapy.core.threads import get_num_threads
 from mdapy.errors import InvalidParameter
 from mdapy.neighbor import NeighborList
+from mdapy.neighbor._neighbor_list import _nearer
 from mdapy.simulation._integrator import _counted, _HostAtoms
 
 # Added to the fractional coordinates by which the atoms go to the bricks, so
@@ -858,7 +857,10 @@ class DomainAtoms(_HostAtoms):
         self.__image = whole[mine].astype(np.int64)
         self.__mine(mine.astype(np.int64))
         bricks.local = len(mine)
-        self.__built: np.ndarray | None = None  # the positions at the last build
+        # the positions, the matrix and the origin of the box at the last
+        # build; the atoms and the ghosts then, and their box
+        self.__built: tuple | None = None
+        self.__at_build: tuple = ()
         self.__ghosts: np.ndarray = self._x  # this process's atoms and the ghosts
         # of the last build: its system, and the neighbor lists and species of
         # the calculators, by slot
@@ -925,8 +927,7 @@ class DomainAtoms(_HostAtoms):
         self, old_lo: np.ndarray, old: np.ndarray, lo: np.ndarray, new: np.ndarray
     ) -> None:
         """The atoms carried with the box, and the bricks with them: the
-        boxes the atoms crossed count in the new box at once, and the
-        ghosts are found again."""
+        boxes the atoms crossed count in the new box at once."""
         super().remap(old_lo, old, lo, new)
         self.__set_box(new, lo)
 
@@ -935,12 +936,13 @@ class DomainAtoms(_HostAtoms):
             self.__bricks.set_box(h, lo)
         except ValueError as error:
             raise InvalidParameter(str(error)) from None
-        self.__built = None
 
     def __update(self, table: pl.DataFrame, box: Box) -> None:
         """The atoms moved to the processes of their bricks and the ghosts
-        found again when the box changed or an atom moved half the skin since
-        the last time; else the ghosts moved with their atoms."""
+        found again when the atoms and the box moved so far since the last
+        time that a pair or a ghost may be missing, as for the lists of one
+        process (_nearer); else the ghosts moved with their atoms, by the box
+        vectors now."""
         bricks = self.__bricks
         if not (
             np.array_equal(box.matrix, bricks.h)
@@ -948,16 +950,26 @@ class DomainAtoms(_HostAtoms):
         ):
             self.__set_box(box.matrix, box.origin)
         if self.__built is not None:
-            moved = math.sqrt(_native_core.largest_step(
-                np.ascontiguousarray(self._x, dtype=np.float64),
-                np.ascontiguousarray(self.__built, dtype=np.float64),
-            ))  # fmt: skip
-            if not 2.0 * bricks.maximum(moved) < self.__skin:
+            nearer = _nearer(self._x, bricks.h, bricks.lo, self.__built, bricks.reach)
+            if not bricks.maximum(nearer) < self.__skin:
                 self.__built = None
         if self.__built is None:
             self.__build(table, box)
         else:
             self.__ghosts = bricks.follow(self._x).take(self.__order, axis=0)
+            if not (
+                np.array_equal(self.__box.matrix, bricks.h)
+                and np.array_equal(self.__box.origin, bricks.lo)
+            ):
+                self.__set_part_box()
+
+    def __set_part_box(self) -> None:
+        """The box of the atoms and the ghosts, as it is now."""
+        bricks = self.__bricks
+        self.__box = Box(
+            bricks.h, origin=bricks.lo, pbc=bricks.pbc & (bricks.counts == 1)
+        )
+        self.__matrix = np.ascontiguousarray(self.__box.matrix)
 
     def __build(self, table: pl.DataFrame, box: Box) -> None:
         """The atoms moved to their bricks and the ghosts found; the rows of
@@ -988,22 +1000,20 @@ class DomainAtoms(_HostAtoms):
         self.__ghosts, ids = ghosts[self.__order], ids[self.__order]
         self.__sub_ids = np.ascontiguousarray(ids, dtype=np.int64)
         self.__part = table[ids]
-        self.__box = Box(
-            box.matrix, origin=box.origin, pbc=bricks.pbc & (bricks.counts == 1)
-        )
-        self.__matrix = np.ascontiguousarray(self.__box.matrix)
+        self.__set_part_box()
+        self.__at_build = self.__ghosts, self.__box
         self.__system = None
         self.__kept = {}
-        self.__built = self._x.copy()
+        self.__built = self._x.copy(), bricks.h.copy(), bricks.lo.copy()
         self._lists = {}
 
     def __built_system(self) -> System:
         """The atoms and the ghosts at the last build, as a system."""
         if self.__system is None:
+            ghosts, box = self.__at_build
             self.__system = System(table=self.__part.with_columns(
-                pl.Series("positions", self.__ghosts.copy(),
-                          dtype=pl.Array(pl.Float64, 3))
-            ), box=self.__box)  # fmt: skip
+                pl.Series("positions", ghosts, dtype=pl.Array(pl.Float64, 3))
+            ), box=box)  # fmt: skip
         return self.__system
 
     def __forward(self, values: np.ndarray) -> np.ndarray:
@@ -1100,7 +1110,8 @@ class DomainAtoms(_HostAtoms):
                     box = built.box
                     cutoff = float(calculator.cutoff) + self.__skin
                     lists = _native_calculators.build_once(
-                        np.ascontiguousarray(self.__ghosts), self.__matrix,
+                        np.ascontiguousarray(self.__at_build[0]),
+                        np.ascontiguousarray(box.matrix),
                         np.ascontiguousarray(box.origin), np.ascontiguousarray(box.pbc),
                         cutoff, n, self.__sub_ids, rows,
                     )  # fmt: skip
@@ -1196,6 +1207,7 @@ class DomainAtoms(_HostAtoms):
         "_DomainAtoms__masses_of_all",
         "_DomainAtoms__image",
         "_DomainAtoms__built",
+        "_DomainAtoms__at_build",
         "_DomainAtoms__ghosts",
         "_DomainAtoms__system",
         "_DomainAtoms__kept",
@@ -1317,9 +1329,9 @@ class SharedForces:
             [np.zeros((len(mine), 3)), np.concatenate(shifts)[order].astype(float)]
         )
         # the places of the atoms are those they have, wrapped, and shifted
-        offsets = (shift - whole[ids]) @ h
+        images = shift - whole[ids]
         sub_box = Box(h, origin=lo, pbc=pbc & ~split)
-        positions = x[ids] + offsets
+        positions = x[ids] + images @ h
         sub = System(table=system.table[ids].with_columns(
             pl.Series("positions", positions, dtype=pl.Array(pl.Float64, 3))
         ), box=sub_box)  # fmt: skip
@@ -1344,8 +1356,8 @@ class SharedForces:
             else NeighborList.build(sub, float(calculator.cutoff) + self.__skin)
         )
         self.__kept = SimpleNamespace(
-            x=x.copy(), h=h.copy(), lo=lo.copy(), pbc=pbc, ids=ids,
-            mine=mine, offsets=offsets, sub=sub,
+            built=(x.copy(), h.copy(), lo.copy()), pbc=pbc, ids=ids,
+            mine=mine, images=images, sub=sub,
             neighbors=None if full is None else _centered(full, centers, symmetric),
             species=np.ascontiguousarray(calculator._species(sub))
             if self.__split is not None else None,
@@ -1353,14 +1365,10 @@ class SharedForces:
 
     def __fresh(self, system: System) -> None:
         kept, box = self.__kept, system.box
-        if kept is not None and (
-            np.array_equal(kept.h, box.matrix)
-            and np.array_equal(kept.lo, box.origin)
-            and np.array_equal(kept.pbc, box.pbc)
-        ):
-            step = np.asarray(system["positions"], dtype=float) - kept.x
-            moved = math.sqrt(float((step * step).sum(axis=1).max(initial=0.0)))
-            if 2.0 * moved < self.__skin:
+        if kept is not None and np.array_equal(kept.pbc, box.pbc):
+            x = system["positions"]
+            nearer = _nearer(x, box.matrix, box.origin, kept.built, self.__reach)
+            if nearer < self.__skin:
                 return
         self.__build(system)
 
@@ -1380,7 +1388,8 @@ class SharedForces:
         kept, comm, n = self.__kept, self.comm, len(system)
         local = len(kept.mine)
         positions = np.ascontiguousarray(
-            np.asarray(system["positions"], dtype=float)[kept.ids] + kept.offsets
+            np.asarray(system["positions"], dtype=float)[kept.ids]
+            + kept.images @ system.box.matrix
         )
         if self.__split is not None:
 
@@ -1395,7 +1404,7 @@ class SharedForces:
                 return total[kept.mine]
 
             part = self.__split(
-                (kept.species, positions, np.ascontiguousarray(kept.h)),
+                (kept.species, positions, np.ascontiguousarray(system.box.matrix)),
                 tuple(properties), kept.neighbors, local, forward, reverse,
                 np.ascontiguousarray(kept.ids, dtype=np.int64),
             )  # fmt: skip
@@ -1403,7 +1412,10 @@ class SharedForces:
             energies, virials = part.atomic_energies, part.atomic_virials
         else:  # whole, the atoms and the ghosts
             calculator = self.__part
-            current = kept.sub.with_columns(positions=positions)
+            box = Box(system.box.matrix, system.box.origin, kept.sub.box.pbc)
+            current = System(
+                table=kept.sub.with_columns(positions=positions).table, box=box
+            )
             # the list of the build with the atoms where they are now, which
             # MDAPY's potentials take with its skin; on the GPU one of its own
             neighbors = (

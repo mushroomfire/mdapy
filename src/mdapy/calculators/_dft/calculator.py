@@ -2587,8 +2587,9 @@ class DFT(Calculator):
         *,
         atoms: np.ndarray | None = None,
         operations: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
+        keep: bool = False,
         memory: float = 2.0e9,
-    ) -> np.ndarray:
+    ) -> Any:
         """The dynamical matrix at a wave vector by density-functional
         perturbation theory: the response of the bands of a mesh through Γ,
         in the potential of a self-consistent density, to the displacements
@@ -2616,6 +2617,9 @@ class DFT(Calculator):
             its opposite and is joined with time reversal. The bands are
             then those of the irreducible wave vectors of the mesh under
             them. Default none.
+        keep : bool, optional
+            Return the change of the potential too, every atom displaced (no
+            ``atoms``). Default False.
         memory : float64, optional
             Bytes that the changes of the bands of the perturbations solved
             together may take on the GPU; more perturbations go one batch
@@ -2631,7 +2635,10 @@ class DFT(Calculator):
             else the rows of the atoms displaced, zero elsewhere, with
             operations their sums over the irreducible wave vectors, which
             the operations carried through them and averaged make whole
-            (``mdapy.properties._dynamical.complete``).
+            (``mdapy.properties._dynamical.complete``). With ``keep`` a pair
+            of it and what ``_coupling_elements`` takes: (3 N, S, grid)
+            complex128, the change of the Hartree and exchange-correlation
+            potential of each displacement, hartree/bohr.
 
         Raises
         ------
@@ -2690,7 +2697,10 @@ class DFT(Calculator):
         batch = max(1, min(3 * moved, int(memory // each)))
         if batch >= 3 or operations is not None:
             batch = max(3, batch - batch % 3)
+        if keep and operations is not None:
+            batch = 3 * moved  # the operations take any atom to any other
         phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch}
+        phonon["keep"] = keep
         if atoms is not None:
             phonon["atoms"] = [int(a) for a in atoms]
         if operations is not None:
@@ -2736,9 +2746,92 @@ class DFT(Calculator):
                 f"(residual {r['phonon_residual']:.3g} hartree)"
             )
         matrix = np.asarray(r["dynamical"]) * (HARTREE / BOHR**2)
-        if atoms is not None or operations is not None:
-            return matrix
-        return 0.5 * (matrix + matrix.conj().T)
+        if atoms is None and operations is None:
+            matrix = 0.5 * (matrix + matrix.conj().T)
+        return (matrix, r["phonon_potential"]) if keep else matrix
+
+    def _coupling_elements(
+        self,
+        ground: dict[str, Any],
+        kpoints: np.ndarray,
+        q: np.ndarray,
+        potential: np.ndarray,
+        bands: int,
+        *,
+        memory: float = 1.0e9,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The elements of the first-order potentials of the displacements of
+        a wave vector between the bands of any k and those of k + q.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``, without spin.
+        kpoints : numpy.ndarray
+            (K, 3) float64 wave vectors k in units of the reciprocal lattice
+            vectors.
+        q : numpy.ndarray
+            (3,) float64 the wave vector of the displacements, that of
+            ``potential``.
+        potential : numpy.ndarray
+            The change of the potential that ``_dynamical`` keeps.
+        bands : int32
+            Bands at each k and k + q, from the lowest.
+        memory : float64, optional
+            Bytes that the bands solved together may take on the GPU.
+            Default 1e9.
+
+        Returns
+        -------
+        tuple of numpy.ndarray
+            (K, B) float64 the energies at k and at k + q in eV, and (K, 3 N,
+            B, B) complex128 <k + q, m|dV/du_p|k, n> in eV/Å, n before m.
+
+        Raises
+        ------
+        CalculationFailed
+            If a band does not converge.
+        """
+        from mdapy.calculators._dft import scf
+
+        q = np.asarray(q, dtype=float).reshape(3)
+        kpoints = np.asarray(kpoints, dtype=float)
+        sides = 2 if q.any() else 1
+        solved = bands + max(4, math.ceil(0.1 * bands))
+        volume = abs(np.linalg.det(ground["cell"]))
+        waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
+        step = max(1, int(memory // (16.0 * waves * solved * sides)))
+        self.__select_device()
+        parts = []
+        for start in range(0, len(kpoints), step):
+            k = kpoints[start : start + step]
+            weights = np.full(len(k), 1.0 / len(k))
+            if sides == 2:  # each k + q after them, of the weight zero
+                k = np.concatenate([k, k + q])
+                weights = np.concatenate([weights, np.zeros(len(weights))])
+            r = scf.run(
+                ground["cell"], ground["positions"], ground["kinds"],
+                ground["pseudos"], self.encut / HARTREE,
+                density_cutoff=ground["density_cutoff"],
+                kpoints=k, weights=weights, smearing=self.smearing,
+                sigma=self.sigma / HARTREE, bands=solved, grid=ground["grid"],
+                smooth_grid=ground["smooth_grid"], max_iterations=1,
+                davidson_iterations=300, seed=self.seed, functional=self.functional,
+                stress=False, symmetry=False, gamma=False,
+                start_density=ground["density"], first_tolerance=_PHONON_BANDS,
+                first_held=bands, phonon={"q": q, "screened": potential},
+            )  # fmt: skip
+            if int(r["unconverged"][0]) > 0:
+                raise CalculationFailed(
+                    f"{int(r['unconverged'][0])} bands did not converge"
+                )
+            e = np.asarray(r["eigenvalues"])[:, :bands] * HARTREE
+            half = len(k) // sides
+            parts.append(
+                (e[:half], e[-half:], r["phonon_elements"][0] * (HARTREE / BOHR))
+            )
+        first, second, elements = (np.concatenate(x) for x in zip(*parts))
+        return first, second, elements
 
     def _bands(
         self,

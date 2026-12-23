@@ -288,6 +288,8 @@ struct ScfOptions {
     double phonon_mixing = 0.7;  // PhononOptions::mixing and history
     int phonon_history = 8;
     int phonon_together = -1;  // PhononOptions::together
+    bool phonon_keep = false;  // PhononOptions::keep
+    std::vector<double> phonon_screened;  // PhononInput::screened
     // of noncollinear spinors: false holds the magnetization at zero (the
     // charge density alone, B = 0), as Quantum ESPRESSO's domag = .false. of
     // spin-orbit without magnetism
@@ -391,6 +393,7 @@ struct ScfResult {
     bool phonon_converged = false;
     // PAW: how far the change of the one-center strengths with the occupations is from symmetric
     double phonon_one_center_asymmetry = 0.0;
+    std::vector<double> phonon_potential, phonon_elements;  // PhononResult::potential and elements
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,
     // without the Ewald forces of the ions
     std::vector<double> forces;

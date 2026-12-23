@@ -195,13 +195,14 @@ each temperature, and ε<sub>F</sub> the level that would hold its electrons at 
 temperature.
 
 `coupling_moment` is λ⟨ω²⟩, the second moment of the electron-phonon spectral function,
-as an energy squared: MDAPY does not compute it. It comes from a measurement of the
-relaxation of the electrons, from λ of the superconductor with a mean square frequency
-of the phonons, or from a calculation of the electron-phonon matrix elements, and it
-scales G as a whole; the tables that Lin et al. distribute for aluminium correspond to
+as an energy squared. [`electron_phonon`](electron-phonon.md) computes it from first
+principles for the metals it takes; else it comes from a measurement of the relaxation
+of the electrons, or from λ of the superconductor with a mean square frequency of the
+phonons. It scales G as a whole; the tables that Lin et al. distribute for aluminium correspond to
 185.9 meV², with 16.6 Å³ per atom. The expression takes one matrix element for all
 states, of whatever band, which is its known weakness where s and d electrons couple
-differently.
+differently: at 10 000 K it is 2.8 times too high in copper. The `coupling` of
+[`electron_phonon`](electron-phonon.md) has the matrix elements of each energy.
 
 ## Errors
 

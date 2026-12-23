@@ -1,6 +1,6 @@
 # Deposition
 
-<p class="runs-on" markdown>**Runs on** the processor and the [GPU](gpu.md), in one process · not [LAMMPS](in-lammps.md)</p>
+<p class="runs-on" markdown>**Runs on** the processor, on [many processes](processes.md) too · the [GPU](gpu.md), in one process · not [LAMMPS](in-lammps.md)</p>
 
 !!! tip "With a LAMMPS potential"
     `MolecularDynamics(..., engine="mdapy")` with a LAMMPS calculator runs a `Deposit` in
@@ -232,6 +232,10 @@ seed=None, name=None)`:
   at it.
 - **The atoms that arrive** are in no `Hold`, `Move`, `AddForce` or `Langevin` of the run.
   They feel an `ElectronicStopping`, and a `SwapAtoms` moves them, whatever its mask.
+- **On [many processes](processes.md)** the same atoms arrive as on one, at the same steps
+  with the same elements, energies and angles, for one `seed`. They start at the same places
+  too, until the runs have parted by rounding, as two runs of the same atoms do in time:
+  then a place that was too close to an atom in one run may be free in the other.
 
 ## Results
 
@@ -273,5 +277,6 @@ A [restart file](restart.md) keeps all of it, and the run goes on with the same 
 a potential without a cutoff, or a [MIRAP](potentials/mirap.md) model with experts, which
 are merged by the composition; columns of the system other than `element`, `id`, `mass` and
 `movable`, for which the arrivals would have no value, such as `type`: drop them; magnetic
-moments; several processes; and a `Deform`, a `Switch`, a `TwoTemperature`, a
+moments; several processes with a GPU each, or with a `SwapAtoms`: run these in one process;
+and a `Deform`, a `Switch`, a `TwoTemperature`, a
 `SwapAtoms` without `max_distance` or a high `Wall` across z in the same run.

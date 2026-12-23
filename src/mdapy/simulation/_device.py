@@ -12,7 +12,7 @@ ghosts (simulation/_domain_device.py): the sums over the atoms then go
 through _total and the arrays of all the atoms through _rows_of."""
 
 import math
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 import polars as pl
@@ -180,7 +180,7 @@ class DeviceAtoms:
         masses: np.ndarray,
         first: int,
         kinds: np.ndarray | None,
-        system: System,
+        elements: Callable[[], System],
     ) -> None:
         """New atoms after the others, as _HostAtoms.insert; what the
         controls set on every atom stays, and _present fills it for them. The
@@ -189,7 +189,7 @@ class DeviceAtoms:
         n, count = self._count, len(x)
         rows = np.arange(n) if self._rows is None else self._rows
         old = self._species
-        species = np.ascontiguousarray(self._calculator._species(system))
+        species = np.ascontiguousarray(self._calculator._species(elements()))
         self._potential = self._calculator._on_device.potential
         self._atoms.insert(
             np.ascontiguousarray(x, dtype=np.float64),

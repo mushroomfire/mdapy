@@ -93,14 +93,24 @@ class Bricks:
         The periodic directions.
     reach : float64
         How far from its brick a process holds ghosts, in Å.
+    counts : (3,) int32, optional
+        The bricks along each box vector. Default None, those of grid.
     """
 
     def __init__(
-        self, comm: Any, h: np.ndarray, lo: np.ndarray, pbc: Any, reach: float
+        self,
+        comm: Any,
+        h: np.ndarray,
+        lo: np.ndarray,
+        pbc: Any,
+        reach: float,
+        counts: tuple[int, int, int] | None = None,
     ):
         self.comm = comm
         self.pbc = np.asarray(pbc, dtype=bool)
-        self.counts = np.array(grid(comm.Get_size(), h, self.pbc))
+        if counts is None:
+            counts = grid(comm.Get_size(), h, self.pbc)
+        self.counts = np.array(counts)
         rank = comm.Get_rank()
         # the coordinates of this brick, x fastest
         self.at = np.array(
@@ -840,12 +850,20 @@ class DomainAtoms(_HostAtoms):
             raise InvalidParameter(str(error)) from None
         self.__masses_of_all = masses
         super().__init__(calculator, x, v, masses, restrict)
+        # the rows of the atoms there are, in their order, of all there have
+        # been; None while no atom has left and each is at the place of its row
+        self.__living: np.ndarray | None = None
         self.__distribute(x, v, None)
+
+    def __places(self, rows: np.ndarray) -> np.ndarray:
+        """The places of atoms of those rows among the atoms there are, by
+        which arrays of all the atoms and their table are read."""
+        return rows if self.__living is None else np.searchsorted(self.__living, rows)
 
     def __distribute(
         self, x: np.ndarray, v: np.ndarray, forces: np.ndarray | None
     ) -> None:
-        """This process's atoms of arrays of all the atoms."""
+        """This process's atoms of arrays of all the atoms there are."""
         bricks = self.__bricks
         self._count = len(x)
         bricks.start(x)
@@ -855,7 +873,8 @@ class DomainAtoms(_HostAtoms):
         self._v = np.array(v[mine], dtype=float)
         self._forces = None if forces is None else np.array(forces[mine], dtype=float)
         self.__image = whole[mine].astype(np.int64)
-        self.__mine(mine.astype(np.int64))
+        mine = mine.astype(np.int64)
+        self.__mine(mine if self.__living is None else self.__living[mine])
         bricks.local = len(mine)
         # the positions, the matrix and the origin of the box at the last
         # build; the atoms and the ghosts then, and their box
@@ -888,8 +907,91 @@ class DomainAtoms(_HostAtoms):
         parts = self.__bricks.comm.allgather((self._ids, values))
         out = np.empty((self._count,) + values.shape[1:], dtype=values.dtype)
         for ids, part in parts:
-            out[ids] = part
+            out[self.__places(ids)] = part
         return out
+
+    # -- atoms that arrive and leave ---------------------------------------
+
+    def divide(self) -> None:
+        """The bricks of a run in which a film grows: the grid of least
+        surface of a box as high along its open vector as the atoms, and no
+        thinner than the reach of the ghosts, so that the vacuum does not
+        count; that before stays where this one would cut the box too thin.
+        The atoms go to their processes anew."""
+        old, x = self.__bricks, self.positions
+        s = (x - old.lo) @ old.inverse
+        thick = 1.0 / np.linalg.norm(old.inverse, axis=0)
+        filled = np.maximum(np.ptp(s, axis=0), old.reach / thick)
+        h = np.where(old.pbc, 1.0, np.minimum(filled, 1.0))[:, None] * old.h
+        counts = grid(old.comm.Get_size(), h, old.pbc)
+        if counts == tuple(old.counts):
+            return
+        try:
+            bricks = Bricks(old.comm, old.h, old.lo, old.pbc, old.reach, counts)
+        except ValueError:
+            return
+        v, forces = self.velocities, None if self._forces is None else self.forces
+        self.__bricks = bricks
+        self.__distribute(x, v, forces)
+
+    def beyond(
+        self, normal: np.ndarray, offset: float
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        gone, x, v = super().beyond(normal, offset)
+        comm = self.__bricks.comm
+        if not comm.allreduce(len(gone)):
+            return gone, x, v
+        parts = comm.allgather((self.__places(self._ids[gone]), x, v))
+        places, x, v = (np.concatenate(p) for p in zip(*parts))
+        order = np.argsort(places)
+        return places[order], x[order], v[order]
+
+    def erase(self, kept: np.ndarray) -> None:
+        mine = kept[self.__places(self._ids)]
+        rows = np.arange(self._count) if self.__living is None else self.__living
+        self.__living = rows[kept]
+        self._count = len(self.__living)
+        self.__settle(self._x[mine], self._v[mine], self.__image[mine], self._ids[mine])
+
+    def insert(
+        self,
+        x: np.ndarray,
+        v: np.ndarray,
+        masses: np.ndarray,
+        first: int,
+        kinds: np.ndarray | None,
+        elements: Any,
+    ) -> None:
+        """As on one process; each atom goes to the process whose brick holds
+        its place. The masses are kept by row, of the atoms that left too."""
+        bricks, rows = self.__bricks, np.arange(first, first + len(x))
+        every = np.zeros(first + len(x))
+        every[: len(self.__masses_of_all)] = self.__masses_of_all
+        every[first:] = masses
+        self.__masses_of_all = every
+        self._more_rows(len(x), kinds)
+        if self.__living is not None:
+            self.__living = np.append(self.__living, rows)
+        brick, whole = bricks.bricks_of(x)
+        mine = (brick == bricks.at).all(axis=1)
+        self.__settle(
+            np.concatenate([self._x, (x - whole @ bricks.h)[mine]]),
+            np.concatenate([self._v, v[mine]]),
+            np.concatenate([self.__image, whole[mine].astype(self.__image.dtype)]),
+            np.append(self._ids, rows[mine]),
+        )
+        self._count += len(x)
+        self.__parts = {}  # made for the elements there were
+
+    def __settle(
+        self, x: np.ndarray, v: np.ndarray, image: np.ndarray, ids: np.ndarray
+    ) -> None:
+        """This process's atoms, which go to their bricks at the next
+        computation of the forces, their ghosts found again."""
+        self._x, self._v, self.__image = x, v, image
+        self.__mine(ids)
+        self.__bricks.local = len(ids)
+        self.__built = None
 
     def _total(self, value: Any) -> Any:
         return self.__bricks.total(value)
@@ -911,7 +1013,7 @@ class DomainAtoms(_HostAtoms):
 
     @velocities.setter
     def velocities(self, v: np.ndarray) -> None:
-        self._v = np.array(v[self._ids], dtype=float)
+        self._v = np.array(v[self.__places(self._ids)], dtype=float)
 
     @property
     def forces(self) -> np.ndarray:
@@ -973,7 +1075,7 @@ class DomainAtoms(_HostAtoms):
 
     def __build(self, table: pl.DataFrame, box: Box) -> None:
         """The atoms moved to their bricks and the ghosts found; the rows of
-        the table of all the atoms, fixed in a run, taken for both."""
+        the table of all the atoms taken for both."""
         bricks = self.__bricks
         # the faces moved when the atoms crowd into some bricks
         far = bricks.imbalance(len(self._x)) > _UNEVEN
@@ -999,7 +1101,7 @@ class DomainAtoms(_HostAtoms):
         self.__far = far[order]
         self.__ghosts, ids = ghosts[self.__order], ids[self.__order]
         self.__sub_ids = np.ascontiguousarray(ids, dtype=np.int64)
-        self.__part = table[ids]
+        self.__part = table[self.__places(ids)]
         self.__set_part_box()
         self.__at_build = self.__ghosts, self.__box
         self.__system = None
@@ -1066,9 +1168,8 @@ class DomainAtoms(_HostAtoms):
         if isinstance(calculator, Springs):
             # each atom tied to its own site: this process's atoms alone, in
             # the periodic box, at their unwrapped places
-            springs = Springs(
-                calculator.sites[self._ids], calculator.constants[self._ids]
-            )
+            places = self.__places(self._ids)
+            springs = Springs(calculator.sites[places], calculator.constants[places])
             current = System(self._x + self.__image @ self.__bricks.h, box)
             result = springs.compute(current, ("energy", "atomic_energies", "forces"))
             energies = np.asarray(result.atomic_energies, dtype=float)
@@ -1206,6 +1307,7 @@ class DomainAtoms(_HostAtoms):
         "_rows",
         "_DomainAtoms__bricks",
         "_DomainAtoms__masses_of_all",
+        "_DomainAtoms__living",
         "_DomainAtoms__image",
         "_DomainAtoms__built",
         "_DomainAtoms__at_build",
@@ -1230,8 +1332,12 @@ class DomainAtoms(_HostAtoms):
         kept["_x"] = self.positions
         kept["_v"] = self.velocities
         kept["_forces"] = None if self._forces is None else self.forces
-        kept["_masses"] = self.__masses_of_all
-        kept["_ids"] = np.arange(self._count, dtype=np.int64)
+        rows = self.__living
+        if rows is None:
+            rows = np.arange(self._count, dtype=np.int64)
+        else:
+            kept["_rows"] = rows
+        kept["_ids"], kept["_masses"] = rows, self.__masses_of_all[rows]
         for name in ("_HostAtoms__virials", "_HostAtoms__energies"):
             if kept.get(name) is not None:
                 kept[name] = self.__gather(kept[name])
@@ -1239,10 +1345,15 @@ class DomainAtoms(_HostAtoms):
 
     def restore(self, state: dict[str, Any]) -> None:
         super().restore(state)
+        rows = np.asarray(state["_ids"], dtype=np.int64)
+        whole = np.array_equal(rows, np.arange(len(rows)))
+        self.__living = None if whole else rows
+        self.__masses_of_all = np.zeros(int(rows.max(initial=-1)) + 1)
+        self.__masses_of_all[rows] = state["_masses"]
         self.__distribute(state["_x"], state["_v"], state["_forces"])
         for name in ("_HostAtoms__virials", "_HostAtoms__energies"):
             if state.get(name) is not None:
-                vars(self)[name] = state[name][self._ids]
+                vars(self)[name] = state[name][self.__places(self._ids)]
 
 
 class SharedForces:

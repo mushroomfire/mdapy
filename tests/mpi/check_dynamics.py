@@ -38,6 +38,7 @@ from mdapy.simulation.controls import (
     AdaptiveTimestep,
     AddForce,
     Deform,
+    Deposit,
     ElectronicStopping,
     Hold,
     Indenter,
@@ -100,6 +101,17 @@ def cases():
     matrix = crystal.box.matrix.copy()
     matrix[2, 2] *= 2.0
     film = crystal.with_box(mdapy.Box(matrix))
+    # a film under vacuum and an atom above it, the first of the table, that a
+    # force carries through the plane before the second arrival
+    film_z = build_crystal("fcc", 3.615, elements="Cu", repeat=(11, 11, 3))
+    matrix = film_z.box.matrix.copy()
+    matrix[2, 2] = 40.0
+    grown = mdapy.System(
+        np.vstack([[[2.0, 3.0, 29.9]], film_z["positions"]]),
+        mdapy.Box(matrix, pbc=(True, True, False)),
+        elements="Cu",
+    )
+    height = grown["positions"][:, 2]
     return {
         "nve": (crystal, eam, {}),
         "film": (film, eam, {"ensemble": "npt", "temperature": 300, "pressure": 0.0,
@@ -170,6 +182,15 @@ def cases():
                           TwoTemperature((2, 3, 28), 3e6, 100.0, 5e17,
                                          temperature=3000.0, seed=8)]},
         ),
+        "deposit": (
+            grown,
+            EAM.zhou(["Al", "Cu", "Zr"]),
+            {"controls": [Hold(height < 1.0), AddForce(height > 20.0, (0.0, 0.0, 20.0)),
+                          Langevin((height > 1.0) & (height < 4.5), 300.0, damping=0.1, seed=4),
+                          AdaptiveTimestep(0.05, max_timestep=0.002),
+                          Deposit({"Al": 1, "Zr": 1}, every=20, energy=[20.0, 60.0], atoms=5,
+                                  angle=[0.0, 30.0], position=30.0, seed=3, name="film")]},
+        ),
         "hnemd": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
                                  "controls": [_HeatField((0.0, 0.0, 1e-4))]}),
         "hnemd convective": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
@@ -195,6 +216,8 @@ def run(crystal, potential, options, steps=40):
         md.velocities(options.pop("start", 300), seed=1)
         md.run(steps, thermo=10, **options)
         out = md.system, md.thermo, md.electron_temperatures
+        if any(isinstance(c, Deposit) for c in options.get("controls", ())):
+            assert md.departed["id"].to_list() == [1]
     split = _domain.world() is not None
     if rank == 0:  # the main process writes the log, which names the processes
         assert (f"{comm.Get_size()} processes" in log.getvalue()) == split
@@ -206,6 +229,9 @@ def compare(a, b, name):
     assert (ga is None) == (gb is None), name
     if ga is not None:
         np.testing.assert_allclose(ga, gb, rtol=1e-9, err_msg=f"{name} electrons")
+    assert sa["element"].tolist() == sb["element"].tolist(), name
+    if "id" in sa.table.columns:
+        np.testing.assert_array_equal(sa["id"], sb["id"], err_msg=name)
     x = sa["positions"] - sb["positions"]
     f = x @ np.linalg.inv(sa.box.matrix)
     f[:, sa.box.pbc] -= np.round(f[:, sa.box.pbc])
@@ -307,26 +333,30 @@ if not sys.argv[1:]:
 # restart files: of many processes read by many and by one, and of one by
 # many; a copy for each, as the run finished from a file writes it again at its
 # end
-crystal, potential, options = everything["langevin"]
-folder = comm.bcast(tempfile.mkdtemp() if rank == 0 else None)
-path, copy = os.path.join(folder, "md.restart"), os.path.join(folder, "copy.restart")
-whole = run(crystal, potential, options)
-stop(crystal, potential, options, path)
-if rank == 0:
-    shutil.copy(path, copy)
-comm.Barrier()
-continued = finish(path, potential)
-if rank == 0:
-    compare(whole, continued, "restart under MPI")
-    _domain.world = lambda: None
-    try:
-        compare(whole, finish(copy, potential), "restart of MPI on one process")
-        stop(crystal, potential, options, path)
-    finally:
-        _domain.world = alone
-comm.Barrier()
-continued = finish(path, potential)
-if rank == 0:
-    compare(whole, continued, "restart of one process under MPI")
+for name in ("langevin", "deposit"):
+    crystal, potential, options = everything[name]
+    folder = comm.bcast(tempfile.mkdtemp() if rank == 0 else None)
+    path, copy = (
+        os.path.join(folder, "md.restart"),
+        os.path.join(folder, "copy.restart"),
+    )
+    whole = run(crystal, potential, options)
+    stop(crystal, potential, options, path)
+    if rank == 0:
+        shutil.copy(path, copy)
+    comm.Barrier()
+    continued = finish(path, potential)
+    if rank == 0:
+        compare(whole, continued, "restart under MPI")
+        _domain.world = lambda: None
+        try:
+            compare(whole, finish(copy, potential), "restart of MPI on one process")
+            stop(crystal, potential, options, path)
+        finally:
+            _domain.world = alone
+    comm.Barrier()
+    continued = finish(path, potential)
+    if rank == 0:
+        compare(whole, continued, "restart of one process under MPI")
 if rank == 0:
     print("ok", comm.Get_size(), "processes")

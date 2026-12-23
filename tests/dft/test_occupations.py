@@ -39,6 +39,20 @@ def test_the_smeared_step(name):
     assert e[0] == pytest.approx(0, abs=1e-12) and e[-1] == pytest.approx(0, abs=1e-12)
 
 
+def test_the_sign_of_the_occupations():
+    """Only Methfessel and Paxton's fall below zero, which HSE06 refuses."""
+    for name in SMEARINGS:
+        least = table(name)[0].min()
+        if name == "methfessel-paxton":  # at u = sqrt(3 / 2)
+            u = math.sqrt(1.5)
+            lowest = 0.5 * math.erfc(u) - u * math.exp(-u * u) / (
+                2 * math.sqrt(math.pi)
+            )
+            assert least == pytest.approx(lowest, abs=1e-6) and least < -0.035
+        else:
+            assert least >= 0.0
+
+
 @pytest.mark.parametrize("name", SMEARINGS)
 def test_the_smeared_delta(name):
     """delta(u) = -df/du, the density of states the smearing gives a level."""

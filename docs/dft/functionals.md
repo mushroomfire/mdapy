@@ -232,6 +232,9 @@ at atoms and centres of inversion on points of the grid, and HSE06 keeps it ther
 ESPRESSO skips such points, as it does for the gradient correction of PBE, which vanishes
 there, so that its HSE06 energy depends on whether they lie on its grid (diamond silicon on
 32 points a side moves by 9.4e-3 hartree off them, against 4.7e-7 for PBE).
+A metal takes the smearings `"gaussian"`, `"fermi-dirac"` and `"marzari-vanderbilt"`.
+`"methfessel-paxton"` raises `InvalidParameter`: its occupations fall to −0.035, and a spin
+that holds no other electrons would have an exact exchange of the wrong sign.
 With `comm` the pairs of spin and k-point are shared among pools as for PBE ([many
 GPUs](gpus.md#many-gpus)), each pool
 holding the occupied bands of every k-point on the grid for the exchange of its own, and

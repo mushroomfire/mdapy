@@ -314,8 +314,8 @@ class DFT(Calculator):
         as VASP's KSPACING. Default 0.25.
     smearing : str, optional
         ``"gaussian"`` (default), ``"fermi-dirac"``, ``"methfessel-paxton"``
-        (first order), ``"marzari-vanderbilt"``, or ``"fixed"`` for
-        insulators.
+        (first order; not with ``"hse"``), ``"marzari-vanderbilt"``, or
+        ``"fixed"`` for insulators.
     sigma : float64, optional
         The width of the smearing in eV. Default 0.1.
     electron_temperature : float64, optional
@@ -897,6 +897,12 @@ class DFT(Calculator):
         if kernels not in ("mdapy", "vendor"):
             raise InvalidParameter("kernels must be 'mdapy' or 'vendor'")
         self.kernels = kernels
+        if functional == "hse" and self.smearing == "methfessel-paxton":
+            raise InvalidParameter(
+                'functional="hse" does not take smearing="methfessel-paxton", whose '
+                "occupations fall below zero, which the exact exchange cannot take: "
+                "use 'gaussian', 'fermi-dirac', 'marzari-vanderbilt' or 'fixed'"
+            )
         if bands_on_host and functional == "hse":
             raise InvalidParameter("bands_on_host does not take the hybrid 'hse'")
         self.bands_on_host = bool(bands_on_host)

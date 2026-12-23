@@ -62,7 +62,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `pseudopotentials` | mapping or path | `$MDAPY_PSEUDO_DIR` | | UPF files by element, or a folder with `{element}.upf` or one `{element}_*.upf` of each element |
 | `kpoints` | (3,) int32 | `None` | | a Gamma-centered mesh of k-points |
 | `kspacing` | float64 | 0.25 | 1/Å | without `kpoints`, the largest spacing of the mesh, 2π included, as VASP's KSPACING |
-| `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
+| `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order; not with `functional="hse"`), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
 | `sigma` | float64 | 0.1 | eV | the width of the smearing |
 | `electron_temperature` | float64 | `None` | K | the temperature of the electrons: Fermi-Dirac occupations of the width k<sub>B</sub>T, with the bands they need; `smearing` and `sigma` are left out ([hot electrons](hot-electrons.md)) |
 | `charge` | float64 | `0.0` | e | the charge of the cell, positive with electrons removed: the valence electrons less the charge, in a uniform background that makes the cell neutral; the energy is that of the cell as it is, without a correction for its size ([charged cells](charged-cells.md)) |
@@ -250,7 +250,7 @@ as they were. The [Bader charges](charges.md#bader-charges-of-a-ground-state), t
 
 | Raised by | Error | When |
 |---|---|---|
-| `DFT` | `InvalidParameter` | a cutoff, width, tolerance or mesh that is not positive; an unknown smearing; a folder that does not exist |
+| `DFT` | `InvalidParameter` | a cutoff, width, tolerance or mesh that is not positive; an unknown smearing, or `"methfessel-paxton"` with `functional="hse"`; a folder that does not exist |
 | `compute` | `InvalidParameter` | a box that is not periodic along a, b and c; an element without a pseudopotential; a moment for each atom of the wrong number |
 | | `ValueError` | a Hubbard orbital that is not in the file |
 | | `MissingProperty` | no `element` column |

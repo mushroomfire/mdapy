@@ -361,6 +361,9 @@ public:
     // the dipole of the charge Q_ij about its atom (set_dipoles). Zero
     // without an overlap.
     void apply_dipole(const Complex* psi, Complex* out, int count, int d);
+    // forces (atoms, 3) -= sum_n w_n Re <psi_n|dC_d/dtau|psi_n>, the
+    // projectors of each atom and their derivatives moved with it
+    void add_dipole_forces(const Complex* psi, int count, const double* weights, int d, std::vector<double>& forces);
     // out += V psi of a potential V on the grid (n1 n2 n3 values on the
     // device), of count whole complex bands of one component
     void add_potential(const Complex* psi, Complex* out, int count, const double* potential);

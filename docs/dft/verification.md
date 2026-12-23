@@ -14,7 +14,7 @@ functional, where what remains is the error of the pseudopotentials.
 |---|---|---|---|
 | forces, stress, symmetry, exchange and correlation, eigenvalues | MDAPY's own differences of the energy, libxc, NumPy | forces 1e-7 hartree/bohr, stress 5e-8 hartree | [Its own derivatives](#its-own-derivatives) |
 | energy and each of its terms, eigenvalues, Fermi level, forces, stress, magnetization; norm-conserving, ultrasoft and PAW, with and without spin | `pw.x` on the same input, in the tests | energy below 1e-7 hartree per atom, stress 0.003 to 0.03 kbar, magnetization 1e-4 Bohr magneton | [The calculator against Quantum ESPRESSO](#the-calculator-against-quantum-espresso) |
-| dielectric tensor and Born effective charges; HSE06 gaps; magnetic anisotropy with spin-orbit coupling | `ph.x` and `pw.x` on the same input | ε∞ 8e-6, Z* 2e-5, gap 0.012 meV, anisotropy 0.06 μeV per atom | [The response to a field, HSE06 and spin-orbit coupling](#the-response-to-a-field-hse06-and-spin-orbit-coupling) |
+| dielectric tensor and Born effective charges; HSE06 gaps; magnetic anisotropy with spin-orbit coupling | `ph.x` and `pw.x` on the same input | ε∞ and Z* 2e-5, gap 0.012 meV, anisotropy 0.06 μeV per atom | [The response to a field, HSE06 and spin-orbit coupling](#the-response-to-a-field-hse06-and-spin-orbit-coupling) |
 | bands, spinors, densities of states, projections, Bader charges, densities and potentials, work functions, phonons by perturbation theory | `pw.x`, `dos.x`, `projwfc.x`, `pp.x`, `ph.x`, critic2, in the tests | bands 2e-9 to 5e-8 hartree; spinors 1.3e-6 eV | [The electronic structure against Quantum ESPRESSO](#the-electronic-structure-against-quantum-espresso) |
 | equations of state of 288 elemental crystals and 294 oxides, PseudoDojo | the paper's Quantum ESPRESSO; WIEN2k and FLEUR | ν below 0.013 against Quantum ESPRESSO; against the all-electron codes the ν of Quantum ESPRESSO, structure by structure | [All-electron equations of state](#all-electron-equations-of-state) |
 | the same with SSSP 1.3, 256 structures | the paper's Quantum ESPRESSO, and `pw.x` 7.6 where they differ | 248 within ν 0.01 | [With SSSP](#with-sssp) |
@@ -483,6 +483,24 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   without spin with LDA agrees to 7e-8 and 4e-6 at 45 hartree; at 30, below the cutoff
   the oxygen of PseudoDojo asks for, its core charge rings around the nucleus, the
   density there is negative, and the charge of oxygen parts by 3e-4.
+  With ultrasoft pseudopotentials and PAW datasets, off Γ: ε∞ to 1e-6 and the charges to
+  2e-6 for 3C-SiC, also with ultrasoft silicon beside norm-conserving carbon, and 2e-5
+  and 9e-6 for distorted silicon. Triplet CH2 of PAW datasets agrees to 4e-8 and 6e-6
+  with the density at 16 times the cutoff of the bands; at 8 times, where the density of
+  the vacuum rings about zero, the two part by 8e-4 and 2e-3. With PBE they agree to
+  8e-6 and 1e-4 at 16 and 24 times the cutoff. These are at ±(¼, ¼, ¼); at ±(½, ½, ¼) and
+  16 times the cutoff they part by 8e-5 and 2e-4, with either functional at most. The
+  density of LDA is negative on 0.7 % of the grid there and next to nowhere at the first
+  pair, which is likely the reason, but not proven.
+  The Born charges are also the change of the polarization as an atom moves, which the
+  Berry phase of the bands gives without any response
+  ([King-Smith and Vanderbilt 1993](../reference/references.md#kingsmith1993)): for carbon in
+  3C-SiC with PAW datasets the two agree to better than 1e-4 from 44 to 72 hartree, and
+  part by 1.7e-3 at 28, with norm-conserving pseudopotentials by 1.5e-4 there: the
+  response is the derivative inside the set of plane waves of each wave vector, while the
+  Berry phase runs through the sets of all. In a model in one dimension the response
+  agrees with the change inside each set to 5e-7 at every cutoff, where the two part by
+  up to 0.1.
 - **Phonons by perturbation theory.** `ph.x` after `pw.x` without symmetry, both
   converged far (`tr2_ph = 1e-17`), on the same wave vectors of the electrons through Γ.
   The dynamical matrices, in hartree/bohr²: silicon with its atoms off their sites (the

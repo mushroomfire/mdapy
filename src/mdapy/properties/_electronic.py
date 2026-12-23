@@ -1443,10 +1443,9 @@ class ElectronicStructure:
         ------
         InvalidParameter
             For a mesh that is not positive, or with the settings the
-            response does not take yet (ultrasoft or PAW pseudopotentials,
-            spinors, r2SCAN, HSE06, DFT+U, constrained moments, a total
-            magnetization, the dipole correction), or for an excited state
-            or a cell with a charge.
+            response does not take yet (spinors, r2SCAN, HSE06, DFT+U,
+            constrained moments, a total magnetization, the dipole
+            correction), or for an excited state or a cell with a charge.
         CalculationFailed
             For a metal, or if a band or the response does not converge.
         """

@@ -884,6 +884,11 @@ self-consistent pseudopotential calculations, *Phys. Rev. B* **23**, 3082
 [doi:10.1103/PhysRevB.23.3082](https://doi.org/10.1103/PhysRevB.23.3082)
 { #kerker1981 }
 
+**King-Smith and Vanderbilt (1993).** R. D. King-Smith and D. Vanderbilt, Theory of
+polarization of crystalline solids, *Phys. Rev. B* **47**, 1651 (1993).
+[doi:10.1103/PhysRevB.47.1651](https://doi.org/10.1103/PhysRevB.47.1651)
+{ #kingsmith1993 }
+
 **Koelling and Harmon (1977).** D. D. Koelling and B. N. Harmon, A technique for relativistic
 spin-polarised calculations, *J. Phys. C: Solid State Phys.* **10**, 3107 (1977).
 [doi:10.1088/0022-3719/10/16/019](https://doi.org/10.1088/0022-3719/10/16/019)
@@ -1669,6 +1674,11 @@ Structural characterization of deformed crystals by analysis of common atomic
 neighborhood, *Comput. Phys. Commun.* **177**, 518 (2007).
 [doi:10.1016/j.cpc.2007.05.018](https://doi.org/10.1016/j.cpc.2007.05.018)
 { #tsuzuki2007 }
+
+**Tóbik and Dal Corso (2004).** J. Tóbik and A. Dal Corso, Electric fields with ultrasoft
+pseudo-potentials: Applications to benzene and anthracene, *J. Chem. Phys.* **120**, 9934
+(2004). [doi:10.1063/1.1729853](https://doi.org/10.1063/1.1729853)
+{ #tobik2004 }
 
 **Togo et al. (2015).** A. Togo, L. Chaput and I. Tanaka, Distributions of phonon
 lifetimes in Brillouin zones, *Phys. Rev. B* **91**, 094306 (2015).

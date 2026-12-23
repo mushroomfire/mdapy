@@ -299,7 +299,7 @@ def test_the_mesh_and_the_failures(monkeypatch):
         return run
 
     for result, kind, words in [
-        ({"error": "dielectric takes none of ultrasoft or PAW pseudopotentials yet"}, InvalidParameter, "PAW"),
+        ({"error": "dielectric takes none of gamma yet"}, InvalidParameter, "gamma"),
         ({"unconverged": np.array([2])}, CalculationFailed, "2 bands did not converge"),
         ({"dielectric_converged": False, "dielectric_residual": 1e-3}, CalculationFailed, "did not converge"),
     ]:  # fmt: skip

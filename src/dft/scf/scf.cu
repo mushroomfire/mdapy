@@ -1049,11 +1049,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             set_spinor_parts(blocks[hubbard_blocks[index].atom], occ, imaginary, index);
     };
     if (options.dielectric &&
-        (nc || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
-         symmetrizer.active() || input.dipole_axis >= 0))
-        throw std::invalid_argument("the dielectric response takes norm-conserving pseudopotentials without "
-                                    "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
-                                    "Gamma, a band group, symmetry or the dipole correction, for now");
+        (nc || hubbard || meta || hybrid || input.gamma || input.group_size > 1 || symmetrizer.active() ||
+         input.dipole_axis >= 0))
+        throw std::invalid_argument("the dielectric response takes no noncollinear spin, DFT+U, meta-GGA, hybrid, real "
+                                    "bands of Gamma, band group, symmetry or dipole correction, for now");
     if (options.phonon &&
         (nc || hubbard || meta || hybrid || with_held || input.gamma || input.group_size > 1 || input.ranks > 1 ||
          symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty() ||
@@ -3742,7 +3741,19 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.occupied = occupied;
         response.density = rho_last.data();
         response.local = local.data();
-        response.atoms = static_cast<int>(input.atoms.size());
+        response.lattice = input.lattice;
+        response.atoms = input.atoms;
+        response.smooth = pot_s.get();
+        if (ultrasoft) {
+            response.augmentation = &augmented;
+            response.pair_offsets = pair_offsets;
+            response.bare = bare;
+            response.overlaps = overlaps;
+        }
+        if (paw) {  // the one-center strengths the bands were solved with
+            response.one_center = one;
+            response.one_center_strengths = onecenter;
+        }
         response.mine = mine;
         if (input.ranks > 1) response.sum = sum;
         DielectricOptions settings;

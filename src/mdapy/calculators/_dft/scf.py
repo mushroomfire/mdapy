@@ -669,10 +669,12 @@ def run(
     dielectric, epsilon_inf (3, 3) (polarization, field), born_charges (N, 3,
     3) (atom, field, force), dF/dE with the charges of the ions,
     dielectric_iterations, dielectric_residual (hartree, the root mean square
-    of the change of the potential of the field, below dielectric_tolerance)
-    and dielectric_converged; without or with collinear spins, not with
-    noncollinear spin, symmetry, the real bands of Gamma, ultrasoft or PAW pseudopotentials, DFT+U, r2scan or hse, a
-    second grid, the dipole correction, band groups or pools. With phonon, a
+    of the change of the potential of the field, below dielectric_tolerance;
+    of PAW also that of the one-center strengths, divided by their own root
+    mean square over 1e-3 hartree where it is larger than that) and
+    dielectric_converged; without or with collinear spins, not with
+    noncollinear spin, symmetry, the real bands of Gamma, DFT+U, r2scan or
+    hse, the dipole correction or band groups. With phonon, a
     dict of q (3,), a wave vector in fractions of the reciprocal vectors, and
     optionally tolerance (hartree, 1e-10), batch (the perturbations solved
     together, all by default), solver (the share of the last residual of
@@ -1044,7 +1046,6 @@ def run(
             first_tolerance = 1e-6
     if dielectric:  # the response to an electric field, of the whole mesh
         refused = {"noncollinear spin": spins == 4, "symmetry": bool(symmetry), "gamma": bool(gamma),
-                   "ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "r2scan": functional == "r2scan",
                    "dipole": dipole is not None}  # fmt: skip
         if any(refused.values()):

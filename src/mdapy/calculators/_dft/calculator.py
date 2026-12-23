@@ -2860,13 +2860,12 @@ class DFT(Calculator):
         }
         if response == "electron_phonon":
             settings["magmoms"] = ground["spins"] == 2
-        if response == "hessian":
-            settings["relax_moments"] = self.relax_moments
-            settings["comm"] = self.comm is not None and self.comm.Get_size() > 1
-        elif response != "phonons":
             settings["ultrasoft pseudopotentials or PAW datasets"] = any(
                 pp.ultrasoft for pp in ground["pseudos"]
             )
+        if response == "hessian":
+            settings["relax_moments"] = self.relax_moments
+            settings["comm"] = self.comm is not None and self.comm.Get_size() > 1
         refused = [name for name, given in settings.items() if given]
         if refused:
             instead = "; mdapy.properties.phonons.phonons displaces the atoms instead"
@@ -3112,13 +3111,13 @@ class DFT(Calculator):
         try:
             r = scf.run(
                 ground["cell"], ground["positions"], ground["kinds"], ground["pseudos"],
-                self.encut / HARTREE,
-                density_cutoff=None if self.ecutrho is None else self.ecutrho / HARTREE,
+                self.encut / HARTREE, density_cutoff=ground["density_cutoff"],
                 kgrid=tuple(int(c) for c in counts), smearing=self.smearing,
                 sigma=self.sigma / HARTREE, bands=solved, grid=ground["grid"],
                 smooth_grid=ground["smooth_grid"], max_iterations=1, davidson_iterations=300,
                 seed=self.seed, functional=self.functional, stress=False, symmetry=False,
-                gamma=False, start_density=ground["density"], first_tolerance=_BAND_TOLERANCE,
+                gamma=False, start_density=ground["density"],
+                start_becsum=ground.get("becsum"), first_tolerance=_BAND_TOLERANCE,
                 first_held=solved, dipole=ground["dipole"], magmoms=ground["moments"],
                 spin_orbit=ground["spin_orbit"], dielectric=True, comm=self.comm,
             )  # fmt: skip

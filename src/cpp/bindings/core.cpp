@@ -5,11 +5,15 @@
 
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
+#include <nanobind/stl/array.h>
+#include <nanobind/stl/optional.h>
 #include <nanobind/stl/string.h>
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <stdexcept>
 
 #include "bindings/control.h"
@@ -113,23 +117,38 @@ void kick_drift(Triples velocities, Positions forces, Masses masses, double c, T
 }
 
 // The largest over the atoms of the square of how far each moved from built,
-// as NumPy sums the squares of an atom and takes the largest.
-double largest_step(Positions positions, Positions built) {
+// as NumPy sums the squares of an atom and takes the largest; with a map, a
+// (3, 3) matrix m and origins lo and lo0, from where a box that changed took
+// it, lo + (built - lo0) m.
+double largest_step(Positions positions, Positions built,
+                    std::optional<nb::ndarray<const double, nb::shape<3, 3>, nb::c_contig,
+                                              nb::device::cpu>> map,
+                    std::array<double, 3> lo, std::array<double, 3> lo0) {
     if (positions.shape(0) != built.shape(0)) {
         throw std::invalid_argument("the arrays of the atoms differ in length");
     }
     const auto n = static_cast<std::int64_t>(positions.shape(0));
     const double* x = positions.data();
     const double* b = built.data();
+    const double* m = map ? map->data() : nullptr;
     nb::gil_scoped_release release;
     return parallel_reduce(
         n, 0, 0.0,
         [&](std::int64_t begin, std::int64_t end) {
             double most = 0.0;
             for (std::int64_t i = begin; i < end; ++i) {
-                const double d0 = x[3 * i] - b[3 * i], d1 = x[3 * i + 1] - b[3 * i + 1],
-                             d2 = x[3 * i + 2] - b[3 * i + 2];
-                const double r2 = d0 * d0 + d1 * d1 + d2 * d2;
+                double d[3];
+                if (m == nullptr) {
+                    for (int k = 0; k < 3; ++k) d[k] = x[3 * i + k] - b[3 * i + k];
+                } else {
+                    const double r[3] = {b[3 * i] - lo0[0], b[3 * i + 1] - lo0[1],
+                                         b[3 * i + 2] - lo0[2]};
+                    for (int k = 0; k < 3; ++k) {
+                        d[k] = x[3 * i + k] - lo[static_cast<std::size_t>(k)] -
+                               (r[0] * m[k] + r[1] * m[3 + k] + r[2] * m[6 + k]);
+                    }
+                }
+                const double r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
                 // a step that is not a number wins, as NumPy's max gives it
                 if (std::isnan(r2)) return r2;
                 if (r2 > most) most = r2;
@@ -154,7 +173,9 @@ void bind_core(nb::module_& m) {
         },
         nb::arg("velocities"), nb::arg("forces"), nb::arg("masses"), nb::arg("c"),
         nb::arg("positions"), nb::arg("dt"));
-    m.def("largest_step", &largest_step, nb::arg("positions"), nb::arg("built"));
+    m.def("largest_step", &largest_step, nb::arg("positions"), nb::arg("built"),
+          nb::arg("map") = nb::none(), nb::arg("lo") = std::array<double, 3>{},
+          nb::arg("lo0") = std::array<double, 3>{});
     m.def("philox", &philox_block, nb::arg("c0"), nb::arg("c1"), nb::arg("c2"), nb::arg("c3"),
           nb::arg("k0"), nb::arg("k1"));
     m.def("normals", &normal_noise, nb::arg("indices"), nb::arg("seed"), nb::arg("stream"),

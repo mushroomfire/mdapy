@@ -374,6 +374,7 @@ class _HostAtoms:
         # the neighbor lists kept between steps, of the potential and of the
         # target of a Switch
         self._lists: dict[str, NeighborList] = {}
+        self._matrix = np.zeros((3, 3))  # of the box of the last forces
         # the index of each atom among all, by which it draws its noise from
         # a seed and the number of draws, as on the GPU (core/philox.h)
         self._ids = np.arange(len(x), dtype=np.int64)
@@ -575,8 +576,7 @@ class _HostAtoms:
         """The number of neighbors closer than cutoff, at their places now,
         of this process's atoms of those indices: from the list of the
         potential, which holds every pair within its cutoff."""
-        wide = self._lists["potential"]
-        return _counted(wide, self._x, wide.system.box.matrix, which, cutoff)
+        return _counted(self._lists["potential"], self._x, self._matrix, which, cutoff)
 
     def _evaluate(
         self, slot: str, calculator: Any, table: pl.DataFrame, box: Box, wanted: tuple
@@ -585,6 +585,7 @@ class _HostAtoms:
         computed) and the result of a calculator, whose values of each atom
         are those of the atoms; under MPI, of this process's atoms, and its
         parts of the energy and the virial."""
+        self._matrix = box.matrix
         # a copy of the positions: the System may hold the array itself, and
         # the steps change it in place, which would move the positions the
         # kept neighbor list compares with
@@ -945,7 +946,7 @@ class _HostAtoms:
 
     # the calculators, the function that restricts the velocities and the
     # neighbor lists: given again or built again, not kept in a restart
-    _TRANSIENT = ("_calculator", "_restrict", "_lists")
+    _TRANSIENT = ("_calculator", "_restrict", "_lists", "_matrix")
 
     def state(self) -> dict[str, Any]:
         """What a restart keeps of the atoms."""

@@ -15,6 +15,7 @@ import numpy as np
 
 from mdapy._core import analysis as _analysis
 from mdapy._core import calculators as _calculators
+from mdapy._core import core as _core
 from mdapy._core import neighbor as _native
 from mdapy.core.indices import index_dtype
 from mdapy.core.system import System
@@ -48,6 +49,37 @@ def _voronoi_thresholds(
             f"edge_threshold must not be negative, not {edge_threshold!r}"
         )
     return float(face_threshold), float(relative_face_threshold), float(edge_threshold)
+
+
+def _nearer(
+    x: np.ndarray,
+    matrix: np.ndarray,
+    origin: np.ndarray,
+    built: tuple[np.ndarray, np.ndarray, np.ndarray],
+    reach: float,
+) -> float:
+    """How much closer than reach, in Å, an atom and an image of another that
+    were farther apart can have come since a list of the pairs within reach
+    was built: built, the positions, the matrix and the origin of the box
+    then, x, matrix and origin those now. The images are counted from the
+    same places, so that an atom wrapped since has moved by a box vector.
+
+    With m the matrix that takes the old box to the new one, and u how far an
+    atom is at most from where the box took it, two of them d apart then are
+    d m and at most 2 u from it apart now, and |d m| >= |d| (1 - |m - 1|): a
+    pair beyond reach comes closer than cutoff only if
+    2 u + reach |m - 1| >= reach - cutoff. Neighbors::stale of the GPU
+    (src/cuda/neighbors.cu) has the same rule."""
+    before, old, old_origin = built
+    x = np.ascontiguousarray(x, dtype=np.float64)
+    before = np.ascontiguousarray(before, dtype=np.float64)
+    if np.array_equal(matrix, old) and np.array_equal(origin, old_origin):
+        return 2.0 * math.sqrt(_core.largest_step(x, before))
+    m = np.linalg.inv(old) @ matrix
+    moved = math.sqrt(
+        _core.largest_step(x, before, m, tuple(origin), tuple(old_origin))
+    )
+    return 2.0 * moved + reach * float(np.linalg.norm(m - np.eye(3)))
 
 
 class NeighborList:
@@ -90,7 +122,7 @@ class NeighborList:
         offsets: np.ndarray,
         j: np.ndarray,
         shifts: np.ndarray,
-        distances: np.ndarray,
+        distances: np.ndarray | None,
         num_neighbors: int | None = None,
         areas: np.ndarray | None = None,
     ):
@@ -102,7 +134,12 @@ class NeighborList:
         self.offsets = offsets
         self.j = j
         self.shifts = shifts
-        self.distances = distances
+        self.__distances: np.ndarray | None = distances
+        self.__shares = False  # whether another list has the same arrays
+        # whether a row may hold an atom twice, or the atom itself: in the box
+        # of the search, whatever the box of a list that reuses its pairs
+        thick = system.box.thickness[system.box.pbc]
+        self.__thin = bool((thick <= 2.0 * self.cutoff).any())
         for array in (offsets, j, shifts, distances, areas):
             if array is not None:
                 array.flags.writeable = False
@@ -286,6 +323,22 @@ class NeighborList:
         return same or bool(np.array_equal(mine, theirs))
 
     @property
+    def distances(self) -> np.ndarray:
+        # of a list that reuses the pairs of another, found when asked for
+        if self.__distances is None:
+            with self._reading():
+                distances = _native.pair_distances(
+                    np.ascontiguousarray(self.system["positions"]),
+                    self.offsets,
+                    self.j,
+                    self.shifts,
+                    np.ascontiguousarray(self.system.box.matrix),
+                )
+            distances.flags.writeable = False
+            self.__distances = distances
+        return self.__distances
+
+    @property
     def counts(self) -> np.ndarray:
         """(N,) int64 number of pairs of each atom."""
         return np.diff(self.offsets)
@@ -378,13 +431,14 @@ class NeighborList:
                 return
             arrays = [self.j, self.shifts, self.distances]
             try:
+                if self.__shares:  # the other keeps its pairs and distances
+                    raise ValueError
                 for array in arrays:
                     array.flags.writeable = True
-                # the lists that reuse the pairs have them in the new order too
                 self.__derived.clear()
-            except ValueError:  # arrays given read-only: the list takes copies
+            except ValueError:  # or arrays given read-only: the list takes copies
                 arrays = [np.array(array) for array in arrays]
-                self.j, self.shifts, self.distances = arrays
+                self.j, self.shifts, self.__distances = arrays
                 self.__derived = {}
             try:
                 _native.sort_nearest(
@@ -416,29 +470,35 @@ class NeighborList:
 
     def __moved(self, system: System, cutoff: float) -> bool:
         """Whether this list no longer holds every pair of system within
-        cutoff: a list of nearest neighbors, another box, or an atom moved
-        half the difference of the cutoffs or more."""
-        old = self.system
+        cutoff: a list of nearest neighbors, or the atoms and the box moved
+        so far that a pair may be missing (_nearer)."""
+        old, box = self.system, system.box
         if (
             self.num_neighbors is not None
             or self.voronoi
             or len(system) != len(old)
-            or (system.box is not old.box and system.box != old.box)
+            or not np.array_equal(box.pbc, old.box.pbc)
         ):
             return True
-        step = system["positions"] - old["positions"]
-        moved = math.sqrt(float((step * step).sum(axis=1).max(initial=0.0)))
-        return not cutoff + 2.0 * moved < self.cutoff
+        built = (old["positions"], old.box.matrix, old.box.origin)
+        nearer = _nearer(
+            system["positions"], box.matrix, box.origin, built, self.cutoff
+        )
+        return not cutoff + nearer < self.cutoff
 
     def _reuse(self, system: System, cutoff: float) -> "NeighborList | None":
         """This list for the atoms of system, moved, with every pair it has,
         those now beyond cutoff among them, for a calculator that passes over
-        them; the distances are those of the list. None as for _follow."""
+        them. Both have the same arrays of the pairs, and each distances of
+        its own: neither is sorted in place from then on. None as for
+        _follow."""
         if self.__moved(system, cutoff):
             return None
         reused = NeighborList(
-            system, self.cutoff, self.offsets, self.j, self.shifts, self.distances
+            system, self.cutoff, self.offsets, self.j, self.shifts, None
         )
+        reused.__thin = self.__thin
+        self.__shares = reused.__shares = True
         reused.__derived = self.__derived
         return reused
 
@@ -460,8 +520,7 @@ class NeighborList:
         all its pairs, in the order in which one thread adds them up, so that
         the sums have the same bits. In a box so thin that a row may hold an
         atom twice, or the atom itself, the pairs as they are."""
-        box = self.system.box
-        if (box.thickness[box.pbc] <= 2.0 * self.cutoff).any():
+        if self.__thin:
             return (self.offsets, self.j, self.shifts), False
         half = get_num_threads() == 1
         name = "half" if half else "rows"
@@ -475,8 +534,7 @@ class NeighborList:
         """The pairs of NeighborList.build(system, cutoff), in another order,
         for the atoms of this list moved to their places in system, from the
         pairs of this list without a new search; None for a list of nearest
-        neighbors, when the box changed or when an atom moved too far, half
-        the difference of the cutoffs or more."""
+        neighbors, or when the atoms and the box moved too far (_nearer)."""
         if self.__moved(system, cutoff):
             return None
         offsets, j, shifts, distances = _native.follow(

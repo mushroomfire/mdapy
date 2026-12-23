@@ -6,6 +6,8 @@
   with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
   local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against
   the exact probabilities of small systems, swaps over any distance and a random walk.
+- Fixed: `MolecularDynamics.load` refused the restart files of runs with a `DFT`, or with a
+  calculator of your own without a `__repr__`. Files already written load too.
 - New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
   crystal that the usual tests miss, found by its Voronoi neighborhoods.
 - New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)

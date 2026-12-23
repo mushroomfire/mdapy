@@ -1484,9 +1484,13 @@ class MolecularDynamics:
         """
         _apart(log, potential)
         state, names = _restart.read(path, [potential, *others])
-        if names and not names[0].startswith(type(potential).__name__ + "("):
+        kind = type(potential).__name__
+        # the repr of a class without one of its own holds its name and address
+        if names and not (
+            names[0].startswith(f"{kind}(") or f".{kind} object at 0x" in names[0]
+        ):
             raise InvalidParameter(
-                f"this restart file ran with {names[0]}, not a {type(potential).__name__}"
+                f"this restart file ran with {names[0]}, not a {kind}"
             )
         md = cls(
             state["system"],

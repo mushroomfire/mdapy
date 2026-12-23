@@ -86,10 +86,10 @@ def test_the_other_passes(monkeypatch):
     """The Hamiltonians of the error of the mesh and of the force theorem
     leave out the field of the constraint too."""
     held = structure(monkeypatch, **HELD)
-    with pytest.raises(InvalidParameter, match="no constrain_moments"):
+    with pytest.raises(InvalidParameter, match="not take constrain_moments"):
         held.mesh_error()
     held = structure(monkeypatch, **HELD)
-    with pytest.raises(InvalidParameter, match="no constrain_moments"):
+    with pytest.raises(InvalidParameter, match="not take constrain_moments"):
         held.magnetic_anisotropy([[0.0, 0.0, 1.0]])
 
 

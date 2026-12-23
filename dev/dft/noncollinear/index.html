@@ -2578,6 +2578,8 @@
       
         
       
+        
+      
     
     
     
@@ -4471,8 +4473,6 @@
       
         
       
-        
-      
     
     
     
@@ -4629,6 +4629,70 @@
   
 
               
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_14" id="__nav_3_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Order of alloys
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Order of alloys
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -13828,51 +13892,29 @@ frustrated magnets:</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># the vector of the cell, near zero</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">]</span>  <span class="c1"># (3, 3): the vector of each atom</span>
 </code></pre></div>
-<p>A number among vectors in a mapping by element stands along z. Without spin-orbit coupling
-the energy does not depend on the direction of the magnetization as a whole, only on the
-angles between its parts: moments that all start parallel to one direction give the energy,
-the forces, the stress and the levels of the collinear computation, the magnetization along
-that direction. Exchange and correlation take the densities of spin up and down along the
-local magnetization, (n ± |<strong>m</strong>|)/2, as Quantum ESPRESSO does, except for the gradient
-correction of exchange of PBE, PBEsol and HSE06 (with HSE06 less a quarter of the
-short-range exchange of each spin) where |<strong>m</strong>| is small against n: there it is that
-of the multi-collinear approach (<a href="../../reference/references/#pu2023">Pu et al. 2023</a>), the
-collinear correction of the magnetization along each direction of the sphere, averaged over
-the directions. It is the collinear one wherever <strong>m</strong> is collinear, of either sign, and
-smooth where <strong>m</strong> vanishes and turns, as in the interstitial of iron: moments turned
-slightly from parallel change the energy at second order in the angle, and moments at angles
-converge as with LDA. Quantum ESPRESSO's gradients of (n ± |<strong>m</strong>|)/2 have a kink there, so
-with PBE and moments that are not parallel the two codes differ. Where |<strong>m</strong>| is above half
-of n, as in the vacuum around magnetic atoms, the average over the directions converges
-slowly while (n ± |<strong>m</strong>|)/2 have no kink: the correction is theirs there, and the two are
-weighted smoothly between 0.3 and 0.5 of n. The first
-bands start up and down along that direction (along z otherwise), the first moments are held
-as for collinear spins. A state the field reaches only by turning moments, as two moments
-started at an angle that is not a stationary one, converges slowly: the angle relaxes over
-the steps.</p>
-<p>The symmetry is that of the magnetic group, as in Quantum ESPRESSO: the operations of the
-crystal that take the moment of each atom, an axial vector, to that of the atom it moves to,
-and those that reverse it, joined with time reversal. The k-points are the irreducible ones
-of those operations, without time reversal by itself, which turns the moments over; the
-magnetization is made symmetric as an axial vector. Iron in its cubic cell of two atoms,
-magnetized along z, keeps 16 of the 48 rotations of the crystal and 16 more joined with time
-reversal, each with and without the translation to the body centre: 75 of the 512 k-points
-of an 8 × 8 × 8 mesh, against 35 without spin. The first moments decide the group: a state the
-field would reach only by breaking it stays out of reach, as with collinear spins;
-<code>symmetry=False</code> lets the moments turn freely.</p>
-<p>Noncollinear spins take norm-conserving, ultrasoft and PAW pseudopotentials, as Quantum
-ESPRESSO does: the occupations of the projectors come in four parts, of the charge and of
-the three components of the magnetization, each with its augmentation charges, and the
-strengths of the projectors on each spinor block hold the integrals of V and of <strong>B</strong> over
-those charges. The one-center terms of PAW take LDA of (n ± |<strong>m</strong>|)/2 on the directions
-of the quadrature and, with PBE, the multi-collinear gradient correction of n and <strong>m</strong>
-expanded again in harmonics. <a href="../functionals/#dftu">DFT+U</a> takes the occupations of the
-orbitals on both spins, with spin-orbit coupling too;
-<code>precision="mixed"</code> solves their first steps in single precision as it does collinear
-bands. <code>hirshfeld</code> and <code>bader</code> give magnetized spinors vector moments, (N, 3), and <code>start</code>
-takes their density of four functions. The
-<a href="../electronic-structure/">electronic structure</a> takes them, and spin-orbit
-coupling, as it takes collinear spins.</p>
+<p>A number among vectors in a mapping by element stands along z. A state the field reaches
+only by turning moments converges slowly, as the angle relaxes over the steps: start from
+moments near the state you look for.</p>
+<ul>
+<li><strong>Direction</strong>: without spin-orbit coupling the energy depends only on the angles between
+  the moments. Moments that all start parallel give the energy, the forces, the stress and
+  the levels of the collinear computation.</li>
+<li><strong>Symmetry</strong>: the first moments decide the magnetic group, and with it the k-points: the
+  operations of the crystal that keep the moments, and those that reverse them, joined with
+  time reversal. A state that breaks it stays out of reach; <code>symmetry=False</code> lets the
+  moments turn freely.</li>
+<li><strong>Pseudopotentials</strong>: norm-conserving, ultrasoft and PAW.</li>
+<li><strong>With other options</strong>: <a href="../functionals/#dftu">DFT+U</a>, <code>precision="mixed"</code>, <code>start</code>, and the
+  <a href="../electronic-structure/">electronic structure</a> take noncollinear spins as they take
+  collinear ones; <code>hirshfeld</code> and <code>bader</code> give the moments as vectors, (N, 3).</li>
+</ul>
+<p>Exchange and correlation take the densities (n ± |<strong>m</strong>|)/2 along the local magnetization,
+as Quantum ESPRESSO does. The gradient correction of exchange of PBE, PBEsol and HSE06
+differs: where |<strong>m</strong>| is small against n it is that of the multi-collinear approach
+(<a href="../../reference/references/#pu2023">Pu et al. 2023</a>), the collinear correction averaged
+over all directions, as that of (n ± |<strong>m</strong>|)/2 has a kink where <strong>m</strong> vanishes. With PBE
+and moments that are not parallel the energies therefore differ from those of Quantum
+ESPRESSO; with LDA they agree.</p>
 <h2 id="spin-orbit-coupling">Spin-orbit coupling<a class="headerlink" href="#spin-orbit-coupling" title="Permanent link">&para;</a></h2>
 <p><code>spin_orbit=True</code> couples the spin of the electrons to their motion around the nuclei, which
 splits the levels of heavy elements by tenths of an eV to eV, as the 6p of lead or the 5d
@@ -13893,41 +13935,31 @@ projector belongs to l and to a total angular momentum j = l ± 1/2, PseudoDojo'
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>          <span class="n">magmoms</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">]],</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># magnetized along z; along x gives another energy</span>
 </code></pre></div>
-<p>The projectors of l and j act through the states of total angular momentum j, as in
-Quantum ESPRESSO (<a href="../../reference/references/#theurich2001">Theurich and Hill 2001</a>):
-D_ij of the file times the projector on those states, on both spins at once. Without
-<code>magmoms</code> the magnetization is held at zero, the charge density alone, as Quantum ESPRESSO's
-<code>domag = .false.</code>: a nonmagnetic crystal, its levels in Kramers pairs, whose k-points
-reduce by every operation of the crystal and by time reversal. With them, numbers
-along z or vectors, the magnetization follows the moments as for noncollinear spins, and its
-direction now changes the energy: the difference between two directions is the energy of
-magnetic anisotropy, micro- to millielectronvolts, which needs dense meshes of k-points;
-the <a href="../magnetic-anisotropy/">force theorem</a> gives it from one collinear field.
-Norm-conserving, ultrasoft and PAW pseudopotentials all take spin-orbit coupling, such as
-the fully relativistic <code>rel-pbe</code> datasets of pslibrary: of ultrasoft and PAW ones the
-augmentation charges act through the states of j too, and the small components of PAW's
-all-electron partial waves add to its one-center charge and turn its magnetization, as in
-Quantum ESPRESSO (<a href="../../reference/references/#dalcorso2005">Dal Corso and Mosca Conte 2005</a>,
-<a href="../../reference/references/#dalcorso2010">Dal Corso 2010</a>).
-Scalar-relativistic pseudopotentials may stand beside fully relativistic ones and act alike
-on both spins. Without <code>spin_orbit</code>, fully relativistic norm-conserving ones act through
-their scalar-relativistic average, the projectors of j = l ± 1/2 of each l weighted by
-2j + 1, as Quantum ESPRESSO averages them; ultrasoft and PAW ones are refused there, as
-by Quantum ESPRESSO, and take their scalar-relativistic files instead. Spin-orbit
-coupling otherwise takes what noncollinear spins take.</p>
-<p>With PBE and moments that all start parallel, spin-orbit coupling turns the magnetization
-off their direction, by up to 0.15 rad around iron's atoms, and the sign of <strong>m</strong> along that
-direction, which the gradient correction takes from Quantum ESPRESSO, would jump wherever
-<strong>m</strong> crosses it: the field would never settle, as that of <code>pw.x</code> does not, and the moment
-would change with the grid. With spin-orbit coupling the gradient correction therefore
-takes a smooth sign, |<strong>m</strong>| c (1 + s²/2 + 3s⁴/8 + 5s⁶/16) with c and s the cosine and sine
-of the angle between <strong>m</strong> and the direction: within 2e-5 of the sign for angles up to
-0.3 rad, and zero where c is. Iron with PAW then converges in about 20 steps, and its moment
-changes by 1e-4 μB from 12 to 16 times the cutoff of the bands on the grid, where with the
-sign it changes by 0.02 μB. Against <code>pw.x</code>, whose field keeps changing, the energy of
-magnetic anisotropy is within 1 %, and the moment is 0.01 to 0.04 μB smaller. LDA does not
-take the sign, and without spin-orbit coupling PBE takes the multi-collinear correction
-above instead.</p>
+<ul>
+<li><strong>Without <code>magmoms</code></strong> the magnetization is held at zero, as with <code>domag = .false.</code> of
+  Quantum ESPRESSO: a nonmagnetic crystal.</li>
+<li><strong>With them</strong>, numbers along z or vectors, the direction of the magnetization changes the
+  energy. The difference between two directions is the energy of magnetic anisotropy, micro-
+  to millielectronvolts, which needs dense meshes of k-points; the
+  <a href="../magnetic-anisotropy/">force theorem</a> gives it from one collinear field.</li>
+<li><strong>Pseudopotentials</strong>: fully relativistic norm-conserving, ultrasoft and PAW ones, such as
+  the <code>rel-pbe</code> datasets of pslibrary. Scalar-relativistic ones may stand beside them and act
+  alike on both spins.</li>
+<li><strong>Without <code>spin_orbit</code></strong> fully relativistic norm-conserving ones act through their
+  scalar-relativistic average, as in Quantum ESPRESSO; ultrasoft and PAW ones are refused:
+  take their scalar-relativistic files.</li>
+<li><strong>With other options</strong> it takes what noncollinear spins take.</li>
+</ul>
+<p>The projectors act through the states of total angular momentum j
+(<a href="../../reference/references/#theurich2001">Theurich and Hill 2001</a>), those of ultrasoft and
+PAW pseudopotentials with their augmentation charges
+(<a href="../../reference/references/#dalcorso2005">Dal Corso and Mosca Conte 2005</a>,
+<a href="../../reference/references/#dalcorso2010">Dal Corso 2010</a>).</p>
+<p>With PBE and moments that all start parallel, the gradient correction takes the sign of <strong>m</strong>
+along their direction, which jumps where spin-orbit coupling turns <strong>m</strong> across it: the
+field of <code>pw.x</code> then does not settle. MDAPY takes a smooth sign there, so that iron with PAW
+converges in about 20 steps; its energy of magnetic anisotropy is within 1 % of that of
+<code>pw.x</code>, and its moment 0.01 to 0.04 μB smaller.</p>
 
 
 

@@ -65,11 +65,13 @@ _STALE_COLUMNS = (
     "atomic_virials",
     "mforces",
 )
-_STALE_INFO = ("energy", "virial", "stress", "dft")
+_STALE_INFO = ("energy", "virial", "stress", "dft", "rescue")
 # attributes of a calculator that do not change what it computes
 _NOT_SETTINGS = {
     *("directory", "command", "gpu", "device", "log", "last", "comm", "start"),
     *("restart", "seed", "kernels", "bands_on_host"),
+    # a label that converges is the same with it, one that it rescued says so
+    "rescue",
 }
 # the grades between which errors are listed: mirap's 1.01, and those of MLIP
 _GRADES = (1.01, 3.0, 10.0)

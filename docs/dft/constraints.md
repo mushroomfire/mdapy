@@ -94,6 +94,7 @@ frame.info["dft"]["constraint_radii"]  # {"Fe": 1.2}, in Å
 - `"penalty"` gives both columns too, at the moments its field reaches, in one
   self-consistent field. The `energy` of the frame is then that of the result less
   `constraint_energy`.
+- [`rescue=True`](scf.md#rescuing-a-field) keeps the constraint in all it tries.
 - Without `constrain_moments`, a computation with spin gives `magmoms` alone, the moments
   of spheres of `moment_radius` with a sharp edge.
 
@@ -142,8 +143,9 @@ relaxed = dft.last["moment_relaxation"]
 ```
 
 A field that converges is returned as it is, so `relax_moments` costs nothing where it is
-not needed and can stay on through a whole set of cells, such as the labels of a
-machine-learned potential.
+not needed and can stay on through a whole set of cells. For the labels of a
+machine-learned potential take [`rescue=True`](scf.md#rescuing-a-field), which tries two
+cheaper remedies first and relaxes the moments last.
 
 ### When to use it
 

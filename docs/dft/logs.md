@@ -42,6 +42,8 @@ the GPU and the machine. Each computation then writes:
 - a row for every step of the self-consistent field, the steps in single precision of
   `precision="mixed"` marked where they begin and end, and with spin the steps whose
   magnetization stays that of `magmoms`;
+- with [`rescue`](scf.md#rescuing-a-field), where a field did not converge, the attempt that
+  follows, of how many, and what it changes;
 - its end: the steps, the seconds, the energy, the largest force and, with the virial,
   the pressure; or, if it stopped, where and why.
 
@@ -107,6 +109,7 @@ The result of a computation adds to `last["parameters"]`, in its `info["dft"]`:
 | `iterations` | the steps of the self-consistent field |
 | `accuracy` | the Hartree energy of the change of the density at the last step in eV, at most `tolerance` |
 | `moments` | with spin, `magmoms`: `"sphere"` when the moments are those within the spheres of `sphere_radius` (Å), `"constraint"` when they are those of the spheres of the constraint |
+| `rescue` | after a [rescue](scf.md#rescuing-a-field), its remedy, steps and settings, and what became of the moments; `arguments` are then those of the first attempt |
 | `energy_less_constraint` | with `constrain_moments`, whether `energy` is that of the result less `constraint_energy`, as with `"penalty"` |
 
 The record gives the same computation, not the same digits: another GPU, or other

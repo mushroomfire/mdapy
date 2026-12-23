@@ -54,6 +54,9 @@ with ThreadPoolExecutor(4) as pool:
 write("train.xyz", [s for part in parts for s in part])
 ```
 
+For magnetic cells give the calculator [`rescue=True`](scf.md#rescuing-a-field), so that a
+field that does not converge is tried with other settings before it raises.
+
 Four to eight threads fill a GPU with cells of a few dozen atoms; a cell of hundreds of
 atoms fills it alone. Configurations side by side hold the sum of their
 [memory](#memory-of-the-gpu).

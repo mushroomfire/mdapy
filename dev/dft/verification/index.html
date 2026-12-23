@@ -15292,7 +15292,151 @@ and the strain derivative agrees with differences of the energy to 1e-7.</p>
 cells: the energies agree to 2e-8 hartree, the forces to 2e-8 hartree/bohr, the stress
 to 0.002 kbar, the occupied levels to 1e-8 hartree and the magnetization to 1e-9 Bohr
 magneton; the stress agrees with differences of the energy to 1e-8 hartree, and the
-forces with them before their mean is taken out to 1e-9 hartree/bohr.</p>
+forces with them before their mean is taken out to 1e-9 hartree/bohr. Compare with
+libxc 7 or newer: older ones cap the gradient where τ is below the bound of von Weizsäcker, which <code>pw.x</code>
+turns off only from 7 on, and its stress of iron is then off by 3e-6 hartree/bohr³ (0.9 kbar).</p>
+<p><strong>r2SCAN with PAW datasets</strong>, which <code>pw.x</code> does not take, is checked otherwise:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Against</th>
+<th>Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the one-center energies and their derivatives by the occupations, C and Fe, without and with spin</td>
+<td>a NumPy implementation of the tests</td>
+<td>6e-12 of the largest</td>
+</tr>
+<tr>
+<td>the kinetic energy density of the core of C, Fe and Cu, of the JTH datasets</td>
+<td>the program <code>atompaw</code> 4.2, which made them</td>
+<td>1e-5 to 3e-3</td>
+</tr>
+<tr>
+<td>forces of diamond and of iron with spin, sheared cells</td>
+<td>central differences of the energy</td>
+<td>5e-9 hartree/bohr</td>
+</tr>
+<tr>
+<td>the strain derivative of the same</td>
+<td>the same</td>
+<td>3e-8 hartree</td>
+</tr>
+<tr>
+<td>the same with DFT+U on iron</td>
+<td>the same</td>
+<td>2e-8 hartree/bohr, 1e-7 hartree</td>
+</tr>
+<tr>
+<td>the bands on their own grid, coarser than that of the density</td>
+<td>both on the finer grid</td>
+<td>1e-9 hartree</td>
+</tr>
+</tbody>
+</table>
+<p>Spin polarization of free atoms, the energy without spin less that with it, in
+millihartree. The all-electron atoms, scalar-relativistic with the same occupations, are of a radial
+program of our own, once with every electron relaxed and once with the core of PBE without spin, as in a
+dataset; MDAPY with pslibrary's datasets in a cube of 9 Å, <code>ecutrho</code> 14 times <code>encut</code>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">PBE: relaxed, frozen core</th>
+<th style="text-align: right;">MDAPY</th>
+<th style="text-align: right;">r2SCAN: relaxed, frozen core</th>
+<th style="text-align: right;">MDAPY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C, 4 unpaired electrons</td>
+<td style="text-align: right;">−108.94, −109.05</td>
+<td style="text-align: right;">−109.11</td>
+<td style="text-align: right;">−59.62, −59.64</td>
+<td style="text-align: right;">−59.74</td>
+</tr>
+<tr>
+<td>N, 3</td>
+<td style="text-align: right;">106.29, 106.21</td>
+<td style="text-align: right;">106.28</td>
+<td style="text-align: right;">150.33, 150.01</td>
+<td style="text-align: right;">150.20</td>
+</tr>
+<tr>
+<td>Si, 4</td>
+<td style="text-align: right;">−132.59, −132.70</td>
+<td style="text-align: right;">−132.57</td>
+<td style="text-align: right;">−94.83, −95.37</td>
+<td style="text-align: right;">−95.07</td>
+</tr>
+</tbody>
+</table>
+<p>Lattice constants (Å) of the equation of state from five volumes, within 4 % of the middle one. MDAPY with
+pslibrary's datasets, for copper that with 3s and 3p in the core and that with them in the valence; GPAW 24.6
+with its own datasets at 800 eV; ABINIT 10.4.7 with the JTH datasets, to which the kinetic energy
+densities of the core made by MDAPY were added:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">PBE: MDAPY</th>
+<th style="text-align: right;">GPAW</th>
+<th style="text-align: right;">ABINIT</th>
+<th style="text-align: right;">r2SCAN: MDAPY</th>
+<th style="text-align: right;">GPAW</th>
+<th style="text-align: right;">ABINIT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td style="text-align: right;">3.573</td>
+<td style="text-align: right;">3.573</td>
+<td style="text-align: right;">3.573</td>
+<td style="text-align: right;">3.562</td>
+<td style="text-align: right;">3.561</td>
+<td style="text-align: right;">3.561</td>
+</tr>
+<tr>
+<td>Al</td>
+<td style="text-align: right;">4.043</td>
+<td style="text-align: right;">4.047</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">3.993</td>
+<td style="text-align: right;">3.998</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Si</td>
+<td style="text-align: right;">5.470</td>
+<td style="text-align: right;">5.477</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">5.441</td>
+<td style="text-align: right;">5.451</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Cu</td>
+<td style="text-align: right;">3.630, 3.633</td>
+<td style="text-align: right;">3.643</td>
+<td style="text-align: right;">3.628</td>
+<td style="text-align: right;">3.576, 3.581</td>
+<td style="text-align: right;">3.591</td>
+<td style="text-align: right;">3.582</td>
+</tr>
+</tbody>
+</table>
+<p>Silicon with a norm-conserving pseudopotential made with r2SCAN, whose file holds the kinetic energy
+density of its core, has 5.440 Å. Such a file agrees with <code>pw.x</code> as those without it: silicon and iron with
+spin to 2e-8 hartree.</p>
+<p>The JTH datasets are made to leave their compensation charge out of the exchange-correlation
+energy, as ABINIT does; MDAPY has it in, as Quantum ESPRESSO. With them MDAPY finds 3.642 Å for copper with PBE
+and 3.555 Å with r2SCAN, off by 0.014 and 0.027 Å, but 3.572 and 3.559 Å for
+carbon. The field of JTH's silicon does not converge with r2SCAN; that of pslibrary's does.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
 <p>The pseudopotentials (<a href="../../reference/references/#vansetten2018">van Setten et al. 2018</a>

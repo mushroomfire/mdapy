@@ -14106,13 +14106,40 @@ from the bands at each step and is mixed with the density, its residual in the l
 squares of Pulay's mixing, as Quantum ESPRESSO mixes it;
 the Hamiltonian gains −½ ∇·(V<sub>τ</sub> ∇ψ), V<sub>τ</sub> the derivative of the energy by
 τ, which costs three more pairs of Fourier transforms of each band, and the stress gains
-the part of V<sub>τ</sub>. There are few pseudopotentials made with r2SCAN: those of PBE are
-taken, as Quantum ESPRESSO and VASP commonly take them.</p>
+the part of V<sub>τ</sub>.</p>
+<p><strong>Pseudopotentials.</strong> Norm-conserving ones and PAW datasets, those made with PBE, as Quantum
+ESPRESSO and VASP commonly take them: there are few made with r2SCAN. An ultrasoft
+pseudopotential that is not a PAW dataset is refused, because its augmentation charges hold
+no kinetic energy density to go with them. Take the PAW dataset of the same library instead.</p>
+<ul>
+<li><em>PAW.</em> The energy inside the spheres is computed again with r2SCAN at every step, from the
+  all-electron and the smooth partial waves, whose kinetic energy densities MDAPY makes. That
+  of the core is not in the files either: MDAPY solves the core orbitals of the dataset
+  again, once for each dataset, and takes it from them. The core stays that of the free atom
+  with PBE.
+  Take the datasets of pslibrary: those of the JTH table are made for another way to count the
+  compensation charge, and give errors of some 0.03 Å for copper (<a href="../verification/#quantum-espresso-on-the-same-input">the
+  numbers</a>).</li>
+<li><em>Norm-conserving with a core charge.</em> r2SCAN needs the kinetic energy density of the core
+  with its density. MDAPY takes it from the file when it holds one (<code>PP_TAUMOD</code> of UPF, as
+  Quantum ESPRESSO). Most files hold the density alone: the two do not belong together then,
+  the calculator warns once, and a PAW dataset is the better choice. For silicon with a
+  pseudopotential made with r2SCAN the lattice constant is 5.440 Å with it and 5.446 Å
+  without.</li>
+</ul>
 <p>A meta-GGA feels the grid more than a GGA: moving all the atoms together changes its
 energy a little, and the forces then sum to a small net force, which is taken out as for
 any functional (<code>last["net_force"]</code>; 4e-7 hartree/bohr for silicon at 400 eV, 1e-7 at
 700 eV). A larger <code>ecutrho</code> makes the grid finer.</p>
-<p>For now r2SCAN takes norm-conserving pseudopotentials and collinear spins or none. DFT+U,
+<p>This matters for a molecule in vacuum with PAW datasets, whose density changes fast inside
+the spheres. For CO in a box, 816 eV, the forces are 20 to 30 meV/Å and the energy 9 to
+15 meV off those of a very fine grid with <code>ecutrho</code> at 6 to 10 times <code>encut</code>, and 10 meV/Å and
+0.7 meV or less from 12 times on; with PBE it is 1.5 meV/Å and 0.05 meV at 6 times already. So give
+such a molecule an <code>ecutrho</code> of 12 times <code>encut</code> or more. Norm-conserving pseudopotentials
+keep the default of 4 times (3.7 meV/Å and 0.2 meV for CO, 0.6 and 0.003 at 6 times). A
+surface needs nothing more: for a slab of aluminum the forces stay within 0.4 meV/Å and the
+energy within 0.4 meV from 6 times on, with either.</p>
+<p>For now r2SCAN takes collinear spins or none. DFT+U,
 adaptive damping and mixed precision take it as they take PBE: τ is mixed along with the
 occupations of DFT+U, and the steps in single precision apply −½ ∇·(V<sub>τ</sub> ∇ψ) in
 single precision too. The

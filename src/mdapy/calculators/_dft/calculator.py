@@ -3026,9 +3026,9 @@ class DFT(Calculator):
         size, rank = (1, 0) if self.comm is None else (self.comm.Get_size(), self.comm.Get_rank())  # fmt: skip
         # the block of k-points of this process
         lo, hi = len(kpoints) * rank // size, len(kpoints) * (rank + 1) // size
-        self.__select_device()
         parts, failure = [np.zeros((sets, 0, count))], None
         with scf.together(self.comm):
+            self.__select_device()
             for first in range(lo, hi, step):
                 last = min(first + step, hi)
                 state = loader.module().State() if on_pass is not None else None

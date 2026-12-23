@@ -90,8 +90,12 @@ of 4. The bands of noncollinear spins and of spin-orbit coupling, spinors, form 
 groups alike, each process holding its rows of both components. The
 [electronic structure](electronic-structure.md#results) of a `DFT` with
 `comm` shares its wave vectors among the processes too: its band structures, densities
-of states and dielectric response. Where a process fails alone, as one whose GPU has too
-little memory left, the others wait for it: after 30 s it prints its error and ends the job.
+of states and dielectric response.
+
+Where one process fails while the others wait for it, as one whose GPU has too little
+memory left, it prints its error after 30 s and ends the job. The phonons and the
+electron-phonon coupling do not do so yet: there the others wait until the job is
+cancelled.
 
 <!-- skip-test -->
 ```python

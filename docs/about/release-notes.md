@@ -79,6 +79,12 @@
   whose occupations are never negative, were not affected.
 - Fixed: HSE06 of `DFT` stopped with "the exchange of the bands is not negative definite" when
   one spin held no electron, as in a hydrogen atom. That spin now has no exact exchange.
+- [Phonons by perturbation theory](../dft/dfpt.md), the [dielectric response](../dft/dielectric.md)
+  and the [electron-phonon coupling](../dft/electron-phonon.md) converge the density of the
+  self-consistent field to 1e-12 eV first, whatever the `tolerance` of the `DFT`: at its
+  default ε∞ of 3C-SiC was 3e-4 off, the frequencies of iron up to 3e-4 THz. The response of
+  magnetic cells of several atoms converges where it did not: its mixing keeps 30 steps in
+  place of 8, on the host.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes

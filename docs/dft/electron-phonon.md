@@ -72,7 +72,7 @@ structure.electron_phonon(supercell, *, mesh=None, temperature=20000.0,
 | `symmetry` | bool | `None` | | use the symmetry of the crystal, as in `phonons`; `None` means `True` |
 
 The field that the phonons respond in, its k-points, cutoff and smearing, are those of
-the calculator, as for [`phonons`](dfpt.md); converge its density well (`tolerance`).
+the calculator, its density converged to 1e-12 eV first, as for [`phonons`](dfpt.md).
 
 ## Results
 

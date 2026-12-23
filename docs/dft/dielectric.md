@@ -35,7 +35,8 @@ response.born_charges  # +2.696 for Si and −2.703 for C on the diagonals
 
 `silicon_carbide.with_columns(response)` adds the column `born_charges`.
 
-The density of the self-consistent field stays fixed for the bands, which are solved on
+The density of the self-consistent field, which `dielectric` first converges to 1e-12 eV
+as [`phonons`](dfpt.md) does, stays fixed for the bands, which are solved on
 every wave vector of the mesh (those of −k from those of k); `mesh` is one count or
 three, by default the same count along the three vectors, the fewest with at most
 0.25 1/Å between neighbours: 9 × 9 × 9 for silicon, and 12 × 12 × 12 for the cell of

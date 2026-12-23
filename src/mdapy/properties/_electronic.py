@@ -669,8 +669,13 @@ class ElectronicStructure:
                 f"the electronic structure needs the calculator DFT, not {calculator!r}"
             )
         self.__calculator = calculator
-        self.__fixed = calculator._fixed_density(system)
         self.system = system
+        self.__responsive = False  # whether the field is converged for a response
+        self.__take(calculator._fixed_density(system))
+
+    def __take(self, fixed: dict[str, Any]) -> None:
+        """The field of the structure: what ``_fixed_density`` returns."""
+        self.__fixed = fixed
         self.fermi = float(self.__fixed["fermi"])
         self.spinors = int(self.__fixed["spins"]) == 4
         self.spins = 2 if int(self.__fixed["spins"]) == 2 else 1
@@ -680,6 +685,14 @@ class ElectronicStructure:
         self.__occupancy = 1.0 if self.spinors else 2.0 / self.spins
         self.__magnetized = self.spinors and self.__fixed["moments"] is not None
         self.__reversal = not self.__magnetized
+
+    def __converge(self) -> dict[str, Any]:
+        """The field, converged as a response needs it, which the structure
+        keeps from then on."""
+        if not self.__responsive:
+            self.__take(self.__calculator._response_density(self.system, self.__fixed))
+            self.__responsive = True
+        return self.__fixed
 
     def __repr__(self) -> str:
         atoms = f"{len(self.system)} atom" + ("s" if len(self.system) > 1 else "")
@@ -1428,7 +1441,7 @@ class ElectronicStructure:
             counts = np.full(3, count)
         else:
             counts = _repeat(mesh, "mesh")
-        epsilon, born = self.__calculator._dielectric(fixed, counts)
+        epsilon, born = self.__calculator._dielectric(self.__converge(), counts)
         return DielectricResponse(
             epsilon=epsilon, born_charges=born, mesh=np.asarray(counts, dtype=np.int32)
         )
@@ -1530,6 +1543,7 @@ class ElectronicStructure:
             if operations is None
             else (operations.rotations, operations.cartesian, operations.atoms)
         )  # fmt: skip
+        fixed = self.__converge()
         points = _dynamical.mesh_points(repeats)
         # of several processes each takes the wave vectors of its turn, on its GPU
         comm = self.__calculator.comm
@@ -1678,6 +1692,8 @@ class ElectronicStructure:
             counts = np.maximum(3, np.ceil(lengths / _COUPLING_SPACING - 1e-9)).astype(int)  # fmt: skip
         else:
             counts = _repeat(mesh, "mesh")
+
+        fixed = self.__converge()
 
         # the density of states, its energies from the level that holds the
         # electrons on its own mesh, and how far the bands must reach

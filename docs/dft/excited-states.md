@@ -163,7 +163,7 @@ close, the exact exchange made from the last bands can overshoot, so that the fi
 between two states. MDAPY then takes only a part of each new exchange, as much as the last two
 changes ask for ([Irons and Tuck 1969](../reference/references.md#irons1969)); at the end the
 exchange is that of the bands themselves, as in every other field. Such a field takes more
-steps: 28 to 275 for the negative nitrogen-vacancy centre in 63 atoms of diamond with a whole
+steps: 30 to 277 for the negative nitrogen-vacancy centre in 63 atoms of diamond with a whole
 electron in one of the two e orbitals, the most at the symmetric positions of the ground
 state, against 16 with half an electron in each. HSE06 may take three times `max_iterations`
 steps, 300 by default; raise `max_iterations` where the changes of the density still fall at

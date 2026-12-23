@@ -14113,6 +14113,11 @@ otherwise.</p>
 <td>the frequencies, and the (3n, n, 3) or (K, 3n, n, 3) complex polarization vector of each mode</td>
 </tr>
 <tr>
+<td><code>infrared_intensities(born_charges)</code></td>
+<td>(3n,) float64</td>
+<td>the infrared intensity of each mode at Γ in e²/amu, in the order of the frequencies (<a href="#results">below</a>)</td>
+</tr>
+<tr>
 <td><code>group_velocities(q, *, symmetry=None)</code></td>
 <td>(3n, 3) or (K, 3n, 3) float64</td>
 <td>the group velocity of each mode in Å/ps (THz Å), in the order of the frequencies</td>
@@ -14199,6 +14204,17 @@ sheet, which does not depend on the height. Of it and of the charges only what b
 to fields in the plane counts. The supercell's forces hold the sheets above and below
 less as the vacuum is thicker: a vacuum at least as thick as the supercell is wide keeps
 them small.</p>
+<p><strong>Infrared intensities.</strong> Light excites the modes at Γ that change the dipole of the
+cell. <code>infrared_intensities</code> gives the strength of each from the Born effective charges,
+with <code>polar</code> and <code>response</code> from above:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">frequencies</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># THz</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">intensities</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">infrared_intensities</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">born_charges</span><span class="p">)</span>  <span class="c1"># e²/amu</span>
+</code></pre></div>
+<p>One e²/amu is 974.9 km/mol, the unit of molecular spectra. The modes are the transverse
+ones, whose frequencies infrared absorption shows. Of modes of one frequency only the sum
+of the intensities has a meaning. The translations have none when the charges add up to
+zero over the cell; what they show is the error of that sum.</p>
 <p><strong>Group velocities.</strong> The velocity of a mode is the derivative of its angular
 frequency with respect to the wave vector, from the derivative of the dynamical
 matrix. Modes of the same frequency, within 1e-4 THz, share a space in which any basis
@@ -14209,7 +14225,7 @@ averaged over the rotations of the crystal, found by spglib, that keep the wave 
 itself, which makes those of such modes keep the symmetry of the crystal. Modes below
 1e-4 THz, the translations at Γ, have none.</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">result</span><span class="o">.</span><span class="n">group_velocities</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">])</span>  <span class="c1"># (3, 3) Å/ps</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">result</span><span class="o">.</span><span class="n">group_velocities</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">])</span>  <span class="c1"># (3, 3) Å/ps</span>
 </code></pre></div>
 <p><strong>Band structures.</strong> <code>path</code> is one of:</p>
 <ul>
@@ -14286,14 +14302,14 @@ does not hold. To draw a band structure of another calculation on one of
 MDAPY's along the same path, its distances can be moved line by line onto
 those of MDAPY, which differ as the lattice constants do:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_band_structure</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">read_band_structure</span><span class="p">(</span><span class="s2">"band.dat"</span><span class="p">)</span>  <span class="c1"># from phonopy</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">ends</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">dft</span><span class="o">.</span><span class="n">labels</span><span class="p">]</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">distances</span><span class="p">,</span> <span class="n">ends</span><span class="p">,</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">bands</span><span class="o">.</span><span class="n">labels</span><span class="p">])</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_band_structure</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">read_band_structure</span><span class="p">(</span><span class="s2">"band.dat"</span><span class="p">)</span>  <span class="c1"># from phonopy</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">ends</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">dft</span><span class="o">.</span><span class="n">labels</span><span class="p">]</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">distances</span><span class="p">,</span> <span class="n">ends</span><span class="p">,</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">bands</span><span class="o">.</span><span class="n">labels</span><span class="p">])</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
 </code></pre></div>
 <p><strong>Densities of states.</strong> The modes on a mesh through Γ of <code>mesh</code> wave
 vectors along each reciprocal lattice vector give the density by the linear
@@ -14386,16 +14402,16 @@ squared frequencies closer than 1e-4 eV/(Å² amu) as phonopy takes them, are se
 the basis in which that change is diagonal. Modes below 1e-3 THz, the translations,
 have none: NaN.</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">volume</span><span class="p">):</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="k">return</span> <span class="n">cell</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">*</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>        <span class="n">positions</span><span class="o">=</span><span class="n">cell</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">*</span> <span class="n">s</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">smaller</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">larger</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">1.01</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">result</span><span class="o">.</span><span class="n">gruneisen</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">smaller</span><span class="o">=</span><span class="n">smaller</span><span class="p">,</span> <span class="n">larger</span><span class="o">=</span><span class="n">larger</span><span class="p">)</span>  <span class="c1"># at X</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">volume</span><span class="p">):</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="k">return</span> <span class="n">cell</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">*</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>        <span class="n">positions</span><span class="o">=</span><span class="n">cell</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">*</span> <span class="n">s</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="p">)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">smaller</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">larger</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">1.01</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">result</span><span class="o">.</span><span class="n">gruneisen</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">smaller</span><span class="o">=</span><span class="n">smaller</span><span class="p">,</span> <span class="n">larger</span><span class="o">=</span><span class="n">larger</span><span class="p">)</span>  <span class="c1"># at X</span>
 </code></pre></div>
 <p><strong>Thermal displacements.</strong> The mean products ⟨u<sub>α</sub>u<sub>β</sub>⟩ of the
 displacements of each atom, with the zero point motion, by sums over the modes on the
@@ -14405,8 +14421,8 @@ Debye–Waller factor of X-ray and neutron diffraction is B = 8π² ⟨u<sup>2</
 scattering vector. Copper with <code>EAM.zhou</code> at 300 K moves by 0.0067 Å² along each axis,
 so B = 0.53 Å².</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">u</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">thermal_displacements</span><span class="p">([</span><span class="mf">300.0</span><span class="p">],</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>  <span class="c1"># (1, n, 3, 3) Å²</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">isotropic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">u</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">thermal_displacements</span><span class="p">([</span><span class="mf">300.0</span><span class="p">],</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>  <span class="c1"># (1, n, 3, 3) Å²</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">isotropic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
 </code></pre></div>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>phonons</code> raises <code>InvalidParameter</code> for a box that is neither periodic in every
@@ -14423,7 +14439,8 @@ two wave vectors, or fewer than two points; <code>dos</code>, <code>thermal</cod
 positive, and <code>thermal</code> and <code>thermal_displacements</code> for a negative temperature and for imaginary
 frequencies below −0.01 THz on the mesh, which mean that the crystal is not
 stable or the supercell is too small. <code>with_dielectric</code> raises <code>InvalidParameter</code> for a
-tensor that is not (3, 3) or charges that are not (n, 3, 3).</p>
+tensor that is not (3, 3) or charges that are not (n, 3, 3), and <code>infrared_intensities</code>
+for such charges.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The force constants are central differences of the forces
 <span class="arithmatex">\(\mathbf F\)</span> on the atoms <span class="arithmatex">\(j\)</span> of the supercell when atom <span class="arithmatex">\(a\)</span> of the first
@@ -14454,6 +14471,13 @@ are the polarization vectors, so that atom <span class="arithmatex">\(b\)</span>
 <span class="arithmatex">\(\mathbf R\)</span> moves with the time <span class="arithmatex">\(t\)</span> as
 <span class="arithmatex">\(\mathbf e_b\, e^{i\mathbf q\cdot(\mathbf R + \mathbf r_b) - i\omega t}/\sqrt{m_b}\)</span>, with
 <span class="arithmatex">\(\mathbf e_b\)</span> the three components of <span class="arithmatex">\(\mathbf e\)</span> of atom <span class="arithmatex">\(b\)</span>.</p>
+<p>The infrared intensity of the mode <span class="arithmatex">\(s\)</span> at Γ is</p>
+<div class="arithmatex">\[
+I_s = \sum_\alpha \left| \sum_{a\beta} Z^*_{a,\alpha\beta}\,
+\frac{e_{a\beta}(s)}{\sqrt{m_a}} \right|^2,
+\]</div>
+<p><span class="arithmatex">\(Z^*_{a,\alpha\beta}\)</span> the change of the dipole of the cell along <span class="arithmatex">\(\alpha\)</span> as atom <span class="arithmatex">\(a\)</span>
+moves along <span class="arithmatex">\(\beta\)</span> (<a href="../../reference/references/#gonze1997">Gonze and Lee (1997)</a>).</p>
 <p>The density of states per atom of a cell of <span class="arithmatex">\(n\)</span> atoms, over <span class="arithmatex">\(K\)</span> wave
 vectors, is</p>
 <div class="arithmatex">\[

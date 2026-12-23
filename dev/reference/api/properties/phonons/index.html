@@ -12759,6 +12759,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.infrared_intensities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        infrared_intensities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.group_velocities" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14326,6 +14337,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.infrared_intensities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        infrared_intensities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.group_velocities" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -15271,6 +15293,108 @@ lattice vectors of the cell.</p>
 mode, normalized over the atoms of the cell; atom b of the cell
 in the cell at R moves along its vector divided by the square
 root of its mass, times exp(i q · (R + r_b)).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.Phonons.infrared_intensities" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">infrared_intensities</span>
+
+
+<a href="#mdapy.properties.phonons.Phonons.infrared_intensities" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">infrared_intensities</span><span class="p">(</span><span class="n">born_charges</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Infrared intensities of the modes at Γ, those that light excites.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>born_charges</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(n, 3, 3) the Born effective charge of each atom of the cell, in
+its order, in e, the field along the rows, such as
+<code>DielectricResponse.born_charges</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3n,) float64 the squared length of the change of the dipole of
+the cell along each normal coordinate, in e²/amu, the modes in
+the order of <code>frequencies([0, 0, 0])</code>; of modes of one
+frequency their sum counts.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For charges of another shape.</p>
               </div>
             </td>
           </tr>

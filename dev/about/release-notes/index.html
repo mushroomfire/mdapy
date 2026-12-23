@@ -15532,6 +15532,8 @@
   next frames by mirap's extrapolation grade, a part of them at random to measure the
   errors. In one process, or as jobs of a cluster with <code>mdapy.mlip.Slurm</code>; the same script goes
   on where it was stopped.</li>
+<li>New: <code>Phonons.infrared_intensities(born_charges)</code>, the
+  <a href="../../properties/phonons/#results">infrared intensities</a> of the modes at Γ.</li>
 <li>Fixed: a <code>MIRAP</code> model on the GPU stopped with <code>CUDA: invalid argument (kernel launch)</code> when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result

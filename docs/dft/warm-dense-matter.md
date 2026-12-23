@@ -53,14 +53,16 @@ vibrations = electronic_structure(primitive, cold).phonons(3)
 e0 = static + vibrations.thermal([300.0]).energy[0]
 ```
 
-@@ZPE@@
+For diamond at 3.515 g/cm³ this is 0.186 eV per atom at 300 K, of which 0.180 eV is there at 0 K:
+the classical energy at 300 K, 0.078 eV, would leave out more than half of it.
 
 ## Classical atoms
 
 The atoms of the runs are classical. What this leaves out at a temperature T is the energy
 of the quantum oscillators less 3k<sub>B</sub>T, about k<sub>B</sub>Θ²/(20 T) per atom of a
 Debye temperature Θ, from the phonons at the density of the run:
-@@CLASSICAL@@
+23 meV per atom for
+diamond at 6.46 g/cm³ and 6000 K, 14 meV at 10 000 K, against a 3k<sub>B</sub>T of 1.55 and 2.59 eV.
 At lower temperatures [path integrals](../simulation/pimd.md), `beads=`, make the atoms quantum,
 at the cost of a DFT for each bead.
 
@@ -70,7 +72,7 @@ at the cost of a DFT for each bead.
 compressed matter, and between the fast atoms of a hot liquid, two atoms come closer than the
 sum of their radii. `last["core_overlap"]` tells how deep, 1 − d/(r₁ + r₂) of the closest
 pair, with the radii where the projectors in the files end, and the calculator warns once above
-@@THRESHOLD@@.
+0.35.
 
 @@OVERLAP@@
 

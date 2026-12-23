@@ -763,6 +763,13 @@ def test_the_electronic_structure_of_an_excited_state(folder):
     assert np.abs(kinetic[1] - kinetic[0]).max() > 1e-3
     with pytest.raises(InvalidParameter, match="cohp takes no excited state"):
         structure.cohp(2.0, 1)
+    for response in (
+        structure.phonons,
+        structure.dielectric,
+        structure.electron_phonon,
+    ):
+        with pytest.raises(InvalidParameter, match="does not take excitation"):
+            response(1)
 
 
 def test_what_the_calculator_refuses(folder):

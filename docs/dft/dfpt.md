@@ -112,8 +112,11 @@ each process finds the dynamical matrices of its turn, and every process gets th
 
 For now the response takes norm-conserving and ultrasoft pseudopotentials and PAW
 datasets, LDA or GGA functionals, without spin or with collinear spins, and a box
-periodic in every direction; spinors (noncollinear `magmoms` or `spin_orbit`),
-constrained moments, r2SCAN, HSE06 and the dipole correction are refused.
+periodic in every direction. It refuses, by name and before anything is computed,
+spinors (noncollinear `magmoms`, `spin_orbit` or `spin_spiral`), r2SCAN, HSE06, DFT+U
+(`hubbard`), `constrain_moments`, `total_magnetization`, `excitation`, `charge` and
+`dipole_correction`. The phonons of [displaced atoms](../properties/phonons.md) take any
+setting that gives forces.
 
 <a id="phonon-times"></a>
 The cost grows with the number of wave vectors of the phonons that the symmetry does

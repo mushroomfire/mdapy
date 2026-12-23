@@ -306,7 +306,7 @@ def test_refusals(aluminium, coupled, monkeypatch):
     with warnings.catch_warnings():  # the moment of aluminium is gone
         warnings.simplefilter("ignore")
         magnetic = electronic_structure(crystal(), magnet)
-    with pytest.raises(InvalidParameter, match="spin"):
+    with pytest.raises(InvalidParameter, match="does not take magmoms"):
         magnetic.electron_phonon(2)
     insulating = DFT(8 * HARTREE, smearing="fixed", **settings)
     monkeypatch.setattr(structure, "_ElectronicStructure__calculator", insulating)

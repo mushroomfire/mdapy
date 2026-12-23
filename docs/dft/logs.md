@@ -154,6 +154,13 @@ is written whole or not at all, by the first process under MPI. It holds:
 | `magnetic_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | with spin, as `last["magnetic_moments"]` |
 | `fermi_levels` | (2,) float64 | eV | with `total_magnetization`, the Fermi levels of spin up and down |
 
+The eigenvalues are those of the last step of the field, which solves the bands that hold
+electrons tightly and the empty ones loosely, as they do not enter the density: in a sheet of
+aluminium the first agreed with bands solved to the end within 1e-6 eV, the empty ones within
+4e-3 eV; the lowest empty one of silicon within 3e-4 eV. A gap read from the file has the
+error of its empty band. The [electronic structure](electronic-structure.md) solves every
+band to the end, but does not take HSE06 and constrained moments yet.
+
 `spins` is 1 without spin and 2 with; of spinors ([noncollinear magnetism](noncollinear.md))
 the density and `becsum` have four parts, that of the electrons and those of the magnetization
 along x, y and z, and the bands one. The wave functions are not kept: the density

@@ -147,7 +147,9 @@ def test_what_the_field_refuses():
     with pytest.raises(InvalidParameter, match="no DFT\\+U"):
         dft._force_theorem({**ground, "hubbard": {0: ("3D", 0.1)}}, u, counts)
     files = {"Fe": espresso.pseudo("pd-fr/Fe-sp_r.upf")}
-    with pytest.raises(InvalidParameter, match="no HSE06"):
+    with pytest.raises(
+        InvalidParameter, match='force theorem does not take functional="hse"'
+    ):
         DFT(CUT * HARTREE, functional="hse", pseudopotentials=files)._force_theorem(
             ground, u, counts
         )

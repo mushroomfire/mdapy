@@ -4690,6 +4690,8 @@
       
         
       
+        
+      
     
     
     
@@ -4753,6 +4755,34 @@
     
   
     Monte Carlo of swaps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="parallel-tempering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel tempering
   
 
     
@@ -13912,7 +13942,9 @@ time at a temperature and a pressure, under load, in a shock or in a cascade, an
 <a href="dimer/">dimer method</a> a saddle point from one, and
 <a href="kinetic-monte-carlo/">kinetic Monte Carlo</a> walks from event to event over times far
 beyond molecular dynamics. The <a href="swap-monte-carlo/">Monte Carlo of swaps</a> brings the
-order of an alloy to equilibrium, with an EAM, a NEP or a MIRAP potential. The others take any
+order of an alloy to equilibrium, with an EAM, a NEP or a MIRAP potential, and
+<a href="parallel-tempering/">parallel tempering</a> a small system with barriers between its
+states. The others take any
 <a href="potentials/calculators/">calculator</a>: a potential of MDAPY, a
 machine-learned model, the <a href="../dft/">plane-wave DFT</a> or LAMMPS.</p>
 <p>The engine is MDAPY's own, written for materials: metals, alloys, semiconductors and
@@ -14297,6 +14329,20 @@ included, and take their steps in MDAPY.</p>
 <tr>
 <td>do so during molecular dynamics, the atoms relaxing between the swaps</td>
 <td><a href="swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td><strong>Equilibrium over barriers</strong></td>
+<td></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>sample a small system that stays in one state at low temperatures, by many temperatures at once</td>
+<td><a href="parallel-tempering/"><code>ParallelTempering</code></a></td>
 <td style="text-align: center;">✓</td>
 <td style="text-align: center;">✓</td>
 <td style="text-align: center;">—</td>

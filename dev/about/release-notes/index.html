@@ -4649,6 +4649,8 @@
       
         
       
+        
+      
     
     
     
@@ -4709,6 +4711,34 @@
     
   
     Monte Carlo of swaps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/parallel-tempering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel tempering
   
 
     
@@ -15527,6 +15557,16 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <code>mdapy.simulation.ParallelTempering</code>, <a href="../../simulation/parallel-tempering/">parallel tempering</a>
+  (replica exchange): the same atoms at several temperatures that trade places, for clusters,
+  small alloys and defects whose states barriers separate, at constant volume or pressure, with
+  <code>SwapAtoms</code> too. <code>temperature_ladder</code> finds the temperatures from a few short runs. In
+  MDAPY's dynamics, on the processor, on the GPU and over many processes. Checked
+  against exact averages and <code>temper</code> of LAMMPS.</li>
+<li>Several molecular dynamics that share one <code>NEP</code> potential on the GPU give the same results to the
+  last bit as each with a potential of its own; before, they differed by rounding. The kernel
+  now sums over the pairs in the order of the places at the last build of the neighbor list,
+  so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.</li>
 <li>New: <code>mdapy.mlip.ActiveLearning</code>, <a href="../../mlip/active-learning/">active learning</a> of MIRAP
   potentials: rounds of labels, training by mirap, molecular dynamics, and the choice of the
   next frames by mirap's extrapolation grade, a part of them at random to measure the

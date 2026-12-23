@@ -4651,6 +4651,8 @@
       
         
       
+        
+      
     
     
     
@@ -4711,6 +4713,34 @@
     
   
     Monte Carlo of swaps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../simulation/parallel-tempering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel tempering
   
 
     
@@ -14567,6 +14597,22 @@ the top of the page finds any name.</p>
 <td>a stationary point of the energy that is a maximum along one direction and a minimum along all others; the barrier is its energy above the initial state</td>
 </tr>
 <tr>
+<td>parallel tempering</td>
+<td>the same atoms at several temperatures at once, neighbors among which trade their temperatures now and then, by a rule that keeps each in equilibrium: states found while hot reach the low temperatures; also called replica exchange; <code>ParallelTempering</code></td>
+</tr>
+<tr>
+<td>replica</td>
+<td>of parallel tempering: one of the copies of the atoms, which keeps its atoms while its temperature changes; <code>replica</code> counts them from 0, by the temperature each started at</td>
+</tr>
+<tr>
+<td>round trip</td>
+<td>of parallel tempering: a replica's way from the lowest temperature to the highest and back; <code>round_trips</code></td>
+</tr>
+<tr>
+<td>acceptance (of an exchange)</td>
+<td>of parallel tempering: the share of the attempts in which two neighboring temperatures traded; <code>exchanges</code></td>
+</tr>
+<tr>
 <td>dimer</td>
 <td>two images of a system a small distance apart, which turn toward the direction of lowest curvature of the energy and climb along it to a saddle point, from one state and the forces alone; <code>dimer</code></td>
 </tr>
@@ -16441,7 +16487,8 @@ column of fixed-size arrays of length 3 and use the plural name.</p>
   <code>from_*</code> functions.</li>
 <li><strong>Running a simulation</strong> lives in <code>mdapy.simulation</code>: <code>MolecularDynamics</code>,
   <code>minimize</code>, <code>neb</code>, <code>dimer</code>, <code>find_events</code>, <code>kinetic_monte_carlo</code>,
-  <code>swap_monte_carlo</code>, <code>thermal_velocities</code>, <code>set_pka</code>, and the controls of a run in
+  <code>swap_monte_carlo</code>, <code>ParallelTempering</code>, <code>temperature_ladder</code>,
+  <code>thermal_velocities</code>, <code>set_pka</code>, and the controls of a run in
   <code>mdapy.simulation.controls</code>.</li>
 <li><strong>Properties of materials</strong> are functions in <code>mdapy.properties</code>, grouped by what
   they give, whatever the method: <code>defects</code>, <code>elastic</code>, <code>phonons</code>, <code>transport</code>,

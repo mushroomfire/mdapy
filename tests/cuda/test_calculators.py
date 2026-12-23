@@ -623,6 +623,21 @@ def test_mirap(precision, name):
         assert np.array_equal(again.atomic_energies, a.atomic_energies)
 
 
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+def test_mirap_after_a_smaller_model_is_made(monkeypatch, precision):
+    """Models share their kernels: the one made last, whose moments need less
+    shared memory, leaves the first what it needs."""
+    monkeypatch.setenv("MDAPY_MIRAP_READOUTS", "0")
+    system = shaken(3.56, ("Cr", "Co", "Ni"), 5)
+    large = MIRAP(TIER_S, device="cuda", precision=precision)
+    before = large.compute(system, ALL)
+    small = MIRAP(MIRAP_FILES / "plain.txt", device="cuda", precision=precision)
+    small.compute(system, ALL)
+    after = large.compute(system, ALL)
+    for key in ("atomic_energies", "forces", "atomic_virials"):
+        assert np.array_equal(getattr(after, key), getattr(before, key))
+
+
 def test_errors():
     gpu = EAM.zhou(["Cu"], device="cuda")
     thin = build_crystal("fcc", 3.6, elements="Cu", repeat=(1, 6, 6))

@@ -717,9 +717,17 @@ class _HostAtoms:
         fractional = np.einsum("ij,jk->ik", self._x - old_lo, np.linalg.inv(old))
         self._x = lo + np.einsum("ij,jk->ik", fractional, new)
 
-    def seed(self, seed: int | None) -> None:
-        self.__seed = self._agreed(secrets.randbits(63)) if seed is None else int(seed)
-        self.__draws = 0
+    def seed(self, seed: int, draws: int) -> None:
+        """The seed of the noise of the thermostat and the draws already
+        made of it."""
+        self.__seed, self.__draws = int(seed), int(draws)
+
+    def drawn(self) -> tuple[tuple[int, int], list[tuple[int, int]]]:
+        """(seed, draws made) of the noise of the thermostat, and of each
+        bath."""
+        return (self.__seed, self.__draws), [
+            (seed, draws[0]) for _, seed, draws in self.__baths
+        ]
 
     # the calculators, the function that restricts the velocities and the
     # neighbor lists: given again or built again, not kept in a restart
@@ -746,15 +754,11 @@ class _HostAtoms:
         """The controls of a run: the free components (in the axes of the
         system; the restriction given at the start follows them), the
         velocities of the others and the forces added (frame of LAMMPS), the
-        groups whose forces are summed, and (mask, seed) of each bath; of
-        all the atoms."""
+        groups whose forces are summed, and (mask, seed, draws already made
+        of it) of each bath; of all the atoms."""
         self.prescribed, self.added, self.watched = prescribed, added, watched
         # (mask, seed, [draws]) of each bath, as on the GPU
-        seeds = self._agreed(
-            [secrets.randbits(63) if seed is None else int(seed) % (1 << 63)
-             for _, seed in baths]
-        )  # fmt: skip
-        self.__baths = [(mask, seed, [0]) for (mask, _), seed in zip(baths, seeds)]
+        self.__baths = [(mask, seed, [draws]) for mask, seed, draws in baths]
 
     def clear_controls(self) -> None:
         self.prescribed = self.added = None
@@ -900,11 +904,16 @@ class _Native:
         self.__walls: tuple = ()  # (normal, offset, speed) of each wall
         self.__heating = False  # whether a heat field drives the run
         self.__keep = False  # whether the Langevin noise keeps the momentum
-        self.__baths: tuple = ()  # (control, seed, damping) of each bath
+        self.__baths: tuple = ()  # (control, damping) of each bath
         self.__prescribed = False  # whether controls set velocities
         self.__heat: list = []  # the heat each gave since the run began, eV
         self.__stopping: Any = None  # the ElectronicStopping of the run
         self.__electronic_loss = 0.0  # the energy it took since the run began, eV
+        # the random numbers: the draws made so far of each (stream, seed)
+        # whose seed was given, from which the next run with that seed goes
+        # on, and those of the run
+        self.__noise: dict[tuple[int, int], int] = {}
+        self.__given: list[tuple[int, int]] = []
         self.timestep = float(timestep)
         self.__step = 0
         self.__time = 0.0
@@ -1123,7 +1132,7 @@ class _Native:
             if name is not None
         } | {
             f"{bath.name}_energy": heat
-            for (bath, _, _), heat in zip(self.__baths, self.__heat)
+            for (bath, _), heat in zip(self.__baths, self.__heat)
             if bath.name is not None
         } | self.__switch_record() | self.__field_record() | self.__hugoniot_record() | self.__msst_record() | self.__indenter_record() | self.__stopping_record()  # fmt: skip
 
@@ -1412,7 +1421,7 @@ class _Native:
             self.__eta_dotdot = np.zeros(_CHAIN)
             self.__eta_dotdot[1:] = -_KB * t_target / self.__eta_mass[1:]
         if langevin:
-            self.__atoms.seed(run["seed"])
+            self.__atoms.seed(*self.__stream(_THERMOSTAT_STREAM, run["seed"]))
             self.__gamma = 1.0 / run["thermostat_damping"]
         if barostat:
             if run["barostat"] in ("x", "y", "z") and not (
@@ -1723,10 +1732,7 @@ class _Native:
                     if control.damping is not None
                     else 100 * self.timestep
                 )
-                seed = (
-                    control.seed if control.seed is not None else secrets.randbits(63)
-                )
-                baths.append((control, seed, damping))
+                baths.append((control, damping))
             elif isinstance(
                 control,
                 (
@@ -1765,7 +1771,10 @@ class _Native:
             self.__to_frame(prescribed) if prescribed.any() else None,
             self.__to_frame(added) if adds else None,
             tuple(watched),
-            tuple((control.mask, seed) for control, seed, _ in baths),
+            tuple(
+                (control.mask, *self.__stream(_BATH_STREAM, control.seed))
+                for control, _ in baths
+            ),
         )
         self.__prescribed = bool(prescribed.any())
         self.__moves = tuple(moves)
@@ -1786,7 +1795,34 @@ class _Native:
         self.__prescribed = False
         self.__atoms.clear_controls()
 
+    def __stream(self, stream: int, seed: int | None) -> tuple[int, int]:
+        """The seed of a stream of the random numbers of a run and the draws
+        already made of it: a seed that was given goes on where the last run
+        with it stopped, so that the noise of consecutive runs is one
+        sequence, as a fix of LAMMPS keeps its own; for None a new seed."""
+        if seed is None:
+            return self.__atoms._agreed(secrets.randbits(63)), 0
+        key = (stream, int(seed))
+        if key not in self.__given:
+            self.__given.append(key)
+        return key[1], self.__noise.get(key, 0)
+
+    def __drawn(self) -> None:
+        """The draws the run made of the seeds that were given, kept for the
+        next run. Baths of one seed in a run draw the same numbers of the
+        sequence, each for its own atoms."""
+        (seed, draws), baths = self.__atoms.drawn()
+        made = [(_THERMOSTAT_STREAM, seed, draws)]
+        made += [(_BATH_STREAM, seed, draws) for seed, draws in baths]
+        for stream, seed, draws in made:
+            if (stream, seed) in self.__given:
+                self.__noise[stream, seed] = max(
+                    draws, self.__noise.get((stream, seed), 0)
+                )
+        self.__given = []
+
     def finish(self) -> None:
+        self.__drawn()
         self.__run = {}
         self.__deform = None
         self.__adaptive = None
@@ -1912,7 +1948,7 @@ class _Native:
         """Friction and noise of each bath for half a step, the heat it
         gives counted."""
         fraction = self.__fraction(step)
-        for k, (control, _, damping) in enumerate(self.__baths):
+        for k, (control, damping) in enumerate(self.__baths):
             t0, t1 = control.temperature
             kt = _KB * (t0 + fraction * (t1 - t0)) * _FTM2V
             c1 = math.exp(-0.5 * self.__dt / damping)

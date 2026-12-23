@@ -71,6 +71,28 @@ themselves. `thermostat_damping`, 100 time steps by default, is the time over wh
 the thermostat brings the temperature to its target. A
 [`Langevin` control](controls.md) is a heat bath on a group of atoms alone.
 
+### Seeds over several runs
+
+In MDAPY's dynamics the random numbers of a `seed` are one sequence over the runs of a
+`MolecularDynamics`: a run with a seed goes on where the last run with that seed
+stopped, so that `run(300)` then `run(700)` with the same seed is `run(1000)`, and the
+noise of a loop of short runs or of an equilibration and the run after it never
+repeats, as a fix of LAMMPS that stays defined keeps its random numbers over the runs
+of a script. This holds for the `seed` of `run` and for those of the `Langevin` controls,
+on the processor, the GPU and
+[many processes](processes.md), and through a [restart file](restart.md), which keeps
+how far each seed has come. Each kind of noise counts its own seeds, and a seed that
+comes for the first time starts at its first numbers; baths of one seed in the same run
+draw the same numbers of the sequence, each for its own atoms. Without a seed every
+run draws a new one.
+
+With the LAMMPS engine the sequence does not go on from run to run, as MDAPY defines
+the fix of each run anew, but no run draws the numbers of an earlier one again: the
+first run with a seed gives LAMMPS the seed itself, and each later run with it another
+seed, made from the seed, the kind of noise and the number of the run. The same runs
+in the same order give the same atoms; `run(300)` then `run(700)` is not `run(1000)`
+there.
+
 ## Barostats
 
 `barostat_damping`, 1000 time steps by default, is the time over which the barostat

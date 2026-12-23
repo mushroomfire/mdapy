@@ -25,7 +25,7 @@ from mdapy.core.threads import CancelToken
 from mdapy.elements import SYMBOLS, atomic_masses
 from mdapy.errors import Cancelled, InvalidParameter, MissingProperty
 from mdapy.simulation import _controls, _domain, _restart
-from mdapy.simulation._integrator import _Native
+from mdapy.simulation._integrator import _BATH_STREAM, _THERMOSTAT_STREAM, _Native
 from mdapy.simulation._log import _apart, _Log, _machine
 from mdapy.simulation._pimd import _RingPolymer
 
@@ -180,6 +180,33 @@ def _read_written(lmp: Any, path: str | os.PathLike) -> np.ndarray:
     return data
 
 
+# the seeds of LAMMPS's random numbers are 1 to 900000000 (random_mars.cpp),
+# each process adding its rank: those derived here leave room for a million
+_LAMMPS_SEEDS = 899_000_000
+
+
+def _mixed(x: int) -> int:
+    """The 64 bits of splitmix64 from those of x."""
+    mask = (1 << 64) - 1
+    x = (x + 0x9E3779B97F4A7C15) & mask
+    x = ((x ^ (x >> 30)) * 0xBF58476D1CE4E5B9) & mask
+    x = ((x ^ (x >> 27)) * 0x94D049BB133111EB) & mask
+    return x ^ (x >> 31)
+
+
+def _run_seed(seed: int, stream: int, run: int) -> int:
+    """The seed a fix of LAMMPS takes in the run of that number, from 0,
+    among those that gave the seed to that stream of noise: the seed itself
+    in the first, so that one run is the run it always was, and in every
+    later run a seed of 1 to 899000000 mixed from the three, the same for
+    the same three."""
+    if run == 0:
+        return int(seed)
+    return (
+        1 + _mixed(_mixed(_mixed(int(seed)) ^ int(stream)) ^ int(run)) % _LAMMPS_SEEDS
+    )
+
+
 class _Lammps:
     """The state of the dynamics in LAMMPS and its steps."""
 
@@ -213,6 +240,12 @@ class _Lammps:
         self.__elements = tuple(potential.elements)  # of each type
         self.__numbers = numbers  # the element of each atom, as SYMBOLS has them
         self.__stopping: str | None = None  # the fix of an ElectronicStopping
+        # the random numbers: the runs that have used each (stream, seed)
+        # that was given, and those of the run now. A fix defined again with
+        # its seed would draw the numbers of the last run again
+        self.__noise: dict[tuple[int, int], int] = {}
+        self.__given: set[tuple[int, int]] = set()
+        self.__advanced = False
         self.__cmdargs = tuple(potential.cmdargs or ())
         # what the dynamics changes, or leaves out of date, is left out
         moving = (
@@ -513,10 +546,7 @@ create_box {len(potential.elements)} box
             self.command(f"compute_modify mdapy_integrate_temp extra/dof {extra}")
         if langevin:
             t0, t1 = run["temperatures"]
-            seed = run["seed"]
-            if seed is None:
-                # the largest seed of LAMMPS's random numbers is 900000000
-                seed = int(np.random.default_rng().integers(1, 900_000_000))
+            seed = self.__seed(_THERMOSTAT_STREAM, run["seed"])
             self.command(
                 f"fix mdapy_langevin {group} langevin {t0!r} {t1!r} "
                 f"{float(run['thermostat_damping'])!r} {int(seed)}"
@@ -532,12 +562,30 @@ create_box {len(potential.elements)} box
         )
 
     def advance(self, count: int) -> None:
+        self.__advanced = True
         self.command(
             f"run {count} start {self.__start} stop {self.__start + self.__steps} "
             f"pre no post no"
         )
 
+    def __seed(self, stream: int, seed: int | None) -> int:
+        """The seed of a fix of the run: one that was given, as it is in
+        the first run with it and another in each later run, so that no run
+        draws the numbers of an earlier one again; for None a new one."""
+        if seed is None:
+            # the largest seed of LAMMPS's random numbers is 900000000
+            return int(np.random.default_rng().integers(1, 900_000_000))
+        key = (stream, int(seed))
+        self.__given.add(key)
+        return _run_seed(seed, stream, self.__noise.get(key, 0))
+
     def finish(self) -> None:
+        if self.__advanced:
+            # a run that was refused before its first step drew nothing
+            for key in self.__given:
+                self.__noise[key] = self.__noise.get(key, 0) + 1
+        self.__given = set()
+        self.__advanced = False
         if self.__holder:
             for fix in self.__fixes:
                 self.command(f"unfix {fix}")
@@ -829,9 +877,7 @@ create_box {len(potential.elements)} box
                 t0, t1 = control.temperature
                 dt = float(self.lammps.extract_global("dt"))
                 damping = control.damping if control.damping is not None else 100 * dt
-                seed = control.seed
-                if seed is None:
-                    seed = int(np.random.default_rng().integers(1, 900_000_000))
+                seed = self.__seed(_BATH_STREAM, control.seed)
                 self.command(
                     f"fix {name} {group} langevin {t0!r} {t1!r} {damping!r} {seed} tally yes"
                 )
@@ -1381,7 +1427,10 @@ class MolecularDynamics:
             Damping time of the barostat in ps. Default 1000 time steps.
         seed : int32, optional
             Seed of the random forces of Langevin dynamics, positive;
-            unpredictable when None.
+            unpredictable when None. In MDAPY's dynamics the runs with a
+            seed draw one sequence of random numbers, each run going on
+            where the last with that seed stopped; in LAMMPS each later
+            run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
             the total momentum, as LAMMPS's fix langevin zero yes; with no
@@ -1532,7 +1581,10 @@ class MolecularDynamics:
             Damping time of the barostat in ps. Default 1000 time steps.
         seed : int32, optional
             Seed of the random forces of Langevin dynamics, positive;
-            unpredictable when None.
+            unpredictable when None. In MDAPY's dynamics the runs with a
+            seed draw one sequence of random numbers, each run going on
+            where the last with that seed stopped; in LAMMPS each later
+            run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
             the total momentum, as LAMMPS's fix langevin zero yes; with no

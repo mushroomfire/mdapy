@@ -16,6 +16,7 @@ import gc
 import itertools
 import math
 import os
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -200,15 +201,41 @@ def test_the_tables_kept_while_the_pseudopotential_lives():
     with it."""
     pp = gaussian_pseudopotential(1)
     first = radial.projector_table(pp, 3.0, 100.0)
-    kept = [k for k in radial._TABLES if k[0] == id(pp)]
-    assert len(kept) == 1 and not radial._TABLES[kept[0]].flags.writeable
+    (kept,) = radial._TABLES[id(pp)].values()
+    assert not kept.flags.writeable
     second = radial.projector_table(pp, 3.0, 25.0)
-    assert [k for k in radial._TABLES if k[0] == id(pp)] == kept
+    assert [t is kept for t in radial._TABLES[id(pp)].values()] == [True]
     np.testing.assert_allclose(second, 2.0 * first, rtol=1e-15)
     key = id(pp)
     del pp
     gc.collect()
-    assert not [k for k in radial._TABLES if k[0] == key]
+    assert key not in radial._TABLES
+
+
+def test_a_pseudopotential_that_goes_while_the_tables_of_another_are_kept(monkeypatch):
+    """The garbage collector may run anywhere, also while the tables of a new
+    pseudopotential are kept: those of an old one go without waiting."""
+    old = gaussian_pseudopotential(1)
+    radial.projector_table(old, 3.0, 100.0)
+    key, garbage = id(old), [old]
+    del old
+    finalize = radial.weakref.finalize
+
+    def collected(*args):
+        garbage.clear()
+        gc.collect()
+        return finalize(*args)
+
+    monkeypatch.setattr(radial.weakref, "finalize", collected)
+    new = gaussian_pseudopotential(2)
+    # in a thread of its own, so that waiting forever fails the test
+    thread = threading.Thread(
+        target=radial.projector_table, args=(new, 3.0, 100.0), daemon=True
+    )
+    thread.start()
+    thread.join(10)
+    assert not thread.is_alive()
+    assert key not in radial._TABLES and id(new) in radial._TABLES
 
 
 def test_the_weights_of_simpson():
@@ -303,7 +330,7 @@ def test_the_norms_of_the_orbitals_as_quantum_espresso():
     np.testing.assert_allclose(radial.orbital_scales(augmented), [1 / math.sqrt(norm)], rtol=1e-9)  # fmt: skip
     table = radial.orbital_table(augmented, 3.0, 200.0)
     augmented.q = np.zeros((3, 3))
-    radial._forget(id(augmented))
+    del radial._TABLES[id(augmented)]
     np.testing.assert_allclose(
         radial.orbital_table(augmented, 3.0, 200.0) * 0.8 / math.sqrt(norm), table, rtol=1e-12, atol=1e-15
     )  # fmt: skip
@@ -360,7 +387,7 @@ def test_the_free_atom_made_neutral():
     first = radial.radial_density(neutral, P, q, volume, False)
     assert first[0] == pytest.approx(9.0 / volume, rel=1e-9)
     assert radial.radial_density(neutral, P, q, volume, False) is not first
-    assert any(k[1] == "density neutral False" for k in radial._TABLES if k[0] == id(P))
+    assert any(what == "density neutral False" for what, _ in radial._TABLES[id(P)])
 
     class Neutral(P):
         atom = 2 * compact**2 + 2 * diffuse**2 + 5 * p**2

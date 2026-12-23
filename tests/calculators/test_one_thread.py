@@ -9,7 +9,6 @@ and the numbers of the pairs as the list has them."""
 
 import numpy as np
 import pytest
-from mdapy._core import calculators as native
 
 import mdapy
 from mdapy import NeighborList
@@ -171,8 +170,30 @@ def test_progress_and_cancel_on_one_thread(potential):
             potential.compute(system, neighbors=given, cancel=token)
 
 
-def test_a_list_that_is_not_symmetric():
-    dtype = NeighborList.build(tilted(True), 3.0).j.dtype
-    offsets, shifts = np.array([0, 4, 4], np.int64), np.zeros((4, 3), np.int8)
-    with pytest.raises(ValueError, match="symmetric"):
-        native.pairs_in_order(offsets, np.ones(4, dtype), shifts, True)
+def test_a_list_without_the_rows_of_the_last_atoms(potential):
+    """As the processes of MPI cut it: the pairs of the first atoms, the
+    centers, alone; the atoms with only centers around them get the same on
+    any threads."""
+    system = tilted(True)
+    whole = NeighborList.build(system, potential.cutoff)
+    centers = 420
+    end = whole.offsets[centers]
+    given = NeighborList(
+        system,
+        whole.cutoff,
+        np.minimum(whole.offsets, end),
+        whole.j[:end],
+        whole.shifts[:end],
+        whole.distances[:end],
+    )
+    outer = np.zeros(len(system), bool)
+    outer[whole.i[whole.j >= centers]] = True
+    inside = np.flatnonzero(~outer[:centers])
+    assert len(inside) > 20
+    results = on_threads(lambda: potential.compute(system, EVERY, neighbors=given))
+    results.append(potential.compute(system, EVERY, neighbors=whole))
+    for other in results[1:]:
+        for name in ("atomic_energies", "forces", "atomic_virials"):
+            np.testing.assert_array_equal(
+                getattr(results[0], name)[inside], getattr(other, name)[inside]
+            )

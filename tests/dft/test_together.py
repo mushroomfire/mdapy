@@ -90,7 +90,7 @@ def test_the_others_wait(monkeypatch, capsys):
     assert "MemoryError: mine" in error and "process 0 of 3 failed" in error
 
 
-@pytest.mark.parametrize("case", ["alone", "every", "late"])
+@pytest.mark.parametrize("case", ["alone", "every", "late", "phonons"])
 def test_under_mpirun(case):
     if shutil.which("mpirun") is None:
         pytest.skip("no mpirun")

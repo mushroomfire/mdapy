@@ -93,9 +93,7 @@ groups alike, each process holding its rows of both components. The
 of states and dielectric response.
 
 Where one process fails while the others wait for it, as one whose GPU has too little
-memory left, it prints its error after 30 s and ends the job. The phonons and the
-electron-phonon coupling do not do so yet: there the others wait until the job is
-cancelled.
+memory left, it prints its error after 30 s and ends the job.
 
 <!-- skip-test -->
 ```python

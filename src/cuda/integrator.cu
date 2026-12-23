@@ -232,8 +232,8 @@ __global__ void langevin_kernel(std::int64_t n, double c1, double c2, double kt,
 }
 
 // The noise of the Langevin dynamics that keeps the momentum: dv = c2
-// sigma g of each atom, the same numbers as langevin_kernel, and m dv in
-// three columns for their sum.
+// sigma g of each atom, the same numbers as langevin_kernel, and m dv and m
+// in four columns for their sums.
 __global__ void noise_kernel(std::int64_t n, double c2, double kt, std::uint64_t seed,
                              std::uint64_t counter, Indices original, const double* m,
                              double* dv, double* momenta) {
@@ -246,17 +246,17 @@ __global__ void noise_kernel(std::int64_t n, double c2, double kt, std::uint64_t
         dv[3 * i + c] = sigma * g[c];
         momenta[c * n + i] = m[i] * sigma * g[c];
     }
+    momenta[3 * n + i] = m[i];
 }
 
-// v = c1 v + dv less an equal share of the momentum of the noise.
-__global__ void keep_kernel(std::int64_t n, double c1, double3 share, const double* m,
-                            const double* dv, double* v) {
+// v = c1 v + dv less the velocity of the center of mass that the noise gives.
+__global__ void keep_kernel(std::int64_t n, double c1, double3 center, const double* dv,
+                            double* v) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (i >= n) return;
-    const double inverse = 1.0 / m[i];
-    v[3 * i] = c1 * v[3 * i] + dv[3 * i] - share.x * inverse;
-    v[3 * i + 1] = c1 * v[3 * i + 1] + dv[3 * i + 1] - share.y * inverse;
-    v[3 * i + 2] = c1 * v[3 * i + 2] + dv[3 * i + 2] - share.z * inverse;
+    v[3 * i] = c1 * v[3 * i] + dv[3 * i] - center.x;
+    v[3 * i + 1] = c1 * v[3 * i + 1] + dv[3 * i + 1] - center.y;
+    v[3 * i + 2] = c1 * v[3 * i + 2] + dv[3 * i + 2] - center.z;
 }
 
 // f = (1 - w) kept + w f, or (1 - w) f with no kept forces.
@@ -691,11 +691,10 @@ void Atoms::langevin(double c1, double c2, double kt, std::uint64_t seed,
         MDAPY_LAUNCHED();
         return;
     }
-    double total[3];
+    double total[4];
     draw_noise(c2, kt, seed, counter, total);
-    const double inverse = 1.0 / static_cast<double>(m);
-    const double share[3] = {total[0] * inverse, total[1] * inverse, total[2] * inverse};
-    keep_noise(c1, share);
+    const double center[3] = {total[0] / total[3], total[1] / total[3], total[2] / total[3]};
+    keep_noise(c1, center);
 }
 
 void Atoms::draw_noise(double c2, double kt, std::uint64_t seed, std::uint64_t counter,
@@ -707,14 +706,14 @@ void Atoms::draw_noise(double c2, double kt, std::uint64_t seed, std::uint64_t c
     noise_kernel<<<blocks(m), kBlock>>>(m, c2, kt, seed, counter, original_of(a),
                                         a.masses.data(), a.stash.data(), a.scratch.data());
     MDAPY_LAUNCHED();
-    sum_columns(a.scratch.data(), 3, m, total);
+    sum_columns(a.scratch.data(), 4, m, total);
 }
 
-void Atoms::keep_noise(double c1, const double* share) {
+void Atoms::keep_noise(double c1, const double* center) {
     Impl& a = *impl_;
     const std::int64_t m = a.active();
-    keep_kernel<<<blocks(m), kBlock>>>(m, c1, make_double3(share[0], share[1], share[2]),
-                                       a.masses.data(), a.stash.data(), a.velocities.data());
+    keep_kernel<<<blocks(m), kBlock>>>(m, c1, make_double3(center[0], center[1], center[2]),
+                                       a.stash.data(), a.velocities.data());
     MDAPY_LAUNCHED();
 }
 

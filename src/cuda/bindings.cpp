@@ -300,14 +300,14 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             "draw_noise",
             [](Atoms& a, double c2, double kt, std::uint64_t seed, std::uint64_t counter) {
                 double* data;
-                nb::object out = new_array({3}, data);
+                nb::object out = new_array({4}, data);
                 a.draw_noise(c2, kt, seed, counter, data);
                 return out;
             },
             nb::arg("c2"), nb::arg("kt"), nb::arg("seed"), nb::arg("counter"))
         .def(
-            "keep_noise", [](Atoms& a, double c1, Vector share) { a.keep_noise(c1, share.data()); },
-            nb::arg("c1"), nb::arg("share"))
+            "keep_noise", [](Atoms& a, double c1, Vector center) { a.keep_noise(c1, center.data()); },
+            nb::arg("c1"), nb::arg("center"))
         .def("stash_forces", &Atoms::stash_forces)
         .def("mix_forces", &Atoms::mix_forces, nb::arg("weight"), nb::arg("other"))
         .def(

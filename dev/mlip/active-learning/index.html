@@ -10748,6 +10748,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The choice of frames">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#without-grades" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Without grades
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -14065,6 +14082,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The choice of frames">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#without-grades" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Without grades
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -14343,7 +14377,7 @@ computes itself. It may be killed at any time and started again.</p>
 <td>float64</td>
 <td>10</td>
 <td></td>
-<td>a run gives no frames after its first of a higher grade</td>
+<td>a run gives no frames after its first of a higher grade; <code>None</code>, only with <code>random=1</code>, for a <a href="#without-grades">loop without grades</a></td>
 </tr>
 <tr>
 <td><code>target</code></td>
@@ -14627,9 +14661,16 @@ five rounds of up to 40 labels, five loops of each kind that share the first mod
 </tr>
 </tbody>
 </table>
-<p>So all are drawn at random by default, which also measures the errors on more frames. This is one
-case, with runs in which most frames are alike in kind; where rare states matter, such as a
-reaction or a defect that forms in few runs, the grade may find what chance misses.</p>
+<p>So all are drawn at random by default, which also measures the errors on more frames. But the
+energy surface of an EAM potential is much simpler than that of DFT, so this comparison may not
+show what a better choice gives with DFT labels.</p>
+<h3 id="without-grades">Without grades<a class="headerlink" href="#without-grades" title="Permanent link">&para;</a></h3>
+<p>With <code>max_grade=None</code> step 4 and its job are left out: the frames to label are drawn from all
+frames of the runs, which only <code>closest</code>, the volume and errors end early. <code>rank</code>, <code>beyond</code> and <code>cut</code>
+are then empty in the table, the log lists no errors by grade, and <code>target</code> asks only that no
+run was broken. The limit protects when the first model is weak: in a loop for aluminium that
+began with 40 frames, the first frames above grade 10 had force errors of 0.6 to 1.4 eV/Å, and one
+of these runs went on to twice its volume.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>InvalidParameter</code>: a parameter that is not valid, a job script without <code>{command}</code>, a

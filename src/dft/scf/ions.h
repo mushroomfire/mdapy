@@ -31,6 +31,8 @@ public:
          const std::vector<double>& local, const std::vector<double>& core);
 
     bool has_core() const noexcept { return has_core_; }
+    // the atoms moved to positions (fractions of the cell vectors), in their order
+    void move_atoms(const std::vector<Vec3>& positions);
     // V(G) and rho_core(G) into n components on the device
     void local_components(Complex* out) const;
     void core_components(Complex* out) const;

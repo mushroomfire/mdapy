@@ -8,9 +8,10 @@ through the Brillouin zone, the density of states, and the densities and
 potentials on the grid, the response to an electric field, the error of
 the energy from the mesh of wave vectors, and the energy of magnetic
 anisotropy by the force theorem, the crystal orbital Hamilton and
-overlap populations of pairs of atoms, the zero-field splitting of a high
-spin, and the electrons at a temperature of
-their own for the two-temperature model.
+overlap populations of pairs of atoms, the coupling of the electrons to the
+phonons, the zero-field splitting of a high spin, the hyperfine tensors of
+the nuclei, the electrons at a temperature of their own for the
+two-temperature model, and the electronic stopping power of a fast atom.
 
 >>> from mdapy.properties.electronic import electronic_structure
 """
@@ -23,7 +24,9 @@ from mdapy.properties._electronic import (
     ElectronicDOS,
     ElectronicStructure,
     ElectronicThermalProperties,
+    ElectronPhononCoupling,
     HotElectrons,
+    HyperfineTensors,
     MagneticAnisotropy,
     MeshError,
     OrbitalPopulations,
@@ -34,23 +37,28 @@ from mdapy.properties._electronic import (
     electronic_structure,
     hot_electrons,
 )
+from mdapy.properties._stopping import StoppingPower, electronic_stopping
 
 __all__ = [
     "BaderResult",
     "CrystalOrbitalPopulations",
     "DielectricResponse",
+    "ElectronPhononCoupling",
     "ElectronicBandStructure",
     "ElectronicDOS",
     "ElectronicStructure",
     "ElectronicThermalProperties",
     "HotElectrons",
+    "HyperfineTensors",
     "MagneticAnisotropy",
     "MeshError",
     "OrbitalPopulations",
     "ProjectedDOS",
+    "StoppingPower",
     "UnfoldedBandStructure",
     "VolumetricField",
     "ZeroFieldSplitting",
+    "electronic_stopping",
     "electronic_structure",
     "hot_electrons",
 ]

@@ -30,6 +30,12 @@
 
 ::: mdapy.simulation.KineticMonteCarloResult
 
+## Monte Carlo of swaps
+
+::: mdapy.simulation.swap_monte_carlo
+
+::: mdapy.simulation.SwapMonteCarloResult
+
 ## Molecular dynamics
 
 ::: mdapy.simulation.MolecularDynamics
@@ -65,3 +71,5 @@
 ::: mdapy.simulation.controls.TwoTemperature
 
 ::: mdapy.simulation.controls.SpinLangevin
+
+::: mdapy.simulation.controls.SwapAtoms

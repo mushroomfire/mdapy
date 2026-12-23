@@ -665,3 +665,15 @@ def test_ewald_dynamical_matrices():
         ewald_dynamical(cell, fractions @ cell, charges, q),
         atol=1e-10,
     )
+
+
+@pytest.mark.parametrize(
+    ("header", "functional"),
+    [("SLA  PW   NOGX NOGC", "lda_pw"), ("PBE", "pbe_pw"), (" SLA PW PSX PSC", "pbesol_pw")],
+)  # fmt: skip
+def test_the_functional_of_a_header(header, functional):
+    from types import SimpleNamespace
+
+    from mdapy.calculators._dft.scf import functional_of
+
+    assert functional_of([SimpleNamespace(functional=header)]) == functional

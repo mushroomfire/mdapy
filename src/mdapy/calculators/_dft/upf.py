@@ -80,6 +80,9 @@ class Paw:
         (P, M) float64 r times the small components of the all-electron
         partial waves of a fully relativistic dataset, zero beyond the
         augmentation points; None for a scalar-relativistic one.
+    relativistic : bool
+        Whether the partial waves solve a relativistic equation, scalar or
+        full, by the header of the file.
     """
 
     lmax_rho: int
@@ -95,6 +98,7 @@ class Paw:
     ae_local: np.ndarray
     core_energy: float
     ae_small_waves: np.ndarray | None = None
+    relativistic: bool = True
 
 
 @dataclass(frozen=True)
@@ -468,6 +472,68 @@ def scalar_relativistic(pseudo: Pseudopotential) -> Pseudopotential:
         ) / (2 * ell + 1)
         projectors.append(Projector(ell, r_beta, max(p.cutoff_index, q.cutoff_index)))
         strengths.append(d)
+    return dataclasses.replace(
+        pseudo,
+        projectors=tuple(projectors),
+        dij=np.diag(strengths),
+        orbitals=_averaged_orbitals(pseudo),
+    )
+
+
+def scalar_part(pseudo: Pseudopotential) -> Pseudopotential:
+    """The part of a fully relativistic norm-conserving pseudopotential that
+    acts alike on both spins, exactly: every projector as it is, those of j =
+    l + 1/2 with the strengths D (l + 1) / (2l + 1) and those of l - 1/2 with
+    D l / (2l + 1). What it leaves out is the spin-orbit coupling
+    (spin_orbit.couplings), while scalar_relativistic is one projector for
+    each pair, an approximation. The pseudo-orbitals averaged as there. Any
+    other pseudopotential as it is.
+
+    Parameters
+    ----------
+    pseudo : Pseudopotential
+        As ``read_upf`` gives it.
+
+    Returns
+    -------
+    Pseudopotential
+        Without total angular momenta, the rest of the file unchanged.
+
+    Raises
+    ------
+    InvalidParameter
+        For a fully relativistic ultrasoft or PAW one; if the orbitals of l >
+        0 are not in pairs of j one after the other.
+    """
+    if not pseudo.spin_orbit:
+        return pseudo
+    if pseudo.ultrasoft:
+        raise InvalidParameter(
+            f"{pseudo.element}: spin-orbit coupling in first order takes norm-conserving "
+            "pseudopotentials"
+        )
+    dij = np.zeros_like(np.asarray(pseudo.dij, dtype=float))
+    for a, p in enumerate(pseudo.projectors):
+        for b, q in enumerate(pseudo.projectors):
+            if p.angular == q.angular and p.total_angular == q.total_angular:
+                share = 1.0
+                if p.total_angular is not None:  # (2j + 1) / (2 (2l + 1))
+                    share = (p.total_angular + 0.5) / (2 * p.angular + 1)
+                dij[a, b] = share * pseudo.dij[a, b]
+    return dataclasses.replace(
+        pseudo,
+        projectors=tuple(
+            Projector(p.angular, p.r_beta, p.cutoff_index) for p in pseudo.projectors
+        ),
+        dij=dij,
+        orbitals=_averaged_orbitals(pseudo),
+    )
+
+
+def _averaged_orbitals(pseudo: Pseudopotential) -> tuple[Orbital, ...]:
+    """Of each pair of pseudo-orbitals of j = l + 1/2 and l - 1/2 the average
+    ((l + 1) chi+ + l chi-) / (2l + 1), holding the electrons of both."""
+    name = pseudo.element
     orbitals = []
     for plus, minus in _pairs(pseudo.orbitals, name, "pseudo-orbitals"):
         o = pseudo.orbitals[plus]
@@ -477,12 +543,7 @@ def scalar_relativistic(pseudo: Pseudopotential) -> Pseudopotential:
         ell, other = o.angular, pseudo.orbitals[minus]
         r_chi = ((ell + 1) * o.r_chi + ell * other.r_chi) / (2 * ell + 1)
         orbitals.append(Orbital(o.label, ell, o.occupation + other.occupation, r_chi))
-    return dataclasses.replace(
-        pseudo,
-        projectors=tuple(projectors),
-        dij=np.diag(strengths),
-        orbitals=tuple(orbitals),
-    )
+    return tuple(orbitals)
 
 
 def _read_paw(
@@ -536,6 +597,8 @@ def _read_paw(
         ae_local=0.5 * inner("PP_AE_VLOC", mesh),
         core_energy=0.5 * _float(paw[0].get("core_energy", "0")),
         ae_small_waves=small,
+        relativistic=head.get("relativistic", "scalar").strip().lower()
+        not in ("no", "nonrelativistic"),
     )
 
 

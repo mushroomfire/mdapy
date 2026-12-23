@@ -660,6 +660,48 @@ class EAM(Calculator):
             virials,
         )
 
+    def _swap_chain(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        pairs: list[tuple[int, int]],
+        mask: np.ndarray | None,
+        seed: int,
+    ) -> Any:
+        """The Monte Carlo of swaps of the atoms where they are, of the pairs
+        of species given (simulation/_swap.py), from a list that holds every
+        pair within the cutoff."""
+        place = (
+            self._species(system),
+            np.ascontiguousarray(system["positions"]),
+            np.ascontiguousarray(system.box.matrix),
+        )
+        with neighbors._reading():
+            rows = (neighbors.offsets, neighbors.j, neighbors.shifts)
+            if self.__gpu is None:
+                return _native.SwapChain(
+                    self.__potential, *place, *rows, pairs, mask, seed
+                )
+            chain = self._swap_chain_on_device(pairs, seed)
+            chain.place(*place, *rows, mask)
+            return chain
+
+    def _swap_chain_on_device(self, pairs: list[tuple[int, int]], seed: int) -> Any:
+        """The same on the GPU, in double precision whatever that of the
+        potential, without its atoms yet."""
+        tables = self.__tables
+        return _gpu.cuda().SwapChain(
+            tables["embedding"],
+            tables["density"],
+            tables["pair"],
+            tables["drho"],
+            tables["dr"],
+            tables["cutoff"],
+            self.__potential.rho_max,
+            pairs,
+            seed,
+        )
+
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the tables, (N,) int32."""
         if self.__average:

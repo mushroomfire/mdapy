@@ -69,6 +69,12 @@ a laptop, which the tests of the documentation run.
 
     A piston drives a shock; the reflected wave spalls the crystal. *GPU, minutes*
 
+-   **[A crystal hidden in a glass](crystal-in-glass.md)**
+
+    [![A crystal hidden in a glass](images/crystal-in-glass.png)](crystal-in-glass.md)
+
+    A Laves crystal in a Cu-Zr glass, found by its neighborhoods. *laptop*
+
 -   **[Running LAMMPS from MDAPY](molecular-dynamics.md)**
 
     [![Running LAMMPS from MDAPY](images/md-melting.png)](molecular-dynamics.md)
@@ -92,6 +98,12 @@ a laptop, which the tests of the documentation run.
     [![Gamma surfaces of copper and tungsten](images/gamma-surface.png)](gamma-surface.md)
 
     The energy of every slip vector in a plane, as a map. *laptop*
+
+-   **[Peierls stress of a screw dislocation in iron](peierls-stress.md)**
+
+    [![Peierls stress of a screw dislocation in iron](images/peierls-stress.png)](peierls-stress.md)
+
+    A dislocation sheared until its core leaves its place. *laptop*
 
 -   **[Elastic anisotropy of copper and titanium](elastic-anisotropy.md)**
 

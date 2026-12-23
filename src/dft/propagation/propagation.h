@@ -1,0 +1,146 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+//
+// The bands of a ground state carried in real time by the time-dependent
+// equations of Kohn and Sham, the atoms moving at constant velocities, on one
+// GPU, in hartree atomic units, norm-conserving, without spin or with
+// collinear spins:
+//   i d psi_b / dt = H[n(t), R(t)] psi_b,  n(t) = sum_b w_b |psi_b(t)|^2,
+// the occupations those of the ground state, exchange and correlation those of
+// the density at the time (adiabatic). A step is the exponential at its
+// midpoint,
+//   psi(t + dt) = exp(-i dt H(t + dt/2)) psi(t),
+// the atoms where they are at t + dt/2 and V_Hxc there extrapolated from those
+// of the last three times, (15 V_0 - 10 V_1 + 3 V_2) / 8; with corrections, the
+// step is taken again from V_Hxc = (V(t) + V(t + dt)) / 2 of the density it led
+// to, which converges to the implicit midpoint, the same backwards in time. The
+// first steps, without three times behind them, are always corrected. The
+// exponential is a sum of Chebyshev polynomials of H (chebyshev.h) on the
+// spectrum that a few steps of Lanczos bound: applications of H alone, on
+// blocks of bands, unitary to its tolerance, which the norms of the bands
+// show.
+//
+// The energy is that of the self-consistent field without its term of the
+// smearing,
+//   E = sum_b w_b <psi_b|H|psi_b> - int V_Hxc n + E_H + E_xc + E_Ewald,
+// and dE/dt = -sum_I F_I . v_I with the forces F_I of Hellmann and Feynman on
+// the atoms, as the plane waves stay where they are and the potential on the
+// grid is the derivative of the energy on it. The k-points are those of a
+// whole mesh: moving atoms break the symmetry of k and -k.
+
+#pragma once
+
+#include <cstddef>
+#include <vector>
+
+#include "dft/core/device.h"
+#include "dft/hamiltonian/hamiltonian.h"
+#include "dft/lattice/lattice.h"
+#include "dft/scf/ions.h"
+#include "dft/scf/potentials.h"
+#include "dft/xc/xc.h"
+
+namespace mdapy::dft {
+
+struct PropagationInput {
+    Lattice lattice;
+    Int3 grid{};                  // of the bands and of the density
+    double cutoff = 0.0;          // of the bands, hartree
+    double density_cutoff = 0.0;  // of the density, hartree
+    std::vector<SpeciesProjectors> species;
+    std::vector<Atom> atoms;       // at time zero
+    std::vector<double> charges;   // the valence charge of each atom
+    std::vector<Vec3> velocities;  // of each atom, fractions of the cell vectors per atomic unit of time
+    std::vector<Vec3> kpoints;     // fractions of the reciprocal vectors
+    std::vector<double> weights;   // adding up to one
+    // the form factors (species, n) on the sphere of the density, of V_loc and
+    // of the core charge (empty without)
+    std::vector<double> local_factors, core_factors;
+    Functional functional = Functional::PbePw;
+    int spins = 1;                 // 1, or 2 for collinear spins
+    double tolerance = 1e-10;      // of each exponential
+    bool carried = true;           // the projectors of an atom with its motion (Hamiltonian::set_velocities)
+    Kernels kernels = Kernels::Mdapy;
+};
+
+struct PropagationEnergies {
+    double energy = 0.0;  // the sum of the parts
+    double one_electron = 0.0, hartree = 0.0, xc = 0.0, ewald = 0.0;
+    double electrons = 0.0;   // sum_b w_b <psi_b|psi_b>
+    double norm_error = 0.0;  // the largest | <psi_b|psi_b> - 1 |
+    std::vector<double> forces;  // (atoms, 3) of the electrons and the ions, hartree / bohr
+};
+
+class Propagation {
+public:
+    // bands of each spin s and k-point k, at s nk + k, (plane waves, count) by
+    // columns in the order of the plane waves of the Hamiltonian, and their
+    // occupations (fractions of a full band, count of them)
+    Propagation(PropagationInput input, std::vector<DeviceArray<Complex>> bands,
+                std::vector<std::vector<double>> occupations);
+
+    // One step of dt (atomic units of time, negative backwards), corrected
+    // corrections times or more (see above).
+    void advance(double dt, int corrections);
+    // The energy and the forces now.
+    PropagationEnergies measure();
+
+    double time() const noexcept { return time_; }
+    int applications() const noexcept { return applications_; }  // of H, in the last step, to each band
+    std::vector<Vec3> positions(double time) const;  // fractions of the cell vectors
+    const std::vector<double>& density();            // (spins, points), on the host
+    std::size_t rows() const noexcept { return bands_.size(); }
+    std::size_t plane_waves(std::size_t row) const {
+        const std::size_t count = occupations_.at(row).size();
+        return count == 0 ? 0 : bands_.at(row).size() / count;
+    }
+    std::size_t points() const noexcept { return points_; }
+    const DeviceArray<Complex>& bands(std::size_t row) const { return bands_.at(row); }
+
+    // What a run that stopped goes on from besides its bands: the time, and
+    // V_Hxc at the times known, newest first, (known, spins, points), of steps
+    // of history_step().
+    std::vector<double> history() const;
+    int known() const noexcept { return known_; }
+    double history_step() const noexcept { return last_dt_; }
+    void restore(double time, double history_step, int known, const std::vector<double>& history);
+
+private:
+    std::size_t spin_of(std::size_t row) const noexcept { return row / input_.kpoints.size(); }
+    std::size_t k_of(std::size_t row) const noexcept { return row % input_.kpoints.size(); }
+    // the atoms at a time: the projectors, V_loc and, where asked, the core charge
+    void place(double time, bool core);
+    // the density of the bands into rho_, its potential into hxc and its energies
+    void potential_of_bands(DeviceArray<double>& hxc);
+    // V_loc + the sum of factors of up to three V_Hxc of spin s to the Hamiltonian
+    void set_potential(std::size_t s, const double* const* hxc, const double* factors);
+    // psi = exp(-i dt H) psi of the k-point and the potential set
+    void exponential(std::size_t row, double dt);
+    // the bounds of the spectrum of the k-point and the potential set
+    void bound(std::size_t row);
+
+    PropagationInput input_;
+    std::vector<DeviceArray<Complex>> bands_;
+    std::vector<std::vector<double>> occupations_, weights_;  // weights_: k-point, 2 / spins and occupation
+    Hamiltonian h_;
+    Potentials pot_;
+    Ions ions_;
+    std::size_t points_ = 0;
+    bool core_moves_ = false;
+    double placed_ = 0.0;  // the time of the atoms of h_ and ions_
+    bool any_placed_ = false;
+    double time_ = 0.0, last_dt_ = 0.0;
+    int known_ = 0;  // times whose V_Hxc is held in hxc_, newest first
+    std::vector<DeviceArray<double>> hxc_;
+    PotentialEnergies parts_;  // of the density at time_
+    DeviceArray<double> rho_, local_, veff_;
+    std::vector<double> host_density_;
+    std::vector<double> low_, high_;  // of the spectrum, of each row
+    int steps_ = 0;                   // since the bounds were found
+    int applications_ = 0;
+    DeviceArray<Complex> next_, work_, sum_, components_;
+};
+
+}  // namespace mdapy::dft

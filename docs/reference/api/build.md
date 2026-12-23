@@ -46,6 +46,16 @@
 
 ::: mdapy.build.add_graphene
 
+## Grain boundaries
+
+::: mdapy.build.GrainBoundary
+
+::: mdapy.build.TwinBoundary
+
+::: mdapy.build.coincidence_boundaries
+
+::: mdapy.build.build_bicrystal
+
 ## Transforming
 
 ::: mdapy.transform.replicate

@@ -137,6 +137,7 @@ component tends to $2 D t$.
 
 ## See also
 
+- [Self Van Hove function](van-hove.md): the distribution behind the mean.
 - LAMMPS [`compute msd`](https://docs.lammps.org/compute_msd.html), the same
   as `window=False`.
 - OVITO [Calculate displacements](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)

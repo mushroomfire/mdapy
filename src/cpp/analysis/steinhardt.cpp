@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "neighbor/cell_list.h"
 #include "neighbor/frame.h"
 #include "neighbor/kd_tree.h"
 
@@ -195,6 +196,28 @@ std::pair<std::size_t, int> harmonics_of(const std::vector<int>& degrees) {
     return {width, lmax};
 }
 
+// The harmonics of every atom, n x the width of the degrees.
+std::unique_ptr<double[]> all_harmonics(const neighbor::ListView& list, std::int64_t n,
+                                        const double* weights, const std::vector<int>& degrees,
+                                        const Control& control) {
+    const std::pair<std::size_t, int> shape = harmonics_of(degrees);
+    const std::size_t width = shape.first;
+    const int lmax = shape.second;
+    // every atom writes its own harmonics, so they need no zeroing first
+    std::unique_ptr<double[]> qlm(new double[static_cast<std::size_t>(n) * width]);
+    parallel_for(
+        n, 0,
+        [&](std::int64_t begin, std::int64_t end) {
+            std::vector<double> y(width);
+            for (std::int64_t i = begin; i < end; ++i) {
+                bond_harmonics(bonds_of(list, i, weights), degrees, lmax, width, y.data(),
+                               &qlm[static_cast<std::size_t>(i) * width]);
+            }
+        },
+        control);
+    return qlm;
+}
+
 // Room per thread for the bonds of one atom, kept between atoms; declared
 // here, as a thread_local inside the lambda that uses it crashes MSVC.
 struct NearestRoom {
@@ -267,18 +290,7 @@ void steinhardt(const neighbor::ListView& list, std::int64_t n, const double* we
             control);
         return;
     }
-    // every atom writes its own harmonics, so they need no zeroing first
-    std::unique_ptr<double[]> qlm(new double[static_cast<std::size_t>(n) * width]);
-    parallel_for(
-        n, 0,
-        [&](std::int64_t begin, std::int64_t end) {
-            std::vector<double> y(width);
-            for (std::int64_t i = begin; i < end; ++i) {
-                bond_harmonics(bonds_of(list, i, weights), degrees, lmax, width, y.data(),
-                               &qlm[static_cast<std::size_t>(i) * width]);
-            }
-        },
-        control);
+    const std::unique_ptr<double[]> qlm = all_harmonics(list, n, weights, degrees, control);
     parallel_for(
         n, 0,
         [&](std::int64_t begin, std::int64_t end) {
@@ -348,6 +360,74 @@ void solid_bonds(const neighbor::ListView& list, std::int64_t n, const double* w
             }
         },
         control);
+}
+
+void bond_correlation(const neighbor::ListView& list, std::int64_t n, const double* weights,
+                      const std::vector<int>& degrees, const double* positions,
+                      const double* matrix, const double* origin, const bool* pbc, double r_max,
+                      int bins, double* sums, std::int64_t* counts, double* squares,
+                      const Control& control) {
+    const std::size_t width = harmonics_of(degrees).first;
+    const std::size_t count = degrees.size();
+    std::fill(sums, sums + count * static_cast<std::size_t>(bins), 0.0);
+    std::fill(counts, counts + bins, 0);
+    std::fill(squares, squares + count, 0.0);
+    if (n == 0) {
+        return;
+    }
+    const std::unique_ptr<double[]> qlm = all_harmonics(list, n, weights, degrees, control);
+    // the products of the harmonics of two atoms, one sum for each degree
+    const auto products = [&](const double* a, const double* b, double* into, std::size_t stride) {
+        for (std::size_t d = 0; d < count; ++d) {
+            const int terms = 2 * degrees[d] + 1;
+            double sum = 0.0;
+            for (int k = 0; k < terms; ++k) {
+                sum += a[k] * b[k];
+            }
+            into[d * stride] += sum;
+            a += terms;
+            b += terms;
+        }
+    };
+    for (std::int64_t i = 0; i < n; ++i) {
+        const double* own = &qlm[static_cast<std::size_t>(i) * width];
+        products(own, own, squares, 1);
+    }
+    const neighbor::CellGrid grid(positions, n, matrix, origin, pbc, r_max);
+    struct Bins {
+        std::vector<double> sums;
+        std::vector<std::int64_t> counts;
+    };
+    const auto size = static_cast<std::size_t>(bins);
+    const Bins total = parallel_reduce(
+        n, std::max(default_grain(n), (n + 63) / 64),
+        Bins{std::vector<double>(count * size, 0.0), std::vector<std::int64_t>(size, 0)},
+        [&](std::int64_t begin, std::int64_t end) {
+            Bins local{std::vector<double>(count * size, 0.0), std::vector<std::int64_t>(size, 0)};
+            for (std::int64_t t = begin; t < end; ++t) {
+                const double* own = &qlm[static_cast<std::size_t>(grid.atom(t)) * width];
+                grid.visit(t, [&](index_t j, const std::int32_t*, double r2) {
+                    const int bin =
+                        std::min(static_cast<int>(std::sqrt(r2) / r_max * bins), bins - 1);
+                    ++local.counts[static_cast<std::size_t>(bin)];
+                    products(own, &qlm[static_cast<std::size_t>(j) * width],
+                             &local.sums[static_cast<std::size_t>(bin)], size);
+                });
+            }
+            return local;
+        },
+        [](Bins a, const Bins& b) {
+            for (std::size_t k = 0; k < a.sums.size(); ++k) {
+                a.sums[k] += b.sums[k];
+            }
+            for (std::size_t k = 0; k < a.counts.size(); ++k) {
+                a.counts[k] += b.counts[k];
+            }
+            return a;
+        },
+        control);
+    std::copy(total.sums.begin(), total.sums.end(), sums);
+    std::copy(total.counts.begin(), total.counts.end(), counts);
 }
 
 }  // namespace mdapy::analysis

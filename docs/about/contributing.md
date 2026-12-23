@@ -256,7 +256,7 @@ following.
 pip install -e ".[dev]"
 pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
     symfc==1.7.3 dscribe==2.1.2 quests==2026.2.22 pymatgen-core networkx \
-    torch torchnep pymirap==1.0.0 dftd3==1.7.0
+    torch torchnep pymirap==1.0.0 dftd3==1.7.0 dynasor==2.5
 ```
 
 | Package | Tested with it |
@@ -273,6 +273,7 @@ pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
 | [torchnep](https://github.com/mushroomfire/torchnep), with [PyTorch](https://pytorch.org) | the files of training and of predictions |
 | [pymirap](https://github.com/mushroomfire/mirap), with PyTorch | MIRAP, against mirap's own evaluator |
 | [dftd3](https://dftd3.readthedocs.io), the Python package of s-dftd3 | DFT-D3, against s-dftd3 |
+| [dynasor](https://dynasor.materialsmodeling.org) | dynamic structure factors and currents, against dynasor; not in CI |
 
 [LAMMPS](https://www.lammps.org) stable_30Sep2026 is built from source, with
 its Python module installed from the wheel that the build leaves:
@@ -283,7 +284,7 @@ cmake -S lammps/cmake -B lammps-build -D CMAKE_BUILD_TYPE=Release \
     -D BUILD_SHARED_LIBS=on -D BUILD_MPI=no -D BUILD_OMP=no \
     -D PKG_MANYBODY=on -D PKG_MEAM=on -D PKG_MOLECULE=on -D PKG_EXTRA-COMPUTE=on \
     -D PKG_EXTRA-FIX=on -D PKG_EXTRA-PAIR=on -D PKG_SHOCK=on -D PKG_DIFFRACTION=on \
-    -D PKG_VORONOI=on -D DOWNLOAD_VORO=on -D PKG_PHONON=on -D PKG_SPIN=on \
+    -D PKG_VORONOI=on -D DOWNLOAD_VORO=on -D PKG_PHONON=on -D PKG_SPIN=on -D PKG_MC=on \
     -D PKG_KOKKOS=on -D Kokkos_ENABLE_SERIAL=on -D Kokkos_ENABLE_THREADS=on \
     -D Python_EXECUTABLE="$(which python)"
 cmake --build lammps-build -j 4
@@ -300,6 +301,7 @@ pip install lammps-build/lammps-*.whl
 | `EXTRA-FIX`, `EXTRA-PAIR` | free energies of solids and liquids |
 | `SHOCK` | walls that move as pistons, the Hugoniostat and the multiscale shock technique |
 | `SPIN` | the dynamics of magnetic moments |
+| `MC` | the Monte Carlo of swaps, against `fix atom/swap` |
 | `VORONOI` | the Voronoi analysis |
 | `DIFFRACTION` | powder diffraction, against `compute xrd` |
 | `PHONON` | dynamical matrices |

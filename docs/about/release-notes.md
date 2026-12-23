@@ -18,6 +18,10 @@
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to
   the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
   their own, were not affected.
+- Fixed: `kinetic_energy_density` and `elf` of `electronic_structure` were wrong with
+  ultrasoft pseudopotentials and PAW datasets, and wherever `ecutrho` is above four times
+  `encut`: the values of the coarser grid of the bands stood in the array of the grid of the
+  density. Since 2.3.0. Energies, forces and stresses were not affected.
 - Fixed: `DFT` stopped with a division by zero for a pseudopotential whose file holds zeros
   as the density and the orbitals of the free atom, as some of Goedecker, Teter and Hutter's.
   It now starts from its valence electrons in a Gaussian; `hirshfeld` refuses such a file.

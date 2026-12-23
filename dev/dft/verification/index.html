@@ -4929,6 +4929,8 @@
       
         
       
+        
+      
     
     
     
@@ -5132,6 +5134,34 @@
     
   
     Exchange interactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dmi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dzyaloshinskii–Moriya interaction
   
 
     
@@ -6225,6 +6255,56 @@
     <span class="md-ellipsis">
       
         Reproducing it
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dzyaloshinskiimoriya-interaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dzyaloshinskii–Moriya interaction
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dzyaloshinskii–Moriya interaction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-supercell-with-the-whole-coupling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The supercell with the whole coupling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#symmetry-and-the-k-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Symmetry and the k-points
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fege-published-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FeGe: published values
       
     </span>
   </a>
@@ -14049,6 +14129,56 @@
     <span class="md-ellipsis">
       
         Reproducing it
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dzyaloshinskiimoriya-interaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dzyaloshinskii–Moriya interaction
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dzyaloshinskii–Moriya interaction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-supercell-with-the-whole-coupling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The supercell with the whole coupling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#symmetry-and-the-k-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Symmetry and the k-points
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fege-published-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FeGe: published values
       
     </span>
   </a>
@@ -22094,6 +22224,11 @@ check, each time they run:</p>
 <td>the spiral of −<strong>q</strong> with its moments mirrored</td>
 <td>energy 2e-13 hartree, forces 1e-14 hartree/bohr, dE/dε 1e-13</td>
 </tr>
+<tr>
+<td>flat, <strong>k</strong> and −<strong>k</strong> as one</td>
+<td>the whole mesh of k-points</td>
+<td>energy 1e-13 hartree, forces 7e-13 hartree/bohr, dE/dε 2e-12; <code>exchange</code> 5e-10 meV</td>
+</tr>
 </tbody>
 </table>
 <p>The energy of a spiral and of its supercell agree to the last digits once the supercell
@@ -23050,6 +23185,136 @@ an H100 (4³, 24³) and 5.5 hours on a V100 (8³, 16³). With 32³ k-points a fi
 stiffness two to a job on six GH200, each job with its own ferromagnet, whose energies
 agree to 1e-5 meV. The smearings and the LDA of the
 last table were run apart, with the same settings but for the one named.</p>
+<h2 id="dzyaloshinskiimoriya-interaction">Dzyaloshinskii–Moriya interaction<a class="headerlink" href="#dzyaloshinskiimoriya-interaction" title="Permanent link">&para;</a></h2>
+<p>The <a href="../dmi/">Dzyaloshinskii–Moriya interaction</a> is the first order of the spin-orbit
+coupling on flat spin spirals. The checks run on a small crystal of iron and platinum, 3.1 × 3.1 × 4.2 Å with
+the platinum off the centre, in the tests: LDA, 20 hartree, 2.7 to 3.1 μ<sub>B</sub> per iron in every
+field. It is a test crystal, not a material; platinum makes the coupling strong.</p>
+<h3 id="the-supercell-with-the-whole-coupling">The supercell with the whole coupling<a class="headerlink" href="#the-supercell-with-the-whole-coupling" title="Permanent link">&para;</a></h3>
+<p>A spiral of <strong>q</strong> = 1/3 fits a cell three times as long. There ordinary spinors carry the moments,
+turning about x, y or z, and the whole λ <strong>L</strong> · <strong>S</strong> enters the self-consistent field; the
+generalized Bloch theorem and the first order are not used. The interaction is the part of the energy that is odd in the
+sense of the moments. The table holds that part, also odd in λ, over λ times the first order
+<strong>n</strong> · <strong>A</strong> of the spiral, which is 0.0155, 0.2560 and −0.0858 meV per cell. No symmetry is left in the crystal:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">λ</th>
+<th>About x, y, z at the density of the spiral</th>
+<th>Self-consistent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.02</td>
+<td>0.9999, 0.9999, 0.9999</td>
+<td>0.9999, 0.9999, 1.0000</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.05</td>
+<td>0.9998, 0.9996, 0.9996</td>
+<td>0.9997, 0.9996, 0.9999</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.25</td>
+<td>0.995, 0.991, 0.991</td>
+<td>0.992, 0.990, 0.996</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>0.93, 0.86, 0.85</td>
+<td>0.90, 0.85, 0.93</td>
+</tr>
+</tbody>
+</table>
+<p>Value and sign agree for all three axes, and at the density of the spiral what is left falls as λ².
+<strong>At the full coupling, λ = 1, the first order is 7 to 18 % larger than the supercell.</strong>
+That is the limit of a first-order method in a crystal with platinum; it was not measured for
+other crystals. The self-consistent fields are read at their eighth step. With λ the spiral is no
+stationary state, and after about ten steps some of them drift from it, by up to 1.6 %.</p>
+<p>The part odd in λ alone would not do: it holds a term λ³ of −0.12 eV per cell, the same for the
+three axes, from the coupling of platinum without regard to the moments.</p>
+<h3 id="symmetry-and-the-k-points">Symmetry and the k-points<a class="headerlink" href="#symmetry-and-the-k-points" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong>(−<strong>q</strong>) = −<strong>A</strong>(<strong>q</strong>), at ±1/3 along x with the symmetry 4mm</td>
+<td>±0.337726 meV about y, equal to 1e-4 of it; none about x and z</td>
+</tr>
+<tr>
+<td>the mirror image of the crystal; the crystal with inversion</td>
+<td>−<strong>A</strong>; zero, to 1e-4 of <strong>A</strong></td>
+</tr>
+<tr>
+<td>no moments, six k-points along <strong>q</strong></td>
+<td>1e-11 and 1e-10 hartree at q = 1/3 and 1/6, 1e-5 at q = 0.1, no k-point: an artefact of the mesh</td>
+</tr>
+<tr>
+<td>the pass at a fixed density against the field, on the same k-points</td>
+<td>1e-4 of <strong>A</strong></td>
+</tr>
+<tr>
+<td>k and −k as one: energy, forces, density; <code>exchange</code></td>
+<td>1e-13 hartree, 1e-12, 4e-11; 5e-10 meV</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fege-published-values">FeGe: published values<a class="headerlink" href="#fege-published-values" title="Permanent link">&para;</a></h3>
+<p>D of FeGe in meV Å per cell of four formula units, as
+<a href="../../reference/references/#grytsiuk2019">Grytsiuk et al. (2019)</a> compute and collect them:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>LDA</th>
+<th>GGA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>spin spirals, first order, as here</td>
+<td>−4.5, −4.7</td>
+<td>−5.9, −5.5, −6.5</td>
+</tr>
+<tr>
+<td>Green functions, small rotations</td>
+<td>−4.5, −9</td>
+<td></td>
+</tr>
+<tr>
+<td>Berry phase</td>
+<td>−5.3</td>
+<td>−6.5</td>
+</tr>
+<tr>
+<td>spin currents; spin susceptibility</td>
+<td></td>
+<td>−7; −1 (another work with the susceptibility gives −10.1)</td>
+</tr>
+</tbody>
+</table>
+<p>Methods and works thus spread by a factor of ten, and spirals alone by a fifth within one functional.</p>
+<p><strong>Compare the sizes, not the signs.</strong> Their crystal has iron at (u, u, u),
+(½ − u, −u, ½ + u) and so on with u = 0.134 and germanium with 0.842; the mirror image has the
+opposite sign. Their equations leave the sign open: the energy of a helix that turns
+counterclockwise along <strong>q</strong> is −D q in their Eqs. 11 and 12, but D q in the text on their
+Fig. 2 and in the wave vector of least energy, −D/2A. Here it is +D q: a negative D favours the helix
+<strong>e</strong> = (cos qz, sin qz, 0) with q &gt; 0, a right-handed screw.</p>
+<p><a href="../../reference/references/#borisov2021">Borisov et al. (2021)</a> find 0.18 mJ/m² where
+−5.9 meV Å per cell is 0.93 mJ/m², <strong>a factor of five that is not explained here</strong>. The
+definitions do not make it. Their Hamiltonian lacks the factor ½ of Grytsiuk et al., their
+sum over the pairs, Σ <strong>D</strong><sub>ij</sub> ⊗ <strong>R</strong><sub>ij</sub>, has twice the prefactor, and the two cancel. Both are per
+cell of four iron atoms, over a volume that differs by 2 %.
+Per formula unit −5.9 meV Å would be 0.23 mJ/m², but the exchange stiffness of the two
+works, 10 and 7.9 pJ/m, leaves no room for a factor of four in the volume.</p>
+<p>Experiment gives the pitch of the helix, 700 Å, half of what the spirals of
+Grytsiuk et al. give (1390 to 1560 Å); agreement with it is no check of a calculation.</p>
 <h2 id="charged-cells">Charged cells<a class="headerlink" href="#charged-cells" title="Permanent link">&para;</a></h2>
 <p><a href="../charged-cells/">A cell with a charge</a> is checked in four ways, in the tests.</p>
 <p><strong>Against <code>pw.x</code> with <code>tot_charge</code></strong>, on the same input and grids: the vacancy in the

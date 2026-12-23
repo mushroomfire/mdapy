@@ -4921,6 +4921,8 @@
       
         
       
+        
+      
     
     
     
@@ -5121,6 +5123,34 @@
     
   
     Exchange interactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/dmi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dzyaloshinskii–Moriya interaction
   
 
     
@@ -15125,6 +15155,14 @@
   the table that <code>ElectronicStopping</code> takes. LDA, PBE and PBEsol with norm-conserving
   pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
   pseudopotential of the moving atom carries the phase of its motion.</li>
+<li>New: the <a href="../../dft/dmi/">Dzyaloshinskii–Moriya interaction</a> of ferromagnets without
+  inversion symmetry. <code>spiralization</code> in <code>mdapy.properties.magnetism</code> takes the spin-orbit
+  coupling in first order on flat spin spirals of small wave vector and gives the tensor per
+  cell and per volume, the error of its fit and the exchange stiffness (<code>Spiralization</code>);
+  <code>spiral_energies(..., spin_orbit=True)</code> gives the first order of any spiral and the part of
+  each atom. Fully relativistic norm-conserving pseudopotentials.</li>
+<li>Flat spin spirals of the DFT, and with them <code>exchange</code> and <code>spiral_energies</code>, take
+  <strong>k</strong> and −<strong>k</strong> as one, half of the k-points they took.</li>
 <li><code>DFT</code> reads the functional of the LDA pseudopotentials of PseudoDojo
   (<code>SLA PW NOGX NOGC</code>) without <code>functional="lda_pw"</code>.</li>
 <li><a href="../../dft/electron-phonon/">Electron-phonon coupling</a> from first principles:

@@ -4931,6 +4931,8 @@
       
         
       
+        
+      
     
     
     
@@ -5203,6 +5205,34 @@
     
   
     Exchange interactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dmi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dzyaloshinskii–Moriya interaction
   
 
     
@@ -13559,16 +13589,19 @@ and PBEsol the gradients of the magnetization are those of the crystal turned in
 frame. The density cutoff is by default the reach of the products of the bands in that
 frame, (√(8 E<sub>cut</sub>) + |<strong>q</strong>|)²/2 in hartree, a little above the 4 <code>encut</code> of a
 cell without a spiral; <code>ecutrho</code> sets another.</p>
-<p>The k-points are those of the whole mesh, without symmetry: no operation of the crystal
-keeps a spiral in general, and time reversal turns its moments over. <code>symmetry=True</code>
-raises. Energies of different <strong>q</strong> compare best on the same mesh and the same density
+<p>No operation of the crystal keeps a spiral in general, so that the k-points are those
+of the mesh without the symmetry of the crystal; <code>symmetry=True</code> raises. Of a flat spiral,
+all <code>magmoms</code> normal to z, <strong>k</strong> and −<strong>k</strong> are one: time reversal turns the moments over and half
+a turn of the spins about z turns them back, which leaves half of the mesh. A cone takes the
+whole mesh. Energies of different <strong>q</strong> compare best on the same mesh and the same density
 cutoff, that of the largest <strong>q</strong> given to all as <code>ecutrho</code>: the default grows with |<strong>q</strong>|,
 and the cores of the pseudopotentials, cut on different spheres, would shift the spirals
 against each other. The differences of spirals are milli-electronvolts per atom, and
 they need meshes as dense as those of a magnetic anisotropy.</p>
 <p>Spirals take norm-conserving pseudopotentials, LDA, PBE and PBEsol, and the moments as
 vectors. Spin-orbit coupling turns with the lattice, not with the spiral, so that the
-cell would not be periodic: spirals take no <code>spin_orbit</code>. Not with DFT+U, <code>"r2scan"</code>,
+cell would not be periodic: spirals take no <code>spin_orbit</code>. Its first order is the
+<a href="../dmi/">Dzyaloshinskii–Moriya interaction</a>. Not with DFT+U, <code>"r2scan"</code>,
 <code>"hse"</code>, <code>constrain_moments</code>, <code>relax_moments</code> or <code>precision="mixed"</code> either.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>compute</code> gives the energy per cell, the forces on its atoms and the virial, at a fixed

@@ -4923,6 +4923,8 @@
       
         
       
+        
+      
     
     
     
@@ -5123,6 +5125,34 @@
     
   
     Exchange interactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../dft/dmi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dzyaloshinskii–Moriya interaction
   
 
     
@@ -12276,6 +12306,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.spiralization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiralization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.Spiralization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spiralization
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13549,6 +13601,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.spiralization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiralization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.magnetism.Spiralization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spiralization
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -14162,7 +14236,7 @@ lattice vectors.</p>
 
 
 <a href="#mdapy.properties.magnetism.spiral_energies" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">spiral_energies</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">waves</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">spiral_energies</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">waves</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -14241,6 +14315,24 @@ lattice vectors of the cell.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>spin_orbit</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Also the first order of the spin-orbit coupling in the energy of each
+spiral, <code>dmi</code>, from fully relativistic pseudopotentials; q / 2 of
+every spiral is then a k-point. Default False.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>log</code>
             </td>
             <td>
@@ -14305,7 +14397,9 @@ lattice vectors of the cell.</p>
                 <p>If the calculator is not the DFT, takes no spirals (spin-orbit
 coupling, DFT+U, <code>"r2scan"</code>, <code>"hse"</code>, ultrasoft or PAW
 pseudopotentials, mixed precision, constrained moments), has no
-<code>magmoms</code>, or waves are not (Q, 3).</p>
+<code>magmoms</code>, or waves are not (Q, 3); with <code>spin_orbit</code> if no
+pseudopotential is fully relativistic or q / 2 of a spiral is not a
+k-point.</p>
               </div>
             </td>
           </tr>
@@ -14330,7 +14424,7 @@ pseudopotentials, mixed precision, constrained moments), has no
   </span>
 
 <a href="#mdapy.properties.magnetism.SpiralEnergies" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpiralEnergies</span><span class="p">(</span><span class="n">waves</span><span class="p">,</span> <span class="n">cartesian</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">moments</span><span class="p">,</span> <span class="n">ferromagnet</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">magnetic</span><span class="p">,</span> <span class="n">iterations</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SpiralEnergies</span><span class="p">(</span><span class="n">waves</span><span class="p">,</span> <span class="n">cartesian</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">moments</span><span class="p">,</span> <span class="n">ferromagnet</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">magnetic</span><span class="p">,</span> <span class="n">iterations</span><span class="p">,</span> <span class="n">dmi</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dmi_atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -14446,6 +14540,366 @@ Bohr magnetons.</p>
             <td>
               <div class="doc-md-description">
                 <p>(Q,) int32 the steps of the self-consistent field of each spiral.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.SpiralEnergies.dmi">dmi</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3) float64 with <code>spin_orbit</code>, the energy of each spiral in first
+order of the spin-orbit coupling if its moments turn about x, y or z
+of the crystal, meV per magnetic atom; about a unit vector n it is
+n . dmi. None otherwise.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.SpiralEnergies.dmi_atoms">dmi_atoms</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, N, 3) float64 the part of the spin-orbit coupling of each atom in
+<code>dmi</code>, meV per magnetic atom.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.magnetism.spiralization" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">spiralization</span>
+
+
+<a href="#mdapy.properties.magnetism.spiralization" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">spiralization</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The Dzyaloshinskii-Moriya interaction of a ferromagnet without
+inversion symmetry, the spin-orbit coupling in first order on flat spin
+spirals of small q.</p>
+<p>The spirals lie along as few reciprocal lattice vectors as the symmetry of
+the crystal needs for the whole tensor, those with the most k-points: along
+one with N, q is 2/N, 4/N and 6/N of it, so that q / 2 is a k-point.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cell, periodic, with an <code>element</code> column.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code>DFT</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The calculator of the ferromagnet, with <code>magmoms</code>, without
+<code>spin_spiral</code> and <code>spin_orbit</code>; norm-conserving pseudopotentials,
+of the atoms with spin-orbit coupling fully relativistic ones. Its
+k-points are at least 12 along the reciprocal lattice vectors of the
+spirals.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or (3,) int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The k-points of the spin-orbit coupling along each reciprocal lattice
+vector, in one pass at the density of each spiral; a multiple of
+those of the calculator along the vectors of the spirals. Default
+those of the calculator.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, PathLike or stream)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One flushed line per spiral. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Spiralization
+
+
+  
+      dataclass
+   (mdapy.properties._magnetism.Spiralization)" href="#mdapy.properties.magnetism.Spiralization">Spiralization</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The tensor per cell and per volume, its error of the fit, the
+exchange stiffness and the spirals.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the symmetry of the crystal leaves no such interaction, as with
+inversion; if the k-points are too few or <code>mesh</code> is not a multiple
+of them; or if the calculator takes no spirals or has no fully
+relativistic pseudopotential (see <code>spiral_energies</code>).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.magnetism.Spiralization" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Spiralization</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.magnetism.Spiralization" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">Spiralization</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">stiffness</span><span class="p">,</span> <span class="n">spirals</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">field_mesh</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The Dzyaloshinskii-Moriya interaction of a ferromagnet for slowly
+varying moments, from flat spin spirals of small q.</p>
+<p>A spiral of wave vector q whose moments turn about the unit vector n, by
+q . r counterclockwise seen against n, has the energy n . D q per cell in
+first order of q and of the spin-orbit coupling, D the tensor here.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.Spiralization.tensor">tensor</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 D in meV Å per cell, rows the axis n about which the
+moments turn, columns the direction of q, Cartesian.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.Spiralization.density">density</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 D over the volume of the cell, mJ/m².</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.Spiralization.error">error</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The largest change of D along a direction between fits of different
+ranges and orders in q, or what the tensor misses of the energies of
+the spirals if that is more, meV Å per cell. Not the errors of the
+k-points, the smearing, the cutoff or the functional.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.Spiralization.stiffness">stiffness</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 the exchange stiffness S in meV Å² per cell, the energy
+of a flat spiral without spin-orbit coupling being q . S q; None
+where the directions of the spirals do not determine it.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.Spiralization.spirals">spirals</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One row per spiral: <code>q1</code>, <code>q2</code>, <code>q3</code> (float64, fractions of the
+reciprocal lattice vectors), <code>qx</code>, <code>qy</code>, <code>qz</code> (float64, 1/Å),
+<code>energy</code> (float64, meV per cell, without spin-orbit coupling against
+the ferromagnet), <code>dmi_x</code>, <code>dmi_y</code>, <code>dmi_z</code> (float64, meV per
+cell, the energy in first order of the spin-orbit coupling of the
+moments turning about x, y and z), <code>field_x</code>, <code>field_y</code>,
+<code>field_z</code> (float64, the same on the k-points of the field alone),
+<code>moment</code> (float64, Bohr magnetons, the largest moment of the
+spheres of the atoms) and <code>iterations</code> (int32).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.Spiralization.mesh">mesh</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) int32 the k-points of the spin-orbit coupling along each
+reciprocal lattice vector.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.magnetism.Spiralization.field_mesh">field_mesh</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) int32 those of the self-consistent fields.</p>
               </div>
             </td>
           </tr>

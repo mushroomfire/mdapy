@@ -380,9 +380,9 @@ __global__ void noncollinear_points_kernel(std::size_t total, int mesh, int nx, 
 }
 
 // the LDA potentials of up and down at the points to V and B along m,
-// v4[(a, c, x, r)]; where |m| <= 1e-12 no B and no energy, as QE
+// v4[(a, c, x, r)]; where |m| <= 1e-12 no B
 __global__ void noncollinear_lda_kernel(std::size_t total, int mesh, int nx, const double* r, const double* n4,
-                                        const double* v, double* f, double* v4) {
+                                        const double* v, double* v4) {
     const std::size_t p = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (p >= total) return;
     const std::size_t m = static_cast<std::size_t>(mesh), k = p % m, ax = p / m, a = ax / nx, x = ax % nx;
@@ -393,7 +393,6 @@ __global__ void noncollinear_lda_kernel(std::size_t total, int mesh, int nx, con
     v4[((a * 4) * nx + x) * m + k] = 0.5 * (v[2 * p] + v[2 * p + 1]);
     const double b = mag > 1e-12 ? 0.5 * (v[2 * p] - v[2 * p + 1]) / mag : 0.0;
     for (int j = 1; j < 4; ++j) v4[((a * 4 + j) * nx + x) * m + k] = b * c[j];
-    if (!(mag > 1e-12)) f[p] = 0.0;
 }
 
 // the gradient correction alone: the functional less its LDA part
@@ -754,7 +753,7 @@ void OneCenter::chunk(int species, const std::vector<int>& atoms, const std::vec
                           vs_.data(), vt_.data(), S == 2);
         } else {
             evaluate_xc(functional_, points, rho_xc_.data(), sigma_.data(), threshold_, f_.data(), v_.data(),
-                        vs_.data(), S == 2, S == 2);
+                        vs_.data());
         }
         const int rows = static_cast<int>(C) * nx;
         energy_kernel<<<blocks(static_cast<std::size_t>(rows)), kThreads>>>(rows, M, nx, dev.ww.data(),
@@ -966,10 +965,9 @@ void OneCenter::noncollinear_chunk(int species, const std::vector<int>& atoms,
                                                                 sigma_.data(),
                                                                 gga_ && terms_ >= 0 ? ud_.data() : nullptr);
         launched("the one-center points of noncollinear XC");
-        evaluate_xc(local, points, rho_xc_.data(), sigma_.data(), threshold_, f_.data(), v_.data(), vs_.data(), true,
-                    true);
+        evaluate_xc(local, points, rho_xc_.data(), sigma_.data(), threshold_, f_.data(), v_.data(), vs_.data());
         noncollinear_lda_kernel<<<blocks(points), kThreads>>>(points, M, nx, dev.r.data(), n4_.data(), v_.data(),
-                                                             f_.data(), v4_rad_.data());
+                                                             v4_rad_.data());
         launched("the one-center noncollinear LDA potential");
         double e_xc = 0.0;
         add_exc(e_xc);
@@ -1057,9 +1055,9 @@ void OneCenter::noncollinear_chunk(int species, const std::vector<int>& atoms,
                                                          rho_xc_.data(), sigma_.data());
             launched("the one-center points of the gradient correction");
             evaluate_xc(functional_, points, rho_xc_.data(), sigma_.data(), threshold_, f_.data(), v_.data(),
-                        vs_.data(), true, true);
+                        vs_.data());
             evaluate_xc(local, points, rho_xc_.data(), sigma_.data(), threshold_, f_lda_.data(), v_lda_.data(),
-                        vs_lda_.data(), true, true);
+                        vs_lda_.data());
             correction_kernel<<<blocks(points), kThreads>>>(points, f_lda_.data(), v_lda_.data(), f_.data(),
                                                            v_.data());
             launched("the one-center gradient correction");

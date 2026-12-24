@@ -45,7 +45,8 @@ the correlation energy, 0.01 to 0.25 meV per atom. `"pbesol_pw"` and `"pbesol"`
 are PBEsol likewise; a PBEsol run may take PBE
 pseudopotentials, as Quantum ESPRESSO's `input_dft` does, but PBEsol ones
 are better. `"r2scan"` is the meta-GGA r2SCAN ([below](#the-r2scan-meta-gga)) and `"hse"`
-the hybrid HSE06 ([below](#the-hse06-hybrid)).
+the hybrid HSE06 ([below](#the-hse06-hybrid)). `"lda_gdsmfb"` and `"kdt16"` are
+free energies of [hot electrons](#free-energies-for-hot-electrons).
 
 ## DFT+U
 
@@ -266,6 +267,62 @@ V100 the field on 6 × 6 × 6 takes 22 s, and a path of 51 wave vectors 28 s mor
 Noncollinear spins and spin-orbit coupling take norm-conserving pseudopotentials with HSE06.
 `mesh_error` and `magnetic_anisotropy` raise `InvalidParameter` with it, as do the bands where
 several processes share those of one k-point.
+
+## Free energies for hot electrons
+
+LDA, PBE and the others are energies of electrons at zero temperature. Between
+[hot electrons](hot-electrons.md) exchange weakens and correlation changes with the
+temperature. Two functionals take this into account, free energies of exchange and
+correlation at the `electron_temperature` of the calculator:
+
+| `functional` | What | Spin |
+|---|---|---|
+| `"lda_gdsmfb"` | that of the uniform electron gas at the density of each point, by [Groth et al. (2017)](../reference/references.md#groth2017), fitted to quantum Monte Carlo of the gas at several spin polarizations | any |
+| `"kdt16"` | with the gradient of the density too, by [Karasiev et al. (2018)](../reference/references.md#karasiev2018); PBE where the electrons are cold | none |
+
+Where PBE would be taken for cold electrons, take `"kdt16"`:
+
+<!-- skip-test -->
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.properties.phonons import primitive_cell
+
+aluminium = primitive_cell(build_crystal("fcc", 3.91, elements="Al"))  # 3.0 g/cm³
+dft = DFT(800.0, kpoints=(12, 12, 12), functional="kdt16",
+          electron_temperature=50000.0)  # fmt: skip
+result = dft.compute(aluminium, ("energy", "forces", "virial"))
+result.entropy_term  # eV: -TS, that of exchange and correlation in it
+dft.last["xc_entropy"]  # eV: that part alone
+```
+
+The free energy has an entropy of its own, −∂F<sub>xc</sub>/∂T, beside that of the
+occupations. `entropy_term` holds both, and so do the
+[internal energy](warm-dense-matter.md#free-energy-and-internal-energy) and the
+[Hugoniot](../properties/shock-hugoniot.md) made from it.
+
+![The pressure of hot aluminium with a functional of cold and of hot electrons](images/thermal-xc-aluminium.png)
+
+*Left: the pressure of fcc aluminium at 3.0 g/cm³ with the temperature of its electrons, with
+PBE and with its free energy. Right: what the temperature in the functional changes, in LDA and GGA
+(points, open with an ultrasoft pseudopotential), and the same of
+[Karasiev et al. (2018)](../reference/references.md#karasiev2018) with PAW (lines, read off the file of their figure). [Verification](verification.md#exchange-and-correlation-of-hot-electrons)
+compares the two.*
+
+What matters is T over the Fermi temperature of the electrons, 135 000 K for aluminium at
+its normal density. In the picture the pressure is up to 9 % lower at 60 000 to 70 000 K, and
+2 to 5 % higher at 10 000 and 20 000 K. Where the ratio is small the functionals become those of
+cold electrons. They differ from `"lda_pw"` and `"pbe"` by the fit of the uniform gas
+underneath, by at most 0.3 mHa per electron at the densities of valence electrons
+(r<sub>s</sub> of 2 to 20 bohr) and 1 mHa at r<sub>s</sub> = 1, without spin. Take the state before
+a shock, and every other energy that is subtracted, with the same functional, at a low
+`electron_temperature`.
+
+Both take norm-conserving and ultrasoft pseudopotentials and mixed precision, and
+`"lda_gdsmfb"` spin and noncollinear spins. There are no pseudopotentials made with them: those of LDA or PBE are taken.
+PAW datasets, the dielectric response, the phonons of perturbation theory, the
+electron-phonon coupling, the error of the mesh and
+`hot_electrons`, whose calculator is that of the ground state, do not take them.
 
 ## Definition
 

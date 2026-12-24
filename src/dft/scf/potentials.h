@@ -30,6 +30,9 @@ namespace mdapy::dft {
 struct PotentialEnergies {
     double hartree = 0.0;     // E_H
     double xc = 0.0;          // E_xc of the density with the core charge
+    // of a functional of the temperature (Potentials::set_temperature), whose
+    // xc is a free energy: kT dF_xc/dkT, minus kT times its entropy
+    double xc_entropy = 0.0;
     // sum over spins of int (V_H + V_xc,s + V_dip) rho_s, and of a meta-GGA int
     // V_tau,s tau_s too (tau_density)
     double hxc_density = 0.0;
@@ -60,6 +63,11 @@ public:
     // each spin. int V_tau tau of the energies is without it, as int V rho is
     // without the core charge.
     void set_core_tau(const double* tau);
+
+    // kT of the electrons in hartree, for the functionals that depend on it
+    // (xc::thermal_functional), which compute refuses without one; not used by
+    // the others.
+    void set_temperature(double kt) noexcept { kt_ = kt; }
 
     // The dipole correction of a slab (Bengtsson), as Quantum ESPRESSO's
     // dipfield: with x the fraction of the cell along the vector axis (0, 1
@@ -104,11 +112,11 @@ public:
     // The change of the Hartree and exchange-correlation potential of each
     // spin by a change drho of the densities rho (spins x points each, on the
     // device), the derivative of compute along drho, into dhxc: V_H of drho
-    // without G = 0, and the derivatives of v_s and of the flux of GGA, each
-    // point's by a central difference of its own inputs (rho_s with the core,
-    // sigma) along their changes, a step of 1e-4 of their size at that point,
-    // through the gradients and the divergence of compute. Not of a meta-GGA,
-    // nor of noncollinear spins; the state of compute is that of rho after it.
+    // without G = 0, and the derivatives of v_s and of the flux of GGA by the
+    // second derivatives of the functional at each point (evaluate_xc_second),
+    // through the gradients and the divergence of compute. Not of a meta-GGA
+    // or a functional of the temperature, nor of noncollinear spins; the state
+    // of compute is that of rho after it.
     void respond(const double* rho, const double* drho, double* dhxc);
 
     // The same of a change of wave vector q (Cartesian, 1/bohr), exp(iq.r)
@@ -116,18 +124,22 @@ public:
     // the device), without spin: V_H of 4 pi drho(G) / |q+G|^2 on the sphere,
     // and the derivative of v and of the flux of GGA along drho + dcore, the
     // change of the core charge (null for none), with the gradients (grad +
-    // iq) of the periodic parts: linear in the change, by the derivatives of
-    // v and of dE/d sigma by the density and by sigma at rho, central
-    // differences along each alone, found once for a density and kept; into
-    // dhxc, and the part of exchange and correlation alone into dxc when
+    // iq) of the periodic parts: linear in the change, by the second
+    // derivatives of the functional at rho, found once for a density and kept;
+    // into dhxc, and the part of exchange and correlation alone into dxc when
     // given. With prepared, the state of compute is already that of rho.
     // With two spins rho is that of each (2 points), drho, dhxc and dxc those
     // of spin up and, stride values after it (points when 0), of spin down,
-    // and half of dcore goes to each: V_H of the sum of both, and the
-    // derivatives of (v_up, v_dn) and of dE/d sigma (uu, ud, dd) by each of
-    // the densities and of the three sigma alone.
+    // and half of dcore goes to each, with V_H of the sum of both.
     void respond_q(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore, Complex* dhxc,
                    Complex* dxc = nullptr, bool prepared = false, std::size_t stride = 0);
+
+    // The part of a change of respond_q, with the density of the last compute,
+    // that a linear response does not describe: int sum_s |f_x| |drho_s +
+    // dcore / 2|^2 of the second derivative f_x ~ |n_s|^(-2/3) of exchange, over
+    // the points where the density of the spin is negative or that change
+    // times reach takes it through zero (hartree / bohr^2 for a displacement)
+    double crossing(const Complex* drho, const Complex* dcore, double reach, std::size_t stride = 0);
 
     // The same of a noncollinear density, rho (n, mx, my, mz) on the device,
     // into hxc (V, Bx, By, Bz). Of LDA as Quantum ESPRESSO with nspin = 4:
@@ -182,10 +194,9 @@ private:
     // compute, with the exchange and correlation or without it (the Hartree
     // potential, the dipole correction and the constraint alone, E_xc 0)
     PotentialEnergies compute_parts(const double* rho, double* hxc, const double* tau, double* vtau, bool xc);
+    // by_ of the state compute left, once for each
+    void second_derivatives();
     // respond_q of two spins
-    // vs_limit_ of the state compute left: vs, and where the density is flat
-    // (the functionals drop their gradient corrections there) its limit
-    void limit_vs();
     void respond_q_spins(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore, Complex* dhxc,
                          Complex* dxc, bool prepared, std::size_t stride);
     // the exchange and correlation of the multi-collinear GGA added to hxc
@@ -197,13 +208,14 @@ private:
     Functional functional_;
     int spins_;
     double threshold_;
+    double kt_ = 0.0;  // set_temperature
     Fft fft_;
     Sphere sphere_;
     DeviceArray<std::int64_t> box_;
     DeviceArray<double> g_;   // (n, 3) the Cartesian G of the sphere
     DeviceArray<double> core_, core_tau_;
     DeviceArray<Complex> boxes_, components_;
-    DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_, taus_, vt_;
+    DeviceArray<double> work_, rho_, sigma_, f_, v_, vs_, grads_, apart_, taus_, vt_, tf_;
     DeviceArray<Complex> spare_;  // components of the spins and of the gradients
     DeviceArray<double> along_, along_hxc_;  // noncollinear: up and down along m, their potentials
     DeviceArray<double> local_;  // noncollinear with terms: the LDA part at |m| and at |g|
@@ -216,16 +228,12 @@ private:
     bool multicollinear_ = false;
     Vec3 spiral_{};  // set_spiral
     DeviceArray<double> sum_, flux_;
-    DeviceArray<double> dgrads_, dsigma_, steps_, shifted_, shifted_sigma_, plus_v_, plus_vs_, minus_v_, minus_vs_,
-        drho_;  // of respond
+    DeviceArray<double> dgrads_, dsigma_, drho_;  // of respond
     DeviceArray<Complex> vh_, flux_g_, div_;
     DeviceArray<Complex> q_total_, q_grads_, q_flux_, q_v_, q_g_;  // of respond_q
-    // of respond_q, at the density of the last compute: the derivatives of v
-    // (2 a point) and vs (3 a point after them) by the density and by sigma
-    DeviceArray<double> by_rho_, by_sigma_, q_dv_, q_dvs_;
-    // of two spins: the same by each of n_up, n_dn, s_uu, s_ud and s_dd, one
-    // after the other (5 points values each)
-    DeviceArray<double> by_spin_, vs_limit_;
+    // the second derivatives of the functional at the density of the last
+    // compute (evaluate_xc_second), and the changes of v and vs of respond_q
+    DeviceArray<double> by_, q_dv_, q_dvs_;
     bool kernel_ready_ = false;
     // the dipole correction: saw(x) on the grid, the axis (-1 for none), the
     // sum over the ions and the distance between the planes (bohr)

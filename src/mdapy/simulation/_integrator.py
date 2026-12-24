@@ -19,7 +19,7 @@ where the barostat acts on the lengths and tilts of the box."""
 import itertools
 import math
 import secrets
-from typing import Any, NamedTuple
+from typing import Any, Callable, NamedTuple
 
 import numpy as np
 import polars as pl
@@ -367,8 +367,9 @@ class _HostAtoms:
     ):
         self._calculator = calculator
         self._x, self._v, self._masses = x, v, masses
-        # restrict(vectors, rows): the vectors of those rows of the atoms with
-        # the components that do not move freely removed
+        # restrict(vectors, rows, which): the vectors of those rows of the
+        # atoms, or of the places which among them, with the components that do
+        # not move freely removed
         self._restrict = restrict
         self._forces: np.ndarray | None = None
         # the neighbor lists kept between steps, of the potential and of the
@@ -440,8 +441,8 @@ class _HostAtoms:
     def beyond(
         self, normal: np.ndarray, offset: float
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """The indices of the atoms with x . normal > offset that move along
-        the normal, their positions and their velocities."""
+        """The places among all the atoms of those with x . normal > offset
+        that move along the normal, their positions and their velocities."""
         gone = np.flatnonzero((self._x @ normal > offset) & (self._v @ normal > 0.0))
         return gone, self._x[gone], self._v[gone]
 
@@ -463,16 +464,23 @@ class _HostAtoms:
         masses: np.ndarray,
         first: int,
         kinds: np.ndarray | None,
-        system: System,
+        elements: Callable[[], System],
     ) -> None:
         """New atoms after the others, in the rows from first on, after every
         row there has been: no force added and in no group; kinds: of each
-        in the tables of an electronic stopping, which they may feel; system:
-        the elements of all the atoms, for the species on the GPU."""
+        in the tables of an electronic stopping, which they may feel;
+        elements: gives the elements of all the atoms, for the species on the
+        GPU."""
         count = len(x)
         self._x = np.concatenate([self._x, x])
         self._v = np.concatenate([self._v, v])
         self._masses = np.concatenate([self._masses, masses])
+        self._more_rows(count, kinds)
+        self.__settle(np.append(self._ids, np.arange(first, first + count)))
+
+    def _more_rows(self, count: int, kinds: np.ndarray | None) -> None:
+        """The arrays of the controls, of all the atoms, longer by those of
+        count atoms that arrive, as insert says."""
 
         def longer(values: Any, fill: Any) -> Any:
             if values is None:
@@ -488,7 +496,6 @@ class _HostAtoms:
             energies, values, old, least, needed, mask, cutoff = self.stopping
             self.stopping = (energies, values, np.concatenate([old, kinds]), least,
                              needed, longer(mask, True), cutoff)  # fmt: skip
-        self.__settle(np.append(self._ids, np.arange(first, first + count)))
 
     def __settle(self, rows: np.ndarray) -> None:
         """The atoms in those rows of the arrays of all; their neighbors are
@@ -823,9 +830,8 @@ class _HostAtoms:
         which = np.arange(len(self._x)) if mask is None else np.flatnonzero(mask[rows])
         masses = self._masses[which]
         before = self._v[which]
-        noise = np.zeros_like(self._v)
-        noise[which] = _native.normals(self._ids[which], seed, _ELECTRON_STREAM, draws)
-        noise = self._restrict(noise, rows)[which]
+        noise = _native.normals(self._ids[which], seed, _ELECTRON_STREAM, draws)
+        noise = self._restrict(noise, rows, which)
         cell = self.__cells(self._x[which])
         after = (
             c1[cell][:, None] * before
@@ -1001,15 +1007,14 @@ class _HostAtoms:
         its random numbers in the directions they move freely; the kinetic
         energy it added, in eV."""
         mask, seed, draws = self.__baths[k]
-        mask = mask[self._rows]
-        masses = self._masses[mask]
-        before = self._v[mask]
-        noise = np.zeros_like(self._v)
-        noise[mask] = _native.normals(self._ids[mask], seed, _BATH_STREAM, draws[0])
+        which = np.flatnonzero(mask[self._rows])
+        masses = self._masses[which]
+        before = self._v[which]
+        noise = _native.normals(self._ids[which], seed, _BATH_STREAM, draws[0])
         draws[0] += 1
-        noise = self._restrict(noise, self._rows)[mask]
+        noise = self._restrict(noise, self._rows, which)
         after = c1 * before + c2 * np.sqrt(kt / masses)[:, None] * noise
-        self._v[mask] = after
+        self._v[which] = after
         added = np.einsum("i,ij,ij->", masses, after, after) - np.einsum(
             "i,ij,ij->", masses, before, before
         )
@@ -1125,6 +1130,9 @@ class _Native:
         # the components that move freely in the run, in the axes of the
         # system: those of the movable column, less those its controls set
         self.__free = self.__movable
+        # what __moving gave last, after the rows and the free components it
+        # was of
+        self.__kept_moving: tuple = (None, None, None, True)
         v = self.__restrict(v)
         self.__dof = 3 * n - 3 if self.__movable is None else int(self.__movable.sum())
         self.__moves: tuple = ()  # the names of the moved groups recorded
@@ -1268,7 +1276,8 @@ class _Native:
         """What a restart keeps: every variable of the dynamics and of its
         controls, and the atoms; not the calculator."""
         skip = ("_Native__calculator", "_Native__atoms", "_Native__comm",
-                "_Native__spin_model", "_Native__last_box")  # fmt: skip
+                "_Native__spin_model", "_Native__last_box",
+                "_Native__kept_moving")  # fmt: skip
         self.__spin_sync()
         return {
             "native": {k: v for k, v in vars(self).items() if k not in skip},
@@ -1338,13 +1347,33 @@ class _Native:
     def __from_frame(self, vectors: np.ndarray) -> np.ndarray:
         return np.einsum("ij,kj->ik", vectors, self.__rotation)
 
-    def __restrict(self, vectors: np.ndarray, rows: Any = slice(None)) -> np.ndarray:
-        """Vectors of the atoms, or of those rows of them, with the
-        components along which they may not move removed, in the axes of the
-        system."""
+    def __moving(self, rows: Any) -> tuple[np.ndarray, bool]:
+        """1.0 for the free components of the atoms in those rows and 0.0 for
+        the others, and whether the axes of the frame are other than those of
+        the system. Kept while the rows and the free components are the same
+        arrays: they are replaced, never written to, as atoms migrate, arrive
+        or leave, as a run sets its controls and as a restart is taken up."""
+        of_rows, of_free, factors, turned = self.__kept_moving
+        if of_rows is not rows or of_free is not self.__free:
+            factors = self.__free[rows].astype(float)
+            turned = not np.array_equal(self.__rotation, np.eye(3))
+            self.__kept_moving = rows, self.__free, factors, turned
+        return factors, turned
+
+    def __restrict(
+        self, vectors: np.ndarray, rows: Any = slice(None), which: Any = None
+    ) -> np.ndarray:
+        """Vectors of the atoms, or of those rows of them, or of the places
+        which among these rows, with the components along which they may not
+        move removed, in the axes of the system."""
         if self.__free is None:
             return vectors
-        return self.__to_frame(self.__from_frame(vectors) * self.__free[rows])
+        factors, turned = self.__moving(rows)
+        if which is not None:
+            factors = factors[which]
+        if not turned:
+            return vectors * factors
+        return self.__to_frame(self.__from_frame(vectors) * factors)
 
     def __box(self) -> Box:
         """The box now, the one of the step before while it is the same."""
@@ -1997,8 +2026,12 @@ class _Native:
         if control is None:
             return
         calculator = self.__calculator
-        if self.__comm is not None:
-            raise InvalidParameter("a Deposit runs in one process, not under MPI")
+        if self.__comm is not None and not isinstance(self.__atoms, _HostAtoms):
+            raise InvalidParameter(
+                "a Deposit does not run on several processes with a GPU each: run it "
+                "in one process on one GPU, or on several processes with the potential "
+                'on the processor, device="cpu"'
+            )
         if self.__spins is not None:
             raise InvalidParameter("a Deposit with magnetic moments is not supported")
         parts = getattr(calculator, "calculators", (calculator,))
@@ -2049,6 +2082,13 @@ class _Native:
             raise InvalidParameter(
                 f"atoms are above the plane of the Deposit, z = {position} Å"
             )
+        if self.__comm is not None:
+            from mdapy.simulation import _domain
+
+            if "id" in columns:  # by which those of the arrivals go on
+                ids = self.__table["id"].to_numpy()
+                _domain.agree(self.__comm, "the ids of the atoms", ids)
+            self.__atoms.divide()
         if "id" in columns:
             self.__last_id = max(self.__last_id, int(self.__table["id"].max() or 0))
         else:
@@ -2191,7 +2231,7 @@ class _Native:
         kinds = None
         if self.__stopping is not None:
             kinds = np.searchsorted(sorted(self.__stopping.stopping), elements)
-        atoms.insert(x, self.__to_frame(v), masses, first, kinds, self.__elements())
+        atoms.insert(x, self.__to_frame(v), masses, first, kinds, self.__elements)
 
     def __elements(self) -> System:
         """The atoms there are now for their elements alone, all at the origin."""

@@ -824,14 +824,7 @@ def test_swaps_refused_at_the_start():
                 md.run(1, controls=[deposit, swaps])
 
 
-def test_refused_in_lammps_and_under_mpi(monkeypatch):
-    from . import processes
-
-    def task(rank):
-        refused("one process", slab())
-        return True
-
-    assert processes.run(2, task, monkeypatch) == [True, True]
+def test_refused_in_lammps():
     pytest.importorskip("lammps")
     from mdapy.calculators import LAMMPS
 

@@ -102,6 +102,10 @@ struct PhononOptions {
     bool keep = false;
 };
 
+// The displacement (bohr, 0.01 angstrom) by which the density of a spin may
+// cross zero for crossing
+constexpr double kCrossingReach = 0.018897261;
+
 struct PhononResult {
     // (3 N, 3 N) complex row by row as pairs (re, im), the rows and columns 3 I
     // + a, hartree / bohr^2: the part of the electrons, the rows of the atoms
@@ -110,6 +114,7 @@ struct PhononResult {
     int iterations = 0;         // of the slowest batch
     double residual = 0.0;      // the largest last root mean square of dV_out - dV_in
     std::vector<double> residuals;  // of each step of the first batch
+    double crossing = 0.0;  // the largest Potentials::crossing of a displacement, kCrossingReach
     // of conjugate gradients: of each launch the steps of its slowest column,
     // times its k-points
     int solver_iterations = 0;
@@ -196,6 +201,12 @@ struct PhononInput {
     std::function<double(const std::vector<std::vector<double>>&, std::vector<std::vector<double>>&)> one_center;
     std::vector<std::vector<double>> one_center_strengths;
     PhononSymmetry symmetry;
+    // At q = 0 alone, without operations: the k-points given stand for
+    // themselves and their opposites, with the weights of both. The bands of
+    // -k are the conjugates of those of k (without spin or with collinear
+    // spins), so that of what the two give the imaginary parts cancel: the
+    // changes of the density and of the pairs and the matrix are real
+    bool time_reversal = false;
     // The elements of the electron-phonon coupling instead of the response:
     // with dV_Hxc^p of every displacement (PhononResult::potential of a
     // response at the same q, on any k-points),

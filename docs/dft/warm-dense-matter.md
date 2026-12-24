@@ -97,6 +97,10 @@ take up and give heat. Of carbon at 8 g/cm³ −TS is −1.3 eV per atom at 20 0
 35 000 K: with the free energy in place of the internal one, the state at 35 000 K would still lie below the
 Hugoniot, which is at 31 800 K.
 
+PBE and LDA are energies of cold electrons. With `functional="kdt16"` or `"lda_gdsmfb"` exchange and
+correlation are a [free energy too](functionals.md#free-energies-for-hot-electrons), whose
+entropy is part of `entropy_term`.
+
 ## The state before the shock
 
 E₀ is the internal energy of the crystal at rest from the same calculation: the same

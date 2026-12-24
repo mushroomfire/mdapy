@@ -37,6 +37,11 @@ __global__ void add_real_kernel(std::size_t n, const double* a, const double* b,
     if (i < n) out[i] = a[i] + b[i];
 }
 
+__global__ void real_part_kernel(std::size_t n, Complex* a) {
+    const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
+    if (i < n) a[i].y = 0.0;
+}
+
 // what the kernel of a displacement takes of the cell, the wave vector and
 // the atom
 struct Displaced {
@@ -179,6 +184,8 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     if (ops > 0 && (sym.miller.size() != 3 * kept || sym.maps.size() != ops * kept || sym.turns.size() != 13 * ops ||
                     sym.sources.size() != ops * atoms || sym.phases.size() != 2 * ops * atoms))
         throw std::invalid_argument("the operations of the response: their maps, turns, atoms and phases");
+    if (in.time_reversal && (!at_gamma || ops > 0 || !in.screened.empty()))
+        throw std::invalid_argument("the k-points with their opposites: of the response at q = 0, without operations");
     const int tight = in.tight > 0 ? std::min(in.tight, in.bands) : in.bands;
     const bool elements = !in.screened.empty();
     if (elements && (in.screened.size() != 2 * modes * spins * points || solved != modes || in.augmentation || in.smooth))
@@ -337,11 +344,12 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     } else {
         if (in.occupations.size() != spins * all * bands)
             throw std::invalid_argument("the occupations of every k-point");
+        bool some = false;
         for (std::size_t s = 0; s < spins; ++s) {
             int full = 0;  // of this spin
             for (std::size_t b = 0; b < bands; ++b)
                 if (in.occupations[state(s, 0) * bands + b] > 0.5) ++full;
-            if (full == 0) throw std::invalid_argument("the response to displacements needs full bands");
+            some = some || full > 0;
             if (full > tight)
                 throw std::runtime_error("the response to displacements needs more bands: the highest holds electrons");
             for (std::size_t k = 0; k < all; ++k) {
@@ -352,17 +360,18 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                         throw std::invalid_argument(
                             "fixed occupations with every band full or empty at every k-point, or a smearing");
                 held[state(s, k)] = full;
-                high = std::max(high, in.eigenvalues[row + static_cast<std::size_t>(full - 1)]);
+                if (full > 0) high = std::max(high, in.eigenvalues[row + static_cast<std::size_t>(full - 1)]);
             }
             // the equations of the bands of k at k + q need the empty bands there
             // above the full ones of k
-            if (static_cast<std::size_t>(full) < bands)
+            if (full > 0 && static_cast<std::size_t>(full) < bands)
                 for (std::size_t k = 0; k < nk; ++k)
                     if (in.eigenvalues[state(s, partner(k)) * bands + static_cast<std::size_t>(full)] <=
                         in.eigenvalues[state(s, k) * bands + static_cast<std::size_t>(full - 1)])
                         throw std::invalid_argument("fixed occupations need the empty bands of k + q above the full "
                                                     "bands of k: a metal takes a smearing");
         }
+        if (!some) throw std::invalid_argument("the response to displacements needs full bands");
     }
     auto occupation = [&](std::size_t k, std::size_t b) {
         if (!smeared) return static_cast<int>(b) < held[k] ? 1.0 : 0.0;
@@ -489,6 +498,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         for (std::size_t s = 0; s < spins; ++s)
             for (std::size_t k = 0; k < nk; ++k) {
                 const std::size_t sk = state(s, k);
+                if (held[sk] == 0) continue;
                 h.set_k(in.kpoints[k]);
                 wv.assign(static_cast<std::size_t>(held[sk]), 0.0);
                 for (std::size_t b = 0; b < wv.size(); ++b) {
@@ -815,6 +825,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         most_waves = std::max(most_waves, waves[k]);
         for (std::size_t s = 0; s < spins; ++s) {
             const std::size_t sk = state(s, k), skq = state(s, partner(k));
+            if (held[sk] == 0) continue;  // no electron of this spin here: it adds to no sum below
             kinetic_energies(hk, (*in.psi)[sk].data(), held[sk], kinetic[s * nk + k]);
             most_held = std::max(most_held, held[skq]);
             heaviest = std::max(heaviest, waves[k] * static_cast<std::size_t>(held[sk]) *
@@ -1080,6 +1091,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             h.set_k(in.kpoints[partner(k)]);
             for (std::size_t s = 0; s < spins; ++s) {
                 const std::size_t u = s * nk + k;
+                if (held[state(s, k)] == 0) continue;
                 const std::size_t size = h.plane_waves() * count * static_cast<std::size_t>(held[state(s, k)]);
                 dvbare[u].resize(size);
                 dpsi[u].resize(size);
@@ -1230,6 +1242,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                         MDAPY_SPANS(parts);
                         MDAPY_SPAN_NEXT(parts, "phonon_set_k");
                         const std::size_t sk = state(s, k), kq = state(s, partner(k)), u = s * nk + k;
+                        if (held[sk] == 0) continue;
                         hk.set_k(in.kpoints[k]);
                         h.set_k(in.kpoints[partner(k)]);
                         const int nv = held[sk], nvq = held[kq];
@@ -1346,6 +1359,9 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                         h.add_transition_densities(hk, psi, changed, nv, periods, wv.data(), dn_h + s * field_h);
                     }
                 }
+                if (in.time_reversal)
+                    for (std::size_t p = 0; p < count && us; ++p)
+                        for (Complex& x : pairs_change[s * count + p]) x.y = 0.0;
                 for (std::size_t p = 0; p < count && smooth; ++p)
                     add_to_dense(dn_s.data() + (s * count + p) * points_h, dn.data() + (s * count + p) * points);
                 // the augmentation of the changed bands, and that of the bands fixed
@@ -1358,6 +1374,10 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                                                                to);
                     launched("the change of the augmentation");
                 }
+            }
+            if (in.time_reversal) {
+                real_part_kernel<<<blocks(spins * field), kThreads>>>(spins * field, dn.data());
+                launched("the change of the density with that of the opposite k-points");
             }
             if (spins > 1) use_spin(0);
             if (ops > 0)
@@ -1462,6 +1482,11 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         result.iterations = std::max(result.iterations, std::min(iteration, options.max_iterations));
         result.residual = std::max(result.residual, residual);
         result.converged = result.converged && converged;
+        for (std::size_t p = 0; p < count; ++p)
+            result.crossing =
+                std::max(result.crossing, pot.crossing(dn.data() + p * points,
+                                                       has_core ? dcore_batch.data() + p * points : nullptr,
+                                                       kCrossingReach, field));
         if (options.keep) {
             result.potential.resize(2 * modes * spins * points);
             for (std::size_t p = 0; p < count; ++p)
@@ -1548,6 +1573,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         std::vector<Complex> element, change_other;
         for (std::size_t unit = 0; unit < spins * nk; ++unit) {
             const std::size_t k = unit % nk, sk = state(unit / nk, k);
+            if (held[sk] == 0) continue;
             hk.set_k(in.kpoints[k]);
             h.set_k(in.kpoints[partner(k)]);
             const int nv = held[sk];
@@ -1691,6 +1717,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         std::vector<Complex> dp;
         for (std::size_t unit = 0; unit < spins * nk; ++unit) {
             const std::size_t k = unit % nk, sk = state(unit / nk, k);
+            if (held[sk] == 0) continue;
             hk.set_k(in.kpoints[k]);
             const int nv = held[sk];
             const std::size_t n = hk.plane_waves(), v = static_cast<std::size_t>(nv), block = rows * v;
@@ -1770,7 +1797,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     for (std::size_t i = 0; i < modes * modes; ++i) {
         if (!rows_solved[i / modes]) continue;
         result.dynamical[2 * i] = matrix[i].x;
-        result.dynamical[2 * i + 1] = matrix[i].y;
+        result.dynamical[2 * i + 1] = in.time_reversal ? 0.0 : matrix[i].y;
     }
     return result;
 }

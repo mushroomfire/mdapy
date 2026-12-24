@@ -32,6 +32,9 @@ _FUNCTIONALS = {
     "LDA": "lda_pw",
     "SLA PW NOGX NOGC": "lda_pw",
 }
+# the free energies of exchange and correlation, which depend on the
+# temperature of the electrons
+THERMAL = ("lda_gdsmfb", "kdt16")
 # the occupation below which the highest bands do not enter a propagation:
 # together less than 1e-8 of an electron
 _LEFT_OUT = 1e-10
@@ -673,11 +676,13 @@ def run(
     dict of q (3,), a wave vector in fractions of the reciprocal vectors, and
     optionally tolerance (hartree, 1e-10), batch (the perturbations solved
     together, all by default), solver (the share of the last residual of
-    the potential its bands are solved to, 0.001), mixing (0.7) and history (8,
+    the potential its bands are solved to, 0.001), mixing (0.7) and history (30,
     of Anderson's mixing of the potential of each perturbation), together
     (the k-points whose equations are solved in one launch: by default as
     many as fit when those of one do not fill the GPU, 1 for one), atoms (those
-    displaced, all by default: the rows of the others are zero) and
+    displaced, all by default: the rows of the others are zero),
+    time_reversal (at q = 0 without operations: kpoints hold one of k and -k,
+    with the weight of both, and the response is that of the two) and
     operations (rotations (S, 3, 3) and translations (S, 3) of operations x
     -> R x + t on the fractional coordinates, and reversals (S,) bool: a
     group that takes q to itself, or with a true reversal to -q, joined then
@@ -692,7 +697,9 @@ def run(
     result holds dynamical (3 N, 3 N) complex, the dynamical matrix d2E /
     du_Ia^* du_Jb of the cell in hartree / bohr^2 with the term of the ions
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
-    phonon_iterations, phonon_residual, phonon_converged and, of PAW,
+    phonon_iterations, phonon_residual, phonon_converged, phonon_crossing
+    (hartree / bohr^2: how much of the response sits where the density of a spin
+    crosses zero, Potentials::crossing in dft/scf/potentials.h) and, of PAW,
     phonon_one_center_asymmetry (how far the change of the one-center
     strengths with the occupations is from symmetric); with keep in phonon
     also phonon_potential (3 N, spins, grid) complex, the periodic part of the
@@ -854,6 +861,8 @@ def run(
         # negative occupations: the matrix of the exchange that is compressed
         # would lose its sign where a spin holds no other band
         refused = {"adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
+                   # nor with held_exchange, whose change with the atoms it lacks
+                   "phonon": phonon is not None,
                    "smearing 'methfessel-paxton'": smearing == "methfessel-paxton",
                    "ultrasoft or PAW pseudopotentials with spinors, spin_orbit, hubbard or real bands":
                        soft and (np.ndim(magmoms) == 2 or spin_orbit or hubbard is not None or bool(gamma)),
@@ -968,6 +977,21 @@ def run(
             core_kinetic.dataset(pp, functional_of([pp])) if pp.paw is not None else pp
             for pp in pseudos
         ]
+    if functional in THERMAL:
+        if smearing != "fermi-dirac" or not sigma > 0:
+            raise ValueError(
+                f"{functional} depends on the temperature of the electrons: smearing "
+                "'fermi-dirac' of the width k_B T"
+            )
+        refused = {"PAW datasets": any(pp.paw is not None for pp in pseudos),
+                   "dielectric": bool(dielectric), "phonon": phonon is not None,
+                   "spin": functional == "kdt16" and spins != 1}  # fmt: skip
+        if any(refused.values()):
+            raise ValueError(
+                f"{functional} takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
     if spiral is not None and spins != 4:
         raise ValueError(
             "spin_spiral takes the moments of the atoms as vectors (magmoms (N, 3))"
@@ -1322,6 +1346,7 @@ def run(
             int(phonon.get("together", -1)), bool(phonon.get("keep", False)),
             None if phonon.get("screened") is None
             else _pairs(phonon["screened"]).reshape(3 * len(kinds) * spins, -1),
+            bool(phonon.get("time_reversal", False)),
         )  # fmt: skip
     spin_orbit_arrays = None
     if spin_orbit:  # D on spinors of each species, with F of a fully relativistic one

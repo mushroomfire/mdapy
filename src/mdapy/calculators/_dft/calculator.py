@@ -127,6 +127,12 @@ _PHONON_HISTORY_MEMORY = 8.0e9
 # phonons() keeps 4e-4: it takes the block of an atom with itself from the others
 _RESPONSE_TOLERANCE = 1e-12
 
+# phonons warn above this weight of the response where a density crosses zero,
+# eV/Å²: for O2 at 544 eV 34 to 51 with ecutrho of four times encut, the matrix
+# off by 1 to 5 eV/Å², 1.1 to 1.2 of six, off by 0.07 to 0.3, 0.002 of eight and
+# 0 of twelve, off by less than 0.004; 0 for iron
+_CROSSING_WARN = 0.05
+
 # what a field of HSE06 that does not converge can do about it
 _HYBRID_HINT = (
     ". HSE06 takes up to three times max_iterations steps, many for metals with few "
@@ -157,9 +163,10 @@ _SMEARINGS = (
 )
 
 
-def _electron_sigma(temperature: Any) -> float:
+def _electron_sigma(temperature: Any, thermal: bool = False) -> float:
     """k_B T in eV of an electron temperature in K: InvalidParameter if it is
-    not positive or above _HOT_MOST, a warning above _HOT_WARN."""
+    not positive or above _HOT_MOST, a warning above _HOT_WARN. thermal: the
+    functional depends on the temperature."""
     if (
         isinstance(temperature, (bool, str))
         or np.ndim(temperature) != 0
@@ -173,15 +180,25 @@ def _electron_sigma(temperature: Any) -> float:
         raise InvalidParameter(
             f"electron_temperature is at most {_HOT_MOST / units.BOLTZMANN:.0f} K, "
             f"k_B T of {_HOT_MOST:g} eV, not {float(temperature):g} K: the frozen "
-            "cores of the pseudopotentials and the exchange and correlation of the "
-            "ground state do not hold there"
+            "cores of the pseudopotentials"
+            + (
+                ""
+                if thermal
+                else " and the exchange and correlation of the ground state"
+            )
+            + " do not hold there"
         )
     if kt > _HOT_WARN:
         warnings.warn(
             f"an electron temperature of {float(temperature):g} K, k_B T above "
-            f"{_HOT_WARN:g} eV: the frozen cores of the pseudopotentials, their "
-            "projectors and the exchange and correlation of the ground state are "
-            "outside the range they were tested in",
+            f"{_HOT_WARN:g} eV: the frozen cores of the pseudopotentials"
+            + (
+                " and their projectors"
+                if thermal
+                else ", their projectors and the "
+                "exchange and correlation of the ground state"
+            )
+            + " are outside the range they were tested in",
             stacklevel=3,
         )
     return kt
@@ -422,11 +439,15 @@ class DFT(Calculator):
         Quantum ESPRESSO's PBE), ``"pbesol"``, ``"pbesol_pw"`` (likewise),
         ``"lda_pw"``, ``"lda_pw_mod"``, ``"r2scan"`` (the meta-GGA, on
         norm-conserving pseudopotentials or PAW datasets of another
-        functional, not on ultrasoft ones, and collinear spins) or ``"hse"``
-        (the hybrid HSE06, at Γ or on a mesh of k-points, the irreducible ones with symmetry; of spinors, every
-        k-point of the mesh). Default that of the pseudopotentials as
-        Quantum ESPRESSO takes it: ``"pbe_pw"``, ``"pbesol_pw"`` or
-        ``"lda_pw"``.
+        functional, not on ultrasoft ones, and collinear spins), ``"hse"``
+        (the hybrid HSE06, at Γ or on a mesh of k-points, the irreducible
+        ones with symmetry; of spinors, every k-point of the mesh) or, for
+        electrons at an ``electron_temperature``, which they need,
+        ``"lda_gdsmfb"`` (the free energy of the uniform electron gas at that
+        temperature) or ``"kdt16"`` (its GGA, PBE of cold electrons, without
+        spin), both on norm-conserving or ultrasoft pseudopotentials. Default
+        that of the pseudopotentials as Quantum ESPRESSO takes it:
+        ``"pbe_pw"``, ``"pbesol_pw"`` or ``"lda_pw"``.
     tolerance : float64, optional
         The self-consistent field stops when the energy changes by less than
         this between two steps and the Hartree energy of the change of the
@@ -617,7 +638,10 @@ class DFT(Calculator):
         was computed too, ``ground_energy`` and ``excitation_energy`` (eV,
         the energy less that of the ground state), ``entropy`` (eV,
         the term of the smearing in the energy, with Fermi-Dirac occupations
-        minus the temperature times the entropy of the electrons), ``bands``
+        minus the temperature times the entropy of the electrons, with that of
+        exchange and correlation where ``functional`` depends on the
+        temperature), ``xc_entropy`` (eV, the share of exchange and
+        correlation in ``entropy``, 0 of the other functionals), ``bands``
         (those solved at each k-point and spin),
         ``top_occupation`` (the largest occupation of the highest band, a
         fraction of a full band: above about 1e-3 the bands are too few),
@@ -804,9 +828,16 @@ class DFT(Calculator):
             self.__folder = Path(pseudopotentials)
             if not self.__folder.is_dir():
                 raise InvalidParameter(f"{self.__folder} is not a folder")
+        from mdapy.calculators._dft.scf import THERMAL
+
         self.electron_temperature = None
+        if functional in THERMAL and electron_temperature is None:
+            raise InvalidParameter(
+                f"the functional {functional!r} is a free energy at the temperature of "
+                "the electrons: give electron_temperature"
+            )
         if electron_temperature is not None:
-            kt = _electron_sigma(electron_temperature)
+            kt = _electron_sigma(electron_temperature, functional in THERMAL)
             if smearing not in ("gaussian", "fermi-dirac") or not (
                 sigma == 0.1 or math.isclose(sigma, kt, rel_tol=1e-6)
             ):
@@ -2006,7 +2037,9 @@ class DFT(Calculator):
             "fermi": float(r["fermi"]) * HARTREE,
             "charge": self.charge,
             "electrons": float(r["electrons"]),
-            "entropy": float(r["entropy"]) * HARTREE,
+            # of a functional of the temperature, whose own entropy counts too
+            "entropy": (float(r["entropy"]) + float(r["xc_entropy"])) * HARTREE,
+            "xc_entropy": float(r["xc_entropy"]) * HARTREE,
             "bands": int(r["bands"]),
             "top_occupation": float(r["top_occupation"]),
             "core_overlap": overlap,
@@ -2407,7 +2440,9 @@ class DFT(Calculator):
             The bands of each k-point and spin. Default those the temperature
             needs.
         """
-        self.sigma = _electron_sigma(temperature)
+        from mdapy.calculators._dft.scf import THERMAL
+
+        self.sigma = _electron_sigma(temperature, self.functional in THERMAL)
         self.smearing = "fermi-dirac"
         self.electron_temperature = float(temperature)
         self.bands = bands
@@ -2466,6 +2501,14 @@ class DFT(Calculator):
             raise InvalidParameter(
                 "the electronic structure, phonons and the dielectric response of a spin spiral are not computed"
             )
+
+    def __no_thermal(self, what: str) -> None:
+        """InvalidParameter for what a functional of the electron temperature
+        does not compute."""
+        from mdapy.calculators._dft.scf import THERMAL
+
+        if self.functional in THERMAL:
+            raise InvalidParameter(f"{what} takes no {self.functional} yet")
 
     def __one_level(self, what: str) -> None:
         """InvalidParameter for what takes one Fermi level, with a fixed
@@ -2559,7 +2602,7 @@ class DFT(Calculator):
         functional = self.functional or scf.functional_of(ground["pseudos"])
         settings = {
             "hubbard": bool(ground["hubbard"]),
-            f'functional="{functional}"': functional in ("hse", "r2scan"),
+            f'functional="{functional}"': functional in ("hse", "r2scan", *scf.THERMAL),
             "excitation": self.excitation is not None,
             "total_magnetization": self.total_magnetization is not None,
             "constrain_moments": bool(self.constrain_moments),
@@ -2737,6 +2780,7 @@ class DFT(Calculator):
             correction or a fold below 2.
         """
         self.__no_spiral()
+        self.__no_thermal("the error of the mesh")
         self.__one_level("the error of the mesh takes the band free energy")
         from mdapy.calculators._dft import kref, scf
 
@@ -2975,8 +3019,10 @@ class DFT(Calculator):
 
         _dft = loader.module()
         q = np.asarray(q, dtype=float).reshape(3)
+        # at Γ the bands of -k are the conjugates of those of k: one of the two
+        opposites = operations is None and not q.any()
         mesh, weights = _dft.monkhorst_pack(
-            [int(c) for c in counts], [0.0, 0.0, 0.0], False
+            [int(c) for c in counts], [0.0, 0.0, 0.0], opposites
         )
         mesh, weights = np.asarray(mesh, dtype=float), np.asarray(weights, dtype=float)
         if operations is not None:
@@ -3013,7 +3059,7 @@ class DFT(Calculator):
         if keep and operations is not None:
             batch = 3 * moved  # the operations take any atom to any other
         phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch,
-                  "history": _PHONON_HISTORY}  # fmt: skip
+                  "history": _PHONON_HISTORY, "time_reversal": opposites}  # fmt: skip
         phonon["keep"] = keep
         if atoms is not None:
             phonon["atoms"] = [int(a) for a in atoms]
@@ -3058,6 +3104,14 @@ class DFT(Calculator):
             raise CalculationFailed(
                 "the response to the displacements did not converge "
                 f"(residual {r['phonon_residual']:.3g} hartree)"
+            )
+        if r["phonon_crossing"] * (HARTREE / BOHR**2) > _CROSSING_WARN:
+            warnings.warn(
+                "the density of a spin swings through zero where there is little of it, "
+                "as in a vacuum with ecutrho too low for the core charges, and the atoms' "
+                "displacements move it across: the phonons can be off by 0.1 eV/Å² and "
+                "more. Raise ecutrho, to eight times encut for molecules",
+                stacklevel=2,
             )
         matrix = np.asarray(r["dynamical"]) * (HARTREE / BOHR**2)
         if atoms is None and operations is None:

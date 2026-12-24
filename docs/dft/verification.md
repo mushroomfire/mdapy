@@ -28,6 +28,7 @@ functional, where what remains is the error of the pseudopotentials.
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
 | hyperfine tensors of radicals and of NV⁻ | closed forms and all-electron radial atoms, in the tests; all-electron calculations in Gaussian functions; GPAW, `gipaw.x`; published and measured values | dipolar part 1 to 3 %; contact 1 MHz (¹H), 3 MHz (¹⁴N), 2 % (¹³C); NV⁻ 1 % (¹³C) and 3 % (¹⁴N) of published PBE values | [Hyperfine tensors](#hyperfine-tensors) |
 | the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
+| the free energy of exchange and correlation of hot electrons: points, entropy, forces, pressure, `"lda_gdsmfb"` and `"kdt16"` | the program of its authors, libxc, the published equations; T dF/dT and differences of F; ABACUS on the same input; published pressures of aluminium | points 1e-15 of the authors' program; ABACUS 34 μeV per atom, 0.001 GPa; the published change of the pressure within 0.6 GPa in LDA and, in GGA, to about 2 % with an ultrasoft and 12 % with a norm-conserving pseudopotential | [Exchange and correlation of hot electrons](#exchange-and-correlation-of-hot-electrons) |
 | the luminescence and absorption of a defect with its phonons | closed forms, sums over levels, exact arithmetic; nonrad, PyPhotonics; the energies along the path against the force constants, with the DFT | bands 1e-6 of their peak, overlaps 2e-13; the quantum along the path within 0.1 % | [Luminescence of defects](#luminescence-of-defects) |
 
 ## Its own derivatives
@@ -271,15 +272,30 @@ What differs is Quantum ESPRESSO's own:
   paramagnetic one takes (1 − ln 2)/π². This moves the energy of iron by 1e-6
   hartree, and with PAW by 4e-6 more through the one-center densities. A NumPy
   evaluation of the difference on MDAPY's densities accounts for it to 1e-8.
-- Without spin, where the density is negative, as the Fourier tails of the partial core
-  charges leave it in a vacuum, its gradient corrections take the energy of |n| with the
-  sign of n but the potential of |n| without it: the potential is not the derivative of
-  the energy there. MDAPY's is. The energies agree all the same, to 1e-9 hartree for a
-  water molecule in a box of 2900 bohr³, whose stress differs from Quantum ESPRESSO's by
-  2e-9 hartree/bohr³ (0.06 MPa) and agrees with differences of the energy at a fixed
-  basis to 3e-6 hartree, Quantum ESPRESSO's to 9e-6. What remains is the thresholds of
-  the gradient corrections, below which they are left out (1e-6 e/bohr³): the energy is
-  not smooth where the density crosses them, and differences see the crossings.
+- It leaves gradient corrections out where the density or its gradient is small: without
+  spin those of the exchange and the correlation where the density is not above
+  1e-6 e/bohr³ or the square of its gradient not above 1e-10, whatever the density; with
+  spin that of the correlation at 1e-6 and 1e-12, and both where the density is negative,
+  as the Fourier tails of the partial core charges leave it in a vacuum. Its energy of a
+  density then depends on whether it is given as two equal spins, and its potential is not
+  the derivative of the energy at the edges of those regions. MDAPY's energy is one
+  functional, odd in the density, with one cut (a spin density of 5e-11 e/bohr³), and its
+  potential the exact derivative. In bulk the two are the same.
+- What `pw.x` leaves out is 4.5e-7 hartree for a slab of three layers of aluminium with
+  silicon on it, and moves the electrostatic potential around a water molecule by up to
+  3e-5 eV. For an O₂ molecule in a box of 5 to 6 Å it is 8e-8 hartree, at any cutoff of the
+  density, and 2e-8 hartree in what HSE06 adds to PBE. The tests of the slab and of HSE06
+  evaluate it in NumPy on MDAPY's density and add it to `pw.x`'s energy; the two then agree
+  within 1e-8 hartree. The potential of water is compared with LDA.
+- A molecule with spin differs more where its density rings about zero: triplet O₂ at 544 eV
+  with PBE by 63 meV with a density cutoff of four times that of the bands, where both are
+  more than 0.1 eV from the converged energy (`pw.x` by 0.24 eV, MDAPY by 0.17), and by
+  0.01 meV with eight times, where the forces agree to 1e-4 eV/Å.
+
+The screened exchange of HSE06 is the same function as `pw.x`'s, and agrees to 6e-7 of its
+value with the numerical integral of the published exchange hole, at 1500 points of that box.
+libxc 7.0.0's `gga_x_wpbeh`, at the same screening and densities, gives another value: 1e-4
+hartree of 6.94 for the box, and up to 2.6 % at single points of low density.
 
 The forces also agree with differences of the energy of displaced atoms, to 1e-7
 hartree/bohr. The stress agrees with differences of strained cells whose plane
@@ -1642,6 +1658,80 @@ temperature are those of every smearing, checked with the rest of the calculator
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
 
+## Exchange and correlation of hot electrons
+
+The [free energies of exchange and correlation](functionals.md#free-energies-for-hot-electrons)
+are checked at points, in the field, against another code and against published pressures.
+
+*At points*, over r<sub>s</sub>, T over the Fermi temperature and the polarization:
+
+| What | Against | Agreement |
+|---|---|---|
+| `"lda_gdsmfb"` | the program that the authors distribute | 1.1e-15 |
+| the same without spin and fully polarized | libxc, whose constants of the exchange have other digits | 2e-7 |
+| `"kdt16"` | the published equations with Fermi–Dirac integrals done numerically, in place of the fits that the functional takes | 6e-4 |
+| `"kdt16"` of cold electrons | PBE with the uniform gas of `"kdt16"` in its correlation | 1e-11 hartree |
+| the potentials and the derivative by T, both functionals | central differences | 1e-6 and 1e-7 |
+
+Between no and full polarization libxc 7.0 is up to 0.34 % away from the program of the authors: it
+interpolates with constants of [Karasiev et al. (2014)](../reference/references.md#karasiev2014) in place of
+those of [Groth et al. (2017)](../reference/references.md#groth2017). MDAPY follows the paper.
+
+Negative densities, which Fourier series leave in a vacuum, take the free energy of the opposite ones
+with its sign, as in the functionals of cold electrons and with their one cut. Where the densities of the two spins have
+opposite signs, energy and potentials go on from those of one spin alone without a step.
+
+*In the field*, two atoms of aluminium off their sites, −TS against T dF/dT at fixed volume:
+
+| Functional | k<sub>B</sub>T (eV) | `entropy_term` (eV) | T dF/dT (eV) | of exchange and correlation (eV) |
+|---|---|---|---|---|
+| `"lda_gdsmfb"` | 0.5 | −0.819652 | −0.819645 | −0.002866 |
+| | 4 | −34.585990 | −34.585751 | +2.720614 |
+| `"kdt16"` | 0.5 | −0.853911 | −0.853903 | −0.038320 |
+| | 4 | −34.334983 | −34.334779 | +2.967157 |
+
+The forces agree with differences of the free energy within 4e-5 eV/Å, and the trace of the virial, 0.6 to 31 eV, with
+those of strained cells within 1.1 meV. Ferromagnetic bcc iron at 3000 K, `"lda_gdsmfb"`: −TS is T dF/dT within the 0.2 % of the test,
+spinors along an axis give the energy of collinear spins within 2e-6 eV, and mixed precision that of
+double precision within 1e-6 eV.
+
+*Against [ABACUS](https://abacus.ustc.edu.cn) 3.10.1* with libxc 7.0, the same pseudopotential, 40 and 160 Ry, FFT grid,
+3 × 3 × 3 k-points and 44 bands, the same two atoms:
+
+| | MDAPY | ABACUS |
+|---|---|---|
+| `"lda_gdsmfb"`, 2 eV: F (eV) | −131.205955 | −131.205894 |
+| pressure (GPa) | 16.5743 | 16.5749 |
+| a force component (eV/Å) | −0.246388 | −0.246390 |
+| −TS of the occupations (eV) | −10.506518 | −10.506529 |
+| `"lda_gdsmfb"`, 0.5 eV: F (eV) | −126.080742 | −126.080674 |
+| pressure (GPa) | 1.5585 | 1.5591 |
+| `"lda_pw"`, 2 eV: F (eV) | −131.324875 | −131.324812 |
+| pressure (GPa) | 17.1596 | 17.1602 |
+
+The difference, 61 to 68 μeV per cell, is there with the functional of cold electrons too. ABACUS does
+not give the entropy of exchange and correlation.
+
+*Against published pressures.* fcc aluminium at 3.0 g/cm³, 800 eV, 12 × 12 × 12 k-points (1000 eV and 16 × 16 × 16
+move the pressure by 0.013 GPa at 10 000 K and below 0.001 GPa at 100 000 K), with two
+pseudopotentials made with PBE. The change of the pressure that the temperature in the functional makes, in GPa,
+and that of [Karasiev et al. (2018)](../reference/references.md#karasiev2018), read off the file of their figure:
+
+| T (K) | LDA, norm-conserving | LDA, ultrasoft | LDA, published | GGA, norm-conserving | GGA, ultrasoft | GGA, published |
+|---|---|---|---|---|---|---|
+| 10 000 | 0.31 | | 0.53 | 0.58 | | 0.55 |
+| 20 000 | −0.08 | −0.06 | 0.11 | 0.43 | 0.19 | 0.22 |
+| 30 000 | −1.56 | | −1.72 | −1.25 | | −1.58 |
+| 50 000 | −5.56 | −5.50 | −6.06 | −6.48 | −7.11 | −7.21 |
+| 70 000 | −9.02 | −8.96 | −9.37 | −11.05 | −12.14 | −12.37 |
+| 100 000 | −12.32 | −12.29 | −12.48 | −15.69 | −17.55 | −17.92 |
+
+LDA is `"lda_gdsmfb"` less `"lda_pw"`, and GGA `"kdt16"` less `"pbe"`. The published ones are with PAW, and the
+LDA is another fit of the uniform gas ([Karasiev et al. 2014](../reference/references.md#karasiev2014), corrected). The
+ultrasoft pseudopotential, GBRV's, gives the published change of the GGA to about 2 % from 50 000 K on; the norm-conserving one, PseudoDojo's, a
+change 10 to 12 % smaller, 1 % of the pressure itself. In LDA the two agree within 0.06 GPa. The change that a
+GGA makes thus depends on the pseudopotential, more than that of an LDA.
+
 ## The Hugoniot of a shock
 
 [Shocks and warm dense matter](warm-dense-matter.md) rest on the internal energy of hot
@@ -2106,19 +2196,70 @@ three axes, from the coupling of platinum without regard to the moments.
 | the pass at a fixed density against the field, on the same k-points | 1e-4 of **A** |
 | k and −k as one: energy, forces, density; `exchange` | 1e-13 hartree, 1e-12, 4e-11; 5e-10 meV |
 
-### FeGe: published values
+### FeGe
 
-D of FeGe in meV Å per cell of four formula units, as
-[Grytsiuk et al. (2019)](../reference/references.md#grytsiuk2019) compute and collect them:
+PBE, a = 4.670 Å with iron at u = 0.134 and germanium at 0.842, the cell and positions relaxed by
+[Grytsiuk et al. (2019)](../reference/references.md#grytsiuk2019) with a GGA; fully
+relativistic pseudopotentials of PseudoDojo (standard), 40 hartree, a Fermi-Dirac smearing of
+0.05 eV, a tolerance of 1e-8 eV. The spirals run along [001], the coupling is summed over
+16 × 16 × 24 k-points:
 
-| Method | LDA | GGA |
-|---|---|---|
-| spin spirals, first order, as here | −4.5, −4.7 | −5.9, −5.5, −6.5 |
-| Green functions, small rotations | −4.5, −9 | |
-| Berry phase | −5.3 | −6.5 |
-| spin currents; spin susceptibility | | −7; −1 (another work with the susceptibility gives −10.1) |
+| k-points of the field | A<sub>z</sub> at q = 0.112, 0.224, 0.336 1/Å (meV per cell) | D (meV Å per cell) | D/V (mJ/m²) | Stiffness (meV Å² per cell) |
+|---|---|---:|---:|---:|
+| 8 × 8 × 24 | −0.6063, −1.2785, −2.1052 | −5.32 ± 0.04 | −0.836 ± 0.007 | 424 ± 7 |
+| 12 × 12 × 24 | −0.6101, −1.2814, −2.1042 | −5.36 ± 0.05 | −0.843 ± 0.008 | 427 ± 6 |
 
-Methods and works thus spread by a factor of ten, and spirals alone by a fifth within one functional.
+The ± is that of the fit in q alone, `error` for D and found in the same way for the stiffness. With the coupling
+summed on the k-points of the field alone, D is −5.36 and −5.38. Both meshes agree within 1 %, and the moment of
+iron is 1.28 μ<sub>B</sub> at the first spiral and 1.31 at the third.
+
+The k-points along the spirals were doubled for the first spiral and the ferromagnet, 8 × 8 × 48 for 8 × 8 × 24, both
+self-consistent: the energy of the spiral above the ferromagnet is 5.227 meV per cell for 5.228, and
+A<sub>z</sub>, summed on the k-points of the field, −0.6097 meV for −0.6098. The two longer wave vectors were not
+repeated.
+
+Not varied: the smearing and the cutoff. Grytsiuk et al. find |D| smaller and the stiffness
+larger with a wider smearing; 0.05 eV is 580 K, and below 100 K they see no more change. How far the first order is from the whole
+coupling was not measured for FeGe.
+
+**The published values**, all as energies per cell of four formula units. In mJ/m² they are
+16.0218 D/a³, D in meV Å and a in Å of each work; where a work names the experimental lattice
+constant without a number, 4.69 Å. D is taken from the table of Grytsiuk et al., who collect the
+others, and the settings from the articles themselves:
+
+| Work | Method | Functional | a (Å) | Size of D (meV Å) | D/V (mJ/m²) |
+|---|---|---|---:|---:|---:|
+| MDAPY | spirals, first order, plane waves | PBE | 4.670 | 5.4 | 0.84 |
+| Grytsiuk et al. (2019) | spirals, first order, FLAPW | GGA | 4.670, relaxed | 5.9 | 0.93 |
+| | | LDA | 4.670 | 4.5 | 0.71 |
+| | Green functions, small rotations (KKR) | LDA | 4.670 | 4.5 | 0.71 |
+| | Berry phase | GGA; LDA | 4.670 | 6.5; 5.3 | 1.02; 0.83 |
+| [Gayles et al. (2015)](../reference/references.md#gayles2015) | spirals, first order, FLAPW | PBE | experimental | 4.7 | 0.73 |
+| Spencer et al. (2018) | spirals, FLAPW | PBE | not clear from the text | 6.5 | |
+| Kikuchi et al. (2016) | spin currents, ultrasoft plane waves | PBE | experimental | 7 | 1.09 |
+| Mankovsky et al. (2018) | Green functions (KKR) | LDA | not found in the text | 9 | |
+| Koretsune et al. (2015) | spin susceptibility | GGA | experimental | 10.1 | 1.57 |
+| [Borisov et al. (2021)](../reference/references.md#borisov2021) | Green functions, sum over pairs | PBE | 4.700, u = 0.1352, 0.8419 | 1.17 | 0.18 |
+
+Grytsiuk et al. list the value of Gayles et al. under LDA; the article says PBE. They also list
+5.5 for spirals by Kikuchi et al. and 1 for the susceptibility by Koretsune et al. (2018).
+
+- **The spirals with a GGA** give 4.7 to 6.5 meV Å; MDAPY is among them, 9 % below Grytsiuk et al. at
+  the same lattice constant and positions. A wider smearing, if theirs is narrower, acts in that direction.
+- **The stiffness does not agree**: 427 meV Å² against their 654 with a GGA and the same crystal, and this is
+  not explained. What was looked at and does not make it: the definition, which is the same; the fit, as the
+  energy of the first spiral alone gives 416 to 419; the k-points, above; the phases of the four iron atoms, which
+  relax here and are taken as **q** · **x** there, but turn from it by 0.7 to 1.3° only; and the moment, below. By the trend
+  of Grytsiuk et al. a wider smearing raises the stiffness, so that a narrower one here would not close the gap; this
+  was not computed.
+- **The moment agrees.** The ferromagnet without spin-orbit coupling has 1.11 to 1.13 μ<sub>B</sub> per formula unit in
+  total, the range from 8 × 8 × 24 to 24 × 24 × 24 k-points and from 0.05 to 0.015 eV of smearing. Borisov et al. give
+  1.1 at their lattice constant. A sphere of 1.18 Å around iron holds more, 1.26 to 1.28 μ<sub>B</sub>,
+  as germanium has −0.08; Borisov et al. give 1.19 for iron. The 1.16 of Grytsiuk et al. is not
+  said to be the one or the other.
+- **D depends on the lattice.** Grytsiuk et al. find that it grows with the lattice constant, and
+  by 6.5 % when the iron atoms move to shorten the bond to germanium by 1 %. The rows are
+  not one crystal, and part of their spread is that.
 
 **Compare the sizes, not the signs.** Their crystal has iron at (u, u, u),
 (½ − u, −u, ½ + u) and so on with u = 0.134 and germanium with 0.842; the mirror image has the
@@ -2127,16 +2268,16 @@ counterclockwise along **q** is −D q in their Eqs. 11 and 12, but D q in the t
 Fig. 2 and in the wave vector of least energy, −D/2A. Here it is +D q: a negative D favours the helix
 **e** = (cos qz, sin qz, 0) with q > 0, a right-handed screw.
 
-[Borisov et al. (2021)](../reference/references.md#borisov2021) find 0.18 mJ/m² where
-−5.9 meV Å per cell is 0.93 mJ/m², **a factor of five that is not explained here**. The
-definitions do not make it. Their Hamiltonian lacks the factor ½ of Grytsiuk et al., their
-sum over the pairs, Σ **D**<sub>ij</sub> ⊗ **R**<sub>ij</sub>, has twice the prefactor, and the two cancel. Both are per
-cell of four iron atoms, over a volume that differs by 2 %.
-Per formula unit −5.9 meV Å would be 0.23 mJ/m², but the exchange stiffness of the two
-works, 10 and 7.9 pJ/m, leaves no room for a factor of four in the volume.
+**The value of Borisov et al. is a factor of 4.7 below MDAPY and 5.2 below Grytsiuk et al., which is not
+explained here.** The definitions do not make it. Their Hamiltonian lacks the factor ½ of
+Grytsiuk et al., their sum over the pairs, Σ **D**<sub>ij</sub> ⊗ **R**<sub>ij</sub>, has twice the
+prefactor, and the two cancel. Nor do the settings: the functional is the same, the lattice constant
+0.6 % larger, and D grows with it. A count per formula unit would be a factor of 4, but the
+exchange stiffness of the two works, 10 and 7.9 pJ/m, leaves no room for that.
 
-Experiment gives the pitch of the helix, 700 Å, half of what the spirals of
-Grytsiuk et al. give (1390 to 1560 Å); agreement with it is no check of a calculation.
+Experiment gives the pitch of the helix, 700 Å. The spirals of Grytsiuk et al. give 1390 to
+1560 Å and those here 1000 Å; that this is nearer rests on the smaller stiffness and is no
+check of either.
 
 ## Charged cells
 
@@ -2242,8 +2383,8 @@ forces within 1e-5 hartree/bohr and the stress within 0.15 kbar. The density cut
 times that of the bands for the norm-conserving molecule too, where the energies agree to
 8e-9 hartree. At four times they differ by 3e-5 hartree in the excited state, and by 1e-8 in
 the ground state, whose density has no spin: the partial core charge, cut off there, swings
-below zero in the vacuum, where the exchange and correlation of a spin-polarized density
-are no longer defined and the programs treat them differently.
+below zero in the vacuum, where the programs treat the exchange and correlation of a
+spin-polarized density differently.
 
 ## Zero-field splitting
 

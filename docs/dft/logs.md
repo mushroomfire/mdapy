@@ -173,6 +173,37 @@ grid, of its cutoffs, symmetry and spin. `InvalidParameter` says which differs. 
 raises `InvalidParameter`, as does a file that is not a ground state or one of a later
 version.
 
+## Bands, densities of states and fields in files
+
+`write_electronic` writes one result of the [electronic structure](electronic-structure.md) to
+a file and `read_electronic` gives it back, to compute it on a cluster and to draw it on
+another machine, which needs no GPU:
+
+<!-- skip-test -->
+```python
+from mdapy.properties.electronic import (
+    electronic_structure,
+    read_electronic,
+    write_electronic,
+)
+
+structure = electronic_structure(system, dft)
+write_electronic("bands.npz", structure.band_structure("fcc"))
+write_electronic("dos.npz", structure.projected_dos())
+write_electronic("potential.npz", structure.electrostatic_potential())
+
+potential = read_electronic("potential.npz")  # a VolumetricField
+z, mean = potential.planar_average("z")
+```
+
+They take an `ElectronicBandStructure`, `UnfoldedBandStructure`, `ElectronicDOS`,
+`ProjectedDOS` or `VolumetricField`. The file is NumPy's `.npz`, which `numpy.load` reads
+without pickles: `format`, `"MDAPY electronic structure"`; `version`, 1; `kind`, the name of the
+class; and an array for each attribute of the class, `labels` and `channels` as JSON, and
+the box of a field as `cell` and `origin`. `InvalidParameter` is raised for
+another result, and for a file that is not one of these, is damaged or is of a later version.
+[Cube files](fields.md#cube-and-vasp-files) take a field to other programs.
+
 ## In molecular dynamics
 
 The DFT's log and that of the dynamics go to two files:

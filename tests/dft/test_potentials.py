@@ -334,14 +334,14 @@ def test_the_response_at_a_wave_vector_with_spin(functional, with_core):
 )
 def test_the_response_where_the_density_is_flat(functional, spins):
     """Potentials::respond and respond_q where the gradient of the density
-    vanishes, as at the points of high symmetry of a crystal: the functionals
-    drop their gradient corrections there, which the potential does not feel
-    and its change does. (Without spin those of the exchange and of the
-    correlation of PBE cancel there, those of PBEsol do not.) Densities even
-    in every coordinate, flat at the origin and at the halves of the cell;
-    the change of the potential against the differences of the potential
-    itself at two steps, extrapolated, large enough to lift the gradients
-    above the thresholds."""
+    vanishes, as at the points of high symmetry of a crystal: the potential
+    does not feel the gradient corrections there, and its change does.
+    (Without spin those of the exchange and of the correlation of PBE cancel
+    there, those of PBEsol do not.) Densities even in every coordinate, flat
+    at the origin and at the halves of the cell; the change of the potential
+    against the differences of the potential itself at two steps,
+    extrapolated, and at one so small that it leaves the gradients there far
+    below the thresholds of Quantum ESPRESSO."""
     a = cell()
     grid = _dft.fft_grid(a, CUTOFF)
     j = np.stack(np.meshgrid(*(np.arange(n) / n for n in grid), indexing="ij"), axis=-1)
@@ -377,5 +377,54 @@ def test_the_response_where_the_density_is_flat(functional, spins):
     np.testing.assert_allclose(found.real, expected, atol=1e-5 * scale)
     along = _dft.potential_response(a, CUTOFF, functional, rho, change)
     np.testing.assert_allclose(along, expected, atol=1e-5 * scale)
-    # the differences at a step that leaves the corrections dropped miss it
-    assert np.abs(difference(1e-4) - expected).max() > 1e-4 * scale
+    np.testing.assert_allclose(difference(1e-3), found.real, atol=1e-7 * scale)
+
+
+def _restricted(a, values):
+    """values cut at the sphere of the density, as a density of plane waves."""
+    box = _dft.sphere(a, [0, 0, 0], CUTOFF, _dft.fft_grid(a, CUTOFF))[2]
+    c = np.zeros(values.size, dtype=complex)
+    c[box] = np.fft.fftn(values).ravel()[box]
+    return np.fft.ifftn(c.reshape(values.shape)).real
+
+
+@pytest.mark.parametrize("functional", ["lda_pw", "pbe", "hse"])
+@pytest.mark.parametrize("spins", [1, 2])
+def test_the_potentials_in_a_vacuum(functional, spins):
+    """Electrons at the middle of a box, their density cut at its cutoff and
+    so ringing about zero far from them: that of two equal spins has the
+    energy without spin, the potential is the derivative of the energy there
+    too, and the response, the derivative of the potential, is finite and
+    symmetric."""
+    a = np.diag([9.0, 10.0, 11.0])
+    grid = _dft.fft_grid(a, CUTOFF)
+    x = np.stack(np.meshgrid(*(np.arange(n) / n - 0.5 for n in grid), indexing="ij"), -1) @ a  # fmt: skip
+    r2 = (x**2).sum(-1)
+    blob = np.exp(-1.2 * r2)
+    rho = np.stack([0.9 * blob, 0.4 * np.exp(-1.5 * r2)][:spins])
+    rho = np.stack([_restricted(a, r) for r in rho])
+    assert (rho < 0).any() and np.abs(rho[..., 0, 0, 0]).max() < 1e-3
+    volume = np.linalg.det(a) / blob.size
+
+    def energy(n):
+        return sum(_dft.potentials(a, CUTOFF, functional, n)[1][:2])
+
+    hxc = _dft.potentials(a, CUTOFF, functional, rho)[0]
+    if spins == 1:
+        half = _dft.potentials(a, CUTOFF, functional, np.concatenate([rho, rho]) / 2)
+        assert sum(half[1][:2]) == pytest.approx(energy(rho), abs=1e-13)
+        np.testing.assert_allclose(half[0][1], hxc[0], atol=1e-11)
+    changes = [
+        np.stack([_restricted(a, 0.1 * blob * (1 + x[..., k]))] * spins)
+        for k in range(2)
+    ]
+    if spins == 2:
+        changes[0][1] *= -0.3
+    step = 1e-4
+    found = (energy(rho + step * changes[0]) - energy(rho - step * changes[0])) / (2 * step)  # fmt: skip
+    assert found == pytest.approx((hxc * changes[0]).sum() * volume, rel=1e-6)
+    first, second = (_dft.potential_response(a, CUTOFF, functional, rho, c) for c in changes)  # fmt: skip
+    assert np.isfinite(first).all()
+    assert (first * changes[1]).sum() == pytest.approx(
+        (second * changes[0]).sum(), rel=1e-9
+    )

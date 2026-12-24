@@ -575,6 +575,12 @@ of spin-conserving excitation of the N-V⁻ center in diamond, *Phys. Rev. Lett.
 [doi:10.1103/PhysRevLett.103.186404](https://doi.org/10.1103/PhysRevLett.103.186404)
 { #gali2009 }
 
+**Gayles et al. (2015).** J. Gayles, F. Freimuth, T. Schena, G. Lani, P. Mavropoulos,
+R. A. Duine, S. Blügel, J. Sinova and Y. Mokrousov, Dzyaloshinskii-Moriya interaction and
+Hall effects in the skyrmion phase of Mn₁₋ₓFeₓGe, *Phys. Rev. Lett.* **115**, 036602 (2015).
+[doi:10.1103/PhysRevLett.115.036602](https://doi.org/10.1103/PhysRevLett.115.036602)
+{ #gayles2015 }
+
 **Gake et al. (2020).** T. Gake, Y. Kumagai, C. Freysoldt and F. Oba, Finite-size
 corrections for defect-involving vertical transitions in supercell calculations,
 *Phys. Rev. B* **101**, 020102 (2020).
@@ -601,6 +607,12 @@ diamond shocked up to 26 Mbar, *Phys. Rev. B* **95**, 144114 (2017).
 **Gilka (2008).** N. Gilka, *Electron spin-spin coupling from multireference CI wave
 functions*, dissertation, Heinrich-Heine-Universität Düsseldorf (2008).
 { #gilka2008 }
+
+**Groth et al. (2017).** S. Groth, T. Dornheim, T. Sjostrom, F. D. Malone, W. M. C.
+Foulkes and M. Bonitz, Ab initio exchange-correlation free energy of the uniform electron
+gas at warm dense matter conditions, *Phys. Rev. Lett.* **119**, 135001 (2017).
+[doi:10.1103/PhysRevLett.119.135001](https://doi.org/10.1103/PhysRevLett.119.135001)
+{ #groth2017 }
 
 **Grytsiuk et al. (2019).** S. Grytsiuk, M. Hoffmann, J.-P. Hanke, P. Mavropoulos,
 Y. Mokrousov, G. Bihlmayer and S. Blügel, Ab initio analysis of magnetic properties of the
@@ -837,6 +849,24 @@ G. Ceder, K. A. Persson and S. P. Ong, A foundational potential energy surface d
 for materials (2025).
 [arXiv:2503.04070](https://arxiv.org/abs/2503.04070)
 { #kaplan2025 }
+
+**Karasiev et al. (2014).** V. V. Karasiev, T. Sjostrom, J. Dufty and S. B. Trickey,
+Accurate homogeneous electron gas exchange-correlation free energy for local spin-density
+calculations, *Phys. Rev. Lett.* **112**, 076403 (2014).
+[doi:10.1103/PhysRevLett.112.076403](https://doi.org/10.1103/PhysRevLett.112.076403)
+{ #karasiev2014 }
+
+**Karasiev et al. (2018).** V. V. Karasiev, J. W. Dufty and S. B. Trickey, Nonempirical
+semilocal free-energy density functional for matter under extreme conditions, *Phys. Rev.
+Lett.* **120**, 076401 (2018).
+[doi:10.1103/PhysRevLett.120.076401](https://doi.org/10.1103/PhysRevLett.120.076401)
+{ #karasiev2018 }
+
+**Karasiev et al. (2022).** V. V. Karasiev, D. I. Mihaylov and S. X. Hu, Meta-GGA
+exchange-correlation free energy density functional to increase the accuracy of warm dense
+matter simulations, *Phys. Rev. B* **105**, L081109 (2022).
+[doi:10.1103/PhysRevB.105.L081109](https://doi.org/10.1103/PhysRevB.105.L081109)
+{ #karasiev2022 }
 
 **Kawasaki (1966).** K. Kawasaki, Diffusion constants near the critical point for
 time-dependent Ising models. I, *Phys. Rev.* **145**, 224–230 (1966).

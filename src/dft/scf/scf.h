@@ -313,6 +313,7 @@ struct ScfOptions {
     std::vector<double> phonon_local, phonon_core;
     std::vector<int> phonon_atoms;
     PhononSymmetry phonon_symmetry;
+    bool phonon_time_reversal = false;  // PhononInput::time_reversal
     double phonon_tolerance = 1e-10;
     int phonon_batch = 0;
     double phonon_solver = 0.001;  // PhononOptions::solver
@@ -394,6 +395,9 @@ struct ScfResult {
     int iterations = 0;
     double energy = 0.0;  // the free energy F
     double band = 0.0, one_electron = 0.0, hartree = 0.0, xc = 0.0, ewald = 0.0, entropy = 0.0;
+    // of a functional of the temperature, whose xc is a free energy, minus kT
+    // times its entropy; entropy above is that of the occupations alone
+    double xc_entropy = 0.0;
     double fermi = 0.0, lowest_empty = 0.0;
     // the Fermi levels of spin up and down: both fermi unless the total moment
     // is fixed (NaN then of a spin without electrons)
@@ -442,6 +446,7 @@ struct ScfResult {
     int phonon_iterations = 0;
     int phonon_solver_iterations = 0;  // of conjugate gradients, the slowest column of each solve
     double phonon_residual = 0.0;
+    double phonon_crossing = 0.0;  // Potentials::crossing, hartree / bohr^2
     std::vector<double> phonon_residuals;  // of each step of the first batch
     bool phonon_converged = false;
     // PAW: how far the change of the one-center strengths with the occupations is from symmetric

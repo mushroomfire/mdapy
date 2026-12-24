@@ -20,6 +20,7 @@ from mdapy.calculators._dft import scf
 from mdapy.calculators._dft.upf import read_upf
 
 from dft import espresso, gpu
+from dft.gradient_cut import left_out
 
 _dft = gpu.module()
 if _dft.device_count() == 0:
@@ -153,8 +154,8 @@ def test_stress_against_differences():
 
 def test_oxygen_with_spin_against_pw():
     """Triplet O2 in a box at Gamma, spin up and down each with its own exact
-    exchange: what HSE06 adds to PBE, its shift of the levels, the forces and
-    the moment."""
+    exchange: what HSE06 adds to PBE (pw.x's with the part that it leaves out),
+    its shift of the levels, the forces and the moment."""
     cell = np.diag([11.0, 9.0, 9.5])
     positions = np.array([[0.41, 0.5, 0.5], [0.4 + 2.28 / 11.0, 0.51, 0.5]])
     file = espresso.pseudo("O_std.upf")
@@ -164,6 +165,7 @@ def test_oxygen_with_spin_against_pw():
     hse = scf.run(cell, positions, [0, 0], [pp], 40.0, functional="hse", **options)
     pbe = scf.run(cell, positions, [0, 0], [pp], 40.0, functional="pbe_pw", **options)
     assert hse["converged"] and hse["magnetization"] == pytest.approx(2.0, abs=1e-8)
+    tail = [left_out(r, cell, positions, [0, 0], [pp], 160.0) for r in (hse, pbe)]
     run = dict(conv_thr=1e-12, magmoms=[1.0, 1.0], beta=0.3, threads=8)
     args = (
         cell,
@@ -179,7 +181,7 @@ def test_oxygen_with_spin_against_pw():
     qe_hse = espresso.run(*args, extra="input_dft = 'hse', " + EXACT, **run)
     qe_pbe = espresso.run(*args, **run)
     assert hse["energy"] - pbe["energy"] == pytest.approx(
-        qe_hse["energy"] - qe_pbe["energy"], abs=1e-8
+        qe_hse["energy"] - qe_pbe["energy"] + tail[0] - tail[1], abs=1e-8
     )
     # the levels of a molecule shift with the mean of the potential, which the
     # two codes take apart alike for both functionals; with exact exchange the
@@ -268,8 +270,12 @@ def test_oxygen_with_u_against_pw():
         mdapy=dict(hubbard={0: ("2P", u)}), pw=dict(hubbard={"O": ("2p", u)})
     )
     assert hse["converged"] and hse["hubbard_energy"] > 0.0
+    cell = np.diag([11.0, 9.0, 9.5])
+    positions = np.array([[0.41, 0.5, 0.5], [0.4 + 2.28 / 11.0, 0.51, 0.5]])
+    pp = read_upf(espresso.pseudo("O_std.upf"))
+    tail = [left_out(r, cell, positions, [0, 0], [pp], 160.0) for r in (hse, pbe)]
     assert hse["energy"] - pbe["energy"] == pytest.approx(
-        qe_hse["energy"] - qe_pbe["energy"], abs=1e-8
+        qe_hse["energy"] - qe_pbe["energy"] + tail[0] - tail[1], abs=1e-8
     )
     # pw.x prints no Hubbard energy in a hybrid run: that of PBE+U
     assert pbe["hubbard_energy"] == pytest.approx(qe_pbe["hubbard_energy"], abs=1e-7)
@@ -539,20 +545,24 @@ def test_the_blocks_of_the_exchange():
 
 def restart_case(case):
     """The arguments of scf.run of a hybrid: diamond of eight atoms at Gamma,
-    triplet O2, and silicon on k-points, norm-conserving and PAW."""
+    triplet O2, and silicon on k-points, norm-conserving and PAW. O2 with its
+    density to eight times the cutoff of the bands, "spin", and to four times,
+    "ringing", where the core charge, cut off there, swings the density of a
+    spin through zero in the vacuum."""
     options = dict(symmetry=False, stress=False, energy_tolerance=1e-9, density_tolerance=1e-12,
                    functional="hse")  # fmt: skip
     cell, positions = silicon()
     if case == "gamma":
         cell, file, cutoff = cell * 3.567 / 5.431, "C_std.upf", 25.0
         options.update(gamma=True, bands=21)
-    elif case == "spin":
+    elif case in ("spin", "ringing"):
         cell, positions = (
             np.diag([11.0, 9.0, 9.5]),
             np.array([[0.41, 0.5, 0.5], [0.4 + 2.28 / 11.0, 0.51, 0.5]]),
         )
         file, cutoff = "O_std.upf", 25.0
-        options.update(gamma=True, smearing="gaussian", sigma=0.005, magmoms=[1.0, 1.0])
+        options.update(gamma=True, smearing="gaussian", sigma=0.005, magmoms=[1.0, 1.0],
+                       density_cutoff=(8 if case == "spin" else 4) * cutoff)  # fmt: skip
     else:
         cell, positions = (
             cell / 2 @ (np.ones((3, 3)) - np.eye(3)),
@@ -567,7 +577,7 @@ def restart_case(case):
     return cell, positions, ([0] * len(positions), [pp], cutoff), options
 
 
-@pytest.mark.parametrize("case", ["gamma", "spin", "kpoints", "paw"])
+@pytest.mark.parametrize("case", ["gamma", "spin", "ringing", "kpoints", "paw"])
 def test_a_restart_from_the_last_hybrid_field(case, monkeypatch):
     """With the state of a field of HSE06 the next one starts from its bands
     and exchange, without a field of PBE, when the atoms moved little (0.02
@@ -607,9 +617,14 @@ def test_a_restart_from_the_last_hybrid_field(case, monkeypatch):
         print(f"\n{case}, {step} angstrom: (steps, exchanges) {first}, cold {fields}, "
               f"energy {warm['energy'] - cold['energy']:.1e}, "
               f"forces {np.abs(np.subtract(warm['forces'], cold['forces'])).max():.1e}")  # fmt: skip
-        if step == 0.0 and case != "paw":  # the bands and the exchange of now,
-            # and at most one more operator that shows that they stay
-            assert first[0][1] <= 4 and first[0][2] <= 3
+        # the bands and the exchange of now, and at most one more operator that
+        # shows that they stay. Where the density rings about zero the exchange
+        # swings between two states, and the field ends once that is seen: in 5
+        # or 6 steps with 4 or 5 exchanges for this molecule and seven like it,
+        # their atoms moved by about 0.01 bohr; two more are allowed here
+        if step == 0.0 and case != "paw":
+            steps, exchanges = (8, 7) if case == "ringing" else (4, 3)
+            assert first[0][1] <= steps and first[0][2] <= exchanges
         assert warm["energy"] == pytest.approx(cold["energy"], abs=1e-8)
         np.testing.assert_allclose(warm["forces"], cold["forces"], atol=5e-6)
     # no state that fits: PBE first

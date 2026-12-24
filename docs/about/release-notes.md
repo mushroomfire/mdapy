@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Faster [molecular dynamics](../simulation/index.md) with `Hold`, `Move`, `Langevin` and
+  `TwoTemperature` on the processor, with the same results to the bit: the held directions are
+  taken out in one pass, and the noise is drawn for the atoms of the bath alone.
+- New: `write_electronic` and `read_electronic` of `mdapy.properties.electronic`,
+  [bands, densities of states and fields in files](../dft/logs.md#bands-densities-of-states-and-fields-in-files):
+  computed on a cluster, drawn on another machine.
+- New: `read_volumetric` of `mdapy.properties.electronic` reads the density, the
+  magnetization, the potential or the electron localization function of
+  [cube files and VASP's CHGCAR, CHG, LOCPOT and ELFCAR](../dft/fields.md#cube-and-vasp-files),
+  and `write_cube` writes a field to a cube.
 - New: `mdapy.simulation.ParallelTempering`, [parallel tempering](../simulation/parallel-tempering.md)
   (replica exchange): the same atoms at several temperatures that trade places, for clusters,
   small alloys and defects whose states barriers separate, at constant volume or pressure, with
@@ -38,6 +48,11 @@
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result
   was wrong. Since 2.3.0.
+- Fixed: `MEAM` on the GPU could give three atoms forces that are not numbers, where one
+  screens the pair of the others with C equal to Cmin to rounding; a simulation then stops
+  with "the energy or the forces are not finite". Seen in mixed precision, after 262 steps of
+  864 000 atoms of copper; in double precision it is far less likely. Since 2.2.0. The processor
+  is not affected.
 - Fixed: wrong forces of `NEP`, `MIRAP`, `MEAM`, `Tersoff` and `StillingerWeber` on the
   processor from a `NeighborList` given to them, then to an analysis that sorts the nearest
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to
@@ -89,6 +104,41 @@
   default ε∞ of 3C-SiC was 3e-4 off, the frequencies of iron up to 3e-4 THz. The response of
   magnetic cells of several atoms converges where it did not: its mixing keeps 30 steps in
   place of 8, on the host.
+- Fixed: wrong forces of `DFT` on atoms around which one spin holds no electron: hydrogen atoms
+  apart from one another, or one far from a surface or a molecule, in a cell with spin. With PBE
+  they were wrong by 1 eV/Å and more, with the local density by 0.01 eV/Å, without a warning,
+  and a tighter `tolerance` did not help; energies were right. The correction for a field that is not
+  fully converged took the potential of the empty spin, which nothing converges; each atom's
+  density now takes the polarization of the field around it. Since 2.3.0.
+- Fixed: phonons by perturbation theory stopped with "the derivative of the projectors failed:
+  invalid configuration argument" when one spin held no electron. Since 2.4.0a1, the first
+  version that takes two spins.
+- HSE06 of `DFT` also ends where its exact exchange swings between two states far below the
+  tolerance, where it ran out of steps or began again from PBE.
+- Results that change: energies of `DFT` in cells with vacuum. MDAPY left the gradient
+  corrections of PBE, PBEsol and HSE06 out below thresholds that differed with spin and
+  without, as Quantum ESPRESSO does, so that a cell of two equal spins had another energy than
+  the same without spin: 40 meV for a water molecule at 544 eV, now 0.1 µeV. There is one
+  functional now, whose potential is its exact derivative, and which stays bounded where
+  the densities of the spins have opposite signs. With PBE at 544 eV the energy of that
+  molecule with two spins rises by 40 meV, that of O₂ by 64 meV with `ecutrho` of four times
+  `encut` and by 0.01 meV with eight; iron and aluminium slabs of five atoms change by
+  0.02 meV, one of iron with PAW by 0.4 meV; LDA by at most 0.01 meV. The energies of bulk
+  cells and of molecules without spin do not change, the electrostatic potential around a
+  molecule by up to 0.03 meV. Its stress with PBE now agrees with differences of the energy
+  as that with LDA does: to 2e-8 hartree per unit strain for water, before to 3e-6.
+- Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
+  not converge with a tight `tolerance`.
+- `phonons` of `electronic_structure` warns where the density cutoff is too low for the
+  [response in a vacuum](../dft/dfpt.md#molecules-and-surfaces).
+- Fixed: HSE06 of `DFT` with noncollinear spins could give values that are not numbers at
+  points of a vacuum with spin densities near 7.4e-9 e/bohr³, where the second derivatives
+  of its short-range exchange overflowed.
+- Fixed: `DFT` with noncollinear spins and PAW left the one-center exchange-correlation
+  energy of the local density out at points without a magnetization (below 1e-12 e/bohr³),
+  though not their potential.
+- The response of `DFT` (phonons, dielectric constants, electron-phonon coupling) takes the
+  exact second derivatives of the functional, where it took differences of the potential.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes
@@ -115,7 +165,8 @@
   during molecular dynamics, for films, sputtering and implantation: their elements, energies
   and angles drawn from what is given, thermal or of tens of eV, together with `AdaptiveTimestep`,
   `ElectronicStopping` and `SwapAtoms`. Atoms that leave are taken out and listed in
-  `MolecularDynamics.departed`. In MDAPY's dynamics, on the processor and on the GPU.
+  `MolecularDynamics.departed`. In MDAPY's dynamics, on the processor, on many processes and on
+  one GPU.
   Checked by the energy and momentum that the atoms bring, the distributions they are
   drawn from, and LAMMPS with the same atoms.
 - `AdaptiveTimestep` finds its time step on the GPU, without copying the atoms back: with
@@ -293,6 +344,12 @@
 - NEP on the GPU is 1.6 to 4 times as fast as before in mixed precision and about twice as
   fast in double precision, by the model, the elements and the number of atoms. MIRAP gains
   too, from a faster step after each build of the neighbor list.
+- New: `functional="lda_gdsmfb"` and `"kdt16"` of `DFT`, the
+  [free energy of exchange and correlation](../dft/functionals.md#free-energies-for-hot-electrons)
+  of hot electrons at their `electron_temperature`: the LDA of Groth et al. (2017), with
+  spin and noncollinear spins, and the GGA of Karasiev et al. (2018), without spin, on norm-conserving and ultrasoft
+  pseudopotentials. Its entropy is part of `entropy_term` and of the internal energy, and
+  `last["xc_entropy"]` gives it alone. Other functionals are as before.
 
 ## 2.4.0a2
 
@@ -747,6 +804,20 @@ details may still change before 2.4.0.
   `vacancy_formation_energy` with their results. Import them from
   `mdapy.properties.phonons`, `.elastic`, `.transport`, `.thermodynamics` and `.defects`,
   where their warnings pointed. See [Compatibility](compatibility.md).
+
+## 2.3.2
+
+One fix of 2.3.0 and 2.3.1 and nothing else. Some forces of the DFT with spin were wrong
+without an error. Please read whether yours are among them.
+
+- Fixed: **wrong forces on atoms around which one spin holds no electron.** In a cell with
+  spin, `DFT` gave wrong forces on hydrogen atoms apart from one another, or on one far from a
+  surface or a molecule: with PBE by 1 eV/Å and more, with the local density by 0.01 eV/Å. A
+  tighter `tolerance` did not help. The energies were right, and so were the forces on atoms
+  around which both spins hold electrons. The correction for a field that is not fully
+  converged took the potential of the empty spin, which nothing converges; each atom's density
+  now takes the polarization of the field around it. Since 2.3.0. Please compute such
+  relaxations and runs of molecular dynamics again.
 
 ## 2.3.1
 

@@ -47,12 +47,14 @@
 #include "dft/propagation/propagation.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/occupations.h"
+#include "dft/scf/operator_changes.h"
 #include "dft/scf/potentials.h"
 #include "dft/scf/ewald.h"
 #include "dft/scf/scf.h"
 #include "dft/scf/structure.h"
 #include "dft/solver/davidson.h"
 #include "dft/solver/davidson_single.h"
+#include "dft/xc/thermal.h"
 #include "dft/xc/xc.h"
 
 namespace nb = nanobind;
@@ -85,6 +87,8 @@ mdapy::dft::Functional functional_of(const std::string& name) {
     if (name == "pbesol_pw") return mdapy::dft::Functional::PbeSolPw;
     if (name == "r2scan") return mdapy::dft::Functional::R2scan;
     if (name == "hse") return mdapy::dft::Functional::Hse;
+    if (name == "lda_gdsmfb") return mdapy::dft::Functional::LdaGdsmfb;
+    if (name == "kdt16") return mdapy::dft::Functional::Kdt16;
     throw std::invalid_argument("no functional named " + name);
 }
 
@@ -790,11 +794,11 @@ NB_MODULE(_dft, m) {
 
     // the exchange-correlation functional at points: rho (n, 2) the spin
     // densities, sigma (n, 3) the products of their gradients; the energy per
-    // volume, its derivatives by the densities (n, 2) and by sigma (n, 3)
+    // volume, its derivatives by the densities (n, 2) and by sigma (n, 3);
+    // polarized and tau of a meta-GGA alone
     m.def(
         "xc",
-        [](const std::string& name, Rows rho, Rows sigma, double threshold, bool polarized, bool signed_gradient,
-           nb::object tau) {
+        [](const std::string& name, Rows rho, Rows sigma, double threshold, bool polarized, nb::object tau) {
             const mdapy::dft::Functional functional = functional_of(name);
             const std::size_t n = rho.shape(0);
             if (rho.shape(1) != 2 || sigma.shape(0) != n || sigma.shape(1) != 3)
@@ -811,8 +815,7 @@ NB_MODULE(_dft, m) {
                 mdapy::dft::evaluate_meta(functional, n, r.data(), s.data(), t.data(), f.data(), v.data(), vs.data(),
                                           vt.data(), polarized);
             } else {
-                mdapy::dft::evaluate_xc(functional, n, r.data(), s.data(), threshold, f.data(), v.data(), vs.data(),
-                                        polarized, signed_gradient);
+                mdapy::dft::evaluate_xc(functional, n, r.data(), s.data(), threshold, f.data(), v.data(), vs.data());
             }
             double *fo = nullptr, *vo = nullptr, *so = nullptr;
             auto f_out = new_array<double>({n}, fo);
@@ -828,7 +831,70 @@ NB_MODULE(_dft, m) {
             return nb::make_tuple(f_out, v_out, s_out, t_out);
         },
         nb::arg("name"), nb::arg("rho"), nb::arg("sigma"), nb::arg("threshold") = 1e-10,
-        nb::arg("polarized") = true, nb::arg("signed_gradient") = true, nb::arg("tau").none() = nb::none());
+        nb::arg("polarized") = true, nb::arg("tau").none() = nb::none());
+
+    // its second derivatives, the changes of (v_up, v_dn, vs_uu, vs_ud, vs_dd)
+    // by each input: (inputs, n, 5), evaluate_xc_second's
+    m.def(
+        "xc_second",
+        [](const std::string& name, Rows rho, Rows sigma, double threshold, bool polarized) {
+            const mdapy::dft::Functional functional = functional_of(name);
+            const std::size_t n = rho.shape(0);
+            if (rho.shape(1) != 2 || sigma.shape(0) != n || sigma.shape(1) != 3)
+                throw std::invalid_argument("rho is (n, 2) and sigma (n, 3)");
+            const std::size_t gga = mdapy::dft::xc::gradient(functional) ? 1 : 0;
+            const std::size_t inputs = polarized ? 2 + 3 * gga : 1 + gga;
+            DeviceArray<double> r, s, by(5 * inputs * n);
+            r.upload(rho.data(), 2 * n);
+            s.upload(sigma.data(), 3 * n);
+            mdapy::dft::evaluate_xc_second(functional, n, r.data(), s.data(), threshold, polarized, by.data());
+            std::vector<double> flat(5 * inputs * n);
+            by.download(flat.data(), flat.size());
+            double* out = nullptr;
+            auto result = new_array<double>({inputs, n, 5}, out);
+            for (std::size_t d = 0; d < inputs; ++d)
+                for (std::size_t i = 0; i < n; ++i)
+                    for (std::size_t c = 0; c < 5; ++c)
+                        out[(d * n + i) * 5 + c] = flat[5 * d * n + (c < 2 ? 2 * i + c : 2 * n + 3 * i + c - 2)];
+            return result;
+        },
+        nb::arg("name"), nb::arg("rho"), nb::arg("sigma"), nb::arg("threshold") = 1e-10, nb::arg("polarized") = true);
+
+    // a functional of the electron temperature at points: rho (n, 2) the spin
+    // densities, kt in hartree and, of KDT16, sigma (n, 3) the products of
+    // their gradients; the free energy per volume (n), its derivatives by the
+    // densities (n, 2), kt times that by kt (n) and those by sigma (n, 3)
+    m.def(
+        "xc_thermal",
+        [](const std::string& name, Rows rho, double kt, double threshold, nb::object sigma) {
+            const std::size_t n = rho.shape(0);
+            if (rho.shape(1) != 2) throw std::invalid_argument("rho is (n, 2)");
+            const mdapy::dft::Functional functional = functional_of(name);
+            DeviceArray<double> r, s(3 * n), f(n), v(2 * n), tf(n), vs(3 * n);
+            r.upload(rho.data(), 2 * n);
+            s.zero();
+            vs.zero();
+            if (!sigma.is_none()) {
+                const Rows products = nb::cast<Rows>(sigma);
+                if (products.shape(0) != n || products.shape(1) != 3) throw std::invalid_argument("sigma is (n, 3)");
+                s.upload(products.data(), 3 * n);
+            }
+            mdapy::dft::evaluate_thermal(functional, n, r.data(), s.data(), kt, threshold, f.data(), v.data(),
+                                         vs.data(), tf.data());
+            double *fo = nullptr, *vo = nullptr, *to = nullptr, *so = nullptr;
+            auto f_out = new_array<double>({n}, fo);
+            auto v_out = new_array<double>({n, 2}, vo);
+            auto t_out = new_array<double>({n}, to);
+            auto s_out = new_array<double>({n, 3}, so);
+            f.download(fo, n);
+            v.download(vo, 2 * n);
+            tf.download(to, n);
+            vs.download(so, 3 * n);
+            if (sigma.is_none()) return nb::make_tuple(f_out, v_out, t_out);
+            return nb::make_tuple(f_out, v_out, t_out, s_out);
+        },
+        nb::arg("name"), nb::arg("rho"), nb::arg("kt"), nb::arg("threshold") = 1e-10,
+        nb::arg("sigma").none() = nb::none());
 
     // the Hamiltonian of one k-point, for the tests: tables (list of (P, nq)
     // arrays), angular (list of lists), dij (list of (P, P)), the atoms by their
@@ -1412,6 +1478,28 @@ NB_MODULE(_dft, m) {
         const auto s = mdapy::dft::smearing_of(smearing);
         return nb::make_tuple(mdapy::dft::smeared_occupation(s, u), mdapy::dft::smeared_entropy(s, u));
     });
+    // of changes (K, N) of a density, one an exact exchange, what may remain
+    // after each (its square, the residual that of the change itself); whole
+    // (K,): the exchange before it was whole
+    m.def("operator_changes", [](Rows changes, const std::vector<bool>& whole) {
+        const std::size_t count = changes.shape(0), size = changes.shape(1);
+        if (whole.size() != count) throw std::invalid_argument("whole or not, of each change");
+        mdapy::dft::OperatorChanges rule;
+        std::vector<double> out(count);
+        for (std::size_t k = 0; k < count; ++k) {
+            const double* now = changes.data() + k * size;
+            mdapy::dft::OperatorChanges::Pair pair{0.0, 0.0, 0.0};
+            for (std::size_t i = 0; i < size; ++i) pair.now += now[i] * now[i];
+            if (k > 0)
+                for (std::size_t i = 0; i < size; ++i) {
+                    const double before = now[i - size], apart = now[i] - before;
+                    pair.before += before * before;
+                    pair.apart += apart * apart;
+                }
+            out[k] = rule.remaining(pair.now, k > 0 && whole[k] ? &pair : nullptr);
+        }
+        return out;
+    }, nb::arg("changes"), nb::arg("whole"));
 
     // the self-consistent field: the cell, the grid and the cutoffs (hartree),
     // the projectors of the species, the atoms, the k-points (K, 3) and
@@ -1803,10 +1891,11 @@ NB_MODULE(_dft, m) {
                 // sources (operations, atoms) int32 and the phases
                 // (operations, 2 atoms); last the k-points solved in one
                 // launch (PhononOptions::together), whether to keep the changes
-                // of the potential, and None or those of every displacement
-                // (3 N spins, 2 points): the elements of the coupling instead
+                // of the potential, None or those of every displacement (3 N
+                // spins, 2 points): the elements of the coupling instead, and
+                // whether the k-points stand for their opposites too
                 const nb::tuple given = nb::cast<nb::tuple>(phonon);
-                if (given.size() != 13) throw std::invalid_argument("phonon takes thirteen values");
+                if (given.size() != 14) throw std::invalid_argument("phonon takes fourteen values");
                 opt.phonon = true;
                 opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
                 const auto local_q = nb::cast<Rows>(given[1]);
@@ -1823,6 +1912,7 @@ NB_MODULE(_dft, m) {
                 opt.phonon_atoms = nb::cast<std::vector<int>>(given[8]);
                 opt.phonon_together = nb::cast<int>(given[10]);
                 opt.phonon_keep = nb::cast<bool>(given[11]);
+                opt.phonon_time_reversal = nb::cast<bool>(given[13]);
                 if (!given[12].is_none()) {
                     const auto screened = nb::cast<Rows>(given[12]);
                     opt.phonon_screened.assign(screened.data(), screened.data() + screened.size());
@@ -1925,6 +2015,7 @@ NB_MODULE(_dft, m) {
             out["xc"] = r.xc;
             out["ewald"] = r.ewald;
             out["entropy"] = r.entropy;
+            out["xc_entropy"] = r.xc_entropy;
             if (!r.constraint_moments.empty()) {
                 out["constraint_energy"] = r.constraint_energy;
                 out["constraint_moments"] = array_of(r.constraint_moments, {r.constraint_moments.size()});
@@ -1977,6 +2068,7 @@ NB_MODULE(_dft, m) {
                 out["phonon_iterations"] = r.phonon_iterations;
                 out["phonon_solver_iterations"] = r.phonon_solver_iterations;
                 out["phonon_residual"] = r.phonon_residual;
+                out["phonon_crossing"] = r.phonon_crossing;
                 out["phonon_residuals"] = array_of(r.phonon_residuals, {r.phonon_residuals.size()});
                 out["phonon_converged"] = r.phonon_converged;
                 out["phonon_one_center_asymmetry"] = r.phonon_one_center_asymmetry;

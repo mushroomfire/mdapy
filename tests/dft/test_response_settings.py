@@ -15,17 +15,20 @@ import pytest
 
 import mdapy
 from mdapy.calculators import DFT
-from mdapy.calculators._dft import loader
+from mdapy.calculators._dft import loader, scf
 from mdapy.errors import InvalidParameter
 from mdapy.properties.electronic import ElectronicStructure, electronic_structure
 
 EVERY = ("dielectric", "phonons", "electron_phonon")
+HOT = {"electron_temperature": 5000.0, "sigma": 0.1}
 HELD = {"total_magnetization": 0.0, "smearing": "fixed"}
 # the settings, their names in the message, and the responses that refuse them
 TABLE = [
     ({"hubbard": {"Al": ("3p", 3.0)}}, "hubbard", EVERY),
     ({"functional": "hse"}, 'functional="hse"', EVERY),
     ({"functional": "r2scan"}, 'functional="r2scan"', EVERY),
+    ({"functional": "lda_gdsmfb", **HOT}, 'functional="lda_gdsmfb"', EVERY),
+    ({"functional": "kdt16", **HOT}, 'functional="kdt16"', EVERY),
     ({"excitation": {("down", 0): -1, ("down", 1): 1}, **HELD}, "excitation", EVERY),
     ({"total_magnetization": 0.0}, "total_magnetization", EVERY),
     ({"magmoms": [1.0], "constrain_moments": True}, "constrain_moments", EVERY),
@@ -128,3 +131,15 @@ def test_the_bands_at_the_density(monkeypatch, settings):
                  lambda: dft._force_theorem({**field, "spins": 2}, np.eye(3)[2:], np.ones(3, dtype=int))):  # fmt: skip
         with pytest.raises(InvalidParameter, match=f"does not take {name} yet"):
             call()
+
+
+@pytest.mark.parametrize("held", [None, {"kpoints": np.zeros((1, 3))}])
+@pytest.mark.parametrize("screened", [None, np.zeros(2)])
+def test_the_response_to_displacements_refuses_hse(held, screened):
+    """In the exchange that is held too, whose change with the atoms it
+    lacks; and so the elements of the electron-phonon coupling, which take
+    the same pass."""
+    pseudo = types.SimpleNamespace(ultrasoft=False)
+    phonon = {"q": (0.0, 0.0, 0.0), "screened": screened}
+    with pytest.raises(ValueError, match="hse takes none of phonon yet"):
+        scf.run(np.eye(3), np.zeros((1, 3)), [0], [pseudo], 10.0, functional="hse", phonon=phonon, held_exchange=held)  # fmt: skip

@@ -95,14 +95,14 @@ a crystal has the opposite sign.
 **The fit.** The first order A(q) of the three spirals is fitted by D q + c q³ + e q⁵, which goes
 through all three. `error` is the largest change of D to the fits of D q + c q³ to the
 first two spirals and to all three, or what the symmetric tensor misses of the energies if
-that is more. The cubic term is often large, tens of per cent of D at the first
-spiral, and the difference of these fits measures how well the points separate it from
-D. When `error` is not small against D, take more k-points along the spirals.
+that is more. How large the cubic term is depends on the material and on the range of q: in
+[FeGe](verification.md#fege) it is 2 % of D q at the first spiral, 0.11 1/Å, and about 15 % at the third, 0.34 1/Å.
+Only several q show it, which is why there are three spirals. When `error` is not small
+against D, take more k-points along the spirals.
 
 The wave vector of least energy is −D/2S in a B20 crystal, and the pitch of its helix
-4πS/|D|; in FeGe theory of this kind gives twice the measured pitch
-([Grytsiuk et al. 2019](../reference/references.md#grytsiuk2019)), so do not take it for a
-prediction.
+4πS/|D|. Do not take it for a prediction: for FeGe, calculations of this kind give
+[1000 to 1560 Å](verification.md#fege), and 700 Å is measured.
 
 `spiral_energies(system, calculator, q, spin_orbit=True)` is the step below: beside the
 energies its `SpiralEnergies` holds `dmi`, (Q, 3) float64, the first order for moments

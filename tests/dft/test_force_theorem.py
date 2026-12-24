@@ -88,6 +88,32 @@ def test_against_pw():
     np.testing.assert_allclose(np.linalg.norm(mae.directions, axis=1), 1.0)
 
 
+def test_a_functional_of_the_temperature():
+    """The free energy of exchange and correlation at 3158 K: the energy of
+    the anisotropy against self-consistent fields with spin-orbit coupling along the
+    two axes, and near that of the LDA of cold electrons."""
+    found = {}
+    for functional in ("lda_pw", "lda_gdsmfb"):
+        options = dict(kpoints=(MESH, MESH, MESH), functional=functional, tolerance=1e-11,
+                       electron_temperature=SIGMA * HARTREE / 8.617333262e-5, bands=16,
+                       pseudopotentials={"Fe": espresso.pseudo("pd-fr/Fe-sp_r.upf")})  # fmt: skip
+        es = electronic_structure(iron(), DFT(CUT * HARTREE, magmoms=[2.5], **options))
+        theorem = es.magnetic_anisotropy([[0, 0, 1], [1, 0, 0]]).energies[1]
+        options["bands"] = 32
+        ends = [
+            DFT(CUT * HARTREE, magmoms=[[2.5 * x for x in u]], spin_orbit=True, **options)
+            .compute(iron(), ("energy",)).energy
+            for u in ([0, 0, 1], [1, 0, 0])
+        ]  # fmt: skip
+        found[functional] = theorem, ends[1] - ends[0]
+        print(
+            f"\n{functional}: {theorem:.4e}, self-consistent {ends[1] - ends[0]:.4e} eV"
+        )
+    for theorem, whole in found.values():
+        assert theorem == pytest.approx(whole, rel=0.1)
+    assert found["lda_gdsmfb"][0] == pytest.approx(found["lda_pw"][0], rel=0.2)
+
+
 def test_what_does_not_matter():
     """The opposite direction (time reversal), equivalent directions of the
     crystal, the length of a direction, the operations of the magnetic group

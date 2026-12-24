@@ -16,7 +16,8 @@ aluminium on one grid and with the bands on a smooth one, and of iron with
 two spins against the energy; with PAW datasets, of silicon, of aluminium
 and of iron with two spins, and of iron with a gradient correction against
 MDAPY's own forces; against central differences of MDAPY's own forces with
-a wave frozen in a supercell;
+a wave frozen in a supercell; atoms whose electrons are all of one spin,
+against their forces;
 Hermitian, the sum rule of a translation at Gamma, unchanged as the atoms
 move together and turning with the cell; solved in batches; what it
 refuses."""
@@ -27,7 +28,7 @@ import pytest
 from mdapy.calculators._dft import scf
 from mdapy.calculators._dft.upf import read_upf
 
-from dft import espresso, gpu
+from dft import espresso, gpu, public
 
 _dft = gpu.module()
 if _dft.device_count() == 0:
@@ -41,7 +42,7 @@ MOMENTS = {"fe": [3.0], "fe2": [3.0, 3.0], "ni": [1.0], "h2": [1.0, -1.0]}
 # the ultrasoft pseudopotentials of pslibrary 1.0.0 and the cutoffs (hartree) of their crystals
 ULTRASOFT = {"Si": "pslibrary/Si.pbe-n-rrkjus_psl.1.0.0.UPF", "Al": "pslibrary/Al.pbe-n-rrkjus_psl.1.0.0.UPF",
              "Fe": "pslibrary/Fe.pbe-spn-rrkjus_psl.1.0.0.UPF"}  # fmt: skip
-ULTRASOFT_CUTOFF = {"si": 12.5, "al": 12.5, "fe": 20.0}
+ULTRASOFT_CUTOFF = {"si": 12.5, "al": 12.5, "fe": 20.0, "fe2": 20.0}
 
 
 def crystal(name):
@@ -481,6 +482,63 @@ def test_silicon_against_a_frozen_wave():
     np.testing.assert_allclose(d.real[:, column], expected, atol=5e-7)
 
 
+@pytest.mark.parametrize(
+    "name, kind, counts, offset",
+    [("si", "", (3, 2, 2), (0.0, 0.0, 0.0)),
+     ("si", "rrkjus", (3, 2, 2), (0.0, 0.0, 0.0)),
+     ("si", "rrkjus", (2, 2, 3), (0.5, 0.5, 0.5)),
+     ("si", "kjpaw", (3, 2, 1), (0.0, 0.5, 0.0)),
+     ("al", "rrkjus", (3, 2, 2), (0.0, 0.0, 0.0)),
+     ("fe2", "rrkjus", (1, 2, 3), (0.0, 0.0, 0.0)),
+     ("fe2", "rrkjus", (2, 3, 2), (0.5, 0.0, 0.5)),
+     ("fe2", "kjpaw", (3, 2, 2), (0.0, 0.0, 0.0))],
+)  # fmt: skip
+def test_opposite_wave_vectors_at_gamma(name, kind, counts, offset):
+    """At q = 0 one of k and -k with the weight of both gives the matrix of
+    the whole mesh: norm-conserving, ultrasoft and PAW, an insulator, a metal
+    and two spins, the atoms off their sites; meshes with and without Gamma,
+    of odd and even counts, some k on a face of the zone and so their own
+    opposites. Both responses in the potential of one density."""
+    cell, positions, symbols, cutoff, bands = crystal(name)
+    file = f"{symbols[0]}_std.upf"
+    if kind:
+        cutoff = ULTRASOFT_CUTOFF[name]
+        file = ULTRASOFT[symbols[0]].replace("rrkjus", kind)
+    metal = name != "si"
+    common = dict(density_cutoff=(8.0 if kind else 4.0) * cutoff, stress=False, functional="pbe_pw",
+                  smearing="marzari-vanderbilt" if metal else "fixed", sigma=0.02 if metal else 0.0,
+                  magmoms=MOMENTS.get(name))  # fmt: skip
+    pps, kinds = [read_upf(espresso.pseudo(file))], [0, 0]
+    half, whole = (
+        _dft.monkhorst_pack(list(counts), list(offset), r) for r in (True, False)
+    )
+    k, w = np.asarray(half[0]), np.asarray(half[1])
+    alone = np.abs(2 * k - np.rint(2 * k)).max(axis=1) < 1e-9
+    assert len(whole[0]) == np.prod(counts) == 2 * len(k) - alone.sum()
+    np.testing.assert_allclose(w * np.prod(counts), np.where(alone, 1.0, 2.0))
+    ground = scf.run(cell, positions, kinds, pps, cutoff, kpoints=k, weights=w, symmetry=False, bands=bands,
+                     energy_tolerance=1e-12, density_tolerance=1e-14, **common)  # fmt: skip
+    assert ground["converged"]
+    if name in MOMENTS:
+        assert abs(ground["magnetization"]) > 2.0
+    found = []
+    for (points, weights), reversal in ((half, True), (whole, False)):
+        r = scf.run(cell, positions, kinds, pps, cutoff, kpoints=np.asarray(points),
+                    weights=np.asarray(weights), max_iterations=1, davidson_iterations=300,
+                    start_density=ground["density"], start_becsum=ground.get("becsum"),
+                    first_tolerance=1e-11, first_held=bands, bands=bands + 4,
+                    phonon={"q": (0.0, 0.0, 0.0), "tolerance": 1e-11, "time_reversal": reversal},
+                    **common)  # fmt: skip
+        assert r["phonon_converged"] and int(r["unconverged"][0]) == 0
+        found.append(r["dynamical"])
+        if reversal:  # of the electrons; the sum of the ions rounds
+            assert not r["dynamical_electrons"].imag.any()
+    print(name, kind, counts, offset, "half - whole", np.abs(found[0] - found[1]).max(),
+          "imaginary of the whole", np.abs(found[1].imag).max(), "of", np.abs(found[1]).max())  # fmt: skip
+    assert np.abs(found[1]).max() > 0.02
+    np.testing.assert_allclose(found[0], found[1], atol=1e-9)
+
+
 def test_invariances():
     q = (0.5, 0.0, 0.25)
     d = response("si", q, functional="lda_pw")[0]["dynamical"]
@@ -509,6 +567,85 @@ def test_the_bands_kept_for_a_restart():
     np.testing.assert_allclose(kept["dynamical"], plain["dynamical"], atol=1e-9)
 
 
+def one_spin(atoms, sign=1, q=(0.0, 0.0, 0.0), n=1, together=-1, paw=False):
+    """The response of one or three hydrogen atoms in a box (the three in a
+    triangle without symmetry, far enough apart that their electrons all have
+    one spin), up or down as sign, and a function of the forces (with the
+    mean that the field takes off) of other positions; with paw a PAW dataset,
+    the density at 12 times the cutoff of the bands."""
+    cell = np.diag([12.0, 12.4, 9.0])
+    positions = np.array([[3.4, 3.6, 4.4], [8.1, 4.2, 4.7], [5.3, 8.3, 4.1]])[:atoms]
+    file = (
+        public.path("H.pbe-kjpaw_psl.1.0.0.UPF")
+        if paw
+        else espresso.pseudo("H_std.upf")
+    )
+    pps, cutoff = [read_upf(file)], 20.0
+    common = dict(bands=atoms + 3, stress=False, functional="lda_pw", smearing="gaussian", sigma=0.002,
+                  density_cutoff=(12 if paw else 4) * cutoff, magmoms=[float(sign)] * atoms)  # fmt: skip
+
+    def field(x):
+        r = scf.run(cell, x @ np.linalg.inv(cell), [0] * atoms, pps, cutoff, kgrid=(n, 1, 1), symmetry=False,
+                    energy_tolerance=1e-10 if paw else 1e-12, density_tolerance=1e-11 if paw else 1e-14,
+                    **common)  # fmt: skip
+        assert r["converged"]
+        assert r["magnetization"] == pytest.approx(sign * atoms, abs=1e-9)
+        return r
+
+    def forces(x):
+        r = field(x)
+        return np.asarray(r["forces"]) + np.asarray(r["net_force"])
+
+    ground = field(positions)
+    k, w = _dft.monkhorst_pack([n, 1, 1], [0.0, 0.0, 0.0], False)
+    k, w = np.asarray(k), np.asarray(w)
+    if np.any(q):
+        k, w = np.concatenate([k, k + np.asarray(q)]), np.concatenate([w, 0 * w])
+    r = scf.run(cell, positions @ np.linalg.inv(cell), [0] * atoms, pps, cutoff, kpoints=k, weights=w,
+                max_iterations=1, davidson_iterations=300, start_density=ground["density"],
+                start_becsum=ground.get("becsum"),
+                first_tolerance=1e-11, first_held=atoms + 1,
+                phonon={"q": q, "tolerance": 1e-11, "together": together}, **common)  # fmt: skip
+    assert r["phonon_converged"] and int(r["unconverged"][0]) == 0
+    assert abs(r["magnetization"]) == pytest.approx(atoms, abs=1e-9)
+    return np.asarray(r["dynamical"]), positions, forces
+
+
+@pytest.mark.parametrize("paw", [False, True])
+@pytest.mark.parametrize("atoms", [1, 3])
+def test_a_spin_without_electrons_against_the_forces(atoms, paw):
+    """One hydrogen atom, and three with parallel spins: the other spin holds
+    no electron. The matrix at Gamma against central differences of MDAPY's
+    own forces; of one atom it is what the grid leaves of the sum rule. With
+    norm-conserving pseudopotentials and with PAW."""
+    d, positions, forces = one_spin(atoms, paw=paw)
+    expected = np.zeros((3 * atoms, 3))
+    for axis in range(3):
+        slopes = []
+        for h in (0.02, 0.04):
+            there, back = positions.copy(), positions.copy()
+            there[0, axis] += h
+            back[0, axis] -= h
+            slopes.append(-(forces(there) - forces(back)).ravel() / (2 * h))
+        expected[:, axis] = slopes[0] + (slopes[0] - slopes[1]) / 3
+    assert np.abs(d.imag).max() < 1e-9
+    if atoms == 3:
+        assert np.abs(expected).max() > 1e-3
+    np.testing.assert_allclose(d.real[:, :3], expected, atol=1e-7)
+
+
+@pytest.mark.parametrize("q", [(0.0, 0.0, 0.0), (0.5, 0.0, 0.0)])
+def test_the_spin_without_electrons_may_be_either(q):
+    """All spins up or all down, the wave vectors one after the other or
+    several together: the same matrix, Hermitian."""
+    up = one_spin(3, 1, q, n=2, together=1)[0]
+    assert np.abs(up).max() > 1e-3
+    np.testing.assert_allclose(up, up.conj().T, atol=1e-8)
+    for sign, together in [(-1, 1), (1, 8)]:
+        other = one_spin(3, sign, q, n=2, together=together)[0]
+        np.testing.assert_allclose(other, up, atol=1e-8)
+
+
 def test_what_it_refuses():
     cell, positions, symbols, cutoff, bands = crystal("si")
     pps = [read_upf(espresso.pseudo("Si_std.upf"))]
@@ -534,9 +671,16 @@ def test_what_it_refuses():
     with pytest.raises(RuntimeError, match="more bands"):
         scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=kk, weights=ww, bands=4,
                 smearing="gaussian", sigma=0.05, max_iterations=1, phonon=phonon)  # fmt: skip
+    # one of k and -k is of the response at q = 0, and of no operations
+    with pytest.raises(ValueError, match="with their opposites"):
+        scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=kk, weights=ww, bands=bands,
+                max_iterations=1, phonon={**phonon, "time_reversal": True})  # fmt: skip
+    one = (np.eye(3, dtype=int)[None], np.zeros((1, 3)), np.zeros(1, dtype=bool))
+    with pytest.raises(ValueError, match="with their opposites"):
+        scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=k, weights=w, bands=bands, max_iterations=1,
+                phonon={"q": (0.0, 0.0, 0.0), "operations": one, "time_reversal": True})  # fmt: skip
     # ultrasoft pseudopotentials with operations
     soft = [read_upf(espresso.pseudo(ULTRASOFT["Si"]))]
-    one = (np.eye(3, dtype=int)[None], np.zeros((1, 3)), np.zeros(1, dtype=bool))
     with pytest.raises(ValueError, match="operations with ultrasoft pseudopotentials"):
         scf.run(cell, positions, [0, 0], soft, cutoff, kpoints=kk, weights=ww,
                 phonon={**phonon, "operations": one})  # fmt: skip

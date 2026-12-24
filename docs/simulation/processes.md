@@ -160,6 +160,15 @@ two processes with nothing until its faces move; after, each holds 3 or 4 of its
 lattice planes. The faces stay where they are while the atoms remain shared, and
 move with the box as it changes.
 
+A run in which a film grows by a [`Deposit`](deposition.md) chooses its grid anew at its
+start: the bricks of least surface in a box only as high as the atoms reach then, without
+the vacuum above them. A thin film is so cut along its plane alone, each brick from the bottom of
+the box to its top, and grows alike on every process; of a film
+100 Å wide and 20 Å thick on 16 processes, the process with the most has 2000 atoms and
+ghosts, against 4500 in the grid of a box 130 Å high. A thicker film is cut along
+its height too, and the faces follow it as it grows. The grid stays for the runs
+that follow, until another with a `Deposit`.
+
 A process of one thread computes each pair of atoms of EAM, ADP and the pair
 potentials once among all the processes, as LAMMPS with `newton on`: a pair of two of its atoms once, a pair of
 one of its atoms and a ghost on the process of one of the two, half the pairs
@@ -175,7 +184,7 @@ digits with the number of processes and of threads.
 ## What it runs
 
 Every ensemble and every control that runs on the processor (see
-[What it can do](index.md#what-it-can-do)), with MDAPY's own potentials:
+[What it can do](index.md#what-it-can-do)) but `SwapAtoms`, with MDAPY's own potentials:
 [EAM](potentials/eam.md), [ADP](potentials/adp.md),
 [MEAM](potentials/meam.md), [MIRAP](potentials/mirap.md), [NEP](potentials/nep.md),
 [Tersoff](potentials/tersoff.md),
@@ -212,7 +221,8 @@ atoms, with their virials under a heat field, and with NEP whenever virials are
 computed. ADP and MEAM take ghosts within twice their cutoff and the skin, so that
 each GPU computes the atoms of its process from all their neighbors; MIRAP takes
 them within twice its cutoff and the cutoffs of its message layers, and the skin,
-as on the processor.
+as on the processor. A [`Deposit`](deposition.md) runs on one GPU, or on many processes
+on the processor, not on a GPU for each of several processes.
 
 What the processes send each other goes to MPI in the memory of the GPU itself
 when MPI moves that memory (an MPI built with CUDA, often called GPU-aware or

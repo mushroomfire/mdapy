@@ -36,17 +36,18 @@
 namespace mdapy::dft {
 
 enum class Functional : int {
-    LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5, R2scan = 6, Hse = 7
+    LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5, R2scan = 6, Hse = 7,
+    LdaGdsmfb = 8, Kdt16 = 9  // free energies, of electrons at a temperature (dft/xc/thermal.h)
 };
 
 namespace xc {
 
 constexpr double kPi = 3.14159265358979323846264338327950288;
 
-// Whether a functional has gradient terms (PBE, PBEsol and r2SCAN)
+// Whether a functional has gradient terms (PBE, PBEsol, r2SCAN, HSE06 and KDT16)
 MDAPY_HD constexpr bool gradient(Functional f) {
     return f == Functional::Pbe || f == Functional::PbePw || f == Functional::PbeSol || f == Functional::PbeSolPw ||
-           f == Functional::R2scan || f == Functional::Hse;
+           f == Functional::R2scan || f == Functional::Hse || f == Functional::Kdt16;
 }
 
 // Of a hybrid (HSE06), the share of exact exchange and its screening in 1/bohr
@@ -55,6 +56,12 @@ constexpr double kHseFraction = 0.25, kHseScreening = 0.106;
 
 // Whether it takes the kinetic energy densities too (r2SCAN)
 MDAPY_HD constexpr bool meta(Functional f) { return f == Functional::R2scan; }
+
+// Whether it is a free energy that depends on the temperature of the
+// electrons (evaluate_thermal of dft/xc/thermal.h)
+MDAPY_HD constexpr bool thermal_functional(Functional f) {
+    return f == Functional::LdaGdsmfb || f == Functional::Kdt16;
+}
 
 // Whether it takes the constants of PW92 correlation with libxc's digits
 // (lda_c_pw_mod) rather than those of the paper, as Quantum ESPRESSO does
@@ -83,23 +90,47 @@ MDAPY_HD T pw_g(const T& rs, const PwParameters& p) {
     return -2.0 * p.a * (1.0 + p.alpha1 * rs) * log(1.0 + 1.0 / denominator);
 }
 
-// The correlation per particle of the uniform gas at rs and polarization zeta
+// The constants of the paramagnetic and the ferromagnetic gas and of minus the
+// spin stiffness, and f''(0)
+struct PwGas {
+    PwParameters para, ferro, stiff;
+    double fz20;
+};
+
+MDAPY_HD PwGas pw_gas(bool modified) {
+    if (modified)
+        return {{0.0310907, 0.21370, 7.5957, 3.5876, 1.6382, 0.49294},
+                {0.01554535, 0.20548, 14.1189, 6.1977, 3.3662, 0.62517},
+                {0.0168869, 0.11125, 10.357, 3.6231, 0.88026, 0.49671},
+                1.709920934161365617563962776245};
+    return {{0.031091, 0.21370, 7.5957, 3.5876, 1.6382, 0.49294},
+            {0.015545, 0.20548, 14.1189, 6.1977, 3.3662, 0.62517},
+            {0.016887, 0.11125, 10.357, 3.6231, 0.88026, 0.49671},
+            1.709921};
+}
+
+constexpr double kTwo43 = 2.5198420997897463295344212145565;  // 2^(4/3)
+
+// The correlation per particle of the uniform gas at rs and polarization zeta,
+// |zeta| <= 1; within 1e-12 of 1 its value and slope there continued linearly,
+// as its second derivative diverges at 1. Where the spin densities have
+// opposite signs: opposite_correlation
 template <class T>
 MDAPY_HD T pw_correlation(const T& rs, const T& zeta, bool modified) {
     using std::pow;
-    // the paramagnetic, the ferromagnetic and minus the spin stiffness
-    const PwParameters para = modified
-        ? PwParameters{0.0310907, 0.21370, 7.5957, 3.5876, 1.6382, 0.49294}
-        : PwParameters{0.031091, 0.21370, 7.5957, 3.5876, 1.6382, 0.49294};
-    const PwParameters ferro = modified
-        ? PwParameters{0.01554535, 0.20548, 14.1189, 6.1977, 3.3662, 0.62517}
-        : PwParameters{0.015545, 0.20548, 14.1189, 6.1977, 3.3662, 0.62517};
-    const PwParameters stiff = modified
-        ? PwParameters{0.0168869, 0.11125, 10.357, 3.6231, 0.88026, 0.49671}
-        : PwParameters{0.016887, 0.11125, 10.357, 3.6231, 0.88026, 0.49671};
-    const double fz20 = modified ? 1.709920934161365617563962776245 : 1.709921;
-    const T e0 = pw_g(rs, para), e1 = pw_g(rs, ferro), alpha = -pw_g(rs, stiff);
-    const double two43 = 2.5198420997897463295344212145565;  // 2^(4/3)
+    const PwGas gas = pw_gas(modified);
+    const double fz20 = gas.fz20, two43 = kTwo43;
+    const T e0 = pw_g(rs, gas.para), e1 = pw_g(rs, gas.ferro), alpha = -pw_g(rs, gas.stiff);
+    const double edge = 1.0 - 1e-12;
+    // e0 + alpha a + (e1 - e0) b, a = f(zeta) (1 - zeta^4) / f''(0), b = f(zeta) zeta^4
+    if (value_of(zeta) > edge || value_of(zeta) < -edge) {
+        const double z3 = edge * edge * edge, z4 = z3 * edge;
+        const double f = (std::pow(1.0 + edge, 4.0 / 3.0) + std::pow(1.0 - edge, 4.0 / 3.0) - 2.0) / (two43 - 2.0);
+        const double df = 4.0 / 3.0 * (std::cbrt(1.0 + edge) - std::cbrt(1.0 - edge)) / (two43 - 2.0);
+        const T beyond = (value_of(zeta) > 0.0 ? zeta : -zeta) - edge;
+        return e0 + alpha * ((f * (1.0 - z4) + (df * (1.0 - z4) - 4.0 * z3 * f) * beyond) / fz20) +
+               (e1 - e0) * (f * z4 + (df * z4 + 4.0 * z3 * f) * beyond);
+    }
     const T fz = (pow(1.0 + zeta, 4.0 / 3.0) + pow(1.0 - zeta, 4.0 / 3.0) - 2.0) / (two43 - 2.0);
     const T z4 = zeta * zeta * zeta * zeta;
     return e0 + alpha * fz / fz20 * (1.0 - z4) + (e1 - e0) * fz * z4;
@@ -113,18 +144,18 @@ MDAPY_HD T slater_spin(const T& n) {
     return -0.75 * std::cbrt(3.0 / kPi) * std::cbrt(2.0) * n * cbrt(n);
 }
 
-// PBE exchange (of that mu) per volume of one spin density n with
-// |grad n|^2 = s, from that of the paramagnetic gas of density 2n and gradient
-// squared 4s, halved
+// The gradient correction of PBE exchange (of that mu) per volume of one spin
+// density n with |grad n|^2 = s, that of the paramagnetic gas of density 2n and
+// gradient squared 4s, halved: slater_spin(n) (F_x - 1), F_x - 1 = mu s^2 / (1
+// + mu s^2 / kappa) of the reduced gradient
 template <class T>
-MDAPY_HD T pbe_exchange_spin(const T& n, const T& s, double mu) {
+MDAPY_HD T exchange_gradient(const T& n, const T& s, double mu) {
     using std::cbrt;
     const double kappa = 0.804;
     const T n2 = 2.0 * n;
     const T kf = std::cbrt(3.0 * kPi * kPi) * cbrt(n2);
-    const T s2 = 4.0 * s / (4.0 * kf * kf * n2 * n2);
-    const T fx = 1.0 + kappa - kappa / (1.0 + mu * s2 / kappa);
-    return 0.5 * (-0.75 * std::cbrt(3.0 / kPi) * n2 * cbrt(n2)) * fx;
+    const T x = mu * s / (kf * kf * n2 * n2);
+    return slater_spin(n) * (x / (1.0 + x / kappa));
 }
 
 // The PBE gradient correction of correlation per particle, H(rs, zeta, t),
@@ -148,70 +179,169 @@ MDAPY_HD T pbe_h(const T& n, const T& zeta, const T& grad2, const T& ec, double 
            log(1.0 + (beta / gamma) * t2 * (1.0 + at2) / (1.0 + at2 + at2 * at2));
 }
 
-// The energy per volume of a functional at one point
-template <class T>
-MDAPY_HD T energy(Functional functional, const T& up, const T& down, const T& suu, const T& sud,
-                  const T& sdd) {
-    using std::cbrt;
-    const T n = up + down;
-    T zeta = (up - down) / n;
-    // a fully polarized point stays a hair inside, where the powers are smooth
-    const double edge = 1.0 - 1e-12;
-    if (value_of(zeta) > edge) zeta = T(edge);
-    if (value_of(zeta) < -edge) zeta = T(-edge);
-    const T rs = std::cbrt(3.0 / (4.0 * kPi)) / cbrt(n);
-    if (gradient(functional)) {
-        const T ec = pw_correlation(rs, zeta, modified(functional));
-        const T grad2 = suu + 2.0 * sud + sdd;
-        const double mu = exchange_mu(functional);
-        return pbe_exchange_spin(up, suu, mu) + pbe_exchange_spin(down, sdd, mu) +
-               n * (ec + pbe_h(n, zeta, grad2, ec, correlation_beta(functional)));
-    }
-    const T ec = pw_correlation(rs, zeta, modified(functional));
-    return slater_spin(up) + slater_spin(down) + n * ec;
-}
+// The functional of densities of either sign, which a density cut at its
+// Fourier cutoff has where there is little of it: odd, E(-n_up, -n_down) =
+// -E(n_up, n_down), so that ringing about zero cancels in the energy, and with
+// potentials that are the derivatives of this energy everywhere. The exchange
+// is a sum over the spins of sign(n_s) e_x(|n_s|, |grad n_s|^2), the correlation
+// sign(n) e_c(|n|, zeta, |grad n|^2) of n = n_up + n_down where the spin
+// densities have one sign, and opposite_correlation where they have not, since
+// zeta has no bound there. There is one cut, on the spin densities
+// (point_energy), and none on the gradient.
 
-// The parts of a functional as QE takes them apart, for the thresholds of
-// small and negative densities: LDA of the spin densities, the gradient part of
-// PBE exchange of one spin density, n H of PBE correlation
-template <class T>
-MDAPY_HD T lda_energy(Functional functional, const T& up, const T& down) {
-    using std::cbrt;
-    const T n = up + down;
-    const T zeta = (up - down) / n;
-    const T rs = std::cbrt(3.0 / (4.0 * kPi)) / cbrt(n);
-    return slater_spin(up) + slater_spin(down) + n * pw_correlation(rs, zeta, modified(functional));
-}
-
-template <class T>
-MDAPY_HD T exchange_gradient(const T& n, const T& s, double mu) {
-    return pbe_exchange_spin(n, s, mu) - slater_spin(n);
-}
-
-// The gradient part of the exchange of one spin of density rho and |grad
-// rho|^2 gamma: exchange_gradient where gamma > 1e-20, of a hybrid less a
-// quarter of the short-range exchange of 2 rho and 4 gamma by spin scaling
-// where rho is above 1e-10, as xc_kernel takes each spin. That exchange does
-// not vanish with the gradient: below 1e-20 it is taken at gamma = 1e-20,
-// with no derivative by gamma (Quantum ESPRESSO drops it there with the
-// gradient correction, so a point of zero gradient, an atom or a centre of
-// inversion on the grid, loses it)
+// The gradient part of the exchange of one spin of density rho, not zero, and
+// |grad rho|^2 gamma: exchange_gradient, of a hybrid less a quarter of the
+// short-range exchange of 2 rho and 4 gamma by spin scaling, which does not
+// vanish with the gradient
 template <class T>
 MDAPY_HD T spin_exchange(const T& rho, const T& gamma, double mu, bool hybrid) {
-    const bool steep = value_of(gamma) > 1e-20;
-    T x = steep ? exchange_gradient(rho, gamma, mu) : T(0.0);
-    if (hybrid && value_of(rho) > 1e-10)
-        x = x - 0.5 * kHseFraction *
-                    hse::short_range_exchange(2.0 * rho, 4.0 * (steep ? gamma : T(1e-20)), kHseScreening);
-    return x;
+    const bool negative = value_of(rho) < 0.0;
+    const T n = negative ? -rho : rho;
+    T x = exchange_gradient(n, gamma, mu);
+    if (hybrid) x = x - 0.5 * kHseFraction * hse::short_range_exchange(2.0 * n, 4.0 * gamma, kHseScreening);
+    return negative ? -x : x;
 }
 
+// The derivative of pw_g by rs
 template <class T>
-MDAPY_HD T correlation_gradient(Functional functional, const T& n, const T& zeta, const T& grad2) {
+MDAPY_HD T pw_slope(const T& rs, const PwParameters& p) {
+    using std::log;
+    using std::sqrt;
+    const T root = sqrt(rs);
+    const T d = 2.0 * p.a * (p.beta1 * root + p.beta2 * rs + p.beta3 * rs * root + p.beta4 * rs * rs);
+    const T dd = 2.0 * p.a * (0.5 * p.beta1 / root + p.beta2 + 1.5 * p.beta3 * root + 2.0 * p.beta4 * rs);
+    return -2.0 * p.a * p.alpha1 * log(1.0 + 1.0 / d) + 2.0 * p.a * (1.0 + p.alpha1 * rs) * dd / (d * (d + 1.0));
+}
+
+// The correlation of the uniform gas per volume where the two spin densities
+// have opposite signs, a the positive and -b the negative one: F(a, b) = G(a) -
+// G(b) - w(a + b) a b (a - b) / (a + b)^2, G(a) = a e_1(a) of full polarization
+// and w the potential of an empty minority spin. At b = 0 the energy and both
+// potentials of the fully polarized gas; F(b, a) = -F(a, b), so that the energy
+// is odd in the densities, zero and smooth where the whole density is zero;
+// of the order of n_s^(4/3) as exchange, its potentials of n_s^(1/3).
+template <class T>
+MDAPY_HD T opposite_correlation(const T& a, const T& b, bool modified) {
     using std::cbrt;
+    const PwGas gas = pw_gas(modified);
+    const double df = 4.0 / 3.0 * 0.5 * kTwo43 / (kTwo43 - 2.0);  // f'(1)
+    const double unit = std::cbrt(3.0 / (4.0 * kPi));
+    const T n = a + b, rs = unit / cbrt(n);
+    const T e0 = pw_g(rs, gas.para), e1 = pw_g(rs, gas.ferro), alpha = -pw_g(rs, gas.stiff);
+    const T by_zeta = (e1 - e0) * (df + 4.0) - 4.0 / gas.fz20 * alpha;  // d e_c / d zeta at zeta = 1
+    const T w = e1 - rs * pw_slope(rs, gas.ferro) / 3.0 - 2.0 * by_zeta;
+    return a * pw_g(unit / cbrt(a), gas.ferro) - b * pw_g(unit / cbrt(b), gas.ferro) - w * a * b * (a - b) / (n * n);
+}
+
+// The correlation of the densities up and down, their sum not zero, and |grad
+// (up + down)|^2 grad2: that of the uniform gas with local, n H of PBE with
+// gradient, H at zeta within 1 - 1e-6 (its slope diverges at 1), constant
+// beyond
+template <class T>
+MDAPY_HD T correlation(Functional functional, const T& up, const T& down, const T& grad2, bool local, bool gradient) {
+    using std::cbrt;
+    const bool negative = value_of(up) + value_of(down) < 0.0;
+    const T n = negative ? -(up + down) : up + down;
+    const T zeta = (negative ? down - up : up - down) / n;
     const T rs = std::cbrt(3.0 / (4.0 * kPi)) / cbrt(n);
-    const T ec = pw_correlation(rs, zeta, modified(functional));
-    return n * pbe_h(n, zeta, grad2, ec, correlation_beta(functional));
+    const double edge = 1.0 - 1e-6;
+    const bool within = value_of(zeta) <= edge && value_of(zeta) >= -edge;
+    T ec = T(0.0), out = T(0.0);
+    if (value_of(up) * value_of(down) < 0.0) {
+        T e = T(0.0);
+        if (local)
+            e = value_of(up) > 0.0 ? opposite_correlation(up, -down, modified(functional))
+                                   : opposite_correlation(down, -up, modified(functional));
+        if (gradient && value_of(n) > 0.0) {
+            const T z = T(value_of(zeta) > 0.0 ? edge : -edge);
+            const T h = n * pbe_h(n, z, grad2, pw_correlation(rs, z, modified(functional)), correlation_beta(functional));
+            e = negative ? e - h : e + h;
+        }
+        return e;
+    }
+    if (local || within) ec = pw_correlation(rs, zeta, modified(functional));
+    if (local) out = ec;
+    if (gradient) {
+        const T z = within ? zeta : T(value_of(zeta) > 0.0 ? edge : -edge);
+        if (!within) ec = pw_correlation(rs, z, modified(functional));
+        out = out + pbe_h(n, z, grad2, ec, correlation_beta(functional));
+    }
+    return negative ? -(n * out) : n * out;
+}
+
+// The energy per volume of a functional (LDA, GGA or the semilocal part of a
+// hybrid) at one point of the spin densities rho (2) and the products sigma
+// (uu, ud, dd) of their gradients, and its derivatives by the five. Exchange
+// of a spin where |n_s| is above half of threshold, correlation where that of
+// either spin is: of two equal spins both or neither, so that E(n / 2, n / 2)
+// is the energy without spin.
+struct PointEnergy {
+    double f = 0.0, d[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
+};
+
+MDAPY_HD PointEnergy point_energy(Functional functional, const double rho[2], const double sigma[3],
+                                  double threshold) {
+    PointEnergy out;
+    const bool gga = gradient(functional), mix = hybrid(functional);
+    const double mu = exchange_mu(functional);
+    double x = 0.0, x_n = 0.0, x_g = 0.0;
+    for (int s = 0; s < 2; ++s) {
+        const double n = rho[s], g = sigma[2 * s];
+        if (s == 0 || n != rho[0] || g != sigma[0]) {  // else as the other spin
+            x = x_n = x_g = 0.0;
+            if (std::fabs(n) > 0.5 * threshold) {
+                using D = Dual<2>;
+                const D r = D::input(n, 0);
+                D e = n < 0.0 ? -slater_spin(-r) : slater_spin(r);
+                if (gga) e = e + spin_exchange(r, D::input(g, 1), mu, mix);
+                x = e.v;
+                x_n = e.d[0];
+                x_g = e.d[1];
+            }
+        }
+        out.f += x;
+        out.d[s] += x_n;
+        out.d[2 + 2 * s] += x_g;
+    }
+    if (std::fabs(rho[0]) > 0.5 * threshold || std::fabs(rho[1]) > 0.5 * threshold) {
+        using D = Dual<3>;
+        const D e = correlation(functional, D::input(rho[0], 0), D::input(rho[1], 1),
+                                D::input(sigma[0] + 2.0 * sigma[1] + sigma[2], 2), true, gga);
+        out.f += e.v;
+        out.d[0] += e.d[0];
+        out.d[1] += e.d[1];
+        out.d[2] += e.d[2];
+        out.d[3] += 2.0 * e.d[2];
+        out.d[4] += e.d[2];
+    }
+    return out;
+}
+
+// The second derivatives of point_energy by the five inputs, second[5 a + b]
+MDAPY_HD void point_second(Functional functional, const double rho[2], const double sigma[3], double threshold,
+                           double second[25]) {
+    for (int k = 0; k < 25; ++k) second[k] = 0.0;
+    const bool gga = gradient(functional), mix = hybrid(functional);
+    const double mu = exchange_mu(functional);
+    for (int s = 0; s < 2; ++s) {
+        if (!(std::fabs(rho[s]) > 0.5 * threshold)) continue;
+        using H = Hyper<2>;
+        const H r = H::input(rho[s], 0);
+        H e = rho[s] < 0.0 ? -slater_spin(-r) : slater_spin(r);
+        if (gga) e = e + spin_exchange(r, H::input(sigma[2 * s], 1), mu, mix);
+        const int to[2] = {s, 2 + 2 * s};
+        for (int a = 0; a < 2; ++a)
+            for (int b = 0; b < 2; ++b) second[5 * to[a] + to[b]] += e.h[2 * a + b];
+    }
+    if (!(std::fabs(rho[0]) > 0.5 * threshold || std::fabs(rho[1]) > 0.5 * threshold)) return;
+    using H = Hyper<3>;
+    const H e = correlation(functional, H::input(rho[0], 0), H::input(rho[1], 1),
+                            H::input(sigma[0] + 2.0 * sigma[1] + sigma[2], 2), true, gga);
+    // the inputs of e of each of the five, |grad n|^2 = uu + 2 ud + dd
+    const int of[5] = {0, 1, 2, 2, 2};
+    const double by[5] = {1.0, 1.0, 1.0, 2.0, 1.0};
+    for (int a = 0; a < 5; ++a)
+        for (int b = 0; b < 5; ++b) second[5 * a + b] += by[a] * by[b] * e.h[3 * of[a] + of[b]];
 }
 
 // Of noncollinear spins with spin-orbit coupling, the magnetization m along
@@ -267,10 +397,9 @@ MDAPY_HD double smooth_signed_size(double x, double y, double z, double ux, doub
 // volume the energy, its derivatives by N and by m (3), and by grad N (3)
 // and by grad m (9, [3 k + j] that by d_j m_k): the fluxes whose divergences
 // the potentials take. gm[3 k + j] = d_j m_k. Each spin of each direction
-// where N is above 1e-10, its density above zero and |its gradient|^2 above
-// 1e-20 (of a hybrid at any gradient, spin_exchange's short-range exchange):
-// no cut that depends on the direction where zeta = |m| / N is below
-// the 0.5 of noncollinear_exchange, which takes it there.
+// whose density is not zero, as noncollinear_exchange takes it where zeta = |m|
+// / |N| is below 0.5: no cut then depends on the direction, and each density
+// has the sign of N.
 struct Multicollinear {
     double energy = 0.0, dn = 0.0, dm[3] = {0.0, 0.0, 0.0}, hn[3] = {0.0, 0.0, 0.0};
     double hm[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
@@ -278,7 +407,7 @@ struct Multicollinear {
 
 // U = X + s X_rho / 2 + (grad s . g) X_gamma of one spin of a direction, rho =
 // (N + s) / 2, g = (grad N + grad s) / 2, gamma = |g|^2, and its derivatives
-// by N, s, grad N and grad s; false (and nothing) below the thresholds
+// by N, s, grad N and grad s; false (and nothing) where rho is zero
 MDAPY_HD bool multicollinear_spin(double n, double s, const double gn[3], const double gs[3], double mu, bool hybrid,
                                   double& u, double& du_n, double& du_s, double hu_n[3], double hu_s[3]) {
     const double rho = 0.5 * (n + s);
@@ -288,7 +417,7 @@ MDAPY_HD bool multicollinear_spin(double n, double s, const double gn[3], const 
         gamma += g[j] * g[j];
         q += gs[j] * g[j];
     }
-    if (!(n > 1e-10 && rho > 0.0 && (gamma > 1e-20 || hybrid))) return false;
+    if (rho == 0.0) return false;
     using H2 = Hyper<2>;
     const H2 x = spin_exchange(H2::input(rho, 0), H2::input(gamma, 1), mu, hybrid);
     const double xr = x.d[0], xg = x.d[1], xrr = x.h[0], xrg = x.h[1], xgg = x.h[3];
@@ -353,13 +482,16 @@ constexpr double kMulticollinearBelow = 0.3, kCollinearAbove = 0.5;
 // some directions vanishes and the average over them converges slowly (of
 // a fully polarized atom, B off by more than itself at 256 pairs), while |m|
 // is far from zero, where grad |m| has no kink; both are the collinear
-// functional wherever m is collinear. Outputs as multicollinear_exchange's, zero where
-// N is not above 1e-10.
+// functional wherever m is collinear. Outputs as multicollinear_exchange's;
+// each spin along m where its density is above half of threshold in size, the
+// multi-collinear part where |N| is above threshold.
 MDAPY_HD Multicollinear noncollinear_exchange(double n, const double m[3], const double gn[3], const double gm[9],
-                                              double mu, bool hybrid, const double* directions, int count) {
+                                              double mu, bool hybrid, const double* directions, int count,
+                                              double threshold) {
     Multicollinear out;
-    if (!(n > 1e-10)) return out;
-    const double mm = m[0] * m[0] + m[1] * m[1] + m[2] * m[2], u = mm / (n * n);
+    const double mm = m[0] * m[0] + m[1] * m[1] + m[2] * m[2];
+    if (!(std::fabs(n) > threshold || mm > threshold * threshold)) return out;
+    const double u = mm / (n * n);  // infinite where N is zero
     constexpr double lo = kMulticollinearBelow * kMulticollinearBelow, hi = kCollinearAbove * kCollinearAbove;
     if (u <= lo) return multicollinear_exchange(n, m, gn, gm, mu, hybrid, directions, count);
     // the weight of the multi-collinear part and its derivative by u
@@ -369,7 +501,7 @@ MDAPY_HD Multicollinear noncollinear_exchange(double n, const double m[3], const
         w = 1.0 - t * t * t * (10.0 - 15.0 * t + 6.0 * t * t);
         dw = -30.0 * t * t * (1.0 - t) * (1.0 - t) / (hi - lo);
     }
-    // the collinear part c, of a = |m| > 0.3 N and b = grad |m|, and its
+    // the collinear part c, of a = |m| > 0.3 |N| and b = grad |m|, and its
     // derivatives by N, a, grad N and b; each spin as the collinear exchange of
     // each spin
     const double a = std::sqrt(mm);
@@ -384,7 +516,7 @@ MDAPY_HD Multicollinear noncollinear_exchange(double n, const double m[3], const
             g[j] = 0.5 * (gn[j] + sign * b[j]);
             gamma += g[j] * g[j];
         }
-        if (!(rho > 1e-10 && (gamma > 1e-20 || hybrid))) continue;
+        if (!(std::fabs(rho) > 0.5 * threshold)) continue;
         using D2 = Dual<2>;
         const D2 x = spin_exchange(D2::input(rho, 0), D2::input(gamma, 1), mu, hybrid);
         c += x.v;
@@ -446,36 +578,32 @@ constexpr int kMulticollinearOrder = 16;
 // count, [3 k + j] that by d_j m_k), the directions (count rows of 4) on the
 // device: f the energy per volume, vn and vm (3 x count) its derivatives by n
 // and m at each point, hn (3 x count) and hm (9 x count) the fluxes, its
-// derivatives by grad N and grad m. Thresholds of the LDA and correlation as
-// evaluate_xc's of the two densities. Without lda the gradient correction
-// alone (of the one-center densities of PAW, whose LDA part is QE's).
+// derivatives by grad N and grad m. Small and negative densities as
+// evaluate_xc's, whose energy it is wherever m is collinear. Without lda the
+// gradient corrections alone (of the one-center densities of PAW, whose LDA
+// part is taken before them).
 void evaluate_noncollinear_gga(Functional functional, std::size_t count, const double* rho, const double* core,
                                const double* grad_n, const double* grad_m, const double* directions, int pairs,
                                double threshold, double* f, double* vn, double* vm, double* hn, double* hm,
                                bool lda = true);
 
-// The functional at each of count points: f the energy per volume, v (2 per
-// point) its derivatives by n_up and n_down, vs (3 per point) by s_uu, s_ud
-// and s_dd. Small and negative densities are taken as Quantum ESPRESSO takes
-// them:
-//   - points of |n| not above threshold give zero;
-//   - LDA is evaluated at |n| and zeta = (n_up - n_down) / |n| within [-1, 1],
-//     the energy n e(|n|, zeta), the potentials those of that point;
-//   - without spin (polarized false) the gradient terms come where |n| > 1e-6
-//     and |grad n|^2 > 1e-10, of |n| and its gradient, their energy with the
-//     sign of n unless signed_gradient is false (QE's one-center PAW), and
-//     their potentials the derivatives of that energy where n < 0 too, which
-//     Quantum ESPRESSO's are not (the sign of n left off the derivative by
-//     sigma, or by n without signed_gradient);
-//   - with spin, the exchange of each spin where n > 1e-10, n_s > 1e-10 and
-//     |grad n_s|^2 > 1e-20, and the correlation where n (not |n|) > 1e-6 and
-//     |grad n|^2 > 1e-12, with zeta within 1 - 1e-6;
-//   - unlike Quantum ESPRESSO, the short-range exchange of HSE06, which does
-//     not vanish with the gradient, also where the gradient is below those
-//     thresholds (taken at them, without spin where |n| > 1e-6).
+// The functional at each of count points, xc::point_energy: f the energy per
+// volume, v (2 per point) its derivatives by n_up and n_down, vs (3 per point)
+// by s_uu, s_ud and s_dd. Points of |n| and 2 |n_s| not above threshold give
+// zero; negative densities the energy of |n| with their sign. Quantum ESPRESSO
+// instead drops the gradient terms at small densities and gradients, at others
+// with spin than without, and of negative densities with spin: energies of
+// cells with vacuum differ from its by about 1e-6 hartree a molecule.
 void evaluate_xc(Functional functional, std::size_t count, const double* rho, const double* sigma,
-                 double threshold, double* f, double* v, double* vs, bool polarized = true,
-                 bool signed_gradient = true);
+                 double threshold, double* f, double* v, double* vs);
+
+// The second derivatives of the same energy, xc::point_second: by[d] of the
+// input d of each point, 5 count values: those of v by it (2 per point), then
+// those of vs (3 per point). With polarized the inputs are n_up, n_down and,
+// of a functional with gradients, uu, ud and dd; without they are two, both
+// densities alike and the three sigma alike (the sums of those).
+void evaluate_xc_second(Functional functional, std::size_t count, const double* rho, const double* sigma,
+                        double threshold, bool polarized, double* by);
 
 // A meta-GGA (r2SCAN) at each of count points, of the spin densities rho (2
 // per point), sigma (3) and the kinetic energy densities tau (2), tau_s =

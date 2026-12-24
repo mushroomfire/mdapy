@@ -31,6 +31,7 @@
 #include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/ions.h"
+#include "dft/scf/operator_changes.h"
 #include "dft/scf/pair_augmentation.h"
 #include "dft/scf/potentials.h"
 #include "dft/solver/davidson.h"
@@ -512,6 +513,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // held, no part of the field
     const bool with_held = input.held_exchange.any();
     const bool hybrid = xc::hybrid(options.functional) && !with_held;
+    if (xc::thermal_functional(options.functional)) {  // a free energy of exchange and correlation
+        if (options.smearing != Smearing::FermiDirac || !(options.sigma > 0.0))
+            throw std::invalid_argument("a functional of the electron temperature takes the occupations of Fermi and "
+                                        "Dirac, of a positive width");
+        if (input.onecenter || std::any_of(input.paw.begin(), input.paw.end(), [](const auto& x) { return x.mesh > 0; }))
+            throw std::invalid_argument("a functional of the electron temperature takes no PAW dataset yet");
+    }
     const std::size_t spins = nc ? 1 : static_cast<std::size_t>(ns), parts = static_cast<std::size_t>(ns);
     const std::size_t bands = static_cast<std::size_t>(nb);
     if (nk == 0 || input.weights.size() != nk) throw std::invalid_argument("k-points and their weights");
@@ -596,6 +604,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     Potentials pot(input.lattice, input.grid, input.density_cutoff, options.functional, pot_spins,
                    options.xc_threshold, basis, input.kernels);
     pot.set_spiral(spiral_cartesian);
+    pot.set_temperature(options.smearing == Smearing::FermiDirac ? options.sigma : 0.0);
     if (input.dipole_axis >= 0)
         pot.set_dipole(input.dipole_axis, input.dipole_start, input.dipole_width, input.dipole_ions);
     if (!input.constraint_targets.empty())
@@ -1046,7 +1055,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                     "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
                                     "Gamma, a band group, symmetry or the dipole correction, for now");
     if (options.phonon &&
-        (nc || hubbard || meta || hybrid || input.gamma || input.group_size > 1 || input.ranks > 1 ||
+        (nc || hubbard || meta || hybrid || with_held || input.gamma || input.group_size > 1 || input.ranks > 1 ||
          symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty() ||
          (ultrasoft && options.phonon_symmetry.operations > 0)))
         throw std::invalid_argument("the response to displacements takes norm-conserving or ultrasoft "
@@ -1808,7 +1817,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // of a hybrid, the steps with the operator in use, the residual of the
     // first of them and that expected of the first with the next operator
     int operator_steps = 0;
-    double operator_accuracy = 0.0, earlier_accuracy = 0.0, operator_energy = std::numeric_limits<double>::infinity(),
+    OperatorChanges operator_changes;
+    double operator_accuracy = 0.0, operator_energy = std::numeric_limits<double>::infinity(),
            expected_accuracy = std::numeric_limits<double>::infinity();
     bool settled = false;
     // and the density of the bands of the operator, or of the mixture it is
@@ -2704,6 +2714,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.one_electron = band - e.hxc_density;
         result.hartree = e.hartree;
         result.xc = e.xc;
+        result.xc_entropy = e.xc_entropy;
         result.dipole_energy = e.dipole_energy;
         result.constraint_energy = e.constraint_energy;
         result.entropy = occ.entropy;
@@ -2847,26 +2858,31 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (hybrid && options.exchange_each_step) {
             result.steps.back().exchange_single = operator_single;
             if (++operator_steps == 1) {
-                // the residuals of the operators fall by a factor q each, that
-                // of the last two: 0.1 or less with a gap, near 1 in metals
-                // with few k-points and open degenerate levels. The operators
-                // to come would still change the density by the sum of their
-                // series, whose residual, quadratic, is (sqrt(q) / (1 -
-                // sqrt(q)))^2 of the last (at most 400). The energy, of second
-                // order too, is off by as much; its own change is not
-                // extrapolated, as at the floor of rounding q is near 1
-                const double before = earlier_accuracy > 0.0 ? earlier_accuracy : operator_accuracy;
-                double q = before > 0.0 ? accuracy / before : 0.1;
-                if (earlier_accuracy > 0.0) q = std::sqrt(q);
-                q = std::clamp(q, 0.01, 1.0);
-                const double root = std::sqrt(q), left = std::clamp(root / std::max(1.0 - root, 1e-3), 1.0, 20.0);
-                settled = accuracy * left * left < options.density_tolerance &&
+                // what the operators to come may still change (see
+                // operator_changes.h), with the last two changes where both
+                // are of whole operators. The energy, of second order in it,
+                // is off by as much; its own change is not extrapolated, as
+                // at the floor of rounding it no longer falls
+                OperatorChanges::Pair pair;
+                const bool two = operator_residual.size() > 0 && operator_share == 1.0;
+                if (two) {
+                    const std::size_t size = out_d.size();
+                    next_residual.resize(size);
+                    step_along_kernel<<<blocks(size), kThreads>>>(size, out_d.data(), -1.0, operator_density.data(),
+                                                                  next_residual.data());
+                    check_cuda(cudaGetLastError(), "the residual of the exchange");
+                    DeviceArray<Complex> none(size);
+                    none.zero();
+                    pair.now = mixer.residual_energy(none.data(), next_residual.data());
+                    pair.before = mixer.residual_energy(none.data(), operator_residual.data());
+                    pair.apart = mixer.residual_energy(operator_residual.data(), next_residual.data());
+                }
+                settled = operator_changes.remaining(accuracy, two ? &pair : nullptr) < options.density_tolerance &&
                           std::abs(energy - operator_energy) < options.energy_tolerance;
                 // the operator, of one or of several fields, that of the bands
                 if (settled && swings)
                     settled = mixer.residual_energy(operator_density.data(), out_d.data()) < options.density_tolerance;
-                expected_accuracy = accuracy * left * left * q;  // of the next operator
-                earlier_accuracy = operator_accuracy;
+                expected_accuracy = operator_changes.expected();
                 operator_accuracy = accuracy;
                 operator_energy = energy;
             }
@@ -3387,24 +3403,52 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     result.constraint_moments = e_out.moments;
     result.constraint_fields = e_out.fields;
     if (ions.has_atom_factors()) {
-        // dV = V_Hxc[rho_out] - V_Hxc[rho_in], averaged over the spins; of
-        // noncollinear spins that of the charge
-        const std::size_t averaged = nc ? 1 : spins;
-        std::vector<double> a(parts * points), b(parts * points);
+        // dV + p.dB of dV and dB = V_Hxc[rho_out] - V_Hxc[rho_in], of the charge
+        // and of the moment (V_up,down = V +- B): each atom's density moves with
+        // it, polarized by p = <a|m> / <a|n>, the moment and the charge of
+        // rho_out seen by the density a of the free atom. So the potential of a
+        // spin without electrons, which nothing converges, has no part, and no
+        // ratio of the small densities of a vacuum enters
+        const std::size_t axes = nc ? 3 : parts - 1;
+        std::vector<double> a(parts * points), b(parts * points), n(axes > 0 ? parts * points : 0);
         hxc_out.download(a.data(), a.size());
         hxc.download(b.data(), b.size());
-        std::vector<double> dv(points);
-        for (std::size_t i = 0; i < points; ++i) {
-            double x = 0.0;
-            for (std::size_t s = 0; s < averaged; ++s) x += a[s * points + i] - b[s * points + i];
-            dv[i] = x / static_cast<double>(averaged);
+        for (std::size_t i = 0; i < a.size(); ++i) a[i] -= b[i];
+        if (axes > 0) rho_out.download(n.data(), n.size());
+        if (parts == 2)
+            for (std::size_t i = 0; i < points; ++i) {
+                const double up = a[i], down = a[points + i], n_up = n[i], n_down = n[points + i];
+                a[i] = 0.5 * (up + down);
+                a[points + i] = 0.5 * (up - down);
+                n[i] = n_up + n_down;
+                n[points + i] = n_up - n_down;
+            }
+        DeviceArray<double> field;
+        DeviceArray<Complex> field_g(ng);
+        const auto on_sphere = [&](const std::vector<double>& of, std::size_t part) {
+            field.upload(of.data() + part * points, points);
+            pot.to_sphere(field.data(), field_g.data(), 1);
+            return field_g.data();
+        };
+        const auto of_charge = ions.correction_forces(on_sphere(a, 0));
+        for (std::size_t i = 0; i < of_charge.size(); ++i) result.forces[i] += of_charge[i];
+        if (axes > 0) {
+            const std::size_t atoms = of_charge.size() / 3;
+            const auto charge = ions.atom_overlaps(on_sphere(n, 0));
+            std::vector<double> p(axes * atoms), size(atoms, 0.0);
+            for (std::size_t c = 0; c < axes; ++c) {
+                const auto moment = ions.atom_overlaps(on_sphere(n, c + 1));
+                for (std::size_t i = 0; i < atoms; ++i) {
+                    p[c * atoms + i] = charge[i] > 0.0 ? moment[i] / charge[i] : 0.0;
+                    size[i] += p[c * atoms + i] * p[c * atoms + i];
+                }
+            }
+            for (std::size_t c = 0; c < axes; ++c) {
+                const auto of_moment = ions.correction_forces(on_sphere(a, c + 1));
+                for (std::size_t i = 0; i < of_moment.size(); ++i)  // |p| <= 1, whatever the density rings
+                    result.forces[i] += p[c * atoms + i / 3] / std::max(1.0, std::sqrt(size[i / 3])) * of_moment[i];
+            }
         }
-        DeviceArray<double> dv_r;
-        dv_r.upload(dv.data(), points);
-        DeviceArray<Complex> dv_g(ng);
-        pot.to_sphere(dv_r.data(), dv_g.data(), 1);
-        const auto correction = ions.correction_forces(dv_g.data());
-        for (std::size_t i = 0; i < correction.size(); ++i) result.forces[i] += correction[i];
     }
     result.times.forces += clock.lap();
     // the strain derivative of the energy of Kohn and Sham of the last bands
@@ -3750,6 +3794,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.core_q = options.phonon_core;
         response.solve = options.phonon_atoms;
         response.symmetry = options.phonon_symmetry;
+        response.time_reversal = options.phonon_time_reversal;
         response.screened = options.phonon_screened;
         if (ultrasoft) {
             response.augmentation = &augmented;
@@ -3777,6 +3822,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.phonon_iterations = r.iterations;
         result.phonon_solver_iterations = r.solver_iterations;
         result.phonon_residual = r.residual;
+        result.phonon_crossing = r.crossing;
         result.phonon_residuals = r.residuals;
         result.phonon_converged = r.converged;
         result.phonon_one_center_asymmetry = r.one_center_asymmetry;

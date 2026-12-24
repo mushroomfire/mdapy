@@ -655,6 +655,27 @@ def test_many_body_potentials_on_processes_of_one_thread(monkeypatch, tmp_path, 
         same(split, alone)
 
 
+@pytest.mark.parametrize("name", ["EAM", "Lennard-Jones", "ADP"])
+def test_a_film_thinner_than_the_cutoff(monkeypatch, tmp_path, name):
+    """One cell thick and periodic, an atom has its own images as neighbors:
+    both ends of such a pair are one atom, which takes the share of each."""
+    from mdapy.core.threads import set_num_threads
+
+    potential = {
+        "EAM": lambda: EAM.zhou(["Cu"]),
+        "Lennard-Jones": lambda: LennardJones({"Cu": (0.4, 2.3)}, 5.0),
+        "ADP": lambda: potentials(tmp_path)["ADP"][0],
+    }[name]()
+    film = build_crystal("fcc", 3.615, elements="Cu", repeat=(8, 8, 1))
+    assert film.box.matrix[2, 2] < potential.cutoff
+    options = {"ensemble": "npt", "temperature": 300, "pressure": 0.0}
+    alone = run(film, potential, options)
+    set_num_threads(1)
+    for split in processes.run(2, lambda rank: run(film, potential, options),
+                               monkeypatch):  # fmt: skip
+        same(split, alone)
+
+
 def test_atoms_that_move_far(monkeypatch):
     """Hot atoms, which move half the skin between two builds of the
     neighbor lists, many times in the run."""
@@ -1173,3 +1194,38 @@ def test_adp_on_processes_of_one_thread(monkeypatch, tmp_path, size):
     for split in processes.run(size, lambda rank: run(system, potential, options),
                                monkeypatch):  # fmt: skip
         same(split, alone)
+
+
+@pytest.mark.parametrize("size", [2, 4, 8])
+def test_the_noise_of_a_bath_on_any_number_of_processes(monkeypatch, size):
+    """Atoms too far apart to interact, which fly across the bricks: the
+    noise is all that changes their velocities, to the bit the same on any
+    number of processes, for the atoms of each bath and in the directions
+    they move freely alone."""
+    crystal = build_crystal("sc", 8.0, elements="Ar", repeat=(6, 6, 6))
+    n = len(crystal)
+    system = crystal.with_columns(velocities=np.tile([40.0, 25.0, 0.0], (n, 1)))
+    third = np.arange(n) % 3
+    flat = np.arange(n) % 2 == 0
+
+    def run(rank=0):
+        with MolecularDynamics(
+            system, LennardJones({"Ar": (0.01, 1.0)}, 2.5), timestep=0.002
+        ) as md:
+            md.run(120, thermo=40, controls=[
+                Hold(flat, directions="z"),
+                Langevin(third == 0, 300.0, damping=0.5, seed=4, name="a"),
+                Langevin(third == 1, 600.0, damping=0.5, seed=5, name="b"),
+            ])  # fmt: skip
+            return md.system, md.thermo
+
+    one, thermo = run()
+    v = one["velocities"]
+    assert np.abs(v[flat, 2]).max() == 0.0 and np.abs(v[~flat & (third < 2), 2]).min()
+    np.testing.assert_array_equal(v[third == 2], system["velocities"][third == 2])
+    where = np.floor(one["positions"] / 24.0), np.floor(crystal["positions"] / 24.0)
+    assert (where[0] != where[1]).any(axis=1).mean() > 0.2  # to other bricks
+    for many, records in processes.run(size, run, monkeypatch):
+        np.testing.assert_array_equal(many["velocities"], v)
+        for name in ("a_energy", "b_energy"):
+            np.testing.assert_allclose(records[name], thermo[name], rtol=1e-12)

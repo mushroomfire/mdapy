@@ -139,7 +139,7 @@ def _xc(data, rho_lm, core, functional, xc):
             sigma = np.stack(
                 [(grads[0] * grads[0]).sum(0).ravel(), (grads[0] * grads[1]).sum(0).ravel(),
                  (grads[1] * grads[1]).sum(0).ravel()], -1)  # fmt: skip
-    f, v, vs = xc(rho, sigma, spins == 2, spins == 2)
+    f, v, vs = xc(rho, sigma)
     f, v, vs = f.reshape(shape), v.reshape(*shape, 2), vs.reshape(*shape, 3)
     energy = float((ww[:, None] * f * r**2 * data["whole"][None, :]).sum())
     wy = ww[:, None] * y
@@ -170,8 +170,8 @@ def onecenter(
     data: dict, becsum: np.ndarray, functional: str, xc
 ) -> tuple[dict, np.ndarray]:
     """The energies (hartree and xc of ae and ps) and D (S, P), AE less PS, of
-    one atom of occupations becsum (S, P); xc(rho, sigma, polarized,
-    signed_gradient) gives f, v and vs of the points."""
+    one atom of occupations becsum (S, P); xc(rho, sigma) gives
+    f, v and vs of the points."""
     r, dx = data["r"], data["dx"]
     l2 = data["l2"]
     ells = [_ell(lm) for lm in range(l2)]

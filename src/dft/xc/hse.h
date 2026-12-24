@@ -46,15 +46,30 @@ MDAPY_HD double exponential_integral(double x) {
     }
     return out;
 }
+// exp(x) E1(x) and exp(x) erfc(sqrt(x)), each as one function: its derivatives
+// h' = h - 1 / x and g' = g - 1 / sqrt(pi x) are of its own size, where those
+// of exp(x), up to exp(700), overflow
+MDAPY_HD double scaled_e1(double x) { return std::exp(x) * exponential_integral(x); }
 template <int N>
-MDAPY_HD Dual<N> exponential_integral(const Dual<N>& x) {
-    return chain(x, exponential_integral(x.v), -std::exp(-x.v) / x.v);
+MDAPY_HD Dual<N> scaled_e1(const Dual<N>& x) {
+    const double h = scaled_e1(x.v);
+    return chain(x, h, h - 1.0 / x.v);
 }
-// E1' = -exp(-x) / x, E1'' = exp(-x) / x (1 + 1 / x)
 template <int N>
-MDAPY_HD Hyper<N> exponential_integral(const Hyper<N>& x) {
-    const double e = std::exp(-x.v) / x.v;
-    return chain(x, exponential_integral(x.v), -e, e * (1.0 + 1.0 / x.v));
+MDAPY_HD Hyper<N> scaled_e1(const Hyper<N>& x) {
+    const double h = scaled_e1(x.v), slope = h - 1.0 / x.v;
+    return chain(x, h, slope, slope + 1.0 / (x.v * x.v));
+}
+MDAPY_HD double scaled_erfc(double x) { return std::exp(x) * std::erfc(std::sqrt(x)); }
+template <int N>
+MDAPY_HD Dual<N> scaled_erfc(const Dual<N>& x) {
+    const double g = scaled_erfc(x.v);
+    return chain(x, g, g - 0.56418958354775628695 / std::sqrt(x.v));
+}
+template <int N>
+MDAPY_HD Hyper<N> scaled_erfc(const Hyper<N>& x) {
+    const double g = scaled_erfc(x.v), root = 0.56418958354775628695 / std::sqrt(x.v), slope = g - root;
+    return chain(x, g, slope, slope + 0.5 * root / x.v);
 }
 
 MDAPY_HD double erf_of(double x) { return std::erf(x); }
@@ -67,17 +82,6 @@ MDAPY_HD Hyper<N> erf_of(const Hyper<N>& x) {
     const double slope = 1.1283791670955125739 * std::exp(-x.v * x.v);
     return chain(x, std::erf(x.v), slope, -2.0 * x.v * slope);
 }
-MDAPY_HD double erfc_of(double x) { return std::erfc(x); }
-template <int N>
-MDAPY_HD Dual<N> erfc_of(const Dual<N>& x) {
-    return chain(x, std::erfc(x.v), -1.1283791670955125739 * std::exp(-x.v * x.v));
-}
-template <int N>
-MDAPY_HD Hyper<N> erfc_of(const Hyper<N>& x) {
-    const double slope = -1.1283791670955125739 * std::exp(-x.v * x.v);
-    return chain(x, std::erfc(x.v), slope, -2.0 * x.v * slope);
-}
-
 // The enhancement factor F_x(rho, s) of the short-range exchange of the
 // screening omega, of s2 = s^2 > 0: s alone enters only as s^5 = s^4 s and
 // beyond 0.08, so that the second derivatives by s2 hold where s is small
@@ -138,8 +142,8 @@ MDAPY_HD T enhancement(const T& rho, const T& s2, double omega) {
     if (value_of(s) > 0.0 || value_of(w) > 0.0) t10 = 0.5 * A * log(Hsbw / DHsbw);
     T piexperf, expei;
     if (value_of(HsbwA94) < expfcutoff) {
-        piexperf = pi * exp(HsbwA94) * erfc_of(HsbwA9412);
-        expei = exp(HsbwA94) * (-exponential_integral(HsbwA94));
+        piexperf = pi * scaled_erfc(HsbwA94);
+        expei = -scaled_e1(HsbwA94);
     } else {
         piexperf = pi * (1.0 / (srpi * HsbwA9412) - 1.0 / (2.0 * sqrt(pi * HsbwA943)) +
                          3.0 / (4.0 * sqrt(pi * HsbwA945)));
@@ -177,7 +181,8 @@ MDAPY_HD T enhancement(const T& rho, const T& s2, double omega) {
 
 // The short-range exchange per volume of a density rho with |grad rho|^2 =
 // grho, as pbexsr: Slater's of rho times F_x at s, which beyond 8.3 is held
-// near 8.57 as Quantum ESPRESSO holds it
+// near 8.57 as Quantum ESPRESSO holds it; s^2 lifted by 1e-20, for the
+// derivatives of its square root at no gradient
 template <class T>
 MDAPY_HD T short_range_exchange(const T& rho, const T& grho, double omega) {
     using std::cbrt;
@@ -186,7 +191,7 @@ MDAPY_HD T short_range_exchange(const T& rho, const T& grho, double omega) {
     const T rs = cbrt(rho);
     const T rr = 1.0 / (rho * rs);
     const T ex = ax / rr;
-    const T s2 = grho * rr * rr * us * us;
+    const T s2 = grho * rr * rr * us * us + 1e-20;
     if (value_of(s2) > 8.3 * 8.3) {
         const T s = 8.572844 - 18.796223 / s2;
         return ex * enhancement(rho, s * s, omega);

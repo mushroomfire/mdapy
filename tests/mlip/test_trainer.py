@@ -584,6 +584,22 @@ def test_rejects_what_does_not_fit():
             call()
 
 
+def test_readout_beyond_the_shared_memory():
+    """Refused before the first step, on the GPU alone; the sizes of mirap fit."""
+
+    def sessions(compute, tier, single):
+        return compute(_trainer.architecture(tier, 2, RADIAL, ANGULAR, None), single)
+
+    wide = {**_trainer._TIERS["L"], "widths": (64, 64, 32, 16, 8)}
+    sessions(_core.testing.mirap_session, wide, True)
+    compute = gpu().mirap_session
+    with pytest.raises(ValueError, match="KiB of the shared memory of the GPU"):
+        sessions(compute, wide, True)
+    for tier in TIERS:
+        for single in (True, False):
+            sessions(compute, _trainer._TIERS[tier], single)
+
+
 @pytest.mark.parametrize("built", [False, True])
 def test_module_missing(monkeypatch, built):
     part = SimpleNamespace(__name__="mdapy._cuda") if built else None

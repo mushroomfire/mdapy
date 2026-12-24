@@ -42,6 +42,8 @@ __global__ void run_teams(F f) {
 
 class Gpu {
 public:
+    // the shared memory of a block that every GPU grants a kernel
+    static constexpr std::size_t kScratch = 48 * 1024;
     class Memory {
     public:
         void reserve(std::size_t bytes) { data_.reserve((bytes + 7) / 8); }

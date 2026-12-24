@@ -31,7 +31,7 @@
 //   each(n, f)     f(i) for i < n, in any order and at once
 //   teams<Real>(n, scratch, f)
 //                  f(i, team) for i < n on every thread of a Team with scratch
-//                  numbers in common
+//                  numbers in common, at most kScratch bytes
 //   multiply(ta, tb, rows, columns, depth, a, a_row, b, b_row, c, c_row, add)
 //                  C = op(A) op(B), or C += with add, row-major, the rows a_row,
 //                  b_row, c_row apart
@@ -1594,6 +1594,7 @@ private:
         w_.emb = parameters_ + at_.emb;
         w_.w_out = parameters_ + at_.w_out;
         w_.linear = parameters_ + at_.linear;
+        check_scratch();
 
         int in = a_.features + a_.embedding;
         for (std::size_t i = 0; i < a_.neurons.size(); ++i) {
@@ -1606,6 +1607,24 @@ private:
         }
         tables_ = w_;
         on_.wait();
+    }
+
+    // Whether the teams of every step have room for what their threads share.
+    void check_scratch() const {
+        using Num = Jet<Real, 1>;
+        Work<Real> w = w_;
+        w.most_radial = kTeam;  // the most of a batch, as in fill
+        w.most_angular = kTeam / 2;
+        const std::size_t bytes =
+            sizeof(Real) * std::max({PairSums<Num, Real>::scratch(w), Moments<Num, Real>::scratch(w),
+                                     MomentsReverse<Num, Real>::scratch(w), PairForces<Real>::scratch(),
+                                     ShareSlopes<Real>::scratch(kUnmixedExperts), Energies<Real>::scratch()});
+        if (bytes > Backend::kScratch) {
+            throw std::invalid_argument("its readout needs " + std::to_string((bytes + 1023) / 1024) +
+                                        " KiB of the shared memory of the GPU, which has " +
+                                        std::to_string(Backend::kScratch / 1024) +
+                                        ": take smaller widths or probe_ranks");
+        }
     }
 
     Products<Real> products(const ProductList& list) {

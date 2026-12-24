@@ -350,6 +350,7 @@ def test_model_file_and_folder(compute, frames, tmp_path, capsys):
     assert r.rmse()["forces"] == pytest.approx(
         found.errors["test"]["forces_rmse"], rel=1e-6
     )
+    assert {type(x) for x in found.errors["test"].values()} == {float}
     assert found.table["epoch"].to_list() == [1, 2]
     assert found.table["valid_stress_mae"].is_finite().all()
     printed = capsys.readouterr().out

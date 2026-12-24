@@ -361,7 +361,7 @@ class Measured:
                 units.EV_PER_A3_TO_GPA,
             ),
         ):
-            total, squares = (float(s) / count if count else np.nan for s in sums)
+            total, squares = (float(s / count) if count else np.nan for s in sums)
             found[f"{name}_rmse"] = unit * squares**0.5
             found[f"{name}_mae"] = unit * total
         return found

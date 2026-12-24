@@ -745,6 +745,20 @@ details may still change before 2.4.0.
   `mdapy.properties.phonons`, `.elastic`, `.transport`, `.thermodynamics` and `.defects`,
   where their warnings pointed. See [Compatibility](compatibility.md).
 
+## 2.3.2
+
+One fix of 2.3.0 and 2.3.1 and nothing else. Some forces of the DFT with spin were wrong
+without an error. Please read whether yours are among them.
+
+- Fixed: **wrong forces on atoms around which one spin holds no electron.** In a cell with
+  spin, `DFT` gave wrong forces on hydrogen atoms apart from one another, or on one far from a
+  surface or a molecule: with PBE by 1 eV/Å and more, with the local density by 0.01 eV/Å. A
+  tighter `tolerance` did not help. The energies were right, and so were the forces on atoms
+  around which both spins hold electrons. The correction for a field that is not fully
+  converged took the potential of the empty spin, which nothing converges; each atom's density
+  now takes the polarization of the field around it. Since 2.3.0. Please compute such
+  relaxations and runs of molecular dynamics again.
+
 ## 2.3.1
 
 Fixes of 2.3.0 and nothing else. Some results of 2.3.0 were wrong without an error: phonons

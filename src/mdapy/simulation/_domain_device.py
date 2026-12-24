@@ -503,5 +503,13 @@ class DomainDeviceAtoms(DeviceAtoms):
         """As on one process, the unwrapped positions and the forces of all
         the atoms taken for those of this process's; the device wraps them
         at the next build, which counts the boxes they crossed."""
+        rows = state.get("_rows")
+        if rows is not None:
+            if not np.array_equal(rows, np.arange(len(rows))):
+                raise InvalidParameter(
+                    "atoms left this run through a Deposit, and it does not go on on "
+                    "several processes with a GPU each: resume it on one GPU"
+                )
+            state = {**state, "_rows": None}
         super().restore(state)
         self._built = False

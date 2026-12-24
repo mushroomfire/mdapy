@@ -19,7 +19,7 @@ where the barostat acts on the lengths and tilts of the box."""
 import itertools
 import math
 import secrets
-from typing import Any, NamedTuple
+from typing import Any, Callable, NamedTuple
 
 import numpy as np
 import polars as pl
@@ -440,8 +440,8 @@ class _HostAtoms:
     def beyond(
         self, normal: np.ndarray, offset: float
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """The indices of the atoms with x . normal > offset that move along
-        the normal, their positions and their velocities."""
+        """The places among all the atoms of those with x . normal > offset
+        that move along the normal, their positions and their velocities."""
         gone = np.flatnonzero((self._x @ normal > offset) & (self._v @ normal > 0.0))
         return gone, self._x[gone], self._v[gone]
 
@@ -463,16 +463,23 @@ class _HostAtoms:
         masses: np.ndarray,
         first: int,
         kinds: np.ndarray | None,
-        system: System,
+        elements: Callable[[], System],
     ) -> None:
         """New atoms after the others, in the rows from first on, after every
         row there has been: no force added and in no group; kinds: of each
-        in the tables of an electronic stopping, which they may feel; system:
-        the elements of all the atoms, for the species on the GPU."""
+        in the tables of an electronic stopping, which they may feel;
+        elements: gives the elements of all the atoms, for the species on the
+        GPU."""
         count = len(x)
         self._x = np.concatenate([self._x, x])
         self._v = np.concatenate([self._v, v])
         self._masses = np.concatenate([self._masses, masses])
+        self._more_rows(count, kinds)
+        self.__settle(np.append(self._ids, np.arange(first, first + count)))
+
+    def _more_rows(self, count: int, kinds: np.ndarray | None) -> None:
+        """The arrays of the controls, of all the atoms, longer by those of
+        count atoms that arrive, as insert says."""
 
         def longer(values: Any, fill: Any) -> Any:
             if values is None:
@@ -488,7 +495,6 @@ class _HostAtoms:
             energies, values, old, least, needed, mask, cutoff = self.stopping
             self.stopping = (energies, values, np.concatenate([old, kinds]), least,
                              needed, longer(mask, True), cutoff)  # fmt: skip
-        self.__settle(np.append(self._ids, np.arange(first, first + count)))
 
     def __settle(self, rows: np.ndarray) -> None:
         """The atoms in those rows of the arrays of all; their neighbors are
@@ -1997,8 +2003,12 @@ class _Native:
         if control is None:
             return
         calculator = self.__calculator
-        if self.__comm is not None:
-            raise InvalidParameter("a Deposit runs in one process, not under MPI")
+        if self.__comm is not None and not isinstance(self.__atoms, _HostAtoms):
+            raise InvalidParameter(
+                "a Deposit does not run on several processes with a GPU each: run it "
+                "in one process on one GPU, or on several processes with the potential "
+                'on the processor, device="cpu"'
+            )
         if self.__spins is not None:
             raise InvalidParameter("a Deposit with magnetic moments is not supported")
         parts = getattr(calculator, "calculators", (calculator,))
@@ -2049,6 +2059,13 @@ class _Native:
             raise InvalidParameter(
                 f"atoms are above the plane of the Deposit, z = {position} Å"
             )
+        if self.__comm is not None:
+            from mdapy.simulation import _domain
+
+            if "id" in columns:  # by which those of the arrivals go on
+                ids = self.__table["id"].to_numpy()
+                _domain.agree(self.__comm, "the ids of the atoms", ids)
+            self.__atoms.divide()
         if "id" in columns:
             self.__last_id = max(self.__last_id, int(self.__table["id"].max() or 0))
         else:
@@ -2191,7 +2208,7 @@ class _Native:
         kinds = None
         if self.__stopping is not None:
             kinds = np.searchsorted(sorted(self.__stopping.stopping), elements)
-        atoms.insert(x, self.__to_frame(v), masses, first, kinds, self.__elements())
+        atoms.insert(x, self.__to_frame(v), masses, first, kinds, self.__elements)
 
     def __elements(self) -> System:
         """The atoms there are now for their elements alone, all at the origin."""

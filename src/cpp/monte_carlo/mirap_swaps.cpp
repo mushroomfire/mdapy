@@ -81,7 +81,7 @@ MirapSwaps::MirapSwaps(const MirapModel& model, const Rows& rows, const double* 
                                     shifts)),
       kept_((rows.offsets.size() - 1) * stride_),
       slot_(rows.offsets.size() - 1, -1) {
-    if (!model.messages.empty() || model.spin.features > 0) {
+    if (!model.messages.empty() || model.equivariant.channels > 0 || model.spin.features > 0) {
         throw std::invalid_argument(
             "swaps need a MIRAP model without message layers and magnetic moments");
     }

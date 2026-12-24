@@ -6,7 +6,8 @@
 // Products of matrices whose rows are the atoms, C = A B, in the precision
 // Real: the layers of fitting nets. A (rows, depth) is stored with the rows
 // fastest, entry (i, k) at k * pitch + i, as the buffers of the atoms are,
-// pitch a multiple of four; B (depth, columns) row-major. Tiles of 16 tm rows
+// pitch a multiple of four; B (depth, columns) row-major, or with ByColumns
+// column c at c * pitch_b, as the values of many edges are. Tiles of 16 tm rows
 // by 16 tn columns (ProductShape), kProductDepth terms of the sums at a time
 // in shared memory, in two buffers: the terms after those being summed are
 // read into registers meanwhile and stored in the other. Each thread holds
@@ -94,10 +95,10 @@ __device__ __forceinline__ void put_four(Real* p, int count, const Real (&s)[4])
 }
 
 // Two blocks an SM at least: at most 128 registers a thread.
-template <class Real, class Load, class Store>
+template <class Real, bool ByColumns, class Load, class Store>
 __global__ void __launch_bounds__(kProductThreads, 2)
     product_tiles(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
-                  const Real* b, Load load, Store store, int column_tiles) {
+                  const Real* b, std::int64_t pitch_b, Load load, Store store, int column_tiles) {
     constexpr int tm = ProductShape<Real>::tm, tn = ProductShape<Real>::tn;
     constexpr int kRows = 16 * tm, kColumns = 16 * tn, kDepth = kProductDepth;
     // the entries of A and of B each thread reads of a step, those of A in
@@ -117,9 +118,11 @@ __global__ void __launch_bounds__(kProductThreads, 2)
     const int v = thread % kColumns, k2 = thread / kColumns;
     const bool row_in = row0 + u < rows, column_in = column0 + v < columns;
     const Real* pa = a + k1 * pitch + (row_in ? row0 + u : 0);
-    const Real* pb = b + static_cast<std::int64_t>(k2) * columns + (column_in ? column0 + v : 0);
+    const std::int64_t column = column_in ? column0 + v : 0;
+    const Real* pb = ByColumns ? b + column * pitch_b + k2
+                               : b + static_cast<std::int64_t>(k2) * columns + column;
     const std::int64_t step_a = ga * pitch;
-    const int step_b = gb * columns;
+    const int step_b = ByColumns ? gb : gb * columns;
     Real ra[ka], rb[kb];
     // the entries of the step from depth k0; pa and pb then move on a step
     const auto read = [&](int k0) {
@@ -139,7 +142,7 @@ __global__ void __launch_bounds__(kProductThreads, 2)
             }
         }
         pa += kDepth * pitch;
-        pb += kDepth * columns;
+        pb += ByColumns ? kDepth : kDepth * columns;
     };
     // Load applied as the entries are kept, long after they were read
     const auto keep = [&](int buffer) {
@@ -215,8 +218,22 @@ void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, cons
     constexpr int kRows = 16 * ProductShape<Real>::tm, kColumns = 16 * ProductShape<Real>::tn;
     const int column_tiles = (columns + kColumns - 1) / kColumns;
     const std::int64_t tiles = (rows + kRows - 1) / kRows * column_tiles;
-    product_tiles<Real><<<static_cast<unsigned>(tiles), kProductThreads>>>(
-        rows, pitch, columns, depth, a, b, load, store, column_tiles);
+    product_tiles<Real, false><<<static_cast<unsigned>(tiles), kProductThreads>>>(
+        rows, pitch, columns, depth, a, b, 0, load, store, column_tiles);
+    MDAPY_LAUNCHED();
+}
+
+// The same with B stored by its columns, column c at b + c * pitch_b.
+template <class Real, class Store>
+void column_product(std::int64_t rows, std::int64_t pitch, std::int64_t columns, int depth,
+                    const Real* a, const Real* b, std::int64_t pitch_b, Store store) {
+    if (rows == 0 || columns == 0) return;
+    constexpr int kRows = 16 * ProductShape<Real>::tm, kColumns = 16 * ProductShape<Real>::tn;
+    const std::int64_t column_tiles = (columns + kColumns - 1) / kColumns;
+    const std::int64_t tiles = (rows + kRows - 1) / kRows * column_tiles;
+    product_tiles<Real, true><<<static_cast<unsigned>(tiles), kProductThreads>>>(
+        rows, pitch, static_cast<int>(columns), depth, a, b, pitch_b, Unchanged{}, store,
+        static_cast<int>(column_tiles));
     MDAPY_LAUNCHED();
 }
 

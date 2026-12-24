@@ -1230,7 +1230,8 @@ void bind_calculators(nb::module_& m) {
         .def_ro("experts", &calculators::MirapModel::experts)
         .def_prop_ro("messages",
                      [](const calculators::MirapModel& model) {
-                         return static_cast<int>(model.messages.size());
+                         return static_cast<int>(model.messages.size() +
+                                                 model.equivariant.layers.size());
                      })
         .def_prop_ro("message_cutoffs",
                      [](const calculators::MirapModel& model) {
@@ -1238,7 +1239,13 @@ void bind_calculators(nb::module_& m) {
                          for (const calculators::MirapMessage& message : model.messages) {
                              cutoffs.push_back(message.cutoff);
                          }
+                         cutoffs.insert(cutoffs.end(), model.equivariant.layers.size(),
+                                        model.equivariant.cutoff);
                          return cutoffs;
+                     })
+        .def_prop_ro("equivariant",
+                     [](const calculators::MirapModel& model) {
+                         return model.equivariant.channels > 0;
                      })
         .def_prop_ro("magnetic",
                      [](const calculators::MirapModel& model) { return model.spin.features > 0; })

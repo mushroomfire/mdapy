@@ -13787,6 +13787,12 @@ same atoms take the bands of the last at once. <code>last</code> holds:</p>
 <td>−TS of the electrons, with any smearing: the free energy less the energy</td>
 </tr>
 <tr>
+<td><code>xc_entropy</code></td>
+<td>float64</td>
+<td>eV</td>
+<td>the part of <code>entropy</code> from exchange and correlation, with a <a href="../functionals/#free-energies-for-hot-electrons">functional of the temperature</a>; else zero</td>
+</tr>
+<tr>
 <td><code>top_occupation</code></td>
 <td>float64</td>
 <td></td>
@@ -13796,8 +13802,12 @@ same atoms take the bands of the last at once. <code>last</code> holds:</p>
 </table>
 <p>Aluminium takes 7 bands per atom at 1 eV, 12 at 2 eV and 26 at 5 eV, and the cost of a
 field grows with them. Above 5 eV (58 023 K) the calculator warns: the pseudopotentials
-keep the core electrons frozen, which such temperatures begin to excite, and the
-functionals are those of the ground state. Above 10 eV it raises.</p>
+keep the core electrons frozen, which such temperatures begin to excite. Above 10 eV it
+raises.</p>
+<p>LDA, PBE and the other functionals are those of cold electrons, at any
+<code>electron_temperature</code>. <code>functional="kdt16"</code> (GGA) and <code>"lda_gdsmfb"</code> (LDA) are
+<a href="../functionals/#free-energies-for-hot-electrons">free energies of exchange and correlation</a> at
+the temperature of the electrons.</p>
 <h2 id="heat-capacity-pressure-and-coupling">Heat capacity, pressure and coupling<a class="headerlink" href="#heat-capacity-pressure-and-coupling" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>hot_electrons(system, dft, temperatures, *, method="self-consistent",
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>              coupling_moment=None, mesh=None)
@@ -14026,6 +14036,10 @@ differently: at 10 000 K it is 2.8 times too high in copper. The <code>coupling<
 <tr>
 <td><code>InvalidParameter</code></td>
 <td><code>electron_temperature</code> is not positive or above 10 eV; <code>smearing</code> or <code>sigma</code> given with it</td>
+</tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td>a functional of the temperature without <code>electron_temperature</code>, or with PAW datasets, a dielectric response, phonons of perturbation theory or electron-phonon coupling</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>

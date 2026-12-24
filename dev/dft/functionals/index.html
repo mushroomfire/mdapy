@@ -4880,6 +4880,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#free-energies-for-hot-electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Free energies for hot electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13714,6 +13725,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#free-energies-for-hot-electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Free energies for hot electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13782,7 +13804,8 @@ the correlation energy, 0.01 to 0.25 meV per atom. <code>"pbesol_pw"</code> and 
 are PBEsol likewise; a PBEsol run may take PBE
 pseudopotentials, as Quantum ESPRESSO's <code>input_dft</code> does, but PBEsol ones
 are better. <code>"r2scan"</code> is the meta-GGA r2SCAN (<a href="#the-r2scan-meta-gga">below</a>) and <code>"hse"</code>
-the hybrid HSE06 (<a href="#the-hse06-hybrid">below</a>).</p>
+the hybrid HSE06 (<a href="#the-hse06-hybrid">below</a>). <code>"lda_gdsmfb"</code> and <code>"kdt16"</code> are
+free energies of <a href="#free-energies-for-hot-electrons">hot electrons</a>.</p>
 <h2 id="dftu">DFT+U<a class="headerlink" href="#dftu" title="Permanent link">&para;</a></h2>
 <p><code>hubbard</code> gives an element the label of one of its pseudo-orbitals and U in eV, as
 <code>DFT(600.0, hubbard={"Ni": ("3d", 6.0)})</code> for the 3d of nickel. It is DFT+U
@@ -13981,6 +14004,68 @@ V100 the field on 6 × 6 × 6 takes 22 s, and a path of 51 wave vectors 28 s mor
 <p>Noncollinear spins and spin-orbit coupling take norm-conserving pseudopotentials with HSE06.
 <code>mesh_error</code> and <code>magnetic_anisotropy</code> raise <code>InvalidParameter</code> with it, as do the bands where
 several processes share those of one k-point.</p>
+<h2 id="free-energies-for-hot-electrons">Free energies for hot electrons<a class="headerlink" href="#free-energies-for-hot-electrons" title="Permanent link">&para;</a></h2>
+<p>LDA, PBE and the others are energies of electrons at zero temperature. Between
+<a href="../hot-electrons/">hot electrons</a> exchange weakens and correlation changes with the
+temperature. Two functionals take this into account, free energies of exchange and
+correlation at the <code>electron_temperature</code> of the calculator:</p>
+<table>
+<thead>
+<tr>
+<th><code>functional</code></th>
+<th>What</th>
+<th>Spin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"lda_gdsmfb"</code></td>
+<td>that of the uniform electron gas at the density of each point, by <a href="../../reference/references/#groth2017">Groth et al. (2017)</a>, fitted to quantum Monte Carlo of the gas at several spin polarizations</td>
+<td>any</td>
+</tr>
+<tr>
+<td><code>"kdt16"</code></td>
+<td>with the gradient of the density too, by <a href="../../reference/references/#karasiev2018">Karasiev et al. (2018)</a>; PBE where the electrons are cold</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Where PBE would be taken for cold electrons, take <code>"kdt16"</code>:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.91</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>  <span class="c1"># 3.0 g/cm³</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"kdt16"</span><span class="p">,</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>          <span class="n">electron_temperature</span><span class="o">=</span><span class="mf">50000.0</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">aluminium</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">result</span><span class="o">.</span><span class="n">entropy_term</span>  <span class="c1"># eV: -TS, that of exchange and correlation in it</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"xc_entropy"</span><span class="p">]</span>  <span class="c1"># eV: that part alone</span>
+</code></pre></div>
+<p>The free energy has an entropy of its own, −∂F<sub>xc</sub>/∂T, beside that of the
+occupations. <code>entropy_term</code> holds both, and so do the
+<a href="../warm-dense-matter/#free-energy-and-internal-energy">internal energy</a> and the
+<a href="../../properties/shock-hugoniot/">Hugoniot</a> made from it.</p>
+<p><img alt="The pressure of hot aluminium with a functional of cold and of hot electrons" src="../images/thermal-xc-aluminium.png" /></p>
+<p><em>Left: the pressure of fcc aluminium at 3.0 g/cm³ with the temperature of its electrons, with
+PBE and with its free energy. Right: what the temperature in the functional changes, in LDA and GGA
+(points, open with an ultrasoft pseudopotential), and the same of
+<a href="../../reference/references/#karasiev2018">Karasiev et al. (2018)</a> with PAW (lines, read off the file of their figure). <a href="../verification/#exchange-and-correlation-of-hot-electrons">Verification</a>
+compares the two.</em></p>
+<p>What matters is T over the Fermi temperature of the electrons, 135 000 K for aluminium at
+its normal density. In the picture the pressure is up to 9 % lower at 60 000 to 70 000 K, and
+2 to 5 % higher at 10 000 and 20 000 K. Where the ratio is small the functionals become those of
+cold electrons. They differ from <code>"lda_pw"</code> and <code>"pbe"</code> by the fit of the uniform gas
+underneath, by at most 0.3 mHa per electron at the densities of valence electrons
+(r<sub>s</sub> of 2 to 20 bohr) and 1 mHa at r<sub>s</sub> = 1, without spin. Take the state before
+a shock, and every other energy that is subtracted, with the same functional, at a low
+<code>electron_temperature</code>.</p>
+<p>Both take norm-conserving and ultrasoft pseudopotentials and mixed precision, and
+<code>"lda_gdsmfb"</code> spin and noncollinear spins. There are no pseudopotentials made with them: those of LDA or PBE are taken.
+PAW datasets, the dielectric response, the phonons of perturbation theory, the
+electron-phonon coupling, the error of the mesh and
+<code>hot_electrons</code>, whose calculator is that of the ground state, do not take them.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Plane waves</strong> of kinetic energy up to <code>encut</code> at each k-point of the mesh;

@@ -20306,11 +20306,15 @@ spiral are not computed. Default None.</p>
 Quantum ESPRESSO's PBE), <code>"pbesol"</code>, <code>"pbesol_pw"</code> (likewise),
 <code>"lda_pw"</code>, <code>"lda_pw_mod"</code>, <code>"r2scan"</code> (the meta-GGA, on
 norm-conserving pseudopotentials or PAW datasets of another
-functional, not on ultrasoft ones, and collinear spins) or <code>"hse"</code>
-(the hybrid HSE06, at Γ or on a mesh of k-points, the irreducible ones with symmetry; of spinors, every
-k-point of the mesh). Default that of the pseudopotentials as
-Quantum ESPRESSO takes it: <code>"pbe_pw"</code>, <code>"pbesol_pw"</code> or
-<code>"lda_pw"</code>.</p>
+functional, not on ultrasoft ones, and collinear spins), <code>"hse"</code>
+(the hybrid HSE06, at Γ or on a mesh of k-points, the irreducible
+ones with symmetry; of spinors, every k-point of the mesh) or, for
+electrons at an <code>electron_temperature</code>, which they need,
+<code>"lda_gdsmfb"</code> (the free energy of the uniform electron gas at that
+temperature) or <code>"kdt16"</code> (its GGA, PBE of cold electrons, without
+spin), both on norm-conserving or ultrasoft pseudopotentials. Default
+that of the pseudopotentials as Quantum ESPRESSO takes it:
+<code>"pbe_pw"</code>, <code>"pbesol_pw"</code> or <code>"lda_pw"</code>.</p>
               </div>
             </td>
             <td>
@@ -20883,7 +20887,10 @@ that hold as much, 1 at most) and, where the ground state at these positions
 was computed too, <code>ground_energy</code> and <code>excitation_energy</code> (eV,
 the energy less that of the ground state), <code>entropy</code> (eV,
 the term of the smearing in the energy, with Fermi-Dirac occupations
-minus the temperature times the entropy of the electrons), <code>bands</code>
+minus the temperature times the entropy of the electrons, with that of
+exchange and correlation where <code>functional</code> depends on the
+temperature), <code>xc_entropy</code> (eV, the share of exchange and
+correlation in <code>entropy</code>, 0 of the other functionals), <code>bands</code>
 (those solved at each k-point and spin),
 <code>top_occupation</code> (the largest occupation of the highest band, a
 fraction of a full band: above about 1e-3 the bands are too few),

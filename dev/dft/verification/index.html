@@ -6211,6 +6211,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#exchange-and-correlation-of-hot-electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exchange and correlation of hot electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-hugoniot-of-a-shock" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14160,6 +14171,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#exchange-and-correlation-of-hot-electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exchange and correlation of hot electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-hugoniot-of-a-shock" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14543,6 +14565,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td>a charge in a dielectric medium, whose energy alone is an integral; pydefect</td>
 <td>1e-6 eV for the charge; the term of the point charges 1e-6 eV</td>
 <td><a href="#charged-defects">Charged defects</a></td>
+</tr>
+<tr>
+<td>the free energy of exchange and correlation of hot electrons: points, entropy, forces, pressure, <code>"lda_gdsmfb"</code> and <code>"kdt16"</code></td>
+<td>the program of its authors, libxc, the published equations; T dF/dT and differences of F; ABACUS on the same input; published pressures of aluminium</td>
+<td>points 1e-15 of the authors' program; ABACUS 34 μeV per atom, 0.001 GPa; the published change of the pressure within 0.6 GPa in LDA and, in GGA, to about 2 % with an ultrasoft and 12 % with a norm-conserving pseudopotential</td>
+<td><a href="#exchange-and-correlation-of-hot-electrons">Exchange and correlation of hot electrons</a></td>
 </tr>
 <tr>
 <td>the luminescence and absorption of a defect with its phonons</td>
@@ -22657,6 +22685,231 @@ temperature are those of every smearing, checked with the rest of the calculator
 <a href="#the-calculator-against-quantum-espresso">against Quantum ESPRESSO</a>; what this
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.</p>
+<h2 id="exchange-and-correlation-of-hot-electrons">Exchange and correlation of hot electrons<a class="headerlink" href="#exchange-and-correlation-of-hot-electrons" title="Permanent link">&para;</a></h2>
+<p>The <a href="../functionals/#free-energies-for-hot-electrons">free energies of exchange and correlation</a>
+are checked at points, in the field, against another code and against published pressures.</p>
+<p><em>At points</em>, over r<sub>s</sub>, T over the Fermi temperature and the polarization:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Against</th>
+<th>Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"lda_gdsmfb"</code></td>
+<td>the program that the authors distribute</td>
+<td>1.1e-15</td>
+</tr>
+<tr>
+<td>the same without spin and fully polarized</td>
+<td>libxc, whose constants of the exchange have other digits</td>
+<td>2e-7</td>
+</tr>
+<tr>
+<td><code>"kdt16"</code></td>
+<td>the published equations with Fermi–Dirac integrals done numerically, in place of the fits that the functional takes</td>
+<td>6e-4</td>
+</tr>
+<tr>
+<td><code>"kdt16"</code> of cold electrons</td>
+<td>PBE with the uniform gas of <code>"kdt16"</code> in its correlation</td>
+<td>1e-11 hartree</td>
+</tr>
+<tr>
+<td>the potentials and the derivative by T, both functionals</td>
+<td>central differences</td>
+<td>1e-6 and 1e-7</td>
+</tr>
+</tbody>
+</table>
+<p>Between no and full polarization libxc 7.0 is up to 0.34 % away from the program of the authors: it
+interpolates with constants of <a href="../../reference/references/#karasiev2014">Karasiev et al. (2014)</a> in place of
+those of <a href="../../reference/references/#groth2017">Groth et al. (2017)</a>. MDAPY follows the paper.</p>
+<p>Negative densities, which Fourier series leave in a vacuum, take the free energy of the opposite ones
+with its sign, as in the functionals of cold electrons and with their one cut. Where the densities of the two spins have
+opposite signs, energy and potentials go on from those of one spin alone without a step.</p>
+<p><em>In the field</em>, two atoms of aluminium off their sites, −TS against T dF/dT at fixed volume:</p>
+<table>
+<thead>
+<tr>
+<th>Functional</th>
+<th>k<sub>B</sub>T (eV)</th>
+<th><code>entropy_term</code> (eV)</th>
+<th>T dF/dT (eV)</th>
+<th>of exchange and correlation (eV)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"lda_gdsmfb"</code></td>
+<td>0.5</td>
+<td>−0.819652</td>
+<td>−0.819645</td>
+<td>−0.002866</td>
+</tr>
+<tr>
+<td></td>
+<td>4</td>
+<td>−34.585990</td>
+<td>−34.585751</td>
+<td>+2.720614</td>
+</tr>
+<tr>
+<td><code>"kdt16"</code></td>
+<td>0.5</td>
+<td>−0.853911</td>
+<td>−0.853903</td>
+<td>−0.038320</td>
+</tr>
+<tr>
+<td></td>
+<td>4</td>
+<td>−34.334983</td>
+<td>−34.334779</td>
+<td>+2.967157</td>
+</tr>
+</tbody>
+</table>
+<p>The forces agree with differences of the free energy within 4e-5 eV/Å, and the trace of the virial, 0.6 to 31 eV, with
+those of strained cells within 1.1 meV. Ferromagnetic bcc iron at 3000 K, <code>"lda_gdsmfb"</code>: −TS is T dF/dT within the 0.2 % of the test,
+spinors along an axis give the energy of collinear spins within 2e-6 eV, and mixed precision that of
+double precision within 1e-6 eV.</p>
+<p><em>Against <a href="https://abacus.ustc.edu.cn">ABACUS</a> 3.10.1</em> with libxc 7.0, the same pseudopotential, 40 and 160 Ry, FFT grid,
+3 × 3 × 3 k-points and 44 bands, the same two atoms:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MDAPY</th>
+<th>ABACUS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"lda_gdsmfb"</code>, 2 eV: F (eV)</td>
+<td>−131.205955</td>
+<td>−131.205894</td>
+</tr>
+<tr>
+<td>pressure (GPa)</td>
+<td>16.5743</td>
+<td>16.5749</td>
+</tr>
+<tr>
+<td>a force component (eV/Å)</td>
+<td>−0.246388</td>
+<td>−0.246390</td>
+</tr>
+<tr>
+<td>−TS of the occupations (eV)</td>
+<td>−10.506518</td>
+<td>−10.506529</td>
+</tr>
+<tr>
+<td><code>"lda_gdsmfb"</code>, 0.5 eV: F (eV)</td>
+<td>−126.080742</td>
+<td>−126.080674</td>
+</tr>
+<tr>
+<td>pressure (GPa)</td>
+<td>1.5585</td>
+<td>1.5591</td>
+</tr>
+<tr>
+<td><code>"lda_pw"</code>, 2 eV: F (eV)</td>
+<td>−131.324875</td>
+<td>−131.324812</td>
+</tr>
+<tr>
+<td>pressure (GPa)</td>
+<td>17.1596</td>
+<td>17.1602</td>
+</tr>
+</tbody>
+</table>
+<p>The difference, 61 to 68 μeV per cell, is there with the functional of cold electrons too. ABACUS does
+not give the entropy of exchange and correlation.</p>
+<p><em>Against published pressures.</em> fcc aluminium at 3.0 g/cm³, 800 eV, 12 × 12 × 12 k-points (1000 eV and 16 × 16 × 16
+move the pressure by 0.013 GPa at 10 000 K and below 0.001 GPa at 100 000 K), with two
+pseudopotentials made with PBE. The change of the pressure that the temperature in the functional makes, in GPa,
+and that of <a href="../../reference/references/#karasiev2018">Karasiev et al. (2018)</a>, read off the file of their figure:</p>
+<table>
+<thead>
+<tr>
+<th>T (K)</th>
+<th>LDA, norm-conserving</th>
+<th>LDA, ultrasoft</th>
+<th>LDA, published</th>
+<th>GGA, norm-conserving</th>
+<th>GGA, ultrasoft</th>
+<th>GGA, published</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 000</td>
+<td>0.31</td>
+<td></td>
+<td>0.53</td>
+<td>0.58</td>
+<td></td>
+<td>0.55</td>
+</tr>
+<tr>
+<td>20 000</td>
+<td>−0.08</td>
+<td>−0.06</td>
+<td>0.11</td>
+<td>0.43</td>
+<td>0.19</td>
+<td>0.22</td>
+</tr>
+<tr>
+<td>30 000</td>
+<td>−1.56</td>
+<td></td>
+<td>−1.72</td>
+<td>−1.25</td>
+<td></td>
+<td>−1.58</td>
+</tr>
+<tr>
+<td>50 000</td>
+<td>−5.56</td>
+<td>−5.50</td>
+<td>−6.06</td>
+<td>−6.48</td>
+<td>−7.11</td>
+<td>−7.21</td>
+</tr>
+<tr>
+<td>70 000</td>
+<td>−9.02</td>
+<td>−8.96</td>
+<td>−9.37</td>
+<td>−11.05</td>
+<td>−12.14</td>
+<td>−12.37</td>
+</tr>
+<tr>
+<td>100 000</td>
+<td>−12.32</td>
+<td>−12.29</td>
+<td>−12.48</td>
+<td>−15.69</td>
+<td>−17.55</td>
+<td>−17.92</td>
+</tr>
+</tbody>
+</table>
+<p>LDA is <code>"lda_gdsmfb"</code> less <code>"lda_pw"</code>, and GGA <code>"kdt16"</code> less <code>"pbe"</code>. The published ones are with PAW, and the
+LDA is another fit of the uniform gas (<a href="../../reference/references/#karasiev2014">Karasiev et al. 2014</a>, corrected). The
+ultrasoft pseudopotential, GBRV's, gives the published change of the GGA to about 2 % from 50 000 K on; the norm-conserving one, PseudoDojo's, a
+change 10 to 12 % smaller, 1 % of the pressure itself. In LDA the two agree within 0.06 GPa. The change that a
+GGA makes thus depends on the pseudopotential, more than that of an LDA.</p>
 <h2 id="the-hugoniot-of-a-shock">The Hugoniot of a shock<a class="headerlink" href="#the-hugoniot-of-a-shock" title="Permanent link">&para;</a></h2>
 <p><a href="../warm-dense-matter/">Shocks and warm dense matter</a> rest on the internal energy of hot
 electrons, on dynamics that use it, and on

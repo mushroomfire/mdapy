@@ -15595,6 +15595,12 @@
 <li>NEP on the GPU is 1.6 to 4 times as fast as before in mixed precision and about twice as
   fast in double precision, by the model, the elements and the number of atoms. MIRAP gains
   too, from a faster step after each build of the neighbor list.</li>
+<li>New: <code>functional="lda_gdsmfb"</code> and <code>"kdt16"</code> of <code>DFT</code>, the
+  <a href="../../dft/functionals/#free-energies-for-hot-electrons">free energy of exchange and correlation</a>
+  of hot electrons at their <code>electron_temperature</code>: the LDA of Groth et al. (2017), with
+  spin and noncollinear spins, and the GGA of Karasiev et al. (2018), without spin, on norm-conserving and ultrasoft
+  pseudopotentials. Its entropy is part of <code>entropy_term</code> and of the internal energy, and
+  <code>last["xc_entropy"]</code> gives it alone. Other functionals are as before.</li>
 </ul>
 <h2 id="240a2">2.4.0a2<a class="headerlink" href="#240a2" title="Permanent link">&para;</a></h2>
 <p>The second preview of MDAPY 2.4. Molecular dynamics: moments of free sizes that move with

@@ -532,7 +532,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             [view](Exchange& e, Potential& p, int k) {
                 std::size_t bytes = 0;
                 const void* values = p.forwarded(&bytes);
-                if (values == nullptr) throw std::logic_error("the potential forwards nothing");
+                if (bytes == 0) throw std::logic_error("the potential forwards nothing");
                 return view(e, e.pack_values(values, bytes, k));
             },
             nb::arg("potential"), nb::arg("k"))
@@ -549,7 +549,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             [](Exchange& e, Potential& p, int k) {
                 std::size_t bytes = 0;
                 void* values = p.forwarded(&bytes);
-                if (values == nullptr) throw std::logic_error("the potential forwards nothing");
+                if (bytes == 0) throw std::logic_error("the potential forwards nothing");
                 e.unpack_values(values, bytes, k);
             },
             nb::arg("potential"), nb::arg("k"));

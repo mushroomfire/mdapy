@@ -120,8 +120,10 @@ private:
 
 constexpr int kBlock = 128;
 
+// The blocks of a kernel of a thread for each of n: one without any, whose
+// threads find nothing to do, for CUDA launches no kernel of none.
 inline unsigned blocks(std::int64_t n) {
-    return static_cast<unsigned>((n + kBlock - 1) / kBlock);
+    return n > 0 ? static_cast<unsigned>((n + kBlock - 1) / kBlock) : 1u;
 }
 
 // Four doubles aligned to 32 bytes, read in one load; CUDA 13 deprecates

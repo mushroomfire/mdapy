@@ -799,7 +799,8 @@ private:
         nep_descriptors<Real, N, L>
             <<<g, kBlock>>>(r.n, r.centers, r.x, r.b, idx, cnt, r.t, r.w, r.a.energies.data());
         MDAPY_LAUNCHED();
-        const auto network_blocks = static_cast<unsigned>((r.n + kPerBlock - 1) / kPerBlock);
+        const auto network_blocks = static_cast<unsigned>(
+            std::max<std::int64_t>((r.n + kPerBlock - 1) / kPerBlock, 1));
         nep_network<Real><<<network_blocks, kBlock, network_shared(model_)>>>(
             r.n, r.centers, r.x, r.t, r.w.q, r.a.energies.data());
         MDAPY_LAUNCHED();

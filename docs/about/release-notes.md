@@ -44,6 +44,11 @@
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result
   was wrong. Since 2.3.0.
+- Fixed: `MEAM` on the GPU could give three atoms forces that are not numbers, where one
+  screens the pair of the others with C equal to Cmin to rounding; a simulation then stops
+  with "the energy or the forces are not finite". Seen in mixed precision, after 262 steps of
+  864 000 atoms of copper; in double precision it is far less likely. Since 2.2.0. The processor
+  is not affected.
 - Fixed: wrong forces of `NEP`, `MIRAP`, `MEAM`, `Tersoff` and `StillingerWeber` on the
   processor from a `NeighborList` given to them, then to an analysis that sorts the nearest
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to

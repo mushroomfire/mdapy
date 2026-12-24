@@ -228,6 +228,52 @@ def test_meam(tmp_path, precision, case):
 
 
 @pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("cmin", [2.0, 0.49])
+def test_meam_at_the_edge_of_screening(tmp_path, precision, cmin):
+    """Groups of three atoms, far from each other, whose third screens the
+    pair of the others with C at Cmin to rounding: the factor of the screening
+    is zero or the least above it, by how each kernel rounds the distances."""
+    library = write_library(tmp_path / "library.meam")
+    parameters = write_parameters(tmp_path / "x.meam", [f"Cmin(1,1,1) = {cmin}"])
+    cpu = MEAM(library, ["Cu"], parameters)
+    gpu = MEAM(library, ["Cu"], parameters, device="cuda", precision=precision)
+    n, apart = 30, 18.0  # 5 A and more between groups
+    rng = np.random.default_rng(1)
+    count = n**3
+    # the squares u and v of the distances of the third atom, over that of the
+    # pair: C = (2 (u + v) + q - 2) / q with q = 1 - (u - v)^2
+    r = rng.uniform(3.4, 3.8, count)
+    difference = rng.uniform(-0.2, 0.2, count)
+    total = 1.0 + 0.5 * (cmin - 1.0) * (1.0 - difference**2)
+    u = 0.5 * (total + difference)
+    along = 0.5 * (1.0 + difference)
+    beside = np.sqrt(u - along**2)
+    e1 = rng.normal(size=(count, 3))
+    e1 /= np.linalg.norm(e1, axis=1)[:, None]
+    e2 = np.cross(e1, rng.normal(size=(count, 3)))
+    e2 /= np.linalg.norm(e2, axis=1)[:, None]
+    grid = np.stack(np.meshgrid(*[np.arange(n)] * 3, indexing="ij"), -1).reshape(-1, 3)
+    first = apart * (grid + rng.uniform(0.0, 1.0, (count, 3)) * 0.3)
+    second = first + r[:, None] * e1
+    third = first + r[:, None] * (along[:, None] * e1 + beside[:, None] * e2)
+    system = mdapy.System(
+        np.concatenate([first, second, third]),
+        box=np.eye(3) * n * apart,
+        elements="Cu",
+    )
+    got, expected = gpu.compute(system), cpu.compute(system)
+    assert np.isfinite(got.forces).all()
+    # the slope of the screening changes fastest here, so that the forces are
+    # as uncertain as the rounding of the positions makes them: in cells of
+    # 5 A in single precision, in the box in double precision
+    rounding = 2.0**-22 if precision == "mixed" else 2.0**-53 * n * apart
+    moved = system["positions"] + rng.uniform(-rounding, rounding, (3 * count, 3))
+    change = cpu.compute(system.with_columns(positions=moved)).forces - expected.forces
+    assert np.abs(got.forces - expected.forces).max() < 3.0 * np.abs(change).max()
+    assert got.energy == pytest.approx(expected.energy, rel=TOLERANCE[precision])
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
 @pytest.mark.parametrize(
     "options",
     [

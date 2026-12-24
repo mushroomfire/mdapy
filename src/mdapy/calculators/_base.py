@@ -300,3 +300,24 @@ def _element_indices(system: Any, elements: tuple[str, ...], name: str) -> np.nd
             f"the potential has no parameters for {missing}; it has {list(elements)}"
         )
     return indices
+
+
+def for_small_strains(calculator: Calculator, system: System) -> Calculator:
+    """The calculator for strained cells of a system, by its
+    ``_for_small_strains``; a class of the user's that has the attributes of a
+    Calculator without being one stays as it is.
+
+    Parameters
+    ----------
+    calculator : Calculator
+        The calculator.
+    system : System
+        The unstrained system.
+
+    Returns
+    -------
+    Calculator
+        The calculator for the strained cells.
+    """
+    own = getattr(calculator, "_for_small_strains", None)
+    return calculator if own is None else own(system)

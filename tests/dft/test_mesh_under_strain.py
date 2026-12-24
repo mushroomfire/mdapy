@@ -158,6 +158,21 @@ def test_other_calculators_and_a_sum(without_gpu, monkeypatch):
     assert dft.meshes(4) == {(9, 9, 9)}
 
 
+def test_a_calculator_of_ones_own():
+    """A class with the attributes of a Calculator that is none."""
+
+    class Own:
+        cutoff, implemented = ZHOU.cutoff, ZHOU.implemented
+
+        def compute(self, system, properties):
+            return ZHOU.compute(system, properties)
+
+    own, zhou = (
+        elastic_constants(aluminium(), c, relax=False).constants for c in (Own(), ZHOU)
+    )
+    np.testing.assert_array_equal(own, zhou)
+
+
 def test_the_born_term_and_the_dynamics(without_gpu, monkeypatch):
     dft = Recorded(kspacing=switching(4.0495, 1e-6))
     _born(aluminium(), dft)

@@ -10296,6 +10296,8 @@
       
         
       
+        
+      
     
     
     
@@ -10382,6 +10384,34 @@
     
   
     Uncertainty and novelty
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mlip/validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation
   
 
     
@@ -13689,8 +13719,8 @@
 
 
 <h1 id="defect-energies">Defect energies<a class="headerlink" href="#defect-energies" title="Permanent link">&para;</a></h1>
-<p><code>vacancy_formation_energy</code>, <code>surface_energy</code>, <code>stacking_fault_energy</code> and <code>gamma_surface</code>
-relax the configurations of the <a href="../../structures/build/defects/">structure builder</a>
+<p><code>vacancy_formation_energy</code>, <code>interstitial_formation_energy</code>, <code>surface_energy</code>,
+<code>stacking_fault_energy</code> and <code>gamma_surface</code> relax the configurations of the <a href="../../structures/build/defects/">structure builder</a>
 with a calculator and give the energies of their defects. A defect that holds a charge, in
 a semiconductor or an insulator, has its own page: <a href="../charged-defects/">Charged defects</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -13698,39 +13728,44 @@ a semiconductor or an insulator, has its own page: <a href="../charged-defects/"
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.defects</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">gamma_surface</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">stacking_fault_energy</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">surface_energy</span><span class="p">,</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">vacancy_formation_energy</span><span class="p">,</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">3.615</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">vacancy_formation_energy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># eV, about 1.28</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">layers</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="s2">"fcc"</span><span class="p">,</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">a</span><span class="p">,</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="p">)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">surface_energy</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="n">copper</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># J/m², the (111) surface</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># the generalized stacking fault energy along [11-2] on (111)</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">curve</span> <span class="o">=</span> <span class="n">stacking_fault_energy</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">points</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">curve</span><span class="o">.</span><span class="n">energy</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span>  <span class="c1"># J/m², the intrinsic stacking fault at 1/6 [11-2]</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># the energy of every slip in the plane, over one period of it</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">period</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="s2">"fcc"</span><span class="p">,</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">a</span><span class="p">,</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="p">)</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">gamma_surface</span><span class="p">(</span><span class="n">period</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="n">surface</span><span class="o">.</span><span class="n">at</span><span class="p">([</span><span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># J/m², of any slip: the same stacking fault</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">interstitial_formation_energy</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">stacking_fault_energy</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">surface_energy</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">vacancy_formation_energy</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">3.615</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">vacancy_formation_energy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># eV, about 1.28</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># an atom too many: two that share a place along [100], or one between the others</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">interstitial_formation_energy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">dumbbell</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># about 3.4</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">interstitial_formation_energy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># octahedral</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">layers</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="s2">"fcc"</span><span class="p">,</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">a</span><span class="p">,</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="p">)</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">surface_energy</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="n">copper</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># J/m², the (111) surface</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="c1"># the generalized stacking fault energy along [11-2] on (111)</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">curve</span> <span class="o">=</span> <span class="n">stacking_fault_energy</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">points</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">curve</span><span class="o">.</span><span class="n">energy</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span>  <span class="c1"># J/m², the intrinsic stacking fault at 1/6 [11-2]</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="c1"># the energy of every slip in the plane, over one period of it</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">period</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="s2">"fcc"</span><span class="p">,</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>    <span class="n">a</span><span class="p">,</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>    <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>    <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="p">)</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">gamma_surface</span><span class="p">(</span><span class="n">period</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="n">surface</span><span class="o">.</span><span class="n">at</span><span class="p">([</span><span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># J/m², of any slip: the same stacking fault</span>
 </code></pre></div>
 <p>The curve, with <code>plot.stacking_fault</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -13758,6 +13793,10 @@ other.</em></p>
 <tr>
 <td><code>vacancy_formation_energy(crystal, calculator, *, atom=0, cell=None, max_force=1e-4, max_steps=10000)</code></td>
 <td>the perfect <code>crystal</code>, the <code>atom</code> removed, and how the box relaxes (<code>cell</code> of <a href="../../simulation/minimize/">minimize</a>)</td>
+</tr>
+<tr>
+<td><code>interstitial_formation_energy(crystal, calculator, position=None, *, dumbbell=None, atom=0, separation=None, cell=None, max_force=1e-4, max_steps=10000)</code></td>
+<td>the perfect <code>crystal</code> of one element, and the <code>position</code> in Å of the added atom, or the direction of a <code>dumbbell</code> at the place of <code>atom</code>, its two atoms <code>separation</code> Å apart before the relaxation (default 0.85 of the nearest distance)</td>
 </tr>
 <tr>
 <td><code>surface_energy(crystal, calculator, *, axis=2, vacuum=15.0, max_force=1e-4, max_steps=10000)</code></td>
@@ -13795,6 +13834,10 @@ between two free surfaces, whose energy cancels in the difference.</p>
 <td><code>energy</code> (eV), <code>perfect</code> and <code>defect</code> energies (eV), the relaxed <code>system</code></td>
 </tr>
 <tr>
+<td><code>InterstitialResult</code></td>
+<td><code>energy</code> (eV), <code>perfect</code> and <code>defect</code> energies (eV), the defect before (<code>initial</code>) and after the relaxation (<code>system</code>), the added atom last</td>
+</tr>
+<tr>
 <td><code>SurfaceResult</code></td>
 <td><code>energy</code> (J/m²), <code>bulk</code> and <code>slab</code> energies (eV), the <code>area</code> of one surface (Å²), the relaxed <code>system</code></td>
 </tr>
@@ -13811,7 +13854,8 @@ between two free surfaces, whose energy cancels in the difference.</p>
 <p>The <a href="../../examples/gamma-surface/">example</a> draws gamma surfaces, and the
 <a href="../peierls-nabarro/">Peierls–Nabarro model</a> takes them for the core of a dislocation.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>They raise <code>InvalidParameter</code> for a crystal of fewer than two atoms, a
+<p>They raise <code>InvalidParameter</code> for a crystal of fewer than two atoms, one
+of several elements for an interstitial, a
 crystal that is not periodic for a surface, a vacuum that is not positive,
 fewer than two points along a direction, a plane of fault not normal to the axis, an unknown
 axis, and a minimization that does not converge.</p>
@@ -13821,7 +13865,13 @@ of the crystal with a vacancy, both relaxed,</p>
 <div class="arithmatex">\[
 E_v = E_{N-1} - \frac{N-1}{N} E_N
 \]</div>
-<p>is the vacancy formation energy.</p>
+<p>is the vacancy formation energy, and with <span class="arithmatex">\(E_{N+1}\)</span> that of the crystal with an atom too
+many,</p>
+<div class="arithmatex">\[
+E_i = E_{N+1} - \frac{N+1}{N} E_N
+\]</div>
+<p>the interstitial formation energy. An interstitial at a site of high symmetry stays there
+even where the site is no minimum; shake <code>initial</code> and minimize it to find out.</p>
 <p>With <span class="arithmatex">\(E_\text{slab}\)</span> the energy of the crystal opened by the vacuum, relaxed,
 <span class="arithmatex">\(E_\text{bulk}\)</span> that of the same crystal without vacuum, and <span class="arithmatex">\(A\)</span> the area of
 each of its two surfaces, the surface energy is</p>

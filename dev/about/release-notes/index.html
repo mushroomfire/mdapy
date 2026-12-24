@@ -10187,6 +10187,8 @@
       
         
       
+        
+      
     
     
     
@@ -10273,6 +10275,34 @@
     
   
     Uncertainty and novelty
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mlip/validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation
   
 
     
@@ -15295,6 +15325,19 @@
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with <code>mdapy.mlip.Slurm</code>; the same script goes
   on where it was stopped.</li>
+<li>New: <code>mdapy.mlip.Validation</code>, the <a href="../../mlip/validation/">validation</a> of potentials: phases,
+  equation of state, pressures under compression, elastic constants, vacancy, interstitials, surfaces,
+  stacking faults and phonons of crystals, and at given temperatures and pressures the volume, the forces
+  on frames of the potential's own dynamics and the shift of its melting point, against a DFT or any other reference, whose numbers
+  are computed once and kept, or against known numbers. The table, a <code>ValidationResult</code>, tells what
+  passed, what failed and what cannot be told, and <code>report</code> writes it as an HTML file. The checks are in <code>mdapy.mlip.checks</code>:
+  <code>METALS</code>, <code>SEMICONDUCTORS</code>, <code>ALLOYS</code>, <code>phase_order</code>, <code>equation_of_state</code>, <code>compression</code>, <code>elastic</code>, <code>vacancy</code>, <code>interstitial</code>, <code>surface</code>,
+  <code>stacking_fault</code>, <code>phonons</code>, <code>dynamics</code>, <code>frames</code>, <code>swap</code>, <code>formation</code>,
+  <code>vacancy_migration</code>, <code>quasi_harmonic</code>, <code>grain_boundary</code>, <code>approach</code>, <code>hugoniot</code>, <code>melting_point</code>, and a <code>Check</code> of one's own, a plain function that gives numbers
+  or a <code>Quantity</code> with its error. With <code>slurm</code> the numbers are computed as jobs of a cluster.</li>
+<li>New: <code>interstitial_formation_energy</code> in <code>mdapy.properties.defects</code>, the
+  <a href="../../properties/defect-energies/">energy of a self-interstitial</a> at a position or as a dumbbell,
+  an <code>InterstitialResult</code>.</li>
 <li>New: <code>Phonons.infrared_intensities(born_charges)</code>, the
   <a href="../../properties/phonons/#results">infrared intensities</a> of the modes at Γ.</li>
 <li>New: the <a href="../../dft/functionals/#hse06-bands">bands of HSE06</a> at any wave vector, with

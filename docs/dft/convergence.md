@@ -175,15 +175,14 @@ waves do not move with the atoms.
 ## The error of the mesh
 
 The energy of a self-consistent field depends on its mesh of
-wave vectors, in a metal by the band free energy above all. `mesh_error` estimates how much
-it changes on a mesh `fold` times denser along each reciprocal lattice vector, at the
-potential of the field: a reduced Hamiltonian, made of the bands of a coarse mesh,
-gives the bands at any wave vector at a small part of their cost, and its band free energy
-on the two meshes differs as the energy does.
+wave vectors, in a metal by the band free energy above all. `mesh_error` computes how much
+that changes on a mesh `fold` times denser along each reciprocal lattice vector, at the
+potential of the field: one pass of the bands on each of the two meshes, over the wave
+vectors that the symmetry of the crystal leaves. It takes the time of a few steps of the
+field on the denser mesh.
 
-It takes norm-conserving pseudopotentials, or ultrasoft ones or PAW datasets for every
-species, with or without collinear spin, not spinors, a fixed total moment, r2SCAN, HSE06,
-DFT+U or the dipole correction.
+It takes every functional but HSE06, every kind of pseudopotential, spin, spin-orbit
+coupling, DFT+U and the dipole correction, not a fixed total moment, constrained moments or an excitation.
 
 <!-- skip-test -->
 ```python
@@ -195,29 +194,31 @@ aluminium = primitive_cell(build_crystal("fcc", 4.05, elements="Al"))
 dft = DFT(544.0, kpoints=(8, 8, 8), smearing="gaussian", sigma=0.2)
 structure = electronic_structure(aluminium, dft)
 error = structure.mesh_error()  # the mesh of 16 × 16 × 16 against that of 8
-error.correction  # -0.009535 eV/atom
-error.uncertainty  # 0.000024 eV/atom
+error.correction  # -0.009524 eV/atom
 ```
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `correction` | float64 | the energy in eV per atom to add to that of the field for the mesh `denser` |
-| `uncertainty` | float64 | the change of the correction between the two ranks, eV per atom |
-| `corrections` | (2,) float64 | the correction at each of `ranks`, eV per atom |
-| `ranks` | (2,) int32 | the functions of the reduced Hamiltonian |
 | `mesh` | (3,) int32 | the wave vectors of the mesh of the field along each reciprocal lattice vector |
 | `denser` | (3,) int32 | those of the denser mesh |
 
-The reduced Hamiltonian takes the bands of a closed mesh of about 0.3 1/Å between
-neighbours, both faces of the zone included, on one set of plane waves for every wave
-vector (those within the sphere of the cutoff of every wave vector of the meshes), and their
-leading singular vectors as its functions: up to the rank where the singular values fall
-below 3 × 10⁻⁴ of the first, twenty a band at least and 1024 at most, and three quarters of
-it. The uncertainty is the change of the
-correction between the two; it does not hold the part of the error of the cutoff that the
-larger set of plane waves adds, which is a fraction of a percent of it: keep the cutoff
-near its converged value (at 300 eV, below the cutoff of its pseudopotential, aluminium's
-correction above moves by 0.5 meV/atom). The model runs on the GPU of the calculator.
+!!! warning "The potential is held"
+    The density of the field on the denser mesh is another one, and what that adds to the
+    energy, of second order in the change of the density, is not in the correction. In
+    aluminium it is 0.02 meV/atom at most. In a magnet on a coarse mesh it can be as large as
+    the correction itself: for iron with ultrasoft pseudopotentials at 544 eV
+
+    | meshes | correction | two fields |
+    |---|---|---|
+    | 4 to 8 | 57.9 meV/atom | 40.3 meV/atom |
+    | 8 to 16 | −42.8 meV/atom | −43.8 meV/atom |
+
+    Where it matters, run the field on the denser mesh: it is the check, at two to five
+    times the cost of `mesh_error`.
+
+`uncertainty`, `corrections` and `ranks`, which described the model of the bands that
+`mesh_error` used before 2.4, are deprecated and go in 2.6.
 
 ### Definition
 
@@ -228,13 +229,8 @@ F(X) = \frac{2}{S} \sum_{s,\,\mathbf k \in X} w_{\mathbf k} \sum_n f_{n s}(\math
 \varepsilon_{n s}(\mathbf k) - TS
 $$
 
-of one Fermi level on the denser mesh $mD$ and on the mesh $D$ of the field, per atom, of the
-energies of the reduced Hamiltonian $H_B(\mathbf k) = B^\dagger H(\mathbf k) B$
-([Shirley (1996)](../reference/references.md#shirley1996),
-[Prendergast and Louie (2009)](../reference/references.md#prendergast2009)): on one set
-of plane waves for every wave vector its matrices are
-$A_0 + \mathbf k \cdot \mathbf A_1 + \tfrac12 |\mathbf k|^2 + P(\mathbf k)^\dagger D\,
-P(\mathbf k)$, with $A_0 = B^\dagger(\tfrac12|\mathbf G|^2 + V)B$,
-$\mathbf A_1 = B^\dagger \mathbf G B$ and $P(\mathbf k)$ the projections of the functions
-$B$ on the projectors at $\mathbf k$. The error of the model largely cancels in the
-difference.
+on the denser mesh $mD$ and on the mesh $D$ of the field, per atom, each filled to a Fermi
+level of its own, with the bands $\varepsilon$ at the potential of the field, each wave
+vector on its own plane waves. $S$ is 1 without spin and 2 with it; a band of spinors holds
+one electron. At a held potential the change of the total energy is that of $F$, to first
+order in the change of the density.

@@ -3,43 +3,15 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The error of the k-point mesh of a self-consistent field, modelled by a
-reduced (Shirley) Hamiltonian on a fixed set of plane waves.
+"""The Hamiltonian of one k-point in the potential of a self-consistent density,
+its parts put together in Python, and its bands: a second way to those of a
+field, and what the tests of the geometric phase take."""
 
-At the potential of the field every band of every k lives on one set of plane
-waves, |G| <= sqrt(2 E_cut) + k_max, k within [-1/2, 1/2] of each reciprocal
-vector (folding into the Wigner-Seitz cell instead made the error of the model
-differ between the meshes: a control variate five times worse on aluminium).
-The bands of a closed coarse mesh on that set, reduced by a
-singular value decomposition to r functions B, give at any k the r x r
-problem H_B(k) = A0 + k.A1 + k^2/2 + P(k)^H D P(k) (dft/reduced). The band
-free energy of the model on two meshes, F(D) - F(mD), estimates the error of
-the mesh D of the field. Norm-conserving pseudopotentials without spin, for
-now. Atomic units throughout.
-"""
-
-import itertools
 import math
 
 import numpy as np
 
-from . import loader, radial, scf
-
-
-def folded(
-    kpoints: np.ndarray, reciprocal: np.ndarray
-) -> tuple[np.ndarray, np.ndarray]:
-    """The k-points (K, 3), fractions of the reciprocal vectors (rows of
-    reciprocal, 1/bohr), moved by reciprocal lattice vectors to their shortest
-    Cartesian vector, the Wigner-Seitz cell; and those lengths (K,)."""
-    k = np.asarray(kpoints, dtype=float)
-    k = k - np.round(k)
-    shifts = np.array(list(itertools.product((-1, 0, 1), repeat=3)), dtype=float)
-    candidates = k[:, None, :] + shifts[None]
-    lengths = np.linalg.norm(candidates @ reciprocal, axis=2)
-    best = np.argmin(lengths, axis=1)
-    rows = np.arange(len(k))
-    return candidates[rows, best], lengths[rows, best]
+from mdapy.calculators._dft import augmentation, loader, paw, radial, scf
 
 
 def hamiltonian(
@@ -52,15 +24,13 @@ def hamiltonian(
     cutoff,
     density_cutoff,
     functional,
-    k_max,
     kernels="mdapy",
     spin=0,
     smooth_grid=None,
     becsum=None,
 ):
-    """The Hamiltonian of a fixed sphere of radius sqrt(2 cutoff) + k_max in the
-    potential V_loc + V_H + V_xc of a density on the grid of the density, at
-    Gamma: without spin (n1, n2, n3), or with collinear spins (2, n1, n2, n3),
+    """The Hamiltonian in the potential V_loc + V_H + V_xc of a density on the
+    grid of the density, at Gamma: without spin (n1, n2, n3), or with collinear spins (2, n1, n2, n3),
     the potential of spin (0 up, 1 down). The bands on smooth_grid (the grid
     by default), the potential on its sphere of 4 cutoff. With ultrasoft
     pseudopotentials or PAW datasets (every species), the strengths D + int V
@@ -124,8 +94,7 @@ def hamiltonian(
         )
         components = np.fft.fftn(v)[tuple(np.mod(near, grid).T)] / v.size
         on_bands = scf.on_grid(components, near, smooth)
-    # the projectors at |k + G| up to the sphere's radius plus k_max
-    qmax = math.sqrt(2.0 * cutoff) + 2.0 * k_max + 0.5
+    qmax = math.sqrt(2.0 * cutoff) + 0.5
     tables = [
         np.ascontiguousarray(radial.projector_table(pp, qmax, volume)) for pp in pseudos
     ]
@@ -162,7 +131,6 @@ def hamiltonian(
             kernels,
             onecenter,
         )
-    h.set_fixed_sphere(k_max)
     h.set_k([0.0, 0.0, 0.0])
     return h
 
@@ -170,8 +138,6 @@ def hamiltonian(
 def _onecenter(pseudos, kinds, becsum, spins, functional, kernels):
     """The one-center strengths D^1 - D~^1 (spins, pairs) of PAW atoms from
     their occupations becsum (spins, pairs)."""
-    from . import augmentation, paw
-
     _dft = loader.module()
     gga = functional.startswith("pbe") or functional == "hse"
     data = [paw.onecenter(pp, gga) for pp in pseudos]
@@ -191,8 +157,6 @@ def _ultrasoft(
     of one l and m take the ionic D0 of their projectors), plus the one-center
     terms (pairs) of PAW, and the overlaps q_ab of its species, as blocks of
     the atoms into the Hamiltonian."""
-    from . import augmentation
-
     _dft = loader.module()
     volume = abs(np.linalg.det(cell))
     data = [
@@ -241,77 +205,19 @@ def snapshots(
     h, kpoints: np.ndarray, bands: int, tolerance: float = 1e-8, seed: int = 0
 ) -> tuple[np.ndarray, list]:
     """The lowest bands at each k-point: the eigenvalues (K, bands) and the
-    vectors, (bands, n) at each k-point; on a fixed sphere each band starts
-    from that of the k-point before."""
+    vectors, (bands, n) at each k-point."""
     _dft = loader.module()
     rng = np.random.default_rng(seed)
-    values, vectors, previous = [], [], None
+    values, vectors = [], []
     for k in kpoints:
         h.set_k([float(x) for x in k])
         n = len(h.miller)
         guess = 1e-3 * (rng.normal(size=(bands, n)) + 1j * rng.normal(size=(bands, n)))
-        if previous is not None and previous.shape == guess.shape:
-            guess += previous
         e, vec, _, converged, _ = _dft.davidson(
             h, np.ascontiguousarray(guess), tolerance, -1, tolerance, 300
         )
         if not converged:
-            raise RuntimeError("a band of the basis did not converge")
+            raise RuntimeError("a band did not converge")
         values.append(e)
         vectors.append(vec)
-        previous = vec
     return np.array(values), vectors
-
-
-def basis(vectors, rank: int) -> tuple[np.ndarray, np.ndarray]:
-    """The first rank left singular vectors of the bands of a fixed sphere,
-    (count, n) or a list of such, as rows (rank, n), and their singular
-    values, descending, on the GPU."""
-    vectors = (
-        np.concatenate(list(vectors))
-        if not isinstance(vectors, np.ndarray)
-        else vectors
-    )
-    if rank > min(vectors.shape):
-        raise ValueError("the rank exceeds the bands or the plane waves of the basis")
-    b, s = loader.module().Reduced.basis(
-        np.ascontiguousarray(vectors, dtype=complex), rank
-    )
-    return np.asarray(b), np.asarray(s)
-
-
-def eigenvalues(reduced, kpoints: np.ndarray, bands: int, rank: int = 0) -> np.ndarray:
-    """The lowest bands (K, bands) of the reduced Hamiltonian at each k-point,
-    solved on the GPU."""
-    return np.asarray(
-        reduced.eigenvalues(np.ascontiguousarray(kpoints, dtype=float), bands, rank)
-    )
-
-
-def free_energy(
-    values: np.ndarray,
-    weights: np.ndarray,
-    electrons: float,
-    smearing: str,
-    sigma: float,
-) -> float:
-    """The band free energy f_max sum w_k f_kb e_kb - TS of one Fermi level:
-    values (K, bands) without spin (two electrons a band), or (2, K, bands)
-    of both spins (one each), weights (K,) of the k-points."""
-    _dft = loader.module()
-    values = np.asarray(values, dtype=float)
-    w = np.asarray(weights, dtype=float)
-    w = w / w.sum()
-    spins = 2 if values.ndim == 3 else 1
-    rows = values.reshape(-1, values.shape[-1])
-    wk = np.tile(w, spins)
-    f_max = 2.0 / spins
-    f, _, entropy, _ = _dft.occupy(
-        np.ascontiguousarray(rows),
-        np.ascontiguousarray(wk),
-        electrons,
-        f_max,
-        smearing,
-        sigma,
-    )
-    return float(f_max * np.sum(wk[:, None] * np.asarray(f) * rows) + entropy)

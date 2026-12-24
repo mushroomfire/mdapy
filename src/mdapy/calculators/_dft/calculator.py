@@ -1295,16 +1295,19 @@ class DFT(Calculator):
         )[0]  # fmt: skip
         return HARTREE * np.einsum("k,kb,kbai->ai", weights, f, of_bands)
 
+    def _pseudopotential_file(self, element: str) -> Path:
+        """The file of the pseudopotential of an element."""
+        if element in self.pseudopotentials:
+            return self.pseudopotentials[element]
+        if self.__folder is None:
+            raise InvalidParameter(f"no pseudopotential of {element}")
+        return _find_pseudopotential(self.__folder, element)
+
     def __pseudopotential(self, element: str):
         from mdapy.calculators._dft.upf import read_upf
 
         if element not in self.__read:
-            if element in self.pseudopotentials:
-                path = self.pseudopotentials[element]
-            elif self.__folder is not None:
-                path = _find_pseudopotential(self.__folder, element)
-            else:
-                raise InvalidParameter(f"no pseudopotential of {element}")
+            path = self._pseudopotential_file(element)
             pp = read_upf(path)
             if pp.element != element:
                 raise InvalidParameter(

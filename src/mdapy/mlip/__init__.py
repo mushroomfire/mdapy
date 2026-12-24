@@ -5,7 +5,7 @@
 
 """Machine-learned potentials: descriptors such as SOAP, the predictions of
 models against training sets, the coverage of descriptor space, the choice
-of frames, perturbed structures and active learning."""
+of frames, perturbed structures, active learning and the validation of models."""
 
 from mdapy.mlip._active import ActiveLearning
 from mdapy.mlip._coverage import QUESTS, entropy, information_gain
@@ -28,12 +28,15 @@ from mdapy.mlip._training import (
     predict,
     read_gpumd,
 )
+from mdapy.mlip._validation import Validation, ValidationResult
 
 __all__ = [
     "QUESTS",
     "SOAP",
     "ActiveLearning",
     "Slurm",
+    "Validation",
+    "ValidationResult",
     "CommitteeResult",
     "Predictions",
     "check_frames",

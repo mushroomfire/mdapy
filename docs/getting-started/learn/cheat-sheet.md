@@ -138,6 +138,7 @@ Tersoff. See
 | to stretch the box, 2 % per ps along x | `md.run(5000, ensemble="npt", temperature=300, pressure=0.0, barostat="aniso", controls=[Deform(xx=0.02)])` |
 | to hold atoms, or move them at a velocity | `controls=[Hold(bottom), Move(top, (0.2, 0.0, 0.0))]`, each group a boolean mask, the velocity in Å/ps |
 | the energy of a vacancy | `vacancy_formation_energy(crystal, potential).energy` |
+| the energy of a self-interstitial | `interstitial_formation_energy(crystal, potential, dumbbell=(1, 0, 0)).energy` |
 | of a surface | `surface_energy(crystal, potential).energy` |
 | the melting point | `melting_point(crystal, potential, 1000.0).temperature` |
 | the Hugoniot of a shock | `shock_hugoniot(crystal, (e0, v0, p0), temperatures, runs)` |
@@ -229,7 +230,7 @@ See [Perturbed structures](../../mlip/perturbation.md),
 | `mdapy.analysis` | every other analysis, `DislocationAnalysis` and `read_dislocations` among them |
 | `mdapy.calculators` | `EAM`, `MEAM`, `Tersoff`, `MIRAP`, `NEP`, `Overlay`, `D3`, `DFT`, `LAMMPS`, `VASP` and others |
 | `mdapy.simulation` | `MolecularDynamics`, `minimize`, `thermal_velocities`, `set_pka`; the controls in `mdapy.simulation.controls` |
-| `mdapy.properties.defects` | `vacancy_formation_energy`, `surface_energy`, `stacking_fault_energy`, `grain_boundary_energy`, `stacking_fault_free_energy`, `finite_size_correction`, `defect_formation_energy`, `charge_transition_levels`, `huang_rhys` |
+| `mdapy.properties.defects` | `vacancy_formation_energy`, `interstitial_formation_energy`, `surface_energy`, `stacking_fault_energy`, `grain_boundary_energy`, `stacking_fault_free_energy`, `finite_size_correction`, `defect_formation_energy`, `charge_transition_levels`, `huang_rhys` |
 | `mdapy.properties.elastic` | `elastic_constants`, `thermal_elastic_constants`, `md_elastic_constants` |
 | `mdapy.properties.electronic` | `electronic_structure` |
 | `mdapy.properties.phonons` | `phonons`, `force_constants`, `thermal_phonons`, `bond_stiffness` and others |

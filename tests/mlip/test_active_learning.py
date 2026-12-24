@@ -8,6 +8,7 @@ mirap that learns nothing: what is tested is the loop. Slurm is a stand-in too,
 whose jobs the tests run, lose or refuse."""
 
 import contextlib
+import hashlib
 import json
 import os
 import re
@@ -1118,7 +1119,7 @@ def test_jobs_of_others_are_never_touched(here, cluster):
     drive(on_cluster(rounds=1), cluster)
     assert sorted(j["name"] for j in map(json.loads, (p.read_text() for p in (here / "bin/queue").glob("*")))) == sorted(cluster.foreign)  # fmt: skip
     assert cluster.calls("scancel") == []
-    ours = active.hashlib.sha1(str(here / "loop").encode()).hexdigest()[:8]
+    ours = hashlib.sha1(str(here / "loop").encode()).hexdigest()[:8]
     assert all(name.startswith(f"mdapy-{ours}-") for name in cluster.names())
     # what the loop learns of the queue holds no name but its own
     slurm = Slurm(explore="cpu.sh")

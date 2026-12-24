@@ -40,6 +40,19 @@
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
   on where it was stopped.
+- New: `mdapy.mlip.Validation`, the [validation](../mlip/validation.md) of potentials: phases,
+  equation of state, pressures under compression, elastic constants, vacancy, interstitials, surfaces,
+  stacking faults and phonons of crystals, and at given temperatures and pressures the volume, the forces
+  on frames of the potential's own dynamics and the shift of its melting point, against a DFT or any other reference, whose numbers
+  are computed once and kept, or against known numbers. The table, a `ValidationResult`, tells what
+  passed, what failed and what cannot be told, and `report` writes it as an HTML file. The checks are in `mdapy.mlip.checks`:
+  `METALS`, `SEMICONDUCTORS`, `ALLOYS`, `phase_order`, `equation_of_state`, `compression`, `elastic`, `vacancy`, `interstitial`, `surface`,
+  `stacking_fault`, `phonons`, `dynamics`, `frames`, `swap`, `formation`,
+  `vacancy_migration`, `quasi_harmonic`, `grain_boundary`, `approach`, `hugoniot`, `melting_point`, and a `Check` of one's own, a plain function that gives numbers
+  or a `Quantity` with its error. With `slurm` the numbers are computed as jobs of a cluster.
+- New: `interstitial_formation_energy` in `mdapy.properties.defects`, the
+  [energy of a self-interstitial](../properties/defect-energies.md) at a position or as a dumbbell,
+  an `InterstitialResult`.
 - New: `Phonons.infrared_intensities(born_charges)`, the
   [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
 - New: the [bands of HSE06](../dft/functionals.md#hse06-bands) at any wave vector, with

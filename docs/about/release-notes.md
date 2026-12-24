@@ -37,6 +37,9 @@
   `SwapAtoms` too. `temperature_ladder` finds the temperatures from a few short runs. In
   MDAPY's dynamics, on the processor, on the GPU and over many processes. Checked
   against exact averages and `temper` of LAMMPS.
+- New: `MIRAP` runs [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) models, those with equivariant
+  message layers, on the GPU: energies, forces and virials with kernels of its own, in
+  place of a package of PyTorch. It needs no PyTorch and far less memory.
 - Several molecular dynamics that share one `NEP` potential on the GPU give the same results to the
   last bit as each with a potential of its own; before, they differed by rounding. The kernel
   now sums over the pairs in the order of the places at the last build of the neighbor list,

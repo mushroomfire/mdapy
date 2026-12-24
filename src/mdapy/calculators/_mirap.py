@@ -41,7 +41,8 @@ _OPENERS = {".xz": lzma.open, ".gz": gzip.open, ".bz2": bz2.open}
 
 class MIRAP(Calculator):
     """MIRAP potential (Moment-Invariant Radial-Angular Potential) of a model
-    file of mirap (``mirap 4``, or ``mirap 5`` of a magnetic model).
+    file of mirap (``mirap 4``, ``mirap 5`` of a magnetic model, or ``mirap 6``
+    of a MIRAP-X model, which runs on a GPU alone).
 
     A magnetic model takes the magnetic moments of the atoms too, the column
     ``magmoms`` of the system, (N, 3) in Bohr magnetons, and also computes
@@ -118,6 +119,10 @@ class MIRAP(Calculator):
                 self.moment_range = dict(
                     zip(self.elements, self.__full.spin_range, strict=True)
                 )
+        if self.__full.equivariant and self.device != "cuda":
+            raise InvalidParameter(
+                'a MIRAP-X model runs on a GPU alone: MIRAP(path, device="cuda")'
+            )
         self.__experts = int(self.__full.experts)
         # how much further than its descriptor the energy of an atom reaches:
         # through each message layer, the cutoff of that layer
@@ -127,8 +132,8 @@ class MIRAP(Calculator):
         self.__whole: np.ndarray | None = None
         # the virials of the atoms give the heat flux with at most one
         # message layer, through which they are shared as mirap's; with more
-        # they only add up to the virial
-        self._heat_flux = self.__full.messages <= 1
+        # they only add up to the virial, as with the layers of MIRAP-X
+        self._heat_flux = self.__full.messages <= 1 and not self.__full.equivariant
         # the model of the last composition: the elements kept (none: all of
         # them) and the amounts of its experts (none: without experts)
         self.__key: tuple | None = None
@@ -383,6 +388,8 @@ class MIRAP(Calculator):
             (N, D) float64 descriptors: the scaled invariants of each atom, then
             the features of each message layer.
         """
+        if self.__full.equivariant:
+            raise InvalidParameter("a MIRAP-X model gives no descriptors")
         species = _element_indices(system, self.elements, "MIRAP")
         moments = self.__moments(system)
         neighbors = _given_or_built(system, self.cutoff, neighbors)

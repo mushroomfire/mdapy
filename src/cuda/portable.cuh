@@ -32,6 +32,7 @@
 #define cudaFree(pointer) static_cast<void>(hipFree(pointer))
 #define cudaMemcpy hipMemcpy
 #define cudaMemset hipMemset
+#define cudaMemGetInfo hipMemGetInfo
 #define cudaMemcpyHostToDevice hipMemcpyHostToDevice
 #define cudaMemcpyDeviceToHost hipMemcpyDeviceToHost
 #define cudaMemcpyDeviceToDevice hipMemcpyDeviceToDevice
@@ -47,6 +48,8 @@
 
 // The value of the lane offset higher among the lanes of its group.
 #define MDAPY_SHUFFLE_DOWN(value, offset) __shfl_down((value), (offset), ::mdapy::cuda::kLanes)
+// The value of a lane of the group, for all of them.
+#define MDAPY_SHUFFLE_FROM(value, lane) __shfl((value), (lane), ::mdapy::cuda::kLanes)
 // The same among the lanes of a mask alone, which all come to it while others of
 // the group may be elsewhere.
 #define MDAPY_SHUFFLE_AMONG(mask, value, offset) \
@@ -82,6 +85,8 @@
 
 #define MDAPY_SHUFFLE_DOWN(value, offset) \
     __shfl_down_sync(0xffffffffu, (value), (offset), ::mdapy::cuda::kLanes)
+#define MDAPY_SHUFFLE_FROM(value, lane) \
+    __shfl_sync(0xffffffffu, (value), (lane), ::mdapy::cuda::kLanes)
 #define MDAPY_SHUFFLE_AMONG(mask, value, offset) \
     __shfl_down_sync((mask), (value), (offset), ::mdapy::cuda::kLanes)
 #define MDAPY_BALLOT(predicate) __ballot_sync(0xffffffffu, (predicate))

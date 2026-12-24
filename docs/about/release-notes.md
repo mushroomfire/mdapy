@@ -68,6 +68,9 @@
 - Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
   process had no atoms within the reach of its brick, as in a box with much empty space. A
   calculator on the GPU gives zeros for a system without atoms, as on the processor.
+- A potential or a simulation that asks for more [memory](../simulation/gpu.md#errors) than
+  the GPU has raises `MemoryError` with what was asked for and what is free, no longer
+  `RuntimeError: CUDA: out of memory`.
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes

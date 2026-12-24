@@ -19,11 +19,16 @@
 
 namespace mdapy::cuda {
 
-// Throws std::runtime_error naming the call when a CUDA call fails.
+// Throws std::runtime_error naming the call when a CUDA call fails, or
+// OutOfMemory when it found too little memory on the device, as a kernel may.
 void check(cudaError_t error, const char* call);
 #define MDAPY_CUDA(call) ::mdapy::cuda::check((call), #call)
 // After a kernel launch.
 #define MDAPY_LAUNCHED() ::mdapy::cuda::check(cudaGetLastError(), "kernel launch")
+
+// Memory of the device; throws OutOfMemory, with what was asked for and what
+// is free, when it has too little. The callers know what would take less.
+void* allocate(std::size_t bytes);
 
 // Device memory of n elements, freed with the buffer.
 template <class T>
@@ -55,7 +60,7 @@ public:
         data_ = nullptr;
         size_ = capacity_ = 0;
         if (n > 0) {
-            MDAPY_CUDA(cudaMalloc(reinterpret_cast<void**>(&data_), room * sizeof(T)));
+            data_ = static_cast<T*>(allocate(room * sizeof(T)));
             size_ = n;
             capacity_ = room;
         }
@@ -68,8 +73,7 @@ public:
             return;
         }
         const std::size_t room = std::max(n, capacity_ + capacity_ / 2);
-        T* more = nullptr;
-        MDAPY_CUDA(cudaMalloc(reinterpret_cast<void**>(&more), room * sizeof(T)));
+        T* more = static_cast<T*>(allocate(room * sizeof(T)));
         if (data_ != nullptr) {
             if (size_ > 0) {
                 const cudaError_t copied =

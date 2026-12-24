@@ -148,6 +148,9 @@ A potential with `device="cuda"` raises `InvalidParameter` when MDAPY was built
 without its GPU part, when there is no GPU, for a `device` or a `precision` not in
 the tables above, and for `"mixed"` on the processor; `MolecularDynamics` raises it
 for a box too thin along a periodic direction. The dynamics raises `CalculationFailed`
-when the positions, the energy or the forces stop being finite.
+when the positions, the energy or the forces stop being finite. When the GPU has too
+little memory they raise `MemoryError`, with what was asked for and what is free: a
+smaller system, [more GPUs](processes.md#with-a-gpu-each) or the mixed precision take
+less on each.
 
 See also: [Molecular dynamics on the GPU](../performance/gpu.md), how fast it is.

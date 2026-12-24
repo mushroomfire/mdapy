@@ -33,6 +33,7 @@ _NOT_FINITE = "the energy or the forces are not finite: atoms may overlap"
 class DeviceAtoms:
     """The interface of _HostAtoms of simulation/_integrator.py, on the GPU."""
 
+    @_gpu.advised
     def __init__(
         self,
         calculator: Calculator,
@@ -320,6 +321,7 @@ class DeviceAtoms:
     def mvv(self) -> np.ndarray:
         return self._total(self._atoms.kinetic()) * _MVV2E
 
+    @_gpu.advised
     def compute(
         self, table: pl.DataFrame, box: Box, energy: bool, virial: bool
     ) -> tuple[float, np.ndarray]:

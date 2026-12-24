@@ -3,6 +3,8 @@ processor, the same equations: in double precision the same trajectories to
 rounding, in every ensemble; in mixed precision the energy kept as well.
 Skipped without the GPU part of MDAPY or a device."""
 
+import ctypes
+
 import numpy as np
 import pytest
 from simulation import kept_momentum
@@ -1369,6 +1371,41 @@ def test_overlay_as_on_the_processor():
     np.testing.assert_allclose(
         ta["potential_energy"], tb["potential_energy"], rtol=1e-9
     )
+
+
+def test_a_full_gpu_is_a_memory_error_that_says_so():
+    # what is free is taken outside MDAPY, as by another program on the GPU
+    try:
+        driver = ctypes.CDLL("libcuda.so.1")
+    except OSError:
+        pytest.skip("no driver of CUDA to take the memory with")
+    system = crystal(40)
+    potential = EAM.zhou(["Cu", "Ni"], device="cuda")
+    run(crystal(), potential, 4, ensemble="nve")  # the device is in use
+    held, size = [], 2**36
+    try:
+        while size >= 2**20:
+            block = ctypes.c_uint64()
+            if driver.cuMemAlloc_v2(ctypes.byref(block), ctypes.c_size_t(size)):
+                size //= 2
+            else:
+                held.append(block)
+        # with nothing left the kernels themselves fail, or the first array
+        with pytest.raises(MemoryError, match=r"ran out of memory.* free.*Fewer atoms"):
+            run(system, potential, 4, ensemble="nve")
+        free, total = ctypes.c_size_t(), ctypes.c_size_t()
+        while free.value < 2**25:  # enough for the kernels but not for the lists
+            driver.cuMemFree_v2(held.pop())
+            assert driver.cuMemGetInfo_v2(ctypes.byref(free), ctypes.byref(total)) == 0
+        said = r"ran out of memory: .* MiB were asked for, and .* are free.*Fewer atoms"
+        with pytest.raises(MemoryError, match=said):
+            run(system, potential, 4, ensemble="nve")
+        with pytest.raises(MemoryError, match=said):
+            potential.compute(system, ("forces",))
+    finally:
+        for block in held:
+            driver.cuMemFree_v2(block)
+    run(system, potential, 4, ensemble="nve")  # and with the memory back, it runs
 
 
 def test_the_default_supercell_of_thermal_phonons_on_the_gpu():

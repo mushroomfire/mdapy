@@ -4,6 +4,7 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 
 #include <cmath>
+#include <cstdio>
 #include <limits>
 #include <mutex>
 #include <stdexcept>
@@ -14,11 +15,52 @@
 
 namespace mdapy::cuda {
 
+namespace {
+
+std::string mebibytes(std::size_t bytes) {
+    char text[32];
+    std::snprintf(text, sizeof(text), "%.1f", static_cast<double>(bytes) / (1 << 20));
+    return text;
+}
+
+// What the message of a device with too little memory ends with; nothing where
+// it cannot tell.
+std::string room(std::size_t* free) {
+    std::size_t total = 0;
+    if (cudaMemGetInfo(free, &total) != cudaSuccess) return "";
+    return ", and " + mebibytes(*free) + " of its " + mebibytes(total) + " MiB are free";
+}
+
+}  // namespace
+
 void check(cudaError_t error, const char* call) {
+    // a failed call leaves its error behind, and the next launch would report it
+    if (error != cudaSuccess) static_cast<void>(cudaGetLastError());
+    if (error == cudaErrorMemoryAllocation) {  // what the call itself needs on the device
+        std::size_t free = 0;
+        throw OutOfMemory(std::string("the GPU ran out of memory in a call (") + call + ")" +
+                          room(&free));
+    }
     if (error != cudaSuccess) {
         throw std::runtime_error(std::string(MDAPY_GPU_API ": ") + cudaGetErrorString(error) +
                                  " (" + call + ")");
     }
+}
+
+void* allocate(std::size_t bytes) {
+    void* data = nullptr;
+    const cudaError_t error = cudaMalloc(&data, bytes);
+    if (error == cudaErrorMemoryAllocation) {
+        // the facts alone: what takes less depends on who asked
+        static_cast<void>(cudaGetLastError());  // as in check()
+        std::size_t free = 0;
+        std::string message =
+            "the GPU ran out of memory: " + mebibytes(bytes) + " MiB were asked for" + room(&free);
+        if (free >= bytes) message += ", but not in one piece, or not when it was asked";
+        throw OutOfMemory(message);
+    }
+    check(error, "cudaMalloc");
+    return data;
 }
 
 DeviceProperties device_properties() {

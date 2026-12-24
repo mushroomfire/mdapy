@@ -34,6 +34,7 @@ namespace {
 using mdapy::cuda::Atoms;
 using mdapy::cuda::Box;
 using mdapy::cuda::ElectronGrid;
+using mdapy::cuda::Move;
 using mdapy::cuda::Neighbors;
 using mdapy::cuda::Potential;
 using mdapy::cuda::Precision;
@@ -733,31 +734,16 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             [view](Exchange& e, int k) { return view(e, e.receive_virials(k)); }, nb::arg("k"))
         .def("add_virials", &Exchange::add_virials, nb::arg("atoms"), nb::arg("k"))
         .def(
-            "pack_forwarded",
-            [view](Exchange& e, Potential& p, int k) {
-                std::size_t bytes = 0;
-                const void* values = p.forwarded(&bytes);
-                if (bytes == 0) throw std::logic_error("the potential forwards nothing");
-                return view(e, e.pack_values(values, bytes, k));
-            },
-            nb::arg("potential"), nb::arg("k"))
+            "pack_move",
+            [view](Exchange& e, const Move& move, int k) { return view(e, e.pack_move(move, k)); },
+            nb::arg("move"), nb::arg("k"))
         .def(
-            "receive_forwarded",
-            [view](Exchange& e, Potential& p, int k) {
-                std::size_t bytes = 0;
-                p.forwarded(&bytes);
-                return view(e, e.receive_values(bytes, k));
+            "receive_move",
+            [view](Exchange& e, const Move& move, int k) {
+                return view(e, e.receive_move(move, k));
             },
-            nb::arg("potential"), nb::arg("k"))
-        .def(
-            "unpack_forwarded",
-            [](Exchange& e, Potential& p, int k) {
-                std::size_t bytes = 0;
-                void* values = p.forwarded(&bytes);
-                if (bytes == 0) throw std::logic_error("the potential forwards nothing");
-                e.unpack_values(values, bytes, k);
-            },
-            nb::arg("potential"), nb::arg("k"));
+            nb::arg("move"), nb::arg("k"))
+        .def("unpack_move", &Exchange::unpack_move, nb::arg("move"), nb::arg("k"));
 
     nb::class_<mdapy::cuda::Stopping>(m, "Stopping")
         .def(
@@ -798,6 +784,12 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             nb::arg("least"), nb::arg("needed"), nb::arg("cutoff"), nb::arg("bit"),
             nb::arg("mvv2e"), nb::arg("electrons").none() = nb::none());
 
+    // its arrays are the potential's: used at once, not kept
+    nb::class_<Move>(m, "Move")
+        .def_ro("reverse", &Move::reverse)
+        .def_ro("single", &Move::single)
+        .def_prop_ro("width", &Move::width);
+
     nb::class_<Potential>(m, "Potential")
         .def_prop_ro("cutoff", &Potential::cutoff)
         .def_prop_ro("species", &Potential::species)
@@ -805,12 +797,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         .def_prop_ro("reverse", &Potential::reverse)
         .def_prop_ro("gathered", &Potential::gathered)
         .def_prop_ro("stages", &Potential::stages)
-        .def_prop_ro("forwarded_bytes",
-                     [](Potential& p) {
-                         std::size_t bytes = 0;
-                         p.forwarded(&bytes);
-                         return bytes;
-                     })
+        .def("moves", &Potential::moves, nb::arg("stage"), nb::arg("virial"))
         .def(
             "compute_stage",
             [](Potential& p, int stage, Atoms& a, Neighbors& l, Matrix h, Vector lo,

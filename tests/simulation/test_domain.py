@@ -41,6 +41,7 @@ from mdapy.simulation.controls import (
 )
 from simulation import processes
 
+from calculators import gpu_stand_in
 from calculators.gpu_stand_in import stand_in
 
 
@@ -1083,6 +1084,66 @@ def test_what_the_gpus_refuse(monkeypatch):
         return True
 
     assert processes.run(2, lost, monkeypatch) == [True, True]
+
+
+@pytest.mark.parametrize("other", ["reverse", "width", "single", "fewer"])
+def test_moves_that_differ_between_processes(monkeypatch, other):
+    """Every process stops with an error when one would exchange other values
+    between the stages of a potential, for which the others would wait."""
+    from mdapy.errors import CalculationFailed
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    eam = EAM.zhou(["Cu"], device="cuda", precision="double")
+    moves, here = gpu_stand_in.Potential.moves, threading.local()
+
+    def differing(self, stage, virial):
+        out = moves(self, stage, virial)
+        if here.rank != 1 or not out:
+            return out
+        if other == "fewer":
+            return []
+        setattr(out[0], other, {"reverse": True, "width": 2, "single": True}[other])
+        return out
+
+    monkeypatch.setattr(gpu_stand_in.Potential, "moves", differing)
+
+    def task(rank):
+        here.rank = rank
+        with pytest.raises(CalculationFailed, match="processes 0 and 1 .* different"):
+            with MolecularDynamics(copper(), eam, timestep=0.002) as md:
+                md.run(1)
+        return True
+
+    assert processes.run(3, task, monkeypatch) == [True] * 3
+
+
+@pytest.mark.parametrize("single", [False, True])
+def test_moves_of_rows_of_any_width(monkeypatch, single):
+    """Rows of three values sent to the ghosts are those of their atoms, and
+    those of the ghosts sent back are added to them: ones on every row count
+    each atom and its ghosts on all the processes."""
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    eam = EAM.zhou(["Cu"], device="cuda", precision="double")
+    crystal = copper()
+
+    def task(rank):
+        with MolecularDynamics(crystal, eam, timestep=0.002) as md:
+            md.run(1)
+            atoms = md._MolecularDynamics__engine._Native__atoms
+            move, ids, m = atoms._DomainDeviceAtoms__move, atoms._sub_ids, atoms._local
+            of_ids = np.stack([ids, 2.0 * ids, -ids], axis=1)
+            values = np.where(np.arange(len(ids))[:, None] < m, of_ids, 0.0)
+            move(gpu_stand_in.Move(values, 3, single=single))
+            np.testing.assert_array_equal(values, of_ids)
+            ones = np.ones((len(ids), 3))
+            move(gpu_stand_in.Move(ones, 3, reverse=True, single=single))
+            return ids, m, ones
+
+    parts = processes.run(4, task, monkeypatch)
+    rows = np.bincount(np.concatenate([ids for ids, _, _ in parts]))
+    assert rows.max() > 2  # atoms at the corners are ghosts of several
+    for ids, m, ones in parts:
+        np.testing.assert_array_equal(ones[:m], np.repeat(rows[ids[:m], None], 3, 1))
 
 
 def test_velocities_given_on_gpus(monkeypatch):

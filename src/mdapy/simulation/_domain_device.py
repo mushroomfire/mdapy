@@ -107,6 +107,8 @@ class DomainDeviceAtoms(DeviceAtoms):
         # and a hop, which do not wait for each other, grouped
         self._messages: list = []
         self._groups: list = []
+        # the potentials found to be the same on every process
+        self._compared: list = []
         super().__init__(calculator, system, x_local, v_local, masses, skin, movable,
                          rotation)  # fmt: skip
         self._atoms.set_ids(self._sub_ids)
@@ -232,13 +234,15 @@ class DomainDeviceAtoms(DeviceAtoms):
         self, potential: Any, sub: tuple, energy: bool, virial: bool, heat: bool
     ) -> None:
         """A potential that computes the atoms of the process alone, with
-        ghosts within its cutoff: in stages, the values of each atom of one,
-        such as the slopes of the embedding functions of EAM, sent to the
-        ghosts, message by message, before the next; for the many-body
+        ghosts within its cutoff: in stages, what each moves, such as the
+        slopes of the embedding functions of EAM to the ghosts, exchanged
+        message by message before the next; for the many-body
         potentials whose terms are those of the atoms of the process, the
         forces on the ghosts sent back after, with their virials for the heat
         flux, and whenever virials are computed for those whose atoms gather
         their virials from their neighbors, as NEP and MIRAP."""
+        if not any(potential is known for known in self._compared):
+            self.__compare(potential)
         if potential.stages == 1 and not potential.reverse:
             super()._evaluate(potential, sub, energy, virial, heat)
             return
@@ -249,16 +253,10 @@ class DomainDeviceAtoms(DeviceAtoms):
             self._bricks,
         )
         for stage in range(potential.stages):
-            if stage > 0:
-                for group in self._groups:
-                    bricks.swap_all([
-                        (exchange.pack_forwarded(potential, k), self._messages[k][1],
-                         exchange.receive_forwarded(potential, k), self._messages[k][2])
-                        for k in group
-                    ])  # fmt: skip
-                    for k in group:
-                        exchange.unpack_forwarded(potential, k)
             potential.compute_stage(stage, atoms, neighbors, *sub, energy, virial, heat)
+            # asked after the stage, which may have allocated their arrays anew
+            for move in potential.moves(stage, virial or heat):
+                self.__move(move)
         if potential.reverse:
             # the last messages first: the ghosts they sent may have come in before
             for group in reversed(self._groups):
@@ -277,6 +275,48 @@ class DomainDeviceAtoms(DeviceAtoms):
                     ])  # fmt: skip
                     for k in group:
                         exchange.add_virials(atoms, k)
+
+    def __move(self, move: Any) -> None:
+        """What a stage of a potential moves: values of the atoms to their
+        ghosts, or in reverse those of the ghosts added to their atoms, the
+        last messages first."""
+        exchange = self._exchange
+        for group in reversed(self._groups) if move.reverse else self._groups:
+            swaps = []
+            for k in group:
+                _, destination, source = self._messages[k]
+                if move.reverse:
+                    destination, source = source, destination
+                swaps.append((exchange.pack_move(move, k), destination,
+                              exchange.receive_move(move, k), source))  # fmt: skip
+            self._bricks.swap_all(swaps)
+            for k in group:
+                exchange.unpack_move(move, k)
+
+    def __compare(self, potential: Any) -> None:
+        """That every process computes a potential in the same stages and
+        moves the same between them: with others, some would wait for ever for
+        messages nobody sends. Compared before the first computation and after
+        the faces or the reach of the bricks changed."""
+        mine = (
+            potential.stages,
+            potential.reverse,
+            potential.gathered,
+            [
+                [(m.reverse, m.width, m.single) for m in potential.moves(stage, virial)]
+                for virial in (False, True)
+                for stage in range(potential.stages)
+            ],
+        )
+        every = self._comm.allgather(mine)
+        for rank, other in enumerate(every):
+            if other != every[0]:
+                raise CalculationFailed(
+                    f"processes 0 and {rank} compute the potential in different "
+                    "stages or exchange different values between them: is the "
+                    "calculator the same on every process?"
+                )
+        self._compared.append(potential)
 
     def __set_box(self, h: np.ndarray, lo: np.ndarray) -> None:
         try:
@@ -300,6 +340,7 @@ class DomainDeviceAtoms(DeviceAtoms):
         far = bricks.imbalance(self._local) > _UNEVEN
         if far:
             bricks.balance(atoms.positions()[: self._local])
+            self._compared = []
         atoms.wrap(h, lo, tuple(bool(p) for p in bricks.pbc))
         exchange.clear()
         for d in range(3):
@@ -464,6 +505,7 @@ class DomainDeviceAtoms(DeviceAtoms):
                 except ValueError as error:
                     raise InvalidParameter(str(error)) from None
                 self._built = False
+                self._compared = []
 
     # -- the means over all the atoms --------------------------------------
 
@@ -500,6 +542,7 @@ class DomainDeviceAtoms(DeviceAtoms):
         "_DomainDeviceAtoms__rows",
         "_messages",
         "_groups",
+        "_compared",
     )
 
     def restore(self, state: dict[str, Any]) -> None:

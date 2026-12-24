@@ -73,6 +73,19 @@ __device__ inline Real cutoff_and_slope(Real x, Real& slope) {
     return b * b;
 }
 
+// The slope of a screening factor times something over the factor, which
+// multiplies the screening and the factor with it. Zero where the factor is,
+// at C = Cmin, as its slope vanishes there too. The test of the screening does
+// not exclude it: the compiler contracts r^2 of a pair in each kernel in its
+// own way, and C can be above Cmin in the screening and at it in the forces.
+// They still differ there by that rounding, which in single precision leaves
+// up to 1e-4 eV/A in a force, where rounding the positions leaves 5e-5; the
+// same multiply-adds in both would take 8 % more time.
+template <class Real>
+__device__ inline Real over_factor(Real slope, Real factor) {
+    return factor > Real(0) ? slope / factor : Real(0);
+}
+
 template <class Real>
 __device__ inline Real dc_by_rij(Real rij2, Real rik2, Real rjk2) {
     const Real rij4 = rij2 * rij2, a = rik2 - rjk2, b = rik2 + rjk2, asq = a * a;
@@ -245,7 +258,7 @@ __global__ void meam_screen(std::int64_t n, const Real4<Real>* x, Images<Real> i
                     const Real delc = cmax - cmin;
                     Real dfikj;
                     const Real sikj = cutoff_and_slope((cikj - cmin) / delc, dfikj);
-                    dsij += dfikj / (delc * sikj) * dc_by_rij(rij2, rik2, rjk2);
+                    dsij += over_factor(dfikj, delc * sikj) * dc_by_rij(rij2, rik2, rjk2);
                 }
                 dsij = dsij * sfcij - sij * dfcij / rij;
             }
@@ -705,7 +718,7 @@ __global__ void meam_force(std::int64_t n, std::int64_t plane, const Real4<Real>
                             const Real sikj = cutoff_and_slope((cikj - cmin) / delc, dfc);
                             Real d1, d2;
                             dc_by_rik_rjk(rij2, rik2, rjk2, d1, d2);
-                            const Real coef = sij / delc * dfc / sikj;
+                            const Real coef = over_factor(sij / delc * dfc, sikj);
                             dsij1 = coef * d1;
                             dsij2 = coef * d2;
                         }

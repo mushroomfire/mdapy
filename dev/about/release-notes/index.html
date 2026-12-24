@@ -13579,6 +13579,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#233" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3.3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#232" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14600,6 +14611,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#233" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3.3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#232" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -15418,7 +15440,10 @@
   screens the pair of the others with C equal to Cmin to rounding; a simulation then stops
   with "the energy or the forces are not finite". Seen in mixed precision, after 262 steps of
   864 000 atoms of copper; in double precision it is far less likely. Since 2.2.0. The processor
-  is not affected.</li>
+  is not affected. Also in <a href="#233">2.3.3</a>.</li>
+<li>Fixed: wrong energies, and with <code>NEP</code>, <code>Tersoff</code> and <code>StillingerWeber</code> wrong forces, without
+  an error, in molecular dynamics on several GPUs of a box with empty space, when a process had
+  no atoms left. Since 2.3.0. <a href="#233">2.3.3</a> says which runs are concerned.</li>
 <li>Fixed: wrong forces of <code>NEP</code>, <code>MIRAP</code>, <code>MEAM</code>, <code>Tersoff</code> and <code>StillingerWeber</code> on the
   processor from a <code>NeighborList</code> given to them, then to an analysis that sorts the nearest
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to
@@ -16177,6 +16202,29 @@ details may still change before 2.4.0.</p>
   <code>vacancy_formation_energy</code> with their results. Import them from
   <code>mdapy.properties.phonons</code>, <code>.elastic</code>, <code>.transport</code>, <code>.thermodynamics</code> and <code>.defects</code>,
   where their warnings pointed. See <a href="../compatibility/">Compatibility</a>.</li>
+</ul>
+<h2 id="233">2.3.3<a class="headerlink" href="#233" title="Permanent link">&para;</a></h2>
+<p>Two fixes and nothing else: <code>MEAM</code> on the GPU, and molecular dynamics on several GPUs in
+boxes with empty space. Some runs of the second kind were wrong without an error. Please read
+whether yours are among them.</p>
+<ul>
+<li>Fixed: <strong>forces that are not numbers from <code>MEAM</code> on the GPU.</strong> Where an atom screens the pair
+  of two others with C equal to Cmin to rounding, the three could get forces that are not
+  numbers; a simulation then stops with "the energy or the forces are not finite". Seen in
+  mixed precision, after 262 steps of 864 000 atoms of copper; in double precision it is far
+  less likely. Since 2.2.0. The processor is not affected.</li>
+<li>Fixed: <strong>wrong energies and forces, without an error, in molecular dynamics on several GPUs
+  when a process has no atoms left.</strong> Each process holds the atoms of its brick of the box.
+  Where the last atoms of a brick left it during a run, and atoms of the bricks around stayed
+  within the reach of the potential, the process took these for its own. As long as this
+  lasted, the potential energy counted them twice with every potential, and with <code>NEP</code>,
+  <code>Tersoff</code> and <code>StillingerWeber</code> the forces, and so the motion of the atoms, were wrong. The
+  temperature and the pressure in <code>thermo</code> were nan, by which such a run can be told, and a
+  Nosé–Hoover thermostat spread this to all the atoms. It takes a box with empty space: a
+  film, a wire or a cluster in vacuum, a large void, a crystal that breaks. A box filled with
+  atoms is not affected, nor is a run on one GPU or on the processor. Since 2.3.0. Please run
+  such simulations again. A run with a brick empty from the start stopped with "the GPU needs
+  atoms"; it now runs.</li>
 </ul>
 <h2 id="232">2.3.2<a class="headerlink" href="#232" title="Permanent link">&para;</a></h2>
 <p>One fix of 2.3.0 and 2.3.1 and nothing else. Some forces of the DFT with spin were wrong

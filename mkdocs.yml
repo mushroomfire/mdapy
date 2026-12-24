@@ -577,6 +577,7 @@ nav:
           - SOAP descriptors: mlip/soap.md
           - Coverage of descriptor space: mlip/coverage.md
           - Farthest point sampling: mlip/selection.md
+      - Training a model: mlip/training.md
       - Measuring a model:
           - Errors of a model: mlip/errors.md
           - Uncertainty and novelty: mlip/uncertainty.md
@@ -623,6 +624,7 @@ nav:
       - Molecular dynamics on the GPU: performance/gpu.md
       - Molecular dynamics on many processes: performance/mpi.md
       - Plane-wave DFT: performance/dft.md
+      - Training a potential: performance/mirap-training.md
   - Reference:
       - Python API:
           - Overview: reference/api/index.md

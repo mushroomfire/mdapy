@@ -832,6 +832,12 @@ Chem. Phys.* **15**, 16426 (2013).
 [doi:10.1039/c3cp52568f](https://doi.org/10.1039/c3cp52568f)
 { #jost2013 }
 
+**Kaplan et al. (2025).** A. D. Kaplan, R. Liu, J. Qi, T. W. Ko, B. Deng, J. Riebesell,
+G. Ceder, K. A. Persson and S. P. Ong, A foundational potential energy surface dataset
+for materials (2025).
+[arXiv:2503.04070](https://arxiv.org/abs/2503.04070)
+{ #kaplan2025 }
+
 **Kawasaki (1966).** K. Kawasaki, Diffusion constants near the critical point for
 time-dependent Ising models. I, *Phys. Rev.* **145**, 224–230 (1966).
 [doi:10.1103/PhysRev.145.224](https://doi.org/10.1103/PhysRev.145.224)

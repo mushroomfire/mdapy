@@ -8,10 +8,10 @@ hide:
 This part builds the training sets of machine-learned interatomic potentials and
 measures the models trained on them. MDAPY makes the structures, labels them with its
 [DFT](../dft/index.md) or with VASP, chooses the ones worth keeping and compares a model
-with the labels. The training itself is done by
-[mirap](https://github.com/mushroomfire/mirap) (`pip install pymirap`), and the model
-comes back as the [MIRAP](../simulation/potentials/mirap.md) calculator, MDAPY's main
-machine-learned potential.
+with the labels. It also [trains](training.md) the model on an NVIDIA GPU, with the recipe
+of [mirap](https://github.com/mushroomfire/mirap), and the model is read by the
+[MIRAP](../simulation/potentials/mirap.md) calculator, MDAPY's main machine-learned
+potential.
 
 **Start here:** [A potential from DFT](../examples/dft-potential.md) goes around the whole
 loop below for aluminium, and [Active learning](active-learning.md) runs the loop by
@@ -54,18 +54,15 @@ flowchart LR
     Make["<b>make and check</b><br/>perturb<br/>generate_structures<br/>check_frames"]
     Label["<b>label</b><br/>DFT · VASP<br/>a universal MIRAP"]
     Choose["<b>choose</b><br/>SOAP · entropy<br/>farthest_point_sampling"]
-    Train["<b>train</b><br/>outside MDAPY:<br/>mirap"]
+    Train["<b>train</b><br/>train_mirap<br/>mirap"]
     Measure["<b>measure and use</b><br/>predict<br/>molecular dynamics"]
     Find["<b>find what it<br/>does not know</b><br/>committee · novelty"]
     Make --> Label --> Choose --> Train --> Measure --> Find
     Find -- "new structures to label" --> Label
-    classDef outside stroke-dasharray: 6 4
-    class Train outside
 ```
 
 Each turn of the loop adds the frames the last model knew least about, until its errors
-on new frames are as small as those on the set it was trained on. The dashed box is the
-step MDAPY leaves to mirap.
+on new frames are as small as those on the set it was trained on.
 
 <div class="features" markdown>
 
@@ -115,6 +112,15 @@ step MDAPY leaves to mirap.
 
 </div>
 
+## Training a model
+
+<div class="features" markdown>
+
+- **[Training a model](training.md)** A MIRAP potential from frames with energies, forces
+  and virials, on one NVIDIA GPU. `train_mirap`
+
+</div>
+
 ## Measuring a model
 
 <div class="features" markdown>
@@ -129,8 +135,8 @@ step MDAPY leaves to mirap.
 ## What comes out
 
 Training sets are lists of `System` frames with their energies, forces and virials,
-written as extended XYZ files, the format mirap trains on and that of GPUMD and most
-other programs. [Generated training sets for aluminium](../examples/aluminium-training.md)
+which `train_mirap` takes as they are. Written as extended XYZ files they are the format of
+mirap, GPUMD and most other programs. [Generated training sets for aluminium](../examples/aluminium-training.md)
 compares ways of making them.
 
 A trained MIRAP model is read by the [MIRAP calculator](../simulation/potentials/mirap.md),

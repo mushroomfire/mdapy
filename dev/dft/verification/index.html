@@ -5472,6 +5472,8 @@
       
         
       
+        
+      
     
     
     
@@ -5530,6 +5532,34 @@
     
   
     Phonons by perturbation theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hessian-labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hessian labels
   
 
     
@@ -15453,7 +15483,8 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   the supercell: the frequencies to 0.03 THz of 15 and the force constants to 0.016 eV/Å²
   of 13.9 at 12.5 hartree, to 0.004 THz and 0.002 eV/Å² at 25, and with the symmetry of
   the crystal as without it to 3e-7 eV/Å².</li>
-<li><strong>Phonons by perturbation theory with PAW datasets.</strong> The datasets of pslibrary 1.0.0
+<li>
+<p><strong>Phonons by perturbation theory with PAW datasets.</strong> The datasets of pslibrary 1.0.0
   (<code>kjpaw</code>), the dynamical matrix in hartree/bohr². At Γ against MDAPY's own forces and
   energies of displaced atoms, extrapolated to no displacement: silicon off its sites
   with LDA to 1e-8 (energies), with PBE to 2e-7 (forces) and 7e-7 (energies), aluminium
@@ -15488,7 +15519,21 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   5e-10 leaves 2e-7, against the forces and the energies alike.
   Through <code>phonons</code>, silicon with PBE on 2 × 2 × 2 cells against the atoms displaced in
   the supercell at 25 hartree: the frequencies to 0.01 THz and the force constants to
-  0.005 eV/Å².</li>
+  0.005 eV/Å².
+<a id="hessian-labels"></a></p>
+</li>
+<li>
+<p><strong>Hessian labels.</strong> The second derivatives and the change of the moments of
+  <a href="../hessian-labels/"><code>DFT(hessian=True)</code></a> against the forces and moments of the frame moved
+  both ways by two small steps, extrapolated, each frame with a field of its own. The tests
+  take two atoms of silicon, norm-conserving, and two of iron with spin, PAW, both strained
+  and off their sites, for a move that keeps the mean position, the label read from a file.
+  For moves of 1 Å root mean square the forces agree to 5e-5 of 30 eV/Å² for silicon and, for
+  iron, to 0.005 of 9 to 12 with PAW, 0.0015 of 9 to 11 norm-conserving and 3e-4 of 12 to 15
+  with the ultrasoft file of GBRV. The symmetry of the field takes the net force of the two
+  like atoms away; without it PAW agrees to 0.0012. The change of the moments with
+  norm-conserving, ultrasoft and PAW files agrees with differences to 5e-5 Bohr magnetons/Å.</p>
+</li>
 <li><strong>Unfolded bands.</strong> Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

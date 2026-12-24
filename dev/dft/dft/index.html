@@ -5637,6 +5637,8 @@
       
         
       
+        
+      
     
     
     
@@ -5695,6 +5697,34 @@
     
   
     Phonons by perturbation theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hessian-labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hessian labels
   
 
     
@@ -13882,9 +13912,10 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    max_iterations=100, mixing=None, magnetic_mixing=1.0, kerker=1.5,
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    preconditioner="kerker", bands=None, seed=0, gpu=None,
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    restart=False, symmetry=None, moment_radius=None, hirshfeld=False, bader=False,
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    basis_correction=False, constrain_moments=False, relax_moments=False,
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    constraint_strength=1.0, dipole_correction=None, precision="double",
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    kernels="mdapy", bands_on_host=False, comm=None, log=None, start=None)
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    hessian=False,
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    basis_correction=False, constrain_moments=False, relax_moments=False,
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    constraint_strength=1.0, dipole_correction=None, precision="double",
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    kernels="mdapy", bands_on_host=False, comm=None, log=None, start=None)
 </code></pre></div>
 <h3 id="the-basis-and-the-sampling">The basis and the sampling<a class="headerlink" href="#the-basis-and-the-sampling" title="Permanent link">&para;</a></h3>
 <table>
@@ -14184,6 +14215,13 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td><code>False</code></td>
 <td></td>
 <td>also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns <code>bader_charge</code>, <code>bader_volume</code> and <code>bader_moment</code> of a result (<a href="../charges/#charges-and-moments-of-the-atoms">charges and moments of the atoms</a>)</td>
+</tr>
+<tr>
+<td><code>hessian</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>also the second derivatives of the energy with the positions of the atoms, and with collinear <code>magmoms</code> the change of each moment with them, as the entries <code>hessian</code> and <code>moment_response</code> of <code>info</code>; with spin it needs <code>moment_radius</code> (<a href="../hessian-labels/">Hessian labels</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -14665,7 +14703,7 @@ and <a href="../../reference/formats/mdapy/">MDAPY</a> files keep both:</p>
 <td><code>mforces</code></td>
 <td>float64; noncollinear (3,) float64</td>
 <td>eV per Bohr magneton</td>
-<td>with <code>constrain_moments</code>: the force on each moment (<a href="../constraints/#labels-of-the-moments">labels of the moments</a>)</td>
+<td>with <code>constrain_moments</code>, and zero with <code>hessian</code>: the force on each moment (<a href="../constraints/#labels-of-the-moments">labels of the moments</a>)</td>
 </tr>
 <tr>
 <td><code>sphere_moment</code></td>
@@ -14745,6 +14783,11 @@ and <a href="../../reference/formats/mdapy/">MDAPY</a> files keep both:</p>
 <td><code>dipole</code></td>
 <td>e·Å</td>
 <td>with <code>dipole_correction</code></td>
+</tr>
+<tr>
+<td><code>hessian</code>, <code>hessian_projected</code>, <code>moment_response</code></td>
+<td>eV/Å², —, Bohr magneton/Å</td>
+<td>with <code>hessian</code>, the last with spin (<a href="../hessian-labels/#results">Hessian labels</a>)</td>
 </tr>
 <tr>
 <td><code>dft</code></td>

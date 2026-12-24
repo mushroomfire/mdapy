@@ -5469,6 +5469,8 @@
       
         
       
+        
+      
     
     
     
@@ -5527,6 +5529,34 @@
     
   
     Phonons by perturbation theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/hessian-labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hessian labels
   
 
     
@@ -14561,6 +14591,10 @@ the top of the page finds any name.</p>
 <tr>
 <td>held moments</td>
 <td>of the DFT with spin: the magnetization of the input density kept at that of <code>magmoms</code> for the first steps of a computation from the free atoms, in which the total density alone is mixed, until the Hartree energy of the residual of the total density is below 0.27 eV per atom, 12 steps at most; <code>DFT.last["held_steps"]</code> counts them. See <a href="../../dft/magnetism/#the-first-moments-and-the-magnetic-state">The first moments and the magnetic state</a></td>
+</tr>
+<tr>
+<td>Hessian label</td>
+<td>the second derivatives of the energy of a frame of a training set with the positions of its atoms, 9N² numbers in eV/Å², without the part of a shift of all atoms together: <code>DFT(hessian=True)</code>. See <a href="../../dft/hessian-labels/">Hessian labels</a></td>
 </tr>
 <tr>
 <td>phonons by perturbation theory, DFPT</td>

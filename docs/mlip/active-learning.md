@@ -78,7 +78,8 @@ then starts from that model.
 ## What a round does
 
 1. **Label.** `label` gives a calculator, which computes energy, forces and virial of each new
-   frame. A label that fails, such as a field that does not converge, is left out and counted.
+   frame. A label that fails, such as a field that does not converge, is left out and counted;
+   for magnetic cells give the calculator [`rescue=True`](../dft/scf.md#rescuing-a-field).
 2. **Train.** A new model on all labelled frames, for the same number of optimizer `steps`
    in each round.
 3. **Explore.** `explore` runs from each of `starts`. A run ends early, and is counted as

@@ -214,6 +214,28 @@ def _electron_sigma(temperature: Any, thermal: bool = False) -> float:
     return kt
 
 
+def _possible(r, moments, electrons: float) -> bool:
+    """Whether a density can have the absolute magnetization of the field r: no
+    more than its electrons."""
+    return (
+        moments is None
+        or float(r.get("absolute_magnetization", 0.0)) <= 1.01 * electrons
+    )
+
+
+def _relaxes(r, options) -> bool:
+    """Whether the moments of the field r may be relaxed: those of collinear
+    spins, some not zero, that nothing else holds."""
+    moments = options["magmoms"]
+    return (
+        r["spins"] == 2
+        and "constraint" not in options
+        and "total_magnetization" not in options
+        and moments is not None
+        and bool(np.any(np.asarray(moments) != 0))
+    )
+
+
 def _electrons(pseudos, kinds, charge: float) -> float:
     """The electrons of a cell of the charge given, in e: the valence of its
     atoms less the charge; InvalidParameter if the charge leaves none."""
@@ -596,6 +618,19 @@ class DFT(Calculator):
         ``last["moment_relaxation"]`` holds their fields, strengths and
         steps, those of the free field and which was returned (``"free"``
         or ``"held"``). Default False.
+    rescue : bool, optional
+        Where a field does not converge in ``max_iterations``, or ends with
+        more magnetization than electrons, start it again from the same first
+        density and moments with other settings, one after another until one
+        converges, to the same ``tolerance``: ``mixing`` 0.2 (never above
+        that given) in twice ``max_iterations``; the other ``preconditioner``; with collinear
+        moments that nothing holds, their relaxation as of
+        ``relax_moments``. A constraint of the moments, a fixed total
+        magnetization, a charge, DFT+U and spin-orbit coupling stay as they
+        are. The result warns, ``last["rescue"]`` tells, and it may be another
+        magnetic state than the one ``magmoms`` describes. Not with
+        ``relax_moments`` or ``excitation``. Default False: a field that does
+        not converge raises ``CalculationFailed``.
     dipole_correction : int32 or str, optional
         For a slab, or a molecule, separated from its periodic images by
         vacuum along a cell vector, 0, 1, 2 or x, y, z: a sawtooth potential
@@ -703,7 +738,15 @@ class DFT(Calculator):
         ((N,) float64 eV per Bohr magneton, the field on the moment of each
         atom, minus the derivative of the energy by its value in
         ``magmoms``; of spinors both (N, 3) vectors) and ``constraint_steps`` (the runs of the
-        self-consistent field), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
+        self-consistent field), after a rescue ``rescue`` (dict: ``remedy``,
+        ``"mixing"``, ``"preconditioner"`` or ``"moments"``; ``tried``, all
+        that ran; ``steps``, those of the first attempt and of each remedy;
+        ``settings``, what the remedy changed; ``returned``, ``"free"`` or
+        ``"held"``; ``above_first``, eV per atom above the lowest energy that
+        the first attempt had at a residual below 1e-3 eV per atom, None
+        where it had none; with ``magmoms`` ``turned`` and ``gone``, the
+        numbers of atoms whose moment is opposite to the first or below 0.1
+        Bohr magneton), with ``hirshfeld`` ``hirshfeld_charges`` ((N,) float64
         elementary charges) and with spin ``hirshfeld_moments`` ((N,) float64
         Bohr magnetons), with ``bader`` ``bader_charges`` ((N,) float64
         elementary charges), ``bader_volumes`` ((N,) float64 Å³) and with spin
@@ -748,7 +791,8 @@ class DFT(Calculator):
     ``energy``, ``virial``, with ``electron_temperature`` ``entropy_term``
     (eV, ``last["entropy"]``), ``charge``, ``fermi``, where computed ``fermi_levels``,
     ``magnetization``, ``absolute_magnetization``, ``constraint_energy``, ``hubbard_energy``,
-    ``exchange_energy`` and ``dipole``, in the units of ``last``, and ``dft``,
+    ``exchange_energy`` and ``dipole``, in the units of ``last``, with
+    ``rescue=True`` ``rescue``, ``"none"`` or the remedy, and ``dft``,
     the parameters with the steps of the field, its last residual and what
     the moments are. With ``constrain_moments="penalty"`` its ``energy`` is
     that of the result less ``constraint_energy``, the one ``magmoms`` and
@@ -808,6 +852,7 @@ class DFT(Calculator):
         basis_correction: bool | float = False,
         constrain_moments: bool | str = False,
         relax_moments: bool = False,
+        rescue: bool = False,
         constraint_strength: float = 1.0,
         dipole_correction: int | str | None = None,
         precision: str = "double",
@@ -949,6 +994,19 @@ class DFT(Calculator):
                 f"relax_moments must be True or False, not {relax_moments!r}"
             )
         self.relax_moments = relax_moments
+        if not isinstance(rescue, bool):
+            raise InvalidParameter(f"rescue must be True or False, not {rescue!r}")
+        if rescue and relax_moments:
+            raise InvalidParameter(
+                "rescue relaxes the moments itself, after its other remedies: leave "
+                "relax_moments out"
+            )
+        if rescue and excitation is not None:
+            raise InvalidParameter(
+                "rescue takes no excitation: its orbitals are followed from step to "
+                "step, and a field started again may follow others"
+            )
+        self.rescue = rescue
         if not constraint_strength > 0:
             raise InvalidParameter("constraint_strength must be positive")
         self.constraint_strength = float(constraint_strength)
@@ -1447,6 +1505,7 @@ class DFT(Calculator):
             "dipole_correction": self.dipole_correction,
             "constrain_moments": self.constrain_moments,
             "relax_moments": self.relax_moments,
+            "rescue": self.rescue,
             "constraint_strength": self.constraint_strength,
             "precision": "mixed" if setup["mixed"] else "double",
             "kernels": setup["kernels"],
@@ -1609,7 +1668,8 @@ class DFT(Calculator):
         -----
         UserWarning
             If the moments the computation started with are gone at its end
-            (``last["moments_lost"]``).
+            (``last["moments_lost"]``), or if the field converged only by a
+            remedy of ``rescue``.
 
         Raises
         ------
@@ -1627,6 +1687,7 @@ class DFT(Calculator):
         from mdapy.calculators._dft import dipole as dipoles
         from mdapy.calculators._dft import excited, ground, scf, upf
         from mdapy.calculators._dft import moments as moments_of
+        from mdapy.calculators._dft import rescue as rescues
         from mdapy.calculators._dft import spin_orbit as spin_orbit_of
 
         properties = tuple(properties)
@@ -1879,6 +1940,16 @@ class DFT(Calculator):
                     cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **options,
                     on_step=on_step if writer.on else None,
                 )  # fmt: skip
+            rescued = None
+            # a field that goes on from a converged one, for a response, keeps to
+            # its state
+            if self.rescue and self.__continued is None and not (
+                r["converged"] and _possible(r, moments, electrons)
+            ):  # fmt: skip
+                r, rescued = self.__rescue(
+                    r, options, cell, fractional, kinds, pseudos, electrons, writer,
+                    on_step if writer.on else None,
+                )  # fmt: skip
             tries = 1
             while hot and r["converged"] and r["top_occupation"] > hot_left:
                 if tries == _HOT_TRIES:
@@ -1906,6 +1977,12 @@ class DFT(Calculator):
                     cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **more,
                     on_step=on_step if writer.on else None,
                 )  # fmt: skip
+                if rescued is not None and r["converged"]:
+                    # with its settings, from its density: now a free field, also
+                    # where the relaxation of the moments ended in a held one
+                    for kept in (rescued, rescued.get("relaxation")):
+                        if kept is not None:
+                            kept["returned"] = "free"
             if hot:
                 self.__hot_bands[(len(kinds), most)] = count
                 if record:
@@ -1938,18 +2015,21 @@ class DFT(Calculator):
                     )  # fmt: skip
                     constraint_steps += 1
             relaxed = None
-            if (
-                not r["converged"]
-                and self.relax_moments
-                and "constraint" not in options
-                and moments is not None
-                and np.ndim(moments) == 1
-                and np.any(np.asarray(moments) != 0)
-            ):
+            if not r["converged"] and self.relax_moments and _relaxes(r, options):
                 r, relaxed = self.__relax_moments(
                     r, options, cell, fractional, kinds, pseudos,
                     on_step if writer.on else None,
                 )  # fmt: skip
+                if relaxed["returned"] == "held":
+                    warnings.warn(
+                        "the free field after the relaxation of the moments did not converge in "
+                        f"{relaxed['free_steps']} steps; the result is the last held field, whose largest "
+                        f"field is {relaxed['fields'][-1]:.1e} eV per Bohr magneton, its energy less that of "
+                        "the constraint (last['moment_relaxation']['returned'] is 'held')",
+                        stacklevel=2,
+                    )
+            elif rescued is not None:
+                relaxed = rescued.pop("relaxation", None)
         except MemoryError as error:
             writer.end(f"stopped: {type(error).__name__}: {error}")
             raise MemoryError(
@@ -1986,14 +2066,12 @@ class DFT(Calculator):
                 f"the self-consistent field did not converge in {steps} steps; the last "
                 f"energies (and the Hartree energies of the change of the density): {tail}"
                 + (_HYBRID_HINT if "hybrid_steps" in r else "")
+                + self.__rescue_hint(rescued)
             )
         # a field that ran away and settled where no density can be: more
         # magnetization in absolute value than there are electrons (a density that
         # is slightly negative somewhere has a little more when all are parallel)
-        if (
-            moments is not None
-            and float(r.get("absolute_magnetization", 0.0)) > 1.01 * electrons
-        ):
+        if not _possible(r, moments, electrons):
             writer.end(
                 f"unphysical: absolute magnetization above {electrons:g} electrons"
             )
@@ -2002,6 +2080,7 @@ class DFT(Calculator):
                 f"absolute magnetization of {float(r['absolute_magnetization']):.1f} Bohr "
                 f"magnetons for {electrons:g} electrons, where the steps ran away; a "
                 "smaller mixing and magnetic_mixing (such as 0.2 and 0.3) keep them"
+                + self.__rescue_hint(rescued)
             )
         energy = float(r["energy"]) * HARTREE
         forces = r["forces"] * HARTREE / BOHR
@@ -2081,6 +2160,8 @@ class DFT(Calculator):
                 )
             if lost:
                 summary += "; the moments it started with are gone"
+            if rescued is not None:
+                summary += f"; rescued by {rescues.SAID[rescued['remedy']]}"
             writer.end(summary)
         overlap, closest = _core_overlap(
             system, kinds, [pp.core_radius * BOHR for pp in pseudos]
@@ -2286,6 +2367,10 @@ class DFT(Calculator):
             )
             self.last["constraint_steps"] = constraint_steps
         second = self.__hessian(r) if self.hessian else None
+        if rescued is not None:
+            if "magnetic_moments" in self.last and self.magmoms is not None:
+                rescued.update(rescues.changes(moments, self.last["magnetic_moments"]))
+            self.last["rescue"] = rescued
         spin_axis = (lambda a: a) if r["spins"] == 2 else (lambda a: a[None])
         # noncollinear: one set of bands, the density (n, mx, my, mz)
         density_axis = (lambda a: a) if r["spins"] != 1 else (lambda a: a[None])
@@ -2344,6 +2429,8 @@ class DFT(Calculator):
             }
         if self.constrain_moments:
             labelled["energy_less_constraint"] = self.constrain_moments == "penalty"
+        if rescued is not None:
+            labelled["rescue"] = rescued
         info: dict[str, Any] = {"dft": labelled}
         if second is not None:
             labelled["hessian"] = second
@@ -2351,6 +2438,8 @@ class DFT(Calculator):
             info["hessian_projected"] = True
             if "moment_response" in self.last:
                 info["moment_response"] = self.last["moment_response"]
+        if self.rescue:  # of every label of a set, to choose by
+            info["rescue"] = "none" if rescued is None else rescued["remedy"]
         info.update(
             {name: self.last[name] for name in _OF_THE_CELL if name in self.last}
         )
@@ -2392,6 +2481,8 @@ class DFT(Calculator):
                 "a degenerate level, and the energy is that of the band nearest to it",
                 stacklevel=2,
             )
+        if rescued is not None:
+            warnings.warn(rescues.told(rescued), stacklevel=2)
         if lost:
             warnings.warn(
                 f"the magnetic moments are gone: {magnetic} atoms started with moments "
@@ -2917,6 +3008,85 @@ class DFT(Calculator):
                 "field that holds the moments"
             )
 
+    def __rescue(
+        self, r, options, cell, fractional, kinds, pseudos, electrons, writer, on_step
+    ):
+        """The field r that did not converge, or converged where no density can
+        be, by the remedies of rescue.py one after another: the first field that
+        converges, with its settings left in options and its record, or the last
+        that failed, its record without a remedy."""
+        from mdapy.calculators._dft import rescue, scf
+
+        moments = options["magmoms"]
+        rows = rescue.remedies(
+            options["beta"], options["preconditioner"], options["max_iterations"],
+            # a held field solves the free equations only to the size of its
+            # fields: no ground state of second derivatives
+            _relaxes(r, options) and not self.hessian,
+        )  # fmt: skip
+        first, started, tried = r, r, []
+        steps = [len(r["energies"])]
+        for i, (name, settings) in enumerate(rows):
+            how = "an impossible state" if r["converged"] else "not converged"
+            writer.note(
+                (f"{how} in {steps[-1]} steps; " if steps[-1] else "out of memory; ")
+                + f"attempt {i + 2} of {len(rows) + 1}: {rescue.described(name, settings)}"
+            )
+            tried.append(name)
+            record = None
+            try:
+                if name == "moments":
+                    r, record = self.__relax_moments(
+                        started, options, cell, fractional, kinds, pseudos, on_step
+                    )
+                    steps.append(int(record["steps"].sum()) + record["free_steps"])
+                else:
+                    r = scf.run(
+                        cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE,
+                        **dict(options, **settings), on_step=on_step,
+                    )  # fmt: skip
+                    steps.append(len(r["energies"]))
+            except MemoryError:
+                # the ranks of a communicator must do the same: only alone
+                if self.comm is not None and self.comm.Get_size() > 1:
+                    raise
+                steps.append(0)
+                continue
+            possible = _possible(r, moments, electrons)
+            if r["converged"] and possible:
+                options.update(settings)
+                found = {
+                    "remedy": name,
+                    "tried": tried,
+                    "steps": steps,
+                    "settings": rescue.named(settings),
+                    "returned": "free" if record is None else record["returned"],
+                    "above_first": rescue.above(
+                        first["energies"], first["accuracy"], r["energy"], len(kinds)
+                    ),
+                }
+                if record is not None:
+                    found["relaxation"] = record
+                return r, found
+            # the relaxation starts from the field of the user's settings, but
+            # not from one that ran away
+            if not _possible(started, moments, electrons) and possible:
+                started = r
+        return r, {"remedy": None, "tried": tried, "steps": steps}
+
+    def __rescue_hint(self, rescued) -> str:
+        """What the error of a field that failed says of rescue."""
+        from mdapy.calculators._dft import rescue
+
+        if rescued is not None and rescued["remedy"] is None:
+            return ". Tried after it: " + ", ".join(
+                f"{rescue.SAID[name]} ({n} steps)"
+                for name, n in zip(rescued["tried"], rescued["steps"][1:])
+            )
+        if self.rescue or self.excitation is not None:
+            return ""
+        return ". rescue=True tries other settings, one after another"
+
     def __relax_moments(self, r, options, cell, fractional, kinds, pseudos, on_step):
         """The relaxation of the moments of a field r that did not converge,
         by proximal steps (relaxation.py): the free field after it and the
@@ -2967,6 +3137,8 @@ class DFT(Calculator):
                 if tight and fields_ev[-1] < _RELAX_TOLERANCE:
                     reached = True
                     break
+            elif strengths.strength >= highest:
+                break  # nothing stronger: the next would be this one again
             strengths.after(bool(last["converged"]), steps[-1])
         free = dict(options, start_density=start["density"], start_becsum=start.get("becsum"),
                     first_tolerance=_STARTED_TOLERANCE)  # fmt: skip
@@ -2995,13 +3167,6 @@ class DFT(Calculator):
             held["energy"] = float(start["energy"]) - float(start["constraint_energy"])
             held["converged"] = True
             record["returned"] = "held"
-            warnings.warn(
-                f"the free field after the relaxation of the moments did not converge in "
-                f"{len(r['energies'])} steps; the result is the last held field, whose largest "
-                f"field is {fields_ev[-1]:.1e} eV per Bohr magneton, its energy less that of "
-                "the constraint (last['moment_relaxation']['returned'] is 'held')",
-                stacklevel=3,
-            )
             r = held
         return r, record
 
@@ -3642,6 +3807,7 @@ class DFT(Calculator):
             "excitation": self.excitation is not None,
             "constrain_moments": bool(self.constrain_moments),
             "relax_moments": bool(self.relax_moments),
+            "rescue": self.rescue,
             "dipole_correction": self.dipole_correction is not None,
             "charge": self.charge != 0.0,
             "electron_temperature": self.electron_temperature is not None,

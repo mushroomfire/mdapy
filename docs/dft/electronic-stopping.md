@@ -171,7 +171,7 @@ stopping power of hydrogen off the channels is too small above about 50 keV
 It takes norm-conserving pseudopotentials with LDA, PBE or PBEsol, without spin or with
 collinear moments, on one GPU for each call. Ultrasoft and PAW pseudopotentials,
 r2SCAN, HSE06, DFT+U, spin-orbit coupling, charged cells, `excitation`, `relax_moments`,
-constrained moments and several GPUs are refused.
+`rescue`, constrained moments and several GPUs are refused.
 The atoms do not move by the forces, and the functional has no memory of the density at earlier
 times, whose friction the adiabatic approximation leaves out at low speed.
 

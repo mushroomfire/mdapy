@@ -50,7 +50,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
     restart=False, symmetry=None, moment_radius=None, hirshfeld=False, bader=False,
     hessian=False,
     basis_correction=False, constrain_moments=False, relax_moments=False,
-    constraint_strength=1.0, dipole_correction=None, precision="double",
+    rescue=False, constraint_strength=1.0, dipole_correction=None, precision="double",
     kernels="mdapy", bands_on_host=False, comm=None, log=None, start=None)
 ```
 
@@ -106,6 +106,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `constrain_moments` | bool or str | `False` | `True`, `"exact"`, `"penalty"` | with `magmoms`, hold the moment of each atom, that of a sphere around it, at its value in `magmoms`: `True` or `"exact"` to 1e-4 Bohr magneton, `"penalty"` by the energy `constraint_strength` (M − m)² alone, which leaves M short of m, as Quantum ESPRESSO's `constrained_magnetization = "atomic"`; of noncollinear spins and spin-orbit coupling the vectors ([constrained moments](constraints.md)) |
 | `constraint_strength` | float64 | 1.0 | eV per Bohr magneton² | λ, the strength of the constraint |
 | `relax_moments` | bool | `False` | | with `magmoms` of collinear spin, relax the moments of a field that does not converge ([relaxing the moments of a field that does not converge](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge)) |
+| `rescue` | bool | `False` | | where a field does not converge, start it again with other settings, one after another, until one converges: at the defaults up to 400 steps in place of 100, and with collinear moments that nothing holds up to 4500 ([rescuing a field](scf.md#rescuing-a-field)) |
 | `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment (of magnetized spinors a vector), as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([charges and moments of the atoms](charges.md#charges-and-moments-of-the-atoms)) |
 | `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns `bader_charge`, `bader_volume` and `bader_moment` of a result ([charges and moments of the atoms](charges.md#charges-and-moments-of-the-atoms)) |
 | `hessian` | bool | `False` | | also the second derivatives of the energy with the positions of the atoms, and with collinear `magmoms` the change of each moment with them, as the entries `hessian` and `moment_response` of `info`; with spin it needs `moment_radius` ([Hessian labels](hessian-labels.md)) |
@@ -181,6 +182,8 @@ The keys of `last`:
 | `constraint_steps` | int32 | | the self-consistent fields run until the moments are held, 1 with `"penalty"` |
 | **With `relax_moments`**, after a relaxation | | | |
 | `moment_relaxation` | dict | | the largest field of each held field (eV per Bohr magneton), their strengths (eV per Bohr magneton²), their steps and those of the free field |
+| **With `rescue`**, after a rescue | | | ([rescuing a field](scf.md#what-the-label-tells)) |
+| `rescue` | dict | | the remedy, the steps of each attempt, what the remedy changed and what became of the moments |
 | **With `hirshfeld` or `bader`** | | | |
 | `hirshfeld_charges`, `bader_charges` | (N,) float64 | elementary charge | the charge of each atom |
 | `hirshfeld_moments`, `bader_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | with spin, the moment of each atom |
@@ -241,6 +244,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 | `exchange_energy` | eV | with `functional="hse"` |
 | `dipole` | e·Å | with `dipole_correction` |
 | `hessian`, `hessian_projected`, `moment_response` | eV/Å², —, Bohr magneton/Å | with `hessian`, the last with spin ([Hessian labels](hessian-labels.md#results)) |
+| `rescue` | | with `rescue=True`: `"none"` where the field converged by itself, or the remedy, `"mixing"`, `"preconditioner"` or `"moments"` ([what the label tells](scf.md#what-the-label-tells)) |
 | `dft` | | always: [every parameter of the computation](logs.md#what-each-label-keeps), how its field ended and what its moments are |
 
 What tells of the run and not of the cell, such as its steps and the memory of the GPU, is
@@ -258,7 +262,7 @@ as they were. The [Bader charges](charges.md#bader-charges-of-a-ground-state), t
 | | `ValueError` | a Hubbard orbital that is not in the file |
 | | `MissingProperty` | no `element` column |
 | | `MemoryError` | the GPU runs out of memory; the message gives the memory the bands of every k-point and spin take at most, the memory of the device that is free once the run has stopped and what other processes on the GPU take, and what brings it down: a larger `kspacing`, a lower `encut`, several GPUs sharing the k-points through `comm`, or fewer calculations sharing the GPU |
-| | [`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed) | the self-consistent field does not converge, the message with its last energies; or with spin it converges to more absolute magnetization than there are electrons, a state no density can have, where its steps ran away (seen with the semicore datasets of nickel of pslibrary in cells of several atoms at the default mixing; 0.2 and 0.3 keep them) |
+| | [`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed) | the self-consistent field does not converge, the message with its last energies; or with spin it converges to more absolute magnetization than there are electrons, a state no density can have, where its steps ran away (seen with the semicore datasets of nickel of pslibrary in cells of several atoms at the default mixing; 0.2 and 0.3 keep them); `rescue=True` tries [other settings](scf.md#rescuing-a-field) before it raises |
 
 ## Sections that moved
 

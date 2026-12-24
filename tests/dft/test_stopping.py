@@ -140,6 +140,7 @@ def test_both_spins_alike_are_none(folder, system):
             "excitation",
         ),
         ({"magmoms": {"H": 1.0}, "relax_moments": True}, "not relax_moments"),
+        ({"rescue": True}, "not rescue"),
         ({"sigma": 0.1, "electron_temperature": 20000}, "not electron_temperature"),
         ({"ecutrho": 2000}, "not an ecutrho above 4 encut"),
         ({"dipole_correction": 2}, "not dipole_correction"),

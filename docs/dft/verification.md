@@ -1700,9 +1700,9 @@ opposite signs, energy and potentials go on from those of one spin alone without
 | Functional | k<sub>B</sub>T (eV) | `entropy_term` (eV) | T dF/dT (eV) | of exchange and correlation (eV) |
 |---|---|---|---|---|
 | `"lda_gdsmfb"` | 0.5 | −0.819652 | −0.819645 | −0.002866 |
-| | 4 | −34.585990 | −34.585751 | +2.720614 |
+| | 4 | −34.587212 | −34.586960 | +2.720614 |
 | `"kdt16"` | 0.5 | −0.853911 | −0.853903 | −0.038320 |
-| | 4 | −34.334983 | −34.334779 | +2.967157 |
+| | 4 | −34.336211 | −34.335995 | +2.967157 |
 
 The forces agree with differences of the free energy within 4e-5 eV/Å, and the trace of the virial, 0.6 to 31 eV, with
 those of strained cells within 1.1 meV. Ferromagnetic bcc iron at 3000 K, `"lda_gdsmfb"`: −TS is T dF/dT within the 0.2 % of the test,

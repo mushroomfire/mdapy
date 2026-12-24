@@ -13803,13 +13803,13 @@ a crystal has the opposite sign.</p>
 <p><strong>The fit.</strong> The first order A(q) of the three spirals is fitted by D q + c q³ + e q⁵, which goes
 through all three. <code>error</code> is the largest change of D to the fits of D q + c q³ to the
 first two spirals and to all three, or what the symmetric tensor misses of the energies if
-that is more. The cubic term is often large, tens of per cent of D at the first
-spiral, and the difference of these fits measures how well the points separate it from
-D. When <code>error</code> is not small against D, take more k-points along the spirals.</p>
+that is more. How large the cubic term is depends on the material and on the range of q: in
+<a href="../verification/#fege">FeGe</a> it is 2 % of D q at the first spiral, 0.11 1/Å, and about 15 % at the third, 0.34 1/Å.
+Only several q show it, which is why there are three spirals. When <code>error</code> is not small
+against D, take more k-points along the spirals.</p>
 <p>The wave vector of least energy is −D/2S in a B20 crystal, and the pitch of its helix
-4πS/|D|; in FeGe theory of this kind gives twice the measured pitch
-(<a href="../../reference/references/#grytsiuk2019">Grytsiuk et al. 2019</a>), so do not take it for a
-prediction.</p>
+4πS/|D|. Do not take it for a prediction: for FeGe, calculations of this kind give
+<a href="../verification/#fege">1000 to 1560 Å</a>, and 700 Å is measured.</p>
 <p><code>spiral_energies(system, calculator, q, spin_orbit=True)</code> is the step below: beside the
 energies its <code>SpiralEnergies</code> holds <code>dmi</code>, (Q, 3) float64, the first order for moments
 that turn about x, y and z in meV per magnetic atom, and <code>dmi_atoms</code>, (Q, N, 3) float64, the part

@@ -1363,6 +1363,72 @@ def test_each_process_its_gpu(monkeypatch):
     assert chosen == [2]
 
 
+@pytest.mark.parametrize(
+    "gpus, seen, given, nodes, warned",
+    [
+        ("abcd", 4, None, "nnnn", None),
+        ("abab", 2, "2", "nnnn", None),  # more processes than GPUs take turns
+        ("aaaa", 1, None, "nnnn", None),  # on the one GPU of the machine
+        ("aa", 1, "many", "nn", None),
+        ("abcd", 2, "2", "nnmm", None),  # two nodes
+        ("aaaa", 1, "4", "nnnn", ("on 1 of its 4", "0, 1, 2, 3 on GPU-a", "node=4")),
+        ("abca", 3, "4", "nnnn", ("on 3 of its 4", "0, 3 on GPU-a", "node=4")),
+        ("aaa", 2, None, "nnn", ("on 1 of its 2", "0, 1, 2 on GPU-a", "node=2")),
+        ("abcc", 2, "2", "nnmm", ("on 1 of its 2", "2, 3 on GPU-c", "node=2")),
+    ],
+)
+def test_processes_that_share_a_gpu(monkeypatch, gpus, seen, given, nodes, warned):
+    """The first process warns when processes of a node share a GPU while others
+    there are idle, as when Slurm shows them fewer than it gave the job."""
+    here = threading.local()
+    fake = types.SimpleNamespace(
+        device_count=lambda: seen, device_properties=lambda: {"uuid": here.uuid}
+    )
+    monkeypatch.setattr(_gpu, "cuda", lambda: fake)
+    monkeypatch.setattr(_gpu.platform, "node", lambda: here.node)
+    monkeypatch.delenv("SLURM_GPUS_ON_NODE", raising=False)
+    if given is not None:
+        monkeypatch.setenv("SLURM_GPUS_ON_NODE", given)
+    said = []
+    monkeypatch.setattr(
+        _gpu.warnings, "warn", lambda text, *_, **__: said.append((here.rank, text))
+    )
+
+    def task(rank):
+        here.rank, here.uuid, here.node = rank, f"GPU-{gpus[rank]}", nodes[rank]
+        _gpu.warn_if_shared(processes.world())
+
+    processes.run(len(gpus), task, monkeypatch, one_gpu=False)
+    if warned is None:
+        assert said == []
+        return
+    [(rank, text)] = said
+    assert rank == 0
+    assert all(part in text for part in warned)
+
+
+@pytest.mark.parametrize("what", ["dynamics", "minimization"])
+def test_a_shared_gpu_is_told_at_the_start(monkeypatch, what):
+    from mdapy.simulation import minimize
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    monkeypatch.setenv("SLURM_GPUS_ON_NODE", "2")
+    crystal = copper()
+    potential = EAM.zhou(["Cu"], device="cuda", precision="double")
+
+    def task(rank):
+        if what == "minimization":
+            minimize(crystal, potential, max_steps=1)
+        else:
+            with MolecularDynamics(crystal, potential, timestep=0.002) as md:
+                md.run(2)
+                md.run(2)
+
+    with pytest.warns(UserWarning, match="2 processes of a node") as told:
+        processes.run(2, task, monkeypatch, one_gpu=False)
+    assert len(told) == 1
+
+
 # -- minimization ----------------------------------------------------------------
 
 

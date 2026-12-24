@@ -3,6 +3,7 @@ by atom: in double precision to rounding, in mixed precision to single
 precision; the neighbor list of the GPU against that of the processor, and
 when it is built again. Skipped without the GPU part of MDAPY or a device."""
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -51,6 +52,14 @@ ALL = ("energy", "atomic_energies", "forces", "virial", "atomic_virials")
 # precision terms of every pair, which mostly cancel near zero pressure
 TOLERANCE = {"double": 1e-12, "mixed": 2e-5}
 VIRIAL = {"double": 1e-12, "mixed": 1e-4}
+
+
+def test_the_identifier_of_the_device():
+    """As nvidia-smi or rocm-smi write it, by which processes tell their GPUs
+    apart."""
+    uuid = cuda.device_properties()["uuid"]
+    assert re.fullmatch(r"GPU-([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|\w+)", uuid)
+    assert cuda.device_properties()["uuid"] == uuid
 
 
 def shaken(a, elements, repeat, seed=0, tilt=0.0, pbc=True, jitter=0.1):

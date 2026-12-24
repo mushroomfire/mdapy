@@ -15,6 +15,7 @@ from typing import Any, Callable
 
 import numpy as np
 
+from mdapy.calculators import _gpu
 from mdapy.simulation import _domain
 
 # seconds a process waits for the others before the test fails
@@ -183,11 +184,16 @@ def world() -> Comm | None:
     return getattr(_here, "comm", None)
 
 
-def run(size: int, task: Callable[[int], Any], monkeypatch: Any) -> list:
+def run(
+    size: int, task: Callable[[int], Any], monkeypatch: Any, one_gpu: bool = True
+) -> list:
     """task(rank) on size processes, each a thread, MDAPY's dynamics in each
     split among them; the results in the order of the ranks. An error of
-    one process is raised, the others stopped."""
+    one process is raised, the others stopped. one_gpu: the threads share one
+    GPU as on a machine with no other, whatever this one has."""
     monkeypatch.setattr(_domain, "world", world)
+    if one_gpu:
+        monkeypatch.setattr(_gpu, "_on_node", lambda: 1)
     shared = _World(size)
     results: list = [None] * size
     errors: list = [None] * size

@@ -11,9 +11,9 @@ LAMMPS, in.run, into FOLDER; mdapy times the 300 steps from there and prints
 the milliseconds of a step on the first process.
 
     python benchmarks/gpus.py start eam 80 FOLDER
-    srun -n 4 --gpus-per-task=1 --gpu-bind=none --mpi=pmix \\
+    srun --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix \\
         python benchmarks/gpus.py mdapy eam mixed FOLDER
-    cd FOLDER && srun -n 4 --gpus-per-task=1 --gpu-bind=none --mpi=pmix \\
+    cd FOLDER && srun --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix \\
         lmp -k on g 4 -sf kk -pk kokkos neigh full newton off -in in.run
 
 FOLDER holds the files of the potentials that read one, and Cu_zhou.eam.alloy

@@ -236,10 +236,12 @@ the memory of the GPU (`MPIX_Query_cuda_support`). For another MPI, or to decide
 set `MDAPY_GPU_AWARE_MPI` to `1` or `0` on every process:
 
 ```bash
-MDAPY_GPU_AWARE_MPI=1 srun -n 4 --gpus-per-task=1 --mpi=pmix python heat.py
+MDAPY_GPU_AWARE_MPI=1 srun --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix python heat.py
 ```
 
 With `1` and an MPI that does not move the memory of the GPU, the processes crash.
+
+### A GPU for each process
 
 The processes on a machine share its GPUs in turn: the first process of the
 machine takes the first GPU, the second the second, and so on, starting again from
@@ -250,6 +252,13 @@ processes (`OMPI_COMM_WORLD_LOCAL_RANK` of Open MPI, `MPI_LOCALRANKID` of MPICH,
 ```bash
 srun -N 2 --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix python heat.py
 ```
+
+Leave out `--gpu-bind=none`. With it Slurm 26.05 can give the processes a
+`CUDA_VISIBLE_DEVICES` that lacks some of the GPUs of the job, where these are spread
+unevenly over the processors of the node: processes then share a GPU while another is
+idle. At the start of a dynamics or a minimization MDAPY compares the GPUs of the processes
+and warns of this, a `UserWarning` of the first process. It does not warn when there are more
+processes than GPUs and every GPU has some.
 
 One process on its GPU, with the whole dynamics there, is the faster on one
 machine with one GPU: see [On the GPU](gpu.md).

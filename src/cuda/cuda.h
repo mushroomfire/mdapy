@@ -51,10 +51,13 @@ private:
 // The name of the device in use; throws std::runtime_error without one.
 std::string device_name();
 
-// The device in use: its name, its memory in bytes, its compute capability
-// and its number of multiprocessors; throws std::runtime_error without one.
+// The device in use: its name, its identifier as nvidia-smi or rocm-smi write
+// it, the same for every process on it, its memory in bytes, its compute
+// capability and its number of multiprocessors; throws std::runtime_error
+// without one.
 struct DeviceProperties {
     std::string name;
+    std::string uuid;
     std::int64_t memory = 0;
     int major = 0;
     int minor = 0;

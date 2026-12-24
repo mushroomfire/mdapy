@@ -1176,6 +1176,7 @@ def stand_in(found=True):
     def device_properties():
         return {
             "name": device_name(),
+            "uuid": "GPU-0",
             "memory": 12 * 2**30,
             "compute_capability": (8, 6),
             "multiprocessors": 26,

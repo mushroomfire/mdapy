@@ -10,7 +10,9 @@ kept there."""
 import functools
 import importlib
 import os
+import platform
 import threading
+import warnings
 from collections.abc import Set
 from typing import Any, Callable
 
@@ -122,6 +124,49 @@ def cuda() -> Any:
     except RuntimeError as error:
         raise InvalidParameter(str(error)) from None
     return found
+
+
+def _on_node() -> int:
+    """The GPUs there are on this node for the processes of the run, as far as
+    one can tell: those this process sees, or those Slurm gave the job step
+    there, more when it hides some from the process."""
+    given = os.environ.get("SLURM_GPUS_ON_NODE", "")
+    count = int(cuda().device_count())
+    return max(count, int(given)) if given.isdecimal() else count
+
+
+def warn_if_shared(comm: Any) -> None:
+    """Warns, on the first process of comm, when processes of a node compute
+    on the same GPU while others there are idle. More processes than GPUs
+    share them on purpose. Every process of comm calls it."""
+    mine = (platform.node(), cuda().device_properties()["uuid"], _on_node())
+    nodes: dict[str, list] = {}
+    for rank, (node, uuid, count) in enumerate(comm.allgather(mine)):
+        nodes.setdefault(node, []).append((rank, uuid, count))
+    if comm.Get_rank() != 0:
+        return
+    for held in nodes.values():
+        used = len({uuid for _, uuid, _ in held})
+        there = max(count for _, _, count in held)
+        wanted = min(len(held), there)
+        if used >= wanted:
+            continue
+        ranks: dict[str, list[str]] = {}
+        for rank, uuid, _ in held:
+            ranks.setdefault(uuid, []).append(str(rank))
+        shared = "; ".join(
+            f"{', '.join(r)} on {uuid}" for uuid, r in ranks.items() if len(r) > 1
+        )
+        warnings.warn(
+            f"{len(held)} processes of a node compute on {used} of its {there} GPUs and "
+            f"share their time and memory: processes {shared}. Each process takes one "
+            "of the GPUs it sees by its rank on the node. With Slurm, start them by "
+            f"srun --ntasks-per-node={len(held)} --gpus-per-node={wanted}, without "
+            "--gpu-bind=none, which can hide GPUs from them",
+            UserWarning,
+            stacklevel=2,
+        )
+        return  # the other nodes were started alike
 
 
 def advised(compute: Callable) -> Callable:

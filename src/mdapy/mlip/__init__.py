@@ -10,6 +10,7 @@ of frames, perturbed structures, active learning and the validation of models.""
 from mdapy.mlip._active import ActiveLearning
 from mdapy.mlip._coverage import QUESTS, entropy, information_gain
 from mdapy.mlip._generation import GeneratedStructures, generate_structures
+from mdapy.mlip._mirap_training import MIRAPTraining, train_mirap
 from mdapy.mlip._selection import (
     PrincipalComponents,
     farthest_point_sampling,
@@ -53,4 +54,6 @@ __all__ = [
     "perturb",
     "principal_components",
     "structure_descriptors",
+    "MIRAPTraining",
+    "train_mirap",
 ]

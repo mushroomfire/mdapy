@@ -60,6 +60,10 @@
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
   on where it was stopped.
+- New: `mdapy.mlip.train_mirap` [trains MIRAP models](../mlip/training.md) of the sizes S, M and L on an NVIDIA GPU
+  without PyTorch, with the recipe of mirap, and returns a `MIRAPTraining`; the same call
+  goes on where it was stopped. Checked against mirap: gradients, optimizer steps and a
+  whole training from the same first parameters.
 - New: `mdapy.mlip.Validation`, the [validation](../mlip/validation.md) of potentials: phases,
   equation of state, pressures under compression, elastic constants, vacancy, interstitials, surfaces,
   stacking faults and phonons of crystals, and at given temperatures and pressures the volume, the forces

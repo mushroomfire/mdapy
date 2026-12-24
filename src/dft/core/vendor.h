@@ -75,6 +75,7 @@ struct Blas {
     decltype(&cublasDgemm) dgemm;
     decltype(&cublasCgemm) cgemm;
     decltype(&cublasZgemm) zgemm;
+    decltype(&cublasSgemmStridedBatched) sgemm_strided_batched;
     decltype(&cublasDgemmStridedBatched) dgemm_strided_batched;
     decltype(&cublasStrsm) strsm;
     decltype(&cublasDtrsm) dtrsm;
@@ -246,6 +247,7 @@ inline const Blas& blas() {
         MDAPY_VENDOR_FIND(dgemm, cublasDgemm);
         MDAPY_VENDOR_FIND(cgemm, cublasCgemm);
         MDAPY_VENDOR_FIND(zgemm, cublasZgemm);
+        MDAPY_VENDOR_FIND(sgemm_strided_batched, cublasSgemmStridedBatched);
         MDAPY_VENDOR_FIND(dgemm_strided_batched, cublasDgemmStridedBatched);
         MDAPY_VENDOR_FIND(strsm, cublasStrsm);
         MDAPY_VENDOR_FIND(dtrsm, cublasDtrsm);

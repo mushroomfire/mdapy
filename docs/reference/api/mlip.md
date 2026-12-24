@@ -36,6 +36,12 @@
 
 ::: mdapy.mlip.information_gain
 
+## Training
+
+::: mdapy.mlip.train_mirap
+
+::: mdapy.mlip.MIRAPTraining
+
 ## Validation
 
 ::: mdapy.mlip.Validation

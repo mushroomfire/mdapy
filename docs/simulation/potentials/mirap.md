@@ -8,8 +8,8 @@ computes every property, on the processor or on the GPU. The universal models of
 for 89 elements, in five sizes, are in the releases of
 [MIRAP_models](https://github.com/mushroomfire/MIRAP_models); mirap's [Pretrained
 models](https://mushroomfire.github.io/mirap/latest/models/) says which one to take. A
-model of your own comes from `mirap train` (see [mirap's
-documentation](https://mushroomfire.github.io/mirap/)).
+model of your own comes from [`train_mirap`](../../mlip/training.md), or from `mirap train`
+(see [mirap's documentation](https://mushroomfire.github.io/mirap/)).
 
 <!-- skip-test -->
 ```python

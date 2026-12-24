@@ -25,30 +25,70 @@ class Frames:
     """
 
     def __init__(self, systems: Sequence[System]):
-        self.count = len(systems)
-        sizes = np.fromiter((len(s) for s in systems), dtype=np.int64, count=self.count)
+        has_elements = all("element" in s.table.columns for s in systems)
+        self.__set(
+            [len(s) for s in systems],
+            [s.table["positions"].to_numpy() for s in systems],
+            [s.box.matrix for s in systems],
+            [s.box.origin for s in systems],
+            [s.box.pbc for s in systems],
+            [s.table["element"].to_physical().to_numpy() for s in systems]
+            if has_elements
+            else None,
+        )
+
+    def __set(
+        self,
+        sizes: Sequence[int],
+        positions: Sequence[np.ndarray],
+        matrices: Sequence[np.ndarray],
+        origins: Sequence[np.ndarray],
+        pbc: Sequence[np.ndarray],
+        numbers: Sequence[np.ndarray] | None,
+    ) -> None:
+        self.count = len(sizes)
         #: (count + 1,) the first atom of each frame, and the number of atoms
         self.starts = np.concatenate([[0], np.cumsum(sizes)]).astype(np.int64)
         self.positions = np.ascontiguousarray(
-            np.concatenate(
-                [s.table["positions"].to_numpy() for s in systems] + [np.zeros((0, 3))]
-            ),
-            dtype=np.float64,
+            np.concatenate([*positions, np.zeros((0, 3))]), dtype=np.float64
         )
-        self.matrices = np.array(
-            [s.box.matrix for s in systems], dtype=np.float64
-        ).reshape(-1, 3, 3)
-        self.origins = np.array(
-            [s.box.origin for s in systems], dtype=np.float64
-        ).reshape(-1, 3)
-        self.pbc = np.array([s.box.pbc for s in systems], dtype=bool).reshape(-1, 3)
+        self.matrices = np.array(matrices, dtype=np.float64).reshape(-1, 3, 3)
+        self.origins = np.array(origins, dtype=np.float64).reshape(-1, 3)
+        self.pbc = np.array(pbc, dtype=bool).reshape(-1, 3)
         #: the atomic number of each atom, None when a frame has no elements
         self.numbers = None
-        if all("element" in s.table.columns for s in systems):
+        if numbers is not None:
             self.numbers = np.concatenate(
-                [s.table["element"].to_physical().to_numpy() for s in systems]
-                + [np.zeros(0, dtype=np.uint8)]
+                [*numbers, np.zeros(0, dtype=np.uint8)]
             ).astype(np.int64)
+
+    @classmethod
+    def from_arrays(cls, *arrays: Sequence) -> "Frames":
+        """Frames from the number of atoms, positions, matrix, origin, pbc and
+        atomic numbers of each."""
+        frames = cls.__new__(cls)
+        frames.__set(*arrays)
+        return frames
+
+    def take(self, chosen: np.ndarray) -> "Frames":
+        """Some of the frames, in the order given."""
+        sizes = np.diff(self.starts)[chosen]
+        atoms = self.atoms_of(chosen)
+        return self.from_arrays(
+            sizes,
+            [self.positions[atoms]],
+            self.matrices[chosen],
+            self.origins[chosen],
+            self.pbc[chosen],
+            None if self.numbers is None else [self.numbers[atoms]],
+        )
+
+    def atoms_of(self, chosen: np.ndarray) -> np.ndarray:
+        """The atoms of some frames, frame after frame."""
+        sizes = np.diff(self.starts)[chosen]
+        ends = np.cumsum(sizes)
+        shift = self.starts[:-1][chosen] - (ends - sizes)
+        return np.arange(ends[-1] if len(ends) else 0) + np.repeat(shift, sizes)
 
     def arrays(self) -> tuple[np.ndarray, ...]:
         """starts, positions, matrices, origins and pbc, for a kernel."""

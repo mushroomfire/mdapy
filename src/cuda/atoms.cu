@@ -163,8 +163,8 @@ const float4* Atoms::Impl::positions<float>() {
 }
 
 Atoms::Atoms(std::int64_t n) : impl_(std::make_unique<Impl>()) {
-    if (n < 1) {
-        throw std::invalid_argument("the GPU needs atoms");
+    if (n < 0) {
+        throw std::invalid_argument("a number of atoms not negative");
     }
     impl_->n = n;
     impl_->x.resize(static_cast<std::size_t>(n));

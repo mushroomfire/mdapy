@@ -77,7 +77,7 @@ void each_carried(A& a, F&& f) {
 // and virials of a computation gone, the order the caller's.
 void renumbered(Atoms::Impl& a, std::int64_t n) {
     a.n = n;
-    a.owned = 0;
+    a.owned = -1;
     a.original.resize(0);
     a.host_original.clear();
     a.stale = false;

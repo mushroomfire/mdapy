@@ -52,6 +52,8 @@ class DeviceAtoms:
             raise InvalidParameter(
                 f"{type(calculator).__name__} has no molecular dynamics on the GPU"
             )
+        if len(system) == 0:
+            raise InvalidParameter("the GPU needs atoms")
         self._module = _gpu.cuda()
         self._calculator = calculator
         self._system = system

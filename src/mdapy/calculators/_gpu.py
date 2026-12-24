@@ -207,6 +207,8 @@ class OnDevice:
             return values.reshape(count, -1, *values.shape[1:]).mean(axis=0)
 
         n = len(positions)
+        if n == 0:
+            raise InvalidParameter("the GPU needs atoms")
         with self.__lock:
             if self.__atoms is None or self.__atoms.size != n:
                 self.__atoms = module.Atoms(n)

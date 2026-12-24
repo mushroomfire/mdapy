@@ -1230,7 +1230,8 @@ private:
         } else if (single && dim <= 80) {
             network<80>(r);
         } else {
-            const auto wide = static_cast<unsigned>((r.centers + kPerBlock - 1) / kPerBlock);
+            const auto wide = static_cast<unsigned>(
+                std::max<std::int64_t>((r.centers + kPerBlock - 1) / kPerBlock, 1));
             nep_network_wide<Real><<<wide, kBlock, network_shared(model_)>>>(
                 r.n, r.centers, r.x, r.t, r.w.q, r.a.energies.data());
         }

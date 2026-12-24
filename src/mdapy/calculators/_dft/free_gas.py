@@ -19,9 +19,10 @@ import math
 import numpy as np
 
 _NODES, _WEIGHTS = np.polynomial.legendre.leggauss(200)
-# the highest bands, those within this many k_B T of the last, are free enough
-# to tell the bottom of the free states, and at least _FEWEST
-_WINDOW, _FEWEST = 1.0, 4
+# the highest bands tell the bottom of the free states, with weights that fall
+# smoothly from one of the last to zero this many k_B T below it: over fewer
+# the shells of a small cell show, and lower bands are less free
+_WINDOW = 4.0
 
 
 def _level(pairs, volume: float):
@@ -80,10 +81,8 @@ def missing(
             low -= 2 * (high - low)
         while _gas(high, top(high), volume, kt)[0] < electrons:
             high += 2 * (high - low)
-        while high - low > 4e-16 * (abs(low) + abs(high) + kt):
+        for _ in range(70):  # to the last bits
             mu = 0.5 * (low + high)
-            if mu in (low, high):
-                break
             if _gas(mu, top(mu), volume, kt)[0] < electrons:
                 low = mu
             else:
@@ -122,20 +121,18 @@ def electrons(
     float64
         The electrons for which the free gas, cut to as many states as there
         are bands, has this chemical potential above the bottom of the free
-        states: the mean distance of the highest bands from the levels of
-        free electrons of the same rank.
+        states: the weighted mean distance of the highest bands from the
+        levels of free electrons of the same rank.
     """
     levels = np.sort(np.asarray(eigenvalues, dtype=float), axis=-1)
     share = np.asarray(weights, dtype=float) / np.sum(weights)
     bands = levels.shape[-1]
     ranks = np.arange(bands) // (2 // held) + 0.5
     free = _level(ranks, volume)
-    window = levels > levels[:, -1:] - _WINDOW * kt
-    window[:, -min(_FEWEST * 2 // held, bands) :] = True
-    bottom = sum(
-        w * float(np.mean((e - free)[inside]))
-        for w, e, inside in zip(share, levels, window)
-    )
+    below = np.minimum((levels[:, -1:] - levels) / (_WINDOW * kt), 1.0)
+    window = np.cos(0.5 * math.pi * below) ** 2
+    window /= window.sum(axis=1, keepdims=True)
+    bottom = float(share @ (window * (levels - free)).sum(axis=1))
     return _gas(fermi - bottom, float(_level(bands * held / 2, volume)), volume, kt)[0]
 
 

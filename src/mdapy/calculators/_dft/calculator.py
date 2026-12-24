@@ -146,10 +146,11 @@ _HYBRID_HINT = (
 # more bands at most, and k_B T in eV above which it warns and is refused
 _TOP_OCCUPATION = 1e-5
 # k_B T in eV from which the electrons above the bands are added as a free gas
-# (free_gas.py), 1 meV an atom there, and above which the bands then end at
-# _HOT_TOP_OCCUPATION: choices by the temperature alone
+# (free_gas.py), below 1 meV an atom there, and those between which the bands
+# then end earlier, at _HOT_TOP_OCCUPATION from the second on: choices by the
+# temperature alone, the last one gradual, as a step would show in a Hugoniot
 _GAS_FROM = 3.0
-_HOT_CUT = 10.0
+_HOT_CUT, _HOT_CUT_TO = 10.0, 20.0
 _HOT_TOP_OCCUPATION = 1e-4
 # the overlap of two cores, 1 - d / (r_i + r_j), above which it warns
 _CORE_OVERLAP = 0.35
@@ -366,13 +367,14 @@ class DFT(Calculator):
         a laser pulse leaves them: Fermi-Dirac occupations of the width k_B T
         (``smearing`` and ``sigma`` are then set, and given only as these),
         and, without ``bands``, as many bands as leave at most 1e-5 of a full
-        band in the highest, above 116 045 K (k_B T of 10 eV) 1e-4, more
-        solved until they do. At most 348 136 K (30 eV). The energy, the
-        forces and the virial are those of
-        the free energy of the electrons at this temperature; from 34 814 K
-        (3 eV) the electrons above the bands are added to the energy, the
-        entropy and the virial as a free electron gas (``last["free_gas"]``).
-        Default None.
+        band in the highest, more solved until they do; from 116 045 to
+        232 090 K (k_B T of 10 to 20 eV) this rises to 1e-4, and stays there,
+        but with PAW datasets, which keep 1e-5.
+        At most 348 136 K (30 eV). The energy, the forces and the virial are
+        those of the free energy of the electrons at this temperature; from
+        34 814 K (3 eV) the electrons above the bands are added to the energy,
+        the entropy and the virial as a free electron gas
+        (``last["free_gas"]``). Default None.
     charge : float64, optional
         The charge of the cell in elementary charges, positive with electrons
         removed: the cell holds the valence electrons of its atoms less the
@@ -1720,7 +1722,8 @@ class DFT(Calculator):
         spinors = self.spin_orbit or np.ndim(moments) == 2
         corrected = hot_left = None
         if self.electron_temperature is not None:
-            corrected, hot_left = self.__above_the_bands(spinors)
+            paw = any(pp.paw is not None for pp in pseudos)
+            corrected, hot_left = self.__above_the_bands(spinors, paw)
         volume = float(abs(np.linalg.det(cell)))
         # of a fixed total moment the bands hold the spin with more electrons:
         # as many as twice its electrons take without spin
@@ -2472,7 +2475,7 @@ class DFT(Calculator):
         other._reheat(temperature)
         return other
 
-    def __above_the_bands(self, spinors: bool) -> tuple[bool, float]:
+    def __above_the_bands(self, spinors: bool, paw: bool) -> tuple[bool, float]:
         """Whether the electrons above the bands are added as a free gas at
         this electron temperature, and the most the highest band may hold. A
         warning, once, where the settings are not among those it is tested
@@ -2492,8 +2495,13 @@ class DFT(Calculator):
         }
         found = [name for name, given in untested.items() if given]
         if not found:
-            hotter = self.sigma > _HOT_CUT
-            return True, _HOT_TOP_OCCUPATION if hotter else _TOP_OCCUPATION
+            part = (self.sigma - _HOT_CUT) / (_HOT_CUT_TO - _HOT_CUT)
+            # the high bands of the PAW carbon tested are less those of free
+            # electrons: 59 meV an atom off at 1e-4 and 20 eV, 1 at 1e-5
+            part = 0.0 if paw else min(max(part, 0.0), 1.0)
+            return True, _TOP_OCCUPATION * (
+                _HOT_TOP_OCCUPATION / _TOP_OCCUPATION
+            ) ** part
         if not self.__gas_told:
             self.__gas_told = True
             warnings.warn(

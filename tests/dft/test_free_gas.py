@@ -18,7 +18,7 @@ from mdapy import units
 from mdapy.calculators import DFT
 from mdapy.calculators._dft import calculator, free_gas
 
-from dft import espresso, gpu
+from dft import espresso, gpu, public
 
 MASS = {"C": 12.011, "Al": 26.982, "Cu": 63.546}
 
@@ -90,6 +90,11 @@ def test_the_correction_goes_with_the_bands_and_the_temperature():
     assert abs(sizes[-1]) < 1e-6 * abs(sizes[0])
     cold = free_gas.missing(32.0, volume, 0.01, 100)
     assert np.abs(cold).max() < 1e-11
+    # a thin gas, classical, and states that are almost full
+    thin = free_gas.missing(0.01, volume, 5.0, 100)
+    assert thin[0] < 0 < thin[2]
+    full = free_gas.missing(199.0, volume, kt, 100)
+    assert full[0] < sizes[0]
     for electrons, pairs in ((0.0, 10), (20.0, 10)):
         with pytest.raises(ValueError, match="fit in its lowest states"):
             free_gas.missing(electrons, volume, kt, pairs)
@@ -149,7 +154,7 @@ def folder():
 
 
 @pytest.mark.parametrize(
-    ("element", "density", "encut"), [("C", 8.5, 800.0), ("Al", 5.4, 500.0), ("Cu", 17.9, 1200.0)]
+    ("element", "density", "encut"), [("C", 8.5, 800.0), ("Al", 5.4, 800.0), ("Cu", 17.9, 1200.0)]
 )  # fmt: skip
 def test_against_many_more_bands(folder, monkeypatch, element, density, encut):
     system = crystal(element, density)
@@ -172,6 +177,18 @@ def test_against_many_more_bands(folder, monkeypatch, element, density, encut):
     assert abs(left[2]) < 5e-4 * expected[2]
     if element == "Cu":  # the bound electrons are no part of the gas
         assert gas["electrons"] < 60
+
+
+def test_paw_datasets_keep_more_bands(folder, monkeypatch):
+    files = {"C": public.path("C.pbe-n-kjpaw_psl.1.0.0.UPF")}
+    system = crystal("C", 3.515)
+    dft = hot(files, 20.0, 1000.0)
+    found = measured(dft, system)
+    assert dft.last["top_occupation"] <= 1e-5
+    monkeypatch.setattr(calculator, "_TOP_OCCUPATION", 1e-7)
+    expected = measured(hot(files, 20.0, 1000.0), system)
+    assert found[1] == pytest.approx(expected[1], abs=5e-3)
+    assert found[2] == pytest.approx(expected[2], rel=1e-4)
 
 
 def test_what_the_calculator_reports(folder, tmp_path):
@@ -198,7 +215,7 @@ def test_what_the_calculator_reports(folder, tmp_path):
 
 def test_what_is_not_tested_says_so(folder):
     system = crystal("Al", 2.7)
-    dft = hot(folder, 12.0, 300.0, charge=0.5)
+    dft = hot(folder, 12.0, 600.0, charge=0.5)
     with pytest.warns(UserWarning, match=r"left out of the energy.*with charge"):
         dft.compute(system)
     assert dft.last["free_gas"] is None

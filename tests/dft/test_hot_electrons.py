@@ -87,11 +87,16 @@ def test_an_electron_temperature_is_fermi_dirac_with_its_bands(folder, tmp_path)
     assert arguments["bands"] == last["bands"]
     assert arguments["electron_temperature"] == pytest.approx(4 * EV)
     assert last["entropy"] < -10.0  # -TS, eV
-    # the same field with the smearing, its width and these bands given
+    # the same field with the smearing, its width and these bands given, but
+    # for the electrons above the bands
     same = DFT(300.0, smearing="fermi-dirac", sigma=4.0, bands=last["bands"], **options)
-    assert same.compute(al).energy == pytest.approx(result.energy, abs=1e-7)
+    gas = last["free_gas"]
+    alone = result.energy - gas["free_energy"]
+    assert same.compute(al).energy == pytest.approx(alone, abs=1e-7)
+    assert "free_gas" not in same.last
     # not variational as the free energy is: first order in what the fields left
-    assert same.last["entropy"] == pytest.approx(last["entropy"], abs=1e-5)
+    alone = last["entropy"] - gas["entropy"]
+    assert same.last["entropy"] == pytest.approx(alone, abs=1e-5)
     # the next computation takes the bands of the last at once
     text = log.read_text()
     hot.compute(al)

@@ -30,6 +30,7 @@ import numpy as np
 import polars as pl
 
 from mdapy.calculators import DFT, VASP, Calculator, CalculatorResult
+from mdapy.calculators._base import for_small_strains
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import Cancelled, InvalidParameter, MdapyError
@@ -71,7 +72,7 @@ class _Moments(Calculator):
         self._takes_wider_lists = getattr(calculator, "_takes_wider_lists", False)
 
     def _for_small_strains(self, system: System) -> Calculator:
-        return _Moments(self.__calculator._for_small_strains(system))
+        return _Moments(for_small_strains(self.__calculator, system))
 
     def compute(
         self,

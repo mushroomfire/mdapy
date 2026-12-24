@@ -11,7 +11,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy import units
-from mdapy.calculators._base import Calculator
+from mdapy.calculators._base import Calculator, for_small_strains
 from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -233,8 +233,8 @@ def _with_one_mesh(
     with one mesh of k-points."""
     matrix = _sheet_supercell(supercell) if sheet else _supercell_matrix(supercell)
     return (
-        calculator._for_small_strains(cell),
-        calculator._for_small_strains(_supercell(cell, matrix)),
+        for_small_strains(calculator, cell),
+        for_small_strains(calculator, _supercell(cell, matrix)),
     )
 
 

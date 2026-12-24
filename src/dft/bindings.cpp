@@ -47,6 +47,7 @@
 #include "dft/propagation/propagation.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/occupations.h"
+#include "dft/scf/operator_changes.h"
 #include "dft/scf/potentials.h"
 #include "dft/scf/ewald.h"
 #include "dft/scf/scf.h"
@@ -1412,6 +1413,28 @@ NB_MODULE(_dft, m) {
         const auto s = mdapy::dft::smearing_of(smearing);
         return nb::make_tuple(mdapy::dft::smeared_occupation(s, u), mdapy::dft::smeared_entropy(s, u));
     });
+    // of changes (K, N) of a density, one an exact exchange, what may remain
+    // after each (its square, the residual that of the change itself); whole
+    // (K,): the exchange before it was whole
+    m.def("operator_changes", [](Rows changes, const std::vector<bool>& whole) {
+        const std::size_t count = changes.shape(0), size = changes.shape(1);
+        if (whole.size() != count) throw std::invalid_argument("whole or not, of each change");
+        mdapy::dft::OperatorChanges rule;
+        std::vector<double> out(count);
+        for (std::size_t k = 0; k < count; ++k) {
+            const double* now = changes.data() + k * size;
+            mdapy::dft::OperatorChanges::Pair pair{0.0, 0.0, 0.0};
+            for (std::size_t i = 0; i < size; ++i) pair.now += now[i] * now[i];
+            if (k > 0)
+                for (std::size_t i = 0; i < size; ++i) {
+                    const double before = now[i - size], apart = now[i] - before;
+                    pair.before += before * before;
+                    pair.apart += apart * apart;
+                }
+            out[k] = rule.remaining(pair.now, k > 0 && whole[k] ? &pair : nullptr);
+        }
+        return out;
+    }, nb::arg("changes"), nb::arg("whole"));
 
     // the self-consistent field: the cell, the grid and the cutoffs (hartree),
     // the projectors of the species, the atoms, the k-points (K, 3) and

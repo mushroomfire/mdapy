@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- Fixed: **forces that are not numbers from `MEAM` on the GPU.** Where an atom screens the pair
+  of two others with C equal to Cmin to rounding, the three could get forces that are not
+  numbers; a simulation then stops with "the energy or the forces are not finite". Seen in
+  mixed precision, after 262 steps of 864 000 atoms of copper; in double precision it is far
+  less likely. Since 2.2.0. The processor is not affected.
+
 ## 2.3.2
 
 One fix of 2.3.0 and 2.3.1 and nothing else. Some forces of the DFT with spin were wrong

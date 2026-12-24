@@ -119,9 +119,9 @@ class NeighborList:
         self,
         system: System,
         cutoff: float,
-        offsets: np.ndarray,
-        j: np.ndarray,
-        shifts: np.ndarray,
+        offsets: np.ndarray | None,
+        j: np.ndarray | None,
+        shifts: np.ndarray | None,
         distances: np.ndarray | None,
         num_neighbors: int | None = None,
         areas: np.ndarray | None = None,
@@ -131,9 +131,8 @@ class NeighborList:
         self.num_neighbors = num_neighbors
         self.voronoi = areas is not None
         self.areas = areas
-        self.offsets = offsets
-        self.j = j
-        self.shifts = shifts
+        if offsets is not None:  # else a list of _halved (__getattr__)
+            self.offsets, self.j, self.shifts = offsets, j, shifts
         self.__distances: np.ndarray | None = distances
         self.__shares = False  # whether another list has the same arrays
         # whether a row may hold an atom twice, or the atom itself: in the box
@@ -297,6 +296,43 @@ class NeighborList:
             float(np.nextafter(_native.largest(distances), np.inf)) if len(j) else 0.0
         )
         return cls(system, reach, offsets, j, shifts, distances, areas=areas)
+
+    @classmethod
+    def _halved(cls, system: System, cutoff: float) -> "NeighborList":
+        """build(system, cutoff) for a calculator that takes the pairs of
+        _summed. On one thread those are searched alone, each pair once, and
+        all of them only when something else asks for them."""
+        thin = system.box.thickness[system.box.pbc] <= 2.0 * cutoff
+        if get_num_threads() != 1 or thin.any():
+            return cls.build(system, cutoff)
+        halves = _calculators.build_once(
+            np.ascontiguousarray(system["positions"]),
+            np.ascontiguousarray(system.box.matrix),
+            np.ascontiguousarray(system.box.origin),
+            np.ascontiguousarray(system.box.pbc),
+            float(cutoff),
+            len(system),
+            np.arange(len(system), dtype=np.int64),
+            False,
+        )
+        out = cls(system, cutoff, None, None, None, None)
+        # the pairs belong to these places, whatever list reuses them
+        out.__derived.update(half=halves[:3], search=(system, cutoff))
+        return out
+
+    def __getattr__(self, name: str) -> Any:
+        # all the pairs of a list of _halved, searched when they are first
+        # asked for, once for the lists that reuse them
+        if name not in ("offsets", "j", "shifts"):
+            raise AttributeError(
+                f"{type(self).__name__!r} object has no attribute {name!r}"
+            )
+        whole = self.__derived.get("whole")
+        if whole is None:
+            full = NeighborList.build(*self.__derived["search"])
+            whole = self.__derived["whole"] = (full.offsets, full.j, full.shifts)
+        self.offsets, self.j, self.shifts = whole
+        return getattr(self, name)
 
     def fits(self, system: System) -> bool:
         """Whether the list holds the pairs of a system: the one it was built
@@ -494,8 +530,14 @@ class NeighborList:
         _follow."""
         if self.__moved(system, cutoff):
             return None
+        own = vars(self)  # not there yet in a list of _halved
         reused = NeighborList(
-            system, self.cutoff, self.offsets, self.j, self.shifts, None
+            system,
+            self.cutoff,
+            own.get("offsets"),
+            own.get("j"),
+            own.get("shifts"),
+            None,
         )
         reused.__thin = self.__thin
         self.__shares = reused.__shares = True

@@ -228,7 +228,7 @@ two Intel Xeon Gold 6248:
 
 LAMMPS is the faster in every row: MDAPY runs at 0.64 to 0.88 of its speed with the thin
 film and at 0.80 to 0.91 with the thick one. The arrivals take 3 to 4 % of the time of
-MDAPY.
+MDAPY. These times were taken before EAM on the processor was made faster for MDAPY 2.4.
 
 ## Parameters
 

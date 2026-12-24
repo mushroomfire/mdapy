@@ -226,7 +226,7 @@ void densities_once_of(const EamPotential& potential, const std::int32_t* specie
     }
 }
 
-template <bool kVirial>
+template <bool kEnergy, bool kVirial>
 void forces_once_of(const EamPotential& potential, const std::int32_t* species,
                     const Rows rows, std::int64_t begin, std::int64_t end, const double* slope,
                     double* energies, double* forces, double* virials, bool heat) {
@@ -235,11 +235,12 @@ void forces_once_of(const EamPotential& potential, const std::int32_t* species,
     for (std::int64_t i = begin; i < end; ++i) {
         const int si = species[i];
         double fi[3] = {forces[3 * i], forces[3 * i + 1], forces[3 * i + 2]};
-        double ei = energies[i];
+        double ei = 0.0;
+        if constexpr (kEnergy) ei = energies[i];
         double wi[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
         if constexpr (kVirial) std::copy_n(virials + 9 * i, 9, wi);
         std::fill_n(forces + 3 * i, 3, 0.0);
-        energies[i] = 0.0;
+        if constexpr (kEnergy) energies[i] = 0.0;
         if constexpr (kVirial) std::fill_n(virials + 9 * i, 9, 0.0);
         const double slope_i = slope[i];
         rows.each(i, cutoff2, [&](std::int64_t j, const double* v, double r2) {
@@ -250,8 +251,10 @@ void forces_once_of(const EamPotential& potential, const std::int32_t* species,
                 fi[a] += del[a] * fpair;
                 forces[3 * j + a] -= del[a] * fpair;
             }
-            ei += 0.5 * term.phi;
-            energies[j] += 0.5 * term.phi;
+            if constexpr (kEnergy) {
+                ei += 0.5 * term.phi;
+                energies[j] += 0.5 * term.phi;
+            }
             if constexpr (kVirial) {
                 // as the two rows of the pair give them: halves of the pair
                 // force, or the shares of the heat flux of each end
@@ -267,7 +270,7 @@ void forces_once_of(const EamPotential& potential, const std::int32_t* species,
             }
         });
         for (int a = 0; a < 3; ++a) forces[3 * i + a] += fi[a];
-        energies[i] += ei;
+        if constexpr (kEnergy) energies[i] += ei;
         if constexpr (kVirial) {
             for (int a = 0; a < 9; ++a) virials[9 * i + a] += wi[a];
         }
@@ -308,7 +311,10 @@ void eam_forces_once(const EamPotential& potential, std::int64_t centers,
                      double* energies, double* forces, double* virials, bool heat,
                      const Control& control) {
     const Rows rows{positions, matrix, offsets, neighbors, shifts};
-    const auto kernel = virials != nullptr ? forces_once_of<true> : forces_once_of<false>;
+    const auto kernel =
+        energies != nullptr
+            ? (virials != nullptr ? forces_once_of<true, true> : forces_once_of<true, false>)
+            : (virials != nullptr ? forces_once_of<false, true> : forces_once_of<false, false>);
     in_blocks(centers, control, [&](std::int64_t begin, std::int64_t end) {
         kernel(potential, species, rows, begin, end, slope, energies, forces, virials, heat);
     });
@@ -325,12 +331,12 @@ void compute_eam(const EamPotential& potential, std::int64_t n, const std::int32
         eam_densities_once(potential, n, species, positions, matrix, offsets, neighbors, shifts,
                            values.data(), stage(control, 0, 2));
         eam_embedding(potential, n, species, values.data(), values.data(), slopes.data());
-        std::fill_n(energies, n, 0.0);
+        if (energies != nullptr) std::fill_n(energies, n, 0.0);
         std::fill_n(forces, 3 * n, 0.0);
         if (virials != nullptr) std::fill_n(virials, 9 * n, 0.0);
         eam_forces_once(potential, n, species, positions, matrix, offsets, neighbors, shifts,
                         slopes.data(), energies, forces, virials, heat, stage(control, 1, 2));
-        for (std::int64_t i = 0; i < n; ++i) {
+        for (std::int64_t i = 0; i < n && energies != nullptr; ++i) {
             energies[i] += values[static_cast<std::size_t>(i)];
         }
         return;

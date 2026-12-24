@@ -84,17 +84,22 @@ OncePairs build_once(const double* positions, std::int64_t n, const double* matr
     std::size_t size = 0, every = 0;
     for (std::int64_t i = 0; i < centers; ++i) {
         std::size_t count = 0;
-        grid.visit(slot[static_cast<std::size_t>(i)],
-                   [&](index_t neighbor, const std::int32_t* found, double r2) {
-                       neighbor::check_shift(found);
-                       if (count == atoms.size()) more(2 * count);
-                       atoms[count] = neighbor;
-                       for (std::size_t e = 0; e < 3; ++e) {
-                           images[3 * count + e] = static_cast<std::int8_t>(found[e]);
-                       }
-                       squares[count] = r2;
-                       ++count;
-                   });
+        const auto found = [&](index_t neighbor, const std::int32_t* shift, double r2) {
+            neighbor::check_shift(shift);
+            if (count == atoms.size()) more(2 * count);
+            atoms[count] = neighbor;
+            for (std::size_t e = 0; e < 3; ++e) {
+                images[3 * count + e] = static_cast<std::int8_t>(shift[e]);
+            }
+            squares[count] = r2;
+            ++count;
+        };
+        const std::int64_t t = slot[static_cast<std::size_t>(i)];
+        if (full != nullptr) {
+            grid.visit(t, found);
+        } else {  // no pair with an atom before i is kept
+            grid.visit_from(t, static_cast<index_t>(i), found);
+        }
         if (full != nullptr) {
             room(*full, every, count, i);
             std::copy_n(atoms.data(), count, full->neighbors.data() + every);

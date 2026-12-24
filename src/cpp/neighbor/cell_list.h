@@ -56,6 +56,12 @@ public:
         scan<true, false>(t, visit);
     }
 
+    // The same without the pairs whose j is below least.
+    template <class Visit>
+    void visit_from(std::int64_t t, index_t least, Visit&& visit) const {
+        scan<true, false, true>(t, visit, least);
+    }
+
     // Calls visit(s, shift) for the same pairs as visit, in the same order,
     // with the slot s of the second atom instead of the atom and without
     // their distances: data of the atoms copied into slot order is read
@@ -95,9 +101,9 @@ private:
     // visit, but without kExact the pairs far enough inside the cutoff
     // come with the squared distance of the screen, not the exact one; with
     // kSlots, visit(s, shift) gets the slot of the second atom, and with both
-    // visit(s, shift, r2).
-    template <bool kExact, bool kSlots, class Visit>
-    void scan(std::int64_t t, Visit&& visit) const;
+    // visit(s, shift, r2). With kFrom, the pairs whose j is not below least.
+    template <bool kExact, bool kSlots, bool kFrom = false, class Visit>
+    void scan(std::int64_t t, Visit&& visit, index_t least = 0) const;
 
     // floor(k / cells): the periodic image of cell k, without a division when
     // it is next to the box, as it nearly always is
@@ -145,8 +151,8 @@ private:
     Buffer<std::int32_t> slot_cells_;  // the cell of each slot, 3 coordinates
 };
 
-template <bool kExact, bool kSlots, class Visit>
-void CellGrid::scan(std::int64_t t, Visit&& visit) const {
+template <bool kExact, bool kSlots, bool kFrom, class Visit>
+void CellGrid::scan(std::int64_t t, Visit&& visit, [[maybe_unused]] index_t least) const {
     const double* h = frame_.h;
     const Slot& own = slots_[t];
     const double* xi = own.position;
@@ -264,7 +270,9 @@ void CellGrid::scan(std::int64_t t, Visit&& visit) const {
                         const double a2 = ax * ax + ay * ay + az * az;
                         passed[count] = s;
                         if constexpr (!kExact) measured[count] = a2;
-                        count += a2 < screen2_ ? 1 : 0;
+                        std::int64_t passes = a2 < screen2_ ? 1 : 0;
+                        if constexpr (kFrom) passes &= slots_[s].atom >= least ? 1 : 0;
+                        count += passes;
                     }
                 }
             }

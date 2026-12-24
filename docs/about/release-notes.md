@@ -15,16 +15,24 @@
   each, and `ADP` on several threads too, with the same results to the bit: the place in the
   tables is found once for each pair, and atoms away from the boundaries skip the periodic
   images. A neighbor list whose offsets do not go up from 0 is refused.
+- Faster [molecular dynamics](../simulation/index.md) on the processor with `EAM`, `ADP`,
+  `LennardJones`, `Morse` and the other pair potentials: a step takes 20 to 30 % less time on
+  one thread and on many processes of one thread each; on several threads, 20 to 30 % less
+  for `EAM` and 5 to 10 % less for `LennardJones`. The pairs within the cutoff are picked out
+  of the list before their terms are computed, the energy is left out at the steps that do
+  not record it, one thread searches each pair once, and less is copied between processes.
+  The results are the same to the bit on one process; on several they differ from before by
+  rounding.
 - The times of molecular dynamics [on the GPU](../performance/gpu.md) and [on many
   processes](../performance/mpi.md) are measured again. Before, MDAPY kept the neighbor
   list of the perfect crystal through the timed steps, with fewer pairs than that of
   moving atoms, and on the processor LAMMPS had its default skin of 2 Å against the 1 Å of
   MDAPY: the first favored MDAPY with EAM, Morse, ADP and MEAM, the second with
   Lennard-Jones, EAM and Morse. Now both codes start from the same moving atoms, and on
-  the processor LAMMPS is timed with both skins. On 4 to 40 processes LAMMPS is the faster
-  for Lennard-Jones, EAM, Morse and ADP, MDAPY at 0.66 to 0.81, 0.86 to 0.94, 0.83 to 0.94
-  and 0.95 to 0.98 of its speed; MDAPY is up to 1.12 times as fast for Stillinger–Weber
-  and Tersoff.
+  the processor LAMMPS is timed with both skins. Before the
+  faster potentials above, on 4 to 40 processes, LAMMPS was the faster for Lennard-Jones, EAM,
+  Morse and ADP, MDAPY at 0.66 to 0.81, 0.86 to 0.94, 0.83 to 0.94 and 0.95 to 0.98 of its
+  speed; MDAPY was up to 1.12 times as fast for Stillinger–Weber and Tersoff.
 - Faster [molecular dynamics](../simulation/index.md) with `Hold`, `Move`, `Langevin` and
   `TwoTemperature` on the processor, with the same results to the bit: the held directions are
   taken out in one pass, and the noise is drawn for the atoms of the bath alone.

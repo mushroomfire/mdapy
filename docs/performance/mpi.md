@@ -15,6 +15,10 @@ over the next 100; `benchmarks/processes.py` runs them.
 
 ## Results
 
+!!! note "Before the faster pair potentials"
+    These times were taken before `EAM`, `ADP` and the pair potentials were made faster for
+    MDAPY 2.4, by 20 to 30 % on one thread. They are being measured again.
+
 Nodes of the Triton cluster of Aalto University with two Intel Xeon Gold 6248, 40 cores,
 OpenMPI 4.1.6 and GCC 12.3.0, the processes started by `srun --mpi=pmix`. MDAPY 2.4 in
 development, built with `pip install .`, with its skin of 1 Å; LAMMPS stable_30Sep2026

@@ -113,7 +113,7 @@ struct EamPotential {
 // neighbor::pair_vector. The virial of each pair is shared equally by its
 // two atoms. With once the list is a half of later_halves (calculators/once.h),
 // for one thread, and the results are those of the list of rows_in_order to
-// the bit.
+// the bit; energies may then be null, not wanted.
 // The potential of tables: embedding (elements, nrho); density (densities,
 // nr), one per element or per element and element of the neighbour; pair
 // (elements * (elements + 1) / 2, nr), the lower triangle by rows. rho_max:
@@ -152,7 +152,7 @@ void eam_forces(const EamPotential& potential, std::int64_t centers, const std::
 // densities that the pairs give each atom of the list, ghosts among them,
 // added to rho (n); the
 // embedding energies and slopes of the centres from their whole densities;
-// the forces, pair energies and virials (unless null) that the pairs give
+// the forces, and pair energies and virials unless null, that the pairs give
 // every atom, added to forces (n x 3), energies (n) and virials (n x 9).
 void eam_densities_once(const EamPotential& potential, std::int64_t centers,
                         const std::int32_t* species, const double* positions,

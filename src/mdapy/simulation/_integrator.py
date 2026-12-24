@@ -29,6 +29,7 @@ from mdapy.calculators import _gpu
 from mdapy.calculators._base import (
     HEAT_FLUX_TERMS,
     MFORCES,
+    WITHOUT_ENERGY,
     WITHOUT_VIRIAL,
     Calculator,
 )
@@ -579,7 +580,10 @@ class _HostAtoms:
 
     def _wide(self, current: System, calculator: Any) -> NeighborList:
         """A list of the pairs within the cutoff and the skin."""
-        return NeighborList.build(current, float(calculator.cutoff) + _SKIN)
+        cutoff = float(calculator.cutoff) + _SKIN
+        if getattr(calculator, "_sums_halves", False):
+            return NeighborList._halved(current, cutoff)
+        return NeighborList.build(current, cutoff)
 
     def _neighbor_counts(self, which: np.ndarray, cutoff: float) -> np.ndarray:
         """The number of neighbors closer than cutoff, at their places now,
@@ -609,7 +613,7 @@ class _HostAtoms:
             else np.full((3, 3), np.nan)
         )
         return (
-            float(result.energy),
+            float(result.energy) if result.energy is not None else math.nan,
             np.asarray(result.forces, dtype=float),
             work,
             result,
@@ -653,13 +657,23 @@ class _HostAtoms:
     def compute(
         self, table: pl.DataFrame, box: Box, energy: bool, virial: bool
     ) -> tuple[float, np.ndarray]:
-        """The energy and the virial, the forces kept; the virial when asked
-        (NaN without, by the calculators that can leave it out)."""
+        """The energy and the virial, the forces kept; each of the two when
+        asked (NaN without, by the calculators that can leave it out)."""
         wanted = self.__properties
         if self.__field is not None:
             wanted = wanted + ("atomic_energies", "atomic_virials", HEAT_FLUX_TERMS)
         elif not virial:
             wanted = wanted + (WITHOUT_VIRIAL,)
+        # the energies too, but for the heat flux and a Switch, which records
+        # that of each interaction, and the calculators that give them always
+        needed = (
+            energy
+            or self.__field is not None
+            or self._target is not False
+            or not getattr(self._calculator, "_leaves_energy_out", False)
+        )
+        if not needed:
+            wanted = wanted + (WITHOUT_ENERGY,)
         if self.moments:
             wanted = wanted + (MFORCES,)
         energy, forces, work, result = self._evaluate(
@@ -707,7 +721,7 @@ class _HostAtoms:
         totals = self._total(np.concatenate(parts + sums + indented + stopped))
         energy, other, bad = float(totals[0]), float(totals[1]), totals[2]
         work, push = totals[3:12].reshape(3, 3), totals[12:21].reshape(3, 3)
-        if not np.isfinite(energy) or bad:
+        if (needed and not np.isfinite(energy)) or bad:
             raise CalculationFailed(
                 "the energy or the forces are not finite: atoms may overlap"
             )
@@ -2278,7 +2292,7 @@ class _Native:
 
     def __compute(self, full: bool = True) -> None:
         """The forces; the energy and the virial too when full or with a
-        barostat (on the GPU; the processor always computes all three)."""
+        barostat (those a calculator can leave out)."""
         pressure = full or self.__pstat or self.__msst is not None
         if self.__indenters:  # where they are at this step
             elapsed = (self.__step - self.__first) * self.__dt

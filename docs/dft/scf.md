@@ -92,28 +92,22 @@ states; for the lowest, compute several first moments and compare
 
 ### What to expect
 
-Tried on 17 cells of magnetic Cr–Co–Ni and Fe–Ni alloys, of 2 to 31 atoms, whose fields fail
-in 100 steps of the defaults:
+Tried on 17 small cells of magnetic Cr–Co–Ni and Fe–Ni alloys, of 2 to 31 atoms, whose fields
+fail in 100 steps of the defaults, about four in five get a label, half of them or more by
+`"mixing"` and the others by `"moments"`.
 
-| Outcome | Cells |
-|---|---:|
-| a label by `"mixing"`, all at the lowest state found | 8 |
-| a label by `"moments"` | 6 |
-| no label: every remedy failed | 3 |
-
-- **Patience does much of it.** The 8 cells of `"mixing"`, and one of `"moments"`, also
-  converge with the defaults and `max_iterations=300`.
-- **One label is too high, and nothing says so.** One of the 14, by `"moments"`, lies 1.06 meV
-  per atom above the lowest state found. Its warning does not mention it: the first attempt
-  had not come near the lower state.
-- **Five labels have no check.** In the other five cells of `"moments"` nothing but the
-  relaxation converged, so there is no other state to compare with.
-- **`"preconditioner"` is for cells with much vacuum.** It converged none of these 17
-  after `"mixing"` had failed. An Al(100) slab of 48 layers with 100 Å of vacuum fails with
-  `"kerker"`, at the defaults and at the smaller mixing, and converges in 10 steps with
-  `"ldos"`. With 40 Å of vacuum the defaults converge.
-- The three without a label are a very thin cell and two expanded ones, of 411 and 1149 Å³
-  per atom.
+- **Patience does much of it.** Most cells that `"mixing"` rescues also converge with the
+  defaults and `max_iterations=300`.
+- **A label may be in a higher state**, by 1 to 5 meV per atom in two of these cells. The
+  warning says so only where the first attempt had passed a state lower by 2 meV per atom or
+  more.
+- **Some labels have no check.** Where nothing but the relaxation of the moments converges
+  there is no other state to compare with.
+- **`"preconditioner"` is for slabs with much vacuum.** It converged none of these cells
+  after `"mixing"` had failed. An Al(100) slab of 48 layers with 100 Å of vacuum, and one of
+  72 layers with 60 Å, fail with `"kerker"`, at the defaults and at the smaller mixing, and
+  converge in 10 and 14 steps with `"ldos"`. With 48 layers and 40 Å the defaults converge.
+- Cells that are almost empty, of hundreds of Å³ per atom, may stay without a label.
 
 ### What stays held
 
@@ -150,7 +144,7 @@ Each rescued computation warns, in one line, and `last["rescue"]` keeps:
 | `settings` | what the remedy changed |
 | `returned` | `"free"`, or `"held"` where the relaxation of the moments ended in a field with small fields on them |
 | `turned`, `gone` | with `magmoms`, the atoms whose moment is opposite to the first, and those whose moment fell below 0.1 Bohr magneton |
-| `above_first` | the energy above the lowest that the first attempt had at a residual below 1e-3 eV per atom, in eV per atom; `None` where it had none. Above 0.005 the warning says so |
+| `above_first` | the energy above the lowest that the first attempt had at a residual below 1e-3 eV per atom, in eV per atom; `None` where it had none. Above 0.002 the warning says so |
 
 `attach` writes `rescue` into the `info` of the frame, `"none"` or the remedy, and the whole
 record into `info["dft"]["rescue"]`.

@@ -12,6 +12,8 @@ import lzma
 import mmap
 import os
 import struct
+import sys
+import time
 import zlib
 from collections import deque
 from collections.abc import Iterator
@@ -201,6 +203,19 @@ class _GzipWriter(io.BufferedIOBase):
             super().close()
 
 
+def _take_place(part: Path, path: Path) -> None:
+    """part under the name path. Windows refuses it for the moment in which
+    another process has path open or replaces it too: tried again for a second."""
+    for attempt in range(20):
+        try:
+            os.replace(part, path)
+            return
+        except PermissionError:
+            if sys.platform != "win32" or attempt == 19 or path.is_dir():
+                raise
+            time.sleep(0.05)
+
+
 @contextmanager
 def open_output(path: str | os.PathLike) -> Iterator[BinaryIO]:
     """Opens a file for writing in binary mode.
@@ -221,7 +236,7 @@ def open_output(path: str | os.PathLike) -> Iterator[BinaryIO]:
     try:
         yield file
         file.close()
-        os.replace(part, path)
+        _take_place(part, path)
     except BaseException:
         try:
             file.close()

@@ -8,6 +8,7 @@ import errno
 import gzip
 import io
 import lzma
+import os
 import shutil
 import struct
 import subprocess
@@ -445,3 +446,35 @@ def test_open_output_removes_the_file_on_errors(tmp_path):
     with open_output(path) as f:
         f.write(b"done")
     assert gzip.decompress(path.read_bytes()) == b"done"
+
+
+def test_a_file_that_another_process_holds_for_a_moment(tmp_path, monkeypatch):
+    # Windows refuses to replace a file that is open elsewhere: tried again there
+    target = tmp_path / "table.csv"
+    target.write_text("old")
+    calls = []
+    replace = os.replace
+
+    def held(times):
+        def refuse(part, path):
+            calls.append(path)
+            if len(calls) <= times:
+                raise PermissionError(13, "Access is denied")
+            replace(part, path)
+
+        calls.clear()
+        monkeypatch.setattr(_files.os, "replace", refuse)
+        with _files.open_output(target) as file:
+            file.write(b"new")
+
+    monkeypatch.setattr(_files.time, "sleep", lambda _: None)
+    monkeypatch.setattr(_files.sys, "platform", "linux")
+    with pytest.raises(PermissionError):
+        held(1)
+    assert len(calls) == 1 and target.read_text() == "old"
+    monkeypatch.setattr(_files.sys, "platform", "win32")
+    with pytest.raises(PermissionError):
+        held(20)
+    assert len(calls) == 20 and target.read_text() == "old"
+    held(2)
+    assert target.read_text() == "new" and [*tmp_path.iterdir()] == [target]

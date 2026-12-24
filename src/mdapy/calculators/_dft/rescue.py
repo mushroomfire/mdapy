@@ -26,7 +26,7 @@ GONE = 0.1
 # eV per atom: the residual below which the energy of a step of the attempt
 # that failed counts, and the rise above it that is told of
 KNOWN = 1e-3
-HIGH = 5e-3
+HIGH = 2e-3
 
 SAID = {
     "mixing": "a smaller mixing",

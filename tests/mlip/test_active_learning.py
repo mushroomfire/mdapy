@@ -152,7 +152,8 @@ def in_process(monkeypatch):
 
 def files_of(folder):
     """What must not depend on how a loop was stopped: every file but the times,
-    the job files and the temporary ones of a killed process."""
+    the job files, the temporary ones of a killed process, and the mark of a start
+    that it had no time to remove beside a finished file."""
     return {
         str(p.relative_to(folder)): p.read_bytes()
         for p in sorted(folder.rglob("*"))
@@ -160,6 +161,7 @@ def files_of(folder):
         and "jobs" not in p.parts
         and p.name not in ("loop.log", "lock", "mirap_steps.py")
         and not p.name.startswith(".")
+        and not (p.suffix == ".started" and any(p.parent.glob(p.stem + ".[!s]*")))
     }
 
 

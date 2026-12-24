@@ -1091,11 +1091,12 @@ class Scaled(Calculator):
         return dataclasses.replace(found, **scaled)
 
 
-# a cell of 32 atoms and a few ps
-SHORT = {"time": 4.0, "length": 8.0, "timestep": 0.004}
+# a cell of 108 atoms and a few ps: the liquid of 32, so far below the melting point,
+# turned solid in a third of the runs, as rounding had it
+SHORT = {"time": 2.0, "length": 12.0, "timestep": 0.004}
 HOT = (
     checks.dynamics(**SHORT, reference="compute"),
-    checks.frames(**SHORT, count=8, spacing=0.5),
+    checks.frames(**SHORT, count=8, spacing=0.25),
 )
 STATES = [(450, 0), (450, 0.0, "liquid")]
 

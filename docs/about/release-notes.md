@@ -346,6 +346,11 @@
   spin and noncollinear spins, and the GGA of Karasiev et al. (2018), without spin, on norm-conserving and ultrasoft
   pseudopotentials. Its entropy is part of `entropy_term` and of the internal energy, and
   `last["xc_entropy"]` gives it alone. Other functionals are as before.
+- `DFT(electron_temperature=...)` reaches 30 eV, 348 136 K, in place of 10 eV. The electrons
+  [above the bands](../dft/hot-electrons.md#electrons-above-the-bands) are now part of the energy,
+  the entropy and the pressure as a free electron gas, which `last["free_gas"]` gives alone, so that
+  at 20 eV and above bands to an occupation of 1e-4 are enough. This changes results from 3 eV on: at 10 eV
+  by up to 8 meV per atom and 0.03 % of the pressure; below 3 eV nothing changes.
 
 ## 2.4.0a2
 

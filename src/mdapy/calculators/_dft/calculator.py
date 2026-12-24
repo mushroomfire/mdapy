@@ -145,11 +145,18 @@ _HYBRID_HINT = (
 # potential within 0.5 meV, for free electrons up to 10 eV), the fields with
 # more bands at most, and k_B T in eV above which it warns and is refused
 _TOP_OCCUPATION = 1e-5
+# k_B T in eV from which the electrons above the bands are added as a free gas
+# (free_gas.py), below 1 meV an atom there, and those between which the bands
+# then end earlier, at _HOT_TOP_OCCUPATION from the second on: choices by the
+# temperature alone, the last one gradual, as a step would show in a Hugoniot
+_GAS_FROM = 3.0
+_HOT_CUT, _HOT_CUT_TO = 10.0, 20.0
+_HOT_TOP_OCCUPATION = 1e-4
 # the overlap of two cores, 1 - d / (r_i + r_j), above which it warns
 _CORE_OVERLAP = 0.35
 _HOT_TRIES = 6
 _HOT_WARN = 5.0
-_HOT_MOST = 10.0
+_HOT_MOST = 30.0
 # the states of free electrons of one spin below an energy E above the bottom
 # of their band in a volume V: _FREE_STATES V E^(3/2), in 1/(Å³ eV^(3/2))
 _FREE_STATES = (2.0 / (HARTREE * BOHR**2)) ** 1.5 / (6.0 * math.pi**2)
@@ -216,14 +223,16 @@ def _electrons(pseudos, kinds, charge: float) -> float:
     return electrons
 
 
-def _hot_bands(electrons: float, volume: float, kt: float) -> int:
+def _hot_bands(
+    electrons: float, volume: float, kt: float, left: float | None = None
+) -> int:
     """The first count of bands, each of two electrons, for electrons at k_B T
     = kt eV in a cell of volume Å³: the states of free electrons from the
     bottom of a band that the electrons fill to where the occupation is
-    _TOP_OCCUPATION, and two."""
+    left, by default _TOP_OCCUPATION, and two."""
     states = _FREE_STATES * volume
     depth = (0.5 * electrons / states) ** (2.0 / 3.0)
-    reach = kt * math.log(1.0 / _TOP_OCCUPATION)
+    reach = kt * math.log(1.0 / (left or _TOP_OCCUPATION))
     return math.ceil(states * (depth + reach) ** 1.5) + 2
 
 
@@ -254,18 +263,23 @@ def _core_overlap(
 
 
 def _more_hot_bands(
-    bands: int, eigenvalues: np.ndarray, fermi: float, volume: float, kt: float
+    bands: int,
+    eigenvalues: np.ndarray,
+    fermi: float,
+    volume: float,
+    kt: float,
+    left: float | None = None,
 ) -> int:
-    """More bands than those of a field that left more than _TOP_OCCUPATION in
-    its highest: eigenvalues (..., bands) and the Fermi level in eV, the
+    """More bands than those of a field that left more than left (by default
+    _TOP_OCCUPATION) in its highest: eigenvalues (..., bands) and the Fermi level in eV, the
     volume in Å³. The states of free electrons between the lowest energy of
-    the highest band and where the occupation is _TOP_OCCUPATION, were all
+    the highest band and where the occupation is left, were all
     the bands of the field free, which counts them from above, a tenth more;
     at least a twentieth of the bands, and two."""
     states = _FREE_STATES * volume
     missing = (
         fermi
-        + kt * math.log(1.0 / _TOP_OCCUPATION)
+        + kt * math.log(1.0 / (left or _TOP_OCCUPATION))
         - float(np.min(eigenvalues[..., -1]))
     )
     depth = (bands / states) ** (2.0 / 3.0)
@@ -353,9 +367,14 @@ class DFT(Calculator):
         a laser pulse leaves them: Fermi-Dirac occupations of the width k_B T
         (``smearing`` and ``sigma`` are then set, and given only as these),
         and, without ``bands``, as many bands as leave at most 1e-5 of a full
-        band in the highest, more solved until they do. At most 116 045 K
-        (k_B T of 10 eV). The energy, the forces and the virial are those of
-        the free energy of the electrons at this temperature. Default None.
+        band in the highest, more solved until they do; from 116 045 to
+        232 090 K (k_B T of 10 to 20 eV) this rises to 1e-4, and stays there,
+        but with PAW datasets, which keep 1e-5.
+        At most 348 136 K (30 eV). The energy, the forces and the virial are
+        those of the free energy of the electrons at this temperature; from
+        34 814 K (3 eV) the electrons above the bands are added to the energy,
+        the entropy and the virial as a free electron gas
+        (``last["free_gas"]``). Default None.
     charge : float64, optional
         The charge of the cell in elementary charges, positive with electrons
         removed: the cell holds the valence electrons of its atoms less the
@@ -641,7 +660,13 @@ class DFT(Calculator):
         minus the temperature times the entropy of the electrons, with that of
         exchange and correlation where ``functional`` depends on the
         temperature), ``xc_entropy`` (eV, the share of exchange and
-        correlation in ``entropy``, 0 of the other functionals), ``bands``
+        correlation in ``entropy``, 0 of the other functionals), with an
+        electron temperature ``free_gas`` (what the electrons above the bands
+        add, as a free gas, None where they are left out: a dict of
+        ``free_energy``, ``energy`` and ``entropy``, minus the temperature
+        times their entropy, in eV, ``pressure`` in GPa and ``electrons``,
+        those of the gas that stands for the field; the first and the third
+        are part of the energy and of ``entropy``), ``bands``
         (those solved at each k-point and spin),
         ``top_occupation`` (the largest occupation of the highest band, a
         fraction of a full band: above about 1e-3 the bands are too few),
@@ -1024,6 +1049,7 @@ class DFT(Calculator):
         # the bands an electron temperature took, by the atoms and electrons
         self.__hot_bands: dict[tuple[int, float], int] = {}
         self.__overlap_told = False  # whether it has warned of cores that overlap
+        self.__gas_told = False  # and of electrons above the bands left out
         self.__state = None
         self.__state_charge = self.charge  # that of the fields the state holds
         # what a pass at the density of the last computation needs (_fixed_density)
@@ -1694,6 +1720,10 @@ class DFT(Calculator):
         # computation of as many atoms and electrons took, or a first count
         hot = self.electron_temperature is not None and self.bands is None
         spinors = self.spin_orbit or np.ndim(moments) == 2
+        corrected = hot_left = None
+        if self.electron_temperature is not None:
+            paw = any(pp.paw is not None for pp in pseudos)
+            corrected, hot_left = self.__above_the_bands(spinors, paw)
         volume = float(abs(np.linalg.det(cell)))
         # of a fixed total moment the bands hold the spin with more electrons:
         # as many as twice its electrons take without spin
@@ -1706,7 +1736,7 @@ class DFT(Calculator):
             count = self.__hot_bands.get((len(kinds), most))
             if count is None:
                 count = max(
-                    _hot_bands(most, volume, self.sigma),
+                    _hot_bands(most, volume, self.sigma, hot_left),
                     math.ceil(0.6 * most),
                     math.ceil(most / 2) + 4,
                 )
@@ -1823,7 +1853,7 @@ class DFT(Calculator):
                     on_step=on_step if writer.on else None,
                 )  # fmt: skip
             tries = 1
-            while hot and r["converged"] and r["top_occupation"] > _TOP_OCCUPATION:
+            while hot and r["converged"] and r["top_occupation"] > hot_left:
                 if tries == _HOT_TRIES:
                     raise CalculationFailed(
                         f"{options['bands']} bands still leave "
@@ -1835,7 +1865,7 @@ class DFT(Calculator):
                 level = float(np.nanmax(r.get("spin_fermi_levels", r["fermi"])))
                 count = _more_hot_bands(
                     count, np.asarray(r["eigenvalues"]) * HARTREE,
-                    level * HARTREE, volume, self.sigma,
+                    level * HARTREE, volume, self.sigma, hot_left,
                 )  # fmt: skip
                 options["bands"] = 2 * count if spinors else count
                 writer.note(
@@ -1964,6 +1994,13 @@ class DFT(Calculator):
                     derivative = self.basis_correction * len(system)
                 basis = (derivative / len(system), -2.0 / 3.0 * derivative * np.eye(3))
                 virial = virial + basis[1]
+        gas = None
+        if corrected:
+            # the electrons above the bands, a free gas in the same volume
+            gas = self.__free_gas(r, abs(float(np.linalg.det(cell))), spinors)
+            energy += gas["free_energy"]
+            if virial is not None:
+                virial = virial + gas["pressure"] * system.box.volume * np.eye(3)
         # moments that were started and are gone: the state without spin
         lost = False
         if moments is not None:
@@ -1993,6 +2030,11 @@ class DFT(Calculator):
             if virial is not None:
                 pressure = np.trace(virial) / (3 * system.box.volume)
                 summary += f", pressure {pressure * units.EV_PER_A3_TO_GPA:.4f} GPa"
+            if gas is not None:
+                summary += (
+                    f"; of the energy {gas['free_energy']:.6f} eV by electrons above "
+                    "the bands as a free gas"
+                )
             if fixed_moment is not None:
                 up, down = (float(x) * HARTREE for x in r["spin_fermi_levels"])
                 summary += (
@@ -2038,7 +2080,8 @@ class DFT(Calculator):
             "charge": self.charge,
             "electrons": float(r["electrons"]),
             # of a functional of the temperature, whose own entropy counts too
-            "entropy": (float(r["entropy"]) + float(r["xc_entropy"])) * HARTREE,
+            "entropy": (float(r["entropy"]) + float(r["xc_entropy"])) * HARTREE
+            + (0.0 if gas is None else gas["entropy"]),
             "xc_entropy": float(r["xc_entropy"]) * HARTREE,
             "bands": int(r["bands"]),
             "top_occupation": float(r["top_occupation"]),
@@ -2071,6 +2114,10 @@ class DFT(Calculator):
                 )
             },
         }
+        if self.electron_temperature is not None:
+            if gas is not None:
+                gas["pressure"] *= units.EV_PER_A3_TO_GPA
+            self.last["free_gas"] = gas
         # what a pass at this density on other k-points needs
         self.__fixed = {
             "cell": cell / BOHR,
@@ -2273,12 +2320,12 @@ class DFT(Calculator):
             # at fixed targets and at fixed moments
             info["energy"] = energy - self.last["constraint_energy"]
         if self.electron_temperature is not None:
-            if self.last["top_occupation"] > _TOP_OCCUPATION:
+            if self.last["top_occupation"] > hot_left:
                 warnings.warn(
                     f"the {self.last['bands']} bands given leave "
                     f"{self.last['top_occupation']:.1e} of a full band in the highest at "
                     f"an electron temperature of {self.electron_temperature:g} K, more "
-                    f"than {_TOP_OCCUPATION:g}: without bands the calculator takes those "
+                    f"than {hot_left:g}: without bands the calculator takes those "
                     "it needs",
                     stacklevel=2,
                 )
@@ -2427,6 +2474,62 @@ class DFT(Calculator):
         other.restart = True
         other._reheat(temperature)
         return other
+
+    def __above_the_bands(self, spinors: bool, paw: bool) -> tuple[bool, float]:
+        """Whether the electrons above the bands are added as a free gas at
+        this electron temperature, and the most the highest band may hold. A
+        warning, once, where the settings are not among those it is tested
+        with, and the electrons are left out."""
+        if self.sigma < _GAS_FROM:
+            return False, _TOP_OCCUPATION
+        untested = {
+            f"functional={self.functional!r}": self.functional in ("hse", "r2scan"),
+            "hubbard": bool(self.hubbard),
+            "charge": self.charge != 0.0,
+            "excitation": self.excitation is not None,
+            "constrain_moments": bool(self.constrain_moments),
+            "dipole_correction": self.dipole_correction is not None,
+            "spin_spiral": self.spin_spiral is not None,
+            "spin_orbit": self.spin_orbit,
+            "noncollinear magmoms": spinors and not self.spin_orbit,
+        }
+        found = [name for name, given in untested.items() if given]
+        if not found:
+            part = (self.sigma - _HOT_CUT) / (_HOT_CUT_TO - _HOT_CUT)
+            # the high bands of the PAW carbon tested are less those of free
+            # electrons: 59 meV an atom off at 1e-4 and 20 eV, 1 at 1e-5
+            part = 0.0 if paw else min(max(part, 0.0), 1.0)
+            return True, _TOP_OCCUPATION * (
+                _HOT_TOP_OCCUPATION / _TOP_OCCUPATION
+            ) ** part
+        if not self.__gas_told:
+            self.__gas_told = True
+            warnings.warn(
+                "the electrons above the bands are left out of the energy, the entropy "
+                f"and the pressure, which is not tested yet with {', '.join(found)}",
+                stacklevel=3,
+            )
+        return False, _TOP_OCCUPATION
+
+    def __free_gas(self, r: dict, volume: float, spinors: bool) -> dict[str, float]:
+        """What the electrons above the bands of a field r add in a volume in
+        Å³ (free_gas.py): free_energy, entropy (-T S) and energy in eV,
+        pressure in eV/Å³, electrons those of the gas."""
+        from mdapy.calculators._dft import free_gas
+
+        eigenvalues = np.asarray(r["eigenvalues"], dtype=float)
+        free, term, pressure, electrons = free_gas.correction(
+            eigenvalues.reshape(-1, len(r["kpoints"]), eigenvalues.shape[-1]),
+            r["weights"], r.get("spin_fermi_levels", r["fermi"]),
+            volume / BOHR**3, self.sigma / HARTREE, spinors,
+        )  # fmt: skip
+        return {
+            "free_energy": free * HARTREE,
+            "energy": (free - term) * HARTREE,
+            "entropy": term * HARTREE,
+            "pressure": pressure * HARTREE / BOHR**3,
+            "electrons": electrons,
+        }
 
     def _reheat(self, temperature: float, bands: int | None = None) -> None:
         """Another electron temperature for the next computations, which go

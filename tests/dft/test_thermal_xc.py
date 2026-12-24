@@ -489,7 +489,7 @@ def test_what_it_does_not_take(tmp_path):
         DFT(300.0, pseudopotentials=tmp_path, functional="lda_gdsmfb")
     options = dict(pseudopotentials=tmp_path, functional="lda_gdsmfb")
     with pytest.raises(InvalidParameter, match="cores of the pseudopotentials do not"):
-        DFT(300.0, electron_temperature=2e5, **options)
+        DFT(300.0, electron_temperature=4e5, **options)
     with pytest.warns(UserWarning, match="pseudopotentials and their projectors are"):
         hot = DFT(300.0, electron_temperature=7e4, **options)
     system = pair("Al", 2.86, 4.04, SHIFT)

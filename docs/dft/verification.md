@@ -1658,6 +1658,20 @@ temperature are those of every smearing, checked with the rest of the calculator
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
 
+The free gas of the [electrons above the bands](hot-electrons.md#electrons-above-the-bands),
+in tests:
+
+| What | Against | Agreement |
+|---|---|---|
+| the free energy and −TS of the free electrons above the lowest 90 and 160 levels of a box | the sums over its plane waves on a mesh of k-points | 3 % of them |
+| −TS and the pressure of the gas | differences of its free energy by the temperature and the volume | 1e-6 |
+| two equal spins; spinors | the gas without spin | the last bit; 1e-9 |
+| energy and pressure at 20 eV, carbon at 8.5 g/cm³, aluminium at 5.4 and copper at 17.9 | bands to an occupation of 1e-7 | 30 meV per atom and 0.05 %, and less than a fifth of what is left without the gas |
+
+By hand, at 20 eV: the forces on an atom and the pressure of carbon at 3.515 and 8.5 g/cm³ and of aluminium against
+differences of the whole free energy, within 0.002 eV/Å and 0.014 %; with 2 × 2 × 2 k-points and moments fixed at 4 and 8 the electrons above
+1e-4 against bands to 1e-7, within 14 meV per atom and 0.014 %; without a moment the free energy with spin is that without, 3e-9 eV.
+
 ## Exchange and correlation of hot electrons
 
 The [free energies of exchange and correlation](functionals.md#free-energies-for-hot-electrons)
@@ -1686,9 +1700,9 @@ opposite signs, energy and potentials go on from those of one spin alone without
 | Functional | k<sub>B</sub>T (eV) | `entropy_term` (eV) | T dF/dT (eV) | of exchange and correlation (eV) |
 |---|---|---|---|---|
 | `"lda_gdsmfb"` | 0.5 | −0.819652 | −0.819645 | −0.002866 |
-| | 4 | −34.585990 | −34.585751 | +2.720614 |
+| | 4 | −34.587212 | −34.586960 | +2.720614 |
 | `"kdt16"` | 0.5 | −0.853911 | −0.853903 | −0.038320 |
-| | 4 | −34.334983 | −34.334779 | +2.967157 |
+| | 4 | −34.336211 | −34.335995 | +2.967157 |
 
 The forces agree with differences of the free energy within 4e-5 eV/Å, and the trace of the virial, 0.6 to 31 eV, with
 those of strained cells within 1.1 meV. Ferromagnetic bcc iron at 3000 K, `"lda_gdsmfb"`: −TS is T dF/dT within the 0.2 % of the test,

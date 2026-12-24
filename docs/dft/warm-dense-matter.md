@@ -169,6 +169,7 @@ levels in the valence.
   adds some where the highest still holds electrons
   ([hot electrons](hot-electrons.md#the-calculator-with-hot-electrons)). 64 atoms of
   carbon at 6.46 g/cm³, 128 filled bands when cold, take 158 at 6000 K, 186 at 10 000 K and 240 at 20 000 K.
+  From 3 eV on the electrons above them count as a [free gas](hot-electrons.md#electrons-above-the-bands).
 - **Cutoff.** A warning tells when the bands reach half of `encut`. The pressure of a fixed cutoff
   lacks the Pulay stress; compare the pressure of one configuration at a higher `encut`.
 - **k-points.** Γ alone is not enough for 64 atoms: of one configuration of liquid carbon at

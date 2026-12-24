@@ -87,11 +87,16 @@ def test_an_electron_temperature_is_fermi_dirac_with_its_bands(folder, tmp_path)
     assert arguments["bands"] == last["bands"]
     assert arguments["electron_temperature"] == pytest.approx(4 * EV)
     assert last["entropy"] < -10.0  # -TS, eV
-    # the same field with the smearing, its width and these bands given
+    # the same field with the smearing, its width and these bands given, but
+    # for the electrons above the bands
     same = DFT(300.0, smearing="fermi-dirac", sigma=4.0, bands=last["bands"], **options)
-    assert same.compute(al).energy == pytest.approx(result.energy, abs=1e-7)
+    gas = last["free_gas"]
+    alone = result.energy - gas["free_energy"]
+    assert same.compute(al).energy == pytest.approx(alone, abs=1e-7)
+    assert "free_gas" not in same.last
     # not variational as the free energy is: first order in what the fields left
-    assert same.last["entropy"] == pytest.approx(last["entropy"], abs=1e-5)
+    alone = last["entropy"] - gas["entropy"]
+    assert same.last["entropy"] == pytest.approx(alone, abs=1e-5)
     # the next computation takes the bands of the last at once
     text = log.read_text()
     hot.compute(al)
@@ -336,6 +341,9 @@ def test_fewer_electrons_left_out_change_nothing(folder, monkeypatch):
     capacity and the pressure of aluminium at 2 eV within 0.5 %."""
     al = fcc(4.04, "Al")
     options = dict(pseudopotentials=folder, kpoints=(8, 8, 8), tolerance=1e-10)
+    # the default mesh of the densities of states, which are not looked at, of
+    # 16 in place of 54
+    monkeypatch.setattr(_electronic, "_THERMAL_SPACING", 0.17)
     loose = hot_electrons(al, DFT(300.0, **options), [2 * EV])
     monkeypatch.setattr(calculator, "_TOP_OCCUPATION", 1e-7)
     tight = hot_electrons(al, DFT(300.0, **options), [2 * EV])
@@ -419,7 +427,8 @@ def test_the_moment_of_nickel_falls_with_the_temperature(folder):
     ni = fcc(3.52, "Ni")
     dft = DFT(1000.0, pseudopotentials=folder, kpoints=(8, 8, 8), tolerance=1e-8,
               magmoms={"Ni": 1.0})  # fmt: skip
-    hot = hot_electrons(ni, dft, [1500.0, 12000.0])
+    # the mesh is that of the density of states, which is not looked at
+    hot = hot_electrons(ni, dft, [1500.0, 12000.0], mesh=16)
     print("\nNi moment", hot.magnetization, "C_e (k_B)", hot.heat_capacity / KB,
           "consistency", hot.consistency)  # fmt: skip
     assert 0.3 < hot.magnetization[0] < 0.75 and hot.magnetization[1] < 0.02

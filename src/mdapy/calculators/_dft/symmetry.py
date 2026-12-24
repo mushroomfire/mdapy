@@ -208,6 +208,29 @@ def irreducible(
     return np.asarray(kpoints, dtype=float)[first], weights / weights.sum()
 
 
+def mesh(
+    counts, cell, fractions, kinds, moments, spinors: bool, reduced: bool
+) -> tuple[np.ndarray, np.ndarray]:
+    """The k-points of a mesh through Gamma of three counts, as a field of the
+    cell takes them, and their weights adding up to one: irreducible under the
+    operations that keep the first moments, None, (N,) or, of spinors, (N, 3)
+    too, if reduced, else under time reversal alone, which spinors with
+    moments lack."""
+    from . import loader
+
+    if spinors and moments is not None and np.ndim(moments) == 1:  # along z
+        moments = np.outer(moments, [0.0, 0.0, 1.0])
+    reversal = not (spinors and moments is not None)
+    full = np.asarray(
+        loader.module().monkhorst_pack([int(c) for c in counts], [0.0, 0.0, 0.0], False)[0]
+    )  # fmt: skip
+    group = (
+        operations(cell, fractions, kinds, moments) if reduced else identity(len(kinds))
+    )
+    kpoints, weights = irreducible(full, group.k_rotations(), reversal)
+    return np.ascontiguousarray(kpoints), weights
+
+
 def stars(
     kpoints: np.ndarray, rotations: np.ndarray, reversal: bool = True
 ) -> np.ndarray:

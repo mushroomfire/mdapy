@@ -172,6 +172,87 @@ computes itself. It may be killed at any time and started again.
 - Where a process may not live for days, call `loop.step()` in place of `run()`, from a
   short job or `cron`: it takes in what the jobs have done, submits the next and returns.
 
+### The rounds of aluminium
+
+This script reached its target after three rounds, in 10 hours with the waiting for the queue.
+It was killed twice on the way and started again, the second time with `labels=20`, to spend less
+on the last round:
+
+| Round | Training frames | New labels | Energy, random (meV per atom) | Forces, random (eV/Å) | Forces, 1500 K (eV/Å) |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 350 | 60 | 2.4 ± 0.6 | 0.051 ± 0.019 | 0.089 |
+| 1 | 410 | 60 | 0.7 ± 0.1 | 0.020 ± 0.006 | 0.042 |
+| 2 | 470 | 20 | 0.5 ± 0.1 | 0.027 ± 0.008 | 0.038 |
+
+No label failed, and no run was broken or went beyond `max_grade`. The first 60 labels more
+than halve the errors; the next 60 change little. The error of all random frames even rises in the last round,
+though that of no run does by more than 3 %: 9 of its 20 frames happen to come from the
+liquid at 1500 K, where the forces are largest, against 8 of 60 in the round before.
+
+The picture is made from the files of the loop:
+
+<!-- skip-test -->
+```python
+from pathlib import Path
+
+import polars as pl
+
+from mdapy.visualization import plot
+
+temperature = pl.DataFrame({"run": [0, 1, 2, 3], "T": [300, 600, 900, 1500]})
+colors = ["#86b6ef", "#2a78d6", "#104281"]  # a round each, light to dark
+rms = (pl.col("force_rmse") ** 2).mean().sqrt()
+
+with plot.style():
+    fig, (left, right) = plot.figure("double", ncols=2)
+    for k, file in enumerate(sorted(Path("al").glob("round-*/chosen.csv"))):
+        frames = pl.read_csv(file).join(temperature, on="run")
+        runs = frames.group_by("T").agg(rms).sort("T")
+        left.plot(
+            runs["T"], runs["force_rmse"], "o-", color=colors[k], label=f"round {k}"
+        )
+        right.plot(frames["grade"], frames["force_rmse"], "o", color=colors[k])
+    left.set(xlabel="temperature of the run (K)", ylabel="force error (eV/Å)")
+    right.set(xlabel="extrapolation grade", ylabel="force error of a frame (eV/Å)")
+    left.set_ylim(0, None)
+    right.set_ylim(0, None)
+    left.legend()
+    plot.save(fig, "images/active-learning", formats=("png",))
+```
+
+![Force errors of the three rounds against the temperature of the run and against the grade](images/active-learning.png)
+
+*Left: the force error of each model on the random frames of its own runs. Right: the same
+frames one by one. In round 0 the frames of the liquid lie above grade 1 and have the largest
+errors; once such frames are in the training set, all lie below 1, and there the
+grade says little about the error.*
+
+**The test set did not get better**, and shows what the loop does not learn. The errors of its
+38 cells of fcc and of its 50 generated cells, 43 of them dense and 7 with vacuum around them
+(energy in meV per atom, forces in eV/Å):
+
+| Round | fcc cells | Dense generated cells | With vacuum |
+|---:|---:|---:|---:|
+| 0 | 0.8, 0.006 | 28, 0.21 | 161, 0.47 |
+| 1 | 1.1, 0.007 | 28, 0.22 | 160, 0.50 |
+| 2 | 1.3, 0.007 | 29, 0.22 | 183, 0.57 |
+
+The generated cells are of any packing, with 8.3 to 33.2 Å³ per atom, and with vacuum
+they are slabs or clusters; the energy error of the last column is mostly that of one cluster of three atoms. Runs
+at zero pressure from fcc never visit such states, so no round adds frames like them. This
+model is one for fcc aluminium and its liquid near zero pressure; for shocks, surfaces or other phases,
+let runs start there as well.
+
+**Longer training did not help either.** The last model trained again on the same frames, with twice
+the steps: 0.7 meV per atom and 0.030 eV/Å on the 20 random frames instead of 0.5 and
+0.027, and 58 meV per atom and 0.127 eV/Å on the whole test set instead of 55 and 0.133. One
+training of each does not tell such differences from chance, but 20,000 steps are enough here.
+
+The jobs of the loop took 19.0 GPU-hours on V100 GPUs: 3.9 for the 438 labels of the first frames and the test
+set, of 2 to 32 atoms, 13.9 for the 140 labels of 108 atoms, 0.8 for the three trainings,
+and 0.3 for the twelve runs, the grades and the start. As the labels cost nearly everything, small
+cells in `starts` save the most.
+
 ## Parameters
 
 `ActiveLearning(folder, *, ...)`:

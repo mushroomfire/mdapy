@@ -15,6 +15,8 @@
 
 namespace mdapy::calculators {
 
+using neighbor::Rows;
+
 namespace {
 
 // The energy of a pair at r2 = r^2 below its cutoff, and fpair, the force on
@@ -84,6 +86,18 @@ inline void pair_term(const double* c, double offset, double r2, double& e, doub
     }
 }
 
+// The pair of species k = si * species + sj at r^2: false beyond its cutoff.
+template <PairStyle Style>
+inline bool pair_at(const PairPotential& potential, std::int64_t k, double r2, double& e,
+                    double& fpair) {
+    if (!(r2 < potential.cutsq[static_cast<std::size_t>(k)])) return false;
+    pair_term<Style>(potential.coefficients.data() + pair_width(Style) * k,
+                     potential.offset[static_cast<std::size_t>(k)], r2, e, fpair);
+    return true;
+}
+
+// On several threads: each atom gathers from its own pairs. Not by Rows, with
+// which GCC 12 makes this loop some percent slower.
 template <PairStyle Style, bool kVirial>
 void compute(const PairPotential& potential, std::int64_t n, const std::int32_t* species,
              const double* positions, const double* matrix, const std::int64_t* offsets,
@@ -153,52 +167,34 @@ void compute_style(const PairPotential& potential, std::int64_t n, const std::in
 }
 
 // On one thread, each pair once among the processes of MPI
-// (calculators/once.h): the forces, energies and virials that the pairs give
-// every atom, n of them, ghosts among them.
-template <PairStyle Style>
-void compute_once(const PairPotential& potential, std::int64_t n, std::int64_t centers,
-                  const std::int32_t* species, const double* positions, const double* matrix,
-                  const std::int64_t* offsets, const index_t* neighbors,
-                  const std::int8_t* shifts, double* energies,
-                  double* forces, double* virials, const Control& control) {
-    const auto t = static_cast<std::int64_t>(potential.species);
-    std::fill(energies, energies + n, 0.0);
-    std::fill(forces, forces + 3 * n, 0.0);
-    if (virials != nullptr) {
-        std::fill(virials, virials + 9 * n, 0.0);
-    }
-    in_order(centers, control, [&](std::int64_t i) {
-        const std::int64_t si = species[i];
+// (calculators/once.h): what the pairs of the rows from begin to end give
+// every atom, ghosts among them, is added.
+template <PairStyle Style, bool kVirial>
+void compute_once(const PairPotential& potential, const std::int32_t* species, const Rows rows,
+                  std::int64_t begin, std::int64_t end, double* energies, double* forces,
+                  double* virials) {
+    for (std::int64_t i = begin; i < end; ++i) {
+        const std::int64_t row = static_cast<std::int64_t>(species[i]) * potential.species;
         // the sums of i go on from what the rows before gave it; what a pair of
         // i with its own image, j = i, gives the other end is added at the end
         double fi[3] = {forces[3 * i], forces[3 * i + 1], forces[3 * i + 2]};
         double ei = energies[i];
         double wi[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-        if (virials != nullptr) std::copy_n(virials + 9 * i, 9, wi);
+        if constexpr (kVirial) std::copy_n(virials + 9 * i, 9, wi);
         std::fill_n(forces + 3 * i, 3, 0.0);
         energies[i] = 0.0;
-        if (virials != nullptr) std::fill_n(virials + 9 * i, 9, 0.0);
-        for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
-            const auto j = static_cast<std::int64_t>(neighbors[p]);
-            double v[3];
-            neighbor::pair_vector(positions + 3 * i, positions + 3 * j, shifts + 3 * p, matrix, v);
-            const double del[3] = {-v[0], -v[1], -v[2]};  // x_i - x_j
-            const double r2 = del[0] * del[0] + del[1] * del[1] + del[2] * del[2];
-            const std::int64_t k = si * t + species[j];
-            if (!(r2 < potential.cutsq[static_cast<std::size_t>(k)])) {
-                continue;
-            }
-            const double* c = potential.coefficients.data() + pair_width(Style) * k;
-            const double offset = potential.offset[static_cast<std::size_t>(k)];
+        if constexpr (kVirial) std::fill_n(virials + 9 * i, 9, 0.0);
+        rows.each(i, [&](std::int64_t j, const double* v, double r2) {
             double e, fpair;
-            pair_term<Style>(c, offset, r2, e, fpair);
+            if (!pair_at<Style>(potential, row + species[j], r2, e, fpair)) return;
+            const double del[3] = {-v[0], -v[1], -v[2]};  // x_i - x_j
             for (int a = 0; a < 3; ++a) {
                 fi[a] += del[a] * fpair;
                 forces[3 * j + a] -= del[a] * fpair;
             }
             ei += 0.5 * e;
             energies[j] += 0.5 * e;
-            if (virials != nullptr) {
+            if constexpr (kVirial) {
                 for (int a = 0; a < 3; ++a) {
                     for (int b = 0; b < 3; ++b) {
                         const double w = 0.5 * del[a] * del[b] * fpair;
@@ -207,13 +203,30 @@ void compute_once(const PairPotential& potential, std::int64_t n, std::int64_t c
                     }
                 }
             }
-        }
+        });
         for (int a = 0; a < 3; ++a) forces[3 * i + a] += fi[a];
         energies[i] += ei;
-        if (virials != nullptr) {
+        if constexpr (kVirial) {
             for (int a = 0; a < 9; ++a) virials[9 * i + a] += wi[a];
         }
-    });
+    }
+}
+
+using Kernel = void (*)(const PairPotential&, const std::int32_t*, Rows, std::int64_t,
+                        std::int64_t, double*, double*, double*);
+
+template <PairStyle Style>
+Kernel once_of(bool virial) {
+    return virial ? compute_once<Style, true> : compute_once<Style, false>;
+}
+
+Kernel once_of(PairStyle style, bool virial) {
+    switch (style) {
+        case PairStyle::LennardJones: return once_of<PairStyle::LennardJones>(virial);
+        case PairStyle::Morse: return once_of<PairStyle::Morse>(virial);
+        case PairStyle::UhlenbeckFord: return once_of<PairStyle::UhlenbeckFord>(virial);
+        default: return once_of<PairStyle::ZBL>(virial);
+    }
 }
 
 }  // namespace
@@ -266,22 +279,14 @@ void compute_pair_once(const PairPotential& potential, std::int64_t n, std::int6
                        const index_t* neighbors, const std::int8_t* shifts,
                        double* energies, double* forces,
                        double* virials, const Control& control) {
-    if (potential.style == PairStyle::LennardJones) {
-        compute_once<PairStyle::LennardJones>(potential, n, centers, species, positions, matrix,
-                                              offsets, neighbors, shifts, energies, forces,
-                                              virials, control);
-    } else if (potential.style == PairStyle::Morse) {
-        compute_once<PairStyle::Morse>(potential, n, centers, species, positions, matrix,
-                                       offsets, neighbors, shifts, energies, forces,
-                                       virials, control);
-    } else if (potential.style == PairStyle::UhlenbeckFord) {
-        compute_once<PairStyle::UhlenbeckFord>(potential, n, centers, species, positions,
-                                               matrix, offsets, neighbors, shifts,
-                                               energies, forces, virials, control);
-    } else {
-        compute_once<PairStyle::ZBL>(potential, n, centers, species, positions, matrix,
-                                     offsets, neighbors, shifts, energies, forces, virials, control);
-    }
+    std::fill(energies, energies + n, 0.0);
+    std::fill(forces, forces + 3 * n, 0.0);
+    if (virials != nullptr) std::fill(virials, virials + 9 * n, 0.0);
+    const Rows rows{positions, matrix, offsets, neighbors, shifts};
+    const Kernel kernel = once_of(potential.style, virials != nullptr);
+    in_blocks(centers, control, [&](std::int64_t begin, std::int64_t end) {
+        kernel(potential, species, rows, begin, end, energies, forces, virials);
+    });
 }
 
 }  // namespace mdapy::calculators

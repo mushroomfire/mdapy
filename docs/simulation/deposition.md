@@ -200,6 +200,36 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 `max_distance` is needed: without it, atoms in flight trade places with atoms of the film.
 The swaps begin when the film has two elements that may trade.
 
+## On many processes
+
+A film grown on 4 [processes](processes.md) is that of one: over eight pairs of runs of
+400 arrivals each, with the same arrivals in a pair, the atoms that left, the energy of an
+atom, the heat of the bath, the thickness and the energy balance differ by less than twice
+the standard errors of the differences.
+
+The time of a step in ms, one thread a process, for copper films 200 Å wide with the EAM
+of Zhou et al., the bottom held, a bath above it and an atom every 500 steps, beside `fix
+deposit` of LAMMPS on the same film with a skin of 1 Å, that of MDAPY, and with its
+default of 2 Å; 5000 steps of the thin film and 1500 of the thick one, each run once, on
+two Intel Xeon Gold 6248:
+
+| Atoms | Processes | MDAPY, 1 Å | LAMMPS, 1 Å | LAMMPS, 2 Å | faster LAMMPS / MDAPY |
+|---:|---:|---:|---:|---:|---:|
+| 72 600 | 1 | 109.8 | 94.5 | 107.0 | 0.86 |
+| 72 600 | 2 | 55.5 | 48.9 | 54.6 | 0.88 |
+| 72 600 | 4 | 29.1 | 24.6 | 27.4 | 0.85 |
+| 72 600 | 8 | 15.9 | 12.9 | 14.4 | 0.81 |
+| 72 600 | 16 | 8.89 | 6.62 | 7.44 | 0.74 |
+| 72 600 | 32 | 5.88 | 3.78 | 4.36 | 0.64 |
+| 338 800 | 4 | 143.8 | 130.9 | 146.7 | 0.91 |
+| 338 800 | 8 | 79.1 | 67.5 | 76.4 | 0.85 |
+| 338 800 | 16 | 42.0 | 34.7 | 39.3 | 0.82 |
+| 338 800 | 32 | 24.9 | 20.0 | 23.2 | 0.80 |
+
+LAMMPS is the faster in every row: MDAPY runs at 0.64 to 0.88 of its speed with the thin
+film and at 0.80 to 0.91 with the thick one. The arrivals take 3 to 4 % of the time of
+MDAPY.
+
 ## Parameters
 
 `Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None,

@@ -94,7 +94,7 @@ training.
 | `batch_atoms` | int32 | `None` | | about how many atoms a step has, in place of `batch_size` |
 | `lr` | float64 | 4e-3 | | the learning rate after the first epoch |
 | `lr_min` | float64 | 2e-6 | | the learning rate at the end |
-| `max_hours` | float64 | `None` | h | ends before the epoch that would not fit in this time |
+| `max_hours` | float64 | `None` | h | ends before the epoch that would not fit in this time from the call, [below](#going-on-after-a-stop) |
 | `seed` | int32 | 0 | | of the share held out, the first parameters and the order of the frames |
 | `settings` | path or dict | `None` | | an input file of `mirap train`, or its tables, [below](#an-input-file-of-mirap) |
 | `log` | bool | `True` | | print a line for each epoch |
@@ -157,8 +157,11 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 
 The same call goes on from the last checkpoint, written after every epoch, with the same
 steps as if it had not been stopped. So a job of a cluster that reaches its time limit is
-submitted again as it is; with `max_hours` it ends by itself in time. When the training has
-ended, the call returns its result at once.
+submitted again as it is. With `max_hours` it ends by itself before the epoch that would not
+fit, but for the first of a call. Reading the frames counts; the last fit of the energy
+references and the final errors come after the time and take about as long as an epoch: set
+`max_hours` lower than the limit of the job by two epochs or more. When the training has ended,
+the call returns its result at once.
 
 The folder belongs to one training: other frames or settings, the number of epochs among
 them, are an error. `max_hours` and `log` may change.
@@ -167,8 +170,12 @@ them, are an error. `max_hours` and `log` may change.
 
 The memory of the GPU grows with the atoms of a step, their neighbors and the size of the
 model. A step of 30 000 atoms with about 50 neighbors each within 6 Å takes about 0.6 GiB for
-S, 1.2 GiB for M and 2.3 GiB for L. The frames themselves stay in the memory of the
-computer. When a step does not fit, take a smaller `batch_size` or `batch_atoms`.
+S, 1.2 GiB for M and 2.3 GiB for L. When a step does not fit, take a smaller `batch_size` or
+`batch_atoms`.
+
+The frames stay in the memory of the computer, with the vectors to the neighbors within
+`cutoff_radial` of all their atoms: 16 bytes for each, so about 0.8 GB for a million atoms with
+50 neighbors.
 
 ## What is not there yet
 

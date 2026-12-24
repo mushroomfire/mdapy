@@ -628,9 +628,41 @@ def test_rare_settings(compute, frames, tmp_path, monkeypatch):
 
 
 def test_not_finite(compute, frames, tmp_path, monkeypatch):
-    monkeypatch.setattr(training._trainer, "learning_rate", lambda *_: 1e300)
-    with pytest.raises(CalculationFailed, match="not finite in epoch 1"):
-        train(tmp_path, frames)
+    """The error names the last checkpoint where there is one."""
+    rate = training._trainer.learning_rate
+    for epoch in (1, 2):
+        begin = 10 * (epoch - 1)
+        monkeypatch.setattr(
+            training._trainer,
+            "learning_rate",
+            lambda step, *a, begin=begin: 1e300 if step >= begin else rate(step, *a),
+        )
+        with pytest.raises(
+            CalculationFailed, match=f"finite in epoch {epoch}"
+        ) as error:
+            train(tmp_path / str(epoch), frames, epochs=3)
+        assert ("last checkpoint" in str(error.value)) == (epoch == 2)
+        assert (tmp_path / str(epoch) / "training.npz").exists() == (epoch == 2)
+
+
+def test_max_hours_from_the_call(frames, tmp_path, monkeypatch):
+    """The time before the first epoch counts."""
+    monkeypatch.setattr(training, "_backend", lambda: (_core.testing, False, "a test"))
+    late, find = [0.0], data.FrameSet.find_neighbors
+
+    def slow(self, *args):
+        late[0] = 7200.0
+        find(self, *args)
+
+    monkeypatch.setattr(data.FrameSet, "find_neighbors", slow)
+    clock = SimpleNamespace(
+        strftime=time.strftime, monotonic=lambda: time.monotonic() + late[0]
+    )
+    monkeypatch.setattr(training, "time", clock)
+    found = train(tmp_path / "a", frames[:20], epochs=3, max_hours=1.9)
+    assert not found.finished and found.table.height == 1
+    late[0] = 0.0
+    assert train(tmp_path / "b", frames[:20], epochs=3, max_hours=2.1).finished
 
 
 def test_start_values():
@@ -695,6 +727,39 @@ def test_tiers_as_mirap():
         MIRAPModel(MIRAPConfig.from_dict(full))
 
 
+@pytest.mark.parametrize("tier", ["S", "M", "L"])
+def test_input_that_mirap_writes(tmp_path, tier):
+    """The file with every key that mirap leaves beside its model."""
+    pytest.importorskip("mirap")
+    import dataclasses
+
+    from mirap import inputs
+    from mirap.model import MIRAPConfig, resolve_config
+    from mirap.train import TrainConfig
+
+    model = {"type_names": ["Al", "Ni"], **CUTOFFS, "preset": tier}
+    full = dataclasses.asdict(resolve_config(MIRAPConfig.from_dict(model)))
+    table = dataclasses.asdict(TrainConfig(train_xyz="a.xyz", valid_ratio=0.1))
+    path = tmp_path / "input_full.toml"
+    inputs.write(
+        str(path), {"model": {**full, "preset": None}, "train": table}, unset=True
+    )
+    keywords = {"preset": settings.Default("M"), "cutoff_radial": settings.Default(6.0)}
+    found = settings.resolve(keywords, {"lr": settings.Default(4e-3)}, path)
+    expected = settings.resolve(
+        {}, {}, {"model": model, "train": {"train_xyz": "a.xyz", "valid_ratio": 0.1}}
+    )
+    assert found[:2] == expected[:2]
+
+
+def test_losses_of_other_models():
+    """The weights of the losses of spins and charges are in mirap's inputs."""
+    given = {"model": {"preset": "S", **CUTOFFS}}
+    table = {"lambda_m": 20.0, "lambda_host": 1.0}
+    found = settings.resolve({}, {}, {**given, "train": table})
+    assert found == settings.resolve({}, {}, given)
+
+
 @pytest.mark.parametrize(
     "model, table, match",
     [
@@ -702,6 +767,8 @@ def test_tiers_as_mirap():
         ({"neurons": [8]}, {}, "needs a preset, or widths"),
         ({"preset": "S", "depth": 3}, {}, r"no keys \['depth'\]"),
         ({"preset": "S", "mp": {"channels": 8}}, {}, "mp = .* train with mirap"),
+        ({"preset": "S", "spin": {"l_max": 1}}, {}, "spin = .* train with mirap"),
+        ({"preset": "S", "charge": {"channels": 8}}, {}, "charge = .* with mirap"),
         ({"preset": "S", "triples": [[1, 1, 2]]}, {}, "triples = "),
         ({"preset": "S", "widths": [4, 2]}, {}, "widths must hold 3 to 7"),
         ({"preset": "S", "widths": [4, 2, 0, 1]}, {}, "integers from 1"),

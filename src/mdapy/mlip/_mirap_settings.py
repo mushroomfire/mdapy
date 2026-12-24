@@ -101,6 +101,9 @@ _TRAIN: dict[str, Any] = {
     "md_envelope": True,
     "freeze": [],
 }
+# in the inputs that mirap writes too: of the losses of spins and of charges, which
+# say nothing for a model without
+_OF_OTHERS = ("lambda_m", "lambda_host")
 # those that concern only how mirap runs
 IGNORED = (
     *("arrays_in_memory", "out_dir", "device", "tf32", "compile", "compile_backend"),
@@ -346,9 +349,12 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """[model] with every key at its value, but for the elements, and the tier."""
     known = {"type_names", "cutoff_radial", "cutoff_angular", "preset", "triples"}
     known |= {*_TIER_KEYS, *_MODEL_FIXED, "zbl", "zbl_typewise_factor", "zbl_pairs"}
-    unknown = sorted(set(model) - known)
+    unknown = sorted(set(model) - known - {"spin", "charge"})
     if unknown:
         raise InvalidParameter(f"[model] has no keys {unknown}")
+    for key in ("spin", "charge"):  # not among the keys written: older mirap has none
+        if model.get(key) not in (None, False):
+            raise _only_mirap(key, model[key])
     tier = _tier(model)
     triples = [list(t) for t in _triples(len(tier["widths"]) - 1)]
     fixed = {**_MODEL_FIXED, "triples": triples}
@@ -421,6 +427,7 @@ def resolve(
     model, train = tables
     model.setdefault("preset", None)
     full, tier = _model(model)
+    train = {key: value for key, value in train.items() if key not in _OF_OTHERS}
     unknown = sorted(set(train) - set(_TRAIN))
     if unknown:
         raise InvalidParameter(f"[train] has no keys {unknown}")

@@ -160,6 +160,7 @@ class _Training:
         screen: bool,
         progress: Callable[[int, int], Any] | None,
         cancel: CancelToken | None,
+        begin: float,
     ):
         self.folder, self.model, self.train, self.tier = folder, model, train, tier
         self.sets, self.progress, self.cancel = sets, progress, cancel
@@ -172,6 +173,7 @@ class _Training:
             _settings.zbl_table(model),
         )
         self.backend, self.screen = backend, screen
+        self.begin = begin  # of the call, from which max_hours counts
         self.epoch = 0
         self.history: list[dict[str, float]] = []
         self.measured: dict[str, Measured] = {}
@@ -423,10 +425,11 @@ class _Training:
                 self.session.load(prepared)
                 loss = self.session.step()
                 if not math.isfinite(loss):
+                    kept = self.saving is not None or (self.folder / _STATE).exists()
                     raise CalculationFailed(
                         f"the loss is not finite in epoch {self.epoch + 1}: look for "
-                        "wrong labels with mdapy.mlip.check_frames, or lower lr; the last "
-                        f"checkpoint is in {self.folder}"
+                        "wrong labels with mdapy.mlip.check_frames, or lower lr"
+                        + (f"; the last checkpoint is in {self.folder}" if kept else "")
                     )
                 shift.add(chosen, self.session.energies())
                 self.session.update(rate, of["weight_decay"])
@@ -481,7 +484,7 @@ class _Training:
         with ThreadPoolExecutor(1) as self.writer:
             self.__epochs(0 if state is None else state["step"])
             self.__saved()
-        return self.__end(time.monotonic() - begin)
+        return self.__end(time.monotonic() - self.begin)
 
     def __head(self) -> None:
         """The first lines of the log."""
@@ -517,7 +520,6 @@ class _Training:
         )
 
     def __epochs(self, step: int) -> None:
-        begin = time.monotonic()
         of, frames = self.train, self.sets["train"]
         epochs, limit = of["epochs"], 3600 * of["max_hours"]
         steps = len(self.__lists(frames, np.arange(frames.count)))
@@ -543,7 +545,7 @@ class _Training:
             self.epoch += 1
             now = time.monotonic()
             last = self.epoch == epochs
-            stop = not last and 0 < limit < (now - begin) + (now - start)
+            stop = not last and 0 < limit < (now - self.begin) + (now - start)
             if last or stop or self.epoch % of["eval_every"] == 0:
                 errors = {
                     f"{name}_{error}": value
@@ -751,8 +753,9 @@ def train_mirap(
     start : str or os.PathLike, optional
         For the training from another model, which is not there yet.
     max_hours : float64, optional
-        Ends the training before the epoch that would not fit in so many hours.
-        Default none.
+        Ends the training before the epoch that would not fit in so many hours from
+        the call; one epoch is always done. The last change of the energy references
+        and the final errors come after: leave them time. Default none.
     seed : int32, optional
         Of the split, the first parameters and the order of the frames. Default 0.
     settings : str, os.PathLike or dict, optional
@@ -784,6 +787,7 @@ def train_mirap(
     Cancelled
         If ``cancel`` was set.
     """
+    begin = time.monotonic()
     backend = _backend()
     if start is not None:
         raise InvalidParameter("start: a training from another model is not there yet")
@@ -828,5 +832,5 @@ def train_mirap(
     model["type_names"] = _settings.elements_of(model["type_names"], present)
     folder.mkdir(parents=True, exist_ok=True)
     return _Training(
-        folder, model, table, tier, sets, backend, bool(log), progress, cancel
+        folder, model, table, tier, sets, backend, bool(log), progress, cancel, begin
     ).run()

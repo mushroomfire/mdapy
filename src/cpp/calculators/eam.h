@@ -29,13 +29,42 @@ public:
     // last interval continues up to its end, as in LAMMPS. Defined here, so
     // that the kernels of every file inline them.
     void evaluate(double x, double& value, double& derivative) const {
-        const auto& c = row(x, x);
-        value = ((c[3] * x + c[4]) * x + c[5]) * x + c[6];
-        derivative = (c[0] * x + c[1]) * x + c[2];
+        evaluate(grid().place(x), value, derivative);
     }
-    double value(double x) const {
-        const auto& c = row(x, x);
-        return ((c[3] * x + c[4]) * x + c[5]) * x + c[6];
+    double value(double x) const { return value(grid().place(x)); }
+    // The interval of an x and the place in it.
+    struct Place {
+        std::size_t row;
+        double p;
+    };
+    // Where the samples lie: the same for every table of as many samples delta
+    // apart, so that a kernel that reads several finds the place once. A copy
+    // of its own spares the loops the reloads of a table that, for all the
+    // compiler knows, the sums they write may change.
+    struct Grid {
+        double inverse_delta;
+        int n;
+        Place place(double x) const {
+            double p = x * inverse_delta + 1.0;
+            int m = static_cast<int>(p);
+            m = std::max(1, std::min(m, n - 1));
+            p -= m;
+            return {static_cast<std::size_t>(m), std::min(p, 1.0)};
+        }
+    };
+    Grid grid() const { return {inverse_delta_, n_}; }
+    void evaluate(const Place& at, double& value, double& derivative) const {
+        const auto& c = coefficients_[at.row];
+        value = ((c[3] * at.p + c[4]) * at.p + c[5]) * at.p + c[6];
+        derivative = (c[0] * at.p + c[1]) * at.p + c[2];
+    }
+    double value(const Place& at) const {
+        const auto& c = coefficients_[at.row];
+        return ((c[3] * at.p + c[4]) * at.p + c[5]) * at.p + c[6];
+    }
+    double derivative(const Place& at) const {
+        const auto& c = coefficients_[at.row];
+        return (c[0] * at.p + c[1]) * at.p + c[2];
     }
     // The table for the GPU: n + 1 rows of 7 coefficients, row 0 unused.
     int size() const { return n_; }
@@ -43,21 +72,13 @@ public:
     const std::array<double, 7>* coefficients() const { return coefficients_.data(); }
 
 private:
-    // The coefficients of the interval of x, and in p the place in it.
-    const std::array<double, 7>& row(double x, double& p) const {
-        p = x * inverse_delta_ + 1.0;
-        int m = static_cast<int>(p);
-        m = std::max(1, std::min(m, n_ - 1));
-        p -= m;
-        p = std::min(p, 1.0);
-        return coefficients_[static_cast<std::size_t>(m)];
-    }
-
     int n_;
     double inverse_delta_;
     std::vector<std::array<double, 7>> coefficients_;  // index 1 to n
 };
 
+// The tables of r, density and pair, have as many samples the same distance
+// apart (make_eam_potential).
 struct EamPotential {
     int elements = 0;
     double cutoff = 0.0;

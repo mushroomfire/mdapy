@@ -13872,7 +13872,8 @@ they need meshes as dense as those of a magnetic anisotropy. Where the bands of 
 mesh do not fit on the GPU, <code>bands_on_host=True</code> <a href="../gpus/#bands-on-the-host">keeps them on the host</a>
 with the same results: a spiral of FeGe (8 atoms, 4 × 4 × 24 k-points) took 6 % longer on a V100.</p>
 <p>Spirals take norm-conserving pseudopotentials, LDA, PBE and PBEsol, and the moments as
-vectors. Spin-orbit coupling turns with the lattice, not with the spiral, so that the
+vectors. That of iron from PseudoDojo has <a href="../functionals/#iron-with-moments">too large a moment</a>;
+the energy of the spiral compared <a href="../verification/#iron-with-other-pseudopotentials-and-with-elk">holds</a>. Spin-orbit coupling turns with the lattice, not with the spiral, so that the
 cell would not be periodic: spirals take no <code>spin_orbit</code>. Its first order is the
 <a href="../dmi/">Dzyaloshinskii–Moriya interaction</a>. Not with DFT+U, <code>"r2scan"</code>,
 <code>"hse"</code>, <code>constrain_moments</code>, <code>relax_moments</code> or <code>precision="mixed"</code> either.</p>

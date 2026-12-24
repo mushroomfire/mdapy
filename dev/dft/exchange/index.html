@@ -13918,6 +13918,10 @@ for iron; raise <code>encut</code> until D no longer changes. It asks more of th
 of iron is 216 meV Å² with 16³ k-points, 200 with 24³ and 201 with 32³, while J and the
 Curie temperatures change by 2 % at most. <code>stiffness_error</code> is that of the fit and does not
 hold what the k-points lack.</p>
+<p>D is divided by the moment, which the norm-conserving iron of PseudoDojo has too large: D is 5 to 8 %
+lower than with PAW. The energy of a spiral of eight planes of atoms
+<a href="../verification/#iron-with-other-pseudopotentials-and-with-elk">hardly changes</a>; shorter ones, on which
+J of the nearest neighbors and the Curie temperatures rest, were not compared.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>exchange</code> returns an <code>Exchange</code>, whose arrays are read-only:</p>
 <table>

@@ -4816,6 +4816,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Pseudopotential files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#iron-with-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Iron with moments
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13811,6 +13828,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Pseudopotential files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#iron-with-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Iron with moments
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13943,6 +13977,55 @@ pseudized inside <code>rinner</code> as Quantum ESPRESSO pseudizes them. Every f
 SSSP 1.3 is read, and its folder can be given as <code>pseudopotentials</code>. The
 tested ones are PseudoDojo's norm-conserving tables, the ultrasoft and PAW
 files of pslibrary 1.0.0, GBRV's ultrasoft tungsten and atompaw's lanthanum.</p>
+<h3 id="iron-with-moments">Iron with moments<a class="headerlink" href="#iron-with-moments" title="Permanent link">&para;</a></h3>
+<p><strong>Take a PAW file for magnetic iron</strong>, such as <code>Fe.pbe-spn-kjpaw_psl.1.0.0.UPF</code> of
+pslibrary or the iron of SSSP 1.3. PseudoDojo's norm-conserving iron (nc-sr-04, PBE,
+standard) gives ferromagnetic bcc iron too large a moment, the more so the larger the
+volume, and too small a bulk modulus. PBE, seven volumes on 54 × 54 × 54 k-points, against
+the all-electron code Elk with the same functional, k-points and smearing:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">Moment at 11.37 Å³ (μ<sub>B</sub> per atom)</th>
+<th style="text-align: right;">at 12.05 Å³</th>
+<th style="text-align: right;">Volume (Å³ per atom)</th>
+<th style="text-align: right;">Bulk modulus (GPa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elk</td>
+<td style="text-align: right;">2.168</td>
+<td style="text-align: right;">2.267</td>
+<td style="text-align: right;">11.362</td>
+<td style="text-align: right;">192</td>
+</tr>
+<tr>
+<td>PAW, the file of SSSP 1.3</td>
+<td style="text-align: right;">2.165</td>
+<td style="text-align: right;">2.263</td>
+<td style="text-align: right;">11.386</td>
+<td style="text-align: right;">194</td>
+</tr>
+<tr>
+<td>norm-conserving, PseudoDojo standard</td>
+<td style="text-align: right;">2.248</td>
+<td style="text-align: right;">2.449</td>
+<td style="text-align: right;">11.460</td>
+<td style="text-align: right;">162</td>
+</tr>
+</tbody>
+</table>
+<p>A higher cutoff does not help: the moment is the same at 40 and 60 hartree. The radii
+inside which the file smooths the orbitals do it. Files made with the same generator, ONCVPSP,
+and all radii near 1.0 bohr in place of 1.20 to 1.55 give the moment of PAW within
+0.002 μ<sub>B</sub> at a = 2.84 Å, but ask for about 80 hartree. The norm-conserving iron of SG15
+has 2.25 μ<sub>B</sub> there, for 2.18 with PAW. In FeGe the excess is 7 %
+(<a href="../verification/#fege">FeGe</a>); in FeCo, FeNi and Ni₃Fe it is 1 to 2 %.</p>
+<p>What takes norm-conserving files alone, such as <a href="../spin-spirals/">spin spirals</a>, still works
+with this one: the energy of the spiral compared <a href="../verification/#iron-with-other-pseudopotentials-and-with-elk">holds</a>,
+though not what is divided by the moment.</p>
 <h2 id="functionals">Functionals<a class="headerlink" href="#functionals" title="Permanent link">&para;</a></h2>
 <p>The functional is that of the pseudopotentials, as Quantum ESPRESSO takes it, unless
 <code>functional</code> names another, such as <code>DFT(600.0, functional="pbesol")</code>. They are

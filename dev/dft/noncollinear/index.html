@@ -13818,6 +13818,16 @@ differs: where |<strong>m</strong>| is small against n it is that of the multi-c
 over all directions, as that of (n ± |<strong>m</strong>|)/2 has a kink where <strong>m</strong> vanishes. With PBE
 and moments that are not parallel the energies therefore differ from those of Quantum
 ESPRESSO; with LDA they agree.</p>
+<p>The difference is not small. In bcc iron a spiral whose moments turn by 45° from one plane
+of atoms to the next lies 39 meV per atom above the collinear ferromagnet, and 50 to 51 meV with
+the gradient of |<strong>m</strong>|, in MDAPY and in the all-electron code Elk
+(<a href="../verification/#iron-with-other-pseudopotentials-and-with-elk">the check</a>). Part of that is there
+however little the moments turn: once its spins are noncollinear, Elk has the ferromagnet
+itself 6.5 meV per atom above the collinear one, as |<strong>m</strong>| has its kinks between the atoms, where
+the magnetization changes sign. Counted from the noncollinear ferromagnet
+the form on |<strong>m</strong>| still raises that spiral of iron by 14 %, and the stiffness of
+<a href="../verification/#fege">FeGe</a> by 19 %. Compare energies of turned moments, and train on them,
+within one form.</p>
 <h2 id="spin-orbit-coupling">Spin-orbit coupling<a class="headerlink" href="#spin-orbit-coupling" title="Permanent link">&para;</a></h2>
 <p><code>spin_orbit=True</code> couples the spin of the electrons to their motion around the nuclei, which
 splits the levels of heavy elements by tenths of an eV to eV, as the 6p of lead or the 5d

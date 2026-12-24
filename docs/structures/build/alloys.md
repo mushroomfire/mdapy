@@ -26,7 +26,7 @@ write_png("images/alloys.png", np.hstack([left, right]))
 ![Random alloys](images/alloys.png)
 
 *Left: the Cantor alloy CoCrFeMnNi on fcc sites, one fifth of each element.
-Right: Fe-10Cr on bcc sites, chromium in grey-blue.*
+Right: Fe-10Cr on bcc sites, chromium in blue.*
 
 ## Parameters
 

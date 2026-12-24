@@ -145,7 +145,7 @@ with plot.style():
 
 ![The film on its copper crystal, and its composition along the height](images/glass-film.png)
 
-*Left: the film, zirconium in green, copper in brown, aluminium in gray, on the copper crystal.
+*Left: the film, zirconium in teal, copper in orange, aluminium in light blue-gray, on the copper crystal.
 Right: the elements in slabs of 3 Å.*
 
 Copper and film mix over a few layers; above them the film has the composition of the

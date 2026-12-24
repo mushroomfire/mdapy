@@ -506,7 +506,7 @@ def _raw_camera():
 
 def test_colors():
     np.testing.assert_allclose(
-        element_colors(["Cu", "Qq"]), [[200 / 255, 128 / 255, 51 / 255], [1, 1, 1]]
+        element_colors(["Cu", "Qq"]), np.array([[203, 125, 52], [241, 237, 228]]) / 255
     )
     np.testing.assert_allclose(element_radii(["Cu", "Fe", "Qq"]), [1.28, 1.26, 1.0])
     # the ends of the table of viridis
@@ -545,7 +545,7 @@ def test_colors():
         atom_colors(system, "positions")
     np.testing.assert_allclose(atom_colors(system, np.ones((32, 3)))[0], [1, 1, 1])
     bare = mdapy.System(system["positions"], system.box)
-    np.testing.assert_allclose(atom_colors(bare)[0], [1, 1, 1])
+    np.testing.assert_allclose(atom_colors(bare)[0], np.array([241, 237, 228]) / 255)
 
 
 def test_render_systems(tmp_path):

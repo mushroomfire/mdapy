@@ -13866,6 +13866,14 @@ of copper in a box twice its thickness, cut into 4 bricks along its normal, leav
 two processes with nothing until its faces move; after, each holds 3 or 4 of its 14
 lattice planes. The faces stay where they are while the atoms remain shared, and
 move with the box as it changes.</p>
+<p>A run in which a film grows by a <a href="../deposition/"><code>Deposit</code></a> chooses its grid anew at its
+start: the bricks of least surface in a box only as high as the atoms reach then, without
+the vacuum above them. A thin film is so cut along its plane alone, each brick from the bottom of
+the box to its top, and grows alike on every process; of a film
+100 Å wide and 20 Å thick on 16 processes, the process with the most has 2000 atoms and
+ghosts, against 4500 in the grid of a box 130 Å high. A thicker film is cut along
+its height too, and the faces follow it as it grows. The grid stays for the runs
+that follow, until another with a <code>Deposit</code>.</p>
 <p>A process of one thread computes each pair of atoms of EAM, ADP and the pair
 potentials once among all the processes, as LAMMPS with <code>newton on</code>: a pair of two of its atoms once, a pair of
 one of its atoms and a ghost on the process of one of the two, half the pairs
@@ -13879,7 +13887,7 @@ many processes sum in another order than on one, and so differ in their last
 digits with the number of processes and of threads.</p>
 <h2 id="what-it-runs">What it runs<a class="headerlink" href="#what-it-runs" title="Permanent link">&para;</a></h2>
 <p>Every ensemble and every control that runs on the processor (see
-<a href="../#what-it-can-do">What it can do</a>), with MDAPY's own potentials:
+<a href="../#what-it-can-do">What it can do</a>) but <code>SwapAtoms</code>, with MDAPY's own potentials:
 <a href="../potentials/eam/">EAM</a>, <a href="../potentials/adp/">ADP</a>,
 <a href="../potentials/meam/">MEAM</a>, <a href="../potentials/mirap/">MIRAP</a>, <a href="../potentials/nep/">NEP</a>,
 <a href="../potentials/tersoff/">Tersoff</a>,
@@ -13912,7 +13920,8 @@ atoms, with their virials under a heat field, and with NEP whenever virials are
 computed. ADP and MEAM take ghosts within twice their cutoff and the skin, so that
 each GPU computes the atoms of its process from all their neighbors; MIRAP takes
 them within twice its cutoff and the cutoffs of its message layers, and the skin,
-as on the processor.</p>
+as on the processor. A <a href="../deposition/"><code>Deposit</code></a> runs on one GPU, or on many processes
+on the processor, not on a GPU for each of several processes.</p>
 <p>What the processes send each other goes to MPI in the memory of the GPU itself
 when MPI moves that memory (an MPI built with CUDA, often called GPU-aware or
 CUDA-aware), over NVLink or PCIe between the GPUs of a machine; otherwise through

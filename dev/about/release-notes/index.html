@@ -15344,7 +15344,8 @@
   during molecular dynamics, for films, sputtering and implantation: their elements, energies
   and angles drawn from what is given, thermal or of tens of eV, together with <code>AdaptiveTimestep</code>,
   <code>ElectronicStopping</code> and <code>SwapAtoms</code>. Atoms that leave are taken out and listed in
-  <code>MolecularDynamics.departed</code>. In MDAPY's dynamics, on the processor and on the GPU.
+  <code>MolecularDynamics.departed</code>. In MDAPY's dynamics, on the processor, on many processes and on
+  one GPU.
   Checked by the energy and momentum that the atoms bring, the distributions they are
   drawn from, and LAMMPS with the same atoms.</li>
 <li><code>AdaptiveTimestep</code> finds its time step on the GPU, without copying the atoms back: with

@@ -5584,6 +5584,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#molecules-and-surfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Molecules and surfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13570,6 +13581,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#molecules-and-surfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Molecules and surfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13713,6 +13735,46 @@ then reduces the wave vectors of the phonons alone: the dynamical matrix of each
 comes from the whole mesh of the electrons and every atom, which costs more and gives
 the same. At Γ it comes from half of the mesh, one of <span class="arithmatex">\(\mathbf k\)</span> and <span class="arithmatex">\(-\mathbf k\)</span>, whose
 bands are complex conjugates.</p>
+<h3 id="molecules-and-surfaces">Molecules and surfaces<a class="headerlink" href="#molecules-and-surfaces" title="Permanent link">&para;</a></h3>
+<p>In a vacuum the response needs a density that does not swing through zero: where it
+does, the second derivatives of exchange and correlation, which grow as <span class="arithmatex">\(|n|^{-2/3}\)</span>, do not
+describe a displacement of any size. The partial core charge of oxygen does this at a low
+density cutoff (<a href="../convergence/#forces-and-the-grid-of-the-density">Forces and the grid of the density</a>).
+For triplet O₂ at 544 eV the matrix at Γ is off from differences of the forces by</p>
+<table>
+<thead>
+<tr>
+<th><code>ecutrho</code></th>
+<th>LDA (eV/Å²)</th>
+<th>PBE (eV/Å²)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 <code>encut</code></td>
+<td>1.0</td>
+<td>3 to 5</td>
+</tr>
+<tr>
+<td>6 <code>encut</code></td>
+<td>0.1</td>
+<td>0.2 to 0.3</td>
+</tr>
+<tr>
+<td>8 <code>encut</code></td>
+<td>1e-4</td>
+<td>4e-3</td>
+</tr>
+<tr>
+<td>12 <code>encut</code></td>
+<td>6e-5</td>
+<td>2e-4</td>
+</tr>
+</tbody>
+</table>
+<p><code>phonons</code> warns when more than 0.05 eV/Å² of the response of exchange comes from points
+where the density of a spin is negative or changes its sign as an atom moves by 0.01 Å.
+Raise <code>ecutrho</code> then, to eight times <code>encut</code> or more.</p>
 <p>The same response gives the matrix elements between the electrons and the phonons of a
 metal: <a href="../electron-phonon/">Electron-phonon coupling</a>.</p>
 <p>With a calculator of several processes (<code>comm</code>, started by <code>mpirun</code>, a GPU each) the

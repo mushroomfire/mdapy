@@ -13773,7 +13773,95 @@ electrons spread into the vacuum. The mean force on the atoms, zero in an exact 
 shows it: MDAPY takes it off the forces and keeps it in <code>last["net_force"]</code> (eV/Å). The
 error left in single forces can be somewhat larger than it, so a net force that is not
 small against the forces wanted calls for a higher <code>encut</code> or a denser grid, <code>ecutrho</code>
-above its default of four times <code>encut</code>:</p>
+above its default of four times <code>encut</code>. A symmetry that turns the atoms into each other, such
+as the inversion of a dimer, removes the net force before it is taken off: <code>net_force</code> is
+then zero and does not show the error, and <code>symmetry=False</code> does.</p>
+<p>With norm-conserving files whose partial core charge is compact, as that of oxygen, the
+density at four times a low <code>encut</code> also cuts that core: it rings about zero where there is
+nothing but vacuum. The largest value it keeps 3 to 8 bohr from the nucleus, of PseudoDojo's
+files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th><code>encut</code> (eV)</th>
+<th><code>ecutrho</code> 4 <code>encut</code></th>
+<th>8 <code>encut</code></th>
+<th>12 <code>encut</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O</td>
+<td>544</td>
+<td>5e-3 e/Å³</td>
+<td>9e-6</td>
+<td>6e-9</td>
+</tr>
+<tr>
+<td>O</td>
+<td>1088</td>
+<td>9e-6</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>544</td>
+<td>2e-7</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Fe</td>
+<td>1088</td>
+<td>4e-8</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>With a gradient correction four times <code>encut</code> is then too coarse for a cell with vacuum.
+Triplet O₂ in a box of 5.5 × 5.7 × 6.5 Å, PBE at 544 eV, the energy against that at 16
+times <code>encut</code> and the force along the bond, which is −0.7150 eV/Å there:</p>
+<table>
+<thead>
+<tr>
+<th><code>ecutrho</code></th>
+<th>Energy (meV)</th>
+<th>Force (eV/Å)</th>
+<th>Change with the place on the grid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 <code>encut</code></td>
+<td>−175</td>
+<td>−0.648</td>
+<td>3 meV, 0.03 eV/Å</td>
+</tr>
+<tr>
+<td>6 <code>encut</code></td>
+<td>−0.09</td>
+<td>−0.713</td>
+<td>0.01 meV, 4e-4 eV/Å</td>
+</tr>
+<tr>
+<td>8 <code>encut</code></td>
+<td>−0.15</td>
+<td>−0.721</td>
+<td>0.02 meV, 2e-4 eV/Å</td>
+</tr>
+<tr>
+<td>12 <code>encut</code></td>
+<td>−0.02</td>
+<td>−0.715</td>
+<td>4e-3 meV, 2e-5 eV/Å</td>
+</tr>
+</tbody>
+</table>
+<p>Take <code>ecutrho</code> of eight times <code>encut</code> for molecules and surfaces with such atoms at a low
+<code>encut</code>, and for <a href="../dfpt/#molecules-and-surfaces">their phonons</a>. For a molecule with charge:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>

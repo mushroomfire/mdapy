@@ -125,7 +125,7 @@ relaxes its moments instead of failing:
    steps along the soft arrangements grow, and doubles after one that does not, which runs
    again, between 0.01 and 8; below 0.05 eV per Bohr magneton the held fields converge a
    hundred times tighter. Until the largest field is below 0.002 eV per Bohr magneton, at
-   most 40 held fields;
+   most 40 held fields, or until one does not converge at the strongest hold, 8;
 4. the free field runs from that density. Should it not converge although the held fields
    reached 0.002 eV per Bohr magneton, the last held field is the result, with a warning: its
    fields vanishing, it is a solution of the free equations, its energy that less the energy

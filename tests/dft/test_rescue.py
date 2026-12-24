@@ -378,3 +378,14 @@ def test_what_became_of_the_moments():
     assert rescue.above(
         [-9.0, -2.0, -1.0], [1.0, 1e-6, 1e-6], -1.5, 4
     ) == pytest.approx(0.125 * H)
+
+
+def test_a_relaxation_stops_at_the_strongest_hold(pseudo, monkeypatch):
+    """A held field that fails at the strongest hold would only run again the
+    same: the free field follows at once, not after forty of them."""
+    fields = Fields(monkeypatch, *["fail"] * 60)
+    with pytest.raises(CalculationFailed):
+        dft(pseudo, rescue=False, relax_moments=True).compute(cell())
+    held = [c["constraint"]["strength"] * H for c in fields.calls if "constraint" in c]
+    np.testing.assert_allclose(held, [1.0, 2.0, 4.0, 8.0])
+    assert len(fields.calls) == 6 and "constraint" not in fields.calls[-1]

@@ -120,6 +120,9 @@
   [started again with other settings](../dft/scf.md#rescuing-a-field), a smaller mixing, the
   other preconditioner and a relaxation of the moments, until one converges to the same
   tolerance. What is held stays held, and each label tells whether and how it was rescued.
+- `DFT(relax_moments=True)` gives up a cell that it cannot converge much earlier: once a held
+  field failed at the strongest hold, the same field ran again up to 40 times. No result
+  changes.
 - Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result

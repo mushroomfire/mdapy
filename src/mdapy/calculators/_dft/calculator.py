@@ -3128,6 +3128,8 @@ class DFT(Calculator):
                 if tight and fields_ev[-1] < _RELAX_TOLERANCE:
                     reached = True
                     break
+            elif strengths.strength >= highest:
+                break  # nothing stronger: the next would be this one again
             strengths.after(bool(last["converged"]), steps[-1])
         free = dict(options, start_density=start["density"], start_becsum=start.get("becsum"),
                     first_tolerance=_STARTED_TOLERANCE)  # fmt: skip

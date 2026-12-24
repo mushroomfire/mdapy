@@ -99,36 +99,83 @@ MDAPY_HD GasParameters corrected_ksdt() {
             {0.255415, 0.931933, 0.115398, 17.234117, 0.451437}};
 }
 
-// The interpolation between the polarizations, 0 at zeta = 0 and 1 at 1, t
-// the reduced temperature of the gas without polarization; beyond zeta of 1,
-// where a density of one spin is negative, on along its slope there
+// The exponent of the interpolation between the polarizations, t the reduced
+// temperature of the gas without polarization
 template <class T>
-MDAPY_HD T interpolation(const T& rs, const T& t, const T& zeta) {
+MDAPY_HD T exponent(const T& rs, const T& t) {
     using std::exp;
-    using std::log;
     const double h1 = 3.18747258, h2 = 7.74662802, lambda1 = 1.85909536;
-    const T alpha = 2.0 - (2.0 / 3.0 + h1 * rs) / (1.0 + h2 * rs) * exp(-lambda1 * t);
-    const T size = value_of(zeta) < 0.0 ? -zeta : zeta;
-    const double ln2 = 0.69314718055994531;
-    const T two = exp(ln2 * alpha);
-    if (value_of(size) >= 1.0) return 1.0 + 0.5 * alpha * two / (two - 2.0) * (size - 1.0);
-    return (exp(alpha * log(1.0 + size)) + exp(alpha * log(1.0 - size)) - 2.0) / (two - 2.0);
+    return 2.0 - (2.0 / 3.0 + h1 * rs) / (1.0 + h2 * rs) * exp(-lambda1 * t);
 }
 
-// The free energy per volume of the densities of spin up and down, their sum
-// positive
+// The interpolation, 0 at zeta = 0 and 1 at +-1, within them
+template <class T>
+MDAPY_HD T interpolation(const T& alpha, const T& zeta) {
+    using std::exp;
+    using std::log;
+    const T size = value_of(zeta) < 0.0 ? -zeta : zeta;
+    const T two = exp(0.69314718055994531 * alpha);
+    const T part = value_of(size) < 1.0 ? exp(alpha * log(1.0 - size)) : T(0.0);  // its slope at 1 is zero too
+    return (exp(alpha * log(1.0 + size)) + part - 2.0) / (two - 2.0);
+}
+
+// rs and the reduced temperature of a density without polarization
+template <class T>
+MDAPY_HD void reduced(const T& n, const T& kt, T& rs, T& t) {
+    using std::cbrt;
+    const T third = cbrt(n);
+    rs = 0.62035049089940009 / third;                   // (3 / (4 pi n))^(1/3)
+    t = 2.0 * kt / (9.5707800006273049 * third * third);  // kT / E_F, (3 pi^2)^(2/3)
+}
+
+// Each polarization at the same density and temperature: E_F of the full one
+// is 2^(2/3) that of none
+template <class T>
+MDAPY_HD T polarized_gas(const T& rs, const T& t) {
+    return gas(rs, 0.62996052494743658 * t, gdsmfb(true));
+}
+
+// The free energy per volume of a density of one spin
+template <class T>
+MDAPY_HD T polarized(const T& n, const T& kt) {
+    T rs, t;
+    reduced(n, kt, rs, t);
+    return n * polarized_gas(rs, t);
+}
+
+// Of a spin density a > 0 and one of the other spin -b < 0, where the
+// polarization has no bound: the free energies of the two alone, that of b with
+// its sign, and a term by which the potential of the spin of b is continuous at b
+// = 0, as opposite_correlation of dft/xc/xc.h. w is that potential of a full
+// polarization of the density a + b, the slope of polarized found by a
+// difference: the energy stays smooth, and w within 1e-6 of that value.
+template <class T>
+MDAPY_HD T opposite(const T& a, const T& b, const T& kt) {
+    using std::exp;
+    const T n = a + b;
+    T rs, t;
+    reduced(n, kt, rs, t);
+    const T alpha = exponent(rs, t), two = exp(0.69314718055994531 * alpha);
+    const T by_zeta = (polarized_gas(rs, t) - gas(rs, t, gdsmfb(false))) * 0.5 * alpha * two / (two - 2.0);
+    const double h = 1e-3;
+    const T slope = (polarized((1.0 + h) * n, kt) - polarized((1.0 - h) * n, kt)) / (2.0 * h * n);
+    const T w = slope - 2.0 * by_zeta;
+    return polarized(a, kt) - polarized(b, kt) - w * a * b * (a - b) / (n * n);
+}
+
+// The free energy per volume of the densities of spin up and down, not both
+// zero: odd in them
 template <class T>
 MDAPY_HD T lda(const T& up, const T& down, const T& kt) {
-    using std::cbrt;
-    const T n = up + down, third = cbrt(n);
-    const T rs = 0.62035049089940009 / third;                 // (3 / (4 pi n))^(1/3)
-    const T t = 2.0 * kt / (9.5707800006273049 * third * third);  // kT / E_F, (3 pi^2)^(2/3)
+    if (value_of(up) * value_of(down) < 0.0)
+        return value_of(up) > 0.0 ? opposite(up, -down, kt) : opposite(down, -up, kt);
+    const bool negative = value_of(up) + value_of(down) < 0.0;
+    const T n = negative ? -(up + down) : up + down, zeta = (negative ? down - up : up - down) / n;
+    T rs, t;
+    reduced(n, kt, rs, t);
     const T f0 = gas(rs, t, gdsmfb(false));
-    const T zeta = (up - down) / n;
-    // each polarization at the same density and temperature: E_F of the full
-    // one is 2^(2/3) that of none
-    const T f1 = gas(rs, 0.62996052494743658 * t, gdsmfb(true));
-    return n * (f0 + (f1 - f0) * interpolation(rs, t, zeta));
+    const T f = n * (f0 + (polarized_gas(rs, t) - f0) * interpolation(exponent(rs, t), zeta));
+    return negative ? -f : f;
 }
 
 // Of the exchange of the uniform gas at a reduced temperature t, the factor
@@ -214,9 +261,9 @@ MDAPY_HD T kdt16(const T& n, const T& g2, const T& kt) {
 
 // A free energy (xc::thermal) at each of count points of the spin densities
 // rho (2 per point) at the temperature kt: f per volume, v (2 per point) its
-// derivatives by the two densities and tf = kt df/dkt. Odd in the density:
-// a point of negative total density gives minus the energy of its opposite,
-// one of |n| not above threshold zero. KDT16 takes the total density, whatever
+// derivatives by the two densities and tf = kt df/dkt. Odd in the densities,
+// with the one cut of evaluate_xc: a point where neither |n_s| is above half
+// of threshold gives zero; none on the gradient. KDT16 takes the total density, whatever
 // its spins, and sigma (3 per point), the products uu, ud and dd of the
 // gradients of the two halves, and gives vs (3 per point), its derivatives by
 // them; the LDA uses neither.

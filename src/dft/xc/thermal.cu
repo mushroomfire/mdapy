@@ -19,15 +19,15 @@ __global__ void MDAPY_BOUNDS(kThermalThreads) thermal_lda_kernel(std::size_t cou
                                                                  double threshold, double* f, double* v, double* tf) {
     const std::size_t i = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (i >= count) return;
-    const double n = rho[2 * i] + rho[2 * i + 1], sign = n < 0.0 ? -1.0 : 1.0;
+    const double up = rho[2 * i], down = rho[2 * i + 1];
     f[i] = v[2 * i] = v[2 * i + 1] = tf[i] = 0.0;
-    if (!(fabs(n) > threshold)) return;
+    if (!(fabs(up) > 0.5 * threshold || fabs(down) > 0.5 * threshold)) return;
     using D = Dual<3>;
-    const D e = xc::thermal::lda(D::input(sign * rho[2 * i], 0), D::input(sign * rho[2 * i + 1], 1), D::input(kt, 2));
-    f[i] = sign * e.v;
+    const D e = xc::thermal::lda(D::input(up, 0), D::input(down, 1), D::input(kt, 2));
+    f[i] = e.v;
     v[2 * i] = e.d[0];
     v[2 * i + 1] = e.d[1];
-    tf[i] = sign * kt * e.d[2];
+    tf[i] = kt * e.d[2];
 }
 
 __global__ void MDAPY_BOUNDS(kThermalThreads) kdt16_kernel(std::size_t count, const double* rho, const double* sigma,

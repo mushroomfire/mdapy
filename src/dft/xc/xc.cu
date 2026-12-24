@@ -216,6 +216,8 @@ void evaluate_meta(Functional functional, std::size_t count, const double* rho, 
 void evaluate_xc(Functional functional, std::size_t count, const double* rho, const double* sigma,
                  double threshold, double* f, double* v, double* vs) {
     if (xc::meta(functional)) throw std::invalid_argument("a meta-GGA takes the kinetic energy density: evaluate_meta");
+    if (xc::thermal_functional(functional))
+        throw std::invalid_argument("a functional of the electron temperature takes it: evaluate_thermal");
     if (count == 0) return;
     const unsigned threads = kXcThreads;
     const unsigned blocks = static_cast<unsigned>((count + threads - 1) / threads);
@@ -226,6 +228,8 @@ void evaluate_xc(Functional functional, std::size_t count, const double* rho, co
 void evaluate_xc_second(Functional functional, std::size_t count, const double* rho, const double* sigma,
                         double threshold, bool polarized, double* by) {
     if (xc::meta(functional)) throw std::invalid_argument("the second derivatives of a meta-GGA are not yet");
+    if (xc::thermal_functional(functional))
+        throw std::invalid_argument("the second derivatives of a functional of the electron temperature are not yet");
     if (count == 0) return;
     const unsigned threads = kXcThreads;
     const unsigned blocks = static_cast<unsigned>((count + threads - 1) / threads);

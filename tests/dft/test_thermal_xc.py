@@ -122,8 +122,8 @@ def test_against_libxc_at_no_and_full_polarization(zeta):
 
 def test_the_derivatives_at_points():
     """By each density and by the temperature against differences of the
-    formulas, across full polarization, where a density of one spin turns
-    negative, and odd in the density."""
+    formulas, also where the densities of the spins have opposite signs, and
+    odd in the densities."""
     _dft = gpu.device()
 
     def f(rho, kt):
@@ -131,26 +131,49 @@ def test_the_derivatives_at_points():
 
     h = 1e-5
     for rho, kt in points(300, 2):
-        for beyond in (False, True):
-            if beyond:
-                rho = np.stack([rho.sum(axis=1), -0.02 * rho.sum(axis=1)], axis=1)
+        for ratio in (None, -0.02, -0.6, -1.0, -1.7, -300.0):
+            if ratio is not None:
+                rho = np.stack([rho[:, 0], ratio * rho[:, 0]], axis=1)
             value, v, tf = _dft.xc_thermal("lda_gdsmfb", rho, kt, 0.0)
-            scale = np.abs(value) / np.abs(rho).sum(axis=1)
+            size = np.abs(f(np.stack([np.abs(rho).max(axis=1), 0 * value], 1), kt))
+            scale = size / np.abs(rho).max(axis=1)
             for s in range(2):
                 step = np.zeros_like(rho)
-                step[:, s] = h * np.minimum(np.abs(rho).min(axis=1), rho.sum(axis=1))
+                step[:, s] = h * np.abs(rho).min(axis=1)
                 numeric = (f(rho + step, kt) - f(rho - step, kt)) / (2 * step[:, s])
-                room = 1e-13 * np.abs(value) / step[:, s]  # rounding of the difference
+                room = 1e-13 * size / step[:, s]  # rounding of the difference
                 assert (np.abs(numeric - v[:, s]) < 1e-6 * scale + room).all()
             numeric = (f(rho, kt * (1 + h)) - f(rho, kt * (1 - h))) / (2 * h)
-            assert np.abs((numeric - tf) / value).max() < 1e-7
-        opposite = _dft.xc_thermal("lda_gdsmfb", -rho, kt, 0.0)
-        np.testing.assert_array_equal(opposite[0], -value)
-        np.testing.assert_array_equal(opposite[1], v)
-        np.testing.assert_array_equal(opposite[2], -tf)
-    # nothing at densities not above the threshold
-    small = _dft.xc_thermal("lda_gdsmfb", np.array([[4e-11, 5e-11]]), 0.1)
-    assert all((x == 0).all() for x in small)
+            assert np.abs((numeric - tf) / size).max() < 1e-7
+            opposite = _dft.xc_thermal("lda_gdsmfb", -rho, kt, 0.0)
+            np.testing.assert_array_equal(opposite[0], -value)
+            np.testing.assert_array_equal(opposite[1], v)
+            np.testing.assert_array_equal(opposite[2], -tf)
+            swapped = _dft.xc_thermal("lda_gdsmfb", rho[:, ::-1].copy(), kt, 0.0)
+            np.testing.assert_allclose(swapped[0], value, rtol=0, atol=1e-13 * size.max())  # fmt: skip
+
+
+def test_where_a_density_crosses_zero():
+    """The density of one spin and that of both through zero: the energy is
+    continuous there, and so are the potentials; one cut, half of the threshold
+    on the density of each spin."""
+    _dft = gpu.device()
+    n = 3 / (4 * np.pi * np.geomspace(0.5, 30, 40) ** 3)
+    for kt in (0.01, 0.2, 2.0):
+        size = np.abs(_dft.xc_thermal("lda_gdsmfb", np.stack([n, 0 * n], 1), kt, 0.0)[0])  # fmt: skip
+        at = [_dft.xc_thermal("lda_gdsmfb", np.stack([n, x * n], 1), kt, 0.0)
+              for x in (1e-9, -1e-9, -1 + 1e-9, -1 - 1e-9)]  # fmt: skip
+        for one, other in (at[:2], at[2:]):
+            assert (np.abs(one[0] - other[0]) < 1e-7 * size).all()
+            # the potential of the other spin starts as its cube root, and w
+            # is a difference
+            assert (np.abs(one[1] - other[1]) < 4e-3 * (size / n)[:, None]).all()
+        assert (np.abs(at[2][0]) < 1e-7 * size).all()
+    small = np.array([[4e-11, 5e-11], [-5e-11, 4e-11], [0.0, 0.0]])
+    assert all((x == 0).all() for x in _dft.xc_thermal("lda_gdsmfb", small, 0.1))
+    above = np.array([[6e-11, 0.0], [6e-11, -6e-11 + 1e-20], [-6e-11, 1e-12]])
+    value, v, _ = _dft.xc_thermal("lda_gdsmfb", above, 0.1)
+    assert value[0] < 0 < value[2] and (v != 0).all()
 
 
 def test_cold_and_hot_limits_at_points():
@@ -181,6 +204,9 @@ def test_the_kernel_refuses():
         _dft.potentials(np.eye(3) * 5, 5.0, "lda_gdsmfb", np.ones((1, 12, 12, 12)))
     with pytest.raises(ValueError, match="without spin polarization"):
         _dft.potentials(np.eye(3) * 5, 5.0, "kdt16", np.ones((2, 12, 12, 12)))
+    for call in (_dft.xc, _dft.xc_second):
+        with pytest.raises(ValueError, match="functional of the electron temp"):
+            call("lda_gdsmfb", rho, np.zeros((1, 3)))
     with pytest.raises(ValueError, match="response"):
         grid = np.ones((1, 12, 12, 12))
         _dft.potential_response(np.eye(3) * 5, 5.0, "lda_gdsmfb", grid, grid)
@@ -424,6 +450,20 @@ def test_spins_spinors_and_mixed_precision(folder):
     assert quiet(mixed, iron).energy == pytest.approx(energy, abs=1e-6)
 
 
+def test_two_equal_spins_are_the_field_without(folder):
+    system = pair("Al", 2.86, 4.04, SHIFT)
+    options = dict(pseudopotentials=folder, kpoints=(2, 2, 2), symmetry=False, bands=30,
+                   functional="lda_gdsmfb", tolerance=1e-11, electron_temperature=2 * EV)  # fmt: skip
+    found = []
+    for more in ({}, {"magmoms": [0.0, 0.0]}):
+        dft = DFT(350.0, **options, **more)
+        result = quiet(dft, system, ("energy", "forces", "virial"))
+        found.append((result.energy, dft.last["xc_entropy"], result.virial))
+    assert found[1][0] == pytest.approx(found[0][0], abs=1e-8)
+    assert found[1][1] == pytest.approx(found[0][1], abs=1e-6)
+    np.testing.assert_allclose(found[1][2], found[0][2], rtol=0, atol=1e-5)
+
+
 def test_ultrasoft_pseudopotentials_take_it():
     gpu.device()
     files = {"Al": public.path("al_pbe_v1.uspp.F.UPF")}
@@ -452,13 +492,9 @@ def test_what_it_does_not_take(tmp_path):
     system = pair("Al", 2.86, 4.04, SHIFT)
     with pytest.raises(InvalidParameter, match="without electron_temperature"):
         hot_electrons(system, hot, [2000.0, 3000.0])
-    for call in (
-        lambda: hot._dielectric({}, np.ones(3, dtype=np.int32)),
-        lambda: hot._mesh_error({}, 2),
-        lambda: hot._dynamical({}, np.ones(3, dtype=np.int32), np.zeros(3)),
-    ):
-        with pytest.raises(InvalidParameter, match="takes no lda_gdsmfb yet"):
-            call()
+    # the responses: test_response_settings.py
+    with pytest.raises(InvalidParameter, match="takes no lda_gdsmfb yet"):
+        hot._mesh_error({}, 2)
 
 
 def test_the_field_refuses(folder):

@@ -15483,11 +15483,12 @@
   last bit as each with a potential of its own; before, they differed by rounding. The kernel
   now sums over the pairs in the order of the places at the last build of the neighbor list,
   so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.</li>
-<li><code>MIRAP</code> models without message layers, mirap's sizes S, M and L, take ghosts within their
-  cutoff, no longer twice that, in molecular dynamics
+<li><code>MIRAP</code> takes ghosts within its cutoff, no longer twice that and the cutoffs of its
+  message layers, in molecular dynamics
   <a href="../../simulation/processes/#with-a-gpu-each">on several GPUs</a>: each GPU computes the energies
-  of the atoms of its process alone and sends the forces on the ghosts back, which takes
-  less time and memory.</li>
+  of the atoms of its process alone and sends the forces on the ghosts back, and the message
+  layers, as of mirap's size XL, exchange their features, which takes less time and memory.
+  MIRAP-X keeps the ghosts it had.</li>
 <li>A <code>MIRAP</code> with <code>device="cuda"</code> reads its model file once, no longer again for every system of
   other elements or, of a model with composition experts, another composition, as the frames of a
   data set are: such a frame takes 28 ms in place of 1.1 s with mirap's size M, and 0.13 s in
@@ -15495,6 +15496,9 @@
 <li>Fixed: <code>mdapy.simulation.minimize</code> on several GPUs stopped with "the GPU needs atoms" where a
   process had no atoms within the reach of its brick, as in a box with much empty space. A
   calculator on the GPU gives zeros for a system without atoms, as on the processor.</li>
+<li>A potential or a simulation that asks for more <a href="../../simulation/gpu/#errors">memory</a> than
+  the GPU has raises <code>MemoryError</code> with what was asked for and what is free, no longer
+  <code>RuntimeError: CUDA: out of memory</code>.</li>
 <li>New: <code>mdapy.mlip.ActiveLearning</code>, <a href="../../mlip/active-learning/">active learning</a> of MIRAP
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with <code>mdapy.mlip.Slurm</code>; the same script goes

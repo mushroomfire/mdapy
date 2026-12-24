@@ -88,7 +88,8 @@
   a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
   a core charge without it.
 - New: the [dielectric response](../dft/dielectric.md) of a `DFT`, ε∞ and the Born effective
-  charges, with ultrasoft pseudopotentials and PAW datasets.
+  charges, with ultrasoft pseudopotentials and PAW datasets. It also takes cells in which one
+  spin holds no electron, such as hydrogen atoms apart from one another, which it refused.
 - New: `ElectronicStructure.dielectric_function`, [optical spectra](../dft/dielectric-function.md)
   of insulators and metals by DFT: the dielectric tensor at the frequencies of light, of
   independent electrons, with the refractive index, reflectivity, absorption, conductivity and

@@ -42,8 +42,9 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
     Potentials& pot = *in.pot;
     const std::size_t points = pot.points(), nk = in.kpoints.size(), ns = static_cast<std::size_t>(pot.spins());
     if (in.occupied.size() != ns) throw std::invalid_argument("the occupied bands of each spin");
+    // a spin may hold no electron: it then adds to no sum below
     for (int v : in.occupied)
-        if (v < 1 || v > in.bands) throw std::invalid_argument("occupied bands among those solved");
+        if (v < 0 || v > in.bands) throw std::invalid_argument("occupied bands among those solved");
     if (in.psi->size() != ns * nk || in.weights.size() != nk || in.eigenvalues.size() != ns * nk * in.bands)
         throw std::invalid_argument("bands, weights and eigenvalues of every spin and k-point");
     const double f = ns == 1 ? 2.0 : 1.0, volume = pot.volume();
@@ -144,7 +145,8 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
         for (std::size_t k = 0; k < nk; ++k) {
             const std::size_t row = (s * nk + k) * static_cast<std::size_t>(in.bands);
             low = std::min(low, in.eigenvalues[row]);
-            high = std::max(high, in.eigenvalues[row + static_cast<std::size_t>(in.occupied[s] - 1)]);
+            if (in.occupied[s] > 0)
+                high = std::max(high, in.eigenvalues[row + static_cast<std::size_t>(in.occupied[s] - 1)]);
         }
     const double alpha = std::max(2.0 * (high - low), 0.005);
     auto bands_of = [&](std::size_t s) {
@@ -194,8 +196,9 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
     DeviceArray<Complex> rhs, work;
     std::vector<double> wv;
     for (std::size_t s = 0; s < ns; ++s) {
-        use_spin(s);
         const int nv = in.occupied[s], columns = 3 * nv;
+        if (nv == 0) continue;
+        use_spin(s);
         const std::vector<int> band_of = bands_of(s);
         for (std::size_t k = 0; k < nk; ++k) {
             if (!own(s, k)) continue;
@@ -316,8 +319,9 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
         if (us) strengths_of(dv, v_in);
         for (auto& x : dbecsum) x.assign(pairs, 0.0);
         for (std::size_t s = 0; s < ns; ++s) {
-            use_spin(s);
             const int nv = in.occupied[s], columns = 3 * nv;
+            if (nv == 0) continue;
+            use_spin(s);
             const std::vector<int> band_of = bands_of(s);
             wv.assign(static_cast<std::size_t>(nv), 0.0);
             for (std::size_t k = 0; k < nk; ++k) {
@@ -406,6 +410,7 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
             double sum = 0.0;
             for (std::size_t s = 0; s < ns; ++s) {
                 const int nv = in.occupied[s];
+                if (nv == 0) continue;
                 for (std::size_t k = 0; k < nk; ++k) {
                     if (!own(s, k)) continue;
                     const std::size_t block = x[s * nk + k].size() / 3;
@@ -458,6 +463,7 @@ DielectricResult dielectric(const DielectricInput& in, const DielectricOptions& 
         std::vector<double> up(atoms * 3, 0.0), down(atoms * 3, 0.0);
         for (std::size_t s = 0; s < ns; ++s) {
             const int nv = in.occupied[s];
+            if (nv == 0) continue;
             wv.assign(static_cast<std::size_t>(nv), 0.0);
             if (us) {
                 // the augmentation moved: -int V d_g Q of dbecsum, -int dV d_g Q of becsum

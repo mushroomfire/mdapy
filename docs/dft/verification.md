@@ -492,6 +492,10 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   16 times the cutoff they part by 8e-5 and 2e-4, with either functional at most. The
   density of LDA is negative on 0.7 % of the grid there and next to nowhere at the first
   pair, which is likely the reason, but not proven.
+  Of three hydrogen atoms with parallel spins, where the other spin holds no electron, the
+  charges less their mean, 1e-3 at most, are the slope of the dipole of the density to
+  3e-5, with norm-conserving pseudopotentials and PAW datasets, and turning all the spins
+  over changes them by 1e-10.
   The Born charges are also the change of the polarization as an atom moves, which the
   Berry phase of the bands gives without any response
   ([King-Smith and Vanderbilt 1993](../reference/references.md#kingsmith1993)): for carbon in

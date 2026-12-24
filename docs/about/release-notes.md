@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Faster [molecular dynamics](../simulation/index.md) with `Hold`, `Move`, `Langevin` and
+  `TwoTemperature` on the processor, with the same results to the bit: the held directions are
+  taken out in one pass, and the noise is drawn for the atoms of the bath alone.
 - New: `mdapy.simulation.ParallelTempering`, [parallel tempering](../simulation/parallel-tempering.md)
   (replica exchange): the same atoms at several temperatures that trade places, for clusters,
   small alloys and defects whose states barriers separate, at constant volume or pressure, with

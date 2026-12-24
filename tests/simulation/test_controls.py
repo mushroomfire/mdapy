@@ -13,6 +13,7 @@ an added force changes the momentum, a moving wall does work."""
 import numpy as np
 import pytest
 
+import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, LAMMPS
 from mdapy.errors import InvalidParameter
@@ -443,3 +444,58 @@ def test_bath_errors(potentials):
         Langevin(top, 300.0, seed=0)
     assert "300.0 K" in repr(Langevin(top, 300.0))
     assert "300.0 to 400.0 K" in repr(Langevin(top, (300.0, 400.0)))
+
+
+@pytest.mark.parametrize("angle", [0.0, 1e-9, 0.7])
+def test_held_directions_are_those_of_the_system(potentials, angle):
+    """In a box turned about x, by however little, the directions held are
+    those of the axes of the system, in the bath and without it."""
+    from mdapy.simulation.controls import Langevin
+
+    eam, _ = potentials
+    system, bottom, top, _ = slab()
+    c, s = np.cos(angle), np.sin(angle)
+    turn = np.array([[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]])
+    turned = system.with_box(
+        mdapy.Box(
+            system.box.matrix @ turn.T,
+            origin=system.box.origin @ turn.T,
+            pbc=system.box.pbc,
+        )
+    ).with_columns(positions=system["positions"] @ turn.T)
+    held = bottom | top
+    with MolecularDynamics(turned, eam, timestep=0.002) as md:
+        md.velocities(300, seed=1)
+        md.run(
+            40,
+            controls=[
+                Hold(held, directions="z"),
+                Langevin(bottom, 500.0, damping=0.05, seed=9),
+            ],
+        )
+        after = md.system
+    v = after["velocities"]
+    # the rotations there and back leave the rounding of the other components
+    assert np.abs(v[held, 2]).max() <= (1e-14 if angle else 0.0)
+    assert np.abs(v[held, :2]).min(axis=0).max() > 0.0
+    moved = after["positions"] + after["image"] @ after.box.matrix - turned["positions"]
+    assert np.abs(moved[held, 2]).max() < 1e-12
+    assert np.abs(moved[held, 1]).max() > 0.05
+
+
+def test_each_run_holds_its_own_atoms(potentials):
+    """The atoms held are those of the run, not of the one before, on the same
+    dynamics."""
+    eam, _ = potentials
+    system, bottom, top, _ = slab()
+    with MolecularDynamics(system, eam, timestep=0.002) as md:
+        for held in (bottom, top):
+            md.velocities(300, seed=1)
+            before = md.system["positions"]
+            md.run(20, controls=Hold(held))
+            moved = np.abs(md.system["positions"] - before).max(axis=1)
+            np.testing.assert_array_equal(moved == 0.0, held)
+        md.velocities(300, seed=1)
+        before = md.system["positions"]
+        md.run(20)
+        assert np.abs(md.system["positions"] - before).max(axis=1).min() > 0.0

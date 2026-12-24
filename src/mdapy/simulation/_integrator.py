@@ -367,8 +367,9 @@ class _HostAtoms:
     ):
         self._calculator = calculator
         self._x, self._v, self._masses = x, v, masses
-        # restrict(vectors, rows): the vectors of those rows of the atoms with
-        # the components that do not move freely removed
+        # restrict(vectors, rows, which): the vectors of those rows of the
+        # atoms, or of the places which among them, with the components that do
+        # not move freely removed
         self._restrict = restrict
         self._forces: np.ndarray | None = None
         # the neighbor lists kept between steps, of the potential and of the
@@ -829,9 +830,8 @@ class _HostAtoms:
         which = np.arange(len(self._x)) if mask is None else np.flatnonzero(mask[rows])
         masses = self._masses[which]
         before = self._v[which]
-        noise = np.zeros_like(self._v)
-        noise[which] = _native.normals(self._ids[which], seed, _ELECTRON_STREAM, draws)
-        noise = self._restrict(noise, rows)[which]
+        noise = _native.normals(self._ids[which], seed, _ELECTRON_STREAM, draws)
+        noise = self._restrict(noise, rows, which)
         cell = self.__cells(self._x[which])
         after = (
             c1[cell][:, None] * before
@@ -1007,15 +1007,14 @@ class _HostAtoms:
         its random numbers in the directions they move freely; the kinetic
         energy it added, in eV."""
         mask, seed, draws = self.__baths[k]
-        mask = mask[self._rows]
-        masses = self._masses[mask]
-        before = self._v[mask]
-        noise = np.zeros_like(self._v)
-        noise[mask] = _native.normals(self._ids[mask], seed, _BATH_STREAM, draws[0])
+        which = np.flatnonzero(mask[self._rows])
+        masses = self._masses[which]
+        before = self._v[which]
+        noise = _native.normals(self._ids[which], seed, _BATH_STREAM, draws[0])
         draws[0] += 1
-        noise = self._restrict(noise, self._rows)[mask]
+        noise = self._restrict(noise, self._rows, which)
         after = c1 * before + c2 * np.sqrt(kt / masses)[:, None] * noise
-        self._v[mask] = after
+        self._v[which] = after
         added = np.einsum("i,ij,ij->", masses, after, after) - np.einsum(
             "i,ij,ij->", masses, before, before
         )
@@ -1131,6 +1130,9 @@ class _Native:
         # the components that move freely in the run, in the axes of the
         # system: those of the movable column, less those its controls set
         self.__free = self.__movable
+        # what __moving gave last, after the rows and the free components it
+        # was of
+        self.__kept_moving: tuple = (None, None, None, True)
         v = self.__restrict(v)
         self.__dof = 3 * n - 3 if self.__movable is None else int(self.__movable.sum())
         self.__moves: tuple = ()  # the names of the moved groups recorded
@@ -1274,7 +1276,8 @@ class _Native:
         """What a restart keeps: every variable of the dynamics and of its
         controls, and the atoms; not the calculator."""
         skip = ("_Native__calculator", "_Native__atoms", "_Native__comm",
-                "_Native__spin_model", "_Native__last_box")  # fmt: skip
+                "_Native__spin_model", "_Native__last_box",
+                "_Native__kept_moving")  # fmt: skip
         self.__spin_sync()
         return {
             "native": {k: v for k, v in vars(self).items() if k not in skip},
@@ -1344,13 +1347,33 @@ class _Native:
     def __from_frame(self, vectors: np.ndarray) -> np.ndarray:
         return np.einsum("ij,kj->ik", vectors, self.__rotation)
 
-    def __restrict(self, vectors: np.ndarray, rows: Any = slice(None)) -> np.ndarray:
-        """Vectors of the atoms, or of those rows of them, with the
-        components along which they may not move removed, in the axes of the
-        system."""
+    def __moving(self, rows: Any) -> tuple[np.ndarray, bool]:
+        """1.0 for the free components of the atoms in those rows and 0.0 for
+        the others, and whether the axes of the frame are other than those of
+        the system. Kept while the rows and the free components are the same
+        arrays: they are replaced, never written to, as atoms migrate, arrive
+        or leave, as a run sets its controls and as a restart is taken up."""
+        of_rows, of_free, factors, turned = self.__kept_moving
+        if of_rows is not rows or of_free is not self.__free:
+            factors = self.__free[rows].astype(float)
+            turned = not np.array_equal(self.__rotation, np.eye(3))
+            self.__kept_moving = rows, self.__free, factors, turned
+        return factors, turned
+
+    def __restrict(
+        self, vectors: np.ndarray, rows: Any = slice(None), which: Any = None
+    ) -> np.ndarray:
+        """Vectors of the atoms, or of those rows of them, or of the places
+        which among these rows, with the components along which they may not
+        move removed, in the axes of the system."""
         if self.__free is None:
             return vectors
-        return self.__to_frame(self.__from_frame(vectors) * self.__free[rows])
+        factors, turned = self.__moving(rows)
+        if which is not None:
+            factors = factors[which]
+        if not turned:
+            return vectors * factors
+        return self.__to_frame(self.__from_frame(vectors) * factors)
 
     def __box(self) -> Box:
         """The box now, the one of the step before while it is the same."""

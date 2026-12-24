@@ -48,6 +48,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
     max_iterations=100, mixing=None, magnetic_mixing=1.0, kerker=1.5,
     preconditioner="kerker", bands=None, seed=0, gpu=None,
     restart=False, symmetry=None, moment_radius=None, hirshfeld=False, bader=False,
+    hessian=False,
     basis_correction=False, constrain_moments=False, relax_moments=False,
     constraint_strength=1.0, dipole_correction=None, precision="double",
     kernels="mdapy", bands_on_host=False, comm=None, log=None, start=None)
@@ -107,6 +108,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `relax_moments` | bool | `False` | | with `magmoms` of collinear spin, relax the moments of a field that does not converge ([relaxing the moments of a field that does not converge](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge)) |
 | `hirshfeld` | bool | `False` | | also Hirshfeld's charge of each atom, and with spin its moment (of magnetized spinors a vector), as the columns `hirshfeld_charge` and `hirshfeld_moment` of a result ([charges and moments of the atoms](charges.md#charges-and-moments-of-the-atoms)) |
 | `bader` | bool | `False` | | also Bader's charge, volume and with spin moment of each atom (of magnetized spinors a vector), as the columns `bader_charge`, `bader_volume` and `bader_moment` of a result ([charges and moments of the atoms](charges.md#charges-and-moments-of-the-atoms)) |
+| `hessian` | bool | `False` | | also the second derivatives of the energy with the positions of the atoms, and with collinear `magmoms` the change of each moment with them, as the entries `hessian` and `moment_response` of `info`; with spin it needs `moment_radius` ([Hessian labels](hessian-labels.md)) |
 
 ### The GPU, the processes and the log
 
@@ -221,7 +223,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 |---|---|---|---|
 | `forces` | (3,) float64 | eV/Å | always |
 | `magmoms` | float64; noncollinear (3,) float64 | Bohr magneton | with spin: `magnetic_moments` of `last` |
-| `mforces` | float64; noncollinear (3,) float64 | eV per Bohr magneton | with `constrain_moments`: the force on each moment ([labels of the moments](constraints.md#labels-of-the-moments)) |
+| `mforces` | float64; noncollinear (3,) float64 | eV per Bohr magneton | with `constrain_moments`, and zero with `hessian`: the force on each moment ([labels of the moments](constraints.md#labels-of-the-moments)) |
 | `sphere_moment` | float64; noncollinear (3,) float64 | Bohr magneton | with spin: `sphere_moments` of `last`, the same as `magmoms` without `constrain_moments` |
 | `hirshfeld_charge`, `hirshfeld_moment` | float64; the moments of spinors (3,) float64 | elementary charge, Bohr magneton | with `hirshfeld`, the moment with spin |
 | `bader_charge`, `bader_volume`, `bader_moment` | float64; the moments of spinors (3,) float64 | elementary charge, Å³, Bohr magneton | with `bader`, the moment with spin |
@@ -238,6 +240,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 | `hubbard_energy` | eV | with `hubbard` |
 | `exchange_energy` | eV | with `functional="hse"` |
 | `dipole` | e·Å | with `dipole_correction` |
+| `hessian`, `hessian_projected`, `moment_response` | eV/Å², —, Bohr magneton/Å | with `hessian`, the last with spin ([Hessian labels](hessian-labels.md#results)) |
 | `dft` | | always: [every parameter of the computation](logs.md#what-each-label-keeps), how its field ended and what its moments are |
 
 What tells of the run and not of the cell, such as its steps and the memory of the GPU, is

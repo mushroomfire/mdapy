@@ -132,6 +132,9 @@ _RESPONSE_TOLERANCE = 1e-12
 # off by 1 to 5 eV/Å², 1.1 to 1.2 of six, off by 0.07 to 0.3, 0.002 of eight and
 # 0 of twelve, off by less than 0.004; 0 for iron
 _CROSSING_WARN = 0.05
+# above this sum over the atoms of the second derivatives in eV/Å², which
+# should be zero, hessian warns
+_HESSIAN_SHIFT_WARN = 0.5
 
 # what a field of HSE06 that does not converge can do about it
 _HYBRID_HINT = (
@@ -541,6 +544,17 @@ class DFT(Calculator):
         partial core charges of the pseudopotentials. They go into ``last``
         and become the columns ``bader_charge`` and ``bader_moment`` of a
         result. Default False.
+    hessian : bool, optional
+        Also the second derivatives of the energy with the positions of the
+        atoms, and with collinear ``magmoms`` the change of the moment of
+        each atom with them, by perturbation theory: labels for the training
+        of a potential, both without the part of a shift of all atoms
+        together, as the forces are without their mean. They go into ``last``
+        and into the ``info`` of a result. The field is then converged until
+        its density changes by less than 1e-12 eV, whatever ``tolerance`` is.
+        With spin ``moment_radius`` must be given, the outer radius of
+        spheres with a smooth edge from 1/1.2 of it on, whose moments
+        ``magmoms`` of a result then are. Default False.
     basis_correction : bool or float64, optional
         Add to the virial the Pulay stress of the incomplete basis, -2/3 of
         dE/dln(encut) on its diagonal, so that it is that of energies at a
@@ -790,6 +804,7 @@ class DFT(Calculator):
         moment_radius: float | None = None,
         hirshfeld: bool = False,
         bader: bool = False,
+        hessian: bool = False,
         basis_correction: bool | float = False,
         constrain_moments: bool | str = False,
         relax_moments: bool = False,
@@ -911,6 +926,7 @@ class DFT(Calculator):
         self.moment_radius = None if moment_radius is None else float(moment_radius)
         self.hirshfeld = bool(hirshfeld)
         self.bader = bool(bader)
+        self.hessian = bool(hessian)
         if not isinstance(basis_correction, bool) and not (
             isinstance(basis_correction, (int, float))
             and math.isfinite(basis_correction)
@@ -1426,6 +1442,7 @@ class DFT(Calculator):
             "moment_radius": None if radius is None else float(radius),
             "hirshfeld": self.hirshfeld,
             "bader": self.bader,
+            "hessian": self.hessian,
             "basis_correction": self.basis_correction,
             "dipole_correction": self.dipole_correction,
             "constrain_moments": self.constrain_moments,
@@ -1469,10 +1486,14 @@ class DFT(Calculator):
             "gpu": _dft.device_name(),
             "processes": 1 if self.comm is None else int(self.comm.Get_size()),
         }
+        inner = None
         if "constraint" in options:
+            inner = options["constraint"]["radii"] * BOHR
+        elif self.hessian and options["magmoms"] is not None:
+            inner = np.full(len(kinds), self.moment_radius / constraints.OUTER)
+        if inner is not None:
             # the moments are those of the spheres of the constraint: their
             # radii, one for each species, the edge smooth between them
-            inner = options["constraint"]["radii"] * BOHR
             record["constraint_radii"] = {
                 e: float(inner[kinds.index(k)] * constraints.OUTER)
                 for k, e in enumerate(species)
@@ -1790,10 +1811,13 @@ class DFT(Calculator):
                 )
             options["constraint"] = {"targets": targets, "radii": inner,
                                      "strength": self.constraint_strength / HARTREE}  # fmt: skip
-        if self.__continued is not None:  # for a response
+        if self.hessian:
+            self.__check_hessian(options, pseudos, moments, cell, fractional)
+        if self.hessian or self.__continued is not None:  # for a response
             options["density_tolerance"] = (
                 min(self.tolerance, _RESPONSE_TOLERANCE) / HARTREE
             )
+        if self.__continued is not None:
             options["start_density"] = self.__continued["density"]
             options["start_becsum"] = self.__continued["becsum"]
             options["first_tolerance"] = _STARTED_TOLERANCE
@@ -1823,7 +1847,7 @@ class DFT(Calculator):
             record.update(
                 self.__record(pseudos, species, kinds, mesh, ecutrho, mixing, radius, setup, options)
             )  # fmt: skip
-            if self.__continued is not None:  # tighter than tolerance
+            if self.hessian or self.__continued is not None:  # tighter than tolerance
                 tight = options["density_tolerance"] * HARTREE
                 record["internal"]["density_tolerance"] = tight
             if writer.on:
@@ -2259,6 +2283,7 @@ class DFT(Calculator):
                 np.asarray(r["constraint_fields"]) * HARTREE
             )
             self.last["constraint_steps"] = constraint_steps
+        second = self.__hessian(r) if self.hessian else None
         spin_axis = (lambda a: a) if r["spins"] == 2 else (lambda a: a[None])
         # noncollinear: one set of bands, the density (n, mx, my, mz)
         density_axis = (lambda a: a) if r["spins"] != 1 else (lambda a: a[None])
@@ -2298,6 +2323,8 @@ class DFT(Calculator):
             )
             if self.constrain_moments:
                 per_atom["mforces"] = self.last["constraint_fields"]
+            elif second is not None:  # of the free moments of a ground state
+                per_atom["mforces"] = np.zeros(len(elements))
         # what is of the cell and not of an atom goes with each label too, with
         # the parameters how the field ended and what the moments are; the
         # memory, which is of the run, stays in last
@@ -2308,12 +2335,20 @@ class DFT(Calculator):
         )
         if "magnetic_moments" in self.last:
             labelled["moments"] = {
-                "magmoms": "constraint" if self.constrain_moments else "sphere",
+                "magmoms": "constraint"
+                if self.constrain_moments or second is not None
+                else "sphere",
                 "sphere_radius": self.last["moment_radius"],
             }
         if self.constrain_moments:
             labelled["energy_less_constraint"] = self.constrain_moments == "penalty"
         info: dict[str, Any] = {"dft": labelled}
+        if second is not None:
+            labelled["hessian"] = second
+            info["hessian"] = self.last["hessian"].ravel()
+            info["hessian_projected"] = True
+            if "moment_response" in self.last:
+                info["moment_response"] = self.last["moment_response"]
         info.update(
             {name: self.last[name] for name in _OF_THE_CELL if name in self.last}
         )
@@ -2405,6 +2440,94 @@ class DFT(Calculator):
             energies.append(float(lower["energy"]))
         return (3 * energies[0] - 4 * energies[1] + energies[2]) / (2 * 0.05) * HARTREE
 
+    def __check_hessian(self, options, pseudos, moments, cell, fractional) -> None:
+        """Refuses, before the field, what ``hessian`` does not take."""
+        from mdapy.calculators._dft import moments as moments_of
+
+        spinors = self.spin_orbit or np.ndim(moments) == 2
+        spins = 4 if spinors else 1 if moments is None else 2
+        self._check_response(
+            {"hubbard": options["hubbard"], "pseudos": pseudos, "spins": spins},
+            "hessian",
+        )
+        if moments is None:
+            return
+        if self.moment_radius is None:
+            raise InvalidParameter(
+                "hessian with magmoms needs moment_radius, the outer radius in Å of the "
+                "spheres of the moments: the default follows the distances of the atoms"
+            )
+        most = moments_of.default_radius(cell, fractional @ cell)
+        if self.moment_radius > most:
+            raise InvalidParameter(
+                f"the spheres of moment_radius {self.moment_radius:g} Å meet: two atoms "
+                f"are {2 * most:.3f} Å apart"
+            )
+
+    def __hessian(self, r) -> dict[str, Any]:
+        """The second derivatives of the energy at the field r, and with
+        spin the moments of smooth spheres and their change, into ``last``;
+        returns how they were made, for the label."""
+        from mdapy.calculators._dft import constraint as constraints
+
+        ground = self.__fixed
+        assert ground is not None
+        count, radii = len(ground["kinds"]), None
+        if ground["spins"] == 2:
+            radii = np.full(count, self.moment_radius / constraints.OUTER / BOHR)
+        raw, change, crossing = self._dynamical(
+            ground, ground["mesh"], np.zeros(3), raw=True, radii=radii
+        )
+        raw = raw.real
+        # the forces have their mean taken away: so do their derivatives, and
+        # their change with a shift of all atoms, which only the grid makes
+        rows = raw.reshape(count, 3, count, 3)
+        kept = rows - rows.mean(axis=2, keepdims=True)
+        kept = (kept - kept.mean(axis=0)).reshape(raw.shape)
+        self.last["hessian"] = 0.5 * (kept + kept.T)
+        label: dict[str, Any] = {
+            "method": "perturbation theory",
+            "unit": "eV/Å²",
+            "order": "1x 1y 1z 2x 2y 2z ...",
+            "kpoints": [int(n) for n in ground["mesh"]],
+            "asr_residual": float(np.abs(rows.sum(axis=2)).max()),
+            "sym_error": float(np.abs(raw - raw.T).max()),
+            "irreducible_displacements": 3 * count,
+            "density_crossing": crossing,
+        }
+        if label["asr_residual"] > _HESSIAN_SHIFT_WARN:
+            warnings.warn(
+                f"a shift of all atoms together changes a force by "
+                f"{label['asr_residual']:.2f} eV/Å², which should be zero: the density of a "
+                "pseudopotential is too hard for the grid of the density. hessian is "
+                "without this part, but keeps the error of the grid in the moves of the "
+                "atoms against each other, as the forces do; try a higher ecutrho or "
+                "another pseudopotential",
+                stacklevel=2,
+            )
+        if radii is None:
+            return label
+        around = constraints.spheres(
+            ground["cell"], ground["grid"], ground["positions"], radii, "smooth"
+        )
+        up, down = r["density"]
+        volume = abs(np.linalg.det(ground["cell"]))
+        self.last["magnetic_moments"] = constraints.moments(around, up - down, volume)
+        change = change.reshape(count, count, 3)
+        mean = change.mean(axis=1, keepdims=True)
+        change = (change - mean).reshape(count, 3 * count)
+        self.last["moment_response"] = change
+        self.last["constraint_radii"] = np.full(count, self.moment_radius)
+        # they follow the atoms: the derivatives are not those at held moments
+        label["moments"] = "relaxed"
+        # the column of the frame that moment_response is the change of
+        label["moment_response_of"] = "magmoms"
+        label["moment_mean_residual"] = float(np.abs(mean).max())
+        label["largest_moment_response"] = float(np.abs(change).max())
+        label["radius"] = float(self.moment_radius)
+        label["inner_radius"] = float(self.moment_radius / constraints.OUTER)
+        return label
+
     def __bader(self, r, cell, fractional, kinds, pseudos, ecutrho):
         """Bader's charges, volumes (and moments) of the field r into last,
         and as the columns of the result."""
@@ -2495,6 +2618,7 @@ class DFT(Calculator):
         other.__state = other.__fixed = other.__ground = other.__start = None
         other.__hot_bands = {}
         other.start = None
+        other.hessian = False
         other.last = {}
         return other
 
@@ -2667,11 +2791,12 @@ class DFT(Calculator):
             identity.
         """
         self.__no_spiral()
-        self.__kinetic = True
+        # a field alone: no label with it
+        hessian, self.hessian, self.__kinetic = self.hessian, False, True
         try:
             self.compute(system)
         finally:
-            self.__kinetic = False
+            self.hessian, self.__kinetic = hessian, False
         return dict(self.__fixed)
 
     def _response_density(
@@ -2716,7 +2841,8 @@ class DFT(Calculator):
         ground : dict
             The state of ``_fixed_density``.
         response : str
-            ``"dielectric"``, ``"phonons"`` or ``"electron_phonon"``.
+            ``"dielectric"``, ``"phonons"``, ``"electron_phonon"`` or
+            ``"hessian"``.
 
         Raises
         ------
@@ -2740,7 +2866,10 @@ class DFT(Calculator):
         }
         if response == "electron_phonon":
             settings["magmoms"] = ground["spins"] == 2
-        if response != "phonons":
+        if response == "hessian":
+            settings["relax_moments"] = self.relax_moments
+            settings["comm"] = self.comm is not None and self.comm.Get_size() > 1
+        elif response != "phonons":
             settings["ultrasoft pseudopotentials or PAW datasets"] = any(
                 pp.ultrasoft for pp in ground["pseudos"]
             )
@@ -3020,6 +3149,8 @@ class DFT(Calculator):
         atoms: np.ndarray | None = None,
         operations: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
         keep: bool = False,
+        raw: bool = False,
+        radii: np.ndarray | None = None,
         memory: float = 2.0e9,
     ) -> Any:
         """The dynamical matrix at a wave vector by density-functional
@@ -3052,6 +3183,15 @@ class DFT(Calculator):
         keep : bool, optional
             Return the change of the potential too, every atom displaced (no
             ``atoms``). Default False.
+        raw : bool, optional
+            At Γ, return three: the matrix as the response gives it, not made
+            Hermitian; with ``radii`` the change of the moments, else None;
+            and how much of the response comes from points where the density
+            of a spin crosses zero, float64 eV/Å². Default False.
+        radii : numpy.ndarray, optional
+            (N,) float64 inner radii in bohr of smooth spheres around the
+            atoms, of a field with two spins at Γ: with ``raw`` the change of
+            their moments comes too, (N, 3 N) float64 Bohr magnetons/Å.
         memory : float64, optional
             Bytes that the changes of the bands of the perturbations solved
             together may take on the GPU; more perturbations go one batch
@@ -3126,7 +3266,7 @@ class DFT(Calculator):
             batch = 3 * moved  # the operations take any atom to any other
         phonon = {"q": q, "tolerance": _PHONON_TOLERANCE, "batch": batch,
                   "history": _PHONON_HISTORY, "time_reversal": opposites}  # fmt: skip
-        phonon["keep"] = keep
+        phonon["keep"], phonon["radii"] = keep, radii
         if atoms is not None:
             phonon["atoms"] = [int(a) for a in atoms]
         if operations is not None:
@@ -3171,15 +3311,20 @@ class DFT(Calculator):
                 "the response to the displacements did not converge "
                 f"(residual {r['phonon_residual']:.3g} hartree)"
             )
-        if r["phonon_crossing"] * (HARTREE / BOHR**2) > _CROSSING_WARN:
+        crossing = float(r["phonon_crossing"]) * (HARTREE / BOHR**2)
+        if crossing > _CROSSING_WARN:
             warnings.warn(
                 "the density of a spin swings through zero where there is little of it, "
                 "as in a vacuum with ecutrho too low for the core charges, and the atoms' "
-                "displacements move it across: the phonons can be off by 0.1 eV/Å² and "
-                "more. Raise ecutrho, to eight times encut for molecules",
+                "displacements move it across: the second derivatives of the energy, and "
+                "the phonons, can be off by 0.1 eV/Å² and more. Raise ecutrho, to eight times "
+                "encut for molecules",
                 stacklevel=2,
             )
         matrix = np.asarray(r["dynamical"]) * (HARTREE / BOHR**2)
+        if raw:
+            change = r.get("moment_response")
+            return matrix, None if change is None else change / BOHR, crossing
         if atoms is None and operations is None:
             matrix = 0.5 * (matrix + matrix.conj().T)
         return (matrix, r["phonon_potential"]) if keep else matrix

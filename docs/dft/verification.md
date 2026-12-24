@@ -662,6 +662,18 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   Through `phonons`, silicon with PBE on 2 × 2 × 2 cells against the atoms displaced in
   the supercell at 25 hartree: the frequencies to 0.01 THz and the force constants to
   0.005 eV/Å².
+<a id="hessian-labels"></a>
+
+- **Hessian labels.** The second derivatives and the change of the moments of
+  [`DFT(hessian=True)`](hessian-labels.md) against the forces and moments of the frame moved
+  both ways by two small steps, extrapolated, each frame with a field of its own. The tests
+  take two atoms of silicon, norm-conserving, and two of iron with spin, PAW, both strained
+  and off their sites, for a move that keeps the mean position, the label read from a file.
+  For moves of 1 Å root mean square the forces agree to 5e-5 of 30 eV/Å² for silicon and, for
+  iron, to 0.005 of 9 to 12 with PAW, 0.0015 of 9 to 11 norm-conserving and 3e-4 of 12 to 15
+  with the ultrasoft file of GBRV. The symmetry of the field takes the net force of the two
+  like atoms away; without it PAW agrees to 0.0012. The change of the moments with
+  norm-conserving, ultrasoft and PAW files agrees with differences to 5e-5 Bohr magnetons/Å.
 - **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those

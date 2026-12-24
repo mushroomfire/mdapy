@@ -132,6 +132,8 @@ def test_the_halves_searched_alone(pbc):
         for name in ("offsets", "j", "shifts", "distances"):
             np.testing.assert_array_equal(getattr(given, name), getattr(whole, name))
     assert reused.j is halved.j and not halved.j.flags.writeable
+    with pytest.raises(AttributeError, match="no attribute 'pairs'"):
+        halved.pairs
     # the whole list at once on several threads, or in a thin box
     with mdapy.num_threads(2):
         assert not NeighborList._halved(system, cutoff)._summed()[1]

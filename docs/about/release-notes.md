@@ -15,6 +15,14 @@
   each, and `ADP` on several threads too, with the same results to the bit: the place in the
   tables is found once for each pair, and atoms away from the boundaries skip the periodic
   images. A neighbor list whose offsets do not go up from 0 is refused.
+- Faster [molecular dynamics](../simulation/index.md) on the processor with `EAM`, `ADP`,
+  `LennardJones`, `Morse` and the other pair potentials: a step takes 20 to 30 % less time on
+  one thread and on many processes of one thread each; on several threads, 20 to 30 % less
+  for `EAM` and 5 to 10 % less for `LennardJones`. The pairs within the cutoff are picked out
+  of the list before their terms are computed, the energy is left out at the steps that do
+  not record it, one thread searches each pair once, and less is copied between processes.
+  The results are the same to the bit on one process; on several they differ from before by
+  rounding.
 - The times of molecular dynamics [on the GPU](../performance/gpu.md) and [on many
   processes](../performance/mpi.md) are measured again. Before, MDAPY kept the neighbor
   list of the perfect crystal through the timed steps, with fewer pairs than that of

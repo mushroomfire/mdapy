@@ -7,11 +7,12 @@
 on the device, with the atoms and the neighbor list of its last computation
 kept there."""
 
+import functools
 import importlib
 import os
 import threading
 from collections.abc import Set
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 
@@ -123,6 +124,27 @@ def cuda() -> Any:
     return found
 
 
+def advised(compute: Callable) -> Callable:
+    """A computation of atoms on the device whose MemoryError, when the device
+    has too little, says what takes less. The device tells only what was asked
+    for and what is free, for others allocate there too, with advice of their
+    own."""
+
+    @functools.wraps(compute)
+    def wrapped(*args: Any, **options: Any) -> Any:
+        try:
+            return compute(*args, **options)
+        except MemoryError as error:
+            if not str(error).startswith("the GPU ran out of memory"):
+                raise  # of the host
+            raise MemoryError(
+                f"{error}. Fewer atoms on the GPU take less, by a smaller system or "
+                "molecular dynamics on more GPUs, and so does the mixed precision"
+            ) from None
+
+    return wrapped
+
+
 def resolve(device: str, precision: str | None) -> tuple[str, str]:
     """The device and the precision of a calculator: by default double on
     the processor, mixed on the GPU."""
@@ -191,6 +213,7 @@ class OnDevice:
         self.__neighbors: Any = None
         self.__lock = threading.Lock()
 
+    @advised
     def compute(
         self,
         system: System,

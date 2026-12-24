@@ -138,8 +138,8 @@ or the forces of a process's atoms on the ghosts go back to the atoms, as for
 Tersoff, MEAM and NEP. MIRAP computes on the processor the atoms of the process and
 the ghosts whole, with ghosts within twice its cutoff and the cutoffs of its message
 layers (12 Å for mirap's models of 6 Å without message layers, 24 Å for its XL
-models); [on a GPU](#with-a-gpu-each) its models without message layers need ghosts
-within the cutoff alone. Its experts are merged for the composition of all the atoms,
+models); [on a GPU](#with-a-gpu-each) it needs ghosts within the cutoff
+alone, but for MIRAP-X. Its experts are merged for the composition of all the atoms,
 whatever the brick holds. A [model of PyTorch](potentials/torch.md) is computed as MIRAP on the processor, with
 ghosts within twice its reach. Bricks thinner than the cutoff pass the
 ghosts on, brick to brick, so that a box may be cut into as many bricks as it
@@ -213,17 +213,19 @@ has moved half the skin or the box has changed, and so at every step with a baro
 moves the atoms to the processes of their bricks, whose faces move as on the processor,
 and finds the ghosts again.
 
-The pair potentials, EAM, Stillinger-Weber, Tersoff, NEP and the MIRAP models without
-message layers, mirap's sizes S, M and L, take ghosts within their
+The pair potentials, EAM, Stillinger-Weber, Tersoff, NEP and MIRAP take ghosts within their
 cutoff and the skin, as KOKKOS does. EAM sends the slopes of the embedding functions
-of the atoms to their ghosts at each step, between its densities and its forces.
+of the atoms to their ghosts at each step, between its densities and its forces. The
+message layers of MIRAP, one in mirap's size XL, send the features of the atoms to
+their ghosts, and on the way back the derivatives of the energy by the features of the
+ghosts to their atoms.
 The terms of Stillinger-Weber and Tersoff, and the energies of NEP and MIRAP, are those
 of the atoms of the process, and the forces they leave on the ghosts go back to their
 atoms, with their virials under a heat field, and with NEP and MIRAP whenever virials
 are computed. ADP and MEAM take ghosts within twice their cutoff and the skin, so that
-each GPU computes the atoms of its process from all their neighbors; the MIRAP models
-with message layers take them within twice the cutoff and the cutoffs of the message
-layers, and the skin, as on the processor. A [`Deposit`](deposition.md) runs on one GPU, or on
+each GPU computes the atoms of its process from all their neighbors;
+[MIRAP-X](potentials/mirap.md#mirap-x) takes them within twice the cutoff and the cutoffs of
+its layers, and the skin. A [`Deposit`](deposition.md) runs on one GPU, or on
 many processes on the processor, not on a GPU for each of several processes.
 
 What the processes send each other goes to MPI in the memory of the GPU itself

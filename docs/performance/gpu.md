@@ -184,6 +184,30 @@ several times their number, or over that of several where each has as many atoms
 | 256,000 | 2 | 8.6 (84 %) | 20.0 (91 %) | 41.9 (95 %) |
 | 256,000 | 4 | 5.4 (68 %) | 11.2 (81 %) | 22.3 (90 %) |
 
+The size XL, with one message layer, trained on the same data, for the same alloy, on four
+V100-SXM2-32GB of another node, each pair of them joined by NVLink, on OpenMPI 4.1.6 built
+with CUDA. At constant pressure each step computes the virial, and on several GPUs builds the
+neighbor list too:
+
+| Atoms | GPUs | XL, constant volume | XL, constant pressure |
+|---|---:|---:|---:|
+| 256,000 | 1 | 191.6 | 253.1 |
+| 256,000 | 2 | 99.2 (97 %) | 156.6 (81 %) |
+| 256,000 | 4 | 51.6 (93 %) | 82.1 (77 %) |
+| 1,000,188 | 2 | 395.8 | |
+| 1,000,188 | 4 | 202.1 | 315.9 |
+| 500,000 for each GPU | 1 | 382.8 | |
+| 500,000 for each GPU | 2 | 391.1 (98 %) | |
+| 500,000 for each GPU | 4 | 402.0 (95 %) | |
+
+Each case of MIRAP ran once.
+
+XL needs much memory. In mixed precision at constant volume a V100 of 32 GB took 907,924 atoms
+of this alloy, and four of them 3,121,792, 780,448 each; the next larger sizes tried, 1,000,188
+atoms on one and 864,000 on each of four, ended with a `MemoryError`. These runs, on the
+V100-PCIE-32GB, had 220 steps, for the memory grows when the neighbor list is built again:
+shorter runs went through with more atoms.
+
 ### How it was measured
 
 The runs of the tables above, at constant energy, with a skin of 1 Å: MDAPY runs 50 steps
@@ -192,7 +216,8 @@ full neighbor lists and Newton's third law off for EAM, Lennard-Jones and Morse,
 half lists and the law on for Stillinger–Weber and Tersoff, which need it. NEP ran 30
 steps from 600 K with a time step of 2 fs, and a run from its atoms timed the next 100.
 MIRAP ran at a constant temperature of 600 K with a time step of 1 fs, 20 steps and then
-100 timed, 200 for 256 000 atoms.
+100 timed, 200 for 256 000 atoms; XL 100 for 256 000 atoms and 50 for more, at constant
+pressure with that of 0 GPa.
 
 ### Running it
 

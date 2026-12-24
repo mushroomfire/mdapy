@@ -50,6 +50,7 @@ POTENTIALS = {
         ("experts", ("Cr", "Co", "Ni")),
         ("tier_s", None),
         ("one_message", None),
+        ("two_messages", None),
     )
 } | {
     "EAM": (lambda **o: EAM.zhou(["Cu"], **o), ("Cu",), ("fcc", 3.615)),
@@ -137,14 +138,7 @@ for name, (make, elements, lattice) in POTENTIALS.items():
         chosen = elements or tuple(potential.elements)
         for kind, build in SYSTEMS.items():
             system = shaken(build(lattice, potential.cutoff), chosen)
-            try:
-                energy, virial, forces, energies, virials, held = split(
-                    system, potential
-                )
-            except mdapy.errors.InvalidParameter as error:
-                # one_message reaches farther than some of the boxes are thick
-                assert "message" in name, (name, kind, error)
-                continue
+            energy, virial, forces, energies, virials, held = split(system, potential)
             empty += held[0] == 0 and held[1] > 0
             if rank:
                 continue

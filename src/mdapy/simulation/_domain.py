@@ -699,9 +699,9 @@ def _reach(
     the pair potentials. The springs of a Switch tie each atom to its site
     alone. staged: for the GPU of a process, where a potential that computes
     the atoms of the process alone in stages (EAM, the pair potentials, MIRAP
-    without message layers) needs the cutoff, and the others twice it. MIRAP
-    otherwise, and the models of torch, reach further, through their message
-    layers (_mirap_reach)."""
+    but MIRAP-X) needs the cutoff, and the others twice it. MIRAP otherwise,
+    and the models of torch, reach further, through their message layers
+    (_mirap_reach)."""
     from mdapy.calculators import (
         ADP,
         D3,

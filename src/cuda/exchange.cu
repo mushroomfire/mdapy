@@ -5,14 +5,15 @@
 //
 // What the processes of MPI exchange each step, gathered on the device into
 // messages and scattered from them: the positions of the atoms that are the
-// ghosts of other processes, shifted across periodic boundaries, values of
-// the atoms a potential needs on its ghosts, and the forces on the ghosts,
-// added to their atoms. The messages are those of the borders of the bricks
-// (domain.cu), fixed between two builds.
+// ghosts of other processes, shifted across periodic boundaries, the values
+// a potential moves between its stages, to the ghosts or from them back to
+// their atoms, and the forces on the ghosts, added to their atoms. The messages
+// are those of the borders of the bricks (domain.cu), fixed between two builds.
 
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 #include "cuda/exchange.cuh"
@@ -58,22 +59,62 @@ __global__ void add_triples_kernel(std::int64_t count, const std::int32_t* place
     for (int c = 0; c < 3; ++c) values[3 * at + c] += in[3 * k + c];
 }
 
-__global__ void pack_bytes_kernel(std::int64_t total, std::int64_t bytes,
-                                  const std::int32_t* places, const unsigned char* values,
-                                  unsigned char* out) {
+// a part of a move, its values from value at of the rows of width values
+template <typename Real>
+__global__ void pack_part_kernel(std::int64_t total, const std::int32_t* places,
+                                 const Real* values, int part, std::int64_t step,
+                                 std::int64_t pitch, int at, int width, Real* out) {
     const std::int64_t k = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (k >= total) return;
-    const std::int64_t row = k / bytes, b = k % bytes;
-    out[k] = values[static_cast<std::int64_t>(places[row]) * bytes + b];
+    const std::int64_t row = k / part, v = k % part;
+    out[row * width + at + v] = values[places[row] * step + v * pitch];
 }
 
-__global__ void unpack_bytes_kernel(std::int64_t total, std::int64_t bytes,
-                                    const std::int32_t* places, const unsigned char* in,
-                                    unsigned char* values) {
+// Add: added to the values there, those of the rows of one message distinct
+template <typename Real, bool Add>
+__global__ void unpack_part_kernel(std::int64_t total, const std::int32_t* places,
+                                   const Real* in, int part, std::int64_t step,
+                                   std::int64_t pitch, int at, int width, Real* values) {
     const std::int64_t k = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (k >= total) return;
-    const std::int64_t row = k / bytes, b = k % bytes;
-    values[static_cast<std::int64_t>(places[row]) * bytes + b] = in[k];
+    const std::int64_t row = k / part, v = k % part;
+    Real& value = values[places[row] * step + v * pitch];
+    if constexpr (Add) {
+        value += in[row * width + at + v];
+    } else {
+        value = in[row * width + at + v];
+    }
+}
+
+template <typename Real>
+void pack_parts(const Move& move, std::int64_t count, const std::int32_t* places, Real* out) {
+    int at = 0;
+    for (const Part& p : move.parts) {
+        const std::int64_t total = count * p.width;
+        if (total > 0) {
+            pack_part_kernel<Real><<<blocks(total), kBlock>>>(
+                total, places, static_cast<const Real*>(p.data), p.width, p.step, p.pitch, at,
+                move.width(), out);
+            MDAPY_LAUNCHED();
+        }
+        at += p.width;
+    }
+}
+
+template <typename Real, bool Add>
+void unpack_parts(const Move& move, std::int64_t count, const std::int32_t* places,
+                  const Real* in) {
+    int at = 0;
+    for (const Part& p : move.parts) {
+        const std::int64_t total = count * p.width;
+        if (total > 0) {
+            unpack_part_kernel<Real, Add><<<blocks(total), kBlock>>>(
+                total, places, in, p.width, p.step, p.pitch, at, move.width(),
+                static_cast<Real*>(p.data));
+            MDAPY_LAUNCHED();
+        }
+        at += p.width;
+    }
 }
 
 // the 9 columns, of pitch n, of the rows at places
@@ -152,35 +193,45 @@ void Exchange::unpack_positions(Atoms& atoms, int k) {
     ++a.version;
 }
 
-Exchange::View Exchange::pack_values(const void* values, std::size_t bytes, int k) {
+Exchange::View Exchange::pack_move(const Move& move, int k) {
     Impl& e = *impl_;
     Impl::Slot& s = e.at(k);
-    const auto total = static_cast<std::int64_t>(s.sent.size() * bytes);
-    s.out.resize(static_cast<std::size_t>(total));
-    if (total > 0) {
-        pack_bytes_kernel<<<blocks(total), kBlock>>>(
-            total, static_cast<std::int64_t>(bytes), s.sent.data(),
-            static_cast<const unsigned char*>(values), s.out.data());
-        MDAPY_LAUNCHED();
+    const Buffer<std::int32_t>& places = move.reverse ? s.received : s.sent;
+    const auto count = static_cast<std::int64_t>(places.size());
+    const std::size_t bytes = places.size() * move.bytes();
+    s.out.resize(bytes);
+    if (move.single) {
+        pack_parts(move, count, places.data(), reinterpret_cast<float*>(s.out.data()));
+    } else {
+        pack_parts(move, count, places.data(), reinterpret_cast<double*>(s.out.data()));
     }
-    return e.staged(s, static_cast<std::size_t>(total));
+    return e.staged(s, bytes);
 }
 
-Exchange::View Exchange::receive_values(std::size_t bytes, int k) {
+Exchange::View Exchange::receive_move(const Move& move, int k) {
     Impl::Slot& s = impl_->at(k);
-    return impl_->receive(s, s.received.size() * bytes);
+    return impl_->receive(s, (move.reverse ? s.sent : s.received).size() * move.bytes());
 }
 
-void Exchange::unpack_values(void* values, std::size_t bytes, int k) {
+void Exchange::unpack_move(const Move& move, int k) {
     Impl& e = *impl_;
     Impl::Slot& s = e.at(k);
-    const auto total = static_cast<std::int64_t>(s.received.size() * bytes);
-    const unsigned char* in = e.arrived(s, static_cast<std::size_t>(total));
-    if (total == 0) return;
-    unpack_bytes_kernel<<<blocks(total), kBlock>>>(total, static_cast<std::int64_t>(bytes),
-                                                   s.received.data(), in,
-                                                   static_cast<unsigned char*>(values));
-    MDAPY_LAUNCHED();
+    const Buffer<std::int32_t>& places = move.reverse ? s.sent : s.received;
+    const auto count = static_cast<std::int64_t>(places.size());
+    const unsigned char* in = e.arrived(s, places.size() * move.bytes());
+    const auto unpack = [&](const auto* values) {
+        using Real = std::decay_t<decltype(*values)>;
+        if (move.reverse) {
+            unpack_parts<Real, true>(move, count, places.data(), values);
+        } else {
+            unpack_parts<Real, false>(move, count, places.data(), values);
+        }
+    };
+    if (move.single) {
+        unpack(reinterpret_cast<const float*>(in));
+    } else {
+        unpack(reinterpret_cast<const double*>(in));
+    }
 }
 
 Exchange::View Exchange::pack_forces(const Atoms& atoms, int k) {

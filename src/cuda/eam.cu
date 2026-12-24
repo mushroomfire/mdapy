@@ -192,9 +192,9 @@ public:
             forces(atoms, neighbors, box, energy || heat, virial || heat, heat);
         }
     }
-    void* forwarded(std::size_t* bytes) override {
-        *bytes = sizeof(Real);
-        return fp_.data();
+    std::vector<Move> moves(int stage, bool /*virial*/) override {
+        if (stage != 0) return {};
+        return {Move{false, std::is_same_v<Real, float>, {Part{fp_.data(), 1, 1, 1}}}};
     }
 
 private:

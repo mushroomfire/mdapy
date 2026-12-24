@@ -28,6 +28,7 @@
 #define cudaGetErrorString hipGetErrorString
 #define cudaGetLastError hipGetLastError
 #define cudaMalloc hipMalloc
+#define cudaErrorMemoryAllocation hipErrorOutOfMemory
 // freed in destructors, where nothing can be done about an error
 #define cudaFree(pointer) static_cast<void>(hipFree(pointer))
 #define cudaMemcpy hipMemcpy

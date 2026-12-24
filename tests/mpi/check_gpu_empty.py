@@ -75,6 +75,8 @@ POTENTIALS = {
         lambda **o: Tersoff(write_tersoff(files / "SiC.tersoff", ("Si", "C")), **o),
         ("Si", "C"), DIAMOND),
     "MIRAP": (lambda **o: MIRAP(miraps / "experts.txt", **o), ("Cr", "Co", "Ni"), FCC),
+    "MIRAP, a message": (lambda **o: MIRAP(miraps / "one_message.txt", **o),
+                         ("Cr", "Co", "Ni"), FCC),
     "MIRAP, two messages": (lambda **o: MIRAP(miraps / "two_messages.txt", **o),
                             ("Cr", "Co", "Ni"), FCC),
     "MIRAP-X": (lambda **o: MIRAP(write_mirap(files / "x.txt", [8, 6, 4], [3, 2], [16],

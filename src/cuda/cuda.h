@@ -13,6 +13,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <new>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -35,6 +36,16 @@ namespace mdapy::cuda {
 class NotFinite : public std::runtime_error {
 public:
     using std::runtime_error::runtime_error;
+};
+
+// Thrown when the device has too little memory: MemoryError in Python.
+class OutOfMemory : public std::bad_alloc {
+public:
+    explicit OutOfMemory(std::string message) : message_(std::move(message)) {}
+    const char* what() const noexcept override { return message_.c_str(); }
+
+private:
+    std::string message_;
 };
 
 // The name of the device in use; throws std::runtime_error without one.
@@ -361,6 +372,32 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
+// Values of the atoms, the ghosts after those of the process, that a potential
+// holds on the device: value v of atom i, of width, at data[i * step + v * pitch].
+struct Part {
+    void* data = nullptr;
+    int width = 0;
+    std::int64_t step = 1, pitch = 1;
+};
+
+// What the processes exchange between two stages of a potential
+// (Potential::moves): the values of the atoms sent to their ghosts, or in
+// reverse those of the ghosts added to their atoms; of float with single, else
+// of double.
+struct Move {
+    bool reverse = false;
+    bool single = false;
+    std::vector<Part> parts;
+    int width() const {
+        int total = 0;
+        for (const Part& p : parts) total += p.width;
+        return total;
+    }
+    std::size_t bytes() const {  // of a row
+        return static_cast<std::size_t>(width()) * (single ? sizeof(float) : sizeof(double));
+    }
+};
+
 // Under MPI, what the processes of the bricks (simulation/_domain.py) pass
 // to each other, packed and unpacked on the device: at a build the atoms that
 // move to the brick next to theirs, with all they carry, and the ghosts, each
@@ -425,11 +462,12 @@ public:
     View pack_positions(const Atoms& atoms, int k, const double* shift);
     View receive_positions(int k);
     void unpack_positions(Atoms& atoms, int k);
-    // Values of bytes each at values on the device: those of the atoms
-    // message k sends, (sent * bytes); those of its ghosts it receives.
-    View pack_values(const void* values, std::size_t bytes, int k);
-    View receive_values(std::size_t bytes, int k);
-    void unpack_values(void* values, std::size_t bytes, int k);
+    // The values of a Move of a potential, move.width() a row: forward,
+    // those of the atoms message k sends, written to the ghosts it
+    // receives; in reverse, those of these ghosts, added to the atoms.
+    View pack_move(const Move& move, int k);
+    View receive_move(const Move& move, int k);
+    void unpack_move(const Move& move, int k);
     // The forces on the ghosts message k received, (received, 3), sent back;
     // those that come back for the atoms it sent, added to theirs.
     View pack_forces(const Atoms& atoms, int k);
@@ -468,9 +506,9 @@ public:
     }
     // Under MPI: whether the potential computes the atoms of the process, the
     // first owned, from ghosts within its cutoff and the skin alone, in
-    // stages() stages, the values of each atom of forwarded() sent to the
-    // ghosts after the first; heat, those of compute_heat. One that does not
-    // needs ghosts within twice its cutoff.
+    // stages() stages, the values of moves() exchanged after each; heat,
+    // those of compute_heat. One that does not needs ghosts within twice its
+    // cutoff.
     virtual bool thin() const { return false; }
     // Whether such a potential leaves forces on the ghosts, and with heat
     // their virials, which go back to their atoms.
@@ -489,11 +527,15 @@ public:
             compute(atoms, neighbors, box, energy, virial, false);
         }
     }
-    // The values of each atom on the device and their bytes; null for none.
-    virtual void* forwarded(std::size_t* bytes) {
-        *bytes = 0;
-        return nullptr;
-    }
+    // What the processes exchange after a stage, in this order, before the
+    // next; virial, whether the stages compute virials or the heat flux.
+    // Which moves there are, their widths and their precision depend on the
+    // potential and the arguments alone, not on the atoms, so that they are
+    // the same on every process, one without atoms too. Their pointers are
+    // those of the arrays as compute_stage(stage) left them, valid until the
+    // next compute, compute_heat or compute_stage of the potential, which may
+    // allocate them anew: ask again after each stage, keep none.
+    virtual std::vector<Move> moves(int /*stage*/, bool /*virial*/) { return {}; }
     // Throws std::logic_error for an error the device recorded in a
     // computation since the last check, one its kernels note rather than
     // stop at. Reads the device, so called where the host waits anyway.

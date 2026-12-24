@@ -63,10 +63,11 @@ nep = NEP(write_nep(files / "nep.txt", zbl="universal"), device="cuda",
           precision="double")  # fmt: skip
 cuni = mixed(("Cu", "Ni"), structure=("fcc", 3.6, 12))
 heat = _HeatField((2e-4, 0.0, 1e-4))
-# MIRAP without message layers as NEP, its experts merged for the composition
-# of all the atoms; with them the atoms and the ghosts whole, two reach 25.2 Å
+# MIRAP as NEP, its experts merged for the composition of all the atoms; with
+# message layers in stages, their features sent to the ghosts
 miraps = Path(__file__).parents[1] / "calculators" / "mirap_files"
 mirap = MIRAP(miraps / "experts.txt", device="cuda", precision="double")
+message = MIRAP(miraps / "one_message.txt", device="cuda", precision="double")
 messages = MIRAP(miraps / "two_messages.txt", device="cuda", precision="double")
 # the kernels of MIRAP-X keep intermediate values as the memory allows
 equivariant = MIRAP(write_mirap(files / "x.txt", [8, 6, 4], [3, 2], [16], equivariant={}),
@@ -103,6 +104,10 @@ CASES = {
     "mirap": (crconi, mirap, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
     "mirap heat": (crconi, mirap, {"ensemble": "nvt", "temperature": 600,
                                    "controls": [heat]}),
+    "mirap message": (crconi, message, {"ensemble": "npt", "temperature": 600,
+                                        "pressure": 0.0}),
+    "mirap message heat": (crconi, message, {"ensemble": "nvt", "temperature": 600,
+                                             "controls": [heat]}),
     "mirap messages": (crconi, messages, {"ensemble": "npt", "temperature": 600,
                                           "pressure": 0.0}),
     "mirap x": (crconi, equivariant, {"ensemble": "npt", "temperature": 600,
@@ -141,6 +146,30 @@ for name, (system, potential, options) in CASES.items():
             compare(split, run(system, potential, options), name)
         finally:
             _domain.world = world
+    comm.Barrier()
+
+# a restart file written after 20 of the 40 steps, read by as many processes
+path = comm.bcast(str(files / "md.restart"))
+for name in ("langevin", "mirap", "mirap message"):
+    if name not in CASES:
+        continue
+    system, potential, options = CASES[name]
+    with MolecularDynamics(system, potential, timestep=0.002) as md:
+        md.velocities(300, seed=1)
+        frames = md.iterate(40, save_every=10, thermo=10, restart=path,
+                            restart_every=20, **options)  # fmt: skip
+        for frame in frames:
+            if frame.info["timestep"] >= 30:
+                break
+        frames.close()
+    comm.Barrier()
+    again = MolecularDynamics.load(path, potential)
+    assert again.step == 20, (name, again.step)
+    again.resume()
+    continued = again.system, again.thermo
+    whole = run(system, potential, options)
+    if rank == 0:
+        compare(continued, whole, f"{name} restarted")
     comm.Barrier()
 if rank == 0:
     print("ok", comm.Get_size(), "processes")

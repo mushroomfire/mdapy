@@ -56,11 +56,12 @@
   last bit as each with a potential of its own; before, they differed by rounding. The kernel
   now sums over the pairs in the order of the places at the last build of the neighbor list,
   so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.
-- `MIRAP` models without message layers, mirap's sizes S, M and L, take ghosts within their
-  cutoff, no longer twice that, in molecular dynamics
+- `MIRAP` takes ghosts within its cutoff, no longer twice that and the cutoffs of its
+  message layers, in molecular dynamics
   [on several GPUs](../simulation/processes.md#with-a-gpu-each): each GPU computes the energies
-  of the atoms of its process alone and sends the forces on the ghosts back, which takes
-  less time and memory.
+  of the atoms of its process alone and sends the forces on the ghosts back, and the message
+  layers, as of mirap's size XL, exchange their features, which takes less time and memory.
+  MIRAP-X keeps the ghosts it had.
 - A `MIRAP` with `device="cuda"` reads its model file once, no longer again for every system of
   other elements or, of a model with composition experts, another composition, as the frames of a
   data set are: such a frame takes 28 ms in place of 1.1 s with mirap's size M, and 0.13 s in
@@ -68,6 +69,9 @@
 - Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
   process had no atoms within the reach of its brick, as in a box with much empty space. A
   calculator on the GPU gives zeros for a system without atoms, as on the processor.
+- A potential or a simulation that asks for more [memory](../simulation/gpu.md#errors) than
+  the GPU has raises `MemoryError` with what was asked for and what is free, no longer
+  `RuntimeError: CUDA: out of memory`.
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes

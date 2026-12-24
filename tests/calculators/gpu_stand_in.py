@@ -675,19 +675,37 @@ class Exchange:
     def add_virials(self, atoms, k):
         atoms.result[2][self.__slots[k]["rows"]] += self.__slots[k]["in"]
 
-    def pack_forwarded(self, potential, k):
-        return np.ascontiguousarray(potential.values[self.__slots[k]["rows"]]).view(
-            np.uint8
-        )
+    def __ends(self, move, k):
+        """The rows a move sends of message k, and those it brings."""
+        rows, ghosts = self.__slots[k]["rows"], self.__ghosts(k)
+        return (ghosts, rows) if move.reverse else (rows, ghosts)
 
-    def receive_forwarded(self, potential, k):
-        self.__slots[k]["in"] = np.empty(
-            self.received(k) * potential.forwarded_bytes, np.uint8
-        )
+    def pack_move(self, move, k):
+        out = move.values[self.__ends(move, k)[0]]
+        return np.array(out, np.float32 if move.single else np.float64)
+
+    def receive_move(self, move, k):
+        count = self.sent(k) if move.reverse else self.received(k)
+        dtype = np.float32 if move.single else np.float64
+        self.__slots[k]["in"] = np.empty((count, move.width), dtype)
         return self.__slots[k]["in"]
 
-    def unpack_forwarded(self, potential, k):
-        potential.values[self.__ghosts(k)] = self.__slots[k]["in"].view(np.float64)
+    def unpack_move(self, move, k):
+        rows, values = self.__ends(move, k)[1], self.__slots[k]["in"]
+        if move.reverse:
+            move.values[rows] += values
+        else:
+            move.values[rows] = values
+
+
+class Move:
+    """What the processes exchange between two stages: (atoms, width) values
+    sent to the ghosts, or in reverse those of the ghosts added to their
+    atoms."""
+
+    def __init__(self, values, width, reverse=False, single=False):
+        self.values, self.width = values, width
+        self.reverse, self.single = reverse, single
 
 
 class Stopping:
@@ -745,7 +763,6 @@ class Potential:
         self.asked = []
         self.thin, self.reverse, self.gathered = thin or reverse, reverse, gathered
         self.stages = 2 if staged else 1
-        self.forwarded_bytes = 8 if staged else 0
         # what a stage leaves for the next, of each process: the threads that
         # stand in for processes share the potential, the device's are their own
         self.__here = threading.local()
@@ -766,6 +783,12 @@ class Potential:
     def embedding(self, embedding):
         self.__here.embedding = embedding
 
+    def moves(self, stage, virial):
+        if self.stages == 1 or stage != 0:
+            return []
+        # none before the first stage: what the moves are is asked then
+        return [Move(getattr(self.__here, "values", None), 1)]
+
     def compute_stage(self, stage, atoms, neighbors, h, lo, pbc, energy, virial, heat):
         if self.stages == 1:
             centers = atoms.m if self.reverse else None
@@ -782,11 +805,16 @@ class Potential:
         native = _core.calculators
         if stage == 0:
             self.embedding, slopes = native.eam_densities(self.native, *arrays, atoms.m)
-            self.values = np.zeros(atoms.size)
-            self.values[: atoms.m] = slopes
+            self.values = np.zeros((atoms.size, 1))
+            self.values[: atoms.m, 0] = slopes
         else:
             parts = native.eam_forces(
-                self.native, *arrays, self.values, self.embedding, virial or heat, heat
+                self.native,
+                *arrays,
+                self.values[:, 0].copy(),
+                self.embedding,
+                virial or heat,
+                heat,
             )
 
             def rows(values, shape):  # of the atoms of the process, then the ghosts
@@ -892,14 +920,7 @@ class SpinModel:
     processor on the moments the atoms hold, and the sweeps of the processor
     in the order given."""
 
-    thin, reverse, gathered, stages, forwarded_bytes, species = (
-        False,
-        False,
-        False,
-        1,
-        0,
-        1,
-    )
+    thin, reverse, gathered, stages, species = False, False, False, 1, 1
 
     def __init__(self, a, b, d, distances, couplings, cutoff, offset, anisotropy, axis,
                  field, landau):  # fmt: skip
@@ -910,6 +931,9 @@ class SpinModel:
         )  # fmt: skip
         self.cutoff = cutoff
         self.order = self.built = None
+
+    def moves(self, stage, virial):
+        return []
 
     def __system(self, atoms, h, lo, pbc):
         system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
@@ -1042,10 +1066,13 @@ def end_turn(atoms):
 class Overlay:
     """Potentials of the stand-in added together, as the device's."""
 
-    thin, reverse, gathered, stages, forwarded_bytes = False, False, False, 1, 0
+    thin, reverse, gathered, stages = False, False, False, 1
 
     def __init__(self, parts):
         self.parts = list(parts)
+
+    def moves(self, stage, virial):
+        return []
 
     def __run(self, atoms, compute):
         total = None

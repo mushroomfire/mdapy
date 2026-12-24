@@ -125,6 +125,35 @@ def test_systems_of_other_sizes_one_after_the_other(device, model):
         )
 
 
+@pytest.mark.parametrize("blas", ["1", "0"])
+@pytest.mark.parametrize("precision, close", [("double", 1e-10), ("mixed", 1e-4)])
+def test_atoms_without_neighbors(device, model, monkeypatch, blas, precision, close):
+    """One alone, two apart, and one beside a pair: the energy of the lone atom
+    and no force, and the pair as it is by itself."""
+    monkeypatch.setenv("MDAPY_MIRAP_BLAS", blas)
+    potential = MIRAP(model, device="cuda", precision=precision)
+    where = np.array([[5.0, 5.0, 5.0], [7.2, 5.0, 5.0], [30.0, 30.0, 30.0]])
+
+    def compute(atoms, elements):
+        system = mdapy.System(where[atoms], mdapy.Box(60 * np.eye(3)))
+        return potential.compute(
+            system.with_columns(element=elements),
+            ("energy", "atomic_energies", "forces"),
+        )
+
+    alone = compute([0], ["Cr"])
+    assert np.isfinite(alone.energy) and not alone.forces.any()
+    apart = compute([0, 2], ["Cr", "Ni"])
+    assert apart.atomic_energies[0] == pytest.approx(alone.energy, abs=close)
+    assert np.abs(apart.forces).max() < close
+    pair = compute([0, 1], ["Cr", "Ni"])
+    assert np.abs(pair.forces).max() > 1e-6
+    beside = compute([0, 1, 2], ["Cr", "Ni", "Cr"])
+    np.testing.assert_allclose(beside.forces[:2], pair.forces, atol=close)
+    assert np.abs(beside.forces[2]).max() < close
+    assert beside.atomic_energies[2] == pytest.approx(alone.energy, abs=close)
+
+
 def test_dynamics_keep_the_energy(device, model):
     system = crystal(["Cr", "Co", "Ni"], repeat=4, jitter=0.02, seed=6)
     potential = MIRAP(model, device="cuda", precision="double")

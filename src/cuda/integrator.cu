@@ -553,7 +553,8 @@ void Atoms::set_velocities(const double* velocities) {
 }
 
 void Atoms::get_velocities(double* velocities) const {
-    if (impl_->velocities.size() == 0) {
+    // a process of MPI may hold neither atoms nor ghosts
+    if (impl_->velocities.size() != static_cast<std::size_t>(3 * impl_->n)) {
         throw std::logic_error("the atoms have no velocities");
     }
     std::vector<double> placed(static_cast<std::size_t>(3 * impl_->n));

@@ -1156,14 +1156,16 @@ const double* moments_of(const std::optional<Positions>& moments, std::int64_t n
 
 // Energies (n), forces (n x 3) and, with virial, the virials of the atoms
 // (n x 3 x 3, else None); with moments, also minus the derivative of the energy
-// by them (n x 3).
+// by them (n x 3). With centers, the first centers atoms alone have energies.
 nb::tuple compute_mirap(const calculators::MirapModel& model, Species species,
                         Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
                         Shifts shifts, bool virial, nb::handle progress, const CancelToken* cancel,
                         const std::optional<Reverse>& reverse,
-                        const std::optional<Positions>& moments) {
+                        const std::optional<Positions>& moments,
+                        const std::optional<std::int64_t>& centers) {
     check_input(model.types, species, positions, offsets, neighbors, shifts);
     const auto n = static_cast<std::int64_t>(species.shape(0));
+    const std::int64_t centres = centers ? centres_of(*centers, species) : n;
     const double* magnetic = moments_of(moments, n);
     double *energies, *forces, *virials = nullptr, *fields = nullptr;
     const std::size_t shape1[1] = {static_cast<std::size_t>(n)};
@@ -1178,7 +1180,8 @@ nb::tuple compute_mirap(const calculators::MirapModel& model, Species species,
         [&](const Control& control) {
             calculators::compute_mirap(model, n, species.data(), positions.data(), matrix.data(),
                                        offsets.data(), neighbors.data(), shifts.data(), energies,
-                                       forces, virials, control, given, magnetic, fields);
+                                       forces, virials, control, given, magnetic, fields,
+                                       centres);
         },
         progress, cancel);
     return moments ? nb::make_tuple(e, f, w, b) : nb::make_tuple(e, f, w);
@@ -1249,7 +1252,7 @@ void bind_calculators(nb::module_& m) {
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("virial") = true, nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr, nb::arg("reverse") = nb::none(),
-          nb::arg("moments") = nb::none());
+          nb::arg("moments") = nb::none(), nb::arg("centers") = nb::none());
     nb::class_<calculators::MeamPotential>(m, "MeamPotential")
         .def_ro("elements", &calculators::MeamPotential::elements)
         .def_ro("cutoff", &calculators::MeamPotential::cutoff);

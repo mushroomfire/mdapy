@@ -44,6 +44,14 @@
   last bit as each with a potential of its own; before, they differed by rounding. The kernel
   now sums over the pairs in the order of the places at the last build of the neighbor list,
   so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.
+- `MIRAP` models without message layers, mirap's sizes S, M and L, take ghosts within their
+  cutoff, no longer twice that, in molecular dynamics
+  [on several GPUs](../simulation/processes.md#with-a-gpu-each): each GPU computes the energies
+  of the atoms of its process alone and sends the forces on the ghosts back, which takes
+  less time and memory.
+- Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
+  process had no atoms within the reach of its brick, as in a box with much empty space. A
+  calculator on the GPU gives zeros for a system without atoms, as on the processor.
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes

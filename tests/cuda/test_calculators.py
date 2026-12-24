@@ -729,6 +729,63 @@ def test_mirap(precision, name):
 
 
 @pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("generated", [True, False])
+@pytest.mark.parametrize(
+    "name", ["plain", "per_type_cutoffs", "zbl_takeover", "experts", "tier_s"]
+)
+def test_mirap_of_the_atoms_of_a_process(monkeypatch, precision, generated, name):
+    """The first atoms owned and the others ghosts, as under MPI: the energies
+    of the owned, and the forces and virials of their sum on every atom, those
+    of the processor, with the virials and without. Before each, all the atoms
+    of another system computed with the same buffers, whose values left in
+    them are none of these."""
+    if not generated:
+        monkeypatch.setenv("MDAPY_MIRAP_READOUTS", "0")
+    path, elements = MIRAP_FILES / f"{name}.txt", ("Cr", "Co", "Ni")
+    system = shaken(3.56, elements, 5, tilt=0.3)
+    model = _native.read_mirap(str(path))
+    species = np.array(
+        [list(model.names).index(e) for e in system["element"]], dtype=np.int32
+    )
+    positions = np.ascontiguousarray(system["positions"])
+    h, lo = np.ascontiguousarray(system.box.matrix), np.zeros(3)
+    nl = NeighborList.build(system, model.cutoff)
+    potential = cuda.make_mirap(str(path), [], [], precision)
+    assert potential.thin and potential.reverse and potential.gathered
+    other = shaken(3.4, elements, 5, tilt=0.3, seed=7)["positions"]
+    other = np.ascontiguousarray(other)
+
+    def compute(x, owned, virial):
+        atoms = cuda.Atoms(len(x))
+        atoms.set_species(species)
+        atoms.set_positions(x)
+        atoms.set_owned(owned)
+        neighbors = cuda.Neighbors(potential.cutoff, 1.0)
+        neighbors.update(atoms, h, lo, (True,) * 3)
+        potential.compute_stage(
+            0, atoms, neighbors, h, lo, (True,) * 3, True, virial, False
+        )
+        potential.check()
+        return atoms
+
+    bound = {"double": (1e-10, 1e-10), "mixed": (1e-5, 1e-4)}[precision]
+    for owned in (len(system), 200, 1, 0):
+        energies, forces, virials = _native.compute_mirap(
+            model, species, positions, h, nl.offsets, nl.j, nl.shifts, centers=owned
+        )
+        for virial in (True, False):
+            compute(other, len(system), True)
+            atoms = compute(positions, owned, virial)
+            np.testing.assert_allclose(
+                atoms.energies()[:owned], energies[:owned], rtol=0, atol=bound[0]
+            )
+            np.testing.assert_allclose(atoms.forces(), forces, rtol=0, atol=bound[1])
+            if virial:
+                got = atoms.virials().reshape(-1, 3, 3)
+                np.testing.assert_allclose(got, virials, rtol=0, atol=5 * bound[1])
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
 def test_mirap_after_a_smaller_model_is_made(monkeypatch, precision):
     """Models share their kernels: the one made last, whose moments need less
     shared memory, leaves the first what it needs."""

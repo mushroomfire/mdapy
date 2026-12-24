@@ -269,13 +269,15 @@ std::pair<MirapModel, std::vector<double>> merge_mirap_experts(const MirapModel&
 // to the virial, but are not shared that way. reverse: the reverse of each
 // pair, or null. moments (n x 3): the magnetic moments, which a model with
 // spin features needs; fields (n x 3, may be null) gets minus the derivative
-// of the energy by them.
+// of the energy by them. With centers, of a model without message layers and
+// moments, the first centers atoms alone have energies, as in compute_nep, and
+// the others the forces and virials of those.
 void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* species,
                    const double* positions, const double* matrix, const std::int64_t* offsets,
                    const index_t* neighbors, const std::int8_t* shifts, double* energies,
                    double* forces, double* virials, const Control& control = {},
                    const std::int64_t* reverse = nullptr, const double* moments = nullptr,
-                   double* fields = nullptr);
+                   double* fields = nullptr, std::int64_t centers = -1);
 
 // The descriptors (n x net_inputs) of n atoms, the input of the fitting net:
 // the scaled invariants of each atom, then the features of each message

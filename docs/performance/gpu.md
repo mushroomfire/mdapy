@@ -166,6 +166,24 @@ processes were started by `srun --mpi=pmix --gpus-per-task=1 --gpu-bind=none`.
   takes 26.1, 15.1 and 8.9 ms a step for 864 000 atoms on 1, 2 and 4 GPUs, and 8.1, 5.0
   and 3.0 ms for 256 000, in mixed precision.
 
+### MIRAP
+
+The sizes S, M and L of mirap, without message layers, trained on OMat24, for fcc
+Cr50Co30Ni20 in mixed precision, on four V100-PCIE-32GB of one node, MDAPY 2.4 in development:
+milliseconds per step, and in brackets the efficiency, the time of one GPU over that of
+several times their number, or over that of several where each has as many atoms as the one.
+
+| Atoms | GPUs | S | M | L |
+|---|---:|---:|---:|---:|
+| 1,000,188 | 1 | 59.5 | 143.0 | 317.9 |
+| 1,000,188 | 2 | 32.1 (93 %) | 74.2 (96 %) | 159.7 (100 %) |
+| 1,000,188 | 4 | 17.3 (86 %) | 38.8 (92 %) | 82.2 (97 %) |
+| 1,000,188 for each GPU | 2 | 62.2 (96 %) | 145.7 (98 %) | 323.4 (98 %) |
+| 1,000,188 for each GPU | 4 | 64.8 (92 %) | 150.3 (95 %) | 327.9 (97 %) |
+| 256,000 | 1 | 14.5 | 36.2 | 80.0 |
+| 256,000 | 2 | 8.6 (84 %) | 20.0 (91 %) | 41.9 (95 %) |
+| 256,000 | 4 | 5.4 (68 %) | 11.2 (81 %) | 22.3 (90 %) |
+
 ### How it was measured
 
 The runs of the tables above, at constant energy, with a skin of 1 Å: MDAPY runs 50 steps
@@ -173,6 +191,8 @@ on one GPU, and both codes start from its atoms and are timed over 300. KOKKOS r
 full neighbor lists and Newton's third law off for EAM, Lennard-Jones and Morse, and with
 half lists and the law on for Stillinger–Weber and Tersoff, which need it. NEP ran 30
 steps from 600 K with a time step of 2 fs, and a run from its atoms timed the next 100.
+MIRAP ran at a constant temperature of 600 K with a time step of 1 fs, 20 steps and then
+100 timed, 200 for 256 000 atoms.
 
 ### Running it
 

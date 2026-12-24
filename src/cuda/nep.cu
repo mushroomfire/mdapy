@@ -1014,6 +1014,12 @@ private:
             throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
         }
         const std::int64_t n = a.n;
+        if (n == 0) {  // a process of MPI with neither atoms nor ghosts
+            if (virial) a.virials.resize(0);
+            a.has_energies = true;
+            a.has_virials = virial;
+            return;
+        }
         const std::int64_t centers = centred ? a.active() : n;
         const Real4<Real>* x = l.local<Real>(a, box);
         const Images<Real> b = l.steps<Real>(box);
@@ -1230,7 +1236,8 @@ private:
         } else if (single && dim <= 80) {
             network<80>(r);
         } else {
-            const auto wide = static_cast<unsigned>((r.centers + kPerBlock - 1) / kPerBlock);
+            const auto wide = static_cast<unsigned>(
+                std::max<std::int64_t>((r.centers + kPerBlock - 1) / kPerBlock, 1));
             nep_network_wide<Real><<<wide, kBlock, network_shared(model_)>>>(
                 r.n, r.centers, r.x, r.t, r.w.q, r.a.energies.data());
         }

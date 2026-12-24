@@ -1256,9 +1256,15 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
                    const double* positions, const double* matrix, const std::int64_t* offsets,
                    const index_t* neighbors, const std::int8_t* shifts, double* energies,
                    double* forces, double* virials, const Control& control,
-                   const std::int64_t* given, const double* moments, double* fields) {
+                   const std::int64_t* given, const double* moments, double* fields,
+                   std::int64_t centers) {
     check(model, n, species, moments);
     const std::size_t layers = model.messages.size();
+    const bool centred = centers >= 0 && centers < n;
+    if (centred && (layers > 0 || model.spin.features > 0)) {
+        throw InvalidInput(
+            "MIRAP: a model with message layers or moments computes every atom");
+    }
     Mirap mirap(model, n, species, positions, matrix, offsets, neighbors, shifts, moments);
     std::fill(energies, energies + n, 0.0);
     std::vector<double> t(3 * static_cast<std::size_t>(offsets[n]), 0.0);
@@ -1295,6 +1301,11 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
             mirap.fit(first, w, energies);
             backward(first, w);
         });
+        if (centred) {
+            std::fill(energies + centers, energies + n, 0.0);
+            std::fill(t.begin() + static_cast<std::ptrdiff_t>(3 * offsets[centers]), t.end(),
+                      0.0);
+        }
     } else {
         mirap.each(next(), [&](std::int64_t first, Work& w) {
             mirap.moments(first, w);

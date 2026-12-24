@@ -5,7 +5,7 @@
 
 """The electronic structure from the DFT calculator: the bands along a path
 through the Brillouin zone, the density of states, and the densities and
-potentials on the grid, the response to an electric field, the error of
+potentials on the grid, the response to an electric field and to light, the error of
 the energy from the mesh of wave vectors, and the energy of magnetic
 anisotropy by the force theorem, the crystal orbital Hamilton and
 overlap populations of pairs of atoms, the coupling of the electrons to the
@@ -21,6 +21,7 @@ VASP among them.
 from mdapy.properties._electronic import (
     BaderResult,
     CrystalOrbitalPopulations,
+    DielectricFunction,
     DielectricResponse,
     ElectronicBandStructure,
     ElectronicDOS,
@@ -46,6 +47,7 @@ from mdapy.properties._volumetric_files import read_volumetric, write_cube
 __all__ = [
     "BaderResult",
     "CrystalOrbitalPopulations",
+    "DielectricFunction",
     "DielectricResponse",
     "ElectronPhononCoupling",
     "ElectronicBandStructure",

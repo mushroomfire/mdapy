@@ -38,6 +38,12 @@ from mdapy.properties._hot_electrons import (
     _Short,
 )
 from mdapy.properties._hyperfine import HyperfineTensors, _hyperfine
+from mdapy.properties._optics import (
+    _FILLED,
+    _NEEDS_DAMPING,
+    DielectricFunction,
+    _dielectric_function,
+)
 from mdapy.properties._phonons import (
     Phonons,
     _kinds,
@@ -77,6 +83,8 @@ _SPACING = 0.15
 # Fermi surface converge slowly: 4 % of the free energy of aluminium at the
 # spacing of the density of states, 0.3 % at this one
 _THERMAL_SPACING = 0.05
+# the same of a dielectric function: the free carriers of aluminium within 1 %
+_OPTICAL_SPACING = 0.08
 # that of the dielectric response, whose sums over the occupied bands converge
 # sooner: 9 x 9 x 9 for silicon
 _DIELECTRIC_SPACING = 0.25
@@ -1464,6 +1472,152 @@ class ElectronicStructure:
             epsilon=epsilon, born_charges=born, mesh=np.asarray(counts, dtype=np.int32)
         )
 
+    def dielectric_function(
+        self,
+        energies: ArrayLike | None = None,
+        *,
+        mesh: int | ArrayLike | None = None,
+        bands: int | None = None,
+        sigma: float | None = None,
+        damping: float | None = None,
+        scissors: float = 0.0,
+    ) -> DielectricFunction:
+        """The dielectric function at the frequencies of light, of independent
+        electrons in the bands of the self-consistent field: the transitions
+        between them and, of a metal, its free carriers, at the
+        ``electron_temperature`` of the calculator, else at 0 K.
+
+        Parameters
+        ----------
+        energies : array_like of float64, optional
+            (W,) photon energies in eV, positive. Default 0.01 to 20 eV in
+            steps of 0.01.
+        mesh : int32 or array_like, optional
+            Number of wave vectors along each reciprocal lattice vector, of
+            a mesh through Γ. Default the fewest that leave at most
+            0.08 1/Å between neighbours along each.
+        bands : int32, optional
+            Number of bands, from the lowest. Default as many as the highest
+            photon energy and the temperature need.
+        sigma : float64, optional
+            Width in eV of a Gaussian for each transition; by default the
+            linear tetrahedron method.
+        damping : float64, optional
+            The energy ħ/τ in eV of the damping of the free carriers, needed
+            for a metal and without effect on an insulator.
+        scissors : float64, optional
+            Energy in eV by which the empty bands of an insulator are
+            raised, the positions between the bands unchanged. Default 0.
+
+        Returns
+        -------
+        DielectricFunction
+            The photon energies, the dielectric tensor at each, its static
+            limit without the free carriers, their squared plasma frequency,
+            the mesh and the number of bands.
+
+        Raises
+        ------
+        InvalidParameter
+            For energies, a sigma, a damping, a mesh or bands that are not
+            positive, scissors that are negative or given for a metal or with
+            an electron temperature, a metal without damping, bands too flat
+            for the tetrahedra without sigma, or with r2SCAN, HSE06, a
+            functional of the electron temperature, spinors, constrained
+            moments, a total magnetization, the dipole correction, DFT+U on
+            ultrasoft or PAW pseudopotentials, an excited state or a cell
+            with a charge.
+        CalculationFailed
+            If a band does not converge, or if the bands do not reach the
+            highest photon energy.
+        """
+        from mdapy.calculators._dft import symmetry as symmetries
+
+        fixed = self.__fixed
+        self.__calculator._check_response(fixed, "dielectric_function")
+        photons = (
+            0.01 * np.arange(1, 2001)
+            if energies is None
+            else np.atleast_1d(np.asarray(energies, dtype=float))
+        )
+        if photons.ndim != 1 or photons.size == 0 or not (
+            np.isfinite(photons).all() and photons.min() > 0
+        ):  # fmt: skip
+            raise InvalidParameter("energies must be positive, (W,) in eV")
+        for name, value in (("sigma", sigma), ("damping", damping)):
+            if value is not None and not (np.isfinite(value) and value > 0):
+                raise InvalidParameter(f"{name} must be positive, not {value!r}")
+        if not (np.isfinite(scissors) and scissors >= 0):
+            raise InvalidParameter(f"scissors must not be negative, not {scissors!r}")
+        if bands is not None and int(bands) < 1:
+            raise InvalidParameter(f"bands must be at least 1, not {bands!r}")
+        # another number of bands that hold more than half at some wave
+        # vectors: a metal, before its bands are solved
+        held = (fixed["occupations"] > 0.5 * fixed["occupations"].max()).sum(axis=2)
+        if damping is None and (held != held[:, :1]).any():
+            raise InvalidParameter(_NEEDS_DAMPING)
+        reciprocal = fixed["reciprocal"]
+        if mesh is None:
+            lengths = np.linalg.norm(reciprocal, axis=1)
+            counts = np.maximum(1, np.ceil(lengths / _OPTICAL_SPACING - 1e-9))
+            counts = counts.astype(np.int64)
+        else:
+            counts = np.asarray(_repeat(mesh, "mesh"), dtype=np.int64)
+        k = _mesh(counts)
+        rotations = np.eye(3, dtype=np.int32)[None]
+        if fixed["symmetric"]:
+            rotations = self.__operations().k_rotations()
+        owner, operation, _ = symmetries.star_operations(k, rotations, self.__reversal)
+        first, where = np.unique(owner, return_inverse=True)
+        # k' = R^T k in fractions of the rows of the reciprocal lattice
+        turned = (
+            reciprocal.T @ np.swapaxes(rotations, 1, 2) @ np.linalg.inv(reciprocal.T)
+        )
+        temperature = self.__calculator.electron_temperature
+        kt = 0.0 if temperature is None else units.BOLTZMANN * temperature
+        reach = float(photons.max()) - scissors + _FILLED * kt
+        count = self.bands if bands is None else int(bands)
+        if bands is None:  # at the corners of the mesh, where few are enough
+            corners = np.indices((2, 2, 2)).reshape(3, -1).T / 2.0
+            for _ in range(_BAND_TRIES):
+                top = float(self.energies(corners, bands=count)[..., -1].min())
+                if top >= reach:
+                    break
+                count = self.__more_bands(count, top, reach)
+        electrons = sum(fixed["pseudos"][i].valence for i in fixed["kinds"])
+        for _ in range(_BAND_TRIES if bands is None else 1):
+            e, velocities = self.__calculator._velocities(fixed, k[first], count)
+            e = e - self.fermi
+            try:
+                return _dielectric_function(
+                    photons, e, velocities, where, turned[operation], counts,
+                    reciprocal, electrons, self.__occupancy, operations=turned, kt=kt,
+                    sigma=sigma, damping=damping, scissors=float(scissors),
+                )  # fmt: skip
+            except _Short:
+                top = float(e[..., -1].min())
+                used, count = count, self.__more_bands(count, top, reach)
+        raise CalculationFailed(
+            f"{used} bands reach {top:.4g} eV above the Fermi level, not the highest "
+            f"photon energy of {photons.max():g} eV above the states that are filled: "
+            "give more bands or lower energies"
+        )
+
+    def __more_bands(self, bands: int, top: float, reach: float) -> int:
+        """More bands than bands, whose highest ends at top eV from the Fermi
+        level, to reach reach eV: half as many more, or those of free
+        electrons up to there, counted from the highest band down, and a
+        tenth."""
+        from mdapy.calculators._dft.calculator import _FREE_STATES
+
+        states = _FREE_STATES * self.system.box.volume
+        states *= 2.0 if self.spinors else 1.0
+        depth = (bands / states) ** (2.0 / 3.0)
+        return max(
+            math.ceil(_MORE_BANDS * bands),
+            math.ceil(1.1 * states * (depth + max(reach - top, 0.0)) ** 1.5),
+        )
+
     def phonons(
         self,
         supercell: int | ArrayLike,
@@ -2405,8 +2559,6 @@ class ElectronicStructure:
             If a band does not converge, or the kernel still raises
             ``_Short`` with the most bands.
         """
-        from mdapy.calculators._dft.calculator import _FREE_STATES
-
         reach = _REACH * units.BOLTZMANN * temperature
         bands = self.bands
         for _ in range(_BAND_TRIES):
@@ -2421,16 +2573,7 @@ class ElectronicStructure:
             try:
                 return kernel(dos.energies, dos.dos.sum(axis=0))
             except _Short:
-                # half as many more, or those of free electrons up to the
-                # reach, counted from the highest band down, and a tenth
-                states = _FREE_STATES * self.system.box.volume
-                states *= 2.0 if self.spinors else 1.0
-                depth = (bands / states) ** (2.0 / 3.0)
-                missing = max(reach - float(e[..., -1].min()), 0.0)
-                bands = max(
-                    math.ceil(_MORE_BANDS * bands),
-                    math.ceil(1.1 * states * (depth + missing) ** 1.5),
-                )
+                bands = self.__more_bands(bands, float(e[..., -1].min()), reach)
         raise CalculationFailed(
             f"{bands} bands do not reach {_REACH:g} kT above the chemical "
             f"potential at {temperature:g} K"

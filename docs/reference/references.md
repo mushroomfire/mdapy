@@ -476,6 +476,11 @@ Phys.* **154**, 061101 (2021).
 [doi:10.1063/5.0041008](https://doi.org/10.1063/5.0041008)
 { #ehlert2021 }
 
+**Ehrenreich and Cohen (1959).** H. Ehrenreich and M. H. Cohen, Self-consistent field
+approach to the many-electron problem, *Phys. Rev.* **115**, 786 (1959).
+[doi:10.1103/PhysRev.115.786](https://doi.org/10.1103/PhysRev.115.786)
+{ #ehrenreich1959 }
+
 **Evans (1982).** D. J. Evans, Homogeneous NEMD algorithm for thermal
 conductivity: application of non-canonical linear response theory,
 *Phys. Lett. A* **91**, 457 (1982).
@@ -995,6 +1000,11 @@ Commun.* **3**, 974 (2012).
 [doi:10.1038/ncomms1974](https://doi.org/10.1038/ncomms1974)
 { #leocmach2012 }
 
+**Levine and Allan (1989).** Z. H. Levine and D. C. Allan, Linear optical response in
+silicon and germanium including self-energy effects, *Phys. Rev. Lett.* **63**, 1719 (1989).
+[doi:10.1103/PhysRevLett.63.1719](https://doi.org/10.1103/PhysRevLett.63.1719)
+{ #levine1989 }
+
 **Lin (2016).** L. Lin, Adaptively compressed exchange operator, *J. Chem. Theory
 Comput.* **12**, 2242 (2016).
 [doi:10.1021/acs.jctc.6b00092](https://doi.org/10.1021/acs.jctc.6b00092)
@@ -1349,6 +1359,12 @@ covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 *Phys. Rev.* **136**, A405 (1964).
 [doi:10.1103/PhysRev.136.A405](https://doi.org/10.1103/PhysRev.136.A405)
 { #rahman1964 }
+
+**Rakić et al. (1998).** A. D. Rakić, A. B. Djurišić, J. M. Elazar and M. L. Majewski,
+Optical properties of metallic films for vertical-cavity optoelectronic devices, *Appl.
+Opt.* **37**, 5271 (1998).
+[doi:10.1364/AO.37.005271](https://doi.org/10.1364/AO.37.005271)
+{ #rakic1998 }
 
 **Ranganathan (1966).** S. Ranganathan, On the geometry of coincidence-site lattices, *Acta
 Crystallogr.* **21**, 197 (1966).

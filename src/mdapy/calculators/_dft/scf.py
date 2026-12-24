@@ -586,6 +586,7 @@ def run(
     follow: bool = True,
     keep_exchange: bool = False,
     held_exchange=None,
+    velocities: bool = False,
 ) -> dict:
     """The ground state of a cell of rows cell (bohr), atoms at fractional
     positions of species kinds (indices of pseudos), plane waves to cutoff
@@ -854,7 +855,11 @@ def run(
     bands at any kpoints: every eigenvalue of the first first_held bands to
     4e-8 hartree in the rounds of the operator compressed on the bands
     (held_rounds, the most a k-point took); the energy and the forces of such
-    a run leave the exact exchange out."""
+    a run leave the exact exchange out. velocities: the result holds velocities
+    (spins, k-points, 3, bands, bands) complex, the matrix elements of the
+    velocity (dft/response/velocity.h) between the first_held lowest of the last
+    bands (all without), hartree atomic units: not with noncollinear spin,
+    r2scan, hse, gamma, nor DFT+U with ultrasoft pseudopotentials."""
     if excitation is not None:
         arguments = dict(locals())
         return excited.field(run, arguments)
@@ -868,6 +873,7 @@ def run(
         refused = {"adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
                    # nor with held_exchange, whose change with the atoms it lacks
                    "phonon": phonon is not None,
+                   "velocities": velocities,  # nor with held_exchange, whose part of dH/dk they lack
                    "smearing 'methfessel-paxton'": smearing == "methfessel-paxton",
                    "ultrasoft or PAW pseudopotentials with spinors, spin_orbit, hubbard or real bands":
                        soft and (np.ndim(magmoms) == 2 or spin_orbit or hubbard is not None or bool(gamma)),
@@ -1445,6 +1451,7 @@ def run(
             "bands": [(m, c.reshape(len(c), c.size // max(len(c), 1)))
                       for each in held_exchange["bands"] for m, c in each],
         },
+        velocities=bool(velocities),
         )  # fmt: skip
     finally:
         for c in split:
@@ -1467,6 +1474,13 @@ def run(
         kept = np.asarray(result["phonon_potential"])
         result["phonon_potential"] = (kept[..., 0] + 1j * kept[..., 1]).reshape(
             3 * len(kinds), spins, *grid
+        )
+    if "velocities" in result:
+        held = int(first_held) or bands
+        result["velocities"] = (
+            np.asarray(result["velocities"])
+            .view(complex)
+            .reshape(spins if spins == 2 else 1, len(kpoints), 3, held, held)
         )
     if "phonon_elements" in result:
         flat = np.asarray(result["phonon_elements"]).view(complex)

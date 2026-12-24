@@ -28,6 +28,7 @@
 #include "dft/core/profile.h"
 #include "dft/hamiltonian/gamma.h"
 #include "dft/response/dielectric.h"
+#include "dft/response/velocity.h"
 #include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/ions.h"
@@ -1053,6 +1054,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
          input.dipole_axis >= 0))
         throw std::invalid_argument("the dielectric response takes no noncollinear spin, DFT+U, meta-GGA, hybrid, real "
                                     "bands of Gamma, band group, symmetry or dipole correction, for now");
+    if (options.velocities &&
+        (nc || meta || hybrid || with_held || input.gamma || input.group_size > 1 || (ultrasoft && hubbard)))
+        throw std::invalid_argument("the velocity of the bands takes no noncollinear spin, meta-GGA, hybrid, real "
+                                    "bands of Gamma, band group or DFT+U with an overlap, for now");
     if (options.phonon &&
         (nc || hubbard || meta || hybrid || with_held || input.gamma || input.group_size > 1 || input.ranks > 1 ||
          symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty() ||
@@ -3697,6 +3702,32 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
         }
         sum(result.band_couplings.data(), result.band_couplings.size());
+    }
+    if (options.velocities) {
+        const std::size_t held = options.first_held > 0 ? std::min(bands, static_cast<std::size_t>(options.first_held))
+                                                        : bands;
+        const std::size_t size = 3 * held * held;
+        result.velocities.assign(2 * spins * nk * size, 0.0);
+        if (ultrasoft) set_atom_dipoles(h, augmented, input.atoms);
+        Blas blas(input.kernels);
+        for (std::size_t k = 0; k < nk; ++k) {
+            if (!any_mine(k)) continue;
+            h.set_k(input.kpoints[k]);
+            for (std::size_t s = 0; s < spins; ++s) {
+                if (!mine(s, k)) continue;
+                // the strengths the bands were solved with
+                if (ultrasoft || hubbard) set_strengths_of(h, s);
+                const std::size_t row = s * nk + k;
+                const auto v = velocity_matrices(h, blas, psi.open(row, slot), eigenvalues.data() + row * bands,
+                                                 static_cast<int>(held));
+                double* out = result.velocities.data() + 2 * row * size;
+                for (std::size_t i = 0; i < size; ++i) {
+                    out[2 * i] = v[i].x;
+                    out[2 * i + 1] = v[i].y;
+                }
+            }
+        }
+        sum(result.velocities.data(), result.velocities.size());
     }
     result.onecenter = e1;
     for (const auto& o : followed) result.followed_bands.push_back(o.band);

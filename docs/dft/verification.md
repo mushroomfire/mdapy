@@ -501,6 +501,24 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   Berry phase runs through the sets of all. In a model in one dimension the response
   agrees with the change inside each set to 5e-7 at every cutoff, where the two part by
   up to 0.1.
+- **Optical spectra.** The static limit of the sum over the states of silicon is that of
+  the response above without local fields, 24.24 on 4 × 4 × 4: below it by 6.6e-3, 1.9e-3,
+  4.6e-4 and 2.3e-4 with 20, 40, 80 and 110 bands, and by 5e-4 with 110 bands of
+  ultrasoft pseudopotentials and of PAW datasets. The velocity of a band is the slope of
+  its energy to 5e-4 of the largest, in silicon with the three kinds of pseudopotentials
+  and in nickel with spin and with DFT+U. `epsilon.x` of Quantum ESPRESSO 7.6 at three
+  wave vectors of silicon, with its broadening put on MDAPY's velocities, gives a
+  spectrum of the same shape, to 2e-6 of its largest value with norm-conserving
+  pseudopotentials and 4e-5 with the other two. Its height needs `nspin = 2` in `pw.x`: on
+  8 × 8 × 8 wave vectors of silicon with 20 bands its static limit is then 14.6303, MDAPY's
+  to 2e-5. Without spin the same run gives 55.52, an ε − 1 4.0000 times as large, with the
+  symmetry of the crystal or with all 512 wave vectors listed: `epsilon.x` then counts the
+  two electrons of a band in the occupations and twice more, in the weights of the wave
+  vectors and in its prefactor, all of them 1 with spin.
+  The sum rule: the integral of ω Im ε, with the free carriers, finds 2.96 of the 3 valence
+  electrons of aluminium (ultrasoft) up to 150 eV and 7.42 of the 8 of silicon
+  (norm-conserving), still rising there; the nonlocal part of the pseudopotentials also
+  changes the full sum.
 - **Phonons by perturbation theory.** `ph.x` after `pw.x` without symmetry, both
   converged far (`tr2_ph = 1e-17`), on the same wave vectors of the electrons through Γ.
   The dynamical matrices, in hartree/bohr²: silicon with its atoms off their sites (the

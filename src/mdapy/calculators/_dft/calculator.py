@@ -2835,8 +2835,8 @@ class DFT(Calculator):
         ground : dict
             The state of ``_fixed_density``.
         response : str
-            ``"dielectric"``, ``"phonons"``, ``"electron_phonon"`` or
-            ``"hessian"``.
+            ``"dielectric"``, ``"phonons"``, ``"electron_phonon"``,
+            ``"hessian"`` or ``"dielectric_function"``.
 
         Raises
         ------
@@ -2846,6 +2846,7 @@ class DFT(Calculator):
         from mdapy.calculators._dft import scf
 
         functional = self.functional or scf.functional_of(ground["pseudos"])
+        ultrasoft = any(pp.ultrasoft for pp in ground["pseudos"])
         settings = {
             "hubbard": bool(ground["hubbard"]),
             f'functional="{functional}"': functional in ("hse", "r2scan", *scf.THERMAL),
@@ -2860,8 +2861,11 @@ class DFT(Calculator):
         }
         if response == "electron_phonon":
             settings["magmoms"] = ground["spins"] == 2
-            settings["ultrasoft pseudopotentials or PAW datasets"] = any(
-                pp.ultrasoft for pp in ground["pseudos"]
+            settings["ultrasoft pseudopotentials or PAW datasets"] = ultrasoft
+        if response == "dielectric_function":  # the bands of a pass, alone
+            del settings["hubbard"]
+            settings["hubbard with ultrasoft pseudopotentials or PAW datasets"] = (
+                bool(ground["hubbard"]) and ultrasoft
             )
         if response == "hessian":
             settings["relax_moments"] = self.relax_moments
@@ -3543,6 +3547,50 @@ class DFT(Calculator):
             for array in shared:
                 array[...] = self.comm.allreduce(array)
         return e
+
+    def _velocities(
+        self, ground: dict[str, Any], kpoints: np.ndarray, bands: int
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """The bands at any k-points in the potential of a self-consistent
+        density and the matrix elements of the velocity between them.
+
+        Parameters
+        ----------
+        ground : dict
+            The state of ``_fixed_density``.
+        kpoints : numpy.ndarray
+            (K, 3) float64 k-points in units of the reciprocal lattice
+            vectors of the cell.
+        bands : int32
+            Number of bands at each k-point, from the lowest.
+
+        Returns
+        -------
+        tuple of numpy.ndarray
+            (S, K, B) float64 eigenvalues in eV, as ``_bands``, and (S, K, 3,
+            B, B) complex128 the velocity times ħ in eV Å.
+
+        Raises
+        ------
+        InvalidParameter
+            As ``_check_response`` of ``"dielectric_function"``.
+        CalculationFailed
+            If a band does not converge.
+        """
+        self._check_response(ground, "dielectric_function")
+        sets = 2 if ground["spins"] == 2 else 1
+        out = np.zeros((sets, len(kpoints), 3, bands, bands), dtype=complex)
+
+        def on_result(first: int, r: dict) -> None:
+            part = r["velocities"]
+            out[:, first : first + part.shape[1]] = part
+
+        e = self._bands(
+            ground, kpoints, bands, on_result=on_result, shared=(out,),
+            extra={"velocities": True},
+        )  # fmt: skip
+        out *= HARTREE * BOHR
+        return e, out
 
     def _real_time(self, system: System) -> dict[str, Any]:
         """What a run in real time takes of a system, checked, before any

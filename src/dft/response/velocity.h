@@ -19,6 +19,7 @@
 
 #include "dft/blas/blas.h"
 #include "dft/hamiltonian/hamiltonian.h"
+#include "dft/scf/augmentation.h"
 
 namespace mdapy::dft {
 
@@ -27,5 +28,9 @@ namespace mdapy::dft {
 // the direction, n and m.
 std::vector<Complex> velocity_matrices(Hamiltonian& h, Blas& blas, const Complex* psi, const double* energies,
                                        int count);
+
+// The dipoles of the augmentation charges of the species into h, for the
+// blocks of the projectors of its atoms.
+void set_atom_dipoles(Hamiltonian& h, const std::vector<SpeciesAugmentation>& species, const std::vector<Atom>& atoms);
 
 }  // namespace mdapy::dft

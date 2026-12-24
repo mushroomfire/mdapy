@@ -10,7 +10,9 @@ it the velocities of the temperature and runs 50 steps in MDAPY; a dynamics in
 either code starts from these atoms and velocities, builds the neighbor list of
 moving atoms, not of the perfect crystal, and is timed over 100 steps. Both have
 a skin of 1 Å, or LAMMPS the one given last, and check their lists at every step.
-It prints the milliseconds of a step on the first process.
+It prints the milliseconds of a step on the first process, and those without the
+setup of the run: LAMMPS builds its list and computes the forces, MDAPY computes
+the forces with the list it has. A run of no steps takes that time.
 
     MDAPY_NUM_THREADS=1 srun -n 40 --mpi=pmix python benchmarks/processes.py eam mdapy 80 FOLDER
     MDAPY_NUM_THREADS=1 srun -n 40 --mpi=pmix python benchmarks/processes.py eam lammps 80 FOLDER [100 [SKIN]]
@@ -76,11 +78,17 @@ if engine == "lammps":
     potential = LAMMPS(text, [element])
 with MolecularDynamics(system, potential, timestep=case["timestep"]) as md:
     md.run(0, thermo=1)  # builds the neighbor list
-    comm.Barrier()
-    start = time.perf_counter()
-    md.run(steps, thermo=steps)
-    comm.Barrier()
-    took = (time.perf_counter() - start) / steps
+
+    def seconds(count):
+        comm.Barrier()
+        start = time.perf_counter()
+        md.run(count, thermo=steps)
+        comm.Barrier()
+        return time.perf_counter() - start
+
+    setup = min(seconds(0) for _ in range(3))
+    took = seconds(steps)
 if comm.Get_rank() == 0:
     print(f"{name} {engine} {len(system)} atoms, {comm.Get_size()} processes: "
-          f"{took * 1e3:.2f} ms/step", flush=True)  # fmt: skip
+          f"{took / steps * 1e3:.2f} ms/step, "
+          f"{(took - setup) / steps * 1e3:.2f} without the setup", flush=True)  # fmt: skip

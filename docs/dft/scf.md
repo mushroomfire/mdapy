@@ -90,6 +90,31 @@ need not be the lowest state**, nor the one `magmoms` describes. Magnetic cells 
 states; for the lowest, compute several first moments and compare
 ([magnetic states](magnetism.md)).
 
+### What to expect
+
+Tried on 17 cells of magnetic Cr–Co–Ni and Fe–Ni alloys, of 2 to 31 atoms, whose fields fail
+in 100 steps of the defaults:
+
+| Outcome | Cells |
+|---|---:|
+| a label by `"mixing"`, all at the lowest state found | 8 |
+| a label by `"moments"` | 6 |
+| no label: every remedy failed | 3 |
+
+- **Patience does much of it.** The 8 cells of `"mixing"`, and one of `"moments"`, also
+  converge with the defaults and `max_iterations=300`.
+- **One label is too high, and nothing says so.** One of the 14, by `"moments"`, lies 1.06 meV
+  per atom above the lowest state found. Its warning does not mention it: the first attempt
+  had not come near the lower state.
+- **Five labels have no check.** In the other five cells of `"moments"` nothing but the
+  relaxation converged, so there is no other state to compare with.
+- **`"preconditioner"` is for cells with much vacuum.** It converged none of these 17
+  after `"mixing"` had failed. An Al(100) slab of 48 layers with 100 Å of vacuum fails with
+  `"kerker"`, at the defaults and at the smaller mixing, and converges in 10 steps with
+  `"ldos"`. With 40 Å of vacuum the defaults converge.
+- The three without a label are a very thin cell and two expanded ones, of 411 and 1149 Å³
+  per atom.
+
 ### What stays held
 
 No remedy lets go of what the calculator was asked to hold; one that would is left out:

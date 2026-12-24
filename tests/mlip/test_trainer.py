@@ -590,11 +590,15 @@ def test_readout_beyond_the_shared_memory():
     def sessions(compute, tier, single):
         return compute(_trainer.architecture(tier, 2, RADIAL, ANGULAR, None), single)
 
+    # 38 KiB in single precision, 77 in double precision
     wide = {**_trainer._TIERS["L"], "widths": (64, 64, 32, 16, 8)}
-    sessions(_core.testing.mirap_session, wide, True)
+    wider = {**wide, "widths": (128, 128, 32, 16, 8)}
+    sessions(_core.testing.mirap_session, wide, False)
     compute = gpu().mirap_session
-    with pytest.raises(ValueError, match="KiB of the shared memory of the GPU"):
-        sessions(compute, wide, True)
+    sessions(compute, wide, True)
+    for tier, single in ((wide, False), (wider, True)):
+        with pytest.raises(ValueError, match="KiB of the shared memory of the GPU"):
+            sessions(compute, tier, single)
     for tier in TIERS:
         for single in (True, False):
             sessions(compute, _trainer._TIERS[tier], single)

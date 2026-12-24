@@ -57,7 +57,8 @@ anisotropy, are in [DFT](../dft/index.md).
 <div class="features" markdown>
 
 - **[Defect energies](defect-energies.md)** Of vacancies, surfaces, stacking faults and
-  every slip in a plane. `vacancy_formation_energy`, `surface_energy`, `gamma_surface`
+  every slip in a plane. `vacancy_formation_energy`, `interstitial_formation_energy`,
+  `surface_energy`, `gamma_surface`
 - **[Peierls–Nabarro model](peierls-nabarro.md)** The core of a dislocation from the energy
   of slip: its width, and the order of magnitude of the stress that moves it. `peierls_nabarro`
 - **[Grain boundary energy](grain-boundary-energy.md)** The structure of lowest energy

@@ -1,7 +1,7 @@
 # Validation
 
 `Validation` compares potentials with a reference in the properties of crystals: phases,
-equation of state, elastic constants, vacancy, surfaces, stacking faults and phonons, with a
+equation of state, elastic constants, vacancy, interstitials, surfaces, stacking faults and phonons, with a
 tolerance for each. A low [error of the forces](errors.md) on test frames does not tell
 whether these are right. The reference is any calculator, normally the [DFT](../dft/dft.md)
 that made the labels, or known numbers; it is computed once and kept.
@@ -31,15 +31,16 @@ result = validation.run(
 )
 print(result)
 result.failed  # the rows that did not pass, a polars table
+result.report("copper/report.html")  # one file with pictures, to send around
 ```
 
 ```text
-EAM: 8 passed, 14 failed, 0 without a verdict
-  crystal  check              quantity      value           reference  error   within
-  fcc      phase_order        bcc           37.74 meV/atom  38.96      -1.22   5       passed
-  fcc      phase_order        hcp           2.691 meV/atom  11.99      -9.3    5       FAILED
-  fcc      equation_of_state  volume        11.81 Å³/atom   12         -0.19   0.12    FAILED
-  fcc      equation_of_state  bulk_modulus  135.4 GPa       138.2      -2.79   13.82   passed
+EAM: 10 passed, 14 failed, 0 without a verdict
+  crystal  check              quantity        value           reference  error    within  verdict
+  fcc      phase_order        bcc             37.74 meV/atom  38.96      -1.22    5       passed
+  fcc      phase_order        hcp             2.691 meV/atom  11.99      -9.3     5       FAILED
+  fcc      equation_of_state  volume          11.81 Å³/atom   12         -0.19    0.12    FAILED
+  fcc      equation_of_state  bulk_modulus    135.4 GPa       138.2      -2.79    13.82   passed
   ...
 ```
 
@@ -64,7 +65,7 @@ with plot.style():
     plot.save(fig, "images/validation", formats=("png",))
 ```
 
-![Errors of an EAM and a Morse potential of copper in 22 properties](images/validation.png)
+![Errors of an EAM and a Morse potential of copper in 24 properties](images/validation.png)
 
 *The error of each number over its tolerance; in the gray band it passes. The energies of the
 vacancy and the surfaces of the Morse potential are about three times those of the reference,
@@ -85,6 +86,7 @@ The default is `checks.METALS`, in this order:
 | `compression` | pressures at 90, 80, 70 and 60 % of the volume | 1 GPa or 5 % |
 | `elastic` | C11, C12, C44; of hcp also C13 and C33 | 5 GPa or 10 % |
 | `vacancy` | formation energy | 0.1 eV |
+| `interstitial` | formation energies: <100> dumbbell and octahedral site of fcc; <110> and <111> dumbbells of bcc; octahedral sites of hcp, between the planes and in the basal one | 0.2 eV or 5 % |
 | `surface` | (100), (110), (111); of hcp (0001) and (10-10) | 10 % |
 | `stacking_fault` | `unstable` and `intrinsic` on (111) or the basal plane; of bcc `unstable` on {110} along <111> | 15 mJ/m² or 15 % |
 | `phonons` | lowest and highest at X and L, at H and N, or at Γ, M and A; `lowest` of all | 0.2 THz or 5 % |
@@ -113,7 +115,9 @@ some = Validation(
 ```
 
 The options of each are in the [API](../reference/api/mlip.md#checks-of-a-validation). The
-phases of a compound are given: `checks.phase_order({"B2": cell})`.
+phases of a compound are given: `checks.phase_order({"B2": cell})`. With a DFT the
+interstitials are the longest check; to leave them out:
+`checks=[c for c in checks.METALS if c.name != "interstitial"]`.
 
 ## A check of your own
 
@@ -228,11 +232,15 @@ tenth of their tolerances.
   the tolerance, fails if the error less twice the standard error is beyond it, and has no
   verdict between.
 - A structure that turns into another is not compared. `became` names it: a crystal of another
-  symmetry, atoms that left their places at a vacancy or a surface, a crystal with imaginary
+  symmetry, atoms that left their places at a vacancy or a surface, an interstitial that changed its
+  site, a crystal with imaginary
   frequencies. The check fails where the reference stays, and has no verdict where the
   reference changes too.
 - A potential that cannot compute a check fails it; where the reference cannot, there is no
   verdict. The other checks go on.
+- `result.report(path)` writes one HTML file: how many numbers of each check passed, the
+  errors over their tolerances, what failed, what has no verdict, and `result.settings`, with
+  which everything was made.
 - There is no score: weights would decide the ranking, and they depend on the use.
 
 The folder holds `table.csv`, `log.txt` and `references`, a file for each check and crystal. A
@@ -259,7 +267,7 @@ iron = iron.with_columns(magmoms=[2.3] * len(iron))
   converges.
 - Where atoms have different moments, as in an antiferromagnet, the crystal is used as it is
   given: slabs are cut across its box vectors, vacancies made at every atom, and there are no
-  phases and no faults. A cell with an odd number of layers may then have a net moment.
+  phases, interstitials and faults. A cell with an odd number of layers may then have a net moment.
 - The `VASP` calculator does not read the column.
 
 ## Limits
@@ -269,7 +277,7 @@ iron = iron.with_columns(magmoms=[2.3] * len(iron))
   pseudopotentials with hard, small cores, or fewer points,
   `checks.compression((0.9, 0.8))`. The shape of the cell is held, c/a of hcp too.
 - A crystal at rest by its symmetry stays there even where it is unstable; `phonons` tells.
-- `vacancy` is for elements.
+- `vacancy` and `interstitial` are for elements.
 - All numbers are those of crystals at rest, at 0 K.
 
 ## Errors

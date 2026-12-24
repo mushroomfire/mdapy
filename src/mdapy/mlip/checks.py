@@ -28,6 +28,7 @@ from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.fitting import fit_eos
 from mdapy.neighbor import NeighborList
 from mdapy.properties.defects import (
+    interstitial_formation_energy,
     stacking_fault_energy,
     surface_energy,
     vacancy_formation_energy,
@@ -45,6 +46,7 @@ __all__ = [
     "compression",
     "elastic",
     "equation_of_state",
+    "interstitial",
     "phase_order",
     "phonons",
     "stacking_fault",
@@ -308,9 +310,16 @@ def _structure(crystal: System) -> str:
         return "a structure without a name"
 
 
-def _moved(before: System, after: System) -> str | None:
-    """What to say where an atom left its place: went farther than a quarter of
-    the smallest distance of two atoms, the box followed."""
+def _moved(
+    before: System,
+    after: System,
+    *,
+    atoms: Sequence[int] | slice = slice(None),
+    far: float = 0.25,
+) -> str | None:
+    """What to say where one of the atoms, by default any, left its place: went
+    farther than a fraction of the smallest distance of two atoms, the box
+    followed."""
     box = before.box
     step = after.box.to_fractional(after["positions"]) - box.to_fractional(
         before["positions"]
@@ -318,10 +327,10 @@ def _moved(before: System, after: System) -> str | None:
     step[:, box.pbc] -= np.round(step[:, box.pbc])
     step = step @ box.matrix
     # from the median, which many atoms at their places set
-    far = float(np.linalg.norm(step - np.median(step, axis=0), axis=1).max(initial=0.0))
-    if far <= 0.25 * _closest(before):
+    way = np.linalg.norm((step - np.median(step, axis=0))[atoms], axis=1).max()
+    if way <= far * _closest(before):
         return None
-    return f"rearranged (an atom moved {far:.2f} Å)"
+    return f"rearranged (an atom moved {way:.2f} Å)"
 
 
 def _closest(system: System) -> float:
@@ -682,6 +691,85 @@ def vacancy(
     return Check("vacancy", _vacancy, "eV", 0.1, options=options)
 
 
+def _interstitial(calculator, crystal, *, length, max_force, max_steps):
+    named = _lattice(crystal)
+    if named is None or named.kind not in ("fcc", "bcc", "hcp"):
+        return {}
+    cell, a = named.build(), named.a
+    big = replicate(cell, np.ceil(length / _thickness(cell) - 1e-6).astype(int))
+    origin = big["positions"][0]
+    sites: dict[str, dict[str, Any]]
+    if named.kind == "fcc":
+        sites = {
+            "<100> dumbbell": {"dumbbell": (1, 0, 0)},
+            "octahedral": {"position": origin + (0.5 * a, 0.0, 0.0)},
+        }
+    elif named.kind == "bcc":
+        sites = {
+            "<110> dumbbell": {"dumbbell": (1, 1, 0)},
+            "<111> dumbbell": {"dumbbell": (1, 1, 1)},
+        }
+    else:
+        # the hole of the basal plane that has no atom above or below
+        holes = [origin + (0.0, s * a / math.sqrt(3), 0.0) for s in (1, -1)]
+        above = np.array([0.0, 0.0, 0.25 * named.c])
+        hole = max(holes, key=lambda h: _room(big, h + above))
+        sites = {
+            "octahedral": {"position": hole + above},
+            "basal octahedral": {"position": hole},
+        }
+    found = {}
+    for name, site in sites.items():
+        result = interstitial_formation_energy(
+            big, calculator, **site, max_force=max_force, max_steps=max_steps
+        )
+        # those of the interstitial: its neighbors give way far without a change of
+        # the site, up to 0.3 of their distance
+        own = [0, -1] if "dumbbell" in site else [-1]
+        became = _moved(result.initial, result.system, atoms=own, far=0.2)
+        found[name] = Quantity(result.energy, became=became)
+    return found
+
+
+def _room(system: System, point: np.ndarray) -> float:
+    """The distance of a point from the nearest atom."""
+    step = system.box.to_fractional(system["positions"] - point + system.box.origin)
+    step -= np.round(step)
+    return float(np.linalg.norm(step @ system.box.matrix, axis=1).min())
+
+
+def interstitial(
+    *,
+    length: float = 8.5,
+    max_force: float | None = None,
+    max_steps: int | None = None,
+) -> Check:
+    """The energies to form interstitials of an element, in eV: the <100> dumbbell
+    and the octahedral site of fcc, the <110> and <111> dumbbells of bcc, the
+    octahedral site of hcp and that in its basal plane. With a DFT it is the
+    longest check.
+
+    Parameters
+    ----------
+    length : float64, optional
+        The least thickness of the supercell in Å in every direction. Default 8.5,
+        which gives 109 atoms in fcc aluminium.
+    max_force : float64, optional
+        Convergence of the relaxations in eV/Å. Default None: that of the
+        ``Validation``.
+    max_steps : int32, optional
+        Largest number of steps of each relaxation. Default None: that of the
+        ``Validation``.
+
+    Returns
+    -------
+    Check
+        The check ``interstitial``, whose numbers have the names of the sites.
+    """
+    options = {"length": length, "max_force": max_force, "max_steps": max_steps}
+    return Check("interstitial", _interstitial, "eV", 0.2, 0.05, options=options)
+
+
 def _layers(cell: System, axis: int, thickness: float) -> tuple[System, np.ndarray]:
     """The cell repeated along an axis to a thickness, the faces of its box in the
     middle of the widest gap between two planes of atoms; and the heights of the
@@ -912,6 +1000,7 @@ METALS = (
     compression(),
     elastic(),
     vacancy(),
+    interstitial(),
     surface(),
     stacking_fault(),
     phonons(),

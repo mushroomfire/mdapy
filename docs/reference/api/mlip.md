@@ -60,6 +60,8 @@
 
 ::: mdapy.mlip.checks.vacancy
 
+::: mdapy.mlip.checks.interstitial
+
 ::: mdapy.mlip.checks.surface
 
 ::: mdapy.mlip.checks.stacking_fault

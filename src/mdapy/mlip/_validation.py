@@ -12,8 +12,11 @@ is whole. It holds a hash of itself; one that does not agree is made again. No l
 is needed: two processes may compute a number twice, but write the same file.
 """
 
+import base64
 import hashlib
+import html
 import inspect
+import io
 import json
 import math
 import os
@@ -184,6 +187,17 @@ def _known(value: Any) -> Any:
     )
 
 
+def _told_options(value: Any) -> Any:
+    """The options for a reader: of a System how it prints."""
+    if isinstance(value, System):
+        return str(value).splitlines()[0]
+    if isinstance(value, Mapping):
+        return {str(k): _told_options(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_told_options(v) for v in value]
+    return _known(value)
+
+
 def _identity(calculator: Any, elements: Sequence[str]) -> dict[str, Any]:
     """What tells a calculator from others: its public settings, files by what
     they hold."""
@@ -306,9 +320,14 @@ class ValidationResult(Result):
         no verdict, for which ``note`` gives the reason; ``became`` is what the
         structure turned into; ``seconds`` is the time of the potential for all
         numbers of the check on the crystal.
+    settings : dict
+        How the numbers were made: the version of MDAPY, the settings of the
+        reference and of each potential, the limits of the relaxations, and the
+        options and versions of the checks.
     """
 
     table: pl.DataFrame
+    settings: dict[str, Any]
 
     @property
     def failed(self) -> pl.DataFrame:
@@ -327,9 +346,122 @@ class ValidationResult(Result):
             blocks.append(_text(rows))
         return "\n".join(blocks)
 
+    def report(self, path: str | os.PathLike) -> None:
+        """Writes the results as one HTML file with its pictures inside: how many
+        numbers passed and failed, the errors over their tolerances, what failed,
+        what has no verdict, all numbers, and the settings.
 
-def _text(rows: pl.DataFrame) -> str:
-    """Rows as lines of text in columns."""
+        Parameters
+        ----------
+        path : str or os.PathLike
+            The file, such as ``report.html``; it is replaced if it exists.
+        """
+        undecided = pl.col("passed").is_null()
+        parts = [
+            _counts(self.table),
+            *(
+                f'<h2>{html.escape(name)}</h2><img src="data:image/png;base64,'
+                f'{picture}" alt="error over tolerance of each number">'
+                for name, picture in _pictures(self.table)
+            ),
+            "<h2>Failed</h2>",
+            _html_table(self.failed),
+            "<h2>Without a verdict</h2>",
+            _html_table(self.table.filter(undecided)),
+            "<h2>All numbers</h2>",
+            _html_table(self.table),
+            "<h2>Settings</h2><pre>",
+            html.escape(json.dumps(self.settings, indent=1, ensure_ascii=False)),
+            "</pre>",
+        ]
+        with open_output(path) as file:
+            file.write(_PAGE.replace("BODY", "\n".join(parts)).encode())
+
+
+_PAGE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Validation</title><style>
+body { font: 15px/1.5 system-ui, sans-serif; color: #222; margin: 2em auto;
+  max-width: 72em; padding: 0 1em; }
+table { border-collapse: collapse; margin: 1em 0; display: block; overflow-x: auto; }
+th, td { text-align: left; padding: .2em .8em; border-bottom: 1px solid #ddd; }
+td.failed { font-weight: 600; }
+img { max-width: 100%; }
+pre { background: #f5f5f5; padding: 1em; overflow-x: auto; }
+</style></head><body><h1>Validation</h1>
+BODY
+</body></html>
+"""
+
+
+def _cells(names: Iterable[str], tag: str = "td") -> str:
+    cells = "".join(
+        f"<{tag}{' class=failed' if name.startswith('FAILED') else ''}>{html.escape(name)}</{tag}>"
+        for name in names
+    )
+    return f"<tr>{cells}</tr>"
+
+
+def _html_table(rows: pl.DataFrame) -> str:
+    if not len(rows):
+        return "<p>None.</p>"
+    potentials = [("potential",), *((name,) for name in rows["potential"])]
+    lines = [p + line for p, line in zip(potentials, _lines(rows))]
+    return f"<table>{_cells(lines[0], 'th')}{''.join(map(_cells, lines[1:]))}</table>"
+
+
+def _counts(table: pl.DataFrame) -> str:
+    """How many numbers of each check passed, by potential; no sum of them, as
+    that would be a score."""
+    checks = list(dict.fromkeys(table["check"]))
+    lines = [_cells(["passed of those with a verdict", *checks], "th")]
+    for (name,), rows in table.group_by("potential", maintain_order=True):
+        cells = [str(name)]
+        for check in checks:
+            judged = rows.filter(pl.col("check") == check)["passed"].drop_nulls()
+            cells.append(
+                f"{int(judged.sum())} of {len(judged)}" if len(judged) else "-"
+            )
+        lines.append(_cells(cells))
+    return f"<table>{''.join(lines)}</table>"
+
+
+def _pictures(table: pl.DataFrame) -> Iterable[tuple[str, str]]:
+    """For each crystal, the errors over the tolerances as a PNG in base 64."""
+    from matplotlib import pyplot as plt
+
+    from mdapy.visualization import plot
+
+    shown = table.filter(
+        pl.col("error").is_not_null() & (pl.col("tolerance") > 0)
+    ).with_columns(ratio=pl.col("error") / pl.col("tolerance"))
+    for (crystal,), rows in shown.group_by("crystal", maintain_order=True):
+        names = list(dict.fromkeys(rows.select("check", "quantity").iter_rows()))
+        place = {name: -k for k, name in enumerate(names)}
+        with plot.style():
+            fig, ax = plot.figure("double", 25 + 5 * len(names))
+            ax.axvspan(-1, 1, color="0.9", lw=0)
+            markers = "osD^vP*X"
+            for k, ((name,), own) in enumerate(
+                rows.group_by("potential", maintain_order=True)
+            ):
+                y = [place[n] for n in own.select("check", "quantity").iter_rows()]
+                ax.plot(own["ratio"], y, markers[k % len(markers)], label=name)
+            ax.set_xscale("symlog", linthresh=1)
+            ax.xaxis.set_major_formatter(lambda x, _: f"{x:g}")
+            ax.set_ylim(-len(names) + 0.4, 0.6)
+            ax.set_yticks(
+                list(place.values()), [f"{c}: {q}".replace("_", " ") for c, q in names]
+            )
+            ax.set_xlabel("error / tolerance")
+            ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncols=4)
+            data = io.BytesIO()
+            fig.savefig(data, format="png", dpi=150, bbox_inches="tight")
+            plt.close(fig)
+        yield str(crystal), base64.b64encode(data.getvalue()).decode()
+
+
+def _lines(rows: pl.DataFrame) -> list[tuple[str, ...]]:
+    """The names of the columns and the rows as texts."""
 
     def number(value: float | None, spread: float | None = None) -> str:
         if value is None:
@@ -338,7 +470,16 @@ def _text(rows: pl.DataFrame) -> str:
         return f"{text} ± {spread:.1g}" if spread else text
 
     lines = [
-        ("crystal", "check", "quantity", "value", "reference", "error", "within", "")
+        (
+            "crystal",
+            "check",
+            "quantity",
+            "value",
+            "reference",
+            "error",
+            "within",
+            "verdict",
+        )
     ]
     for r in rows.iter_rows(named=True):
         verdict = {True: "passed", False: "FAILED", None: "-"}[r["passed"]]
@@ -358,6 +499,12 @@ def _text(rows: pl.DataFrame) -> str:
                 f"{verdict}  {told}".rstrip(),
             )
         )
+    return lines
+
+
+def _text(rows: pl.DataFrame) -> str:
+    """Rows as lines of text in columns."""
+    lines = _lines(rows)
     widths = [max(len(line[k]) for line in lines) for k in range(7)]
     return "\n".join(
         "  "
@@ -866,6 +1013,7 @@ class Validation:
         if self.__test:
             self.__check_labels()
         rows: list[dict[str, Any]] = []
+        kept: dict[str, Any] = {}
         outcomes: dict[tuple[str, str, str], _Outcome] = {}
         for name, given in potentials.items():
             calculator = _made(given, f"the potential {name}")
@@ -889,6 +1037,7 @@ class Validation:
                         f"{name} {crystal_name} {check.name} in {made.seconds:.1f} s"
                         + (f" {made.failure}" if made.failure else "")
                     )
+            kept[name] = _settings(calculator)
             del calculator
         references = {
             (crystal, check.name): self.__references(
@@ -907,6 +1056,27 @@ class Validation:
                         outcomes[name, crystal, check.name],
                         references[crystal, check.name],
                     )
+        elements = sorted(
+            {
+                e
+                for s in self.__crystals.values()
+                for e in s.table["element"].cast(pl.String).unique()
+            }
+        )
+        from mdapy import __version__
+
+        settings = {
+            "mdapy": __version__,
+            "relaxations": {**self.__relax, "max_stress": self.__max_stress},
+            "reference": _identity(self.__calculators["reference"], elements)
+            if "reference" in self.__calculators
+            else None,
+            "potentials": kept,
+            "checks": {
+                name: {"version": c.version, "options": _told_options(c.options)}
+                for name, c in self.__checks.items()
+            },
+        }
         order = {name: k for k, name in enumerate(potentials)}
         rows.sort(key=lambda r: (order[r["potential"]], r["level"]))
         table = pl.DataFrame(
@@ -914,7 +1084,7 @@ class Validation:
         )
         with open_output(self.__folder / "table.csv") as file:
             file.write(table.write_csv().encode())
-        return ValidationResult(table)
+        return ValidationResult(table, settings)
 
     def __references(
         self, check: Check, crystal: str, made: Sequence[_Outcome]

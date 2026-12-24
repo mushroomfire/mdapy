@@ -7,6 +7,7 @@
 against one another and against spoiled copies, whose errors are known."""
 
 import dataclasses
+import html
 import json
 import subprocess
 import sys
@@ -25,6 +26,7 @@ from mdapy.errors import CalculationFailed, Cancelled, InvalidParameter
 from mdapy.io import write
 from mdapy.mlip import Validation, ValidationResult, _validation, checks, perturb
 from mdapy.mlip.checks import Check, Quantity
+from mdapy.properties.defects import interstitial_formation_energy
 from mdapy.simulation import minimize
 from mdapy.transform import replicate
 
@@ -84,7 +86,7 @@ def spoiled(tmp_path_factory):
 def test_a_potential_against_itself(spoiled):
     _, result = spoiled
     rows = result.table.filter(pl.col("potential") == "same")
-    assert len(rows) == 22
+    assert len(rows) == 24
     assert rows["passed"].all() and (rows["error"] == 0).all()
     assert rows["note"].is_null().all() and rows["became"].is_null().all()
     assert set(rows["source"]) == {"EAM"} and set(rows["level"]) == {1}
@@ -103,7 +105,7 @@ def test_spoiled_checks_fail_and_no_others(spoiled):
     failed = result.failed.select("potential", "check", "quantity").rows()
     assert {p for p, _, _ in failed} == {"far"}
     # where the bonds stay as they are, compressed or cut, nothing fails
-    passed = {"compression", "vacancy", "surface"}
+    passed = {"compression", "vacancy", "surface", "interstitial"}
     assert not passed & {c for _, c, _ in failed}
     assert ("far", "phase_order", "bcc") in failed
     assert ("far", "phonons", "X lowest") in failed
@@ -135,7 +137,7 @@ def test_known_values(spoiled):
 def test_text_table_and_log(spoiled):
     folder, result = spoiled
     text = str(result)
-    assert "same: 22 passed, 0 failed, 0 without a verdict" in text
+    assert "same: 24 passed, 0 failed, 0 without a verdict" in text
     assert "FAILED" in text and "GPa" in text
     assert pl.read_csv(folder / "table.csv").height == len(result.table)
     log = (folder / "log.txt").read_text(encoding="utf-8")
@@ -145,8 +147,18 @@ def test_text_table_and_log(spoiled):
 @pytest.mark.parametrize(
     ("element", "kind", "a", "wanted"),
     [
-        ("W", "bcc", 3.17, {"H lowest", "N highest", "unstable", "(110)", "hcp"}),
-        ("Mg", "hcp", 3.2, {"Γ highest", "A lowest", "intrinsic", "(10-10)", "C33"}),
+        (
+            "W",
+            "bcc",
+            3.17,
+            {"H lowest", "N highest", "unstable", "(110)", "<111> dumbbell"},
+        ),
+        (
+            "Mg",
+            "hcp",
+            3.2,
+            {"Γ highest", "A lowest", "intrinsic", "(10-10)", "octahedral"},
+        ),
     ],
 )
 def test_bcc_and_hcp(tmp_path, element, kind, a, wanted):
@@ -186,7 +198,9 @@ def test_a_compound(tmp_path):
     assert len(table.filter(pl.col("check") == "elastic")) == 21
     assert {"across a", "across b", "across c", "highest"} <= set(table["quantity"])
     none = table.filter(pl.col("passed").is_null())
-    assert set(none["check"]) == {"phase_order", "vacancy", "stacking_fault"}
+    assert set(none["check"]) == {
+        *("phase_order", "vacancy", "interstitial", "stacking_fault"),
+    }
     assert set(none["note"]) == {"does not apply to this crystal"}
     # phases of one's own
     other = build_crystal("cscl", 3.0, elements=("Au", "Cu"))
@@ -375,6 +389,44 @@ def test_crystals_that_do_not_relax(tmp_path):
     assert row["passed"] is None and "the reference failed" in row["note"]
     few = Validation(tmp_path, {"fcc": aluminium(4.3)}, checks=one, max_steps=1)
     assert "did not converge" in few.run({"zhou": ZHOU}).table["note"].item()
+
+
+def test_an_interstitial_that_changes_its_site():
+    crystal = replicate(build_crystal("fcc", 3.615, elements="Cu"), 3)
+    copper = EAM.zhou(["Cu"])
+
+    def became(*own, **site):
+        made = interstitial_formation_energy(crystal, copper, max_force=1e-3, **site)
+        return checks._moved(made.initial, made.system, atoms=list(own), far=0.2)
+
+    assert became(-1, position=(0.5 * 3.615, 0.0, 0.0)) is None
+    assert became(0, -1, dumbbell=(1, 0, 0)) is None
+    assert "moved" in became(-1, position=(1.7, 0.1, 0.05))  # to the dumbbell
+
+
+def test_the_report(spoiled, tmp_path):
+    _, result = spoiled
+    path = tmp_path / "report.html"
+    result.report(path)
+    text = path.read_text(encoding="utf-8")
+    assert text.count("data:image/png;base64,") == 1
+    assert text.count("<td class=failed>FAILED") == 2 * len(result.failed)
+    assert "&lt;100&gt; dumbbell" in text and "<100>" not in text
+    assert "2 of 2" in text and '"max_force": 0.01' in html.unescape(text)
+    assert "http" not in text  # nothing from elsewhere
+    assert result.settings["reference"]["calculator"] == "EAM"
+    assert set(result.settings["potentials"]) == {"same", "far", "shifted"}
+    own = Validation(
+        tmp_path,
+        {"fcc": aluminium()},
+        checks=[checks.phase_order({"other": aluminium()}), Check("free", constant)],
+    ).run({"zhou": ZHOU})
+    assert own.settings["reference"] is None
+    phases = own.settings["checks"]["phase_order"]["options"]["phases"]
+    assert "4 atoms" in phases["other"]
+    own.report(path)
+    text = path.read_text(encoding="utf-8")
+    assert "None." in text and "<img" not in text
 
 
 # -- a check of one's own
@@ -649,7 +701,7 @@ def test_moments_of_an_antiferromagnet(tmp_path):
         assert set(np.abs(moments)) == {2.2}
         assert abs(moments.sum()) < 2.2 * (n % 2) + 1e-9
     none = result.table.filter(pl.col("note") == "does not apply to this crystal")
-    assert set(none["check"]) == {"phase_order", "stacking_fault"}
+    assert set(none["check"]) == {"phase_order", "interstitial", "stacking_fault"}
     assert {"atom 0", "atom 1", "across c"} <= set(result.table["quantity"])
 
 
@@ -788,6 +840,7 @@ def test_the_two_objects_check_what_they_get():
         "compression",
         "elastic",
         "vacancy",
+        "interstitial",
         "surface",
         "stacking_fault",
         "phonons",

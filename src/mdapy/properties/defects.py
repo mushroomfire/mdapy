@@ -3,7 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The energies of defects: of a vacancy, a surface, a stacking fault and a grain
+"""The energies of defects: of a vacancy, an interstitial, a surface, a stacking fault and a grain
 boundary at 0 K, and the free energy of a stacking fault at a temperature; the elastic dipole of a
 point defect and its relaxation volume, and the activation volume of an event;
 the formation energies of charged point defects and their transition levels; the
@@ -29,10 +29,12 @@ from mdapy.properties._charged_defects import (
 )
 from mdapy.properties._defect_energies import (
     GammaSurfaceResult,
+    InterstitialResult,
     StackingFaultResult,
     SurfaceResult,
     VacancyResult,
     gamma_surface,
+    interstitial_formation_energy,
     stacking_fault_energy,
     surface_energy,
     vacancy_formation_energy,
@@ -72,6 +74,7 @@ __all__ = [
     "GammaSurfaceResult",
     "GrainBoundaryResult",
     "HuangRhysResult",
+    "InterstitialResult",
     "LineshapeResult",
     "PeierlsNabarroResult",
     "StackingFaultResult",
@@ -89,6 +92,7 @@ __all__ = [
     "gamma_surface",
     "grain_boundary_energy",
     "huang_rhys",
+    "interstitial_formation_energy",
     "peierls_nabarro",
     "stacking_fault_energy",
     "stacking_fault_free_energy",

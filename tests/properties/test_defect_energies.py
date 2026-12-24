@@ -9,10 +9,11 @@ import pytest
 import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM
-from mdapy.errors import InvalidParameter
+from mdapy.errors import InvalidParameter, MissingProperty
 from mdapy.properties.defects import (
     GammaSurfaceResult,
     gamma_surface,
+    interstitial_formation_energy,
     stacking_fault_energy,
     surface_energy,
     vacancy_formation_energy,
@@ -69,6 +70,43 @@ def test_vacancy(copper):
         vacancy_formation_energy(crystal.gather([0]), copper)
     with pytest.raises(InvalidParameter, match="did not converge"):
         vacancy_formation_energy(crystal, copper, max_steps=1)
+
+
+def test_interstitial(copper):
+    crystal = build_crystal("fcc", A, elements="Cu", repeat=(3, 3, 3))
+    crystal = crystal.with_columns(magmoms=np.arange(108.0))
+    result = interstitial_formation_energy(crystal, copper, dumbbell=(0, 0, 2))
+    assert len(result.system) == len(result.initial) == 109
+    assert result.energy == pytest.approx(result.defect - 109 / 108 * result.perfect)
+    assert result.initial["magmoms"][-1] == 0.0  # as the atom it stands beside
+    # the two share the place of one atom, 0.85 of the nearest distance apart
+    pair = result.initial["positions"][[0, -1]]
+    np.testing.assert_allclose(pair.mean(axis=0), crystal["positions"][0], atol=1e-12)
+    assert np.linalg.norm(pair[1] - pair[0]) == pytest.approx(0.85 * A / 2**0.5)
+    # every site and every <100> alike, the start apart or close
+    other = interstitial_formation_energy(
+        crystal, copper, dumbbell=(1, 0, 0), atom=50, separation=2.0
+    )
+    assert other.energy == pytest.approx(result.energy, abs=1e-5)
+    assert other.initial["magmoms"][-1] == 50.0
+    # the dumbbell is the lowest in copper, the octahedral site above it
+    site = interstitial_formation_energy(crystal, copper, (A / 2, 0, 0))
+    assert result.energy < site.energy < result.energy + 0.3
+
+    def fails(system=crystal, match=None, error=InvalidParameter, **options):
+        with pytest.raises(error, match=match):
+            interstitial_formation_energy(system, copper, **options)
+
+    fails(match="either")
+    fails(match="either", position=(1, 1, 1), dumbbell=(1, 0, 0))
+    fails(match="three numbers", position=(1, 1))
+    fails(match="direction", dumbbell=(0, 0, 0))
+    fails(match="separation", dumbbell=(1, 0, 0), separation=0.0)
+    fails(match="atom must be", dumbbell=(1, 0, 0), atom=108)
+    fails(crystal.gather([0]), match="two atoms or more", position=(1, 1, 1))
+    alloy = build_crystal("cscl", 3.0, elements=("Cu", "Zn"))
+    fails(alloy, match="one element", position=(1, 1, 1))
+    fails(crystal.drop("element"), error=MissingProperty, position=(1, 1, 1))
 
 
 def test_surfaces(copper):

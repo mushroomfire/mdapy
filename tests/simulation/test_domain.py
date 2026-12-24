@@ -1194,3 +1194,38 @@ def test_adp_on_processes_of_one_thread(monkeypatch, tmp_path, size):
     for split in processes.run(size, lambda rank: run(system, potential, options),
                                monkeypatch):  # fmt: skip
         same(split, alone)
+
+
+@pytest.mark.parametrize("size", [2, 4, 8])
+def test_the_noise_of_a_bath_on_any_number_of_processes(monkeypatch, size):
+    """Atoms too far apart to interact, which fly across the bricks: the
+    noise is all that changes their velocities, to the bit the same on any
+    number of processes, for the atoms of each bath and in the directions
+    they move freely alone."""
+    crystal = build_crystal("sc", 8.0, elements="Ar", repeat=(6, 6, 6))
+    n = len(crystal)
+    system = crystal.with_columns(velocities=np.tile([40.0, 25.0, 0.0], (n, 1)))
+    third = np.arange(n) % 3
+    flat = np.arange(n) % 2 == 0
+
+    def run(rank=0):
+        with MolecularDynamics(
+            system, LennardJones({"Ar": (0.01, 1.0)}, 2.5), timestep=0.002
+        ) as md:
+            md.run(120, thermo=40, controls=[
+                Hold(flat, directions="z"),
+                Langevin(third == 0, 300.0, damping=0.5, seed=4, name="a"),
+                Langevin(third == 1, 600.0, damping=0.5, seed=5, name="b"),
+            ])  # fmt: skip
+            return md.system, md.thermo
+
+    one, thermo = run()
+    v = one["velocities"]
+    assert np.abs(v[flat, 2]).max() == 0.0 and np.abs(v[~flat & (third < 2), 2]).min()
+    np.testing.assert_array_equal(v[third == 2], system["velocities"][third == 2])
+    where = np.floor(one["positions"] / 24.0), np.floor(crystal["positions"] / 24.0)
+    assert (where[0] != where[1]).any(axis=1).mean() > 0.2  # to other bricks
+    for many, records in processes.run(size, run, monkeypatch):
+        np.testing.assert_array_equal(many["velocities"], v)
+        for name in ("a_energy", "b_energy"):
+            np.testing.assert_allclose(records[name], thermo[name], rtol=1e-12)

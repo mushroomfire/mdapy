@@ -92,7 +92,8 @@ private:
         const std::int64_t n = a.n;
         compute(*parts_[0]);
         for (std::size_t k = 1; k < parts_.size(); ++k) {
-            const bool energies = a.has_energies, virials = a.has_virials;
+            const bool energies = a.has_energies, virials = a.has_virials,
+                       shares = a.has_atomic_virials;
             keep(forces_, a.forces.data(), 3 * n);
             if (energies) keep(energies_, a.energies.data(), n);
             if (virials) keep(virials_, a.virials.data(), 9 * n);
@@ -100,6 +101,7 @@ private:
             add(forces_, a.forces.data(), 3 * n);
             a.has_energies = energies && a.has_energies;
             a.has_virials = virials && a.has_virials;
+            a.has_atomic_virials = shares && a.has_atomic_virials;
             if (a.has_energies) add(energies_, a.energies.data(), n);
             if (a.has_virials) add(virials_, a.virials.data(), 9 * n);
         }

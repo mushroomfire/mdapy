@@ -699,7 +699,7 @@ public:
         chain<Real><<<warps, kBlock>>>(n, g, t, reach(p_.cn_cutoff), cn2, o);
         MDAPY_LAUNCHED();
         a.has_energies = energy;
-        a.has_virials = virial;
+        a.has_virials = a.has_atomic_virials = virial;
     }
 
 private:

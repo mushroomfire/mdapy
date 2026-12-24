@@ -170,7 +170,7 @@ void renumbered(Atoms::Impl& a, std::int64_t n) {
     a.forces.zero();
     a.energies.resize(size);
     a.virials.resize(0);
-    a.has_energies = a.has_virials = false;
+    a.has_energies = a.has_virials = a.has_atomic_virials = false;
     a.stale = true;
     ++a.version;
     ++a.species_version;

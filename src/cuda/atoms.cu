@@ -257,7 +257,7 @@ void Atoms::get_energies(double* energies) const {
 
 void Atoms::get_virials(double* virials) const {
     const Impl& a = *impl_;
-    if (!a.has_virials) {
+    if (!a.has_atomic_virials) {
         throw std::logic_error("no virials of the atoms were computed");
     }
     std::vector<double> columns(static_cast<std::size_t>(9 * a.n));

@@ -240,7 +240,7 @@ public:
         }
         MDAPY_LAUNCHED();
         a.has_energies = energy;
-        a.has_virials = virial;
+        a.has_virials = a.has_atomic_virials = virial;
     }
 
 private:

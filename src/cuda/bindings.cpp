@@ -798,7 +798,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         .def_prop_ro("reverse", &Potential::reverse)
         .def_prop_ro("gathered", &Potential::gathered)
         .def_prop_ro("stages", &Potential::stages)
-        .def("moves", &Potential::moves, nb::arg("stage"), nb::arg("virial"))
+        .def("moves", &Potential::moves, nb::arg("stage"), nb::arg("atomic"))
         .def(
             "compute_stage",
             [](Potential& p, int stage, Atoms& a, Neighbors& l, Matrix h, Vector lo,

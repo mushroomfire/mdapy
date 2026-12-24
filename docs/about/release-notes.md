@@ -119,7 +119,7 @@
   molecule by up to 0.03 meV. Its stress with PBE now agrees with differences of the energy
   as that with LDA does: to 2e-8 hartree per unit strain for water, before to 3e-6.
 - Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
-  not converge with a tight `tolerance`. Since 2.3.0.
+  not converge with a tight `tolerance`.
 - `phonons` of `electronic_structure` warns where the density cutoff is too low for the
   [response in a vacuum](../dft/dfpt.md#molecules-and-surfaces).
 - Fixed: HSE06 of `DFT` with noncollinear spins could give values that are not numbers at

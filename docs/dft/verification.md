@@ -2327,7 +2327,7 @@ self-consistent: the energy of the spiral above the ferromagnet is 5.227 meV per
 A<sub>z</sub>, summed on the k-points of the field, −0.6097 meV for −0.6098. The two longer wave vectors were not
 repeated.
 
-Not varied: the smearing. How far the first order is from the whole coupling was not measured
+Not varied for D: the smearing. How far the first order is from the whole coupling was not measured
 for FeGe. The cutoff is below what the authors of the iron file advise, 41 to 53 hartree, but the moment
 is the same at 40 and 60 hartree.
 
@@ -2339,12 +2339,15 @@ atoms, on the same crystal; E(**q**)/q² of one spiral in meV Å² per cell:
 | LDA | (0, 0, 1/12), 0.112 1/Å | 8 × 8 × 24, 580 K | 447 | 445 ± 10 |
 | PBE, multi-collinear | the same | the same | 416 to 419 | |
 | PBE on \|**m**\| | the same | the same | | 495 ± 10 |
-| LDA | (1, 1, 1)/12, 0.194 1/Å | 24 × 24 × 24, 100 K | | 490 ± 13 |
+| LDA | (0, 0, 1/12) | 24 × 24 × 24, 100 K | | 511 ± 10 |
+| LDA | (1, 1, 1)/12, 0.194 1/Å | 24 × 24 × 24, 580 K | | 417 ± 8 |
+| LDA | the same | 24 × 24 × 24, 100 K | | 491 ± 8 |
 
 The ± is the scatter of Elk's energy between steps. With LDA, where the two codes compute the same thing, they agree
 within that. With PBE they do not take the same functional for turned moments
-([Noncollinear magnetism](noncollinear.md)). The last line is a spiral of Grytsiuk et al. on
-their k-points. At their shorter **q**, (1, 1, 1)/24, Elk gives 427 at 100 K and about 330 at 580 K: there the two
+([Noncollinear magnetism](noncollinear.md)). The last two lines are a spiral of Grytsiuk et al. on
+their k-points: from 580 to 100 K the smearing alone raises its stiffness by 18 %, and at 100 K the two directions
+of **q** are 4 % apart. The values of MDAPY are at 580 K; at lower temperatures it was not run. At their shorter **q**, (1, 1, 1)/24, Elk gives 427 at 100 K and about 330 at 580 K: there the two
 spins, at **k** ± **q**/2, fall between the k-points of the ferromagnet, and an energy of 3 to 4 meV is not
 converged on this mesh.
 
@@ -2377,13 +2380,14 @@ Grytsiuk et al. list the value of Gayles et al. under LDA; the article says PBE.
 - **The spirals with a GGA** give 4.7 to 6.5 meV Å; MDAPY is among them, 9 % below Grytsiuk et al. at
   the same lattice constant and positions. A wider smearing, if theirs is narrower, acts in that direction.
 - **The stiffness of Grytsiuk et al. is higher than that of MDAPY, and part of it is explained.** With LDA it is 563
-  against 447 here and 445 of Elk, with a GGA 654 against 427. At their spirals and k-points Elk gives 490 with LDA,
-  so that the direction of **q**, the k-points or the smearing make a part of it; which of them was not separated. Two
-  further causes were measured. In FLEUR the exchange field has one axis inside the sphere of each atom, as
+  against 447 here and 445 of Elk, with a GGA 654 against 427. Three causes were
+  measured. The smearing: at 100 K, below which Grytsiuk et al. see no more change, Elk gives 491 to 511 with LDA for
+  417 to 445 at 580 K. They themselves find a small change with a GGA, and of the other sign, which is not
+  explained. The atoms: in FLEUR the exchange field has one axis inside the sphere of each atom, as
   [Hardrat et al. (2012)](../reference/references.md#hardrat2012) describe the code; the same constraint within
-  2.2 bohr of iron, in a build of MDAPY for this comparison only, raises LDA from 447 to 483. And with a GGA the form
-  on |**m**| gives a stiffness 19 % higher, 495 in Elk against 416 to 419 here. How much of the 563 with LDA then
-  remains is not settled. Kikuchi et al. (650, by the
+  2.2 bohr of iron, in a build of MDAPY for this comparison only, raises LDA from 447 to 483, 8 %, at 580 K. The
+  functional: with a GGA the form on |**m**| gives a stiffness 19 % higher, 495 in Elk against 416 to 419 here. The
+  first two together come to about 550 with LDA, near the 563; the three were not computed together. Kikuchi et al. (650, by the
   table of Grytsiuk et al.) and Koretsune et al. are as high; how VASP treats the gradient and the
   spheres in their spirals was not examined.
 - **The moment is too large, but does not set the stiffness.** The ferromagnet has 1.12 μ<sub>B</sub> per formula unit

@@ -5471,6 +5471,8 @@
       
         
       
+        
+      
     
     
     
@@ -5585,6 +5587,34 @@
     
   
     Dielectric response
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../dft/dielectric-function/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical spectra
   
 
     
@@ -12530,6 +12560,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.dielectric_function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dielectric_function
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.phonons" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14452,6 +14493,17 @@
     <span class="md-ellipsis">
       
         dielectric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.dielectric_function" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dielectric_function
       
     </span>
   </a>
@@ -16457,10 +16509,9 @@ the mesh.</p>
             <td>
               <div class="doc-md-description">
                 <p>For a mesh that is not positive, or with the settings the
-response does not take yet (ultrasoft or PAW pseudopotentials,
-spinors, r2SCAN, HSE06, DFT+U, constrained moments, a total
-magnetization, the dipole correction), or for an excited state
-or a cell with a charge.</p>
+response does not take yet (spinors, r2SCAN, HSE06, DFT+U,
+constrained moments, a total magnetization, the dipole
+correction), or for an excited state or a cell with a charge.</p>
               </div>
             </td>
           </tr>
@@ -16471,6 +16522,213 @@ or a cell with a charge.</p>
             <td>
               <div class="doc-md-description">
                 <p>For a metal, or if a band or the response does not converge.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.dielectric_function" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">dielectric_function</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.dielectric_function" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dielectric_function</span><span class="p">(</span><span class="n">energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">damping</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">scissors</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The dielectric function at the frequencies of light, of independent
+electrons in the bands of the self-consistent field: the transitions
+between them and, of a metal, its free carriers, at the
+<code>electron_temperature</code> of the calculator, else at 0 K.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>energies</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(W,) photon energies in eV, positive. Default 0.01 to 20 eV in
+steps of 0.01.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector, of
+a mesh through Γ. Default the fewest that leave at most
+0.08 1/Å between neighbours along each.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>bands</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of bands, from the lowest. Default as many as the highest
+photon energy and the temperature need.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sigma</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Width in eV of a Gaussian for each transition; by default the
+linear tetrahedron method.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>damping</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy ħ/τ in eV of the damping of the free carriers, needed
+for a metal and without effect on an insulator.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>scissors</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Energy in eV by which the empty bands of an insulator are
+raised, the positions between the bands unchanged. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="mdapy.properties._optics.DielectricFunction">DielectricFunction</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The photon energies, the dielectric tensor at each, its static
+limit without the free carriers, their squared plasma frequency,
+the mesh and the number of bands.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For energies, a sigma, a damping, a mesh or bands that are not
+positive, scissors that are negative or given for a metal or with
+an electron temperature, a metal without damping, bands too flat
+for the tetrahedra without sigma, or with r2SCAN, HSE06, a
+functional of the electron temperature, spinors, constrained
+moments, a total magnetization, the dipole correction, DFT+U on
+ultrasoft or PAW pseudopotentials, an excited state or a cell
+with a charge.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a band does not converge, or if the bands do not reach the
+highest photon energy.</p>
               </div>
             </td>
           </tr>

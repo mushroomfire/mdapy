@@ -5545,6 +5545,8 @@
       
         
       
+        
+      
     
     
     
@@ -5659,6 +5661,34 @@
     
   
     Dielectric response
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dielectric-function/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical spectra
   
 
     
@@ -13925,6 +13955,11 @@ occupied level.</p>
 <td>of an insulator, the high-frequency dielectric tensor and the Born effective charges (<a href="../dielectric/">page</a>)</td>
 </tr>
 <tr>
+<td><code>dielectric_function(energies=None, *, mesh=None, bands=None, sigma=None, damping=None, scissors=0.0)</code></td>
+<td><a href="../dielectric-function/#results"><code>DielectricFunction</code></a></td>
+<td>the dielectric tensor at the frequencies of light, from the transitions between the bands and the free carriers</td>
+</tr>
+<tr>
 <td><code>phonons(supercell, *, mesh=None, symmetry=None)</code></td>
 <td><a href="../../properties/phonons/#results"><code>Phonons</code></a></td>
 <td>harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell (<a href="../dfpt/">page</a>)</td>
@@ -13980,7 +14015,8 @@ a supercell of the primitive cell and what <code>band_structure</code> raises; <
 another than that of the dipole correction; <code>planar_average</code> for an axis that is not one
 of those. <code>dielectric</code> raises <code>InvalidParameter</code> for a mesh as <code>dos</code> does and with what
 the response does not take yet (<a href="../dielectric/">its page</a> lists it), and <code>CalculationFailed</code> for a metal, whose bands are not all full or
-empty, and when a band or the response does not converge. <code>phonons</code> raises <code>InvalidParameter</code> for a
+empty, and when a band or the response does not converge; <code>dielectric_function</code> raises what its
+<a href="../dielectric-function/#errors">page</a> lists. <code>phonons</code> raises <code>InvalidParameter</code> for a
 supercell or a mesh that is not one or three positive integers, a box that is not
 periodic in every direction, an atom without a mass, and
 with what the response does not take yet (<a href="../dfpt/">its page</a> lists it) and for a

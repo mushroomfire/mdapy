@@ -5469,6 +5469,8 @@
       
         
       
+        
+      
     
     
     
@@ -5583,6 +5585,34 @@
     
   
     Dielectric response
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dft/dielectric-function/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical spectra
   
 
     
@@ -15424,6 +15454,14 @@
   from a UPF file that holds it (<code>PP_TAUMOD</code>), as Quantum ESPRESSO: the lattice constant of silicon with
   a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
   a core charge without it.</li>
+<li>New: the <a href="../../dft/dielectric/">dielectric response</a> of a <code>DFT</code>, ε∞ and the Born effective
+  charges, with ultrasoft pseudopotentials and PAW datasets.</li>
+<li>New: <code>ElectronicStructure.dielectric_function</code>, <a href="../../dft/dielectric-function/">optical spectra</a>
+  of insulators and metals by DFT: the dielectric tensor at the frequencies of light, of
+  independent electrons, with the refractive index, reflectivity, absorption, conductivity and
+  energy loss; the free carriers of metals, also of hot electrons; norm-conserving and
+  ultrasoft pseudopotentials and PAW datasets, collinear spins, and DFT+U with
+  norm-conserving ones.</li>
 <li>Fixed: <code>elastic_constants</code>, <code>md_elastic_constants</code>, <code>thermal_elastic_constants</code> and
   <code>quasi_harmonic</code> with a <code>DFT</code> hold the mesh of k-points over their
   <a href="../../dft/convergence/#elastic-constants-of-a-metal">small strains</a>. With <code>kspacing</code> the mesh

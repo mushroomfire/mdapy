@@ -16,7 +16,7 @@
         <link rel="prev" href="../hessian-labels/">
       
       
-        <link rel="next" href="../electron-phonon/">
+        <link rel="next" href="../dielectric-function/">
       
       
         
@@ -5476,6 +5476,8 @@
       
         
       
+        
+      
     
     
     
@@ -5650,12 +5652,57 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Definition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ultrasoft-pseudopotentials-and-paw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ultrasoft pseudopotentials and PAW
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dielectric-function/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical spectra
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -13638,6 +13685,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Definition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ultrasoft-pseudopotentials-and-paw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ultrasoft pseudopotentials and PAW
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -13724,13 +13788,17 @@ onto itself: the tensors keep that symmetry. Counts that differ break it, by 0.0
 3C-SiC on 12 × 10 × 10 of the cell above.
 Both tensors converge slowly with the mesh, as sums over the occupied bands of every wave
 vector. The charges of the atoms add up to zero only as the mesh and the cutoff grow
-(−0.007 above).</p>
+(−0.007 above). The charges want a higher <code>encut</code> than the energy, as each wave vector
+has its own plane waves: with PAW datasets that of carbon in 3C-SiC is off by 0.002 at
+760 eV and by less than 1e-4 from 1200 eV.</p>
 <p>With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
-and a small smearing finds the moment. For now the response takes norm-conserving
-pseudopotentials and LDA or GGA functionals. It refuses, by name and before anything is
-computed, ultrasoft pseudopotentials and PAW datasets, spinors (noncollinear <code>magmoms</code>,
-<code>spin_orbit</code> or <code>spin_spiral</code>), r2SCAN, HSE06, DFT+U (<code>hubbard</code>), <code>constrain_moments</code>,
-<code>total_magnetization</code>, <code>excitation</code>, <code>charge</code> and <code>dipole_correction</code>.</p>
+and a small smearing finds the moment. The response takes norm-conserving and ultrasoft
+pseudopotentials and PAW datasets, together in one cell too, with LDA or GGA functionals.
+It refuses for now, by name and before anything is computed, spinors (noncollinear <code>magmoms</code>,
+<code>spin_orbit</code> or <code>spin_spiral</code>), r2SCAN, HSE06, the
+<a href="../functionals/#free-energies-for-hot-electrons">functionals of hot electrons</a>, DFT+U
+(<code>hubbard</code>), <code>constrain_moments</code>, <code>total_magnetization</code>, <code>excitation</code>, <code>charge</code> and
+<code>dipole_correction</code>.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The dielectric response follows
 <a href="../../reference/references/#baroni2001">Baroni et al. (2001)</a> and
@@ -13769,6 +13837,47 @@ Z^*_{I,ab} = Z_I\, \delta_{ab} - \int \Delta n^a \frac{\partial V_\mathrm{loc}}{
 \]</div>
 <p><span class="arithmatex">\(Z_I\)</span> the charge of the ion of atom <span class="arithmatex">\(I\)</span> and <span class="arithmatex">\(u_{Ib}\)</span> its displacement: the derivative of
 the force on it by the field.</p>
+<h3 id="ultrasoft-pseudopotentials-and-paw">Ultrasoft pseudopotentials and PAW<a class="headerlink" href="#ultrasoft-pseudopotentials-and-paw" title="Permanent link">&para;</a></h3>
+<p>The bands of these are orthonormal in the overlap
+<span class="arithmatex">\(S = 1 + \sum_{ij} |\beta_i\rangle q_{ij} \langle\beta_j|\)</span>, and each pair of projectors
+of an atom at <span class="arithmatex">\(\tau\)</span> carries the augmentation charge <span class="arithmatex">\(Q_{ij}(r)\)</span>, whose integral is
+<span class="arithmatex">\(q_{ij}\)</span> and whose dipole about the atom is
+<span class="arithmatex">\(d^a_{ij} = \int (r - \tau)_a\, Q_{ij}(r)\, dr\)</span>. The position between the bands then
+follows <a href="../../reference/references/#tobik2004">Tóbik and Dal Corso (2004)</a>:</p>
+<div class="arithmatex">\[
+(H - \varepsilon_v S + \alpha S P_v S)\, x^a_v = -i\, P_c^\dagger
+\left(\frac{\partial H_k}{\partial k_a} - \varepsilon_v \frac{\partial S_k}{\partial k_a}\right) \psi_v,
+\qquad
+b^a_v = P_c^\dagger \left(S x^a_v + C_a \psi_v\right),
+\]</div>
+<div class="arithmatex">\[
+C_a = \sum_{ij} |\beta_i\rangle \left( i\, q_{ij} \left\langle \frac{\partial \beta_j}{\partial k_a} \right|
++ d^a_{ij} \langle\beta_j| \right),
+\]</div>
+<p><span class="arithmatex">\(P_c^\dagger = 1 - S P_v\)</span>, the derivatives of the projectors at a fixed phase of their
+atom. <span class="arithmatex">\(b^a_v\)</span> takes the place of <span class="arithmatex">\(x^a_v\)</span> in the equation of <span class="arithmatex">\(\Delta\psi_v\)</span>, whose left side
+is that of <span class="arithmatex">\(x^a_v\)</span>, and in ε∞. The change of the density gains the augmentation charges of
+the change of the occupations of the projectors, <span class="arithmatex">\(\Delta\rho_{ij}\)</span>, and the change of the
+potential the strengths <span class="arithmatex">\(\Delta D_{ij} = \int \Delta V Q_{ij}\)</span>, with PAW also the change of
+the one-center strengths <span class="arithmatex">\(\Delta D^1_{ij}\)</span>, by a central difference along <span class="arithmatex">\(\Delta\rho\)</span>;
+these converge to 1e-10 hartree too (root mean square), or to 1e-7 of their own root mean
+square where that is more, as with heavy elements. The
+field does not enter <span class="arithmatex">\(S\)</span>, so the changes of the bands stay in the empty ones.</p>
+<p>The charges are the derivative of the polarization by the displacement. With
+<span class="arithmatex">\(\partial_b\)</span> the derivative by <span class="arithmatex">\(u_{Ib}\)</span>, which moves the projectors of the atom, their
+derivatives and its charges, and <span class="arithmatex">\(n_\mathrm{aug}\)</span> the augmentation charge,</p>
+<div class="arithmatex">\[
+\begin{aligned}
+Z^*_{I,ab} = Z_I\, \delta_{ab}
+&amp;- \sum_k w_k \sum_v f \Big\{ 2\, \mathrm{Re} \langle \Delta\psi^a_v | \partial_b H - \varepsilon_v \partial_b S | \psi_v \rangle
++ \mathrm{Re} \langle \psi_v | \partial_b S | x^a_v \rangle + \mathrm{Re} \langle \psi_v | \partial_b C_a | \psi_v \rangle \\
+&amp;\qquad - \mathrm{Re} \sum_w \langle \psi_v | \partial_b S | \psi_w \rangle \langle \psi_w | C_a + \Delta V^a + \Delta D^a | \psi_v \rangle \Big\} \\
+&amp;- \int \Delta V^a\, \partial_b n_\mathrm{aug} - \sum_{ij} \Delta D^{1,a}_{ij}\, \partial_b \rho_{ij}
+- \int \Delta V^a_\mathrm{xc}\, \partial_b n_\mathrm{core},
+\end{aligned}
+\]</div>
+<p><span class="arithmatex">\(w\)</span> over the occupied bands, <span class="arithmatex">\(\partial_b H\)</span> at a fixed potential of the electrons and
+the last three terms at fixed bands. Without an overlap this is the expression above.</p>
 
 
 
@@ -13821,13 +13930,13 @@ the force on it by the field.</p>
         
         
           
-          <a href="../electron-phonon/" class="md-footer__link md-footer__link--next" aria-label="Next: Electron-phonon coupling">
+          <a href="../dielectric-function/" class="md-footer__link md-footer__link--next" aria-label="Next: Optical spectra">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Electron-phonon coupling
+                Optical spectra
               </div>
             </div>
             <div class="md-footer__button md-icon">

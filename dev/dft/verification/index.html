@@ -5474,6 +5474,8 @@
       
         
       
+        
+      
     
     
     
@@ -5588,6 +5590,34 @@
     
   
     Dielectric response
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dielectric-function/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical spectra
   
 
     
@@ -14545,7 +14575,7 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <tr>
 <td>dielectric tensor and Born effective charges; HSE06 gaps; magnetic anisotropy with spin-orbit coupling</td>
 <td><code>ph.x</code> and <code>pw.x</code> on the same input</td>
-<td>ε∞ 8e-6, Z* 2e-5, gap 0.012 meV, anisotropy 0.06 μeV per atom</td>
+<td>ε∞ and Z* 2e-5, gap 0.012 meV, anisotropy 0.06 μeV per atom</td>
 <td><a href="#the-response-to-a-field-hse06-and-spin-orbit-coupling">The response to a field, HSE06 and spin-orbit coupling</a></td>
 </tr>
 <tr>
@@ -15339,7 +15369,43 @@ pseudopotentials, cutoffs, FFT grids and smearing, with <code>pbe_pw</code>.</p>
   change of the density, which time reversal would take away, and parts by 2e-3. Water
   without spin with LDA agrees to 7e-8 and 4e-6 at 45 hartree; at 30, below the cutoff
   the oxygen of PseudoDojo asks for, its core charge rings around the nucleus, the
-  density there is negative, and the charge of oxygen parts by 3e-4.</li>
+  density there is negative, and the charge of oxygen parts by 3e-4.
+  With ultrasoft pseudopotentials and PAW datasets, off Γ: ε∞ to 1e-6 and the charges to
+  2e-6 for 3C-SiC, also with ultrasoft silicon beside norm-conserving carbon, and 2e-5
+  and 9e-6 for distorted silicon. Triplet CH2 of PAW datasets agrees to 4e-8 and 6e-6
+  with the density at 16 times the cutoff of the bands; at 8 times, where the density of
+  the vacuum rings about zero, the two part by 8e-4 and 2e-3. With PBE they agree to
+  8e-6 and 1e-4 at 16 and 24 times the cutoff. These are at ±(¼, ¼, ¼); at ±(½, ½, ¼) and
+  16 times the cutoff they part by 8e-5 and 2e-4, with either functional at most. The
+  density of LDA is negative on 0.7 % of the grid there and next to nowhere at the first
+  pair, which is likely the reason, but not proven.
+  The Born charges are also the change of the polarization as an atom moves, which the
+  Berry phase of the bands gives without any response
+  (<a href="../../reference/references/#kingsmith1993">King-Smith and Vanderbilt 1993</a>): for carbon in
+  3C-SiC with PAW datasets the two agree to better than 1e-4 from 44 to 72 hartree, and
+  part by 1.7e-3 at 28, with norm-conserving pseudopotentials by 1.5e-4 there: the
+  response is the derivative inside the set of plane waves of each wave vector, while the
+  Berry phase runs through the sets of all. In a model in one dimension the response
+  agrees with the change inside each set to 5e-7 at every cutoff, where the two part by
+  up to 0.1.</li>
+<li><strong>Optical spectra.</strong> The static limit of the sum over the states of silicon is that of
+  the response above without local fields, 24.24 on 4 × 4 × 4: below it by 6.6e-3, 1.9e-3,
+  4.6e-4 and 2.3e-4 with 20, 40, 80 and 110 bands, and by 5e-4 with 110 bands of
+  ultrasoft pseudopotentials and of PAW datasets. The velocity of a band is the slope of
+  its energy to 5e-4 of the largest, in silicon with the three kinds of pseudopotentials
+  and in nickel with spin and with DFT+U. <code>epsilon.x</code> of Quantum ESPRESSO 7.6 at three
+  wave vectors of silicon, with its broadening put on MDAPY's velocities, gives a
+  spectrum of the same shape, to 2e-6 of its largest value with norm-conserving
+  pseudopotentials and 4e-5 with the other two. Its height needs <code>nspin = 2</code> in <code>pw.x</code>: on
+  8 × 8 × 8 wave vectors of silicon with 20 bands its static limit is then 14.6303, MDAPY's
+  to 2e-5. Without spin the same run gives 55.52, an ε − 1 4.0000 times as large, with the
+  symmetry of the crystal or with all 512 wave vectors listed: <code>epsilon.x</code> then counts the
+  two electrons of a band in the occupations and twice more, in the weights of the wave
+  vectors and in its prefactor, all of them 1 with spin.
+  The sum rule: the integral of ω Im ε, with the free carriers, finds 2.96 of the 3 valence
+  electrons of aluminium (ultrasoft) up to 150 eV and 7.42 of the 8 of silicon
+  (norm-conserving), still rising there; the nonlocal part of the pseudopotentials also
+  changes the full sum.</li>
 <li><strong>Phonons by perturbation theory.</strong> <code>ph.x</code> after <code>pw.x</code> without symmetry, both
   converged far (<code>tr2_ph = 1e-17</code>), on the same wave vectors of the electrons through Γ.
   The dynamical matrices, in hartree/bohr²: silicon with its atoms off their sites (the

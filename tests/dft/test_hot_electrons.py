@@ -341,6 +341,9 @@ def test_fewer_electrons_left_out_change_nothing(folder, monkeypatch):
     capacity and the pressure of aluminium at 2 eV within 0.5 %."""
     al = fcc(4.04, "Al")
     options = dict(pseudopotentials=folder, kpoints=(8, 8, 8), tolerance=1e-10)
+    # the default mesh of the densities of states, which are not looked at, of
+    # 16 in place of 54
+    monkeypatch.setattr(_electronic, "_THERMAL_SPACING", 0.17)
     loose = hot_electrons(al, DFT(300.0, **options), [2 * EV])
     monkeypatch.setattr(calculator, "_TOP_OCCUPATION", 1e-7)
     tight = hot_electrons(al, DFT(300.0, **options), [2 * EV])
@@ -424,7 +427,8 @@ def test_the_moment_of_nickel_falls_with_the_temperature(folder):
     ni = fcc(3.52, "Ni")
     dft = DFT(1000.0, pseudopotentials=folder, kpoints=(8, 8, 8), tolerance=1e-8,
               magmoms={"Ni": 1.0})  # fmt: skip
-    hot = hot_electrons(ni, dft, [1500.0, 12000.0])
+    # the mesh is that of the density of states, which is not looked at
+    hot = hot_electrons(ni, dft, [1500.0, 12000.0], mesh=16)
     print("\nNi moment", hot.magnetization, "C_e (k_B)", hot.heat_capacity / KB,
           "consistency", hot.consistency)  # fmt: skip
     assert 0.3 < hot.magnetization[0] < 0.75 and hot.magnetization[1] < 0.02

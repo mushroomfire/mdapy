@@ -33,7 +33,8 @@ from mdapy.calculators import DFT, VASP, Calculator, CalculatorResult
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import Cancelled, InvalidParameter, MdapyError
-from mdapy.mlip._active import _read_json, _settings, _write_json
+from mdapy.mlip._active import _settings
+from mdapy.mlip._jobs import _read_json, _write_json
 from mdapy.mlip.checks import Check, Quantity, _became, _relaxed
 from mdapy.transform import replicate
 
@@ -191,7 +192,7 @@ def _probe(crystal: System) -> System:
 
 
 class _Store:
-    """The numbers of the reference, a file each."""
+    """The numbers of a calculator, a file each."""
 
     def __init__(self, folder: Path):
         self.__folder = folder
@@ -419,6 +420,9 @@ class _Source:
         self.__probes: dict[str, Any] = {}
         self.__kept: dict[str, Any] | None = None
 
+    # what is not known yet, for jobs to compute: here all is computed at once
+    wanted: tuple = ()
+
     @property
     def is_made(self) -> bool:
         return self.__calculator is not None
@@ -434,6 +438,14 @@ class _Source:
     def release(self) -> None:
         """Lets the calculator go, and its memory on a GPU with it."""
         self.__calculator = None
+
+    def test_rows(self, compute: Callable[[Any], list[dict]]) -> list[dict]:
+        """What a function gives of the calculator: its errors on the test frames."""
+        return compute(self.calculator)
+
+    def compared(self, compute: Callable[[], str]) -> str:
+        """What a function says of the labels of the test frames."""
+        return compute()
 
     def settings(self) -> dict[str, Any]:
         """The settings of the calculator, or of that which gave what is stored."""
@@ -538,14 +550,14 @@ class _Source:
         return made
 
     @staticmethod
-    def file(check: Check, name: str, state: _State | None) -> str:
+    def file(check: str, name: str, state: _State | None) -> str:
         """The name of the file of a check, without its hash."""
         at = (
             ""
             if state is None
             else f"-{str(state).replace(', ', '-').replace(' ', '')}"
         )
-        return f"{name}-{check.name}{at}"
+        return f"{name}-{check}{at}"
 
     def outcome(self, check: Check, name: str, state: _State | None) -> _Outcome:
         """What a check gives of a crystal, at a state or at rest."""
@@ -566,7 +578,7 @@ class _Source:
                 crystal = crystal.with_info(**state._asdict())
             made = _evaluate(check, _ready(self.calculator, crystal), crystal)
             self.__log(
-                f"{self.name} {self.file(check, name, state)} in {made.seconds:.1f} s"
+                f"{self.name} {self.file(check.name, name, state)} in {made.seconds:.1f} s"
                 + (f" {made.failure}" if made.failure else "")
             )
             if made.failure is not None:
@@ -590,7 +602,7 @@ class _Source:
         }
         if state is not None:
             key["state"] = list(state)
-        file = self.file(check, name, state)
+        file = self.file(check.name, name, state)
         if self.only_stored:
             self.settings()  # refuses a folder of two calculators
             found = self.store.find(file, key)
@@ -614,12 +626,18 @@ class _Source:
         }
         return _Outcome(numbers, None, found["seconds"], found["frames"])
 
-    def labels(self, file: str, frames: Sequence[Mapping]) -> list[dict] | str:
-        """The energy, forces and virial of frames, each a file of its own; or why
-        there are none."""
+    def labels(
+        self, item: Sequence[Any], frames: Sequence[Mapping], only: int | None = None
+    ) -> list[dict] | str:
+        """The energy, forces and virial of frames that a potential gave in a check
+        of a crystal at a state, each a file of its own; or why there are none."""
+        potential, *of = item
+        file = f"{potential}-{self.file(*of)}"
         made = []
         fresh = False
         for k, kept in enumerate(frames):
+            if only not in (None, k):
+                continue
             key = {"format": 1, "frame": kept["system"]}
             name = f"{file}-label-{k}"
             if self.only_stored:
@@ -633,7 +651,7 @@ class _Source:
             calculator = _identity(self.calculator, sorted(_elements(frame)))
             found = self.store.get(name, key, calculator)
             surely = isinstance(self.calculator, (DFT, VASP))
-            if found is not None and not surely and k == 0:
+            if found is not None and not surely and not made:
                 # the first tells whether it is the same potential
                 again = _label(frame, self.calculator)
                 per = len(frame)
@@ -658,6 +676,84 @@ class _Source:
                 self.origins[name] = f"stored {found['written']}"
             made.append(found)
         return made
+
+
+class _FromJobs:
+    """In the place of a _Source where jobs compute: what the files of the items hold.
+    An item without a file is noted in ``wanted``."""
+
+    only_stored = False
+    is_made = True
+
+    def __init__(
+        self,
+        name: str,
+        read: Callable[[list], dict[str, Any] | None],
+        kind: str = "check",
+    ):
+        self.name = name
+        self.__kind = kind
+        self.wanted: list[list] = []
+        self.origins: dict[str, str] = {}
+        self.__read = read
+        self.__settings: dict[str, Any] | None = None
+
+    def __get(self, item: list) -> tuple[Any, str | None]:
+        """What an item gave, or why there is nothing."""
+        found = self.__read(item)
+        if found is None:
+            self.wanted.append(item)
+            return None, "a job is to compute it"
+        if "lost" in found:
+            return None, found["lost"]
+        self.origins |= found["origins"]
+        if self.__settings not in (None, found["settings"]):
+            raise InvalidParameter(
+                f"{self.name} is not the same calculator in all jobs of this run: "
+                "delete the folder jobs and run the script again"
+            )
+        self.__settings = found["settings"]
+        return found["result"], None
+
+    def settings(self) -> dict[str, Any]:
+        return self.__settings or {"calculator": self.name}
+
+    def release(self) -> None:
+        pass
+
+    def test_rows(self, compute: Callable[[Any], list[dict]]) -> list[dict]:
+        rows, why = self.__get(["errors", self.name])
+        if why is None:
+            return rows
+        row = {"potential": self.name, "level": 0, "check": "errors", "crystal": "all"}
+        return [{**row, "quantity": "errors", "passed": False, "note": why}]
+
+    def compared(self, compute: Callable[[], str]) -> str:
+        text, why = self.__get(["labels of the test"])
+        return text if why is None else f"not compared: {why}"
+
+    def outcome(self, check: Check, name: str, state: _State | None) -> _Outcome:
+        found, why = self.__get([self.__kind, self.name, check.name, name, state])
+        return _Outcome({}, why) if why is not None else _outcome_of(found)
+
+    def labels(
+        self, item: Sequence[Any], frames: Sequence[Mapping]
+    ) -> list[dict] | str:
+        found = [self.__get(["label", *item, k]) for k in range(len(frames))]
+        missing = [why for _, why in found if why is not None]
+        missing += [text for text, _ in found if isinstance(text, str)]
+        return missing[0] if missing else [labels[0] for labels, _ in found]
+
+
+def _kept(outcome: _Outcome) -> dict[str, Any]:
+    """An outcome as JSON holds it."""
+    numbers = {n: [q.value, q.error, q.became] for n, q in outcome.numbers.items()}
+    return {**vars(outcome), "numbers": numbers}
+
+
+def _outcome_of(kept: Mapping[str, Any]) -> _Outcome:
+    numbers = {n: Quantity(v, e, became=b) for n, (v, e, b) in kept["numbers"].items()}
+    return _Outcome(**{**kept, "numbers": numbers})
 
 
 def _elements(frame: System) -> dict[str, int]:

@@ -3,7 +3,8 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The jobs of an active learning loop on a cluster with Slurm."""
+"""The job scripts of an active learning loop or a validation on a cluster with
+Slurm."""
 
 import os
 import subprocess
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from mdapy.errors import InvalidParameter
 
-_STEPS = ("explore", "label", "train")
+_TRAIN = "mirap.sh"
 
 
 def _command(words: list[str]) -> tuple[int, str, str]:
@@ -30,7 +31,7 @@ def _command(words: list[str]) -> tuple[int, str, str]:
         )
     except FileNotFoundError:
         raise InvalidParameter(
-            f"{words[0]} is not found: a loop with slurm= runs where jobs can be "
+            f"{words[0]} is not found: a script with slurm= runs where jobs can be "
             "submitted"
         ) from None
     except subprocess.TimeoutExpired:
@@ -39,21 +40,23 @@ def _command(words: list[str]) -> tuple[int, str, str]:
 
 
 class Slurm:
-    """The job scripts of an active learning loop.
+    """The job scripts of an active learning loop or a validation.
 
     Parameters
     ----------
     explore : str or os.PathLike, optional
         The job script of the molecular dynamics, and of the functions
-        ``initial`` and ``test``. A line of it holds ``{command}``, in the place of
+        ``initial`` and ``test``; of a ``Validation``, of the potentials. A line of it holds ``{command}``, in the place of
         what the job runs, with the environment of MDAPY active. Default gpu.sh.
     label : str or os.PathLike, optional
-        The job script of the labels, alike. Default gpu.sh.
+        The job script of the labels, alike; of a ``Validation``, of the reference.
+        Default gpu.sh.
     train : str or os.PathLike, optional
         The job script of mirap, with the environment of mirap active. Default
-        mirap.sh.
+        mirap.sh, which only a loop needs.
     tasks : int32 or dict, optional
-        How many jobs share the runs or the labels of a round, or a dict of it
+        How many jobs share the runs or the labels of a round, or the numbers of the
+        potentials or of the reference, or a dict of it
         for ``"explore"`` and ``"label"``. Default 1.
     poll : float64, optional
         The seconds between two looks at the queue. Default 300.
@@ -69,20 +72,14 @@ class Slurm:
         *,
         explore: str | os.PathLike = "gpu.sh",
         label: str | os.PathLike = "gpu.sh",
-        train: str | os.PathLike = "mirap.sh",
+        train: str | os.PathLike = _TRAIN,
         tasks: int | Mapping[str, int] = 1,
         poll: float = 300.0,
     ):
         self.explore, self.label, self.train = Path(explore), Path(label), Path(train)
-        for name in _STEPS:
-            path = getattr(self, name)
-            if not path.is_file():
-                raise InvalidParameter(f"{name}: there is no job script {path}")
-            if "{command}" not in path.read_text(encoding="utf-8"):
-                raise InvalidParameter(
-                    f"the job script {path} has no line with {{command}}, where the "
-                    "loop puts what the job runs"
-                )
+        given = ("explore", "label") + ("train",) * (self.train != Path(_TRAIN))
+        for name in given:
+            self._check(name)
         if not isinstance(tasks, Mapping):
             tasks = {"explore": tasks, "label": tasks}
         if set(tasks) - {"explore", "label"} or not all(
@@ -96,6 +93,17 @@ class Slurm:
         if not poll >= 0:
             raise InvalidParameter(f"poll must not be negative, not {poll!r}")
         self.poll = float(poll)
+
+    def _check(self, name: str) -> None:
+        """Refuses a job script that is not there or takes no command."""
+        path = getattr(self, name)
+        if not path.is_file():
+            raise InvalidParameter(f"{name}: there is no job script {path}")
+        if "{command}" not in path.read_text(encoding="utf-8"):
+            raise InvalidParameter(
+                f"the job script {path} has no line with {{command}}, in the place of "
+                "what the job runs"
+            )
 
     def _queued(self, prefix: str) -> tuple[set[str] | None, str]:
         """The names of the jobs in the queue that begin with ``prefix``, or

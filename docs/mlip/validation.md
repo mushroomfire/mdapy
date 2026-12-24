@@ -269,6 +269,36 @@ the labels by more than 10 meV/Å, or the energy between them by more than 1 meV
 methods. Give the calculator of the labels as `label` if it is another on purpose, such as
 one with a sparser mesh of k points.
 
+## On a cluster
+
+With `slurm` the numbers are computed as jobs. The script runs on the login node, submits
+them and waits; each job runs the same script and computes its share:
+
+<!-- skip-test -->
+```python
+from mdapy.mlip import Slurm
+
+validation = Validation(
+    "copper",
+    {"fcc": build_crystal("fcc", 3.6, elements="Cu")},
+    reference=lambda: DFT(800.0, pseudopotentials={"Cu": "Cu.upf"}, kspacing=0.12),
+    slurm=Slurm(explore="gpu.sh", label="gpu.sh", tasks={"explore": 1, "label": 4}),
+)
+validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
+```
+
+- `explore` is the job script of the potentials, which come first, and `label` that of the
+  reference; `tasks` is how many jobs share the work of each. The scripts hold a line
+  `{command}`, as those of [active learning](active-learning.md#on-a-cluster); that of mirap is
+  not needed. The unit of work is one check of one crystal at one state, or one labelled frame.
+- Give potentials and reference as functions: the script on the login node has no GPU and
+  makes none of them.
+- Stopped and started again, the script goes on with the jobs that are there. A number whose
+  job died three times counts as failed, with a note. After a change of a model file or a
+  check while the script was stopped, delete the folder `jobs` in `folder`.
+- After its end, the same script submits jobs again, as only they can tell whether the
+  calculators are still the same; they read what is stored.
+
 ## Parameters
 
 | Parameter | Type | Default | Meaning |
@@ -287,6 +317,7 @@ one with a sparser mesh of k points.
 | `max_force` | float64 | 0.01 | Convergence of all relaxations, in eV/Å. |
 | `max_stress` | float64 | 0.05 | Convergence of the crystals, in GPa. |
 | `max_steps` | int32 | 500 | Most steps of each relaxation. |
+| `slurm` | Slurm | None | The job scripts, to compute as jobs of a cluster. |
 
 Potential and reference relax with the same limits. Forces of 0.01 eV/Å are what the field
 of a DFT supports; a hundred times less changes the numbers of an EAM of aluminium by less

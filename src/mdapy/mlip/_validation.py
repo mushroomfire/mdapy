@@ -12,6 +12,8 @@ import io
 import json
 import math
 import os
+import re
+import shutil
 import time
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -29,13 +31,27 @@ from mdapy.errors import Cancelled, InvalidParameter
 from mdapy.io import read_trajectory
 from mdapy.io._files import open_output
 from mdapy.mlip._active import _bare
+from mdapy.mlip._jobs import (
+    _do_items,
+    _do_part,
+    _Jobs,
+    _Lock,
+    _read_json,
+    _started,
+    _Step,
+    _this_script,
+    _write_json,
+)
+from mdapy.mlip._slurm import Slurm
 from mdapy.mlip._training import predict
 from mdapy.mlip._validation_sources import (
     _FAILURES,
     _MISSING,
     _elements,
-    _file_hash,
+    _FromJobs,
+    _hash,
     _identity,
+    _kept,
     _known,
     _Outcome,
     _ready,
@@ -46,6 +62,8 @@ from mdapy.mlip._validation_sources import (
 )
 from mdapy.mlip.checks import METALS, Check, Quantity, _is_number
 
+# what a job is to do: <folder>:<run>/<step>-<attempt>
+_VARIABLE = "MDAPY_VALIDATION"
 # given as the reference: its stored numbers and nothing else
 _STORED = "stored"
 # the source of a number of the user who names none
@@ -552,6 +570,9 @@ class Validation:
         Convergence of the stress of the crystals in GPa. Default 0.05.
     max_steps : int32, optional
         Largest number of steps of each relaxation. Default 500.
+    slurm : Slurm, optional
+        The job scripts, to compute the numbers as jobs of a cluster. By default
+        everything runs in this process.
 
     Raises
     ------
@@ -576,7 +597,11 @@ class Validation:
         max_force: float = 0.01,
         max_stress: float = 0.05,
         max_steps: int = 500,
+        slurm: Slurm | None = None,
     ):
+        if slurm is not None and not isinstance(slurm, Slurm):
+            raise InvalidParameter(f"slurm must be a Slurm, not {slurm!r}")
+        self.__slurm = slurm
         if not isinstance(crystals, Mapping):
             raise InvalidParameter("crystals must be a dict of Systems by name")
         self.__crystals = {}
@@ -646,7 +671,6 @@ class Validation:
                 f'reference must be a calculator, a function that gives one, "{_STORED}" '
                 f"or None, not {reference!r}"
             )
-        self.__labels = None
         # by potential, check, crystal and state, what the labelled frames tell
         self.__shifts: dict[tuple, _Frames] = {}
         self.__folder = Path(folder)
@@ -689,20 +713,16 @@ class Validation:
         both = (self.__label, self.__reference)
         if None in both or both[0] is both[1] or not all(s.is_made for s in both):
             return
-        label, reference = (s.calculator for s in both)
-        if not (isinstance(label, DFT) and isinstance(reference, DFT)):
-            return
+        label, reference = (source.settings() for source in both)
+        if not all(
+            "ecutrho" in s and "pseudopotentials" in s for s in (label, reference)
+        ):
+            return  # not two DFT calculators
         differ = [
-            name for name in _SHARED if getattr(label, name) != getattr(reference, name)
+            name
+            for name in (*_SHARED, "pseudopotentials")
+            if label.get(name) != reference.get(name)
         ]
-        systems = (*self.__crystals.values(), *self.__test)
-        elements = sorted({e for s in systems for e in _elements(s)})
-        files = [
-            {e: _file_hash(c._pseudopotential_file(e)) for e in elements}
-            for c in (label, reference)
-        ]
-        if files[0] != files[1]:
-            differ.append("pseudopotentials")
         if differ:
             raise InvalidParameter(
                 f"label and reference differ in {', '.join(differ)}, so the potential "
@@ -712,13 +732,12 @@ class Validation:
 
     # -- the test frames
 
-    def __check_labels(self) -> None:
+    def __check_labels(self) -> str | None:
         """Computes two of the test frames again: labels of another method than the
         reference would be taken for errors of the potentials."""
         source = self.__label
         if source is None:
-            self.__labels = "not compared with a calculator"
-            return
+            return "not compared with a calculator"
         which = source.name
         frames = sorted(
             (f for f in self.__test if "forces" in f.table.columns and len(f)), key=len
@@ -730,7 +749,7 @@ class Validation:
                 pair = [frame, other[0]]
                 break
         if not pair:
-            return
+            return None
         elements = sorted({e for f in pair for e in _elements(f)})
         key = {
             "format": 1,
@@ -740,8 +759,7 @@ class Validation:
         if source.only_stored:
             stored = source.store.find(_LABELS, key)
             if stored is None:
-                self.__labels = "not compared: there are no stored numbers of them"
-                return
+                return "not compared: there are no stored numbers of them"
             calculator = None
         else:
             calculator = source.calculator
@@ -770,7 +788,6 @@ class Validation:
         if len(pair) == 2 and None not in labels:
             shift = np.diff(stored["energies"])[0] - np.diff(labels)[0]
             shift = abs(float(shift)) / len(pair[0])
-        self.__labels = f"two frames compared with {which}"
         if stored["forces"] > _LABEL_FORCES or shift > _LABEL_ENERGY:
             raise InvalidParameter(
                 f"{which} does not give the labels of the test frames: forces differ by "
@@ -778,6 +795,7 @@ class Validation:
                 f"{1e3 * shift:.3g} meV/atom, so that the potentials would be blamed for "
                 "the difference; give label= the calculator that made them"
             )
+        return f"two frames compared with {which}"
 
     def __test_rows(self, name: str, calculator: Any) -> list[dict[str, Any]]:
         """The errors on the test frames, of all and by ``config_type``."""
@@ -867,12 +885,13 @@ class Validation:
         """
         if not isinstance(potentials, Mapping) or not potentials:
             raise InvalidParameter("potentials must be a dict of calculators by name")
-        if self.__test:
-            self.__check_labels()
-        rows: list[dict[str, Any]] = []
-        self.__shifts.clear()  # those of another run
-        sources = {
-            name: _Source(
+        if self.__slurm is not None:
+            return self.__by_jobs(potentials)
+        return self.__finish(self.__result(self.__sources(potentials)))
+
+    def __sources(self, potentials: Mapping[str, Any]) -> dict[str, _Source]:
+        return {
+            str(name): _Source(
                 str(name),
                 given,
                 _Store(self.__folder / "potentials"),
@@ -882,6 +901,25 @@ class Validation:
             )
             for name, given in potentials.items()
         }
+
+    def __finish(self, result: ValidationResult) -> ValidationResult:
+        with open_output(self.__folder / "table.csv") as file:
+            file.write(result.table.write_csv().encode())
+        return result
+
+    def __result(self, sources: Mapping[str, Any]) -> ValidationResult | None:
+        """The table, from what the sources give; None where jobs must compute
+        numbers of the potentials first."""
+        rows: list[dict[str, Any]] = []
+        self.__shifts.clear()  # those of another run
+        labels = None
+        if self.__test:
+            labels = (
+                self.__check_labels()
+                if self.__label is None
+                else self.__label.compared(self.__check_labels)
+            )
+        potentials = list(sources)
         items = [
             (check, crystal, state)
             for crystal in self.__crystals
@@ -891,13 +929,17 @@ class Validation:
         made: dict[tuple, _Outcome] = {}
         for name, source in sources.items():
             if self.__test:
-                rows += self.__test_rows(name, source.calculator)
+                rows += source.test_rows(
+                    lambda calculator, name=name: self.__test_rows(name, calculator)
+                )
             for check, crystal, state in items:
                 made[name, check.name, crystal, state] = source.outcome(
                     check, crystal, state
                 )
             source.settings()
             source.release()
+        if any(source.wanted for source in sources.values()):
+            return None
         for check, crystal, state in items:
             here = [made[p, check.name, crystal, state] for p in potentials]
             if check.reference == "frames":
@@ -924,7 +966,7 @@ class Validation:
             "label": self.__told(self.__label)
             if self.__label is not self.__reference
             else None,
-            "labels": self.__labels,
+            "labels": labels,
             "potentials": {name: self.__told(s) for name, s in sources.items()},
             "checks": {
                 name: {"version": c.version, "options": _told_options(c.options)}
@@ -936,9 +978,174 @@ class Validation:
         table = pl.DataFrame(
             {c: [r.get(c) for r in rows] for c in _COLUMNS}, schema=_COLUMNS
         )
-        with open_output(self.__folder / "table.csv") as file:
-            file.write(table.write_csv().encode())
         return ValidationResult(table, settings)
+
+    # -- jobs
+
+    def __run_of(self, potentials: Mapping[str, Any]) -> str:
+        """A name for what this run is to compute."""
+        frames = [
+            _known(System(table=f.table, box=f.box, info={}))
+            | {"energy": f.info.get("energy")}
+            for f in self.__test
+        ]
+        told = [
+            [str(name) for name in potentials],
+            {name: _known(crystal) for name, crystal in self.__crystals.items()},
+            self.__limits_of_relaxation,
+            self.__states,
+            [
+                [c.name, c.version, _known(c.options), c.states, _known(c.reference)]
+                for c in self.__checks.values()
+            ],
+            [_hash(frames), self.__atom_energies],
+        ]
+        return _hash(told)[:12]
+
+    def __by_jobs(self, potentials: Mapping[str, Any]) -> ValidationResult:
+        """Submits what is to be computed, waits, and puts it together. The files of
+        the items are the state, and this process makes no calculator, as a DFT
+        cannot be made where there is no GPU."""
+        run = self.__run_of(potentials)
+        jobs = self.__folder / "jobs"
+        folder = jobs / run
+        if (part := os.environ.get(_VARIABLE)) is not None:
+            return self.__in_a_job(part, run, potentials)
+
+        def read(item: list) -> dict[str, Any] | None:
+            path = self.__path(folder, item)
+            return _read_json(path) if path.exists() else None
+
+        def sleep_for(name: str, script: str, items: list) -> None:
+            paths = [self.__path(folder, item) for item in items]
+            see_to.see_to(
+                _Step(
+                    folder,
+                    name,
+                    f"validation, {name}",
+                    f"{run}-{name}",
+                    script,
+                    items,
+                    progress=lambda: [len(items), sum(map(_started, paths))],
+                    command=lambda n: _this_script(
+                        _VARIABLE, f"{self.__folder.absolute()}:{run}/{name}-{n}"
+                    ),
+                )
+            )
+            time.sleep(self.__slurm.poll)
+
+        see_to = _Jobs(self.__slurm, self.__folder.absolute(), self.__say)
+        kept = self.__reference, self.__label
+        with _Lock(self.__folder, "validation"):
+            try:
+                while True:
+                    # what is stored needs no job
+                    self.__reference, self.__label = (
+                        s
+                        if s is None or s.only_stored
+                        else _FromJobs(s.name, read, "reference")
+                        for s in kept
+                    )
+                    if kept[0] is kept[1]:
+                        self.__label = self.__reference
+                    sources = {
+                        str(name): _FromJobs(str(name), read) for name in potentials
+                    }
+                    result = self.__result(sources)
+                    wanted = [i for s in sources.values() for i in s.wanted]
+                    if wanted:
+                        sleep_for("potentials", "explore", wanted)
+                        continue
+                    both = {id(s): s for s in (self.__reference, self.__label) if s}
+                    wanted = [i for s in both.values() for i in s.wanted]
+                    if wanted:
+                        sleep_for("reference", "label", wanted)
+                        continue
+                    self.__compare_settings()
+                    break
+            finally:
+                self.__reference, self.__label = kept
+            # for the jobs of another run of the same script
+            _write_json(
+                jobs / f"{run}.json",
+                {"table": result.table.to_dicts(), "settings": result.settings},
+            )
+            shutil.rmtree(folder, ignore_errors=True)
+            return self.__finish(result)
+
+    def __say(self, text: str) -> None:
+        print(text, flush=True)
+        self.__log(text)
+
+    @staticmethod
+    def __path(folder: Path, item: list) -> Path:
+        """The file that tells that an item is done."""
+        words = [str(_State(*w)) if isinstance(w, (list, tuple)) else w for w in item]
+        name = "-".join(str(w) for w in words if w is not None)
+        name = re.sub(r"[^A-Za-z0-9_.-]+", "_", name)
+        return folder / "items" / f"{name}-{_hash(item)[:8]}.json"
+
+    def __in_a_job(
+        self, part: str, run: str, potentials: Mapping[str, Any]
+    ) -> ValidationResult:
+        """Does the part of a job and ends the process. In a job of another run of
+        the script, gives what this one gave."""
+        of, _, part = part.rpartition(":")
+        wanted, step, n = re.fullmatch(r"(\w+)/(\w+)-(\d+)", part).groups()
+        jobs = self.__folder / "jobs"
+        if not os.path.samefile(of, self.__folder) or wanted != run:
+            try:
+                kept = _read_json(jobs / f"{run}.json")
+            except FileNotFoundError:
+                raise InvalidParameter(
+                    f"a job of the validation {wanted} in {of} came to another, "
+                    f"{run} in {self.__folder}, that has not ended: the script must do "
+                    "the same each time it runs"
+                ) from None
+            table = pl.DataFrame(kept["table"], schema=_COLUMNS)
+            return ValidationResult(table, kept["settings"])
+        folder = jobs / run
+        sources = self.__sources(potentials)
+        used: list[_Source] = []
+
+        def work(item: list, done: Path) -> None:
+            source = sources.get(item[1]) if item[0] in ("errors", "check") else None
+            if step == "reference":
+                known = item[0] == "reference"
+                source = self.__reference if known else self.__label
+            if used and used[-1] is not source and step != "reference":
+                used[-1].release()  # its memory is for the next potential
+            used.append(source)
+            before = set(source.origins)
+            result = self.__compute(folder, source, item)
+            origins = {k: v for k, v in source.origins.items() if k not in before}
+            found = {"settings": source.settings(), "origins": origins}
+            _write_json(done, {**found, "result": result})
+
+        def do(items: list) -> None:
+            (folder / "items").mkdir(exist_ok=True)
+            _do_items(items, lambda i: self.__path(folder, i), work, give_up)
+
+        def give_up(done: Path, why: str) -> None:
+            _write_json(done, {"lost": why})
+
+        _do_part(folder, step, int(n), do, f"validation, {step}")
+        raise SystemExit(0)
+
+    def __compute(self, folder: Path, source: _Source, item: list) -> Any:
+        """What an item gives, as JSON holds it."""
+        kind = item[0]
+        if kind == "errors":
+            return source.test_rows(lambda c: self.__test_rows(source.name, c))
+        if kind == "labels of the test":
+            return self.__check_labels()
+        *of, state = item[1:5]
+        state = None if state is None else _State(*state)
+        if kind in ("check", "reference"):
+            return _kept(source.outcome(self.__checks[of[1]], of[2], state))
+        frames = _read_json(self.__path(folder, ["check", *item[1:5]]))
+        frames = frames["result"]["frames"]
+        return source.labels([*of, state], frames, only=item[5])
 
     @staticmethod
     def __told(source: _Source | None) -> dict[str, Any] | None:
@@ -1006,8 +1213,8 @@ class Validation:
         source = self.__label
         if source is None:
             return made, _Outcome(given, _UNLABELLED)
-        file = f"{potential}-{_Source.file(check, crystal, state)}"
-        labels = source.labels(file, made.frames)
+        item = [potential, check.name, crystal, state]
+        labels = source.labels(item, made.frames)
         if isinstance(labels, str):
             return made, _Outcome(given, _why(labels))
         frames = _Frames(made.frames, labels)

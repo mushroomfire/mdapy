@@ -2245,7 +2245,8 @@ collinear ferromagnet, in meV per atom, at a = 2.84 Å; the PBE files serve for 
   39.3 meV at 11.37 Å³ per atom, 31.8 and 31.9 at 12.05 Å³, where the moments are 2.46 and
   2.26 μ<sub>B</sub>. The stiffness, 4 ΔE / (m q²), is divided by the moment and
   is 5 to 8 % too low for it. The interactions J and the Curie temperatures are made of
-  the energies alone. Shorter spirals, up to the antiferromagnet, were not compared.
+  the energies alone, but also of shorter spirals, up to the antiferromagnet, which were not
+  compared.
 
 ### Reproducing it
 
@@ -2390,7 +2391,8 @@ Grytsiuk et al. list the value of Gayles et al. under LDA; the article says PBE.
   1.161 in Elk in one of 2.15 bohr, as germanium and the space between the atoms are opposite. Borisov et al. give 1.1 in
   total and 1.19 for iron, at a larger lattice constant. What the moment does to D was not measured.
 - **The values of Kashin et al.** are four times those their own exchange interactions give: their Table 1 in their
-  Eq. 9 adds up to 231 where they print 922. The row has the printed values over four.
+  Eq. 9 adds up to 231 where they print 922. The row has the printed values over four, as S = D M/4
+  of the spin-wave stiffness D they give, with M four times their 1.18 μ<sub>B</sub> per iron atom.
 - **The measured stiffness** is that of spin waves, 194 ± 10 meV Å² = 4 S/M, with the measured moment of 0.98 μ<sub>B</sub> per iron
   atom. Every calculation is above it, by 1.3 to 3.6 times.
 - **D depends on the lattice.** Grytsiuk et al. find that it grows with the lattice constant, and

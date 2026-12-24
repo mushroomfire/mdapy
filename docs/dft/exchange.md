@@ -101,8 +101,9 @@ Curie temperatures change by 2 % at most. `stiffness_error` is that of the fit a
 hold what the k-points lack.
 
 D is divided by the moment, which the norm-conserving iron of PseudoDojo has too large: D is 5 to 8 %
-lower than with PAW, while the energies of the spirals, and with them J and the Curie
-temperatures, [hardly change](verification.md#iron-with-other-pseudopotentials-and-with-elk).
+lower than with PAW. The energy of a spiral of eight planes of atoms
+[hardly changes](verification.md#iron-with-other-pseudopotentials-and-with-elk); shorter ones, on which
+J of the nearest neighbors and the Curie temperatures rest, were not compared.
 
 ## Results
 

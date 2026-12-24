@@ -90,7 +90,7 @@ with the same results: a spiral of FeGe (8 atoms, 4 × 4 × 24 k-points) took 6 
 
 Spirals take norm-conserving pseudopotentials, LDA, PBE and PBEsol, and the moments as
 vectors. That of iron from PseudoDojo has [too large a moment](functionals.md#iron-with-moments);
-the energies of its spirals [hold](verification.md#iron-with-other-pseudopotentials-and-with-elk). Spin-orbit coupling turns with the lattice, not with the spiral, so that the
+the energy of the spiral compared [holds](verification.md#iron-with-other-pseudopotentials-and-with-elk). Spin-orbit coupling turns with the lattice, not with the spiral, so that the
 cell would not be periodic: spirals take no `spin_orbit`. Its first order is the
 [Dzyaloshinskii–Moriya interaction](dmi.md). Not with DFT+U, `"r2scan"`,
 `"hse"`, `constrain_moments`, `relax_moments` or `precision="mixed"` either.

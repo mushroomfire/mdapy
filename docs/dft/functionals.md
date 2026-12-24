@@ -55,7 +55,7 @@ has 2.25 μ<sub>B</sub> there, for 2.18 with PAW. In FeGe the excess is 7 %
 ([FeGe](verification.md#fege)); in FeCo, FeNi and Ni₃Fe it is 1 to 2 %.
 
 What takes norm-conserving files alone, such as [spin spirals](spin-spirals.md), still works
-with this one: the energies of the spirals [hold](verification.md#iron-with-other-pseudopotentials-and-with-elk),
+with this one: the energy of the spiral compared [holds](verification.md#iron-with-other-pseudopotentials-and-with-elk),
 though not what is divided by the moment.
 
 ## Functionals

@@ -127,6 +127,30 @@ def test_a_label_predicts_the_frames_around_it(name, tmp_path):
     assert 0 < said["moment_mean_residual"] < 0.02
 
 
+def test_the_long_tail_of_hot_electrons():
+    """Fermi and Dirac's occupations fall as exp(-e / kT): at 3 eV the bands
+    left out where they are under 7e-5 were 1e-3 of the label of aluminium."""
+    hot = dict(smearing="fermi-dirac", sigma=3.0, bands=50, max_iterations=300)
+    system = frame("si")
+    result = calculator("si", hessian=True, **hot).compute(system)
+    assert result.info["dft"]["hessian"]["asr_residual"] < 5e-4
+    move = np.random.default_rng(5).normal(size=(2, 3))
+    move -= move.mean(axis=0)
+    plain, slopes = calculator("si", tolerance=1e-11, **hot), []
+    for step in (0.01, 0.005):
+        ends = [
+            np.asarray(plain.compute(mdapy.System(system["positions"] + h * move, system.box, elements=["Si"] * 2)).forces)
+            for h in (step, -step)
+        ]  # fmt: skip
+        slopes.append((ends[0] - ends[1]) / (2 * step))
+    slope = (4 * slopes[1] - slopes[0]) / 3
+    slope -= slope.mean(axis=0)
+    hessian = np.reshape(result.info["hessian"], (6, 6))
+    off = np.abs(slope + (hessian @ move.ravel()).reshape(2, 3)).max()
+    print("hot", off, "of", np.abs(slope).max(), result.info["dft"]["hessian"])
+    assert off < 1e-4 * np.abs(slope).max()
+
+
 def smooth_moments(dft, system):
     """The moments of smooth spheres of 0.8 Å of the density of the last field."""
     from mdapy.calculators._dft import constraint

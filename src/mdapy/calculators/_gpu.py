@@ -160,6 +160,23 @@ def copies_for(box: Box, reach: float) -> tuple[int, int, int]:
     )
 
 
+def _of_nothing(system: System, wanted: Set[str]) -> CalculatorResult:
+    """What wanted names of a system without atoms."""
+
+    def none(name: str, *shape: int) -> np.ndarray | None:
+        return np.zeros(shape) if name in wanted else None
+
+    return CalculatorResult(
+        energy=0.0 if "energy" in wanted else None,
+        atomic_energies=none("atomic_energies", 0),
+        forces=none("forces", 0, 3),
+        virial=none("virial", 3, 3),
+        atomic_virials=none("atomic_virials", 0, 3, 3),
+        volume=system.box.volume,
+        mforces=none(MFORCES, 0, 3),
+    )
+
+
 class OnDevice:
     """A potential of mdapy._cuda, and the atoms and the neighbor list of its
     last computation, used again while the number of atoms stays. A box
@@ -187,6 +204,8 @@ class OnDevice:
         moments of the atoms, (N, 3) in Bohr magnetons, for a potential of
         them."""
         module = cuda()
+        if len(system) == 0:  # as on the processor: a process of MPI may hold none
+            return _of_nothing(system, wanted)
         positions = np.ascontiguousarray(system["positions"], dtype=np.float64)
         species = np.ascontiguousarray(species, dtype=np.int32)
         h, lo, pbc = box_arguments(system.box)
@@ -207,8 +226,6 @@ class OnDevice:
             return values.reshape(count, -1, *values.shape[1:]).mean(axis=0)
 
         n = len(positions)
-        if n == 0:
-            raise InvalidParameter("the GPU needs atoms")
         with self.__lock:
             if self.__atoms is None or self.__atoms.size != n:
                 self.__atoms = module.Atoms(n)

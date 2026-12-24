@@ -1014,6 +1014,12 @@ private:
             throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
         }
         const std::int64_t n = a.n;
+        if (n == 0) {  // a process of MPI with neither atoms nor ghosts
+            if (virial) a.virials.resize(0);
+            a.has_energies = true;
+            a.has_virials = virial;
+            return;
+        }
         const std::int64_t centers = centred ? a.active() : n;
         const Real4<Real>* x = l.local<Real>(a, box);
         const Images<Real> b = l.steps<Real>(box);

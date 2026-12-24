@@ -812,7 +812,7 @@ class Potential:
             self.native, atoms.species, np.ascontiguousarray(atoms.x), h,
             nl.offsets, nl.j, nl.shifts, None, None, *extra, **options,
         )  # fmt: skip
-        if centers is not None and not heat and not self.gathered:
+        if centers and not heat and not self.gathered:
             # the device keeps the terms of a centre with it: the shares the
             # processor gave the ghosts are the process's, its totals the same
             energies, forces, virials = atoms.result

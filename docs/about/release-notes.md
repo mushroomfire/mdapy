@@ -49,10 +49,9 @@
   [on several GPUs](../simulation/processes.md#with-a-gpu-each): each GPU computes the energies
   of the atoms of its process alone and sends the forces on the ghosts back, which takes
   less time and memory.
-- Fixed: molecular dynamics on several GPUs where the brick of a process held no atoms, as
-  one of four between two crystals across the box from each other: it stopped with "the GPU
-  needs atoms" at the start, and where the last atoms left a brick later, the process took its
-  ghosts for its atoms, and the energy and the forces were wrong. Since 2.3.0.
+- Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
+  process had no atoms within the reach of its brick, as in a box with much empty space. A
+  calculator on the GPU gives zeros for a system without atoms, as on the processor.
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes

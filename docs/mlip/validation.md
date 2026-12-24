@@ -2,9 +2,10 @@
 
 `Validation` compares potentials with a reference in the properties of crystals: phases,
 equation of state, elastic constants, vacancy, interstitials, surfaces, stacking faults and
-phonons, and in molecular dynamics at temperatures and pressures, with a tolerance for each. A low [error of the forces](errors.md) on test frames
-does not tell whether these are right. The reference is any calculator, normally the
-[DFT](../dft/dft.md) that made the labels, or known numbers; it is computed once and kept.
+phonons, and in molecular dynamics at temperatures and pressures, with a tolerance for each.
+A low [error of the forces](errors.md) on test frames does not tell whether these are right.
+The reference is any calculator, normally the [DFT](../dft/dft.md) that made the labels, or
+known numbers; it is computed once and kept.
 
 Two potentials of copper, an [EAM](../simulation/potentials/eam.md) and a
 [Morse](../simulation/potentials/pair-potentials.md) pair potential, against a
@@ -140,10 +141,84 @@ bcc and 64 to 96 in hcp, one for the vacancy and two for the interstitials. They
 per defect, the surfaces in J/m² and the faults in mJ/m². To leave the interstitials out:
 `checks=[c for c in checks.METALS if c.name != "interstitial"]`.
 
+## Semiconductors and alloys
+
+`checks.SEMICONDUCTORS` is for silicon, germanium and other elements in the diamond
+structure: `phase_order` compares hexagonal diamond, β-tin and simple cubic, `interstitial`
+the <110> split, tetrahedral and hexagonal ones, and `vacancy` starts also from neighbors
+drawn together in pairs, which it takes where they are lower. There are no surfaces and
+faults: the surfaces of these crystals reconstruct, which a check of your own can hold. All
+defects are neutral, as a potential knows no charge.
+
+A random alloy has no perfect crystal. `checks.ALLOYS` takes a cell that stands for it, such
+as one of [`sqs_alloy`](../structures/build/sqs.md), and `formation` the crystals of the elements:
+
+```python
+from mdapy.build import sqs_alloy
+
+parent = build_crystal("fcc", 3.85, elements="Cu", repeat=2)
+elements = {
+    "Cu": build_crystal("fcc", 3.61, elements="Cu"),
+    "Au": build_crystal("fcc", 4.08, elements="Au"),
+}
+alloys = Validation(
+    "copper-gold",
+    {
+        "Cu3Au": build_crystal("l1_2", 3.75, elements=("Cu", "Au")),
+        "random": sqs_alloy(parent, {"Cu": 0.75, "Au": 0.25}, seed=1),
+    },
+    reference=lambda: MIRAP("mirap-m-unep16.txt.xz"),
+    checks=[*checks.ALLOYS, checks.formation(elements)],
+)
+alloys.run({"EAM": EAM.zhou(["Cu", "Au"])})
+```
+
+| Check | Numbers | Tolerance |
+|---|---|---|
+| `elastic(average=True)` | C11, C12, C44, averaged over the three axes; the box along those of the cubes | 5 GPa or 10 % |
+| `vacancy(sites=10)` | `mean` over the elements by their shares, `scatter` from site to site | 0.1 eV |
+| `swap` | the energy when two unlike neighbors trade places, for 20 pairs | 0.05 eV |
+| `formation` | energy of a compound or alloy less that of its elements | 10 meV/atom, and the sign |
+
+None of them depends on the energy that a calculator gives a single atom of each element.
+
+## More checks
+
+These are in none of the lists:
+
+| Check | Numbers | Tolerance |
+|---|---|---|
+| `vacancy_migration` | barrier for a neighbor to jump into a vacancy, of fcc, bcc and hcp | 0.1 eV |
+| `quasi_harmonic` | volume and thermal expansion at temperatures, from [phonons](../properties/quasi-harmonic.md) | 0.5 %; 15 % |
+| `grain_boundary` | energies of [grain boundaries](../properties/grain-boundary-energy.md) | 10 % |
+| `approach` | energy to push an atom at its neighbor, down to 40 % of their distance; `fall`, a hole on the way | 0.2 eV or 10 %; 0.01 eV |
+| `hugoniot` | volume and temperature behind [shocks](../simulation/hugoniostat.md) | 1 %; 5 % |
+| `melting_point` | [melting point](../properties/melting-point.md) by coexistence, an hour on a GPU | 50 K |
+
+The last two run long dynamics: they are compared with `values`, or with
+`reference="compute"` with another potential, but not with a DFT.
+
+```python
+from mdapy.build import GrainBoundary
+
+sigma5 = GrainBoundary(axis=(0, 0, 1), sigma=5, plane=(3, 1, 0))
+more = Validation(
+    "copper-more",
+    {"fcc": build_crystal("fcc", 3.6, elements="Cu")},
+    reference=lambda: MIRAP("mirap-m-unep16.txt.xz"),
+    checks=[
+        checks.vacancy_migration(),
+        checks.approach(),
+        checks.grain_boundary({"Σ5 (310)": sigma5}),
+    ],
+)
+more.run({"EAM": EAM.zhou(["Cu"])})
+```
+
 ## Temperature and pressure
 
-The last two checks run at the states of `states`, each a temperature in K and a pressure in
-GPa, and of the liquid if a third entry says so; without states they do not run.
+`dynamics` and `frames` run at the states of `states`, each a temperature in K and a
+pressure in GPa, and of the liquid if a third entry says so; without states they do not run.
 
 <!-- skip-test -->
 ```python
@@ -172,14 +247,14 @@ EAM: 3 passed, 3 failed, 10 without a verdict
 - **`dynamics`** needs no reference: whether the potential runs, whether the crystal stays
   what it is, the mean volume and the drift of the energy without a thermostat. Where the
   reference is fast, as another potential, `checks.dynamics(reference="compute")` runs the
-  same dynamics with it, of the same length and seed, and compares the volumes; a volume from
-  an experiment goes into `values`.
+  same dynamics with it, of the same length and seed, and compares the volumes; a volume
+  from an experiment goes into `values`.
 - **`frames`** is for a DFT, which cannot run so long: it computes ten frames of the
-  potential's own dynamics, of about 100 atoms each. `forces` is the root mean square error in
-  percent of the size of the forces of the reference; `energy` the standard deviation of the
-  error of the energy. From the errors of energies and pressures follows, to first order, the
-  volume that the reference has at the temperature. The number of DFT computations is `count`
-  times the states times the potentials.
+  potential's own dynamics, of about 100 atoms each. `forces` is the root mean square error
+  in percent of the size of the forces of the reference; `energy` the standard deviation of
+  the error of the energy. From the errors of energies and pressures follows, to first
+  order, the volume that the reference has at the temperature. The number of DFT
+  computations is `count` times the states times the potentials.
 - **`melting_shift`** appears where a crystal and its liquid are at the same temperature and
   pressure: the melting point of the potential less that of the reference, from how far the
   labels shift the free energies of the two against one another. Take a temperature near the
@@ -187,13 +262,14 @@ EAM: 3 passed, 3 failed, 10 without a verdict
   [`melting_point`](../properties/melting-point.md).
 
 The volume and the shift are given only where the second order of the free energies is below
-1 meV per atom; a potential beyond it is too far from the reference for the estimate, and the
-errors of the forces tell so. The errors after ± are standard errors: from blocks of a run, or,
-of `frames`, by leaving out one frame at a time. Runs with other seeds scatter up to one and
-a half times as much.
+1 meV per atom; a potential beyond it is too far from the reference for the estimate, and
+the errors of the forces tell so. The errors after ± are standard errors: from blocks of a
+run, or, of `frames`, by leaving out one frame at a time. Runs with other seeds scatter up
+to one and a half times as much.
 
 The crystal is heated from 300 K in 5 ps and held for 5 ps; the liquid is held at twice the
-temperature for 5 ps, cooled in 5 ps and held for 5 ps. Where the crystal melts or changes, or the liquid freezes, `became` tells it.
+temperature for 5 ps, cooled in 5 ps and held for 5 ps. Where the crystal melts or changes,
+or the liquid freezes, `became` tells it.
 
 ## A check of your own
 
@@ -208,6 +284,7 @@ from mdapy.mlip.checks import Check
 from mdapy.simulation import minimize
 from mdapy.transform import replicate
 
+
 def divacancy(calculator, crystal):  # the binding of two vacancies side by side
     bulk = replicate(crystal, (3, 3, 3))
     energy = calculator.compute(bulk, ("energy",)).energy / len(bulk)
@@ -217,6 +294,7 @@ def divacancy(calculator, crystal):  # the binding of two vacancies side by side
         return minimize(cell, calculator, max_force=0.01).energy - energy * len(cell)
 
     return 2 * formation([0]) - formation([0, 1])
+
 
 own = Validation(
     "copper",
@@ -232,12 +310,12 @@ own.run({"EAM": EAM.zhou(["Cu"])})
 - A number with noise is a `Quantity(value, error)`, `error` its standard error.
 - Raise `version` when the function gives other numbers than before, so that stored
   references are computed again. A changed function of the same version gives a warning.
-- With `states=True` the function is called at each state, which it finds in `crystal.info` as
-  `temperature`, `pressure` and `phase`. The `values` of such a check are given by state:
+- With `states=True` the function is called at each state, which it finds in `crystal.info`
+  as `temperature`, `pressure` and `phase`. The `values` of such a check are given by state:
   `{"fcc": {"dynamics": {(300, 0): {"volume": 11.9}}}}`.
-- With `reference="frames"` it gives a list of Systems instead of numbers, which the reference
-  computes: a slab, a grain boundary or a crack in the potential's dynamics. The check then
-  has `forces` and `energy`.
+- With `reference="frames"` it gives a list of Systems instead of numbers, which the
+  reference computes: a slab, a grain boundary or a crack in the potential's dynamics. The
+  check then has `forces` and `energy`.
 - An option `max_force` or `max_steps` of None in `options` becomes that of the
   `Validation`.
 
@@ -289,8 +367,9 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 
 - `explore` is the job script of the potentials, which come first, and `label` that of the
   reference; `tasks` is how many jobs share the work of each. The scripts hold a line
-  `{command}`, as those of [active learning](active-learning.md#on-a-cluster); that of mirap is
-  not needed. The unit of work is one check of one crystal at one state, or one labelled frame.
+  `{command}`, as those of [active learning](active-learning.md#on-a-cluster); that of mirap
+  is not needed. The unit of work is one check of one crystal at one state, or one labelled
+  frame.
 - Give potentials and reference as functions: the script on the login node has no GPU and
   makes none of them.
 - Stopped and started again, the script goes on with the jobs that are there. A number whose
@@ -310,7 +389,7 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 | `values` | dict | None | Known numbers, `{crystal: {check: {quantity: number}}}`. |
 | `test` | path or System list | None | Labelled frames never trained on. |
 | `states` | sequence of tuple | () | Temperatures in K and pressures in GPa, `(300, 0)` or `(1000, 0, "liquid")`. |
-| `checks` | sequence of Check | `METALS` | The checks; of two of one name the later counts. |
+| `checks` | sequence of Check | `METALS` | The checks, such as `SEMICONDUCTORS` or `ALLOYS`; of two of one name the later counts. |
 | `tolerances` | dict | None | `{check: number}` or `{check: {quantity: number}}`. |
 | `atom_energies` | dict | None | Energy of each element taken off the labels, in eV. |
 | `references` | str | None | Folder of the reference's numbers, to share it. |
@@ -357,9 +436,9 @@ than a tenth of their tolerances.
 
 The folder holds `table.csv`, `log.txt`, `references` and `potentials`, with a file for each
 check, crystal and state. A file is used only for the same crystal, options, version of the
-check and settings of the calculator; of one other than a DFT, a shaken crystal is computed in addition, to
-tell potentials of the same settings. A file that was cut short is made again, and several
-processes may share a folder of references.
+check and settings of the calculator; of one other than a DFT, a shaken crystal is computed
+in addition, to tell potentials of the same settings. A file that was cut short is made
+again, and several processes may share a folder of references.
 
 ## Magnetic crystals
 
@@ -390,13 +469,14 @@ iron = iron.with_columns(magmoms=[2.3] * len(iron))
   pseudopotentials with hard, small cores, or fewer points, `checks.compression((0.9,
   0.8))`. The shape of the cell is held, c/a of hcp too.
 - A crystal at rest by its symmetry stays there even where it is unstable; `phonons` tells.
-- `vacancy` and `interstitial` are for elements.
+- `interstitial` is for elements, and so is `vacancy` without `sites`.
 - Without `states` all numbers are those of crystals at rest, at 0 K.
-- `dynamics` and `frames` hold the shape of the box: a cubic crystal and a liquid change only
-  their volume, others the three lengths. Nuclei are classical, so below about the Debye
-  temperature the volume is not that of an experiment; potential and reference err alike.
-- In 20 ps a crystal of 100 atoms may stay far above its melting point: that it stays does not
-  tell that it is stable. `melting_shift` does.
+- `dynamics` and `frames` hold the shape of the box: a cubic crystal and a liquid change
+  only their volume, others the three lengths. Nuclei are classical, so below about the
+  Debye temperature the volume is not that of an experiment; potential and reference err
+  alike.
+- In 20 ps a crystal of 100 atoms may stay far above its melting point: that it stays does
+  not tell that it is stable. `melting_shift` does.
 
 ## Errors
 

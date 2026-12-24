@@ -21,13 +21,20 @@ import polars as pl
 
 from mdapy import units
 from mdapy.analysis import SpaceGroup
-from mdapy.build import add_vacancies, build_crystal, slip
+from mdapy.build import (
+    GrainBoundary,
+    TwinBoundary,
+    add_vacancies,
+    build_crystal,
+    slip,
+)
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.fitting import fit_eos
 from mdapy.neighbor import NeighborList
 from mdapy.properties.defects import (
+    grain_boundary_energy,
     interstitial_formation_energy,
     stacking_fault_energy,
     surface_energy,
@@ -36,24 +43,36 @@ from mdapy.properties.defects import (
 from mdapy.properties.elastic import elastic_constants
 from mdapy.properties.phonons import phonons as _phonons_of
 from mdapy.properties.phonons import primitive_cell
-from mdapy.simulation import MolecularDynamics, minimize
+from mdapy.properties.thermodynamics import melting_point as _melting_point_of
+from mdapy.properties.thermodynamics import quasi_harmonic as _quasi_harmonic_of
+from mdapy.simulation import MolecularDynamics, minimize, neb
 from mdapy.transform import replicate
 
 __all__ = [
+    "ALLOYS",
     "METALS",
+    "SEMICONDUCTORS",
     "Check",
     "Quantity",
+    "approach",
     "compression",
     "dynamics",
     "elastic",
     "equation_of_state",
+    "formation",
     "frames",
+    "grain_boundary",
+    "hugoniot",
     "interstitial",
+    "melting_point",
     "phase_order",
     "phonons",
+    "quasi_harmonic",
     "stacking_fault",
     "surface",
+    "swap",
     "vacancy",
+    "vacancy_migration",
 ]
 
 # how far, in Å, an atom of a relaxed crystal may be from its place for the
@@ -77,7 +96,27 @@ _SURFACES["bcc"] = _SURFACES["fcc"]
 _POINTS = {
     "fcc": {"X": (1, 0, 0), "L": (0.5, 0.5, 0.5)},
     "bcc": {"H": (1, 0, 0), "N": (0.5, 0.5, 0)},
+    "diamond": {"Γ": (0, 0, 0), "X": (1, 0, 0), "L": (0.5, 0.5, 0.5)},
     "hcp": {"Γ": (0, 0, 0), "M": (0, 1, 0), "A": (0, 0, 0.5)},
+}
+# structures beside that of a crystal: about their volume per atom, as a fraction of
+# that of the crystal, and their atoms in the cube of a
+_BETA_TIN = 0.55  # c/a
+_BETA_TIN_SITES = np.array([[0, 0, 0], [0.5, 0, 0.25], [0.5, 0.5, 0.5], [0, 0.5, 0.75]])
+_OTHERS = {
+    "fcc": (1.0, 4),
+    "bcc": (1.0, 2),
+    "hcp": (1.0, math.sqrt(2)),
+    "lonsdaleite": (1.0, math.sqrt(8)),
+    "beta-tin": (0.72, 4 / _BETA_TIN),
+    "sc": (0.8, 1),
+}
+# those that a crystal is compared with, by name
+_CLOSE_PACKED = {"fcc": "fcc", "bcc": "bcc", "hcp": "hcp"}
+_FOURFOLD = {
+    "hexagonal diamond": "lonsdaleite",
+    "β-tin": "beta-tin",
+    "simple cubic": "sc",
 }
 # a frequency in THz below which a crystal counts as unstable
 _UNSTABLE = -0.1
@@ -248,16 +287,22 @@ class _Lattice(NamedTuple):
         kind: str | None = None,
     ) -> System:
         """The cell of the structure along crystal directions; or that of
-        another structure with the same volume per atom."""
+        another structure, at the volume per atom it has about."""
         a, c = self.a, self.c
         if kind is not None:
-            volume = self.volume
-            per_cube = {"fcc": 4, "bcc": 2, "hcp": math.sqrt(2)}
-            a, c = (per_cube[kind] * volume) ** (1 / 3), None
+            share, per_cube = _OTHERS[kind]
+            a, c = (per_cube * share * self.volume) ** (1 / 3), None
         element = str(self.atom.table["element"][0])
-        made = build_crystal(
-            kind or self.kind, a, c=c, elements=element, orientation=orientation
-        )
+        if kind == "beta-tin":
+            made = System(
+                a * np.array([1, 1, _BETA_TIN]) * _BETA_TIN_SITES,
+                Box(a * np.diag([1, 1, _BETA_TIN])),
+                elements=element,
+            )
+        else:
+            made = build_crystal(
+                kind or self.kind, a, c=c, elements=element, orientation=orientation
+            )
         others = [
             n
             for n in self.atom.table.columns
@@ -458,11 +503,12 @@ def _one_element(crystal: System) -> bool:
 def _phase_order(calculator, crystal, *, phases, max_force, max_steps):
     if phases is None:
         named = _lattice(crystal)
-        if named is None or named.kind not in ("fcc", "bcc", "hcp"):
+        if named is None:
             return {}
+        others = _FOURFOLD if named.kind == "diamond" else _CLOSE_PACKED
         phases = {
-            kind: named.build(kind=kind)
-            for kind in ("fcc", "bcc", "hcp")
+            name: named.build(kind=kind)
+            for name, kind in others.items()
             if kind != named.kind
         }
     own = _composition(crystal)
@@ -499,7 +545,8 @@ def phase_order(
     ----------
     phases : dict of str to System, optional
         The other structures by name, of the composition of the crystal. Default
-        None: for an element in fcc, bcc or hcp, the other two at its volume.
+        None: for an element in fcc, bcc or hcp, the other two; in diamond,
+        hexagonal diamond, β-tin and simple cubic.
     max_force : float64, optional
         Convergence of the relaxations in eV/Å. Default None: that of the
         ``Validation``.
@@ -623,7 +670,7 @@ def compression(
     return Check("compression", _compression, "GPa", 1.0, 0.05, options=options)
 
 
-def _elastic(calculator, crystal, *, strain, max_force, max_steps):
+def _elastic(calculator, crystal, *, strain, average, max_force, max_steps):
     named = _lattice(crystal)
     constants = elastic_constants(
         crystal if named is None else named.build(),
@@ -633,6 +680,13 @@ def _elastic(calculator, crystal, *, strain, max_force, max_steps):
         max_steps=max_steps,
         symmetry=_symmetry(crystal),
     ).constants
+    if named is None and average:
+        c = constants
+        return {
+            "C11": (c[0, 0] + c[1, 1] + c[2, 2]) / 3,
+            "C12": (c[0, 1] + c[0, 2] + c[1, 2]) / 3,
+            "C44": (c[3, 3] + c[4, 4] + c[5, 5]) / 3,
+        }
     if named is None:
         pairs = [(i, j) for i in range(6) for j in range(i, 6)]
     elif named.kind == "hcp":
@@ -645,6 +699,7 @@ def _elastic(calculator, crystal, *, strain, max_force, max_steps):
 def elastic(
     *,
     strain: float = 0.005,
+    average: bool = False,
     max_force: float | None = None,
     max_steps: int | None = None,
 ) -> Check:
@@ -655,6 +710,10 @@ def elastic(
     ----------
     strain : float64, optional
         The strains applied. Default 0.005.
+    average : bool, optional
+        For a cell that stands for a random cubic alloy, its box along the axes of the
+        cubes: C11, C12 and C44 averaged over the three axes, instead of all 21.
+        Default False.
     max_force : float64, optional
         Convergence of the positions in eV/Å. Default None: that of the
         ``Validation``.
@@ -667,26 +726,98 @@ def elastic(
     Check
         The check ``elastic``, whose numbers are ``C11``, ``C12`` and so on.
     """
-    options = {"strain": strain, "max_force": max_force, "max_steps": max_steps}
+    options = {
+        "strain": strain,
+        "average": average,
+        "max_force": max_force,
+        "max_steps": max_steps,
+    }
     return Check("elastic", _elastic, "GPa", 5.0, 0.10, options=options)
 
 
-def _vacancy(calculator, crystal, *, length, max_force, max_steps):
+def _large(cell: System, length: float) -> System:
+    """The cell repeated to a thickness in every direction."""
+    return replicate(cell, np.ceil(length / _thickness(cell) - 1e-6).astype(int))
+
+
+def _vacancies_of_alloy(calculator, big, *, sites, max_force, max_steps):
+    """The energy to take an atom out of an alloy and put it back into one of the mean
+    composition: over all elements by their shares, energies that a calculator
+    counts for each atom of an element cancel."""
+    elements = big.table["element"].cast(pl.String).to_numpy()
+    kinds, counts = np.unique(elements, return_counts=True)
+    rng = np.random.default_rng(1)
+    share = counts / len(big)
+    of_kind = np.maximum(1, np.round(share * sites)).astype(int)
+    start = _relaxed(big, calculator, None, max_force, max_steps)
+    per_atom = start.info["energy"] / len(big)
+    mean = spread = 0.0
+    became = None
+    for kind, part, count in zip(kinds, share, of_kind):
+        found = []
+        places = np.flatnonzero(elements == kind)
+        for site in rng.choice(places, min(count, len(places)), replace=False):
+            cell = add_vacancies(start, atoms=[int(site)])
+            end = _relaxed(cell, calculator, None, max_force, max_steps)
+            found.append(end.info["energy"] - start.info["energy"] + per_atom)
+            became = became or _moved(cell, end)
+        mean += part * np.mean(found)
+        spread += part * np.var(found)
+    return {
+        "mean": Quantity(float(mean), became=became),
+        "scatter": Quantity(float(np.sqrt(spread)), became=became),
+    }
+
+
+def _vacancy_in_diamond(calculator, big, max_force, max_steps) -> Quantity:
+    """The lower of two: the neighbors as they are, on which no force acts by
+    symmetry, and drawn together in two pairs, as they are in silicon."""
+    perfect = _relaxed(big, calculator, None, max_force, max_steps)
+    holed = add_vacancies(perfect, atoms=[0])
+    step = holed.box.to_fractional(holed["positions"])
+    step -= holed.box.to_fractional(perfect["positions"][:1])
+    step = (step - np.round(step)) @ holed.box.matrix
+    a, b, c, d = np.argsort(np.linalg.norm(step, axis=1))[:4]
+    paired = holed["positions"].copy()
+    for i, j in ((a, b), (c, d)):
+        paired[i] += 0.1 * (step[j] - step[i])
+        paired[j] -= 0.1 * (step[j] - step[i])
+    ends = [
+        _relaxed(start, calculator, None, max_force, max_steps)
+        for start in (holed, holed.with_columns(positions=paired))
+    ]
+    end = min(ends, key=lambda end: end.info["energy"])
+    energy = end.info["energy"] - len(end) / len(big) * perfect.info["energy"]
+    return Quantity(energy, became=_moved(holed, end, far=0.4))
+
+
+def _vacancy(calculator, crystal, *, length, sites, max_force, max_steps):
     if not _one_element(crystal):
-        return {}
+        if sites is None:
+            return {}
+        return _vacancies_of_alloy(
+            calculator,
+            _large(crystal, length),
+            sites=sites,
+            max_force=max_force,
+            max_steps=max_steps,
+        )
     cell = _cell(crystal)
-    big = replicate(cell, np.ceil(length / _thickness(cell) - 1e-6).astype(int))
-    sites = [0]
+    big = _large(cell, length)
+    named = _lattice(crystal)
+    if named is not None and named.kind == "diamond":
+        return {"vacancy": _vacancy_in_diamond(calculator, big, max_force, max_steps)}
+    kinds = [0]
     if not _alike(cell):
-        sites = list(range(len(cell)))
+        kinds = list(range(len(cell)))
     elif len(cell) <= 2000:
-        sites = np.unique(SpaceGroup(tolerance=_NEAR).compute(cell).equivalent).tolist()
+        kinds = np.unique(SpaceGroup(tolerance=_NEAR).compute(cell).equivalent).tolist()
     found = {}
-    for site in sites:
+    for site in kinds:
         result = vacancy_formation_energy(
             big, calculator, atom=site, max_force=max_force, max_steps=max_steps
         )
-        name = "vacancy" if len(sites) == 1 else f"atom {site}"
+        name = "vacancy" if len(kinds) == 1 else f"atom {site}"
         found[name] = Quantity(
             result.energy,
             became=_moved(add_vacancies(big, atoms=[site]), result.system),
@@ -695,15 +826,26 @@ def _vacancy(calculator, crystal, *, length, max_force, max_steps):
 
 
 def vacancy(
-    *, length: float = 8.5, max_force: float | None = None, max_steps: int | None = None
+    *,
+    length: float = 8.5,
+    sites: int | None = None,
+    max_force: float | None = None,
+    max_steps: int | None = None,
 ) -> Check:
-    """The energy to form a vacancy in an element, in eV, for each kind of site.
+    """The energy to form a vacancy in an element, in eV, for each kind of site; with
+    ``sites`` also in an alloy.
 
     Parameters
     ----------
     length : float64, optional
         The least thickness of the supercell in Å in every direction. Default 8.5,
         which gives 107 atoms in fcc aluminium and 53 in bcc tungsten.
+    sites : int32, optional
+        For a cell that stands for a random alloy, about how many vacancies to make,
+        shared by the elements. The numbers are then ``mean``, over the elements by
+        their shares, and ``scatter``, the standard deviation from site to site
+        within an element. Default None: no vacancies in crystals of several
+        elements.
     max_force : float64, optional
         Convergence of the relaxations in eV/Å. Default None: that of the
         ``Validation``.
@@ -717,16 +859,95 @@ def vacancy(
         The check ``vacancy``; with more than one kind of site its numbers are
         named after an atom of each, such as "atom 0".
     """
-    options = {"length": length, "max_force": max_force, "max_steps": max_steps}
+    options = {
+        "length": length,
+        "sites": sites,
+        "max_force": max_force,
+        "max_steps": max_steps,
+    }
     return Check("vacancy", _vacancy, "eV", 0.1, options=options)
+
+
+def _vacancy_migration(calculator, crystal, *, length, images, max_force, max_steps):
+    named = _lattice(crystal)
+    if named is None or named.kind == "diamond":
+        return {}  # in diamond the ends of the path have several shapes
+    big = _large(named.build(), length)
+    step = big.box.to_fractional(big["positions"])
+    step = (step - step[0] + 0.5) % 1.0 - 0.5
+    step = step @ big.box.matrix
+    far = np.linalg.norm(step, axis=1)
+    if named.kind == "hcp":
+        flat = np.abs(step[:, 2]) < 0.1 * named.c
+        kinds = {"in the basal plane": flat, "between planes": ~flat}
+    else:
+        kinds = {"vacancy_migration": np.full(len(big), True)}
+    found = {}
+    for name, kind in kinds.items():
+        atom = int(np.argmin(np.where(kind & (far > 0.1), far, np.inf)))
+        moved = big["positions"].copy()
+        moved[atom] = big["positions"][0]
+        ends = [
+            _relaxed(
+                add_vacancies(s, atoms=[0]), calculator, None, max_force, max_steps
+            )
+            for s in (big, big.with_columns(positions=moved))
+        ]
+        path = neb(
+            *ends, calculator, images=images, max_force=max_force, max_steps=max_steps
+        )
+        if not path.converged:
+            raise CalculationFailed(
+                f"the path did not converge in {path.steps} steps (largest force "
+                f"{path.max_force:.3g} eV/Å)"
+            )
+        found[name] = path.barrier
+    return found
+
+
+def vacancy_migration(
+    *,
+    length: float = 8.5,
+    images: int = 5,
+    max_force: float | None = None,
+    max_steps: int | None = None,
+) -> Check:
+    """The barrier in eV for a neighbor to jump into a vacancy of an element in fcc,
+    bcc or hcp, by the nudged elastic band.
+
+    Parameters
+    ----------
+    length : float64, optional
+        The least thickness of the supercell in Å in every direction. Default 8.5.
+    images : int32, optional
+        The images between the two ends; odd, as the saddle is in the middle.
+        Default 5.
+    max_force : float64, optional
+        Convergence of the path in eV/Å. Default None: that of the ``Validation``.
+    max_steps : int32, optional
+        Largest number of steps. Default None: that of the ``Validation``.
+
+    Returns
+    -------
+    Check
+        The check ``vacancy_migration``; of hcp with ``in the basal plane`` and
+        ``between planes``.
+    """
+    options = {
+        "length": length,
+        "images": images,
+        "max_force": max_force,
+        "max_steps": max_steps,
+    }
+    return Check("vacancy_migration", _vacancy_migration, "eV", 0.1, options=options)
 
 
 def _interstitial(calculator, crystal, *, length, max_force, max_steps):
     named = _lattice(crystal)
-    if named is None or named.kind not in ("fcc", "bcc", "hcp"):
+    if named is None:
         return {}
-    cell, a = named.build(), named.a
-    big = replicate(cell, np.ceil(length / _thickness(cell) - 1e-6).astype(int))
+    a = named.a
+    big = _large(named.build(), length)
     origin = big["positions"][0]
     sites: dict[str, dict[str, Any]]
     if named.kind == "fcc":
@@ -738,6 +959,12 @@ def _interstitial(calculator, crystal, *, length, max_force, max_steps):
         sites = {
             "<110> dumbbell": {"dumbbell": (1, 1, 0)},
             "<111> dumbbell": {"dumbbell": (1, 1, 1)},
+        }
+    elif named.kind == "diamond":
+        sites = {
+            "<110> split": {"dumbbell": (1, 1, 0)},
+            "tetrahedral": {"position": origin + 0.5 * a},
+            "hexagonal": {"position": origin + 0.625 * a},
         }
     else:
         # the hole of the basal plane that has no atom above or below
@@ -756,7 +983,10 @@ def _interstitial(calculator, crystal, *, length, max_force, max_steps):
         # those of the interstitial: its neighbors give way far without a change of
         # the site, up to 0.3 of their distance
         own = [0, -1] if "dumbbell" in site else [-1]
-        became = _moved(result.initial, result.system, atoms=own, far=0.2)
+        # the pair of diamond leaves its place for the open channel beside it
+        split = named.kind == "diamond" and "dumbbell" in site
+        far = 0.17 * a / _closest(result.initial) if split else 0.2
+        became = _moved(result.initial, result.system, atoms=own, far=far)
         found[name] = Quantity(result.energy, became=became)
     return found
 
@@ -1310,6 +1540,497 @@ def frames(
     )
 
 
+# -- of alloys
+
+
+def _swap(calculator, crystal, *, pairs, length, max_force, max_steps):
+    if _one_element(crystal):
+        return {}
+    big = _large(crystal, length)
+    elements = big.table["element"].cast(pl.String).to_numpy()
+    # the neighbors of close-packed and bcc lattices at this volume, half way to the
+    # next ones, so that small shifts of the atoms do not change the pairs
+    reach = 1.25 * (math.sqrt(2) * big.box.volume / len(big)) ** (1 / 3)
+    pairs_of = NeighborList.build(big, reach)
+    # one of each two atoms of the crystal, whichever of their images are neighbors
+    n = len(crystal)
+    near: dict[tuple[int, int], tuple[int, int]] = {}
+    for i, j in np.column_stack([pairs_of.i, pairs_of.j])[pairs_of.i < n].tolist():
+        if elements[i] != elements[j]:
+            near.setdefault((min(i, j % n), max(i, j % n)), (i, j))
+    names = sorted(near)
+    if not names:
+        return {}
+    chosen = np.random.default_rng(1).permutation(len(names))[:pairs]
+    start = _relaxed(big, calculator, None, max_force, max_steps)
+    found = {}
+    for a, b in (names[k] for k in np.sort(chosen)):
+        i, j = near[a, b]
+        order = np.arange(len(big))
+        order[[i, j]] = j, i
+        traded = start.with_table(
+            start.table.with_columns(start.table["element"].gather(order))
+        )
+        end = _relaxed(traded, calculator, None, max_force, max_steps)
+        found[f"{elements[a]} {a}, {elements[b]} {b}"] = Quantity(
+            end.info["energy"] - start.info["energy"], became=_moved(traded, end)
+        )
+    return found
+
+
+def swap(
+    *,
+    pairs: int = 20,
+    length: float = 8.5,
+    max_force: float | None = None,
+    max_steps: int | None = None,
+) -> Check:
+    """The change of the energy in eV when two unlike neighbors of an alloy trade
+    places, on which its short-range order depends.
+
+    Parameters
+    ----------
+    pairs : int32, optional
+        The number of pairs, drawn at random, the same for every calculator; fewer
+        where the crystal has fewer. Default 20.
+    length : float64, optional
+        The least thickness of the cell in Å in every direction. Default 8.5.
+    max_force : float64, optional
+        Convergence of the relaxations in eV/Å. Default None: that of the
+        ``Validation``.
+    max_steps : int32, optional
+        Largest number of steps of each relaxation. Default None: that of the
+        ``Validation``.
+
+    Returns
+    -------
+    Check
+        The check ``swap``, whose numbers are named after the atoms, such as
+        "Al 3, Cu 17".
+    """
+    options = {
+        "pairs": pairs,
+        "length": length,
+        "max_force": max_force,
+        "max_steps": max_steps,
+    }
+    return Check("swap", _swap, "eV", 0.05, options=options)
+
+
+def _formation(calculator, crystal, *, elements, max_force, max_steps):
+    energy = calculator.compute(crystal, ("energy",)).energy / len(crystal)
+    became = None
+    for element, share in _composition(crystal).items():
+        if element not in elements:
+            raise InvalidParameter(
+                f"formation needs a crystal of the element {element}"
+            )
+        own = elements[element]
+        if _composition(own) != {element: 1.0}:
+            raise InvalidParameter(f"the crystal of {element} holds other atoms")
+        end = _relaxed(own, calculator, "full", max_force, max_steps)
+        energy -= share * end.info["energy"] / len(end)
+        if (changed := _became(own, end)) is not None:
+            became = f"{element}: {changed}"
+    return {"formation": Quantity(1e3 * energy, became=became)}
+
+
+def formation(
+    elements: Mapping[str, System],
+    *,
+    max_force: float | None = None,
+    max_steps: int | None = None,
+) -> Check:
+    """The energy of a compound or an alloy less that of its elements, in meV per atom.
+    Where the reference has it below and the potential above, or the other way round,
+    it fails whatever its error, beyond 1 meV per atom.
+
+    Parameters
+    ----------
+    elements : dict of str to System
+        The crystal of each element, such as ``{"Al": ..., "Cu": ...}``.
+    max_force : float64, optional
+        Convergence of the relaxations in eV/Å. Default None: that of the
+        ``Validation``.
+    max_steps : int32, optional
+        Largest number of steps of each relaxation. Default None: that of the
+        ``Validation``.
+
+    Returns
+    -------
+    Check
+        The check ``formation``.
+    """
+    options = {
+        "elements": dict(elements),
+        "max_force": max_force,
+        "max_steps": max_steps,
+    }
+    return Check("formation", _formation, "meV/atom", 10.0, sign=1.0, options=options)
+
+
+# -- on demand
+
+
+def _quasi_harmonic(
+    calculator, crystal, *, temperatures, volumes, length, max_force, max_steps
+):
+    cell = primitive_cell(_cell(crystal), tolerance=1e-3)
+    found = _quasi_harmonic_of(
+        cell,
+        calculator,
+        temperatures,
+        volumes=volumes,
+        supercell=2 * np.ceil(length / _thickness(cell) / 2 - 1e-6).astype(int),
+        max_force=max_force,
+        max_stress=0.05,
+        max_steps=max_steps,
+    )
+    numbers = {}
+    for k, temperature in enumerate(temperatures):
+        numbers[f"volume at {temperature:g} K"] = found.volume[k]
+        numbers[f"expansion at {temperature:g} K"] = 1e6 * found.thermal_expansion[k]
+    return numbers
+
+
+def quasi_harmonic(
+    temperatures: Sequence[float] = (300.0,),
+    *,
+    volumes: Sequence[float] | None = None,
+    length: float = 8.0,
+    max_force: float | None = None,
+    max_steps: int | None = None,
+) -> Check:
+    """The volume per atom in Å³ and the volumetric expansion in 1e-6/K of the crystal
+    at temperatures, from its phonons at several volumes.
+
+    Parameters
+    ----------
+    temperatures : sequence of float64, optional
+        The temperatures in K, positive. Default 300.
+    volumes : sequence of float64, optional
+        The volumes of the phonons as fractions of that of the crystal, five or more.
+        Default None: 9 from 0.97 to 1.09.
+    length : float64, optional
+        The least thickness of the supercell in Å in every direction. Default 8.
+    max_force : float64, optional
+        Convergence of the relaxations in eV/Å. Default None: that of the
+        ``Validation``.
+    max_steps : int32, optional
+        Largest number of steps of each relaxation. Default None: that of the
+        ``Validation``.
+
+    Returns
+    -------
+    Check
+        The check ``quasi_harmonic``, with numbers such as "volume at 300 K" and
+        "expansion at 300 K".
+    """
+    temperatures = [float(t) for t in temperatures]
+    options = {
+        "temperatures": temperatures,
+        "volumes": None if volumes is None else [float(v) for v in volumes],
+        "length": length,
+        "max_force": max_force,
+        "max_steps": max_steps,
+    }
+    volumes = {f"volume at {t:g} K": 0.005 for t in temperatures}
+    expansions = {f"expansion at {t:g} K": 0.15 for t in temperatures}
+    return Check(
+        "quasi_harmonic",
+        _quasi_harmonic,
+        dict.fromkeys(volumes, "Å³/atom") | dict.fromkeys(expansions, "1e-6/K"),
+        None,
+        volumes | expansions,
+        options=options,
+    )
+
+
+def _grain_boundary(
+    calculator, crystal, *, boundaries, thickness, max_force, max_steps
+):
+    found = {}
+    for name, given in boundaries.items():
+        kind = GrainBoundary if "sigma" in given else TwinBoundary
+        # lists where the numbers were read from a file
+        given = {k: tuple(v) if isinstance(v, list) else v for k, v in given.items()}
+        found[name] = grain_boundary_energy(
+            _cell(crystal),
+            kind(**given),
+            calculator,
+            thickness=thickness,
+            max_force=max_force,
+            max_steps=max_steps,
+        ).energy
+    return found
+
+
+def grain_boundary(
+    boundaries: Mapping[str, GrainBoundary | TwinBoundary],
+    *,
+    thickness: float = 15.0,
+    max_force: float | None = None,
+    max_steps: int | None = None,
+) -> Check:
+    """The energies in J/m² of grain boundaries, each the least that a search over the
+    shifts of the grains finds. The search takes tens of relaxations of some hundred
+    atoms: with a DFT it is long.
+
+    Parameters
+    ----------
+    boundaries : dict of str to GrainBoundary or TwinBoundary
+        The boundaries by name.
+    thickness : float64, optional
+        The least thickness of each grain in Å. Default 15.
+    max_force : float64, optional
+        Convergence of the relaxations in eV/Å. Default None: that of the
+        ``Validation``.
+    max_steps : int32, optional
+        Largest number of steps of each relaxation. Default None: that of the
+        ``Validation``.
+
+    Returns
+    -------
+    Check
+        The check ``grain_boundary``, whose numbers have the names of the boundaries.
+    """
+    names = {
+        GrainBoundary: ("axis", "sigma", "plane", "angle"),
+        TwinBoundary: ("plane",),
+    }
+    for name, given in boundaries.items():
+        if type(given) not in names:
+            raise InvalidParameter(
+                f"the boundary {name} must be a GrainBoundary or a TwinBoundary"
+            )
+    options = {
+        "boundaries": {
+            name: {k: getattr(given, k) for k in names[type(given)]}
+            for name, given in boundaries.items()
+        },
+        "thickness": thickness,
+        "max_force": max_force,
+        "max_steps": max_steps,
+    }
+    return Check("grain_boundary", _grain_boundary, "J/m²", 0.0, 0.1, options=options)
+
+
+def _hugoniot(calculator, crystal, *, pressures, time, length, timestep, seed):
+    crystal = crystal.with_info(temperature=300.0, pressure=0.0, phase="crystal")
+    phase = _Phase(calculator, crystal, length=length, timestep=timestep, seed=seed)
+    n = len(phase.cell)
+    with phase.open(phase.cell) as md:
+        phase.reached(md)
+        begun = md.step
+        phase.npt(md, time, thermo=10)
+        thermo = md.thermo.filter(pl.col("step") > begun)
+        start = (
+            float(thermo["total_energy"].mean()),
+            float(thermo["volume"].mean()),
+            0.0,
+        )
+        system = md.system
+    found = {}
+    for pressure in pressures:
+        with phase.open(system) as md:
+            for t in (10.0, time):  # the first to reach the state
+                begun = md.step
+                md.run(
+                    phase.steps(t),
+                    ensemble="nphug",
+                    pressure=pressure,
+                    barostat="iso",
+                    hugoniot=start,
+                    thermostat_damping=0.1,
+                    barostat_damping=1.0,
+                    thermo=10,
+                )
+            thermo = md.thermo.filter(pl.col("step") > begun)
+        found[f"volume at {pressure:g} GPa"] = Quantity(
+            *phase.mean(thermo["volume"].to_numpy() / n)
+        )
+        found[f"temperature at {pressure:g} GPa"] = Quantity(
+            *phase.mean(thermo["temperature"].to_numpy())
+        )
+    return found
+
+
+def hugoniot(
+    pressures: Sequence[float],
+    *,
+    time: float = 20.0,
+    length: float = 12.0,
+    timestep: float = 0.001,
+    seed: int = 1,
+    reference: str | None = None,
+) -> Check:
+    """The volume per atom in Å³ and the temperature in K behind shocks into the crystal
+    at 300 K, compressed alike along every axis, from molecular dynamics.
+
+    Parameters
+    ----------
+    pressures : sequence of float64
+        The pressures behind the shocks in GPa.
+    time : float64, optional
+        The time in ps of each average, after 10 ps to reach the state. Default 20.
+    length : float64, optional
+        The least thickness of the cell in Å in every direction. Default 12.
+    timestep : float64, optional
+        The time step in ps. Default 0.001.
+    seed : int32, optional
+        The seed of the velocities. Default 1.
+    reference : {"compute", None}, optional
+        "compute" runs the same with the reference. Default None: the numbers are
+        compared with those of the user, such as of an experiment.
+
+    Returns
+    -------
+    Check
+        The check ``hugoniot``, with numbers such as "volume at 50 GPa" and
+        "temperature at 50 GPa".
+    """
+    pressures = [float(p) for p in pressures]
+    options = {
+        "pressures": pressures,
+        "time": time,
+        "length": length,
+        "timestep": timestep,
+        "seed": seed,
+    }
+    volumes = {f"volume at {p:g} GPa": 0.01 for p in pressures}
+    temperatures = {f"temperature at {p:g} GPa": 0.05 for p in pressures}
+    return Check(
+        "hugoniot",
+        _hugoniot,
+        dict.fromkeys(volumes, "Å³/atom") | dict.fromkeys(temperatures, "K"),
+        None,
+        volumes | temperatures,
+        reference,
+        options=options,
+        level=2,
+    )
+
+
+def _melting_point(calculator, crystal, **options):
+    found = _melting_point_of(_cell(crystal), calculator, **options)
+    return Quantity(found.temperature, found.error)
+
+
+def melting_point(
+    temperature: float,
+    *,
+    pressure: float = 0.0,
+    num_atoms: int = 16000,
+    coexistence: float = 500.0,
+    timestep: float = 0.002,
+    seed: int = 1,
+    reference: str | None = None,
+) -> Check:
+    """The melting point in K, by the coexistence of the crystal and its liquid. It takes
+    long: with an EAM of 16000 atoms about an hour on a GPU.
+
+    Parameters
+    ----------
+    temperature : float64
+        A first guess in K.
+    pressure : float64, optional
+        The pressure in GPa. Default 0.
+    num_atoms : int32, optional
+        About how many atoms the box holds. Default 16000.
+    coexistence : float64, optional
+        The time in ps of each stretch of the two phases. Default 500.
+    timestep : float64, optional
+        The time step in ps. Default 0.002.
+    seed : int32, optional
+        The seed of the random numbers. Default 1.
+    reference : {"compute", None}, optional
+        "compute" runs the same with the reference. Default None: the number is
+        compared with that of the user.
+
+    Returns
+    -------
+    Check
+        The check ``melting_point``.
+    """
+    options = {
+        "temperature": temperature,
+        "pressure": pressure,
+        "num_atoms": num_atoms,
+        "coexistence": coexistence,
+        "timestep": timestep,
+        "seed": seed,
+    }
+    return Check(
+        "melting_point",
+        _melting_point,
+        "K",
+        50.0,
+        0.0,
+        reference,
+        options=options,
+        level=2,
+    )
+
+
+def _approach(calculator, crystal, *, distances, length):
+    big = _large(_cell(crystal), length)
+    step = big.box.to_fractional(big["positions"])
+    step = (step - step[0] + 0.5) % 1.0 - 0.5
+    step = step @ big.box.matrix
+    far = np.linalg.norm(step, axis=1)
+    atom = int(np.argmin(np.where(far > 0.1, far, np.inf)))
+    energies = []
+    for share in (1.0, *distances):
+        moved = big["positions"].copy()
+        moved[0] = moved[0] + (1.0 - share) * step[atom]
+        cell = big.with_columns(positions=moved)
+        energies.append(calculator.compute(cell, ("energy",)).energy)
+    rise = np.array(energies) - energies[0]
+    found = {f"{100 * d:g} %": e for d, e in zip(distances, rise[1:])}
+    # how far the energy falls anywhere on the way
+    found["fall"] = float((np.maximum.accumulate(rise) - rise).max())
+    return found
+
+
+def approach(
+    distances: Sequence[float] = (0.9, 0.8, 0.7, 0.6, 0.55, 0.5, 0.45, 0.4),
+    *,
+    length: float = 8.5,
+) -> Check:
+    """The energy in eV to push an atom of the crystal at its nearest neighbor, the
+    others held, as in the collisions of a cascade; and how far it falls on the way,
+    which is to be nothing.
+
+    Parameters
+    ----------
+    distances : sequence of float64, optional
+        The distances of the two atoms as fractions of that in the crystal, below 1 and
+        each shorter than the one before. Default from 0.9 to 0.4.
+    length : float64, optional
+        The least thickness of the cell in Å in every direction. Default 8.5.
+
+    Returns
+    -------
+    Check
+        The check ``approach``, with numbers such as "50 %", and ``fall``.
+    """
+    distances = [float(d) for d in distances]
+    if not distances or not np.all(np.diff([1.0, *distances, 0.0]) < 0):
+        raise InvalidParameter(
+            f"distances must fall from below 1 and stay positive, not {distances}"
+        )
+    names = [f"{100 * d:g} %" for d in distances]
+    return Check(
+        "approach",
+        _approach,
+        "eV",
+        dict.fromkeys(names, 0.2) | {"fall": 0.01},
+        dict.fromkeys(names, 0.1),
+        dict.fromkeys(names, "compute") | {"fall": 0.0},
+        options={"distances": distances, "length": length},
+    )
+
+
 #: The checks of a metal, in their order.
 METALS = (
     phase_order(),
@@ -1321,6 +2042,31 @@ METALS = (
     surface(),
     stacking_fault(),
     phonons(),
+    dynamics(),
+    frames(),
+)
+
+#: The checks of an element in the diamond structure, or a compound semiconductor: its
+#: defects are neutral, as a potential knows no charge.
+SEMICONDUCTORS = (
+    phase_order(),
+    equation_of_state(),
+    compression((0.95, 0.9, 0.85)),
+    elastic(),
+    vacancy(),
+    interstitial(),
+    phonons(),
+    dynamics(),
+    frames(),
+)
+
+#: The checks of a cell that stands for a random alloy, such as one of ``sqs_alloy``.
+ALLOYS = (
+    equation_of_state(),
+    compression(),
+    elastic(average=True),
+    vacancy(sites=10),
+    swap(),
     dynamics(),
     frames(),
 )

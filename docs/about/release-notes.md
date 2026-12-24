@@ -40,6 +40,14 @@
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
   on where it was stopped.
+- New: `mdapy.mlip.Validation`, the [validation](../mlip/validation.md) of potentials: phases,
+  equation of state, pressures under compression, elastic constants, vacancy, surfaces,
+  stacking faults and phonons of crystals against a DFT or any other reference, whose numbers
+  are computed once and kept, or against known numbers. The table, a `ValidationResult`, tells what
+  passed, what failed and what cannot be told. The checks are in `mdapy.mlip.checks`:
+  `METALS`, `phase_order`, `equation_of_state`, `compression`, `elastic`, `vacancy`, `surface`,
+  `stacking_fault`, `phonons`, and a `Check` of one's own, a plain function that gives numbers
+  or a `Quantity` with its error.
 - New: `Phonons.infrared_intensities(born_charges)`, the
   [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
 - New: the [bands of HSE06](../dft/functionals.md#hse06-bands) at any wave vector, with

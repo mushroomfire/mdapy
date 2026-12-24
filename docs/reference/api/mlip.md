@@ -36,6 +36,36 @@
 
 ::: mdapy.mlip.information_gain
 
+## Validation
+
+::: mdapy.mlip.Validation
+
+::: mdapy.mlip.ValidationResult
+
+## Checks of a validation
+
+::: mdapy.mlip.checks.Check
+
+::: mdapy.mlip.checks.Quantity
+
+::: mdapy.mlip.checks.METALS
+
+::: mdapy.mlip.checks.phase_order
+
+::: mdapy.mlip.checks.equation_of_state
+
+::: mdapy.mlip.checks.compression
+
+::: mdapy.mlip.checks.elastic
+
+::: mdapy.mlip.checks.vacancy
+
+::: mdapy.mlip.checks.surface
+
+::: mdapy.mlip.checks.stacking_fault
+
+::: mdapy.mlip.checks.phonons
+
 ## Active learning
 
 ::: mdapy.mlip.ActiveLearning

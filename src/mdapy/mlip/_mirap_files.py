@@ -37,8 +37,9 @@ def _entries(rows: Any) -> list[bytes]:
     return [f"{' '.join(map(str, row[:-1]))} {row[-1]:.17g}".encode() for row in rows]
 
 
-def _features(tier: dict[str, Any]) -> list[bytes]:
-    """The invariants of a tier, a block for each kind and degree."""
+def _features(tier: dict[str, Any], norm: bool) -> list[bytes]:
+    """The invariants of a tier or of its message layer, a block for each kind and
+    degree; ``norm`` for the two normalizers after them."""
     widths, ranks = tier["widths"], (0, *tier["ranks"])
     blocks: list[list[bytes]] = [[f"scalar {widths[0]}".encode()]]
     for l in tier["gram"]:  # noqa: E741
@@ -64,8 +65,52 @@ def _features(tier: dict[str, Any]) -> list[bytes]:
         channels = min(widths[l] for l in t)  # noqa: E741
         head = f"diag_triple {t[0]} {t[1]} {t[2]} {channels} {len(_gaunt(*t))}"
         blocks.append([head.encode(), *_entries(_gaunt(*t))])
-    blocks.append([b"norm"])
+    if norm:
+        blocks.append([b"norm"])
     return [f"features {len(blocks)}".encode(), *itertools.chain(*blocks)]
+
+
+def _readout(
+    of: dict[str, Any], p: dict[str, np.ndarray], start: str = "", norm: bool = True
+) -> list[bytes]:
+    """The mixing of the channels, the probes and the invariants of a tier, or of its
+    message layer with ``start`` before the names of its parameters."""
+    lines = []
+    for l, width in enumerate(of["widths"][1:], 1):  # noqa: E741
+        mix = p[f"{start}readout.mix.{l}"]
+        lines.append(f"mix {l} {width} ".encode() + _numbers(mix))
+    for l, width in enumerate(of["widths"][1:], 1):  # noqa: E741
+        probe = p.get(f"{start}readout.probe.{l}")
+        head = f"probe {l} {width} {of['ranks'][l - 1]}".encode()
+        lines.append(head if probe is None else head + b" " + _numbers(probe))
+    return lines + _features(of, norm)
+
+
+def _message_layer(
+    of: dict[str, Any],
+    p: dict[str, np.ndarray],
+    cutoff: float,
+    mean: np.ndarray,
+    inv_std: np.ndarray,
+) -> list[bytes]:
+    """The message layer of a model, with the scaling of its invariants."""
+    w1, bias, w2 = p["mp.w_h1"], p["mp.type_emb_h"], p["mp.w_h2"]
+    types, radial = len(bias), p["mp.w_mp"]
+    return [
+        b"message_layers 1",
+        b"message 1",
+        f"cutoff {cutoff}".encode(),
+        f"basis {of['basis']}".encode(),
+        f"widths {len(of['widths'])} {' '.join(map(str, of['widths']))}".encode(),
+        # by the two elements, one for any
+        b"coef " + _numbers(np.broadcast_to(radial, (types, types, *radial.shape))),
+        f"feature_net {of['hidden']} {w2.shape[1]} {len(w1)}".encode(),
+        *(b"w1 " + _numbers(w1), b"b1 " + _numbers(bias), b"w2 " + _numbers(w2)),
+        *_readout(of, p, "mp.", norm=False),
+        f"descriptor {len(mean)}".encode(),
+        b"m_mean " + _numbers(mean),
+        b"m_inv_std " + _numbers(inv_std),
+    ]
 
 
 def write_model(
@@ -108,20 +153,17 @@ def write_model(
         c[:, 0] += p[f"beta_{tag}"]
         c = np.broadcast_to(c, (types, *c.shape))
         lines.append(f"coef_{tag} ".encode() + _numbers(c))
-    for l in range(1, len(widths)):  # noqa: E741
-        mix = p[f"readout.mix.{l}"]
-        lines.append(f"mix {l} {widths[l]} ".encode() + _numbers(mix))
-    for l in range(1, len(widths)):  # noqa: E741
-        probe = p.get(f"readout.probe.{l}")
-        head = f"probe {l} {widths[l]} {tier['ranks'][l - 1]}".encode()
-        lines.append(head if probe is None else head + b" " + _numbers(probe))
-    lines += _features(tier)
-    size = architecture["features"]
+    lines += _readout(tier, p)
+    size, messages = architecture["features"], architecture["messages"]
+    local = size - (messages["features"] if messages else 0)
     lines += [
-        f"descriptor {size}".encode(),
-        b"q_mean " + _numbers(q_mean),
-        b"q_inv_std " + _numbers(q_inv_std),
+        f"descriptor {local}".encode(),
+        b"q_mean " + _numbers(q_mean[:local]),
+        b"q_inv_std " + _numbers(q_inv_std[:local]),
     ]
+    if messages:
+        cutoff, of = architecture["rc_angular"], tier["messages"]
+        lines += _message_layer(of, p, cutoff, q_mean[local:], q_inv_std[local:])
     neurons, experts = tier["neurons"], tier["experts"]
     layers = f"{len(neurons)} {' '.join(map(str, range(len(neurons))))}"
     if experts:

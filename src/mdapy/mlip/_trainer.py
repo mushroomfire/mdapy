@@ -3,8 +3,8 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""What the kernels of the training of local MIRAP models take
-(src/cpp/calculators/mirap_gradient.h): the architectures of the tiers S, M and L
+"""What the kernels of the training of MIRAP models take
+(src/cpp/calculators/mirap_gradient.h): the architectures of the tiers S, M, L and XL
 and their readout as lists of products, the schedule, and the module _train of the
 GPU part."""
 
@@ -22,7 +22,8 @@ from mdapy.errors import InvalidParameter
 
 # the tiers of mirap: channels W_l of l = 0, 1, .., ranks K_l of the probes of
 # l = 1, 2, .., the degrees of a Gram matrix and of its diagonal alone, the
-# triples of channels each with itself, and the hidden layers
+# triples of channels each with itself, and the hidden layers; of the message layer
+# the same, its channels W_0, its radial functions and the hidden layer before it
 _TIERS: dict[str, dict[str, Any]] = {
     "S": {
         "widths": (16, 8, 6, 4),
@@ -50,6 +51,19 @@ _TIERS: dict[str, dict[str, Any]] = {
         "diagonal_triples": ((2, 2, 2), (1, 1, 2), (1, 2, 3), (2, 3, 3), (1, 3, 4)),
         "neurons": (384, 384, 384),
         "experts": 8,
+    },
+}
+_TIERS["XL"] = {
+    **_TIERS["L"],
+    "widths": (64, 16, 12, 8, 6),
+    "messages": {
+        "widths": (64, 32, 16, 16),
+        "ranks": (8, 4, 2),
+        "gram": (1, 2),
+        "diagonal": (3,),
+        "diagonal_triples": (),
+        "basis": 8,
+        "hidden": 64,
     },
 }
 # the coupling (l1, l2) -> L whose norms are the invariants of fourth order
@@ -198,7 +212,9 @@ def _readout(tier: dict[str, Any]) -> dict[str, Any]:
                 cubic_c.append(g)
             feature += 1
     return {
-        "features": feature + 2,
+        "widths": list(widths),
+        "ranks": list(ranks),
+        "features": feature,
         "inter_size": components,
         "quad": quad,
         "cubic": cubic,
@@ -222,7 +238,7 @@ def architecture(
     Parameters
     ----------
     tier : str or dict
-        ``"S"``, ``"M"`` or ``"L"``, or what these are in ``_TIERS``.
+        ``"S"``, ``"M"``, ``"L"`` or ``"XL"``, or what these are in ``_TIERS``.
     types : int32
         The number of elements.
     cutoff_radial, cutoff_angular : float64
@@ -235,16 +251,24 @@ def architecture(
     Returns
     -------
     dict
-        The architecture as mirap_session takes it.
+        The architecture as mirap_session takes it; ``features`` is the size of
+        the input of the net but for the embedding: the local invariants, the two
+        normalizers, the invariants of the messages.
     """
     of = tier if isinstance(tier, dict) else _TIERS[tier]
+    local, messages = _readout(of), of.get("messages")
+    features = local["features"] + 2
+    if messages is not None:
+        messages = {
+            "basis": messages["basis"],
+            "hidden": messages["hidden"],
+            **_readout(messages),
+        }
+        features += messages["features"]
     return {
         "types": types,
         "basis": _BASIS,
         "modes": _MODES,
-        "l_max": len(of["widths"]) - 1,
-        "widths": list(of["widths"]),
-        "ranks": [0, *of["ranks"]],
         "embedding": _EMBEDDING,
         "neurons": list(of["neurons"]),
         "experts": of["experts"],
@@ -253,7 +277,9 @@ def architecture(
         "rc_radial": float(cutoff_radial),
         "rc_angular": float(cutoff_angular),
         "zbl": [] if zbl is None else np.asarray(zbl, dtype=float).ravel().tolist(),
-        **_readout(of),
+        "features": features,
+        "local": local,
+        "messages": messages,
     }
 
 

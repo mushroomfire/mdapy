@@ -73,7 +73,7 @@ with plot.style():
 | `train` | `System` 列表或路径 | | | 用于训练的构型 |
 | `valid` | `System` 列表、路径或 float64 | 0.1 | | 每个 epoch 之后用于计算误差的构型，或从 `train` 中为此留出的比例 |
 | `test` | `System` 列表或路径 | `None` | | 用于计算最终模型误差的构型 |
-| `preset` | str | `"M"` | | 模型大小，`"S"`、`"M"` 或 `"L"`：从最快到最准确 |
+| `preset` | str | `"M"` | | 模型大小，`"S"`、`"M"`、`"L"` 或 `"XL"`：从最快到最准确；`"XL"` 带一个消息层 |
 | `elements` | str 序列 | `None` | | 模型的元素；默认为构型中出现的元素 |
 | `cutoff_radial` | float64 | 6 | Å | 距离的截断半径 |
 | `cutoff_angular` | float64 | 5 | Å | 角度的截断半径 |
@@ -145,7 +145,7 @@ train_mirap(
 
 ## 内存 { #memory }
 
-GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增长。一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 模型约需 0.6 GiB，M 约 1.2 GiB，L 约 2.3 GiB。如果一步放不下，请减小 `batch_size` 或 `batch_atoms`。
+GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增长。在覆盖整个元素周期表的数据上训练，一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 模型约需 1.2 GiB，M 约 2.1 GiB，L 约 3 GiB，XL 约 4 GiB。如果一步放不下，请减小 `batch_size` 或 `batch_atoms`。
 
 构型保存在计算机内存中，连同其所有原子到 `cutoff_radial` 内各近邻的矢量：每个矢量 16 字节，因此一百万个原子、50 个近邻约需 0.8 GB。
 
@@ -154,7 +154,7 @@ GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增�
 - **微调**：每次训练都从新的参数开始。
 - **多块 GPU**：一次训练只在一块上运行。
 - **AMD GPU**：训练尚未在其上测试过。
-- **mirap 的其他模型**：更大的尺寸、磁性模型和带电荷的模型。
+- **mirap 的其他模型**：尺寸 X、多个消息层、磁性模型和带电荷的模型。
 - **外推等级**：[主动学习](active-learning.md#training-with-mirap)可以用它来挑选构型。
 
 [mirap](https://mushroomfire.github.io/mirap/) 支持以上全部功能。
@@ -164,9 +164,9 @@ GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增�
 - `InvalidParameter`：没有 GPU，或没有 MDAPY 的 GPU 部分（`pip install "mdapy[cuda12]"`）；某项设置无效，或只有 mirap 支持；没有任何构型带标签；文件夹中保存的是其他构型或设置的训练。
 - `CalculationFailed`：损失函数不再是有限值。请检查标签，或减小 `lr`。
 - `Cancelled`：`cancel` 被置位。
-- `MemoryError`：一步放不进 GPU 显存。
+- `MemoryError`：一步放不进 GPU 显存；错误信息给出申请了多少、还剩多少。请减小 `batch_size` 或 `batch_atoms`。
 
 !!! quote "请引用"
     MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 47286422ddbb -->
+<!-- translated from 235ea6447a7c -->

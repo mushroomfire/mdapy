@@ -20,8 +20,8 @@ from mdapy.errors import InvalidParameter
 from mdapy.mlip import _trainer
 
 RADIAL, ANGULAR = 5.0, 4.0
-TIERS = ("S", "M", "L")
-PLAIN = ("S0", "M0", "L0")  # without experts
+TIERS = ("S", "M", "L", "XL")
+PLAIN = ("S0", "M0", "L0", "XL0")  # without experts
 WEIGHTS = (20.0, 20.0, 5.0)  # of the energies, forces and virials
 
 
@@ -85,8 +85,9 @@ def any_frame(rng, species, length):
 
 
 def make_batch(types, seed=1):
-    """Five frames: two of one composition, one of fewer elements without
-    forces, one with nothing but forces and an atom alone."""
+    """Six frames: two of one composition, one of fewer elements without
+    forces, one with nothing but forces, an atom alone, and a cell so small that
+    atoms are their own neighbors within both cutoffs."""
     rng = np.random.default_rng(seed)
     last = types - 1
     species = [
@@ -95,9 +96,10 @@ def make_batch(types, seed=1):
         [0, last, 0, 0, last],
         [last, last // 2, 0, last // 2],
         [last],
+        [0, last],
     ]
     counts, neighbors, vectors, first = [], [], [], 0
-    for s, length in zip(species, (5.2, 5.6, 4.7, 4.4, 30.0)):
+    for s, length in zip(species, (5.2, 5.6, 4.7, 4.4, 30.0, 3.4)):
         c, n, v = frame(rng, s, length)
         counts += c
         neighbors += [first + j for j in n]
@@ -105,7 +107,7 @@ def make_batch(types, seed=1):
         first += len(s)
     sizes = [len(s) for s in species]
     n, count = sum(sizes), len(sizes)
-    has_forces = np.repeat([1, 1, 0, 1, 1], sizes)
+    has_forces = np.repeat([1, 1, 0, 1, 1, 1], sizes)
     return {
         "species": np.concatenate(species).astype(np.int32),
         "frames": np.cumsum([0, *sizes]),
@@ -116,9 +118,9 @@ def make_batch(types, seed=1):
         "forces": rng.normal(size=(n, 3)),
         "virial": rng.normal(size=(count, 9)),
         "weight": rng.uniform(0.5, 2.0, count),
-        "has_energy": np.array([1, 1, 1, 0, 1], dtype=np.uint8),
+        "has_energy": np.array([1, 1, 1, 0, 1, 1], dtype=np.uint8),
         "has_forces": has_forces.astype(np.uint8),
-        "has_virial": np.array([1, 0, 1, 0, 0], dtype=np.uint8),
+        "has_virial": np.array([1, 0, 1, 0, 0, 1], dtype=np.uint8),
     }
 
 
@@ -158,9 +160,19 @@ class Model:
         values = []
         for name, shape in self.shapes.items():
             scale = 0.1
-            if name.startswith("w_hidden"):
+            if name.startswith(("w_hidden", "mp.w_h")):
                 scale = shape[-2] ** -0.5
-            elif name.startswith(("w_rad", "w_ang", "v_", "mole", "readout.probe")):
+            elif name.startswith(
+                (
+                    "w_rad",
+                    "w_ang",
+                    "v_",
+                    "mole",
+                    "readout.probe",
+                    "mp.w_mp",
+                    "mp.readout.p",
+                )
+            ):
                 scale = 0.4
             values.append(rng.normal(0, scale, shape))
         self.parameters = np.concatenate([v.ravel() for v in values])
@@ -208,6 +220,7 @@ def difference(found, expected):
         ("S", 3, False),
         ("M", 3, True),
         ("L", 3, True),
+        ("XL", 3, True),
         *((tier, 3, True) for tier in PLAIN),
     ],
 )
@@ -230,15 +243,15 @@ def test_gradient_central_differences(compute, tier, types, zbl):
         assert slope / (12 * h) == pytest.approx((g * along).sum(), rel=1e-6), name
 
 
-@pytest.mark.parametrize("types", [1, 3])
-def test_forces_central_differences(compute, types):
+@pytest.mark.parametrize("tier, types", [("M", 1), ("M", 3), ("XL", 1), ("XL", 3)])
+def test_forces_central_differences(compute, tier, types):
     """The forces and the virial against the energy of moved atoms."""
-    batch, model = make_batch(types), Model("M", types)
+    batch, model = make_batch(types), Model(tier, types)
     _, _, forces, virials, _ = model.run(compute, batch)
     rng = np.random.default_rng(4)
     n, h = len(batch["species"]), 2e-5
     centers = np.repeat(np.arange(n), np.diff(batch["offsets"]))
-    of = np.repeat(np.arange(5), np.diff(batch["frames"]))
+    of = np.repeat(np.arange(6), np.diff(batch["frames"]))
     move, strain = rng.normal(size=(n, 3)), rng.normal(size=(3, 3))
 
     def energies(step):
@@ -253,7 +266,7 @@ def test_forces_central_differences(compute, types):
     )
     work = -np.bincount(of, (forces.reshape(n, 3) * move).sum(1))
     np.testing.assert_allclose(moved, work, rtol=1e-7, atol=1e-7)
-    expected = -(virials.reshape(5, 3, 3) * strain).sum((1, 2))
+    expected = -(virials.reshape(6, 3, 3) * strain).sum((1, 2))
     np.testing.assert_allclose(strained, expected, rtol=1e-7, atol=1e-7)
 
 
@@ -309,12 +322,17 @@ def mirap_model(tier, types, zbl=True):
     with torch.no_grad():
         for name, value in model.split(model.parameters).items():
             trained[name].copy_(torch.from_numpy(value))
-        for name in ("e_ref", "q_mean", "q_inv_std"):
-            getattr(theirs, name).copy_(torch.from_numpy(getattr(model, name)))
+        theirs.e_ref.copy_(torch.from_numpy(model.e_ref))
+        local = len(theirs.q_mean)
+        for name in ("mean", "inv_std"):
+            values = torch.from_numpy(getattr(model, f"q_{name}"))
+            getattr(theirs, f"q_{name}").copy_(values[:local])
+            if tier.startswith("XL"):
+                getattr(theirs.mp, f"m_{name}").copy_(values[local:])
         # mirap 1.1 holds the root of 2 of its Gram matrices in single precision
         # in a model of double precision too
-        for name, scale in theirs.readout.named_buffers():
-            if name.startswith("gram_scale"):
+        for name, scale in theirs.named_buffers():
+            if "gram_scale" in name:
                 scale[scale > 1] = 2**0.5
     return model, theirs, trained
 
@@ -328,17 +346,17 @@ def mirap_loss(theirs, batch):
     t = {k: torch.from_numpy(np.asarray(v)) for k, v in batch.items()}
     species = t["species"].long()
     natoms = torch.diff(t["frames"])
-    index = torch.repeat_interleave(torch.arange(5), natoms)
+    index = torch.repeat_interleave(torch.arange(6), natoms)
     i = torch.repeat_interleave(torch.arange(len(species)), torch.diff(t["offsets"]))
     j, vectors = t["neighbors"], t["vectors"]
     near = vectors.norm(dim=1) < ANGULAR
     pairs = (vectors, vectors[near], i, j, i[near], j[near], species)
-    share = frame_composition(species, index, 5, theirs.num_types, torch.float64)
+    share = frame_composition(species, index, 6, theirs.num_types, torch.float64)
     e, f, w = energy_forces_virial(
         theirs, lambda a, b: theirs(a, b, *pairs[2:], comp=share), *pairs, True
     )
     labels = {
-        "num_structures": 5,
+        "num_structures": 6,
         "struct_idx": index,
         "natoms": natoms.double(),
         "weight": t["weight"],
@@ -348,11 +366,11 @@ def mirap_loss(theirs, batch):
         "energy_mask": t["has_energy"].bool(),
         "force_mask": t["has_forces"].bool(),
         "virial_mask": t["has_virial"].bool(),
-        "volumes": torch.ones(5, dtype=torch.float64),
+        "volumes": torch.ones(6, dtype=torch.float64),
     }
     loss = loss_from_terms(batch_terms(e, f, w, labels), WEIGHTS)
-    energies = torch.zeros(5, dtype=torch.float64).index_add(0, index, e.detach())
-    virials = torch.zeros(5, 9, dtype=torch.float64).index_add(0, index, w.detach())
+    energies = torch.zeros(6, dtype=torch.float64).index_add(0, index, e.detach())
+    virials = torch.zeros(6, 9, dtype=torch.float64).index_add(0, index, w.detach())
     return loss, (energies, f.detach(), virials)
 
 
@@ -476,9 +494,10 @@ def test_evaluate_and_references(compute):
     np.testing.assert_allclose(session.outcome()[1], expected[1] + sizes, rtol=1e-12)
 
 
-def test_feature_ranges(compute):
+@pytest.mark.parametrize("tier", ["S", "XL"])
+def test_feature_ranges(compute, tier):
     """Against mirap, the standardization of the session undone."""
-    model, theirs, _ = mirap_model("S", 3)
+    model, theirs, _ = mirap_model(tier, 3)
     import torch
 
     batch = make_batch(3)
@@ -491,9 +510,12 @@ def test_feature_ranges(compute):
     j, near = torch.from_numpy(batch["neighbors"]), vectors.norm(dim=1) < ANGULAR
     species = torch.from_numpy(batch["species"]).long()
     with torch.no_grad():
-        q = theirs.descriptor(
-            vectors, vectors[near], i, j, i[near], j[near], species
-        ).numpy()
+        pairs = (vectors, vectors[near], i, j, i[near], j[near])
+        q = theirs.descriptor(*pairs, species)
+        if tier == "XL":
+            scaled = (q - theirs.q_mean) * theirs.q_inv_std
+            q = torch.cat([q, theirs.mp.raw(scaled, species, *pairs)[0]], 1)
+        q = q.numpy()
     for found, expected in zip(
         session.feature_ranges(), (q.mean(0), q.min(0), q.max(0))
     ):
@@ -534,7 +556,7 @@ def test_order_of_frames(compute):
     """The order of the frames changes nothing but the order of the results."""
     batch, model = make_batch(3), Model("S", 3)
     expected = model.run(compute, batch)
-    session, order = model.session(compute), [3, 0, 4, 2, 1]
+    session, order = model.session(compute), [3, 0, 4, 5, 2, 1]
     model.load(session, batch, chosen=order)
     session.step()
     found = session.outcome()
@@ -574,7 +596,7 @@ def test_rejects_what_does_not_fit():
     with pytest.raises(ValueError, match="another frame"):
         model.run(compute, batch | {"neighbors": batch["neighbors"] + 9})
     session = model.session(compute)
-    for chosen, message in ([5], "the set does not have"), ([], "without atoms"):
+    for chosen, message in ([6], "the set does not have"), ([], "without atoms"):
         with pytest.raises(ValueError, match=message):
             model.load(session, batch, chosen=chosen)
     with pytest.raises(ValueError, match="the precision of the vectors"):
@@ -596,12 +618,27 @@ def test_readout_beyond_the_shared_memory():
     sessions(_core.testing.mirap_session, wide, False)
     compute = gpu().mirap_session
     sessions(compute, wide, True)
-    for tier, single in ((wide, False), (wider, True)):
+    # 66 KiB in single precision, of the messages alone
+    xl = _trainer._TIERS["XL"]
+    messages = {**xl["messages"], "widths": (192, 32, 16, 16)}
+    many = {**xl, "messages": messages}
+    sessions(_core.testing.mirap_session, many, True)
+    for tier, single in ((wide, False), (wider, True), (many, True)):
         with pytest.raises(ValueError, match="KiB of the shared memory of the GPU"):
             sessions(compute, tier, single)
     for tier in TIERS:
         for single in (True, False):
             sessions(compute, _trainer._TIERS[tier], single)
+
+
+def test_too_little_memory():
+    """What the pool of the GPU refuses is told in numbers; it then goes on."""
+    compute = gpu().mirap_session
+    many = _trainer.architecture("S", 10**7, RADIAL, ANGULAR, None)
+    said = r"the GPU ran out of memory: .* MiB were asked for, and .* MiB are free"
+    with pytest.raises(MemoryError, match=said):
+        compute(many, False)
+    Model("S", 1).run(compute, make_batch(1))
 
 
 @pytest.mark.parametrize("built", [False, True])

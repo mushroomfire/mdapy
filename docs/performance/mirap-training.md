@@ -19,9 +19,9 @@ other settings those both programs start from.
 ## Results
 
 One NVIDIA Tesla V100-PCIE-32GB (driver 580.173.02) and 6 cores of an Intel Xeon Gold 6134,
-everything in one job:
+S, M and L in one job, XL in another, both programs in each:
 
-- MDAPY 2.4.0a2, branch `mirap-train`, built with CUDA 12.6.2 and GCC 13.3.0.
+- MDAPY 2.4.0a2, branch `mirap-train`, for XL `mirap-train-xl`, built with CUDA 12.6.2 and GCC 13.3.0.
 - mirap 1.1.0 with PyTorch 2.14.0 for CUDA 12.6.
 
 The time of an epoch in seconds: every training frame once, and the errors of all frames;
@@ -32,13 +32,15 @@ and the most memory the arrays of the program held on the GPU.
 | UNEP-v1 | S | 15.4 | 10.0 | 1.54 | 0.95 | 0.31 |
 | UNEP-v1 | M | 32.1 | 17.3 | 1.86 | 1.80 | 0.68 |
 | UNEP-v1 | L | 56.1 | 33.8 | 1.66 | 2.84 | 1.34 |
+| UNEP-v1 | XL | 90.7 | 64.4 | 1.41 | 4.13 | 2.17 |
 | MatPES | S | 6.2 | 5.7 | 1.08 | 2.42 | 1.22 |
 | MatPES | M | 15.6 | 9.9 | 1.57 | 5.48 | 2.13 |
 | MatPES | L | 35.6 | 21.1 | 1.69 | 10.20 | 2.92 |
+| MatPES | XL | 57.4 | 37.5 | 1.53 | 17.32 | 3.98 |
 
-- **An epoch** takes mirap 1.5 to 1.9 times as long as MDAPY, and 1.1 times for S on MatPES.
-- **The memory** mirap holds on the GPU is 2.0 to 3.5 times that of MDAPY.
-- **The first epoch** of mirap, in which it compiles, takes 141 to 237 s; that of MDAPY
+- **An epoch** takes mirap 1.4 to 1.9 times as long as MDAPY, and 1.1 times for S on MatPES.
+- **The memory** mirap holds on the GPU is 1.9 to 4.4 times that of MDAPY.
+- **The first epoch** of mirap, in which it compiles, takes 141 to 361 s; that of MDAPY
   takes as long as the others.
 
 ## How it was measured

@@ -41,6 +41,17 @@ SMALL = {
     "mole_experts": 3,
 }
 CUTOFFS = {"cutoff_radial": 4.5, "cutoff_angular": 3.8}
+MESSAGES = {
+    "channels": 6,
+    "l_max": 2,
+    "widths": [6, 5, 3],
+    "probe_ranks": [2, 2],
+    "gram_degrees": [1],
+    "diag_degrees": [2],
+    "diag_triples": [[2, 2, 2]],
+    "n_basis": 5,
+    "hidden": 8,
+}
 
 
 def labeled(count, seed=0):
@@ -68,6 +79,23 @@ def labeled(count, seed=0):
             )
         )
     return frames
+
+
+def in_single_precision(frames):
+    """The frames with numbers that single precision holds too, as mirap keeps
+    them: multiples of 1/256."""
+
+    def coarse(x):
+        return np.round(np.asarray(x) * 256) / 256
+
+    found = []
+    for frame in frames:
+        frame = frame.with_box(mdapy.Box(coarse(frame.box.matrix)))
+        frame = frame.with_columns(
+            positions=coarse(frame["positions"]), forces=coarse(frame["forces"])
+        )
+        found.append(frame.with_info(virial=coarse(frame.info["virial"])))
+    return found
 
 
 @pytest.fixture(scope="module")
@@ -234,30 +262,45 @@ def test_energy_references(frames):
 
 
 @pytest.mark.filterwarnings("ignore")  # files that mirap leaves open
-@pytest.mark.parametrize("batch_atoms", [0, 60])
-@pytest.mark.parametrize("stage2", [0.0, 0.6])
-def test_training_as_mirap(compute, frames, tmp_path, monkeypatch, batch_atoms, stage2):
+@pytest.mark.parametrize(
+    "batch_atoms, stage2, mp",
+    [
+        (0, 0.0, None),
+        (0, 0.6, None),
+        (60, 0.0, None),
+        (60, 0.6, None),
+        (0, 0.6, MESSAGES),
+        (60, 0.0, MESSAGES),
+    ],
+)
+def test_training_as_mirap(
+    compute, frames, tmp_path, monkeypatch, batch_atoms, stage2, mp
+):
     """A whole training from the same first parameters: the model, the errors of
     each epoch and those of the end."""
     pytest.importorskip("mirap")
+    import mirap.model
     import torch
     from mirap.model import MIRAPConfig, MIRAPModel
     from mirap.train import TrainConfig
     from mirap.train import train as their_train
 
-    mdapy.io.write(tmp_path / "train.xyz", frames)
+    mdapy.io.write(tmp_path / "train.xyz", in_single_precision(frames))
     # what both read: the file holds fewer digits
     frames = list(mdapy.io.read_trajectory(tmp_path / "train.xyz"))
     mdapy.io.write(tmp_path / "test.xyz", frames[:5])
     monkeypatch.setattr(torch.Tensor, "float", torch.Tensor.double)
+    # the messages are scaled by a part of the frames, the same in both
+    monkeypatch.setattr(mirap.model, "MP_CALIB_ATOMS", 100)
+    monkeypatch.setattr(training, "_MESSAGE_ATOMS", 100)
     recipe = {"epochs": 3, "stage2_start": stage2, "warmup_epochs": 0.5}
     start = {}
     draw = MIRAPModel.__init__
 
     def keep(self, *args, **kwargs):
         draw(self, *args, **kwargs)
-        for name, scale in self.readout.named_buffers():
-            if name.startswith("gram_scale"):
+        for name, scale in self.named_buffers():
+            if "gram_scale" in name:
                 scale[scale > 1] = 2**0.5
 
     # of the model that is trained: mirap makes others before
@@ -271,7 +314,7 @@ def test_training_as_mirap(compute, frames, tmp_path, monkeypatch, batch_atoms, 
     monkeypatch.setattr(MIRAPModel, "__init__", keep)
     their_train(
         MIRAPConfig.from_dict(
-            {"type_names": ["Al", "Ni"], **CUTOFFS, "preset": "S", **SMALL}
+            {"type_names": ["Al", "Ni"], **CUTOFFS, "preset": "S", **SMALL, "mp": mp}
         ),
         TrainConfig(
             train_xyz=str(tmp_path / "train.xyz"),
@@ -303,7 +346,7 @@ def test_training_as_mirap(compute, frames, tmp_path, monkeypatch, batch_atoms, 
         preset="S",
         epochs=epochs,
         batch_atoms=batch_atoms or None,
-        settings={"train": recipe},
+        settings={"train": recipe, "model": {"mp": mp}},
     )
     ours, theirs = tmp_path / "ours", tmp_path / "theirs"
     a = json.loads((ours / "result.json").read_text())
@@ -311,9 +354,9 @@ def test_training_as_mirap(compute, frames, tmp_path, monkeypatch, batch_atoms, 
     for key in ("finished", "epoch", "epochs", "stopped", "frames", "atoms", "units"):
         assert a[key] == b[key], key
     for name, errors in b["errors"].items():
-        assert a["errors"][name] == pytest.approx(errors, rel=1e-5), name
+        assert a["errors"][name] == pytest.approx(errors, rel=1e-7), name
     assert found.errors["valid"]["energy_mae"] == pytest.approx(
-        1e-3 * b["errors"]["valid"]["E_mae"], rel=1e-5
+        1e-3 * b["errors"]["valid"]["E_mae"], rel=1e-7
     )
     rows = [np.loadtxt(folder / "loss.out")[:, :-1] for folder in (ours, theirs)]
     np.testing.assert_allclose(*rows, rtol=1e-4)
@@ -326,7 +369,7 @@ def test_training_as_mirap(compute, frames, tmp_path, monkeypatch, batch_atoms, 
         except ValueError:
             assert x == y
     x, y = np.array(numbers).T
-    np.testing.assert_allclose(x, y, rtol=1e-4, atol=1e-6)
+    np.testing.assert_allclose(x, y, rtol=1e-7, atol=1e-9)
 
 
 def test_references_without_energies(monkeypatch, tmp_path, capsys):
@@ -337,10 +380,12 @@ def test_references_without_energies(monkeypatch, tmp_path, capsys):
     assert "references unchanged: no training frame" in capsys.readouterr().out
 
 
-def test_model_file_and_folder(compute, frames, tmp_path, capsys):
+@pytest.mark.parametrize("mp", [None, MESSAGES])
+def test_model_file_and_folder(compute, frames, tmp_path, capsys, mp):
     """The model computes what the training told of it, and the input is one of
     mirap and of the same training."""
-    found = train(tmp_path / "a", frames, test=frames[:4], log=True)
+    given = {"test": frames[:4], "log": True, "settings": {"model": {"mp": mp}}}
+    found = train(tmp_path / "a", frames, **given)
     assert isinstance(found, MIRAPTraining) and found.finished
     assert found.elements == ("Al", "Ni")
     assert sum(found.frames[k] for k in ("train", "valid")) == len(frames)
@@ -362,7 +407,8 @@ def test_model_file_and_folder(compute, frames, tmp_path, capsys):
         r"change: median \d+\.\d\d meV, largest \d+\.\d meV \((Al|Ni), in \d+ frames\)",
         printed,
     )
-    again = train(tmp_path / "a", frames, test=frames[:4], log=True)
+    assert ("a message layer · widths [6, 5, 3]" in printed) == (mp is not None)
+    again = train(tmp_path / "a", frames, **given)
     assert "has ended" in capsys.readouterr().out
     assert again.table.equals(found.table)
     for name, errors in found.errors.items():
@@ -440,6 +486,18 @@ def test_numbers_of_numpy(compute, frames, tmp_path):
     assert not part.finished and part.table.height == 2
     end = train(folder, frames, **options(*python))
     assert end.finished and end.table.height == 3
+    limit = 0 if compute is _core.testing else 1e-6
+    for name, errors in whole.errors.items():
+        assert end.errors[name] == pytest.approx(errors, rel=limit, abs=0)
+
+
+def test_messages_go_on(compute, frames, tmp_path):
+    """A model with messages goes on with their scaling."""
+    given = {"epochs": 2, "settings": {"model": {"mp": MESSAGES}}}
+    whole = train(tmp_path / "whole", frames, **given)
+    part = train(tmp_path / "parts", frames, max_hours=1e-9, **given)
+    assert not part.finished
+    end = train(tmp_path / "parts", frames, **given)
     limit = 0 if compute is _core.testing else 1e-6
     for name, errors in whole.errors.items():
         assert end.errors[name] == pytest.approx(errors, rel=limit, abs=0)
@@ -645,6 +703,25 @@ def test_not_finite(compute, frames, tmp_path, monkeypatch):
         assert (tmp_path / str(epoch) / "training.npz").exists() == (epoch == 2)
 
 
+@pytest.mark.parametrize(
+    "said, advice",
+    [
+        ("the GPU ran out of memory: 9.0 MiB were asked for", True),
+        ("Unable to allocate 9 MiB", False),
+    ],
+)
+def test_memory_of_the_gpu_gets_advice(frames, tmp_path, monkeypatch, said, advice):
+    def full(_):
+        raise MemoryError(said)
+
+    monkeypatch.setattr(training, "_backend", lambda: (_core.testing, False, "a test"))
+    monkeypatch.setattr(training._Training, "run", full)
+    with pytest.raises(MemoryError) as caught:
+        train(tmp_path, frames[:20])
+    more = ". Steps of fewer atoms take less: a smaller batch_size or batch_atoms"
+    assert str(caught.value) == said + more * advice
+
+
 def test_max_hours_from_the_call(frames, tmp_path, monkeypatch):
     """The time before the first epoch counts."""
     monkeypatch.setattr(training, "_backend", lambda: (_core.testing, False, "a test"))
@@ -668,17 +745,23 @@ def test_max_hours_from_the_call(frames, tmp_path, monkeypatch):
 def test_start_values():
     shapes = [("w_rad", (9, 400)), ("w_hidden.0", (3, 50, 200)), ("gamma_rad", (2, 4)),
               ("readout.probe.1", (6, 3)), ("u_ang", (3, 90, 4)), ("mole_w1", (16, 300)),
-              ("type_emb", (40, 32))]  # fmt: skip
+              ("type_emb", (40, 32)), ("mp.w_h1", (25, 200)), ("mp.w_h2", (64, 99)),
+              ("mp.type_emb_h", (40, 64)), ("mp.w_mp", (4, 900)),
+              ("mp.readout.probe.1", (6, 3)), ("mp.readout.mix.1", (6, 6)),
+              ]  # fmt: skip
     flat, at, p = training._start_values(shapes, 0), 0, {}
     for name, shape in shapes:
         p[name] = flat[at : at + np.prod(shape)].reshape(shape)
         at += np.prod(shape)
-    assert at == len(flat) and not p["gamma_rad"].any()
-    probe = p["readout.probe.1"]
-    np.testing.assert_allclose(probe.T @ probe, np.eye(3), atol=1e-14)
+    assert at == len(flat)
+    assert not p["gamma_rad"].any() and not p["mp.readout.mix.1"].any()
+    for probe in (p["readout.probe.1"], p["mp.readout.probe.1"]):
+        np.testing.assert_allclose(probe.T @ probe, np.eye(3), atol=1e-14)
     np.testing.assert_array_equal(p["w_hidden.0"][0], p["w_hidden.0"][2])
     for name, scale in (("w_rad", 1 / 3), ("w_hidden.0", 50**-0.5), ("u_ang", 0.1),
-                        ("mole_w1", 0.25), ("type_emb", 1.0)):  # fmt: skip
+                        ("mole_w1", 0.25), ("type_emb", 1.0), ("mp.w_h1", 0.2),
+                        ("mp.w_h2", 0.125), ("mp.type_emb_h", 0.5),
+                        ("mp.w_mp", 0.5)):  # fmt: skip
         assert p[name].std() == pytest.approx(scale, rel=0.05)
     assert (training._start_values(shapes, 1) != flat).any()
 
@@ -716,8 +799,15 @@ def test_tiers_as_mirap():
         theirs.pop(key, None)
     assert ours == theirs
     assert list(ours) == list(theirs)
-    for tier in "SML":
-        given = {"type_names": ["Al"], **CUTOFFS, "preset": tier}
+    for keys in (
+        *({"preset": tier} for tier in ("S", "M", "L", "XL")),
+        {"preset": "XL", "mp": {"n_basis": 6, "hidden": 32}},
+        {"preset": "XL", "mp": None},
+        {"preset": "S", "mp": MESSAGES},
+        {"preset": "S", "mp": {"channels": 16, "l_max": 3}},
+        {"preset": "S", "mp": {"l_max": 4, "gram_degrees": [1, 3], "widths": None}},
+    ):
+        given = {"type_names": ["Al"], **CUTOFFS, **keys}
         full, _, _ = settings.resolve({}, {}, {"model": given})
         theirs = dataclasses.asdict(resolve_config(MIRAPConfig.from_dict(given)))
         for key in ("spin", "charge"):  # no such model here
@@ -763,10 +853,23 @@ def test_losses_of_other_models():
 @pytest.mark.parametrize(
     "model, table, match",
     [
-        ({"preset": "XL"}, {}, "mirap trains the others"),
+        ({"preset": "X"}, {}, "mirap trains the others"),
         ({"neurons": [8]}, {}, "needs a preset, or widths"),
         ({"preset": "S", "depth": 3}, {}, r"no keys \['depth'\]"),
-        ({"preset": "S", "mp": {"channels": 8}}, {}, "mp = .* train with mirap"),
+        ({"preset": "S", "mp": {"channels": 8}}, {}, "mp.l_max = 0 .* with mirap"),
+        ({"preset": "XL", "mp": 3}, {}, "mp must be a table"),
+        ({"preset": "XL", "mp": {"depth": 3}}, {}, r"mp has no keys \['depth'\]"),
+        ({"preset": "XL", "mp": {"layers": [{}, {}]}}, {}, "mp.layers = .* mirap"),
+        ({"preset": "XL", "mp": {"channels": 0}}, {}, "mp.channels must be an int"),
+        ({"preset": "XL", "mp": {"channels": 32}}, {}, "none above mp.channels"),
+        ({"preset": "XL", "mp": {"channels": 80}}, {}, "mp.widths = .* with mirap"),
+        ({"preset": "XL", "mp": {"l_max": 2}}, {}, "mp.widths must hold a number"),
+        ({"preset": "XL", "mp": {"hidden": 0}}, {}, "mp.hidden = 0 .* with mirap"),
+        ({"preset": "XL", "mp": {"n_basis": 17}}, {}, "mp.n_basis = 17 .* mirap"),
+        ({"preset": "XL", "mp": {"cutoff": 3.0}}, {}, "mp.cutoff = 3.0 .* mirap"),
+        ({"preset": "XL", "mp": {"triples": []}}, {}, r"mp.triples = \[\]"),
+        ({"preset": "XL", "mp": {"probe_ranks": [2]}}, {}, "mp.probe_ranks must hold"),
+        ({"preset": "XL", "mp": {"gram_degrees": 1}}, {}, "mp.gram_degrees must be"),
         ({"preset": "S", "spin": {"l_max": 1}}, {}, "spin = .* train with mirap"),
         ({"preset": "S", "charge": {"channels": 8}}, {}, "charge = .* with mirap"),
         ({"preset": "S", "triples": [[1, 1, 2]]}, {}, "triples = "),

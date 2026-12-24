@@ -16,9 +16,11 @@
 #include "train/gradient.h"
 
 #include <climits>
+#include <new>
 #include <stdexcept>
 #include <string>
 
+#include "cuda/out_of_memory.h"
 #include "dft/core/check.h"
 #include "dft/core/device.h"
 
@@ -48,7 +50,20 @@ public:
     static constexpr std::size_t kScratch = 48 * 1024;
     class Memory {
     public:
-        void reserve(std::size_t bytes) { data_.reserve((bytes + 7) / 8); }
+        void reserve(std::size_t bytes) {
+            try {
+                data_.reserve((bytes + 7) / 8);
+            } catch (const std::bad_alloc&) {  // of the pool, which does not say more
+                std::size_t free = 0, total = 0;
+                try {
+                    const dft::PoolMemory pool = dft::pool_memory();
+                    free = pool.free + (pool.reserved - pool.in_use);  // what the pool holds unused
+                    total = pool.total;
+                } catch (const std::runtime_error&) {
+                }
+                throw cuda::OutOfMemory(cuda::out_of_memory(bytes, free, total));
+            }
+        }
         void* address() { return data_.data(); }
 
     private:

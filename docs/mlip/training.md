@@ -85,7 +85,7 @@ training.
 | `train` | list of `System`, or path | | | the frames to train on |
 | `valid` | list of `System`, path or float64 | 0.1 | | the frames the errors are computed on after each epoch, or the share of `train` held out for them |
 | `test` | list of `System`, or path | `None` | | frames for the errors of the final model |
-| `preset` | str | `"M"` | | the size of the model, `"S"`, `"M"` or `"L"`: from the fastest to the most accurate |
+| `preset` | str | `"M"` | | the size of the model, `"S"`, `"M"`, `"L"` or `"XL"`: from the fastest to the most accurate; `"XL"` has a message layer |
 | `elements` | sequence of str | `None` | | the elements of the model; by default those of the frames |
 | `cutoff_radial` | float64 | 6 | Å | the cutoff of the distances |
 | `cutoff_angular` | float64 | 5 | Å | the cutoff of the angles |
@@ -170,9 +170,9 @@ them, are an error. `max_hours` and `log` may change.
 ## Memory
 
 The memory of the GPU grows with the atoms of a step, their neighbors and the size of the
-model. A step of 30 000 atoms with about 50 neighbors each within 6 Å takes about 0.6 GiB for
-S, 1.2 GiB for M and 2.3 GiB for L. When a step does not fit, take a smaller `batch_size` or
-`batch_atoms`.
+model. A training over the periodic table with steps of 30 000 atoms, about 50 neighbors each
+within 6 Å, takes about 1.2 GiB for S, 2.1 GiB for M, 3 GiB for L and 4 GiB for XL. When a step
+does not fit, take a smaller `batch_size` or `batch_atoms`.
 
 The frames stay in the memory of the computer, with the vectors to the neighbors within
 `cutoff_radial` of all their atoms: 16 bytes for each, so about 0.8 GB for a million atoms with
@@ -183,7 +183,8 @@ The frames stay in the memory of the computer, with the vectors to the neighbors
 - **Fine-tuning**: every training starts from new parameters.
 - **Several GPUs**: a training runs on one.
 - **AMD GPUs**: the training has not been tested on them.
-- **Other models of mirap**: the larger sizes, magnetic models and models with charges.
+- **Other models of mirap**: the size X, several message layers, magnetic models and models with
+  charges.
 - **Extrapolation grades**, by which [active learning](active-learning.md#training-with-mirap) can choose frames.
 
 [mirap](https://mushroomfire.github.io/mirap/) does all of these.
@@ -195,7 +196,8 @@ The frames stay in the memory of the computer, with the vectors to the neighbors
   of other frames or settings.
 - `CalculationFailed`: the loss is no longer finite. Look at the labels, or lower `lr`.
 - `Cancelled`: `cancel` was set.
-- `MemoryError`: a step does not fit in the memory of the GPU.
+- `MemoryError`: a step does not fit in the memory of the GPU; the message tells what was asked
+  for and what is free. Take a smaller `batch_size` or `batch_atoms`.
 
 !!! quote "Please cite"
     MIRAP: [Wu et al. (2026)](../reference/references.md#wu2026mirap).

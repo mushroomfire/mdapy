@@ -55,7 +55,7 @@ SCF_WITHOUT_UNITS = frozenset({
     "stress", "correct_forces", "atomic_start", "kpoint_threads", "conditioning",
     "output_energies", "adaptive_damping", "first_held", "preconditioner", "precision",
     "kernels", "hold_steps", "kinetic", "exchange_each_step", "dielectric", "spin_orbit",
-    "bands_on_host", "charge", "spiral_centred", "follow", "keep_exchange",
+    "bands_on_host", "charge", "spiral_centred", "follow", "keep_exchange", "velocities",
 })  # fmt: skip
 
 # Bohr magnetons of absolute magnetization for each atom started with a

@@ -15287,6 +15287,11 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>The <a href="../../analysis/visualization/colors/#the-colors-of-elements">elements have colors of MDAPY's own</a>
+  in pictures and in <code>element_colors</code>, in place of those of OVITO and Jmol: quieter, as the colors
+  of the structures, with the usual hue where an element has one, and the elements that
+  meet in alloys and compounds told apart under red-green color blindness too. Zr, for
+  one, was pure green and is now a deep teal. <code>elements=</code> still sets others.</li>
 <li>Faster <code>EAM</code>, <code>ADP</code> and pair potentials on one thread, and on many processes of one thread
   each, and <code>ADP</code> on several threads too, with the same results to the bit: the place in the
   tables is found once for each pair, and atoms away from the boundaries skip the periodic

@@ -13680,10 +13680,9 @@ constants to first order, where the energy feels it only to second. So <code>pho
 goes on with the field from its density until the density changes by less than 1e-12 eV,
 whatever the <code>tolerance</code> of the calculator is; the structure keeps that field for all
 that is asked of it afterwards. The steps are few, 0.3 to 3 s for two atoms. The wave
-vectors of
-the electrons are those of <code>mesh</code> and, for each <strong>q</strong>, those moved by <strong>q</strong>. For a metal
-the <code>mesh</code> must be a multiple of <code>supercell</code>, else the two meshes differ and can turn
-frequencies imaginary, of which <code>phonons</code> warns
+vectors of the electrons are those of <code>mesh</code> and, for each <strong>q</strong>, those moved by <strong>q</strong>.
+For a metal the <code>mesh</code> must be a multiple of <code>supercell</code>, else the two meshes differ and
+can turn frequencies imaginary, of which <code>phonons</code> warns
 (<a href="../electron-phonon/#convergence">Convergence</a>). With <code>symmetry</code> the operations of the
 crystal that keep <strong>q</strong>, its <a href="../../reference/glossary/">small group</a>, and those that
 take it to −<strong>q</strong>, which time reversal brings back, leave only the wave vectors of the
@@ -13712,7 +13711,8 @@ moment are used, so that an antiferromagnet keeps the lower symmetry of its mome
 (<code>ecutrho</code> of the calculator) and the bands respond on their smooth grid; <code>symmetry</code>
 then reduces the wave vectors of the phonons alone: the dynamical matrix of each still
 comes from the whole mesh of the electrons and every atom, which costs more and gives
-the same.</p>
+the same. At Γ it comes from half of the mesh, one of <span class="arithmatex">\(\mathbf k\)</span> and <span class="arithmatex">\(-\mathbf k\)</span>, whose
+bands are complex conjugates.</p>
 <p>The same response gives the matrix elements between the electrons and the phonons of a
 metal: <a href="../electron-phonon/">Electron-phonon coupling</a>.</p>
 <p>With a calculator of several processes (<code>comm</code>, started by <code>mpirun</code>, a GPU each) the

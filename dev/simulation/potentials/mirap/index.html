@@ -3109,6 +3109,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mirap-x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MIRAP-X
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13666,6 +13677,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mirap-x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MIRAP-X
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13699,7 +13721,8 @@
 <h1 id="mirap">MIRAP<a class="headerlink" href="#mirap" title="Permanent link">&para;</a></h1>
 <p><code>MIRAP(path)</code> reads a model of <a href="https://github.com/mushroomfire/mirap">mirap</a>, the
 Moment-Invariant Radial–Angular Potential, from the model file that mirap writes
-(its first line is <code>mirap 4</code>, or <code>mirap 5</code> for a <a href="#magnetic-models">magnetic model</a>), and
+(its first line is <code>mirap 4</code>, <code>mirap 5</code> for a <a href="#magnetic-models">magnetic model</a> or
+<code>mirap 6</code> for a <a href="#mirap-x">MIRAP-X model</a>), and
 computes every property, on the processor or on the GPU. The universal models of mirap
 for 89 elements, in five sizes, are in the releases of
 <a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a>; mirap's <a href="https://mushroomfire.github.io/mirap/latest/models/">Pretrained
@@ -13808,7 +13831,8 @@ run keeps its model from start to end. On <a href="../../processes/">several pro
 a GPU each or on the processor, each process computes the atoms of its brick and the
 ghosts around it with the model of all the atoms, its experts mixed for the
 composition of the whole box, and the run is that of one process, to the rounding of
-the forces. The ghosts reach twice the cutoff and the cutoffs of the message layers:
+the forces. The ghosts reach twice the cutoff and the cutoffs of the message layers,
+or on GPUs, for a model without message layers, the cutoff:
 the box must be thicker than that, and the skin, along each vector it is cut along.</p>
 <p>The energies and forces are those of mirap in double precision, to rounding. In
 mixed precision on the GPU, the energies of the atoms are within 1e-5 eV and the
@@ -13849,6 +13873,65 @@ of the model, on the processor or, with <code>device="cuda"</code>, all of it on
 models run in one process. On the GPU the moments enter with at most 12 vector, 4 tensor,
 6 angular and 8 geometric channels, to degree 3; mirap's own sizes, 8, 2, 4 and 4 to
 degree 2, for which the kernels are made, run fastest.</p>
+<h2 id="mirap-x">MIRAP-X<a class="headerlink" href="#mirap-x" title="Permanent link">&para;</a></h2>
+<p>MIRAP-X adds equivariant message layers to the descriptor of MIRAP: more accurate, and
+much slower. Its models run on the GPU alone, from the model file that <code>mirap export</code>
+writes (<code>mirap export model.pt mirap-x.txt</code>, with a mirap newer than 1.1.0), with the same
+calls:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap-x.txt"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">nickel</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.52</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">nickel</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+</code></pre></div>
+<p>Energies, forces and virials are those of mirap in double precision, to rounding. The
+kernels are made for the size of the released models, 64 channels to degree and order 4
+with 4 heads; another size raises <code>InvalidParameter</code>. In place of a trade of memory for
+time that you would have to choose, the kernels keep as many of their intermediate values as the
+free memory of the GPU holds and compute the others again: a system that fills the GPU
+runs at about three quarters of the speed of a small one, and gives the same results, to
+rounding. Two runs of the same atoms agree to rounding too, not to the last bit.</p>
+<p>The matrix products, two thirds of the time, run by cuBLAS where the process, the library path (the
+CUDA toolkit) or the package <code>nvidia-cublas-cu12</code> gives it, and else by MDAPY's own
+kernels, slower by a fifth. Variables of the environment, read when a model is
+built:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MDAPY_MIRAP_KEEP</code></td>
+<td><code>1</code></td>
+<td>the share of the intermediate values to keep, 0 to 1, as far as the free memory allows; <code>0</code> takes the least memory, for a GPU that other programs share</td>
+</tr>
+<tr>
+<td><code>MDAPY_MIRAP_BLAS</code></td>
+<td><code>1</code></td>
+<td><code>0</code>: MDAPY's own matrix products</td>
+</tr>
+<tr>
+<td><code>MDAPY_MIRAP_TF32</code></td>
+<td><code>0</code></td>
+<td><code>1</code>: in mixed precision, the products of cuBLAS in the TF32 format of the Ampere GPUs and later, 10 bits of mantissa: faster, less exact</td>
+</tr>
+</tbody>
+</table>
+<p>The virials of the atoms add up to the virial only, so that Green–Kubo and HNEMD refuse the
+model; the Monte Carlo of swaps and <code>descriptors</code> do not take it either.</p>
+<p>The kernels are made for one GPU. A run on <a href="../../processes/">several processes</a> is that of
+one, but each GPU computes all the layers of its ghosts too, which for the released models
+(cutoffs of 6 Å and, in 4 layers, 5 Å) reach 52 Å to each side: it is faster than one GPU, or
+holds more atoms, only where the bricks are much thicker than that.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>A magnetic model without the column <code>magmoms</code> raises <code>MissingProperty</code>; moments that are
 not finite vectors, and a moment on an element that never had one in the training data

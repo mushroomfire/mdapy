@@ -11983,6 +11983,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mirap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MIRAP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-it-was-measured_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13948,6 +13959,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mirap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MIRAP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-it-was-measured_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14445,12 +14467,88 @@ processes were started by <code>srun --mpi=pmix --gpus-per-task=1 --gpu-bind=non
   takes 26.1, 15.1 and 8.9 ms a step for 864 000 atoms on 1, 2 and 4 GPUs, and 8.1, 5.0
   and 3.0 ms for 256 000, in mixed precision.</li>
 </ul>
+<h3 id="mirap">MIRAP<a class="headerlink" href="#mirap" title="Permanent link">&para;</a></h3>
+<p>The sizes S, M and L of mirap, without message layers, trained on OMat24, for fcc
+Cr50Co30Ni20 in mixed precision, on four V100-PCIE-32GB of one node, MDAPY 2.4 in development:
+milliseconds per step, and in brackets the efficiency, the time of one GPU over that of
+several times their number, or over that of several where each has as many atoms as the one.</p>
+<table>
+<thead>
+<tr>
+<th>Atoms</th>
+<th style="text-align: right;">GPUs</th>
+<th style="text-align: right;">S</th>
+<th style="text-align: right;">M</th>
+<th style="text-align: right;">L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,000,188</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">59.5</td>
+<td style="text-align: right;">143.0</td>
+<td style="text-align: right;">317.9</td>
+</tr>
+<tr>
+<td>1,000,188</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">32.1 (93 %)</td>
+<td style="text-align: right;">74.2 (96 %)</td>
+<td style="text-align: right;">159.7 (100 %)</td>
+</tr>
+<tr>
+<td>1,000,188</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">17.3 (86 %)</td>
+<td style="text-align: right;">38.8 (92 %)</td>
+<td style="text-align: right;">82.2 (97 %)</td>
+</tr>
+<tr>
+<td>1,000,188 for each GPU</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">62.2 (96 %)</td>
+<td style="text-align: right;">145.7 (98 %)</td>
+<td style="text-align: right;">323.4 (98 %)</td>
+</tr>
+<tr>
+<td>1,000,188 for each GPU</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">64.8 (92 %)</td>
+<td style="text-align: right;">150.3 (95 %)</td>
+<td style="text-align: right;">327.9 (97 %)</td>
+</tr>
+<tr>
+<td>256,000</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">14.5</td>
+<td style="text-align: right;">36.2</td>
+<td style="text-align: right;">80.0</td>
+</tr>
+<tr>
+<td>256,000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8.6 (84 %)</td>
+<td style="text-align: right;">20.0 (91 %)</td>
+<td style="text-align: right;">41.9 (95 %)</td>
+</tr>
+<tr>
+<td>256,000</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5.4 (68 %)</td>
+<td style="text-align: right;">11.2 (81 %)</td>
+<td style="text-align: right;">22.3 (90 %)</td>
+</tr>
+</tbody>
+</table>
 <h3 id="how-it-was-measured_1">How it was measured<a class="headerlink" href="#how-it-was-measured_1" title="Permanent link">&para;</a></h3>
 <p>The runs of the tables above, at constant energy, with a skin of 1 Å: MDAPY runs 50 steps
 on one GPU, and both codes start from its atoms and are timed over 300. KOKKOS ran with
 full neighbor lists and Newton's third law off for EAM, Lennard-Jones and Morse, and with
 half lists and the law on for Stillinger–Weber and Tersoff, which need it. NEP ran 30
-steps from 600 K with a time step of 2 fs, and a run from its atoms timed the next 100.</p>
+steps from 600 K with a time step of 2 fs, and a run from its atoms timed the next 100.
+MIRAP ran at a constant temperature of 600 K with a time step of 1 fs, 20 steps and then
+100 timed, 200 for 256 000 atoms.</p>
 <h3 id="running-it_1">Running it<a class="headerlink" href="#running-it_1" title="Permanent link">&para;</a></h3>
 <p><code>benchmarks/gpus.py</code> in the source repository runs a case of <code>benchmarks/gpu.py</code>: <code>start</code>
 writes the atoms both codes start from and the input of LAMMPS into a folder, which holds

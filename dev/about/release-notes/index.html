@@ -15322,10 +15322,21 @@
   <code>SwapAtoms</code> too. <code>temperature_ladder</code> finds the temperatures from a few short runs. In
   MDAPY's dynamics, on the processor, on the GPU and over many processes. Checked
   against exact averages and <code>temper</code> of LAMMPS.</li>
+<li>New: <code>MIRAP</code> runs <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a> models, those with equivariant
+  message layers, on the GPU: energies, forces and virials with kernels of its own, in
+  place of a package of PyTorch. It needs no PyTorch and far less memory.</li>
 <li>Several molecular dynamics that share one <code>NEP</code> potential on the GPU give the same results to the
   last bit as each with a potential of its own; before, they differed by rounding. The kernel
   now sums over the pairs in the order of the places at the last build of the neighbor list,
   so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.</li>
+<li><code>MIRAP</code> models without message layers, mirap's sizes S, M and L, take ghosts within their
+  cutoff, no longer twice that, in molecular dynamics
+  <a href="../../simulation/processes/#with-a-gpu-each">on several GPUs</a>: each GPU computes the energies
+  of the atoms of its process alone and sends the forces on the ghosts back, which takes
+  less time and memory.</li>
+<li>Fixed: <code>mdapy.simulation.minimize</code> on several GPUs stopped with "the GPU needs atoms" where a
+  process had no atoms within the reach of its brick, as in a box with much empty space. A
+  calculator on the GPU gives zeros for a system without atoms, as on the processor.</li>
 <li>New: <code>mdapy.mlip.ActiveLearning</code>, <a href="../../mlip/active-learning/">active learning</a> of MIRAP
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with <code>mdapy.mlip.Slurm</code>; the same script goes

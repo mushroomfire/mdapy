@@ -72,10 +72,12 @@ def _coordinates(reader: TextReader, count: int, flags: bool) -> list:
     return [positions, movable] if flags else [positions]
 
 
-def _read(
-    source: Source, position: FramePosition, *, elements: Sequence[str] | None = None
+def read_atoms(
+    reader: TextReader, elements: Sequence[str] | None, velocities: bool
 ) -> System:
-    reader = source.reader(*position)
+    """The atoms a file of VASP begins with, as POSCAR and CHGCAR do; whether
+    velocities may follow them."""
+    first = reader.line
     comment = reader.readline().strip()
     scale = _floats(reader, reader.readline().split(), "the scaling factor")
     if (
@@ -141,14 +143,21 @@ def _read(
     }
     if flags:
         columns["movable"] = arrays[1]
-    velocities = _velocities(reader, sum(counts), matrix)
-    if velocities is not None:
-        columns["velocities"] = velocities
+    if velocities:
+        values = _velocities(reader, sum(counts), matrix)
+        if values is not None:
+            columns["velocities"] = values
     table = pl.DataFrame([pl.Series(k, v) for k, v in columns.items()])
     try:
         return System(table=table, box=Box(matrix), info={"comment": comment})
     except InvalidParameter as e:
-        raise reader.error(str(e), position[1] + 3) from None
+        raise reader.error(str(e), first + 3) from None
+
+
+def _read(
+    source: Source, position: FramePosition, *, elements: Sequence[str] | None = None
+) -> System:
+    return read_atoms(source.reader(*position), elements, velocities=True)
 
 
 def _velocities(

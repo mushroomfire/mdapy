@@ -110,3 +110,32 @@ def test_other_files_are_refused(tmp_path):
     np.savez(path, format="MDAPY electronic structure", version=2)
     with pytest.raises(InvalidParameter, match="from a later MDAPY"):
         read_electronic(path)
+
+
+@pytest.mark.parametrize("result", RESULTS, ids=lambda r: type(r).__name__)
+def test_a_damaged_file_says_what_it_lacks(tmp_path, result):
+    path = tmp_path / "result.npz"
+    write_electronic(path, result)
+    whole = path.read_bytes()
+    with np.load(path) as loaded:
+        contents = {key: loaded[key] for key in loaded.files}
+    for key in contents.keys() - {"format"}:
+        np.savez(path, **{k: v for k, v in contents.items() if k != key})
+        with pytest.raises(InvalidParameter, match=f"damaged: it has no '{key}'"):
+            read_electronic(path)
+    for key, value, match in (
+        ("version", "one", "is damaged"),
+        ("version", [1, 2], "is damaged"),
+        ("kind", "BaderResult", "no result is called 'BaderResult'"),
+    ):
+        np.savez(path, **{**contents, key: np.array(value)})
+        with pytest.raises(InvalidParameter, match=match):
+            read_electronic(path)
+    for key in contents.keys() & {"labels", "channels"}:
+        np.savez(path, **{**contents, key: np.array("[[0.0,")})
+        with pytest.raises(InvalidParameter, match="is damaged"):
+            read_electronic(path)
+    for part in (0.3, 0.9):
+        path.write_bytes(whole[: int(part * len(whole))])
+        with pytest.raises(InvalidParameter, match="is not a file of bands"):
+            read_electronic(path)

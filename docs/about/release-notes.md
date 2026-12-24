@@ -8,6 +8,10 @@
 - New: `write_electronic` and `read_electronic` of `mdapy.properties.electronic`,
   [bands, densities of states and fields in files](../dft/logs.md#bands-densities-of-states-and-fields-in-files):
   computed on a cluster, drawn on another machine.
+- New: `read_volumetric` of `mdapy.properties.electronic` reads the density, the
+  magnetization, the potential or the electron localization function of
+  [cube files and VASP's CHGCAR, CHG, LOCPOT and ELFCAR](../dft/fields.md#cube-and-vasp-files),
+  and `write_cube` writes a field to a cube.
 - New: `mdapy.simulation.ParallelTempering`, [parallel tempering](../simulation/parallel-tempering.md)
   (replica exchange): the same atoms at several temperatures that trade places, for clusters,
   small alloys and defects whose states barriers separate, at constant volume or pressure, with

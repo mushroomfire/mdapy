@@ -112,26 +112,43 @@ ProjectedDOS or VolumetricField
     Raises
     ------
     InvalidParameter
-        For a file that is not one of these, or of a later version.
+        For a file that is not one of these, that is damaged, or that is of a
+        later version.
     """
     name = os.fspath(path)
     what = f"{name} is not a file of bands, a density of states or a field"
     try:
-        loaded = np.load(path, allow_pickle=False)
-        if not isinstance(loaded, np.lib.npyio.NpzFile):
-            raise InvalidParameter(f"{what}: one array, not a .npz file")
-        with loaded:
-            contents = {key: loaded[key] for key in loaded.files}
+        # opened here: np.load leaves the file of a damaged archive open
+        with open(path, "rb") as file:
+            loaded = np.load(file, allow_pickle=False)
+            if not isinstance(loaded, np.lib.npyio.NpzFile):
+                raise InvalidParameter(f"{what}: one array, not a .npz file")
+            with loaded:
+                contents = {key: loaded[key] for key in loaded.files}
     except (OSError, ValueError, EOFError, zipfile.BadZipFile) as error:
         raise InvalidParameter(f"{what}: {error}") from None
     if str(contents.get("format")) != FORMAT:
         raise InvalidParameter(what)
-    if int(contents["version"]) > VERSION:
-        raise InvalidParameter(
-            f"{name} is of version {int(contents['version'])}, from a later MDAPY; "
-            f"this one reads version {VERSION}"
-        )
-    kind = _KINDS[str(contents["kind"])]
+    try:
+        version = int(contents["version"])
+        if version <= VERSION:
+            return _result(contents)
+    except KeyError as error:
+        raise InvalidParameter(f"{name} is damaged: it has no {error}") from None
+    except (TypeError, ValueError) as error:
+        raise InvalidParameter(f"{name} is damaged: {error}") from None
+    raise InvalidParameter(
+        f"{name} is of version {version}, from a later MDAPY; "
+        f"this one reads version {VERSION}"
+    )
+
+
+def _result(contents: dict[str, np.ndarray]) -> _Kept:
+    """The result of the arrays of a file."""
+    name = str(contents["kind"])
+    if name not in _KINDS:
+        raise ValueError(f"no result is called {name!r}")
+    kind = _KINDS[name]
     values: dict[str, Any] = {}
     for field in fields(kind):
         if field.name == "box":

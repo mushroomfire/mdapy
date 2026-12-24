@@ -201,7 +201,8 @@ They take an `ElectronicBandStructure`, `UnfoldedBandStructure`, `ElectronicDOS`
 without pickles: `format`, `"MDAPY electronic structure"`; `version`, 1; `kind`, the name of the
 class; and an array for each attribute of the class, `labels` and `channels` as JSON, and
 the box of a field as `cell` and `origin`. `InvalidParameter` is raised for
-another result, and for a file that is not one of these or of a later version.
+another result, and for a file that is not one of these, is damaged or is of a later version.
+[Cube files](fields.md#cube-and-vasp-files) take a field to other programs.
 
 ## In molecular dynamics
 

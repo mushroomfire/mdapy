@@ -540,14 +540,15 @@ def test_every_potential_of_mdapy_splits(monkeypatch, tmp_path, name):
         same(split, alone)
 
 
-@pytest.mark.parametrize("name", ["Tersoff", "Stillinger-Weber", "NEP"])
+@pytest.mark.parametrize("name", ["Tersoff", "Stillinger-Weber", "NEP", "MIRAP"])
 @pytest.mark.parametrize("heat", [False, True])
 def test_many_body_potentials_of_centres_on_gpus(monkeypatch, tmp_path, name, heat):
     """On a GPU each the atoms of each process are the centres of the terms,
     with ghosts within the cutoff, and the forces on the ghosts go back to
     their atoms, with their virials for the heat flux, and for the pressure
-    with NEP, whose atoms gather their virials: the run of one GPU."""
-    from mdapy.calculators import NEP, StillingerWeber, Tersoff
+    with NEP and MIRAP, whose atoms gather their virials: the run of one
+    GPU."""
+    from mdapy.calculators import MIRAP, NEP, StillingerWeber, Tersoff
 
     from calculators.nep_files import write_nep
     from calculators.potential_files import write_sw, write_tersoff
@@ -558,9 +559,13 @@ def test_many_body_potentials_of_centres_on_gpus(monkeypatch, tmp_path, name, he
         potential = Tersoff(write_tersoff(tmp_path / "SiC.tersoff", ("Si", "C")), **gpu)
     elif name == "NEP":
         potential = NEP(write_nep(tmp_path / "nep.txt", zbl="universal"), **gpu)
+    elif name == "MIRAP":
+        from calculators.test_mirap import FILES
+
+        potential = MIRAP(FILES / "experts.txt", **gpu)
     else:
         potential = StillingerWeber(write_sw(tmp_path / "SiGe.sw", ("Si", "Ge")), **gpu)
-    system = potentials(tmp_path)[name][1]
+    system = layered_alloy() if name == "MIRAP" else potentials(tmp_path)[name][1]
     options = {"ensemble": "npt", "temperature": 600, "pressure": 0.0}
     if heat:
         options = {"ensemble": "nvt", "temperature": 600,
@@ -569,6 +574,55 @@ def test_many_body_potentials_of_centres_on_gpus(monkeypatch, tmp_path, name, he
     for split in processes.run(3, lambda rank: run(system, potential, options),
                                monkeypatch):  # fmt: skip
         same(split, alone)
+
+
+@pytest.mark.parametrize("name", ["EAM", "NEP", "MIRAP", "Lennard-Jones"])
+def test_bricks_without_atoms_on_gpus(monkeypatch, tmp_path, name):
+    """Two crystals across a box from each other, which four processes cut
+    in two along two vectors: two of the bricks hold no atoms, but the ghosts
+    of the others; the run of one GPU."""
+    from mdapy.calculators import MIRAP, NEP
+
+    from calculators.nep_files import write_nep
+    from calculators.test_mirap import FILES
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    gpu = {"device": "cuda", "precision": "double"}
+    potential, elements = {
+        "EAM": lambda: (EAM.zhou(["Cu"], **gpu), ["Cu"]),
+        "NEP": lambda: (NEP(write_nep(tmp_path / "nep.txt"), **gpu), ["Cu", "Ni"]),
+        "MIRAP": lambda: (MIRAP(FILES / "experts.txt", **gpu), ["Cr", "Co", "Ni"]),
+        "Lennard-Jones": lambda: (LennardJones({"Cu": (0.4, 2.3)}, 5.0, **gpu), ["Cu"]),
+    }[name]()
+    system = across(elements, 1.5)
+    assert _domain.grid(4, system.box.matrix, np.zeros(3, bool)) == (1, 2, 2)
+    alone = run(system, potential, {})
+    held = []
+    distribute = _domain.Bricks.start
+
+    def spy(self, x):
+        distribute(self, x)
+        held.append(int((self.bricks_of(x)[0] == self.at).all(axis=1).sum()))
+
+    monkeypatch.setattr(_domain.Bricks, "start", spy)
+    for split in processes.run(4, lambda rank: run(system, potential, {}),
+                               monkeypatch):  # fmt: skip
+        same(split, alone)
+    assert sorted(held) == [0, 0, len(system) // 2, len(system) // 2]
+
+
+def across(elements, gap):
+    """Two crystals of the same atoms, open on every side, the second beyond
+    the first by gap (Å) along both y and z."""
+    block = build_crystal("fcc", 3.6, elements="Cu", repeat=(2, 4, 4))
+    x = block["positions"] + 1.0
+    size = 4 * 3.6 + gap
+    both = np.concatenate([x, x + [0.0, size, size]])
+    box = mdapy.Box(np.diag([8.0, 2 * size, 2 * size]), pbc=(False,) * 3)
+    rng = np.random.default_rng(3)
+    return mdapy.System(both, box).with_columns(
+        element=list(rng.choice(elements, len(both)))
+    )
 
 
 def layered_alloy(repeat=4):
@@ -591,10 +645,11 @@ def layered_alloy(repeat=4):
 )
 @pytest.mark.parametrize("device", ["cpu", "cuda"])
 def test_mirap_splits(monkeypatch, name, device):
-    """MIRAP computes the atoms of each process and the ghosts whole: ghosts
-    as far as its message layers reach, and its experts merged for the
-    composition of all the atoms, not of the brick; the run of one process,
-    on the processor and on a GPU each."""
+    """MIRAP computes the atoms of each process and the ghosts whole, ghosts
+    as far as its message layers reach, or without these on a GPU each the
+    atoms of the process alone, and its experts merged for the composition of
+    all the atoms, not of the brick; the run of one process, on the processor
+    and on a GPU each."""
     from mdapy.calculators import MIRAP
 
     from calculators.test_mirap import FILES

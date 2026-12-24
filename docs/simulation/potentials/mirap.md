@@ -54,7 +54,8 @@ run keeps its model from start to end. On [several processes](../processes.md), 
 a GPU each or on the processor, each process computes the atoms of its brick and the
 ghosts around it with the model of all the atoms, its experts mixed for the
 composition of the whole box, and the run is that of one process, to the rounding of
-the forces. The ghosts reach twice the cutoff and the cutoffs of the message layers:
+the forces. The ghosts reach twice the cutoff and the cutoffs of the message layers,
+or on GPUs, for a model without message layers, the cutoff:
 the box must be thicker than that, and the skin, along each vector it is cut along.
 
 The energies and forces are those of mirap in double precision, to rounding. In

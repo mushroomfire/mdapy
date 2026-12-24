@@ -62,8 +62,8 @@ nep = NEP(write_nep(files / "nep.txt", zbl="universal"), device="cuda",
           precision="double")  # fmt: skip
 cuni = mixed(("Cu", "Ni"), structure=("fcc", 3.6, 12))
 heat = _HeatField((2e-4, 0.0, 1e-4))
-# MIRAP computes the atoms and the ghosts whole, its experts merged for the
-# composition of all the atoms; two message layers reach 25.2 Å
+# MIRAP without message layers as NEP, its experts merged for the composition
+# of all the atoms; with them the atoms and the ghosts whole, two reach 25.2 Å
 miraps = Path(__file__).parents[1] / "calculators" / "mirap_files"
 mirap = MIRAP(miraps / "experts.txt", device="cuda", precision="double")
 messages = MIRAP(miraps / "two_messages.txt", device="cuda", precision="double")
@@ -97,6 +97,8 @@ CASES = {
     "nep": (cuni, nep, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
     "nep heat": (cuni, nep, {"ensemble": "nvt", "temperature": 600, "controls": [heat]}),
     "mirap": (crconi, mirap, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
+    "mirap heat": (crconi, mirap, {"ensemble": "nvt", "temperature": 600,
+                                   "controls": [heat]}),
     "mirap messages": (crconi, messages, {"ensemble": "npt", "temperature": 600,
                                           "pressure": 0.0}),
 }  # fmt: skip

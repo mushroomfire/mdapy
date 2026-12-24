@@ -1116,8 +1116,8 @@ def stand_in(found=True):
         made = native.make_nep(*arguments[:-1])
         return Potential(made, native.compute_nep, reverse=True, gathered=True)
 
-    def make_mirap(path, keep, amount, precision):
-        model = native.read_mirap(path)
+    def make_mirap(file, keep, amount, precision):
+        model = file
         if keep:
             model = native.select_mirap_types(model, keep)
         if amount:
@@ -1162,7 +1162,7 @@ def stand_in(found=True):
         make_d3=make_d3,
         make_adp=make_adp, make_stillinger_weber=make_stillinger_weber,
         make_tersoff=make_tersoff, make_meam=make_meam, make_nep=make_nep,
-        make_mirap=make_mirap, make_spin=SpinModel,
+        MirapFile=native.read_mirap, make_mirap=make_mirap, make_spin=SpinModel,
         bathe_moments=bathe_moments, turn_moments=turn_moments,
         mix_moments=mix_moments, end_turn=end_turn,
         device_name=device_name, device_properties=device_properties,

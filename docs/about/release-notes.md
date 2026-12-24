@@ -61,6 +61,10 @@
   [on several GPUs](../simulation/processes.md#with-a-gpu-each): each GPU computes the energies
   of the atoms of its process alone and sends the forces on the ghosts back, which takes
   less time and memory.
+- A `MIRAP` with `device="cuda"` reads its model file once, no longer again for every system of
+  other elements or, of a model with composition experts, another composition, as the frames of a
+  data set are: such a frame takes 28 ms in place of 1.1 s with mirap's size M, and 0.13 s in
+  place of 4.7 s with XL.
 - Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
   process had no atoms within the reach of its brick, as in a box with much empty space. A
   calculator on the GPU gives zeros for a system without atoms, as on the processor.

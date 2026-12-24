@@ -93,8 +93,8 @@ class MIRAP(Calculator):
         self.__file = self.path
         opener = _OPENERS.get(os.path.splitext(self.path)[1].lower())
         if opener is not None:
-            # the model of the GPU is read again from a file for each
-            # composition, so the file stays as long as the calculator
+            # the GPU part reads the file too, at its first computation, so
+            # it stays as long as the calculator
             directory = tempfile.mkdtemp(prefix="mdapy-mirap-")
             weakref.finalize(self, shutil.rmtree, directory, True)
             self.__file = os.path.join(directory, "model.txt")
@@ -140,6 +140,9 @@ class MIRAP(Calculator):
         self.__selected: tuple[tuple, Any] = ((), self.__full)
         self.__model = self.__full
         self.__lock = threading.Lock()
+        # the model of the file in the GPU part, for every composition, once
+        # read, shared with the calculators of _for_parts_of
+        self.__held: list = []
         # the model of the last swaps on the GPU, of (keep, amount)
         self.__swapped: tuple[tuple, Any] | None = None
         self.__gpu: _gpu.OnDevice | None = None
@@ -204,6 +207,12 @@ class MIRAP(Calculator):
                     )
         return magmoms
 
+    def __of_the_gpu(self) -> Any:
+        """The model of the file in the GPU part, read once."""
+        if not self.__held:
+            self.__held.append(_gpu.cuda().MirapFile(self.__file))
+        return self.__held[0]
+
     def __build(self, keep: tuple, amount: tuple) -> None:
         """The model of the elements keep with its experts merged for amount,
         on the GPU or on the processor."""
@@ -211,7 +220,7 @@ class MIRAP(Calculator):
         if self.__gpu is not None:
             try:
                 made = _gpu.cuda().make_mirap(
-                    self.__file, list(keep), weights, self.precision
+                    self.__of_the_gpu(), list(keep), weights, self.precision
                 )
             except ValueError as error:  # too large for the GPU
                 raise InvalidParameter(str(error)) from None
@@ -288,7 +297,9 @@ class MIRAP(Calculator):
         """The same on the GPU, as that of EAM, with the model of _swap_model."""
         cuda, held = _gpu.cuda(), self.__swapped
         if held is None or held[0] != (keep, amount):
-            model = cuda.SwapMirap(self.__file, list(keep), [float(a) for a in amount])
+            model = cuda.SwapMirap(
+                self.__of_the_gpu(), list(keep), [float(a) for a in amount]
+            )
             self.__swapped = held = ((keep, amount), model)
         return cuda.SwapChain(held[1], pairs, seed, max_distance)
 
@@ -317,7 +328,8 @@ class MIRAP(Calculator):
         )
         part.__key = None
         part.__lock = threading.Lock()
-        # the model of the GPU is read from the file of this one
+        # the model of the GPU may still have to be read from the file of
+        # this one, which goes with it
         part.__origin = self
         if self.__gpu is not None:
             part.__gpu = _gpu.OnDevice(None, self.cutoff)

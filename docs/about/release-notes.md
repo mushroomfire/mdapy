@@ -1,5 +1,29 @@
 # Release notes
 
+## 2.3.3
+
+Two fixes and nothing else: `MEAM` on the GPU, and molecular dynamics on several GPUs in
+boxes with empty space. Some runs of the second kind were wrong without an error. Please read
+whether yours are among them.
+
+- Fixed: **forces that are not numbers from `MEAM` on the GPU.** Where an atom screens the pair
+  of two others with C equal to Cmin to rounding, the three could get forces that are not
+  numbers; a simulation then stops with "the energy or the forces are not finite". Seen in
+  mixed precision, after 262 steps of 864 000 atoms of copper; in double precision it is far
+  less likely. Since 2.2.0. The processor is not affected.
+- Fixed: **wrong energies and forces, without an error, in molecular dynamics on several GPUs
+  when a process has no atoms left.** Each process holds the atoms of its brick of the box.
+  Where the last atoms of a brick left it during a run, and atoms of the bricks around stayed
+  within the reach of the potential, the process took these for its own. As long as this
+  lasted, the potential energy counted them twice with every potential, and with `NEP`,
+  `Tersoff` and `StillingerWeber` the forces, and so the motion of the atoms, were wrong. The
+  temperature and the pressure in `thermo` were nan, by which such a run can be told, and a
+  Nosé–Hoover thermostat spread this to all the atoms. It takes a box with empty space: a
+  film, a wire or a cluster in vacuum, a large void, a crystal that breaks. A box filled with
+  atoms is not affected, nor is a run on one GPU or on the processor. Since 2.3.0. Please run
+  such simulations again. A run with a brick empty from the start stopped with "the GPU needs
+  atoms"; it now runs.
+
 ## 2.3.2
 
 One fix of 2.3.0 and 2.3.1 and nothing else. Some forces of the DFT with spin were wrong

@@ -495,6 +495,107 @@ def test_many_body_potentials_of_centres_on_gpus(monkeypatch, tmp_path, name, he
         same(split, alone)
 
 
+@pytest.mark.parametrize(
+    "name", ["EAM", "NEP", "MIRAP", "Lennard-Jones", "Stillinger-Weber", "Tersoff"]
+)
+@pytest.mark.parametrize("kind", ["ghosts", "nothing", "left"])
+def test_bricks_without_atoms_on_gpus(monkeypatch, tmp_path, name, kind):
+    """Two crystals across a box from each other, which four processes cut
+    in two along two vectors: two of the bricks hold no atoms, but the ghosts
+    of the others, or with the crystals far apart nothing; and a crystal whose
+    last atoms leave one of two bricks in the run, and stay its ghosts: the
+    run of one GPU."""
+    from mdapy.calculators import MIRAP, NEP, StillingerWeber, Tersoff
+    from mdapy.simulation._domain_device import DomainDeviceAtoms
+
+    from calculators.nep_files import write_nep
+    from calculators.potential_files import write_sw, write_tersoff
+    from calculators.test_mirap import FILES
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    gpu = {"device": "cuda", "precision": "double"}
+    diamond = ("diamond", 5.43, (1, 3, 3))
+    potential, elements, lattice = {
+        "EAM": lambda: (EAM.zhou(["Cu"], **gpu), ["Cu"], FCC),
+        "NEP": lambda: (NEP(write_nep(tmp_path / "nep.txt"), **gpu), ["Cu", "Ni"], FCC),
+        "MIRAP": lambda: (MIRAP(FILES / "experts.txt", **gpu), ["Cr", "Co", "Ni"], FCC),
+        "Lennard-Jones": lambda: (
+            LennardJones({"Cu": (0.4, 2.3)}, 5.0, **gpu), ["Cu"], FCC),
+        "Stillinger-Weber": lambda: (
+            StillingerWeber(write_sw(tmp_path / "SiGe.sw", ("Si", "Ge")), **gpu),
+            ["Si", "Ge"], diamond),
+        "Tersoff": lambda: (
+            Tersoff(write_tersoff(tmp_path / "SiC.tersoff", ("Si", "C")), **gpu),
+            ["Si", "C"], diamond),
+    }[name]()  # fmt: skip
+    if kind == "left":
+        system, size = leaving(elements, lattice), 2
+        assert _domain.grid(2, system.box.matrix, np.zeros(3, bool)) == (1, 1, 2)
+    else:
+        system, size = across(elements, 1.5 if kind == "ghosts" else 30.0, lattice), 4
+        assert _domain.grid(4, system.box.matrix, np.zeros(3, bool)) == (1, 2, 2)
+
+    def steps(rank=0):
+        with MolecularDynamics(system, potential, timestep=0.002) as md:
+            if kind != "left":
+                md.velocities(300, seed=1)
+            # whose step the velocities of every process give, of none too
+            controls = [AdaptiveTimestep(0.002)] if kind == "nothing" else []
+            md.run(30, thermo=10, controls=controls)
+            return md.system, md.thermo
+
+    alone = steps()
+    held = {}  # of each process, the atoms and the ghosts after each build
+    update = DomainDeviceAtoms._update
+
+    def spy(self, *args):
+        out = update(self, *args)
+        now = (self._local, len(self._sub_ids) - self._local)
+        held.setdefault(self._comm.Get_rank(), []).append(now)
+        return out
+
+    monkeypatch.setattr(DomainDeviceAtoms, "_update", spy)
+    for split in processes.run(size, steps, monkeypatch):
+        same(split, alone)
+    if kind == "left":
+        assert held[0][0][0] > 0 and held[0][-1][0] == 0 and held[0][-1][1] > 0
+    else:
+        half = len(system) // 2
+        assert [held[rank][0][0] for rank in range(4)] == [half, 0, 0, half]
+        assert (held[1][0][1] > 0) == (held[2][0][1] > 0) == (kind == "ghosts")
+
+
+FCC = ("fcc", 3.6, (2, 4, 4))
+
+
+def of_elements(x, box, elements, **columns):
+    rng = np.random.default_rng(3)
+    return mdapy.System(x, mdapy.Box(box, pbc=(False,) * 3)).with_columns(
+        element=list(rng.choice(elements, len(x))), **columns
+    )
+
+
+def across(elements, gap, lattice):
+    """Two crystals of the same atoms, open on every side, the second beyond
+    the first by gap (Å) along both y and z."""
+    structure, a, repeat = lattice
+    x = build_crystal(structure, a, elements="Cu", repeat=repeat)["positions"]
+    x = x + [1.0, gap / 2, gap / 2]
+    size = repeat[1] * a + gap
+    both = np.concatenate([x, x + [0.0, size, size]])
+    return of_elements(both, np.diag([8.0, 2 * size, 2 * size]), elements)
+
+
+def leaving(elements, lattice):
+    """A crystal flying along z, its last plane 0.3 Å before the middle of the
+    box, which two processes cut there."""
+    structure, a, repeat = lattice
+    x = build_crystal(structure, a, elements="Cu", repeat=repeat)["positions"]
+    x = x - x.min(axis=0) + [1.0, 1.0, 29.7]
+    velocities = np.random.default_rng(1).normal(scale=2.0, size=x.shape) + [0, 0, 25.0]
+    return of_elements(x, np.diag([10.0, 18.0, 60.0]), elements, velocities=velocities)
+
+
 def layered_alloy(repeat=4):
     """Chromium, cobalt and nickel in layers along z, across which processes
     cut the box: each brick, with its ghosts, of another composition than

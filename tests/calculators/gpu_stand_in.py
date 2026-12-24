@@ -29,6 +29,8 @@ class Atoms:
     """The atoms, as mdapy._cuda.Atoms holds them, in NumPy arrays."""
 
     def __init__(self, n):
+        if n < 0:
+            raise ValueError("a number of atoms not negative")
         self.size = n
         self.species = self.x = self.v = self.masses = self.result = None
         self.m = n  # the atoms of the process, the first
@@ -36,7 +38,7 @@ class Atoms:
         self.image = np.zeros((n, 3), dtype=np.int32)  # the boxes wrap moved them by
 
     def set_owned(self, owned):
-        self.m = owned if owned > 0 else self.size
+        self.m = owned
 
     @property
     def owned(self):
@@ -689,7 +691,7 @@ class Potential:
             self.native, atoms.species, np.ascontiguousarray(atoms.x), h,
             nl.offsets, nl.j, nl.shifts, None, None, *extra, **options,
         )  # fmt: skip
-        if centers is not None and not heat and not self.gathered:
+        if centers and not heat and not self.gathered:
             # the device keeps the terms of a centre with it: the shares the
             # processor gave the ghosts are the process's, its totals the same
             energies, forces, virials = atoms.result

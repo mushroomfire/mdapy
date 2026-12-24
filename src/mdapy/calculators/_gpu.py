@@ -168,6 +168,8 @@ class OnDevice:
         positions = np.ascontiguousarray(system["positions"], dtype=np.float64)
         h, lo, pbc = box_arguments(system.box)
         n = len(system)
+        if n == 0:
+            raise InvalidParameter("the GPU needs atoms")
         with self.__lock:
             if self.__atoms is None or self.__atoms.size != n:
                 self.__atoms = module.Atoms(n)

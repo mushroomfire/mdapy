@@ -477,7 +477,7 @@ bool Neighbors::stale(Atoms& atoms, const Box& box) {
             make_double3(l.box_built.lo[0], l.box_built.lo[1], l.box_built.lo[2]), mm,
             l.displacement.data());
         MDAPY_LAUNCHED();
-        const double farthest = std::sqrt(largest(l.displacement.data(), n));
+        const double farthest = n > 0 ? std::sqrt(largest(l.displacement.data(), n)) : 0.0;
         if (!std::isfinite(farthest)) {
             throw NotFinite("the positions are not finite: atoms may have overlapped");
         }
@@ -513,8 +513,8 @@ void Neighbors::build(Atoms& atoms, const Box& box) {
     // the ghosts after the atoms of the process, when it has some; they are
     // in the caller's order at a build under MPI, the atoms just given
     const std::int64_t first_ghost =
-        a.owned > 0 && a.owned < n && a.original.size() == 0 ? a.owned : n;
-    if (a.owned > 0 && a.owned < n && a.original.size() != 0) {
+        a.owned >= 0 && a.owned < n && a.original.size() == 0 ? a.owned : n;
+    if (a.owned >= 0 && a.owned < n && a.original.size() != 0) {
         throw std::logic_error("under MPI the list is built once, for the atoms just given");
     }
     l.ghosted = first_ghost < n;

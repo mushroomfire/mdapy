@@ -64,6 +64,21 @@ def test_a_calculator_on_the_gpu(monkeypatch):
     assert "average atom" in repr(gpu.average({"Cu": 0.5, "Ni": 0.5}))
 
 
+def test_no_atoms_on_the_gpu(monkeypatch):
+    from mdapy.simulation import MolecularDynamics
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    system = mdapy.System(np.zeros((0, 3)), mdapy.Box(np.eye(3) * 20.0)).with_columns(
+        element=np.array([], dtype=str)
+    )
+    eam = EAM.zhou(["Cu"], device="cuda")
+    with pytest.raises(InvalidParameter, match="the GPU needs atoms"):
+        eam.compute(system, ("energy",))
+    with pytest.raises(InvalidParameter, match="the GPU needs atoms"):
+        with MolecularDynamics(system, eam, timestep=0.002) as md:
+            md.run(1)
+
+
 def test_adp_on_the_gpu(monkeypatch, tmp_path):
     from mdapy.calculators import ADP
 

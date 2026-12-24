@@ -889,8 +889,12 @@ def test_really_killed(here):
             time.sleep(0.02 + 0.13 * (k % 5) + 0.02 * k)
         ended = process.poll()
         if ended is None:
-            os.killpg(process.pid, signal.SIGKILL)
-            kills += 1
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+                kills += 1
+            except (ProcessLookupError, PermissionError):
+                # it ended since the poll; macOS refuses to signal it then
+                ended = process.wait(timeout=60)
         process.communicate()
         if ended == 0:
             break

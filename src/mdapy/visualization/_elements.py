@@ -11,7 +11,8 @@ the usual hue where an element has one, as red for oxygen or copper's own, and
 the elements that meet in alloys and compounds moved apart in OKLab, for normal
 vision and under protanopia and deuteranopia. All keep away from pure yellow,
 which is left to mark atoms with. The display radii are those OVITO shows, and
-for the elements it leaves out the covalent radius. The covalent and van der Waals radii are in ``mdapy.elements``.
+for the elements it leaves out the covalent radius. The covalent and van der
+Waals radii are in ``mdapy.elements``.
 """
 
 #: Element: (red, green, blue, display radius).

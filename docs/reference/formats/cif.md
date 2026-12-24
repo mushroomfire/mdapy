@@ -53,7 +53,7 @@ render(
 ![Rutile](images/rutile.png)
 
 *Rutile read from the CIF above and repeated 3 × 3 × 4 times: titanium
-(gray) in octahedra of oxygen (red).*
+(blue-gray) in octahedra of oxygen (red).*
 
 ## Reading
 

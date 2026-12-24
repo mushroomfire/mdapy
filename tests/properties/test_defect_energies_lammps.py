@@ -14,6 +14,7 @@ from mdapy import units
 from mdapy.build import add_vacancies, add_vacuum, build_crystal, slip
 from mdapy.calculators import EAM
 from mdapy.properties.defects import (
+    interstitial_formation_energy,
     stacking_fault_energy,
     surface_energy,
     vacancy_formation_energy,
@@ -75,6 +76,18 @@ def test_vacancy_as_lammps(tmp_path, copper):
         tmp_path, add_vacancies(crystal, atoms=[0]), potential, name="v.data"
     )
     assert ours.energy == pytest.approx(defect - 255 / 256 * perfect, abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    "site", [{"dumbbell": (0, 0, 1)}, {"position": (A / 2, 0.0, 0.0)}]
+)
+def test_interstitial_as_lammps(tmp_path, copper, site):
+    calculator, potential = copper
+    crystal = build_crystal("fcc", A, elements="Cu", repeat=(3, 3, 3))
+    ours = interstitial_formation_energy(crystal, calculator, **site, max_force=1e-6)
+    perfect = lammps_energy(tmp_path, crystal, potential, relax=False)
+    defect = lammps_energy(tmp_path, ours.initial, potential, name="i.data")
+    assert ours.energy == pytest.approx(defect - 109 / 108 * perfect, abs=1e-6)
 
 
 def test_surface_as_lammps(tmp_path, copper):

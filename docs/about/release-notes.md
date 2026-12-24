@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The [elements have colors of MDAPY's own](../analysis/visualization/colors.md#the-colors-of-elements)
+  in pictures and in `element_colors`, in place of those of OVITO and Jmol: quieter, as the colors
+  of the structures, with the usual hue where an element has one, and the elements that
+  meet in alloys and compounds told apart under red-green color blindness too. Zr, for
+  one, was pure green and is now a deep teal. `elements=` still sets others.
 - Faster `EAM`, `ADP` and pair potentials on one thread, and on many processes of one thread
   each, and `ADP` on several threads too, with the same results to the bit: the place in the
   tables is found once for each pair, and atoms away from the boundaries skip the periodic
@@ -32,10 +37,21 @@
   `SwapAtoms` too. `temperature_ladder` finds the temperatures from a few short runs. In
   MDAPY's dynamics, on the processor, on the GPU and over many processes. Checked
   against exact averages and `temper` of LAMMPS.
+- New: `MIRAP` runs [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) models, those with equivariant
+  message layers, on the GPU: energies, forces and virials with kernels of its own, in
+  place of a package of PyTorch. It needs no PyTorch and far less memory.
 - Several molecular dynamics that share one `NEP` potential on the GPU give the same results to the
   last bit as each with a potential of its own; before, they differed by rounding. The kernel
   now sums over the pairs in the order of the places at the last build of the neighbor list,
   so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.
+- `MIRAP` models without message layers, mirap's sizes S, M and L, take ghosts within their
+  cutoff, no longer twice that, in molecular dynamics
+  [on several GPUs](../simulation/processes.md#with-a-gpu-each): each GPU computes the energies
+  of the atoms of its process alone and sends the forces on the ghosts back, which takes
+  less time and memory.
+- Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
+  process had no atoms within the reach of its brick, as in a box with much empty space. A
+  calculator on the GPU gives zeros for a system without atoms, as on the processor.
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
   potentials: rounds of labels, training by mirap, molecular dynamics, and the next
   frames from its runs, at random or by mirap's extrapolation grade. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
@@ -44,6 +60,19 @@
   without PyTorch, with the recipe of mirap, and returns a `MIRAPTraining`; the same call
   goes on where it was stopped. Checked against mirap: gradients, optimizer steps and a
   whole training from the same first parameters.
+- New: `mdapy.mlip.Validation`, the [validation](../mlip/validation.md) of potentials: phases,
+  equation of state, pressures under compression, elastic constants, vacancy, interstitials, surfaces,
+  stacking faults and phonons of crystals, and at given temperatures and pressures the volume, the forces
+  on frames of the potential's own dynamics and the shift of its melting point, against a DFT or any other reference, whose numbers
+  are computed once and kept, or against known numbers. The table, a `ValidationResult`, tells what
+  passed, what failed and what cannot be told, and `report` writes it as an HTML file. The checks are in `mdapy.mlip.checks`:
+  `METALS`, `SEMICONDUCTORS`, `ALLOYS`, `phase_order`, `equation_of_state`, `compression`, `elastic`, `vacancy`, `interstitial`, `surface`,
+  `stacking_fault`, `phonons`, `dynamics`, `frames`, `swap`, `formation`,
+  `vacancy_migration`, `quasi_harmonic`, `grain_boundary`, `approach`, `hugoniot`, `melting_point`, and a `Check` of one's own, a plain function that gives numbers
+  or a `Quantity` with its error. With `slurm` the numbers are computed as jobs of a cluster.
+- New: `interstitial_formation_energy` in `mdapy.properties.defects`, the
+  [energy of a self-interstitial](../properties/defect-energies.md) at a position or as a dumbbell,
+  an `InterstitialResult`.
 - New: `Phonons.infrared_intensities(born_charges)`, the
   [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
 - New: the [bands of HSE06](../dft/functionals.md#hse06-bands) at any wave vector, with

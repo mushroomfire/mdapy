@@ -94,7 +94,8 @@ public:
     // Under MPI: the atoms of this process are the first owned of the
     // caller's, its ghosts after them; the steps of the integrator and every
     // sum over the atoms take the first owned alone, and a neighbor list keeps
-    // them first. 0 for all, as by default. owned() gives their number.
+    // them first; all by default. owned() gives their number, 0 in a brick
+    // without atoms, which may have ghosts.
     void set_owned(std::int64_t owned);
     std::int64_t owned() const;
     // The index among all the atoms of each, (n,) in the caller's order, by

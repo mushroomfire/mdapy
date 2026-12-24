@@ -42,7 +42,7 @@ elements, go to [MIRAP](../simulation/potentials/mirap.md).
 
     **[Measuring a model](#measuring-a-model)**
 
-    Errors against labels, and uncertainty without them.
+    Errors against labels, uncertainty without them, and the properties of crystals.
 
 </div>
 
@@ -129,6 +129,8 @@ on new frames are as small as those on the set it was trained on.
   too. `predict`, `read_gpumd`
 - **[Uncertainty and novelty](uncertainty.md)** The frames a model is unsure of, without
   labels. `committee`, `novelty`
+- **[Validation](validation.md)** Phases, elastic constants, defects and phonons against a
+  reference, each with a tolerance, and checks of your own. `Validation`, `checks`
 
 </div>
 

@@ -2,7 +2,8 @@
 
 `MIRAP(path)` reads a model of [mirap](https://github.com/mushroomfire/mirap), the
 Moment-Invariant Radial–Angular Potential, from the model file that mirap writes
-(its first line is `mirap 4`, or `mirap 5` for a [magnetic model](#magnetic-models)), and
+(its first line is `mirap 4`, `mirap 5` for a [magnetic model](#magnetic-models) or
+`mirap 6` for a [MIRAP-X model](#mirap-x)), and
 computes every property, on the processor or on the GPU. The universal models of mirap
 for 89 elements, in five sizes, are in the releases of
 [MIRAP_models](https://github.com/mushroomfire/MIRAP_models); mirap's [Pretrained
@@ -54,7 +55,8 @@ run keeps its model from start to end. On [several processes](../processes.md), 
 a GPU each or on the processor, each process computes the atoms of its brick and the
 ghosts around it with the model of all the atoms, its experts mixed for the
 composition of the whole box, and the run is that of one process, to the rounding of
-the forces. The ghosts reach twice the cutoff and the cutoffs of the message layers:
+the forces. The ghosts reach twice the cutoff and the cutoffs of the message layers,
+or on GPUs, for a model without message layers, the cutoff:
 the box must be thicker than that, and the skin, along each vector it is cut along.
 
 The energies and forces are those of mirap in double precision, to rounding. In
@@ -106,6 +108,53 @@ of the model, on the processor or, with `device="cuda"`, all of it on the GPU. M
 models run in one process. On the GPU the moments enter with at most 12 vector, 4 tensor,
 6 angular and 8 geometric channels, to degree 3; mirap's own sizes, 8, 2, 4 and 4 to
 degree 2, for which the kernels are made, run fastest.
+
+## MIRAP-X
+
+MIRAP-X adds equivariant message layers to the descriptor of MIRAP: more accurate, and
+much slower. Its models run on the GPU alone, from the model file that `mirap export`
+writes (`mirap export model.pt mirap-x.txt`, with a mirap newer than 1.1.0), with the same
+calls:
+
+<!-- skip-test -->
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import MIRAP
+from mdapy.simulation import MolecularDynamics
+
+potential = MIRAP("mirap-x.txt", device="cuda")
+nickel = build_crystal("fcc", 3.52, elements="Ni", repeat=12)
+with MolecularDynamics(nickel, potential, timestep=0.001) as md:
+    md.velocities(300, seed=1)
+    md.run(1000, ensemble="nvt", temperature=300)
+```
+
+Energies, forces and virials are those of mirap in double precision, to rounding. The
+kernels are made for the size of the released models, 64 channels to degree and order 4
+with 4 heads; another size raises `InvalidParameter`. In place of a trade of memory for
+time that you would have to choose, the kernels keep as many of their intermediate values as the
+free memory of the GPU holds and compute the others again: a system that fills the GPU
+runs at about three quarters of the speed of a small one, and gives the same results, to
+rounding. Two runs of the same atoms agree to rounding too, not to the last bit.
+
+The matrix products, two thirds of the time, run by cuBLAS where the process, the library path (the
+CUDA toolkit) or the package `nvidia-cublas-cu12` gives it, and else by MDAPY's own
+kernels, slower by a fifth. Variables of the environment, read when a model is
+built:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `MDAPY_MIRAP_KEEP` | `1` | the share of the intermediate values to keep, 0 to 1, as far as the free memory allows; `0` takes the least memory, for a GPU that other programs share |
+| `MDAPY_MIRAP_BLAS` | `1` | `0`: MDAPY's own matrix products |
+| `MDAPY_MIRAP_TF32` | `0` | `1`: in mixed precision, the products of cuBLAS in the TF32 format of the Ampere GPUs and later, 10 bits of mantissa: faster, less exact |
+
+The virials of the atoms add up to the virial only, so that Green–Kubo and HNEMD refuse the
+model; the Monte Carlo of swaps and `descriptors` do not take it either.
+
+The kernels are made for one GPU. A run on [several processes](../processes.md) is that of
+one, but each GPU computes all the layers of its ghosts too, which for the released models
+(cutoffs of 6 Å and, in 4 layers, 5 Å) reach 52 Å to each side: it is faster than one GPU, or
+holds more atoms, only where the bricks are much thicker than that.
 
 ## Errors
 

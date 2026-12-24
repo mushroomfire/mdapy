@@ -23,7 +23,7 @@ import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, ZBL, LennardJones, Overlay, Springs, _gpu
 from mdapy.errors import InvalidParameter
-from mdapy.simulation import MolecularDynamics, _domain
+from mdapy.simulation import MolecularDynamics, _domain, _domain_device
 from mdapy.simulation._controls import _HeatField
 from mdapy.simulation.controls import (
     AdaptiveTimestep,
@@ -540,14 +540,15 @@ def test_every_potential_of_mdapy_splits(monkeypatch, tmp_path, name):
         same(split, alone)
 
 
-@pytest.mark.parametrize("name", ["Tersoff", "Stillinger-Weber", "NEP"])
+@pytest.mark.parametrize("name", ["Tersoff", "Stillinger-Weber", "NEP", "MIRAP"])
 @pytest.mark.parametrize("heat", [False, True])
 def test_many_body_potentials_of_centres_on_gpus(monkeypatch, tmp_path, name, heat):
     """On a GPU each the atoms of each process are the centres of the terms,
     with ghosts within the cutoff, and the forces on the ghosts go back to
     their atoms, with their virials for the heat flux, and for the pressure
-    with NEP, whose atoms gather their virials: the run of one GPU."""
-    from mdapy.calculators import NEP, StillingerWeber, Tersoff
+    with NEP and MIRAP, whose atoms gather their virials: the run of one
+    GPU."""
+    from mdapy.calculators import MIRAP, NEP, StillingerWeber, Tersoff
 
     from calculators.nep_files import write_nep
     from calculators.potential_files import write_sw, write_tersoff
@@ -558,9 +559,13 @@ def test_many_body_potentials_of_centres_on_gpus(monkeypatch, tmp_path, name, he
         potential = Tersoff(write_tersoff(tmp_path / "SiC.tersoff", ("Si", "C")), **gpu)
     elif name == "NEP":
         potential = NEP(write_nep(tmp_path / "nep.txt", zbl="universal"), **gpu)
+    elif name == "MIRAP":
+        from calculators.test_mirap import FILES
+
+        potential = MIRAP(FILES / "experts.txt", **gpu)
     else:
         potential = StillingerWeber(write_sw(tmp_path / "SiGe.sw", ("Si", "Ge")), **gpu)
-    system = potentials(tmp_path)[name][1]
+    system = layered_alloy() if name == "MIRAP" else potentials(tmp_path)[name][1]
     options = {"ensemble": "npt", "temperature": 600, "pressure": 0.0}
     if heat:
         options = {"ensemble": "nvt", "temperature": 600,
@@ -569,6 +574,115 @@ def test_many_body_potentials_of_centres_on_gpus(monkeypatch, tmp_path, name, he
     for split in processes.run(3, lambda rank: run(system, potential, options),
                                monkeypatch):  # fmt: skip
         same(split, alone)
+
+
+@pytest.mark.parametrize(
+    "name", ["EAM", "NEP", "MIRAP", "Lennard-Jones", "Stillinger-Weber", "Tersoff"]
+)
+@pytest.mark.parametrize("kind", ["ghosts", "nothing", "left"])
+def test_bricks_without_atoms_on_gpus(monkeypatch, tmp_path, name, kind):
+    """Two crystals across a box from each other, which four processes cut
+    in two along two vectors: two of the bricks hold no atoms, but the ghosts
+    of the others, or with the crystals far apart nothing; and a crystal whose
+    last atoms leave one of two bricks in the run, and stay its ghosts: the
+    run of one GPU."""
+    from mdapy.calculators import MIRAP, NEP, StillingerWeber, Tersoff
+    from mdapy.simulation._domain_device import DomainDeviceAtoms
+
+    from calculators.nep_files import write_nep
+    from calculators.potential_files import write_sw, write_tersoff
+    from calculators.test_mirap import FILES
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    if kind != "ghosts":  # else moved for the atoms, as in a run
+        even_bricks(monkeypatch)
+    gpu = {"device": "cuda", "precision": "double"}
+    diamond = ("diamond", 5.43, (1, 3, 3))
+    potential, elements, lattice = {
+        "EAM": lambda: (EAM.zhou(["Cu"], **gpu), ["Cu"], FCC),
+        "NEP": lambda: (NEP(write_nep(tmp_path / "nep.txt"), **gpu), ["Cu", "Ni"], FCC),
+        "MIRAP": lambda: (MIRAP(FILES / "experts.txt", **gpu), ["Cr", "Co", "Ni"], FCC),
+        "Lennard-Jones": lambda: (
+            LennardJones({"Cu": (0.4, 2.3)}, 5.0, **gpu), ["Cu"], FCC),
+        "Stillinger-Weber": lambda: (
+            StillingerWeber(write_sw(tmp_path / "SiGe.sw", ("Si", "Ge")), **gpu),
+            ["Si", "Ge"], diamond),
+        "Tersoff": lambda: (
+            Tersoff(write_tersoff(tmp_path / "SiC.tersoff", ("Si", "C")), **gpu),
+            ["Si", "C"], diamond),
+    }[name]()  # fmt: skip
+    if kind == "left":
+        system, size = leaving(elements, lattice), 2
+        assert _domain.grid(2, system.box.matrix, np.zeros(3, bool)) == (1, 1, 2)
+    else:
+        system, size = across(elements, 1.5 if kind == "ghosts" else 30.0, lattice), 4
+        assert _domain.grid(4, system.box.matrix, np.zeros(3, bool)) == (1, 2, 2)
+
+    def steps(rank=0):
+        with MolecularDynamics(system, potential, timestep=0.002) as md:
+            if kind != "left":
+                md.velocities(300, seed=1)
+            # whose step the velocities of every process give, of none too
+            controls = [AdaptiveTimestep(0.002)] if kind == "nothing" else []
+            md.run(30, thermo=10, controls=controls)
+            return md.system, md.thermo
+
+    alone = steps()
+    held = {}  # of each process, the atoms and the ghosts after each build
+    update = DomainDeviceAtoms._update
+
+    def spy(self, *args):
+        out = update(self, *args)
+        now = (self._local, len(self._sub_ids) - self._local)
+        held.setdefault(self._comm.Get_rank(), []).append(now)
+        return out
+
+    monkeypatch.setattr(DomainDeviceAtoms, "_update", spy)
+    for split in processes.run(size, steps, monkeypatch):
+        same(split, alone)
+    if kind == "left":
+        assert held[0][0][0] > 0 and held[0][-1][0] == 0 and held[0][-1][1] > 0
+    else:
+        half = len(system) // 2
+        assert [held[rank][0][0] for rank in range(4)] == [half, 0, 0, half]
+        assert (held[1][0][1] > 0) == (held[2][0][1] > 0) == (kind == "ghosts")
+
+
+FCC = ("fcc", 3.6, (2, 4, 4))
+
+
+def even_bricks(monkeypatch):
+    """The faces of the bricks stay where they are however the atoms crowd."""
+    monkeypatch.setattr(_domain, "_UNEVEN", np.inf)
+    monkeypatch.setattr(_domain_device, "_UNEVEN", np.inf)
+
+
+def of_elements(x, box, elements, **columns):
+    rng = np.random.default_rng(3)
+    return mdapy.System(x, mdapy.Box(box, pbc=(False,) * 3)).with_columns(
+        element=list(rng.choice(elements, len(x))), **columns
+    )
+
+
+def across(elements, gap, lattice):
+    """Two crystals of the same atoms, open on every side, the second beyond
+    the first by gap (Å) along both y and z."""
+    structure, a, repeat = lattice
+    x = build_crystal(structure, a, elements="Cu", repeat=repeat)["positions"]
+    x = x + [1.0, gap / 2, gap / 2]
+    size = repeat[1] * a + gap
+    both = np.concatenate([x, x + [0.0, size, size]])
+    return of_elements(both, np.diag([8.0, 2 * size, 2 * size]), elements)
+
+
+def leaving(elements, lattice):
+    """A crystal flying along z, its last plane 0.3 Å before the middle of the
+    box, which two processes cut there."""
+    structure, a, repeat = lattice
+    x = build_crystal(structure, a, elements="Cu", repeat=repeat)["positions"]
+    x = x - x.min(axis=0) + [1.0, 1.0, 29.7]
+    velocities = np.random.default_rng(1).normal(scale=2.0, size=x.shape) + [0, 0, 25.0]
+    return of_elements(x, np.diag([10.0, 18.0, 60.0]), elements, velocities=velocities)
 
 
 def layered_alloy(repeat=4):
@@ -591,10 +705,11 @@ def layered_alloy(repeat=4):
 )
 @pytest.mark.parametrize("device", ["cpu", "cuda"])
 def test_mirap_splits(monkeypatch, name, device):
-    """MIRAP computes the atoms of each process and the ghosts whole: ghosts
-    as far as its message layers reach, and its experts merged for the
-    composition of all the atoms, not of the brick; the run of one process,
-    on the processor and on a GPU each."""
+    """MIRAP computes the atoms of each process and the ghosts whole, ghosts
+    as far as its message layers reach, or without these on a GPU each the
+    atoms of the process alone, and its experts merged for the composition of
+    all the atoms, not of the brick; the run of one process, on the processor
+    and on a GPU each."""
     from mdapy.calculators import MIRAP
 
     from calculators.test_mirap import FILES
@@ -1176,6 +1291,26 @@ def test_a_minimization_with_a_gpu_each(monkeypatch):
         monkeypatch,
     ):
         assert result.steps == alone.steps
+        np.testing.assert_allclose(result.system["positions"], alone.system["positions"],
+                                   atol=1e-7)  # fmt: skip
+
+
+@pytest.mark.parametrize("gap", [1.5, 30.0])
+def test_a_minimization_with_gpus_without_atoms(monkeypatch, gap):
+    """Of four processes with a GPU each two hold no atoms, but ghosts, or
+    with the crystals far apart nothing: the minimization of one GPU."""
+    from mdapy.simulation import minimize
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    even_bricks(monkeypatch)
+    gpu = EAM.zhou(["Cu"], device="cuda", precision="double")
+    system = shaken(across(["Cu"], gap, FCC))
+    alone = minimize(system, gpu, max_steps=40)
+    for result in processes.run(
+        4, lambda rank: minimize(system, gpu, max_steps=40), monkeypatch
+    ):
+        assert result.steps == alone.steps
+        np.testing.assert_allclose(result.energy, alone.energy, rtol=1e-12)
         np.testing.assert_allclose(result.system["positions"], alone.system["positions"],
                                    atol=1e-7)  # fmt: skip
 

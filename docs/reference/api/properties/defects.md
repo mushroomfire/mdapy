@@ -8,6 +8,10 @@
 
 ::: mdapy.properties.defects.VacancyResult
 
+::: mdapy.properties.defects.interstitial_formation_energy
+
+::: mdapy.properties.defects.InterstitialResult
+
 ::: mdapy.properties.defects.surface_energy
 
 ::: mdapy.properties.defects.SurfaceResult

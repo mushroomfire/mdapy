@@ -8,6 +8,7 @@ import pytest
 
 import mdapy
 from mdapy.build import build_crystal
+from mdapy.elements import SYMBOLS
 from mdapy.errors import InvalidParameter
 from mdapy.visualization import (
     COLORMAPS,
@@ -264,6 +265,48 @@ def test_the_default_colors_tell_structures_apart(seen_by, apart, at_least):
         *(list(c.values()) for c in DislocationAnalysis.FAMILY_COLORS.values()),
     ):
         assert closest(colors) > at_least
+
+
+ALLOYS = "Al Zr Cu,Cr Co Ni,Fe Ni,Ti Al,Cu Ni,W Mo Ta Nb V,Si C,Ga As,Ga N,Fe Ge".split(
+    ","
+)
+COMPOUNDS = (
+    "Al Cu Mg Zn Si,Cr Mn Fe Co Ni,Fe Cr Ni C,Ti Al V,Ti Zr Hf Nb Ta,Zr Cu Ni Al Ti,"
+    "Au Ag Cu,Ni Al Cr Co Re W,Mg Al Ca,Nd Fe B,Sm Co,Fe Si,Cu Ta,Cu Nb,Cu Sn,Pb Sn,"
+    "H C N O S,C O F Cl,Na Cl,Mg O,Al O,Si O,Fe O,Ti O,Ba Ti O,Sr Ti O,Hf O,U O,Zr O,"
+    "Li Co O,Li Fe P O,Li Mn Ni Co O,Y Ba Cu O,Mo S,W Se S,Cd Te,Zn S,Zn O,In Ga As,"
+    "B N,Al N,In P,Si Ge,Bi Te Sb Se,Ge Sb Te,Pb Te,Cs Pb I,Cs Pb Br,Ti C,W C,Fe Pt"
+).split(",")
+
+
+@pytest.mark.parametrize(
+    ("seen_by", "alloys", "compounds", "yellow"),
+    [
+        ("normal", 0.15, 0.11, 0.16),
+        ("protanopia", 0.115, 0.075, 0.14),
+        ("deuteranopia", 0.115, 0.075, 0.14),
+    ],
+)
+def test_elements_that_meet_are_told_apart(seen_by, alloys, compounds, yellow):
+    """Also for color-blind eyes, and every element from the pure yellow that
+    is left to mark atoms with."""
+    for groups, apart in ((ALLOYS, alloys), (COMPOUNDS, compounds)):
+        for group in groups:
+            x = _oklab(element_colors(group.split()), seen_by)
+            distance = np.linalg.norm(x[:, None] - x[None], axis=2)
+            assert distance[np.triu_indices(len(x), 1)].min() > apart, group
+    mark = _oklab([[1.0, 1.0, 0.0]], seen_by)
+    every = _oklab(element_colors(SYMBOLS[1:]), seen_by)
+    assert np.linalg.norm(every - mark, axis=1).min() > yellow
+
+
+def test_the_colors_of_elements_are_quiet():
+    """No primaries: of the lightness and strength of the other colors; the
+    elements up to Lr all different."""
+    lightness, *hue = _oklab(element_colors(SYMBOLS[1:]), "normal").T
+    assert 0.34 < lightness.min() and lightness.max() < 0.97
+    assert np.hypot(*hue).max() < 0.16
+    assert len(np.unique(element_colors(SYMBOLS[1:104]), axis=0)) == 103
 
 
 def test_one_structure_has_one_color():

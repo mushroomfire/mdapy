@@ -70,6 +70,24 @@ def test_a_calculator_on_the_gpu(monkeypatch):
     assert "average atom" in repr(gpu.average({"Cu": 0.5, "Ni": 0.5}))
 
 
+def test_no_atoms_on_the_gpu(monkeypatch):
+    """What the processor gives for a system without atoms, as a process of
+    MPI may hold."""
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    system = mdapy.System(np.zeros((0, 3)), mdapy.Box(np.eye(3) * 20.0)).with_columns(
+        element=np.array([], dtype=str)
+    )
+    wanted = ("energy", "forces", "virial", "atomic_energies", "atomic_virials")
+    cpu, gpu = (EAM.zhou(["Cu"], **o).compute(system, wanted)
+                for o in ({}, {"device": "cuda"}))  # fmt: skip
+    for name in wanted:
+        a, b = np.asarray(getattr(cpu, name)), np.asarray(getattr(gpu, name))
+        assert a.shape == b.shape and not a.any() and not b.any(), name
+    assert gpu.volume == cpu.volume
+    forces = EAM.zhou(["Cu"], device="cuda").compute(system, ("forces",))
+    assert forces.energy is None and forces.forces.shape == (0, 3)
+
+
 def test_adp_on_the_gpu(monkeypatch, tmp_path):
     from mdapy.calculators import ADP
 

@@ -105,9 +105,9 @@ without one the colors of the elements; a single color,
 colors; a column, a component such as `"positions.z"`, an expression over the
 columns or (N,) values, through the colormap; or a structure
 result such as that of [`CommonNeighborAnalysis`](../cna.md), in
-its colors. The colors and display radii of the elements are those of
-OVITO, and for the elements OVITO leaves out the colors of Jmol and the
-covalent radii; covalent radii are those of
+its colors. The [colors of the elements](colors.md#the-colors-of-elements) are
+MDAPY's own. Their display radii are those of OVITO, and for the elements OVITO
+leaves out the covalent radii; covalent radii are those of
 [Cordero et al. (2008)](../../reference/references.md#cordero2008), van der
 Waals radii those of [Alvarez (2013)](../../reference/references.md#alvarez2013),
 1.5 Å and 2 Å for elements without one. Covalent bonds,

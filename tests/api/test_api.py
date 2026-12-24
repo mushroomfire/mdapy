@@ -35,6 +35,7 @@ NOTES = HERE.parents[1] / "docs" / "about" / "release-notes.md"
 #: Public modules beyond the subpackages of mdapy.
 MORE_MODULES = (
     "mdapy.calculators.testing",
+    "mdapy.mlip.checks",
     "mdapy.properties.defects",
     "mdapy.properties.elastic",
     "mdapy.properties.phonons",
@@ -239,8 +240,9 @@ def in_module(api: dict, name: str) -> bool:
 def moves(old: dict, new: dict) -> tuple[dict[str, str], set[str]]:
     """Where the names that left their modules went, and the modules that
     went because all their names moved. A name moved where the new API has
-    the only object of its kind and last part in a module; the members of a
-    class go with it."""
+    the only object of its kind and last part in a module, or, of several, the
+    only one that the old API had there too, to which it forwarded; the members of
+    a class go with it."""
     places = {}
     for name, (kind, _) in new.items():
         if in_module(new, name):
@@ -250,6 +252,8 @@ def moves(old: dict, new: dict) -> tuple[dict[str, str], set[str]]:
         if name in new or kind == "module" or not in_module(old, name):
             continue
         there = places.get((name.rpartition(".")[2], kind), [])
+        if len(there) > 1:  # a new function may share the name
+            there = [place for place in there if place in old]
         if len(there) == 1:
             moved[name] = there[0]
     for name in old:
@@ -421,6 +425,8 @@ def test_a_name_that_moves_is_not_gone():
         "m.h": ("function", []),
         "m.k": ("function", []),
         "m.empty": ("module", []),
+        "m.l": ("function", []),
+        "n.l": ("function", []),
     }
     new = {
         "n.f": ("function", ["a", "*", "seed=None"]),
@@ -429,6 +435,8 @@ def test_a_name_that_moves_is_not_gone():
         "p.g": ("function", ["b"]),
         "n.k": ("function", []),
         "p.k": ("function", []),
+        "n.l": ("function", []),  # where m.l forwarded to
+        "p.l": ("function", []),
         "q.h": ("method", []),
     }
     broken, added = compare(old, new)
@@ -438,8 +446,10 @@ def test_a_name_that_moves_is_not_gone():
         "m.k is gone",  # two of them: which?
         "m.empty is gone",
     ]
-    assert added == ["n.f", "n.R", "p.g", "n.k", "p.k", "q.h"]
-    assert unnamed(added, "- `f`, `R` and `g` moved to `n`; `k` is new.") == ["q.h"]
+    assert added == ["n.f", "n.R", "p.g", "n.k", "p.k", "p.l", "q.h"]
+    assert unnamed(added, "- `f`, `R` and `g` moved to `n`; `k` and `l` are new.") == [
+        "q.h"
+    ]
 
 
 if __name__ == "__main__":

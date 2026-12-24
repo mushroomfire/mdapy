@@ -12,20 +12,16 @@ and a step whose files are there is done. Everything a step does follows from th
 files before it, so that a step done twice gives the same files.
 """
 
-import hashlib
 import json
 import math
 import os
 import re
 import shlex
 import shutil
-import socket
 import subprocess
 import sys
-import threading
 import time
 import tomllib
-import traceback
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -39,13 +35,24 @@ from mdapy.errors import CalculationFailed, InvalidParameter, MdapyError
 from mdapy.io import read, read_trajectory, write
 from mdapy.io._files import open_output
 from mdapy.mlip import _mirap_steps
+from mdapy.mlip._jobs import (
+    _do_items,
+    _do_part,
+    _Jobs,
+    _Lock,
+    _read_json,
+    _started,
+    _Step,
+    _tail,
+    _this_script,
+    _write_json,
+    _write_text,
+)
 from mdapy.mlip._slurm import Slurm
 from mdapy.mlip._training import check_frames, predict
 
 # what a job is to do: <folder>:<round>/<step>-<attempt>
 _VARIABLE = "MDAPY_ACTIVE_LEARNING"
-# how often an item, or a job that brings nothing, is tried
-_TRIES = 3
 # the keys of [train] that are the loop's
 _OWN_KEYS = ("train_xyz", "epochs", "resume", "out_dir")
 # mirap's batch, where the input gives none
@@ -89,19 +96,6 @@ _COLUMNS = {
     "labels": pl.Int64,
     "failed": pl.Int64,
 }
-
-
-def _write_text(path: Path, text: str) -> None:
-    with open_output(path) as file:
-        file.write(text.encode())
-
-
-def _write_json(path: Path, value: Any) -> None:
-    _write_text(path, json.dumps(value, indent=1) + "\n")
-
-
-def _read_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _read_frames(path: Path) -> list[System]:
@@ -177,73 +171,6 @@ def _standard_error(squares: np.ndarray, counts: np.ndarray, run: np.ndarray) ->
         return 0.0
     spread = np.sqrt(n / (n - 1) * ((s - mean * c) ** 2).sum()) / c.sum()
     return float(spread / (2 * np.sqrt(mean)))
-
-
-class _Lock:
-    """One loop in a folder. The file ``lock`` names the process; a thread keeps
-    it young, so that one left by a process that was killed is told by its age."""
-
-    __RENEW = 60.0
-    __OLD = 600.0
-
-    def __init__(self, folder: Path):
-        self.__path = folder / "lock"
-        self.__stop = threading.Event()
-
-    def __taken(self) -> bool:
-        """Whether the process that the file names may still run."""
-        try:
-            host, pid = self.__path.read_text(encoding="utf-8").split()
-            age = time.time() - self.__path.stat().st_mtime
-        except (OSError, ValueError):
-            return self.__path.exists()
-        if age > self.__OLD:
-            return False
-        if host == socket.gethostname() and os.name == "posix":
-            try:
-                os.kill(int(pid), 0)
-            except ProcessLookupError:
-                return False
-            except PermissionError:
-                pass
-        return True
-
-    def __keep_young(self) -> None:
-        while not self.__stop.wait(self.__RENEW):
-            try:
-                os.utime(self.__path)
-            except OSError:
-                pass
-
-    def __enter__(self) -> "_Lock":
-        if self.__path.exists():
-            if self.__taken():
-                raise InvalidParameter(
-                    f"another process works on this loop, says {self.__path}: "
-                    f"{' '.join(self.__path.read_text(encoding='utf-8').split())}; if "
-                    "it is gone, delete the file or wait ten minutes"
-                )
-            self.__path.unlink(missing_ok=True)
-        try:
-            with open(self.__path, "x", encoding="utf-8") as file:
-                file.write(f"{socket.gethostname()} {os.getpid()}\n")
-        except FileExistsError:
-            raise InvalidParameter(
-                "another process began to work on this loop just now"
-            ) from None
-        threading.Thread(target=self.__keep_young, daemon=True).start()
-        return self
-
-    def __exit__(self, *exc) -> None:
-        self.__stop.set()
-        self.__path.unlink(missing_ok=True)
-
-
-def _slurm_job() -> tuple[str, ...]:
-    """The number of the Slurm job around this process and how often Slurm has
-    queued it again, empty outside of a job."""
-    job = os.environ.get("SLURM_JOB_ID")
-    return (job, os.environ.get("SLURM_RESTART_COUNT") or "0") if job else ()
 
 
 class ActiveLearning:
@@ -384,9 +311,12 @@ class ActiveLearning:
         )
         self.train = Path(train)
         self.mirap = os.fspath(mirap)
-        if slurm is not None and not isinstance(slurm, Slurm):
-            raise InvalidParameter(f"slurm must be a Slurm, not {slurm!r}")
+        if slurm is not None:
+            if not isinstance(slurm, Slurm):
+                raise InvalidParameter(f"slurm must be a Slurm, not {slurm!r}")
+            slurm._check("train")
         self.slurm = slurm
+        self.__jobs = None if slurm is None else _Jobs(slurm, self.folder, self.__say)
         self.__said: set[str] = set()
         self.__input()  # a mistake in it shows at once
 
@@ -686,51 +616,28 @@ class ActiveLearning:
         if step == "label":
             frames = _read_frames(self.__round(k) / "to-label.xyz")
             calculator = None
-        # an item that kills its process must not stand before the others
-        for item in sorted(items, key=lambda i: self.__started(k, step, i)):
-            done = self.__result(k, step, item)
-            mark = done.with_suffix(".started")
-            if done.exists() or done.with_suffix(".failed").exists():
-                continue
-            if (started := self.__started(k, step, item)) >= _TRIES:
-                why = f"started {started} times without a result"
-                if step == "label":
-                    _write_text(done.with_suffix(".failed"), why + "\n")
-                else:
-                    _write_json(done, {"frames": 0, "ended": why})
-                mark.unlink(missing_ok=True)
-                continue
+
+        def before() -> None:
+            nonlocal calculator
             if step == "label" and calculator is None:
                 calculator = self.label()
                 self.__same_calculator(calculator)
-            with open(mark, "a", encoding="utf-8") as file:
-                now = time.strftime("%Y-%m-%dT%H:%M:%S")
-                file.write(" ".join([now, *_slurm_job()]) + "\n")
-            try:
-                if step == "label":
-                    self.__compute(frames[item], calculator, done)
-                else:
-                    self.__one_run(k, item, done)
-            finally:
-                # an error that Python sees is no kill, and is not counted
-                mark.unlink(missing_ok=True)
 
-    def __started(self, k: int, step: str, item: int) -> int:
-        """How often an item was started by a process that did not live to end it.
+        def work(item: int, done: Path) -> None:
+            if step == "label":
+                self.__compute(frames[item], calculator, done)
+            else:
+                self.__one_run(k, item, done)
 
-        Slurm queues a job again, under its number, after a preemption or the
-        failure of its node, not after the death of its process: a start that
-        a later one of the same job followed says nothing about the item."""
-        try:
-            path = self.__result(k, step, item).with_suffix(".started")
-            lines = path.read_text(encoding="utf-8").splitlines()
-        except FileNotFoundError:
-            return 0
-        starts = [line.split()[1:] for line in lines]
-        last: dict[str, int] = {}
-        for job, restart in [*filter(None, starts), _slurm_job() or ("", 0)]:
-            last[job] = max(int(restart), last.get(job, 0))
-        return sum(not start or int(start[1]) == last[start[0]] for start in starts)
+        def give_up(done: Path, why: str) -> None:
+            if step == "label":
+                _write_text(done.with_suffix(".failed"), why + "\n")
+            else:
+                _write_json(done, {"frames": 0, "ended": why})
+
+        _do_items(
+            items, lambda i: self.__result(k, step, i), work, give_up, before=before
+        )
 
     def __compute(self, frame: System, calculator: Any, path: Path) -> None:
         wanted = [
@@ -786,123 +693,33 @@ class ActiveLearning:
         return None
 
     def __see_to_jobs(self, k: int, step: str, items: list | None) -> str:
-        """Submits the job of a step, waits for it, or submits what it left. The
-        name of a job is the record of it: it is unique to the folder, the round,
-        the step and the attempt, and only jobs of these names are looked at."""
-        jobs = self.__round(k) / "jobs"
-        jobs.mkdir(parents=True, exist_ok=True)
-        self.__told_by_jobs(jobs, k, step)
-        digest = hashlib.sha1(str(self.folder).encode()).hexdigest()[:8]
-        prefix = f"mdapy-{digest}-"
-        queued, why = self.slurm._queued(prefix)
-        if queued is None:
-            if self.__once(f"queue {k} {step}"):
-                self.__say(f"the queue cannot be read, it is asked again: {why}")
-            return _WAIT
-        n, record = self.__last_attempt(jobs, step)
-        name = f"{prefix}{k:03d}-{step}-{n}"
-        path = jobs / f"{step}-{n}.json"
-        if n and name in queued:
-            if self.__once(name):  # started again while the job is there
-                print(f"round {k}, {step}: waits for the job {name}", flush=True)
-            return _WAIT
-        if n and record["job"] is not None:
-            # a shared file system may show the files of a job late: a job counts
-            # as gone at the second look
-            now = time.time()
-            if record["gone"] is None:
-                _write_json(path, record | {"gone": now})
-                return _WAIT
-            if now - record["gone"] < self.slurm.poll / 2:
-                return _WAIT
-            self.__say(f"round {k}, {step}: job {record['job']} ended before its work")
-        if not n or record["job"] is not None:
-            n += 1
-        progress = self.__progress(k, step, items)
-        self.__must_progress(jobs, k, step, progress)
-        if items is None:
-            self.__prepare(k, step)
-        script = jobs / f"{step}-{n}.sh"
-        path = jobs / f"{step}-{n}.json"
-        tasks = 0
-        if items is not None:
-            kind = "explore" if step == "start" else step
-            tasks = min(self.slurm.tasks[kind], len(items))
-        else:
-            kind = "train"
-        # written before the job is submitted, as the job reads it
-        record = {"items": items, "tasks": tasks, "progress": progress}
-        record |= {"job": None, "gone": None, "told": False}
-        _write_json(path, record)
-        name = f"{prefix}{k:03d}-{step}-{n}"
-        command = self.__job_command(k, step, n)
-        job, why = self.slurm._submit(kind, name, command, tasks, script)
-        if job is None:
-            if self.__once(f"{name} {why}"):
-                self.__say(f"round {k}, {step}: sbatch refused, tried again: {why}")
-            return _WAIT
-        _write_json(path, record | {"job": job})
-        self.__once(name)
-        what = "" if items is None else f", {len(items)} to do in {tasks} tasks"
-        self.__say(f"round {k}, {step}: submitted job {job}{what}")
+        """Submits the job of a step, waits for it, or submits what it left."""
+        script = "train" if items is None else "explore" if step == "start" else step
+        self.__jobs.see_to(
+            _Step(
+                self.__round(k) / "jobs",
+                step,
+                f"round {k}, {step}",
+                f"{k:03d}-{step}",
+                script,
+                items,
+                progress=lambda: self.__progress(k, step, items),
+                command=lambda n: self.__job_command(k, step, n),
+                prepare=lambda: self.__prepare(k, step) if items is None else None,
+            )
+        )
         return _WAIT
-
-    @staticmethod
-    def __last_attempt(jobs: Path, step: str) -> tuple[int, dict | None]:
-        n = 0
-        while (jobs / f"{step}-{n + 1}.json").exists():
-            n += 1
-        return n, _read_json(jobs / f"{step}-{n}.json") if n else None
 
     def __progress(self, k: int, step: str, items: list | None) -> list[int]:
         """What changes when a job of the step has done anything at all."""
         if items is not None:
             started = 0
             if step != "start":
-                started = sum(self.__started(k, step, i) for i in items)
+                started = sum(_started(self.__result(k, step, i)) for i in items)
             return [len(items), started]
         if step == "train":
             return [_mirap_steps.last_epoch(self.__round(k) / "train")]
         return [0]
-
-    def __must_progress(
-        self, jobs: Path, k: int, step: str, progress: list[int]
-    ) -> None:
-        """Raises when jobs came and went and nothing changed."""
-        n, _ = self.__last_attempt(jobs, step)
-        same = []
-        for i in range(n, 0, -1):
-            record = _read_json(jobs / f"{step}-{i}.json")
-            if record["job"] is None:
-                continue
-            if record["told"] or record["progress"] != progress:
-                break
-            same.append(i)
-        if len(same) < _TRIES:
-            return
-        for i in same:
-            path = jobs / f"{step}-{i}.json"
-            _write_json(path, _read_json(path) | {"told": True})
-        output = jobs / f"{step}-{same[0]}.0.out"
-        text = (
-            f"round {k}, {step}: {len(same)} jobs ended and did nothing; the end of "
-            f"{output}:\n{_tail(output)}"
-        )
-        self.__say(text)
-        raise CalculationFailed(text)
-
-    def __told_by_jobs(self, jobs: Path, k: int, step: str) -> None:
-        """Raises the error that a job wrote down, once."""
-        told = sorted(jobs.glob(f"{step}-*.error"))
-        if not told:
-            return
-        error = _read_json(told[0])
-        for path in told:
-            path.unlink()
-        text = f"round {k}, {step}: a job failed: {error['text']}"
-        self.__say(text)
-        kind = InvalidParameter if error["invalid"] else CalculationFailed
-        raise kind(text)
 
     def __job_command(self, k: int, step: str, n: int) -> str:
         """What the job runs: this script again, or the commands of mirap."""
@@ -918,15 +735,7 @@ class ActiveLearning:
                 python = str(beside) if beside.is_file() else python
             folder = str(self.__commands_folder(k, step))
             return shlex.join([python, str(steps), step, folder, self.mirap])
-        script = getattr(sys.modules["__main__"], "__file__", None)
-        if script is None:
-            raise InvalidParameter(
-                "the jobs run the script that made the loop, and there is none: write "
-                "it into a file"
-            )
-        part = f"{_VARIABLE}={self.folder}:{k}/{step}-{n}"
-        script = str(Path(script).absolute())
-        return shlex.join(["env", part, "python", script, *sys.argv[1:]])
+        return _this_script(_VARIABLE, f"{self.folder}:{k}/{step}-{n}")
 
     def __part_of_a_job(self) -> bool:
         """In a job of this loop: does its part and ends the process. Else whether
@@ -940,23 +749,12 @@ class ActiveLearning:
             print(f"{_VARIABLE} is of {folder}, not of {self.folder}", flush=True)
             return True
         k, step, n = re.fullmatch(r"(\d+)/(\w+)-(\d+)", part).groups()
-        jobs = self.__round(int(k)) / "jobs"
-        record = _read_json(jobs / f"{step}-{n}.json")
-        task = int(os.environ.get("SLURM_ARRAY_TASK_ID", 0))
-        items = record["items"][task :: record["tasks"]]
-        items = [i for i in items if not self.__result(int(k), step, i).exists()]
-        print(f"round {k}, {step}, task {task}: {len(items)} to do", flush=True)
-        try:
+
+        def do(items: list) -> None:
             self.__do(int(k), step, items)
-        except Exception as error:
-            text = f"{type(error).__name__}: {error}"
-            if not isinstance(error, MdapyError):
-                text = traceback.format_exc().strip()
-            invalid = isinstance(error, InvalidParameter)
-            told = {"invalid": invalid, "text": text}
-            _write_json(jobs / f"{step}-{n}.{task}.error", told)
-            raise
-        sys.stdout.flush()
+
+        jobs = self.__round(int(k)) / "jobs"
+        _do_part(jobs, step, int(n), do, f"round {k}, {step}")
         raise SystemExit(0)
 
     # -- the steps this process does itself
@@ -1271,15 +1069,6 @@ def _count(path: Path) -> int:
         return 0
     with read_trajectory(path) as frames:
         return len(frames)
-
-
-def _tail(path: Path, lines: int = 15) -> str:
-    """The end of the output of a job."""
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except FileNotFoundError:
-        return "(no output)"
-    return "\n".join(text.splitlines()[-lines:])
 
 
 def _listed(frames: list[System]) -> pl.DataFrame:

@@ -462,6 +462,83 @@ def test_the_reach_among_processes():
     assert _reach(MIRAP(FILES / "two_messages.txt")) == pytest.approx((25.2, 20.2))
 
 
+@pytest.mark.parametrize("name, reach", [("plain", 5.0), ("two_messages", 25.2)])
+def test_the_reach_among_gpus(monkeypatch, name, reach):
+    """With a GPU each, ghosts within its cutoff without message layers: the
+    forces on them go back to their atoms."""
+    from mdapy.calculators import _gpu
+    from mdapy.simulation._domain import _reach
+
+    from .gpu_stand_in import stand_in
+
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    potential = MIRAP(FILES / f"{name}.txt", device="cuda", precision="double")
+    potential._species(crystal(["Cr", "Co", "Ni"]))
+    assert _reach(potential, staged=True)[0] == pytest.approx(reach)
+    # computed whole where the ghosts are the processor's
+    assert _reach(potential)[0] == pytest.approx(max(10.0, reach))
+
+
+@pytest.mark.parametrize("name", ["plain", "zbl_takeover", "per_type_cutoffs"])
+def test_some_atoms_the_centres(name):
+    """With centers, the energies of the first atoms alone, and the forces
+    and virials of the sum of these: minus its derivative by the positions,
+    and by the strain."""
+    from mdapy import _core
+    from mdapy.neighbor import NeighborList
+
+    potential = MIRAP(FILES / f"{name}.txt")
+    system = crystal(potential.elements, repeat=3)
+    model = _core.calculators.read_mirap(str(FILES / f"{name}.txt"))
+    names = list(model.names)
+    species = np.array([names.index(e) for e in system["element"]], dtype=np.int32)
+    centers, h = 40, np.ascontiguousarray(system.box.matrix)
+
+    def compute(x, h=h, centers=centers):
+        nl = NeighborList.build(mdapy.System(x, mdapy.Box(h)), model.cutoff)
+        return _core.calculators.compute_mirap(
+            model, species, x, h, nl.offsets, nl.j, nl.shifts, centers=centers
+        )
+
+    x = np.ascontiguousarray(system["positions"])
+    energies, forces, virials = compute(x)
+    whole = compute(x, centers=len(x))
+    np.testing.assert_allclose(energies[:centers], whole[0][:centers], rtol=1e-12)
+    assert (energies[centers:] == 0.0).all()
+    step = 1e-4
+    for i, a in ((3, 0), (centers - 1, 1), (centers, 2), (len(x) - 1, 0)):
+        moved = [x.copy(), x.copy()]
+        moved[0][i, a] += step
+        moved[1][i, a] -= step
+        up, down = (compute(m)[0].sum() for m in moved)
+        assert forces[i, a] == pytest.approx(-(up - down) / (2 * step), abs=1e-6)
+    strain = np.zeros((3, 3))
+    strain[0, 1] = step
+    up, down = (compute(np.ascontiguousarray(x @ (np.eye(3) + s)),
+                        np.ascontiguousarray(h @ (np.eye(3) + s)))[0].sum()
+                for s in (strain, -strain))  # fmt: skip
+    slope = (up - down) / (2 * step)
+    assert abs(virials.sum(axis=0)[0, 1]) == pytest.approx(abs(slope), abs=1e-5)
+
+
+def test_centres_of_a_model_with_message_layers():
+    """Refused: an energy depends on the descriptors of other atoms."""
+    from mdapy import _core
+    from mdapy.neighbor import NeighborList
+
+    path = str(FILES / "one_message.txt")
+    model = _core.calculators.read_mirap(path)
+    system = crystal(list(model.names)[:1])
+    nl = NeighborList.build(system, model.cutoff)
+    with pytest.raises(ValueError, match="message layers"):
+        _core.calculators.compute_mirap(
+            model, np.zeros(len(system), dtype=np.int32),
+            np.ascontiguousarray(system["positions"]),
+            np.ascontiguousarray(system.box.matrix), nl.offsets, nl.j, nl.shifts,
+            centers=3,
+        )  # fmt: skip
+
+
 def test_parts_of_a_system_take_its_composition():
     """For the parts of a system that processes compute, the model of its
     elements with the experts merged for its composition, whatever the part
@@ -611,7 +688,7 @@ def test_magnetic_moments_are_checked(tmp_path):
     # what the reader refuses
     broken = tmp_path / "broken.txt"
     for old, new, message in (
-        ("mirap 5\n", "mirap 6\n", "is not read"),
+        ("mirap 5\n", "mirap 7\n", "is not read"),
         ("spin_cutoff 3.9", "spin_cutoff 0.0", "positive and finite"),
         ("spin_quadrupole 2", "spin_quadrupole 1", None),
         ("spin 3 5 3 2", "spin 3 5 2 3", None),

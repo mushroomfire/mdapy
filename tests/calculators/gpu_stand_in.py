@@ -30,8 +30,8 @@ class Atoms:
     """The atoms, as mdapy._cuda.Atoms holds them, in NumPy arrays."""
 
     def __init__(self, n):
-        if n <= 0:
-            raise ValueError("the GPU needs atoms")
+        if n < 0:
+            raise ValueError("a number of atoms not negative")
         self.size = n
         self.species = self.x = self.v = self.masses = self.result = None
         self.m = n  # the atoms of the process, the first
@@ -39,7 +39,7 @@ class Atoms:
         self.image = np.zeros((n, 3), dtype=np.int32)  # the boxes wrap moved them by
 
     def set_owned(self, owned):
-        self.m = owned if owned > 0 else self.size
+        self.m = owned
 
     @property
     def owned(self):
@@ -736,7 +736,7 @@ class Potential:
     computes the atoms of a process alone from ghosts within its cutoff;
     staged, EAM in two stages, the slopes of the embedding functions sent to
     the ghosts between them, by the kernels of EAM on many processes;
-    reverse, the three-body potentials, whose terms are those of the atoms of
+    reverse, the many-body potentials whose terms are those of the atoms of
     the process, the forces on the ghosts sent back."""
 
     def __init__(self, made, compute, thin=False, staged=False, reverse=False,
@@ -812,7 +812,7 @@ class Potential:
             self.native, atoms.species, np.ascontiguousarray(atoms.x), h,
             nl.offsets, nl.j, nl.shifts, None, None, *extra, **options,
         )  # fmt: skip
-        if centers is not None and not heat and not self.gathered:
+        if centers and not heat and not self.gathered:
             # the device keeps the terms of a centre with it: the shares the
             # processor gave the ghosts are the process's, its totals the same
             energies, forces, virials = atoms.result
@@ -1125,11 +1125,13 @@ def stand_in(found=True):
         if model.magnetic:
             return MagneticMirap(model)
 
-        def compute(made, species, x, h, offsets, j, shifts, progress, cancel):
+        def compute(made, species, x, h, offsets, j, shifts, progress, cancel,
+                    centers=None):  # fmt: skip
             return native.compute_mirap(made, species, x, h, offsets, j, shifts, True,
-                                        progress, cancel)  # fmt: skip
+                                        progress, cancel, centers=centers)  # fmt: skip
 
-        return Potential(model, compute)
+        alone = not model.messages
+        return Potential(model, compute, reverse=alone, gathered=alone)
 
     def make_d3(*arguments):
         made = native.make_d3(*arguments[:-1])

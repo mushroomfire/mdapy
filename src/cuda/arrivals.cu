@@ -133,7 +133,7 @@ __global__ void widen(std::int64_t n, const std::int32_t* in, std::int64_t* out)
 // The atoms of a run that change number: their order explicit, and the index
 // by which each draws its noise its own, whatever its place becomes.
 void number(Atoms::Impl& a) {
-    if (a.owned > 0) throw std::logic_error("under MPI the atoms come and go by the bricks");
+    if (a.owned >= 0) throw std::logic_error("under MPI the atoms come and go by the bricks");
     const auto n = static_cast<std::size_t>(a.n);
     if (a.velocities.size() != 3 * n || a.masses.size() != n) {
         throw std::logic_error("the atoms have no masses or velocities");

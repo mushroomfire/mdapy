@@ -421,7 +421,7 @@ const std::int32_t* original(const Atoms::Impl& a) {
 }
 
 void alone(const Atoms::Impl& a) {
-    if (a.owned > 0) {
+    if (a.owned >= 0) {
         throw std::logic_error("the moments do not turn on several processes");
     }
 }
@@ -547,7 +547,7 @@ public:
             places_.size() != static_cast<std::size_t>(a.n)) {
             throw std::logic_error("the order of the sweep is not that of the neighbor list");
         }
-        if (a.owned > 0) {
+        if (a.owned >= 0) {
             throw std::logic_error("the moments do not turn on several processes");
         }
         const std::int64_t n = a.n;

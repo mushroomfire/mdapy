@@ -9,7 +9,7 @@ run of one process on the GPU, to the rounding of the forces. The first
 process runs each case again alone and compares. Prints "ok" on the first
 process, or raises.
 
-    MDAPY_NUM_THREADS=1 mpirun -np 2 python tests/mpi/check_gpu.py
+    MDAPY_NUM_THREADS=1 mpirun -np 2 python tests/mpi/check_gpu.py [CASE ...]
 """
 
 import sys
@@ -27,6 +27,7 @@ from mdapy.simulation._controls import _HeatField
 from mdapy.simulation.controls import Deform, Hold, Langevin, Move
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+from calculators.mirap_files_of_any_size import write_mirap  # noqa: E402
 from calculators.nep_files import write_nep  # noqa: E402
 from calculators.potential_files import write_sw, write_tersoff  # noqa: E402
 
@@ -62,11 +63,14 @@ nep = NEP(write_nep(files / "nep.txt", zbl="universal"), device="cuda",
           precision="double")  # fmt: skip
 cuni = mixed(("Cu", "Ni"), structure=("fcc", 3.6, 12))
 heat = _HeatField((2e-4, 0.0, 1e-4))
-# MIRAP computes the atoms and the ghosts whole, its experts merged for the
-# composition of all the atoms; two message layers reach 25.2 Å
+# MIRAP without message layers as NEP, its experts merged for the composition
+# of all the atoms; with them the atoms and the ghosts whole, two reach 25.2 Å
 miraps = Path(__file__).parents[1] / "calculators" / "mirap_files"
 mirap = MIRAP(miraps / "experts.txt", device="cuda", precision="double")
 messages = MIRAP(miraps / "two_messages.txt", device="cuda", precision="double")
+# the kernels of MIRAP-X keep intermediate values as the memory allows
+equivariant = MIRAP(write_mirap(files / "x.txt", [8, 6, 4], [3, 2], [16], equivariant={}),
+                    device="cuda", precision="double")  # fmt: skip
 crconi = mixed(("Cr", "Co", "Ni"), p=[0.5, 0.3, 0.2], structure=("fcc", 3.56, 9))
 # a film in a box twice as thick: the faces of the bricks move to share it
 matrix = crystal.box.matrix.copy()
@@ -97,9 +101,15 @@ CASES = {
     "nep": (cuni, nep, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
     "nep heat": (cuni, nep, {"ensemble": "nvt", "temperature": 600, "controls": [heat]}),
     "mirap": (crconi, mirap, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
+    "mirap heat": (crconi, mirap, {"ensemble": "nvt", "temperature": 600,
+                                   "controls": [heat]}),
     "mirap messages": (crconi, messages, {"ensemble": "npt", "temperature": 600,
                                           "pressure": 0.0}),
+    "mirap x": (crconi, equivariant, {"ensemble": "npt", "temperature": 600,
+                                      "pressure": 0.0}),
 }  # fmt: skip
+if sys.argv[1:]:
+    CASES = {name: CASES[name] for name in sys.argv[1:]}
 
 
 def run(crystal, potential, options):

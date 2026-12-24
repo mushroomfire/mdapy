@@ -286,7 +286,7 @@ EAM: 3 passed, 3 failed, 10 without a verdict
   melting point of the potential, from
   [`melting_point`](../properties/melting-point.md). For an EAM of copper against the same
   EAM with a weak pair potential added, in place of a DFT, it gives −57 ± 6 K with 108 atoms
-  and −64 ± 5 K with more (`length=13`), from 20 frames of each phase; the melting points of
+  and −64 ± 5 K with 256 atoms (4×4×4, `length=13`), from 20 frames of each phase; the melting points of
   the two by coexistence, 1183 ± 2 K and 1244 ± 1 K, differ by −61 K.
 
 The volume and the shift are given only where the second order of the free energies is below

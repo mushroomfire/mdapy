@@ -70,6 +70,9 @@ class _Moments(Calculator):
             setattr(self, name, getattr(calculator, name, getattr(self, name, None)))
         self._takes_wider_lists = getattr(calculator, "_takes_wider_lists", False)
 
+    def _for_small_strains(self, system: System) -> Calculator:
+        return _Moments(self.__calculator._for_small_strains(system))
+
     def compute(
         self,
         system: System,

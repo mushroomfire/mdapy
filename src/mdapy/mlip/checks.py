@@ -33,6 +33,7 @@ from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.fitting import fit_eos
 from mdapy.neighbor import NeighborList
+from mdapy.properties._quasi_harmonic import _near
 from mdapy.properties.defects import (
     grain_boundary_energy,
     interstitial_formation_energy,
@@ -571,6 +572,8 @@ def phase_order(
 
 def _equation_of_state(calculator, crystal, *, range, points, max_force, max_steps):
     volumes = np.linspace(1 - range, 1 + range, points)
+    if _near(volumes):  # one mesh of k-points for the energies of the fit
+        calculator = calculator._for_small_strains(crystal)
     energies = [
         _relaxed(_scaled(crystal, v), calculator, None, max_force, max_steps).info[
             "energy"

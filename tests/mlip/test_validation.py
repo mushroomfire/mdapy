@@ -6,6 +6,7 @@
 """The validation of potentials: embedded-atom potentials against themselves,
 against one another and against spoiled copies, whose errors are known."""
 
+import copy
 import dataclasses
 import html
 import json
@@ -1423,3 +1424,48 @@ def test_values_at_states(tmp_path):
 def test_states_that_are_none(tmp_path, state):
     with pytest.raises(InvalidParameter, match="a state|temperature"):
         Validation(tmp_path, {"fcc": aluminium()}, states=[state])
+
+
+class Meshed(Calculator):
+    """An EAM that counts points along each cell as kspacing of a DFT does, and
+    keeps the count and the moments of each cell, with its copies."""
+
+    def __init__(self, spacing):
+        self.spacing, self.points, self.magmoms = spacing, None, None
+        self.cutoff, self.elements = ZHOU.cutoff, ZHOU.elements
+        self.implemented = ZHOU.implemented
+        self.seen = []
+
+    def count(self, system):
+        return self.points or math.ceil(self.spacing / system.box.lengths[0] - 1e-8)
+
+    def _for_small_strains(self, system):
+        held = copy.copy(self)
+        held.points = self.count(system)
+        return held
+
+    def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+        self.seen.append((self.count(system), self.magmoms is not None))
+        return ZHOU.compute(system, properties)
+
+
+@pytest.mark.parametrize("magnetic", [False, True])
+def test_one_mesh_over_small_strains(tmp_path, magnetic):
+    crystal = aluminium()
+    if magnetic:
+        crystal = crystal.with_columns(magmoms=np.full(len(crystal), 2.2))
+    # nine points, and ten in a cell a little shorter
+    calculator = Meshed(9 * crystal.box.lengths[0] * (1 - 1e-4))
+    ready = _validation_sources._ready(calculator, crystal)
+    limits = {"max_force": 0.01, "max_steps": 100}
+    for check, counts in (
+        (checks.elastic(), {9}),
+        (checks.equation_of_state(), {9}),
+        (checks.equation_of_state(range=0.3), {9, 10, 11}),
+    ):
+        calculator.seen.clear()
+        check.function(ready, crystal, **{**check.options, **limits})
+        assert {n for n, _ in calculator.seen} >= counts
+        assert len({n for n, _ in calculator.seen}) == 1 or len(counts) > 1
+        assert {moments for _, moments in calculator.seen} == {magnetic}
+    assert calculator.points is None and calculator.magmoms is None

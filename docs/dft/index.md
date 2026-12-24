@@ -126,6 +126,8 @@ silicon; [The DFT calculator](dft.md) lists every parameter.
 
 - **[Phonons by perturbation theory](dfpt.md)** The harmonic phonons of a crystal from its
   own cell. `phonons`
+- **[Hessian labels](hessian-labels.md)** The second derivatives of the energy of a frame, and
+  the change of its moments, for training a potential. `DFT(hessian=True)`
 - **[Dielectric response](dielectric.md)** The high-frequency dielectric tensor and the Born
   effective charges of an insulator. `dielectric`
 - **[Electron-phonon coupling](electron-phonon.md)** Of a metal: G of the two-temperature

@@ -143,3 +143,70 @@ def test_the_response_to_displacements_refuses_hse(held, screened):
     phonon = {"q": (0.0, 0.0, 0.0), "screened": screened}
     with pytest.raises(ValueError, match="hse takes none of phonon yet"):
         scf.run(np.eye(3), np.zeros((1, 3)), [0], [pseudo], 10.0, functional="hse", phonon=phonon, held_exchange=held)  # fmt: skip
+
+
+@pytest.mark.parametrize(("settings", "name", "refusing"), TABLE)
+def test_the_settings_of_a_label(monkeypatch, settings, name, refusing):
+    """hessian=True refuses what phonons does, before the field."""
+    dft, field, _ = structure(monkeypatch, **settings)
+    if "phonons" not in refusing:
+        dft._check_response(field, "hessian")
+        return
+    with pytest.raises(InvalidParameter) as caught:
+        dft._check_response(field, "hessian")
+    assert str(caught.value).startswith("hessian does not take ")
+    assert name in str(caught.value) and "displaces" not in str(caught.value)
+
+
+@pytest.mark.parametrize("spins", [1, 2])
+def test_what_a_label_says(monkeypatch, spins):
+    """Of a made-up response of two atoms: the shifts taken out and their
+    sizes, and the unit, the order and the moments in words."""
+    from mdapy.calculators._dft import constraint
+
+    rng = np.random.default_rng(4)
+    raw, change = 0.01 * rng.normal(size=(6, 6)), rng.normal(size=(2, 6))
+    dft, _, _ = structure(monkeypatch, moment_radius=1.0)
+    up, down = rng.random((2, 20, 20, 20))
+    dft._DFT__fixed = {
+        "kinds": [0, 0], "spins": spins, "mesh": np.array([2, 2, 2]), "cell": 10.0 * np.eye(3),
+        "grid": (20, 20, 20), "positions": np.array([[0.0] * 3, [0.5] * 3]),
+    }  # fmt: skip
+    monkeypatch.setattr(DFT, "_dynamical", lambda self, *a, radii, **k: (raw + 0j, None if radii is None else change, 0.0))  # fmt: skip
+    dft.last = {}
+    said = dft._DFT__hessian({"density": np.array([up, down])})
+    assert said["unit"] == "eV/Å²" and said["order"] == "1x 1y 1z 2x 2y 2z ..."
+    blocks = raw.reshape(2, 3, 2, 3)
+    assert said["asr_residual"] == pytest.approx(np.abs(blocks.sum(axis=2)).max())
+    assert said["sym_error"] == pytest.approx(np.abs(raw - raw.T).max())
+    away = np.eye(6) - np.kron(np.full((2, 2), 0.5), np.eye(3))
+    np.testing.assert_allclose(dft.last["hessian"], away @ (raw + raw.T) @ away / 2, atol=1e-14)  # fmt: skip
+    if spins == 1:
+        assert "moments" not in said and "moment_response" not in dft.last
+        assert "moment_response_of" not in said
+        return
+    assert said["moments"] == "relaxed" and said["moment_response_of"] == "magmoms"
+    assert said["radius"] == 1.0 and said["inner_radius"] == 1.0 / constraint.OUTER
+    np.testing.assert_allclose(dft.last["moment_response"], change @ away, atol=1e-14)
+    mean = change.reshape(2, 2, 3).mean(axis=1)
+    assert said["moment_mean_residual"] == pytest.approx(np.abs(mean).max())
+    raw += 1.0  # a shift that the calculator warns of
+    with pytest.warns(UserWarning, match="shift of all atoms together changes a force"):
+        dft._DFT__hessian({"density": np.array([up, down])})
+
+
+def test_the_spheres_of_a_label(monkeypatch):
+    dft, field, _ = structure(monkeypatch, magmoms=[1.0], moment_radius=2.01)
+    check = dft._DFT__check_hessian
+    given = ({"hubbard": None}, field["pseudos"], np.ones(1), 4.0 * np.eye(3), np.zeros((1, 3)))  # fmt: skip
+    with pytest.raises(InvalidParameter, match="2.01 Å meet: two atoms are 4.000 Å"):
+        check(*given)
+    dft.moment_radius = 1.99
+    check(*given)
+    dft.moment_radius = None
+    with pytest.raises(InvalidParameter, match="needs moment_radius"):
+        check(*given)
+    dft.relax_moments = True
+    dft.comm = types.SimpleNamespace(Get_size=lambda: 2)
+    with pytest.raises(InvalidParameter, match="relax_moments, comm yet"):
+        check(*given)

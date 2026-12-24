@@ -682,7 +682,10 @@ def run(
     many as fit when those of one do not fill the GPU, 1 for one), atoms (those
     displaced, all by default: the rows of the others are zero),
     time_reversal (at q = 0 without operations: kpoints hold one of k and -k,
-    with the weight of both, and the response is that of the two) and
+    with the weight of both, and the response is that of the two), radii ((N,)
+    bohr, of two spins at q = 0 and without operations: the inner radii of
+    smooth spheres of constraint.py around the atoms, whose moments change by
+    moment_response (N, 3 N) in the result, Bohr magnetons / bohr) and
     operations (rotations (S, 3, 3) and translations (S, 3) of operations x
     -> R x + t on the fractional coordinates, and reversals (S,) bool: a
     group that takes q to itself, or with a true reversal to -q, joined then
@@ -1314,8 +1317,20 @@ def run(
         })  # fmt: skip
     if density.shape != ((spins,) if spins != 1 else ()) + tuple(grid):
         raise ValueError("start_density on the grid of the run, with each spin")
-    phonon_arguments = None
+    phonon_arguments, around = None, None  # the spheres of the response's moments
     if phonon is not None:
+        if phonon.get("radii") is not None:
+            if (
+                spins != 2
+                or np.any(phonon["q"])
+                or phonon.get("operations") is not None
+            ):
+                raise ValueError(
+                    "radii of phonon: of two spins at q = 0, without operations"
+                )
+            around = constraints.spheres(
+                cell, grid, positions, phonon["radii"], "smooth"
+            )
         # the form factors at |q + G| on the sphere of the density
         wave = np.asarray(phonon["q"], dtype=float).reshape(3)
         norms = np.linalg.norm(
@@ -1347,6 +1362,10 @@ def run(
             None if phonon.get("screened") is None
             else _pairs(phonon["screened"]).reshape(3 * len(kinds) * spins, -1),
             bool(phonon.get("time_reversal", False)),
+            None if around is None else (
+                around["offsets"], around["points"],
+                np.stack([around["weights"], 0 * around["weights"]], axis=1),
+            ),
         )  # fmt: skip
     spin_orbit_arrays = None
     if spin_orbit:  # D on spinors of each species, with F of a fully relativistic one
@@ -1455,6 +1474,16 @@ def run(
         result["phonon_elements"] = flat.reshape(
             spins, half, 3 * len(kinds), solved, solved
         )
+    if "phonon_moments" in result:
+        # at fixed spheres, and each atom takes its own with it
+        change = (
+            np.asarray(result.pop("phonon_moments"))[..., 0].T * volume / np.prod(grid)
+        )
+        up, down = density
+        still = constraints.forces(around, up - down, volume, np.ones(len(kinds)))
+        for i in range(len(kinds)):
+            change[i, 3 * i : 3 * i + 3] -= still[i]
+        result["moment_response"] = change
     if "dynamical" in result:  # of the electrons: the ions' Ewald term with it
         electrons_part = np.asarray(result.pop("dynamical"))
         result["dynamical_electrons"] = (

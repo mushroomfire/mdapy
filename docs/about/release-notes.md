@@ -7,6 +7,10 @@
   of the structures, with the usual hue where an element has one, and the elements that
   meet in alloys and compounds told apart under red-green color blindness too. Zr, for
   one, was pure green and is now a deep teal. `elements=` still sets others.
+- New: `DFT(hessian=True)`, [Hessian labels](../dft/hessian-labels.md) for training potentials:
+  the second derivatives of the energy of a frame, and with collinear spins the change of the
+  moment of each atom as the atoms move, by perturbation theory, in the `info` of a result and
+  its files.
 - Faster `EAM`, `ADP` and pair potentials on one thread, and on many processes of one thread
   each, and `ADP` on several threads too, with the same results to the bit: the place in the
   tables is found once for each pair, and atoms away from the boundaries skip the periodic

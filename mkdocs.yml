@@ -444,6 +444,7 @@ nav:
           - Charges and moments of the atoms: dft/charges.md
       - Phonons and response:
           - Phonons by perturbation theory: dft/dfpt.md
+          - Hessian labels: dft/hessian-labels.md
           - Dielectric response: dft/dielectric.md
           - Electron-phonon coupling: dft/electron-phonon.md
       - Surfaces and defects:

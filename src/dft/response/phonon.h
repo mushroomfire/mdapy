@@ -58,6 +58,8 @@
 #pragma once
 
 #include <array>
+#include <complex>
+#include <cstdint>
 #include <functional>
 #include <vector>
 
@@ -126,6 +128,10 @@ struct PhononResult {
     // im), hartree / bohr: the periodic part of dV_Hxc^p, at q = 0 less the
     // shift of the Fermi level, from which the bands of a metal are counted
     std::vector<double> potential;
+    // with PhononInput::sphere_offsets, (3 N, spheres) complex as pairs: of
+    // each displacement the sum of the weights with dn_up^p - dn_dn^p at the
+    // points of each sphere, 1 / bohr^3 / bohr; zero for the atoms not displaced
+    std::vector<double> moments;
     // with PhononInput::screened, (spins, K, 3 N, bands of k, bands of k + q)
     // complex as pairs, hartree / bohr
     std::vector<double> elements;
@@ -207,6 +213,12 @@ struct PhononInput {
     // spins), so that of what the two give the imaginary parts cancel: the
     // changes of the density and of the pairs and the matrix are real
     bool time_reversal = false;
+    // Two spins: spheres of the grid of the density, whose weighted sums of
+    // the change of the magnetization PhononResult::moments gives: the points
+    // of sphere i from sphere_offsets[i] (their number last), each its place
+    // on the grid and its complex weight. Empty for none
+    std::vector<std::int64_t> sphere_offsets, sphere_points;
+    std::vector<std::complex<double>> sphere_weights;
     // The elements of the electron-phonon coupling instead of the response:
     // with dV_Hxc^p of every displacement (PhononResult::potential of a
     // response at the same q, on any k-points),

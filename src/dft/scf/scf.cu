@@ -3795,6 +3795,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.solve = options.phonon_atoms;
         response.symmetry = options.phonon_symmetry;
         response.time_reversal = options.phonon_time_reversal;
+        response.sphere_offsets = options.phonon_sphere_offsets;
+        response.sphere_points = options.phonon_sphere_points;
+        response.sphere_weights = options.phonon_sphere_weights;
         response.screened = options.phonon_screened;
         if (ultrasoft) {
             response.augmentation = &augmented;
@@ -3818,6 +3821,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         PhononResult r = phonon(response, settings);
         result.phonon_potential = std::move(r.potential);
         result.phonon_elements = std::move(r.elements);
+        result.phonon_moments = std::move(r.moments);
         result.dynamical = r.dynamical;
         result.phonon_iterations = r.iterations;
         result.phonon_solver_iterations = r.solver_iterations;

@@ -223,6 +223,12 @@
 - Fixed: phonons by perturbation theory stopped with "the derivative of the projectors failed:
   invalid configuration argument" when one spin held no electron. Since 2.4.0a1, the first
   version that takes two spins.
+- Fixed: phonons by perturbation theory away from Γ. The changes of the density and the potential
+  at a wave vector q kept the plane waves with G within the cutoff of the density, not those
+  with q + G, which the supercell of q has. This matters for a hard core charge at a low
+  cutoff: for iron at 544 eV with `ecutrho` of 4 times that, a matrix at the zone boundary was off by
+  1.5 %, with 6 times by less than 0.01 %; silicon was right. At such low cutoffs the frequencies now
+  differ from those of ph.x, which cuts at G.
 - HSE06 of `DFT` also ends where its exact exchange swings between two states far below the
   tolerance, where it ran out of steps or began again from PBE.
 - Results that change: energies of `DFT` in cells with vacuum. MDAPY left the gradient

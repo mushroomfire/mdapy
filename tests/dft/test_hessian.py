@@ -169,3 +169,57 @@ def test_the_frame_is_the_same_without_the_label():
     assert a.energy == pytest.approx(b.energy, abs=1e-9)
     np.testing.assert_allclose(a.forces, b.forces, atol=1e-6)
     assert "hessian" not in plain.last and "hessian" not in a.info
+
+
+@pytest.mark.parametrize(
+    "name, kind, cutoff, density, off",
+    [("Fe", "std", 20.0, 4, 3e-3), ("SiC", "std", 14.0, 4, 2e-4), ("Si", "rrkjus", 12.5, 4, 5e-5),
+     ("Si", "kjpaw", 12.5, 4, 5e-5), ("Fe", "kjpaw", 20.0, 8, 5e-3)],
+)  # fmt: skip
+def test_a_wave_vector_and_the_cell_that_repeats_it(name, kind, cutoff, density, off):
+    """The matrix of q = (1/2, 0, 0) against the label of the two cells that
+    hold it, at low cutoffs, with PBE, of each kind of pseudopotential, and of
+    PAW iron with its moments and LDA (with PBE the grid of the density leaves
+    0.9 eV/Å² of a shift of all atoms at this cutoff, and hessian warns): with
+    the changes cut at |G|, not at |q + G|, 0.9 eV/Å² apart for iron with PBE,
+    0.02 for SiC and 0.08 for silicon with augmentation."""
+    from mdapy.properties.electronic import electronic_structure
+
+    fcc = 0.5 * np.array([[0.0, 1.0, 1.0], [1.0, 0.0, 1.0], [1.0, 1.0, 0.0]])
+    symbols, positions, box = {
+        "Fe": (["Fe", "Fe"], [[0.0, 0.0, 0.0], [0.5, 0.5, 0.5]], 2.87 * np.eye(3)),
+        "SiC": (["Si", "C"], [[0.0, 0.0, 0.0], [0.26, 0.23, 0.255]], 4.36 * fcc),
+        "Si": (["Si", "Si"], [[0.0, 0.0, 0.0], [0.26, 0.24, 0.255]], 5.43 * fcc),
+    }[name]
+    files = {s: espresso.pseudo(f"{s}_std.upf") for s in symbols}
+    if kind != "std":
+        spin = "spn-" if name == "Fe" else "n-"
+        files = {name: espresso.pseudo(f"pslibrary/{name}.pbe-{spin}{kind}_psl.1.0.0.UPF")}  # fmt: skip
+    settings = dict(pseudopotentials=files, ecutrho=density * cutoff * HARTREE, tolerance=1e-11,
+                    max_iterations=300)  # fmt: skip
+    settings.update(dict(sigma=0.3) if name == "Fe" else dict(smearing="fixed"))
+    if (name, kind) == ("Fe", "kjpaw"):
+        settings.update(magmoms={"Fe": 2.0}, functional="lda_pw")
+    cell = mdapy.System(np.array(positions) @ box, mdapy.Box(box), elements=symbols)
+    one = DFT(cutoff * HARTREE, kpoints=(2, 2, 2), **settings)
+    fixed = electronic_structure(cell, one)._ElectronicStructure__converge()
+    found = one._dynamical(fixed, np.array([2, 2, 2]), np.array([0.5, 0.0, 0.0]))
+    whole = np.concatenate([cell["positions"], cell["positions"] + box[0]])
+    two = mdapy.System(whole, mdapy.Box(box * [[2], [1], [1]]), elements=symbols * 2)
+    radius = dict(moment_radius=1.0) if "magmoms" in settings else {}
+    dft = DFT(cutoff * HARTREE, kpoints=(1, 2, 2), hessian=True, **radius, **settings)
+    blocks = np.reshape(dft.compute(two).info["hessian"], (2, 6, 2, 6))
+    # exchange and correlation on the same points in both
+    assert tuple(dft.last["grid"]) == (2 * one.last["grid"][0], *one.last["grid"][1:])
+    if "magmoms" in settings:  # one magnetic state in both
+        moments = one.last["magnetization"], dft.last["magnetization"] / 2
+        print("moments of the cell", moments)
+        assert moments[0] > 3.0 and moments[1] == pytest.approx(moments[0], abs=1e-4)
+    # a displacement of the other sign in the second cell
+    expected = blocks[0, :, 0] - blocks[0, :, 1]
+    apart = np.abs(found - expected).max()
+    print("q = 1/2 off", name, kind, apart, "of", np.abs(expected).max())
+    assert apart < off
+    # q and -q are one wave vector
+    assert np.abs(found.imag).max() < 2e-5
+    assert np.abs(expected).max() > 5  # that of iron with LDA is 6.1

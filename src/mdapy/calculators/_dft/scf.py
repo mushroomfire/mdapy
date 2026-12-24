@@ -1381,10 +1381,15 @@ def run(
             around = constraints.spheres(
                 cell, grid, positions, phonon["radii"], "smooth"
             )
-        # the form factors at |q + G| on the sphere of the density
+        # the form factors at |q + G| on the sphere of the fields of q
         wave = np.asarray(phonon["q"], dtype=float).reshape(3)
+        indices = (
+            _dft.wave_sphere(cell, wave.tolist(), density_cutoff, grid)
+            if wave.any()
+            else miller
+        )
         norms = np.linalg.norm(
-            (miller + wave) @ (2 * math.pi * np.linalg.inv(cell).T), axis=1
+            (indices + wave) @ (2 * math.pi * np.linalg.inv(cell).T), axis=1
         )
         local_q = np.array(
             [radial.local_potential(pp, norms, volume) for pp in pseudos]

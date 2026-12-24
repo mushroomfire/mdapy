@@ -18,7 +18,9 @@ and of iron with two spins, and of iron with a gradient correction against
 MDAPY's own forces; against central differences of MDAPY's own forces with
 a wave frozen in a supercell; atoms whose electrons are all of one spin,
 against their forces;
-Hermitian, the sum rule of a translation at Gamma, unchanged as the atoms
+off Gamma at cutoffs where the two programs meet, as ph.x cuts the changes at
+|G| and MDAPY at |q + G| (test_hessian.py compares a wave vector with the cell
+that repeats it, at any cutoff); Hermitian, the sum rule of a translation at Gamma, unchanged as the atoms
 move together and turning with the cell; solved in batches; what it
 refuses."""
 
@@ -56,9 +58,7 @@ def crystal(name):
         return 2.87 / BOHR * BCC, np.zeros((1, 3)), ["Fe"], 18.0, 16
     if name == "sic":
         positions = np.array([[0.0, 0.0, 0.0], [0.26, 0.23, 0.255]])
-        return 4.36 / BOHR * FCC, positions, ["Si", "C"], 14.0, 8
-    if name == "fe":  # bcc iron, with its 3s and 3p electrons
-        return 2.87 / BOHR * BCC, np.zeros((1, 3)), ["Fe"], 18.0, 16
+        return 4.36 / BOHR * FCC, positions, ["Si", "C"], 20.0, 8
     if name == "fe2":  # two atoms of it in the cube, one off its site
         positions = np.array([[0.0, 0.0, 0.0], [0.52, 0.47, 0.51]])
         return 2.87 / BOHR * np.eye(3), positions, ["Fe", "Fe"], 18.0, 30
@@ -85,15 +85,16 @@ def mesh(n, q=(0.0, 0.0, 0.0)):
 
 def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
              shift=(0.0, 0.0, 0.0), turn=None, batch=0, tolerance=1e-11, magmoms=None,
-             ultrasoft=False, density=4.0, state=None):  # fmt: skip
+             ultrasoft=False, density=4.0, state=None, cutoff=None):  # fmt: skip
     """MDAPY's dynamical matrix (hartree / bohr^2) of a test crystal at q on
     the mesh of n a side, the atoms moved together by shift and the crystal
     turned by the matrix turn, with two spins from the first moments magmoms,
     and what ph.x takes for the same; with ultrasoft the pseudopotentials of
     pslibrary (its PAW datasets with "paw") at their cutoff, the cutoff of
     the density density times that of the bands (above 4 the bands on a
-    smooth grid of their own); the bands kept in state."""
-    cell, positions, symbols, cutoff, bands = crystal(name)
+    smooth grid of their own); the bands kept in state; cutoff in place of
+    that of the crystal."""
+    cell, positions, symbols, usual, bands = crystal(name)
     positions = positions + np.asarray(shift)
     if turn is not None:
         cell = cell @ np.asarray(turn).T
@@ -104,8 +105,8 @@ def response(name, q, n=2, functional="pbe_pw", smearing="fixed", sigma=0.0,
     if ultrasoft == "paw":
         files = {s: f.replace("rrkjus", "kjpaw") for s, f in files.items()}
     files = {s: espresso.pseudo(f) for s, f in files.items()}
-    if ultrasoft:
-        cutoff = ULTRASOFT_CUTOFF[name]
+    if cutoff is None:
+        cutoff = ULTRASOFT_CUTOFF[name] if ultrasoft else usual
     pps = [read_upf(files[s]) for s in species]
     kinds = [species.index(s) for s in symbols]
     k, w, kk, ww = mesh(n, q)
@@ -183,16 +184,12 @@ def test_aluminium_against_ph(smearing, q):
 def test_silicon_carbide_against_ph(q):
     """A polar crystal off Gamma, where the field of its longitudinal modes
     is in the response. At half a reciprocal lattice vector q and -q are one
-    wave vector and the matrix is real; the changes of the density and of the
-    potentials are kept on the sphere of G, as ph.x keeps them, which q + G
-    and -q + G do not fill alike, so that with carbon at 14 hartree an
-    imaginary part of 1.5e-5 is left: ph.x takes it away by time reversal,
-    and so do the phonons of a mesh (properties/_dynamical.py)."""
+    wave vector and the matrix is real, as the changes hold the plane waves
+    of |q + G| within the cutoff, which q + G and -q + G fill alike."""
     r, reference = response("sic", q)
     d = r["dynamical"]
     if not np.any(np.mod(2 * np.asarray(q), 1.0)):
-        assert 1e-6 < np.abs(d.imag).max() < 5e-5
-        d = d.real
+        assert np.abs(d.imag).max() < 1e-7
     np.testing.assert_allclose(d, ph(reference, q), atol=2e-6)
 
 
@@ -224,14 +221,20 @@ def test_magnetic_metals_against_ph(name, n, smearing, functional, q):
     gradients of the two programs part, by 1e-6 to 3e-6 for atoms off their
     sites; for one atom on its site, where the gradient of the density
     vanishes at grid points, by 3e-5 for iron and 2e-3 of 0.6 for nickel at
-    this wave vector: test_one_atom_on_its_site_against_the_energy.)"""
+    this wave vector: test_one_atom_on_its_site_against_the_energy.) The one
+    atom at 45 hartree, where the plane waves that ph.x leaves out at q no
+    longer count (2e-3 for iron and 0.04 for nickel at 18); ph.x of iron with
+    the symmetry of the crystal, for its time, of nickel without: with it
+    ph.x is 3.9e-6 from itself, and MDAPY is within 2e-7 of the forces of
+    pw.x with the atoms displaced (on a density grid of 54, which their cells
+    take)."""
     sigma = 0.01 if smearing == "fermi-dirac" else 0.02
     r, reference = response(name, q, n=n, functional=functional, smearing=smearing, sigma=sigma,
-                            magmoms=MOMENTS[name])  # fmt: skip
+                            magmoms=MOMENTS[name], cutoff=None if name == "fe2" else 45.0)  # fmt: skip
     assert abs(r["magnetization"]) > 0.3 * len(MOMENTS[name])
     d = r["dynamical"]
     assert np.abs(d - d.conj().T).max() < 2e-8
-    expected = ph(reference, q, beta=0.3, maxstep=300)
+    expected = ph(reference, q, beta=0.3, maxstep=300, symmetric=name == "fe")
     assert np.abs(expected).max() > 0.05
     np.testing.assert_allclose(d, expected, atol=5e-6 if name == "fe2" else 3e-6)
     if name == "fe2":
@@ -296,15 +299,15 @@ def test_one_atom_on_its_site_against_the_energy(name, functional, smearing, mag
 
 
 @pytest.mark.parametrize(
-    "name, n, functional, smearing, q, density",
-    [("si", 2, "pbe_pw", "fixed", (0.0, 0.0, 0.0), 4.0),
-     ("si", 2, "lda_pw", "fixed", (0.25, -0.5, 0.125), 4.0),
-     ("si", 2, "pbe_pw", "fixed", (0.25, -0.5, 0.125), 8.0),
-     ("al", 3, "pbe_pw", "marzari-vanderbilt", (0.0, 0.0, 0.0), 6.0),
-     ("al", 3, "pbe_pw", "fermi-dirac", (0.25, 0.0, -0.125), 4.0),
-     ("al", 3, "pbe_pw", "methfessel-paxton", (1 / 3, 0.0, -1 / 3), 4.0)],
+    "name, n, functional, smearing, q, cutoff, density",
+    [("si", 2, "pbe_pw", "fixed", (0.0, 0.0, 0.0), 12.5, 4.0),
+     ("si", 2, "lda_pw", "fixed", (0.25, -0.5, 0.125), 30.0, 8.0),
+     ("si", 2, "pbe_pw", "fixed", (0.25, -0.5, 0.125), 12.5, 24.0),
+     ("al", 3, "pbe_pw", "marzari-vanderbilt", (0.0, 0.0, 0.0), 12.5, 6.0),
+     ("al", 3, "pbe_pw", "fermi-dirac", (0.25, 0.0, -0.125), 12.5, 8.0),
+     ("al", 3, "pbe_pw", "methfessel-paxton", (1 / 3, 0.0, -1 / 3), 12.5, 8.0)],
 )  # fmt: skip
-def test_ultrasoft_against_ph(name, n, functional, smearing, q, density):
+def test_ultrasoft_against_ph(name, n, functional, smearing, q, cutoff, density):
     """Ultrasoft pseudopotentials: the overlap in the equations of the
     changed bands and the part of them that keeps the bands orthonormal, the
     augmentation of the changed density at q + G and its change with the
@@ -313,15 +316,18 @@ def test_ultrasoft_against_ph(name, n, functional, smearing, q, density):
     with its augmentation), at wave vectors that the mesh holds and that it
     does not (where the two orders of a pair of bands of k and k + q are
     taken as ph.x takes them), on one grid and with the bands on a smooth
-    grid of their own."""
+    grid of their own. Off Gamma the density to a cutoff where the plane
+    waves that ph.x leaves out no longer count; with PBE they still do at 24
+    times that of the bands, by some 5e-6, hence 1e-5 (the forces of pw.x
+    itself on displaced atoms are MDAPY's matrix to 1e-6 at any cutoff)."""
     sigma = 0.0 if smearing == "fixed" else 0.01 if smearing == "fermi-dirac" else 0.02
     r, reference = response(name, q, n=n, functional=functional, smearing=smearing, sigma=sigma,
-                            ultrasoft=True, density=density)  # fmt: skip
+                            ultrasoft=True, density=density, cutoff=cutoff)  # fmt: skip
     d = r["dynamical"]
     assert np.abs(d - d.conj().T).max() < 1e-8
     expected = ph(reference, q)
     assert np.abs(expected).max() > 0.02
-    np.testing.assert_allclose(d, expected, atol=3e-6)
+    np.testing.assert_allclose(d, expected, atol=1e-5 if density == 24.0 else 3e-6)
 
 
 def test_a_smooth_grid_of_the_bands_against_ph():
@@ -364,24 +370,27 @@ def test_ultrasoft_iron_against_the_energy():
 
 
 @pytest.mark.parametrize(
-    "name, n, functional, smearing, q, density, magnetic",
-    [("si", 2, "lda_pw", "fixed", (0.0, 0.0, 0.0), 4.0, False),
-     ("si", 2, "pbe_pw", "fixed", (0.25, -0.5, 0.125), 4.0, False),
-     ("si", 2, "pbe_pw", "fixed", (0.25, -0.5, 0.125), 8.0, False),
-     ("al", 3, "pbe_pw", "marzari-vanderbilt", (1 / 3, 0.0, -1 / 3), 4.0, False),
-     ("fe", 3, "lda_pw", "marzari-vanderbilt", (1 / 3, 0.0, -1 / 3), 4.0, True)],
+    "name, n, functional, smearing, q, cutoff, density, off",
+    [("si", 2, "lda_pw", "fixed", (0.0, 0.0, 0.0), 12.5, 4.0, 3e-6),
+     ("si", 2, "pbe_pw", "fixed", (0.0, 0.0, 0.0), 12.5, 8.0, 3e-6),
+     ("si", 2, "lda_pw", "fixed", (0.25, -0.5, 0.125), 30.0, 8.0, 3e-6),
+     ("si", 2, "pbe_pw", "fixed", (0.25, -0.5, 0.125), 12.5, 24.0, 1e-5),
+     ("al", 3, "pbe_pw", "marzari-vanderbilt", (1 / 3, 0.0, -1 / 3), 12.5, 8.0, 3e-6),
+     ("fe", 3, "lda_pw", "marzari-vanderbilt", (1 / 3, 0.0, -1 / 3), 20.0, 16.0, 2e-5)],
 )  # fmt: skip
-def test_paw_against_ph(name, n, functional, smearing, q, density, magnetic):
+def test_paw_against_ph(name, n, functional, smearing, q, cutoff, density, off):
     """PAW datasets: what ultrasoft pseudopotentials take, the one-center
     strengths in those of the projectors, and their change with the
     occupations of the pairs of projectors, which change with the bands,
     with the projectors of the atom moved and with the Fermi level; an
     insulator and a metal, on one grid and with the bands on a smooth one,
-    and one atom of iron with two spins and LDA."""
+    and one atom of iron with two spins and LDA. Off Gamma as with ultrasoft
+    pseudopotentials: what ph.x leaves out counts for silicon with PBE by some
+    5e-6 at 24 times the cutoff of the bands, for iron by 2e-5 at 16."""
     sigma = 0.0 if smearing == "fixed" else 0.02
-    moments = MOMENTS[name] if magnetic else None
+    moments = MOMENTS[name] if name == "fe" else None
     r, reference = response(name, q, n=n, functional=functional, smearing=smearing, sigma=sigma,
-                            ultrasoft="paw", density=density, magmoms=moments)  # fmt: skip
+                            ultrasoft="paw", density=density, cutoff=cutoff, magmoms=moments)  # fmt: skip
     d = r["dynamical"]
     assert np.abs(d - d.conj().T).max() < 1e-8
     # the second derivative of the one-center energy: symmetric, with a
@@ -391,9 +400,9 @@ def test_paw_against_ph(name, n, functional, smearing, q, density, magnetic):
         < r["phonon_one_center_asymmetry"]
         < (1e-6 if functional == "lda_pw" else 5e-6)
     )
-    expected = ph(reference, q, **({"beta": 0.3, "maxstep": 300} if magnetic else {}))
+    expected = ph(reference, q, **({"beta": 0.3, "maxstep": 300} if moments else {}))
     assert np.abs(expected).max() > 0.02
-    np.testing.assert_allclose(d, expected, atol=3e-6)
+    np.testing.assert_allclose(d, expected, atol=off)
 
 
 def test_paw_iron_against_its_forces():
@@ -439,13 +448,18 @@ def test_paw_iron_against_its_forces():
         assert d[axis, axis].real == pytest.approx(expected, abs=2e-6)
 
 
-def test_silicon_against_a_frozen_wave():
+@pytest.mark.parametrize(
+    "ultrasoft, density, off", [(False, 4.0, 3e-7), (True, 8.0, 1e-6), ("paw", 8.0, 1e-6)]
+)  # fmt: skip
+def test_silicon_against_a_frozen_wave(ultrasoft, density, off):
     """Against MDAPY's own forces: the atoms of one kind displaced by
     cos(q.R) in the supercell of 2 x 2 x 1 cells that holds q = (1/2, 1/2, 0),
     the central differences of the forces on the atoms of its first cell,
-    of two sizes and extrapolated, are a column of the dynamical matrix."""
+    of two sizes and extrapolated, are a column of the dynamical matrix;
+    norm-conserving, ultrasoft and PAW, with PBE, at cutoffs where ph.x, which
+    cuts the changes at |G|, is off by 2e-5 with augmentation."""
     q = np.array([0.5, 0.5, 0.0])
-    r, reference = response("si", q)
+    r, reference = response("si", q, ultrasoft=ultrasoft, density=density)
     d = r["dynamical"]
     assert np.abs(d.imag).max() < 1e-7  # q and -q are one wave vector
     cell, positions, cutoff = (
@@ -455,7 +469,7 @@ def test_silicon_against_a_frozen_wave():
     )
     pps = [read_upf(reference["files"]["Si"])]
     primitive = scf.run(cell, positions, [0, 0], pps, cutoff, kgrid=(2, 2, 2), symmetry=False,
-                        bands=8, stress=False, energy_tolerance=1e-12, density_tolerance=1e-14)  # fmt: skip
+                        density_cutoff=density * cutoff, bands=8, stress=False, energy_tolerance=1e-12, density_tolerance=1e-14)  # fmt: skip
     grid = primitive["density"].shape
     repeats = np.array([2, 2, 1])
     cells = np.array([[i, j, 0] for i in range(2) for j in range(2)])
@@ -470,16 +484,17 @@ def test_silicon_against_a_frozen_wave():
         found = scf.run(big, moved, [0] * 8, pps, cutoff, kpoints=np.array([[0, 0, 0], [0, 0, 0.5]]),
                         weights=np.array([0.5, 0.5]), symmetry=False, bands=32, stress=False,
                         grid=(2 * grid[0], 2 * grid[1], grid[2]), correct_forces=False,
+                        density_cutoff=density * cutoff,
                         energy_tolerance=1e-13, density_tolerance=1e-15)  # fmt: skip
         assert found["converged"]
         return np.asarray(found["forces"])[:2].ravel()
 
-    h = 0.02
+    h = 0.01
     near = -(forces(h) - forces(-h)) / (2 * h)
     far = -(forces(2 * h) - forces(-2 * h)) / (4 * h)
     expected = (4 * near - far) / 3
     assert np.abs(expected).max() > 0.1
-    np.testing.assert_allclose(d.real[:, column], expected, atol=5e-7)
+    np.testing.assert_allclose(d.real[:, column], expected, atol=off)
 
 
 @pytest.mark.parametrize(

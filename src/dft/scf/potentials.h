@@ -134,6 +134,10 @@ public:
     void respond_q(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore, Complex* dhxc,
                    Complex* dxc = nullptr, bool prepared = false, std::size_t stride = 0);
 
+    // The components of the changes of respond_q from here on, those of
+    // wave_sphere of its q; null for those of the density, |G| within the cutoff.
+    void set_wave(const Sphere* sphere);
+
     // The part of a change of respond_q, with the density of the last compute,
     // that a linear response does not describe: int sum_s |f_x| |drho_s +
     // dcore / 2|^2 of the second derivative f_x ~ |n_s|^(-2/3) of exchange, over
@@ -230,6 +234,9 @@ private:
     DeviceArray<double> sum_, flux_;
     DeviceArray<double> dgrads_, dsigma_, drho_;  // of respond
     DeviceArray<Complex> vh_, flux_g_, div_;
+    std::size_t wave_size_ = 0;  // of set_wave: the places and Cartesian G
+    DeviceArray<std::int64_t> wave_box_;
+    DeviceArray<double> wave_g_;
     DeviceArray<Complex> q_total_, q_grads_, q_flux_, q_v_, q_g_;  // of respond_q
     // the second derivatives of the functional at the density of the last
     // compute (evaluate_xc_second), and the changes of v and vs of respond_q

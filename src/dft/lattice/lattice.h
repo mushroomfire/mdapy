@@ -73,6 +73,12 @@ Sphere make_sphere(const Lattice& lattice, const Vec3& k, double cutoff, const I
 Sphere make_sphere(const Lattice& lattice, const Lattice* basis, const Vec3& k, double cutoff,
                    const Int3& grid, bool half);
 
+// The components of fields exp(iq.r) f(r), those of |q + G|^2 / 2 within the
+// cutoff (a shell at the cutoff itself is whole), in the order of make_sphere,
+// without those that share their place in the box with another: at q = -q
+// modulo a reciprocal vector the set of a real field. partner is empty.
+Sphere wave_sphere(const Lattice& lattice, const Vec3& q, double cutoff, const Int3& grid);
+
 // The k-points of a grid of n points along each reciprocal vector, shifted by
 // offset of the spacing, (j + offset) / n, folded into [-1/2, 1/2): offset 0 is
 // centred on Gamma. With time reversal each k and -k (modulo a reciprocal

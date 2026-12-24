@@ -786,6 +786,87 @@ def test_mirap_of_the_atoms_of_a_process(monkeypatch, precision, generated, name
 
 
 @pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("name", ["one_message", "two_messages"])
+@pytest.mark.parametrize("size, apart", [(2, False), (3, False), (4, True)])
+def test_mirap_messages_between_processes(monkeypatch, precision, name, size, apart):
+    """The atoms split among threads that stand in for processes, on one GPU,
+    ghosts within the cutoff: the features of the message layers go to the
+    ghosts and dE / dh back, and the energies, the forces and the virials of
+    every atom are those of the atoms whole, with the virials and without.
+    apart: two crystals, so that two of four processes hold ghosts alone.
+    Before each, another system computed with the same buffers."""
+    from simulation import processes
+
+    from mdapy.simulation._domain_device import DomainDeviceAtoms
+
+    monkeypatch.setenv("MDAPY_GPU_AWARE_MPI", "0")
+    path, elements = MIRAP_FILES / f"{name}.txt", ("Cr", "Co", "Ni")
+
+    def make():
+        return MIRAP(path, device="cuda", precision=precision)
+
+    def build(a, seed):
+        if not apart:
+            return shaken(a, elements, (5, 5, 6), tilt=0.2, seed=seed)
+        one = shaken(a, elements, (3, 4, 4), seed=seed)
+        x, side = one["positions"] + 1.0, one.box.matrix[1, 1] + 2.0
+        both = np.concatenate([x, x + [0.0, side, side]])
+        h = np.diag([one.box.matrix[0, 0] + 2.0, 2 * side, 2 * side])
+        return mdapy.System(both, mdapy.Box(h, pbc=(False,) * 3)).with_columns(
+            element=list(one["element"]) * 2
+        )
+
+    system, other = build(3.56, 0), build(3.4, 7)
+    whole = make().compute(system, ALL)
+
+    def split(rank):
+        potential, out = make(), []
+        for each, virial in (
+            (other, True),
+            (system, True),
+            (other, True),
+            (system, False),
+        ):
+            count = len(each)
+            atoms = DomainDeviceAtoms(
+                processes.world(), potential, each, np.array(each["positions"]),
+                np.zeros((count, 3)), np.ones(count), 1.0, None, None, each.box,
+            )  # fmt: skip
+            assert atoms._bricks.reach == pytest.approx(potential.cutoff + 1.0)
+            energy, _ = atoms.compute(each.table, each.box, True, virial)
+            m, held = atoms._local, atoms._atoms
+            out.append((energy, atoms._ids, held.energies()[:m], held.forces()[:m],
+                        held.virials()[:m] if virial else None))  # fmt: skip
+        return out[1], out[3]
+
+    parts = processes.run(size, split, monkeypatch)
+    held = [len(part[0][1]) for part in parts]
+    assert sum(held) == len(system) and (min(held) == 0) == apart
+    bound = {"double": 1e-10, "mixed": 5e-5}[precision]
+    for k in range(2):
+        ids = np.concatenate([part[k][1] for part in parts])
+        wanted = [whole.atomic_energies, whole.forces, whole.atomic_virials]
+        for column, values in enumerate(wanted[: 3 - k], start=2):
+            got = np.concatenate([part[k][column] for part in parts])
+            np.testing.assert_allclose(
+                got.reshape(values[ids].shape), values[ids], rtol=0, atol=bound
+            )
+        assert parts[0][k][0] == pytest.approx(whole.energy, abs=bound * len(system))
+    # and the processor's in double precision, for what both ways on the GPU share
+    exact, ids = (
+        MIRAP(path).compute(system, ALL),
+        np.concatenate([p[0][1] for p in parts]),
+    )
+    bound = {"double": 1e-9, "mixed": 2e-4}[precision]
+    wanted = (exact.atomic_energies, exact.forces, exact.atomic_virials)
+    for column, values in enumerate(wanted, start=2):
+        got = np.concatenate([part[0][column] for part in parts])
+        np.testing.assert_allclose(
+            got.reshape(values[ids].shape), values[ids], rtol=0, atol=bound
+        )
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
 def test_mirap_after_a_smaller_model_is_made(monkeypatch, precision):
     """Models share their kernels: the one made last, whose moments need less
     shared memory, leaves the first what it needs."""

@@ -293,7 +293,7 @@ struct Team {
     // the numbers the threads wrote before it can be read by all after it
     MDAPY_HD void barrier() const {
 #if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
-        __syncthreads();
+        MDAPY_SYNC_BLOCK();  // cuda/portable.cuh
 #endif
     }
 };

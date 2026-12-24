@@ -9,13 +9,15 @@
 // default stream of the calling thread, as which this file is compiled
 // (--default-stream per-thread).
 
+// first: with HIP it declares the barrier and the atomic sums that the templates
+// of mirap_gradient.h call, which the compiler of CUDA knows without a header
+#include "dft/core/portable.h"
+
 #include "train/gradient.h"
 
 #include <climits>
 #include <stdexcept>
 #include <string>
-
-#include "dft/core/portable.h"
 
 #include "dft/core/check.h"
 #include "dft/core/device.h"

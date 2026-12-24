@@ -383,6 +383,68 @@ def test_model_file_and_folder(compute, frames, tmp_path, capsys):
     assert TrainConfig.from_dict(tables["train"]).epochs == 2
 
 
+def test_numbers_of_numpy(compute, frames, tmp_path):
+    """They train, are written and go on as those of Python: in the checkpoint, in
+    input.toml, and where one call has them and the next has not."""
+
+    def options(real, single, whole, **others):
+        return {
+            "valid": real(0.125),
+            "epochs": whole(3),
+            "batch_size": whole(7),
+            "lr": real(3e-3),
+            "lr_min": single(0.0),
+            "seed": whole(1),
+            "elements": ["Al", "Ni"],
+            "cutoff_radial": single(4.5),
+            "cutoff_angular": real(3.75),
+            "settings": {
+                "model": {
+                    "widths": [whole(w) for w in SMALL["widths"]],
+                    "mole_experts": whole(3),
+                    "zbl": whole(2),
+                    "zbl_typewise_factor": real(0.7),
+                    "zbl_pairs": {"Al-Ni": [real(0.5), whole(1)]},
+                },
+                "train": {
+                    "accumulate": whole(2),
+                    "lambda_e": single(20.0),
+                    "warmup_epochs": whole(1),
+                    "checkpoint_every": whole(1),
+                    "valid_max_frames": whole(0),
+                },
+            },
+            **others,
+        }
+
+    numpy = np.float64, np.float32, np.int64
+    python = float, float, int
+    whole = train(tmp_path / "whole", frames, **options(*python))
+    folder = tmp_path / "parts"
+    part = train(folder, frames, **options(*numpy, max_hours=np.float32(1e-9)))
+    assert not part.finished and part.table.height == 1
+    tables = [
+        tomllib.loads((tmp_path / name / "input.toml").read_text(encoding="utf-8"))
+        for name in ("parts", "whole")
+    ]
+    assert tables[0]["train"].pop("max_hours") == float(np.float32(1e-9))
+    for table in tables:
+        table["train"].pop("max_hours", None)
+        table["train"].pop("out_dir")
+    assert tables[0] == tables[1]
+    assert tables[0]["model"]["zbl"] == 2
+    assert tables[0]["model"]["zbl_pairs"] == {"Al-Ni": [0.5, 1]}
+    assert tables[0]["train"]["accumulate"] == 2
+    # one epoch more with the numbers of numpy, the last with those of Python
+    part = train(folder, frames, **options(*numpy, max_hours=np.float64(1e-9)))
+    assert not part.finished and part.table.height == 2
+    end = train(folder, frames, **options(*python))
+    assert end.finished and end.table.height == 3
+    limit = 0 if compute is _core.testing else 1e-6
+    for name, errors in whole.errors.items():
+        assert end.errors[name] == pytest.approx(errors, rel=limit, abs=0)
+
+
 def test_goes_on(compute, frames, tmp_path):
     """A training that was cancelled goes on to the same end; one that max_hours
     ended says so."""

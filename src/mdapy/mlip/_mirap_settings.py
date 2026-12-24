@@ -437,7 +437,16 @@ def resolve(
             "checkpoint_every must be at least 1: this training can always go on"
         )
     _check_numbers(train)
-    return full, train, tier
+    return _plain(full), _plain(train), tier
+
+
+def _plain(value: Any) -> Any:
+    """A setting with the numbers of numpy as those of Python."""
+    if isinstance(value, dict):
+        return {k: _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    return value.item() if isinstance(value, np.generic) else value
 
 
 def elements_of(given: Any, present: set[str]) -> list[str]:

@@ -84,7 +84,9 @@ whole mesh. Energies of different **q** compare best on the same mesh and the sa
 cutoff, that of the largest **q** given to all as `ecutrho`: the default grows with |**q**|,
 and the cores of the pseudopotentials, cut on different spheres, would shift the spirals
 against each other. The differences of spirals are milli-electronvolts per atom, and
-they need meshes as dense as those of a magnetic anisotropy.
+they need meshes as dense as those of a magnetic anisotropy. Where the bands of such a
+mesh do not fit on the GPU, `bands_on_host=True` [keeps them on the host](gpus.md#bands-on-the-host)
+with the same results: a spiral of FeGe (8 atoms, 4 × 4 × 24 k-points) took 6 % longer on a V100.
 
 Spirals take norm-conserving pseudopotentials, LDA, PBE and PBEsol, and the moments as
 vectors. Spin-orbit coupling turns with the lattice, not with the spiral, so that the

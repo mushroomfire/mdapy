@@ -2121,19 +2121,59 @@ three axes, from the coupling of platinum without regard to the moments.
 | the pass at a fixed density against the field, on the same k-points | 1e-4 of **A** |
 | k and −k as one: energy, forces, density; `exchange` | 1e-13 hartree, 1e-12, 4e-11; 5e-10 meV |
 
-### FeGe: published values
+### FeGe
 
-D of FeGe in meV Å per cell of four formula units, as
-[Grytsiuk et al. (2019)](../reference/references.md#grytsiuk2019) compute and collect them:
+PBE, a = 4.670 Å with iron at u = 0.134 and germanium at 0.842, the cell and positions relaxed by
+[Grytsiuk et al. (2019)](../reference/references.md#grytsiuk2019) with a GGA; fully
+relativistic pseudopotentials of PseudoDojo (standard), 40 hartree, a Fermi-Dirac smearing of
+0.05 eV, a tolerance of 1e-8 eV. The spirals run along [001], the coupling is summed over
+16 × 16 × 24 k-points:
 
-| Method | LDA | GGA |
-|---|---|---|
-| spin spirals, first order, as here | −4.5, −4.7 | −5.9, −5.5, −6.5 |
-| Green functions, small rotations | −4.5, −9 | |
-| Berry phase | −5.3 | −6.5 |
-| spin currents; spin susceptibility | | −7; −1 (another work with the susceptibility gives −10.1) |
+| k-points of the field | A<sub>z</sub> at q = 0.112, 0.224, 0.336 1/Å (meV per cell) | D (meV Å per cell) | D/V (mJ/m²) | Stiffness (meV Å² per cell) |
+|---|---|---:|---:|---:|
+| 8 × 8 × 24 | −0.6063, −1.2785, −2.1052 | −5.32 ± 0.04 | −0.836 ± 0.007 | 424 ± 7 |
+| 12 × 12 × 24 | −0.6101, −1.2814, −2.1042 | −5.36 ± 0.05 | −0.843 ± 0.008 | 427 ± 6 |
 
-Methods and works thus spread by a factor of ten, and spirals alone by a fifth within one functional.
+The ± is that of the fit in q alone, `error` for D and found in the same way for the stiffness. With the coupling
+summed on the k-points of the field alone, D is −5.36 and −5.38. Both meshes agree within 1 %, and the moment of
+iron is 1.28 μ<sub>B</sub> at the first spiral and 1.31 at the third.
+
+Not varied: the 24 k-points along the spirals, the smearing and the cutoff. The first two matter: Grytsiuk et al. find their D
+and stiffness converged only with more than 24³ k-points, and |D| smaller and the stiffness
+larger with a wider smearing; 0.05 eV is 580 K, and below 100 K they see no more change. How far the first order is from the whole
+coupling was not measured for FeGe.
+
+**The published values**, all as energies per cell of four formula units. In mJ/m² they are
+16.0218 D/a³, D in meV Å and a in Å of each work; where a work names the experimental lattice
+constant without a number, 4.69 Å. D is taken from the table of Grytsiuk et al., who collect the
+others, and the settings from the articles themselves:
+
+| Work | Method | Functional | a (Å) | Size of D (meV Å) | D/V (mJ/m²) |
+|---|---|---|---:|---:|---:|
+| MDAPY | spirals, first order, plane waves | PBE | 4.670 | 5.4 | 0.84 |
+| Grytsiuk et al. (2019) | spirals, first order, FLAPW | GGA | 4.670, relaxed | 5.9 | 0.93 |
+| | | LDA | 4.670 | 4.5 | 0.71 |
+| | Green functions, small rotations (KKR) | LDA | 4.670 | 4.5 | 0.71 |
+| | Berry phase | GGA; LDA | 4.670 | 6.5; 5.3 | 1.02; 0.83 |
+| [Gayles et al. (2015)](../reference/references.md#gayles2015) | spirals, first order, FLAPW | PBE | experimental | 4.7 | 0.73 |
+| Spencer et al. (2018) | spirals, FLAPW | PBE | not clear from the text | 6.5 | |
+| Kikuchi et al. (2016) | spin currents, ultrasoft plane waves | PBE | experimental | 7 | 1.09 |
+| Mankovsky et al. (2018) | Green functions (KKR) | LDA | not found in the text | 9 | |
+| Koretsune et al. (2015) | spin susceptibility | GGA | experimental | 10.1 | 1.57 |
+| [Borisov et al. (2021)](../reference/references.md#borisov2021) | Green functions, sum over pairs | PBE | 4.700, u = 0.1352, 0.8419 | 1.17 | 0.18 |
+
+Grytsiuk et al. list the value of Gayles et al. under LDA; the article says PBE. They also list
+5.5 for spirals by Kikuchi et al. and 1 for the susceptibility by Koretsune et al. (2018).
+
+- **The spirals with a GGA** give 4.7 to 6.5 meV Å; MDAPY is among them, 9 % below Grytsiuk et al. at
+  the same lattice constant and positions. A wider smearing, if theirs is narrower, acts in that direction.
+- **The stiffness does not agree**: 427 meV Å² against their 654 with the same functional and crystal, and this is
+  not explained. The phases of the four iron atoms relax here and are taken as **q** · **x** there, but they turn from it by
+  0.7 to 1.3° only; the wider smearing would raise it. The k-points along the spirals are the
+  next thing to vary.
+- **D depends on the lattice.** Grytsiuk et al. find that it grows with the lattice constant, and
+  by 6.5 % when the iron atoms move to shorten the bond to germanium by 1 %. The rows are
+  not one crystal, and part of their spread is that.
 
 **Compare the sizes, not the signs.** Their crystal has iron at (u, u, u),
 (½ − u, −u, ½ + u) and so on with u = 0.134 and germanium with 0.842; the mirror image has the
@@ -2142,16 +2182,16 @@ counterclockwise along **q** is −D q in their Eqs. 11 and 12, but D q in the t
 Fig. 2 and in the wave vector of least energy, −D/2A. Here it is +D q: a negative D favours the helix
 **e** = (cos qz, sin qz, 0) with q > 0, a right-handed screw.
 
-[Borisov et al. (2021)](../reference/references.md#borisov2021) find 0.18 mJ/m² where
-−5.9 meV Å per cell is 0.93 mJ/m², **a factor of five that is not explained here**. The
-definitions do not make it. Their Hamiltonian lacks the factor ½ of Grytsiuk et al., their
-sum over the pairs, Σ **D**<sub>ij</sub> ⊗ **R**<sub>ij</sub>, has twice the prefactor, and the two cancel. Both are per
-cell of four iron atoms, over a volume that differs by 2 %.
-Per formula unit −5.9 meV Å would be 0.23 mJ/m², but the exchange stiffness of the two
-works, 10 and 7.9 pJ/m, leaves no room for a factor of four in the volume.
+**The value of Borisov et al. is a factor of 4.7 below MDAPY and 5.2 below Grytsiuk et al., which is not
+explained here.** The definitions do not make it. Their Hamiltonian lacks the factor ½ of
+Grytsiuk et al., their sum over the pairs, Σ **D**<sub>ij</sub> ⊗ **R**<sub>ij</sub>, has twice the
+prefactor, and the two cancel. Nor do the settings: the functional is the same, the lattice constant
+0.6 % larger, and D grows with it. A count per formula unit would be a factor of 4, but the
+exchange stiffness of the two works, 10 and 7.9 pJ/m, leaves no room for that.
 
-Experiment gives the pitch of the helix, 700 Å, half of what the spirals of
-Grytsiuk et al. give (1390 to 1560 Å); agreement with it is no check of a calculation.
+Experiment gives the pitch of the helix, 700 Å. The spirals of Grytsiuk et al. give 1390 to
+1560 Å and those here 1000 Å; that this is nearer rests on the smaller stiffness and is no
+check of either.
 
 ## Charged cells
 

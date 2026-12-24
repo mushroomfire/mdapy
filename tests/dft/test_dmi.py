@@ -261,6 +261,23 @@ def test_the_pass_at_a_fixed_density():
     np.testing.assert_allclose(same, of_field, atol=1e-4 * size)
 
 
+def test_a_spiral_with_the_bands_on_the_host():
+    """The energy, the moments and the first order, of the field and of a pass
+    on more k-points, are those with the bands on the GPU."""
+    q = np.array([[1 / 3, 0, 0]])
+    device, host = (
+        _dft_of(bands_on_host=on)._spirals(
+            _crystal(), q, spin_orbit=True, counts=(6, 4, 2)
+        )[0]
+        for on in (False, True)
+    )
+    assert np.linalg.norm(host["moments"][0]) > 2.0
+    assert host["iterations"] == device["iterations"]
+    assert host["energy"] == device["energy"]
+    for name in ("magnetization", "moments", "of_field", "first_order"):
+        np.testing.assert_array_equal(host[name], device[name], err_msg=name)
+
+
 def test_spiralization_of_the_dft(tmp_path):
     from mdapy.properties.magnetism import spiral_energies, spiralization
 

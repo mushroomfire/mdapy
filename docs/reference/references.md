@@ -575,6 +575,12 @@ of spin-conserving excitation of the N-V⁻ center in diamond, *Phys. Rev. Lett.
 [doi:10.1103/PhysRevLett.103.186404](https://doi.org/10.1103/PhysRevLett.103.186404)
 { #gali2009 }
 
+**Gayles et al. (2015).** J. Gayles, F. Freimuth, T. Schena, G. Lani, P. Mavropoulos,
+R. A. Duine, S. Blügel, J. Sinova and Y. Mokrousov, Dzyaloshinskii-Moriya interaction and
+Hall effects in the skyrmion phase of Mn₁₋ₓFeₓGe, *Phys. Rev. Lett.* **115**, 036602 (2015).
+[doi:10.1103/PhysRevLett.115.036602](https://doi.org/10.1103/PhysRevLett.115.036602)
+{ #gayles2015 }
+
 **Gake et al. (2020).** T. Gake, Y. Kumagai, C. Freysoldt and F. Oba, Finite-size
 corrections for defect-involving vertical transitions in supercell calculations,
 *Phys. Rev. B* **101**, 020102 (2020).

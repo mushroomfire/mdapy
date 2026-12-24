@@ -15543,6 +15543,13 @@
   mesh changed will differ; with <code>kpoints</code> they stay the same. With <code>kspacing</code>, these
   functions no longer change <code>last</code> of the calculator, and with <code>restart=True</code> they start from
   the atoms and <code>magmoms</code>, not from the calculator's last field.</li>
+<li>New: <code>DFT(rescue=True)</code>, for labels of magnetic cells: a field that does not converge is
+  <a href="../../dft/scf/#rescuing-a-field">started again with other settings</a>, a smaller mixing, the
+  other preconditioner and a relaxation of the moments, until one converges to the same
+  tolerance. What is held stays held, and each label tells whether and how it was rescued.</li>
+<li><code>DFT(relax_moments=True)</code> gives up a cell that it cannot converge much earlier: once a held
+  field failed at the strongest hold, the same field ran again up to 40 times. No result
+  changes.</li>
 <li>Fixed: a <code>MIRAP</code> model on the GPU stopped with <code>CUDA: invalid argument (kernel launch)</code> when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result

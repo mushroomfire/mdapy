@@ -13874,6 +13874,8 @@ the GPU and the machine. Each computation then writes:</p>
 <li>a row for every step of the self-consistent field, the steps in single precision of
   <code>precision="mixed"</code> marked where they begin and end, and with spin the steps whose
   magnetization stays that of <code>magmoms</code>;</li>
+<li>with <a href="../scf/#rescuing-a-field"><code>rescue</code></a>, where a field did not converge, the attempt that
+  follows, of how many, and what it changes;</li>
 <li>its end: the steps, the seconds, the energy, the largest force and, with the virial,
   the pressure; or, if it stopped, where and why.</li>
 </ul>
@@ -14028,6 +14030,10 @@ computes a label again from its record:</p>
 <tr>
 <td><code>moments</code></td>
 <td>with spin, <code>magmoms</code>: <code>"sphere"</code> when the moments are those within the spheres of <code>sphere_radius</code> (Å), <code>"constraint"</code> when they are those of the spheres of the constraint</td>
+</tr>
+<tr>
+<td><code>rescue</code></td>
+<td>after a <a href="../scf/#rescuing-a-field">rescue</a>, its remedy, steps and settings, and what became of the moments; <code>arguments</code> are then those of the first attempt</td>
 </tr>
 <tr>
 <td><code>energy_less_constraint</code></td>

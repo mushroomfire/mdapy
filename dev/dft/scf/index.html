@@ -4874,6 +4874,78 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#rescuing-a-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rescuing a field
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rescuing a field">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-to-expect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to expect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-stays-held" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What stays held
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-label-tells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the label tells
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#labels-far-too-high" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Labels far too high
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in-molecular-dynamics-and-relaxations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In molecular dynamics and relaxations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13730,6 +13802,78 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#rescuing-a-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rescuing a field
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rescuing a field">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-to-expect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to expect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-stays-held" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What stays held
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-label-tells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the label tells
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#labels-far-too-high" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Labels far too high
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in-molecular-dynamics-and-relaxations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In molecular dynamics and relaxations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13758,6 +13902,8 @@ its last energies. Its <a href="../logs/">log</a> shows why: the change of the e
 residual of the density should fall by about a factor of ten every step or two. The
 <a href="../#a-self-consistent-field">map of the field</a> shows which parameter acts on which
 stage.</p>
+<p>For a set of labels, <code>rescue=True</code> tries the usual changes by itself:
+<a href="#rescuing-a-field">Rescuing a field</a>.</p>
 <table>
 <thead>
 <tr>
@@ -13826,6 +13972,241 @@ not the vacuum; dilute magnetic alloys with PAW, such as FeNi, better with the d
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"iterations"</span><span class="p">])</span>
 </code></pre></div>
+<h2 id="rescuing-a-field">Rescuing a field<a class="headerlink" href="#rescuing-a-field" title="Permanent link">&para;</a></h2>
+<p>A training set of a magnetic alloy holds hundreds of cells, and the fields of a few do not
+converge with the settings that suit the others. With <code>rescue=True</code> such a field is started
+again with other settings, one remedy after another, until one converges:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculationFailed</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span><span class="p">,</span> <span class="n">write</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span> <span class="n">rescue</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="s2">"dft.log"</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">labels</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"cells.xyz"</span><span class="p">):</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">except</span> <span class="n">CalculationFailed</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># every remedy failed</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="k">continue</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">write</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Remedy</th>
+<th>What it changes</th>
+<th>Steps at most, at the defaults</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td>the first attempt, as without <code>rescue</code></td>
+<td>100</td>
+</tr>
+<tr>
+<td><code>"mixing"</code></td>
+<td><code>mixing</code> 0.2, or that given where it is smaller; twice <code>max_iterations</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td><code>"preconditioner"</code></td>
+<td><code>"ldos"</code> in place of <code>"kerker"</code>, or the reverse, with the mixing given</td>
+<td>100</td>
+</tr>
+<tr>
+<td><code>"moments"</code></td>
+<td>the <a href="../constraints/#relaxing-the-moments-of-a-field-that-does-not-converge">relaxation of the moments</a>, from the field of the first attempt</td>
+<td>40 held fields of 100, the free one of 100</td>
+</tr>
+</tbody>
+</table>
+<p>A field that converges costs nothing more and is the same to the last bit. The ladder also
+runs where a field converges to more absolute magnetization than there are electrons, a
+state no density can have. The first two remedies start from the density and the moments
+that the first attempt started from. Every field, the forces and the stress are converged to the
+<code>tolerance</code> given, never a looser one. The <a href="../logs/">log</a> says which attempt is running.
+When every remedy fails, <code>CalculationFailed</code> lists them.</p>
+<p><strong>The aim is a self-consistent state whose energy, forces and stress belong together. It
+need not be the lowest state</strong>, nor the one <code>magmoms</code> describes. Magnetic cells hold many
+states; for the lowest, compute several first moments and compare
+(<a href="../magnetism/">magnetic states</a>).</p>
+<h3 id="what-to-expect">What to expect<a class="headerlink" href="#what-to-expect" title="Permanent link">&para;</a></h3>
+<p>Tried on 17 cells of magnetic Cr–Co–Ni and Fe–Ni alloys, of 2 to 31 atoms, whose fields fail
+in 100 steps of the defaults:</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th style="text-align: right;">Cells</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a label by <code>"mixing"</code>, all at the lowest state found</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>a label by <code>"moments"</code></td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>no label: every remedy failed</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Patience does much of it.</strong> The 8 cells of <code>"mixing"</code>, and one of <code>"moments"</code>, also
+  converge with the defaults and <code>max_iterations=300</code>.</li>
+<li><strong>One label is too high, and nothing says so.</strong> One of the 14, by <code>"moments"</code>, lies 1.06 meV
+  per atom above the lowest state found. Its warning does not mention it: the first attempt
+  had not come near the lower state.</li>
+<li><strong>Five labels have no check.</strong> In the other five cells of <code>"moments"</code> nothing but the
+  relaxation converged, so there is no other state to compare with.</li>
+<li><strong><code>"preconditioner"</code> is for cells with much vacuum.</strong> It converged none of these 17
+  after <code>"mixing"</code> had failed. An Al(100) slab of 48 layers with 100 Å of vacuum fails with
+  <code>"kerker"</code>, at the defaults and at the smaller mixing, and converges in 10 steps with
+  <code>"ldos"</code>. With 40 Å of vacuum the defaults converge.</li>
+<li>The three without a label are a very thin cell and two expanded ones, of 411 and 1149 Å³
+  per atom.</li>
+</ul>
+<h3 id="what-stays-held">What stays held<a class="headerlink" href="#what-stays-held" title="Permanent link">&para;</a></h3>
+<p>No remedy lets go of what the calculator was asked to hold; one that would is left out:</p>
+<table>
+<thead>
+<tr>
+<th>Held</th>
+<th><code>"mixing"</code></th>
+<th><code>"preconditioner"</code></th>
+<th><code>"moments"</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no spin</td>
+<td>yes</td>
+<td>yes</td>
+<td>left out: no moments</td>
+</tr>
+<tr>
+<td><code>magmoms</code>, collinear</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes; left out where all are zero</td>
+</tr>
+<tr>
+<td><code>total_magnetization</code></td>
+<td>kept</td>
+<td>kept</td>
+<td>left out</td>
+</tr>
+<tr>
+<td><code>constrain_moments</code></td>
+<td>kept</td>
+<td>kept</td>
+<td>left out</td>
+</tr>
+<tr>
+<td><code>hubbard</code></td>
+<td>kept</td>
+<td>kept</td>
+<td>kept</td>
+</tr>
+<tr>
+<td><code>charge</code></td>
+<td>kept</td>
+<td>kept</td>
+<td>kept</td>
+</tr>
+<tr>
+<td><code>spin_orbit</code>, noncollinear moments, <code>spin_spiral</code></td>
+<td>kept</td>
+<td>kept</td>
+<td>left out: it takes collinear moments</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>hessian=True</code> the relaxation is left out too, as its result may be a held field. The
+field that goes on, tighter, before a response such as the <a href="../dielectric/">dielectric tensor</a>
+or <a href="../dfpt/">phonons</a> is not rescued: the response belongs to the state it started from. With
+<code>electron_temperature</code>, a field that needs more bands after a rescue goes on from the rescued
+density with the settings of the remedy.</p>
+<p><code>rescue</code> is refused with <code>relax_moments</code>, which it holds already, and with <code>excitation</code>,
+whose orbitals are followed from step to step, and by <a href="../electronic-stopping/">electronic
+stopping</a>.</p>
+<h3 id="what-the-label-tells">What the label tells<a class="headerlink" href="#what-the-label-tells" title="Permanent link">&para;</a></h3>
+<p>Each rescued computation warns, in one line, and <code>last["rescue"]</code> keeps:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>remedy</code>, <code>tried</code></td>
+<td>the remedy that converged, and all that ran</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td>the steps of the first attempt and of each remedy; 0 where the memory of the GPU did not suffice</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>what the remedy changed</td>
+</tr>
+<tr>
+<td><code>returned</code></td>
+<td><code>"free"</code>, or <code>"held"</code> where the relaxation of the moments ended in a field with small fields on them</td>
+</tr>
+<tr>
+<td><code>turned</code>, <code>gone</code></td>
+<td>with <code>magmoms</code>, the atoms whose moment is opposite to the first, and those whose moment fell below 0.1 Bohr magneton</td>
+</tr>
+<tr>
+<td><code>above_first</code></td>
+<td>the energy above the lowest that the first attempt had at a residual below 1e-3 eV per atom, in eV per atom; <code>None</code> where it had none. Above 0.005 the warning says so</td>
+</tr>
+</tbody>
+</table>
+<p><code>attach</code> writes <code>rescue</code> into the <code>info</code> of the frame, <code>"none"</code> or the remedy, and the whole
+record into <code>info["dft"]["rescue"]</code>.</p>
+<h3 id="labels-far-too-high">Labels far too high<a class="headerlink" href="#labels-far-too-high" title="Permanent link">&para;</a></h3>
+<p>A state far above the others harms a training set more than a missing label.
+<code>above_first</code> finds only a state above one that the same field has passed. Compare also the
+labels with each other, before training and after:</p>
+<ul>
+<li><strong>Before</strong>: at one composition the energy per atom follows the volume per atom. Look at
+  the frames that lie far above the others of their volume, the rescued ones first.</li>
+<li><strong>After</strong>: look at the frames whose energy the model misses by far more than the others.
+  A model of positions alone gives the energy of similar structures, and so shows a label in
+  another magnetic state.</li>
+</ul>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">))</span>  <span class="c1"># of one composition</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">volume</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">f</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">])</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">energy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">])</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">fit</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polynomial</span><span class="o">.</span><span class="n">Polynomial</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">volume</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">above</span> <span class="o">=</span> <span class="n">energy</span> <span class="o">-</span> <span class="n">fit</span><span class="p">(</span><span class="n">volume</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">above</span><span class="p">)[:</span><span class="mi">10</span><span class="p">]:</span>  <span class="c1"># the highest, in eV per atom</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">frames</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"rescue"</span><span class="p">],</span> <span class="n">frames</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">],</span> <span class="n">above</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">calm</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"rescue"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"none"</span><span class="p">]</span>  <span class="c1"># without the rescued ones</span>
+</code></pre></div>
+<p>Compute a suspect again from other first moments and keep the lower state, or leave it out.</p>
+<h3 id="in-molecular-dynamics-and-relaxations">In molecular dynamics and relaxations<a class="headerlink" href="#in-molecular-dynamics-and-relaxations" title="Permanent link">&para;</a></h3>
+<p>With <code>restart=True</code> or <code>"second_order"</code> a computation starts from the density of the one
+before. A rescue of it starts again from there, or from the free atoms and <code>magmoms</code> where the
+one before failed, and may end in another magnetic state: the energy then
+jumps between two steps. Leave <code>rescue</code> off in molecular dynamics that must stay in one state,
+or look at <code>last["rescue"]</code> after each step.</p>
 
 
 

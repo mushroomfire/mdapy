@@ -14053,7 +14053,8 @@ then starts from that model.</p>
 <h2 id="what-a-round-does">What a round does<a class="headerlink" href="#what-a-round-does" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Label.</strong> <code>label</code> gives a calculator, which computes energy, forces and virial of each new
-   frame. A label that fails, such as a field that does not converge, is left out and counted.</li>
+   frame. A label that fails, such as a field that does not converge, is left out and counted;
+   for magnetic cells give the calculator <a href="../../dft/scf/#rescuing-a-field"><code>rescue=True</code></a>.</li>
 <li><strong>Train.</strong> A new model on all labelled frames, for the same number of optimizer <code>steps</code>
    in each round.</li>
 <li><strong>Explore.</strong> <code>explore</code> runs from each of <code>starts</code>. A run ends early, and is counted as

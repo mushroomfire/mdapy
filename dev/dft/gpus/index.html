@@ -13950,6 +13950,8 @@ one process, each with a calculator of its own:</p>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">parts</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="p">[</span><span class="n">structures</span><span class="p">[</span><span class="n">i</span><span class="p">::</span><span class="mi">4</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]))</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="n">write</span><span class="p">(</span><span class="s2">"train.xyz"</span><span class="p">,</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">part</span><span class="p">])</span>
 </code></pre></div>
+<p>For magnetic cells give the calculator <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a>, so that a
+field that does not converge is tried with other settings before it raises.</p>
 <p>Four to eight threads fill a GPU with cells of a few dozen atoms; a cell of hundreds of
 atoms fills it alone. Configurations side by side hold the sum of their
 <a href="#memory-of-the-gpu">memory</a>.</p>

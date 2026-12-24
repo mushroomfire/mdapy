@@ -14004,7 +14004,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    restart=False, symmetry=None, moment_radius=None, hirshfeld=False, bader=False,
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    hessian=False,
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    basis_correction=False, constrain_moments=False, relax_moments=False,
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    constraint_strength=1.0, dipole_correction=None, precision="double",
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    rescue=False, constraint_strength=1.0, dipole_correction=None, precision="double",
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    kernels="mdapy", bands_on_host=False, comm=None, log=None, start=None)
 </code></pre></div>
 <h3 id="the-basis-and-the-sampling">The basis and the sampling<a class="headerlink" href="#the-basis-and-the-sampling" title="Permanent link">&para;</a></h3>
@@ -14291,6 +14291,13 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td><code>False</code></td>
 <td></td>
 <td>with <code>magmoms</code> of collinear spin, relax the moments of a field that does not converge (<a href="../constraints/#relaxing-the-moments-of-a-field-that-does-not-converge">relaxing the moments of a field that does not converge</a>)</td>
+</tr>
+<tr>
+<td><code>rescue</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>where a field does not converge, start it again with other settings, one after another, until one converges: at the defaults up to 400 steps in place of 100, and with collinear moments that nothing holds up to 4500 (<a href="../scf/#rescuing-a-field">rescuing a field</a>)</td>
 </tr>
 <tr>
 <td><code>hirshfeld</code></td>
@@ -14690,6 +14697,18 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>the largest field of each held field (eV per Bohr magneton), their strengths (eV per Bohr magneton²), their steps and those of the free field</td>
 </tr>
 <tr>
+<td><strong>With <code>rescue</code></strong>, after a rescue</td>
+<td></td>
+<td></td>
+<td>(<a href="../scf/#what-the-label-tells">rescuing a field</a>)</td>
+</tr>
+<tr>
+<td><code>rescue</code></td>
+<td>dict</td>
+<td></td>
+<td>the remedy, the steps of each attempt, what the remedy changed and what became of the moments</td>
+</tr>
+<tr>
 <td><strong>With <code>hirshfeld</code> or <code>bader</code></strong></td>
 <td></td>
 <td></td>
@@ -14880,6 +14899,11 @@ and <a href="../../reference/formats/mdapy/">MDAPY</a> files keep both:</p>
 <td>with <code>hessian</code>, the last with spin (<a href="../hessian-labels/#results">Hessian labels</a>)</td>
 </tr>
 <tr>
+<td><code>rescue</code></td>
+<td></td>
+<td>with <code>rescue=True</code>: <code>"none"</code> where the field converged by itself, or the remedy, <code>"mixing"</code>, <code>"preconditioner"</code> or <code>"moments"</code> (<a href="../scf/#what-the-label-tells">what the label tells</a>)</td>
+</tr>
+<tr>
 <td><code>dft</code></td>
 <td></td>
 <td>always: <a href="../logs/#what-each-label-keeps">every parameter of the computation</a>, how its field ended and what its moments are</td>
@@ -14929,7 +14953,7 @@ as they were. The <a href="../charges/#bader-charges-of-a-ground-state">Bader ch
 <tr>
 <td></td>
 <td><a href="../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a></td>
-<td>the self-consistent field does not converge, the message with its last energies; or with spin it converges to more absolute magnetization than there are electrons, a state no density can have, where its steps ran away (seen with the semicore datasets of nickel of pslibrary in cells of several atoms at the default mixing; 0.2 and 0.3 keep them)</td>
+<td>the self-consistent field does not converge, the message with its last energies; or with spin it converges to more absolute magnetization than there are electrons, a state no density can have, where its steps ran away (seen with the semicore datasets of nickel of pslibrary in cells of several atoms at the default mixing; 0.2 and 0.3 keep them); <code>rescue=True</code> tries <a href="../scf/#rescuing-a-field">other settings</a> before it raises</td>
 </tr>
 </tbody>
 </table>

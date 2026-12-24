@@ -13890,6 +13890,7 @@ model of both the atoms and their moments:</p>
 <li><code>"penalty"</code> gives both columns too, at the moments its field reaches, in one
   self-consistent field. The <code>energy</code> of the frame is then that of the result less
   <code>constraint_energy</code>.</li>
+<li><a href="../scf/#rescuing-a-field"><code>rescue=True</code></a> keeps the constraint in all it tries.</li>
 <li>Without <code>constrain_moments</code>, a computation with spin gives <code>magmoms</code> alone, the moments
   of spheres of <code>moment_radius</code> with a sharp edge.</li>
 </ul>
@@ -13917,7 +13918,7 @@ relaxes its moments instead of failing:</p>
    steps along the soft arrangements grow, and doubles after one that does not, which runs
    again, between 0.01 and 8; below 0.05 eV per Bohr magneton the held fields converge a
    hundred times tighter. Until the largest field is below 0.002 eV per Bohr magneton, at
-   most 40 held fields;</li>
+   most 40 held fields, or until one does not converge at the strongest hold, 8;</li>
 <li>the free field runs from that density. Should it not converge although the held fields
    reached 0.002 eV per Bohr magneton, the last held field is the result, with a warning: its
    fields vanishing, it is a solution of the free equations, its energy that less the energy
@@ -13933,8 +13934,9 @@ relaxes its moments instead of failing:</p>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"moment_relaxation"</span><span class="p">]</span>
 </code></pre></div>
 <p>A field that converges is returned as it is, so <code>relax_moments</code> costs nothing where it is
-not needed and can stay on through a whole set of cells, such as the labels of a
-machine-learned potential.</p>
+not needed and can stay on through a whole set of cells. For the labels of a
+machine-learned potential take <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a>, which tries two
+cheaper remedies first and relaxes the moments last.</p>
 <h3 id="when-to-use-it">When to use it<a class="headerlink" href="#when-to-use-it" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Collinear magnetic cells whose field does not converge</strong>: alloys and compounds whose

@@ -14147,7 +14147,9 @@ eight times <code>encut</code> is thus too low for accurate labels with these da
   <code>relax_moments</code>, <code>total_magnetization</code>, <code>excitation</code>, <code>charge</code>, <code>dipole_correction</code>, and
   a <code>comm</code> of several processes.</li>
 <li><code>InvalidParameter</code> with <code>magmoms</code> without <code>moment_radius</code>, or with spheres that meet.</li>
-<li><code>CalculationFailed</code> when the field or the response does not converge.</li>
+<li><code>CalculationFailed</code> when the field or the response does not converge. With
+  <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a> the field is tried with other settings first, but
+  its moments are not relaxed: a held field is no ground state.</li>
 </ul>
 
 

@@ -14711,6 +14711,10 @@ the top of the page finds any name.</p>
 <td>of the DFT with spin, <code>relax_moments</code>: proximal steps, fields that hold each moment near that of the field before by a penalty whose strength adapts, until minus the derivative of the energy by the moments vanishes, for fields that wander among magnetic arrangements of nearly one energy. See <a href="../../dft/dft/">DFT</a></td>
 </tr>
 <tr>
+<td>rescue</td>
+<td>of the DFT, <code>rescue=True</code>: a self-consistent field that did not converge started again with a smaller mixing, with the other preconditioner and with a relaxation of the moments, until one converges to the same tolerance. See <a href="../../dft/scf/#rescuing-a-field">Rescuing a field</a></td>
+</tr>
+<tr>
 <td>spinor</td>
 <td>a band of noncollinear spins or of spin-orbit coupling, of a spin-up and a spin-down part, holding one electron; <code>ElectronicStructure.spinors</code>. See <a href="../../dft/electronic-structure/">Electronic structure</a></td>
 </tr>

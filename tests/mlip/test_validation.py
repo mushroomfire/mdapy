@@ -111,7 +111,6 @@ def test_spoiled_checks_fail_and_no_others(spoiled):
     assert ("far", "phonons", "X lowest") in failed
     assert ("far", "elastic", "C44") in failed
     assert ("far", "stacking_fault", "intrinsic") in failed
-    # the wrong stacking, seen in the sign
     assert number(result, "phase_order", "hcp", potential="far") < 0
     assert number(result, "phase_order", "hcp", potential="same") > 0
 
@@ -240,6 +239,46 @@ def test_verdicts_of_noisy_numbers():
     assert _validation._verdict(0.5, 0.0, 1.0) is True
     assert _validation._verdict(-1.5, 0.0, 1.0) is False
     assert _validation._verdict(0.9, 0.2, 1.0) is None
+
+
+def test_the_sign_of_a_difference(spoiled, tmp_path):
+    """The other side of the crystal fails within the tolerance, but not where the
+    phases are as good as degenerate, nor where noise may have turned the sign."""
+    _, result = spoiled
+    assert (
+        number(result, "phase_order", "hcp", "note", "far") == "the order is reversed"
+    )
+    assert number(result, "phase_order", "hcp", "passed", "far") is False
+
+    def verdict(value, error, reference, sign=1.0):
+        check = Check(
+            "x",
+            constant,
+            "meV",
+            5.0,
+            sign=sign,
+            options={"value": value, "error": error},
+        )
+        row = (
+            Validation(
+                tmp_path,
+                {"fcc": aluminium()},
+                checks=[check],
+                values={"fcc": {"x": reference}},
+            )
+            .run({"zhou": ZHOU})
+            .table
+        )
+        return row["passed"].item()
+
+    assert verdict(-1.0, 0.0, 2.0) is False
+    assert verdict(-1.0, 0.0, 2.0, sign=None) is True
+    assert verdict(1.0, 0.0, 2.0) is True
+    assert verdict(-1.0, 0.0, 0.5) is True  # the reference is 0 for this purpose
+    assert verdict(-0.1, 0.0, 1.5, sign=2.0) is True
+    assert verdict(-1.0, 0.7, 2.0) is None
+    assert verdict(-1.0, 0.0, Quantity(2.0, 0.6)) is None
+    assert verdict(-1.0, 0.2, Quantity(2.5, 0.2)) is False
 
 
 def constant(calculator, crystal, *, value=1.0, error=0.0, became=None):
@@ -541,6 +580,100 @@ def test_spoiled_files_are_made_again(tmp_path):
         assert json.loads(file.read_text(encoding="utf-8"))["content"]["seconds"] >= 0
 
 
+def test_stored_numbers_alone(tmp_path):
+    """Where the calculator of the reference cannot run."""
+    some = [checks.vacancy(length=6), checks.elastic()]
+    crystals = {"fcc": aluminium()}
+    test = labelled(2)
+
+    def run(reference, checks=some, folder="a", **more):
+        return Validation(
+            tmp_path / folder, crystals, reference=reference, checks=checks, **more
+        ).run({"far": far()})
+
+    with pytest.raises(InvalidParameter, match="holds no numbers"):
+        run("stored")
+    made = run(ZHOU, test=test)
+    assert made.settings["labels"] == "two frames compared with reference"
+    numbers = made.settings["reference"]["numbers"]
+    assert set(numbers) == {"fcc-relaxed", "fcc-vacancy", "fcc-elastic"}
+    assert set(numbers.values()) == {"computed in this run"}
+    again = run(ZHOU).settings["reference"]["numbers"]
+    assert all(told.startswith("stored 20") for told in again.values())
+
+    stored = run("stored", test=test)
+    drop = ("seconds", "source")
+    assert stored.table.drop(drop).equals(made.table.drop(drop))
+    assert "EAM, stored" in set(stored.table["source"])
+    assert stored.settings["reference"]["cutoff"] == ZHOU.cutoff
+    assert stored.settings["labels"] == "two frames compared with reference"
+    assert "stored 20" in stored.settings["reference"]["numbers"]["fcc-elastic"]
+    # what is not there has no verdict, and is told
+    more = run("stored", checks=[*some, checks.surface()], test=labelled(3)[1:])
+    surfaces = more.table.filter(pl.col("check") == "surface")
+    assert surfaces["passed"].is_null().all()
+    assert set(surfaces["note"]) == {"no reference: it is not among the stored numbers"}
+    assert more.settings["labels"].startswith("not compared: there are no")
+    failing = [Check("fails", broken, "eV", 0.1)]
+    assert run("stored", checks=failing).table["passed"].item() is False
+    # an unreadable file is as one that is not there
+    file = next((tmp_path / "a" / "references").glob("fcc-elastic-*"))
+    whole = file.read_text(encoding="utf-8")
+    file.write_text(whole[:100], encoding="utf-8")
+    assert (
+        run("stored")
+        .table.filter(pl.col("check") == "elastic")["passed"]
+        .is_null()
+        .all()
+    )
+    # numbers of another potential beside them, of the same public settings
+    file.write_text(whole, encoding="utf-8")
+    other = [checks.compression()]
+    run(EAM.zhou(["Al", "Cu"]), checks=other, folder="b")
+    Validation(
+        tmp_path / "b",
+        crystals,
+        reference=ZHOU,
+        checks=some,
+        references=tmp_path / "a" / "references",
+    ).run({"far": far()})
+    for one in (tmp_path / "b" / "references").glob("*.json"):
+        one.rename(tmp_path / "a" / "references" / one.name)
+    with pytest.raises(InvalidParameter, match="two calculators, which differ in elem"):
+        run("stored")
+    run(Counted(ZHOU), folder="c")
+    run(Counted(far()), folder="c", checks=other)
+    with pytest.raises(InvalidParameter, match="the energy of a shaken crystal"):
+        run("stored", folder="c")
+
+
+def test_stored_numbers_of_a_dft_of_several_elements(tmp_path):
+    for element in ("Al", "Cu"):
+        (tmp_path / f"{element}.upf").write_text(element)
+
+    class Two(StandIn):
+        def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+            return EAM.zhou(["Al", "Cu"]).compute(system, properties)
+
+    crystals = {e: build_crystal("fcc", 3.8, elements=e) for e in ("Al", "Cu")}
+    one = [Check("energy", energy, "eV", 0.1)]
+    potential = {"zhou": EAM.zhou(["Al", "Cu"])}
+
+    def run(reference):
+        return Validation(
+            tmp_path / "v", crystals, reference=reference, checks=one
+        ).run(potential)
+
+    run(Two(tmp_path))
+    result = run("stored")
+    assert result.table["passed"].all()
+    assert set(result.settings["reference"]["pseudopotentials"]) == {"Al", "Cu"}
+    (tmp_path / "Al.upf").write_text("another")
+    run(Two(tmp_path))
+    with pytest.raises(InvalidParameter, match="differ in Al"):
+        run("stored")
+
+
 def test_two_processes_in_a_folder(tmp_path):
     script = tmp_path / "script.py"
     script.write_text(
@@ -829,6 +962,7 @@ def test_the_two_objects_check_what_they_get():
         {"relative": None},
         {"reference": "computed"},
         {"options": [1]},
+        {"sign": -1.0},
         {"version": 1.5},
     ):
         with pytest.raises(InvalidParameter):
@@ -861,6 +995,7 @@ def test_invalid_parameters(tmp_path):
         (crystals, {"checks": [Check("errors", constant)]}),
         (crystals, {"checks": [Check("x", constant, options={"a": object()})]}),
         (crystals, {"max_force": 0.0}),
+        (crystals, {"reference": "computed"}),
         (crystals, {"max_steps": "many"}),
         (crystals, {"tolerances": {"elastics": 1.0}}),
         (crystals, {"tolerances": 3.0}),

@@ -149,6 +149,11 @@ class Check:
         "compute", the default: the function with the reference calculator. A
         number: what the function must give. None: only the numbers known to the
         user.
+    sign : float64 or None
+        For a number whose sign tells an order, such as which of two phases is
+        lower: one of the opposite sign to the reference fails even within the
+        tolerance, where the reference and the error are both larger than this, in
+        the unit. Default None: the sign does not count.
     options : dict
         Keyword arguments of the function: numbers, texts, Systems, None, and lists
         and dicts of them. ``max_force`` and ``max_steps`` of None become those of the
@@ -166,6 +171,7 @@ class Check:
     tolerance: float | Mapping[str, float] | None = None
     relative: float | Mapping[str, float] = 0.0
     reference: str | float | None = "compute"
+    sign: float | None = None
     options: Mapping[str, Any] = field(default_factory=dict)
     level: int = 1
     version: int = 1
@@ -191,6 +197,10 @@ class Check:
         if not known and not _is_number(self.reference):
             raise InvalidParameter(
                 f'reference must be "compute", a number or None, not {self.reference!r}'
+            )
+        if self.sign is not None and not (_is_number(self.sign) and self.sign >= 0):
+            raise InvalidParameter(
+                f"sign must be a number that is not negative or None, not {self.sign!r}"
             )
         if not isinstance(self.options, Mapping):
             raise InvalidParameter(f"options must be a dict, not {self.options!r}")
@@ -465,7 +475,8 @@ def phase_order(
     max_steps: int | None = None,
 ) -> Check:
     """The energies of other structures above that of the crystal, all relaxed, in
-    meV per atom.
+    meV per atom. One on the other side of the crystal than with the reference fails
+    whatever its error, beyond 1 meV per atom.
 
     Parameters
     ----------
@@ -489,7 +500,9 @@ def phase_order(
         "max_force": max_force,
         "max_steps": max_steps,
     }
-    return Check("phase_order", _phase_order, "meV/atom", 5.0, options=options)
+    return Check(
+        "phase_order", _phase_order, "meV/atom", 5.0, sign=1.0, options=options
+    )
 
 
 def _equation_of_state(calculator, crystal, *, range, points, max_force, max_steps):

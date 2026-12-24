@@ -1,10 +1,10 @@
 # Validation
 
 `Validation` compares potentials with a reference in the properties of crystals: phases,
-equation of state, elastic constants, vacancy, interstitials, surfaces, stacking faults and phonons, with a
-tolerance for each. A low [error of the forces](errors.md) on test frames does not tell
-whether these are right. The reference is any calculator, normally the [DFT](../dft/dft.md)
-that made the labels, or known numbers; it is computed once and kept.
+equation of state, elastic constants, vacancy, interstitials, surfaces, stacking faults and
+phonons, with a tolerance for each. A low [error of the forces](errors.md) on test frames
+does not tell whether these are right. The reference is any calculator, normally the
+[DFT](../dft/dft.md) that made the labels, or known numbers; it is computed once and kept.
 
 Two potentials of copper, an [EAM](../simulation/potentials/eam.md) and a
 [Morse](../simulation/potentials/pair-potentials.md) pair potential, against a
@@ -67,13 +67,27 @@ with plot.style():
 
 ![Errors of an EAM and a Morse potential of copper in 24 properties](images/validation.png)
 
-*The error of each number over its tolerance; in the gray band it passes. The energies of the
-vacancy and the surfaces of the Morse potential are about three times those of the reference,
-as a pair potential does not see that the bonds that are left grow stronger.*
+*The error of each number over its tolerance; in the gray band it passes. The energies of
+the vacancy and the surfaces of the Morse potential are about three times those of the
+reference, as a pair potential does not see that the bonds that are left grow stronger.*
 
 The same script goes on where it was stopped: what the reference has given is read
 from the folder. A potential may also be a function that gives the calculator,
 `{"new": lambda: MIRAP("model.pt")}`.
+
+Where the reference cannot run, as a DFT on a machine without a GPU, copy the folder there
+and take what is stored:
+
+```python
+stored = Validation(
+    "copper", {"fcc": build_crystal("fcc", 3.6, elements="Cu")}, reference="stored"
+)
+again = stored.run({"EAM": EAM.zhou(["Cu"])})
+again.settings["reference"]  # the calculator of the numbers, and when each was made
+```
+
+Nothing is computed with the reference then: a number that is not there has no verdict. A
+folder with numbers of two calculators, or of two settings of one, is refused.
 
 ## Checks
 
@@ -92,8 +106,9 @@ The default is `checks.METALS`, in this order:
 | `phonons` | lowest and highest at X and L, at H and N, or at Γ, M and A; `lowest` of all | 0.2 THz or 5 % |
 
 Of two limits the larger counts. They are a judgment of what is good enough for common uses;
-change them for yours. A small difference may also matter by its sign, as that of hcp and
-fcc: look at the values, not only at the verdicts.
+change them for yours. In `phase_order` the sign counts too: a phase that is lower than the
+crystal where the reference has it higher, or the other way round, fails even within the
+tolerance if the reference and the error are beyond 1 meV/atom (`sign` of a `Check`).
 
 Crystals of several elements, or in another structure, get all 21 elastic constants, slabs
 across the three box vectors and the extremes of the phonon frequencies; checks that do not
@@ -115,8 +130,11 @@ some = Validation(
 ```
 
 The options of each are in the [API](../reference/api/mlip.md#checks-of-a-validation). The
-phases of a compound are given: `checks.phase_order({"B2": cell})`. With a DFT the
-interstitials are the longest check; to leave them out:
+phases of a compound are given: `checks.phase_order({"B2": cell})`. 
+
+With a DFT the defects cost the most: relaxations of about 108 atoms in fcc, 54 to 128 in
+bcc and 64 to 96 in hcp, one for the vacancy and two for the interstitials. They are in eV
+per defect, the surfaces in J/m² and the faults in mJ/m². To leave the interstitials out:
 `checks=[c for c in checks.METALS if c.name != "interstitial"]`.
 
 ## A check of your own
@@ -132,7 +150,6 @@ from mdapy.mlip.checks import Check
 from mdapy.simulation import minimize
 from mdapy.transform import replicate
 
-
 def divacancy(calculator, crystal):  # the binding of two vacancies side by side
     bulk = replicate(crystal, (3, 3, 3))
     energy = calculator.compute(bulk, ("energy",)).energy / len(bulk)
@@ -142,7 +159,6 @@ def divacancy(calculator, crystal):  # the binding of two vacancies side by side
         return minimize(cell, calculator, max_force=0.01).energy - energy * len(cell)
 
     return 2 * formation([0]) - formation([0, 1])
-
 
 own = Validation(
     "copper",
@@ -164,8 +180,8 @@ own.run({"EAM": EAM.zhou(["Cu"])})
 ## Known numbers and test frames
 
 `values` holds numbers that take the place of the reference, which is not asked for them;
-`test`, labelled frames that were never trained on, adds their root mean square errors, of all
-and by `config_type`:
+`test`, labelled frames that were never trained on, adds their root mean square errors, of
+all and by `config_type`:
 
 <!-- skip-test -->
 ```python
@@ -195,7 +211,7 @@ one with a sparser mesh of k points.
 |---|---|---|---|
 | `folder` | str | | Folder of the log, the table and the references. |
 | `crystals` | dict of System | | The crystals by name, near their lattice constants. |
-| `reference` | Calculator or callable | None | The reference, or a function of nothing that gives it. |
+| `reference` | Calculator, callable or str | None | The reference, a function of nothing that gives it, or `"stored"`. |
 | `label` | Calculator or callable | None | What made the labels of `test`, if not `reference`. |
 | `values` | dict | None | Known numbers, `{crystal: {check: {quantity: number}}}`. |
 | `test` | path or System list | None | Labelled frames never trained on. |
@@ -207,9 +223,9 @@ one with a sparser mesh of k points.
 | `max_stress` | float64 | 0.05 | Convergence of the crystals, in GPa. |
 | `max_steps` | int32 | 500 | Most steps of each relaxation. |
 
-Potential and reference relax with the same limits. Forces of 0.01 eV/Å are what the field of
-a DFT supports; a hundred times less changes the numbers of an EAM of aluminium by less than a
-tenth of their tolerances.
+Potential and reference relax with the same limits. Forces of 0.01 eV/Å are what the field
+of a DFT supports; a hundred times less changes the numbers of an EAM of aluminium by less
+than a tenth of their tolerances.
 
 ## Results
 
@@ -231,30 +247,29 @@ tenth of their tolerances.
 - With noise, a number passes if its error and twice the standard error are within
   the tolerance, fails if the error less twice the standard error is beyond it, and has no
   verdict between.
-- A structure that turns into another is not compared. `became` names it: a crystal of another
-  symmetry, atoms that left their places at a vacancy or a surface, an interstitial that changed its
-  site, a crystal with imaginary
-  frequencies. The check fails where the reference stays, and has no verdict where the
-  reference changes too.
+- A structure that turns into another is not compared. `became` names it: a crystal of
+  another symmetry, atoms that left their places at a vacancy or a surface, an interstitial
+  that changed its site, a crystal with imaginary frequencies. The check fails where the
+  reference stays, and has no verdict where the reference changes too.
 - A potential that cannot compute a check fails it; where the reference cannot, there is no
   verdict. The other checks go on.
 - `result.report(path)` writes one HTML file: how many numbers of each check passed, the
-  errors over their tolerances, what failed, what has no verdict, and `result.settings`, with
-  which everything was made.
+  errors over their tolerances, what failed, what has no verdict, and `result.settings`,
+  with which everything was made.
 - There is no score: weights would decide the ranking, and they depend on the use.
 
-The folder holds `table.csv`, `log.txt` and `references`, a file for each check and crystal. A
-file is used only for the same crystal, options, version of the check and settings of the
+The folder holds `table.csv`, `log.txt` and `references`, a file for each check and crystal.
+A file is used only for the same crystal, options, version of the check and settings of the
 reference; of a calculator other than a DFT, a shaken crystal is computed in addition, to
 tell potentials of the same settings. A file that was cut short is made again, and several
 processes may share a folder of references.
 
 ## Magnetic crystals
 
-Iron, cobalt and nickel need their moments: without them a DFT puts the phases of iron in the
-wrong order. The column `magmoms` holds the initial moments in Bohr magnetons, (N,) or (N, 3),
-and goes with the atoms into every supercell, slab and phase, for a `DFT`, whose own `magmoms`
-it replaces, and for a magnetic `MIRAP`:
+Iron, cobalt and nickel need their moments: without them a DFT puts the phases of iron in
+the wrong order. The column `magmoms` holds the initial moments in Bohr magnetons, (N,) or
+(N, 3), and goes with the atoms into every supercell, slab and phase, for a `DFT`, whose own
+`magmoms` it replaces, and for a magnetic `MIRAP`:
 
 <!-- skip-test -->
 ```python
@@ -266,16 +281,17 @@ iron = iron.with_columns(magmoms=[2.3] * len(iron))
   by `checks.phase_order`; the table does not hold the moments to which the reference
   converges.
 - Where atoms have different moments, as in an antiferromagnet, the crystal is used as it is
-  given: slabs are cut across its box vectors, vacancies made at every atom, and there are no
-  phases, interstitials and faults. A cell with an odd number of layers may then have a net moment.
+  given: slabs are cut across its box vectors, vacancies made at every atom, and there are
+  no phases, interstitials and faults. A cell with an odd number of layers may then have a
+  net moment.
 - The `VASP` calculator does not read the column.
 
 ## Limits
 
-- **Under strong compression a pseudopotential DFT is only as good as its cores.** At 60 % of
-  the volume the cores of neighbors may overlap, and semicore electrons matter: take
-  pseudopotentials with hard, small cores, or fewer points,
-  `checks.compression((0.9, 0.8))`. The shape of the cell is held, c/a of hcp too.
+- **Under strong compression a pseudopotential DFT is only as good as its cores.** At 60 %
+  of the volume the cores of neighbors may overlap, and semicore electrons matter: take
+  pseudopotentials with hard, small cores, or fewer points, `checks.compression((0.9,
+  0.8))`. The shape of the cell is held, c/a of hcp too.
 - A crystal at rest by its symmetry stays there even where it is unstable; `phonons` tells.
 - `vacancy` and `interstitial` are for elements.
 - All numbers are those of crystals at rest, at 0 K.

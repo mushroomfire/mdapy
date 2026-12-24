@@ -1,6 +1,10 @@
 # Release notes
 
-## Unreleased
+## 2.3.3
+
+Two fixes and nothing else: `MEAM` on the GPU, and molecular dynamics on several GPUs in
+boxes with empty space. Some runs of the second kind were wrong without an error. Please read
+whether yours are among them.
 
 - Fixed: **forces that are not numbers from `MEAM` on the GPU.** Where an atom screens the pair
   of two others with C equal to Cmin to rounding, the three could get forces that are not

@@ -2138,8 +2138,12 @@ The ± is that of the fit in q alone, `error` for D and found in the same way fo
 summed on the k-points of the field alone, D is −5.36 and −5.38. Both meshes agree within 1 %, and the moment of
 iron is 1.28 μ<sub>B</sub> at the first spiral and 1.31 at the third.
 
-Not varied: the 24 k-points along the spirals, the smearing and the cutoff. The first two matter: Grytsiuk et al. find their D
-and stiffness converged only with more than 24³ k-points, and |D| smaller and the stiffness
+The k-points along the spirals were doubled for the first spiral and the ferromagnet, 8 × 8 × 48 for 8 × 8 × 24, both
+self-consistent: the energy of the spiral above the ferromagnet is 5.227 meV per cell for 5.228, and
+A<sub>z</sub>, summed on the k-points of the field, −0.6097 meV for −0.6098. The two longer wave vectors were not
+repeated.
+
+Not varied: the smearing and the cutoff. Grytsiuk et al. find |D| smaller and the stiffness
 larger with a wider smearing; 0.05 eV is 580 K, and below 100 K they see no more change. How far the first order is from the whole
 coupling was not measured for FeGe.
 
@@ -2167,10 +2171,17 @@ Grytsiuk et al. list the value of Gayles et al. under LDA; the article says PBE.
 
 - **The spirals with a GGA** give 4.7 to 6.5 meV Å; MDAPY is among them, 9 % below Grytsiuk et al. at
   the same lattice constant and positions. A wider smearing, if theirs is narrower, acts in that direction.
-- **The stiffness does not agree**: 427 meV Å² against their 654 with the same functional and crystal, and this is
-  not explained. The phases of the four iron atoms relax here and are taken as **q** · **x** there, but they turn from it by
-  0.7 to 1.3° only; the wider smearing would raise it. The k-points along the spirals are the
-  next thing to vary.
+- **The stiffness does not agree**: 427 meV Å² against their 654 with a GGA and the same crystal, and this is
+  not explained. What was looked at and does not make it: the definition, which is the same; the fit, as the
+  energy of the first spiral alone gives 416 to 419; the k-points, above; the phases of the four iron atoms, which
+  relax here and are taken as **q** · **x** there, but turn from it by 0.7 to 1.3° only; and the moment, below. By the trend
+  of Grytsiuk et al. a wider smearing raises the stiffness, so that a narrower one here would not close the gap; this
+  was not computed.
+- **The moment agrees.** The ferromagnet without spin-orbit coupling has 1.11 to 1.13 μ<sub>B</sub> per formula unit in
+  total, the range from 8 × 8 × 24 to 24 × 24 × 24 k-points and from 0.05 to 0.015 eV of smearing. Borisov et al. give
+  1.1 at their lattice constant. A sphere of 1.18 Å around iron holds more, 1.26 to 1.28 μ<sub>B</sub>,
+  as germanium has −0.08; Borisov et al. give 1.19 for iron. The 1.16 of Grytsiuk et al. is not
+  said to be the one or the other.
 - **D depends on the lattice.** Grytsiuk et al. find that it grows with the lattice constant, and
   by 6.5 % when the iron atoms move to shorten the bond to germanium by 1 %. The rows are
   not one crystal, and part of their spread is that.

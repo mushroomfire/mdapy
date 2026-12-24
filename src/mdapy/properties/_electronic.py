@@ -344,20 +344,14 @@ class DielectricResponse(Result):
 @dataclass(frozen=True)
 class MeshError(Result):
     """The error of the energy of a self-consistent field from its mesh of
-    wave vectors, modelled by a reduced Hamiltonian.
+    wave vectors, at the potential of the field.
 
     Attributes
     ----------
     correction : float64
         The energy in eV per atom to add to that of the field for the mesh
-        ``denser``: the band free energy of the model on it less that on the
-        mesh of the field, at the larger of ``ranks``.
-    uncertainty : float64
-        The change of the correction between the two ranks, eV per atom.
-    corrections : numpy.ndarray
-        (2,) float64 the correction at each of ``ranks``, eV per atom.
-    ranks : numpy.ndarray
-        (2,) int32 the functions of the reduced Hamiltonian.
+        ``denser``: the band free energy on it less that on the mesh of the
+        field, both at the potential of the field.
     mesh : numpy.ndarray
         (3,) int32 wave vectors of the mesh of the field along each
         reciprocal lattice vector.
@@ -366,14 +360,39 @@ class MeshError(Result):
     """
 
     correction: float
-    uncertainty: float
-    corrections: np.ndarray
-    ranks: np.ndarray
     mesh: np.ndarray
     denser: np.ndarray
 
     def __post_init__(self):
-        _read_only(self.corrections, self.ranks, self.mesh, self.denser)
+        _read_only(self.mesh, self.denser)
+
+    def __gone(self, name: str) -> None:
+        warnings.warn(
+            f"MeshError.{name} is deprecated and goes in MDAPY 2.6: the bands are exact "
+            "now, without a model whose sizes could be compared",
+            DeprecationWarning,
+            stacklevel=3,
+        )
+
+    @property
+    def uncertainty(self) -> float:
+        """float64 nan. Deprecated since 2.4: the change of the correction
+        between two sizes of a model of the bands, which are exact now."""
+        self.__gone("uncertainty")
+        return math.nan
+
+    @property
+    def corrections(self) -> np.ndarray:
+        """(2,) float64 ``correction`` twice, eV per atom. Deprecated since
+        2.4."""
+        self.__gone("corrections")
+        return np.full(2, self.correction)
+
+    @property
+    def ranks(self) -> np.ndarray:
+        """(2,) int32 zeros. Deprecated since 2.4: the sizes of the model."""
+        self.__gone("ranks")
+        return np.zeros(2, dtype=np.int32)
 
 
 @dataclass(frozen=True)
@@ -1805,9 +1824,8 @@ class ElectronicStructure:
     def mesh_error(self, fold: int = 2) -> MeshError:
         """The error of the energy of the self-consistent field from its mesh
         of wave vectors: the band free energy at its potential on a mesh fold
-        times denser less that on its own, by a reduced Hamiltonian of the
-        bands of a coarse mesh on one set of plane waves for every wave
-        vector, at two numbers of its functions.
+        times denser less that on its own, every band converged. What the
+        denser mesh changes in the density is left out.
 
         Parameters
         ----------
@@ -1818,25 +1836,19 @@ class ElectronicStructure:
         Returns
         -------
         MeshError
-            The correction of the energy per atom, its uncertainty, the
-            corrections at the two ranks, the ranks and the two meshes.
+            The correction of the energy per atom and the two meshes.
 
         Raises
         ------
         InvalidParameter
-            For a fold below 2, spinors, ultrasoft pseudopotentials or PAW
-            datasets of some species only, r2SCAN, HSE06, DFT+U or the dipole
-            correction.
+            For a fold below 2, HSE06, constrained moments, a fixed total
+            moment or an excitation.
+        CalculationFailed
+            If a band does not converge.
         """
         r = self.__calculator._mesh_error(self.__fixed, fold)
-        corrections = np.asarray(r["corrections"], dtype=float)
         return MeshError(
-            correction=float(corrections[1]),
-            uncertainty=float(abs(corrections[1] - corrections[0])),
-            corrections=corrections,
-            ranks=np.asarray(r["ranks"], dtype=np.int32),
-            mesh=np.asarray(r["mesh"], dtype=np.int32),
-            denser=np.asarray(r["denser"], dtype=np.int32),
+            correction=float(r["correction"]), mesh=r["mesh"], denser=r["denser"]
         )
 
     def magnetic_anisotropy(

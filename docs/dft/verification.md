@@ -669,12 +669,11 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   their own), and at the four wave vectors of the primitive cell that fold onto Γ of
   the cubic cell the weights of each state add up to 1 to 1e-6.
 
-**The error of the mesh** is compared instead with the exact band free
-energies of the same potential, every band of both meshes solved: aluminium of one atom at
-544 eV with a Gaussian of 0.2 eV, +58.983 ± 0.018 against +59.003 meV/atom on 6 × 6 × 6 and
-−9.535 ± 0.024 against −9.524 on 8 × 8 × 8; cells of four atoms of aluminium at 20 hartree,
-displaced and strained, on 14 × 14 × 14 against 28 × 28 × 28, within 0.008 to 0.010
-meV/atom of corrections of 0.31 to 0.77 at a rank of 200.
+**The error of the mesh** is compared instead with the energies of two fields: aluminium of
+one atom at 544 eV with a Gaussian of 0.2 eV, −9.524 against −9.506 meV/atom from 8 × 8 × 8
+to 16 × 16 × 16. The wave vectors that the symmetry leaves are compared with the whole
+meshes, filled in NumPy, with ultrasoft pseudopotentials, DFT+U, r2SCAN, noncollinear
+moments and spin-orbit coupling, within 1e-6 eV.
 
 !!! quote "Please cite"
     The DFT as on [its page](dft.md); the paths
@@ -683,11 +682,10 @@ meV/atom of corrections of 0.31 to 0.77 at a rank of 200.
     `"auto"` and fcc), the tetrahedron method
     ([Lehmann and Taut (1972)](../reference/references.md#lehmann1972),
     [Blöchl et al. (1994)](../reference/references.md#blochl1994)), for
-    unfolded bands [Popescu and Zunger (2012)](../reference/references.md#popescu2012),
+    unfolded bands [Popescu and Zunger (2012)](../reference/references.md#popescu2012), and
     for the dielectric response
     [Baroni et al. (2001)](../reference/references.md#baroni2001) and
-    [Gonze and Lee (1997)](../reference/references.md#gonze1997), and for the error
-    of the mesh [Shirley (1996)](../reference/references.md#shirley1996).
+    [Gonze and Lee (1997)](../reference/references.md#gonze1997).
 
 ## All-electron equations of state
 

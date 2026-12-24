@@ -1329,12 +1329,6 @@ N. Marzari, Precision and efficiency in solid-state pseudopotential calculations
 [doi:10.1038/s41524-018-0127-2](https://doi.org/10.1038/s41524-018-0127-2)
 { #prandini2018 }
 
-**Prendergast and Louie (2009).** D. Prendergast and S. G. Louie, Bloch-state-based
-interpolation: an efficient generalization of the Shirley approach to interpolating
-electronic structure, *Phys. Rev. B* **80**, 235126 (2009).
-[doi:10.1103/PhysRevB.80.235126](https://doi.org/10.1103/PhysRevB.80.235126)
-{ #prendergast2009 }
-
 **Pu et al. (2023).** Z. Pu, H. Li, Q. Sun, N. Zhang, Y. Zhang, S. Shao, H. Jiang,
 Y. Gao and Y. Xiao, Non-collinear density functional theory, *Phys. Rev. Res.* **5**,
 013036 (2023).
@@ -1492,11 +1486,6 @@ estimation of elastic constants by molecular dynamics simulation under constant
 stress, *Phys. Rev. B* **69**, 134103 (2004).
 [doi:10.1103/PhysRevB.69.134103](https://doi.org/10.1103/PhysRevB.69.134103)
 { #shinoda2004 }
-
-**Shirley (1996).** E. L. Shirley, Optimal basis sets for detailed Brillouin-zone
-integrations, *Phys. Rev. B* **54**, 16464 (1996).
-[doi:10.1103/PhysRevB.54.16464](https://doi.org/10.1103/PhysRevB.54.16464)
-{ #shirley1996 }
 
 **Sinnecker and Neese (2006).** S. Sinnecker and F. Neese, Spin–spin contributions to
 the zero-field splitting tensor in organic triplets, carbenes and biradicals – a density

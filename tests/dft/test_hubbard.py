@@ -223,6 +223,3 @@ def test_bands_at_the_density_hold_the_potential_of_u():
     np.testing.assert_allclose(
         at_gamma[:, :count], reference["eigenvalues"][:, k, :count] / EV, atol=1e-4
     )
-    # the reduced Hamiltonian of the error of the mesh has no potential of U yet
-    with pytest.raises(InvalidParameter, match="no DFT\\+U yet"):
-        structure.mesh_error()

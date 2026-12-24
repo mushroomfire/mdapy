@@ -64,6 +64,26 @@ def on_grid(components: np.ndarray, miller: np.ndarray, grid) -> np.ndarray:
     return np.fft.ifftn(box).real * box.size
 
 
+def resampled(values: np.ndarray, grid) -> np.ndarray:
+    """A real function (..., n1, n2, n3) of a grid on another one, by the
+    Fourier components that both hold; its mean stays."""
+    old = values.shape[-3:]
+    if old == tuple(grid):
+        return values
+    source, target = [], []
+    for n, m in zip(old, grid):
+        k = np.fft.fftfreq(n, 1.0 / n).round().astype(int)
+        keep = np.flatnonzero(2 * np.abs(k) < min(n, m))
+        source.append(keep)
+        target.append(k[keep] % m)
+    out = np.zeros((*values.shape[:-3], *grid), dtype=complex)
+    axes = (-3, -2, -1)
+    out[(..., *np.ix_(*target))] = np.fft.fftn(values, axes=axes)[
+        (..., *np.ix_(*source))
+    ]
+    return np.fft.ifftn(out, axes=axes).real * (math.prod(grid) / math.prod(old))
+
+
 def form_factors(cell, pseudos, miller, slopes=False, neutral=True):
     """The form factors of each species on the sphere of the density, (species,
     n), per unit volume of the cell: of V_loc, of rho_core (None without core
@@ -638,7 +658,8 @@ def run(
     the order of the atoms. kpoint_threads host threads solve the k-points
     side by side on the GPU, each with its own Hamiltonian: 0 for as many as
     small cells of many k-points use, 1 for one. start_density, the
-    density on grid (as the result's, (2, n1, n2, n3) with spin), replaces the
+    density on grid (as the result's, (2, n1, n2, n3) with spin; without grid
+    on any, taken to the one chosen by its Fourier components), replaces the
     superposition of the free atoms as the first input density; with
     first_tolerance (hartree) the bands of the first step are solved to that
     residual norm, as a non-self-consistent pass at its potential needs, and
@@ -1081,6 +1102,7 @@ def run(
         ops = symmetries.operations(cell, positions, kinds, magmoms)
         if len(ops) == 1:
             ops = None
+    grid_chosen = grid is None
     grid, smooth_grid = _grids(
         cell, cutoff, density_cutoff, ops, grid, smooth_grid, products
     )
@@ -1120,6 +1142,8 @@ def run(
         density = np.stack(parts)
     if start_density is not None:
         density = np.asarray(start_density, dtype=float)
+        if grid_chosen and density.ndim == (3 if spins == 1 else 4):
+            density = resampled(density, grid)
     qmax = math.sqrt(2 * cutoff) + 1.0
     tables = [radial.projector_table(pp, qmax, volume) for pp in pseudos]
     # the pseudo-orbitals of the free atoms, for the first bands

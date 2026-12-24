@@ -30,11 +30,6 @@
   from a UPF file that holds it (`PP_TAUMOD`), as Quantum ESPRESSO: the lattice constant of silicon with
   a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
   a core charge without it.
-- Fixed: wrong energies and forces of `EAM` and the pair potentials (`LennardJones`, `Morse`,
-  `UhlenbeckFord`, `ZBL`) in MDAPY's dynamics on several processes of one thread each, in a
-  periodic box thinner than the cutoff, such as a film one cell thick, whose atoms have their
-  own images as neighbors: half of what such a pair gives was lost. Since 2.3.0. One process,
-  several threads, the other potentials and thicker boxes were not affected.
 - Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result

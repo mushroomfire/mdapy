@@ -29,10 +29,10 @@
   moving atoms, and on the processor LAMMPS had its default skin of 2 Å against the 1 Å of
   MDAPY: the first favored MDAPY with EAM, Morse, ADP and MEAM, the second with
   Lennard-Jones, EAM and Morse. Now both codes start from the same moving atoms, and on
-  the processor LAMMPS is timed with both skins. On 4 to 40 processes MDAPY runs at 1.18
-  to 1.34 times the speed of LAMMPS with EAM and Morse, 1.16 to 1.24 with ADP, 1.03 to 1.14
-  with Stillinger–Weber and Tersoff, and 0.82 to 1.15 with Lennard-Jones, for which the OPT
-  package of LAMMPS is the faster.
+  the processor LAMMPS is timed with both skins. Before the
+  faster potentials above, on 4 to 40 processes, LAMMPS was the faster for Lennard-Jones, EAM,
+  Morse and ADP, MDAPY at 0.66 to 0.81, 0.86 to 0.94, 0.83 to 0.94 and 0.95 to 0.98 of its
+  speed; MDAPY was up to 1.12 times as fast for Stillinger–Weber and Tersoff.
 - Faster [molecular dynamics](../simulation/index.md) with `Hold`, `Move`, `Langevin` and
   `TwoTemperature` on the processor, with the same results to the bit: the held directions are
   taken out in one pass, and the noise is drawn for the atoms of the bath alone.

@@ -406,6 +406,7 @@ the top of the page finds any name.
 | `explore`, `starts` | Of active learning: the function that runs molecular dynamics with a model, and the structures it starts from. |
 | validation | Of a potential, the comparison of properties it gives with those of a reference, each with a tolerance: `Validation`. |
 | check | Of a validation, a function that gives numbers of a crystal with a calculator, with their unit and tolerance: `Check`. |
+| state | Of a validation, a temperature, a pressure and the crystal or its liquid, at which checks run molecular dynamics. |
 | reference | Of a validation, the calculator or the known numbers that a potential is compared with, normally the DFT of its labels. |
 | QUESTS | A descriptor of the neighborhood of an atom from the distances to its nearest neighbors and between them, whatever their elements, and the measures of a set of descriptors made for it: entropy and information gain. |
 | entropy of a set | How much of descriptor space a set of points covers, such as the descriptors of the atoms of a training set: zero when all are the same, the logarithm of their number when no two are close. |

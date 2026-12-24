@@ -2,7 +2,7 @@
 
 `Validation` compares potentials with a reference in the properties of crystals: phases,
 equation of state, elastic constants, vacancy, interstitials, surfaces, stacking faults and
-phonons, with a tolerance for each. A low [error of the forces](errors.md) on test frames
+phonons, and in molecular dynamics at temperatures and pressures, with a tolerance for each. A low [error of the forces](errors.md) on test frames
 does not tell whether these are right. The reference is any calculator, normally the
 [DFT](../dft/dft.md) that made the labels, or known numbers; it is computed once and kept.
 
@@ -42,6 +42,7 @@ EAM: 10 passed, 14 failed, 0 without a verdict
   fcc      equation_of_state  volume          11.81 Å³/atom   12         -0.19    0.12    FAILED
   fcc      equation_of_state  bulk_modulus    135.4 GPa       138.2      -2.79    13.82   passed
   ...
+no states were given, so these did not run: dynamics, frames
 ```
 
 ```python
@@ -104,6 +105,8 @@ The default is `checks.METALS`, in this order:
 | `surface` | (100), (110), (111); of hcp (0001) and (10-10) | 10 % |
 | `stacking_fault` | `unstable` and `intrinsic` on (111) or the basal plane; of bcc `unstable` on {110} along <111> | 15 mJ/m² or 15 % |
 | `phonons` | lowest and highest at X and L, at H and N, or at Γ, M and A; `lowest` of all | 0.2 THz or 5 % |
+| `dynamics` | at each state: `volume`, and the `drift` of the energy in 10 ps | 0.5 %; 1 meV/atom |
+| `frames` | at each state: errors of `forces` and `energy` in the potential's own dynamics; `volume`; `melting_shift` | 15 %; none; 0.5 %; 50 K |
 
 Of two limits the larger counts. They are a judgment of what is good enough for common uses;
 change them for yours. In `phase_order` the sign counts too: a phase that is lower than the
@@ -136,6 +139,61 @@ With a DFT the defects cost the most: relaxations of about 108 atoms in fcc, 54 
 bcc and 64 to 96 in hcp, one for the vacancy and two for the interstitials. They are in eV
 per defect, the surfaces in J/m² and the faults in mJ/m². To leave the interstitials out:
 `checks=[c for c in checks.METALS if c.name != "interstitial"]`.
+
+## Temperature and pressure
+
+The last two checks run at the states of `states`, each a temperature in K and a pressure in
+GPa, and of the liquid if a third entry says so; without states they do not run.
+
+<!-- skip-test -->
+```python
+hot = Validation(
+    "copper-hot",
+    {"fcc": build_crystal("fcc", 3.6, elements="Cu")},
+    reference=lambda: MIRAP("mirap-m-unep16.txt.xz"),
+    states=[(300, 0), (1000, 0), (1000, 0, "liquid")],
+    checks=[checks.dynamics(), checks.frames()],
+)
+print(hot.run({"EAM": EAM.zhou(["Cu"])}))
+```
+
+```text
+EAM: 3 passed, 3 failed, 10 without a verdict
+  crystal                    check     quantity       value                         reference     error      within   verdict
+  fcc 300 K, 0 GPa           dynamics  volume         12.13 ± 0.002 Å³/atom         -             -          -        -  no reference
+  fcc 300 K, 0 GPa           dynamics  drift          2.309e-05 ± 0.0002 meV/atom   0             +2.31e-05  1        passed
+  ...
+  fcc 300 K, 0 GPa           frames    forces         17.66 ± 0.3 %                 0             +17.7      15       FAILED
+  fcc 300 K, 0 GPa           frames    energy         0.4636 ± 0.08 meV/atom        0             +0.464     -        -  no tolerance
+  fcc 300 K, 0 GPa           frames    volume         12.12 Å³/atom                 12.14 ± 0.03  -0.0228    0.06072  -  the noise is too large to tell
+  ...
+```
+
+- **`dynamics`** needs no reference: whether the potential runs, whether the crystal stays
+  what it is, the mean volume and the drift of the energy without a thermostat. Where the
+  reference is fast, as another potential, `checks.dynamics(reference="compute")` runs the
+  same dynamics with it, of the same length and seed, and compares the volumes; a volume from
+  an experiment goes into `values`.
+- **`frames`** is for a DFT, which cannot run so long: it computes ten frames of the
+  potential's own dynamics, of about 100 atoms each. `forces` is the root mean square error in
+  percent of the size of the forces of the reference; `energy` the standard deviation of the
+  error of the energy. From the errors of energies and pressures follows, to first order, the
+  volume that the reference has at the temperature. The number of DFT computations is `count`
+  times the states times the potentials.
+- **`melting_shift`** appears where a crystal and its liquid are at the same temperature and
+  pressure: the melting point of the potential less that of the reference, from how far the
+  labels shift the free energies of the two against one another. Take a temperature near the
+  melting point of the potential, from
+  [`melting_point`](../properties/melting-point.md).
+
+The volume and the shift are given only where the second order of the free energies is below
+1 meV per atom; a potential beyond it is too far from the reference for the estimate, and the
+errors of the forces tell so. The errors after ± are standard errors: from blocks of a run, or,
+of `frames`, by leaving out one frame at a time. Runs with other seeds scatter up to one and
+a half times as much.
+
+The crystal is heated from 300 K in 5 ps and held for 5 ps; the liquid is held at twice the
+temperature for 5 ps, cooled in 5 ps and held for 5 ps. Where the crystal melts or changes, or the liquid freezes, `became` tells it.
 
 ## A check of your own
 
@@ -174,6 +232,12 @@ own.run({"EAM": EAM.zhou(["Cu"])})
 - A number with noise is a `Quantity(value, error)`, `error` its standard error.
 - Raise `version` when the function gives other numbers than before, so that stored
   references are computed again. A changed function of the same version gives a warning.
+- With `states=True` the function is called at each state, which it finds in `crystal.info` as
+  `temperature`, `pressure` and `phase`. The `values` of such a check are given by state:
+  `{"fcc": {"dynamics": {(300, 0): {"volume": 11.9}}}}`.
+- With `reference="frames"` it gives a list of Systems instead of numbers, which the reference
+  computes: a slab, a grain boundary or a crack in the potential's dynamics. The check then
+  has `forces` and `energy`.
 - An option `max_force` or `max_steps` of None in `options` becomes that of the
   `Validation`.
 
@@ -209,12 +273,13 @@ one with a sparser mesh of k points.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `folder` | str | | Folder of the log, the table and the references. |
+| `folder` | str | | Folder of the log, the table and all numbers. |
 | `crystals` | dict of System | | The crystals by name, near their lattice constants. |
 | `reference` | Calculator, callable or str | None | The reference, a function of nothing that gives it, or `"stored"`. |
-| `label` | Calculator or callable | None | What made the labels of `test`, if not `reference`. |
+| `label` | Calculator or callable | None | What made the labels of `test`, if not `reference`; it computes the frames of `frames` too. |
 | `values` | dict | None | Known numbers, `{crystal: {check: {quantity: number}}}`. |
 | `test` | path or System list | None | Labelled frames never trained on. |
+| `states` | sequence of tuple | () | Temperatures in K and pressures in GPa, `(300, 0)` or `(1000, 0, "liquid")`. |
 | `checks` | sequence of Check | `METALS` | The checks; of two of one name the later counts. |
 | `tolerances` | dict | None | `{check: number}` or `{check: {quantity: number}}`. |
 | `atom_energies` | dict | None | Energy of each element taken off the labels, in eV. |
@@ -234,7 +299,8 @@ than a tenth of their tolerances.
 | Column | Type | Meaning |
 |---|---|---|
 | `potential`, `check`, `crystal`, `quantity`, `unit` | String | What was computed. |
-| `level` | Int32 | 0 for the test frames, 1 for the crystals. |
+| `state` | String | Temperature, pressure and phase, null at rest. |
+| `level` | Int32 | 0 for the test frames, 1 for crystals at rest, 2 for dynamics. |
 | `value`, `value_error` | Float64 | The number of the potential and its standard error. |
 | `reference`, `reference_error` | Float64 | The same of the reference. |
 | `source` | String | The calculator, or the source of a known number. |
@@ -258,9 +324,9 @@ than a tenth of their tolerances.
   with which everything was made.
 - There is no score: weights would decide the ranking, and they depend on the use.
 
-The folder holds `table.csv`, `log.txt` and `references`, a file for each check and crystal.
-A file is used only for the same crystal, options, version of the check and settings of the
-reference; of a calculator other than a DFT, a shaken crystal is computed in addition, to
+The folder holds `table.csv`, `log.txt`, `references` and `potentials`, with a file for each
+check, crystal and state. A file is used only for the same crystal, options, version of the
+check and settings of the calculator; of one other than a DFT, a shaken crystal is computed in addition, to
 tell potentials of the same settings. A file that was cut short is made again, and several
 processes may share a folder of references.
 
@@ -294,7 +360,12 @@ iron = iron.with_columns(magmoms=[2.3] * len(iron))
   0.8))`. The shape of the cell is held, c/a of hcp too.
 - A crystal at rest by its symmetry stays there even where it is unstable; `phonons` tells.
 - `vacancy` and `interstitial` are for elements.
-- All numbers are those of crystals at rest, at 0 K.
+- Without `states` all numbers are those of crystals at rest, at 0 K.
+- `dynamics` and `frames` hold the shape of the box: a cubic crystal and a liquid change only
+  their volume, others the three lengths. Nuclei are classical, so below about the Debye
+  temperature the volume is not that of an experiment; potential and reference err alike.
+- In 20 ps a crystal of 100 atoms may stay far above its melting point: that it stays does not
+  tell that it is stable. `melting_shift` does.
 
 ## Errors
 

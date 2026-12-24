@@ -42,11 +42,12 @@
   on where it was stopped.
 - New: `mdapy.mlip.Validation`, the [validation](../mlip/validation.md) of potentials: phases,
   equation of state, pressures under compression, elastic constants, vacancy, interstitials, surfaces,
-  stacking faults and phonons of crystals against a DFT or any other reference, whose numbers
+  stacking faults and phonons of crystals, and at given temperatures and pressures the volume, the forces
+  on frames of the potential's own dynamics and the shift of its melting point, against a DFT or any other reference, whose numbers
   are computed once and kept, or against known numbers. The table, a `ValidationResult`, tells what
   passed, what failed and what cannot be told, and `report` writes it as an HTML file. The checks are in `mdapy.mlip.checks`:
   `METALS`, `phase_order`, `equation_of_state`, `compression`, `elastic`, `vacancy`, `interstitial`, `surface`,
-  `stacking_fault`, `phonons`, and a `Check` of one's own, a plain function that gives numbers
+  `stacking_fault`, `phonons`, `dynamics`, `frames`, and a `Check` of one's own, a plain function that gives numbers
   or a `Quantity` with its error.
 - New: `interstitial_formation_energy` in `mdapy.properties.defects`, the
   [energy of a self-interstitial](../properties/defect-energies.md) at a position or as a dumbbell,

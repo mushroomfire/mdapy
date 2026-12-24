@@ -9,6 +9,7 @@ against one another and against spoiled copies, whose errors are known."""
 import dataclasses
 import html
 import json
+import math
 import subprocess
 import sys
 import warnings
@@ -24,7 +25,14 @@ from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, Cancelled, InvalidParameter
 from mdapy.io import write
-from mdapy.mlip import Validation, ValidationResult, _validation, checks, perturb
+from mdapy.mlip import (
+    Validation,
+    ValidationResult,
+    _validation,
+    _validation_sources,
+    checks,
+    perturb,
+)
 from mdapy.mlip.checks import Check, Quantity
 from mdapy.properties.defects import interstitial_formation_energy
 from mdapy.simulation import minimize
@@ -140,7 +148,7 @@ def test_text_table_and_log(spoiled):
     assert "FAILED" in text and "GPa" in text
     assert pl.read_csv(folder / "table.csv").height == len(result.table)
     log = (folder / "log.txt").read_text(encoding="utf-8")
-    assert "reference fcc relaxed" in log and "far fcc phonons in" in log
+    assert "reference fcc relaxed" in log and "far fcc-phonons in" in log
 
 
 @pytest.mark.parametrize(
@@ -396,7 +404,7 @@ def test_failures(tmp_path):
         r["check"]: (r["passed"], r["note"] or "")
         for r in validation.run({"far": spoiled}).table.iter_rows(named=True)
     }
-    assert rows["both"][0] is None and "the reference failed too" in rows["both"][1]
+    assert rows["both"][0] is None and "the reference failed" in rows["both"][1]
     assert rows["nan"][0] is None and "not a finite number" in rows["nan"][1]
     assert rows["potential"][0] is False and "ran away" in rows["potential"][1]
     assert rows["reference"][0] is None and "ran away" in rows["reference"][1]
@@ -713,13 +721,15 @@ def test_a_changed_function_is_told(tmp_path, monkeypatch):
 
     assert not told() and not told()
     source = SimpleNamespace(getsource=lambda f: "another")
-    monkeypatch.setattr(_validation, "inspect", source)
+    monkeypatch.setattr(_validation_sources, "inspect", source)
     assert told()
 
     def fails(function):
         raise OSError
 
-    monkeypatch.setattr(_validation, "inspect", SimpleNamespace(getsource=fails))
+    monkeypatch.setattr(
+        _validation_sources, "inspect", SimpleNamespace(getsource=fails)
+    )
     assert told()
 
 
@@ -731,16 +741,16 @@ def test_files_of_a_calculator_count_by_what_they_hold(tmp_path):
     one, two = tmp_path / "one.txt", tmp_path / "two.txt"
     one.write_text("a")
     two.write_text("a")
-    first = _validation._identity(Model(one), ["Al"])
-    assert first == _validation._identity(Model(two), ["Al"])
+    first = _validation_sources._identity(Model(one), ["Al"])
+    assert first == _validation_sources._identity(Model(two), ["Al"])
     two.write_text("b")
-    assert first != _validation._identity(Model(two), ["Al"])
+    assert first != _validation_sources._identity(Model(two), ["Al"])
 
 
 # -- a DFT, by a stand-in, as it runs on a GPU
 
 
-class StandIn(_validation.DFT):
+class StandIn(_validation_sources.DFT):
     def __init__(self, folder, encut=500.0, constant=0.0):
         self.encut, self.ecutrho, self.functional = encut, None, None
         self.smearing, self.sigma, self.hubbard = "gaussian", 0.1, {}
@@ -809,7 +819,7 @@ def test_moments_reach_every_structure(tmp_path, element, kind, a):
     inner = EAM.zhou([element])
     crystal = build_crystal(kind, a, elements=element)
     crystal = crystal.with_columns(magmoms=np.full(len(crystal), 2.2))
-    for check in checks.METALS:
+    for check in checks.METALS[:9]:
         potential, reference = Counted(inner), Counted(inner)
         result = Validation(
             tmp_path / check.name, {kind: crystal}, reference=reference, checks=[check]
@@ -843,7 +853,7 @@ def test_moments_are_given_as_a_calculator_takes_them(tmp_path):
     moments = np.array([[0.0, 0.0, 1.5], [0.0, 0.0, -1.5]])
     dft = StandIn(tmp_path)
     dft.magmoms = {"Al": 9.0}
-    ready = _validation._ready(dft, crystal.with_columns(magmoms=moments))
+    ready = _validation_sources._ready(dft, crystal.with_columns(magmoms=moments))
     ready.compute(crystal.with_columns(magmoms=moments))
     ready.compute(crystal.with_columns(magmoms=moments[:, [2, 1, 0]]))
     ready.compute(crystal)
@@ -851,12 +861,14 @@ def test_moments_are_given_as_a_calculator_takes_them(tmp_path):
     assert along.tolist() == [1.5, -1.5]
     assert across.shape == (2, 3)
     assert own == dft.magmoms == {"Al": 9.0}
-    assert _validation._ready(dft, crystal) is dft
+    assert _validation_sources._ready(dft, crystal) is dft
 
     potential = Counted(ZHOU)
     potential.magnetic = True
-    ready = _validation._ready(potential, crystal.with_columns(magmoms=moments))
-    ready.compute(crystal.with_columns(magmoms=moments[:, 2]))
+    vectors = crystal.with_columns(magmoms=moments)
+    assert _validation_sources._ready(potential, vectors) is potential
+    numbers = crystal.with_columns(magmoms=moments[:, 2])
+    _validation_sources._ready(potential, numbers).compute(numbers)
     assert potential.last["moments"][0][1].tolist() == moments.tolist()
 
 
@@ -978,6 +990,8 @@ def test_the_two_objects_check_what_they_get():
         "surface",
         "stacking_fault",
         "phonons",
+        "dynamics",
+        "frames",
     ]
 
 
@@ -1009,7 +1023,374 @@ def test_invalid_parameters(tmp_path):
         with pytest.raises(InvalidParameter):
             validation.run(wrong)
     options = {"a": np.arange(2), "b": np.float64(1), "c": tmp_path, "d": [None, True]}
-    assert _validation._known(options)["a"] == [0, 1]
+    assert _validation_sources._known(options)["a"] == [0, 1]
     assert isinstance(
         Validation(tmp_path, crystals, checks=[one]).run({"z": ZHOU}), ValidationResult
     )
+
+
+# -- states of temperature and pressure
+
+
+class Scaled(Calculator):
+    """All energies of a potential times a number: at no pressure the structures of
+    a temperature are then those of the potential at the temperature over the
+    number, and its melting point is the number times as high."""
+
+    def __init__(self, inner, factor):
+        self.__inner, self.factor = inner, factor
+        self.cutoff, self.elements = inner.cutoff, inner.elements
+        self.implemented = inner.implemented
+        self.last = {"calls": 0}
+
+    def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+        self.last["calls"] += 1
+        found = self.__inner.compute(system, properties, neighbors=neighbors)
+        scaled = {
+            name: getattr(found, name) * self.factor
+            for name in ("energy", "forces", "virial")
+            if getattr(found, name) is not None
+        }
+        return dataclasses.replace(found, **scaled)
+
+
+# a cell of 32 atoms and a few ps
+SHORT = {"time": 4.0, "length": 8.0, "timestep": 0.004}
+HOT = (
+    checks.dynamics(**SHORT, reference="compute"),
+    checks.frames(**SHORT, count=8, spacing=0.5),
+)
+STATES = [(450, 0), (450, 0.0, "liquid")]
+
+
+@pytest.fixture(scope="module")
+def hot(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("hot")
+    reference = Scaled(ZHOU, 1.02)
+    validation = Validation(
+        folder, {"fcc": aluminium()}, reference=reference, states=STATES, checks=HOT
+    )
+    return folder, validation.run({"EAM": ZHOU})
+
+
+def at(result, check, quantity, state, column="value"):
+    rows = result.table.filter(
+        (pl.col("check") == check)
+        & (pl.col("quantity") == quantity)
+        & (pl.col("state") == state)
+    )
+    return rows[column].item()
+
+
+SOLID, LIQUID = "450 K, 0 GPa", "450 K, 0 GPa, liquid"
+
+
+def test_dynamics_at_each_state(hot):
+    _, result = hot
+    assert set(result.table["state"]) == {SOLID, LIQUID}
+    assert set(result.table["level"]) == {2}
+    assert result.table["became"].is_null().all()
+    rest = minimize(aluminium(), ZHOU, cell="full").system.box.volume / 4
+    solid, liquid = (at(result, "dynamics", "volume", s) for s in (SOLID, LIQUID))
+    assert rest < solid < liquid < 1.2 * rest
+    for state in (SOLID, LIQUID):
+        assert 0 < at(result, "dynamics", "volume", state, "value_error") < 0.2
+        assert abs(at(result, "dynamics", "drift", state)) < 0.1
+        assert at(result, "dynamics", "drift", state, "source") == "exact"
+        assert at(result, "dynamics", "drift", state, "passed")
+
+
+def test_frames_tell_the_volume_and_the_melting_point_of_the_reference(hot):
+    _, result = hot
+    for state in (SOLID, LIQUID):
+        forces = at(result, "frames", "forces", state)
+        assert forces == pytest.approx(100 * 0.02 / 1.02, rel=1e-6)
+        # the reference is as the potential at a lower temperature: smaller
+        error = at(result, "frames", "volume", state, "error")
+        noise = at(result, "frames", "volume", state, "reference_error")
+        assert -3 * noise < error < 0.15 + 3 * noise
+    shift = at(result, "frames", "melting_shift", SOLID)
+    noise = at(result, "frames", "melting_shift", SOLID, "value_error")
+    assert 0 < noise < 3
+    assert shift == pytest.approx(-0.02 * 450, abs=3 * noise + 0.5)
+    assert at(result, "frames", "melting_shift", SOLID, "passed")
+    assert "melting_shift" in str(result) and LIQUID in str(result)
+
+
+def test_states_are_stored_and_read_without_the_reference(hot, monkeypatch):
+    folder, result = hot
+    kept = sorted(p.name for p in (folder / "references").iterdir())
+    assert len([n for n in kept if "-label-" in n]) == 16
+    assert len(list((folder / "potentials").iterdir())) == 5
+
+    def unwanted(*_, **__):
+        raise AssertionError("computed again")
+
+    monkeypatch.setattr(checks, "MolecularDynamics", unwanted)
+    for reference in (Scaled(ZHOU, 1.02), "stored"):
+        again = Validation(
+            folder, {"fcc": aluminium()}, reference=reference, states=STATES, checks=HOT
+        ).run({"EAM": ZHOU})
+        same = [c for c in result.table.columns if c != "source"]
+        assert again.table.select(same).equals(result.table.select(same))
+        origins = again.settings["reference"]["numbers"].values()
+        assert all(o.startswith("stored") for o in origins)
+    # frames of another potential have no labels among the stored
+    one = checks.Check(
+        "own", shaken_frames, tolerance={"forces": 5.0}, reference="frames"
+    )
+    missing = Validation(
+        folder, {"fcc": aluminium()}, reference="stored", checks=[one]
+    ).run({"EAM": ZHOU})
+    assert missing.table["note"].to_list() == [_validation_sources._MISSING]
+
+
+def test_labels_of_another_potential_of_the_same_settings_are_made_again(tmp_path):
+    crystals = {"fcc": aluminium()}
+    one = Check("own", shaken_frames, reference="frames", tolerance={"forces": 5.0})
+    found = []
+    for factor in (1.0, 1.1):
+        reference = Hidden(ZHOU, factor)
+        result = Validation(tmp_path, crystals, reference=reference, checks=[one]).run(
+            {"EAM": ZHOU}
+        )
+        found.append(number(result, "own", "forces"))
+    assert found[0] == pytest.approx(0, abs=1e-9)
+    assert found[1] == pytest.approx(100 * 0.1 / 1.1, rel=1e-6)
+
+
+def shaken_frames(calculator, crystal, *, count=3):
+    cell = replicate(crystal, (2, 1, 1))
+    rng = np.random.default_rng(3)
+    return [
+        cell.with_columns(
+            positions=cell["positions"] + rng.normal(0, 0.05, (len(cell), 3)),
+            forces=np.zeros((len(cell), 3)),
+        )
+        for _ in range(count)
+    ]
+
+
+class Hidden(Calculator):
+    """A calculator whose settings do not tell what it gives."""
+
+    def __init__(self, inner, factor):
+        self.__made = Scaled(inner, factor)
+        self.cutoff, self.elements = inner.cutoff, inner.elements
+        self.implemented = inner.implemented
+
+    def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+        return self.__made.compute(system, properties, neighbors=neighbors)
+
+
+def test_frames_of_ones_own(tmp_path):
+    one = Check("own", shaken_frames, reference="frames", tolerance={"forces": 5.0})
+    crystals = {"fcc": aluminium()}
+    result = Validation(
+        tmp_path, crystals, reference=Scaled(ZHOU, 1.01), checks=[one]
+    ).run({"EAM": ZHOU})
+    assert result.table["quantity"].to_list() == ["forces", "energy"]
+    assert number(result, "own", "forces") == pytest.approx(100 * 0.01 / 1.01)
+    assert number(result, "own", "forces", "passed")
+    assert result.table["state"].is_null().all()
+
+    alone = Validation(tmp_path / "alone", crystals, checks=[one]).run({"EAM": ZHOU})
+    assert alone.table["note"].to_list() == ["no reference to label the frames"]
+    failing = Validation(
+        tmp_path / "failing", crystals, reference=EAM.zhou(["Cu"]), checks=[one]
+    ).run({"EAM": ZHOU})
+    assert "the reference failed" in failing.table["note"].item()
+    assert failing.table["passed"].item() is None
+
+
+def test_frames_that_are_none(tmp_path):
+    crystals = {"fcc": aluminium()}
+    for given in (3.0, aluminium(), [1.0]):
+        one = Check("own", lambda c, s, given=given: given, reference="frames")
+        with pytest.raises(InvalidParameter, match="a list of Systems"):
+            Validation(tmp_path, crystals, reference=ZHOU, checks=[one]).run(
+                {"EAM": ZHOU}
+            )
+    # frames that the potential itself cannot compute
+    one = Check(
+        "own",
+        lambda c, s: [build_crystal("fcc", 3.6, elements="Cu")],
+        reference="frames",
+    )
+    result = Validation(tmp_path, crystals, reference=ZHOU, checks=[one]).run(
+        {"EAM": ZHOU}
+    )
+    assert result.table["passed"].to_list() == [False]
+
+
+def test_a_crystal_that_melts_and_a_liquid_that_does_not(tmp_path):
+    result = Validation(
+        tmp_path,
+        {"fcc": aluminium()},
+        reference=ZHOU,
+        states=[(1500, 0), (60, 0, "liquid")],
+        checks=[checks.dynamics(**SHORT), checks.frames(**SHORT, count=3)],
+    ).run({"EAM": ZHOU})
+    melted = at(result, "dynamics", "volume", "1500 K, 0 GPa", "became")
+    assert melted.startswith("another structure or a liquid")
+    solid = at(result, "dynamics", "volume", "60 K, 0 GPa, liquid", "became")
+    assert solid.startswith("a crystal")
+    failed = result.table.filter(pl.col("check") == "frames")
+    assert failed["passed"].to_list() == [False, False]
+    assert "at the state the structure became" in failed["note"][0]
+
+
+def test_places_of_a_phase():
+    crystal = minimize(aluminium(), ZHOU, cell="full").system
+    crystal = crystal.with_info(temperature=300.0, pressure=0.0, phase="crystal")
+    phase = checks._Phase(ZHOU, crystal, length=8.0, timestep=0.002, seed=1)
+    cell = phase.cell
+    rng = np.random.default_rng(1)
+
+    def shaken(shift):
+        moved = cell["positions"] + rng.normal(0, 0.15, (len(cell), 3)) + shift
+        return cell.with_columns(positions=moved)
+
+    drifting = [shaken([0.4 * k, 0, 0]) for k in range(30)]  # all of them together
+    assert phase.became(drifting) is None
+    hop = np.zeros((len(cell), 3))
+    hop[5] = [2.02, 2.02, 0]
+    assert phase.became([shaken(hop) for _ in range(30)]).startswith("rearranged")
+
+    crystal = crystal.with_info(temperature=300.0, pressure=0.0, phase="liquid")
+    liquid = checks._Phase(ZHOU, crystal, length=8.0, timestep=0.002, seed=1)
+    away = rng.uniform(-4, 4, (len(cell), 3))
+    assert liquid.became(drifting).startswith("a crystal")
+    assert liquid.became([shaken(away) for _ in range(30)]).startswith("a solid")
+    walk = np.cumsum(rng.normal(0, 0.8, (30, len(cell), 3)), axis=0)
+    assert liquid.became([shaken(step) for step in walk]) is None
+
+
+def test_the_error_of_a_mean_from_blocks():
+    crystal = aluminium().with_info(temperature=300.0, pressure=0.0, phase="crystal")
+    phase = checks._Phase(ZHOU, crystal, length=4.0, timestep=0.002, seed=1)
+    rng = np.random.default_rng(2)
+    means, errors, slopes, spreads = [], [], [], []
+    time = np.arange(2000) * 0.02
+    for _ in range(200):
+        noise = rng.normal(0, 1, 2020)
+        noise = np.convolve(noise, np.ones(21), "valid") / 21  # correlated
+        mean, error = phase.mean(5 + noise)
+        slope, spread = phase.drift(time, 0.3 * time + noise)
+        means.append(mean), errors.append(error)
+        slopes.append(slope), spreads.append(spread)
+    assert np.mean(means) == pytest.approx(5, abs=0.01)
+    assert np.mean(slopes) == pytest.approx(0.3, abs=0.001)
+    # the error told is the scatter of independent runs
+    assert np.sqrt(np.mean(np.square(errors))) == pytest.approx(np.std(means), rel=0.2)
+    assert np.sqrt(np.mean(np.square(spreads))) == pytest.approx(
+        np.std(slopes), rel=0.25
+    )
+
+
+def frames_of(shift, *, volume=16.0, modulus=80.0, enthalpy=-3.5, spread=0.0):
+    """Frames of 10 atoms whose labels lie higher by shift, in eV per atom."""
+    n = 10
+    rng = np.random.default_rng(4)
+    energies = n * shift + rng.permutation(np.linspace(-1, 1, 12)) * spread
+    box = (np.eye(3) * (n * volume) ** (1 / 3)).tolist()
+    info = {
+        "temperature": 600.0,
+        "volume": volume,
+        "bulk_modulus": modulus,
+        "enthalpy": enthalpy,
+    }
+    forces = rng.normal(0, 1, (12, n, 3))
+    own = [
+        {
+            "system": {"box": box},
+            "info": info,
+            "energy": 0.0,
+            "forces": f,
+            "virial": np.zeros((3, 3)),
+        }
+        for f in forces
+    ]
+    labels = [
+        {"energy": e, "forces": 1.1 * f, "virial": np.eye(3) * n * volume * 0.001}
+        for e, f in zip(energies, forces)
+    ]
+    return _validation._Frames(own, labels)
+
+
+def test_the_first_order_of_a_free_energy():
+    numbers, known, why = frames_of(0.1).numbers("EAM")
+    assert why is None
+    assert numbers["forces"].value == pytest.approx(100 * 0.1 / 1.1)
+    assert numbers["energy"].value == pytest.approx(0, abs=1e-9)
+    # a pressure higher by 0.001 eV/Å³ = 0.1602 GPa against a modulus of 80 GPa
+    assert known["volume"].value == pytest.approx(16 * (1 + 0.1602177 / 80), rel=1e-6)
+
+    solid = frames_of(0.100, enthalpy=-3.5)
+    liquid = frames_of(0.102, enthalpy=-3.4, volume=17.0)
+    shift, zero, why = _validation._melting(solid, liquid, 600.0)
+    # the liquid 2 meV higher, with an entropy of 100 meV / 600 K
+    assert why is None and zero.value == 0
+    assert shift.value == pytest.approx(-0.002 / (0.1 / 600))
+
+
+def test_when_frames_tell_no_shift(monkeypatch):
+    far_off = frames_of(0.1, spread=1.0)
+    _, known, why = far_off.numbers("EAM")
+    assert "volume" not in known and "too much for the first order" in why
+    assert "does not rise" in frames_of(0.1, modulus=-1.0).numbers("EAM")[2]
+    few = frames_of(0.1)
+    few.energy = few.energy[:2]
+    assert "three frames" in few.first_order()
+    good = frames_of(0.1)
+    melting = _validation._melting
+    assert "too much" in melting(far_off, good, 600.0)[2]
+    assert "enthalpy" in melting(good, frames_of(0.1, enthalpy=-3.6), 600.0)[2]
+    soft = frames_of(0.1, modulus=1.0)
+    assert "volumes" in melting(good, soft, 600.0)[2]
+
+
+def test_a_melting_point_that_cannot_be_told(tmp_path):
+    states = [(450, 0), (450, 0, "liquid")]
+    result = Validation(
+        tmp_path,
+        {"fcc": aluminium()},
+        reference=Scaled(ZHOU, 1.5),
+        states=states,
+        checks=[HOT[1]],
+    ).run({"EAM": ZHOU})
+    assert at(result, "frames", "melting_shift", SOLID, "passed") is None
+    assert "differ too much" in at(result, "frames", "melting_shift", SOLID, "note")
+    assert not at(result, "frames", "forces", SOLID, "passed")
+
+
+def stated(calculator, crystal):
+    return crystal.info["temperature"] + crystal.info["pressure"]
+
+
+def test_values_at_states(tmp_path):
+    one = Check("sum", stated, tolerance=0.1, reference=None, states=True)
+    crystals = {"fcc": aluminium()}
+    result = Validation(
+        tmp_path,
+        crystals,
+        states=[(300, 0), (300, 50)],
+        values={"fcc": {"sum": {(300, 0): 300.0, (300.0, 50.0): {"sum": 351.0}}}},
+        checks=[one],
+    ).run({"EAM": ZHOU})
+    assert result.table["passed"].to_list() == [True, False]
+    assert result.table["state"].to_list() == ["300 K, 0 GPa", "300 K, 50 GPa"]
+    with pytest.raises(InvalidParameter, match="given by state"):
+        Validation(tmp_path, crystals, values={"fcc": {"sum": 3.0}}, checks=[one])
+    without = Validation(tmp_path, crystals, checks=[one, Check("one", constant)])
+    without = without.run({"EAM": ZHOU})
+    assert without.settings["not run"] == ["sum"]
+    assert "no states were given, so these did not run: sum" in str(without)
+
+
+@pytest.mark.parametrize(
+    "state", [300, (300,), (0, 0), (300, math.nan), (300, 0, "gas"), ("a", 0)]
+)
+def test_states_that_are_none(tmp_path, state):
+    with pytest.raises(InvalidParameter, match="a state|temperature"):
+        Validation(tmp_path, {"fcc": aluminium()}, states=[state])

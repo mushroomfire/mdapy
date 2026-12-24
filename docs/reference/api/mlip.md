@@ -68,6 +68,10 @@
 
 ::: mdapy.mlip.checks.phonons
 
+::: mdapy.mlip.checks.dynamics
+
+::: mdapy.mlip.checks.frames
+
 ## Active learning
 
 ::: mdapy.mlip.ActiveLearning

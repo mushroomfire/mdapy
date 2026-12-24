@@ -36,7 +36,7 @@ from mdapy.properties.defects import (
 from mdapy.properties.elastic import elastic_constants
 from mdapy.properties.phonons import phonons as _phonons_of
 from mdapy.properties.phonons import primitive_cell
-from mdapy.simulation import minimize
+from mdapy.simulation import MolecularDynamics, minimize
 from mdapy.transform import replicate
 
 __all__ = [
@@ -44,8 +44,10 @@ __all__ = [
     "Check",
     "Quantity",
     "compression",
+    "dynamics",
     "elastic",
     "equation_of_state",
+    "frames",
     "interstitial",
     "phase_order",
     "phonons",
@@ -145,10 +147,18 @@ class Check:
     relative : float64 or dict of str to float64
         The largest error that passes as a fraction of the reference; the larger of
         the two counts. Default 0.
-    reference : str, float64 or None
+    reference : str, float64, dict or None
         "compute", the default: the function with the reference calculator. A
         number: what the function must give. None: only the numbers known to the
-        user.
+        user. A dict of these by name, where the numbers of the function differ.
+        "frames": the function gives a list of Systems, such as frames of its
+        dynamics, which the calculator of the labels computes; the errors of the
+        forces and energies follow.
+    states : bool
+        Whether the function is called at each state of the ``Validation``, which
+        ``crystal.info`` holds as ``temperature`` in K, ``pressure`` in GPa and
+        ``phase``, "crystal" or "liquid"; the crystal is as relaxed at rest. Default
+        False.
     sign : float64 or None
         For a number whose sign tells an order, such as which of two phases is
         lower: one of the opposite sign to the reference fails even within the
@@ -159,7 +169,8 @@ class Check:
         and dicts of them. ``max_force`` and ``max_steps`` of None become those of the
         ``Validation``, so that potential and reference relax alike.
     level : int32
-        1, the default, for a property of a crystal at rest; it only sorts the table.
+        1, the default, for a property of a crystal at rest, 2 for dynamics; it only
+        sorts the table.
     version : int32
         Raise it when the function gives other numbers than before, so that stored
         references are computed again. Default 1.
@@ -170,9 +181,10 @@ class Check:
     unit: str | Mapping[str, str] = ""
     tolerance: float | Mapping[str, float] | None = None
     relative: float | Mapping[str, float] = 0.0
-    reference: str | float | None = "compute"
+    reference: str | float | Mapping[str, str | float | None] | None = "compute"
     sign: float | None = None
     options: Mapping[str, Any] = field(default_factory=dict)
+    states: bool = False
     level: int = 1
     version: int = 1
 
@@ -193,17 +205,22 @@ class Check:
                         f"{name} of the check {self.name} must be a number that is not "
                         f"negative, not {value!r}"
                     )
-        known = self.reference is None or self.reference == "compute"
-        if not known and not _is_number(self.reference):
-            raise InvalidParameter(
-                f'reference must be "compute", a number or None, not {self.reference!r}'
-            )
+        by_name = isinstance(self.reference, Mapping)
+        for way in self.reference.values() if by_name else [self.reference]:
+            known = way is None or way == "compute" or (way == "frames" and not by_name)
+            if not known and not _is_number(way):
+                raise InvalidParameter(
+                    'reference must be "compute", "frames", a number, a dict or None, '
+                    f"not {way!r}"
+                )
         if self.sign is not None and not (_is_number(self.sign) and self.sign >= 0):
             raise InvalidParameter(
                 f"sign must be a number that is not negative or None, not {self.sign!r}"
             )
         if not isinstance(self.options, Mapping):
             raise InvalidParameter(f"options must be a dict, not {self.options!r}")
+        if not isinstance(self.states, bool):
+            raise InvalidParameter("states must be True or False")
         for name in ("level", "version"):
             if not isinstance(getattr(self, name), int):
                 raise InvalidParameter(f"{name} must be an integer")
@@ -1006,6 +1023,293 @@ def phonons(*, length: float = 8.0, displacement: float = 0.01) -> Check:
     return Check("phonons", _phonons, "THz", 0.2, 0.05, options=options)
 
 
+class _Phase:
+    """A crystal or its liquid at a temperature and a pressure, in molecular dynamics
+    with a calculator."""
+
+    __BLOCKS = 10
+
+    def __init__(self, calculator, crystal, *, length, timestep, seed):
+        self.__temperature = crystal.info["temperature"]
+        self.__pressure = crystal.info["pressure"]
+        self.__liquid = crystal.info["phase"] == "liquid"
+        self.__crystal = crystal
+        named = _lattice(crystal)
+        cell = crystal if named is None else named.build()
+        repeat = np.ceil(length / _thickness(cell) - 1e-6).astype(int)
+        self.cell = replicate(cell, repeat)
+        # the shape of a cubic crystal and of a liquid does not change
+        cubic = self.__liquid or (named is not None and named.kind != "hcp")
+        self.__barostat = "iso" if cubic else "aniso"
+        self.__calculator, self.__timestep, self.__seed = calculator, timestep, seed
+
+    def steps(self, time: float) -> int:
+        """The steps of a time in ps."""
+        return max(1, round(time / self.__timestep))
+
+    def open(self, system: System) -> MolecularDynamics:
+        return MolecularDynamics(system, self.__calculator, timestep=self.__timestep)
+
+    def npt(
+        self, md: MolecularDynamics, time: float, start=None, end=None, **options
+    ) -> None:
+        """A run from one temperature and pressure to another, those of the state if
+        none are given."""
+        state = (self.__temperature, self.__pressure)
+        md.run(
+            self.steps(time),
+            ensemble="npt",
+            temperature=((start or state)[0], (end or state)[0]),
+            pressure=((start or state)[1], (end or state)[1]),
+            barostat=self.__barostat,
+            barostat_damping=0.5,
+            **options,
+        )
+
+    def reached(self, md: MolecularDynamics) -> None:
+        """Brings the atoms to the state: the crystal from 300 K and no pressure,
+        the liquid melted at twice the temperature."""
+        t = self.__temperature
+        if self.__liquid:
+            hot = (2 * t, self.__pressure)
+            md.velocities(4 * t, seed=self.__seed)
+            self.npt(md, 5.0, hot, hot)
+            self.npt(md, 5.0, hot)
+            self.npt(md, 5.0)
+            return
+        begin = min(300.0, t)
+        # half of the heat goes into the potential energy
+        md.velocities(2 * begin, seed=self.__seed)
+        self.npt(md, 5.0, (begin, 0.0))
+        self.npt(md, 5.0)
+
+    def mean(self, values: np.ndarray) -> tuple[float, float]:
+        """The mean of correlated values and its standard error, from blocks: few and
+        long ones, as in a small cell even the temperature differs from one ps to the
+        next."""
+        blocks = np.array([b.mean() for b in np.array_split(values, 5)])
+        return float(values.mean()), float(blocks.std(ddof=1) / 5**0.5)
+
+    def drift(self, times: np.ndarray, energies: np.ndarray) -> tuple[float, float]:
+        """The slope of an energy and its error, from the means of blocks."""
+        t = np.array([b.mean() for b in np.array_split(times, self.__BLOCKS)])
+        e = np.array([b.mean() for b in np.array_split(energies, self.__BLOCKS)])
+        t = t - t.mean()
+        slope = (t @ e) / (t @ t)
+        rest = e - e.mean() - slope * t
+        error = np.sqrt((rest @ rest) / (self.__BLOCKS - 2) / (t @ t))
+        return float(slope), float(error)
+
+    def became(self, frames: Sequence[System]) -> str | None:
+        """What to say where the crystal did not stay, or the liquid is none: from the
+        mean places of the atoms, which heat does not blur."""
+        box = self.cell.box
+        sites = box.to_fractional(self.cell["positions"])
+        step = np.array([f.box.to_fractional(f["positions"]) - sites for f in frames])
+        step -= np.round(step)
+        step -= step.mean(axis=1, keepdims=True)
+        # relative to the first frame, as an atom may be half a box from its site
+        way = step - step[0]
+        way -= np.round(way)
+        near = _closest(self.cell)
+        mean = np.linalg.norm((step[0] + way.mean(axis=0)) @ box.matrix, axis=1)
+        if self.__liquid:
+            if np.median(mean) <= 0.25 * near:
+                return "a crystal (the atoms are at its sites)"
+            path = np.linalg.norm(way[-1] @ box.matrix, axis=1)
+            if np.median(path) <= 0.25 * near:
+                return "a solid (most atoms stay at their places)"
+            return None
+        if mean.max() <= 0.25 * near:
+            return None
+        if np.median(mean) <= 0.25 * near:
+            return f"rearranged (an atom moved {mean.max():.2f} Å)"
+        return "another structure or a liquid (most atoms left their sites)"
+
+
+def _dynamics(calculator, crystal, *, time, length, timestep, seed):
+    phase = _Phase(calculator, crystal, length=length, timestep=timestep, seed=seed)
+    n = len(phase.cell)
+    with phase.open(phase.cell) as md:
+        phase.reached(md)
+        begun, kept = md.step, len(md.frames)
+        every = max(1, phase.steps(time) // 50)
+        phase.npt(md, time, thermo=10, save_every=every)
+        thermo = md.thermo.filter(pl.col("step") > begun)
+        volume = phase.mean(thermo["volume"].to_numpy() / n)
+        became = phase.became(md.frames[kept:])
+        begun = md.step
+        md.run(phase.steps(10.0), ensemble="nve", thermo=10)
+        thermo = md.thermo.filter(pl.col("step") > begun)
+    slope = phase.drift(
+        thermo["step"].to_numpy() * timestep,
+        1e3 * thermo["total_energy"].to_numpy() / n,
+    )
+    return {
+        "volume": Quantity(*volume, became=became),
+        "drift": Quantity(10 * slope[0], 10 * slope[1]),
+    }
+
+
+def dynamics(
+    *,
+    time: float = 20.0,
+    length: float = 12.0,
+    timestep: float = 0.002,
+    seed: int = 1,
+    reference: str | None = None,
+) -> Check:
+    """Molecular dynamics at each state: whether it runs and the crystal stays, the
+    mean volume per atom in Å³ at the temperature and the pressure, and the drift of
+    the energy at constant energy, in meV per atom in 10 ps. The crystal is brought to the
+    state from 300 K and no pressure in 5 ps, the liquid melted at twice the temperature.
+
+    Parameters
+    ----------
+    time : float64, optional
+        The time in ps over which the volume is averaged, after 10 ps or more to reach
+        the state. Default 20.
+    length : float64, optional
+        The least thickness of the cell in Å in every direction. Default 12, which
+        gives 108 atoms of fcc aluminium.
+    timestep : float64, optional
+        The time step in ps. Default 0.002.
+    seed : int32, optional
+        The seed of the velocities, the same for potential and reference. Default 1.
+    reference : {"compute", None}, optional
+        "compute" runs the same dynamics with the reference, for one that is a potential
+        too. Default None: the volume is only compared with that of the user, and by
+        ``frames`` with that of a DFT.
+
+    Returns
+    -------
+    Check
+        The check ``dynamics``, with ``volume`` and ``drift``.
+    """
+    options = {"time": time, "length": length, "timestep": timestep, "seed": seed}
+    return Check(
+        "dynamics",
+        _dynamics,
+        {"volume": "Å³/atom", "drift": "meV/atom"},
+        {"volume": 0.0, "drift": 1.0},
+        {"volume": 0.005},
+        {"volume": reference, "drift": 0.0},
+        options=options,
+        states=True,
+        level=2,
+    )
+
+
+def _frames(calculator, crystal, *, count, spacing, time, length, timestep, seed):
+    phase = _Phase(calculator, crystal, length=length, timestep=timestep, seed=seed)
+    temperature = crystal.info["temperature"]
+    n = len(phase.cell)
+    with phase.open(phase.cell) as md:
+        phase.reached(md)
+        begun, kept = md.step, len(md.frames)
+        every = max(1, phase.steps(time) // 50)
+        phase.npt(md, time, thermo=10, save_every=every)
+        thermo = md.thermo.filter(pl.col("step") > begun)
+        became = phase.became(md.frames[kept:])
+        last = md.system
+    if became is not None:
+        raise CalculationFailed(f"at the state the structure became {became}")
+    volume = float(thermo["volume"].mean())
+    energy = float(thermo["total_energy"].mean())
+    pressure = crystal.info["pressure"] / units.EV_PER_A3_TO_GPA
+
+    def held(factor: float, time: float, **options) -> tuple[float, tuple[System, ...]]:
+        """The mean pressure, and frames, at a volume near the mean one."""
+        start = _scaled(last, factor * volume / last.box.volume)
+        with phase.open(start) as md:
+            md.run(phase.steps(2.0), ensemble="nvt", temperature=temperature)
+            begun = md.step
+            md.run(
+                phase.steps(time),
+                ensemble="nvt",
+                temperature=temperature,
+                thermo=10,
+                **options,
+            )
+            thermo = md.thermo.filter(pl.col("step") > begun)
+            return float(thermo["pressure"].mean()), md.frames
+
+    larger, smaller = held(1.01, 8.0)[0], held(0.99, 8.0)[0]
+    info = {
+        "temperature": temperature,
+        "pressure": crystal.info["pressure"],
+        "volume": volume / n,
+        "enthalpy": (energy + pressure * volume) / n,
+        "bulk_modulus": (smaller - larger) / 0.02,
+    }
+    found = held(1.0, count * spacing, save_every=phase.steps(spacing))[1]
+    return [f.with_info(**info) for f in found[-count:]]
+
+
+def frames(
+    *,
+    count: int = 10,
+    spacing: float = 1.0,
+    time: float = 20.0,
+    length: float = 8.5,
+    timestep: float = 0.002,
+    seed: int = 1,
+) -> Check:
+    """Frames of the potential's own dynamics at each state, which the calculator of the
+    labels computes: the error of the forces in percent of their size, that of the
+    energies less their mean in meV per atom, and to first order the volume per atom in Å³
+    that the reference would have. With a state of the crystal and one of the liquid at the
+    same temperature and pressure, also ``melting_shift``, the melting point of the
+    potential less that of the reference in K.
+
+    Parameters
+    ----------
+    count : int32, optional
+        The number of frames of each state. Default 10.
+    spacing : float64, optional
+        The time in ps from one to the next. Default 1.
+    time : float64, optional
+        The time in ps over which the volume of the potential is averaged before.
+        Default 20.
+    length : float64, optional
+        The least thickness of the cell in Å in every direction. Default 8.5, which
+        gives 108 atoms of fcc aluminium.
+    timestep : float64, optional
+        The time step in ps. Default 0.002.
+    seed : int32, optional
+        The seed of the velocities. Default 1.
+
+    Returns
+    -------
+    Check
+        The check ``frames``.
+    """
+    options = {
+        "count": count,
+        "spacing": spacing,
+        "time": time,
+        "length": length,
+        "timestep": timestep,
+        "seed": seed,
+    }
+    return Check(
+        "frames",
+        _frames,
+        {
+            "forces": "%",
+            "energy": "meV/atom",
+            "volume": "Å³/atom",
+            "melting_shift": "K",
+        },
+        {"forces": 15.0, "volume": 0.0, "melting_shift": 50.0},
+        {"volume": 0.005},
+        "frames",
+        options=options,
+        states=True,
+        level=2,
+    )
+
+
 #: The checks of a metal, in their order.
 METALS = (
     phase_order(),
@@ -1017,4 +1321,6 @@ METALS = (
     surface(),
     stacking_fault(),
     phonons(),
+    dynamics(),
+    frames(),
 )

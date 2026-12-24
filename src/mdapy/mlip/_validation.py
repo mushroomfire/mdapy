@@ -4,26 +4,16 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """The validation of potentials: properties of crystals computed with each and
-with a reference, compared with tolerances.
-
-A number of the reference is a file, named after a hash of all it depends on and
-written under another name first, so that one which is there under the right name
-is whole. It holds a hash of itself; one that does not agree is made again. No lock
-is needed: two processes may compute a number twice, but write the same file.
-"""
+with a reference, compared with tolerances."""
 
 import base64
-import hashlib
 import html
-import inspect
 import io
 import json
 import math
 import os
-import re
 import time
-import warnings
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -31,39 +21,46 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-from mdapy.calculators import DFT, VASP, Calculator, CalculatorResult
-from mdapy.core.box import Box
+from mdapy import units
+from mdapy.calculators import DFT, VASP
 from mdapy.core.result import Result
 from mdapy.core.system import System
-from mdapy.errors import Cancelled, InvalidParameter, MdapyError
+from mdapy.errors import Cancelled, InvalidParameter
 from mdapy.io import read_trajectory
 from mdapy.io._files import open_output
-from mdapy.mlip._active import _bare, _read_json, _settings, _write_json
+from mdapy.mlip._active import _bare
 from mdapy.mlip._training import predict
-from mdapy.mlip.checks import (
-    METALS,
-    Check,
-    Quantity,
-    _became,
-    _is_number,
-    _relaxed,
+from mdapy.mlip._validation_sources import (
+    _FAILURES,
+    _MISSING,
+    _elements,
+    _file_hash,
+    _identity,
+    _known,
+    _Outcome,
+    _ready,
+    _Source,
+    _State,
+    _Store,
+    _told,
 )
-from mdapy.transform import replicate
+from mdapy.mlip.checks import METALS, Check, Quantity, _is_number
 
-# raised by a potential that cannot describe a structure, and no mistake of the
-# script
-_FAILURES = (MdapyError, ArithmeticError, np.linalg.LinAlgError, MemoryError)
 # given as the reference: its stored numbers and nothing else
 _STORED = "stored"
-_MISSING = "no reference: it is not among the stored numbers"
+# the source of a number of the user who names none
+_GIVEN = "given"
+# what is said where frames have no calculator to label them
+_UNLABELLED = "no reference to label the frames"
+# the second order of a free energy difference, in meV per atom, up to which the
+# first order tells the shift of a volume or a melting point
+_FIRST_ORDER = 1.0
 # the name of the file that tells whether the labels are those of the calculator
 _LABELS = "labels"
 # the check of the errors on the test frames
 _ERRORS = "errors"
-# how far the energy, in eV per atom, and the forces, in eV/Å, of a shaken crystal
-# may be from those stored for the calculator to count as the same
-_SAME_ENERGY, _SAME_FORCES = 1e-5, 1e-3
-# the same for the test frames, whose labels another code or mesh may have made
+# how far the energies, in eV per atom, and the forces, in eV/Å, of two test frames
+# may be from their labels, which another code or mesh may have made
 _LABEL_ENERGY, _LABEL_FORCES = 1e-3, 1e-2
 # what the calculator of the labels and that of the references must share
 _SHARED = (
@@ -75,6 +72,7 @@ _COLUMNS = {
     "level": pl.Int32,
     "check": pl.String,
     "crystal": pl.String,
+    "state": pl.String,
     "quantity": pl.String,
     "unit": pl.String,
     "value": pl.Float64,
@@ -91,107 +89,6 @@ _COLUMNS = {
 }
 
 
-class _Moments(Calculator):
-    """A calculator that starts from the column ``magmoms`` of each system it gets,
-    whichever way it takes its moments."""
-
-    def __init__(self, calculator: Any):
-        self.__calculator = calculator
-        for name in ("cutoff", "elements", "implemented", "device", "precision"):
-            setattr(self, name, getattr(calculator, name, getattr(self, name, None)))
-        self._takes_wider_lists = getattr(calculator, "_takes_wider_lists", False)
-
-    def compute(
-        self,
-        system: System,
-        properties: Iterable[str] = ("energy", "forces"),
-        *,
-        neighbors: Any = None,
-    ) -> CalculatorResult:
-        """Computes properties of a system with its moments."""
-        inner = self.__calculator
-        if "magmoms" not in system.table.columns:
-            return inner.compute(system, properties, neighbors=neighbors)
-        moments = np.asarray(system["magmoms"], dtype=np.float64)
-        if getattr(inner, "magnetic", False) and moments.ndim == 1:
-            vectors = np.zeros((len(moments), 3))
-            vectors[:, 2] = moments
-            system = system.with_columns(magmoms=vectors)
-        if not hasattr(inner, "magmoms"):
-            return inner.compute(system, properties, neighbors=neighbors)
-        if (
-            moments.ndim == 2
-            and not moments[:, :2].any()
-            and not getattr(inner, "spin_orbit", False)
-        ):
-            moments = moments[:, 2]  # along z: collinear spin, at half the cost
-        kept = inner.magmoms
-        inner.magmoms = moments
-        try:
-            return inner.compute(system, properties, neighbors=neighbors)
-        finally:
-            inner.magmoms = kept
-
-
-def _ready(calculator: Any, *systems: System) -> Any:
-    """The calculator, which takes the moments of the systems if they have any."""
-    if any("magmoms" in s.table.columns for s in systems):
-        return _Moments(calculator)
-    return calculator
-
-
-def _made(given: Any, what: str) -> Any:
-    """The calculator, or that which a function of nothing gives."""
-    made = given if hasattr(given, "compute") else given()
-    if not hasattr(made, "compute"):
-        raise InvalidParameter(
-            f"{what} must be a calculator or a function that gives one, not "
-            f"{type(made).__name__}"
-        )
-    return made
-
-
-def _hash(value: Any) -> str:
-    return hashlib.sha1(json.dumps(value, sort_keys=True).encode()).hexdigest()
-
-
-def _file_hash(path: str | os.PathLike) -> str:
-    return hashlib.sha1(Path(path).read_bytes()).hexdigest()
-
-
-def _known(value: Any) -> Any:
-    """An option as JSON holds it, whole, so that another has another hash."""
-    if isinstance(value, System):
-        columns = {
-            name: value.table[name].cast(pl.String).to_list()
-            if name == "element"
-            else value[name].tolist()
-            for name in value.table.columns
-            if name != "id"
-        }
-        return {
-            "box": value.box.matrix.tolist(),
-            "pbc": [bool(p) for p in value.box.pbc],
-            "columns": columns,
-        }
-    if isinstance(value, Mapping):
-        return {str(k): _known(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_known(v) for v in value]
-    if isinstance(value, np.ndarray):
-        return value.tolist()
-    if isinstance(value, np.generic):
-        return value.item()
-    if isinstance(value, os.PathLike):
-        return os.fspath(value)
-    if value is None or isinstance(value, (bool, int, float, str)):
-        return value
-    raise InvalidParameter(
-        "the options of a check are numbers, texts, Systems, and lists and dicts of "
-        f"them, not {type(value).__name__}"
-    )
-
-
 def _told_options(value: Any) -> Any:
     """The options for a reader: of a System how it prints."""
     if isinstance(value, System):
@@ -203,170 +100,149 @@ def _told_options(value: Any) -> Any:
     return _known(value)
 
 
-def _identity(calculator: Any, elements: Sequence[str]) -> dict[str, Any]:
-    """What tells a calculator from others: its public settings, files by what
-    they hold."""
-    found = _settings(calculator)
-    for name, value in found.items():
-        if isinstance(value, str) and name in ("path", "model", "file"):
-            if os.path.isfile(value):
-                found[name] = _file_hash(value)
-    if isinstance(calculator, DFT):
-        found["pseudopotentials"] = {
-            e: _file_hash(calculator._pseudopotential_file(e)) for e in elements
-        }
-    return found
-
-
-def _probe(crystal: System) -> System:
-    """The crystal sheared and shaken, on which two calculators of the same public
-    settings give different numbers."""
-    cell = crystal if len(crystal) > 1 else replicate(crystal, (2, 1, 1))
-    strain = np.array([[1.02, 0.01, 0.0], [0.0, 0.99, 0.015], [0.0, 0.0, 1.01]])
-    box = Box(cell.box.matrix @ strain, origin=cell.box.origin, pbc=cell.box.pbc)
-    cell = cell.with_box(box, scale_positions=True)
-    shift = np.random.default_rng(1).uniform(-0.06, 0.06, (len(cell), 3))
-    return cell.with_columns(positions=cell["positions"] + shift)
-
-
-class _Store:
-    """The numbers of the reference, a file each."""
-
-    def __init__(self, folder: Path):
-        self.__folder = folder
-
-    @staticmethod
-    def __stem(name: str, key: Any) -> str:
-        return f"{re.sub(r'[^A-Za-z0-9_.-]+', '-', name)}-{_hash(key)[:16]}"
-
-    def __path(self, name: str, key: Any, calculator: Any) -> Path:
-        return self.__folder / f"{self.__stem(name, key)}-{_hash(calculator)[:8]}.json"
-
-    @staticmethod
-    def __read(path: Path) -> dict[str, Any] | None:
-        """What a file holds, None where it is not whole."""
-        try:
-            found = _read_json(path)
-            if found["sha1"] == _hash([found["key"], found["content"]]):
-                return found
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
-        return None
-
-    def get(self, name: str, key: Any, calculator: Any) -> dict[str, Any] | None:
-        """What a calculator of these settings gave, None where there is no whole
-        file of it."""
-        found = self.__read(self.__path(name, key, calculator))
-        same = found is not None and found["key"] == _hash([key, calculator])
-        return found["content"] if same else None
-
-    def find(self, name: str, key: Any) -> dict[str, Any] | None:
-        """What is stored, whatever the calculator, for a folder of one."""
-        for path in sorted(self.__folder.glob(f"{self.__stem(name, key)}-*.json")):
-            found = self.__read(path)
-            if found is not None:
-                return found["content"]
-        return None
-
-    def put(self, name: str, key: Any, calculator: Any, content: dict) -> None:
-        self.__folder.mkdir(parents=True, exist_ok=True)
-        content = {
-            **content,
-            "name": name,
-            "calculator": calculator,
-            "written": time.strftime("%Y-%m-%d %H:%M:%S"),
-        }
-        whole = _hash([key, calculator])
-        _write_json(
-            self.__path(name, key, calculator),
-            {"key": whole, "sha1": _hash([whole, content]), "content": content},
-        )
-
-    def calculator(self) -> dict[str, Any]:
-        """The settings of the one calculator that gave all numbers of the folder."""
-        kept: dict[str, Any] | None = None
-        files: dict[str, Any] = {}
-        probes: dict[str, Any] = {}
-        for path in sorted(self.__folder.glob("*.json")):
-            found = self.__read(path)
-            if found is None or found["content"]["name"] == _LABELS:
-                continue
-            content = found["content"]
-            settings = dict(content["calculator"])
-            # each element of the crystals has its own
-            own = settings.pop("pseudopotentials", None) or {}
-            differ = [e for e, f in own.items() if files.setdefault(e, f) != f]
-            if kept is None:
-                kept = settings
-            differ += [
-                k for k in sorted({*kept, *settings}) if kept.get(k) != settings.get(k)
-            ]
-            probe = probes.setdefault(content["crystal"], content["probe"])
-            if not _same_probe(probe, content["probe"]):
-                differ.append("the energy of a shaken crystal")
-            if differ:
-                raise InvalidParameter(
-                    f"{self.__folder} holds the numbers of two calculators, which "
-                    f"differ in {', '.join(differ)}: {path.name} is not of the one "
-                    "that gave the files before it; keep each in a folder of its own"
-                )
-        if kept is None:
-            raise InvalidParameter(f"{self.__folder} holds no numbers of a reference")
-        return {**kept, "pseudopotentials": files} if files else kept
-
-
-def _same_probe(stored: Any, now: Any) -> bool:
-    """Whether two calculators gave a shaken crystal the same energy and forces."""
-    if stored is None or now is None or "energy" not in stored or "energy" not in now:
-        return stored == now
-    return (
-        abs(stored["energy"] - now["energy"]) < _SAME_ENERGY
-        and np.abs(np.subtract(stored["forces"], now["forces"])).max() < _SAME_FORCES
-    )
-
-
-@dataclass(frozen=True)
-class _Outcome:
-    """What a function gave of a crystal: numbers, or why there are none."""
-
-    numbers: dict[str, Quantity]
-    failure: str | None = None
-    seconds: float = 0.0
-
-
-def _evaluate(check: Check, calculator: Any, crystal: System) -> _Outcome:
-    begun = time.perf_counter()
-
-    def failed(why: str) -> _Outcome:
-        return _Outcome({}, why, time.perf_counter() - begun)
-
+def _state(given: Any) -> _State:
+    """A state from (temperature, pressure) or (temperature, pressure, "liquid")."""
     try:
-        found = check.function(calculator, crystal, **check.options)
-    except Cancelled:
-        raise
-    except _FAILURES as error:
-        return failed(_told(error))
-    if not isinstance(found, Mapping):
-        found = {check.name: found}
-    numbers = {}
-    for name, value in found.items():
-        try:
-            numbers[str(name)] = (
-                value if isinstance(value, Quantity) else Quantity(value)
+        state = _State(*given)
+        state = state._replace(
+            temperature=float(state.temperature), pressure=float(state.pressure)
+        )
+    except (TypeError, ValueError):
+        raise InvalidParameter(
+            f'a state is (temperature in K, pressure in GPa) or these and "liquid", not '
+            f"{given!r}"
+        ) from None
+    if not state.temperature > 0 or not math.isfinite(sum(state[:2])):
+        raise InvalidParameter(f"the temperature must be positive, not {given!r}")
+    if state.phase not in ("crystal", "liquid"):
+        raise InvalidParameter(
+            f'a state is of a "crystal" or a "liquid", not {given!r}'
+        )
+    return state
+
+
+class _Frames:
+    """What labels tell of frames of the dynamics of a potential. The free energy of
+    the reference less that of the potential is the mean of dU less its variance over
+    2kT, over the frames of the potential, dU the difference of the energies; the
+    derivative with the volume gives the shift of the pressure."""
+
+    def __init__(self, frames: Sequence[Mapping], labels: Sequence[Mapping]):
+        def of(name: str, given: Sequence[Mapping]) -> list[np.ndarray]:
+            return [np.asarray(f[name], dtype=np.float64) for f in given]
+
+        self.info = frames[0]["info"]
+        self.atoms = np.array([len(f["forces"]) for f in frames])
+        volume = np.array([abs(np.linalg.det(f["system"]["box"])) for f in frames])
+        self.energy = np.array(of("energy", labels)) - np.array(of("energy", frames))
+        errors = [a - b for a, b in zip(of("forces", labels), of("forces", frames))]
+        self.squares = np.array([(e**2).mean() for e in errors])
+        self.sizes = np.array([(f**2).mean() for f in of("forces", labels)])
+        traces = [
+            np.trace(np.array(of("virial", g)), axis1=1, axis2=2) / (3 * volume)
+            for g in (labels, frames)
+        ]
+        self.pressure = (traces[0] - traces[1]) * units.EV_PER_A3_TO_GPA
+        self.own_pressure = traces[1] * units.EV_PER_A3_TO_GPA
+
+    def estimate(self, function: Any) -> tuple[float, float]:
+        """A number of all frames, and its standard error by leaving out each."""
+        every = np.arange(len(self.energy))
+        value = float(function(every))
+        if len(every) < 3:
+            return value, math.inf
+        less = np.array([function(np.delete(every, k)) for k in every])
+        spread = np.sqrt((len(every) - 1) * np.mean((less - less.mean()) ** 2))
+        return value, float(spread)
+
+    def second_order(self) -> float:
+        """The second order of the free energy in meV per atom."""
+        kt = units.BOLTZMANN * self.info["temperature"]
+        return 1e3 * float(np.var(self.energy, ddof=1)) / (2 * kt) / self.atoms[0]
+
+    def first_order(self) -> str | None:
+        """Why the frames tell no shift of a volume or a free energy, None where they
+        do."""
+        if len(self.energy) < 3:
+            return "a shift takes three frames or more"
+        if (second := self.second_order()) > _FIRST_ORDER:
+            return (
+                f"potential and reference differ too much for the first order ("
+                f"{second:.2g} meV/atom of the second)"
             )
-        except InvalidParameter:
-            raise InvalidParameter(
-                f"the check {check.name} must give a number, a Quantity or a dict of "
-                f"them, not {type(value).__name__}"
-            ) from None
-    bad = [n for n, q in numbers.items() if not math.isfinite(q.value + q.error)]
-    if bad:
-        return failed(f"{', '.join(bad)} is not a finite number")
-    return _Outcome(numbers, None, time.perf_counter() - begun)
+        if not self.info.get("bulk_modulus", 1.0) > 0:
+            return "the pressure of the potential does not rise under compression"
+        return None
+
+    def __strain(self, k: np.ndarray) -> float:
+        """The volume of the reference over that of the potential, less one."""
+        kt = units.BOLTZMANN * self.info["temperature"]
+        covariance = np.cov(self.energy[k], self.own_pressure[k])[0, 1] / kt
+        return (self.pressure[k].mean() - covariance) / self.info["bulk_modulus"]
+
+    def strain_energy(self) -> float:
+        """What the free energy at the volume of the potential lies above that at
+        the volume of the reference, in meV per atom."""
+        modulus = self.info["bulk_modulus"] / units.EV_PER_A3_TO_GPA
+        strain = self.__strain(np.arange(len(self.energy)))
+        return 1e3 * modulus * self.info["volume"] * strain**2 / 2
+
+    def free_energy(self) -> tuple[float, float]:
+        """The free energy of the reference less that of the potential, in eV per
+        atom, and its error."""
+        kt = units.BOLTZMANN * self.info["temperature"]
+
+        def shift(k: np.ndarray) -> float:
+            e = self.energy[k]
+            return (e.mean() - np.var(e, ddof=1) / (2 * kt)) / self.atoms[0]
+
+        return self.estimate(shift)
+
+    def numbers(self, source: str) -> tuple[dict, dict, str | None]:
+        """The numbers of the potential, those of the reference, and why some of the
+        latter are missing."""
+        per_atom = 1e3 * self.energy / self.atoms
+        forces = self.estimate(
+            lambda k: 100 * math.sqrt(self.squares[k].mean() / self.sizes[k].mean())
+        )
+        # the energies without their mean, which holds an arbitrary constant
+        energy = self.estimate(lambda k: per_atom[k].std())
+        made = {"forces": Quantity(*forces), "energy": Quantity(*energy)}
+        known = {n: Quantity(0.0, source=source) for n in made}
+        if not {"volume", "bulk_modulus", "temperature"} <= set(self.info):
+            return made, known, None
+        volume = self.info["volume"]
+        made["volume"] = Quantity(volume)
+        why = self.first_order()
+        if why is not None:
+            return made, known, why
+        value, error = self.estimate(self.__strain)
+        known["volume"] = Quantity(volume * (1 + value), volume * error, source=source)
+        return made, known, None
 
 
-def _told(error: BaseException) -> str:
-    return f"{type(error).__name__}: {' '.join(str(error).split())}"[:300]
+def _melting(
+    solid: _Frames, liquid: _Frames, temperature: float
+) -> tuple[Quantity | None, Quantity, str | None]:
+    """The melting point of a potential less that of the reference, in K."""
+    zero = Quantity(0.0, source="labels")
+    why = solid.first_order() or liquid.first_order()
+    if why is not None:
+        return None, zero, why
+    strain = max(solid.strain_energy(), liquid.strain_energy())
+    if strain > _FIRST_ORDER:
+        return (
+            None,
+            zero,
+            "the volumes of potential and reference differ too much for the first "
+            f"order ({strain:.2g} meV/atom)",
+        )
+    heat = liquid.info["enthalpy"] - solid.info["enthalpy"]
+    if not heat > 0:
+        return None, zero, "the liquid has no higher enthalpy than the crystal"
+    (a, da), (b, db) = solid.free_energy(), liquid.free_energy()
+    to_kelvin = temperature / heat
+    return Quantity(-(b - a) * to_kelvin, math.hypot(da, db) * to_kelvin), zero, None
 
 
 def _verdict(error: float, noise: float, tolerance: float) -> bool | None:
@@ -375,6 +251,13 @@ def _verdict(error: float, noise: float, tolerance: float) -> bool | None:
     if abs(error) + 2 * noise <= tolerance:
         return True
     return False if abs(error) - 2 * noise > tolerance else None
+
+
+def _why(failure: str | None) -> str | None:
+    """What is said of the numbers that a calculator of the reference did not give."""
+    if failure in (None, _MISSING):
+        return failure
+    return f"the reference failed: {failure}"
 
 
 def _reversed(value: Quantity, reference: Quantity, limit: float) -> bool | None:
@@ -402,8 +285,8 @@ class ValidationResult(Result):
     Attributes
     ----------
     table : polars.DataFrame
-        One row per potential, check, crystal and quantity: potential (String),
-        level (Int32), check, crystal, quantity, unit (String), value, value_error,
+        One row per potential, check, crystal, state and quantity: potential
+        (String), level (Int32), check, crystal, state, quantity, unit (String), value, value_error,
         reference, reference_error (Float64), source (String), error, tolerance
         (Float64), passed (Boolean), became, note (String) and seconds (Float64).
         ``error`` is the value less the reference; ``passed`` is null where there is
@@ -435,6 +318,11 @@ class ValidationResult(Result):
                 f"{int((~passed).sum() or 0)} failed, {none} without a verdict"
             )
             blocks.append(_text(rows))
+        if self.settings["not run"]:
+            blocks.append(
+                f"no states were given, so these did not run: "
+                f"{', '.join(self.settings['not run'])}"
+            )
         return "\n".join(blocks)
 
     def report(self, path: str | os.PathLike) -> None:
@@ -524,9 +412,13 @@ def _pictures(table: pl.DataFrame) -> Iterable[tuple[str, str]]:
 
     shown = table.filter(
         pl.col("error").is_not_null() & (pl.col("tolerance") > 0)
-    ).with_columns(ratio=pl.col("error") / pl.col("tolerance"))
+    ).with_columns(
+        ratio=pl.col("error") / pl.col("tolerance"),
+        name=pl.format("{}: {}", "check", "quantity").str.replace_all("_", " ")
+        + pl.coalesce(pl.format(" ({})", "state"), pl.lit("")),
+    )
     for (crystal,), rows in shown.group_by("crystal", maintain_order=True):
-        names = list(dict.fromkeys(rows.select("check", "quantity").iter_rows()))
+        names = list(dict.fromkeys(rows["name"]))
         place = {name: -k for k, name in enumerate(names)}
         with plot.style():
             fig, ax = plot.figure("double", 25 + 5 * len(names))
@@ -535,14 +427,12 @@ def _pictures(table: pl.DataFrame) -> Iterable[tuple[str, str]]:
             for k, ((name,), own) in enumerate(
                 rows.group_by("potential", maintain_order=True)
             ):
-                y = [place[n] for n in own.select("check", "quantity").iter_rows()]
+                y = [place[n] for n in own["name"]]
                 ax.plot(own["ratio"], y, markers[k % len(markers)], label=name)
             ax.set_xscale("symlog", linthresh=1)
             ax.xaxis.set_major_formatter(lambda x, _: f"{x:g}")
             ax.set_ylim(-len(names) + 0.4, 0.6)
-            ax.set_yticks(
-                list(place.values()), [f"{c}: {q}".replace("_", " ") for c, q in names]
-            )
+            ax.set_yticks(list(place.values()), names)
             ax.set_xlabel("error / tolerance")
             ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncols=4)
             data = io.BytesIO()
@@ -580,7 +470,7 @@ def _lines(rows: pl.DataFrame) -> list[tuple[str, ...]]:
         unit = f" {r['unit']}" if r["unit"] and r["value"] is not None else ""
         lines.append(
             (
-                r["crystal"],
+                " ".join(x for x in (r["crystal"], r["state"]) if x),
                 r["check"],
                 r["quantity"],
                 number(r["value"], r["value_error"]) + unit,
@@ -628,14 +518,20 @@ class Validation:
         run; they must be of one calculator. Default None: only ``values``.
     label : Calculator or callable, optional
         The calculator that made the labels of ``test``, where it is not
-        ``reference``.
+        ``reference``. It also computes the frames of ``checks.frames``.
     values : dict, optional
         Known numbers that take the place of the reference:
         ``{crystal: {check: {quantity: number}}}``, a number or a ``Quantity`` with
-        its error and source; ``{crystal: {check: number}}`` for a check of one number.
+        its error and source; ``{crystal: {check: number}}`` for a check of one number;
+        ``{crystal: {check: {state: {quantity: number}}}}`` for one that runs at
+        states.
     test : str, os.PathLike or sequence of System, optional
         Labelled frames never trained on, or their file, for the errors of energy,
         forces and virial.
+    states : sequence of tuple, optional
+        Where the potential will be used, for the checks that run molecular dynamics:
+        ``(temperature, pressure)`` in K and GPa, of the crystal, or ``(temperature,
+        pressure, "liquid")`` of its liquid. Default none: these checks do not run.
     checks : sequence of Check, optional
         The checks, in their order; of two of the same name the later counts.
         Default ``checks.METALS``.
@@ -672,6 +568,7 @@ class Validation:
         label: Any = None,
         values: Mapping[str, Mapping[str, Any]] | None = None,
         test: str | os.PathLike | Iterable[System] | None = None,
+        states: Sequence[tuple] = (),
         checks: Sequence[Check] = METALS,
         tolerances: Mapping[str, Any] | None = None,
         atom_energies: Mapping[str, float] | None = None,
@@ -696,7 +593,9 @@ class Validation:
         for name, value in (*self.__relax.items(), ("max_stress", max_stress)):
             if not _is_number(value) or not value > 0:
                 raise InvalidParameter(f"{name} must be positive, not {value!r}")
-        self.__max_stress = max_stress
+        relax = {**self.__relax, "max_stress": max_stress}
+        self.__limits_of_relaxation = relax
+        self.__states = [_state(s) for s in states]
         self.__checks = {}
         for check in checks:
             if not isinstance(check, Check):
@@ -718,12 +617,21 @@ class Validation:
         for crystal, of_checks in (values or {}).items():
             self.__no_strangers(of_checks, f"values of {crystal}", self.__checks)
             for name, given in of_checks.items():
-                if not isinstance(given, Mapping):
-                    given = {name: given}
-                self.__values[crystal, name] = {
-                    k: v if isinstance(v, Quantity) else Quantity(v)
-                    for k, v in given.items()
-                }
+                if self.__checks[name].states:
+                    if not isinstance(given, Mapping):
+                        raise InvalidParameter(
+                            f"values of {name} are given by state: {{(300, 0): ...}}"
+                        )
+                    by_state = {_state(k): v for k, v in given.items()}
+                else:
+                    by_state = {None: given}
+                for state, known in by_state.items():
+                    if not isinstance(known, Mapping):
+                        known = {name: known}
+                    self.__values[crystal, name, state] = {
+                        k: v if isinstance(v, Quantity) else Quantity(v)
+                        for k, v in known.items()
+                    }
         self.__atom_energies = dict(atom_energies or {})
         if test is None:
             self.__test = []
@@ -732,24 +640,37 @@ class Validation:
                 self.__test = list(frames)
         else:
             self.__test = list(test)
-        self.__only_stored = isinstance(reference, str)
-        if self.__only_stored and reference != _STORED:
+        only_stored = isinstance(reference, str)
+        if only_stored and reference != _STORED:
             raise InvalidParameter(
                 f'reference must be a calculator, a function that gives one, "{_STORED}" '
                 f"or None, not {reference!r}"
             )
-        self.__given = {"reference": reference, "label": label}
         self.__labels = None
-        self.__origins: dict[str, str] = {}
-        self.__calculators: dict[str, Any] = {}
+        # by potential, check, crystal and state, what the labelled frames tell
+        self.__shifts: dict[tuple, _Frames] = {}
         self.__folder = Path(folder)
         self.__folder.mkdir(parents=True, exist_ok=True)
-        self.__store = _Store(
+        store = _Store(
             self.__folder / "references" if references is None else Path(references)
         )
-        self.__relaxations: dict[str, Any] = {}
-        self.__same: dict[str, Any] = {}
-        self.__kept: dict[str, Any] | None = None
+
+        def source(name: str, given: Any) -> _Source | None:
+            if given is None:
+                return None
+            return _Source(
+                name,
+                given,
+                store,
+                self.__crystals,
+                relax,
+                self.__log,
+                only_stored=only_stored and given is reference,
+                made=self.__compare_settings,
+            )
+
+        self.__reference = source("reference", reference)
+        self.__label = source("label", label) or self.__reference
 
     @staticmethod
     def __no_strangers(given: Mapping, what: str, known: Iterable[str]) -> None:
@@ -763,16 +684,14 @@ class Validation:
         with open(self.__folder / "log.txt", "a", encoding="utf-8") as file:
             file.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
 
-    def __calculator(self, which: str) -> Any:
-        """The reference or the calculator of the labels, made when needed."""
-        if which not in self.__calculators:
-            self.__calculators[which] = _made(self.__given[which], which)
-            both = [self.__calculators.get(n) for n in ("label", "reference")]
-            if all(isinstance(c, DFT) for c in both):
-                self.__must_agree(*both)
-        return self.__calculators[which]
-
-    def __must_agree(self, label: Any, reference: Any) -> None:
+    def __compare_settings(self) -> None:
+        """Refuses a DFT of the labels that is not that of the reference."""
+        both = (self.__label, self.__reference)
+        if None in both or both[0] is both[1] or not all(s.is_made for s in both):
+            return
+        label, reference = (s.calculator for s in both)
+        if not (isinstance(label, DFT) and isinstance(reference, DFT)):
+            return
         differ = [
             name for name in _SHARED if getattr(label, name) != getattr(reference, name)
         ]
@@ -791,185 +710,16 @@ class Validation:
                 "points may differ"
             )
 
-    # -- the reference
-
-    def __reference_key(self, name: str) -> dict[str, Any]:
-        """What every number of the reference on a crystal depends on besides its
-        calculator."""
-        return {
-            "format": 1,
-            "crystal": _known(self.__crystals[name]),
-            "relaxation": {**self.__relax, "max_stress": self.__max_stress},
-        }
-
-    def __probed(self, name: str) -> dict[str, Any] | None:
-        """Numbers that show whether a calculator is the one of a file, for those
-        whose settings do not say all; None for a DFT, whose settings do."""
-        calculator = self.__calculator("reference")
-        if isinstance(calculator, (DFT, VASP)):
-            return None
-        if name not in self.__same:
-            shaken = _probe(self.__crystals[name])
-            try:
-                r = _ready(calculator, shaken).compute(shaken, ("energy", "forces"))
-                self.__same[name] = {
-                    "energy": float(r.energy) / len(shaken),
-                    "forces": np.asarray(r.forces, dtype=np.float64).tolist(),
-                }
-            except Cancelled:
-                raise
-            except _FAILURES as error:
-                self.__same[name] = {"failure": _told(error)}
-        return self.__same[name]
-
-    def __stored(
-        self, name: str, crystal: str, key: Any, compute: Callable[[], dict | None]
-    ) -> dict[str, Any] | None:
-        """The content of a file of the reference, computed if there is none;
-        None, and nothing stored, where the computation gives none."""
-        elements = sorted(_elements(self.__crystals[crystal]))
-        calculator = _identity(self.__calculator("reference"), elements)
-        probe = self.__probed(crystal)
-        found = self.__store.get(name, key, calculator)
-        if found is not None and _same_probe(found["probe"], probe):
-            self.__origins[name] = f"stored {found['written']}"
-            return found
-        made = compute()
-        if made is None:
-            return None
-        made = {**made, "probe": probe, "crystal": _hash(key["crystal"])}
-        self.__store.put(name, key, calculator, made)
-        self.__origins[name] = "computed in this run"
-        return made
-
-    def __reference_crystal(self, name: str) -> tuple[System | None, str | None]:
-        """The crystal relaxed by the reference, and what became of it; None and
-        the reason where that failed."""
-        if name in self.__relaxations:
-            return self.__relaxations[name]
-        crystal = self.__crystals[name]
-        why = [""]
-
-        def compute():
-            begun = time.perf_counter()
-            relaxed, became = self.__relaxed(self.__calculator("reference"), crystal)
-            seconds = time.perf_counter() - begun
-            self.__log(f"reference {name} relaxed in {seconds:.1f} s")
-            if relaxed is None:
-                why[0] = became
-                return None
-            return {
-                "box": relaxed.box.matrix.tolist(),
-                "origin": relaxed.box.origin.tolist(),
-                "positions": relaxed["positions"].tolist(),
-                "energy": relaxed.info["energy"],
-                "became": became,
-                "seconds": seconds,
-            }
-
-        key = {**self.__reference_key(name), "check": "relaxation of the crystal"}
-        found = self.__stored(f"{name}-relaxed", name, key, compute)
-        if found is None:
-            made = (None, why[0])
-        else:
-            box = Box(np.array(found["box"]), origin=found["origin"])
-            table = crystal.with_columns(positions=np.array(found["positions"])).table
-            info = {"energy": found["energy"]}
-            made = (System(table=table, box=box, info=info), found["became"])
-        self.__relaxations[name] = made
-        return made
-
-    def __relaxed(
-        self, calculator: Any, crystal: System
-    ) -> tuple[System | None, str | None]:
-        """A crystal relaxed by a calculator and what it became; None and the
-        reason where it failed."""
-        try:
-            end = _relaxed(
-                crystal,
-                _ready(calculator, crystal),
-                "full",
-                max_stress=self.__max_stress,
-                **self.__relax,
-            )
-            return end, _became(crystal, end)
-        except Cancelled:
-            raise
-        except _FAILURES as error:
-            return None, _told(error)
-
-    def __reference_numbers(self, check: Check, name: str) -> _Outcome:
-        """The numbers of a check with the reference."""
-        source = None
-        if not str(getattr(check.function, "__module__", "")).startswith("mdapy."):
-            try:
-                source = _hash(inspect.getsource(check.function))
-            except (OSError, TypeError):
-                pass
-        failure = [""]
-
-        def compute():
-            crystal, became = self.__reference_crystal(name)
-            if crystal is None:
-                failure[0] = became
-                return None
-            made = _evaluate(
-                check, _ready(self.__calculator("reference"), crystal), crystal
-            )
-            self.__log(
-                f"reference {name} {check.name} in {made.seconds:.1f} s"
-                + (f" {made.failure}" if made.failure else "")
-            )
-            if made.failure is not None:
-                failure[0] = made.failure
-                return None
-            return {
-                "numbers": {
-                    n: [q.value, q.error, q.became or became]
-                    for n, q in made.numbers.items()
-                },
-                "function": source,
-                "seconds": made.seconds,
-            }
-
-        key = {
-            **self.__reference_key(name),
-            "check": check.name,
-            "version": check.version,
-            "options": _known(check.options),
-        }
-        file = f"{name}-{check.name}"
-        if self.__only_stored:
-            found = self.__store.find(file, key)
-            if found is None:
-                return _Outcome({}, _MISSING)
-            self.__origins[file] = f"stored {found['written']}"
-        else:
-            found = self.__stored(file, name, key, compute)
-        if found is None:
-            return _Outcome({}, failure[0])
-        if found["function"] != source:
-            warnings.warn(
-                f"the function of the check {check.name} is not the one that gave the "
-                f"stored reference of {name}; if it gives other numbers, raise its "
-                "version",
-                stacklevel=3,
-            )
-        numbers = {
-            n: Quantity(value, error, became=became)
-            for n, (value, error, became) in found["numbers"].items()
-        }
-        return _Outcome(numbers)
-
     # -- the test frames
 
     def __check_labels(self) -> None:
         """Computes two of the test frames again: labels of another method than the
         reference would be taken for errors of the potentials."""
-        which = "label" if self.__given["label"] is not None else "reference"
-        if self.__given[which] is None:
+        source = self.__label
+        if source is None:
             self.__labels = "not compared with a calculator"
             return
+        which = source.name
         frames = sorted(
             (f for f in self.__test if "forces" in f.table.columns and len(f)), key=len
         )
@@ -987,16 +737,16 @@ class Validation:
             "frames": [_known(System(table=f.table, box=f.box)) for f in pair],
             "energies": [f.info.get("energy") for f in pair],
         }
-        if self.__given[which] == _STORED:
-            stored = self.__store.find(_LABELS, key)
+        if source.only_stored:
+            stored = source.store.find(_LABELS, key)
             if stored is None:
                 self.__labels = "not compared: there are no stored numbers of them"
                 return
             calculator = None
         else:
-            calculator = self.__calculator(which)
+            calculator = source.calculator
             settings = _identity(calculator, elements)
-            stored = self.__store.get(_LABELS, key, settings)
+            stored = source.store.get(_LABELS, key, settings)
         if calculator is not None and not (
             stored is not None and isinstance(calculator, (DFT, VASP))
         ):
@@ -1008,8 +758,12 @@ class Validation:
                 )
                 energies.append(float(made.energy))
                 squares.append(np.mean((made.forces - frame["forces"]) ** 2))
-            stored = {"energies": energies, "forces": float(np.sqrt(max(squares)))}
-            self.__store.put(_LABELS, key, settings, stored)
+            stored = {
+                "energies": energies,
+                "forces": float(np.sqrt(max(squares))),
+                "kind": "labels",
+            }
+            source.store.put(_LABELS, key, settings, stored)
             self.__log(f"two test frames again in {time.perf_counter() - begun:.1f} s")
         shift = 0.0
         labels = [f.info.get("energy") for f in pair]
@@ -1116,59 +870,62 @@ class Validation:
         if self.__test:
             self.__check_labels()
         rows: list[dict[str, Any]] = []
-        kept: dict[str, Any] = {}
-        outcomes: dict[tuple[str, str, str], _Outcome] = {}
-        for name, given in potentials.items():
-            calculator = _made(given, f"the potential {name}")
-            if self.__test:
-                rows += self.__test_rows(name, calculator)
-            for crystal_name, crystal in self.__crystals.items():
-                relaxed, became = self.__relaxed(calculator, crystal)
-                for check in self.__checks.values():
-                    if relaxed is None:
-                        made = _Outcome({}, f"the crystal did not relax: {became}")
-                    else:
-                        made = _evaluate(check, _ready(calculator, relaxed), relaxed)
-                        if became is not None:
-                            numbers = {
-                                n: replace(q, became=q.became or became)
-                                for n, q in made.numbers.items()
-                            }
-                            made = replace(made, numbers=numbers)
-                    outcomes[name, crystal_name, check.name] = made
-                    self.__log(
-                        f"{name} {crystal_name} {check.name} in {made.seconds:.1f} s"
-                        + (f" {made.failure}" if made.failure else "")
-                    )
-            kept[name] = _settings(calculator)
-            del calculator
-        references = {
-            (crystal, check.name): self.__references(
-                check, crystal, [outcomes[p, crystal, check.name] for p in potentials]
+        self.__shifts.clear()  # those of another run
+        sources = {
+            name: _Source(
+                str(name),
+                given,
+                _Store(self.__folder / "potentials"),
+                self.__crystals,
+                self.__limits_of_relaxation,
+                self.__log,
             )
+            for name, given in potentials.items()
+        }
+        items = [
+            (check, crystal, state)
             for crystal in self.__crystals
             for check in self.__checks.values()
-        }
-        for name in potentials:
-            for crystal in self.__crystals:
-                for check in self.__checks.values():
-                    rows += self.__rows(
-                        name,
-                        check,
-                        crystal,
-                        outcomes[name, crystal, check.name],
-                        references[crystal, check.name],
-                    )
+            for state in (self.__states if check.states else [None])
+        ]
+        made: dict[tuple, _Outcome] = {}
+        for name, source in sources.items():
+            if self.__test:
+                rows += self.__test_rows(name, source.calculator)
+            for check, crystal, state in items:
+                made[name, check.name, crystal, state] = source.outcome(
+                    check, crystal, state
+                )
+            source.settings()
+            source.release()
+        for check, crystal, state in items:
+            here = [made[p, check.name, crystal, state] for p in potentials]
+            if check.reference == "frames":
+                pairs = [
+                    self.__on_frames(check, crystal, state, p, one)
+                    for p, one in zip(potentials, here)
+                ]
+            else:
+                known = self.__known(check, crystal, state, here)
+                pairs = [(one, known) for one in here]
+            for name, pair in zip(potentials, pairs):
+                rows += self.__rows(name, check, crystal, state, *pair)
+        rows += self.__melting(potentials)
         from mdapy import __version__
 
         settings = {
             "mdapy": __version__,
-            "relaxations": {**self.__relax, "max_stress": self.__max_stress},
-            "reference": {**self.__told_reference(), "numbers": self.__origins}
-            if self.__origins
+            "relaxations": self.__limits_of_relaxation,
+            "states": [str(state) for state in self.__states],
+            "not run": [
+                c.name for c in self.__checks.values() if c.states and not self.__states
+            ],
+            "reference": self.__told(self.__reference),
+            "label": self.__told(self.__label)
+            if self.__label is not self.__reference
             else None,
             "labels": self.__labels,
-            "potentials": kept,
+            "potentials": {name: self.__told(s) for name, s in sources.items()},
             "checks": {
                 name: {"version": c.version, "options": _told_options(c.options)}
                 for name, c in self.__checks.items()
@@ -1183,41 +940,116 @@ class Validation:
             file.write(table.write_csv().encode())
         return ValidationResult(table, settings)
 
-    def __references(
-        self, check: Check, crystal: str, made: Sequence[_Outcome]
-    ) -> _Outcome:
-        """The known numbers of a check on a crystal, those of the user first,
-        each with where it comes from."""
-        known = dict(self.__values.get((crystal, check.name), {}))
-        known = {
-            n: q if q.source else replace(q, source="given") for n, q in known.items()
-        }
-        if _is_number(check.reference):
-            for name in {n for m in made for n in m.numbers}:
-                known.setdefault(name, Quantity(check.reference, source="exact"))
-            return _Outcome(known)
-        if check.reference is None or self.__given["reference"] is None:
-            return _Outcome(known)
-        asked = {n for m in made for n in m.numbers}
-        unknown = any(m.failure is not None for m in made) and not known
-        if not unknown and asked <= set(known):
-            return _Outcome(known)
-        found = self.__reference_numbers(check, crystal)
-        source = self.__told_reference()["calculator"]
-        if self.__only_stored:
-            source += ", stored"
-        for name, q in found.numbers.items():
-            known.setdefault(name, replace(q, source=source))
-        return _Outcome(known, found.failure)
+    @staticmethod
+    def __told(source: _Source | None) -> dict[str, Any] | None:
+        """The settings of a calculator and where its numbers come from, None where
+        it gave none."""
+        if source is None or not source.origins:
+            return None
+        return {**source.settings(), "numbers": dict(source.origins)}
 
-    def __told_reference(self) -> dict[str, Any]:
-        """The settings of the reference: of the calculator, or those stored."""
-        if self.__only_stored:
-            if self.__kept is None:
-                self.__kept = self.__store.calculator()
-            return self.__kept
-        elements = {e for s in self.__crystals.values() for e in _elements(s)}
-        return _identity(self.__calculator("reference"), sorted(elements))
+    def __given(
+        self, check: Check, crystal: str, state: _State | None
+    ) -> dict[str, Quantity]:
+        """The numbers of the user, each with where it comes from."""
+        given = self.__values.get((crystal, check.name, state), {})
+        return {
+            n: q if q.source else replace(q, source=_GIVEN) for n, q in given.items()
+        }
+
+    def __known(
+        self, check: Check, crystal: str, state: _State | None, made: Sequence[_Outcome]
+    ) -> _Outcome:
+        """The known numbers of a check on a crystal: those of the user, else what
+        the check says, else those of the reference."""
+        known = self.__given(check, crystal, state)
+        unknown = any(m.failure is not None for m in made) and not known
+        asked = list(dict.fromkeys(n for m in made for n in m.numbers))
+        by_name = check.reference if isinstance(check.reference, Mapping) else None
+
+        def way(name: str) -> Any:
+            return check.reference if by_name is None else by_name.get(name)
+
+        for name in (*asked, *(by_name or ())):
+            if _is_number(way(name)):
+                known.setdefault(name, Quantity(way(name), source="exact"))
+        ways = [way(n) for n in asked if n not in known]
+        if unknown:
+            ways += [check.reference] if by_name is None else by_name.values()
+        if self.__reference is None or "compute" not in ways:
+            return _Outcome(known)
+        found = self.__reference.outcome(check, crystal, state)
+        source = self.__name_of(self.__reference)
+        for name, q in found.numbers.items():
+            if way(name) == "compute":
+                known.setdefault(name, replace(q, source=source))
+        return _Outcome(known, _why(found.failure))
+
+    @staticmethod
+    def __name_of(source: _Source) -> str:
+        name = source.settings()["calculator"]
+        return f"{name}, stored" if source.only_stored else name
+
+    def __on_frames(
+        self,
+        check: Check,
+        crystal: str,
+        state: _State | None,
+        potential: str,
+        made: _Outcome,
+    ) -> tuple[_Outcome, _Outcome]:
+        """What the labels say of the frames of a potential: its numbers, and those
+        they are compared with."""
+        given = self.__given(check, crystal, state)
+        if made.failure is not None or not made.frames:
+            return made, _Outcome(given)
+        source = self.__label
+        if source is None:
+            return made, _Outcome(given, _UNLABELLED)
+        file = f"{potential}-{_Source.file(check, crystal, state)}"
+        labels = source.labels(file, made.frames)
+        if isinstance(labels, str):
+            return made, _Outcome(given, _why(labels))
+        frames = _Frames(made.frames, labels)
+        self.__shifts[potential, check.name, crystal, state] = frames
+        ours, theirs, failure = frames.numbers(self.__name_of(source))
+        return replace(made, numbers=ours), _Outcome({**theirs, **given}, failure)
+
+    def __melting(self, potentials: Iterable[str]) -> list[dict[str, Any]]:
+        """The errors of the melting point, where the frames are of a crystal and of
+        its liquid at one temperature and pressure."""
+        rows = []
+        for (potential, name, crystal, state), solid in self.__shifts.items():
+            if state is None or state.phase != "crystal" or potential not in potentials:
+                continue
+            other = (potential, name, crystal, state._replace(phase="liquid"))
+            liquid = self.__shifts.get(other)
+            if liquid is None:
+                continue
+            made, known, failure = _melting(solid, liquid, state.temperature)
+            if made is None:
+                rows.append(
+                    {
+                        "potential": potential,
+                        "level": self.__checks[name].level,
+                        "check": name,
+                        "crystal": crystal,
+                        "state": str(state),
+                        "quantity": "melting_shift",
+                        "unit": "K",
+                        "note": failure,
+                    }
+                )
+                continue
+            rows += self.__rows(
+                potential,
+                self.__checks[name],
+                crystal,
+                state,
+                _Outcome({"melting_shift": made}),
+                _Outcome({"melting_shift": known}),
+            )
+        return rows
 
     def __limits(self, check: Check, quantity: str, reference: float) -> float | None:
         """The tolerance of a number, None where it has none."""
@@ -1234,7 +1066,13 @@ class Validation:
         return max(float(absolute or 0.0), float(relative) * abs(reference))
 
     def __rows(
-        self, name: str, check: Check, crystal: str, made: _Outcome, known: _Outcome
+        self,
+        name: str,
+        check: Check,
+        crystal: str,
+        state: _State | None,
+        made: _Outcome,
+        known: _Outcome,
     ) -> list[dict[str, Any]]:
         """The rows of a check with a potential on a crystal."""
         rows = []
@@ -1243,6 +1081,7 @@ class Validation:
             "level": check.level,
             "check": check.name,
             "crystal": crystal,
+            "state": None if state is None else str(state),
             "seconds": made.seconds,
         }
         for quantity in [
@@ -1271,10 +1110,12 @@ class Validation:
         if rows:
             return rows
         row = {**common, "quantity": check.name}
+        if made.failure is None and known.failure is not None:
+            return [{**row, "note": known.failure}]
         if made.failure is None:
             return [{**row, "note": "does not apply to this crystal"}]
         if known.failure not in (None, _MISSING):
-            note = f"{made.failure}; the reference failed too: {known.failure}"
+            note = f"{made.failure}; {known.failure}"
             return [{**row, "note": note}]
         return [{**row, "passed": False, "note": made.failure}]
 
@@ -1291,14 +1132,12 @@ class Validation:
         if made.failure is not None:
             return False, made.failure
         if value is None:
-            if made.numbers and reference.source != "given":
+            if made.numbers and reference.source != _GIVEN:
                 return False, "the reference has this number, the potential does not"
             return None, "the check gives no such number"
         if reference is None:
-            if known.failure == _MISSING:
-                return None, _MISSING
             if known.failure is not None:
-                return None, f"the reference failed: {known.failure}"
+                return None, known.failure
             return None, "no reference"
         if reference.became is not None:
             return None, f"with the reference it became {reference.became}"
@@ -1317,9 +1156,3 @@ class Validation:
         if passed and turned is None:
             passed = None
         return passed, None if passed is not None else "the noise is too large to tell"
-
-
-def _elements(frame: System) -> dict[str, int]:
-    """The number of atoms of each element."""
-    counts = frame.table["element"].cast(pl.String).value_counts()
-    return dict(sorted(counts.rows()))

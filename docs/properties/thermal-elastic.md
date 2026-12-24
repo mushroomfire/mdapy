@@ -73,7 +73,9 @@ a cubic polynomial through those cells.
 | `symmetry` | bool or `None` | `None` | | compute one of each set of strains that the operations make from each other, and use symmetry in the phonons; with the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md): `True` or `False`; the default `None` means `True` |
 
 A cubic crystal takes 12 of the 73 strains of the differences, hcp 36.
-The strained cells keep the supercell of their cell and the periodic images
+With a [DFT](../dft/dft.md) all strained cells take one mesh of k-points where the lengths
+of the cells differ by up to 5 %, else those of each cell its own. The strained cells keep
+the supercell of their cell and the periodic images
 its force constants go to, so that their free energies change smoothly
 with the strain, even in a supercell thinner than the force constants
 reach.

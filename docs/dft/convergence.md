@@ -73,6 +73,29 @@ need the pressure within some 0.1 GPa, which takes a higher cutoff, or the Pulay
 stress below. A metal needs a denser mesh than silicon, the denser the smaller its
 smearing `sigma`.
 
+### Elastic constants of a metal
+
+Elastic constants ask for the densest mesh of all, because a strain moves the bands
+across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:
+
+| `smearing`, `sigma` (eV) | `kspacing` (1/Å) | Mesh of the cubic cell | C11 | C12 | C44 |
+|---|---|---|---|---|---|
+| the defaults: Gaussian, 0.1 | 0.25 | 7 × 7 × 7 | 51 | 89 | 19 |
+| Marzari-Vanderbilt, 0.25 | 0.3 | 6 × 6 × 6 | 145 | 45 | −6 |
+| Marzari-Vanderbilt, 0.25 | 0.1 | 16 × 16 × 16 | 140 | 49 | 29 |
+| Marzari-Vanderbilt, 0.25 | 0.065 | 24 × 24 × 24 | 120 | 58 | 33 |
+| Marzari-Vanderbilt, 0.5 | 0.065 | 24 × 24 × 24 | 117 | 60 | 36 |
+
+**The defaults give an aluminium that is not stable**, C11 below C12, and the second row one
+with a negative C44. Neither is an error of the method: Quantum ESPRESSO gives the same
+constants on the same meshes. Converge `kspacing` on the elastic constants of a metal, not on
+its energy.
+
+`kspacing` rounds the number of points up for each cell, so a cell a little longer or
+shorter may take another mesh. The [elastic constants](../properties/elastic-constants.md)
+and the [quasi-harmonic](../properties/quasi-harmonic.md) properties hold the mesh over their
+small strains; for a fit of your own through a few volumes, give `kpoints`.
+
 ## Forces and the grid of the density
 
 The energy depends a little on where the atoms sit between the points of the grid of the

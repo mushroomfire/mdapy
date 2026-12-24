@@ -447,6 +447,7 @@ def elastic_constants(
         raise InvalidParameter(
             f"{type(calculator).__name__} does not compute {sorted(needed)}"
         )
+    calculator = calculator._for_small_strains(system)
     rotations = _rotations(_in_periodic_box(system) if sheet else system, symmetry)
     known: list[tuple[np.ndarray, np.ndarray]] = []  # strains and their stresses
     pairs = _SHEET_PAIRS if sheet else _PAIRS

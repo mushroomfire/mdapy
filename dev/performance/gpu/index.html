@@ -13970,28 +13970,28 @@ for each potential that MDAPY has on the <a href="../../simulation/gpu/">GPU</a>
 KOKKOS package of LAMMPS has too: EAM, Lennard-Jones, Morse, ADP, Stillinger–Weber,
 Tersoff and MEAM, from 16 000 to 2 million atoms, in mixed and in double precision.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A node of the Triton cluster of Aalto University: an NVIDIA Tesla V100-PCIE-32GB
-(Volta, driver 580.173.02) and an Intel Xeon Gold 6134. CUDA 12.6.2 and GCC 13.3.0;
-MDAPY 2.2.0 in development, built with <code>-Ccmake.define.MDAPY_CUDA=ON
--Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70</code>; LAMMPS stable_30Sep2026 with KOKKOS for
-this GPU (<code>Kokkos_ARCH_VOLTA70</code>), once with <code>KOKKOS_PREC=mixed</code> and once in double
-precision.</p>
+<p>A node of the Triton cluster of Aalto University: an NVIDIA Tesla V100-PCIE-32GB (Volta,
+driver 580.173.02) and an Intel Xeon Gold 6134, and another of its kind for MEAM. CUDA
+12.6.2 and GCC 13.3.0; MDAPY 2.4 in development, built with <code>-Ccmake.define.MDAPY_CUDA=ON
+-Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70</code>; LAMMPS stable_30Sep2026 with KOKKOS for this
+GPU (<code>Kokkos_ARCH_VOLTA70</code>), once with <code>KOKKOS_PREC=mixed</code> and once in double precision.</p>
 <p><img alt="Atom-steps per second of MDAPY and LAMMPS KOKKOS on one V100 against the number of atoms" src="../images/gpu.png" /></p>
 <p><em>How many atom-steps each runs in a second: higher is faster. Solid lines in mixed
 precision, dashed in double; for KOKKOS the faster of its neighbor lists at each size.</em></p>
 <h3 id="what-they-show">What they show<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Mixed precision</strong>: MDAPY is the faster for EAM, 1.3 to 1.8 times, Lennard-Jones,
-  1.15 to 1.3 times, Morse, 1.2 to 1.8 times, ADP, 2.5 to 3 times, and MEAM, 3.4
-  times; for Stillinger–Weber and Tersoff the two are about as fast, within 13 %.</li>
-<li><strong>Double precision</strong>: MDAPY is the faster for EAM, Morse, ADP and MEAM, by about as
-  much, and about as fast for Lennard-Jones; for Stillinger–Weber and Tersoff it is
-  0.8 times as fast for the larger systems.</li>
-<li>The many-body potentials of MDAPY sum the forces of each atom from the derivatives
-  of its pairs in an order that does not change, so that a run repeats to the last
-  bit; KOKKOS adds them up with atomic operations as the threads find them. For the
-  three-body terms of Stillinger–Weber and Tersoff in double precision this costs MDAPY
-  its lead.</li>
+<li><strong>Mixed precision</strong>: MDAPY is the faster for EAM, 1.25 to 1.48 times, Lennard-Jones,
+  1.09 to 1.39 times, Morse, 1.08 to 1.20 times, ADP, 2.26 to 3.02 times, and MEAM, 3.33
+  to 3.44 times. For Stillinger–Weber and Tersoff it is 1.09 to 1.14 times as fast up to
+  262 144 atoms, and 0.98 to 1.04 times for the larger systems.</li>
+<li><strong>Double precision</strong>: MDAPY is the faster for ADP, 2.27 to 2.64 times, MEAM, 3.25 to
+  3.33 times, EAM, 1.06 to 1.29 times, and Morse, 1.01 to 1.14 times. For Lennard-Jones it
+  is 1.22 times as fast for the smallest system and 0.97 to 1.04 times for the others. For
+  Stillinger–Weber and Tersoff KOKKOS is the faster: MDAPY runs at 0.97 to 0.99 of its
+  speed for 32 768 atoms and at 0.76 to 0.85 from 262 144 atoms on.</li>
+<li>The many-body potentials of MDAPY sum the forces of each atom from the derivatives of
+  its pairs in an order that does not change, so that a run repeats to the last bit;
+  KOKKOS adds them up with atomic operations as the threads find them.</li>
 </ul>
 <h3 id="times">Times<a class="headerlink" href="#times" title="Permanent link">&para;</a></h3>
 <p>The time of a step in ms; for KOKKOS the faster of its neighbor lists.</p>
@@ -14009,31 +14009,31 @@ precision, dashed in double; for KOKKOS the faster of its neighbor lists at each
 <tbody>
 <tr>
 <td style="text-align: right;">32,000</td>
-<td style="text-align: right;">0.32</td>
-<td style="text-align: right;">0.58</td>
 <td style="text-align: right;">0.40</td>
+<td style="text-align: right;">0.59</td>
+<td style="text-align: right;">0.49</td>
 <td style="text-align: right;">0.63</td>
 </tr>
 <tr>
 <td style="text-align: right;">256,000</td>
-<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">1.69</td>
 <td style="text-align: right;">2.25</td>
-<td style="text-align: right;">2.33</td>
-<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">2.67</td>
+<td style="text-align: right;">3.04</td>
 </tr>
 <tr>
 <td style="text-align: right;">864,000</td>
-<td style="text-align: right;">5.07</td>
-<td style="text-align: right;">6.67</td>
-<td style="text-align: right;">8.53</td>
-<td style="text-align: right;">9.23</td>
+<td style="text-align: right;">5.02</td>
+<td style="text-align: right;">6.50</td>
+<td style="text-align: right;">8.48</td>
+<td style="text-align: right;">9.16</td>
 </tr>
 <tr>
 <td style="text-align: right;">2,048,000</td>
-<td style="text-align: right;">11.53</td>
-<td style="text-align: right;">14.69</td>
-<td style="text-align: right;">19.56</td>
-<td style="text-align: right;">20.75</td>
+<td style="text-align: right;">11.46</td>
+<td style="text-align: right;">14.32</td>
+<td style="text-align: right;">19.49</td>
+<td style="text-align: right;">20.70</td>
 </tr>
 </tbody>
 </table>
@@ -14051,31 +14051,31 @@ precision, dashed in double; for KOKKOS the faster of its neighbor lists at each
 <tbody>
 <tr>
 <td style="text-align: right;">16,384</td>
-<td style="text-align: right;">0.14</td>
+<td style="text-align: right;">0.13</td>
 <td style="text-align: right;">0.16</td>
-<td style="text-align: right;">0.14</td>
+<td style="text-align: right;">0.13</td>
 <td style="text-align: right;">0.16</td>
 </tr>
 <tr>
 <td style="text-align: right;">131,072</td>
-<td style="text-align: right;">0.37</td>
-<td style="text-align: right;">0.49</td>
-<td style="text-align: right;">0.52</td>
-<td style="text-align: right;">0.52</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">0.47</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">0.50</td>
 </tr>
 <tr>
 <td style="text-align: right;">442,368</td>
-<td style="text-align: right;">1.07</td>
-<td style="text-align: right;">1.32</td>
-<td style="text-align: right;">1.42</td>
-<td style="text-align: right;">1.47</td>
+<td style="text-align: right;">1.02</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">1.39</td>
+<td style="text-align: right;">1.43</td>
 </tr>
 <tr>
 <td style="text-align: right;">1,048,576</td>
-<td style="text-align: right;">2.41</td>
-<td style="text-align: right;">2.82</td>
-<td style="text-align: right;">3.14</td>
+<td style="text-align: right;">2.34</td>
+<td style="text-align: right;">2.56</td>
 <td style="text-align: right;">3.08</td>
+<td style="text-align: right;">2.98</td>
 </tr>
 </tbody>
 </table>
@@ -14093,31 +14093,31 @@ precision, dashed in double; for KOKKOS the faster of its neighbor lists at each
 <tbody>
 <tr>
 <td style="text-align: right;">32,000</td>
-<td style="text-align: right;">0.19</td>
-<td style="text-align: right;">0.23</td>
-<td style="text-align: right;">0.23</td>
+<td style="text-align: right;">0.21</td>
 <td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.26</td>
+<td style="text-align: right;">0.29</td>
 </tr>
 <tr>
 <td style="text-align: right;">256,000</td>
-<td style="text-align: right;">0.74</td>
-<td style="text-align: right;">1.09</td>
-<td style="text-align: right;">0.96</td>
-<td style="text-align: right;">1.24</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">1.07</td>
+<td style="text-align: right;">1.21</td>
+<td style="text-align: right;">1.22</td>
 </tr>
 <tr>
 <td style="text-align: right;">864,000</td>
-<td style="text-align: right;">2.14</td>
-<td style="text-align: right;">3.78</td>
-<td style="text-align: right;">3.09</td>
-<td style="text-align: right;">4.53</td>
+<td style="text-align: right;">2.95</td>
+<td style="text-align: right;">3.54</td>
+<td style="text-align: right;">3.90</td>
+<td style="text-align: right;">4.44</td>
 </tr>
 <tr>
 <td style="text-align: right;">2,048,000</td>
-<td style="text-align: right;">4.87</td>
-<td style="text-align: right;">8.25</td>
-<td style="text-align: right;">7.13</td>
-<td style="text-align: right;">10.04</td>
+<td style="text-align: right;">6.73</td>
+<td style="text-align: right;">7.73</td>
+<td style="text-align: right;">9.03</td>
+<td style="text-align: right;">9.72</td>
 </tr>
 </tbody>
 </table>
@@ -14135,31 +14135,31 @@ precision, dashed in double; for KOKKOS the faster of its neighbor lists at each
 <tbody>
 <tr>
 <td style="text-align: right;">32,000</td>
-<td style="text-align: right;">0.51</td>
-<td style="text-align: right;">1.25</td>
-<td style="text-align: right;">0.70</td>
-<td style="text-align: right;">1.67</td>
+<td style="text-align: right;">0.52</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">0.72</td>
+<td style="text-align: right;">1.64</td>
 </tr>
 <tr>
 <td style="text-align: right;">256,000</td>
-<td style="text-align: right;">3.01</td>
-<td style="text-align: right;">9.05</td>
-<td style="text-align: right;">4.34</td>
-<td style="text-align: right;">11.81</td>
+<td style="text-align: right;">3.19</td>
+<td style="text-align: right;">8.99</td>
+<td style="text-align: right;">4.53</td>
+<td style="text-align: right;">11.93</td>
 </tr>
 <tr>
 <td style="text-align: right;">864,000</td>
-<td style="text-align: right;">9.71</td>
-<td style="text-align: right;">30.54</td>
-<td style="text-align: right;">14.58</td>
-<td style="text-align: right;">37.29</td>
+<td style="text-align: right;">10.25</td>
+<td style="text-align: right;">30.92</td>
+<td style="text-align: right;">15.15</td>
+<td style="text-align: right;">36.39</td>
 </tr>
 <tr>
 <td style="text-align: right;">2,048,000</td>
-<td style="text-align: right;">22.64</td>
-<td style="text-align: right;">67.02</td>
-<td style="text-align: right;">35.68</td>
-<td style="text-align: right;">86.42</td>
+<td style="text-align: right;">23.97</td>
+<td style="text-align: right;">69.73</td>
+<td style="text-align: right;">36.79</td>
+<td style="text-align: right;">83.66</td>
 </tr>
 </tbody>
 </table>
@@ -14177,31 +14177,31 @@ precision, dashed in double; for KOKKOS the faster of its neighbor lists at each
 <tbody>
 <tr>
 <td style="text-align: right;">32,768</td>
-<td style="text-align: right;">0.26</td>
-<td style="text-align: right;">0.29</td>
-<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.33</td>
 <td style="text-align: right;">0.32</td>
 </tr>
 <tr>
 <td style="text-align: right;">262,144</td>
-<td style="text-align: right;">1.25</td>
-<td style="text-align: right;">1.37</td>
-<td style="text-align: right;">1.92</td>
-<td style="text-align: right;">1.62</td>
+<td style="text-align: right;">1.20</td>
+<td style="text-align: right;">1.38</td>
+<td style="text-align: right;">1.86</td>
+<td style="text-align: right;">1.57</td>
 </tr>
 <tr>
 <td style="text-align: right;">884,736</td>
-<td style="text-align: right;">4.27</td>
-<td style="text-align: right;">4.06</td>
-<td style="text-align: right;">6.08</td>
-<td style="text-align: right;">4.87</td>
+<td style="text-align: right;">3.79</td>
+<td style="text-align: right;">3.84</td>
+<td style="text-align: right;">5.95</td>
+<td style="text-align: right;">4.79</td>
 </tr>
 <tr>
 <td style="text-align: right;">2,097,152</td>
-<td style="text-align: right;">9.27</td>
-<td style="text-align: right;">9.37</td>
-<td style="text-align: right;">14.17</td>
-<td style="text-align: right;">11.29</td>
+<td style="text-align: right;">9.10</td>
+<td style="text-align: right;">8.88</td>
+<td style="text-align: right;">14.14</td>
+<td style="text-align: right;">11.06</td>
 </tr>
 </tbody>
 </table>
@@ -14219,31 +14219,31 @@ precision, dashed in double; for KOKKOS the faster of its neighbor lists at each
 <tbody>
 <tr>
 <td style="text-align: right;">32,768</td>
-<td style="text-align: right;">0.20</td>
-<td style="text-align: right;">0.22</td>
+<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">0.21</td>
 <td style="text-align: right;">0.26</td>
-<td style="text-align: right;">0.26</td>
+<td style="text-align: right;">0.25</td>
 </tr>
 <tr>
 <td style="text-align: right;">262,144</td>
-<td style="text-align: right;">0.88</td>
-<td style="text-align: right;">0.94</td>
-<td style="text-align: right;">1.46</td>
-<td style="text-align: right;">1.21</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">1.43</td>
+<td style="text-align: right;">1.16</td>
 </tr>
 <tr>
 <td style="text-align: right;">884,736</td>
-<td style="text-align: right;">3.20</td>
-<td style="text-align: right;">2.78</td>
-<td style="text-align: right;">4.59</td>
-<td style="text-align: right;">3.58</td>
+<td style="text-align: right;">2.49</td>
+<td style="text-align: right;">2.58</td>
+<td style="text-align: right;">4.52</td>
+<td style="text-align: right;">3.52</td>
 </tr>
 <tr>
 <td style="text-align: right;">2,097,152</td>
-<td style="text-align: right;">5.88</td>
-<td style="text-align: right;">6.36</td>
-<td style="text-align: right;">10.84</td>
-<td style="text-align: right;">8.36</td>
+<td style="text-align: right;">5.85</td>
+<td style="text-align: right;">5.94</td>
+<td style="text-align: right;">10.74</td>
+<td style="text-align: right;">8.17</td>
 </tr>
 </tbody>
 </table>
@@ -14261,41 +14261,43 @@ precision, dashed in double; for KOKKOS the faster of its neighbor lists at each
 <tbody>
 <tr>
 <td style="text-align: right;">32,000</td>
-<td style="text-align: right;">1.94</td>
-<td style="text-align: right;">6.68</td>
-<td style="text-align: right;">2.56</td>
-<td style="text-align: right;">8.80</td>
+<td style="text-align: right;">2.03</td>
+<td style="text-align: right;">6.79</td>
+<td style="text-align: right;">2.71</td>
+<td style="text-align: right;">8.98</td>
 </tr>
 <tr>
 <td style="text-align: right;">256,000</td>
-<td style="text-align: right;">11.94</td>
-<td style="text-align: right;">43.18</td>
-<td style="text-align: right;">17.63</td>
-<td style="text-align: right;">59.34</td>
+<td style="text-align: right;">12.37</td>
+<td style="text-align: right;">42.59</td>
+<td style="text-align: right;">18.02</td>
+<td style="text-align: right;">59.98</td>
 </tr>
 <tr>
 <td style="text-align: right;">864,000</td>
-<td style="text-align: right;">39.66</td>
-<td style="text-align: right;">135.14</td>
-<td style="text-align: right;">57.70</td>
-<td style="text-align: right;">189.79</td>
+<td style="text-align: right;">41.14</td>
+<td style="text-align: right;">137.07</td>
+<td style="text-align: right;">58.70</td>
+<td style="text-align: right;">190.70</td>
 </tr>
 <tr>
 <td style="text-align: right;">2,048,000</td>
-<td style="text-align: right;">94.36</td>
-<td style="text-align: right;">323.39</td>
-<td style="text-align: right;">136.96</td>
-<td style="text-align: right;">457.68</td>
+<td style="text-align: right;">97.42</td>
+<td style="text-align: right;">325.15</td>
+<td style="text-align: right;">139.00</td>
+<td style="text-align: right;">458.73</td>
 </tr>
 </tbody>
 </table>
 <h2 id="how-it-was-measured">How it was measured<a class="headerlink" href="#how-it-was-measured" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Each run builds the crystal, gives it the velocities of a temperature, runs 50 steps
-  at constant energy and times the next 300, with a skin of 1 Å and the neighbor list
-  checked at every step: fcc copper at 600 K with a time step of 2 fs for EAM, Morse
-  and MEAM, fcc nickel at 600 K and 2 fs for ADP, diamond silicon at 1000 K and 1 fs
-  for Stillinger–Weber and Tersoff, fcc argon at 60 K and 5 fs for Lennard-Jones.</li>
+<li>MDAPY builds the crystal, gives it the velocities of a temperature and runs 50 steps at
+  constant energy. MDAPY and LAMMPS both start from these atoms and velocities and are
+  timed over the next 300 steps, so that both build the neighbor list of moving atoms, not
+  of the perfect crystal, and build it again as often. Both have a skin of 1 Å and check
+  the list at every step. The systems are fcc copper at 600 K with a time step of 2 fs for
+  EAM, Morse and MEAM, fcc nickel at 600 K and 2 fs for ADP, diamond silicon at 1000 K and
+  1 fs for Stillinger–Weber and Tersoff, fcc argon at 60 K and 5 fs for Lennard-Jones.</li>
 <li>The potentials: the EAM of Zhou et al. for copper, written by MDAPY; Lennard-Jones
   with ε = 0.0104 eV and σ = 3.40 Å cut at 8.5 Å; Morse with D0 = 0.3429 eV,
   α = 1.3588 Å⁻¹ and r0 = 2.866 Å cut at 6.5 Å; and the files of the potentials
@@ -14320,11 +14322,10 @@ executables that the environment variables name and leaves out those not given;
 <p>MDAPY's own dynamics <a href="../../simulation/processes/#with-a-gpu-each">on many processes</a>,
 one process of MPI on each GPU, against LAMMPS with KOKKOS and MPI, on 1, 2 and 4 GPUs
 of one node, in mixed precision, for the largest systems of the cases above.</p>
-<p>A node of the Triton cluster of Aalto University with four NVIDIA Tesla
-V100-PCIE-32GB (driver 580.173.02), three pairs of them joined by NVLink and the
-others through PCIe and the host. MDAPY 2.3 in development with mpi4py 4.1.2 on
-OpenMPI 4.1.6, LAMMPS stable_30Sep2026 on OpenMPI 5.0.3, both built with CUDA, so
-that the memory of the GPUs goes to MPI itself, as KOKKOS does by default. The
+<p>A node of the Triton cluster of Aalto University with four NVIDIA Tesla V100-PCIE-32GB
+(driver 580.173.02), two on the PCIe of each of its two processors, without NVLink. MDAPY
+2.4 in development with mpi4py and LAMMPS stable_30Sep2026 ran on OpenMPI 5.0.3 built with
+CUDA, so that the memory of the GPUs goes to MPI itself, as KOKKOS does by default. The
 processes were started by <code>srun --mpi=pmix --gpus-per-task=1 --gpu-bind=none</code>.</p>
 <table>
 <thead>
@@ -14343,91 +14344,92 @@ processes were started by <code>srun --mpi=pmix --gpus-per-task=1 --gpu-bind=non
 <tr>
 <td>Cu, EAM of Zhou et al.</td>
 <td style="text-align: right;">2,048,000</td>
-<td style="text-align: right;">11.47</td>
-<td style="text-align: right;">14.71</td>
-<td style="text-align: right;">6.90</td>
-<td style="text-align: right;">8.31</td>
-<td style="text-align: right;">4.28</td>
-<td style="text-align: right;">4.86</td>
+<td style="text-align: right;">11.52</td>
+<td style="text-align: right;">14.29</td>
+<td style="text-align: right;">6.58</td>
+<td style="text-align: right;">8.20</td>
+<td style="text-align: right;">4.09</td>
+<td style="text-align: right;">4.82</td>
 </tr>
 <tr>
 <td>Cu, EAM of Zhou et al.</td>
 <td style="text-align: right;">8,388,608</td>
-<td style="text-align: right;">47.59</td>
-<td style="text-align: right;">65.94</td>
-<td style="text-align: right;">26.43</td>
-<td style="text-align: right;">33.83</td>
-<td style="text-align: right;">13.94</td>
-<td style="text-align: right;">17.65</td>
+<td style="text-align: right;">47.65</td>
+<td style="text-align: right;">63.57</td>
+<td style="text-align: right;">24.98</td>
+<td style="text-align: right;">32.64</td>
+<td style="text-align: right;">13.46</td>
+<td style="text-align: right;">17.08</td>
 </tr>
 <tr>
 <td>Ar, Lennard-Jones</td>
 <td style="text-align: right;">1,048,576</td>
 <td style="text-align: right;">2.34</td>
-<td style="text-align: right;">2.82</td>
-<td style="text-align: right;">1.71</td>
-<td style="text-align: right;">1.79</td>
-<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">2.60</td>
+<td style="text-align: right;">1.62</td>
+<td style="text-align: right;">1.72</td>
 <td style="text-align: right;">1.18</td>
+<td style="text-align: right;">1.15</td>
 </tr>
 <tr>
 <td>Cu, Morse</td>
 <td style="text-align: right;">2,048,000</td>
-<td style="text-align: right;">4.87</td>
-<td style="text-align: right;">8.21</td>
-<td style="text-align: right;">2.95</td>
-<td style="text-align: right;">4.61</td>
-<td style="text-align: right;">1.95</td>
-<td style="text-align: right;">2.84</td>
+<td style="text-align: right;">6.73</td>
+<td style="text-align: right;">7.73</td>
+<td style="text-align: right;">4.26</td>
+<td style="text-align: right;">4.50</td>
+<td style="text-align: right;">2.73</td>
+<td style="text-align: right;">2.74</td>
 </tr>
 <tr>
 <td>Si, Stillinger–Weber</td>
 <td style="text-align: right;">2,097,152</td>
-<td style="text-align: right;">9.13</td>
-<td style="text-align: right;">9.35</td>
-<td style="text-align: right;">5.41</td>
-<td style="text-align: right;">5.30</td>
-<td style="text-align: right;">3.44</td>
-<td style="text-align: right;">3.19</td>
+<td style="text-align: right;">9.14</td>
+<td style="text-align: right;">8.86</td>
+<td style="text-align: right;">5.21</td>
+<td style="text-align: right;">4.97</td>
+<td style="text-align: right;">3.26</td>
+<td style="text-align: right;">3.09</td>
 </tr>
 <tr>
 <td>Si, Tersoff</td>
 <td style="text-align: right;">2,097,152</td>
-<td style="text-align: right;">5.83</td>
-<td style="text-align: right;">6.35</td>
-<td style="text-align: right;">3.89</td>
-<td style="text-align: right;">3.69</td>
-<td style="text-align: right;">2.62</td>
-<td style="text-align: right;">2.38</td>
+<td style="text-align: right;">5.84</td>
+<td style="text-align: right;">5.94</td>
+<td style="text-align: right;">3.73</td>
+<td style="text-align: right;">3.51</td>
+<td style="text-align: right;">2.46</td>
+<td style="text-align: right;">2.27</td>
 </tr>
 </tbody>
 </table>
 <h3 id="what-they-show_1">What they show<a class="headerlink" href="#what-they-show_1" title="Permanent link">&para;</a></h3>
 <ul>
-<li>MDAPY is the faster on 1, 2 and 4 GPUs for EAM and Morse, and on 1 and 2 GPUs for
-  Lennard-Jones; on 4 GPUs it is 0.92 times as fast for Lennard-Jones, 0.93 times for
-  Stillinger–Weber and 0.91 times for Tersoff.</li>
-<li>An MPI that does not move the memory of the GPU sends it through the host:
-  with <code>MDAPY_GPU_AWARE_MPI=0</code> the 4 GPUs take 5.21 ms a step for EAM of 2 048 000
-  atoms, 1.81 ms for Lennard-Jones and 3.53 ms for Tersoff.</li>
-<li>NEP, which KOKKOS does not have: the UNEP-v1 model of Song et al. (2024) for fcc
-  copper takes 88.2, 48.5 and 26.3 ms a step for 864 000 atoms on 1, 2 and 4 GPUs,
-  and 28.2, 15.9 and 9.0 ms for 256 000.</li>
+<li>On 4 GPUs MDAPY runs at 1.18 to 1.27 times the speed of KOKKOS for EAM, 1.00 for Morse,
+  0.97 for Lennard-Jones, 0.95 for Stillinger–Weber and 0.92 for Tersoff; on 2 GPUs 1.25
+  to 1.31, 1.06, 1.06, 0.95 and 0.94.</li>
+<li>An MPI that does not move the memory of the GPU sends it through the host: with
+  <code>MDAPY_GPU_AWARE_MPI=0</code> the 4 GPUs take 5.32 ms a step for EAM of 2 048 000 atoms, 1.83
+  ms for Lennard-Jones and 3.64 ms for Tersoff.</li>
+<li>NEP, in MDAPY alone: the UNEP-v1 model of Song et al. (2024) for fcc copper at 600 K
+  takes 26.1, 15.1 and 8.9 ms a step for 864 000 atoms on 1, 2 and 4 GPUs, and 8.1, 5.0
+  and 3.0 ms for 256 000, in mixed precision.</li>
 </ul>
 <h3 id="how-it-was-measured_1">How it was measured<a class="headerlink" href="#how-it-was-measured_1" title="Permanent link">&para;</a></h3>
-<p>The runs of the table above, at constant energy, with a skin of 1 Å, 50 steps and
-then 300 timed. KOKKOS ran with full neighbor lists and Newton's third law off for
-EAM, Lennard-Jones and Morse, and with half lists and the law on for
-Stillinger–Weber and Tersoff, which need it. NEP ran 30 steps from 600 K with a
-time step of 2 fs and timed the next 100.</p>
+<p>The runs of the tables above, at constant energy, with a skin of 1 Å: MDAPY runs 50 steps
+on one GPU, and both codes start from its atoms and are timed over 300. KOKKOS ran with
+full neighbor lists and Newton's third law off for EAM, Lennard-Jones and Morse, and with
+half lists and the law on for Stillinger–Weber and Tersoff, which need it. NEP ran 30
+steps from 600 K with a time step of 2 fs, and a run from its atoms timed the next 100.</p>
 <h3 id="running-it_1">Running it<a class="headerlink" href="#running-it_1" title="Permanent link">&para;</a></h3>
-<p><code>benchmarks/gpus.py</code> in the source repository runs a case of <code>benchmarks/gpu.py</code>
-with MDAPY on the processes it is started on, or writes the input of LAMMPS:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--gpus-per-task<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gpu-bind<span class="o">=</span>none<span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span>python<span class="w"> </span>benchmarks/gpus.py<span class="w"> </span>mdapy<span class="w"> </span>eam<span class="w"> </span><span class="m">80</span><span class="w"> </span>mixed<span class="w"> </span>potentials
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python<span class="w"> </span>benchmarks/gpus.py<span class="w"> </span>input<span class="w"> </span>eam<span class="w"> </span><span class="m">80</span><span class="w"> </span>&gt;<span class="w"> </span><span class="k">in</span>.eam
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--gpus-per-task<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gpu-bind<span class="o">=</span>none<span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>lmp<span class="w"> </span>-k<span class="w"> </span>on<span class="w"> </span>g<span class="w"> </span><span class="m">4</span><span class="w"> </span>-sf<span class="w"> </span>kk<span class="w"> </span>-pk<span class="w"> </span>kokkos<span class="w"> </span>neigh<span class="w"> </span>full<span class="w"> </span>newton<span class="w"> </span>off<span class="w"> </span>-in<span class="w"> </span><span class="k">in</span>.eam
+<p><code>benchmarks/gpus.py</code> in the source repository runs a case of <code>benchmarks/gpu.py</code>: <code>start</code>
+writes the atoms both codes start from and the input of LAMMPS into a folder, which holds
+the files of the potentials, and <code>mdapy</code> times MDAPY on the processes it is started on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>benchmarks/gpus.py<span class="w"> </span>start<span class="w"> </span>eam<span class="w"> </span><span class="m">80</span><span class="w"> </span>potentials
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--gpus-per-task<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gpu-bind<span class="o">=</span>none<span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>python<span class="w"> </span>benchmarks/gpus.py<span class="w"> </span>mdapy<span class="w"> </span>eam<span class="w"> </span>mixed<span class="w"> </span>potentials
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">cd</span><span class="w"> </span>potentials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--gpus-per-task<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gpu-bind<span class="o">=</span>none<span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>lmp<span class="w"> </span>-k<span class="w"> </span>on<span class="w"> </span>g<span class="w"> </span><span class="m">4</span><span class="w"> </span>-sf<span class="w"> </span>kk<span class="w"> </span>-pk<span class="w"> </span>kokkos<span class="w"> </span>neigh<span class="w"> </span>full<span class="w"> </span>newton<span class="w"> </span>off<span class="w"> </span>-in<span class="w"> </span><span class="k">in</span>.run
 </code></pre></div>
 
 

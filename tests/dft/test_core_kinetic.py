@@ -32,13 +32,13 @@ def meta_xc(name):
     return lambda rho, sigma, tau: r2scan_reference.xc(name, rho, sigma, tau)
 
 
-def gpu_xc(name, spins):
+def gpu_xc(name):
     """The functional on the GPU, with its thresholds: name of a GGA."""
     _dft = gpu.module()
 
     def xc(rho, sigma, tau):
-        return *_dft.xc(name, np.ascontiguousarray(rho), np.ascontiguousarray(sigma),
-                        polarized=spins == 2, signed_gradient=spins == 2)[:3], 0 * tau  # fmt: skip
+        rho, sigma = np.ascontiguousarray(rho), np.ascontiguousarray(sigma)
+        return *_dft.xc(name, rho, sigma)[:3], 0 * tau
 
     return xc
 
@@ -200,7 +200,7 @@ def test_pbe_as_by_the_divergence():
     b, _ = occupations(pp, 2)
     e, d = paw_reference.weak(data, b, meta_xc("pbe"))
 
-    def xc(rho, sigma, polarized, signed):
+    def xc(rho, sigma):
         return r2scan_reference.xc("pbe", rho, sigma, np.zeros_like(rho))[:3]
 
     expected = np.zeros_like(d)
@@ -245,7 +245,7 @@ def test_gpu_against_reference(name, functional, spins):
     pp = read_upf(public.path(name))
     meta = functional == "r2scan"
     data = paw.onecenter(core_kinetic.dataset(pp, "pbe"), True, meta)
-    xc = meta_xc(functional) if meta else gpu_xc(functional, spins)
+    xc = meta_xc(functional) if meta else gpu_xc(functional)
     width = data["functions"]
     first, x = occupations(pp, spins)
     atoms = [first, first + x]
@@ -253,7 +253,7 @@ def test_gpu_against_reference(name, functional, spins):
     e, d = one.compute(np.ascontiguousarray(np.concatenate(atoms, axis=1)))
     count = first.shape[1]
     found = {"xc_ae": 0.0, "xc_ps": 0.0}
-    zero = lambda rho, sigma, polarized, signed: (np.zeros(len(rho)), 0 * rho, 0 * sigma)  # fmt: skip # noqa: E731
+    zero = lambda rho, sigma: (np.zeros(len(rho)), 0 * rho, 0 * sigma)  # noqa: E731
     plain = paw.onecenter(pp, True)
     hartree = {"hartree_ae": 0.0, "hartree_ps": 0.0}
     for i, b in enumerate(atoms):

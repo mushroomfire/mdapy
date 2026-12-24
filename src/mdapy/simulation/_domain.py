@@ -684,9 +684,10 @@ def _reach(
     has of its neighbors to the ghosts or the forces on the ghosts back, and
     the pair potentials. The springs of a Switch tie each atom to its site
     alone. staged: for the GPU of a process, where a potential that computes
-    the atoms of the process alone in stages (EAM, the pair potentials) needs
-    the cutoff, and the others twice it. MIRAP and the models of torch reach
-    further, through their message layers (_mirap_reach)."""
+    the atoms of the process alone in stages (EAM, the pair potentials, MIRAP
+    without message layers) needs the cutoff, and the others twice it. MIRAP
+    otherwise, and the models of torch, reach further, through their message
+    layers (_mirap_reach)."""
     from mdapy.calculators import (
         ADP,
         D3,
@@ -707,7 +708,8 @@ def _reach(
             "MDAPY's dynamics on several processes does not split D3, whose pairs "
             "reach tens of Å: run it on one process"
         )
-    if isinstance(calculator, (MIRAP, Torch)):
+    thin = staged and _on_gpu(calculator) and calculator._on_device.potential.thin
+    if isinstance(calculator, (MIRAP, Torch)) and not thin:
         return _mirap_reach(calculator)
     pair = isinstance(calculator, _PairCalculator)
     if isinstance(calculator, Overlay) and calculator._split is not None:
@@ -731,7 +733,7 @@ def _reach(
                     (c, 0.0) if isinstance(part, _PairCalculator) else (2.0 * c, c)
                 )
         return max(r for r, _ in reaches), max(c for _, c in reaches)
-    if staged and _on_gpu(calculator) and calculator._on_device.potential.thin:
+    if thin:
         return float(calculator.cutoff), 0.0
     if _on_gpu(calculator) and not pair:
         # any many-body potential on the GPU, which computes the atoms and the

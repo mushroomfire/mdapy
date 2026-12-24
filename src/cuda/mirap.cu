@@ -100,8 +100,10 @@ __host__ __device__ constexpr int radj_pitch(int basis) {
 template <class Real>
 struct Run {
     std::int64_t n;
+    std::int64_t m;         // the atoms that have energies, the first; n but for those of a
+                            // process whose ghosts are others' to compute (Mirap::thin)
     std::int64_t pitch;     // of input, input_bar and the buffers of the fitting nets:
-                            // n rounded up to four (product_pitch)
+                            // m rounded up to four (product_pitch)
     const std::int32_t* species;  // of the atoms
     int cap;                // the angular pairs of an atom held at most
     Real4<Real>* angular;   // (cap, n): the vector of each angular pair; w: the neighbor's species
@@ -114,13 +116,13 @@ struct Run {
     double* fa;             // (3, n): sum_j dE_i / d r_ij over the angular pairs of each atom
     std::uint32_t* forced;  // ((most + 31) / 32, n): the pairs of the list within a cutoff, a bit
                             // each, 32 a word
-    Real* raw;              // (local_raw, n): the sums of the local descriptor
-    Real* abar;             // (angular_size + 1, n): dE / d (angular sums, sum chi^2 of the angular pairs)
+    Real* raw;              // (local_raw, m): the sums of the local descriptor
+    Real* abar;             // (angular_size + 1, m): dE / d (angular sums, sum chi^2 of the angular pairs)
     Real* radj;             // (n, types, radj_pitch(basis)): for the neighbors of each species,
                             // dE / d (sum chi^2 of the radial pairs, their radial sums)
     Real* input;            // (net_inputs, pitch): the input of the fitting net
     Real* input_bar;        // (net_inputs, pitch): dE / d input
-    Real* work;             // (layout.stride, n)
+    Real* work;             // (layout.stride, m)
     Layout layout;
     // the message layers': their pairs, those within the largest of their
     // cutoffs, mcut, packed as the angular ones (none without, mwhere null)
@@ -579,7 +581,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
     fill_steps(list.images, steps);
     const Real* cang = angular_coefficients<ST>(m, shared);
     const std::int64_t i = atom_index();
-    if (i >= r.n) return;
+    if (i >= r.m) return;
     const std::int64_t n = r.n;
     const Program<Real>& p = m.p;
     const int types = m.types, kr = m.basis, size = p.angular_size;
@@ -587,7 +589,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
     const Real* takeover = takeover_of<PL>(m);
     const double4a xi = list.x[i];
     const int ti = static_cast<int>(xi.w), count = list.counts[i];
-    const Column<Real> raw = column(r.raw, n, i);
+    const Column<Real> raw = column(r.raw, r.m, i);
     Real d0 = 0;
     int na = 0, nm = 0;
     std::uint32_t forced = 0;
@@ -713,6 +715,55 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
     raw[size + 1] = da;
 }
 
+// The ghosts of a process, from atom m on, whose energies are those of other
+// processes: their pairs with the atoms of the process alone, as
+// mirap_descriptor packs them, so that mirap_angular writes the terms of
+// these atoms at the places of the ghosts and mirap_forces gathers from them
+// the forces and the virials that go back to the atoms of the ghosts. No place
+// in where for the others, which nothing reads.
+template <class Real>
+__global__ void mirap_ghosts(Run<Real> r, Tables<Real> m, Lists list, int* over) {
+    __shared__ double steps[81];
+    fill_steps(list.images, steps);
+    const std::int64_t i = r.m + atom_index(), n = r.n;
+    if (i >= n) return;
+    const double4a xi = list.x[i];
+    const int ti = static_cast<int>(xi.w), count = list.counts[i];
+    int na = 0;
+    std::uint32_t forced = 0;
+    for (int q = 0; q < count; ++q) {
+        const std::int64_t slot = static_cast<std::int64_t>(q) * n + i;
+        const std::int32_t entry = list.indices[slot];
+        if (ListStream::neighbor(entry) < r.m) {
+            std::int32_t j;
+            const Real4<Real> e = list_pair<Real>(list, steps, xi, entry, j);
+            const int pair = ti * m.types + static_cast<int>(e.w);
+            const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+            std::int16_t place = -1;
+            if (length < angular_cutoff(m, pair, m.uniform)) {
+                if (na < r.cap) {
+                    const std::int64_t at = static_cast<std::int64_t>(na) * n + i;
+                    r.angular[at] = e;
+                    // written by the atom of the process, unless this kernel
+                    // and mirap_descriptor round a pair at the cutoff apart
+                    r.tb[at] = Real4<Real>{};
+                    place = static_cast<std::int16_t>(na);
+                }
+                ++na;
+            } else if (length < radial_cutoff(m, pair, m.uniform)) {
+                forced |= 1u << (q & 31);
+            }
+            r.where[slot] = place;
+        }
+        if ((q & 31) == 31 || q + 1 == count) {
+            r.forced[static_cast<std::int64_t>(q >> 5) * n + i] = forced;
+            forced = 0;
+        }
+    }
+    r.na[i] = na;
+    if (na > r.cap) atomicMax(over, na);
+}
+
 // The normalized moments of an atom from its sums: a0, x, s0 and sa; z and
 // inter.
 template <class Real>
@@ -744,12 +795,12 @@ __device__ inline void local_state(const Tables<Real>& m, int ti, Column<Real> r
 template <class Real>
 __global__ void mirap_readout(Run<Real> r, Tables<Real> m) {
     const std::int64_t i = atom_index();
-    if (i >= r.n) return;
+    if (i >= r.m) return;
     const Program<Real>& p = m.p;
     const Layout& L = r.layout;
-    const Column<Real> w = column(r.work, r.n, i), input = column(r.input, r.pitch, i);
+    const Column<Real> w = column(r.work, r.m, i), input = column(r.input, r.pitch, i);
     Real s0, sa;
-    local_state(m, r.species[i], column(r.raw, r.n, i), w, L, s0, sa);
+    local_state(m, r.species[i], column(r.raw, r.m, i), w, L, s0, sa);
     features_forward(p, w + L.a0, w + L.z, w + L.inter, input);
     if (p.f_s0 >= 0) {
         input[p.f_s0] = s0;
@@ -766,8 +817,8 @@ __global__ void mirap_readout(Run<Real> r, Tables<Real> m) {
 template <class Real>
 __global__ void mirap_readout_backward(Run<Real> r, Tables<Real> m, Real* bar_of) {
     const std::int64_t i = atom_index();
-    if (i >= r.n) return;
-    const std::int64_t n = r.n;
+    if (i >= r.m) return;
+    const std::int64_t n = r.m;
     const Program<Real>& p = m.p;
     const Layout& L = r.layout;
     const int ti = r.species[i], types = m.types, kr = m.basis, w0 = p.widths[0];
@@ -933,7 +984,7 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
     const int warp = static_cast<int>(threadIdx.x) / Lanes;
     const TeamStream<Real> st = team_stream_of<Real, Lanes>(shared, warp);
     bool here = false;
-    const std::int64_t n = r.n, i = team_atom<Lanes>(n, lane, here);
+    const std::int64_t n = r.m, i = team_atom<Lanes>(n, lane, here);
     const Program<Real>& p = m.p;
     const int size = p.angular_size;
     const Column<Real> raw = column(r.raw, n, i), input = column(r.input, r.pitch, i);
@@ -969,7 +1020,7 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
     const int warp = static_cast<int>(threadIdx.x) / Lanes;
     const TeamStream<Real> st = team_stream_of<Real, Lanes>(shared, warp);
     bool here = false;
-    const std::int64_t n = r.n, i = team_atom<Lanes>(n, lane, here);
+    const std::int64_t n = r.m, i = team_atom<Lanes>(n, lane, here);
     const Program<Real>& p = m.p;
     const int size = p.angular_size, types = m.types, kr = m.basis, w0 = p.widths[0];
     const Column<Real> raw = column(r.raw, n, i), bar = column(bar_of, r.pitch, i);
@@ -1216,7 +1267,9 @@ __global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real
         Real* rows = reinterpret_cast<Real*>(shared);
         for (int t = static_cast<int>(threadIdx.x); t < kAtoms * (size + 1); t += kBlock) {
             const int k = t / kAtoms, a = t % kAtoms;
-            if (i0 + a < n) rows[a * pitch + __ldg(m.xb_dest + k)] = r.abar[k * n + i0 + a];
+            if (i0 + a < r.m) {
+                rows[a * pitch + __ldg(m.xb_dest + k)] = r.abar[k * r.m + i0 + a];
+            }
         }
         for (int t = static_cast<int>(threadIdx.x); t < kAtoms * m.xb_pads; t += kBlock) {
             rows[(t % kAtoms) * pitch + __ldg(m.xb_pad + t / kAtoms)] = Real(0);
@@ -1226,8 +1279,8 @@ __global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real
     const Real* cang = angular_coefficients<ST, false>(
         m, shared + stage_offset(static_cast<std::size_t>(kBlock / kGroup) * pitch * sizeof(Real)));
     MDAPY_SYNC_BLOCK();
-    // every lane takes part in the sums of the lanes; past n with no pairs
-    const bool here = i < n;
+    // every lane takes part in the sums of the lanes; past m with no pairs
+    const bool here = i < r.m;
     const int ti = here ? r.species[i] : 0, types = m.types, kr = m.basis;
     const int wa = p.widths[1], l_max = p.l_max;
     const int na = here ? r.na[i] : 0, nq = na < r.cap ? na : r.cap;
@@ -1338,6 +1391,8 @@ __global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real
         own[1] += static_cast<double>(t.y);
         own[2] += static_cast<double>(t.z);
         if (back >= 0) r.tb[static_cast<std::int64_t>(back) * n + j] = t;
+        // a ghost has no terms of its own (Run::m): zeros at the place it leaves
+        if (j >= r.m) r.tb[q * n + i] = Real4<Real>{};
     }
 #pragma unroll
     for (int offset = kGroup / 2; offset > 0; offset /= 2) {
@@ -1567,7 +1622,7 @@ struct ToInputs {
 template <class Real>
 __global__ void mirap_fit_top(Run<Real> r, Tables<Real> m, Real* z, double* energies) {
     const std::int64_t i = atom_index();
-    if (i >= r.n) return;
+    if (i >= r.m) return;
     const int ti = r.species[i], last = m.neurons[m.layers - 1];
     const Real* wo = m.w_out + ti * last;
     const Column<Real> row = column(z, r.pitch, i);
@@ -3327,19 +3382,41 @@ public:
 
     bool magnetic() const override { return model_.spin.features > 0; }
 
+    // Under MPI the atoms of the process alone have energies, from ghosts
+    // within the cutoff; the forces on the ghosts, and the virials, which each
+    // atom gathers from the energies of its neighbors, go back to their atoms.
+    // With message layers an energy depends on atoms farther than the cutoff:
+    // the ghosts are computed whole, from farther ones (simulation/_domain.py,
+    // _mirap_reach).
+    bool thin() const override { return !(message_cutoff_ > 0) && !magnetic(); }
+    bool reverse() const override { return thin(); }
+    bool gathered() const override { return thin(); }
+    void compute_stage(int stage, Atoms& atoms, Neighbors& neighbors, const Box& box,
+                       bool energy, bool virial, bool heat) override {
+        if (stage != 0) return;
+        evaluate(atoms, neighbors, box, energy || heat, virial || heat, thin());
+    }
+
     void compute(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial,
                  bool atomic) override {
         (void)atomic;  // the virial of each atom is that of the processor
+        evaluate(atoms, neighbors, box, energy, virial, false);
+    }
+
+    // centred: the first owned atoms alone have energies; otherwise all, on
+    // many processes the ghosts computed whole with the atoms of the process,
+    // as one system, whose energies and virials are summed over these
+    void evaluate(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial,
+                  bool centred) {
         Atoms::Impl& a = atoms.impl();
         Neighbors::Impl& l = neighbors.impl();
         fits(a, l);
-        // on many processes the atoms of the process and the ghosts, computed
-        // whole as one system (simulation/_domain.py, _mirap_reach); the
-        // energies and virials are summed over the atoms of the process
         const MirapModel& m = model_;
-        const std::int64_t n = a.n;
+        const std::int64_t n = a.n, centers = centred ? a.active() : n;
         if (virial) a.virials.resize(9 * static_cast<std::size_t>(n));
-        if (n == 0) {
+        if (centers == 0) {
+            a.forces.zero();
+            if (virial) a.virials.zero();
             a.has_energies = energy;
             a.has_virials = virial;
             return;
@@ -3347,7 +3424,7 @@ public:
         const Lists list = lists(a, l, box);
         size(l, list);
         std::vector<Layer<Real>> views(m.messages.size());
-        const Run<Real> r = buffers(a, l, views);
+        const Run<Real> r = buffers(a, l, views, centers);
         const std::int64_t pitch = r.pitch;
         const auto upitch = static_cast<std::size_t>(pitch);
         const bool centroid = virial && m.messages.size() == 1;
@@ -3394,7 +3471,7 @@ public:
         const Lists list = lists(a, l, box);
         size(l, list);
         std::vector<Layer<Real>> views(model_.messages.size());
-        const Run<Real> r = buffers(a, l, views);
+        const Run<Real> r = buffers(a, l, views, a.n);
         inputs(r, a, l, box, list, views);
         if (views.empty() && model_.layers > 1) {
             fit_moments(r);
@@ -3453,7 +3530,7 @@ private:
             throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
         }
         if (!magnetic()) return;
-        if (a.owned > 0) {
+        if (a.owned >= 0) {
             throw std::logic_error("a magnetic MIRAP model runs on one process");
         }
         if (a.spins.size() != static_cast<std::size_t>(3 * a.n)) {
@@ -3471,12 +3548,13 @@ private:
         return static_cast<unsigned>((n + kAtoms - 1) / kAtoms);
     }
 
-    // The buffers of a computation (after size), and those of the message
-    // layers into views.
-    Run<Real> buffers(Atoms::Impl& a, Neighbors::Impl& l, std::vector<Layer<Real>>& views) {
+    // The buffers of a computation (after size) of the energies of the first
+    // centers atoms, and those of the message layers into views.
+    Run<Real> buffers(Atoms::Impl& a, Neighbors::Impl& l, std::vector<Layer<Real>>& views,
+                      std::int64_t centers) {
         const MirapModel& m = model_;
         const std::int64_t n = a.n;
-        const auto un = static_cast<std::size_t>(n);
+        const auto un = static_cast<std::size_t>(n), um = static_cast<std::size_t>(centers);
         const auto planes = static_cast<std::size_t>(l.most) * un;
         const bool messages = !m.messages.empty();
         angular_.resize(static_cast<std::size_t>(cap_) * un);
@@ -3486,16 +3564,17 @@ private:
         tb_.resize(static_cast<std::size_t>(cap_) * un);
         fa_.resize(3 * un);
         forced_.resize(static_cast<std::size_t>((l.most + 31) / 32) * un);
-        if (threads_) work_.resize(un * layout_.stride);
-        raw_.resize(un * (m.angular_size + 2 + m.types * m.basis));
-        abar_.resize(un * (m.angular_size + 1));
+        if (threads_) work_.resize(um * layout_.stride);
+        raw_.resize(um * (m.angular_size + 2 + m.types * m.basis));
+        abar_.resize(um * (m.angular_size + 1));
         radj_.resize(un * m.types * radj_pitch(m.basis));
-        const std::int64_t pitch = product_pitch(n);
+        const std::int64_t pitch = product_pitch(centers);
         const auto upitch = static_cast<std::size_t>(pitch);
         input_.resize(upitch * m.net_inputs);
         input_bar_.resize(upitch * m.net_inputs);
         Run<Real> r{};
         r.n = n;
+        r.m = centers;
         r.pitch = pitch;
         r.species = a.species.data();
         r.cap = cap_;
@@ -3592,12 +3671,16 @@ private:
                 const auto launch = [&](auto staged) {
                     mirap_descriptor<Real, decltype(degree)::value, decltype(basis)::value,
                                      decltype(plain)::value, decltype(staged)::value>
-                        <<<g, kBlock, staged_bytes()>>>(r, t, list, over_.data());
+                        <<<blocks(r.m), kBlock, staged_bytes()>>>(r, t, list, over_.data());
                 };
                 if (t.cang_staged) launch(std::true_type{});
                 if (!t.cang_staged) launch(std::false_type{});
                 MDAPY_LAUNCHED();
             });
+            if (r.m < n) {
+                mirap_ghosts<Real><<<blocks(n - r.m), kBlock>>>(r, t, list, over_.data());
+                MDAPY_LAUNCHED();
+            }
             local_readout(r);
         }
         if (magnetic()) {
@@ -3735,7 +3818,7 @@ private:
     // The buffers of a generated readout of r (mixed precision).
     mirap_readouts::Args readout_args(const Run<Real>& r) const {
         mirap_readouts::Args a;
-        a.n = r.n;
+        a.n = r.m;
         a.pitch = r.pitch;
         a.species = r.species;
         a.types = tables_.types;
@@ -3865,13 +3948,13 @@ private:
         if (t.ok) {
             with_team<Real>(t, [&](auto shape, auto lanes) {
                 mirap_team_readout<Real, decltype(shape)::width, decltype(lanes)::value>
-                    <<<teams_of(r.n, t.lanes), kTeamThreads, t.forward_bytes>>>(r, tables_, t.view);
+                    <<<teams_of(r.m, t.lanes), kTeamThreads, t.forward_bytes>>>(r, tables_, t.view);
             });
             MDAPY_LAUNCHED();
             return;
         }
 #endif
-        mirap_readout<Real><<<blocks(r.n), kBlock>>>(r, tables_);
+        mirap_readout<Real><<<blocks(r.m), kBlock>>>(r, tables_);
         MDAPY_LAUNCHED();
     }
 
@@ -4065,10 +4148,23 @@ private:
 
     // From bar, dE / d input (net_inputs, n), the derivatives of the local
     // descriptors by the vectors of the angular pairs (fa, tb), then the
-    // forces, virials and ZBL energies of mirap_forces (row as there).
+    // forces, virials and ZBL energies of mirap_forces (row as there). The
+    // ghosts of a centred computation have no terms of their own: zero in radj
+    // and fa.
     void local_backward(const Run<Real>& r, Real* bar, const Lists& list, double* forces,
                         double* virials, double* energies, int row) {
         const unsigned g = blocks(r.n);
+        if (r.m < r.n) {
+            const std::int64_t ghosts = r.n - r.m;
+            const std::int64_t row_size =
+                static_cast<std::int64_t>(model_.types) * radj_pitch(model_.basis);
+            MDAPY_CUDA(cudaMemset(r.radj + r.m * row_size, 0,
+                                  static_cast<std::size_t>(ghosts * row_size) * sizeof(Real)));
+            for (int k = 0; k < 3; ++k) {
+                MDAPY_CUDA(cudaMemset(r.fa + k * r.n + r.m, 0,
+                                      static_cast<std::size_t>(ghosts) * sizeof(double)));
+            }
+        }
         bool team = false;
 #if defined(MDAPY_MIRAP_READOUTS)
         if constexpr (std::is_same_v<Real, float>) {
@@ -4090,13 +4186,13 @@ private:
         if (!team && t.ok) {
             with_team<Real>(t, [&](auto shape, auto lanes) {
                 mirap_team_readout_backward<Real, decltype(shape), decltype(lanes)::value>
-                    <<<teams_of(r.n, t.lanes), kTeamThreads, t.backward_bytes>>>(r, tables_, t.view,
+                    <<<teams_of(r.m, t.lanes), kTeamThreads, t.backward_bytes>>>(r, tables_, t.view,
                                                                                  bar);
             });
             team = true;
         }
 #endif
-        if (!team) mirap_readout_backward<Real><<<g, kBlock>>>(r, tables_, bar);
+        if (!team) mirap_readout_backward<Real><<<blocks(r.m), kBlock>>>(r, tables_, bar);
         MDAPY_LAUNCHED();
         if (magnetic()) {
             with_moments([&](auto shape, auto) {
@@ -4107,7 +4203,7 @@ private:
         }
         constexpr int kAtoms = kBlock / kGroup;
         const int pitch = tables_.xb_pitch;  // (the padded rows, Tables::xb_dest)
-        const auto groups = static_cast<unsigned>((r.n + kAtoms - 1) / kAtoms);
+        const auto groups = static_cast<unsigned>((r.m + kAtoms - 1) / kAtoms);
         const std::size_t shared =
             stage_offset(static_cast<std::size_t>(kAtoms) * pitch * sizeof(Real)) + staged_bytes();
         const bool zbl = tables_.zbl != nullptr && row < 0;
@@ -4194,7 +4290,7 @@ private:
     void fit(const Run<Real>& r, double* energies) {
         const MirapModel& m = model_;
         const Tables<Real>& t = tables_;
-        const std::int64_t n = r.n, pitch = r.pitch;
+        const std::int64_t n = r.m, pitch = r.pitch;
         std::size_t size = 0;
         for (int k = 0; k < m.layers; ++k) size += static_cast<std::size_t>(m.neurons[k]);
         fit_.resize(static_cast<std::size_t>(pitch) * size);

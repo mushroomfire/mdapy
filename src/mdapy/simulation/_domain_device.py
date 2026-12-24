@@ -84,6 +84,9 @@ class DomainDeviceAtoms(DeviceAtoms):
         rotation: np.ndarray | None,
         box: Box,
     ):
+        if getattr(calculator, "_on_device", None) is not None:
+            # MIRAP makes its model on the device, which tells its reach
+            calculator._species(system)
         try:
             self._bricks = Bricks(
                 comm,
@@ -235,7 +238,7 @@ class DomainDeviceAtoms(DeviceAtoms):
         potentials whose terms are those of the atoms of the process, the
         forces on the ghosts sent back after, with their virials for the heat
         flux, and whenever virials are computed for those whose atoms gather
-        their virials from their neighbors, as NEP."""
+        their virials from their neighbors, as NEP and MIRAP."""
         if potential.stages == 1 and not potential.reverse:
             super()._evaluate(potential, sub, energy, virial, heat)
             return

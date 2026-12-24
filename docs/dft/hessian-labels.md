@@ -100,6 +100,50 @@ $$
 The same follows without an inverse from its forces at $(u \pm h v,\ M \pm h M' v)$, with
 $M' = \mathrm dM/\mathrm du$ from the label: their central difference is $-\Phi v$.
 
+## A crystal repeated
+
+A perfect crystal in a cell of one or two atoms says little about its phonons: only those
+that all its cells share. `hessian(supercell)` of an
+[`ElectronicStructure`](electronic-structure.md) gives the label of a larger cell from the
+responses of the small one at the wave vectors that the larger cell repeats, as
+[`phonons`](dfpt.md) does, with the symmetry of the crystal. The field of the supercell is
+never computed:
+
+<!-- skip-test -->
+```python
+from mdapy.properties.electronic import electronic_structure
+
+iron = build_crystal("bcc", 2.83, elements="Fe")
+dft = DFT(1200.0, kpoints=(16, 16, 16), magmoms={"Fe": 2.5}, moment_radius=0.8)
+frame = electronic_structure(iron, dft).hessian(2)  # 2 × 2 × 2 cells, 16 atoms
+io.write("iron-16.xyz", frame)
+```
+
+The result is a `System`, the cell repeated as
+[`replicate`](../structures/build/transform.md) does, with the columns and the `info` of a DFT
+result: `energy`, `virial` and `magnetization` are those of the supercell, and `hessian`,
+`hessian_projected` and `moment_response` are those of `DFT(hessian=True)`, in the same
+units and order and with the same projection.
+
+| Frame | Use |
+|---|---|
+| a crystal, perfect or strained, or with the atoms of its cell off their sites, repeated | `hessian(supercell)` |
+| any other: atoms displaced each in its own way, defects, liquids, molecules | `DFT(hessian=True)` |
+
+`supercell` is one count or three. The mesh of the field, `kpoints`, must be a multiple of it
+along each vector: 16 × 16 × 16 for the cell is 8 × 8 × 8 for its 2 × 2 × 2 supercell.
+The settings in `info["dft"]["arguments"]` are those of the frame: this mesh of the supercell,
+the `bands` of all its cells, and the `magmoms` of every atom. `info["dft"]["hessian"]` says how
+the label was made: its `method` ends with "unfolded from the wave vectors of the cell", `cell`
+holds what was computed, with its `atoms`, `repeats`, `kpoints`, `bands` and `magmoms`, and
+`irreducible_displacements` counts the displacements solved at all wave vectors.
+
+The label has the symmetry of the crystal exactly. The grid of the density breaks it a little, as
+[below](#shifts-of-all-atoms) for the shifts, and `DFT(hessian=True)` of the same supercell, which
+takes no symmetry, keeps that part: for two strained cells of iron with the PAW dataset of
+pslibrary the two labels differ by up to 0.2 eV/Å², and by 2 × 10⁻⁵ eV/Å² after averaging the
+second over the inversion of the crystal.
+
 ## Shifts of all atoms
 
 A crystal moved as a whole keeps its energy, and a force field knows nothing else. The
@@ -162,6 +206,8 @@ eight times `encut` is thus too low for accurate labels with these datasets. Cho
   `relax_moments`, `total_magnetization`, `excitation`, `charge`, `dipole_correction`, and
   a `comm` of several processes.
 - `InvalidParameter` with `magmoms` without `moment_radius`, or with spheres that meet.
+- `InvalidParameter` from `hessian(supercell)` for the same settings, for a supercell that is not
+  positive integers, and for a mesh that is not a multiple of it.
 - `CalculationFailed` when the field or the response does not converge. With
   [`rescue=True`](scf.md#rescuing-a-field) the field is tried with other settings first, but
   its moments are not relaxed: a held field is no ground state.

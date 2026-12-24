@@ -17,6 +17,7 @@ import numpy as np
 import pytest
 
 import mdapy
+import mdapy.build
 from mdapy import io
 from mdapy.calculators import DFT
 
@@ -160,6 +161,63 @@ def smooth_moments(dft, system):
     around = constraint.spheres(fixed["cell"], fixed["grid"], fixed["positions"], radii, "smooth")  # fmt: skip
     up, down = fixed["density"]
     return constraint.moments(around, up - down, abs(np.linalg.det(fixed["cell"])))
+
+
+@pytest.mark.parametrize("name", ["perfect", "strained"])
+def test_a_repeated_cell_through_its_wave_vectors(name):
+    """The frame of two cells of iron from the wave vectors 0 and 1/2 of one,
+    with the operations that keep them, against the label of the four atoms.
+    That one takes no operations, and the grid of the density breaks the
+    inversion that takes one atom of the strained cell to the other, by 0.06
+    eV/Å² at this cutoff: against its mean over the inversion."""
+    from mdapy.properties.electronic import electronic_structure
+
+    settings = dict(pseudopotentials={"Fe": "Fe_std.upf"}, tolerance=1e-10)
+    cell = mdapy.build.build_crystal("bcc", 2.87, elements="Fe")
+    if name == "strained":
+        cell = frame("fe")
+    one = calculator("fe", kpoints=(2, 2, 2), **settings)
+    found = electronic_structure(cell, one).hessian((2, 1, 1))
+    assert not one.hessian  # as it was given
+    two = mdapy.System(found["positions"], found.box, elements=["Fe"] * 4)
+    whole = calculator("fe", kpoints=(1, 2, 2), hessian=True, **settings)
+    other = whole.compute(two, ("energy", "forces", "virial")).attach(two)
+    assert whole.last["grid"][0] == 2 * one.last["grid"][0]
+    assert set(found.table.columns) == set(other.table.columns)
+    assert set(found.info) == set(other.info)
+    expected = {k: np.asarray(other.info[k]) for k in found.info if k != "dft"}
+    if name == "strained":
+        places = two["positions"] @ np.linalg.inv(two.box.matrix)
+        apart = (places[1] - places)[:, None] - places
+        apart -= np.rint(apart)
+        to = np.abs(apart).sum(axis=2).argmin(axis=1)  # of the inversion
+        assert np.abs(apart[np.arange(4), to]).max() < 1e-12
+        matrix = expected["hessian"].reshape(4, 3, 4, 3)
+        change = expected["moment_response"].reshape(4, 4, 3)
+        # its own inverse; an odd number of directions changes its sign
+        expected["hessian"] = 0.5 * (matrix + matrix[to][:, :, to]).ravel()
+        expected["moment_response"] = 0.5 * (change - change[to][:, to]).reshape(4, 12)
+    for key, off in (("hessian", 1e-3), ("moment_response", 1e-3), ("energy", 1e-5),
+                     ("virial", 1e-3), ("magnetization", 1e-4)):  # fmt: skip
+        a, b = np.asarray(found.info[key]), expected[key]
+        print(name, key, np.abs(a - b).max(), "of", np.abs(b).max())
+        np.testing.assert_allclose(a, b, atol=off, rtol=0)
+    for key in ("forces", "magmoms", "mforces"):
+        np.testing.assert_allclose(found[key], other[key], atol=1e-3)
+    said = found.info["dft"]["hessian"]
+    assert said["method"].endswith("unfolded from the wave vectors of the cell")
+    assert said["unit"] == "eV/Å²" and said["order"] == "1x 1y 1z 2x 2y 2z ..."
+    assert said["moments"] == "relaxed"
+    cell = said["cell"]
+    assert cell["atoms"] == 2 and list(cell["repeats"]) == [2, 1, 1]
+    assert list(cell["kpoints"]) == [2, 2, 2] and list(said["kpoints"]) == [1, 2, 2]
+    for settings in (found.info["dft"]["arguments"], other.info["dft"]["arguments"]):
+        assert list(settings["kpoints"]) == [1, 2, 2]
+    # the operations leave fewer displacements than the 2 x 6 of both, but not
+    # an inversion about a place that is none of the grid
+    solved = said["irreducible_displacements"]
+    assert solved == 12 if name == "strained" else solved < 12
+    assert set(other.info["dft"]["hessian"]) <= set(said)
 
 
 def test_the_frame_is_the_same_without_the_label():

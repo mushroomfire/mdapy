@@ -78,6 +78,31 @@ $$
 
 不求逆矩阵也可由它在 $(u \pm h v,\ M \pm h M' v)$ 处的力得到同样结果，其中 $M' = \mathrm dM/\mathrm du$ 取自标签：两处力的中心差分为 $-\Phi v$。
 
+## 重复的晶体 { #a-crystal-repeated }
+
+一两个原子的晶胞中的完美晶体，对其声子说明得很少：只有所有晶胞同步运动的那些。[`ElectronicStructure`](electronic-structure.md) 的 `hessian(supercell)` 像 [`phonons`](dfpt.md) 那样，利用晶体的对称性，由小晶胞在与大晶胞相容的各波矢处的响应给出大晶胞的标签。超胞的自洽场从不计算：
+
+<!-- skip-test -->
+```python
+from mdapy.properties.electronic import electronic_structure
+
+iron = build_crystal("bcc", 2.83, elements="Fe")
+dft = DFT(1200.0, kpoints=(16, 16, 16), magmoms={"Fe": 2.5}, moment_radius=0.8)
+frame = electronic_structure(iron, dft).hessian(2)  # 2 × 2 × 2 个晶胞，16 个原子
+io.write("iron-16.xyz", frame)
+```
+
+结果是一个 `System`，即按 [`replicate`](../structures/build/transform.md) 的方式重复的晶胞，带有 DFT 结果的各列和 `info`：`energy`、`virial` 和 `magnetization` 是超胞的值，`hessian`、`hessian_projected` 和 `moment_response` 与 `DFT(hessian=True)` 的相同，单位、顺序和投影也相同。
+
+| 构型 | 使用 |
+|---|---|
+| 晶体重复而成：完美的、有应变的，或晶胞内原子偏离格点的 | `hessian(supercell)` |
+| 其他任何构型：各原子各自位移的、缺陷、液体、分子 | `DFT(hessian=True)` |
+
+`supercell` 为一个或三个重复数。自洽场的网格 `kpoints` 沿每个矢量都必须是它的倍数：晶胞的 16 × 16 × 16 就是其 2 × 2 × 2 超胞的 8 × 8 × 8。`info["dft"]["arguments"]` 中的设置是该构型的设置：超胞的这一网格、其全部晶胞的 `bands`，以及每个原子的 `magmoms`。`info["dft"]["hessian"]` 说明标签是怎样得到的：其 `method` 以 "unfolded from the wave vectors of the cell" 结尾，`cell` 记录实际计算的对象，含 `atoms`、`repeats`、`kpoints`、`bands` 和 `magmoms`，`irreducible_displacements` 是所有波矢处求解的位移总数。
+
+该标签严格具有晶体的对称性。密度网格会略微破坏对称性，正如[下文](#shifts-of-all-atoms)所述的整体平移那样；对同一超胞，`DFT(hessian=True)` 不使用对称性，会保留这一部分：对两个有应变的铁晶胞、用 pslibrary 的 PAW 数据集，两个标签最多相差 0.2 eV/Å²，而将后者对晶体的反演取平均后相差 2 × 10⁻⁵ eV/Å²。
+
 ## 所有原子的整体平移 { #shifts-of-all-atoms }
 
 晶体整体移动时能量不变，力场里也只能如此。然而 DFT 的密度处在网格上，原子相对格点移动时能量会略有变化。因此计算器从力中扣除其对原子的平均值，`hessian` 是这些力对保持平均位置不变的移动的导数：
@@ -119,6 +144,7 @@ $$
 
 - 对响应计算不支持的情况，在自洽场之前指名抛出 `InvalidParameter`：旋量（非共线的 `magmoms`、`spin_orbit`、`spin_spiral`）、r2SCAN、HSE06 和电子温度泛函、DFT+U（`hubbard`）、`constrain_moments`、`relax_moments`、`total_magnetization`、`excitation`、`charge`、`dipole_correction`，以及多进程的 `comm`。
 - 有 `magmoms` 而没有 `moment_radius`，或球相交时，抛出 `InvalidParameter`。
+- `hessian(supercell)` 对同样的设置、对不是正整数的超胞、以及对不是超胞倍数的网格，抛出 `InvalidParameter`。
 - 自洽场或响应不收敛时抛出 `CalculationFailed`。给了 [`rescue=True`](scf.md#rescuing-a-field) 时会先用其他设置尝试自洽场，但它的磁矩不会被弛豫：固定磁矩的场不是基态。
 
-<!-- translated from aca09401d296 -->
+<!-- translated from 84fe6ace065a -->

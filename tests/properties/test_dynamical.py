@@ -135,6 +135,50 @@ def test_without_symmetry(potential):
         )  # fmt: skip
 
 
+@pytest.mark.parametrize(
+    "kind, counts", [("fcc", (2, 2, 2)), ("hcp", (3, 3, 2)), ("low", (3, 1, 2))]
+)
+def test_the_moments_of_the_mesh(kind, counts):
+    """The change of a number of each atom, the sum of a function of the
+    distances to all the others, with the positions of the atoms of the
+    supercell: carried by the operations from the columns of the atoms they
+    do not relate at the irreducible wave vectors, and summed."""
+    cell, counts = crystal(kind), np.array(counts)
+    n, matrix = len(cell), cell.box.matrix
+    cells = np.indices(tuple(counts)).reshape(3, -1).T
+    images = np.indices((5, 5, 5)).reshape(3, -1).T - 2
+    # atom I of the first cell, atom J of the cell R: d/du_J of exp(-r^2 / 2)
+    apart = (cells @ matrix)[None, :, None] + cell["positions"][None, None] - cell["positions"][:, None, None]  # fmt: skip
+    vectors = apart[..., None, :] + (images * counts) @ matrix
+    squares = (vectors**2).sum(axis=-1)
+    each = -np.exp(-squares / 2) * (squares > 1e-9)
+    expected = (each[..., None] * vectors).sum(axis=-2)  # (n, S, n, 3)
+    expected[np.arange(n), 0, np.arange(n)] -= expected.sum(axis=(1, 2))
+    points = _dynamical.mesh_points(counts)
+    phases = np.exp(2j * np.pi * (cells @ points.T))
+    changes = np.einsum("rq,irjb->qijb", phases, expected).reshape(len(points), n, -1)
+    np.testing.assert_allclose(
+        _dynamical.moment_constants(counts, changes),
+        expected.reshape(n, -1, 3), atol=1e-12,
+    )  # fmt: skip
+    operations = _symmetry(cell, True)
+    fractions = cell["positions"] @ np.linalg.inv(matrix)
+    known: dict = {}
+    for i in _dynamical.irreducible(counts, operations.rotations):
+        group, _ = _dynamical.small_group(points[i], counts, operations.rotations)
+        for moved, _ in _dynamical.unrelated_atoms(operations.atoms[group]):
+            part = np.zeros_like(changes[i])
+            columns = (3 * moved[:, None] + np.arange(3)).ravel()
+            part[:, columns] = changes[i][:, columns]
+            known.setdefault(int(i), []).append((part, moved))
+    given = (counts, fractions, operations.rotations, operations.cartesian, operations.atoms)  # fmt: skip
+    whole = _dynamical.complete_moments(*given, known)
+    np.testing.assert_allclose(whole, changes, atol=1e-10)
+    del known[0]
+    with pytest.raises(ValueError, match="columns do not reach"):
+        _dynamical.complete_moments(*given, known)
+
+
 def test_the_operations_that_keep_a_wave_vector():
     cell = crystal("fcc")
     rotations = _symmetry(cell, True).rotations

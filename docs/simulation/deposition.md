@@ -215,20 +215,21 @@ two Intel Xeon Gold 6248:
 
 | Atoms | Processes | MDAPY, 1 Å | LAMMPS, 1 Å | LAMMPS, 2 Å | faster LAMMPS / MDAPY |
 |---:|---:|---:|---:|---:|---:|
-| 72 600 | 1 | 109.8 | 94.5 | 107.0 | 0.86 |
-| 72 600 | 2 | 55.5 | 48.9 | 54.6 | 0.88 |
-| 72 600 | 4 | 29.1 | 24.6 | 27.4 | 0.85 |
-| 72 600 | 8 | 15.9 | 12.9 | 14.4 | 0.81 |
-| 72 600 | 16 | 8.89 | 6.62 | 7.44 | 0.74 |
-| 72 600 | 32 | 5.88 | 3.78 | 4.36 | 0.64 |
-| 338 800 | 4 | 143.8 | 130.9 | 146.7 | 0.91 |
-| 338 800 | 8 | 79.1 | 67.5 | 76.4 | 0.85 |
-| 338 800 | 16 | 42.0 | 34.7 | 39.3 | 0.82 |
-| 338 800 | 32 | 24.9 | 20.0 | 23.2 | 0.80 |
+| 72 600 | 1 | 80.9 | 94.7 | 107.1 | 1.17 |
+| 72 600 | 2 | 41.2 | 48.6 | 54.7 | 1.18 |
+| 72 600 | 4 | 21.5 | 24.5 | 27.3 | 1.14 |
+| 72 600 | 8 | 11.9 | 12.8 | 14.6 | 1.08 |
+| 72 600 | 16 | 6.72 | 6.60 | 7.46 | 0.98 |
+| 72 600 | 32 | 4.51 | 3.85 | 4.40 | 0.85 |
+| 338 800 | 4 | 103.3 | 130.9 | 148.1 | 1.27 |
+| 338 800 | 8 | 57.4 | 68.1 | 76.5 | 1.19 |
+| 338 800 | 16 | 31.6 | 34.9 | 39.5 | 1.10 |
+| 338 800 | 32 | 18.2 | 19.5 | 22.8 | 1.07 |
 
-LAMMPS is the faster in every row: MDAPY runs at 0.64 to 0.88 of its speed with the thin
-film and at 0.80 to 0.91 with the thick one. The arrivals take 3 to 4 % of the time of
-MDAPY. These times were taken before EAM on the processor was made faster for MDAPY 2.4.
+MDAPY is the faster in eight of the ten rows, 1.08 to 1.18 times the speed of LAMMPS with the
+thin film on up to 8 processes and 1.07 to 1.27 with the thick one. With the thin film on
+16 and 32 processes LAMMPS is the faster: MDAPY runs at 0.98 and 0.85 of its speed. The
+arrivals take 2 to 5 % of the time of MDAPY, and 7 % with the thick film on 16 processes.
 
 ## Parameters
 

@@ -15257,6 +15257,10 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>Faster <code>EAM</code>, <code>ADP</code> and pair potentials on one thread, and on many processes of one thread
+  each, and <code>ADP</code> on several threads too, with the same results to the bit: the place in the
+  tables is found once for each pair, and atoms away from the boundaries skip the periodic
+  images. A neighbor list whose offsets do not go up from 0 is refused.</li>
 <li>Faster <a href="../../simulation/">molecular dynamics</a> with <code>Hold</code>, <code>Move</code>, <code>Langevin</code> and
   <code>TwoTemperature</code> on the processor, with the same results to the bit: the held directions are
   taken out in one pass, and the noise is drawn for the atoms of the bath alone.</li>
@@ -15295,6 +15299,14 @@
   from a UPF file that holds it (<code>PP_TAUMOD</code>), as Quantum ESPRESSO: the lattice constant of silicon with
   a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
   a core charge without it.</li>
+<li>Fixed: <code>elastic_constants</code>, <code>md_elastic_constants</code>, <code>thermal_elastic_constants</code> and
+  <code>quasi_harmonic</code> with a <code>DFT</code> hold the mesh of k-points over their
+  <a href="../../dft/convergence/#elastic-constants-of-a-metal">small strains</a>. With <code>kspacing</code> the mesh
+  could change from one strained cell to the next, and the difference of the two meshes went
+  into the results: 8 GPa of C11 of aluminium at 0.12 1/Å. Results at a <code>kspacing</code> where the
+  mesh changed will differ; with <code>kpoints</code> they stay the same. With <code>kspacing</code>, these
+  functions no longer change <code>last</code> of the calculator, and with <code>restart=True</code> they start from
+  the atoms and <code>magmoms</code>, not from the calculator's last field.</li>
 <li>Fixed: a <code>MIRAP</code> model on the GPU stopped with <code>CUDA: invalid argument (kernel launch)</code> when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result
@@ -15378,8 +15390,14 @@
   cells and of molecules without spin do not change, the electrostatic potential around a
   molecule by up to 0.03 meV. Its stress with PBE now agrees with differences of the energy
   as that with LDA does: to 2e-8 hartree per unit strain for water, before to 3e-6.</li>
+<li><code>mesh_error</code> of <code>electronic_structure</code> computes the bands of the two meshes exactly, where it
+  took a model of them: it is more than twenty times faster in five cells of aluminium and iron, and
+  the model was wrong by 11 to 42 meV per atom for iron with ultrasoft pseudopotentials at
+  544 eV. It now takes spinors, r2SCAN, DFT+U and the dipole correction too, and pseudopotentials
+  of different kinds together. <code>uncertainty</code>, <code>corrections</code> and <code>ranks</code> of its result, which
+  described the model, are deprecated and go in 2.6.</li>
 <li>Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
-  not converge with a tight <code>tolerance</code>.</li>
+  not converge with a tight <code>tolerance</code>. Since 2.3.0.</li>
 <li><code>phonons</code> of <code>electronic_structure</code> warns where the density cutoff is too low for the
   <a href="../../dft/dfpt/#molecules-and-surfaces">response in a vacuum</a>.</li>
 <li>Fixed: HSE06 of <code>DFT</code> with noncollinear spins could give values that are not numbers at

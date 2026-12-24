@@ -13727,6 +13727,12 @@ stress.</p>
 </table>
 <p>A cubic crystal takes 3 strains instead of 12: a stretch both ways and a
 shear.</p>
+<p>With a <a href="../../dft/dft/">DFT</a> every strained cell takes the mesh of k-points of the crystal as
+it is given, also where <code>kspacing</code> would give it another; <code>VASP</code> has no such rule, so give it
+<code>kpoints</code>. With <code>kspacing</code> the strained cells start from the atoms and <code>magmoms</code>, not from the
+last field of the calculator, also with <code>restart=True</code>; to go on from a magnetic state it has
+reached, give <code>kpoints</code> and <code>restart=True</code>. The constants of a metal need a
+<a href="../../dft/convergence/#elastic-constants-of-a-metal">dense mesh</a>.</p>
 <p>The constants of a potential that does not reach zero smoothly at its cutoff can
 depend on <code>strain</code>, when neighbors lie at the cutoff: so do those of the
 <a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley">Zhou potentials</a> for fcc metals.</p>

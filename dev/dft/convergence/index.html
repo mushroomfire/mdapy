@@ -4844,6 +4844,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Converging the cutoff and the mesh">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#elastic-constants-of-a-metal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elastic constants of a metal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13628,6 +13645,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Converging the cutoff and the mesh">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#elastic-constants-of-a-metal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elastic constants of a metal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13765,6 +13799,71 @@ and the pressure within 0.1 GPa from 350 eV and 0.3 1/Å.</em></p>
 need the pressure within some 0.1 GPa, which takes a higher cutoff, or the Pulay
 stress below. A metal needs a denser mesh than silicon, the denser the smaller its
 smearing <code>sigma</code>.</p>
+<h3 id="elastic-constants-of-a-metal">Elastic constants of a metal<a class="headerlink" href="#elastic-constants-of-a-metal" title="Permanent link">&para;</a></h3>
+<p>Elastic constants ask for the densest mesh of all, because a strain moves the bands
+across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:</p>
+<table>
+<thead>
+<tr>
+<th><code>smearing</code>, <code>sigma</code> (eV)</th>
+<th><code>kspacing</code> (1/Å)</th>
+<th>Mesh of the cubic cell</th>
+<th>C11</th>
+<th>C12</th>
+<th>C44</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the defaults: Gaussian, 0.1</td>
+<td>0.25</td>
+<td>7 × 7 × 7</td>
+<td>51</td>
+<td>89</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Marzari-Vanderbilt, 0.25</td>
+<td>0.3</td>
+<td>6 × 6 × 6</td>
+<td>145</td>
+<td>45</td>
+<td>−6</td>
+</tr>
+<tr>
+<td>Marzari-Vanderbilt, 0.25</td>
+<td>0.1</td>
+<td>16 × 16 × 16</td>
+<td>140</td>
+<td>49</td>
+<td>29</td>
+</tr>
+<tr>
+<td>Marzari-Vanderbilt, 0.25</td>
+<td>0.065</td>
+<td>24 × 24 × 24</td>
+<td>120</td>
+<td>58</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Marzari-Vanderbilt, 0.5</td>
+<td>0.065</td>
+<td>24 × 24 × 24</td>
+<td>117</td>
+<td>60</td>
+<td>36</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The defaults give an aluminium that is not stable</strong>, C11 below C12, and the second row one
+with a negative C44. Neither is an error of the method: Quantum ESPRESSO gives the same
+constants on the same meshes. Converge <code>kspacing</code> on the elastic constants of a metal, not on
+its energy.</p>
+<p><code>kspacing</code> rounds the number of points up for each cell, so a cell a little longer or
+shorter may take another mesh. The <a href="../../properties/elastic-constants/">elastic constants</a>
+and the <a href="../../properties/quasi-harmonic/">quasi-harmonic</a> properties hold the mesh over their
+small strains; for a fit of your own through a few volumes, give <code>kpoints</code>.</p>
 <h2 id="forces-and-the-grid-of-the-density">Forces and the grid of the density<a class="headerlink" href="#forces-and-the-grid-of-the-density" title="Permanent link">&para;</a></h2>
 <p>The energy depends a little on where the atoms sit between the points of the grid of the
 density, and the forces hold that error too. It is largest for light atoms with hard
@@ -13914,14 +14013,13 @@ the correction and 2.15 GPa with it. Forces need no correction: the plane
 waves do not move with the atoms.</p>
 <h2 id="the-error-of-the-mesh">The error of the mesh<a class="headerlink" href="#the-error-of-the-mesh" title="Permanent link">&para;</a></h2>
 <p>The energy of a self-consistent field depends on its mesh of
-wave vectors, in a metal by the band free energy above all. <code>mesh_error</code> estimates how much
-it changes on a mesh <code>fold</code> times denser along each reciprocal lattice vector, at the
-potential of the field: a reduced Hamiltonian, made of the bands of a coarse mesh,
-gives the bands at any wave vector at a small part of their cost, and its band free energy
-on the two meshes differs as the energy does.</p>
-<p>It takes norm-conserving pseudopotentials, or ultrasoft ones or PAW datasets for every
-species, with or without collinear spin, not spinors, a fixed total moment, r2SCAN, HSE06,
-DFT+U or the dipole correction.</p>
+wave vectors, in a metal by the band free energy above all. <code>mesh_error</code> computes how much
+that changes on a mesh <code>fold</code> times denser along each reciprocal lattice vector, at the
+potential of the field: one pass of the bands on each of the two meshes, over the wave
+vectors that the symmetry of the crystal leaves. It takes the time of a few steps of the
+field on the denser mesh.</p>
+<p>It takes every functional but HSE06, every kind of pseudopotential, spin, spin-orbit
+coupling, DFT+U and the dipole correction, not a fixed total moment, constrained moments or an excitation.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
@@ -13931,8 +14029,7 @@ DFT+U or the dipole correction.</p>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">544.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"gaussian"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">aluminium</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">error</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">mesh_error</span><span class="p">()</span>  <span class="c1"># the mesh of 16 × 16 × 16 against that of 8</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">error</span><span class="o">.</span><span class="n">correction</span>  <span class="c1"># -0.009535 eV/atom</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">error</span><span class="o">.</span><span class="n">uncertainty</span>  <span class="c1"># 0.000024 eV/atom</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">error</span><span class="o">.</span><span class="n">correction</span>  <span class="c1"># -0.009524 eV/atom</span>
 </code></pre></div>
 <table>
 <thead>
@@ -13949,21 +14046,6 @@ DFT+U or the dipole correction.</p>
 <td>the energy in eV per atom to add to that of the field for the mesh <code>denser</code></td>
 </tr>
 <tr>
-<td><code>uncertainty</code></td>
-<td>float64</td>
-<td>the change of the correction between the two ranks, eV per atom</td>
-</tr>
-<tr>
-<td><code>corrections</code></td>
-<td>(2,) float64</td>
-<td>the correction at each of <code>ranks</code>, eV per atom</td>
-</tr>
-<tr>
-<td><code>ranks</code></td>
-<td>(2,) int32</td>
-<td>the functions of the reduced Hamiltonian</td>
-</tr>
-<tr>
 <td><code>mesh</code></td>
 <td>(3,) int32</td>
 <td>the wave vectors of the mesh of the field along each reciprocal lattice vector</td>
@@ -13975,32 +14057,49 @@ DFT+U or the dipole correction.</p>
 </tr>
 </tbody>
 </table>
-<p>The reduced Hamiltonian takes the bands of a closed mesh of about 0.3 1/Å between
-neighbours, both faces of the zone included, on one set of plane waves for every wave
-vector (those within the sphere of the cutoff of every wave vector of the meshes), and their
-leading singular vectors as its functions: up to the rank where the singular values fall
-below 3 × 10⁻⁴ of the first, twenty a band at least and 1024 at most, and three quarters of
-it. The uncertainty is the change of the
-correction between the two; it does not hold the part of the error of the cutoff that the
-larger set of plane waves adds, which is a fraction of a percent of it: keep the cutoff
-near its converged value (at 300 eV, below the cutoff of its pseudopotential, aluminium's
-correction above moves by 0.5 meV/atom). The model runs on the GPU of the calculator.</p>
+<div class="admonition warning">
+<p class="admonition-title">The potential is held</p>
+<p>The density of the field on the denser mesh is another one, and what that adds to the
+energy, of second order in the change of the density, is not in the correction. In
+aluminium it is 0.02 meV/atom at most. In a magnet on a coarse mesh it can be as large as
+the correction itself: for iron with ultrasoft pseudopotentials at 544 eV</p>
+<table>
+<thead>
+<tr>
+<th>meshes</th>
+<th>correction</th>
+<th>two fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 to 8</td>
+<td>57.9 meV/atom</td>
+<td>40.3 meV/atom</td>
+</tr>
+<tr>
+<td>8 to 16</td>
+<td>−42.8 meV/atom</td>
+<td>−43.8 meV/atom</td>
+</tr>
+</tbody>
+</table>
+<p>Where it matters, run the field on the denser mesh: it is the check, at two to five
+times the cost of <code>mesh_error</code>.</p>
+</div>
+<p><code>uncertainty</code>, <code>corrections</code> and <code>ranks</code>, which described the model of the bands that
+<code>mesh_error</code> used before 2.4, are deprecated and go in 2.6.</p>
 <h3 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h3>
 <p>The correction of <code>mesh_error</code> is <span class="arithmatex">\(F(m D) - F(D)\)</span>, the difference of the band free energy</p>
 <div class="arithmatex">\[
 F(X) = \frac{2}{S} \sum_{s,\,\mathbf k \in X} w_{\mathbf k} \sum_n f_{n s}(\mathbf k)\,
 \varepsilon_{n s}(\mathbf k) - TS
 \]</div>
-<p>of one Fermi level on the denser mesh <span class="arithmatex">\(mD\)</span> and on the mesh <span class="arithmatex">\(D\)</span> of the field, per atom, of the
-energies of the reduced Hamiltonian <span class="arithmatex">\(H_B(\mathbf k) = B^\dagger H(\mathbf k) B\)</span>
-(<a href="../../reference/references/#shirley1996">Shirley (1996)</a>,
-<a href="../../reference/references/#prendergast2009">Prendergast and Louie (2009)</a>): on one set
-of plane waves for every wave vector its matrices are
-<span class="arithmatex">\(A_0 + \mathbf k \cdot \mathbf A_1 + \tfrac12 |\mathbf k|^2 + P(\mathbf k)^\dagger D\,
-P(\mathbf k)\)</span>, with <span class="arithmatex">\(A_0 = B^\dagger(\tfrac12|\mathbf G|^2 + V)B\)</span>,
-<span class="arithmatex">\(\mathbf A_1 = B^\dagger \mathbf G B\)</span> and <span class="arithmatex">\(P(\mathbf k)\)</span> the projections of the functions
-<span class="arithmatex">\(B\)</span> on the projectors at <span class="arithmatex">\(\mathbf k\)</span>. The error of the model largely cancels in the
-difference.</p>
+<p>on the denser mesh <span class="arithmatex">\(mD\)</span> and on the mesh <span class="arithmatex">\(D\)</span> of the field, per atom, each filled to a Fermi
+level of its own, with the bands <span class="arithmatex">\(\varepsilon\)</span> at the potential of the field, each wave
+vector on its own plane waves. <span class="arithmatex">\(S\)</span> is 1 without spin and 2 with it; a band of spinors holds
+one electron. At a held potential the change of the total energy is that of <span class="arithmatex">\(F\)</span>, to first
+order in the change of the density.</p>
 
 
 

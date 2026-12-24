@@ -16792,9 +16792,8 @@ what <code>phonons</code> refuses.</p>
 
         <p>The error of the energy of the self-consistent field from its mesh
 of wave vectors: the band free energy at its potential on a mesh fold
-times denser less that on its own, by a reduced Hamiltonian of the
-bands of a coarse mesh on one set of plane waves for every wave
-vector, at two numbers of its functions.</p>
+times denser less that on its own, every band converged. What the
+denser mesh changes in the density is left out.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -16844,8 +16843,7 @@ compared is. Default 2.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The correction of the energy per atom, its uncertainty, the
-corrections at the two ranks, the ranks and the two meshes.</p>
+                <p>The correction of the energy per atom and the two meshes.</p>
               </div>
             </td>
           </tr>
@@ -16868,9 +16866,18 @@ corrections at the two ranks, the ranks and the two meshes.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For a fold below 2, spinors, ultrasoft pseudopotentials or PAW
-datasets of some species only, r2SCAN, HSE06, DFT+U or the dipole
-correction.</p>
+                <p>For a fold below 2, HSE06, constrained moments, a fixed total
+moment or an excitation.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a band does not converge.</p>
               </div>
             </td>
           </tr>

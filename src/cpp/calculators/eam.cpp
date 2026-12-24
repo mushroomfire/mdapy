@@ -209,7 +209,10 @@ void eam_densities_once(const EamPotential& potential, std::int64_t centers,
     const double cutoff2 = potential.cutoff * potential.cutoff;
     in_order(centers, control, [&](std::int64_t i) {
         const int si = species[i];
-        double rho_i = rho[i];  // goes on from what the rows before gave i
+        // goes on from what the rows before gave i; what a pair of i with its
+        // own image, j = i, gives the other end is added at the end
+        double rho_i = rho[i];
+        rho[i] = 0.0;
         for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(neighbors[p]);
             double r[3];
@@ -226,7 +229,7 @@ void eam_densities_once(const EamPotential& potential, std::int64_t centers,
             rho_i += to_i;
             rho[j] += &gives == &takes ? to_i : gives.value(distance);
         }
-        rho[i] = rho_i;
+        rho[i] += rho_i;
     });
 }
 
@@ -253,11 +256,15 @@ void eam_forces_once(const EamPotential& potential, std::int64_t centers,
     const double cutoff2 = potential.cutoff * potential.cutoff;
     in_order(centers, control, [&](std::int64_t i) {
         const int si = species[i];
-        // the sums of i go on from what the rows before gave it
+        // the sums of i go on from what the rows before gave it; what a pair of
+        // i with its own image, j = i, gives the other end is added at the end
         double fi[3] = {forces[3 * i], forces[3 * i + 1], forces[3 * i + 2]};
         double ei = energies[i];
         double wi[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
         if (virials != nullptr) std::copy_n(virials + 9 * i, 9, wi);
+        std::fill_n(forces + 3 * i, 3, 0.0);
+        energies[i] = 0.0;
+        if (virials != nullptr) std::fill_n(virials + 9 * i, 9, 0.0);
         const double slope_i = slope[i];
         for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(neighbors[p]);
@@ -307,9 +314,11 @@ void eam_forces_once(const EamPotential& potential, std::int64_t centers,
                 }
             }
         }
-        std::copy_n(fi, 3, forces + 3 * i);
-        energies[i] = ei;
-        if (virials != nullptr) std::copy_n(wi, 9, virials + 9 * i);
+        for (int a = 0; a < 3; ++a) forces[3 * i + a] += fi[a];
+        energies[i] += ei;
+        if (virials != nullptr) {
+            for (int a = 0; a < 9; ++a) virials[9 * i + a] += wi[a];
+        }
     });
 }
 

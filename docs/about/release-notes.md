@@ -181,9 +181,10 @@
 - `mesh_error` of `electronic_structure` computes the bands of the two meshes exactly, where it
   took a model of them: it is more than twenty times faster in five cells of aluminium and iron, and
   the model was wrong by 11 to 42 meV per atom for iron with ultrasoft pseudopotentials at
-  544 eV. It now takes spinors, r2SCAN, DFT+U and the dipole correction too, and pseudopotentials
-  of different kinds together. `uncertainty`, `corrections` and `ranks` of its result, which
-  described the model, are deprecated and go in 2.6.
+  544 eV. It now takes spinors, r2SCAN, the functionals of hot electrons, DFT+U and the dipole
+  correction too, and pseudopotentials of different kinds together. With hot electrons from
+  3 eV on it includes the free electron gas above the bands. `uncertainty`, `corrections` and
+  `ranks` of its result, which described the model, are deprecated and go in 2.6.
 - Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
   not converge with a tight `tolerance`. Since 2.3.0.
 - `phonons` of `electronic_structure` warns where the density cutoff is too low for the

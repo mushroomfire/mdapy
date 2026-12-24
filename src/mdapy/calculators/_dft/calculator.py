@@ -2184,6 +2184,8 @@ class DFT(Calculator):
             "excited": self.excitation is not None,
             "symmetric": int(r["operations"]) > 1,
             "dipole": options.get("dipole"),
+            # whether the energy has the free gas above the bands
+            "free_gas": gas is not None,
             # of HSE06 the bands whose exact exchange its bands feel
             "held_exchange": r.get("held_exchange"),
         }
@@ -2752,14 +2754,6 @@ class DFT(Calculator):
                 "the electronic structure, phonons and the dielectric response of a spin spiral are not computed"
             )
 
-    def __no_thermal(self, what: str) -> None:
-        """InvalidParameter for what a functional of the electron temperature
-        does not compute."""
-        from mdapy.calculators._dft.scf import THERMAL
-
-        if self.functional in THERMAL:
-            raise InvalidParameter(f"{what} takes no {self.functional} yet")
-
     def __one_level(self, what: str) -> None:
         """InvalidParameter for what takes one Fermi level, with a fixed
         total moment, which has one of each spin."""
@@ -3034,7 +3028,6 @@ class DFT(Calculator):
             If a band does not converge.
         """
         self.__no_spiral()
-        self.__no_thermal("the error of the mesh")
         self.__one_level("the error of the mesh takes the band free energy")
         if self.excitation is not None:
             raise InvalidParameter("the error of the mesh takes no excitation")
@@ -3054,8 +3047,9 @@ class DFT(Calculator):
     def __band_free_energy(self, ground: dict[str, Any], counts: np.ndarray) -> float:
         """The sum of the energies of the electrons less the term of the
         smearing, eV per cell, at the potential of a field on another mesh
-        through Gamma, each spin and band filled to one Fermi level. The mesh
-        is reduced by the operations that the field may use."""
+        through Gamma, each spin and band filled to one Fermi level, with the
+        free gas above the bands where the energy of the field has it. The
+        mesh is reduced by the operations that the field may use."""
         from mdapy.calculators._dft import symmetry as symmetries
 
         spins = ground["spins"]
@@ -3068,12 +3062,17 @@ class DFT(Calculator):
         most = 2.0 if spins == 1 else 1.0
         rows = np.ascontiguousarray(e.reshape(-1, e.shape[-1]))
         w = np.ascontiguousarray(np.tile(weights, len(e)))
-        f, _, entropy, _ = loader.module().occupy(
+        f, fermi, entropy, _ = loader.module().occupy(
             rows, w, _electrons(ground["pseudos"], ground["kinds"], ground["charge"]),
             most, self.smearing, self.sigma / HARTREE if self.smearing != "fixed" else 0.0,
         )  # fmt: skip
-        band = most * np.sum(w[:, None] * np.asarray(f) * rows)
-        return float(band + entropy) * HARTREE
+        band = float(most * np.sum(w[:, None] * np.asarray(f) * rows) + entropy)
+        free = band * HARTREE
+        if ground["free_gas"]:
+            volume = abs(float(np.linalg.det(ground["cell"]))) * BOHR**3
+            field = dict(eigenvalues=e, kpoints=kpoints, weights=weights, fermi=fermi)
+            free += self.__free_gas(field, volume, spins == 4)["free_energy"]
+        return free
 
     def _dielectric(
         self, ground: dict[str, Any], counts: np.ndarray

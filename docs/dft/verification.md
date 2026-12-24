@@ -685,7 +685,19 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
 one atom at 544 eV with a Gaussian of 0.2 eV, −9.524 against −9.506 meV/atom from 8 × 8 × 8
 to 16 × 16 × 16. The wave vectors that the symmetry leaves are compared with the whole
 meshes, filled in NumPy, with ultrasoft pseudopotentials, DFT+U, r2SCAN, noncollinear
-moments and spin-orbit coupling, within 1e-6 eV.
+moments and spin-orbit coupling, within 1e-6 eV. With hot electrons, aluminium against two
+fields at the same temperature, meV/atom:
+
+| functional | k<sub>B</sub>T (eV) | meshes | `mesh_error` | two fields |
+|---|---|---|---|---|
+| `"pbe_pw"` | 0.5 | 4 to 8 | −167.540 | −167.531 |
+| `"lda_gdsmfb"` | 0.5 | 4 to 8 | −167.858 | −167.841 |
+| `"kdt16"` | 0.5 | 4 to 8 | −167.526 | −167.517 |
+| `"pbe_pw"` | 15 | 1 to 2 | −101.986 | −102.001 |
+| `"lda_gdsmfb"` | 15 | 1 to 2 | −100.497 | −100.502 |
+| `"kdt16"` | 15 | 1 to 2 | −103.213 | −103.162 |
+
+At 15 eV the free gas above the bands is −1.4 meV/atom of the correction.
 
 !!! quote "Please cite"
     The DFT as on [its page](dft.md); the paths

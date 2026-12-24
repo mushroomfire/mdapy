@@ -256,4 +256,7 @@ on the denser mesh $mD$ and on the mesh $D$ of the field, per atom, each filled 
 level of its own, with the bands $\varepsilon$ at the potential of the field, each wave
 vector on its own plane waves. $S$ is 1 without spin and 2 with it; a band of spinors holds
 one electron. At a held potential the change of the total energy is that of $F$, to first
-order in the change of the density.
+order in the change of the density. With a functional of the
+[temperature of the electrons](functionals.md#free-energies-for-hot-electrons) the same holds, as both meshes
+are at one temperature. From 3 eV on $F$ includes the free gas of the
+[electrons above the bands](hot-electrons.md#electrons-above-the-bands), as the energy of the field does.

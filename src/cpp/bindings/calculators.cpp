@@ -19,6 +19,7 @@
 #include <optional>
 #include <string>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -84,28 +85,29 @@ calculators::EamPotential make_eam(Table embedding, Table density, Table pair, d
         rho_max.value_or((nrho - 1) * drho));
 }
 
-// Whether every index lies in [0, n): the least and the largest of them,
-// found by the threads without the GIL, as each step of a dynamics asks.
+// Whether every index lies in [0, n), found by the threads without the GIL, as
+// each step of a dynamics asks: the sign bits of j and of n - 1 - j, one of
+// which is set for an index outside, gathered without a comparison, which the
+// vector instructions of any x86-64 do.
 bool within(const index_t* indices, std::int64_t count, std::int64_t n) {
+    using Bits = std::make_unsigned_t<index_t>;
+    if (count == 0) return true;
+    if (n <= 0) return false;
+    constexpr auto kLargest = static_cast<std::int64_t>(std::numeric_limits<index_t>::max());
+    const auto last = static_cast<Bits>(std::min(n - 1, kLargest));
     nb::gil_scoped_release release;
-    using Range = std::pair<std::int64_t, std::int64_t>;
-    const Range none{std::numeric_limits<std::int64_t>::max(),
-                     std::numeric_limits<std::int64_t>::min()};
-    const Range range = parallel_reduce(
-        count, 0, none,
+    const Bits outside = parallel_reduce(
+        count, 0, Bits{0},
         [&](std::int64_t begin, std::int64_t end) {
-            Range r = none;
+            Bits bits = 0;
             for (std::int64_t p = begin; p < end; ++p) {
-                const auto j = static_cast<std::int64_t>(indices[p]);
-                r.first = std::min(r.first, j);
-                r.second = std::max(r.second, j);
+                const auto j = static_cast<Bits>(indices[p]);
+                bits |= j | (last - j);
             }
-            return r;
+            return bits;
         },
-        [](const Range& a, const Range& b) {
-            return Range{std::min(a.first, b.first), std::max(a.second, b.second)};
-        });
-    return count == 0 || (range.first >= 0 && range.second < n);
+        [](Bits a, Bits b) { return a | b; });
+    return (outside >> (std::numeric_limits<Bits>::digits - 1)) == 0;
 }
 
 using Reverse = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
@@ -213,6 +215,15 @@ void check_input(std::int64_t count, Species species, Positions positions, Offse
         neighbors.shape(0) != shifts.shape(0) ||
         offsets.data()[n] != static_cast<std::int64_t>(neighbors.shape(0))) {
         throw std::invalid_argument("the neighbor list does not fit the atoms");
+    }
+    // the rows one after another from the first pair to the last: none reaches
+    // outside the pairs
+    bool ordered = offsets.data()[0] == 0;
+    for (std::int64_t i = 0; i < n; ++i) {
+        ordered = ordered && offsets.data()[i] <= offsets.data()[i + 1];
+    }
+    if (!ordered) {
+        throw std::invalid_argument("the offsets of the neighbor list do not go up from 0");
     }
     if (!within(neighbors.data(), static_cast<std::int64_t>(neighbors.shape(0)), n)) {
         throw std::invalid_argument("a neighbor index is outside the atoms");
@@ -357,20 +368,7 @@ nb::tuple compute_eam(const calculators::EamPotential& potential, Species specie
                       Shifts shifts, nb::handle progress, const CancelToken* cancel,
                       bool heat, bool virial, bool once) {
     const auto n = static_cast<std::int64_t>(species.shape(0));
-    if (positions.shape(0) != species.shape(0) ||
-        offsets.shape(0) != static_cast<std::size_t>(n) + 1 ||
-        neighbors.shape(0) != shifts.shape(0) ||
-        offsets.data()[n] != static_cast<std::int64_t>(neighbors.shape(0))) {
-        throw std::invalid_argument("the neighbor list does not fit the atoms");
-    }
-    if (!within(neighbors.data(), static_cast<std::int64_t>(neighbors.shape(0)), n)) {
-        throw std::invalid_argument("a neighbor index is outside the atoms");
-    }
-    for (std::int64_t i = 0; i < n; ++i) {
-        if (species.data()[i] < 0 || species.data()[i] >= potential.elements) {
-            throw std::invalid_argument("a species index is outside the potential");
-        }
-    }
+    check_input(potential.elements, species, positions, offsets, neighbors, shifts);
     double *energies, *forces, *virials = nullptr;
     const std::size_t shape1[1] = {static_cast<std::size_t>(n)};
     const std::size_t shape2[2] = {static_cast<std::size_t>(n), 3};
@@ -1054,21 +1052,7 @@ calculators::NepModel make_nep(const std::vector<int>& sizes, Flat rc_radial, Fl
 
 void check_nep_input(const calculators::NepModel& model, Species species, Positions positions,
                      Offsets offsets, Neighbors neighbors, Shifts shifts) {
-    const auto n = static_cast<std::int64_t>(species.shape(0));
-    if (positions.shape(0) != species.shape(0) ||
-        offsets.shape(0) != static_cast<std::size_t>(n) + 1 ||
-        neighbors.shape(0) != shifts.shape(0) ||
-        offsets.data()[n] != static_cast<std::int64_t>(neighbors.shape(0))) {
-        throw std::invalid_argument("the neighbor list does not fit the atoms");
-    }
-    if (!within(neighbors.data(), static_cast<std::int64_t>(neighbors.shape(0)), n)) {
-        throw std::invalid_argument("a neighbor index is outside the atoms");
-    }
-    for (std::int64_t i = 0; i < n; ++i) {
-        if (species.data()[i] < 0 || species.data()[i] >= model.types) {
-            throw std::invalid_argument("a species index is outside the potential");
-        }
-    }
+    check_input(model.types, species, positions, offsets, neighbors, shifts);
 }
 
 nb::tuple compute_nep(const calculators::NepModel& model, Species species, Positions positions,
@@ -1233,7 +1217,8 @@ void bind_calculators(nb::module_& m) {
         .def_ro("experts", &calculators::MirapModel::experts)
         .def_prop_ro("messages",
                      [](const calculators::MirapModel& model) {
-                         return static_cast<int>(model.messages.size());
+                         return static_cast<int>(model.messages.size() +
+                                                 model.equivariant.layers.size());
                      })
         .def_prop_ro("message_cutoffs",
                      [](const calculators::MirapModel& model) {
@@ -1241,7 +1226,13 @@ void bind_calculators(nb::module_& m) {
                          for (const calculators::MirapMessage& message : model.messages) {
                              cutoffs.push_back(message.cutoff);
                          }
+                         cutoffs.insert(cutoffs.end(), model.equivariant.layers.size(),
+                                        model.equivariant.cutoff);
                          return cutoffs;
+                     })
+        .def_prop_ro("equivariant",
+                     [](const calculators::MirapModel& model) {
+                         return model.equivariant.channels > 0;
                      })
         .def_prop_ro("magnetic",
                      [](const calculators::MirapModel& model) { return model.spin.features > 0; })

@@ -105,10 +105,11 @@ OncePairs rows_in_order(std::int64_t n, const std::int64_t* offsets, const index
 OncePairs later_halves(std::int64_t n, const std::int64_t* offsets, const index_t* neighbors,
                        const std::int8_t* shifts);
 
-// Calls body(i) for i from 0 to n - 1 in this order on the calling thread,
-// with the cancellation and the monitor of a parallel region.
+// Calls body(begin, end) for the atoms from 0 to n - 1, in this order and in
+// blocks, on the calling thread, with the cancellation and the monitor of a
+// parallel region.
 template <class Body>
-void in_order(std::int64_t n, const Control& control, const Body& body) {
+void in_blocks(std::int64_t n, const Control& control, const Body& body) {
     using Clock = std::chrono::steady_clock;
     constexpr std::int64_t kBlock = 256;
     Clock::time_point last;
@@ -116,13 +117,21 @@ void in_order(std::int64_t n, const Control& control, const Body& body) {
     for (std::int64_t begin = 0; begin < n; begin += kBlock) {
         if (control.cancel != nullptr && control.cancel->cancelled()) throw Cancelled();
         const std::int64_t end = std::min(n, begin + kBlock);
-        for (std::int64_t i = begin; i < end; ++i) body(i);
+        body(begin, end);
         if (control.monitor && Clock::now() - last >= std::chrono::milliseconds(50)) {
             if (!control.monitor(end, n)) throw Cancelled();
             last = Clock::now();
         }
     }
     if (control.monitor) control.monitor(n, n);
+}
+
+// The same, body(i) for each atom.
+template <class Body>
+void in_order(std::int64_t n, const Control& control, const Body& body) {
+    in_blocks(n, control, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) body(i);
+    });
 }
 
 }  // namespace mdapy::calculators

@@ -83,7 +83,7 @@ def without_gpu_part(monkeypatch):
      ({"electron_temperature": float("nan")}, "electron_temperature must be positive"),
      ({"electron_temperature": True}, "electron_temperature must be positive"),
      ({"electron_temperature": [1e4]}, "electron_temperature must be positive"),
-     ({"electron_temperature": 1.2e5}, "at most 116045 K, k_B T of 10 eV, not 120000 K"),
+     ({"electron_temperature": 4e5}, "at most 348136 K, k_B T of 30 eV, not 400000 K"),
      ({"electron_temperature": 1e4, "smearing": "methfessel-paxton"}, "leave smearing and sigma out"),
      ({"functional": "hse", "smearing": "methfessel-paxton"}, "use 'gaussian', 'fermi-dirac'"),
      ({"electron_temperature": 1e4, "sigma": 0.2}, "leave smearing and sigma out"),

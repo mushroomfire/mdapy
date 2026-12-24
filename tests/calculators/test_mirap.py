@@ -688,7 +688,7 @@ def test_magnetic_moments_are_checked(tmp_path):
     # what the reader refuses
     broken = tmp_path / "broken.txt"
     for old, new, message in (
-        ("mirap 5\n", "mirap 6\n", "is not read"),
+        ("mirap 5\n", "mirap 7\n", "is not read"),
         ("spin_cutoff 3.9", "spin_cutoff 0.0", "positive and finite"),
         ("spin_quadrupole 2", "spin_quadrupole 1", None),
         ("spin 3 5 3 2", "spin 3 5 2 3", None),

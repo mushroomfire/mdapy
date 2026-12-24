@@ -13,10 +13,12 @@ MDAPY that KOKKOS also has.
     python benchmarks/gpu.py plot gpu.json gpu.png
 
 LAMMPS_POTENTIALS is the potentials folder of LAMMPS, which holds the files
-of ADP, Stillinger-Weber, Tersoff and MEAM. Each run builds the crystal, gives
-it the velocities of a temperature, runs 50 steps and times the next 300.
-LAMMPS reports the time of its loop; MDAPY that of MolecularDynamics.run,
-which records the state at its start and end. KOKKOS runs with full neighbor
+of ADP, Stillinger-Weber, Tersoff and MEAM. MDAPY builds the crystal, gives it
+the velocities of a temperature and runs 50 steps; both codes start from these
+atoms and velocities, so that both build the neighbor list of moving atoms, not
+of the perfect crystal, and build it again at the same steps, and the 300 steps
+from there are timed. LAMMPS reports the time of its loop; MDAPY that of
+MolecularDynamics.run, which records the state at its start and end. KOKKOS runs with full neighbor
 lists and Newton's third law off, its default on GPUs, and with half lists and
 the law on; both are kept, and a setting a style does not take is left out. A
 LAMMPS not given by its variable is left out. --rest waits that many seconds
@@ -112,23 +114,37 @@ KOKKOS = {
 }
 
 
-def lammps_input(case: dict, repeat: int) -> str:
-    structure, a, _, mass = case["crystal"]
+def begin(name: str, repeat: int, folder: Path):
+    """The atoms and the velocities that both codes start from: the crystal
+    after its first steps, in double precision."""
+    from mdapy.build import build_crystal
+    from mdapy.simulation import MolecularDynamics
+
+    case = CASES[name]
+    structure, a, element, _ = case["crystal"]
+    system = build_crystal(structure, a, elements=element, repeat=(repeat,) * 3)
+    interaction = potential(name, folder, "double")
+    with MolecularDynamics(system, interaction, timestep=case["timestep"]) as md:
+        md.velocities(case["temperature"], seed=1)
+        md.run(WARM, thermo=WARM)
+        system = md.system
+    del md, interaction
+    gc.collect()
+    return system
+
+
+def lammps_input(case: dict, data: str = "start.data") -> str:
     return f"""units metal
 atom_style atomic
-lattice {structure} {a}
-region box block 0 {repeat} 0 {repeat} 0 {repeat}
-create_box 1 box
-create_atoms 1 box
-mass 1 {mass}
+read_data {data}
+mass 1 {case["crystal"][3]}
 {case["lammps"]}
-velocity all create {case["temperature"]} 1 dist gaussian mom yes rot no
 neighbor 1.0 bin
 neigh_modify every 1 delay 0 check yes
 fix 1 all nve
 timestep {case["timestep"]}
 thermo {STEPS}
-run {WARM}
+run 0
 run {STEPS}
 """
 
@@ -173,18 +189,13 @@ def potential(name: str, folder: Path, precision: str):
     return MEAM(folder / "library.meam", ["Cu"], folder / "Cu.meam", **options)
 
 
-def run_mdapy(
-    name: str, case: dict, repeat: int, precision: str, folder: Path
-) -> float:
-    from mdapy.build import build_crystal
+def run_mdapy(name: str, system, precision: str, folder: Path) -> float:
+    """Seconds per step of the timed run."""
     from mdapy.simulation import MolecularDynamics
 
-    structure, a, element, _ = case["crystal"]
-    system = build_crystal(structure, a, elements=element, repeat=(repeat,) * 3)
     interaction = potential(name, folder, precision)
-    with MolecularDynamics(system, interaction, timestep=case["timestep"]) as md:
-        md.velocities(case["temperature"], seed=1)
-        md.run(WARM, thermo=WARM)
+    with MolecularDynamics(system, interaction, timestep=CASES[name]["timestep"]) as md:
+        md.run(0, thermo=1)  # builds the neighbor list
         start = time.perf_counter()
         md.run(STEPS, thermo=STEPS)
         seconds = (time.perf_counter() - start) / STEPS
@@ -216,6 +227,7 @@ def machine() -> dict:
 
 def run(output: Path, rest: float, names: list[str]) -> None:
     from mdapy.calculators import EAM
+    from mdapy.io import write
 
     programs = {
         "kokkos mixed": os.environ.get("LMP_KOKKOS_MIXED"),
@@ -236,7 +248,9 @@ def run(output: Path, rest: float, names: list[str]) -> None:
             for repeat in case["repeats"]:
                 structure = case["crystal"][0]
                 atoms = (4 if structure == "fcc" else 8) * repeat**3
-                text = lammps_input(case, repeat)
+                system = begin(name, repeat, folder)
+                write(folder / "start.data", system)
+                text = lammps_input(case)
                 runs = []
                 for program, executable in programs.items():
                     if not executable:
@@ -258,8 +272,8 @@ def run(output: Path, rest: float, names: list[str]) -> None:
                         (
                             f"mdapy {precision}",
                             "",
-                            lambda p=precision, n=name, c=case, r=repeat: run_mdapy(
-                                n, c, r, p, folder
+                            lambda p=precision, n=name, s=system: run_mdapy(
+                                n, s, p, folder
                             ),
                         )
                     )

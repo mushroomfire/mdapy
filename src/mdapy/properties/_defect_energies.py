@@ -3,12 +3,13 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Energies of defects: vacancies, surfaces and generalized stacking faults."""
+"""Energies of defects: vacancies, interstitials, surfaces and generalized stacking faults."""
 
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+import polars as pl
 from numpy.typing import ArrayLike
 
 from mdapy import units
@@ -16,7 +17,8 @@ from mdapy.build._defects import _axis, add_vacancies, add_vacuum, slip
 from mdapy.calculators import Calculator
 from mdapy.core.result import Result
 from mdapy.core.system import System
-from mdapy.errors import InvalidParameter
+from mdapy.errors import InvalidParameter, MissingProperty
+from mdapy.neighbor import NeighborList
 from mdapy.simulation._minimize import minimize
 
 
@@ -39,6 +41,31 @@ class VacancyResult(Result):
     energy: float
     perfect: float
     defect: float
+    system: System
+
+
+@dataclass(frozen=True)
+class InterstitialResult(Result):
+    """The formation energy of an interstitial.
+
+    Attributes
+    ----------
+    energy : float64
+        The formation energy in eV.
+    perfect : float64
+        The energy of the perfect crystal in eV.
+    defect : float64
+        The energy of the crystal with the interstitial in eV.
+    initial : System
+        The crystal with the interstitial as it was put in, the added atom the last.
+    system : System
+        The same relaxed.
+    """
+
+    energy: float
+    perfect: float
+    defect: float
+    initial: System
     system: System
 
 
@@ -214,6 +241,99 @@ def vacancy_formation_energy(
         energy=defect - (n - 1) / n * perfect,
         perfect=perfect,
         defect=defect,
+        system=system,
+    )
+
+
+def interstitial_formation_energy(
+    crystal: System,
+    calculator: Calculator,
+    position: ArrayLike | None = None,
+    *,
+    dumbbell: ArrayLike | None = None,
+    atom: int = 0,
+    separation: float | None = None,
+    cell: str | None = None,
+    max_force: float = 1e-4,
+    max_steps: int = 10000,
+) -> InterstitialResult:
+    """The energy to form a self-interstitial in a perfect crystal of one element:
+    an atom at a position between the others, or a dumbbell, two atoms that share
+    the place of one.
+
+    Parameters
+    ----------
+    crystal : System
+        The perfect crystal, periodic, large enough that the interstitial does not
+        meet its images.
+    calculator : Calculator
+        The potential.
+    position : array_like, optional
+        (3,) float64, where the atom is added, in Å.
+    dumbbell : array_like, optional
+        Instead of position, the (3,) float64 direction of a dumbbell.
+    atom : int32, optional
+        The atom whose place the dumbbell shares, and whose other columns the
+        added atom takes. Default 0.
+    separation : float64, optional
+        The distance in Å of the two atoms of the dumbbell before the relaxation.
+        Default 0.85 of the distance of the atom to its nearest neighbor.
+    cell : {None, "isotropic", "axes", "full"}, optional
+        How the box relaxes, for both crystals, as in
+        ``mdapy.simulation.minimize``. Default None, a fixed box.
+    max_force : float64, optional
+        Convergence of the minimizations in eV/Å. Default 1e-4.
+    max_steps : int32, optional
+        Largest number of steps of each minimization. Default 10000.
+
+    Returns
+    -------
+    InterstitialResult
+        The formation energy, the two energies, and the defect before and after the
+        relaxation.
+    """
+    n = len(crystal)
+    if n < 2:
+        raise InvalidParameter("the crystal needs two atoms or more")
+    if "element" not in crystal.table.columns:
+        raise MissingProperty("the crystal needs the element column")
+    if crystal.table["element"].n_unique() != 1:
+        raise InvalidParameter("the crystal must be of one element")
+    if not 0 <= atom < n:
+        raise InvalidParameter(f"atom must be from 0 to {n - 1}, not {atom!r}")
+    if (position is None) == (dumbbell is None):
+        raise InvalidParameter("give either position or dumbbell")
+    given = np.asarray(position if dumbbell is None else dumbbell, dtype=float)
+    if given.shape != (3,) or not np.isfinite(given).all():
+        raise InvalidParameter("position and dumbbell are three numbers")
+    # the added atom is a copy of the other with all its columns
+    table = crystal.table.drop("id", strict=False)
+    initial = System(table=pl.concat([table, table[[int(atom)]]]), box=crystal.box)
+    positions = initial["positions"].copy()
+    if dumbbell is None:
+        positions[-1] = given
+    else:
+        length = float(np.linalg.norm(given))
+        if length == 0:
+            raise InvalidParameter("the direction of the dumbbell must not be zero")
+        if separation is None:
+            reach = 2 * (crystal.box.volume / n) ** (1 / 3)
+            near = NeighborList.build(crystal, reach)
+            separation = 0.85 * float(near.distances[near.i == atom].min())
+        if not separation > 0:
+            raise InvalidParameter(f"separation must be positive, not {separation!r}")
+        half = 0.5 * separation / length * given
+        positions[-1] = positions[atom] + half
+        positions[atom] -= half
+    initial = initial.with_columns(positions=positions)
+    options = _options(max_force, max_steps, cell)
+    perfect, _ = _relaxed(crystal, calculator, options)
+    defect, system = _relaxed(initial, calculator, options)
+    return InterstitialResult(
+        energy=defect - (n + 1) / n * perfect,
+        perfect=perfect,
+        defect=defect,
+        initial=initial,
         system=system,
     )
 

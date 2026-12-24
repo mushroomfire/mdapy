@@ -562,6 +562,92 @@ void parse_message(Tokens& tokens, MirapMessage& message, int t, int types) {
     tokens.reals(message.inv_std, static_cast<std::size_t>(readout.dim));
 }
 
+// The equivariant layers of a file "mirap 6", for t elements, on inputs columns.
+void parse_equivariant(Tokens& tokens, MirapEquivariant& x, int inputs, int types) {
+    const auto t = static_cast<std::size_t>(types);
+    tokens.expect("equivariant");
+    x.channels = bounded(tokens, 1, 1 << 12, "equivariant channels");
+    x.l_max = bounded(tokens, 1, 1 << 5, "equivariant degree");
+    x.orders = bounded(tokens, 0, x.l_max, "equivariant orders");
+    const int layers = bounded(tokens, 1, 1 << 8, "equivariant layers");
+    x.basis = bounded(tokens, 1, 1 << 10, "equivariant basis size");
+    x.hidden = bounded(tokens, 1, 1 << 12, "equivariant radial width");
+    x.heads = bounded(tokens, 1, x.channels, "equivariant heads");
+    x.ffn = bounded(tokens, 1, 1 << 14, "equivariant hidden width");
+    if (x.channels % x.heads != 0) {
+        throw InvalidInput("MIRAP model file: the heads must divide the equivariant channels");
+    }
+    tokens.expect("cutoff");
+    x.cutoff = tokens.real();
+    if (!(x.cutoff > 0.0) || !std::isfinite(x.cutoff)) {
+        throw InvalidInput("MIRAP model file: the equivariant cutoff must be positive and finite");
+    }
+    const auto c = static_cast<std::size_t>(x.channels), h = static_cast<std::size_t>(x.hidden);
+    const auto degrees = static_cast<std::size_t>(x.l_max + 1), heads = static_cast<std::size_t>(x.heads);
+    const auto f = static_cast<std::size_t>(x.ffn);
+    x.inputs = x.offset = inputs;
+    tokens.expect("init");
+    tokens.reals(x.init_w, c * static_cast<std::size_t>(inputs));
+    tokens.reals(x.init_b, t * c);
+    tokens.expect("paths");
+    const int paths = bounded(tokens, 0, 1 << 12, "product paths");
+    for (int p = 0; p < paths; ++p) {
+        int l[3];
+        for (int& degree : l) {
+            degree = bounded(tokens, 0, x.l_max, "path degree");
+            x.paths.push_back(degree);
+        }
+        const int nonzeros = bounded(tokens, 0, 1 << 16, "Gaunt nonzeros");
+        for (int k = 0; k < nonzeros; ++k) {
+            x.gaunt_at.push_back(p);
+            for (const int degree : l) {
+                x.gaunt_at.push_back(bounded(tokens, 0, 2 * degree, "Gaunt index"));
+            }
+            x.gaunt.push_back(tokens.real());
+        }
+    }
+    x.layers.resize(static_cast<std::size_t>(layers));
+    for (int k = 0; k < layers; ++k) {
+        MirapEquivariant::Layer& y = x.layers[static_cast<std::size_t>(k)];
+        tokens.expect("layer");
+        if (tokens.integer() != k + 1) {
+            throw InvalidInput("MIRAP model file: equivariant layers out of order");
+        }
+        tokens.reals(y.radial_w, h * static_cast<std::size_t>(x.basis));
+        tokens.reals(y.radial_i, t * h);
+        tokens.reals(y.radial_j, t * h);
+        tokens.reals(y.gains_w, degrees * 2 * c * h);
+        tokens.reals(y.gains_b, degrees * 2 * c);
+        tokens.reals(y.att_edge, h * h);
+        tokens.reals(y.att_i, h * c);
+        tokens.reals(y.att_j, h * c);
+        tokens.reals(y.att_b, h);
+        tokens.reals(y.att_w, heads * h);
+        tokens.reals(y.att_wb, heads);
+        y.maps.resize(static_cast<std::size_t>(x.orders + 1));
+        for (std::size_t m = 0; m < y.maps.size(); ++m) {
+            tokens.reals(y.maps[m], (degrees - m) * c * (degrees - m) * 2 * c);
+        }
+        y.mix.resize(degrees);
+        for (std::vector<double>& mix : y.mix) tokens.reals(mix, c * c);
+        tokens.reals(y.mix_b, c);
+        tokens.reals(y.pre, degrees * c);
+        tokens.reals(y.prod, degrees * c);
+        tokens.reals(y.norm, degrees * c);
+        tokens.reals(y.path_w, static_cast<std::size_t>(paths) * c);
+        tokens.reals(y.ffn1_w, f * c);
+        tokens.reals(y.ffn1_b, f);
+        tokens.reals(y.ffn2_w, c * f);
+        tokens.reals(y.ffn2_b, c);
+        tokens.reals(y.gate_w, (degrees - 1) * c * f);
+        tokens.reals(y.gate_b, (degrees - 1) * c);
+        y.vec.resize(degrees);
+        for (std::size_t l = 1; l < degrees; ++l) tokens.reals(y.vec[l], c * c);
+    }
+    tokens.expect("out");
+    tokens.reals(x.out, degrees * c);
+}
+
 // The panels of the fitting net, after its weights changed.
 void pack_net(MirapModel& m) {
     for (int n = 0; n < m.layers; ++n) {
@@ -596,6 +682,7 @@ double MirapModel::cutoff() const {
     for (const MirapMessage& message : messages) {
         rc = std::max(rc, message.cutoff);
     }
+    if (equivariant.channels > 0) rc = std::max(rc, equivariant.cutoff);
     return rc;
 }
 
@@ -604,9 +691,9 @@ MirapModel read_mirap(const std::string& path) {
     MirapModel m;
     tokens.expect("mirap");
     const int version = tokens.integer();
-    if (version != 4 && version != 5) {
+    if (version < 4 || version > 6) {
         throw InvalidInput("MIRAP model file: the header 'mirap " + std::to_string(version) +
-                           "' is not read; only 'mirap 4' and 'mirap 5'");
+                           "' is not read; only 'mirap 4', 'mirap 5' and 'mirap 6'");
     }
     tokens.expect("types");
     m.types = bounded(tokens, 1, 1 << 10, "elements");
@@ -684,6 +771,14 @@ MirapModel read_mirap(const std::string& path) {
             message.offset = m.net_inputs;
             m.net_inputs += message.readout.dim;
         }
+    }
+
+    if (version == 6) {
+        parse_equivariant(tokens, m.equivariant, m.net_inputs, t);
+        if (!m.messages.empty()) {
+            throw InvalidInput("MIRAP model file: message layers and equivariant ones in one model");
+        }
+        m.net_inputs += m.equivariant.channels;
     }
 
     if (tokens.peek() == "experts") {
@@ -849,6 +944,14 @@ void select_in_place(MirapModel& m, const std::vector<int>& keep) {
         message.coef = pairs(message.coef, static_cast<std::size_t>(message.basis) * message.channels);
         message.b1 = elements(message.b1, static_cast<std::size_t>(message.hidden > 0 ? message.hidden
                                                                                       : message.features));
+    }
+    if (m.equivariant.channels > 0) {
+        MirapEquivariant& x = m.equivariant;
+        x.init_b = elements(x.init_b, static_cast<std::size_t>(x.channels));
+        for (MirapEquivariant::Layer& layer : x.layers) {
+            layer.radial_i = elements(layer.radial_i, static_cast<std::size_t>(x.hidden));
+            layer.radial_j = elements(layer.radial_j, static_cast<std::size_t>(x.hidden));
+        }
     }
     std::vector<std::string> names;
     for (int k : keep) {

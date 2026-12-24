@@ -61,9 +61,12 @@ def cases():
             cell=[[0, h, h], [h, 0, h], [h, h, 0]], positions=[[0, 0, 0], [0.26, 0.25, 0.24]], kinds=[0, 0],
             pseudos=[si], cutoff=8.0, kgrid=(2, 2, 1), functional="hse",
         ),
+        # on a density grid of four times the cutoff the residual does not
+        # settle below 1e-14 at 20 of 32 positions of the molecule; of six
+        # times it does at all eight tried
         "oxygen of HSE06 with spin": dict(
             cell=np.diag([6.5, 7.0, 7.5]), positions=[[0.2, 0.5, 0.5], [0.2 + 2.28 / 6.5, 0.52, 0.49]], kinds=[0, 0],
-            pseudos=[o], cutoff=25.0, kgrid=(2, 1, 1), functional="hse", smearing="gaussian", sigma=0.005,
+            pseudos=[o], cutoff=25.0, density_cutoff=150.0, kgrid=(2, 1, 1), functional="hse", smearing="gaussian", sigma=0.005,
             magmoms=[1.0, 1.0], stress=False,
         ),
         "iron": dict(

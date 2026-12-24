@@ -12,7 +12,9 @@
 #include <cstdint>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 
+#include "core/index.h"
 #include "core/parallel.h"
 
 namespace mdapy::neighbor {
@@ -38,6 +40,38 @@ inline double pair_vector(const double* xi, const double* xj, const Shift* shift
         r2 += r[e] * r[e];
     }
     return r2;
+}
+
+// The same, given whether the pair may have a shift: without one, the test of
+// it and the shifts themselves are left out.
+template <bool kShifted, class Shift>
+inline double pair_vector_of(const double* xi, const double* xj, const Shift* shift,
+                             const double* h, double* r) {
+    if constexpr (kShifted) {
+        return pair_vector(xi, xj, shift, h, r);
+    } else {
+        double r2 = 0.0;
+        for (int e = 0; e < 3; ++e) {
+            r[e] = xj[e] - xi[e];
+            r2 += r[e] * r[e];
+        }
+        return r2;
+    }
+}
+
+// Calls row(std::true_type or std::false_type) for the pairs from begin to end
+// of a list, as one of them has a shift or none has: the atoms away from the
+// boundaries have none, and their loop goes without.
+template <class Row>
+inline void by_shift(const std::int8_t* shifts, std::int64_t begin, std::int64_t end,
+                     const Row& row) {
+    int any = 0;
+    for (std::int64_t k = 3 * begin; k < 3 * end; ++k) any |= shifts[k];
+    if (any != 0) {
+        row(std::true_type{});
+    } else {
+        row(std::false_type{});
+    }
 }
 
 // Throws std::overflow_error when a shift does not fit the int8 of a list.
@@ -116,6 +150,39 @@ struct Frame {
         for (int e = 0; e < 3; ++e) {
             y[e] = x[e] - (w[0] * h[e] + w[1] * h[3 + e] + w[2] * h[6 + e]);
         }
+    }
+};
+
+// The rows of a neighbor list and the places its vectors are made of. A loop
+// over the pairs that writes to arrays is a function of its own that takes
+// this, and the pointers it writes to, by value: in a closure they would be
+// read again after every number that is written.
+struct Rows {
+    const double* positions;
+    const double* matrix;
+    const std::int64_t* offsets;
+    const index_t* neighbors;
+    const std::int8_t* shifts;
+
+    // Calls pair(j, v, r^2) for each neighbor j of atom i, v = x_j - x_i.
+    template <class Pair>
+    void each(std::int64_t i, const Pair& pair) const {
+        by_shift(shifts, offsets[i], offsets[i + 1], [&](auto shifted) {
+            for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
+                const auto j = static_cast<std::int64_t>(neighbors[p]);
+                double v[3];
+                const double r2 = pair_vector_of<decltype(shifted)::value>(
+                    positions + 3 * i, positions + 3 * j, shifts + 3 * p, matrix, v);
+                pair(j, v, r2);
+            }
+        });
+    }
+    // The same for those closer than the root of cutoff2.
+    template <class Pair>
+    void each(std::int64_t i, double cutoff2, const Pair& pair) const {
+        each(i, [&](std::int64_t j, const double* v, double r2) {
+            if (r2 < cutoff2) pair(j, v, r2);
+        });
     }
 };
 

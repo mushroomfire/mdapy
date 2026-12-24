@@ -1,7 +1,7 @@
 # Defect energies
 
-`vacancy_formation_energy`, `surface_energy`, `stacking_fault_energy` and `gamma_surface`
-relax the configurations of the [structure builder](../structures/build/defects.md)
+`vacancy_formation_energy`, `interstitial_formation_energy`, `surface_energy`,
+`stacking_fault_energy` and `gamma_surface` relax the configurations of the [structure builder](../structures/build/defects.md)
 with a calculator and give the energies of their defects. A defect that holds a charge, in
 a semiconductor or an insulator, has its own page: [Charged defects](charged-defects.md).
 
@@ -11,6 +11,7 @@ from mdapy.build import build_crystal
 from mdapy.calculators import EAM
 from mdapy.properties.defects import (
     gamma_surface,
+    interstitial_formation_energy,
     stacking_fault_energy,
     surface_energy,
     vacancy_formation_energy,
@@ -20,6 +21,10 @@ copper = EAM.zhou(["Cu"])
 a = 3.615
 crystal = build_crystal("fcc", a, elements="Cu", repeat=(4, 4, 4))
 vacancy_formation_energy(crystal, copper).energy  # eV, about 1.28
+
+# an atom too many: two that share a place along [100], or one between the others
+interstitial_formation_energy(crystal, copper, dumbbell=(1, 0, 0)).energy  # about 3.4
+interstitial_formation_energy(crystal, copper, (a / 2, 0, 0)).energy  # octahedral
 
 layers = build_crystal(
     "fcc",
@@ -70,6 +75,7 @@ other.*
 | Function | Parameters |
 |---|---|
 | `vacancy_formation_energy(crystal, calculator, *, atom=0, cell=None, max_force=1e-4, max_steps=10000)` | the perfect `crystal`, the `atom` removed, and how the box relaxes (`cell` of [minimize](../simulation/minimize.md)) |
+| `interstitial_formation_energy(crystal, calculator, position=None, *, dumbbell=None, atom=0, separation=None, cell=None, max_force=1e-4, max_steps=10000)` | the perfect `crystal` of one element, and the `position` in Å of the added atom, or the direction of a `dumbbell` at the place of `atom`, its two atoms `separation` Å apart before the relaxation (default 0.85 of the nearest distance) |
 | `surface_energy(crystal, calculator, *, axis=2, vacuum=15.0, max_force=1e-4, max_steps=10000)` | the periodic `crystal`, the box vector `axis` across the slab, and the `vacuum` in Å added along it |
 | `stacking_fault_energy(crystal, calculator, direction, *, points=21, height=None, axis=2, relax=True, max_force=1e-4, max_steps=10000)` | the `crystal` with the plane of the fault normal to the Cartesian `axis`, the slip vector `direction` in Å, the number of `points` from 0 to the whole vector, the fractional `height` of the fault (default 0.5) and whether the atoms relax along the normal |
 | `gamma_surface(crystal, calculator, points, *, height=None, axis=2, relax=True, max_force=1e-4, max_steps=10000)` | as `stacking_fault_energy`, with the numbers of `points` along the two box vectors in the plane: the box should be one period of the plane |
@@ -88,6 +94,7 @@ between two free surfaces, whose energy cancels in the difference.
 | Result | Attributes |
 |---|---|
 | `VacancyResult` | `energy` (eV), `perfect` and `defect` energies (eV), the relaxed `system` |
+| `InterstitialResult` | `energy` (eV), `perfect` and `defect` energies (eV), the defect before (`initial`) and after the relaxation (`system`), the added atom last |
 | `SurfaceResult` | `energy` (J/m²), `bulk` and `slab` energies (eV), the `area` of one surface (Å²), the relaxed `system` |
 | `StackingFaultResult` | `fraction` of the slip vector, `displacement` (P, 3) in Å, `energy` (P,) in J/m² relative to no slip, the `area` of the fault (Å²) |
 | `GammaSurfaceResult` | the `vectors` (2, 3) in Å of the period of the map, `energy` (n1, n2) in J/m² at the slip i/n1 of the first and j/n2 of the second, the `area` of the fault (Å²); `at(displacement)` gives the energy in J/m² of any slip vectors (P, 3) in Å, by the Fourier series through the points |
@@ -97,7 +104,8 @@ The [example](../examples/gamma-surface.md) draws gamma surfaces, and the
 
 ## Errors
 
-They raise `InvalidParameter` for a crystal of fewer than two atoms, a
+They raise `InvalidParameter` for a crystal of fewer than two atoms, one
+of several elements for an interstitial, a
 crystal that is not periodic for a surface, a vacuum that is not positive,
 fewer than two points along a direction, a plane of fault not normal to the axis, an unknown
 axis, and a minimization that does not converge.
@@ -111,7 +119,15 @@ $$
 E_v = E_{N-1} - \frac{N-1}{N} E_N
 $$
 
-is the vacancy formation energy.
+is the vacancy formation energy, and with $E_{N+1}$ that of the crystal with an atom too
+many,
+
+$$
+E_i = E_{N+1} - \frac{N+1}{N} E_N
+$$
+
+the interstitial formation energy. An interstitial at a site of high symmetry stays there
+even where the site is no minimum; shake `initial` and minimize it to find out.
 
 With $E_\text{slab}$ the energy of the crystal opened by the vacuum, relaxed,
 $E_\text{bulk}$ that of the same crystal without vacuum, and $A$ the area of

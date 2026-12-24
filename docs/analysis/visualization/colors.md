@@ -129,6 +129,47 @@ radii = atom_radii(alloy, elements={"Al": 1.0}, scale=0.8)
 picture = render(alloy, color=colors, radius=radii, width=400, height=400)
 ```
 
+## The colors of elements
+
+Each element has a color of its own, of the same tones as those of the structures:
+
+```python
+import numpy as np
+from mdapy.elements import SYMBOLS
+from mdapy.visualization import element_colors, plot
+
+
+def place(z):  # the column and the row in the periodic table
+    if 57 <= z <= 70 or 89 <= z <= 102:
+        return 3 + (z - 57) % 32, 8.4 + (z > 70)
+    last = np.array([0, 2, 10, 18, 36, 54, 86, 118])  # the noble gases
+    row = np.searchsorted(last, z)
+    first, k = z - last[row - 1], z - last[row]
+    return (first if first <= (1 if row == 1 else 2) else 18 + k), row
+
+
+symbols = SYMBOLS[1:104]
+with plot.style():
+    fig, ax = plot.figure("double", 95)
+    for z, (symbol, color) in enumerate(zip(symbols, element_colors(symbols)), 1):
+        x, y = place(z)
+        dark = color @ [0.3, 0.6, 0.1] < 0.55
+        ax.scatter(x, y, s=330, color=color, edgecolor="0.4", linewidth=0.4)
+        ax.text(x, y, symbol, ha="center", va="center", color="w" if dark else "k")
+    ax.set(xlim=(0.4, 18.6), ylim=(10.1, 0.4))
+    ax.axis("off")
+    plot.save(fig, "images/element-colors", formats=("png",))
+```
+
+![The colors of the elements in the periodic table](images/element-colors.png)
+
+An element has the hue it usually has where there is one: oxygen red, nitrogen blue,
+carbon dark gray, sulfur yellow, copper, gold and rust for iron. Elements that meet in
+alloys and compounds, such as Al, Zr and Cu, Cr, Co and Ni, or W, Mo, Ta, Nb and V, are
+told apart by readers with red-green color blindness too. With 103 elements some that
+seldom meet look alike; those from Rf on share a gray. `elements=` gives an element
+another color.
+
 ## The colors of structures
 
 A structure has the same color in every analysis that finds it:

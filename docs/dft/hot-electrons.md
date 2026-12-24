@@ -67,7 +67,7 @@ and from the density of states of the ground state.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `electron_temperature` | float64 | `None` | K | the temperature of the electrons, positive, up to 116 045 K (10 eV); `None` for the smearing of `smearing` and `sigma` |
+| `electron_temperature` | float64 | `None` | K | the temperature of the electrons, positive, up to 348 136 K (30 eV); `None` for the smearing of `smearing` and `sigma` |
 
 With an `electron_temperature` the occupations are those of Fermi and Dirac at that
 temperature, `smearing="fermi-dirac"` with `sigma` of k<sub>B</sub>T, and `smearing` and
@@ -87,7 +87,8 @@ Hot electrons fill bands far above the Fermi level. Without `bands`, the calcula
 takes as many as leave at most 1e-5 of a full band in the highest, from the number of
 states of free electrons in the cell up to the energy where the occupations have fallen
 that far; where the field then shows more in the highest band, it adds bands and starts
-again, up to six times, and writes a line to the log each time. Computations of the
+again, up to six times, and writes a line to the log each time. From 10 eV (116 045 K)
+to 20 eV the 1e-5 rises gradually to 1e-4, and stays there; with PAW datasets it stays 1e-5. Computations of the
 same atoms take the bands of the last at once. `last` holds:
 
 | Key | Type | Unit | Meaning |
@@ -95,17 +96,55 @@ same atoms take the bands of the last at once. `last` holds:
 | `bands` | int32 | | the bands per k-point and spin of the computation |
 | `entropy` | float64 | eV | −TS of the electrons, with any smearing: the free energy less the energy |
 | `xc_entropy` | float64 | eV | the part of `entropy` from exchange and correlation, with a [functional of the temperature](functionals.md#free-energies-for-hot-electrons); else zero |
-| `top_occupation` | float64 | | the largest occupation of the highest band, at most 1e-5 unless `bands` was given |
+| `top_occupation` | float64 | | the largest occupation of the highest band, at most 1e-5, from 20 eV on 1e-4 without PAW, unless `bands` was given |
+| `free_gas` | dict | | what the [electrons above the bands](#electrons-above-the-bands) add, already part of the results: `free_energy`, `energy` and `entropy` (−TS) in eV, `pressure` in GPa, and `electrons`, those of the gas; `None` where they are left out |
 
 Aluminium takes 7 bands per atom at 1 eV, 12 at 2 eV and 26 at 5 eV, and the cost of a
 field grows with them. Above 5 eV (58 023 K) the calculator warns: the pseudopotentials
-keep the core electrons frozen, which such temperatures begin to excite. Above 10 eV it
-raises.
+keep the core electrons frozen, which such temperatures begin to excite: check that the
+levels left in the core lie [deep enough](warm-dense-matter.md#pseudopotentials). Above
+30 eV it raises.
 
 LDA, PBE and the other functionals are those of cold electrons, at any
 `electron_temperature`. `functional="kdt16"` (GGA) and `"lda_gdsmfb"` (LDA) are
 [free energies of exchange and correlation](functionals.md#free-energies-for-hot-electrons) at
 the temperature of the electrons.
+
+### Electrons above the bands
+
+From 34 814 K (3 eV) on, the electrons that would sit above the highest band are added
+to the energy, the entropy and the pressure as those of a free electron gas in the same
+volume: the gas in all its states less the gas in only its lowest, as many as there are
+bands. The gas has the electrons that give it, cut so, the chemical potential of the
+field, which leaves out those bound to the atoms; the density and the forces stay those
+of the bands.
+
+What is left of the bands that are not there, against bands to an occupation of 1e-7: the largest over
+carbon at 3.515 and 8.5 g/cm³, aluminium at 2.7 and 5.4 and copper at 8.96, cells of four or
+eight atoms off their sites at Γ:
+
+| k<sub>B</sub>T (eV) | Energy (meV per atom) | Pressure | Without the free gas |
+|---|---|---|---|
+| 3 | 0.2 | 0.002 % | 0.5, 0.006 % |
+| 5 | 1.3 | 0.010 % | 1.8, 0.012 % |
+| 10 | 2.4 | 0.004 % | 8.6, 0.026 % |
+| 20 | 15 | 0.016 % | 158, 0.21 % |
+| 25 | 30 | 0.024 % | 203, 0.22 % |
+| 30 | 27 | 0.019 % | 308, 0.20 % |
+
+These are norm-conserving pseudopotentials; of ultrasoft aluminium as much is left. Of a PAW carbon up to 59 meV
+per atom and 0.07 % would be left at 20 eV: its high bands are not those of free electrons. PAW datasets therefore take more
+bands, which leaves at most 3 meV per atom and 0.005 %.
+
+The forces are the derivatives of the free energy of the bands alone. Differences of the whole free energy
+at 20 eV give them within 0.002 eV/Å of up to 64, and the pressure within 0.014 %; in 25 fs of
+dynamics of 32 carbon atoms at 8.5 g/cm³ the free gas varied by 0.06 meV per atom, while the time step of 0.1 fs moved the conserved energy
+by 2.5.
+
+With `functional="hse"` or `"r2scan"`, `hubbard`, a `charge`, an `excitation`,
+`constrain_moments`, a `dipole_correction`, spin spirals, spin-orbit coupling or
+noncollinear moments the correction is not tested yet. The calculator then warns, leaves
+it out and takes bands to 1e-5 at every temperature.
 
 ## Heat capacity, pressure and coupling
 
@@ -216,14 +255,15 @@ differently: at 10 000 K it is 2.8 times too high in copper. The `coupling` of
 
 | Error | When |
 |---|---|
-| `InvalidParameter` | `electron_temperature` is not positive or above 10 eV; `smearing` or `sigma` given with it |
+| `InvalidParameter` | `electron_temperature` is not positive or above 30 eV; `smearing` or `sigma` given with it |
 | `InvalidParameter` | a functional of the temperature without `electron_temperature`, or with PAW datasets, a dielectric response, phonons of perturbation theory or electron-phonon coupling |
 | `InvalidParameter` | the bands that the temperature needs are more than the plane waves of `encut` |
-| `CalculationFailed` | bands added six times still leave more than 1e-5 in the highest |
+| `CalculationFailed` | bands added six times still leave more than this in the highest |
 | `InvalidParameter` | `hot_electrons`: `dft` is not `DFT`, or has an `electron_temperature`; an unknown `method`; temperatures that are not positive, or below 1000 K with `"self-consistent"`; a `coupling_moment` that is not positive; a `coupling_moment` with `smearing="fixed"` or a density of states that is zero at the Fermi level |
 | `InvalidParameter` | `table`: an unknown name, a coupling that was not computed, fewer than two temperatures, values that are not positive |
 
-`DFT` warns above 5 eV, where `bands` given leave more than 1e-5 in the highest band,
+`DFT` warns above 5 eV, where `bands` given leave more in the highest band than it does itself,
+where the electrons above the bands are left out,
 and where the bands reach above half of `encut`; `hot_electrons` warns for a field of
 one k-point below k<sub>B</sub>T of 0.2 eV, whose levels are too few to be a density of
 states.

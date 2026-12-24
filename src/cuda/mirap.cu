@@ -32,6 +32,8 @@
 // gather), and dE / dh of each atom gathered from the atoms whose moments it
 // enters, no atomics.
 // The magnetic moments of the atoms: kernels of their own (Magnetic).
+// The equivariant layers of MIRAP-X: cuda/mirap_x.cu, on pairs packed as those
+// of the message layers, their derivatives gathered with the forces as theirs.
 
 #include <algorithm>
 #include <cstdint>
@@ -49,6 +51,7 @@
 #include "calculators/mirap.h"
 #include "cuda/atoms.cuh"
 #include "cuda/mirap_terms.cuh"
+#include "cuda/mirap_x/net.h"
 #include "cuda/neighbors.cuh"
 #include "cuda/products.cuh"
 #if defined(MDAPY_MIRAP_READOUTS)
@@ -3300,6 +3303,10 @@ public:
         for (const MirapMessage& message : m.messages) {
             message_cutoff = std::max(message_cutoff, message.cutoff);
         }
+        if (m.equivariant.channels > 0) {
+            message_cutoff = m.equivariant.cutoff;
+            net_ = make_equivariant<Real>(m.equivariant);
+        }
         message_cutoff_ = static_cast<Real>(message_cutoff);
         angular_rows(m, t);
         e_ref_.upload(m.e_ref.data(), m.e_ref.size());
@@ -3348,6 +3355,12 @@ public:
             packed_.add(&s.w2_t, transposed(source.w2, source.features));
             packed_.add(&s.mean, source.mean);
             packed_.add(&s.inv_std, source.inv_std);
+        }
+        if (net_) {
+            const calculators::MirapEquivariant& x = m.equivariant;
+            packed_.add(&init_, transposed(x.init_w, x.inputs));
+            packed_.add(&init_t_, x.init_w);
+            packed_.add(&init_b_, x.init_b);
         }
         moment_tables();
         packed_.upload();
@@ -3432,6 +3445,7 @@ public:
         inputs(r, a, l, box, list, views);
         double* energies = energy ? a.energies.data() : nullptr;
         fit(r, energies);
+        if (net_) equivariant_backward(r);
         for (std::size_t k = views.size(); k-- > 0;) {
             message_backward(r, k, views[k], k + 1 < views.size(),
                              centroid ? directions_.data() : nullptr);
@@ -3556,7 +3570,7 @@ private:
         const std::int64_t n = a.n;
         const auto un = static_cast<std::size_t>(n), um = static_cast<std::size_t>(centers);
         const auto planes = static_cast<std::size_t>(l.most) * un;
-        const bool messages = !m.messages.empty();
+        const bool messages = !m.messages.empty() || net_ != nullptr;
         angular_.resize(static_cast<std::size_t>(cap_) * un);
         na_.resize(un);
         rj_.resize(static_cast<std::size_t>(cap_) * un);
@@ -3705,6 +3719,28 @@ private:
             });
         }
         for (std::size_t k = 0; k < views.size(); ++k) message_forward(r, k, views[k]);
+        if (net_) equivariant_forward(r);
+    }
+
+    // The equivariant layers: h^0 of each atom from its input, the features
+    // after them into the input; and backwards, dE / d input through them added
+    // to input_bar, the derivatives by the vectors of the pairs into tmb and fm.
+    EquivariantPairs<Real> equivariant_pairs(const Run<Real>& r) const {
+        return {r.n, r.pitch, r.species, tables_.types, r.capm, tables_.takeover, r.mpairs, r.mrj,
+                r.nm, r.mwhere, r.tmb, r.fm};
+    }
+    void equivariant_forward(const Run<Real>& r) {
+        const calculators::MirapEquivariant& x = model_.equivariant;
+        product(r.n, r.pitch, x.channels, x.inputs, r.input, init_, Unchanged{},
+                ToRows<Real>{net_->inputs(r.n), init_b_, r.species, x.channels});
+        net_->forward(equivariant_pairs(r), r.input + x.offset * r.pitch);
+    }
+    void equivariant_backward(const Run<Real>& r) {
+        const calculators::MirapEquivariant& x = model_.equivariant;
+        net_bar_.resize(static_cast<std::size_t>(r.pitch) * x.channels);
+        net_->backward(equivariant_pairs(r), r.input_bar + x.offset * r.pitch, net_bar_.data());
+        product(r.n, r.pitch, x.inputs, x.channels, net_bar_.data(), init_t_, Unchanged{},
+                IntoInputs<Real>{r.input_bar, r.pitch, true});
     }
 
     // The bounds of the kernels of the moments for f as a SpinShape and the
@@ -4340,6 +4376,10 @@ private:
     Buffer<std::int32_t> mrj_, nm_;
     Buffer<std::int16_t> mwhere_;
     Buffer<double> fm_;
+    // the equivariant layers'
+    std::unique_ptr<EquivariantNet<Real>> net_;
+    const Real *init_ = nullptr, *init_t_ = nullptr, *init_b_ = nullptr;
+    Buffer<Real> net_bar_;
     // the moments'
     Magnetic<Real> magnetic_{};
     Buffer<Real4<Real>> moments_, spin_pairs_, spin_t_;

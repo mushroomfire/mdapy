@@ -669,12 +669,11 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   their own), and at the four wave vectors of the primitive cell that fold onto Γ of
   the cubic cell the weights of each state add up to 1 to 1e-6.
 
-**The error of the mesh** is compared instead with the exact band free
-energies of the same potential, every band of both meshes solved: aluminium of one atom at
-544 eV with a Gaussian of 0.2 eV, +58.983 ± 0.018 against +59.003 meV/atom on 6 × 6 × 6 and
-−9.535 ± 0.024 against −9.524 on 8 × 8 × 8; cells of four atoms of aluminium at 20 hartree,
-displaced and strained, on 14 × 14 × 14 against 28 × 28 × 28, within 0.008 to 0.010
-meV/atom of corrections of 0.31 to 0.77 at a rank of 200.
+**The error of the mesh** is compared instead with the energies of two fields: aluminium of
+one atom at 544 eV with a Gaussian of 0.2 eV, −9.524 against −9.506 meV/atom from 8 × 8 × 8
+to 16 × 16 × 16. The wave vectors that the symmetry leaves are compared with the whole
+meshes, filled in NumPy, with ultrasoft pseudopotentials, DFT+U, r2SCAN, noncollinear
+moments and spin-orbit coupling, within 1e-6 eV.
 
 !!! quote "Please cite"
     The DFT as on [its page](dft.md); the paths
@@ -683,11 +682,10 @@ meV/atom of corrections of 0.31 to 0.77 at a rank of 200.
     `"auto"` and fcc), the tetrahedron method
     ([Lehmann and Taut (1972)](../reference/references.md#lehmann1972),
     [Blöchl et al. (1994)](../reference/references.md#blochl1994)), for
-    unfolded bands [Popescu and Zunger (2012)](../reference/references.md#popescu2012),
+    unfolded bands [Popescu and Zunger (2012)](../reference/references.md#popescu2012), and
     for the dielectric response
     [Baroni et al. (2001)](../reference/references.md#baroni2001) and
-    [Gonze and Lee (1997)](../reference/references.md#gonze1997), and for the error
-    of the mesh [Shirley (1996)](../reference/references.md#shirley1996).
+    [Gonze and Lee (1997)](../reference/references.md#gonze1997).
 
 ## All-electron equations of state
 
@@ -1658,6 +1656,20 @@ temperature are those of every smearing, checked with the rest of the calculator
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.
 
+The free gas of the [electrons above the bands](hot-electrons.md#electrons-above-the-bands),
+in tests:
+
+| What | Against | Agreement |
+|---|---|---|
+| the free energy and −TS of the free electrons above the lowest 90 and 160 levels of a box | the sums over its plane waves on a mesh of k-points | 3 % of them |
+| −TS and the pressure of the gas | differences of its free energy by the temperature and the volume | 1e-6 |
+| two equal spins; spinors | the gas without spin | the last bit; 1e-9 |
+| energy and pressure at 20 eV, carbon at 8.5 g/cm³, aluminium at 5.4 and copper at 17.9 | bands to an occupation of 1e-7 | 30 meV per atom and 0.05 %, and less than a fifth of what is left without the gas |
+
+By hand, at 20 eV: the forces on an atom and the pressure of carbon at 3.515 and 8.5 g/cm³ and of aluminium against
+differences of the whole free energy, within 0.002 eV/Å and 0.014 %; with 2 × 2 × 2 k-points and moments fixed at 4 and 8 the electrons above
+1e-4 against bands to 1e-7, within 14 meV per atom and 0.014 %; without a moment the free energy with spin is that without, 3e-9 eV.
+
 ## Exchange and correlation of hot electrons
 
 The [free energies of exchange and correlation](functionals.md#free-energies-for-hot-electrons)
@@ -1686,9 +1698,9 @@ opposite signs, energy and potentials go on from those of one spin alone without
 | Functional | k<sub>B</sub>T (eV) | `entropy_term` (eV) | T dF/dT (eV) | of exchange and correlation (eV) |
 |---|---|---|---|---|
 | `"lda_gdsmfb"` | 0.5 | −0.819652 | −0.819645 | −0.002866 |
-| | 4 | −34.585990 | −34.585751 | +2.720614 |
+| | 4 | −34.587212 | −34.586960 | +2.720614 |
 | `"kdt16"` | 0.5 | −0.853911 | −0.853903 | −0.038320 |
-| | 4 | −34.334983 | −34.334779 | +2.967157 |
+| | 4 | −34.336211 | −34.335995 | +2.967157 |
 
 The forces agree with differences of the free energy within 4e-5 eV/Å, and the trace of the virial, 0.6 to 31 eV, with
 those of strained cells within 1.1 meV. Ferromagnetic bcc iron at 3000 K, `"lda_gdsmfb"`: −TS is T dF/dT within the 0.2 % of the test,

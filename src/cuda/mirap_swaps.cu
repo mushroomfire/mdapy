@@ -699,7 +699,8 @@ class MirapSwaps final : public DeviceSwapEnergy {
 public:
     MirapSwaps(const MirapModel& model, std::int64_t at_once, int team)
         : model_(model), at_once_(std::max<std::int64_t>(at_once, 1)) {
-        if (!model.messages.empty() || model.spin.features > 0) {
+        if (!model.messages.empty() || model.equivariant.channels > 0 ||
+            model.spin.features > 0) {
             throw std::invalid_argument(
                 "swaps need a MIRAP model without message layers and magnetic moments");
         }

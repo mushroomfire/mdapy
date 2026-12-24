@@ -7,12 +7,11 @@ Tersoff and MEAM, from 16 000 to 2 million atoms, in mixed and in double precisi
 
 ## Results
 
-A node of the Triton cluster of Aalto University: an NVIDIA Tesla V100-PCIE-32GB
-(Volta, driver 580.173.02) and an Intel Xeon Gold 6134. CUDA 12.6.2 and GCC 13.3.0;
-MDAPY 2.2.0 in development, built with `-Ccmake.define.MDAPY_CUDA=ON
--Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70`; LAMMPS stable_30Sep2026 with KOKKOS for
-this GPU (`Kokkos_ARCH_VOLTA70`), once with `KOKKOS_PREC=mixed` and once in double
-precision.
+A node of the Triton cluster of Aalto University: an NVIDIA Tesla V100-PCIE-32GB (Volta,
+driver 580.173.02) and an Intel Xeon Gold 6134, and another of its kind for MEAM. CUDA
+12.6.2 and GCC 13.3.0; MDAPY 2.4 in development, built with `-Ccmake.define.MDAPY_CUDA=ON
+-Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70`; LAMMPS stable_30Sep2026 with KOKKOS for this
+GPU (`Kokkos_ARCH_VOLTA70`), once with `KOKKOS_PREC=mixed` and once in double precision.
 
 ![Atom-steps per second of MDAPY and LAMMPS KOKKOS on one V100 against the number of atoms](images/gpu.png)
 
@@ -21,17 +20,18 @@ precision, dashed in double; for KOKKOS the faster of its neighbor lists at each
 
 ### What they show
 
-- **Mixed precision**: MDAPY is the faster for EAM, 1.3 to 1.8 times, Lennard-Jones,
-  1.15 to 1.3 times, Morse, 1.2 to 1.8 times, ADP, 2.5 to 3 times, and MEAM, 3.4
-  times; for Stillinger–Weber and Tersoff the two are about as fast, within 13 %.
-- **Double precision**: MDAPY is the faster for EAM, Morse, ADP and MEAM, by about as
-  much, and about as fast for Lennard-Jones; for Stillinger–Weber and Tersoff it is
-  0.8 times as fast for the larger systems.
-- The many-body potentials of MDAPY sum the forces of each atom from the derivatives
-  of its pairs in an order that does not change, so that a run repeats to the last
-  bit; KOKKOS adds them up with atomic operations as the threads find them. For the
-  three-body terms of Stillinger–Weber and Tersoff in double precision this costs MDAPY
-  its lead.
+- **Mixed precision**: MDAPY is the faster for EAM, 1.25 to 1.48 times, Lennard-Jones,
+  1.09 to 1.39 times, Morse, 1.08 to 1.20 times, ADP, 2.26 to 3.02 times, and MEAM, 3.33
+  to 3.44 times. For Stillinger–Weber and Tersoff it is 1.09 to 1.14 times as fast up to
+  262 144 atoms, and 0.98 to 1.04 times for the larger systems.
+- **Double precision**: MDAPY is the faster for ADP, 2.27 to 2.64 times, MEAM, 3.25 to
+  3.33 times, EAM, 1.06 to 1.29 times, and Morse, 1.01 to 1.14 times. For Lennard-Jones it
+  is 1.22 times as fast for the smallest system and 0.97 to 1.04 times for the others. For
+  Stillinger–Weber and Tersoff KOKKOS is the faster: MDAPY runs at 0.97 to 0.99 of its
+  speed for 32 768 atoms and at 0.76 to 0.85 from 262 144 atoms on.
+- The many-body potentials of MDAPY sum the forces of each atom from the derivatives of
+  its pairs in an order that does not change, so that a run repeats to the last bit;
+  KOKKOS adds them up with atomic operations as the threads find them.
 
 ### Times
 
@@ -41,72 +41,74 @@ The time of a step in ms; for KOKKOS the faster of its neighbor lists.
 
 | Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
 |---:|---:|---:|---:|---:|
-| 32,000 | 0.32 | 0.58 | 0.40 | 0.63 |
-| 256,000 | 1.40 | 2.25 | 2.33 | 3.00 |
-| 864,000 | 5.07 | 6.67 | 8.53 | 9.23 |
-| 2,048,000 | 11.53 | 14.69 | 19.56 | 20.75 |
+| 32,000 | 0.40 | 0.59 | 0.49 | 0.63 |
+| 256,000 | 1.69 | 2.25 | 2.67 | 3.04 |
+| 864,000 | 5.02 | 6.50 | 8.48 | 9.16 |
+| 2,048,000 | 11.46 | 14.32 | 19.49 | 20.70 |
 
 #### Ar, Lennard-Jones
 
 | Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
 |---:|---:|---:|---:|---:|
-| 16,384 | 0.14 | 0.16 | 0.14 | 0.16 |
-| 131,072 | 0.37 | 0.49 | 0.52 | 0.52 |
-| 442,368 | 1.07 | 1.32 | 1.42 | 1.47 |
-| 1,048,576 | 2.41 | 2.82 | 3.14 | 3.08 |
+| 16,384 | 0.13 | 0.16 | 0.13 | 0.16 |
+| 131,072 | 0.34 | 0.47 | 0.48 | 0.50 |
+| 442,368 | 1.02 | 1.22 | 1.39 | 1.43 |
+| 1,048,576 | 2.34 | 2.56 | 3.08 | 2.98 |
 
 #### Cu, Morse
 
 | Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
 |---:|---:|---:|---:|---:|
-| 32,000 | 0.19 | 0.23 | 0.23 | 0.25 |
-| 256,000 | 0.74 | 1.09 | 0.96 | 1.24 |
-| 864,000 | 2.14 | 3.78 | 3.09 | 4.53 |
-| 2,048,000 | 4.87 | 8.25 | 7.13 | 10.04 |
+| 32,000 | 0.21 | 0.25 | 0.26 | 0.29 |
+| 256,000 | 0.99 | 1.07 | 1.21 | 1.22 |
+| 864,000 | 2.95 | 3.54 | 3.90 | 4.44 |
+| 2,048,000 | 6.73 | 7.73 | 9.03 | 9.72 |
 
 #### Ni, ADP
 
 | Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
 |---:|---:|---:|---:|---:|
-| 32,000 | 0.51 | 1.25 | 0.70 | 1.67 |
-| 256,000 | 3.01 | 9.05 | 4.34 | 11.81 |
-| 864,000 | 9.71 | 30.54 | 14.58 | 37.29 |
-| 2,048,000 | 22.64 | 67.02 | 35.68 | 86.42 |
+| 32,000 | 0.52 | 1.18 | 0.72 | 1.64 |
+| 256,000 | 3.19 | 8.99 | 4.53 | 11.93 |
+| 864,000 | 10.25 | 30.92 | 15.15 | 36.39 |
+| 2,048,000 | 23.97 | 69.73 | 36.79 | 83.66 |
 
 #### Si, Stillinger-Weber
 
 | Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
 |---:|---:|---:|---:|---:|
-| 32,768 | 0.26 | 0.29 | 0.34 | 0.32 |
-| 262,144 | 1.25 | 1.37 | 1.92 | 1.62 |
-| 884,736 | 4.27 | 4.06 | 6.08 | 4.87 |
-| 2,097,152 | 9.27 | 9.37 | 14.17 | 11.29 |
+| 32,768 | 0.25 | 0.28 | 0.33 | 0.32 |
+| 262,144 | 1.20 | 1.38 | 1.86 | 1.57 |
+| 884,736 | 3.79 | 3.84 | 5.95 | 4.79 |
+| 2,097,152 | 9.10 | 8.88 | 14.14 | 11.06 |
 
 #### Si, Tersoff
 
 | Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
 |---:|---:|---:|---:|---:|
-| 32,768 | 0.20 | 0.22 | 0.26 | 0.26 |
-| 262,144 | 0.88 | 0.94 | 1.46 | 1.21 |
-| 884,736 | 3.20 | 2.78 | 4.59 | 3.58 |
-| 2,097,152 | 5.88 | 6.36 | 10.84 | 8.36 |
+| 32,768 | 0.19 | 0.21 | 0.26 | 0.25 |
+| 262,144 | 0.82 | 0.89 | 1.43 | 1.16 |
+| 884,736 | 2.49 | 2.58 | 4.52 | 3.52 |
+| 2,097,152 | 5.85 | 5.94 | 10.74 | 8.17 |
 
 #### Cu, MEAM
 
 | Atoms | MDAPY, mixed | KOKKOS, mixed | MDAPY, double | KOKKOS, double |
 |---:|---:|---:|---:|---:|
-| 32,000 | 1.94 | 6.68 | 2.56 | 8.80 |
-| 256,000 | 11.94 | 43.18 | 17.63 | 59.34 |
-| 864,000 | 39.66 | 135.14 | 57.70 | 189.79 |
-| 2,048,000 | 94.36 | 323.39 | 136.96 | 457.68 |
+| 32,000 | 2.03 | 6.79 | 2.71 | 8.98 |
+| 256,000 | 12.37 | 42.59 | 18.02 | 59.98 |
+| 864,000 | 41.14 | 137.07 | 58.70 | 190.70 |
+| 2,048,000 | 97.42 | 325.15 | 139.00 | 458.73 |
 
 ## How it was measured
 
-- Each run builds the crystal, gives it the velocities of a temperature, runs 50 steps
-  at constant energy and times the next 300, with a skin of 1 Å and the neighbor list
-  checked at every step: fcc copper at 600 K with a time step of 2 fs for EAM, Morse
-  and MEAM, fcc nickel at 600 K and 2 fs for ADP, diamond silicon at 1000 K and 1 fs
-  for Stillinger–Weber and Tersoff, fcc argon at 60 K and 5 fs for Lennard-Jones.
+- MDAPY builds the crystal, gives it the velocities of a temperature and runs 50 steps at
+  constant energy. MDAPY and LAMMPS both start from these atoms and velocities and are
+  timed over the next 300 steps, so that both build the neighbor list of moving atoms, not
+  of the perfect crystal, and build it again as often. Both have a skin of 1 Å and check
+  the list at every step. The systems are fcc copper at 600 K with a time step of 2 fs for
+  EAM, Morse and MEAM, fcc nickel at 600 K and 2 fs for ADP, diamond silicon at 1000 K and
+  1 fs for Stillinger–Weber and Tersoff, fcc argon at 60 K and 5 fs for Lennard-Jones.
 - The potentials: the EAM of Zhou et al. for copper, written by MDAPY; Lennard-Jones
   with ε = 0.0104 eV and σ = 3.40 Å cut at 8.5 Å; Morse with D0 = 0.3429 eV,
   α = 1.3588 Å⁻¹ and r0 = 2.866 Å cut at 6.5 Å; and the files of the potentials
@@ -137,33 +139,32 @@ MDAPY's own dynamics [on many processes](../simulation/processes.md#with-a-gpu-e
 one process of MPI on each GPU, against LAMMPS with KOKKOS and MPI, on 1, 2 and 4 GPUs
 of one node, in mixed precision, for the largest systems of the cases above.
 
-A node of the Triton cluster of Aalto University with four NVIDIA Tesla
-V100-PCIE-32GB (driver 580.173.02), three pairs of them joined by NVLink and the
-others through PCIe and the host. MDAPY 2.3 in development with mpi4py 4.1.2 on
-OpenMPI 4.1.6, LAMMPS stable_30Sep2026 on OpenMPI 5.0.3, both built with CUDA, so
-that the memory of the GPUs goes to MPI itself, as KOKKOS does by default. The
+A node of the Triton cluster of Aalto University with four NVIDIA Tesla V100-PCIE-32GB
+(driver 580.173.02), two on the PCIe of each of its two processors, without NVLink. MDAPY
+2.4 in development with mpi4py and LAMMPS stable_30Sep2026 ran on OpenMPI 5.0.3 built with
+CUDA, so that the memory of the GPUs goes to MPI itself, as KOKKOS does by default. The
 processes were started by `srun --mpi=pmix --gpus-per-task=1 --gpu-bind=none`.
 
 | Milliseconds per step | Atoms | 1 GPU, MDAPY | KOKKOS | 2 GPUs, MDAPY | KOKKOS | 4 GPUs, MDAPY | KOKKOS |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Cu, EAM of Zhou et al. | 2,048,000 | 11.47 | 14.71 | 6.90 | 8.31 | 4.28 | 4.86 |
-| Cu, EAM of Zhou et al. | 8,388,608 | 47.59 | 65.94 | 26.43 | 33.83 | 13.94 | 17.65 |
-| Ar, Lennard-Jones | 1,048,576 | 2.34 | 2.82 | 1.71 | 1.79 | 1.29 | 1.18 |
-| Cu, Morse | 2,048,000 | 4.87 | 8.21 | 2.95 | 4.61 | 1.95 | 2.84 |
-| Si, Stillinger–Weber | 2,097,152 | 9.13 | 9.35 | 5.41 | 5.30 | 3.44 | 3.19 |
-| Si, Tersoff | 2,097,152 | 5.83 | 6.35 | 3.89 | 3.69 | 2.62 | 2.38 |
+| Cu, EAM of Zhou et al. | 2,048,000 | 11.52 | 14.29 | 6.58 | 8.20 | 4.09 | 4.82 |
+| Cu, EAM of Zhou et al. | 8,388,608 | 47.65 | 63.57 | 24.98 | 32.64 | 13.46 | 17.08 |
+| Ar, Lennard-Jones | 1,048,576 | 2.34 | 2.60 | 1.62 | 1.72 | 1.18 | 1.15 |
+| Cu, Morse | 2,048,000 | 6.73 | 7.73 | 4.26 | 4.50 | 2.73 | 2.74 |
+| Si, Stillinger–Weber | 2,097,152 | 9.14 | 8.86 | 5.21 | 4.97 | 3.26 | 3.09 |
+| Si, Tersoff | 2,097,152 | 5.84 | 5.94 | 3.73 | 3.51 | 2.46 | 2.27 |
 
 ### What they show
 
-- MDAPY is the faster on 1, 2 and 4 GPUs for EAM and Morse, and on 1 and 2 GPUs for
-  Lennard-Jones; on 4 GPUs it is 0.92 times as fast for Lennard-Jones, 0.93 times for
-  Stillinger–Weber and 0.91 times for Tersoff.
-- An MPI that does not move the memory of the GPU sends it through the host:
-  with `MDAPY_GPU_AWARE_MPI=0` the 4 GPUs take 5.21 ms a step for EAM of 2 048 000
-  atoms, 1.81 ms for Lennard-Jones and 3.53 ms for Tersoff.
-- NEP, which KOKKOS does not have: the UNEP-v1 model of Song et al. (2024) for fcc
-  copper takes 88.2, 48.5 and 26.3 ms a step for 864 000 atoms on 1, 2 and 4 GPUs,
-  and 28.2, 15.9 and 9.0 ms for 256 000.
+- On 4 GPUs MDAPY runs at 1.18 to 1.27 times the speed of KOKKOS for EAM, 1.00 for Morse,
+  0.97 for Lennard-Jones, 0.95 for Stillinger–Weber and 0.92 for Tersoff; on 2 GPUs 1.25
+  to 1.31, 1.06, 1.06, 0.95 and 0.94.
+- An MPI that does not move the memory of the GPU sends it through the host: with
+  `MDAPY_GPU_AWARE_MPI=0` the 4 GPUs take 5.32 ms a step for EAM of 2 048 000 atoms, 1.83
+  ms for Lennard-Jones and 3.64 ms for Tersoff.
+- NEP, in MDAPY alone: the UNEP-v1 model of Song et al. (2024) for fcc copper at 600 K
+  takes 26.1, 15.1 and 8.9 ms a step for 864 000 atoms on 1, 2 and 4 GPUs, and 8.1, 5.0
+  and 3.0 ms for 256 000, in mixed precision.
 
 ### MIRAP
 
@@ -185,23 +186,24 @@ several times their number, or over that of several where each has as many atoms
 
 ### How it was measured
 
-The runs of the table above, at constant energy, with a skin of 1 Å, 50 steps and
-then 300 timed. KOKKOS ran with full neighbor lists and Newton's third law off for
-EAM, Lennard-Jones and Morse, and with half lists and the law on for
-Stillinger–Weber and Tersoff, which need it. NEP ran 30 steps from 600 K with a
-time step of 2 fs and timed the next 100. MIRAP ran at a constant temperature of 600 K
-with a time step of 1 fs and a skin of 1 Å, 20 steps and then 100 timed, 200 for
-256 000 atoms.
+The runs of the tables above, at constant energy, with a skin of 1 Å: MDAPY runs 50 steps
+on one GPU, and both codes start from its atoms and are timed over 300. KOKKOS ran with
+full neighbor lists and Newton's third law off for EAM, Lennard-Jones and Morse, and with
+half lists and the law on for Stillinger–Weber and Tersoff, which need it. NEP ran 30
+steps from 600 K with a time step of 2 fs, and a run from its atoms timed the next 100.
+MIRAP ran at a constant temperature of 600 K with a time step of 1 fs, 20 steps and then
+100 timed, 200 for 256 000 atoms.
 
 ### Running it
 
-`benchmarks/gpus.py` in the source repository runs a case of `benchmarks/gpu.py`
-with MDAPY on the processes it is started on, or writes the input of LAMMPS:
+`benchmarks/gpus.py` in the source repository runs a case of `benchmarks/gpu.py`: `start`
+writes the atoms both codes start from and the input of LAMMPS into a folder, which holds
+the files of the potentials, and `mdapy` times MDAPY on the processes it is started on:
 
 ```bash
+python benchmarks/gpus.py start eam 80 potentials
 srun -n 4 --gpus-per-task=1 --gpu-bind=none --mpi=pmix \
-    python benchmarks/gpus.py mdapy eam 80 mixed potentials
-python benchmarks/gpus.py input eam 80 > in.eam
-srun -n 4 --gpus-per-task=1 --gpu-bind=none --mpi=pmix \
-    lmp -k on g 4 -sf kk -pk kokkos neigh full newton off -in in.eam
+    python benchmarks/gpus.py mdapy eam mixed potentials
+cd potentials && srun -n 4 --gpus-per-task=1 --gpu-bind=none --mpi=pmix \
+    lmp -k on g 4 -sf kk -pk kokkos neigh full newton off -in in.run
 ```

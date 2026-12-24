@@ -4,8 +4,9 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
 // MIRAP potentials (Moment-Invariant Radial-Angular Potential), from the
-// model file that mirap exports ("mirap 4", or "mirap 5" with the magnetic
-// moments of the atoms as an input): Chebyshev radial functions with
+// model file that mirap exports ("mirap 4", "mirap 5" with the magnetic
+// moments of the atoms as an input, or "mirap 6" with equivariant message
+// layers, MIRAP-X): Chebyshev radial functions with
 // a cosine envelope, real harmonics up to l = 6, invariants of the mixed
 // moments, a SiLU fitting net, optional composition experts, ZBL and
 // message layers.
@@ -153,9 +154,50 @@ struct MirapSpin {
     int offset[kMirapMaxL + 1] = {};
 };
 
+// The equivariant message layers of MIRAP-X. The features of an atom are blocks
+// h^l (2l + 1, C), l = 0 .. l_max; a block of weights is (out, in) row-major.
+// With n = h s / rms(h), rms^2 the mean over the degrees of the mean squares of
+// the blocks (+ 1e-6), s the scales (l, C):
+//   h^0 = x_i init_w + init_b_t (the others 0), x_i the first inputs columns of
+//         the fitting net's input;
+//   each layer: e = silu(f radial_w + radial_i_t(i) + radial_j_t(j)), f = chi f_k;
+//     gains (l, 2C) = e gains_w + gains_b;
+//     a = sigmoid(silu(e att_edge + n^0_i att_i + n^0_j att_j + att_b) att_w + att_wb),
+//         one for each head, C / heads channels each;
+//     o = gains [n_j | n_i] in the frame of the edge, y_m = o_m maps[m] for the
+//         orders +m and -m <= orders, back in the frame of the box;
+//     h += mix^l (sum_j a chi y) / sqrt(sum_j chi^2 + 1/4), + mix_b for l = 0;
+//     h^l3 += w_p sum_ab G_abk n^l1_a n^l2_b, over the paths p (scales prod);
+//     z = silu(n^0 ffn1_w + ffn1_b) (scales norm), h^0 += z ffn2_w + ffn2_b,
+//         h^l += (n^l vec^l) sigmoid(z gate_w + gate_b)^l, l >= 1;
+//   columns offset .. offset + C of the net's input: n^0 with the scales out.
+struct MirapEquivariant {
+    int channels = 0;  // 0: a model without these layers
+    int l_max = 0, orders = 0;
+    int basis = 0, hidden = 0, heads = 0, ffn = 0;
+    double cutoff = 0.0;
+    int inputs = 0, offset = 0;
+    std::vector<double> init_w, init_b;  // init_b (types, C)
+    struct Layer {
+        std::vector<double> radial_w, radial_i, radial_j;  // the last two (types, hidden)
+        std::vector<double> gains_w, gains_b;
+        std::vector<double> att_edge, att_i, att_j, att_b, att_w, att_wb;
+        std::vector<std::vector<double>> maps;      // of each order
+        std::vector<std::vector<double>> mix, vec;  // of each degree, vec from 1 on
+        std::vector<double> mix_b, pre, prod, norm, path_w;  // path_w (paths, C)
+        std::vector<double> ffn1_w, ffn1_b, ffn2_w, ffn2_b, gate_w, gate_b;
+    };
+    std::vector<Layer> layers;
+    std::vector<double> out;  // (l_max + 1, C)
+    // the products: the degrees l1 l2 l3 of each path, and its nonzeros p, a, b, k
+    std::vector<int> paths, gaunt_at;
+    std::vector<double> gaunt;
+};
+
 struct MirapModel : MirapProgram {
     int types = 0;
     MirapSpin spin;
+    MirapEquivariant equivariant;  // after the message layers, of which it has none
     std::vector<std::string> names;
     bool per_type_cutoff = false;
     double rc_radial = 0.0, rc_angular = 0.0;  // the largest cutoffs
@@ -167,7 +209,7 @@ struct MirapModel : MirapProgram {
     std::vector<double> q_mean, q_inv_std;  // (dim)
 
     std::vector<MirapMessage> messages;
-    int net_inputs = 0;  // dim + the dims of the message layers
+    int net_inputs = 0;  // dim + the dims of the message layers, + C of the equivariant ones
 
     // The fitting net: weights [in][out] shared by the elements, the first
     // layer's bias and the output per element.

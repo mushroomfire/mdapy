@@ -1237,6 +1237,9 @@ void gather(std::int64_t n, const std::int64_t* offsets, const index_t* neighbor
 
 void check(const MirapModel& model, std::int64_t n, const std::int32_t* species,
            const double* moments) {
+    if (model.equivariant.channels > 0) {
+        throw InvalidInput("a MIRAP-X model runs on a GPU alone, not on the processor");
+    }
     if (model.spin.features && moments == nullptr) {
         throw InvalidInput("MIRAP: a magnetic model needs the moments of the atoms");
     }

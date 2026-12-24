@@ -217,7 +217,7 @@ differently: at 10 000 K it is 2.8 times too high in copper. The `coupling` of
 | Error | When |
 |---|---|
 | `InvalidParameter` | `electron_temperature` is not positive or above 10 eV; `smearing` or `sigma` given with it |
-| `InvalidParameter` | a functional of the temperature without `electron_temperature`, or with PAW datasets, a dielectric response or phonons of perturbation theory |
+| `InvalidParameter` | a functional of the temperature without `electron_temperature`, or with PAW datasets, a dielectric response, phonons of perturbation theory or electron-phonon coupling |
 | `InvalidParameter` | the bands that the temperature needs are more than the plane waves of `encut` |
 | `CalculationFailed` | bands added six times still leave more than 1e-5 in the highest |
 | `InvalidParameter` | `hot_electrons`: `dft` is not `DFT`, or has an `electron_temperature`; an unknown `method`; temperatures that are not positive, or below 1000 K with `"self-consistent"`; a `coupling_moment` that is not positive; a `coupling_moment` with `smearing="fixed"` or a density of states that is zero at the Fermi level |

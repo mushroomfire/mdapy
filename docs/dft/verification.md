@@ -1677,6 +1677,10 @@ Between no and full polarization libxc 7.0 is up to 0.34 % away from the program
 interpolates with constants of [Karasiev et al. (2014)](../reference/references.md#karasiev2014) in place of
 those of [Groth et al. (2017)](../reference/references.md#groth2017). MDAPY follows the paper.
 
+Negative densities, which Fourier series leave in a vacuum, take the free energy of the opposite ones
+with its sign, as in the functionals of cold electrons and with their one cut. Where the densities of the two spins have
+opposite signs, energy and potentials go on from those of one spin alone without a step.
+
 *In the field*, two atoms of aluminium off their sites, −TS against T dF/dT at fixed volume:
 
 | Functional | k<sub>B</sub>T (eV) | `entropy_term` (eV) | T dF/dT (eV) | of exchange and correlation (eV) |

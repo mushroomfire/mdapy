@@ -146,9 +146,12 @@ def test_the_derivatives_at_points():
             numeric = (f(rho, kt * (1 + h)) - f(rho, kt * (1 - h))) / (2 * h)
             assert np.abs((numeric - tf) / size).max() < 1e-7
             opposite = _dft.xc_thermal("lda_gdsmfb", -rho, kt, 0.0)
-            np.testing.assert_array_equal(opposite[0], -value)
-            np.testing.assert_array_equal(opposite[1], v)
-            np.testing.assert_array_equal(opposite[2], -tf)
+            # bit for bit, but between opposite signs to rounding, that of the
+            # potential divided by the step of its difference
+            room = 0.0 if ratio is None else 1e-13
+            assert (np.abs(opposite[0] + value) <= room * size).all()
+            assert (np.abs(opposite[1] - v) <= 100 * room * scale[:, None]).all()
+            assert (np.abs(opposite[2] + tf) <= room * size).all()
             swapped = _dft.xc_thermal("lda_gdsmfb", rho[:, ::-1].copy(), kt, 0.0)
             np.testing.assert_allclose(swapped[0], value, rtol=0, atol=1e-13 * size.max())  # fmt: skip
 

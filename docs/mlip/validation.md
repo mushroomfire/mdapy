@@ -36,10 +36,10 @@ result.report("copper/report.html")  # one file with pictures, to send around
 ```
 
 ```text
-EAM: 10 passed, 14 failed, 0 without a verdict
+EAM: 9 passed, 13 failed, 2 without a verdict
   crystal  check              quantity        value           reference  error    within  verdict
-  fcc      phase_order        bcc             37.74 meV/atom  38.96      -1.22    5       passed
-  fcc      phase_order        hcp             2.691 meV/atom  11.99      -9.3     5       FAILED
+  fcc      phase_order        bcc             37.74 meV/atom  38.96      -1.22    -       -  no tolerance
+  fcc      phase_order        hcp             2.691 meV/atom  11.99      -9.3     -       -  no tolerance
   fcc      equation_of_state  volume          11.81 Å³/atom   12         -0.19    0.12    FAILED
   fcc      equation_of_state  bulk_modulus    135.4 GPa       138.2      -2.79    13.82   passed
   ...
@@ -50,7 +50,7 @@ no states were given, so these did not run: dynamics, frames
 import numpy as np
 from mdapy.visualization import plot
 
-table = result.table
+table = result.table.drop_nulls("tolerance")
 names = table.filter(table["potential"] == "EAM").select("check", "quantity").rows()
 place = np.arange(len(names))[::-1]
 with plot.style():
@@ -67,7 +67,7 @@ with plot.style():
     plot.save(fig, "images/validation", formats=("png",))
 ```
 
-![Errors of an EAM and a Morse potential of copper in 24 properties](images/validation.png)
+![Errors of an EAM and a Morse potential of copper in 22 properties](images/validation.png)
 
 *The error of each number over its tolerance; in the gray band it passes. The energies of
 the vacancy and the surfaces of the Morse potential are about three times those of the
@@ -97,7 +97,7 @@ The default is `checks.METALS`, in this order:
 
 | Check | Numbers | Tolerance |
 |---|---|---|
-| `phase_order` | energies of the other two of fcc, bcc and hcp above the crystal, relaxed | 5 meV/atom |
+| `phase_order` | energies of the other two of fcc, bcc and hcp above the crystal, relaxed | none, but the order |
 | `equation_of_state` | `volume`, `bulk_modulus`, from ±6 % of the volume | 1 %; 5 GPa or 10 % |
 | `compression` | pressures at 90, 80, 70 and 60 % of the volume | 1 GPa or 5 % |
 | `elastic` | C11, C12, C44; of hcp also C13 and C33 | 5 GPa or 10 % |
@@ -110,9 +110,11 @@ The default is `checks.METALS`, in this order:
 | `frames` | at each state: errors of `forces` and `energy` in the potential's own dynamics; `volume`; `melting_shift` | 15 %; none; 0.5 %; 50 K |
 
 Of two limits the larger counts. They are a judgment of what is good enough for common uses;
-change them for yours. In `phase_order` the sign counts too: a phase that is lower than the
-crystal where the reference has it higher, or the other way round, fails even within the
-tolerance if the reference and the error are beyond 1 meV/atom (`sign` of a `Check`).
+change them for yours. In `phase_order` the order alone counts: a phase that is lower than
+the crystal where the reference has it higher, or the other way round, fails if the
+reference and the error are beyond 1 meV/atom (`sign` of a `Check`). How far the energies may
+be off depends on the system, so they have no tolerance unless you give one, such as
+`tolerances={"phase_order": 5.0}` in meV/atom.
 
 Crystals of several elements, or in another structure, get all 21 elastic constants, slabs
 across the three box vectors and the extremes of the phonon frequencies; checks that do not
@@ -203,7 +205,7 @@ alloys.run({"EAM": EAM.zhou(["Cu", "Au"])})
 | `elastic(average=True)` | C11, C12, C44, averaged over the three axes; the box along those of the cubes | 5 GPa or 10 % |
 | `vacancy(sites=10)` | `mean` over the elements by their shares, `scatter` from site to site | 0.1 eV |
 | `swap` | the energy when two unlike neighbors trade places, for 20 pairs | 0.05 eV |
-| `formation` | energy of a compound or alloy less that of its elements | 10 meV/atom, and the sign |
+| `formation` | energy of a compound or alloy less that of its elements | none, but the sign |
 
 None of them depends on the energy that a calculator gives a single atom of each element.
 

@@ -540,7 +540,8 @@ def phase_order(
 ) -> Check:
     """The energies of other structures above that of the crystal, all relaxed, in
     meV per atom. One on the other side of the crystal than with the reference fails
-    whatever its error, beyond 1 meV per atom.
+    whatever its error, beyond 1 meV per atom. No tolerance unless the
+    ``Validation`` is given one.
 
     Parameters
     ----------
@@ -566,7 +567,7 @@ def phase_order(
         "max_steps": max_steps,
     }
     return Check(
-        "phase_order", _phase_order, "meV/atom", 5.0, sign=1.0, options=options
+        "phase_order", _phase_order, "meV/atom", None, sign=1.0, options=options
     )
 
 
@@ -1652,7 +1653,8 @@ def formation(
 ) -> Check:
     """The energy of a compound or an alloy less that of its elements, in meV per atom.
     Where the reference has it below and the potential above, or the other way round,
-    it fails whatever its error, beyond 1 meV per atom.
+    it fails whatever its error, beyond 1 meV per atom. No tolerance unless the
+    ``Validation`` is given one.
 
     Parameters
     ----------
@@ -1675,7 +1677,7 @@ def formation(
         "max_force": max_force,
         "max_steps": max_steps,
     }
-    return Check("formation", _formation, "meV/atom", 10.0, sign=1.0, options=options)
+    return Check("formation", _formation, "meV/atom", None, sign=1.0, options=options)
 
 
 # -- on demand

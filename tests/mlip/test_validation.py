@@ -96,8 +96,13 @@ def test_a_potential_against_itself(spoiled):
     _, result = spoiled
     rows = result.table.filter(pl.col("potential") == "same")
     assert len(rows) == 24
-    assert rows["passed"].all() and (rows["error"] == 0).all()
-    assert rows["note"].is_null().all() and rows["became"].is_null().all()
+    assert (rows["error"] == 0).all() and rows["became"].is_null().all()
+    # an energy has a verdict only where its order is turned or with a tolerance
+    order = rows["check"] == "phase_order"
+    assert rows.filter(~order)["passed"].all()
+    assert rows.filter(~order)["note"].is_null().all()
+    assert rows.filter(order)["passed"].to_list() == [None, None]
+    assert rows.filter(order)["note"].to_list() == ["no tolerance"] * 2
     assert set(rows["source"]) == {"EAM"} and set(rows["level"]) == {1}
     assert dict(result.table.schema) == _validation._COLUMNS
 
@@ -116,7 +121,7 @@ def test_spoiled_checks_fail_and_no_others(spoiled):
     # where the bonds stay as they are, compressed or cut, nothing fails
     passed = {"compression", "vacancy", "surface", "interstitial"}
     assert not passed & {c for _, c, _ in failed}
-    assert ("far", "phase_order", "bcc") in failed
+    assert ("far", "phase_order", "hcp") in failed
     assert ("far", "phonons", "X lowest") in failed
     assert ("far", "elastic", "C44") in failed
     assert ("far", "stacking_fault", "intrinsic") in failed
@@ -145,7 +150,7 @@ def test_known_values(spoiled):
 def test_text_table_and_log(spoiled):
     folder, result = spoiled
     text = str(result)
-    assert "same: 24 passed, 0 failed, 0 without a verdict" in text
+    assert "same: 22 passed, 0 failed, 2 without a verdict" in text
     assert "FAILED" in text and "GPa" in text
     assert pl.read_csv(folder / "table.csv").height == len(result.table)
     log = (folder / "log.txt").read_text(encoding="utf-8")
@@ -225,6 +230,7 @@ def test_phases_of_ones_own(tmp_path):
         {"fcc": aluminium()},
         reference=ZHOU,
         checks=[checks.phase_order(phases)],
+        tolerances={"phase_order": 5.0},
     ).run({"zhou": ZHOU})
     assert number(result, "phase_order", "diamond") > 100
     assert result.table["passed"].item()

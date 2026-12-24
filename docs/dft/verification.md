@@ -2339,12 +2339,14 @@ atoms, on the same crystal; E(**q**)/q² of one spiral in meV Å² per cell:
 | LDA | (0, 0, 1/12), 0.112 1/Å | 8 × 8 × 24, 580 K | 447 | 445 ± 10 |
 | PBE, multi-collinear | the same | the same | 416 to 419 | |
 | PBE on \|**m**\| | the same | the same | | 495 ± 10 |
-| LDA | (1, 1, 1)/24, 0.097 1/Å | 24 × 24 × 24, 100 K | | 427 |
+| LDA | (1, 1, 1)/12, 0.194 1/Å | 24 × 24 × 24, 100 K | | 490 ± 13 |
 
 The ± is the scatter of Elk's energy between steps. With LDA, where the two codes compute the same thing, they agree
 within that. With PBE they do not take the same functional for turned moments
-([Noncollinear magnetism](noncollinear.md)). The last line is the first spiral of Grytsiuk et al. on their
-k-points.
+([Noncollinear magnetism](noncollinear.md)). The last line is a spiral of Grytsiuk et al. on
+their k-points. At their shorter **q**, (1, 1, 1)/24, Elk gives 427 at 100 K and about 330 at 580 K: there the two
+spins, at **k** ± **q**/2, fall between the k-points of the ferromagnet, and an energy of 3 to 4 meV is not
+converged on this mesh.
 
 **The published values**, all as energies per cell of four formula units. In mJ/m² they are
 16.0218 D/a³, D in meV Å and a in Å of each work; where a work names the experimental lattice
@@ -2375,13 +2377,13 @@ Grytsiuk et al. list the value of Gayles et al. under LDA; the article says PBE.
 - **The spirals with a GGA** give 4.7 to 6.5 meV Å; MDAPY is among them, 9 % below Grytsiuk et al. at
   the same lattice constant and positions. A wider smearing, if theirs is narrower, acts in that direction.
 - **The stiffness of Grytsiuk et al. is higher than that of MDAPY, and part of it is explained.** With LDA it is 563
-  against 447 here and 445 of Elk, with a GGA 654 against 427. Elk stays at 427 at their first spiral, on their
-  k-points and near their temperature, so that neither the direction and length of **q** nor the k-points make it. Two
-  causes were measured. In FLEUR the exchange field has one axis inside the sphere of each atom, as
+  against 447 here and 445 of Elk, with a GGA 654 against 427. At their spirals and k-points Elk gives 490 with LDA,
+  so that the direction of **q**, the k-points or the smearing make a part of it; which of them was not separated. Two
+  further causes were measured. In FLEUR the exchange field has one axis inside the sphere of each atom, as
   [Hardrat et al. (2012)](../reference/references.md#hardrat2012) describe the code; the same constraint within
   2.2 bohr of iron, in a build of MDAPY for this comparison only, raises LDA from 447 to 483. And with a GGA the form
-  on |**m**| gives a stiffness 19 % higher, 495 in Elk against 416 to 419 here. About 80 meV Å² of the 563 with LDA
-  stay unexplained. Kikuchi et al. (650, by the
+  on |**m**| gives a stiffness 19 % higher, 495 in Elk against 416 to 419 here. How much of the 563 with LDA then
+  remains is not settled. Kikuchi et al. (650, by the
   table of Grytsiuk et al.) and Koretsune et al. are as high; how VASP treats the gradient and the
   spheres in their spirals was not examined.
 - **The moment is too large, but does not set the stiffness.** The ferromagnet has 1.12 μ<sub>B</sub> per formula unit

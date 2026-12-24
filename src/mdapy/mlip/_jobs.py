@@ -212,15 +212,17 @@ def _this_script(variable: str, part: str) -> str:
 def _do_part(
     folder: Path, name: str, attempt: int, do: Callable[[list], None], told: str
 ) -> None:
-    """In a job: does its items, and writes down the error that ends it."""
+    """In a job: does its items, None for a step without, and writes down the error
+    that ends it."""
     record = _read_json(folder / f"{name}-{attempt}.json")
     task = int(os.environ.get("SLURM_ARRAY_TASK_ID", 0))
     print(f"{told}, task {task}", flush=True)
+    items = record["items"]
     try:
-        do(record["items"][task :: record["tasks"]])
+        do(None if items is None else items[task :: record["tasks"]])
     except Exception as error:
         text = f"{type(error).__name__}: {error}"
-        if not isinstance(error, MdapyError):
+        if not isinstance(error, (MdapyError, MemoryError)):
             text = traceback.format_exc().strip()
         invalid = isinstance(error, InvalidParameter)
         _write_json(

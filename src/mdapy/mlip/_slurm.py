@@ -13,7 +13,7 @@ from pathlib import Path
 
 from mdapy.errors import InvalidParameter
 
-_TRAIN = "mirap.sh"
+_TRAIN = "gpu.sh"
 
 
 def _command(words: list[str]) -> tuple[int, str, str]:
@@ -52,8 +52,9 @@ class Slurm:
         The job script of the labels, alike; of a ``Validation``, of the reference.
         Default gpu.sh.
     train : str or os.PathLike, optional
-        The job script of mirap, with the environment of mirap active. Default
-        mirap.sh, which only a loop needs.
+        The job script of the training, one job with a GPU, which only a loop needs;
+        of a loop with ``mirap`` that of its commands, with the environment of mirap
+        active. Default gpu.sh.
     tasks : int32 or dict, optional
         How many jobs share the runs or the labels of a round, or the numbers of the
         potentials or of the reference, or a dict of it

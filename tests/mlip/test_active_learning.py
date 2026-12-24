@@ -4,8 +4,9 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """The active learning loop with labels of an EAM potential and a stand-in for
-mirap that learns nothing: what is tested is the loop. Slurm is a stand-in too,
-whose jobs the tests run, lose or refuse."""
+mirap that learns nothing: what is tested is the loop. train_mirap is itself, on the
+processor and with a tiny model. Slurm is a stand-in too, whose jobs the tests run,
+lose or refuse."""
 
 import contextlib
 import hashlib
@@ -28,12 +29,15 @@ import pytest
 
 import mdapy.mlip._active as active
 import mdapy.mlip._mirap_steps as mirap_steps
+import mdapy.mlip._mirap_training as mirap_training
 import mdapy.mlip._slurm as slurm_module
+from mdapy import _core
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, MIRAP
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.io import read_trajectory, write
 from mdapy.mlip import ActiveLearning, Slurm, perturb, predict
+from mdapy.simulation import thermal_velocities
 
 STUBS = Path(__file__).with_name("active_stubs")
 MODEL = Path(__file__).parents[1] / "calculators" / "mirap_files" / "tier_s.txt"
@@ -89,6 +93,35 @@ def settings(**changed):
 """
 
 
+# a model for train_mirap that takes a moment on the processor
+TINY = {
+    "model": {
+        "widths": [4, 3, 2],
+        "probe_ranks": [2, 2],
+        "gram_degrees": [1],
+        "diag_degrees": [2],
+        "diag_triples": [[2, 2, 2]],
+        "neurons": [8],
+        "mole_experts": False,
+        "cutoff_radial": 4.0,
+        "cutoff_angular": 3.0,
+    },
+    "train": {"batch_size": 2},
+}
+
+# in the script of a user who names no mirap; the GPU is the processor
+OWN = f"""
+import mdapy.mlip._mirap_training as training
+from mdapy import _core
+
+training._backend = lambda: (_core.testing, False, "a test")
+
+
+def own(**changed):
+    return settings(mirap=None, random=1, train={TINY}) | changed
+"""
+
+
 def program(path, source, name):
     path.write_text(f"#!{sys.executable}\n" + source.read_text(encoding="utf-8"))
     path.chmod(0o755)
@@ -117,6 +150,21 @@ NAMES = script_names()
 
 def make(folder="loop", **changed):
     return ActiveLearning(folder, **NAMES["settings"](**changed))
+
+
+def make_own(folder="loop", **changed):
+    """A loop that trains with train_mirap, as it is where nothing is said of it."""
+    given = NAMES["settings"](**{"train": TINY} | changed)
+    for name in {"mirap", "random"} - set(changed):
+        del given[name]
+    return ActiveLearning(folder, **given)
+
+
+@pytest.fixture
+def processor(monkeypatch):
+    """train_mirap without a GPU."""
+    backend = (_core.testing, False, "a test")
+    monkeypatch.setattr(mirap_training, "_backend", lambda: backend)
 
 
 def behave(here, **how):
@@ -297,6 +345,172 @@ def test_the_standard_error_counts_runs_and_not_frames():
     assert np.isnan(active._rank_correlation(np.ones(4), np.arange(4.0)))
 
 
+# ---------------------------------------------------------------- train_mirap
+
+
+# what holds the time a training took, or its settings with the folder
+TIMED = ("training.npz", "loss.out", "train.log", "input.toml", "train.json")
+# and the errors in it, whose last digit differs where they are computed again
+TIMED += ("result.json",)
+
+
+def untimed(files):
+    return {k: v for k, v in files.items() if Path(k).name not in TIMED}
+
+
+def test_a_loop_with_train_mirap(here, processor):
+    # 24 frames, of which 2 are held out, and no word about grades
+    box = NAMES["box"]
+    loop = make_own(initial=lambda: perturb(box, 24, displacement=0.05, seed=0))
+    assert loop.mirap is None and loop.max_grade is None and loop.random == 1
+    loop.run()
+    kinds = [f.info["kind"] for f in loop.frames()]
+    assert kinds == ["initial"] * 24 + ["random"] * 8
+    assert loop.table["beyond"].null_count() == 2
+    models = [Path(loop.model(k)).read_bytes() for k in range(2)]
+    assert models[0] != models[1]
+    for k, frames in ((0, 24), (1, 28)):
+        folder = here / f"loop/round-00{k}/train"
+        result = json.loads((folder / "result.json").read_text())
+        # a tenth held out, two frames a step, ten steps
+        assert result["finished"] and result["epochs"] == 1
+        assert sum(result["frames"].values()) == frames
+        assert result["frames"]["valid"] > 0
+        given = json.loads((folder / "train.json").read_text())
+        assert given["model"] == TINY["model"]
+        assert given["train"] == {
+            "batch_size": 2,
+            "valid_ratio": 0.1,
+            "train_xyz": str(folder / "train.xyz"),
+            "epochs": 1,
+        }
+    # the energies of the free atoms are off its labels, and off the errors
+    errors = predict(
+        [f.with_info(energy=f.info["energy"] - 48.0) for f in loop.frames()[24:28]],
+        MIRAP(loop.model(0)),
+    ).rmse()
+    assert loop.table["random_energy"][0] == pytest.approx(errors["energy"], rel=1e-9)
+    log = (here / "loop/loop.log").read_text()
+    assert "round 0, train: train_mirap" in log and "validation errors" in log
+    assert not (here / "loop/mirap_steps.py").exists()
+
+
+def test_a_training_in_parts_gives_the_same(here, processor):
+    make_own("whole").run()
+    train = TINY["train"] | {"max_hours": 1e-9}  # an epoch a call
+    loop = make_own(train=TINY | {"train": train})
+    loop.run()
+    log = (here / "loop/loop.log").read_text()
+    # 4 frames, then 8, a tenth taken off, two a step, ten steps: 6 epochs, then 3
+    assert log.count("round 0, train: not at its last epoch yet") == 5
+    assert log.count("round 1, train: not at its last epoch yet") == 2
+    whole = make_own("whole")
+    assert loop.table.equals(whole.table, null_equal=True)
+    for k in range(2):
+        assert Path(loop.model(k)).read_bytes() == Path(whole.model(k)).read_bytes()
+
+
+def test_train_mirap_killed_at_every_rename(here, processor, monkeypatch):
+    make_own().run()
+    reference = untimed(files_of(here / "loop"))
+    (here / "loop").rename(here / "reference")
+    deaths = die_at_every_rename(monkeypatch, lambda: make_own().run())
+    assert deaths > 50
+    found = untimed(files_of(here / "loop"))
+    assert set(found) == set(reference)
+    for name, content in reference.items():
+        assert found[name] == content, name
+
+
+def test_new_settings_hold_from_the_next_training_on(here, processor, monkeypatch):
+    train = TINY["train"] | {"max_hours": 1e-9}
+    loop = make_own(train=TINY | {"train": train})
+    while not (here / "loop/round-000/train/mirap.txt").exists():
+        loop.step()
+    # begun: it goes on as it was, where train_mirap would refuse other settings
+    train = {"batch_size": 1, "lr": 1e-3}
+    loop = make_own(train=TINY | {"train": train})
+    loop.run()
+    found = [
+        json.loads((here / f"loop/round-00{k}/train/train.json").read_text())["train"]
+        for k in range(2)
+    ]
+    assert [x["batch_size"] for x in found] == [2, 1]
+    assert "lr" not in found[0] and found[1]["lr"] == 1e-3
+
+    # too much for the GPU: the message comes through, and fewer atoms are taken
+    def full(*args, **options):
+        raise MemoryError("the GPU ran out of memory")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(active, "train_mirap", full)
+        with pytest.raises(MemoryError, match="the GPU ran out"):
+            make_own("full").run()
+    loop = make_own("full", train=TINY | {"train": {"batch_atoms": 32}}, rounds=1)
+    loop.run()
+    given = json.loads((here / "full/round-000/train/train.json").read_text())
+    # 128 atoms, a tenth taken off, 32 a step
+    assert given["train"]["epochs"] == 3
+
+
+def test_the_settings_of_train_mirap(here):
+    # the input of a mirap train: what tells only how mirap runs says nothing here
+    (here / "input.toml").write_text(
+        '[model]\npreset = "S"\n[train]\nresume = true\nout_dir = "x"\ncompile = true\n'
+        'device = "cuda"\n'
+    )
+    make_own(train="input.toml")
+    make_own(train=Path("input.toml"))
+    make_own(train=None)
+    given = NAMES["settings"]()
+    for name in ("mirap", "random", "train"):
+        del given[name]
+    ActiveLearning("loop", **given)
+    for changed, message in (
+        (
+            {"max_grade": 10},
+            "max_grade needs extrapolation grades, .* give it as mirap=",
+        ),
+        ({"random": 0.5}, "random below 1 chooses .* give it as mirap="),
+        ({"train": "nowhere.toml"}, "no input file nowhere.toml"),
+        ({"train": 3}, "train: settings must be"),
+        ({"train": {"train": {"epochs": 3}}}, "must not give epochs: the loop sets"),
+        ({"train": {"train": {"init_from": "a.pt"}}}, "init_from.* give it as mirap="),
+        ({"train": {"model": {"preset": "XL"}}}, "train: preset must be"),
+        ({"train": {"train": {"lrr": 1.0}}}, "train: .train. has no keys .'lrr'"),
+        ({"train": {"model": {"mole_experts": False}}}, "the model needs a preset"),
+        ({"train": TINY, "mirap": "mirap"}, "train must be the input file of mirap"),
+        ({"train": None, "mirap": "mirap"}, "train must be the input file of mirap"),
+    ):
+        with pytest.raises(InvalidParameter, match=message):
+            make_own(**changed)
+    assert not (here / "loop").exists()
+
+
+def test_the_limit_of_the_grade_by_default(here):
+    given = NAMES["settings"](random=1)
+    assert ActiveLearning("loop", **given).max_grade == 10
+    assert make(random=1, max_grade=None).max_grade is None
+
+
+def test_two_trainers_do_not_mix(here, in_process, processor):
+    make("mirap", rounds=1).run()
+    make_own("own", rounds=1).run()
+    path = here / "mirap/settings.json"
+    # as a loop from before train_mirap wrote it
+    path.write_text(json.dumps({"atom_energies": {"Ni": 1.5}}))
+    before = {name: files_of(here / name) for name in ("mirap", "own")}
+    with pytest.raises(InvalidParameter, match='of mirap: give mirap="mirap" to go on'):
+        make_own("mirap", rounds=2).run()
+    with pytest.raises(InvalidParameter, match="of train_mirap: leave mirap= out"):
+        make("own", rounds=2).run()
+    for name, files in before.items():
+        check_same(here / name, files)
+    make("mirap", rounds=2).run()
+    make_own("own", rounds=2).run()
+    assert make("mirap").rounds_done == make_own("own").rounds_done == 2
+
+
 # ---------------------------------------------------------------- the choice
 
 
@@ -435,6 +649,10 @@ def test_the_guard_ends_runs_and_keeps_what_was_before(here, in_process):
             positions[3, 1] = np.nan
         if kind == "volume":
             yield start.with_box(start.box.matrix * 1.3, scale_positions=True)
+        if kind == "hot":
+            v = thermal_velocities(start, start.info["temperature"], seed=1)
+            yield start.with_columns(velocities=v)
+            yield start.with_columns(velocities=1.05 * v)
         if kind == "error":
             raise CalculationFailed("the energy is not finite")
         if kind == "nothing":
@@ -442,20 +660,21 @@ def test_the_guard_ends_runs_and_keeps_what_was_before(here, in_process):
         yield start.with_columns(positions=positions)
         yield start
 
-    kinds = ("close", "nan", "volume", "error", "nothing", "good")
-    starts = [box.with_info(kind=k) for k in kinds]
+    kinds = ("close", "nan", "volume", "hot", "error", "nothing", "good")
+    starts = [box.with_info(kind=k, temperature=9900.0) for k in kinds]
     loop = make(explore=explore, starts=starts, rounds=1, labels=4)
     loop.run()
     ended = {}
     for i, name in enumerate(kinds):
         record = json.loads((here / f"loop/round-000/runs/{i:04d}.json").read_text())
         ended[name] = record["ended"]
-        assert record["frames"] == (3 if name == "good" else 1)
+        assert record["frames"] == {"good": 3, "hot": 2}.get(name, 1)
     assert "0.40 of the sum" in ended["close"]
     assert "must be finite" in ended["nan"] and "2.20 times" in ended["volume"]
+    assert ended["hot"] == f"the atoms are at {9900 * 31 / 32 * 1.05**2:.0f} K"
     assert ended["error"] == "CalculationFailed: the energy is not finite"
     assert ended["nothing"] is ended["good"] is None
-    assert loop.table["broken"].to_list() == [4]
+    assert loop.table["broken"].to_list() == [5]
     with read_trajectory(here / "loop/round-000/runs/0000.xyz") as frames:
         assert "energy" not in frames[0].info
         assert "forces" not in frames[0].table.columns
@@ -684,6 +903,7 @@ def test_settings_are_told_apart():
         ({"steps": 0}, "steps must be 1 or more"),
         ({"random": 1.5}, "random must be from 0 to 1"),
         ({"closest": 0}, "closest must be positive"),
+        ({"hottest": -1.0}, "hottest must be positive"),
         ({"max_grade": float("nan")}, "max_grade must be positive"),
         ({"max_grade": None}, "with random below 1 frames are chosen by them"),
         ({"target": {"virial": 1.0}}, "target must hold"),
@@ -771,6 +991,10 @@ def test_how_a_training_ended(tmp_path):
     (tmp_path / "result.json").write_text(json.dumps(result | {"errors": None}))
     assert mirap_steps.finished(tmp_path) is False
     assert mirap_steps.training_notes(tmp_path) == []
+    # held out frames without labels have no errors
+    errors = {"errors": {"valid": {"E_rmse": None, "F_rmse": 1.0}}}
+    (tmp_path / "result.json").write_text(json.dumps(result | errors))
+    assert mirap_steps.training_notes(tmp_path) == []
     (tmp_path / "result.json").write_text(json.dumps(result | {"finished": True}))
     (tmp_path / "loss.out").unlink()
     assert mirap_steps.last_epoch(tmp_path) == 0
@@ -841,6 +1065,13 @@ def test_killed_at_every_rename(here, in_process, monkeypatch, settings):
     make(**settings).run()
     reference = files_of(here / "loop")
     (here / "loop").rename(here / "reference")
+    assert die_at_every_rename(monkeypatch, lambda: make(**settings).run()) > 50
+    check_same(here / "loop", reference)
+
+
+def die_at_every_rename(monkeypatch, run):
+    """Runs until it ends, killed before and after the first rename to each file:
+    how often it died."""
     seen = {}
     replace = os.replace
 
@@ -857,14 +1088,14 @@ def test_killed_at_every_rename(here, in_process, monkeypatch, settings):
     deaths = 0
     while True:
         try:
-            make(**settings).run()
+            run()
             break
         except Killed:
             deaths += 1
             assert deaths < 1000
     monkeypatch.undo()
-    assert deaths > 50 and len(seen) > 35
-    check_same(here / "loop", reference)
+    assert len(seen) > 35
+    return deaths
 
 
 def test_really_killed(here):
@@ -1026,7 +1257,7 @@ def cluster(here, monkeypatch):
     (here / "bin" / "python").write_text(f'#!/bin/bash\nexec {sys.executable} "$@"\n')
     (here / "bin" / "python").chmod(0o755)
     monkeypatch.setenv("PATH", f"{here / 'bin'}:{os.environ['PATH']}")
-    for name in ("gpu.sh", "cpu.sh", "mirap.sh"):
+    for name in ("gpu.sh", "cpu.sh"):
         (here / name).write_text(JOB)
     ending = "ActiveLearning('loop', **settings(slurm=Slurm(explore='cpu.sh', "
     ending += "tasks={'explore': 2, 'label': 3}, poll=0))).run()\n"
@@ -1078,6 +1309,76 @@ def test_the_loop_with_jobs(here, cluster):
     # the array is the only thing asked for beyond the script
     options = {a.split("=")[0] for call in cluster.calls("sbatch") for a in call[1:-1]}
     assert options == {"--parsable", "--job-name", "--output", "--array"}
+
+
+def on_cluster_own(**changed):
+    given = {"tasks": {"explore": 2, "label": 3}, "poll": 0, "explore": "cpu.sh"}
+    return make_own(slurm=Slurm(**given), **changed)
+
+
+@pytest.fixture
+def own_script(here, cluster):
+    """The script of a user who names no mirap."""
+    text = SCRIPT + OWN + "ActiveLearning('loop', **own(slurm=Slurm(explore='cpu.sh', "
+    text += "tasks={'explore': 2, 'label': 3}, poll=0))).run()\n"
+    (here / "script.py").write_text(text)
+    return here / "script.py"
+
+
+def test_train_mirap_in_jobs(here, cluster, processor, own_script):
+    make_own("alone").run()
+    loop = on_cluster_own()
+    while not any("train" in name for name in cluster.names()):
+        cluster.work()
+        loop.step()
+    # one job, no array, of the script of the training, with this script again
+    (job,) = cluster.jobs()
+    assert job["tasks"] == 0
+    text = (here / "loop/round-000/jobs/train-1.sh").read_text()
+    part = f"MDAPY_ACTIVE_LEARNING={here / 'loop'}:0/train-1"
+    assert text.endswith(f"env {part} python {own_script} 'an argument'\n")
+    # at the time limit: the next job goes on from the checkpoint
+    train = here / "loop/round-000/train"
+    kill = "import os, signal\nfrom mdapy.mlip._mirap_training import _Training\n"
+    kill += "def late(*_): os.kill(os.getpid(), signal.SIGKILL)\n"
+    good = own_script.read_text()
+    kill += "_Training._Training__end = late\n"
+    own_script.write_text(kill + good)
+    assert cluster.execute(job, 0) != 0
+    own_script.write_text(good)
+    assert (train / "mirap.txt").exists() and not (train / "trained").exists()
+    with pytest.raises(InvalidParameter, match="round -1 is not trained"):
+        loop.model()  # the file is there, and is not the model yet
+    cluster.leave(job)
+    drive(loop, cluster)
+    assert "resume  after epoch" in (train / "train.log").read_text()
+    names = [name.split("-", 2)[2] for name in cluster.names()]
+    assert [n for n in names if "train" in n] == [
+        "000-train-1", "000-train-2", "001-train-1",
+    ]  # fmt: skip
+    assert not [n for n in names if "grade" in n]
+    alone = make_own("alone")
+    assert loop.table.equals(alone.table, null_equal=True)
+    assert Path(loop.model()).read_bytes() == Path(alone.model()).read_bytes()
+
+
+def test_a_job_that_needs_too_much_memory(here, cluster, own_script):
+    good = own_script.read_text()
+    full = "import mdapy.mlip._active as active\ndef full(*a, **b):\n"
+    full += (
+        "    raise MemoryError('the GPU ran out of memory: take fewer atoms a step')\n"
+    )
+    own_script.write_text(good.replace("ActiveLearning('loop'", full + "active.train_mirap = full\nActiveLearning('loop'"))  # fmt: skip
+    loop = on_cluster_own(rounds=1)
+    message = (
+        "^round 0, train: a job failed: MemoryError: the GPU .* fewer atoms a step$"
+    )
+    with pytest.raises(CalculationFailed, match=message):
+        drive(loop, cluster)
+    assert "fewer atoms a step" in (here / "loop/loop.log").read_text()
+    own_script.write_text(good)
+    drive(loop, cluster)
+    assert loop.rounds_done == 1
 
 
 def test_no_job_for_grades_that_nobody_asks_for(here, cluster):
@@ -1331,7 +1632,7 @@ def test_the_environment_of_mirap(here, cluster):
 
 def test_slurm_parameters(here, cluster, monkeypatch):
     assert repr(Slurm(tasks=2)) == (
-        "Slurm(explore='gpu.sh', label='gpu.sh', train='mirap.sh', "
+        "Slurm(explore='gpu.sh', label='gpu.sh', train='gpu.sh', "
         "tasks={'explore': 2, 'label': 2}, poll=300)"
     )
     assert Slurm(tasks={"label": 4}).tasks == {"explore": 1, "label": 4}

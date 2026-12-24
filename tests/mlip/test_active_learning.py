@@ -451,6 +451,17 @@ def test_new_settings_hold_from_the_next_training_on(here, processor, monkeypatc
     given = json.loads((here / "full/round-000/train/train.json").read_text())
     # 128 atoms, a tenth taken off, 32 a step
     assert given["train"]["epochs"] == 3
+    train = {"valid_ratio": 0.5, "batch_size": 1}
+    make_own("half", train=TINY | {"train": train}, rounds=1).run()
+    given = json.loads((here / "half/round-000/train/train.json").read_text())
+    # 2 frames left, one a step
+    assert given["train"]["valid_ratio"] == 0.5 and given["train"]["epochs"] == 5
+    # frames of the user's own for the validation: none are held out
+    write(here / "valid.xyz", loop.frames(0)[:1])
+    train = {"valid_xyz": str(here / "valid.xyz"), "batch_size": 1}
+    make_own("apart", train=TINY | {"train": train}, rounds=1).run()
+    result = json.loads((here / "apart/round-000/train/result.json").read_text())
+    assert result["frames"] == {"train": 4, "valid": 1} and result["epochs"] == 3
 
 
 def test_the_settings_of_train_mirap(here):
@@ -940,6 +951,9 @@ def test_the_input_of_mirap(here, in_process):
     make("bare", rounds=1).run()
     given = tomllib.loads((here / "bare/round-000/train/input.toml").read_text())
     assert given["model"] == {"preset": "S"}
+    path.write_text('[model]\nnote = """\n[train]\n"""\n[train]\nbatch_size = 4\n')
+    with pytest.raises(InvalidParameter, match="on a line of its own"):
+        make("quoted", rounds=1).run()
     path.write_text("train = {batch_size = 4}\n")
     with pytest.raises((InvalidParameter, tomllib.TOMLDecodeError)):
         make("inline", rounds=1).run()
@@ -1611,6 +1625,15 @@ def test_the_part_of_a_job(here, cluster, monkeypatch, capsys):
         loop.step()
     told = json.loads((here / "loop/round-000/jobs/label-1.1.error").read_text())
     assert told["invalid"] is False and "ZeroDivisionError" in told["text"]
+
+    def full():
+        raise MemoryError("the GPU ran out of memory")
+
+    loop.label = full
+    with pytest.raises(MemoryError):
+        loop.step()
+    told = json.loads((here / "loop/round-000/jobs/label-1.1.error").read_text())
+    assert told["text"] == "MemoryError: the GPU ran out of memory"
 
 
 def test_a_loop_with_jobs_needs_a_script(here, cluster, monkeypatch):

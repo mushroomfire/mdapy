@@ -183,7 +183,7 @@ The frames stay in the memory of the computer, with the vectors to the neighbors
 - **Several GPUs**: a training runs on one.
 - **AMD GPUs**: the training has not been tested on them.
 - **Other models of mirap**: the larger sizes, magnetic models and models with charges.
-- **Active learning** still trains with mirap.
+- **Extrapolation grades**, by which [active learning](active-learning.md#training-with-mirap) can choose frames.
 
 [mirap](https://mushroomfire.github.io/mirap/) does all of these.
 

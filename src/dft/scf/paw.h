@@ -29,7 +29,7 @@
 // Of noncollinear spins (four sets: n and the magnetization mx, my, mz, as
 // Quantum ESPRESSO's nspin_mag = 4), the Hartree term of n alone, the core
 // with n; LDA of (n +- |m|) / 2 on the directions, its potential V and
-// B = (v_up - v_down) / 2 along m (none, nor energy, where |m| <= 1e-12);
+// B = (v_up - v_down) / 2 along m (none where |m| <= 1e-12);
 // the gradient correction of GGA that of the multi-collinear approach
 // (evaluate_noncollinear_gga), of n and m expanded again in the harmonics of
 // the density, its potentials dE/dn - div dE/d(grad N) and dE/dm_k - div

@@ -106,6 +106,25 @@ comes from the whole mesh of the electrons and every atom, which costs more and 
 the same. At Γ it comes from half of the mesh, one of $\mathbf k$ and $-\mathbf k$, whose
 bands are complex conjugates.
 
+### Molecules and surfaces
+
+In a vacuum the response needs a density that does not swing through zero: where it
+does, the second derivatives of exchange and correlation, which grow as $|n|^{-2/3}$, do not
+describe a displacement of any size. The partial core charge of oxygen does this at a low
+density cutoff ([Forces and the grid of the density](convergence.md#forces-and-the-grid-of-the-density)).
+For triplet O₂ at 544 eV the matrix at Γ is off from differences of the forces by
+
+| `ecutrho` | LDA (eV/Å²) | PBE (eV/Å²) |
+|---|---|---|
+| 4 `encut` | 1.0 | 3 to 5 |
+| 6 `encut` | 0.1 | 0.2 to 0.3 |
+| 8 `encut` | 1e-4 | 4e-3 |
+| 12 `encut` | 6e-5 | 2e-4 |
+
+`phonons` warns when more than 0.05 eV/Å² of the response of exchange comes from points
+where the density of a spin is negative or changes its sign as an atom moves by 0.01 Å.
+Raise `ecutrho` then, to eight times `encut` or more.
+
 The same response gives the matrix elements between the electrons and the phonons of a
 metal: [Electron-phonon coupling](electron-phonon.md).
 

@@ -289,9 +289,8 @@ def test_the_fock_kernel(tmp_path, element):
 def xc_of(name):
     _dft = gpu.module()
 
-    def xc(rho, sigma, polarized, signed_gradient):
-        return _dft.xc(name, np.ascontiguousarray(rho), np.ascontiguousarray(sigma),
-                       polarized=polarized, signed_gradient=signed_gradient)  # fmt: skip
+    def xc(rho, sigma):
+        return _dft.xc(name, np.ascontiguousarray(rho), np.ascontiguousarray(sigma))
 
     return xc
 

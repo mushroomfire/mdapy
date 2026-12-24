@@ -3813,6 +3813,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.phonon_iterations = r.iterations;
         result.phonon_solver_iterations = r.solver_iterations;
         result.phonon_residual = r.residual;
+        result.phonon_crossing = r.crossing;
         result.phonon_residuals = r.residuals;
         result.phonon_converged = r.converged;
         result.phonon_one_center_asymmetry = r.one_center_asymmetry;

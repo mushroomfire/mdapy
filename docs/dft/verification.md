@@ -271,15 +271,30 @@ What differs is Quantum ESPRESSO's own:
   paramagnetic one takes (1 − ln 2)/π². This moves the energy of iron by 1e-6
   hartree, and with PAW by 4e-6 more through the one-center densities. A NumPy
   evaluation of the difference on MDAPY's densities accounts for it to 1e-8.
-- Without spin, where the density is negative, as the Fourier tails of the partial core
-  charges leave it in a vacuum, its gradient corrections take the energy of |n| with the
-  sign of n but the potential of |n| without it: the potential is not the derivative of
-  the energy there. MDAPY's is. The energies agree all the same, to 1e-9 hartree for a
-  water molecule in a box of 2900 bohr³, whose stress differs from Quantum ESPRESSO's by
-  2e-9 hartree/bohr³ (0.06 MPa) and agrees with differences of the energy at a fixed
-  basis to 3e-6 hartree, Quantum ESPRESSO's to 9e-6. What remains is the thresholds of
-  the gradient corrections, below which they are left out (1e-6 e/bohr³): the energy is
-  not smooth where the density crosses them, and differences see the crossings.
+- It leaves gradient corrections out where the density or its gradient is small: without
+  spin those of the exchange and the correlation where the density is not above
+  1e-6 e/bohr³ or the square of its gradient not above 1e-10, whatever the density; with
+  spin that of the correlation at 1e-6 and 1e-12, and both where the density is negative,
+  as the Fourier tails of the partial core charges leave it in a vacuum. Its energy of a
+  density then depends on whether it is given as two equal spins, and its potential is not
+  the derivative of the energy at the edges of those regions. MDAPY's energy is one
+  functional, odd in the density, with one cut (a spin density of 5e-11 e/bohr³), and its
+  potential the exact derivative. In bulk the two are the same.
+- What `pw.x` leaves out is 4.5e-7 hartree for a slab of three layers of aluminium with
+  silicon on it, and moves the electrostatic potential around a water molecule by up to
+  3e-5 eV. For an O₂ molecule in a box of 5 to 6 Å it is 8e-8 hartree, at any cutoff of the
+  density, and 2e-8 hartree in what HSE06 adds to PBE. The tests of the slab and of HSE06
+  evaluate it in NumPy on MDAPY's density and add it to `pw.x`'s energy; the two then agree
+  within 1e-8 hartree. The potential of water is compared with LDA.
+- A molecule with spin differs more where its density rings about zero: triplet O₂ at 544 eV
+  with PBE by 63 meV with a density cutoff of four times that of the bands, where both are
+  more than 0.1 eV from the converged energy (`pw.x` by 0.24 eV, MDAPY by 0.17), and by
+  0.01 meV with eight times, where the forces agree to 1e-4 eV/Å.
+
+The screened exchange of HSE06 is the same function as `pw.x`'s, and agrees to 6e-7 of its
+value with the numerical integral of the published exchange hole, at 1500 points of that box.
+libxc 7.0.0's `gga_x_wpbeh`, at the same screening and densities, gives another value: 1e-4
+hartree of 6.94 for the box, and up to 2.6 % at single points of low density.
 
 The forces also agree with differences of the energy of displaced atoms, to 1e-7
 hartree/bohr. The stress agrees with differences of strained cells whose plane
@@ -2242,8 +2257,8 @@ forces within 1e-5 hartree/bohr and the stress within 0.15 kbar. The density cut
 times that of the bands for the norm-conserving molecule too, where the energies agree to
 8e-9 hartree. At four times they differ by 3e-5 hartree in the excited state, and by 1e-8 in
 the ground state, whose density has no spin: the partial core charge, cut off there, swings
-below zero in the vacuum, where the exchange and correlation of a spin-polarized density
-are no longer defined and the programs treat them differently.
+below zero in the vacuum, where the programs treat the exchange and correlation of a
+spin-polarized density differently.
 
 ## Zero-field splitting
 

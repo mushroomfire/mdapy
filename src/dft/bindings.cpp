@@ -791,11 +791,11 @@ NB_MODULE(_dft, m) {
 
     // the exchange-correlation functional at points: rho (n, 2) the spin
     // densities, sigma (n, 3) the products of their gradients; the energy per
-    // volume, its derivatives by the densities (n, 2) and by sigma (n, 3)
+    // volume, its derivatives by the densities (n, 2) and by sigma (n, 3);
+    // polarized and tau of a meta-GGA alone
     m.def(
         "xc",
-        [](const std::string& name, Rows rho, Rows sigma, double threshold, bool polarized, bool signed_gradient,
-           nb::object tau) {
+        [](const std::string& name, Rows rho, Rows sigma, double threshold, bool polarized, nb::object tau) {
             const mdapy::dft::Functional functional = functional_of(name);
             const std::size_t n = rho.shape(0);
             if (rho.shape(1) != 2 || sigma.shape(0) != n || sigma.shape(1) != 3)
@@ -812,8 +812,7 @@ NB_MODULE(_dft, m) {
                 mdapy::dft::evaluate_meta(functional, n, r.data(), s.data(), t.data(), f.data(), v.data(), vs.data(),
                                           vt.data(), polarized);
             } else {
-                mdapy::dft::evaluate_xc(functional, n, r.data(), s.data(), threshold, f.data(), v.data(), vs.data(),
-                                        polarized, signed_gradient);
+                mdapy::dft::evaluate_xc(functional, n, r.data(), s.data(), threshold, f.data(), v.data(), vs.data());
             }
             double *fo = nullptr, *vo = nullptr, *so = nullptr;
             auto f_out = new_array<double>({n}, fo);
@@ -829,7 +828,34 @@ NB_MODULE(_dft, m) {
             return nb::make_tuple(f_out, v_out, s_out, t_out);
         },
         nb::arg("name"), nb::arg("rho"), nb::arg("sigma"), nb::arg("threshold") = 1e-10,
-        nb::arg("polarized") = true, nb::arg("signed_gradient") = true, nb::arg("tau").none() = nb::none());
+        nb::arg("polarized") = true, nb::arg("tau").none() = nb::none());
+
+    // its second derivatives, the changes of (v_up, v_dn, vs_uu, vs_ud, vs_dd)
+    // by each input: (inputs, n, 5), evaluate_xc_second's
+    m.def(
+        "xc_second",
+        [](const std::string& name, Rows rho, Rows sigma, double threshold, bool polarized) {
+            const mdapy::dft::Functional functional = functional_of(name);
+            const std::size_t n = rho.shape(0);
+            if (rho.shape(1) != 2 || sigma.shape(0) != n || sigma.shape(1) != 3)
+                throw std::invalid_argument("rho is (n, 2) and sigma (n, 3)");
+            const std::size_t gga = mdapy::dft::xc::gradient(functional) ? 1 : 0;
+            const std::size_t inputs = polarized ? 2 + 3 * gga : 1 + gga;
+            DeviceArray<double> r, s, by(5 * inputs * n);
+            r.upload(rho.data(), 2 * n);
+            s.upload(sigma.data(), 3 * n);
+            mdapy::dft::evaluate_xc_second(functional, n, r.data(), s.data(), threshold, polarized, by.data());
+            std::vector<double> flat(5 * inputs * n);
+            by.download(flat.data(), flat.size());
+            double* out = nullptr;
+            auto result = new_array<double>({inputs, n, 5}, out);
+            for (std::size_t d = 0; d < inputs; ++d)
+                for (std::size_t i = 0; i < n; ++i)
+                    for (std::size_t c = 0; c < 5; ++c)
+                        out[(d * n + i) * 5 + c] = flat[5 * d * n + (c < 2 ? 2 * i + c : 2 * n + 3 * i + c - 2)];
+            return result;
+        },
+        nb::arg("name"), nb::arg("rho"), nb::arg("sigma"), nb::arg("threshold") = 1e-10, nb::arg("polarized") = true);
 
     // the Hamiltonian of one k-point, for the tests: tables (list of (P, nq)
     // arrays), angular (list of lists), dij (list of (P, P)), the atoms by their
@@ -2002,6 +2028,7 @@ NB_MODULE(_dft, m) {
                 out["phonon_iterations"] = r.phonon_iterations;
                 out["phonon_solver_iterations"] = r.phonon_solver_iterations;
                 out["phonon_residual"] = r.phonon_residual;
+                out["phonon_crossing"] = r.phonon_crossing;
                 out["phonon_residuals"] = array_of(r.phonon_residuals, {r.phonon_residuals.size()});
                 out["phonon_converged"] = r.phonon_converged;
                 out["phonon_one_center_asymmetry"] = r.phonon_one_center_asymmetry;

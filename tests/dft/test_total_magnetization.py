@@ -531,15 +531,16 @@ def test_iron_against_pw(kind, moment):
 def test_triplet_oxygen_against_pw():
     """The oxygen molecule held at two Bohr magnetons with a smearing and
     with whole bands of each spin: the energy, the levels, the forces and the
-    stress. Where the density of one spin alone reaches into the vacuum the
-    two programs part by 4e-7 hartree per atom and 3e-6 hartree/bohr, as
-    they do with the moment free (the same numbers, measured), so the
-    tolerances are those of that comparison."""
+    stress. The cutoff of the density is eight times that of the bands: at
+    four the core charge rings below zero in the vacuum, by 0.016 electrons,
+    where pw.x with two spins leaves the gradient corrections out and MDAPY
+    does not (2e-4 hartree; 2e-8 from eight on, what pw.x leaves out below a
+    density of 1e-6)."""
     file = espresso.pseudo("O_std.upf")
     cell = np.diag([10.0, 9.0, 9.5])
     positions = np.array([[0.4, 0.5, 0.5], [0.4 + 2.28 / 10.0, 0.51, 0.5]])
     args = (cell, positions, ["O", "O"], {"O": file}, 25.0, (1, 1, 1))
-    loose = dict(magmoms=[1.0, 1.0], tolerance=1e-11, energy=1e-6, levels=2e-5)
+    loose = dict(magmoms=[1.0, 1.0], dual=8.0, tolerance=1e-11, levels=2e-5)
     ours, qe = against_pw(*args, "gaussian", 0.005, 2.0, **loose)
     levels_agree(ours, qe, 2e-5)
     assert np.all(np.abs(ours["occupations"] - 0.5) > 0.5 - 1e-9)  # a gap in both spins
@@ -559,13 +560,14 @@ def test_triplet_oxygen_against_pw():
 def test_oxygen_without_a_moment_against_pw():
     """Held at zero without first moments, with a smearing over the two
     half-filled levels, two spins as pw.x runs them: the energy, the levels,
-    the forces and the stress."""
+    the forces and the stress, at the cutoff of the density of the test
+    before."""
     file = espresso.pseudo("O_std.upf")
     cell = np.diag([10.0, 9.0, 9.5])
     positions = np.array([[0.4, 0.5, 0.5], [0.4 + 2.28 / 10.0, 0.51, 0.5]])
     ours, qe = against_pw(
         cell, positions, ["O", "O"], {"O": file}, 25.0, (1, 1, 1), "gaussian", 0.01, 0.0,
-        tolerance=1e-11, energy=1e-7, levels=5e-7,
+        tolerance=1e-11, dual=8.0, energy=1e-7, levels=5e-7,
     )  # fmt: skip
     assert ours["absolute_magnetization"] < 1e-4
     np.testing.assert_allclose(ours["spin_fermi_levels"], qe["fermi_levels"], atol=1e-7)

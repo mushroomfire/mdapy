@@ -694,7 +694,9 @@ def run(
     result holds dynamical (3 N, 3 N) complex, the dynamical matrix d2E /
     du_Ia^* du_Jb of the cell in hartree / bohr^2 with the term of the ions
     (ewald.dynamical), atom J of the cell at R moving by u_Jb exp(iq.R),
-    phonon_iterations, phonon_residual, phonon_converged and, of PAW,
+    phonon_iterations, phonon_residual, phonon_converged, phonon_crossing
+    (hartree / bohr^2: how much of the response sits where the density of a spin
+    crosses zero, Potentials::crossing in dft/scf/potentials.h) and, of PAW,
     phonon_one_center_asymmetry (how far the change of the one-center
     strengths with the occupations is from symmetric); with keep in phonon
     also phonon_potential (3 N, spins, grid) complex, the periodic part of the

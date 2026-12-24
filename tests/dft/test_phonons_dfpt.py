@@ -18,7 +18,8 @@ symmetric afterwards: of silicon, of aluminium with a smearing, of SiC, of a
 metal whose Fermi level moves and of strained wurtzite SiC, two atoms a kind
 with a glide plane, at Gamma, on lines and planes of symmetry, at general
 wave vectors and on the zone boundary; and against Quantum ESPRESSO's ph.x
-7.6 with its symmetry on."""
+7.6 with its symmetry on. A density that swings through zero in a vacuum, of
+which phonons warns."""
 
 import math
 import warnings
@@ -632,3 +633,20 @@ def test_against_ph_with_symmetry(name, q, apart, tight):
     )  # fmt: skip
     assert "No symmetry" not in qe["ph"]
     np.testing.assert_allclose(found, qe["dynamical"], atol=apart)
+
+
+@pytest.mark.parametrize("ratio, crosses", [(6, True), (12, False)])
+def test_a_density_that_crosses_zero_is_warned_of(ratio, crosses):
+    """Triplet O2 in a box at a low cutoff: the core charge of oxygen rings
+    through zero in the vacuum at six times the cutoff of the bands and not
+    at twelve, where the matrix is that of the forces."""
+    system = mdapy.System(
+        [[2.7, 2.8, 2.6], [2.75, 2.85, 3.81]], mdapy.Box([5.5, 5.7, 6.5]), elements=["O", "O"]
+    )  # fmt: skip
+    dft = calculator(["O"], 20.0, (1, 1, 1), ecutrho=ratio * 20.0 * HARTREE, functional="lda_pw",
+                     smearing="gaussian", sigma=0.05, magmoms=[1.0, 1.0], symmetry=False)  # fmt: skip
+    structure = electronic_structure(system, dft)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        structure.phonons(1, symmetry=False)
+    assert any("ecutrho" in str(w.message) for w in caught) == crosses

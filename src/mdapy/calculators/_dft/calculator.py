@@ -127,6 +127,12 @@ _PHONON_HISTORY_MEMORY = 8.0e9
 # phonons() keeps 4e-4: it takes the block of an atom with itself from the others
 _RESPONSE_TOLERANCE = 1e-12
 
+# phonons warn above this weight of the response where a density crosses zero,
+# eV/Å²: for O2 at 544 eV 34 to 51 with ecutrho of four times encut, the matrix
+# off by 1 to 5 eV/Å², 1.1 to 1.2 of six, off by 0.07 to 0.3, 0.002 of eight and
+# 0 of twelve, off by less than 0.004; 0 for iron
+_CROSSING_WARN = 0.05
+
 # what a field of HSE06 that does not converge can do about it
 _HYBRID_HINT = (
     ". HSE06 takes up to three times max_iterations steps, many for metals with few "
@@ -3060,6 +3066,14 @@ class DFT(Calculator):
             raise CalculationFailed(
                 "the response to the displacements did not converge "
                 f"(residual {r['phonon_residual']:.3g} hartree)"
+            )
+        if r["phonon_crossing"] * (HARTREE / BOHR**2) > _CROSSING_WARN:
+            warnings.warn(
+                "the density of a spin swings through zero where there is little of it, "
+                "as in a vacuum with ecutrho too low for the core charges, and the atoms' "
+                "displacements move it across: the phonons can be off by 0.1 eV/Å² and "
+                "more. Raise ecutrho, to eight times encut for molecules",
+                stacklevel=2,
             )
         matrix = np.asarray(r["dynamical"]) * (HARTREE / BOHR**2)
         if atoms is None and operations is None:

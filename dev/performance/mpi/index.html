@@ -13818,38 +13818,50 @@ for argon and 1 fs for silicon; both codes start from its atoms and velocities, 
 both build the neighbor list of moving atoms, not of the perfect crystal, and are timed
 over the next 100; <code>benchmarks/processes.py</code> runs them.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<div class="admonition note">
-<p class="admonition-title">Before the faster pair potentials</p>
-<p>These times were taken before <code>EAM</code>, <code>ADP</code> and the pair potentials were made faster for
-MDAPY 2.4, by 20 to 30 % on one thread. They are being measured again.</p>
-</div>
-<p>Nodes of the Triton cluster of Aalto University with two Intel Xeon Gold 6248, 40 cores,
-OpenMPI 4.1.6 and GCC 12.3.0, the processes started by <code>srun --mpi=pmix</code>. MDAPY 2.4 in
-development, built with <code>pip install .</code>, with its skin of 1 Å; LAMMPS stable_30Sep2026
-with MPI and the MANYBODY package, <code>newton on</code>, once with the same skin of 1 Å and once
-with its default of 2 Å. Each time is the best of three runs, one on one node and two on
-another. The ratios below are those of the faster of the two times of LAMMPS.</p>
+<p>A node of the Triton cluster of Aalto University with two Intel Xeon Gold 6230, 40 cores,
+OpenMPI 4.1.6 and GCC 12.3.0, the processes started by <code>srun --mpi=pmix</code>, on 24 December
+2026. MDAPY 2.4 in development, built with <code>pip install .</code>, with its skin of 1 Å; LAMMPS
+stable_30Sep2026 with MPI and the MANYBODY package, <code>newton on</code>, once with the same skin of
+1 Å and once with its default of 2 Å. Each time is the best of three runs, taken in three
+rounds over all the rows on that one node.</p>
+<p>The times are those of the steps alone. Both codes set up a run before its first step,
+MDAPY with the forces, LAMMPS with its neighbor list and the forces; a run of no steps is
+timed on its own and taken off, 1 to 2 % of the 100 steps of MDAPY and 2 to 6 % of those of
+LAMMPS. The ratios below are those of the faster of the two times of LAMMPS.</p>
 <p><img alt="The speed of MDAPY over that of LAMMPS on 4 to 40 processes, for six potentials" src="../images/mpi.png" /></p>
 <p><em>The speed of MDAPY over that of LAMMPS, the shorter time of a step of LAMMPS over that
 of MDAPY: above 1 MDAPY is the faster. Lennard-Jones has half as many atoms.</em></p>
 <h3 id="what-they-show">What they show<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
 <ul>
-<li>LAMMPS is the faster for Lennard-Jones, EAM, Morse and ADP in every row: MDAPY runs at
-  0.66 to 0.81 of its speed with Lennard-Jones, 0.86 to 0.94 with EAM, 0.83 to 0.94 with
-  Morse and 0.95 to 0.98 with ADP.</li>
-<li>MDAPY is the faster for Tersoff, 1.02 to 1.10 times, and for Stillinger–Weber in all
-  rows but one, 0.99 to 1.12 times.</li>
-<li>Lennard-Jones gains the most from the smaller skin in LAMMPS; ADP is as fast there with
-  2 Å or faster.</li>
-<li>Earlier versions of this page showed MDAPY at 0.90 to 1.28 times the speed of LAMMPS,
-  measured in another way: see the <a href="../../about/release-notes/">release notes</a>.</li>
+<li>MDAPY is the faster with five of the six potentials in every row: 1.19 to 1.35 times the
+  speed of LAMMPS with EAM, 1.20 to 1.33 with Morse, 1.16 to 1.25 with ADP, 1.05 to 1.17
+  with Tersoff and 1.03 to 1.14 with Stillinger–Weber.</li>
+<li>With Lennard-Jones LAMMPS is the faster where a process has few atoms: with 131 072 atoms
+  MDAPY runs at 0.97 of its speed on 16 processes and at 0.91 on 40. With 1 048 576 atoms
+  the two are equal on 40 processes, and in the other rows MDAPY is 1.05 to 1.07 times as
+  fast.</li>
+<li>The OPT package of LAMMPS, not in the table, is faster than MDAPY for Lennard-Jones in every
+  row: on a node with two Xeon Gold 6248, MDAPY runs at 0.73 to 0.85 of its speed.</li>
+<li>The loop time LAMMPS prints itself, compared for the smaller systems of two potentials with
+  the skin of 1 Å, is up to 9 % shorter than the time here. Against it MDAPY runs at 1.17 to
+  1.29 times the speed with EAM, and at 1.02, 0.88 and 0.90 with Lennard-Jones on 4, 16 and
+  40 processes.</li>
+<li>On nodes with two Xeon Gold 6248, the two codes on different nodes and the setup of MDAPY
+  left in its times, the ratios are 1.13 to 1.30 with EAM, 1.15 to 1.31 with Morse, 1.13 to
+  1.23 with ADP, 1.02 to 1.11 with Tersoff, 0.99 to 1.12 with Stillinger–Weber and 0.77 to
+  1.10 with Lennard-Jones, the lowest of each on 40 processes.</li>
+<li>Lennard-Jones gains the most from the smaller skin in LAMMPS; ADP is faster there with
+  2 Å.</li>
+<li>Earlier versions of this page showed MDAPY at 0.66 to 1.12 times the speed of LAMMPS, before
+  its pair potentials, EAM and ADP were made faster: see the <a href="../../about/release-notes/">release
+  notes</a>.</li>
 <li>Each process of one thread computes each pair of atoms and each term of three bodies
   once, as LAMMPS does with <code>newton on</code>, the pairs across the faces of its brick shared
   half and half with the processes beside it.</li>
 </ul>
 <h3 id="times">Times<a class="headerlink" href="#times" title="Permanent link">&para;</a></h3>
-<p>The time of a step in ms, the best of three runs; * where the three differ by more than 5
-%.</p>
+<p>The time of a step in ms, without the setup of the run, the best of three runs; * where
+the three differ by more than 5 %.</p>
 <table>
 <thead>
 <tr>
@@ -13867,325 +13879,325 @@ of MDAPY: above 1 MDAPY is the faster. Lennard-Jones has half as many atoms.</em
 <td>EAM (Cu)</td>
 <td style="text-align: right;">256 000</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">116.6</td>
-<td style="text-align: right;">107.2</td>
-<td style="text-align: right;">114.5</td>
-<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">80.3</td>
+<td style="text-align: right;">104.1</td>
+<td style="text-align: right;">111.5</td>
+<td style="text-align: right;">1.30</td>
 </tr>
 <tr>
 <td>EAM (Cu)</td>
 <td style="text-align: right;">256 000</td>
 <td style="text-align: right;">16</td>
-<td style="text-align: right;">33.4</td>
-<td style="text-align: right;">30.3</td>
-<td style="text-align: right;">31.7</td>
+<td style="text-align: right;">23.1</td>
+<td style="text-align: right;">29.7</td>
+<td style="text-align: right;">31.0</td>
+<td style="text-align: right;">1.29</td>
+</tr>
+<tr>
+<td>EAM (Cu)</td>
+<td style="text-align: right;">256 000</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">13.0</td>
+<td style="text-align: right;">15.5</td>
+<td style="text-align: right;">17.0*</td>
+<td style="text-align: right;">1.19</td>
+</tr>
+<tr>
+<td>EAM (Cu)</td>
+<td style="text-align: right;">2 048 000</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">634.6</td>
+<td style="text-align: right;">844.4</td>
+<td style="text-align: right;">876.5</td>
+<td style="text-align: right;">1.33</td>
+</tr>
+<tr>
+<td>EAM (Cu)</td>
+<td style="text-align: right;">2 048 000</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">178.3</td>
+<td style="text-align: right;">240.5</td>
+<td style="text-align: right;">249.4</td>
+<td style="text-align: right;">1.35</td>
+</tr>
+<tr>
+<td>EAM (Cu)</td>
+<td style="text-align: right;">2 048 000</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">96.3</td>
+<td style="text-align: right;">125.3</td>
+<td style="text-align: right;">134.4</td>
+<td style="text-align: right;">1.30</td>
+</tr>
+<tr>
+<td>Lennard-Jones (Ar)</td>
+<td style="text-align: right;">131 072</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">15.2</td>
+<td style="text-align: right;">15.9</td>
+<td style="text-align: right;">26.0</td>
+<td style="text-align: right;">1.05</td>
+</tr>
+<tr>
+<td>Lennard-Jones (Ar)</td>
+<td style="text-align: right;">131 072</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">4.91</td>
+<td style="text-align: right;">4.74*</td>
+<td style="text-align: right;">7.37*</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td>Lennard-Jones (Ar)</td>
+<td style="text-align: right;">131 072</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">3.29</td>
+<td style="text-align: right;">3.01*</td>
+<td style="text-align: right;">3.84</td>
 <td style="text-align: right;">0.91</td>
 </tr>
 <tr>
-<td>EAM (Cu)</td>
-<td style="text-align: right;">256 000</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">17.2</td>
-<td style="text-align: right;">14.8</td>
-<td style="text-align: right;">15.7*</td>
-<td style="text-align: right;">0.86</td>
-</tr>
-<tr>
-<td>EAM (Cu)</td>
-<td style="text-align: right;">2 048 000</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">911.3</td>
-<td style="text-align: right;">857.4</td>
-<td style="text-align: right;">924.8</td>
-<td style="text-align: right;">0.94</td>
-</tr>
-<tr>
-<td>EAM (Cu)</td>
-<td style="text-align: right;">2 048 000</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">261.3</td>
-<td style="text-align: right;">242.2</td>
-<td style="text-align: right;">253.6*</td>
-<td style="text-align: right;">0.93</td>
-</tr>
-<tr>
-<td>EAM (Cu)</td>
-<td style="text-align: right;">2 048 000</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">132.3</td>
-<td style="text-align: right;">118.5*</td>
-<td style="text-align: right;">124.6*</td>
-<td style="text-align: right;">0.90</td>
-</tr>
-<tr>
-<td>Lennard-Jones (Ar)</td>
-<td style="text-align: right;">131 072</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">21.4</td>
-<td style="text-align: right;">17.1</td>
-<td style="text-align: right;">26.4</td>
-<td style="text-align: right;">0.80</td>
-</tr>
-<tr>
-<td>Lennard-Jones (Ar)</td>
-<td style="text-align: right;">131 072</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">6.76</td>
-<td style="text-align: right;">4.92</td>
-<td style="text-align: right;">7.31</td>
-<td style="text-align: right;">0.73</td>
-</tr>
-<tr>
-<td>Lennard-Jones (Ar)</td>
-<td style="text-align: right;">131 072</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">3.79*</td>
-<td style="text-align: right;">2.50*</td>
-<td style="text-align: right;">3.79*</td>
-<td style="text-align: right;">0.66</td>
-</tr>
-<tr>
 <td>Lennard-Jones (Ar)</td>
 <td style="text-align: right;">1 048 576</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">173.3</td>
-<td style="text-align: right;">140.5*</td>
-<td style="text-align: right;">212.8*</td>
-<td style="text-align: right;">0.81</td>
-</tr>
-<tr>
-<td>Lennard-Jones (Ar)</td>
-<td style="text-align: right;">1 048 576</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">51.9</td>
-<td style="text-align: right;">42.3</td>
-<td style="text-align: right;">61.0</td>
-<td style="text-align: right;">0.81</td>
-</tr>
-<tr>
-<td>Lennard-Jones (Ar)</td>
-<td style="text-align: right;">1 048 576</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">27.4</td>
-<td style="text-align: right;">21.5*</td>
-<td style="text-align: right;">31.2</td>
-<td style="text-align: right;">0.78</td>
-</tr>
-<tr>
-<td>Morse (Cu)</td>
-<td style="text-align: right;">256 000</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">89.5</td>
-<td style="text-align: right;">80.5*</td>
-<td style="text-align: right;">88.2*</td>
-<td style="text-align: right;">0.90</td>
-</tr>
-<tr>
-<td>Morse (Cu)</td>
-<td style="text-align: right;">256 000</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">26.6</td>
-<td style="text-align: right;">22.9</td>
-<td style="text-align: right;">24.6</td>
-<td style="text-align: right;">0.86</td>
-</tr>
-<tr>
-<td>Morse (Cu)</td>
-<td style="text-align: right;">256 000</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">14.3</td>
-<td style="text-align: right;">11.9*</td>
-<td style="text-align: right;">12.7</td>
-<td style="text-align: right;">0.83</td>
-</tr>
-<tr>
-<td>Morse (Cu)</td>
-<td style="text-align: right;">2 048 000</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">692.1</td>
-<td style="text-align: right;">651.8</td>
-<td style="text-align: right;">716.1</td>
-<td style="text-align: right;">0.94</td>
-</tr>
-<tr>
-<td>Morse (Cu)</td>
-<td style="text-align: right;">2 048 000</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">205.2</td>
-<td style="text-align: right;">187.9*</td>
-<td style="text-align: right;">203.6*</td>
-<td style="text-align: right;">0.92</td>
-</tr>
-<tr>
-<td>Morse (Cu)</td>
-<td style="text-align: right;">2 048 000</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">107.2</td>
-<td style="text-align: right;">94.6</td>
-<td style="text-align: right;">101.3</td>
-<td style="text-align: right;">0.88</td>
-</tr>
-<tr>
-<td>Stillinger–Weber (Si)</td>
-<td style="text-align: right;">262 144</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">81.5</td>
-<td style="text-align: right;">89.1</td>
-<td style="text-align: right;">89.3</td>
-<td style="text-align: right;">1.09</td>
-</tr>
-<tr>
-<td>Stillinger–Weber (Si)</td>
-<td style="text-align: right;">262 144</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">23.3</td>
-<td style="text-align: right;">24.5</td>
-<td style="text-align: right;">24.4</td>
-<td style="text-align: right;">1.05</td>
-</tr>
-<tr>
-<td>Stillinger–Weber (Si)</td>
-<td style="text-align: right;">262 144</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">12.1</td>
-<td style="text-align: right;">11.9</td>
-<td style="text-align: right;">12.0</td>
-<td style="text-align: right;">0.99</td>
-</tr>
-<tr>
-<td>Stillinger–Weber (Si)</td>
-<td style="text-align: right;">2 097 152</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">650.5</td>
-<td style="text-align: right;">728.3</td>
-<td style="text-align: right;">729.4</td>
-<td style="text-align: right;">1.12</td>
-</tr>
-<tr>
-<td>Stillinger–Weber (Si)</td>
-<td style="text-align: right;">2 097 152</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">182.8</td>
-<td style="text-align: right;">200.0</td>
-<td style="text-align: right;">198.6</td>
-<td style="text-align: right;">1.09</td>
-</tr>
-<tr>
-<td>Stillinger–Weber (Si)</td>
-<td style="text-align: right;">2 097 152</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">92.0</td>
-<td style="text-align: right;">96.6</td>
-<td style="text-align: right;">97.0</td>
-<td style="text-align: right;">1.05</td>
-</tr>
-<tr>
-<td>Tersoff (Si)</td>
-<td style="text-align: right;">262 144</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">98.8</td>
-<td style="text-align: right;">107.7</td>
-<td style="text-align: right;">108.3</td>
-<td style="text-align: right;">1.09</td>
-</tr>
-<tr>
-<td>Tersoff (Si)</td>
-<td style="text-align: right;">262 144</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">27.6</td>
-<td style="text-align: right;">29.3</td>
-<td style="text-align: right;">29.6</td>
+<td style="text-align: right;">126.0</td>
+<td style="text-align: right;">133.0*</td>
+<td style="text-align: right;">203.4*</td>
 <td style="text-align: right;">1.06</td>
 </tr>
 <tr>
+<td>Lennard-Jones (Ar)</td>
+<td style="text-align: right;">1 048 576</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">36.8</td>
+<td style="text-align: right;">39.4</td>
+<td style="text-align: right;">58.8</td>
+<td style="text-align: right;">1.07</td>
+</tr>
+<tr>
+<td>Lennard-Jones (Ar)</td>
+<td style="text-align: right;">1 048 576</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">21.9</td>
+<td style="text-align: right;">21.8*</td>
+<td style="text-align: right;">31.0</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr>
+<td>Morse (Cu)</td>
+<td style="text-align: right;">256 000</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">61.9</td>
+<td style="text-align: right;">81.3</td>
+<td style="text-align: right;">89.5</td>
+<td style="text-align: right;">1.31</td>
+</tr>
+<tr>
+<td>Morse (Cu)</td>
+<td style="text-align: right;">256 000</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">17.8</td>
+<td style="text-align: right;">22.8</td>
+<td style="text-align: right;">24.9</td>
+<td style="text-align: right;">1.28</td>
+</tr>
+<tr>
+<td>Morse (Cu)</td>
+<td style="text-align: right;">256 000</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">10.2</td>
+<td style="text-align: right;">12.2*</td>
+<td style="text-align: right;">12.8*</td>
+<td style="text-align: right;">1.20</td>
+</tr>
+<tr>
+<td>Morse (Cu)</td>
+<td style="text-align: right;">2 048 000</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">489.0</td>
+<td style="text-align: right;">629.7</td>
+<td style="text-align: right;">688.6</td>
+<td style="text-align: right;">1.29</td>
+</tr>
+<tr>
+<td>Morse (Cu)</td>
+<td style="text-align: right;">2 048 000</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">137.7</td>
+<td style="text-align: right;">183.0</td>
+<td style="text-align: right;">200.5*</td>
+<td style="text-align: right;">1.33</td>
+</tr>
+<tr>
+<td>Morse (Cu)</td>
+<td style="text-align: right;">2 048 000</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">75.9</td>
+<td style="text-align: right;">100.3*</td>
+<td style="text-align: right;">107.5*</td>
+<td style="text-align: right;">1.32</td>
+</tr>
+<tr>
+<td>Stillinger–Weber (Si)</td>
+<td style="text-align: right;">262 144</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">78.5</td>
+<td style="text-align: right;">87.7</td>
+<td style="text-align: right;">87.4</td>
+<td style="text-align: right;">1.11</td>
+</tr>
+<tr>
+<td>Stillinger–Weber (Si)</td>
+<td style="text-align: right;">262 144</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">22.3</td>
+<td style="text-align: right;">24.2</td>
+<td style="text-align: right;">24.1</td>
+<td style="text-align: right;">1.08</td>
+</tr>
+<tr>
+<td>Stillinger–Weber (Si)</td>
+<td style="text-align: right;">262 144</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">12.3</td>
+<td style="text-align: right;">12.7*</td>
+<td style="text-align: right;">12.7</td>
+<td style="text-align: right;">1.03</td>
+</tr>
+<tr>
+<td>Stillinger–Weber (Si)</td>
+<td style="text-align: right;">2 097 152</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">627.1</td>
+<td style="text-align: right;">716.6</td>
+<td style="text-align: right;">716.3</td>
+<td style="text-align: right;">1.14</td>
+</tr>
+<tr>
+<td>Stillinger–Weber (Si)</td>
+<td style="text-align: right;">2 097 152</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">173.9*</td>
+<td style="text-align: right;">198.3</td>
+<td style="text-align: right;">196.5*</td>
+<td style="text-align: right;">1.13</td>
+</tr>
+<tr>
+<td>Stillinger–Weber (Si)</td>
+<td style="text-align: right;">2 097 152</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">92.6</td>
+<td style="text-align: right;">103.0*</td>
+<td style="text-align: right;">103.4*</td>
+<td style="text-align: right;">1.11</td>
+</tr>
+<tr>
+<td>Tersoff (Si)</td>
+<td style="text-align: right;">262 144</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">96.7</td>
+<td style="text-align: right;">104.7</td>
+<td style="text-align: right;">106.2</td>
+<td style="text-align: right;">1.08</td>
+</tr>
+<tr>
+<td>Tersoff (Si)</td>
+<td style="text-align: right;">262 144</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">27.0</td>
+<td style="text-align: right;">29.1</td>
+<td style="text-align: right;">29.4</td>
+<td style="text-align: right;">1.08</td>
+</tr>
+<tr>
 <td>Tersoff (Si)</td>
 <td style="text-align: right;">262 144</td>
 <td style="text-align: right;">40</td>
-<td style="text-align: right;">14.1</td>
-<td style="text-align: right;">14.4</td>
-<td style="text-align: right;">14.7</td>
-<td style="text-align: right;">1.02</td>
+<td style="text-align: right;">14.6</td>
+<td style="text-align: right;">15.3</td>
+<td style="text-align: right;">15.5*</td>
+<td style="text-align: right;">1.05</td>
 </tr>
 <tr>
 <td>Tersoff (Si)</td>
 <td style="text-align: right;">2 097 152</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">788.7</td>
-<td style="text-align: right;">864.6</td>
-<td style="text-align: right;">876.2</td>
+<td style="text-align: right;">772.0</td>
+<td style="text-align: right;">853.0</td>
+<td style="text-align: right;">861.7</td>
 <td style="text-align: right;">1.10</td>
 </tr>
 <tr>
 <td>Tersoff (Si)</td>
 <td style="text-align: right;">2 097 152</td>
 <td style="text-align: right;">16</td>
-<td style="text-align: right;">218.0</td>
-<td style="text-align: right;">235.7</td>
-<td style="text-align: right;">239.2</td>
-<td style="text-align: right;">1.08</td>
+<td style="text-align: right;">211.5</td>
+<td style="text-align: right;">237.7</td>
+<td style="text-align: right;">239.7</td>
+<td style="text-align: right;">1.12</td>
 </tr>
 <tr>
 <td>Tersoff (Si)</td>
 <td style="text-align: right;">2 097 152</td>
 <td style="text-align: right;">40</td>
-<td style="text-align: right;">109.1*</td>
-<td style="text-align: right;">119.0*</td>
-<td style="text-align: right;">120.5</td>
-<td style="text-align: right;">1.09</td>
+<td style="text-align: right;">113.4</td>
+<td style="text-align: right;">133.1</td>
+<td style="text-align: right;">132.4</td>
+<td style="text-align: right;">1.17</td>
 </tr>
 <tr>
 <td>ADP (Ni)</td>
 <td style="text-align: right;">256 000</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">204.4</td>
-<td style="text-align: right;">208.8</td>
-<td style="text-align: right;">199.8</td>
-<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">161.3</td>
+<td style="text-align: right;">207.0</td>
+<td style="text-align: right;">201.3</td>
+<td style="text-align: right;">1.25</td>
 </tr>
 <tr>
 <td>ADP (Ni)</td>
 <td style="text-align: right;">256 000</td>
 <td style="text-align: right;">16</td>
-<td style="text-align: right;">62.0</td>
-<td style="text-align: right;">62.4</td>
-<td style="text-align: right;">59.8</td>
-<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">48.2</td>
+<td style="text-align: right;">61.8</td>
+<td style="text-align: right;">58.6</td>
+<td style="text-align: right;">1.22</td>
 </tr>
 <tr>
 <td>ADP (Ni)</td>
 <td style="text-align: right;">256 000</td>
 <td style="text-align: right;">40</td>
-<td style="text-align: right;">32.3</td>
-<td style="text-align: right;">30.8*</td>
-<td style="text-align: right;">30.7</td>
-<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">26.7</td>
+<td style="text-align: right;">32.6</td>
+<td style="text-align: right;">32.1</td>
+<td style="text-align: right;">1.20</td>
 </tr>
 <tr>
 <td>ADP (Ni)</td>
 <td style="text-align: right;">2 048 000</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">1607.9</td>
-<td style="text-align: right;">1698.7</td>
-<td style="text-align: right;">1553.0</td>
-<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">1298.7</td>
+<td style="text-align: right;">1639.9</td>
+<td style="text-align: right;">1502.5</td>
+<td style="text-align: right;">1.16</td>
 </tr>
 <tr>
 <td>ADP (Ni)</td>
 <td style="text-align: right;">2 048 000</td>
 <td style="text-align: right;">16</td>
-<td style="text-align: right;">468.7</td>
-<td style="text-align: right;">489.5</td>
-<td style="text-align: right;">453.1</td>
-<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">369.6</td>
+<td style="text-align: right;">477.1</td>
+<td style="text-align: right;">442.5</td>
+<td style="text-align: right;">1.20</td>
 </tr>
 <tr>
 <td>ADP (Ni)</td>
 <td style="text-align: right;">2 048 000</td>
 <td style="text-align: right;">40</td>
-<td style="text-align: right;">248.3*</td>
-<td style="text-align: right;">247.3</td>
-<td style="text-align: right;">236.7</td>
-<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">212.1*</td>
+<td style="text-align: right;">261.3</td>
+<td style="text-align: right;">246.5</td>
+<td style="text-align: right;">1.16</td>
 </tr>
 </tbody>
 </table>

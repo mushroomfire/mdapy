@@ -680,20 +680,26 @@ def _elastic(calculator, crystal, *, strain, average, max_force, max_steps):
         max_steps=max_steps,
         symmetry=_symmetry(crystal),
     ).constants
+    # energy goes down under some small strain: not a crystal at rest, or a reference
+    # that is not converged
+    lowest = np.linalg.eigvalsh(0.5 * (constants + constants.T))[0]
+    became = "unstable under a small strain" if lowest < 0 else None
     if named is None and average:
         c = constants
-        return {
+        found = {
             "C11": (c[0, 0] + c[1, 1] + c[2, 2]) / 3,
             "C12": (c[0, 1] + c[0, 2] + c[1, 2]) / 3,
             "C44": (c[3, 3] + c[4, 4] + c[5, 5]) / 3,
         }
-    if named is None:
-        pairs = [(i, j) for i in range(6) for j in range(i, 6)]
-    elif named.kind == "hcp":
-        pairs = [(0, 0), (0, 1), (0, 2), (2, 2), (3, 3)]
     else:
-        pairs = [(0, 0), (0, 1), (3, 3)]
-    return {f"C{i + 1}{j + 1}": constants[i, j] for i, j in pairs}
+        if named is None:
+            pairs = [(i, j) for i in range(6) for j in range(i, 6)]
+        elif named.kind == "hcp":
+            pairs = [(0, 0), (0, 1), (0, 2), (2, 2), (3, 3)]
+        else:
+            pairs = [(0, 0), (0, 1), (3, 3)]
+        found = {f"C{i + 1}{j + 1}": constants[i, j] for i, j in pairs}
+    return {name: Quantity(value, became=became) for name, value in found.items()}
 
 
 def elastic(

@@ -141,6 +141,31 @@ bcc and 64 to 96 in hcp, one for the vacancy and two for the interstitials. They
 per defect, the surfaces in J/m² and the faults in mJ/m². To leave the interstitials out:
 `checks=[c for c in checks.METALS if c.name != "interstitial"]`.
 
+### k-points of a DFT reference
+
+A potential judged against a DFT that is not converged fails for the errors of the DFT. The
+elastic constants of a metal ask for the densest mesh. Those of fcc aluminium in GPa, PBE at
+400 eV with Marzari-Vanderbilt smearing:
+
+| `sigma` (eV) | `kspacing` (1/Å) | Mesh of the cubic cell | C11 | C12 | C44 |
+|---|---|---|---|---|---|
+| 0.25 | 0.3 | 6 × 6 × 6 | 145 | 45 | −6 |
+| 0.25 | 0.15 | 11 × 11 × 11 | 80 | 79 | 28 |
+| 0.25 | 0.1 | 16 × 16 × 16 | 140 | 49 | 29 |
+| 0.25 | 0.065 | 24 × 24 × 24 | 120 | 58 | 33 |
+| 0.5 | 0.1 | 16 × 16 × 16 | 124 | 57 | 35 |
+| 0.5 | 0.065 | 24 × 24 × 24 | 117 | 60 | 36 |
+
+The defaults of `DFT`, `kspacing=0.25` with a Gaussian of 0.1 eV, give C11 = 51 below
+C12 = 89, a crystal that would not hold. Before the first validation, make `kspacing`
+smaller until C11, C12 and C44 change by less than their tolerances: one mesh that looks
+right may be so by chance. The large cells of defects need no such mesh; give `elastic` a
+`Validation` of its own then, in another folder.
+
+Where the crystal is unstable under a small strain with the reference, as with the defaults
+here, its elastic constants give no verdict, and `note` tells it. The other numbers are
+still compared, and are as doubtful if the mesh is the reason.
+
 ## Semiconductors and alloys
 
 `checks.SEMICONDUCTORS` is for silicon, germanium and other elements in the diamond
@@ -259,7 +284,10 @@ EAM: 3 passed, 3 failed, 10 without a verdict
   pressure: the melting point of the potential less that of the reference, from how far the
   labels shift the free energies of the two against one another. Take a temperature near the
   melting point of the potential, from
-  [`melting_point`](../properties/melting-point.md).
+  [`melting_point`](../properties/melting-point.md). For an EAM of copper against the same
+  EAM with a weak pair potential added, in place of a DFT, it gives −57 ± 6 K with 108 atoms
+  and −64 ± 5 K with more (`length=13`), from 20 frames of each phase; the melting points of
+  the two by coexistence, 1183 ± 2 K and 1244 ± 1 K, differ by −61 K.
 
 The volume and the shift are given only where the second order of the free energies is below
 1 meV per atom; a potential beyond it is too far from the reference for the estimate, and
@@ -425,7 +453,8 @@ than a tenth of their tolerances.
   verdict between.
 - A structure that turns into another is not compared. `became` names it: a crystal of
   another symmetry, atoms that left their places at a vacancy or a surface, an interstitial
-  that changed its site, a crystal with imaginary frequencies. The check fails where the
+  that changed its site, a crystal with imaginary frequencies or one unstable under a
+  small strain. The check fails where the
   reference stays, and has no verdict where the reference changes too.
 - A potential that cannot compute a check fails it; where the reference cannot, there is no
   verdict. The other checks go on.

@@ -328,6 +328,35 @@ def test_references_of_every_kind(tmp_path):
     assert "became bcc" in str(result) and "±" in str(result)
 
 
+def test_a_crystal_unstable_under_strain_is_no_reference(tmp_path):
+    # bcc copper has C11 < C12 with this EAM and stays bcc by its symmetry
+    copper = EAM.zhou(["Cu"])
+    crystals = {
+        "bcc": build_crystal("bcc", 2.87, elements="Cu"),
+        "fcc": build_crystal("fcc", 3.61, elements="Cu"),
+    }
+    result = Validation(
+        tmp_path, crystals, reference=copper, checks=[checks.elastic()]
+    ).run({"itself": copper})
+    bcc, fcc = (result.table.filter(pl.col("crystal") == c) for c in ("bcc", "fcc"))
+    value = dict(zip(bcc["quantity"], bcc["reference"]))
+    assert value["C11"] < value["C12"] and value["C44"] > 0
+    assert bcc["passed"].is_null().all() and fcc["passed"].all()
+    note = "with the reference it became unstable under a small strain"
+    assert set(bcc["note"]) == {note} and fcc["note"].is_null().all()
+
+    # the other way round the potential fails
+    known = {"bcc": {"elastic": {"C11": 170.0, "C12": 120.0, "C44": 80.0}}}
+    judged = Validation(
+        tmp_path / "known",
+        {"bcc": crystals["bcc"]},
+        values=known,
+        checks=[checks.elastic()],
+    ).run({"EAM": copper})
+    assert judged.table["passed"].to_list() == [False] * 3
+    assert set(judged.table["became"]) == {"unstable under a small strain"}
+
+
 def test_a_structure_that_changes(tmp_path):
     """A crystal that falls into another is no number to compare; it fails where
     the reference stays."""

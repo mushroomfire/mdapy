@@ -354,7 +354,7 @@ def test_models_refused(potentials):
 def test_the_model_given_to_the_gpu(monkeypatch):
     """A MIRAP on the GPU gives its swaps there the file, the elements and the
     amounts of the atoms at hand, and the atoms; it reads the file once."""
-    made, reads = [], []
+    made, reads, files = [], [], []
 
     class Chain:
         near = 0
@@ -373,7 +373,10 @@ def test_the_model_given_to_the_gpu(monkeypatch):
         return given
 
     module = SimpleNamespace(
-        make_mirap=lambda *given: given, SwapMirap=read, SwapChain=Chain
+        MirapFile=lambda path: files.append(path) or path,
+        make_mirap=lambda *given: given,
+        SwapMirap=read,
+        SwapChain=Chain,
     )
     monkeypatch.setattr(_gpu, "cuda", lambda: module)
     path = FILES / "experts.txt"
@@ -398,3 +401,4 @@ def test_the_model_given_to_the_gpu(monkeypatch):
     swaps = _Swaps(potential, alloy((3, 3, 3)), None, None, 3)
     swaps.chain(alloy((3, 3, 3)), neighbors)
     assert len(reads) == 2 and made[4][0] == reads[1] != reads[0]
+    assert files == [str(path)]  # the file itself once, for every composition

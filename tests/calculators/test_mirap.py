@@ -402,7 +402,8 @@ def test_errors(tmp_path):
 def test_on_the_gpu_stand_in(monkeypatch):
     """What calls the GPU, its module stood in for on the processor: the
     model built for the elements and the composition of each system, again
-    only when they change, and molecular dynamics there."""
+    only when they change, from the file read once, and molecular dynamics
+    there."""
     from types import SimpleNamespace
 
     from mdapy.calculators import Overlay, _gpu
@@ -410,7 +411,14 @@ def test_on_the_gpu_stand_in(monkeypatch):
 
     from .gpu_stand_in import stand_in
 
-    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    files, module = [], stand_in()
+
+    def read(path, reader=module.MirapFile):
+        files.append(path)
+        return reader(path)
+
+    module.MirapFile = read
+    monkeypatch.setattr(_gpu, "cuda", lambda: module)
     path = FILES / "experts.txt"
     gpu, cpu = MIRAP(path, device="cuda", precision="double"), MIRAP(path)
     assert gpu._on_device.potential is None  # until it sees a system
@@ -437,6 +445,7 @@ def test_on_the_gpu_stand_in(monkeypatch):
             positions.append(md.system["positions"])
     np.testing.assert_allclose(positions[0], positions[1], rtol=0, atol=1e-9)
     assert gpu._on_device.potential is not built[3]  # of pair
+    assert files == [str(path)]
     with pytest.raises(InvalidParameter, match="does not add MIRAP"):
         Overlay([gpu, gpu])
 

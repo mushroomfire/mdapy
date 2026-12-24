@@ -118,18 +118,35 @@ mdapy::calculators::EamPotential eam_of(Table embedding, Table density, Table pa
         dr, cutoff, rho_max);
 }
 
-// The model of a MIRAP file for the elements keep, all of them when empty, its
-// experts merged for the amounts of these.
-mdapy::calculators::MirapModel mirap_of(const std::string& path, const std::vector<int>& keep,
-                                        const std::vector<double>& amount) {
-    mdapy::calculators::MirapModel model = mdapy::calculators::read_mirap(path);
-    if (!keep.empty()) model = mdapy::calculators::select_mirap_types(model, keep);
-    if (!amount.empty()) model = mdapy::calculators::merge_mirap_experts(model, amount).first;
-    return model;
-}
+// The model of a MIRAP file, kept by the calculator so that the file is not read
+// for each composition, and that of the elements last asked for (a type of its
+// own: mdapy._core has bound MirapModel).
+class MirapFile {
+public:
+    explicit MirapFile(const std::string& path) : full_(mdapy::calculators::read_mirap(path)) {}
 
-// A model of mirap_of kept by the calculator, so that the file is not read for
-// each chain of swaps (a type of its own: mdapy._core has bound MirapModel).
+    // The model for the elements keep, all of them when empty, its experts
+    // merged for the amounts of these.
+    mdapy::calculators::MirapModel of(const std::vector<int>& keep,
+                                      const std::vector<double>& amount) {
+        if (!keep.empty() && keep != keep_) {
+            keep_.clear();
+            selected_ = mdapy::calculators::select_mirap_types(full_, keep);
+            keep_ = keep;
+        }
+        const mdapy::calculators::MirapModel& model = keep.empty() ? full_ : selected_;
+        if (amount.empty()) return model;
+        return mdapy::calculators::merge_mirap_experts(model, amount).first;
+    }
+
+    const mdapy::calculators::MirapModel& full() const { return full_; }
+
+private:
+    mdapy::calculators::MirapModel full_, selected_;
+    std::vector<int> keep_;  // the elements of selected_; none: not yet
+};
+
+// A model of MirapFile::of for the chains of swaps of a composition.
 struct SwapMirap {
     mdapy::calculators::MirapModel model;
 };
@@ -939,14 +956,18 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         nb::arg("embedding"), nb::arg("density"), nb::arg("pair"), nb::arg("drho"),
         nb::arg("dr"), nb::arg("cutoff"), nb::arg("rho_max"), nb::arg("precision"));
     using mdapy::cuda::SwapChain;
+    // a path in the place of a MirapFile is read for the call
+    nb::class_<MirapFile>(m, "MirapFile")
+        .def(nb::init<const std::string&>(), nb::arg("path"));
+    nb::implicitly_convertible<std::string, MirapFile>();
     nb::class_<SwapMirap>(m, "SwapMirap")
         .def(
             "__init__",
-            [](SwapMirap* self, const std::string& path, const std::vector<int>& keep,
+            [](SwapMirap* self, MirapFile& file, const std::vector<int>& keep,
                const std::vector<double>& amount) {
-                new (self) SwapMirap{mirap_of(path, keep, amount)};
+                new (self) SwapMirap{file.of(keep, amount)};
             },
-            nb::arg("path"), nb::arg("keep"), nb::arg("amount"));
+            nb::arg("file"), nb::arg("keep"), nb::arg("amount"));
     nb::class_<SwapChain>(m, "SwapChain")
         .def(
             "__init__",
@@ -1132,19 +1153,18 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         nb::arg("q_scaler"), nb::arg("zbl"), nb::arg("precision"));
     m.def(
         "make_mirap",
-        [](const std::string& path, const std::vector<int>& keep,
-           const std::vector<double>& amount, const std::string& precision, int team) {
-            return mdapy::cuda::make_mirap(mirap_of(path, keep, amount), precision_of(precision),
-                                           team);
+        [](MirapFile& file, const std::vector<int>& keep, const std::vector<double>& amount,
+           const std::string& precision, int team) {
+            return mdapy::cuda::make_mirap(file.of(keep, amount), precision_of(precision), team);
         },
-        nb::arg("path"), nb::arg("keep"), nb::arg("amount"), nb::arg("precision"),
+        nb::arg("file"), nb::arg("keep"), nb::arg("amount"), nb::arg("precision"),
         nb::arg("team") = 32);
     m.def(
         "_mirap_generated_readouts",
-        [](const std::string& path) {
-            return mdapy::cuda::mirap_generated_readouts(mdapy::calculators::read_mirap(path));
+        [](const MirapFile& file) {
+            return mdapy::cuda::mirap_generated_readouts(file.full());
         },
-        nb::arg("path"));
+        nb::arg("file"));
     m.def(
         "make_overlay",
         [](std::vector<Potential*> parts) { return mdapy::cuda::make_overlay(std::move(parts)); },

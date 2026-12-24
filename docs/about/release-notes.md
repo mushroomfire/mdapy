@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Faster `EAM`, `ADP` and pair potentials on one thread, and on many processes of one thread
+  each, and `ADP` on several threads too, with the same results to the bit: the place in the
+  tables is found once for each pair, and atoms away from the boundaries skip the periodic
+  images. A neighbor list whose offsets do not go up from 0 is refused.
 - Faster [molecular dynamics](../simulation/index.md) with `Hold`, `Move`, `Langevin` and
   `TwoTemperature` on the processor, with the same results to the bit: the held directions are
   taken out in one pass, and the noise is drawn for the atoms of the bath alone.

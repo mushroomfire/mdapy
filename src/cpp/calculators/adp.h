@@ -20,6 +20,8 @@
 
 namespace mdapy::calculators {
 
+// The tables of r, all but the embedding, have as many samples the same
+// distance apart (make_adp_potential).
 struct AdpPotential {
     int elements = 0;
     double cutoff = 0.0;

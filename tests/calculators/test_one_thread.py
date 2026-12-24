@@ -13,7 +13,7 @@ import pytest
 import mdapy
 from mdapy import NeighborList
 from mdapy.build import build_crystal
-from mdapy.calculators import EAM, ZBL, LennardJones, Morse
+from mdapy.calculators import ADP, EAM, ZBL, LennardJones, Morse
 from mdapy.calculators._base import HEAT_FLUX_TERMS
 from mdapy.core.threads import CancelToken
 from mdapy.errors import Cancelled
@@ -21,6 +21,7 @@ from mdapy.identify import CommonNeighborAnalysis
 from mdapy.simulation import MolecularDynamics, minimize
 
 from .eam_files import alloy, write_setfl
+from .potential_files import write_adp
 
 PAIRS = {
     "Cu": (0.34, 1.36, 2.87),
@@ -197,3 +198,131 @@ def test_a_list_without_the_rows_of_the_last_atoms(potential):
             np.testing.assert_array_equal(
                 getattr(results[0], name)[inside], getattr(other, name)[inside]
             )
+
+
+def kernels(potential, system, neighbors, owned):
+    """The arrays of the atoms and of a list, and each kernel that takes them
+    after the potential, over all the atoms or the first owned, by name."""
+    from mdapy._core import calculators as native
+
+    n = len(system)
+    core = next(v for k, v in vars(potential).items() if k.endswith("__potential"))
+    atoms = (
+        np.ascontiguousarray(potential._species(system)),
+        np.ascontiguousarray(system["positions"]),
+        np.ascontiguousarray(system.box.matrix),
+    )
+    lists = (neighbors.offsets, neighbors.j, neighbors.shifts)
+    if isinstance(potential, EAM):
+        slopes = np.sin(np.arange(1.0 * n))
+        embedding = np.zeros(owned)
+        calls = {
+            "compute_eam": (),
+            "eam_densities": (owned,),
+            "eam_forces": (slopes, embedding, True),
+            "eam_densities_once": (owned,),
+            "eam_forces_once": (owned, slopes, True),
+        }
+    elif isinstance(potential, ADP):
+        state = np.sin(np.arange(10.0 * n)).reshape(n, 10)
+        calls = {
+            "compute_adp": (),
+            "adp_densities": (owned,),
+            "adp_forces": (state, np.zeros(owned), True),
+            "adp_densities_once": (owned,),
+            "adp_forces_once": (owned, state, True),
+        }
+    else:
+        calls = {"compute_pair": (), "compute_pair_once": (owned, True)}
+
+    def bound(name, rest):
+        return lambda *given: getattr(native, name)(core, *atoms, *given, *rest)
+
+    return lists, {name: bound(name, rest) for name, rest in calls.items()}
+
+
+@pytest.fixture
+def any_potential(request, tmp_path):
+    if request.param == "adp":
+        return ADP(write_adp(tmp_path / "CuNi.adp"))
+    if request.param == "alloy":
+        return EAM(write_setfl(tmp_path / "CuNi.eam.alloy"))
+    return LennardJones({"Cu": (0.4, 2.3), "Ni": (0.5, 2.2)}, 5.0)
+
+
+@pytest.mark.parametrize("any_potential", ["alloy", "adp", "lj"], indirect=True)
+@pytest.mark.parametrize("threads", [1, 4])
+def test_a_list_that_reaches_outside_its_arrays_is_refused(any_potential, threads):
+    """Whatever a list says, no kernel reads outside the atoms or the pairs:
+    an index outside the atoms at any place of the list, and rows that do not
+    follow one another."""
+    system = tilted(True, repeat=3)
+    given = NeighborList.build(system, any_potential.cutoff)
+    n, count = len(system), len(given)
+    (offsets, j, shifts), calls = kernels(any_potential, system, given, n)
+    least, most = np.iinfo(j.dtype).min, np.iinfo(j.dtype).max
+    with mdapy.num_threads(threads):
+        for call in calls.values():
+            call(offsets, j, shifts)
+            for place in (0, 1, 7, count // 2, count - 2, count - 1):
+                for outside in (-1, n, n + 1, least, least + n, most):
+                    wrong = j.copy()
+                    wrong[place] = outside
+                    with pytest.raises(ValueError, match="outside the atoms"):
+                        call(offsets, wrong, shifts)
+            for place, value in ((0, 1), (0, -1), (5, count + 9), (5, -3), (n - 1, 0)):
+                wrong = offsets.copy()
+                wrong[place] = value
+                with pytest.raises(ValueError, match="do not go up from 0"):
+                    call(wrong, j, shifts)
+            with pytest.raises(ValueError, match="does not fit"):
+                call(offsets, j[:-1], shifts[:-1])
+
+
+@pytest.mark.parametrize("any_potential", ["alloy", "adp", "lj"], indirect=True)
+def test_the_boundary_anywhere(any_potential):
+    """Which rows of the list have shifts depends on where the box is cut:
+    each atom has the same energy, forces and virial wherever that is."""
+    system = tilted(True)
+    n = len(system)
+    results = []
+    for move in ([0.0, 0.0, 0.0], [4.1, 7.3, 2.9]):
+        moved = system.with_columns(positions=system["positions"] + move)
+        moved = moved.with_columns(positions=moved.box.wrap(moved["positions"])[0])
+        given = NeighborList.build(moved, any_potential.cutoff)
+        crossing = np.add.reduceat(given.shifts.any(axis=1), given.offsets[:-1]) > 0
+        assert 0 < crossing.sum() < n
+        results.append((crossing, *every_result(any_potential, moved, given)))
+    a, b = results
+    assert (a[0] != b[0]).any()
+    for one, two in zip(a[1:], b[1:]):
+        assert np.abs(one).max() > 1e-3
+        np.testing.assert_allclose(one, two, rtol=0, atol=1e-10 * np.abs(one).max())
+
+
+def every_result(potential, system, given):
+    """What each kernel gives, those that gather every pair and those that
+    compute it once."""
+    from mdapy._core import calculators as native
+
+    n = len(system)
+    ids = np.arange(n, dtype=np.int64)
+    out = []
+    for threads in (1, 4):
+        with mdapy.num_threads(threads):
+            result = potential.compute(system, EVERY, neighbors=given)
+        out += [result.atomic_energies, result.forces, result.atomic_virials]
+    lists, calls = kernels(potential, system, given, n)
+    x, h = (
+        np.ascontiguousarray(system["positions"]),
+        np.ascontiguousarray(system.box.matrix),
+    )
+    once = native.once_pairs(*lists, n, ids, x, h)[:3]
+    for name, call in calls.items():
+        if "once" in name:
+            values = call(*once)
+            values = values if isinstance(values, tuple) else (values,)
+            out += [np.asarray(v) for v in values]
+        elif not name.startswith("compute"):
+            out += [np.asarray(v) for v in call(*lists)]
+    return out

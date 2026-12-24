@@ -31,6 +31,24 @@ std::string room(std::size_t* free) {
     return ", and " + mebibytes(*free) + " of its " + mebibytes(total) + " MiB are free";
 }
 
+// The 16 bytes that identify a device: on NVIDIA GPUs a UUID, on AMD GPUs the
+// 16 characters of its serial number.
+std::string identifier(const char* bytes) {
+    std::string text = "GPU-";
+    for (int k = 0; k < 16; ++k) {
+#ifdef MDAPY_GPU_HIP
+        if (bytes[k] == '\0') break;
+        text += bytes[k];
+#else
+        char two[3];
+        std::snprintf(two, sizeof(two), "%02x", static_cast<unsigned char>(bytes[k]));
+        if (k == 4 || k == 6 || k == 8 || k == 10) text += '-';
+        text += two;
+#endif
+    }
+    return text;
+}
+
 }  // namespace
 
 void check(cudaError_t error, const char* call) {
@@ -77,6 +95,7 @@ DeviceProperties device_properties() {
     MDAPY_CUDA(cudaGetDeviceProperties(&properties, device));
     DeviceProperties out;
     out.name = properties.name;
+    out.uuid = identifier(properties.uuid.bytes);
     out.memory = static_cast<std::int64_t>(properties.totalGlobalMem);
     out.major = properties.major;
     out.minor = properties.minor;

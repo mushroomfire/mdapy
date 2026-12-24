@@ -201,6 +201,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         const mdapy::cuda::DeviceProperties p = mdapy::cuda::device_properties();
         nb::dict out;
         out["name"] = p.name;
+        out["uuid"] = p.uuid;
         out["memory"] = p.memory;
         out["compute_capability"] = nb::make_tuple(p.major, p.minor);
         out["multiprocessors"] = p.multiprocessors;

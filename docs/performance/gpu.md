@@ -143,7 +143,10 @@ A node of the Triton cluster of Aalto University with four NVIDIA Tesla V100-PCI
 (driver 580.173.02), two on the PCIe of each of its two processors, without NVLink. MDAPY
 2.4 in development with mpi4py and LAMMPS stable_30Sep2026 ran on OpenMPI 5.0.3 built with
 CUDA, so that the memory of the GPUs goes to MPI itself, as KOKKOS does by default. The
-processes were started by `srun --mpi=pmix --gpus-per-task=1 --gpu-bind=none`.
+processes were started by `srun --mpi=pmix --gpus-per-task=1 --gpu-bind=none`, which gave
+each a GPU of its own on the nodes of this page, but
+[does not on every node](../simulation/processes.md#a-gpu-for-each-process): the commands
+[below](#running-it) do.
 
 | Milliseconds per step | Atoms | 1 GPU, MDAPY | KOKKOS | 2 GPUs, MDAPY | KOKKOS | 4 GPUs, MDAPY | KOKKOS |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -227,8 +230,8 @@ the files of the potentials, and `mdapy` times MDAPY on the processes it is star
 
 ```bash
 python benchmarks/gpus.py start eam 80 potentials
-srun -n 4 --gpus-per-task=1 --gpu-bind=none --mpi=pmix \
+srun --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix \
     python benchmarks/gpus.py mdapy eam mixed potentials
-cd potentials && srun -n 4 --gpus-per-task=1 --gpu-bind=none --mpi=pmix \
+cd potentials && srun --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix \
     lmp -k on g 4 -sf kk -pk kokkos neigh full newton off -in in.run
 ```

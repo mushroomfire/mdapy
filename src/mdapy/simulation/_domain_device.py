@@ -26,6 +26,7 @@ from typing import Any
 import numpy as np
 
 from mdapy.calculators._base import Calculator
+from mdapy.calculators._gpu import warn_if_shared
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
@@ -98,6 +99,7 @@ class DomainDeviceAtoms(DeviceAtoms):
         except ValueError as error:
             raise InvalidParameter(str(error)) from None
         self._comm = comm
+        warn_if_shared(comm)
         x_local, v_local = self.__distribute(x, v)
         self._exchange: Any = None
         self._built = False

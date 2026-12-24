@@ -629,6 +629,10 @@
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/mlip/training/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/mlip/uncertainty/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
@@ -662,6 +666,10 @@
     </url>
     <url>
          <loc>https://mushroomfire.github.io/mdapy/dev/performance/gpu/</loc>
+         <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
+         <loc>https://mushroomfire.github.io/mdapy/dev/performance/mirap-training/</loc>
          <lastmod>2026-12-24</lastmod>
     </url>
     <url>

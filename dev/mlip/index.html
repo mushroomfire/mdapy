@@ -9796,6 +9796,8 @@
       
         
       
+        
+      
     
     
     
@@ -10247,6 +10249,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
       
@@ -10267,10 +10297,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_6" >
         
           
-          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
             
   
   
@@ -10288,8 +10318,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -11675,6 +11705,8 @@
       
         
       
+        
+      
     
     
     
@@ -11882,6 +11914,34 @@
     
   
     Plane-wave DFT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/mirap-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training a potential
   
 
     
@@ -13648,6 +13708,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#training-a-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training a model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#measuring-a-model" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13695,10 +13766,10 @@
 <p>This part builds the training sets of machine-learned interatomic potentials and
 measures the models trained on them. MDAPY makes the structures, labels them with its
 <a href="../dft/">DFT</a> or with VASP, chooses the ones worth keeping and compares a model
-with the labels. The training itself is done by
-<a href="https://github.com/mushroomfire/mirap">mirap</a> (<code>pip install pymirap</code>), and the model
-comes back as the <a href="../simulation/potentials/mirap/">MIRAP</a> calculator, MDAPY's main
-machine-learned potential.</p>
+with the labels. It also <a href="training/">trains</a> the model on an NVIDIA GPU, with the recipe
+of <a href="https://github.com/mushroomfire/mirap">mirap</a>, and the model is read by the
+<a href="../simulation/potentials/mirap/">MIRAP</a> calculator, MDAPY's main machine-learned
+potential.</p>
 <p><strong>Start here:</strong> <a href="../examples/dft-potential/">A potential from DFT</a> goes around the whole
 loop below for aluminium, and <a href="active-learning/">Active learning</a> runs the loop by
 itself, on a cluster too. To use a model that is there, such as a universal one of 89
@@ -13733,16 +13804,13 @@ flowchart LR
     Make["&lt;b&gt;make and check&lt;/b&gt;&lt;br/&gt;perturb&lt;br/&gt;generate_structures&lt;br/&gt;check_frames"]
     Label["&lt;b&gt;label&lt;/b&gt;&lt;br/&gt;DFT · VASP&lt;br/&gt;a universal MIRAP"]
     Choose["&lt;b&gt;choose&lt;/b&gt;&lt;br/&gt;SOAP · entropy&lt;br/&gt;farthest_point_sampling"]
-    Train["&lt;b&gt;train&lt;/b&gt;&lt;br/&gt;outside MDAPY:&lt;br/&gt;mirap"]
+    Train["&lt;b&gt;train&lt;/b&gt;&lt;br/&gt;train_mirap&lt;br/&gt;mirap"]
     Measure["&lt;b&gt;measure and use&lt;/b&gt;&lt;br/&gt;predict&lt;br/&gt;molecular dynamics"]
     Find["&lt;b&gt;find what it&lt;br/&gt;does not know&lt;/b&gt;&lt;br/&gt;committee · novelty"]
     Make --&gt; Label --&gt; Choose --&gt; Train --&gt; Measure --&gt; Find
-    Find -- "new structures to label" --&gt; Label
-    classDef outside stroke-dasharray: 6 4
-    class Train outside</code></pre>
+    Find -- "new structures to label" --&gt; Label</code></pre>
 <p>Each turn of the loop adds the frames the last model knew least about, until its errors
-on new frames are as small as those on the set it was trained on. The dashed box is the
-step MDAPY leaves to mirap.</p>
+on new frames are as small as those on the set it was trained on.</p>
 <div class="features">
 <ul>
 <li><strong><a href="active-learning/">Active learning</a></strong> Goes around the loop by itself to improve a
@@ -13784,6 +13852,13 @@ step MDAPY leaves to mirap.</p>
   and a map of all. <code>farthest_point_sampling</code>, <code>principal_components</code></li>
 </ul>
 </div>
+<h2 id="training-a-model">Training a model<a class="headerlink" href="#training-a-model" title="Permanent link">&para;</a></h2>
+<div class="features">
+<ul>
+<li><strong><a href="training/">Training a model</a></strong> A MIRAP potential from frames with energies, forces
+  and virials, on one NVIDIA GPU. <code>train_mirap</code></li>
+</ul>
+</div>
 <h2 id="measuring-a-model">Measuring a model<a class="headerlink" href="#measuring-a-model" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
@@ -13797,8 +13872,8 @@ step MDAPY leaves to mirap.</p>
 </div>
 <h2 id="what-comes-out">What comes out<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>Training sets are lists of <code>System</code> frames with their energies, forces and virials,
-written as extended XYZ files, the format mirap trains on and that of GPUMD and most
-other programs. <a href="../examples/aluminium-training/">Generated training sets for aluminium</a>
+which <code>train_mirap</code> takes as they are. Written as extended XYZ files they are the format of
+mirap, GPUMD and most other programs. <a href="../examples/aluminium-training/">Generated training sets for aluminium</a>
 compares ways of making them.</p>
 <p>A trained MIRAP model is read by the <a href="../simulation/potentials/mirap/">MIRAP calculator</a>,
 which runs <a href="../simulation/">molecular dynamics</a> and computes

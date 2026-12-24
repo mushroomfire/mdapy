@@ -9794,6 +9794,8 @@
       
         
       
+        
+      
     
     
     
@@ -10242,6 +10244,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../../mlip/training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
       
@@ -10262,10 +10292,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_6" >
         
           
-          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
             
   
   
@@ -10283,8 +10313,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -11670,6 +11700,8 @@
       
         
       
+        
+      
     
     
     
@@ -11877,6 +11909,34 @@
     
   
     Plane-wave DFT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../performance/mirap-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training a potential
   
 
     
@@ -13198,6 +13258,45 @@
     <span class="md-ellipsis">
       
         information_gain
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Training">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.mlip.train_mirap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        train_mirap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.mlip.MIRAPTraining" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MIRAPTraining
       
     </span>
   </a>
@@ -14905,6 +15004,45 @@
     <span class="md-ellipsis">
       
         information_gain
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Training">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.mlip.train_mirap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        train_mirap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.mlip.MIRAPTraining" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MIRAPTraining
       
     </span>
   </a>
@@ -17559,6 +17697,599 @@ distance from the nearest.</p>
       </tbody>
     </table>
 
+
+    </div>
+
+</div><h2 id="training">Training<a class="headerlink" href="#training" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.mlip.train_mirap" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">train_mirap</span>
+
+
+<a href="#mdapy.mlip.train_mirap" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">train_mirap</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">valid</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="mf">0.1</span><span class="p">),</span> <span class="o">*</span><span class="p">,</span> <span class="n">test</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">preset</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="s1">'M'</span><span class="p">),</span> <span class="n">elements</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cutoff_radial</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="mf">6.0</span><span class="p">),</span> <span class="n">cutoff_angular</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="mf">5.0</span><span class="p">),</span> <span class="n">epochs</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span> <span class="n">batch_atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="mf">0.004</span><span class="p">),</span> <span class="n">lr_min</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="mf">2e-06</span><span class="p">),</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">max_hours</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">settings</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Trains a MIRAP model on a GPU, with the recipe of the program mirap.</p>
+<p>The same call goes on from the last checkpoint in the folder, and returns at
+once when the training has ended.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>folder</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where the training is, made if it is not there: the model <code>mirap.txt</code>, the
+checkpoint <code>training.npz</code>, the errors of each epoch in <code>loss.out</code>, the
+lines printed in <code>train.log</code>, the end in <code>result.json</code>, and in
+<code>input.toml</code> every key of <code>mirap train</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>train</code>
+            </td>
+            <td>
+                  <code>sequence of System, str or os.PathLike</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The frames, or their extended XYZ file. Their labels are the info
+<code>energy</code> (eV), the column <code>forces</code> (eV/Å) and the info <code>virial</code> (eV)
+or else <code>stress</code> (GPa); a frame may lack any of them. The info <code>weight</code>
+is that of a frame in the loss, 1 by default. May be missing only where
+<code>settings</code> has it.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>valid</code>
+            </td>
+            <td>
+                  <code>sequence of System, str, os.PathLike or float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The frames that only the errors are computed on, or the share of <code>train</code>
+held out for them: of each set of elements and size, but none of frames of
+at most 4 atoms nor of kinds of fewer than 20 frames. Default 0.1.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(0.1)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>test</code>
+            </td>
+            <td>
+                  <code>sequence of System, str or os.PathLike</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Frames for the errors of the final model. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>preset</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The size of the model, <code>"S"</code>, <code>"M"</code> or <code>"L"</code>. Default <code>"M"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(&#39;M&#39;)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>elements</code>
+            </td>
+            <td>
+                  <code>sequence of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements of the model, by default those of the frames by atomic number.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff_radial</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cutoffs in Å of the distances and of the angles. Default 6 and 5.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(6.0)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff_angular</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cutoffs in Å of the distances and of the angles. Default 6 and 5.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(6.0)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>epochs</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How often each frame is used. Default 100.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(100)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>batch_size</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The frames of a step. Default 8.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(8)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>batch_atoms</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>About how many atoms a step has, instead of <code>batch_size</code>. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>lr</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The learning rate after the first epoch, and at the end. Default 4e-3 and
+2e-6.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(0.004)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>lr_min</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The learning rate after the first epoch, and at the end. Default 4e-3 and
+2e-6.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(0.004)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>start</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For the training from another model, which is not there yet.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_hours</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ends the training before the epoch that would not fit in so many hours from
+the call; one epoch is always done. The last change of the energy references
+and the final errors come after: leave them time. Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Of the split, the first parameters and the order of the frames. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(0)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>settings</code>
+            </td>
+            <td>
+                  <code>(<span title="str">str</span>, <span title="os.PathLike">PathLike</span> or <span title="dict">dict</span>)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The TOML file of a <code>mirap train</code>, or a dict of its tables <code>"model"</code> and
+<code>"train"</code>, for the keys that are no parameters here; a key given twice is
+an error. Keys that concern only how mirap runs are ignored: compile,
+device, accumulate and the like.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether to print what the training does, a line for each epoch; the file
+<code>train.log</code> has it either way. Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the steps.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the training, which raises <code>mdapy.errors.Cancelled</code>; the same call
+goes on from its last checkpoint.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MIRAPTraining
+
+
+  
+      dataclass
+   (mdapy.mlip._mirap_training.MIRAPTraining)" href="#mdapy.mlip.MIRAPTraining">MIRAPTraining</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The model and its errors.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Without a GPU; for a setting that only mirap has; if the folder holds a
+training of other frames or settings.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the loss is not finite.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>cancel</code> was set.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.mlip.MIRAPTraining" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">MIRAPTraining</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.mlip.MIRAPTraining" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">MIRAPTraining</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">finished</span><span class="p">,</span> <span class="n">errors</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="n">elements</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>A training of <code>train_mirap</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.mlip.MIRAPTraining.model">model</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The path of the file of the model, for <code>mdapy.calculators.MIRAP</code> and the
+<code>pair_style mirap/kk</code> of LAMMPS.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.mlip.MIRAPTraining.finished">finished</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the last epoch was reached; False when <code>max_hours</code> ended the
+training before, and the same call goes on.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.mlip.MIRAPTraining.errors">errors</span></code></td>
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Of <code>"train"</code>, <code>"valid"</code> and, where given, <code>"test"</code> the errors of the
+model: <code>energy_rmse</code> and <code>energy_mae</code> in eV per atom, <code>forces_rmse</code>
+and <code>forces_mae</code> in eV/Å over the components, <code>stress_rmse</code> and
+<code>stress_mae</code> in GPa over the six components; NaN without labels.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.mlip.MIRAPTraining.table">table</span></code></td>
+            <td>
+                  <code>DataFrame</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A row for each epoch with its errors: <code>epoch</code>, the learning rate <code>lr</code>
+at its end, the mean <code>loss</code> of its steps, and the errors by their names
+in <code>errors</code> after <code>train_</code> and <code>valid_</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.mlip.MIRAPTraining.elements">elements</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements of the model.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.mlip.MIRAPTraining.frames">frames</span></code></td>
+            <td>
+                  <code>dict of int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of frames of each set.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
 
     </div>
 

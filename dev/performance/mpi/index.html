@@ -13818,6 +13818,11 @@ for argon and 1 fs for silicon; both codes start from its atoms and velocities, 
 both build the neighbor list of moving atoms, not of the perfect crystal, and are timed
 over the next 100; <code>benchmarks/processes.py</code> runs them.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Before the faster pair potentials</p>
+<p>These times were taken before <code>EAM</code>, <code>ADP</code> and the pair potentials were made faster for
+MDAPY 2.4, by 20 to 30 % on one thread. They are being measured again.</p>
+</div>
 <p>Nodes of the Triton cluster of Aalto University with two Intel Xeon Gold 6248, 40 cores,
 OpenMPI 4.1.6 and GCC 12.3.0, the processes started by <code>srun --mpi=pmix</code>. MDAPY 2.4 in
 development, built with <code>pip install .</code>, with its skin of 1 Å; LAMMPS stable_30Sep2026

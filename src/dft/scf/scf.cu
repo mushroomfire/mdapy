@@ -3749,9 +3749,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     if (std::abs(o[k * bands + b] - (static_cast<int>(b) < occupied[s] ? 1.0 : 0.0)) > 1e-8)
                         throw std::invalid_argument(
                             "the dielectric response is of an insulator: every band full or empty");
-            if (occupied[s] == 0 || static_cast<std::size_t>(occupied[s]) >= bands)
+            if (static_cast<std::size_t>(occupied[s]) >= bands)
                 throw std::invalid_argument("the dielectric response needs full bands and an empty one above them");
         }
+        // one spin may hold no electron, as in a hydrogen atom
+        if (*std::max_element(occupied.begin(), occupied.end()) == 0)
+            throw std::invalid_argument("the dielectric response needs full bands and an empty one above them");
         DeviceArray<double> rho_last(spins * points);  // the density of each spin of the potential of the last bands
         if (ns == 2) {
             to_spins_kernel<<<blocks(ng), kThreads>>>(ng, last_in_d.data(), components.data());

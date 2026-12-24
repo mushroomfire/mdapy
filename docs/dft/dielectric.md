@@ -53,7 +53,8 @@ has its own plane waves: with PAW datasets that of carbon in 3C-SiC is off by 0.
 760 eV and by less than 1e-4 from 1200 eV.
 
 With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
-and a small smearing finds the moment. The response takes norm-conserving and ultrasoft
+and a small smearing finds the moment. One spin may hold no electron, as in hydrogen atoms
+apart from one another. The response takes norm-conserving and ultrasoft
 pseudopotentials and PAW datasets, together in one cell too, with LDA or GGA functionals.
 It refuses for now, by name and before anything is computed, spinors (noncollinear `magmoms`,
 `spin_orbit` or `spin_spiral`), r2SCAN, HSE06, the

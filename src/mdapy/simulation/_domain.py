@@ -29,7 +29,13 @@ import numpy as np
 import polars as pl
 
 from mdapy._core import calculators as _native_calculators
-from mdapy.calculators._base import HEAT_FLUX_TERMS, WITHOUT_VIRIAL, Calculator
+from mdapy._core.core import add_rows as _add_rows
+from mdapy.calculators._base import (
+    HEAT_FLUX_TERMS,
+    WITHOUT_ENERGY,
+    WITHOUT_VIRIAL,
+    Calculator,
+)
 from mdapy.calculators._springs import Springs
 from mdapy.core.box import Box
 from mdapy.core.system import System
@@ -373,25 +379,32 @@ class Bricks:
         size = last[4] + last[5] if last is not None else len(values)
         x = np.empty((size,) + values.shape[1:], dtype=values.dtype)
         x[: self.local] = values
+        self.fill(x, shifted)
+        return x
+
+    def fill(self, x: np.ndarray, shifted: bool = False) -> None:
+        """forward in place: the rows of the ghosts of x, (all, ...), from
+        those of the local atoms before them."""
         for chosen, shift, destination, source, start, count in self.__sends:
             # rows by take, which copies them whole, faster than an index
             sent = x.take(chosen, axis=0)
             if shifted:
                 sent += shift @ self.h
             self.__swap(sent, destination, x[start : start + count], source)
-        return x
 
     def reverse(self, values: np.ndarray, copy: bool = True) -> np.ndarray:
-        """Values of the local atoms and the ghosts, (all, ...), the values of
+        """Values, float64, of the local atoms and the ghosts, (all, ...), the values of
         each ghost added to those of its atom: the values of the local atoms.
         The lists of the last ``borders`` are gone through backwards, so that
         the ghosts of ghosts come back through them. copy=False adds into
         values, an array of the caller's own."""
-        x = np.array(values) if copy else values
+        x = np.array(values) if copy else np.ascontiguousarray(values)
         for chosen, _, destination, source, start, count in reversed(self.__sends):
             back = np.empty((len(chosen),) + x.shape[1:], dtype=x.dtype)
             self.__swap(x[start : start + count], source, back, destination)
-            x[chosen] += back
+            if len(chosen):
+                width = (len(chosen), -1)
+                _add_rows(x.reshape(len(x), -1), chosen, back.reshape(width))
         return x[: self.local]
 
     def neighbors_along(self, d: int, side: int) -> tuple[int | None, int | None]:
@@ -889,9 +902,10 @@ class DomainAtoms(_HostAtoms):
         self.__kept: dict = {}
         self.__matrix = np.ascontiguousarray(bricks.h)
         self.__sub_ids: np.ndarray = self._ids  # the ids of them
-        # the order of the ghosts, nearest the brick first, and how far each is
-        self.__order: np.ndarray = np.arange(len(mine))
-        self.__inverse: np.ndarray = self.__order  # the row of each in that order
+        # the order of the ghosts, nearest the brick first, the row of each in
+        # that order, and how far each is; None while they stay as they came
+        self.__order: np.ndarray | None = None
+        self.__inverse: np.ndarray | None = None
         self.__far: np.ndarray = np.zeros(0)
         self.__part: Any = None  # their table
         self.__box: Box | None = None  # their box, not periodic
@@ -1060,12 +1074,25 @@ class DomainAtoms(_HostAtoms):
         if self.__built is None:
             self.__build(table, box)
         else:
-            self.__ghosts = bricks.follow(self._x).take(self.__order, axis=0)
+            self.__follow()
             if not (
                 np.array_equal(self.__box.matrix, bricks.h)
                 and np.array_equal(self.__box.origin, bricks.lo)
             ):
                 self.__set_part_box()
+
+    def __follow(self) -> None:
+        """The ghosts moved with their atoms. In the order they came in, they
+        stay in one array, whose first rows are this process's atoms: nothing
+        but the messages is copied."""
+        bricks = self.__bricks
+        if self.__order is not None:
+            self.__ghosts = bricks.follow(self._x).take(self.__order, axis=0)
+            return
+        if self._x.base is not self.__ghosts:
+            self.__ghosts[: bricks.local] = self._x
+            self._x = self.__ghosts[: bricks.local]
+        bricks.fill(self.__ghosts, shifted=True)
 
     def __set_part_box(self) -> None:
         """The box of the atoms and the ghosts, as it is now."""
@@ -1092,24 +1119,37 @@ class DomainAtoms(_HostAtoms):
         self.__image = fields["image"]
         self.__mine(fields["id"])
         ghosts, ids = bricks.borders(self._x, self._ids)
-        # the ghosts nearest the brick first, so that those whose neighbors a
-        # potential needs come before the others
-        n = bricks.local
-        far = self.__beyond(ghosts[n:])
-        order = np.argsort(far, kind="stable")
-        self.__order = np.concatenate([np.arange(n), n + order])
-        self.__inverse = np.empty_like(self.__order)
-        self.__inverse[self.__order] = np.arange(len(self.__order))
-        self.__far = far[order]
-        self.__ghosts, ids = ghosts[self.__order], ids[self.__order]
+        self.__order = self.__inverse = None
+        if self.__inner() > 0.0:
+            # the ghosts nearest the brick first, so that those whose neighbors
+            # the potential needs come before the others; else as they came,
+            # along the faces, atoms close in space close in memory
+            n = bricks.local
+            far = self.__beyond(ghosts[n:])
+            order = np.argsort(far, kind="stable")
+            self.__order = np.concatenate([np.arange(n), n + order])
+            self.__inverse = np.empty_like(self.__order)
+            self.__inverse[self.__order] = np.arange(len(self.__order))
+            self.__far = far[order]
+            ghosts, ids = ghosts[self.__order], ids[self.__order]
+        self.__ghosts = np.ascontiguousarray(ghosts)
         self.__sub_ids = np.ascontiguousarray(ids, dtype=np.int64)
         self.__part = table[self.__places(ids)]
         self.__set_part_box()
-        self.__at_build = self.__ghosts, self.__box
+        # a copy: the atoms move in the array of the ghosts (__follow)
+        self.__at_build = self.__ghosts.copy(), self.__box
         self.__system = None
         self.__kept = {}
         self.__built = self._x.copy(), bricks.h.copy(), bricks.lo.copy()
         self._lists = {}
+
+    def __inner(self) -> float:
+        """How far from the brick the potential, or the target of a Switch,
+        needs the neighbors of the ghosts."""
+        inner = _reach(self._calculator)[1]
+        if self._target:
+            inner = max(inner, _reach(self._target, target=True)[1])
+        return inner
 
     def __built_system(self) -> System:
         """The atoms and the ghosts at the last build, as a system."""
@@ -1122,11 +1162,14 @@ class DomainAtoms(_HostAtoms):
 
     def __forward(self, values: np.ndarray) -> np.ndarray:
         """Values of this process's atoms, and of the ghosts after them."""
-        return self.__bricks.forward(values).take(self.__order, axis=0)
+        every = self.__bricks.forward(values)
+        return every if self.__order is None else every.take(self.__order, axis=0)
 
     def __reverse(self, values: np.ndarray) -> np.ndarray:
         """Values of the atoms and the ghosts: those of this process's atoms,
         the ghosts' added."""
+        if self.__inverse is None:  # the arrays of a kernel, no one else's
+            return self.__bricks.reverse(np.asarray(values), copy=False)
         ordered = np.asarray(values).take(self.__inverse, axis=0)
         return self.__bricks.reverse(ordered, copy=False)
 
@@ -1248,7 +1291,10 @@ class DomainAtoms(_HostAtoms):
             None if _on_gpu(calculator) else self._neighbors(slot, current, calculator)
         )
         extra = ("atomic_energies",) + (("atomic_virials",) if virial else ())
-        wanted = tuple(wanted) + tuple(p for p in extra if p not in wanted)
+        # the energies are needed: only those of this process's atoms count
+        wanted = tuple(p for p in wanted if p != WITHOUT_ENERGY) + tuple(
+            p for p in extra if p not in wanted
+        )
         result = calculator.compute(current, wanted, neighbors=neighbors)
         _no_entropy_term(result)
         energies = np.asarray(result.atomic_energies, dtype=float)[:n]
@@ -1296,7 +1342,10 @@ class DomainAtoms(_HostAtoms):
         super().set_switch(target)
         self.__kept.pop("target", None)
         if target:
-            reach = _reach(target, target=True)[0] + self.__skin
+            reach, inner = _reach(target, target=True)
+            reach += self.__skin
+            if inner > 0.0 and self.__order is None:
+                self.__built = None  # the ghosts in their order
             if reach > self.__bricks.reach:
                 try:
                     self.__bricks.set_reach(reach)

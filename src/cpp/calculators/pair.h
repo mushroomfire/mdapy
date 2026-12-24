@@ -26,6 +26,7 @@ struct PairPotential {
     PairStyle style = PairStyle::LennardJones;
     int species = 0;
     double cutoff = 0.0;          // the largest cutoff, in Å
+    double cutoff2 = 0.0;         // the largest of cutsq
     std::vector<double> cutsq;    // species x species, squared cutoffs
     std::vector<double> offset;   // species x species, energies taken off
     // species x species x pair_width(style): Lennard-Jones 48 e s^12,
@@ -36,7 +37,8 @@ struct PairPotential {
     std::vector<double> coefficients;
 };
 
-// Energies (n), forces (n x 3) and virials (n x 9) of n atoms, with a full
+// Energies (n, or null when not wanted), forces (n x 3) and virials (n x 9, or
+// null) of n atoms, with a full
 // neighbor list in CSR form whose pair vectors are those of
 // neighbor::pair_vector. Each atom gathers its own pairs; the energy and the
 // virial of each pair are shared equally by its two atoms. With once the list
@@ -56,7 +58,7 @@ void compute_pair(const PairPotential& potential, std::int64_t n, const std::int
 
 // On one thread, each pair once among the processes of MPI
 // (the pairs given by once_pairs, calculators/once.h), as LAMMPS's newton
-// on: the forces, energies and virials (unless null) that the pairs of the
+// on: the forces, and energies and virials unless null, that the pairs of the
 // first centers atoms give every atom, n of them.
 void compute_pair_once(const PairPotential& potential, std::int64_t n, std::int64_t centers,
                        const std::int32_t* species, const double* positions,

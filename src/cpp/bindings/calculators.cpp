@@ -574,21 +574,21 @@ nb::tuple eam_forces_once(const calculators::EamPotential& potential, Species sp
     return nb::make_tuple(e, f, w);
 }
 
-// On one thread, each pair once among the processes of MPI: the energies,
-// forces and virials (None without virial) the pairs of the first centers
-// atoms give every atom.
+// On one thread, each pair once among the processes of MPI: the energies (None
+// without energy), forces and virials (None without virial) the pairs of the
+// first centers atoms give every atom.
 nb::tuple compute_pair_once(const calculators::PairPotential& potential, Species species,
                             Positions positions, Matrix matrix, Offsets offsets,
                             Neighbors neighbors, Shifts shifts, std::int64_t centers,
-                            bool virial) {
+                            bool virial, bool energy) {
     check_input(potential.species, species, positions, offsets, neighbors, shifts);
     const std::int64_t c = centres_of(centers, species);
     const auto n = static_cast<std::int64_t>(species.shape(0));
-    double *energies, *forces, *virials = nullptr;
+    double *energies = nullptr, *forces, *virials = nullptr;
     const std::size_t shape1[1] = {static_cast<std::size_t>(n)};
     const std::size_t shape2[2] = {static_cast<std::size_t>(n), 3};
     const std::size_t shape3[3] = {static_cast<std::size_t>(n), 3, 3};
-    nb::object e = new_array(1, shape1, energies);
+    nb::object e = energy ? new_array(1, shape1, energies) : nb::none();
     nb::object f = new_array(2, shape2, forces);
     nb::object w = virial ? new_array(3, shape3, virials) : nb::none();
     {
@@ -603,14 +603,14 @@ nb::tuple compute_pair_once(const calculators::PairPotential& potential, Species
 nb::tuple compute_pair(const calculators::PairPotential& potential, Species species,
                        Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
                        Shifts shifts, nb::handle progress, const CancelToken* cancel, bool virial,
-                       bool once) {
+                       bool once, bool energy) {
     check_input(potential.species, species, positions, offsets, neighbors, shifts);
     const auto n = static_cast<std::int64_t>(species.shape(0));
-    double *energies, *forces, *virials = nullptr;
+    double *energies = nullptr, *forces, *virials = nullptr;
     const std::size_t shape1[1] = {static_cast<std::size_t>(n)};
     const std::size_t shape2[2] = {static_cast<std::size_t>(n), 3};
     const std::size_t shape3[3] = {static_cast<std::size_t>(n), 3, 3};
-    nb::object e = new_array(1, shape1, energies);
+    nb::object e = energy ? new_array(1, shape1, energies) : nb::none();
     nb::object f = new_array(2, shape2, forces);
     nb::object w = virial ? new_array(3, shape3, virials) : nb::none();
     run_released(
@@ -1353,7 +1353,7 @@ void bind_calculators(nb::module_& m) {
           nb::arg("coefficients"));
     m.def("compute_pair_once", &compute_pair_once, nb::arg("potential"), nb::arg("species"),
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
-          nb::arg("shifts"), nb::arg("centers"), nb::arg("virial"));
+          nb::arg("shifts"), nb::arg("centers"), nb::arg("virial"), nb::arg("energy") = true);
     m.def("once_pairs", &once_pairs, nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("centers"), nb::arg("ids"), nb::arg("positions"),
           nb::arg("matrix"));
@@ -1370,7 +1370,7 @@ void bind_calculators(nb::module_& m) {
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr,
-          nb::arg("virial") = true, nb::arg("once") = false);
+          nb::arg("virial") = true, nb::arg("once") = false, nb::arg("energy") = true);
     nb::class_<calculators::D3Potential>(m, "D3Potential")
         .def_ro("species", &calculators::D3Potential::species)
         .def_ro("reach", &calculators::D3Potential::reach);

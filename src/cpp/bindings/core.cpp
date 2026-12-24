@@ -158,6 +158,24 @@ double largest_step(Positions positions, Positions built,
         [](double a, double b2) { return std::isnan(a) || std::isnan(b2) ? a + b2 : (b2 > a ? b2 : a); });
 }
 
+// values[rows] += added, row by row: what the ghosts have added to their atoms.
+void add_rows(nb::ndarray<double, nb::ndim<2>, nb::c_contig, nb::device::cpu> values,
+              nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu> rows,
+              nb::ndarray<const double, nb::ndim<2>, nb::c_contig, nb::device::cpu> added) {
+    if (rows.shape(0) != added.shape(0) || values.shape(1) != added.shape(1)) {
+        throw std::invalid_argument("the rows added do not fit the values");
+    }
+    const auto n = static_cast<std::int64_t>(values.shape(0));
+    const std::size_t width = values.shape(1);
+    for (std::size_t k = 0; k < rows.shape(0); ++k) {
+        const std::int64_t row = rows.data()[k];
+        if (row < 0 || row >= n) throw std::invalid_argument("a row is outside the values");
+        double* to = values.data() + static_cast<std::size_t>(row) * width;
+        const double* from = added.data() + k * width;
+        for (std::size_t e = 0; e < width; ++e) to[e] += from[e];
+    }
+}
+
 }  // namespace
 
 void bind_core(nb::module_& m) {
@@ -176,6 +194,7 @@ void bind_core(nb::module_& m) {
     m.def("largest_step", &largest_step, nb::arg("positions"), nb::arg("built"),
           nb::arg("map") = nb::none(), nb::arg("lo") = std::array<double, 3>{},
           nb::arg("lo0") = std::array<double, 3>{});
+    m.def("add_rows", &add_rows, nb::arg("values"), nb::arg("rows"), nb::arg("added"));
     m.def("philox", &philox_block, nb::arg("c0"), nb::arg("c1"), nb::arg("c2"), nb::arg("c3"),
           nb::arg("k0"), nb::arg("k1"));
     m.def("normals", &normal_noise, nb::arg("indices"), nb::arg("seed"), nb::arg("stream"),

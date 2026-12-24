@@ -15,6 +15,7 @@
 
 namespace mdapy::calculators {
 
+using neighbor::Near;
 using neighbor::Rows;
 
 namespace {
@@ -86,126 +87,79 @@ inline void pair_term(const double* c, double offset, double r2, double& e, doub
     }
 }
 
-// The pair of species k = si * species + sj at r^2: false beyond its cutoff.
-template <PairStyle Style>
-inline bool pair_at(const PairPotential& potential, std::int64_t k, double r2, double& e,
-                    double& fpair) {
-    if (!(r2 < potential.cutsq[static_cast<std::size_t>(k)])) return false;
-    pair_term<Style>(potential.coefficients.data() + pair_width(Style) * k,
-                     potential.offset[static_cast<std::size_t>(k)], r2, e, fpair);
-    return true;
-}
-
-// On several threads: each atom gathers from its own pairs. Not by Rows, with
-// which GCC 12 makes this loop some percent slower.
-template <PairStyle Style, bool kVirial>
-void compute(const PairPotential& potential, std::int64_t n, const std::int32_t* species,
-             const double* positions, const double* matrix, const std::int64_t* offsets,
-             const index_t* neighbors, const std::int8_t* shifts, double* energies,
-             double* forces, double* virials, const Control& control) {
-    const auto t = static_cast<std::int64_t>(potential.species);
-    parallel_for(
-        n, 0,
-        [&](std::int64_t begin, std::int64_t end) {
-            for (std::int64_t i = begin; i < end; ++i) {
-                const std::int64_t si = species[i];
-                double f[3] = {0.0, 0.0, 0.0};
-                double w[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-                double energy = 0.0;
-                for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
-                    double v[3];
-                    neighbor::pair_vector(positions + 3 * i,
-                                          positions + 3 * static_cast<std::int64_t>(neighbors[p]),
-                                          shifts + 3 * p, matrix, v);
-                    const double del[3] = {-v[0], -v[1], -v[2]};  // x_i - x_j, as in LAMMPS
-                    const double r2 = del[0] * del[0] + del[1] * del[1] + del[2] * del[2];
-                    const std::int64_t k = si * t + species[neighbors[p]];
-                    if (!(r2 < potential.cutsq[static_cast<std::size_t>(k)])) {
-                        continue;
-                    }
-                    const double* c =
-                        potential.coefficients.data() + pair_width(Style) * k;
-                    const double offset = potential.offset[static_cast<std::size_t>(k)];
-                    double e, fpair;
-                    pair_term<Style>(c, offset, r2, e, fpair);
-                    for (int a = 0; a < 3; ++a) {
-                        f[a] += del[a] * fpair;
-                        if constexpr (kVirial) {
-                            for (int b = 0; b < 3; ++b) {
-                                w[3 * a + b] += 0.5 * del[a] * del[b] * fpair;
-                            }
-                        }
-                    }
-                    energy += 0.5 * e;
-                }
-                energies[i] = energy;
-                for (int a = 0; a < 3; ++a) {
-                    forces[3 * i + a] = f[a];
-                }
-                if constexpr (kVirial) {
-                    for (int k = 0; k < 9; ++k) {
-                        virials[9 * i + k] = w[k];
-                    }
-                }
-            }
-        },
-        control);
-}
-
-template <PairStyle Style>
-void compute_style(const PairPotential& potential, std::int64_t n, const std::int32_t* species,
-                   const double* positions, const double* matrix, const std::int64_t* offsets,
-                   const index_t* neighbors, const std::int8_t* shifts, double* energies,
-                   double* forces, double* virials, const Control& control) {
-    if (virials != nullptr) {
-        compute<Style, true>(potential, n, species, positions, matrix, offsets, neighbors,
-                             shifts, energies, forces, virials, control);
-    } else {
-        compute<Style, false>(potential, n, species, positions, matrix, offsets, neighbors,
-                              shifts, energies, forces, virials, control);
+// The force of each pair of a block along x_i - x_j over r, and with kEnergy
+// its energy, both 0 beyond the cutoff of its species, for an atom i whose row
+// of the tables starts at row: a loop of its own, which the compiler turns
+// into vector instructions for Lennard-Jones.
+template <PairStyle Style, bool kEnergy>
+void terms(const PairPotential& potential, std::int64_t row, const std::int32_t* species,
+           const Near& near, double* fpair, double* energy) {
+    const double* cutsq = potential.cutsq.data() + row;
+    const double* offset = potential.offset.data() + row;
+    const double* coefficients = potential.coefficients.data() + pair_width(Style) * row;
+    for (std::int64_t k = 0; k < near.count; ++k) {
+        const std::int64_t sj = species[near.j[k]];
+        double e, f;
+        pair_term<Style>(coefficients + pair_width(Style) * sj, offset[sj], near.r2[k], e, f);
+        const bool within = near.r2[k] < cutsq[sj];
+        fpair[k] = within ? f : 0.0;
+        if constexpr (kEnergy) energy[k] = within ? e : 0.0;
     }
 }
 
-// On one thread, each pair once among the processes of MPI
-// (calculators/once.h): what the pairs of the rows from begin to end give
-// every atom, ghosts among them, is added.
-template <PairStyle Style, bool kVirial>
-void compute_once(const PairPotential& potential, const std::int32_t* species, const Rows rows,
-                  std::int64_t begin, std::int64_t end, double* energies, double* forces,
-                  double* virials) {
+// The forces and, when wanted, energies and virials of the atoms from begin
+// to end. On several threads each atom gathers from its own pairs; with kOnce,
+// on one thread, each pair is there once among the processes of MPI
+// (calculators/once.h), and what it gives both its atoms, ghosts among them,
+// is added.
+template <PairStyle Style, bool kOnce, bool kEnergy, bool kVirial>
+void compute(const PairPotential& potential, const std::int32_t* species, const Rows rows,
+             std::int64_t begin, std::int64_t end, double* energies, double* forces,
+             double* virials) {
     for (std::int64_t i = begin; i < end; ++i) {
         const std::int64_t row = static_cast<std::int64_t>(species[i]) * potential.species;
-        // the sums of i go on from what the rows before gave it; what a pair of
-        // i with its own image, j = i, gives the other end is added at the end
-        double fi[3] = {forces[3 * i], forces[3 * i + 1], forces[3 * i + 2]};
-        double ei = energies[i];
+        // with kOnce the sums of i go on from what the rows before gave it; what
+        // a pair of i with its own image, j = i, gives the other end is added
+        // at the end
+        double fi[3] = {0.0, 0.0, 0.0};
+        double ei = 0.0;
         double wi[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-        if constexpr (kVirial) std::copy_n(virials + 9 * i, 9, wi);
+        if constexpr (kOnce) {
+            std::copy_n(forces + 3 * i, 3, fi);
+            if constexpr (kEnergy) ei = energies[i];
+            if constexpr (kVirial) std::copy_n(virials + 9 * i, 9, wi);
+        }
         std::fill_n(forces + 3 * i, 3, 0.0);
-        energies[i] = 0.0;
+        if constexpr (kEnergy) energies[i] = 0.0;
         if constexpr (kVirial) std::fill_n(virials + 9 * i, 9, 0.0);
-        rows.each(i, [&](std::int64_t j, const double* v, double r2) {
-            double e, fpair;
-            if (!pair_at<Style>(potential, row + species[j], r2, e, fpair)) return;
-            const double del[3] = {-v[0], -v[1], -v[2]};  // x_i - x_j
-            for (int a = 0; a < 3; ++a) {
-                fi[a] += del[a] * fpair;
-                forces[3 * j + a] -= del[a] * fpair;
-            }
-            ei += 0.5 * e;
-            energies[j] += 0.5 * e;
-            if constexpr (kVirial) {
+        rows.blocks(i, potential.cutoff2, [&](const Near& near) {
+            double fpair[Near::kBlock], energy[Near::kBlock];
+            terms<Style, kEnergy>(potential, row, species, near, fpair, energy);
+            for (std::int64_t k = 0; k < near.count; ++k) {
+                const auto j = static_cast<std::int64_t>(near.j[k]);
+                const double del[3] = {-near.x[k], -near.y[k], -near.z[k]};  // x_i - x_j
                 for (int a = 0; a < 3; ++a) {
-                    for (int b = 0; b < 3; ++b) {
-                        const double w = 0.5 * del[a] * del[b] * fpair;
-                        wi[3 * a + b] += w;
-                        virials[9 * j + 3 * a + b] += w;
+                    const double f = del[a] * fpair[k];
+                    fi[a] += f;
+                    if constexpr (kOnce) forces[3 * j + a] -= f;
+                }
+                if constexpr (kEnergy) {
+                    ei += 0.5 * energy[k];
+                    if constexpr (kOnce) energies[j] += 0.5 * energy[k];
+                }
+                if constexpr (kVirial) {
+                    for (int a = 0; a < 3; ++a) {
+                        for (int b = 0; b < 3; ++b) {
+                            const double w = 0.5 * del[a] * del[b] * fpair[k];
+                            wi[3 * a + b] += w;
+                            if constexpr (kOnce) virials[9 * j + 3 * a + b] += w;
+                        }
                     }
                 }
             }
         });
         for (int a = 0; a < 3; ++a) forces[3 * i + a] += fi[a];
-        energies[i] += ei;
+        if constexpr (kEnergy) energies[i] += ei;
         if constexpr (kVirial) {
             for (int a = 0; a < 9; ++a) virials[9 * i + a] += wi[a];
         }
@@ -215,17 +169,23 @@ void compute_once(const PairPotential& potential, const std::int32_t* species, c
 using Kernel = void (*)(const PairPotential&, const std::int32_t*, Rows, std::int64_t,
                         std::int64_t, double*, double*, double*);
 
-template <PairStyle Style>
-Kernel once_of(bool virial) {
-    return virial ? compute_once<Style, true> : compute_once<Style, false>;
+template <PairStyle Style, bool kOnce>
+Kernel kernel_of(bool energy, bool virial) {
+    if (energy) {
+        return virial ? compute<Style, kOnce, true, true> : compute<Style, kOnce, true, false>;
+    }
+    return virial ? compute<Style, kOnce, false, true> : compute<Style, kOnce, false, false>;
 }
 
-Kernel once_of(PairStyle style, bool virial) {
+template <bool kOnce>
+Kernel kernel_of(PairStyle style, bool energy, bool virial) {
     switch (style) {
-        case PairStyle::LennardJones: return once_of<PairStyle::LennardJones>(virial);
-        case PairStyle::Morse: return once_of<PairStyle::Morse>(virial);
-        case PairStyle::UhlenbeckFord: return once_of<PairStyle::UhlenbeckFord>(virial);
-        default: return once_of<PairStyle::ZBL>(virial);
+        case PairStyle::LennardJones:
+            return kernel_of<PairStyle::LennardJones, kOnce>(energy, virial);
+        case PairStyle::Morse: return kernel_of<PairStyle::Morse, kOnce>(energy, virial);
+        case PairStyle::UhlenbeckFord:
+            return kernel_of<PairStyle::UhlenbeckFord, kOnce>(energy, virial);
+        default: return kernel_of<PairStyle::ZBL, kOnce>(energy, virial);
     }
 }
 
@@ -245,8 +205,9 @@ PairPotential make_pair_potential(PairStyle style, int species, const double* cu
         if (!(c2 >= 0.0)) {
             throw std::invalid_argument("cutoffs must not be negative");
         }
-        potential.cutoff = std::max(potential.cutoff, std::sqrt(c2));
+        potential.cutoff2 = std::max(potential.cutoff2, c2);
     }
+    potential.cutoff = std::sqrt(potential.cutoff2);
     return potential;
 }
 
@@ -257,20 +218,16 @@ void compute_pair(const PairPotential& potential, std::int64_t n, const std::int
     if (once) {
         compute_pair_once(potential, n, n, species, positions, matrix, offsets, neighbors, shifts,
                           energies, forces, virials, control);
-    } else if (potential.style == PairStyle::LennardJones) {
-        compute_style<PairStyle::LennardJones>(potential, n, species, positions, matrix, offsets,
-                                         neighbors, shifts, energies, forces, virials, control);
-    } else if (potential.style == PairStyle::Morse) {
-        compute_style<PairStyle::Morse>(potential, n, species, positions, matrix, offsets, neighbors,
-                                  shifts, energies, forces, virials, control);
-    } else if (potential.style == PairStyle::UhlenbeckFord) {
-        compute_style<PairStyle::UhlenbeckFord>(potential, n, species, positions, matrix, offsets,
-                                          neighbors, shifts, energies, forces, virials,
-                                          control);
-    } else {
-        compute_style<PairStyle::ZBL>(potential, n, species, positions, matrix, offsets,
-                                      neighbors, shifts, energies, forces, virials, control);
+        return;
     }
+    const Rows rows{positions, matrix, offsets, neighbors, shifts};
+    const Kernel kernel = kernel_of<false>(potential.style, energies != nullptr, virials != nullptr);
+    parallel_for(
+        n, 0,
+        [&](std::int64_t begin, std::int64_t end) {
+            kernel(potential, species, rows, begin, end, energies, forces, virials);
+        },
+        control);
 }
 
 void compute_pair_once(const PairPotential& potential, std::int64_t n, std::int64_t centers,
@@ -279,11 +236,11 @@ void compute_pair_once(const PairPotential& potential, std::int64_t n, std::int6
                        const index_t* neighbors, const std::int8_t* shifts,
                        double* energies, double* forces,
                        double* virials, const Control& control) {
-    std::fill(energies, energies + n, 0.0);
+    if (energies != nullptr) std::fill(energies, energies + n, 0.0);
     std::fill(forces, forces + 3 * n, 0.0);
     if (virials != nullptr) std::fill(virials, virials + 9 * n, 0.0);
     const Rows rows{positions, matrix, offsets, neighbors, shifts};
-    const Kernel kernel = once_of(potential.style, virials != nullptr);
+    const Kernel kernel = kernel_of<true>(potential.style, energies != nullptr, virials != nullptr);
     in_blocks(centers, control, [&](std::int64_t begin, std::int64_t end) {
         kernel(potential, species, rows, begin, end, energies, forces, virials);
     });

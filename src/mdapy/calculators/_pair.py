@@ -16,6 +16,7 @@ import numpy as np
 from mdapy import _core
 from mdapy.calculators import _gpu
 from mdapy.calculators._base import (
+    WITHOUT_ENERGY,
     WITHOUT_VIRIAL,
     Calculator,
     CalculatorResult,
@@ -164,8 +165,9 @@ class _PairCalculator(Calculator):
         species = self._species(system)
         if self.__gpu is not None:  # with a neighbor list of its own on the GPU
             return self.__gpu.compute(system, species, wanted)
-        # the virials unless left out, as the dynamics may
+        # the virials and the energies unless left out, as the dynamics may
         virial = WITHOUT_VIRIAL not in properties
+        energy = WITHOUT_ENERGY not in properties
         neighbors = _given_or_built(system, self.cutoff, neighbors)
         with neighbors._reading():
             pairs, once = neighbors._summed()
@@ -179,9 +181,10 @@ class _PairCalculator(Calculator):
                 _native_token(cancel),
                 virial,
                 once,
+                energy,
             )
         return CalculatorResult(
-            energy=float(energies.sum()),
+            energy=float(energies.sum()) if energies is not None else None,
             atomic_energies=energies,
             forces=forces,
             virial=virials.sum(axis=0) if virials is not None else None,
@@ -208,6 +211,7 @@ class _PairCalculator(Calculator):
             bool({"virial", "atomic_virials"} & set(properties))
             and WITHOUT_VIRIAL not in properties
         )
+        energy = WITHOUT_ENERGY not in properties
         arrays = (
             self.__potential,
             atoms[0],
@@ -221,17 +225,18 @@ class _PairCalculator(Calculator):
             # on one thread each pair once among the processes, those given,
             # as LAMMPS's newton on, the forces on the ghosts back
             energies, forces, virials = _native.compute_pair_once(
-                arrays[0], *arrays[1:4], *once, owned, virial
+                arrays[0], *arrays[1:4], *once, owned, virial, energy
             )
             return _reversed_part(energies, forces, virials, properties, reverse)
         with neighbors._reading():
             energies, forces, virials = _native.compute_pair(
-                *arrays, None, None, virial
+                *arrays, None, None, virial, False, energy
             )
-        energies, forces = energies[:owned], forces[:owned]
+        energies = energies[:owned] if energies is not None else None
+        forces = forces[:owned]
         virials = virials[:owned] if virials is not None else None
         return _Part(
-            float(energies.sum()),
+            float(energies.sum()) if energies is not None else np.nan,
             forces,
             virials.sum(axis=0) if virials is not None else np.full((3, 3), np.nan),
             energies,

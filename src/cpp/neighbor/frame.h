@@ -153,6 +153,15 @@ struct Frame {
     }
 };
 
+// Up to kBlock pairs of an atom: the vectors x_j - x_i of each, its squared
+// length and j.
+struct Near {
+    static constexpr std::int64_t kBlock = 64;
+    double x[kBlock], y[kBlock], z[kBlock], r2[kBlock];
+    index_t j[kBlock];
+    std::int64_t count;
+};
+
 // The rows of a neighbor list and the places its vectors are made of. A loop
 // over the pairs that writes to arrays is a function of its own that takes
 // this, and the pointers it writes to, by value: in a closure they would be
@@ -164,24 +173,44 @@ struct Rows {
     const index_t* neighbors;
     const std::int8_t* shifts;
 
-    // Calls pair(j, v, r^2) for each neighbor j of atom i, v = x_j - x_i.
-    template <class Pair>
-    void each(std::int64_t i, const Pair& pair) const {
-        by_shift(shifts, offsets[i], offsets[i + 1], [&](auto shifted) {
-            for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
-                const auto j = static_cast<std::int64_t>(neighbors[p]);
-                double v[3];
-                const double r2 = pair_vector_of<decltype(shifted)::value>(
-                    positions + 3 * i, positions + 3 * j, shifts + 3 * p, matrix, v);
-                pair(j, v, r2);
+    // Calls block(near) for the pairs of atom i closer than the root of
+    // cutoff2, in the order of the list, a block of them at a time. Each pair
+    // is measured and written, and the next over it where it is not close: in
+    // a list with a skin no processor guesses which are close, and a branch
+    // guessed wrong costs more than the pair.
+    template <class Block>
+    void blocks(std::int64_t i, double cutoff2, const Block& block) const {
+        const std::int64_t end = offsets[i + 1];
+        by_shift(shifts, offsets[i], end, [&](auto shifted) {
+            Near near;
+            for (std::int64_t p = offsets[i]; p < end;) {
+                std::int64_t count = 0;
+                for (const std::int64_t to = std::min(end, p + Near::kBlock); p < to; ++p) {
+                    const index_t j = neighbors[p];
+                    double v[3];
+                    const double r2 = pair_vector_of<decltype(shifted)::value>(
+                        positions + 3 * i, positions + 3 * static_cast<std::int64_t>(j),
+                        shifts + 3 * p, matrix, v);
+                    near.x[count] = v[0];
+                    near.y[count] = v[1];
+                    near.z[count] = v[2];
+                    near.r2[count] = r2;
+                    near.j[count] = j;
+                    count += r2 < cutoff2 ? 1 : 0;
+                }
+                near.count = count;
+                block(static_cast<const Near&>(near));
             }
         });
     }
-    // The same for those closer than the root of cutoff2.
+    // Calls pair(j, v, r^2) for each of them, v = x_j - x_i.
     template <class Pair>
     void each(std::int64_t i, double cutoff2, const Pair& pair) const {
-        each(i, [&](std::int64_t j, const double* v, double r2) {
-            if (r2 < cutoff2) pair(j, v, r2);
+        blocks(i, cutoff2, [&](const Near& near) {
+            for (std::int64_t k = 0; k < near.count; ++k) {
+                const double v[3] = {near.x[k], near.y[k], near.z[k]};
+                pair(static_cast<std::int64_t>(near.j[k]), v, near.r2[k]);
+            }
         });
     }
 };

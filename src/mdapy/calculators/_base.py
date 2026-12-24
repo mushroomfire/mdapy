@@ -38,6 +38,8 @@ HEAT_FLUX_TERMS = "_heat_flux_terms"
 # dynamics asks at the steps that need no pressure; a calculator that
 # computes them at no cost gives them.
 WITHOUT_VIRIAL = "_without_virial"
+# The same of the energies, at the steps that are not recorded.
+WITHOUT_ENERGY = "_without_energy"
 
 
 class _Part(NamedTuple):
@@ -55,7 +57,7 @@ class _Part(NamedTuple):
 
 
 def _reversed_part(
-    energies: np.ndarray,
+    energies: np.ndarray | None,
     forces: np.ndarray,
     virials: np.ndarray | None,
     properties: tuple,
@@ -65,13 +67,14 @@ def _reversed_part(
     terms of its own atoms gave every atom of its system, ghosts among them:
     the energy and the virial summed, the forces, and the energies and
     virials when asked, of the ghosts sent back to their atoms by reverse, in
-    one message."""
+    one message. energies None: not computed, and not asked of each atom."""
     each = bool(
         {"atomic_energies", "atomic_virials", HEAT_FLUX_TERMS} & set(properties)
     )
+    energy = np.nan if energies is None else float(energies.sum())
     if virials is None:
         return _Part(
-            float(energies.sum()),
+            energy,
             reverse(forces),
             np.full((3, 3), np.nan),
             reverse(energies) if each else None,
@@ -81,15 +84,13 @@ def _reversed_part(
         n = len(energies)
         back = reverse(np.hstack([forces, energies[:, None], virials.reshape(n, 9)]))
         return _Part(
-            float(energies.sum()),
+            energy,
             np.ascontiguousarray(back[:, :3]),
             virials.sum(axis=0),
             np.ascontiguousarray(back[:, 3]),
             np.ascontiguousarray(back[:, 4:]).reshape(-1, 3, 3),
         )
-    return _Part(
-        float(energies.sum()), reverse(forces), virials.sum(axis=0), None, None
-    )
+    return _Part(energy, reverse(forces), virials.sum(axis=0), None, None)
 
 
 @dataclass(frozen=True)
@@ -271,7 +272,11 @@ class Calculator(ABC):
         return self
 
     def _check_properties(self, properties: Iterable[str]) -> frozenset[str]:
-        wanted = frozenset(properties) - {HEAT_FLUX_TERMS, WITHOUT_VIRIAL}
+        wanted = frozenset(properties) - {
+            HEAT_FLUX_TERMS,
+            WITHOUT_VIRIAL,
+            WITHOUT_ENERGY,
+        }
         unknown = wanted - PROPERTIES - {MFORCES}
         if unknown:
             raise InvalidParameter(f"unknown properties {sorted(unknown)}")

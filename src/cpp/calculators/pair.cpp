@@ -169,11 +169,15 @@ void compute_once(const PairPotential& potential, std::int64_t n, std::int64_t c
     }
     in_order(centers, control, [&](std::int64_t i) {
         const std::int64_t si = species[i];
-        // the sums of i go on from what the rows before gave it
+        // the sums of i go on from what the rows before gave it; what a pair of
+        // i with its own image, j = i, gives the other end is added at the end
         double fi[3] = {forces[3 * i], forces[3 * i + 1], forces[3 * i + 2]};
         double ei = energies[i];
         double wi[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
         if (virials != nullptr) std::copy_n(virials + 9 * i, 9, wi);
+        std::fill_n(forces + 3 * i, 3, 0.0);
+        energies[i] = 0.0;
+        if (virials != nullptr) std::fill_n(virials + 9 * i, 9, 0.0);
         for (std::int64_t p = offsets[i]; p < offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(neighbors[p]);
             double v[3];
@@ -204,9 +208,11 @@ void compute_once(const PairPotential& potential, std::int64_t n, std::int64_t c
                 }
             }
         }
-        std::copy_n(fi, 3, forces + 3 * i);
-        energies[i] = ei;
-        if (virials != nullptr) std::copy_n(wi, 9, virials + 9 * i);
+        for (int a = 0; a < 3; ++a) forces[3 * i + a] += fi[a];
+        energies[i] += ei;
+        if (virials != nullptr) {
+            for (int a = 0; a < 9; ++a) virials[9 * i + a] += wi[a];
+        }
     });
 }
 

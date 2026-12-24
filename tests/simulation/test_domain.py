@@ -655,6 +655,27 @@ def test_many_body_potentials_on_processes_of_one_thread(monkeypatch, tmp_path, 
         same(split, alone)
 
 
+@pytest.mark.parametrize("name", ["EAM", "Lennard-Jones", "ADP"])
+def test_a_film_thinner_than_the_cutoff(monkeypatch, tmp_path, name):
+    """One cell thick and periodic, an atom has its own images as neighbors:
+    both ends of such a pair are one atom, which takes the share of each."""
+    from mdapy.core.threads import set_num_threads
+
+    potential = {
+        "EAM": lambda: EAM.zhou(["Cu"]),
+        "Lennard-Jones": lambda: LennardJones({"Cu": (0.4, 2.3)}, 5.0),
+        "ADP": lambda: potentials(tmp_path)["ADP"][0],
+    }[name]()
+    film = build_crystal("fcc", 3.615, elements="Cu", repeat=(8, 8, 1))
+    assert film.box.matrix[2, 2] < potential.cutoff
+    options = {"ensemble": "npt", "temperature": 300, "pressure": 0.0}
+    alone = run(film, potential, options)
+    set_num_threads(1)
+    for split in processes.run(2, lambda rank: run(film, potential, options),
+                               monkeypatch):  # fmt: skip
+        same(split, alone)
+
+
 def test_atoms_that_move_far(monkeypatch):
     """Hot atoms, which move half the skin between two builds of the
     neighbor lists, many times in the run."""

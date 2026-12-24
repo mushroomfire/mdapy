@@ -68,6 +68,9 @@ converged to a residual norm of 1e-6 hartree; the spinors are twice the `bands` 
 calculator, or by default as many as spinors of its electrons take. The smearing is that
 of the calculator.
 
+The anisotropy depends on the moment, and the iron of PseudoDojo has
+[too large a moment](functionals.md#iron-with-moments).
+
 Anisotropies are micro- to millielectronvolts per atom, differences of band energies of
 tens to hundreds of electronvolts: they need dense meshes, denser than the field, and the
 mesh, the smearing and its width are best checked for convergence together.

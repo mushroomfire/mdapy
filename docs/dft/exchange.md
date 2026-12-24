@@ -100,6 +100,10 @@ of iron is 216 meV Å² with 16³ k-points, 200 with 24³ and 201 with 32³, whi
 Curie temperatures change by 2 % at most. `stiffness_error` is that of the fit and does not
 hold what the k-points lack.
 
+D is divided by the moment, which the norm-conserving iron of PseudoDojo has too large: D is 5 to 8 %
+lower than with PAW, while the energies of the spirals, and with them J and the Curie
+temperatures, [hardly change](verification.md#iron-with-other-pseudopotentials-and-with-elk).
+
 ## Results
 
 `exchange` returns an `Exchange`, whose arrays are read-only:

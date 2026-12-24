@@ -692,6 +692,12 @@ and Ni, *Phys. Rev. B* **58**, 293 (1998).
 [doi:10.1103/PhysRevB.58.293](https://doi.org/10.1103/PhysRevB.58.293)
 { #halilov1998 }
 
+**Hardrat et al. (2012).** B. Hardrat, F. Freimuth, S. Heinze and Y. Mokrousov, Conductance
+fingerprints of noncollinear magnetic states in single-atom contacts: A first-principles
+Wannier-functions study, *Phys. Rev. B* **86**, 165449 (2012).
+[doi:10.1103/PhysRevB.86.165449](https://doi.org/10.1103/PhysRevB.86.165449)
+{ #hardrat2012 }
+
 **Heyd et al. (2003).** J. Heyd, G. E. Scuseria and M. Ernzerhof, Hybrid functionals
 based on a screened Coulomb potential, *J. Chem. Phys.* **118**, 8207 (2003); erratum
 **124**, 219906 (2006).
@@ -873,6 +879,12 @@ matter simulations, *Phys. Rev. B* **105**, L081109 (2022).
 [doi:10.1103/PhysRevB.105.L081109](https://doi.org/10.1103/PhysRevB.105.L081109)
 { #karasiev2022 }
 
+**Kashin et al. (2018).** I. V. Kashin, S. N. Andreev and V. V. Mazurenko, First-principles
+study of isotropic exchange interactions and spin stiffness in FeGe, *J. Magn. Magn. Mater.*
+**467**, 58–63 (2018).
+[doi:10.1016/j.jmmm.2018.07.032](https://doi.org/10.1016/j.jmmm.2018.07.032)
+{ #kashin2018 }
+
 **Kawasaki (1966).** K. Kawasaki, Diffusion constants near the critical point for
 time-dependent Ising models. I, *Phys. Rev.* **145**, 224–230 (1966).
 [doi:10.1103/PhysRev.145.224](https://doi.org/10.1103/PhysRev.145.224)
@@ -910,6 +922,12 @@ supercell correction schemes for charged defect calculations, *Phys. Rev. B* **8
 045112 (2012).
 [doi:10.1103/PhysRevB.86.045112](https://doi.org/10.1103/PhysRevB.86.045112)
 { #komsa2012 }
+
+**Koretsune et al. (2018).** T. Koretsune, T. Kikuchi and R. Arita, First-principles
+evaluation of the Dzyaloshinskii–Moriya interaction, *J. Phys. Soc. Jpn.* **87**, 041011
+(2018).
+[doi:10.7566/JPSJ.87.041011](https://doi.org/10.7566/JPSJ.87.041011)
+{ #koretsune2018 }
 
 **Körner et al. (2021).** W. Körner, D. F. Urban and C. Elsässer, Influence of extended defects on
 the formation energy, hyperfine structure, and zero-field splitting of NV centers in diamond,
@@ -1433,6 +1451,13 @@ L. Zepeda-Ruiz, Scalable parallel Monte Carlo algorithm for atomistic simulation
 precipitation in alloys, *Phys. Rev. B* **85**, 184203 (2012).
 [doi:10.1103/PhysRevB.85.184203](https://doi.org/10.1103/PhysRevB.85.184203)
 { #sadigh2012 }
+
+**Siegfried et al. (2017).** S.-A. Siegfried, A. S. Sukhanov, E. V. Altynbaev,
+D. Honecker, A. Heinemann, A. V. Tsvyashchenko and S. V. Grigoriev, Spin-wave dynamics in
+the helimagnet FeGe studied by small-angle neutron scattering, *Phys. Rev. B* **95**,
+134415 (2017).
+[doi:10.1103/PhysRevB.95.134415](https://doi.org/10.1103/PhysRevB.95.134415)
+{ #siegfried2017 }
 
 **Soklaski et al. (2013).** R. Soklaski, Z. Nussinov, Z. Markow, K. F.
 Kelton and L. Yang, Connectivity of icosahedral network and a dramatically

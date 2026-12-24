@@ -2215,6 +2215,38 @@ What agrees and what does not:
   where the flat spirals have none, and about 1200 and 1400 K. `exchange` computes
   the first kind only; cones and held moments are not computed.
 
+### Iron with other pseudopotentials, and with Elk
+
+The norm-conserving iron of PseudoDojo has too large a moment
+([Iron with moments](functionals.md#iron-with-moments)). What this does to a spiral was
+measured on **q** = ¼ of [001], bcc iron, two atoms in the cubic cell, 16 × 16 × 16 k-points,
+Gaussian smearing of 0.1 eV. The files `spin_spiral` does not take, PAW and ultrasoft, ran as
+explicit noncollinear cells four times as long, and so did the others. Elk 10.2.4 took the
+spiral by the generalized Bloch theorem. "Small radii" is a norm-conserving file made for
+this check with all radii near 1.0 bohr, whose moment is that of PAW. Energies above the
+collinear ferromagnet, in meV per atom, at a = 2.84 Å; the PBE files serve for LDA too:
+
+| | LDA | PBE, multi-collinear | PBE, on \|**m**\| | m with PBE (μ<sub>B</sub>) |
+|---|---:|---:|---:|---:|
+| Elk, all-electron | 37.3 to 37.5 | | 50.8 | 2.18 |
+| PAW, pslibrary 1.0.0 | 37.8 | 38.5 | | 2.18 |
+| norm-conserving, small radii | 38.3 | 39.0 | 49.5 | 2.18 |
+| norm-conserving, PseudoDojo standard | 39.2 | 37.7 | 51.1 | 2.26 |
+| ultrasoft, GBRV 1.5 | | 36.5 | 48.4 | 2.24 |
+
+- **The code.** With LDA no gradient enters, and the two codes compute the same thing: PAW
+  is within 1.2 % of Elk, the file of small radii within 2.7 %. The two values of Elk are
+  those from its collinear and its noncollinear ferromagnet, which are one state with LDA.
+- **The form of PBE.** For turned moments MDAPY's PBE is the multi-collinear one and Elk's
+  is on |**m**| ([Noncollinear magnetism](noncollinear.md)); with that form in MDAPY too, in
+  a build for this comparison only, the file of small radii is 2.5 % below Elk.
+- **The moment of the pseudopotential.** With multi-collinear PBE the energy of the spiral
+  with PseudoDojo is within 2 % of that with PAW, and it stays there at other volumes: 38.9 and
+  39.3 meV at 11.37 Å³ per atom, 31.8 and 31.9 at 12.05 Å³, where the moments are 2.46 and
+  2.26 μ<sub>B</sub>. The stiffness, 4 ΔE / (m q²), is divided by the moment and
+  is 5 to 8 % too low for it. The interactions J and the Curie temperatures are made of
+  the energies alone. Shorter spirals, up to the antiferromagnet, were not compared.
+
 ### Reproducing it
 
 ```bash
@@ -2294,45 +2326,73 @@ self-consistent: the energy of the spiral above the ferromagnet is 5.227 meV per
 A<sub>z</sub>, summed on the k-points of the field, −0.6097 meV for −0.6098. The two longer wave vectors were not
 repeated.
 
-Not varied: the smearing and the cutoff. Grytsiuk et al. find |D| smaller and the stiffness
-larger with a wider smearing; 0.05 eV is 580 K, and below 100 K they see no more change. How far the first order is from the whole
-coupling was not measured for FeGe.
+Not varied: the smearing. How far the first order is from the whole coupling was not measured
+for FeGe. The cutoff is below what the authors of the iron file advise, 41 to 53 hartree, but the moment
+is the same at 40 and 60 hartree.
+
+**The stiffness against an all-electron code.** Elk 10.2.4, with neither pseudopotentials nor an axis fixed in the
+atoms, on the same crystal; E(**q**)/q² of one spiral in meV Å² per cell:
+
+| Functional | **q** | k-points, smearing | MDAPY | Elk |
+|---|---|---|---:|---:|
+| LDA | (0, 0, 1/12), 0.112 1/Å | 8 × 8 × 24, 580 K | 447 | 445 ± 10 |
+| PBE, multi-collinear | the same | the same | 416 to 419 | |
+| PBE on \|**m**\| | the same | the same | | 495 ± 10 |
+| LDA | (1, 1, 1)/24, 0.097 1/Å | 24 × 24 × 24, 100 K | | 427 |
+
+The ± is the scatter of Elk's energy between steps. With LDA, where the two codes compute the same thing, they agree
+within that. With PBE they do not take the same functional for turned moments
+([Noncollinear magnetism](noncollinear.md)). The last line is the first spiral of Grytsiuk et al. on their
+k-points.
 
 **The published values**, all as energies per cell of four formula units. In mJ/m² they are
 16.0218 D/a³, D in meV Å and a in Å of each work; where a work names the experimental lattice
 constant without a number, 4.69 Å. D is taken from the table of Grytsiuk et al., who collect the
-others, and the settings from the articles themselves:
+others, and the settings from the articles themselves. The stiffness S is that of E = S q² per cell, 4 Fe and
+4 Ge; an exchange stiffness A in pJ/m is 1.602 S/a³:
 
-| Work | Method | Functional | a (Å) | Size of D (meV Å) | D/V (mJ/m²) |
-|---|---|---|---:|---:|---:|
-| MDAPY | spirals, first order, plane waves | PBE | 4.670 | 5.4 | 0.84 |
-| Grytsiuk et al. (2019) | spirals, first order, FLAPW | GGA | 4.670, relaxed | 5.9 | 0.93 |
-| | | LDA | 4.670 | 4.5 | 0.71 |
-| | Green functions, small rotations (KKR) | LDA | 4.670 | 4.5 | 0.71 |
-| | Berry phase | GGA; LDA | 4.670 | 6.5; 5.3 | 1.02; 0.83 |
-| [Gayles et al. (2015)](../reference/references.md#gayles2015) | spirals, first order, FLAPW | PBE | experimental | 4.7 | 0.73 |
-| Spencer et al. (2018) | spirals, FLAPW | PBE | not clear from the text | 6.5 | |
-| Kikuchi et al. (2016) | spin currents, ultrasoft plane waves | PBE | experimental | 7 | 1.09 |
-| Mankovsky et al. (2018) | Green functions (KKR) | LDA | not found in the text | 9 | |
-| Koretsune et al. (2015) | spin susceptibility | GGA | experimental | 10.1 | 1.57 |
-| [Borisov et al. (2021)](../reference/references.md#borisov2021) | Green functions, sum over pairs | PBE | 4.700, u = 0.1352, 0.8419 | 1.17 | 0.18 |
+| Work | Method | Functional | a (Å) | Size of D (meV Å) | D/V (mJ/m²) | S (meV Å²) |
+|---|---|---|---:|---:|---:|---:|
+| MDAPY | spirals, D to first order, plane waves | PBE, multi-collinear | 4.670 | 5.4 | 0.84 | 427 |
+| Grytsiuk et al. (2019) | spirals, D to first order, FLAPW (FLEUR) | GGA | 4.670, relaxed | 5.9 | 0.93 | 654 |
+| | | LDA | 4.670 | 4.5 | 0.71 | 563 |
+| | Green functions, small rotations (KKR) | LDA | 4.670 | 4.5 | 0.71 | 529 |
+| | Berry phase | GGA; LDA | 4.670 | 6.5; 5.3 | 1.02; 0.83 | |
+| [Gayles et al. (2015)](../reference/references.md#gayles2015) | spirals, first order, FLAPW | PBE | experimental | 4.7 | 0.73 | |
+| Spencer et al. (2018) | spirals, FLAPW | PBE | not clear from the text | 6.5 | | |
+| Kikuchi et al. (2016) | spin currents, ultrasoft plane waves | PBE | experimental | 7 | 1.09 | |
+| [Koretsune et al. (2018)](../reference/references.md#koretsune2018) | spirals, PAW plane waves (VASP) | PBE | experimental | | | about 680, read from its Fig. 5 |
+| Mankovsky et al. (2018) | Green functions (KKR) | LDA | not found in the text | 9 | | |
+| Koretsune et al. (2015) | spin susceptibility | GGA | experimental | 10.1 | 1.57 | |
+| [Kashin et al. (2018)](../reference/references.md#kashin2018) | Green functions on Wannier functions | PBE | 4.700 | | | 249 to 272, printed as 844 to 922 (see below) |
+| [Borisov et al. (2021)](../reference/references.md#borisov2021) | Green functions, sum over pairs | PBE | 4.700, u = 0.1352, 0.8419 | 1.17 | 0.18 | 512 |
+| [Siegfried et al. (2017)](../reference/references.md#siegfried2017) | measured: neutrons at small angles, 225 to 278 K, extrapolated to 0 K | | | | | 190 |
 
 Grytsiuk et al. list the value of Gayles et al. under LDA; the article says PBE. They also list
 5.5 for spirals by Kikuchi et al. and 1 for the susceptibility by Koretsune et al. (2018).
 
 - **The spirals with a GGA** give 4.7 to 6.5 meV Å; MDAPY is among them, 9 % below Grytsiuk et al. at
   the same lattice constant and positions. A wider smearing, if theirs is narrower, acts in that direction.
-- **The stiffness does not agree**: 427 meV Å² against their 654 with a GGA and the same crystal, and this is
-  not explained. What was looked at and does not make it: the definition, which is the same; the fit, as the
-  energy of the first spiral alone gives 416 to 419; the k-points, above; the phases of the four iron atoms, which
-  relax here and are taken as **q** · **x** there, but turn from it by 0.7 to 1.3° only; and the moment, below. By the trend
-  of Grytsiuk et al. a wider smearing raises the stiffness, so that a narrower one here would not close the gap; this
-  was not computed.
-- **The moment agrees.** The ferromagnet without spin-orbit coupling has 1.11 to 1.13 μ<sub>B</sub> per formula unit in
-  total, the range from 8 × 8 × 24 to 24 × 24 × 24 k-points and from 0.05 to 0.015 eV of smearing. Borisov et al. give
-  1.1 at their lattice constant. A sphere of 1.18 Å around iron holds more, 1.26 to 1.28 μ<sub>B</sub>,
-  as germanium has −0.08; Borisov et al. give 1.19 for iron. The 1.16 of Grytsiuk et al. is not
-  said to be the one or the other.
+- **The stiffness of Grytsiuk et al. is higher than that of MDAPY, and part of it is explained.** With LDA it is 563
+  against 447 here and 445 of Elk, with a GGA 654 against 427. Elk stays at 427 at their first spiral, on their
+  k-points and near their temperature, so that neither the direction and length of **q** nor the k-points make it. Two
+  causes were measured. In FLEUR the exchange field has one axis inside the sphere of each atom, as
+  [Hardrat et al. (2012)](../reference/references.md#hardrat2012) describe the code; the same constraint within
+  2.2 bohr of iron, in a build of MDAPY for this comparison only, raises LDA from 447 to 483. And with a GGA the form
+  on |**m**| gives a stiffness 19 % higher, 495 in Elk against 416 to 419 here. About 80 meV Å² of the 563 with LDA
+  stay unexplained. Kikuchi et al. (650, by the
+  table of Grytsiuk et al.) and Koretsune et al. are as high; how VASP treats the gradient and the
+  spheres in their spirals was not examined.
+- **The moment is too large, but does not set the stiffness.** The ferromagnet has 1.12 μ<sub>B</sub> per formula unit
+  with PseudoDojo's iron, for 1.05 with PAW and 1.048 in Elk
+  ([Iron with moments](functionals.md#iron-with-moments)); a norm-conserving file of smaller radii gives 1.06. With LDA
+  the stiffness agrees with Elk all the same. The 1.16 of Grytsiuk et al. is most likely the moment of the iron sphere,
+  1.161 in Elk in one of 2.15 bohr, as germanium and the space between the atoms are opposite. Borisov et al. give 1.1 in
+  total and 1.19 for iron, at a larger lattice constant. What the moment does to D was not measured.
+- **The values of Kashin et al.** are four times those their own exchange interactions give: their Table 1 in their
+  Eq. 9 adds up to 231 where they print 922. The row has the printed values over four.
+- **The measured stiffness** is that of spin waves, 194 ± 10 meV Å² = 4 S/M, with the measured moment of 0.98 μ<sub>B</sub> per iron
+  atom. Every calculation is above it, by 1.3 to 3.6 times.
 - **D depends on the lattice.** Grytsiuk et al. find that it grows with the lattice constant, and
   by 6.5 % when the iron atoms move to shorten the bond to germanium by 1 %. The rows are
   not one crystal, and part of their spread is that.
@@ -2351,9 +2411,9 @@ prefactor, and the two cancel. Nor do the settings: the functional is the same, 
 0.6 % larger, and D grows with it. A count per formula unit would be a factor of 4, but the
 exchange stiffness of the two works, 10 and 7.9 pJ/m, leaves no room for that.
 
-Experiment gives the pitch of the helix, 700 Å. The spirals of Grytsiuk et al. give 1390 to
-1560 Å and those here 1000 Å; that this is nearer rests on the smaller stiffness and is no
-check of either.
+Experiment gives the pitch of the helix, 700 Å, which is 4πS/D, whatever the units and the cell. The spirals of
+Grytsiuk et al. give 1390 to 1560 Å and those here 1000 Å. With the measured stiffness 700 Å asks for a D of
+3.4 meV Å, less than any of the spirals in the table give: they have both the stiffness and D too large.
 
 ## Charged cells
 

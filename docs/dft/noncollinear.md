@@ -52,6 +52,17 @@ over all directions, as that of (n ± |**m**|)/2 has a kink where **m** vanishes
 and moments that are not parallel the energies therefore differ from those of Quantum
 ESPRESSO; with LDA they agree.
 
+The difference is not small. In bcc iron a spiral whose moments turn by 45° from one plane
+of atoms to the next lies 39 meV per atom above the collinear ferromagnet, and 50 to 51 meV with
+the gradient of |**m**|, in MDAPY and in the all-electron code Elk
+([the check](verification.md#iron-with-other-pseudopotentials-and-with-elk)). Part of that is there
+however little the moments turn: once its spins are noncollinear, Elk has the ferromagnet
+itself 6.5 meV per atom above the collinear one, as |**m**| has its kinks between the atoms, where
+the magnetization changes sign. Counted from the noncollinear ferromagnet
+the form on |**m**| still raises that spiral of iron by 14 %, and the stiffness of
+[FeGe](verification.md#fege) by 19 %. Compare energies of turned moments, and train on them,
+within one form.
+
 ## Spin-orbit coupling
 
 `spin_orbit=True` couples the spin of the electrons to their motion around the nuclei, which

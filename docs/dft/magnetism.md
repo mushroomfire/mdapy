@@ -16,6 +16,9 @@ has eight pages:
 | get the Dzyaloshinskii–Moriya interaction of a crystal without inversion | `spiralization` | [Dzyaloshinskii–Moriya interaction](dmi.md) |
 | find the easy axis and the energy of turning the magnetization | `structure.magnetic_anisotropy` | [Magnetic anisotropy](magnetic-anisotropy.md) |
 
+For iron, take a PAW pseudopotential: the norm-conserving one of PseudoDojo gives it too
+large a moment ([Iron with moments](functionals.md#iron-with-moments)).
+
 ## The first moments and the magnetic state
 
 A magnet has more than one self-consistent state: moments of other sizes and signs, and

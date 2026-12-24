@@ -22685,6 +22685,42 @@ temperature are those of every smearing, checked with the rest of the calculator
 <a href="#the-calculator-against-quantum-espresso">against Quantum ESPRESSO</a>; what this
 section adds is that they remain the derivatives of the free energy with tens of bands
 partly filled.</p>
+<p>The free gas of the <a href="../hot-electrons/#electrons-above-the-bands">electrons above the bands</a>,
+in tests:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Against</th>
+<th>Agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the free energy and −TS of the free electrons above the lowest 90 and 160 levels of a box</td>
+<td>the sums over its plane waves on a mesh of k-points</td>
+<td>3 % of them</td>
+</tr>
+<tr>
+<td>−TS and the pressure of the gas</td>
+<td>differences of its free energy by the temperature and the volume</td>
+<td>1e-6</td>
+</tr>
+<tr>
+<td>two equal spins; spinors</td>
+<td>the gas without spin</td>
+<td>the last bit; 1e-9</td>
+</tr>
+<tr>
+<td>energy and pressure at 20 eV, carbon at 8.5 g/cm³, aluminium at 5.4 and copper at 17.9</td>
+<td>bands to an occupation of 1e-7</td>
+<td>30 meV per atom and 0.05 %, and less than a fifth of what is left without the gas</td>
+</tr>
+</tbody>
+</table>
+<p>By hand, at 20 eV: the forces on an atom and the pressure of carbon at 3.515 and 8.5 g/cm³ and of aluminium against
+differences of the whole free energy, within 0.002 eV/Å and 0.014 %; with 2 × 2 × 2 k-points and moments fixed at 4 and 8 the electrons above
+1e-4 against bands to 1e-7, within 14 meV per atom and 0.014 %; without a moment the free energy with spin is that without, 3e-9 eV.</p>
 <h2 id="exchange-and-correlation-of-hot-electrons">Exchange and correlation of hot electrons<a class="headerlink" href="#exchange-and-correlation-of-hot-electrons" title="Permanent link">&para;</a></h2>
 <p>The <a href="../functionals/#free-energies-for-hot-electrons">free energies of exchange and correlation</a>
 are checked at points, in the field, against another code and against published pressures.</p>
@@ -22753,8 +22789,8 @@ opposite signs, energy and potentials go on from those of one spin alone without
 <tr>
 <td></td>
 <td>4</td>
-<td>−34.585990</td>
-<td>−34.585751</td>
+<td>−34.587212</td>
+<td>−34.586960</td>
 <td>+2.720614</td>
 </tr>
 <tr>
@@ -22767,8 +22803,8 @@ opposite signs, energy and potentials go on from those of one spin alone without
 <tr>
 <td></td>
 <td>4</td>
-<td>−34.334983</td>
-<td>−34.334779</td>
+<td>−34.336211</td>
+<td>−34.335995</td>
 <td>+2.967157</td>
 </tr>
 </tbody>

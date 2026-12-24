@@ -5952,6 +5952,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The calculator with hot electrons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#electrons-above-the-bands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Electrons above the bands
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13611,6 +13628,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The calculator with hot electrons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#electrons-above-the-bands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Electrons above the bands
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13741,7 +13775,7 @@ and from the density of states of the ground state.</em></p>
 <td>float64</td>
 <td><code>None</code></td>
 <td>K</td>
-<td>the temperature of the electrons, positive, up to 116 045 K (10 eV); <code>None</code> for the smearing of <code>smearing</code> and <code>sigma</code></td>
+<td>the temperature of the electrons, positive, up to 348 136 K (30 eV); <code>None</code> for the smearing of <code>smearing</code> and <code>sigma</code></td>
 </tr>
 </tbody>
 </table>
@@ -13762,7 +13796,8 @@ computes at a <code>sigma</code> it computes at an <code>electron_temperature</c
 takes as many as leave at most 1e-5 of a full band in the highest, from the number of
 states of free electrons in the cell up to the energy where the occupations have fallen
 that far; where the field then shows more in the highest band, it adds bands and starts
-again, up to six times, and writes a line to the log each time. Computations of the
+again, up to six times, and writes a line to the log each time. From 10 eV (116 045 K)
+to 20 eV the 1e-5 rises gradually to 1e-4, and stays there; with PAW datasets it stays 1e-5. Computations of the
 same atoms take the bands of the last at once. <code>last</code> holds:</p>
 <table>
 <thead>
@@ -13796,18 +13831,94 @@ same atoms take the bands of the last at once. <code>last</code> holds:</p>
 <td><code>top_occupation</code></td>
 <td>float64</td>
 <td></td>
-<td>the largest occupation of the highest band, at most 1e-5 unless <code>bands</code> was given</td>
+<td>the largest occupation of the highest band, at most 1e-5, from 20 eV on 1e-4 without PAW, unless <code>bands</code> was given</td>
+</tr>
+<tr>
+<td><code>free_gas</code></td>
+<td>dict</td>
+<td></td>
+<td>what the <a href="#electrons-above-the-bands">electrons above the bands</a> add, already part of the results: <code>free_energy</code>, <code>energy</code> and <code>entropy</code> (−TS) in eV, <code>pressure</code> in GPa, and <code>electrons</code>, those of the gas; <code>None</code> where they are left out</td>
 </tr>
 </tbody>
 </table>
 <p>Aluminium takes 7 bands per atom at 1 eV, 12 at 2 eV and 26 at 5 eV, and the cost of a
 field grows with them. Above 5 eV (58 023 K) the calculator warns: the pseudopotentials
-keep the core electrons frozen, which such temperatures begin to excite. Above 10 eV it
-raises.</p>
+keep the core electrons frozen, which such temperatures begin to excite: check that the
+levels left in the core lie <a href="../warm-dense-matter/#pseudopotentials">deep enough</a>. Above
+30 eV it raises.</p>
 <p>LDA, PBE and the other functionals are those of cold electrons, at any
 <code>electron_temperature</code>. <code>functional="kdt16"</code> (GGA) and <code>"lda_gdsmfb"</code> (LDA) are
 <a href="../functionals/#free-energies-for-hot-electrons">free energies of exchange and correlation</a> at
 the temperature of the electrons.</p>
+<h3 id="electrons-above-the-bands">Electrons above the bands<a class="headerlink" href="#electrons-above-the-bands" title="Permanent link">&para;</a></h3>
+<p>From 34 814 K (3 eV) on, the electrons that would sit above the highest band are added
+to the energy, the entropy and the pressure as those of a free electron gas in the same
+volume: the gas in all its states less the gas in only its lowest, as many as there are
+bands. The gas has the electrons that give it, cut so, the chemical potential of the
+field, which leaves out those bound to the atoms; the density and the forces stay those
+of the bands.</p>
+<p>What is left of the bands that are not there, against bands to an occupation of 1e-7: the largest over
+carbon at 3.515 and 8.5 g/cm³, aluminium at 2.7 and 5.4 and copper at 8.96, cells of four or
+eight atoms off their sites at Γ:</p>
+<table>
+<thead>
+<tr>
+<th>k<sub>B</sub>T (eV)</th>
+<th>Energy (meV per atom)</th>
+<th>Pressure</th>
+<th>Without the free gas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>0.2</td>
+<td>0.002 %</td>
+<td>0.5, 0.006 %</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1.3</td>
+<td>0.010 %</td>
+<td>1.8, 0.012 %</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2.4</td>
+<td>0.004 %</td>
+<td>8.6, 0.026 %</td>
+</tr>
+<tr>
+<td>20</td>
+<td>15</td>
+<td>0.016 %</td>
+<td>158, 0.21 %</td>
+</tr>
+<tr>
+<td>25</td>
+<td>30</td>
+<td>0.024 %</td>
+<td>203, 0.22 %</td>
+</tr>
+<tr>
+<td>30</td>
+<td>27</td>
+<td>0.019 %</td>
+<td>308, 0.20 %</td>
+</tr>
+</tbody>
+</table>
+<p>These are norm-conserving pseudopotentials; of ultrasoft aluminium as much is left. Of a PAW carbon up to 59 meV
+per atom and 0.07 % would be left at 20 eV: its high bands are not those of free electrons. PAW datasets therefore take more
+bands, which leaves at most 3 meV per atom and 0.005 %.</p>
+<p>The forces are the derivatives of the free energy of the bands alone. Differences of the whole free energy
+at 20 eV give them within 0.002 eV/Å of up to 64, and the pressure within 0.014 %; in 25 fs of
+dynamics of 32 carbon atoms at 8.5 g/cm³ the free gas varied by 0.06 meV per atom, while the time step of 0.1 fs moved the conserved energy
+by 2.5.</p>
+<p>With <code>functional="hse"</code> or <code>"r2scan"</code>, <code>hubbard</code>, a <code>charge</code>, an <code>excitation</code>,
+<code>constrain_moments</code>, a <code>dipole_correction</code>, spin spirals, spin-orbit coupling or
+noncollinear moments the correction is not tested yet. The calculator then warns, leaves
+it out and takes bands to 1e-5 at every temperature.</p>
 <h2 id="heat-capacity-pressure-and-coupling">Heat capacity, pressure and coupling<a class="headerlink" href="#heat-capacity-pressure-and-coupling" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>hot_electrons(system, dft, temperatures, *, method="self-consistent",
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>              coupling_moment=None, mesh=None)
@@ -14035,7 +14146,7 @@ differently: at 10 000 K it is 2.8 times too high in copper. The <code>coupling<
 <tbody>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>electron_temperature</code> is not positive or above 10 eV; <code>smearing</code> or <code>sigma</code> given with it</td>
+<td><code>electron_temperature</code> is not positive or above 30 eV; <code>smearing</code> or <code>sigma</code> given with it</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -14047,7 +14158,7 @@ differently: at 10 000 K it is 2.8 times too high in copper. The <code>coupling<
 </tr>
 <tr>
 <td><code>CalculationFailed</code></td>
-<td>bands added six times still leave more than 1e-5 in the highest</td>
+<td>bands added six times still leave more than this in the highest</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -14059,7 +14170,8 @@ differently: at 10 000 K it is 2.8 times too high in copper. The <code>coupling<
 </tr>
 </tbody>
 </table>
-<p><code>DFT</code> warns above 5 eV, where <code>bands</code> given leave more than 1e-5 in the highest band,
+<p><code>DFT</code> warns above 5 eV, where <code>bands</code> given leave more in the highest band than it does itself,
+where the electrons above the bands are left out,
 and where the bands reach above half of <code>encut</code>; <code>hot_electrons</code> warns for a field of
 one k-point below k<sub>B</sub>T of 0.2 eV, whose levels are too few to be a density of
 states.</p>

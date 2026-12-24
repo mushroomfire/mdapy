@@ -20108,9 +20108,14 @@ as VASP's KSPACING. Default 0.25.</p>
 a laser pulse leaves them: Fermi-Dirac occupations of the width k_B T
 (<code>smearing</code> and <code>sigma</code> are then set, and given only as these),
 and, without <code>bands</code>, as many bands as leave at most 1e-5 of a full
-band in the highest, more solved until they do. At most 116 045 K
-(k_B T of 10 eV). The energy, the forces and the virial are those of
-the free energy of the electrons at this temperature. Default None.</p>
+band in the highest, more solved until they do; from 116 045 to
+232 090 K (k_B T of 10 to 20 eV) this rises to 1e-4, and stays there,
+but with PAW datasets, which keep 1e-5.
+At most 348 136 K (30 eV). The energy, the forces and the virial are
+those of the free energy of the electrons at this temperature; from
+34 814 K (3 eV) the electrons above the bands are added to the energy,
+the entropy and the virial as a free electron gas
+(<code>last["free_gas"]</code>). Default None.</p>
               </div>
             </td>
             <td>
@@ -20890,7 +20895,13 @@ the term of the smearing in the energy, with Fermi-Dirac occupations
 minus the temperature times the entropy of the electrons, with that of
 exchange and correlation where <code>functional</code> depends on the
 temperature), <code>xc_entropy</code> (eV, the share of exchange and
-correlation in <code>entropy</code>, 0 of the other functionals), <code>bands</code>
+correlation in <code>entropy</code>, 0 of the other functionals), with an
+electron temperature <code>free_gas</code> (what the electrons above the bands
+add, as a free gas, None where they are left out: a dict of
+<code>free_energy</code>, <code>energy</code> and <code>entropy</code>, minus the temperature
+times their entropy, in eV, <code>pressure</code> in GPa and <code>electrons</code>,
+those of the gas that stands for the field; the first and the third
+are part of the energy and of <code>entropy</code>), <code>bands</code>
 (those solved at each k-point and spin),
 <code>top_occupation</code> (the largest occupation of the highest band, a
 fraction of a full band: above about 1e-3 the bands are too few),

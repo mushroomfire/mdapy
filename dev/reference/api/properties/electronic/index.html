@@ -12929,6 +12929,50 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.write_electronic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        write_electronic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.read_electronic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_electronic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.read_volumetric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_volumetric
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.write_cube" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        write_cube
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.hot_electrons" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -14810,6 +14854,50 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.write_electronic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        write_electronic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.read_electronic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_electronic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.read_volumetric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_volumetric
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.write_cube" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        write_cube
+      
+    </span>
+  </a>
   
 </li>
       
@@ -20324,6 +20412,555 @@ coupling in W/(m³ K) at each.</p>
 
 
   </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.electronic.write_electronic" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">write_electronic</span>
+
+
+<a href="#mdapy.properties.electronic.write_electronic" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">write_electronic</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Writes bands, a density of states or a field on the grid to a file.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file, NumPy's <code>.npz</code>, written whole or not at all.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>result</code>
+            </td>
+            <td>
+                  <code>(<a class="autorefs autorefs-internal" title="ElectronicBandStructure
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.ElectronicBandStructure)" href="#mdapy.properties.electronic.ElectronicBandStructure">ElectronicBandStructure</a>, <a class="autorefs autorefs-internal" title="UnfoldedBandStructure
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.UnfoldedBandStructure)" href="#mdapy.properties.electronic.UnfoldedBandStructure">UnfoldedBandStructure</a>, <a class="autorefs autorefs-internal" title="ElectronicDOS
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.ElectronicDOS)" href="#mdapy.properties.electronic.ElectronicDOS">ElectronicDOS</a>, <a class="autorefs autorefs-internal" title="ProjectedDOS
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.ProjectedDOS)" href="#mdapy.properties.electronic.ProjectedDOS">ProjectedDOS</a> or <a class="autorefs autorefs-internal" title="VolumetricField
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.VolumetricField)" href="#mdapy.properties.electronic.VolumetricField">VolumetricField</a>)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What the methods of an <code>ElectronicStructure</code> give.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For another result, or a file that cannot be written.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.electronic.read_electronic" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">read_electronic</span>
+
+
+<a href="#mdapy.properties.electronic.read_electronic" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">read_electronic</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Reads a file of <code>write_electronic</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>(<a class="autorefs autorefs-internal" title="ElectronicBandStructure
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.ElectronicBandStructure)" href="#mdapy.properties.electronic.ElectronicBandStructure">ElectronicBandStructure</a>, <a class="autorefs autorefs-internal" title="UnfoldedBandStructure
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.UnfoldedBandStructure)" href="#mdapy.properties.electronic.UnfoldedBandStructure">UnfoldedBandStructure</a>, <a class="autorefs autorefs-internal" title="ElectronicDOS
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.ElectronicDOS)" href="#mdapy.properties.electronic.ElectronicDOS">ElectronicDOS</a>, <a class="autorefs autorefs-internal" title="ProjectedDOS
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.ProjectedDOS)" href="#mdapy.properties.electronic.ProjectedDOS">ProjectedDOS</a> or <a class="autorefs autorefs-internal" title="VolumetricField
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.VolumetricField)" href="#mdapy.properties.electronic.VolumetricField">VolumetricField</a>)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The result written, with the same values.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a file that is not one of these, that is damaged, or that is of a
+later version.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.electronic.read_volumetric" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">read_volumetric</span>
+
+
+<a href="#mdapy.properties.electronic.read_volumetric" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">read_volumetric</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">repeated</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Reads the atoms and the fields on the grid of a cube file, or of
+VASP's CHGCAR, CHG, AECCAR, PARCHG, LOCPOT and ELFCAR.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file; one compressed with gzip, bzip2, xz or zstd is decompressed.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>format</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>"cube", "chgcar", "locpot" or "elfcar". By default by the name of the
+file: <code>.cube</code> and <code>.cub</code>, or a name that begins with, or whose
+extension is, that of the file of VASP.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>unit</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Of a cube, the unit of its values, which the file does not hold:
+"e/bohr^3", "e/Å^3", "muB/bohr^3", "Ha", "Ry", "eV", "Ha/bohr^3" or ""
+for none. By default that of <code>write_cube</code> where it wrote the file,
+else "e/bohr^3", an electron density.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>repeated</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Of a cube, whether its last plane along each axis is the first one
+again, which is then left out. By default found from the planes and
+the atoms.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>elements</code>
+            </td>
+            <td>
+                  <code>sequence of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Of a file of VASP 4, which has no line of elements, the element of
+each of its atom counts.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The System of the atoms, periodic along a, b and c, and a dict of
+<code>VolumetricField</code>: "field" of a cube; "density" with
+"magnetization", or "magnetization_x", "magnetization_y" and
+"magnetization_z", of a CHGCAR; "potential", "potential_up" and
+"potential_down", or "potential", "field_x", "field_y" and "field_z",
+of a LOCPOT; "elf", or "elf_up" and "elf_down", of an ELFCAR.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="FileFormatError (mdapy.errors.FileFormatError)" href="../../utilities/#mdapy.errors.FileFormatError">FileFormatError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a file that is damaged or cut short, or of a form not read.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a name that does not tell the format, a cube that does not tell
+whether its last planes are repeated, or an option of another format.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.electronic.write_cube" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">write_cube</span>
+
+
+<a href="#mdapy.properties.electronic.write_cube" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">write_cube</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="n">field</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Writes atoms and a field on the grid to a cube file.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file, compressed if it ends in <code>.gz</code>, <code>.bz2</code>, <code>.xz</code> or
+<code>.zst</code>, written whole or not at all.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The atoms, with elements, in the box of the field.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>field</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="VolumetricField
+
+
+  
+      dataclass
+   (mdapy.properties._electronic.VolumetricField)" href="#mdapy.properties.electronic.VolumetricField">VolumetricField</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The field, in "e/Å^3", "muB/Å^3", "eV", "eV/Å^3" or "", which goes to
+the file per bohr³ and in hartree, with six digits, its last planes
+not repeated.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a field of another box or unit, or with values that are not
+finite or as large as 1e99.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a system without elements.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
 
     </div>
 

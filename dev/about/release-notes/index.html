@@ -15257,6 +15257,16 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>Faster <a href="../../simulation/">molecular dynamics</a> with <code>Hold</code>, <code>Move</code>, <code>Langevin</code> and
+  <code>TwoTemperature</code> on the processor, with the same results to the bit: the held directions are
+  taken out in one pass, and the noise is drawn for the atoms of the bath alone.</li>
+<li>New: <code>write_electronic</code> and <code>read_electronic</code> of <code>mdapy.properties.electronic</code>,
+  <a href="../../dft/logs/#bands-densities-of-states-and-fields-in-files">bands, densities of states and fields in files</a>:
+  computed on a cluster, drawn on another machine.</li>
+<li>New: <code>read_volumetric</code> of <code>mdapy.properties.electronic</code> reads the density, the
+  magnetization, the potential or the electron localization function of
+  <a href="../../dft/fields/#cube-and-vasp-files">cube files and VASP's CHGCAR, CHG, LOCPOT and ELFCAR</a>,
+  and <code>write_cube</code> writes a field to a cube.</li>
 <li>New: <code>mdapy.simulation.ParallelTempering</code>, <a href="../../simulation/parallel-tempering/">parallel tempering</a>
   (replica exchange): the same atoms at several temperatures that trade places, for clusters,
   small alloys and defects whose states barriers separate, at constant volume or pressure, with
@@ -15340,6 +15350,17 @@
   default ε∞ of 3C-SiC was 3e-4 off, the frequencies of iron up to 3e-4 THz. The response of
   magnetic cells of several atoms converges where it did not: its mixing keeps 30 steps in
   place of 8, on the host.</li>
+<li>Fixed: wrong forces of <code>DFT</code> on atoms around which one spin holds no electron: hydrogen atoms
+  apart from one another, or one far from a surface or a molecule, in a cell with spin. With PBE
+  they were wrong by 1 eV/Å and more, with the local density by 0.01 eV/Å, without a warning,
+  and a tighter <code>tolerance</code> did not help; energies were right. The correction for a field that is not
+  fully converged took the potential of the empty spin, which nothing converges; each atom's
+  density now takes the polarization of the field around it. Since 2.3.0.</li>
+<li>Fixed: phonons by perturbation theory stopped with "the derivative of the projectors failed:
+  invalid configuration argument" when one spin held no electron. Since 2.4.0a1, the first
+  version that takes two spins.</li>
+<li>HSE06 of <code>DFT</code> also ends where its exact exchange swings between two states far below the
+  tolerance, where it ran out of steps or began again from PBE.</li>
 <li>Molecular dynamics with a barostat, <code>Deform</code>, <code>nphug</code> or <code>msst</code>, and <code>minimize</code> with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes

@@ -4925,6 +4925,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bands-densities-of-states-and-fields-in-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bands, densities of states and fields in files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#in-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13636,6 +13647,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bands-densities-of-states-and-fields-in-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bands, densities of states and fields in files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#in-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13992,17 +14014,43 @@ pseudopotentials by their SHA-256, and its charge; and, as the density is on its
 grid, of its cutoffs, symmetry and spin. <code>InvalidParameter</code> says which differs. <code>save</code> before a computation
 raises <code>InvalidParameter</code>, as does a file that is not a ground state or one of a later
 version.</p>
+<h2 id="bands-densities-of-states-and-fields-in-files">Bands, densities of states and fields in files<a class="headerlink" href="#bands-densities-of-states-and-fields-in-files" title="Permanent link">&para;</a></h2>
+<p><code>write_electronic</code> writes one result of the <a href="../electronic-structure/">electronic structure</a> to
+a file and <code>read_electronic</code> gives it back, to compute it on a cluster and to draw it on
+another machine, which needs no GPU:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">electronic_structure</span><span class="p">,</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">read_electronic</span><span class="p">,</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">write_electronic</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">write_electronic</span><span class="p">(</span><span class="s2">"bands.npz"</span><span class="p">,</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">))</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">write_electronic</span><span class="p">(</span><span class="s2">"dos.npz"</span><span class="p">,</span> <span class="n">structure</span><span class="o">.</span><span class="n">projected_dos</span><span class="p">())</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">write_electronic</span><span class="p">(</span><span class="s2">"potential.npz"</span><span class="p">,</span> <span class="n">structure</span><span class="o">.</span><span class="n">electrostatic_potential</span><span class="p">())</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">read_electronic</span><span class="p">(</span><span class="s2">"potential.npz"</span><span class="p">)</span>  <span class="c1"># a VolumetricField</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">z</span><span class="p">,</span> <span class="n">mean</span> <span class="o">=</span> <span class="n">potential</span><span class="o">.</span><span class="n">planar_average</span><span class="p">(</span><span class="s2">"z"</span><span class="p">)</span>
+</code></pre></div>
+<p>They take an <code>ElectronicBandStructure</code>, <code>UnfoldedBandStructure</code>, <code>ElectronicDOS</code>,
+<code>ProjectedDOS</code> or <code>VolumetricField</code>. The file is NumPy's <code>.npz</code>, which <code>numpy.load</code> reads
+without pickles: <code>format</code>, <code>"MDAPY electronic structure"</code>; <code>version</code>, 1; <code>kind</code>, the name of the
+class; and an array for each attribute of the class, <code>labels</code> and <code>channels</code> as JSON, and
+the box of a field as <code>cell</code> and <code>origin</code>. <code>InvalidParameter</code> is raised for
+another result, and for a file that is not one of these, is damaged or is of a later version.
+<a href="../fields/#cube-and-vasp-files">Cube files</a> take a field to other programs.</p>
 <h2 id="in-molecular-dynamics">In molecular dynamics<a class="headerlink" href="#in-molecular-dynamics" title="Permanent link">&para;</a></h2>
 <p>The DFT's log and that of the dynamics go to two files:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="s2">"second_order"</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="s2">"dft.log"</span><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="s2">"al32.xyz"</span><span class="p">),</span> <span class="n">dft</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="s2">"md.log"</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="s2">"second_order"</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="s2">"dft.log"</span><span class="p">)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="s2">"al32.xyz"</span><span class="p">),</span> <span class="n">dft</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="s2">"md.log"</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p><code>md.log</code> holds a row every 10 steps of the dynamics; <code>dft.log</code> holds every step of the
 self-consistent field of each of them. The same file for both raises

@@ -5462,6 +5462,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#cube-and-vasp-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cube and VASP files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13570,6 +13581,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#cube-and-vasp-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cube and VASP files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13687,7 +13709,7 @@ without the core electrons, are smooth.</em></p>
 <tr>
 <td><code>unit</code></td>
 <td>str</td>
-<td><code>"e/Å^3"</code>, <code>"muB/Å^3"</code> or <code>"eV"</code></td>
+<td><code>"e/Å^3"</code>, <code>"muB/Å^3"</code>, <code>"eV"</code>, <code>"eV/Å^3"</code> or <code>""</code></td>
 </tr>
 <tr>
 <td><code>integral()</code></td>
@@ -13711,6 +13733,152 @@ without the core electrons, are smooth.</em></p>
 </tr>
 </tbody>
 </table>
+<h2 id="cube-and-vasp-files">Cube and VASP files<a class="headerlink" href="#cube-and-vasp-files" title="Permanent link">&para;</a></h2>
+<p><code>read_volumetric</code> reads the atoms and the fields of a cube file, which many programs
+write, and of VASP's CHGCAR, CHG, AECCAR, PARCHG, LOCPOT and ELFCAR. <code>write_cube</code> writes
+a field to a cube, for other programs. Neither needs a GPU:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">VolumetricField</span><span class="p">,</span> <span class="n">read_volumetric</span><span class="p">,</span> <span class="n">write_cube</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># a model density: 8 electrons in a Gaussian on each oxygen of MgO</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"rocksalt"</span><span class="p">,</span> <span class="mf">4.21</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">])</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">48</span><span class="p">)</span> <span class="o">/</span> <span class="mi">48</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="n">indexing</span><span class="o">=</span><span class="s2">"ij"</span><span class="p">),</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">density</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">48</span><span class="p">,</span> <span class="mi">48</span><span class="p">,</span> <span class="mi">48</span><span class="p">)),</span> <span class="mf">0.45</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">for</span> <span class="n">oxygen</span> <span class="ow">in</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"O"</span><span class="p">]:</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">apart</span> <span class="o">=</span> <span class="n">points</span> <span class="o">-</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">to_fractional</span><span class="p">(</span><span class="n">oxygen</span><span class="p">[</span><span class="kc">None</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">((</span><span class="n">apart</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">apart</span><span class="p">))</span> <span class="o">@</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">density</span> <span class="o">+=</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">r</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">sigma</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">sigma</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mf">1.5</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">write_cube</span><span class="p">(</span><span class="s2">"mgo.cube"</span><span class="p">,</span> <span class="n">crystal</span><span class="p">,</span> <span class="n">VolumetricField</span><span class="p">(</span><span class="n">density</span><span class="p">,</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="p">,</span> <span class="s2">"e/Å^3"</span><span class="p">))</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">system</span><span class="p">,</span> <span class="n">fields</span> <span class="o">=</span> <span class="n">read_volumetric</span><span class="p">(</span><span class="s2">"mgo.cube"</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">field</span> <span class="o">=</span> <span class="n">fields</span><span class="p">[</span><span class="s2">"field"</span><span class="p">]</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">field</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># 32 electrons</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">isosurface</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="n">render</span><span class="p">(</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">system</span><span class="p">,</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="s2">"images/volumetric-cube.png"</span><span class="p">,</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">radius</span><span class="o">=</span><span class="mf">0.45</span><span class="p">,</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">mesh</span><span class="o">=</span><span class="n">surface</span><span class="p">,</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">mesh_color</span><span class="o">=</span><span class="s2">"#4a92dd"</span><span class="p">,</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="n">mesh_alpha</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>    <span class="n">view</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="p">)</span>
+</code></pre></div>
+<p><img alt="Model density of MgO from a cube file" src="../images/volumetric-cube.png" width="49%" /></p>
+<p><em>Where the model density read from the cube is 1.5 e/Å³, around
+each oxygen of MgO, with the magnesium atoms between.</em></p>
+<p>Of a calculation of VASP with spin:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">system</span><span class="p">,</span> <span class="n">fields</span> <span class="o">=</span> <span class="n">read_volumetric</span><span class="p">(</span><span class="s2">"CHGCAR"</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">fields</span><span class="p">[</span><span class="s2">"density"</span><span class="p">]</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># the valence electrons</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">fields</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># the moment of the cell in Bohr magnetons</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">_</span><span class="p">,</span> <span class="n">fields</span> <span class="o">=</span> <span class="n">read_volumetric</span><span class="p">(</span><span class="s2">"LOCPOT"</span><span class="p">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">z</span><span class="p">,</span> <span class="n">mean</span> <span class="o">=</span> <span class="n">fields</span><span class="p">[</span><span class="s2">"potential"</span><span class="p">]</span><span class="o">.</span><span class="n">planar_average</span><span class="p">(</span><span class="s2">"z"</span><span class="p">)</span>  <span class="c1"># eV</span>
+</code></pre></div>
+<p>It returns a <code>System</code>, periodic along the three vectors, and a dict of
+<code>VolumetricField</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Fields</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cube</td>
+<td><code>field</code></td>
+<td>that of <code>unit</code></td>
+</tr>
+<tr>
+<td>CHGCAR, CHG, AECCAR, PARCHG</td>
+<td><code>density</code>; with spin <code>magnetization</code>, up less down; noncollinear <code>magnetization_x</code>, <code>_y</code>, <code>_z</code>, along the axes of <code>SAXIS</code></td>
+<td>e/Å³, μB/Å³</td>
+</tr>
+<tr>
+<td>LOCPOT</td>
+<td><code>potential</code>; with spin <code>potential_up</code>, <code>potential_down</code>; noncollinear <code>potential</code> and <code>field_x</code>, <code>_y</code>, <code>_z</code></td>
+<td>eV</td>
+</tr>
+<tr>
+<td>ELFCAR</td>
+<td><code>elf</code>; with spin <code>elf_up</code>, <code>elf_down</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>VASP writes the density times the volume of the cell, which is divided out. The
+potential is what VASP wrote, with the exchange and correlation or without
+(<code>LVTOT</code>, <code>LVHAR</code>). The occupancies of the augmentation charges and the moments of the
+atoms that stand between the grids of a CHGCAR are not kept.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>path</code></td>
+<td>str or path</td>
+<td></td>
+<td>the file, also compressed with gzip, bzip2, xz or zstd</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td>str</td>
+<td>from the name</td>
+<td><code>"cube"</code>, <code>"chgcar"</code> (also CHG, AECCAR and PARCHG), <code>"locpot"</code> or <code>"elfcar"</code>; the name tells it by <code>.cube</code> or <code>.cub</code>, by its beginning (<code>CHG</code>, <code>AECCAR</code>, <code>PARCHG</code>, <code>LOCPOT</code>, <code>ELFCAR</code>) or by an extension as <code>.chgcar</code>. The grids of VASP look the same inside, so another name needs <code>format</code></td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>str</td>
+<td><code>"e/bohr^3"</code></td>
+<td>of a cube, the unit of its values: <code>"e/bohr^3"</code>, <code>"e/Å^3"</code>, <code>"muB/bohr^3"</code>, <code>"Ha"</code>, <code>"Ry"</code>, <code>"eV"</code>, <code>"Ha/bohr^3"</code> or <code>""</code></td>
+</tr>
+<tr>
+<td><code>repeated</code></td>
+<td>bool</td>
+<td>from the planes</td>
+<td>of a cube, whether its last plane along each axis is its first again</td>
+</tr>
+<tr>
+<td><code>elements</code></td>
+<td>sequence of str</td>
+<td></td>
+<td>of a file of VASP 4, the element of each atom count</td>
+</tr>
+</tbody>
+</table>
+<p>A cube does not say what it holds, so three things are assumed:</p>
+<ul>
+<li><strong>The unit.</strong> The values are taken as a density in electrons per bohr³ unless <code>unit</code>
+  says otherwise; a potential in rydberg, as Quantum ESPRESSO writes, needs <code>unit="Ry"</code>.
+  Densities become e/Å³ or μB/Å³ and energies eV. The lengths of a cube are in bohr.</li>
+<li><strong>The period.</strong> The grid is taken to divide a periodic cell. That of a molecule in a box
+  is read the same way: its box is then repeated.</li>
+<li><strong>The last planes.</strong> Some programs write the first plane of each axis again at the end.
+  When the last planes equal the first to the digits of the file, they are left out;
+  when they differ, the grid is taken as it is. Planes in vacuum, where the field does not
+  change, and equal planes that a mirror between them explains tell nothing; where nothing
+  tells, or the axes differ, <code>InvalidParameter</code> asks for <code>repeated</code>.</li>
+</ul>
+<p><code>write_cube(path, system, field)</code> writes the atoms, the origin and the grid in bohr and
+the values with six digits, in e/bohr³, μB/bohr³, hartree or without a unit. The last
+planes are not repeated. The second line of the file says both, and
+<code>read_volumetric</code> goes by it.</p>
+<p>A damaged file, or one cut short, raises <code>FileFormatError</code> with the line. A CHGCAR that
+ends exactly after a grid reads as one with fewer grids, as nothing in it tells how many
+there should be. Cubes with several values at each point, of molecular orbitals, or with
+negative numbers of points, whose meaning programs disagree on, are refused, as is a CHG with
+the densities of several steps of a molecular dynamics.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The electron localization function of a density <span class="arithmatex">\(n = \sum_s n_s\)</span> and the kinetic
 energy density of its bands <span class="arithmatex">\(\tau = \frac12\sum_{b} f_b |\nabla\psi_b|^2\)</span> is</p>

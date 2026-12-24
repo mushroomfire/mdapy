@@ -605,6 +605,8 @@ def test_packed_frames_are_those_of_the_trajectory(tmp_path):
     second = [
         "plain\nH 0 0 0\nO 0 0 1",
         'Lattice="0 0 0 0 0 0 0 0 0"\nH 0 0 0\nO 0 0 1',
+        'Lattice="0 0 0 0 0 0 0 0 0" Properties=species:S:1:pos:R:3:forces:R:3 '
+        'pbc="F F F" energy=-3\nH 0 0 0 1 2 3\nO 0 0 1 4 5 6',
     ]
     paths = [str(tmp_path / name) for name in ("a.xyz", "b.xyz")]
     for path, frames in zip(paths, (first, second)):
@@ -613,7 +615,7 @@ def test_packed_frames_are_those_of_the_trajectory(tmp_path):
     names = ("energy", "virial", "stress", "weight")
     found = read_packed(paths, names)
     systems = list(mdapy.io.read_trajectory(paths))
-    assert found.atoms.count == len(systems) == 9
+    assert found.atoms.count == len(systems) == 10
     expected = Frames(systems)
     for a, b in zip(
         (*found.atoms.arrays(), found.atoms.numbers),

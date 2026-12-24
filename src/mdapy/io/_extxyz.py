@@ -523,7 +523,8 @@ def _read_quickly(source: Source, position: FramePosition) -> tuple | None:
     reader = source.reader(*position)
     count, fields, properties = _header(reader)
     lattice = fields.pop("lattice", None)
-    if properties is None or lattice is None or not count:
+    # a zero Lattice is that of a molecule, for _read
+    if properties is None or lattice is None or not lattice.any() or not count:
         return None
     for p in properties:
         # a column under its own name may hold anything

@@ -167,7 +167,7 @@ def test_the_remedies_one_after_another(pseudo, monkeypatch, tmp_path):
         result = calculator.compute(cell())
     first, gentle, other, held, free = fields.calls
     assert taken(first) == (0.4, 1.0, "kerker", 10)
-    assert taken(gentle) == (0.2, 0.3, "kerker", 20)
+    assert taken(gentle) == (0.2, 1.0, "kerker", 20)
     assert taken(other) == (0.4, 1.0, "ldos", 10)
     assert taken(held) == taken(free) == taken(first)
     assert "constraint" in held and "constraint" not in free
@@ -185,7 +185,7 @@ def test_the_remedies_one_after_another(pseudo, monkeypatch, tmp_path):
     assert calculator.last["moment_relaxation"]["returned"] == "free"
     text = log.read_text()
     assert (
-        "not converged in 10 steps; attempt 2 of 4: mixing 0.2, magnetic_mixing 0.3, max_iterations 20"
+        "not converged in 10 steps; attempt 2 of 4: mixing 0.2, max_iterations 20"
         in text
     )
     assert "not converged in 20 steps; attempt 3 of 4: preconditioner ldos" in text
@@ -204,7 +204,7 @@ def test_the_remedies_one_after_another(pseudo, monkeypatch, tmp_path):
 
 
 def test_the_settings_of_a_remedy(pseudo, monkeypatch):
-    # what is below 0.2 and 0.3 stays; from "ldos" back to "kerker"
+    # what is below 0.2 stays, and the magnetic mixing given; from "ldos" back to "kerker"
     fields = Fields(monkeypatch, "fail", "fail")
     calculator = dft(pseudo, mixing=0.1, magnetic_mixing=0.25, preconditioner="ldos")
     with pytest.warns(UserWarning, match="only by the other preconditioner"):
@@ -402,3 +402,51 @@ def test_a_field_continued_for_a_response_is_not_rescued(pseudo, monkeypatch):
     with pytest.raises(CalculationFailed):
         calculator._response_density(cell(), ground)
     assert len(fields.calls) == 2 and fields.plan == ["ok"]
+
+
+def test_second_derivatives_take_no_relaxed_moments(pseudo, monkeypatch):
+    fields = Fields(monkeypatch, "fail", "fail", "fail")
+    with pytest.raises(
+        CalculationFailed, match=r"the other preconditioner \(10 steps\)$"
+    ):
+        dft(pseudo, hessian=True, moment_radius=1.0).compute(cell())
+    assert len(fields.calls) == 3
+    assert all(c["density_tolerance"] <= 1e-12 / H for c in fields.calls)
+
+
+@pytest.mark.filterwarnings("ignore:.*bands of an electron temperature")
+def test_more_bands_after_a_rescue(pseudo, monkeypatch):
+    """Of hot electrons: the field with more bands goes on from the density and
+    the settings of the rescue, and is a free one, whatever that ended in."""
+    for plan, moments in (
+        (["fail", "ok"], False),
+        (["fail"] * 3 + ["ok", "fail"], True),
+    ):
+        fields = Fields(monkeypatch, *plan)
+        run, before = fields.__call__, len(plan)
+
+        def few(
+            *args, run=run, fields=fields, before=before, moments=moments, **options
+        ):
+            r = run(*args, **options)
+            r["density"] = r["density"] + 1e-3 * len(fields.calls)
+            fields.ended = [*getattr(fields, "ended", []), r["density"]]
+            if len(fields.calls) <= before:
+                r["top_occupation"] = 0.5
+            return r
+
+        monkeypatch.setattr(scf, "run", few)
+        calculator = dft(pseudo, electron_temperature=20000.0)
+        with pytest.warns(UserWarning, match="converged only by") as told:
+            calculator.compute(cell())
+        rescued, more = fields.calls[before - 1], fields.calls[before]
+        assert len(fields.calls) == before + 1 and more["bands"] > rescued["bands"]
+        # after the relaxation the density of the held field, the fourth
+        assert np.array_equal(more["start_density"], fields.ended[3 if moments else 1])
+        assert more["beta"] == (0.4 if moments else 0.2) and "constraint" not in more
+        record = calculator.last["rescue"]
+        assert record["remedy"] == ("moments" if moments else "mixing")
+        assert record["returned"] == "free"
+        assert not any("still hold the moments" in str(w.message) for w in told)
+        if moments:
+            assert calculator.last["moment_relaxation"]["returned"] == "free"

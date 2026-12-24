@@ -19,7 +19,6 @@ HARTREE = 27.211386245988  # eV
 # the mixing of the first remedy, of the density and of the magnetization, and
 # its steps over max_iterations
 MIXING = 0.2
-MAGNETIC_MIXING = 0.3
 STEPS = 2
 
 # Bohr magnetons, below which a moment is gone
@@ -36,14 +35,13 @@ SAID = {
 }
 _NAMES = {
     "beta": "mixing",
-    "magnetic_beta": "magnetic_mixing",
     "preconditioner": "preconditioner",
     "max_iterations": "max_iterations",
 }
 
 
 def remedies(
-    beta: float, magnetic_beta: float | None, preconditioner: str, steps: int, relax: bool
+    beta: float, preconditioner: str, steps: int, relax: bool
 ) -> list[tuple[str, dict[str, Any]]]:  # fmt: skip
     """The remedies of a field, each its name and the settings of scf.run that
     it changes.
@@ -52,8 +50,6 @@ def remedies(
     ----------
     beta : float64
         The mixing of the density.
-    magnetic_beta : float64 or None
-        That of the magnetization, None without spin.
     preconditioner : str
         ``"kerker"`` or ``"ldos"``.
     steps : int32
@@ -65,10 +61,7 @@ def remedies(
     -------
     list of (str, dict)
     """
-    gentle: dict[str, Any] = {"beta": min(beta, MIXING)}
-    if magnetic_beta is not None:
-        gentle["magnetic_beta"] = min(magnetic_beta, MAGNETIC_MIXING)
-    gentle["max_iterations"] = STEPS * steps
+    gentle = {"beta": min(beta, MIXING), "max_iterations": STEPS * steps}
     other = "kerker" if preconditioner == "ldos" else "ldos"
     rows = [("mixing", gentle), ("preconditioner", {"preconditioner": other})]
     return [*rows, ("moments", {})] if relax else rows

@@ -74,7 +74,7 @@ write("labels.xyz", labels)
 | Remedy | What it changes | Steps at most, at the defaults |
 |---|---|---|
 | | the first attempt, as without `rescue` | 100 |
-| `"mixing"` | `mixing` 0.2 and `magnetic_mixing` 0.3, or those given where they are smaller; twice `max_iterations` | 200 |
+| `"mixing"` | `mixing` 0.2, or that given where it is smaller; twice `max_iterations` | 200 |
 | `"preconditioner"` | `"ldos"` in place of `"kerker"`, or the reverse, with the mixing given | 100 |
 | `"moments"` | the [relaxation of the moments](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge), from the field of the first attempt | 40 held fields of 100, the free one of 100 |
 
@@ -104,8 +104,15 @@ No remedy lets go of what the calculator was asked to hold; one that would is le
 | `charge` | kept | kept | kept |
 | `spin_orbit`, noncollinear moments, `spin_spiral` | kept | kept | left out: it takes collinear moments |
 
+With `hessian=True` the relaxation is left out too, as its result may be a held field. The
+field that goes on, tighter, before a response such as the [dielectric tensor](dielectric.md)
+or [phonons](dfpt.md) is not rescued: the response belongs to the state it started from. With
+`electron_temperature`, a field that needs more bands after a rescue goes on from the rescued
+density with the settings of the remedy.
+
 `rescue` is refused with `relax_moments`, which it holds already, and with `excitation`,
-whose orbitals are followed from step to step.
+whose orbitals are followed from step to step, and by [electronic
+stopping](electronic-stopping.md).
 
 ### What the label tells
 

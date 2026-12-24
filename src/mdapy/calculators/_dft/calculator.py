@@ -622,9 +622,8 @@ class DFT(Calculator):
         Where a field does not converge in ``max_iterations``, or ends with
         more magnetization than electrons, start it again from the same first
         density and moments with other settings, one after another until one
-        converges, to the same ``tolerance``: ``mixing`` 0.2 and
-        ``magnetic_mixing`` 0.3 (never above those given) in twice
-        ``max_iterations``; the other ``preconditioner``; with collinear
+        converges, to the same ``tolerance``: ``mixing`` 0.2 (never above
+        that given) in twice ``max_iterations``; the other ``preconditioner``; with collinear
         moments that nothing holds, their relaxation as of
         ``relax_moments``. A constraint of the moments, a fixed total
         magnetization, a charge, DFT+U and spin-orbit coupling stay as they
@@ -1978,6 +1977,12 @@ class DFT(Calculator):
                     cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **more,
                     on_step=on_step if writer.on else None,
                 )  # fmt: skip
+                if rescued is not None and r["converged"]:
+                    # with its settings, from its density: now a free field, also
+                    # where the relaxation of the moments ended in a held one
+                    for kept in (rescued, rescued.get("relaxation")):
+                        if kept is not None:
+                            kept["returned"] = "free"
             if hot:
                 self.__hot_bands[(len(kinds), most)] = count
                 if record:
@@ -3014,8 +3019,10 @@ class DFT(Calculator):
 
         moments = options["magmoms"]
         rows = rescue.remedies(
-            options["beta"], None if r["spins"] == 1 else options["magnetic_beta"],
-            options["preconditioner"], options["max_iterations"], _relaxes(r, options),
+            options["beta"], options["preconditioner"], options["max_iterations"],
+            # a held field solves the free equations only to the size of its
+            # fields: no ground state of second derivatives
+            _relaxes(r, options) and not self.hessian,
         )  # fmt: skip
         first, started, tried = r, r, []
         steps = [len(r["energies"])]
@@ -3800,6 +3807,7 @@ class DFT(Calculator):
             "excitation": self.excitation is not None,
             "constrain_moments": bool(self.constrain_moments),
             "relax_moments": bool(self.relax_moments),
+            "rescue": self.rescue,
             "dipole_correction": self.dipole_correction is not None,
             "charge": self.charge != 0.0,
             "electron_temperature": self.electron_temperature is not None,

@@ -161,4 +161,6 @@ eight times `encut` is thus too low for accurate labels with these datasets. Cho
   `relax_moments`, `total_magnetization`, `excitation`, `charge`, `dipole_correction`, and
   a `comm` of several processes.
 - `InvalidParameter` with `magmoms` without `moment_radius`, or with spheres that meet.
-- `CalculationFailed` when the field or the response does not converge.
+- `CalculationFailed` when the field or the response does not converge. With
+  [`rescue=True`](scf.md#rescuing-a-field) the field is tried with other settings first, but
+  its moments are not relaxed: a held field is no ground state.

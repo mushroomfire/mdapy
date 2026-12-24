@@ -580,7 +580,10 @@ class _HostAtoms:
 
     def _wide(self, current: System, calculator: Any) -> NeighborList:
         """A list of the pairs within the cutoff and the skin."""
-        return NeighborList.build(current, float(calculator.cutoff) + _SKIN)
+        cutoff = float(calculator.cutoff) + _SKIN
+        if getattr(calculator, "_sums_halves", False):
+            return NeighborList._halved(current, cutoff)
+        return NeighborList.build(current, cutoff)
 
     def _neighbor_counts(self, which: np.ndarray, cutoff: float) -> np.ndarray:
         """The number of neighbors closer than cutoff, at their places now,

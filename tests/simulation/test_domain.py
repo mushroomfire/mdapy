@@ -18,6 +18,7 @@ import types
 
 import numpy as np
 import pytest
+from mdapy._core.core import add_rows
 
 import mdapy
 from mdapy.build import build_crystal
@@ -126,6 +127,10 @@ def bricks_hold_every_atom(comm, h, pbc, reach, seed=7, crowded=False):
     copies = np.bincount(np.concatenate(comm.allgather(ig[local:])), minlength=n)
     back = bricks.reverse(np.ones((len(ig), 2)))
     np.testing.assert_array_equal(back[:, 0], 1 + copies[ig[:local]])
+    with pytest.raises(ValueError, match="outside the values"):
+        add_rows(np.zeros((2, 3)), np.array([2]), np.zeros((1, 3)))
+    with pytest.raises(ValueError, match="do not fit"):
+        add_rows(np.zeros((2, 3)), np.array([1]), np.zeros((1, 2)))
     # the ghosts follow their atoms
     nudge = rng.normal(0, 0.01, (n, 3))
     followed = bricks.follow(

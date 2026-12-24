@@ -366,14 +366,15 @@ nb::tuple eam_forces(const calculators::EamPotential& potential, Species species
 nb::tuple compute_eam(const calculators::EamPotential& potential, Species species,
                       Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
                       Shifts shifts, nb::handle progress, const CancelToken* cancel,
-                      bool heat, bool virial, bool once) {
+                      bool heat, bool virial, bool once, bool energy) {
     const auto n = static_cast<std::int64_t>(species.shape(0));
     check_input(potential.elements, species, positions, offsets, neighbors, shifts);
-    double *energies, *forces, *virials = nullptr;
+    double *energies = nullptr, *forces, *virials = nullptr;
     const std::size_t shape1[1] = {static_cast<std::size_t>(n)};
     const std::size_t shape2[2] = {static_cast<std::size_t>(n), 3};
     const std::size_t shape3[3] = {static_cast<std::size_t>(n), 3, 3};
-    nb::object e = new_array(1, shape1, energies);
+    // on several threads they come at no cost
+    nb::object e = energy || !once ? new_array(1, shape1, energies) : nb::none();
     nb::object f = new_array(2, shape2, forces);
     nb::object w = virial ? new_array(3, shape3, virials) : nb::none();
     run_released(
@@ -545,21 +546,22 @@ nb::tuple eam_embedding(const calculators::EamPotential& potential, Species spec
 nb::tuple eam_forces_once(const calculators::EamPotential& potential, Species species,
                           Positions positions, Matrix matrix, Offsets offsets,
                           Neighbors neighbors, Shifts shifts, std::int64_t centers,
-                          Values slopes, bool virial, bool heat) {
+                          Values slopes, bool virial, bool heat,
+                          bool energy) {
     check_input(potential.elements, species, positions, offsets, neighbors, shifts);
     const std::int64_t c = centres_of(centers, species);
     if (slopes.shape(0) != species.shape(0)) {
         throw std::invalid_argument("a slope for each atom");
     }
     const std::size_t n = species.shape(0);
-    double *energies, *forces, *virials = nullptr;
+    double *energies = nullptr, *forces, *virials = nullptr;
     const std::size_t shape1[1] = {n};
     const std::size_t shape2[2] = {n, 3};
     const std::size_t shape3[3] = {n, 3, 3};
-    nb::object e = new_array(1, shape1, energies);
+    nb::object e = energy ? new_array(1, shape1, energies) : nb::none();
     nb::object f = new_array(2, shape2, forces);
     nb::object w = virial ? new_array(3, shape3, virials) : nb::none();
-    std::fill(energies, energies + n, 0.0);
+    if (energies != nullptr) std::fill(energies, energies + n, 0.0);
     std::fill(forces, forces + 3 * n, 0.0);
     if (virials != nullptr) {
         std::fill(virials, virials + 9 * n, 0.0);
@@ -1365,7 +1367,7 @@ void bind_calculators(nb::module_& m) {
     m.def("eam_forces_once", &eam_forces_once, nb::arg("potential"), nb::arg("species"),
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("centers"), nb::arg("slopes"), nb::arg("virial"),
-          nb::arg("heat") = false);
+          nb::arg("heat") = false, nb::arg("energy") = true);
     m.def("compute_pair", &compute_pair, nb::arg("potential"), nb::arg("species"),
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("progress") = nb::none(),
@@ -1394,7 +1396,7 @@ void bind_calculators(nb::module_& m) {
           nb::arg("shifts"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr,
           nb::arg("heat") = false,
-          nb::arg("virial") = true, nb::arg("once") = false);
+          nb::arg("virial") = true, nb::arg("once") = false, nb::arg("energy") = true);
     m.def("pairs_in_order", &pairs_in_order, nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("half"));
     m.def("eam_densities", &eam_densities, nb::arg("potential"), nb::arg("species"),

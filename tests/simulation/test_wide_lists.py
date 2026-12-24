@@ -12,8 +12,9 @@ order. Other calculators are given those pairs."""
 import numpy as np
 import pytest
 
-from mdapy.calculators import EAM, LennardJones
-from mdapy.calculators._base import Calculator
+import mdapy
+from mdapy.calculators import EAM, LennardJones, Morse, Overlay
+from mdapy.calculators._base import WITHOUT_ENERGY, WITHOUT_VIRIAL, Calculator
 from mdapy.simulation import MolecularDynamics, minimize
 from simulation.test_domain import copper, potentials
 
@@ -88,8 +89,6 @@ def test_other_calculators_get_the_pairs_within_their_cutoff():
 def test_the_virial_left_out(tmp_path, name):
     """At the steps that need no pressure the dynamics asks for no virial:
     the same forces and energy without it."""
-    from mdapy.calculators._base import WITHOUT_VIRIAL
-
     if name == "EAM":
         potential, system = EAM.zhou(["Cu"]), copper(4)
     elif name == "Lennard-Jones":
@@ -101,3 +100,50 @@ def test_the_virial_left_out(tmp_path, name):
     assert bare.virial is None and bare.atomic_virials is None
     assert full.virial is not None and bare.energy == full.energy
     np.testing.assert_array_equal(bare.forces, full.forces)
+
+
+@pytest.mark.parametrize("threads", [1, 2])
+@pytest.mark.parametrize("name", ["Lennard-Jones", "Morse", "EAM", "Overlay"])
+def test_the_energy_left_out(name, threads):
+    """At the steps that record none the dynamics asks for no energy: the same
+    forces and virial without it."""
+    lj = LennardJones({"Cu": (0.4, 2.3)}, 5.0)
+    morse = Morse({"Cu": (0.3429, 1.3588, 2.866)}, 5.5)
+    potential = {
+        "Lennard-Jones": lj,
+        "Morse": morse,
+        "EAM": EAM.zhou(["Cu"]),
+        "Overlay": Overlay([lj, morse]),
+    }[name]
+    system = copper(4)
+    every = ("energy", "forces", "virial")
+    with mdapy.num_threads(threads):
+        full = potential.compute(system, every)
+        bare = potential.compute(system, (*every, WITHOUT_ENERGY))
+    if name != "EAM" or threads == 1:  # there they come with the forces
+        assert bare.energy is None and bare.atomic_energies is None
+    np.testing.assert_array_equal(bare.forces, full.forces)
+    np.testing.assert_array_equal(bare.atomic_virials, full.atomic_virials)
+
+
+def test_a_run_records_the_energies_of_its_steps():
+    """Every step recorded or the last alone: the same energy and places, and
+    atoms on one another are refused at a step that asks for no energy."""
+    lj = LennardJones({"Cu": (0.4, 2.3)}, 5.0)
+
+    def run(thermo):
+        with MolecularDynamics(copper(4), lj, timestep=0.002) as md:
+            md.velocities(600, seed=1)
+            md.run(20, thermo=thermo)
+            return md.system["positions"], md.thermo["potential_energy"].to_numpy()
+
+    (x, every), (y, last) = run(1), run(20)
+    np.testing.assert_array_equal(x, y)
+    assert np.isfinite(every).all() and every[-1] == last[-1]
+    system = copper(4)
+    x = system["positions"].copy()
+    x[1] = x[0]
+    result = lj.compute(
+        mdapy.System(x, system.box, elements="Cu"), ("energy", "forces", WITHOUT_ENERGY)
+    )
+    assert not np.isfinite(result.forces).all()

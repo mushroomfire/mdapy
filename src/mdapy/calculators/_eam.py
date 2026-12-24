@@ -15,6 +15,7 @@ from mdapy._core import calculators as _native
 from mdapy.calculators import _gpu, _zhou
 from mdapy.calculators._base import (
     HEAT_FLUX_TERMS,
+    WITHOUT_ENERGY,
     WITHOUT_VIRIAL,
     Calculator,
     CalculatorResult,
@@ -327,6 +328,8 @@ class EAM(Calculator):
     _takes_wider_lists = True
     # on one thread under MPI, each pair once among the processes
     _pairs_once = True
+    # takes the pairs of a list by _summed, once each on one thread
+    _sums_halves = True
 
     # its forces are pairwise, and their virials split in halves
     _heat_flux = True
@@ -577,8 +580,9 @@ class EAM(Calculator):
         species = self._species(system)
         if self.__gpu is not None:  # with a neighbor list of its own on the GPU
             return self.__gpu.compute(system, species, wanted, heat=heat)
-        # the virials unless left out, as the dynamics may
+        # the virials and the energies unless left out, as the dynamics may
         virial = WITHOUT_VIRIAL not in properties or heat
+        energy = WITHOUT_ENERGY not in properties
         neighbors = _given_or_built(system, self.cutoff, neighbors)
         with neighbors._reading():
             pairs, once = neighbors._summed()
@@ -593,9 +597,10 @@ class EAM(Calculator):
                 heat,
                 virial,
                 once,
+                energy,
             )
         return CalculatorResult(
-            energy=float(energies.sum()),
+            energy=float(energies.sum()) if energies is not None else None,
             atomic_energies=energies,
             forces=forces,
             virial=virials.sum(axis=0) if virials is not None else None,
@@ -642,9 +647,16 @@ class EAM(Calculator):
             embedding, slopes = _native.eam_embedding(self.__potential, arrays[0], rho)
             slopes = np.ascontiguousarray(forward(slopes))
             energies, forces, virials = _native.eam_forces_once(
-                self.__potential, *pairs, owned, slopes, virial, heat
+                self.__potential,
+                *pairs,
+                owned,
+                slopes,
+                virial,
+                heat,
+                WITHOUT_ENERGY not in properties,
             )
-            energies[:owned] += embedding
+            if energies is not None:
+                energies[:owned] += embedding
             return _reversed_part(energies, forces, virials, properties, reverse)
         with neighbors._reading():
             embedding, slopes = _native.eam_densities(self.__potential, *arrays, owned)

@@ -115,6 +115,31 @@ def test_a_thin_box_takes_all_pairs(potential):
     same(on_threads(lambda: potential.compute(system, EVERY, neighbors=given)))
 
 
+@pytest.mark.parametrize("pbc", [True, (True, False, True), False])
+def test_the_halves_searched_alone(pbc):
+    """On one thread the dynamics searches the pairs that it computes once: the
+    same, in the same order, as the halves of the whole list, which comes when
+    it is asked for."""
+    system, cutoff = tilted(pbc), 5.0
+    whole = NeighborList.build(system, cutoff)
+    with mdapy.num_threads(1):
+        halved = NeighborList._halved(system, cutoff)
+        reused = halved._reuse(system, cutoff - 0.5)
+        for ours, theirs in zip(halved._summed()[0], whole._summed()[0]):
+            np.testing.assert_array_equal(ours, theirs)
+        assert reused._summed()[1] and reused._summed()[0] is halved._summed()[0]
+    for given in (reused, halved):
+        for name in ("offsets", "j", "shifts", "distances"):
+            np.testing.assert_array_equal(getattr(given, name), getattr(whole, name))
+    assert reused.j is halved.j and not halved.j.flags.writeable
+    # the whole list at once on several threads, or in a thin box
+    with mdapy.num_threads(2):
+        assert not NeighborList._halved(system, cutoff)._summed()[1]
+    with mdapy.num_threads(1):
+        thin = tilted(True, repeat=2)
+        assert not NeighborList._halved(thin, cutoff)._summed()[1]
+
+
 def test_a_list_that_an_analysis_sorted(potential):
     system = tilted(True)
     given = NeighborList.build(system, potential.cutoff)
@@ -198,6 +223,31 @@ def test_a_list_without_the_rows_of_the_last_atoms(potential):
             np.testing.assert_array_equal(
                 getattr(results[0], name)[inside], getattr(other, name)[inside]
             )
+
+
+@pytest.mark.parametrize("count", [0, 1, 63, 64, 65, 200])
+def test_rows_of_any_length(count):
+    """The pairs of a row are screened in blocks of 64: an atom among count
+    others, some beyond the cutoff, against a sum in NumPy."""
+    rng = np.random.default_rng(count)
+    v = rng.normal(size=(count, 3))
+    r = rng.uniform(2.0, 6.5, count)
+    v *= (r / np.linalg.norm(v, axis=1))[:, None]
+    x = np.concatenate([np.zeros((1, 3)), v]) + 10.0
+    system = mdapy.System(x, mdapy.Box(np.eye(3) * 20.0, pbc=False), elements="Cu")
+    lj = LennardJones((0.4, 2.3), 5.0)
+    given = NeighborList.build(system, 7.0)
+    near = r < 5.0
+    s6 = (2.3 / r[near]) ** 6
+    slope = 24.0 * 0.4 * (2.0 * s6**2 - s6) / r[near] ** 2
+    for result in on_threads(lambda: lj.compute(system, EVERY, neighbors=given)):
+        np.testing.assert_allclose(
+            result.forces[0], -(slope[:, None] * v[near]).sum(axis=0), rtol=1e-10,
+            atol=1e-12,
+        )  # fmt: skip
+        assert result.atomic_energies[0] == pytest.approx(
+            2.0 * 0.4 * (s6**2 - s6).sum(), rel=1e-10
+        )
 
 
 def kernels(potential, system, neighbors, owned):

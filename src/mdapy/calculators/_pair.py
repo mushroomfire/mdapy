@@ -109,6 +109,8 @@ class _PairCalculator(Calculator):
     _takes_wider_lists = True
     # on one thread under MPI, each pair once among the processes
     _pairs_once = True
+    # takes the pairs of a list by _summed, once each on one thread
+    _sums_halves = True
 
     _style: str
     _name: str

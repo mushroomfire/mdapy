@@ -350,9 +350,20 @@ public:
     // dH_k/dk_d of count whole complex bands of one component into out
     // (overwritten), d a Cartesian direction: (k+G)_d psi and the derivative
     // of the projectors at a fixed phase, sum_ij (dbeta_i D_ij <beta_j| +
-    // beta_i D_ij <dbeta_j|) psi, so that [H, r_d] = -i dH_k/dk_d. Not with
-    // an overlap, nor at Gamma.
-    void apply_velocity(const Complex* psi, Complex* out, int count, int d);
+    // beta_i D_ij <dbeta_j|) psi, so that [H, r_d] = -i dH_k/dk_d. With an
+    // overlap (dH_k/dk_d - e dS_k/dk_d) psi, q beside D, e (count, on the
+    // host) one value for each band. Not of real bands of Gamma.
+    void apply_velocity(const Complex* psi, Complex* out, int count, int d, const double* energies = nullptr);
+    // C_d psi of count whole complex bands of one component into out
+    // (overwritten), what the augmentation adds to S r_d between bands beside
+    // the derivative of psi by k (Tobik and Dal Corso, J. Chem. Phys. 120,
+    // 9934 (2004)): sum_ij beta_i (i q_ij <dbeta_j| + d_ij <beta_j|) psi, d_ij
+    // the dipole of the charge Q_ij about its atom (set_dipoles). Zero
+    // without an overlap.
+    void apply_dipole(const Complex* psi, Complex* out, int count, int d);
+    // forces (atoms, 3) -= sum_n w_n Re <psi_n|dC_d/dtau|psi_n>, the
+    // projectors of each atom and their derivatives moved with it
+    void add_dipole_forces(const Complex* psi, int count, const double* weights, int d, std::vector<double>& forces);
     // out += V psi of a potential V on the grid (n1 n2 n3 values on the
     // device), of count whole complex bands of one component
     void add_potential(const Complex* psi, Complex* out, int count, const double* potential);
@@ -439,6 +450,9 @@ public:
                               const std::vector<SpinorBlock>& added = {});
     void set_overlaps(const std::vector<double>& blocks);
     bool has_overlap() const noexcept { return has_overlap_; }
+    // The dipoles int (r - tau)_d Q_ij(r) dr of the charges of the atoms about
+    // them (bohr), blocks as set_overlaps for d = x, then y, then z.
+    void set_dipoles(const std::vector<double>& blocks);
     // DFT+U with an overlap: the projector columns (of every atom, in order)
     // that hold Hubbard orbitals phi. Each k-point then holds S phi there, as
     // Quantum ESPRESSO's atomic projectors, so that H, S and the occupations
@@ -664,7 +678,12 @@ private:
     double mean_tau_potential_ = 0.0;
     DeviceArray<Complex> gradients_;
     DeviceArray<Complex> boxes_, projections_, scaled_;
-    DeviceArray<Complex> dbeta_, dprojections_;  // of apply_velocity
+    DeviceArray<Complex> dbeta_, dprojections_;  // of apply_velocity and apply_dipole
+    DeviceArray<double> band_energies_;          // of apply_velocity
+    DeviceArray<Complex> dipoles_;               // of set_dipoles, 3 packed_ values, packed as D
+    // P = <beta|psi> into projections_, the derivatives of the projectors along
+    // d into dbeta_ and <dbeta|psi> into dprojections_
+    void project_gradient(const Complex* psi, int count, int d);
     DeviceArray<Complex> held_;  // the bands of k on the grid, of the perturbations of wave vector q
     // the tables of every species on the device, and where each starts
     DeviceArray<double> tables_, orbital_tables_;

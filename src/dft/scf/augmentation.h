@@ -47,6 +47,9 @@ struct SpeciesAugmentation {
     double dq = 0.01;
     int points = 0;
     std::vector<double> tables;  // (tables, points)
+    // (3, functions, functions) the dipoles of the charges about their atom
+    // (augmentation.dipoles), of the responses to an electric field alone
+    std::vector<double> dipoles;
     int pairs() const noexcept { return static_cast<int>(pair_start.size()) - 1; }
 };
 

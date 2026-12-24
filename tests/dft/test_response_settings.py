@@ -38,7 +38,7 @@ TABLE = [
     ({"magmoms": [[0.0, 0.0, 1.0]]}, "noncollinear magmoms", EVERY),
     ({"magmoms": [[1.0, 0.0, 0.0]], "spin_spiral": (0.0, 0.0, 0.25)}, "spin_spiral", EVERY),
     ({"magmoms": [1.0]}, "magmoms", ("electron_phonon",)),
-    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("dielectric", "electron_phonon")),
+    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon",)),
     ({}, None, ()),
     ({"precision": "mixed", "bands_on_host": True, "restart": True}, None, ()),
 ]  # fmt: skip

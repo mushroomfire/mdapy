@@ -381,7 +381,7 @@ SternheimerStats SternheimerBatch::solve(const Complex* b, Complex* x, double al
 SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,
                                    const std::vector<double>& eigenvalues, const std::vector<int>& band_of,
                                    const Complex* b, Complex* x, int count, double alpha, double tolerance,
-                                   int max_iterations) {
+                                   int max_iterations, const Complex* spsi) {
     const std::size_t n = h.plane_waves();
     if (count == 0 || n == 0) return SternheimerStats();
     if (band_of.size() != static_cast<std::size_t>(count)) throw std::invalid_argument("a band for every column");
@@ -395,7 +395,8 @@ SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* ps
         scale[static_cast<std::size_t>(j)] = 1.35 * kinetic[static_cast<std::size_t>(v)];
         shift[static_cast<std::size_t>(j)] = -eigenvalues[static_cast<std::size_t>(v)];
     }
-    return solve_sternheimer(h, blas, psi, occupied, shift, scale, b, x, count, alpha, tolerance, max_iterations);
+    return solve_sternheimer(h, blas, psi, occupied, shift, scale, b, x, count, alpha, tolerance, max_iterations,
+                             spsi);
 }
 
 SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,

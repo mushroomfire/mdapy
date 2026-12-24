@@ -87,6 +87,8 @@
   from a UPF file that holds it (`PP_TAUMOD`), as Quantum ESPRESSO: the lattice constant of silicon with
   a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
   a core charge without it.
+- New: the [dielectric response](../dft/dielectric.md) of a `DFT`, ε∞ and the Born effective
+  charges, with ultrasoft pseudopotentials and PAW datasets.
 - Fixed: `elastic_constants`, `md_elastic_constants`, `thermal_elastic_constants` and
   `quasi_harmonic` with a `DFT` hold the mesh of k-points over their
   [small strains](../dft/convergence.md#elastic-constants-of-a-metal). With `kspacing` the mesh

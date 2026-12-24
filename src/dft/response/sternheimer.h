@@ -56,7 +56,7 @@ SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* ps
 SternheimerStats solve_sternheimer(Hamiltonian& h, Blas& blas, const Complex* psi, int occupied,
                                    const std::vector<double>& eigenvalues, const std::vector<int>& band_of,
                                    const Complex* b, Complex* x, int count, double alpha, double tolerance,
-                                   int max_iterations);
+                                   int max_iterations, const Complex* spsi = nullptr);
 
 // The same equations at several k-points in one launch, for k-points whose
 // columns do not fill the GPU one at a time: the columns of every k-point one

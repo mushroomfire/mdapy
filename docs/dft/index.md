@@ -68,7 +68,7 @@ silicon; [The DFT calculator](dft.md) lists every parameter.
   Pulay stress, estimate the error of the mesh. `encut`, `kspacing`,
   `basis_correction`, `mesh_error`
 - **[When the field does not converge](scf.md)** What to change first, and what next.
-  `preconditioner`, `mixing`
+  `preconditioner`, `mixing`, `rescue`
 - **[Logs, labels and restarts](logs.md)** The steps and parameters of each computation in
   a file; a start from an earlier ground state. `log`, `save`, `start`
 - **[GPUs, memory and precision](gpus.md)** One cell, or many, shared among several GPUs;

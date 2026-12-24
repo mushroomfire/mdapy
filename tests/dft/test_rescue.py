@@ -96,7 +96,7 @@ class Fields:
             converged=step != "fail", restarted=options.get("state") is not None and len(self.calls) == 1,
             energies=np.array(energies), accuracy=np.full(len(energies), 1e-6), energy=self.energy,
             forces=np.zeros((2, 3)), net_force=np.zeros(3), density=density, iterations=steps, davidson=np.ones(steps),
-            operations=1, fermi=0.0, electrons=ELECTRONS, entropy=0.0, bands=12, top_occupation=0.0,
+            operations=1, fermi=0.0, electrons=ELECTRONS, entropy=0.0, xc_entropy=0.0, bands=12, top_occupation=0.0,
             grid=GRID, smooth_grid=GRID, spins=spins, kernels="mdapy", kpoints=np.zeros((1, 3)), weights=np.ones(1),
             memory=dict(in_use=[0], reserved=[0], device_used=[0]), eigenvalues=np.zeros((min(spins, 2), 1, 12)),
             occupations=np.zeros((min(spins, 2) if spins != 4 else 1, 1, 12)), held=np.zeros(steps),
@@ -389,3 +389,16 @@ def test_a_relaxation_stops_at_the_strongest_hold(pseudo, monkeypatch):
     held = [c["constraint"]["strength"] * H for c in fields.calls if "constraint" in c]
     np.testing.assert_allclose(held, [1.0, 2.0, 4.0, 8.0])
     assert len(fields.calls) == 6 and "constraint" not in fields.calls[-1]
+
+
+def test_a_field_continued_for_a_response_is_not_rescued(pseudo, monkeypatch):
+    """The response belongs to the state of the field before: another remedy
+    could end in another one."""
+    fields = Fields(monkeypatch)
+    calculator = dft(pseudo)
+    calculator.compute(cell())
+    fields.plan = ["fail", "ok"]
+    ground = dict(density=np.ones((2, *GRID)), becsum=None)
+    with pytest.raises(CalculationFailed):
+        calculator._response_density(cell(), ground)
+    assert len(fields.calls) == 2 and fields.plan == ["ok"]

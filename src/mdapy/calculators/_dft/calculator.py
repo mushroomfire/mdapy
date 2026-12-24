@@ -1942,9 +1942,11 @@ class DFT(Calculator):
                     on_step=on_step if writer.on else None,
                 )  # fmt: skip
             rescued = None
-            if self.rescue and not (
+            # a field that goes on from a converged one, for a response, keeps to
+            # its state
+            if self.rescue and self.__continued is None and not (
                 r["converged"] and _possible(r, moments, electrons)
-            ):
+            ):  # fmt: skip
                 r, rescued = self.__rescue(
                     r, options, cell, fractional, kinds, pseudos, electrons, writer,
                     on_step if writer.on else None,

@@ -2475,11 +2475,14 @@ class DFT(Calculator):
         """This calculator with ``kpoints``; else a copy with the mesh that
         ``kspacing`` gives the system, with nothing computed, which writes the
         log of this one: a mesh that changed between the strained cells would
-        put the difference of the two meshes into their finite differences."""
+        put the difference of the two meshes into their finite differences. A
+        ground state ``start`` that this one has not used yet is also that of
+        the copy, whose first computation takes it or raises."""
         if self.kpoints is not None:
             return self
         self.__log_writer()  # one for both
         other = self.__anew()
+        other.start, other.__start = self.start, self.__start
         other.kpoints = self._kpoint_mesh(system)
         return other
 

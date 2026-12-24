@@ -7,6 +7,7 @@
 of the unstrained cell in every finite difference and fit over small strains,
 with a DFT whose fields an EAM computes, on any machine, and with the DFT."""
 
+import hashlib
 import re
 import types
 
@@ -15,8 +16,10 @@ import pytest
 
 from mdapy.build import build_crystal
 from mdapy.calculators import DFT, EAM, Overlay
-from mdapy.calculators._dft import loader
+from mdapy.calculators._dft import ground, loader, scf
+from mdapy.calculators._dft.calculator import BOHR
 from mdapy.core.box import Box
+from mdapy.errors import InvalidParameter
 from mdapy.properties._md_elastic import _born
 from mdapy.properties.elastic import (
     elastic_constants,
@@ -27,7 +30,7 @@ from mdapy.properties.phonons import primitive_cell
 from mdapy.properties.thermodynamics import quasi_harmonic
 
 from calculators.eam_files import write_setfl
-from dft import espresso, gpu
+from dft import espresso, gpu, upf_files
 
 ZHOU = EAM.zhou(["Al"])
 
@@ -82,6 +85,59 @@ def test_elastic_constants_keep_the_mesh(without_gpu):
     after = {k: v for k, v in vars(dft).items() if not k.endswith("__writer")}
     assert before.keys() == after.keys()
     assert all(after[k] is before[k] for k in before)
+
+
+def test_a_ground_state_to_start_from(without_gpu, tmp_path, monkeypatch):
+    """A file of a ground state not used yet starts the copy, with its checks, and
+    is still there for the calculator."""
+    crystal = aluminium()
+    pseudo = upf_files.write(tmp_path / "Al.upf")
+    text = pseudo.read_text(encoding="utf-8")
+    pseudo.write_text(text.replace('element="X"', 'element="Al"'), encoding="utf-8")
+    digest = hashlib.sha256(pseudo.read_bytes()).hexdigest()
+    state = {
+        "parameters": {"pseudopotentials": {"Al": {"sha256": digest}}},
+        "elements": ["Al"] * 4,
+        "cell": crystal.box.matrix,
+        "positions": crystal["positions"],
+        "energy": -1.0,
+        "fermi": 0.0,
+        "forces": np.zeros((4, 3)),
+        "density": np.full((1, 6, 6, 6), 0.25),
+        "kpoints": np.zeros((1, 3)),
+        "weights": np.ones(1),
+        "eigenvalues": np.zeros((1, 1, 8)),
+        "occupations": np.zeros((1, 1, 8)),
+    }
+    ground.write(tmp_path / "al.npz", state)
+    dft = DFT(
+        300.0,
+        pseudopotentials={"Al": pseudo},
+        kspacing=switching(4.0495, 1e-3),
+        start=tmp_path / "al.npz",
+    )
+    # the first strained cell is not that of the file
+    with pytest.raises(InvalidParameter, match="al.npz is of another cell"):
+        elastic_constants(crystal, dft)
+
+    class Begun(Exception):
+        pass
+
+    started = []
+
+    def run(*args, **options):
+        started.append(options.get("start_density"))
+        raise Begun
+
+    monkeypatch.setattr(scf, "run", run)
+    copy = dft._for_small_strains(crystal)
+    for calculator in (copy, copy, dft):
+        with pytest.raises(Begun):
+            calculator.compute(crystal)
+    # used once by the copy, and then by the calculator itself
+    assert started[1] is None
+    np.testing.assert_allclose(started[0], 0.25 * BOHR**3)
+    np.testing.assert_array_equal(started[2], started[0])
 
 
 def test_given_kpoints_stay(without_gpu):

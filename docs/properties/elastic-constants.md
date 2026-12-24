@@ -35,7 +35,9 @@ shear.
 
 With a [DFT](../dft/dft.md) every strained cell takes the mesh of k-points of the crystal as
 it is given, also where `kspacing` would give it another; `VASP` has no such rule, so give it
-`kpoints`. The constants of a metal need a
+`kpoints`. With `kspacing` the strained cells start from the atoms and `magmoms`, not from the
+last field of the calculator, also with `restart=True`; to go on from a magnetic state it has
+reached, give `kpoints` and `restart=True`. The constants of a metal need a
 [dense mesh](../dft/convergence.md#elastic-constants-of-a-metal).
 
 The constants of a potential that does not reach zero smoothly at its cutoff can

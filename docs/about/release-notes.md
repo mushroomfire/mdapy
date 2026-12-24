@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The [elements have colors of MDAPY's own](../analysis/visualization/colors.md#the-colors-of-elements)
+  in pictures and in `element_colors`, in place of those of OVITO and Jmol: quieter, as the colors
+  of the structures, with the usual hue where an element has one, and the elements that
+  meet in alloys and compounds told apart under red-green color blindness too. Zr, for
+  one, was pure green and is now a deep teal. `elements=` still sets others.
 - Faster `EAM`, `ADP` and pair potentials on one thread, and on many processes of one thread
   each, and `ADP` on several threads too, with the same results to the bit: the place in the
   tables is found once for each pair, and atoms away from the boundaries skip the periodic

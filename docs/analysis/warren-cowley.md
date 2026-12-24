@@ -56,7 +56,7 @@ with plot.style():
 ![CsCl-ordered CuZn](images/warren-cowley-b2.png){ width="49%" }
 ![Warren–Cowley parameters by shell](images/warren-cowley.png){ width="49%" }
 
-*Left: CuZn in the CsCl order, Cu orange and Zn blue. Right: the order of Zn
+*Left: CuZn in the CsCl order, Cu orange and Zn gray-violet. Right: the order of Zn
 around Cu shell by shell, −1 for a shell of Zn only and 1 for one of Cu
 only; with the elements shuffled it stays near 0.*
 

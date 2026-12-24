@@ -14034,44 +14034,22 @@ need not be the lowest state</strong>, nor the one <code>magmoms</code> describe
 states; for the lowest, compute several first moments and compare
 (<a href="../magnetism/">magnetic states</a>).</p>
 <h3 id="what-to-expect">What to expect<a class="headerlink" href="#what-to-expect" title="Permanent link">&para;</a></h3>
-<p>Tried on 17 cells of magnetic Cr–Co–Ni and Fe–Ni alloys, of 2 to 31 atoms, whose fields fail
-in 100 steps of the defaults:</p>
-<table>
-<thead>
-<tr>
-<th>Outcome</th>
-<th style="text-align: right;">Cells</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>a label by <code>"mixing"</code>, all at the lowest state found</td>
-<td style="text-align: right;">8</td>
-</tr>
-<tr>
-<td>a label by <code>"moments"</code></td>
-<td style="text-align: right;">6</td>
-</tr>
-<tr>
-<td>no label: every remedy failed</td>
-<td style="text-align: right;">3</td>
-</tr>
-</tbody>
-</table>
+<p>Tried on 17 small cells of magnetic Cr–Co–Ni and Fe–Ni alloys, of 2 to 31 atoms, whose fields
+fail in 100 steps of the defaults, about four in five get a label, half of them or more by
+<code>"mixing"</code> and the others by <code>"moments"</code>.</p>
 <ul>
-<li><strong>Patience does much of it.</strong> The 8 cells of <code>"mixing"</code>, and one of <code>"moments"</code>, also
-  converge with the defaults and <code>max_iterations=300</code>.</li>
-<li><strong>One label is too high, and nothing says so.</strong> One of the 14, by <code>"moments"</code>, lies 1.06 meV
-  per atom above the lowest state found. Its warning does not mention it: the first attempt
-  had not come near the lower state.</li>
-<li><strong>Five labels have no check.</strong> In the other five cells of <code>"moments"</code> nothing but the
-  relaxation converged, so there is no other state to compare with.</li>
-<li><strong><code>"preconditioner"</code> is for cells with much vacuum.</strong> It converged none of these 17
-  after <code>"mixing"</code> had failed. An Al(100) slab of 48 layers with 100 Å of vacuum fails with
-  <code>"kerker"</code>, at the defaults and at the smaller mixing, and converges in 10 steps with
-  <code>"ldos"</code>. With 40 Å of vacuum the defaults converge.</li>
-<li>The three without a label are a very thin cell and two expanded ones, of 411 and 1149 Å³
-  per atom.</li>
+<li><strong>Patience does much of it.</strong> Most cells that <code>"mixing"</code> rescues also converge with the
+  defaults and <code>max_iterations=300</code>.</li>
+<li><strong>A label may be in a higher state</strong>, by 1 to 5 meV per atom in two of these cells. The
+  warning says so only where the first attempt had passed a state lower by 2 meV per atom or
+  more.</li>
+<li><strong>Some labels have no check.</strong> Where nothing but the relaxation of the moments converges
+  there is no other state to compare with.</li>
+<li><strong><code>"preconditioner"</code> is for slabs with much vacuum.</strong> It converged none of these cells
+  after <code>"mixing"</code> had failed. An Al(100) slab of 48 layers with 100 Å of vacuum, and one of
+  72 layers with 60 Å, fail with <code>"kerker"</code>, at the defaults and at the smaller mixing, and
+  converge in 10 and 14 steps with <code>"ldos"</code>. With 48 layers and 40 Å the defaults converge.</li>
+<li>Cells that are almost empty, of hundreds of Å³ per atom, may stay without a label.</li>
 </ul>
 <h3 id="what-stays-held">What stays held<a class="headerlink" href="#what-stays-held" title="Permanent link">&para;</a></h3>
 <p>No remedy lets go of what the calculator was asked to hold; one that would is left out:</p>
@@ -14169,7 +14147,7 @@ stopping</a>.</p>
 </tr>
 <tr>
 <td><code>above_first</code></td>
-<td>the energy above the lowest that the first attempt had at a residual below 1e-3 eV per atom, in eV per atom; <code>None</code> where it had none. Above 0.005 the warning says so</td>
+<td>the energy above the lowest that the first attempt had at a residual below 1e-3 eV per atom, in eV per atom; <code>None</code> where it had none. Above 0.002 the warning says so</td>
 </tr>
 </tbody>
 </table>

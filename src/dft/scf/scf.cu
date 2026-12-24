@@ -31,6 +31,7 @@
 #include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/ions.h"
+#include "dft/scf/operator_changes.h"
 #include "dft/scf/pair_augmentation.h"
 #include "dft/scf/potentials.h"
 #include "dft/solver/davidson.h"
@@ -1808,7 +1809,8 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // of a hybrid, the steps with the operator in use, the residual of the
     // first of them and that expected of the first with the next operator
     int operator_steps = 0;
-    double operator_accuracy = 0.0, earlier_accuracy = 0.0, operator_energy = std::numeric_limits<double>::infinity(),
+    OperatorChanges operator_changes;
+    double operator_accuracy = 0.0, operator_energy = std::numeric_limits<double>::infinity(),
            expected_accuracy = std::numeric_limits<double>::infinity();
     bool settled = false;
     // and the density of the bands of the operator, or of the mixture it is
@@ -2847,26 +2849,31 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         if (hybrid && options.exchange_each_step) {
             result.steps.back().exchange_single = operator_single;
             if (++operator_steps == 1) {
-                // the residuals of the operators fall by a factor q each, that
-                // of the last two: 0.1 or less with a gap, near 1 in metals
-                // with few k-points and open degenerate levels. The operators
-                // to come would still change the density by the sum of their
-                // series, whose residual, quadratic, is (sqrt(q) / (1 -
-                // sqrt(q)))^2 of the last (at most 400). The energy, of second
-                // order too, is off by as much; its own change is not
-                // extrapolated, as at the floor of rounding q is near 1
-                const double before = earlier_accuracy > 0.0 ? earlier_accuracy : operator_accuracy;
-                double q = before > 0.0 ? accuracy / before : 0.1;
-                if (earlier_accuracy > 0.0) q = std::sqrt(q);
-                q = std::clamp(q, 0.01, 1.0);
-                const double root = std::sqrt(q), left = std::clamp(root / std::max(1.0 - root, 1e-3), 1.0, 20.0);
-                settled = accuracy * left * left < options.density_tolerance &&
+                // what the operators to come may still change (see
+                // operator_changes.h), with the last two changes where both
+                // are of whole operators. The energy, of second order in it,
+                // is off by as much; its own change is not extrapolated, as
+                // at the floor of rounding it no longer falls
+                OperatorChanges::Pair pair;
+                const bool two = operator_residual.size() > 0 && operator_share == 1.0;
+                if (two) {
+                    const std::size_t size = out_d.size();
+                    next_residual.resize(size);
+                    step_along_kernel<<<blocks(size), kThreads>>>(size, out_d.data(), -1.0, operator_density.data(),
+                                                                  next_residual.data());
+                    check_cuda(cudaGetLastError(), "the residual of the exchange");
+                    DeviceArray<Complex> none(size);
+                    none.zero();
+                    pair.now = mixer.residual_energy(none.data(), next_residual.data());
+                    pair.before = mixer.residual_energy(none.data(), operator_residual.data());
+                    pair.apart = mixer.residual_energy(operator_residual.data(), next_residual.data());
+                }
+                settled = operator_changes.remaining(accuracy, two ? &pair : nullptr) < options.density_tolerance &&
                           std::abs(energy - operator_energy) < options.energy_tolerance;
                 // the operator, of one or of several fields, that of the bands
                 if (settled && swings)
                     settled = mixer.residual_energy(operator_density.data(), out_d.data()) < options.density_tolerance;
-                expected_accuracy = accuracy * left * left * q;  // of the next operator
-                earlier_accuracy = operator_accuracy;
+                expected_accuracy = operator_changes.expected();
                 operator_accuracy = accuracy;
                 operator_energy = energy;
             }

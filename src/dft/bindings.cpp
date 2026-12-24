@@ -43,6 +43,7 @@
 #include "dft/lattice/lattice.h"
 #include "dft/propagation/chebyshev.h"
 #include "dft/propagation/propagation.h"
+#include "dft/response/velocity.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/occupations.h"
 #include "dft/scf/operator_changes.h"
@@ -171,6 +172,11 @@ std::vector<mdapy::dft::SpeciesProjectors> species_of(nb::list tables, nb::list 
 
 using Coefficients1 = nb::ndarray<const std::complex<double>, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 
+std::vector<double> doubles_of(nb::handle h) {
+    auto a = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(h);
+    return std::vector<double>(a.data(), a.data() + a.size());
+}
+
 mdapy::dft::SpeciesAugmentation augmentation_of(nb::handle item) {
     mdapy::dft::SpeciesAugmentation sp;
     if (item.is_none()) return sp;
@@ -185,12 +191,8 @@ mdapy::dft::SpeciesAugmentation augmentation_of(nb::handle item) {
     sp.points = nb::cast<int>(d["points"]);
     auto t = nb::cast<Rows>(d["tables"]);
     sp.tables.assign(t.data(), t.data() + t.size());
+    sp.dipoles = doubles_of(d["dipoles"]);
     return sp;
-}
-
-std::vector<double> doubles_of(nb::handle h) {
-    auto a = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(h);
-    return std::vector<double>(a.data(), a.data() + a.size());
 }
 
 // the one-center data of a PAW species (paw.onecenter), or none
@@ -974,18 +976,40 @@ NB_MODULE(_dft, m) {
             b.download(reinterpret_cast<Complex*>(out), b.size());
             return result;
         })
-        // dH_k/dk_d of the bands (count, rows), d a Cartesian direction
-        .def("apply_velocity", [](mdapy::dft::Hamiltonian& h, Coefficients psi, int d) {
+        // dH_k/dk_d of the bands (count, rows), d a Cartesian direction; with
+        // an overlap dH_k/dk_d - e dS_k/dk_d, e (count) of the bands
+        .def("apply_velocity", [](mdapy::dft::Hamiltonian& h, Coefficients psi, int d, nb::object energies) {
             const int count = static_cast<int>(psi.shape(0));
             const std::size_t n = psi.shape(1);
             if (n != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
             DeviceArray<Complex> a, b(static_cast<std::size_t>(count) * n);
             a.upload(as_device(psi.data()), psi.size());
-            h.apply_velocity(a.data(), b.data(), count, d);
+            const auto e = energies.is_none() ? std::vector<double>() : doubles_of(energies);
+            if (!energies.is_none() && e.size() != psi.shape(0)) throw std::invalid_argument("one energy for each band");
+            h.apply_velocity(a.data(), b.data(), count, d, e.empty() ? nullptr : e.data());
             std::complex<double>* out = nullptr;
             auto result = new_array<std::complex<double>>({static_cast<std::size_t>(count), n}, out);
             b.download(reinterpret_cast<Complex*>(out), b.size());
             return result;
+        }, nb::arg("psi"), nb::arg("d"), nb::arg("energies") = nb::none())
+        // (3, count, count) <psi_n|v_d|psi_m> of bands of energies e at the
+        // k-point set (dft/response/velocity.h)
+        .def("velocity_matrices", [](mdapy::dft::Hamiltonian& h, Coefficients psi, nb::object energies) {
+            const std::size_t count = psi.shape(0);
+            if (psi.shape(1) != h.rows()) throw std::invalid_argument("psi is (bands, rows)");
+            const auto e = doubles_of(energies);
+            if (e.size() != count) throw std::invalid_argument("one energy for each band");
+            DeviceArray<Complex> a;
+            a.upload(as_device(psi.data()), psi.size());
+            mdapy::dft::Blas blas(h.kernels());
+            const auto v = mdapy::dft::velocity_matrices(h, blas, a.data(), e.data(), static_cast<int>(count));
+            std::complex<double>* out = nullptr;
+            auto result = new_array<std::complex<double>>({3, count, count}, out);
+            for (std::size_t i = 0; i < v.size(); ++i) out[i] = {v[i].x, v[i].y};
+            return result;
+        })
+        .def("set_dipoles", [](mdapy::dft::Hamiltonian& h, nb::ndarray<const double, nb::c_contig, nb::device::cpu> d) {
+            h.set_dipoles(std::vector<double>(d.data(), d.data() + d.size()));
         })
         .def_prop_ro("miller", [](const mdapy::dft::Hamiltonian& h) {
             const auto& sphere = h.sphere();
@@ -1432,7 +1456,7 @@ NB_MODULE(_dft, m) {
            nb::object phonon, bool bands_on_host, nb::object spiral, bool spiral_centred, bool spiral_flat,
            nb::object spin_couplings,
            nb::object total_magnetization, nb::object followed, bool follow, nb::object core_tau,
-           nb::object core_tau_slopes, nb::object held_exchange) {
+           nb::object core_tau_slopes, nb::object held_exchange, bool velocities) {
             mdapy::dft::ScfInput in;
             // of a hybrid on irreducible k-points: the whole mesh
             const auto read_mesh = [](nb::object given, mdapy::dft::ScfInput::ExchangeMesh& whole) {
@@ -1783,6 +1807,7 @@ NB_MODULE(_dft, m) {
                     opt.spin_couplings.emplace_back(x.data(), x.data() + x.size());
                 }
             opt.dielectric_tolerance = dielectric_tolerance;
+            opt.velocities = velocities;
             if (!phonon.is_none()) {
                 // (q (3,), the form factors of V_loc at |q+G| (species, n), those
                 // of the core charge or None, the tolerance, the batch, the share
@@ -1795,10 +1820,12 @@ NB_MODULE(_dft, m) {
                 // (operations, 2 atoms); last the k-points solved in one
                 // launch (PhononOptions::together), whether to keep the changes
                 // of the potential, None or those of every displacement (3 N
-                // spins, 2 points): the elements of the coupling instead, and
-                // whether the k-points stand for their opposites too
+                // spins, 2 points): the elements of the coupling instead,
+                // whether the k-points stand for their opposites too, and None
+                // or the spheres of the moments: offsets and points int64, and
+                // the weights (points, 2) as real and imaginary parts
                 const nb::tuple given = nb::cast<nb::tuple>(phonon);
-                if (given.size() != 14) throw std::invalid_argument("phonon takes fourteen values");
+                if (given.size() != 15) throw std::invalid_argument("phonon takes fifteen values");
                 opt.phonon = true;
                 opt.phonon_q = nb::cast<std::array<double, 3>>(given[0]);
                 const auto local_q = nb::cast<Rows>(given[1]);
@@ -1816,6 +1843,18 @@ NB_MODULE(_dft, m) {
                 opt.phonon_together = nb::cast<int>(given[10]);
                 opt.phonon_keep = nb::cast<bool>(given[11]);
                 opt.phonon_time_reversal = nb::cast<bool>(given[13]);
+                if (!given[14].is_none()) {
+                    using Long = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
+                    const nb::tuple parts = nb::cast<nb::tuple>(given[14]);
+                    if (parts.size() != 3) throw std::invalid_argument("the spheres of phonon take three arrays");
+                    const auto offsets = nb::cast<Long>(parts[0]);
+                    const auto places = nb::cast<Long>(parts[1]);
+                    const auto shares = nb::cast<Rows>(parts[2]);
+                    opt.phonon_sphere_offsets.assign(offsets.data(), offsets.data() + offsets.size());
+                    opt.phonon_sphere_points.assign(places.data(), places.data() + places.size());
+                    for (std::size_t i = 0; i + 1 < shares.size(); i += 2)
+                        opt.phonon_sphere_weights.emplace_back(shares.data()[i], shares.data()[i + 1]);
+                }
                 if (!given[12].is_none()) {
                     const auto screened = nb::cast<Rows>(given[12]);
                     opt.phonon_screened.assign(screened.data(), screened.data() + screened.size());
@@ -1981,6 +2020,10 @@ NB_MODULE(_dft, m) {
                 out["phonon_potential"] =
                     array_of(r.phonon_potential, {fields, r.phonon_potential.size() / (2 * fields), std::size_t{2}});
             }
+            if (!r.phonon_moments.empty()) {  // (3 N, spheres, 2)
+                const std::size_t modes = 3 * in.atoms.size();
+                out["phonon_moments"] = array_of(r.phonon_moments, {modes, r.phonon_moments.size() / (2 * modes), std::size_t{2}});
+            }
             if (!r.phonon_elements.empty())  // flat: (spins, k-points, 3 N, bands, bands, 2)
                 out["phonon_elements"] = array_of(r.phonon_elements, {r.phonon_elements.size()});
             out["energies"] = array_of(energies, {ns});
@@ -2019,6 +2062,8 @@ NB_MODULE(_dft, m) {
                 out["hubbard_imaginary"] = array_of(r.hubbard_imaginary, {r.hubbard_imaginary.size()});
             if (!opt.spin_couplings.empty())
                 out["band_couplings"] = array_of(r.band_couplings, {nk, nbands, in.atoms.size(), 3});
+            if (opt.velocities)  // flat: (spins, k-points, 3, held, held, 2)
+                out["velocities"] = array_of(r.velocities, {r.velocities.size()});
             if (r.has_strain) {
                 const auto& e = r.strain;  // xx yy zz yz xz xy
                 out["strain_derivative"] =
@@ -2061,7 +2106,8 @@ NB_MODULE(_dft, m) {
         nb::arg("spiral_flat") = false, nb::arg("spin_couplings").none() = nb::none(),
         nb::arg("total_magnetization").none() = nb::none(), nb::arg("followed").none() = nb::none(),
         nb::arg("follow") = true, nb::arg("core_tau").none() = nb::none(),
-        nb::arg("core_tau_slopes").none() = nb::none(), nb::arg("held_exchange").none() = nb::none());
+        nb::arg("core_tau_slopes").none() = nb::none(), nb::arg("held_exchange").none() = nb::none(),
+        nb::arg("velocities") = false);
 
     // the one-center terms of PAW, for the tests: the data of each species
     // (paw.onecenter or None), the species and projector functions of each

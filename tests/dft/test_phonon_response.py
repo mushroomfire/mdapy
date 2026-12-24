@@ -25,7 +25,7 @@ refuses."""
 import numpy as np
 import pytest
 
-from mdapy.calculators._dft import scf
+from mdapy.calculators._dft import constraint, scf
 from mdapy.calculators._dft.upf import read_upf
 
 from dft import espresso, gpu, public
@@ -539,6 +539,68 @@ def test_opposite_wave_vectors_at_gamma(name, kind, counts, offset):
     np.testing.assert_allclose(found[0], found[1], atol=1e-9)
 
 
+@pytest.mark.parametrize("kind", ["", "rrkjus", "kjpaw"])
+def test_the_change_of_the_moments_against_differences(kind):
+    """dM_I / du of the moments of smooth spheres that move with their
+    atoms, two atoms of iron off their sites: against central differences of
+    the moments of the self-consistent fields of moved atoms, of two steps
+    extrapolated to none; with norm-conserving, ultrasoft and PAW files. The
+    part of the moving sphere alone is far above what the two part by."""
+    cell, positions, symbols, cutoff, bands = crystal("fe2")
+    file = f"{symbols[0]}_std.upf"
+    if kind:
+        cutoff = ULTRASOFT_CUTOFF["fe2"]
+        file = ULTRASOFT["Fe"].replace("rrkjus", kind)
+    pps, kinds = [read_upf(espresso.pseudo(file))], [0, 0]
+    common = dict(density_cutoff=(8.0 if kind else 4.0) * cutoff, stress=False, functional="pbe_pw",
+                  smearing="marzari-vanderbilt", sigma=0.02, magmoms=MOMENTS["fe2"])  # fmt: skip
+    k, w = (np.asarray(x) for x in _dft.monkhorst_pack([1, 2, 3], [0.0] * 3, True))
+    radii = np.full(2, 0.8 / 1.2 / BOHR)
+    volume = abs(np.linalg.det(cell))
+
+    def field(moved, start=None):
+        started = (
+            {}
+            if start is None
+            else dict(start_density=start["density"], start_becsum=start.get("becsum"))
+        )
+        r = scf.run(cell, moved, kinds, pps, cutoff, kpoints=k, weights=w, symmetry=False, bands=bands,
+                    energy_tolerance=1e-12, density_tolerance=1e-14, max_iterations=200, **started, **common)  # fmt: skip
+        assert r["converged"]
+        return r
+
+    def moments(r, moved):
+        around = constraint.spheres(cell, r["grid"], moved, radii, "smooth")
+        return constraint.moments(around, r["density"][0] - r["density"][1], volume)
+
+    ground = field(positions)
+    r = scf.run(cell, positions, kinds, pps, cutoff, kpoints=k, weights=w, max_iterations=1,
+                davidson_iterations=300, start_density=ground["density"],
+                start_becsum=ground.get("becsum"), first_tolerance=1e-11, first_held=bands,
+                bands=bands + 4, phonon={"q": (0.0, 0.0, 0.0), "tolerance": 1e-11,
+                                         "time_reversal": True, "radii": radii}, **common)  # fmt: skip
+    assert r["phonon_converged"] and int(r["unconverged"][0]) == 0
+    found = r["moment_response"]
+    assert found.shape == (2, 6)
+    around = constraint.spheres(cell, ground["grid"], positions, radii, "smooth")
+    sphere = constraint.forces(around, ground["density"][0] - ground["density"][1], volume, np.ones(2))  # fmt: skip
+    for atom, axis in ((0, 0), (1, 2)):
+        slopes = []
+        for h in (0.005, 0.01):
+            ends = []
+            for sign in (1, -1):
+                moved = positions.copy()
+                moved[atom] += sign * h * np.eye(3)[axis] @ np.linalg.inv(cell)
+                ends.append(moments(field(moved, ground), moved))
+            slopes.append((ends[0] - ends[1]) / (2 * h))
+        expected = slopes[0] + (slopes[0] - slopes[1]) / 3
+        ours = found[:, 3 * atom + axis]
+        print(kind, atom, axis, "response", ours, "differences", expected, "the two steps part by",
+              np.abs(slopes[0] - slopes[1]).max(), "of the sphere", sphere[atom, axis])  # fmt: skip
+        assert np.abs(expected).max() > 0.01
+        np.testing.assert_allclose(ours, expected, atol=1e-4)
+
+
 def test_invariances():
     q = (0.5, 0.0, 0.25)
     d = response("si", q, functional="lda_pw")[0]["dynamical"]
@@ -679,6 +741,10 @@ def test_what_it_refuses():
     with pytest.raises(ValueError, match="with their opposites"):
         scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=k, weights=w, bands=bands, max_iterations=1,
                 phonon={"q": (0.0, 0.0, 0.0), "operations": one, "time_reversal": True})  # fmt: skip
+    # the moments of spheres are of two spins
+    with pytest.raises(ValueError, match="radii of phonon"):
+        scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=k, weights=w, bands=bands, max_iterations=1,
+                phonon={"q": (0.0, 0.0, 0.0), "radii": np.ones(2)})  # fmt: skip
     # ultrasoft pseudopotentials with operations
     soft = [read_upf(espresso.pseudo(ULTRASOFT["Si"]))]
     with pytest.raises(ValueError, match="operations with ultrasoft pseudopotentials"):

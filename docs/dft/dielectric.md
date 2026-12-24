@@ -48,14 +48,19 @@ onto itself: the tensors keep that symmetry. Counts that differ break it, by 0.0
 3C-SiC on 12 × 10 × 10 of the cell above.
 Both tensors converge slowly with the mesh, as sums over the occupied bands of every wave
 vector. The charges of the atoms add up to zero only as the mesh and the cutoff grow
-(−0.007 above).
+(−0.007 above). The charges want a higher `encut` than the energy, as each wave vector
+has its own plane waves: with PAW datasets that of carbon in 3C-SiC is off by 0.002 at
+760 eV and by less than 1e-4 from 1200 eV.
 
 With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
-and a small smearing finds the moment. For now the response takes norm-conserving
-pseudopotentials and LDA or GGA functionals. It refuses, by name and before anything is
-computed, ultrasoft pseudopotentials and PAW datasets, spinors (noncollinear `magmoms`,
-`spin_orbit` or `spin_spiral`), r2SCAN, HSE06, DFT+U (`hubbard`), `constrain_moments`,
-`total_magnetization`, `excitation`, `charge` and `dipole_correction`.
+and a small smearing finds the moment. One spin may hold no electron, as in hydrogen atoms
+apart from one another. The response takes norm-conserving and ultrasoft
+pseudopotentials and PAW datasets, together in one cell too, with LDA or GGA functionals.
+It refuses for now, by name and before anything is computed, spinors (noncollinear `magmoms`,
+`spin_orbit` or `spin_spiral`), r2SCAN, HSE06, the
+[functionals of hot electrons](functionals.md#free-energies-for-hot-electrons), DFT+U
+(`hubbard`), `constrain_moments`, `total_magnetization`, `excitation`, `charge` and
+`dipole_correction`.
 
 ## Definition
 
@@ -102,3 +107,52 @@ $$
 
 $Z_I$ the charge of the ion of atom $I$ and $u_{Ib}$ its displacement: the derivative of
 the force on it by the field.
+
+### Ultrasoft pseudopotentials and PAW
+
+The bands of these are orthonormal in the overlap
+$S = 1 + \sum_{ij} |\beta_i\rangle q_{ij} \langle\beta_j|$, and each pair of projectors
+of an atom at $\tau$ carries the augmentation charge $Q_{ij}(r)$, whose integral is
+$q_{ij}$ and whose dipole about the atom is
+$d^a_{ij} = \int (r - \tau)_a\, Q_{ij}(r)\, dr$. The position between the bands then
+follows [Tóbik and Dal Corso (2004)](../reference/references.md#tobik2004):
+
+$$
+(H - \varepsilon_v S + \alpha S P_v S)\, x^a_v = -i\, P_c^\dagger
+\left(\frac{\partial H_k}{\partial k_a} - \varepsilon_v \frac{\partial S_k}{\partial k_a}\right) \psi_v,
+\qquad
+b^a_v = P_c^\dagger \left(S x^a_v + C_a \psi_v\right),
+$$
+
+$$
+C_a = \sum_{ij} |\beta_i\rangle \left( i\, q_{ij} \left\langle \frac{\partial \beta_j}{\partial k_a} \right|
++ d^a_{ij} \langle\beta_j| \right),
+$$
+
+$P_c^\dagger = 1 - S P_v$, the derivatives of the projectors at a fixed phase of their
+atom. $b^a_v$ takes the place of $x^a_v$ in the equation of $\Delta\psi_v$, whose left side
+is that of $x^a_v$, and in ε∞. The change of the density gains the augmentation charges of
+the change of the occupations of the projectors, $\Delta\rho_{ij}$, and the change of the
+potential the strengths $\Delta D_{ij} = \int \Delta V Q_{ij}$, with PAW also the change of
+the one-center strengths $\Delta D^1_{ij}$, by a central difference along $\Delta\rho$;
+these converge to 1e-10 hartree too (root mean square), or to 1e-7 of their own root mean
+square where that is more, as with heavy elements. The
+field does not enter $S$, so the changes of the bands stay in the empty ones.
+
+The charges are the derivative of the polarization by the displacement. With
+$\partial_b$ the derivative by $u_{Ib}$, which moves the projectors of the atom, their
+derivatives and its charges, and $n_\mathrm{aug}$ the augmentation charge,
+
+$$
+\begin{aligned}
+Z^*_{I,ab} = Z_I\, \delta_{ab}
+&- \sum_k w_k \sum_v f \Big\{ 2\, \mathrm{Re} \langle \Delta\psi^a_v | \partial_b H - \varepsilon_v \partial_b S | \psi_v \rangle
++ \mathrm{Re} \langle \psi_v | \partial_b S | x^a_v \rangle + \mathrm{Re} \langle \psi_v | \partial_b C_a | \psi_v \rangle \\
+&\qquad - \mathrm{Re} \sum_w \langle \psi_v | \partial_b S | \psi_w \rangle \langle \psi_w | C_a + \Delta V^a + \Delta D^a | \psi_v \rangle \Big\} \\
+&- \int \Delta V^a\, \partial_b n_\mathrm{aug} - \sum_{ij} \Delta D^{1,a}_{ij}\, \partial_b \rho_{ij}
+- \int \Delta V^a_\mathrm{xc}\, \partial_b n_\mathrm{core},
+\end{aligned}
+$$
+
+$w$ over the occupied bands, $\partial_b H$ at a fixed potential of the electrons and
+the last three terms at fixed bands. Without an overlap this is the expression above.

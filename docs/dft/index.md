@@ -126,8 +126,12 @@ silicon; [The DFT calculator](dft.md) lists every parameter.
 
 - **[Phonons by perturbation theory](dfpt.md)** The harmonic phonons of a crystal from its
   own cell. `phonons`
+- **[Hessian labels](hessian-labels.md)** The second derivatives of the energy of a frame, and
+  the change of its moments, for training a potential. `DFT(hessian=True)`
 - **[Dielectric response](dielectric.md)** The high-frequency dielectric tensor and the Born
   effective charges of an insulator. `dielectric`
+- **[Optical spectra](dielectric-function.md)** The refractive index, reflectivity and
+  absorption of light, of hot metals too. `dielectric_function`
 - **[Electron-phonon coupling](electron-phonon.md)** Of a metal: G of the two-temperature
   model, λ and α²F. `electron_phonon`
 
@@ -209,8 +213,8 @@ k-points and spins of one cell, and with more GPUs than those, its bands: see
   several ([Performance](../performance/dft.md)).
 - **Periodic cells only**: a molecule or a slab is computed with vacuum around it.
 - **Excited states** are those of [an electron moved to another level](excited-states.md)
-  and the electrons [around a fast atom](electronic-stopping.md) in real time, not GW or
-  optical spectra.
+  and the electrons [around a fast atom](electronic-stopping.md) in real time, not GW;
+  the [spectra of light](dielectric-function.md) are of independent electrons.
 - **Trust**: [Verification](verification.md) compares it with another plane-wave code on
   the same input, and with all-electron codes.
 

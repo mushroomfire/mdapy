@@ -28,6 +28,7 @@
 #include "dft/core/profile.h"
 #include "dft/hamiltonian/gamma.h"
 #include "dft/response/dielectric.h"
+#include "dft/response/velocity.h"
 #include "dft/response/phonon.h"
 #include "dft/scf/augmentation.h"
 #include "dft/scf/ions.h"
@@ -1049,11 +1050,14 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             set_spinor_parts(blocks[hubbard_blocks[index].atom], occ, imaginary, index);
     };
     if (options.dielectric &&
-        (nc || ultrasoft || hubbard || meta || hybrid || two_grids || input.gamma || input.group_size > 1 ||
-         symmetrizer.active() || input.dipole_axis >= 0))
-        throw std::invalid_argument("the dielectric response takes norm-conserving pseudopotentials without "
-                                    "noncollinear spin, DFT+U, a meta-GGA, a hybrid, a second grid, the real bands of "
-                                    "Gamma, a band group, symmetry or the dipole correction, for now");
+        (nc || hubbard || meta || hybrid || input.gamma || input.group_size > 1 || symmetrizer.active() ||
+         input.dipole_axis >= 0))
+        throw std::invalid_argument("the dielectric response takes no noncollinear spin, DFT+U, meta-GGA, hybrid, real "
+                                    "bands of Gamma, band group, symmetry or dipole correction, for now");
+    if (options.velocities &&
+        (nc || meta || hybrid || with_held || input.gamma || input.group_size > 1 || (ultrasoft && hubbard)))
+        throw std::invalid_argument("the velocity of the bands takes no noncollinear spin, meta-GGA, hybrid, real "
+                                    "bands of Gamma, band group or DFT+U with an overlap, for now");
     if (options.phonon &&
         (nc || hubbard || meta || hybrid || with_held || input.gamma || input.group_size > 1 || input.ranks > 1 ||
          symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty() ||
@@ -3699,6 +3703,32 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         }
         sum(result.band_couplings.data(), result.band_couplings.size());
     }
+    if (options.velocities) {
+        const std::size_t held = options.first_held > 0 ? std::min(bands, static_cast<std::size_t>(options.first_held))
+                                                        : bands;
+        const std::size_t size = 3 * held * held;
+        result.velocities.assign(2 * spins * nk * size, 0.0);
+        if (ultrasoft) set_atom_dipoles(h, augmented, input.atoms);
+        Blas blas(input.kernels);
+        for (std::size_t k = 0; k < nk; ++k) {
+            if (!any_mine(k)) continue;
+            h.set_k(input.kpoints[k]);
+            for (std::size_t s = 0; s < spins; ++s) {
+                if (!mine(s, k)) continue;
+                // the strengths the bands were solved with
+                if (ultrasoft || hubbard) set_strengths_of(h, s);
+                const std::size_t row = s * nk + k;
+                const auto v = velocity_matrices(h, blas, psi.open(row, slot), eigenvalues.data() + row * bands,
+                                                 static_cast<int>(held));
+                double* out = result.velocities.data() + 2 * row * size;
+                for (std::size_t i = 0; i < size; ++i) {
+                    out[2 * i] = v[i].x;
+                    out[2 * i + 1] = v[i].y;
+                }
+            }
+        }
+        sum(result.velocities.data(), result.velocities.size());
+    }
     result.onecenter = e1;
     for (const auto& o : followed) result.followed_bands.push_back(o.band);
     result.followed_overlaps = followed_overlaps;
@@ -3719,9 +3749,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     if (std::abs(o[k * bands + b] - (static_cast<int>(b) < occupied[s] ? 1.0 : 0.0)) > 1e-8)
                         throw std::invalid_argument(
                             "the dielectric response is of an insulator: every band full or empty");
-            if (occupied[s] == 0 || static_cast<std::size_t>(occupied[s]) >= bands)
+            if (static_cast<std::size_t>(occupied[s]) >= bands)
                 throw std::invalid_argument("the dielectric response needs full bands and an empty one above them");
         }
+        // one spin may hold no electron, as in a hydrogen atom
+        if (*std::max_element(occupied.begin(), occupied.end()) == 0)
+            throw std::invalid_argument("the dielectric response needs full bands and an empty one above them");
         DeviceArray<double> rho_last(spins * points);  // the density of each spin of the potential of the last bands
         if (ns == 2) {
             to_spins_kernel<<<blocks(ng), kThreads>>>(ng, last_in_d.data(), components.data());
@@ -3742,7 +3775,19 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.occupied = occupied;
         response.density = rho_last.data();
         response.local = local.data();
-        response.atoms = static_cast<int>(input.atoms.size());
+        response.lattice = input.lattice;
+        response.atoms = input.atoms;
+        response.smooth = pot_s.get();
+        if (ultrasoft) {
+            response.augmentation = &augmented;
+            response.pair_offsets = pair_offsets;
+            response.bare = bare;
+            response.overlaps = overlaps;
+        }
+        if (paw) {  // the one-center strengths the bands were solved with
+            response.one_center = one;
+            response.one_center_strengths = onecenter;
+        }
         response.mine = mine;
         if (input.ranks > 1) response.sum = sum;
         DielectricOptions settings;
@@ -3795,6 +3840,9 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.solve = options.phonon_atoms;
         response.symmetry = options.phonon_symmetry;
         response.time_reversal = options.phonon_time_reversal;
+        response.sphere_offsets = options.phonon_sphere_offsets;
+        response.sphere_points = options.phonon_sphere_points;
+        response.sphere_weights = options.phonon_sphere_weights;
         response.screened = options.phonon_screened;
         if (ultrasoft) {
             response.augmentation = &augmented;
@@ -3818,6 +3866,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         PhononResult r = phonon(response, settings);
         result.phonon_potential = std::move(r.potential);
         result.phonon_elements = std::move(r.elements);
+        result.phonon_moments = std::move(r.moments);
         result.dynamical = r.dynamical;
         result.phonon_iterations = r.iterations;
         result.phonon_solver_iterations = r.solver_iterations;

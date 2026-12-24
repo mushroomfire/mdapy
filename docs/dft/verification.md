@@ -14,7 +14,7 @@ functional, where what remains is the error of the pseudopotentials.
 |---|---|---|---|
 | forces, stress, symmetry, exchange and correlation, eigenvalues | MDAPY's own differences of the energy, libxc, NumPy | forces 1e-7 hartree/bohr, stress 5e-8 hartree | [Its own derivatives](#its-own-derivatives) |
 | energy and each of its terms, eigenvalues, Fermi level, forces, stress, magnetization; norm-conserving, ultrasoft and PAW, with and without spin | `pw.x` on the same input, in the tests | energy below 1e-7 hartree per atom, stress 0.003 to 0.03 kbar, magnetization 1e-4 Bohr magneton | [The calculator against Quantum ESPRESSO](#the-calculator-against-quantum-espresso) |
-| dielectric tensor and Born effective charges; HSE06 gaps; magnetic anisotropy with spin-orbit coupling | `ph.x` and `pw.x` on the same input | ε∞ 8e-6, Z* 2e-5, gap 0.012 meV, anisotropy 0.06 μeV per atom | [The response to a field, HSE06 and spin-orbit coupling](#the-response-to-a-field-hse06-and-spin-orbit-coupling) |
+| dielectric tensor and Born effective charges; HSE06 gaps; magnetic anisotropy with spin-orbit coupling | `ph.x` and `pw.x` on the same input | ε∞ and Z* 2e-5, gap 0.012 meV, anisotropy 0.06 μeV per atom | [The response to a field, HSE06 and spin-orbit coupling](#the-response-to-a-field-hse06-and-spin-orbit-coupling) |
 | bands, spinors, densities of states, projections, Bader charges, densities and potentials, work functions, phonons by perturbation theory | `pw.x`, `dos.x`, `projwfc.x`, `pp.x`, `ph.x`, critic2, in the tests | bands 2e-9 to 5e-8 hartree; spinors 1.3e-6 eV | [The electronic structure against Quantum ESPRESSO](#the-electronic-structure-against-quantum-espresso) |
 | equations of state of 288 elemental crystals and 294 oxides, PseudoDojo | the paper's Quantum ESPRESSO; WIEN2k and FLEUR | ν below 0.013 against Quantum ESPRESSO; against the all-electron codes the ν of Quantum ESPRESSO, structure by structure | [All-electron equations of state](#all-electron-equations-of-state) |
 | the same with SSSP 1.3, 256 structures | the paper's Quantum ESPRESSO, and `pw.x` 7.6 where they differ | 248 within ν 0.01 | [With SSSP](#with-sssp) |
@@ -483,6 +483,46 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   without spin with LDA agrees to 7e-8 and 4e-6 at 45 hartree; at 30, below the cutoff
   the oxygen of PseudoDojo asks for, its core charge rings around the nucleus, the
   density there is negative, and the charge of oxygen parts by 3e-4.
+  With ultrasoft pseudopotentials and PAW datasets, off Γ: ε∞ to 1e-6 and the charges to
+  2e-6 for 3C-SiC, also with ultrasoft silicon beside norm-conserving carbon, and 2e-5
+  and 9e-6 for distorted silicon. Triplet CH2 of PAW datasets agrees to 4e-8 and 6e-6
+  with the density at 16 times the cutoff of the bands; at 8 times, where the density of
+  the vacuum rings about zero, the two part by 8e-4 and 2e-3. With PBE they agree to
+  8e-6 and 1e-4 at 16 and 24 times the cutoff. These are at ±(¼, ¼, ¼); at ±(½, ½, ¼) and
+  16 times the cutoff they part by 8e-5 and 2e-4, with either functional at most. The
+  density of LDA is negative on 0.7 % of the grid there and next to nowhere at the first
+  pair, which is likely the reason, but not proven.
+  Of three hydrogen atoms with parallel spins, where the other spin holds no electron, the
+  charges less their mean, 1e-3 at most, are the slope of the dipole of the density to
+  3e-5, with norm-conserving pseudopotentials and PAW datasets, and turning all the spins
+  over changes them by 1e-10.
+  The Born charges are also the change of the polarization as an atom moves, which the
+  Berry phase of the bands gives without any response
+  ([King-Smith and Vanderbilt 1993](../reference/references.md#kingsmith1993)): for carbon in
+  3C-SiC with PAW datasets the two agree to better than 1e-4 from 44 to 72 hartree, and
+  part by 1.7e-3 at 28, with norm-conserving pseudopotentials by 1.5e-4 there: the
+  response is the derivative inside the set of plane waves of each wave vector, while the
+  Berry phase runs through the sets of all. In a model in one dimension the response
+  agrees with the change inside each set to 5e-7 at every cutoff, where the two part by
+  up to 0.1.
+- **Optical spectra.** The static limit of the sum over the states of silicon is that of
+  the response above without local fields, 24.24 on 4 × 4 × 4: below it by 6.6e-3, 1.9e-3,
+  4.6e-4 and 2.3e-4 with 20, 40, 80 and 110 bands, and by 5e-4 with 110 bands of
+  ultrasoft pseudopotentials and of PAW datasets. The velocity of a band is the slope of
+  its energy to 5e-4 of the largest, in silicon with the three kinds of pseudopotentials
+  and in nickel with spin and with DFT+U. `epsilon.x` of Quantum ESPRESSO 7.6 at three
+  wave vectors of silicon, with its broadening put on MDAPY's velocities, gives a
+  spectrum of the same shape, to 2e-6 of its largest value with norm-conserving
+  pseudopotentials and 4e-5 with the other two. Its height needs `nspin = 2` in `pw.x`: on
+  8 × 8 × 8 wave vectors of silicon with 20 bands its static limit is then 14.6303, MDAPY's
+  to 2e-5. Without spin the same run gives 55.52, an ε − 1 4.0000 times as large, with the
+  symmetry of the crystal or with all 512 wave vectors listed: `epsilon.x` then counts the
+  two electrons of a band in the occupations and twice more, in the weights of the wave
+  vectors and in its prefactor, all of them 1 with spin.
+  The sum rule: the integral of ω Im ε, with the free carriers, finds 2.96 of the 3 valence
+  electrons of aluminium (ultrasoft) up to 150 eV and 7.42 of the 8 of silicon
+  (norm-conserving), still rising there; the nonlocal part of the pseudopotentials also
+  changes the full sum.
 - **Phonons by perturbation theory.** `ph.x` after `pw.x` without symmetry, both
   converged far (`tr2_ph = 1e-17`), on the same wave vectors of the electrons through Γ.
   The dynamical matrices, in hartree/bohr²: silicon with its atoms off their sites (the
@@ -662,6 +702,18 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   Through `phonons`, silicon with PBE on 2 × 2 × 2 cells against the atoms displaced in
   the supercell at 25 hartree: the frequencies to 0.01 THz and the force constants to
   0.005 eV/Å².
+<a id="hessian-labels"></a>
+
+- **Hessian labels.** The second derivatives and the change of the moments of
+  [`DFT(hessian=True)`](hessian-labels.md) against the forces and moments of the frame moved
+  both ways by two small steps, extrapolated, each frame with a field of its own. The tests
+  take two atoms of silicon, norm-conserving, and two of iron with spin, PAW, both strained
+  and off their sites, for a move that keeps the mean position, the label read from a file.
+  For moves of 1 Å root mean square the forces agree to 5e-5 of 30 eV/Å² for silicon and, for
+  iron, to 0.005 of 9 to 12 with PAW, 0.0015 of 9 to 11 norm-conserving and 3e-4 of 12 to 15
+  with the ultrasoft file of GBRV. The symmetry of the field takes the net force of the two
+  like atoms away; without it PAW agrees to 0.0012. The change of the moments with
+  norm-conserving, ultrasoft and PAW files agrees with differences to 5e-5 Bohr magnetons/Å.
 - **Unfolded bands.** Quantum ESPRESSO does not unfold bands; the tests use the
   perfect crystal, whose answer is known. The cubic cell of silicon unfolded onto its
   primitive cell: each degenerate set weighs a whole number of states to 1e-6, those
@@ -673,7 +725,19 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
 one atom at 544 eV with a Gaussian of 0.2 eV, −9.524 against −9.506 meV/atom from 8 × 8 × 8
 to 16 × 16 × 16. The wave vectors that the symmetry leaves are compared with the whole
 meshes, filled in NumPy, with ultrasoft pseudopotentials, DFT+U, r2SCAN, noncollinear
-moments and spin-orbit coupling, within 1e-6 eV.
+moments and spin-orbit coupling, within 1e-6 eV. With hot electrons, aluminium against two
+fields at the same temperature, meV/atom:
+
+| functional | k<sub>B</sub>T (eV) | meshes | `mesh_error` | two fields |
+|---|---|---|---|---|
+| `"pbe_pw"` | 0.5 | 4 to 8 | −167.540 | −167.531 |
+| `"lda_gdsmfb"` | 0.5 | 4 to 8 | −167.858 | −167.841 |
+| `"kdt16"` | 0.5 | 4 to 8 | −167.526 | −167.517 |
+| `"pbe_pw"` | 15 | 1 to 2 | −101.986 | −102.001 |
+| `"lda_gdsmfb"` | 15 | 1 to 2 | −100.497 | −100.502 |
+| `"kdt16"` | 15 | 1 to 2 | −103.213 | −103.162 |
+
+At 15 eV the free gas above the bands is −1.4 meV/atom of the correction.
 
 !!! quote "Please cite"
     The DFT as on [its page](dft.md); the paths

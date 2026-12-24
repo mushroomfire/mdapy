@@ -290,9 +290,10 @@ struct ScfOptions {
     // the response of the last bands to a homogeneous electric field
     // (dft/response/dielectric.h): ScfResult::dielectric and
     // force_derivatives, to dielectric_tolerance of the root mean square of
-    // its change of the potential (hartree); an insulator, without spin or
-    // with collinear spins, norm-conserving, every k-point of a mesh on one
-    // process, without symmetry
+    // its change of the potential and, of PAW, of the one-center strengths,
+    // these divided by their size over 1e-3 where it is larger (hartree); an
+    // insulator, without spin or with collinear spins, every k-point of a
+    // mesh, without symmetry
     bool dielectric = false;
     double dielectric_tolerance = 1e-10;
     // the response of the last bands to the displacements of the atoms with
@@ -314,6 +315,9 @@ struct ScfOptions {
     std::vector<int> phonon_atoms;
     PhononSymmetry phonon_symmetry;
     bool phonon_time_reversal = false;  // PhononInput::time_reversal
+    // PhononInput::sphere_offsets, sphere_points and sphere_weights
+    std::vector<std::int64_t> phonon_sphere_offsets, phonon_sphere_points;
+    std::vector<std::complex<double>> phonon_sphere_weights;
     double phonon_tolerance = 1e-10;
     int phonon_batch = 0;
     double phonon_solver = 0.001;  // PhononOptions::solver
@@ -345,6 +349,11 @@ struct ScfOptions {
     // hartree, of an operator sum_a sum_ij |p_i> i x_a,ij S_a <p_j|, for
     // ScfResult::band_couplings of the last bands
     std::vector<std::vector<double>> spin_couplings;
+    // the matrix elements of the velocity between the first_held lowest of the
+    // last bands (all with 0), ScfResult::velocities: without spin or with
+    // collinear spins, not of a meta-GGA, a hybrid, the real bands of Gamma
+    // nor of DFT+U with an overlap
+    bool velocities = false;
     // the damping of each step adapted (Herbst and Levitt): steps tried and
     // taken back; with the output energies, not with DFT+U
     bool adaptive_damping = false;
@@ -422,6 +431,10 @@ struct ScfResult {
     // expectation value of |p_i> i x_a,ij S_z <p_j|, hartree, (k-points,
     // bands, atoms, 3); the bands of zero weight too
     std::vector<double> band_couplings;
+    // with ScfOptions::velocities: <n|v_a|m> (dft/response/velocity.h),
+    // (spins, k-points, 3, held, held) complex as pairs (re, im), hartree
+    // atomic units
+    std::vector<double> velocities;
     // of a hybrid: its share of the exact exchange energy of the last bands,
     // exact and by the compressed operator of the run, hartree (the energy
     // holds the latter; their difference measures the outer loop)
@@ -452,6 +465,7 @@ struct ScfResult {
     // PAW: how far the change of the one-center strengths with the occupations is from symmetric
     double phonon_one_center_asymmetry = 0.0;
     std::vector<double> phonon_potential, phonon_elements;  // PhononResult::potential and elements
+    std::vector<double> phonon_moments;                     // PhononResult::moments
     // (atoms, 3) hartree / bohr: of V_loc, the projectors and the core charge,
     // without the Ewald forces of the ions
     std::vector<double> forces;

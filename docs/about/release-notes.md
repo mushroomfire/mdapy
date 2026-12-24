@@ -7,6 +7,10 @@
   of the structures, with the usual hue where an element has one, and the elements that
   meet in alloys and compounds told apart under red-green color blindness too. Zr, for
   one, was pure green and is now a deep teal. `elements=` still sets others.
+- New: `DFT(hessian=True)`, [Hessian labels](../dft/hessian-labels.md) for training potentials:
+  the second derivatives of the energy of a frame, and with collinear spins the change of the
+  moment of each atom as the atoms move, by perturbation theory, in the `info` of a result and
+  its files.
 - Faster `EAM`, `ADP` and pair potentials on one thread, and on many processes of one thread
   each, and `ADP` on several threads too, with the same results to the bit: the place in the
   tables is found once for each pair, and atoms away from the boundaries skip the periodic
@@ -87,6 +91,15 @@
   from a UPF file that holds it (`PP_TAUMOD`), as Quantum ESPRESSO: the lattice constant of silicon with
   a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
   a core charge without it.
+- New: the [dielectric response](../dft/dielectric.md) of a `DFT`, ε∞ and the Born effective
+  charges, with ultrasoft pseudopotentials and PAW datasets. It also takes cells in which one
+  spin holds no electron, such as hydrogen atoms apart from one another, which it refused.
+- New: `ElectronicStructure.dielectric_function`, [optical spectra](../dft/dielectric-function.md)
+  of insulators and metals by DFT: the dielectric tensor at the frequencies of light, of
+  independent electrons, with the refractive index, reflectivity, absorption, conductivity and
+  energy loss; the free carriers of metals, also of hot electrons; norm-conserving and
+  ultrasoft pseudopotentials and PAW datasets, collinear spins, and DFT+U with
+  norm-conserving ones.
 - Fixed: `elastic_constants`, `md_elastic_constants`, `thermal_elastic_constants` and
   `quasi_harmonic` with a `DFT` hold the mesh of k-points over their
   [small strains](../dft/convergence.md#elastic-constants-of-a-metal). With `kspacing` the mesh
@@ -103,7 +116,10 @@
   screens the pair of the others with C equal to Cmin to rounding; a simulation then stops
   with "the energy or the forces are not finite". Seen in mixed precision, after 262 steps of
   864 000 atoms of copper; in double precision it is far less likely. Since 2.2.0. The processor
-  is not affected.
+  is not affected. Also in [2.3.3](#233).
+- Fixed: wrong energies, and with `NEP`, `Tersoff` and `StillingerWeber` wrong forces, without
+  an error, in molecular dynamics on several GPUs of a box with empty space, when a process had
+  no atoms left. Since 2.3.0. [2.3.3](#233) says which runs are concerned.
 - Fixed: wrong forces of `NEP`, `MIRAP`, `MEAM`, `Tersoff` and `StillingerWeber` on the
   processor from a `NeighborList` given to them, then to an analysis that sorts the nearest
   neighbors, such as polyhedral template matching or common neighbor analysis, and then to
@@ -181,9 +197,10 @@
 - `mesh_error` of `electronic_structure` computes the bands of the two meshes exactly, where it
   took a model of them: it is more than twenty times faster in five cells of aluminium and iron, and
   the model was wrong by 11 to 42 meV per atom for iron with ultrasoft pseudopotentials at
-  544 eV. It now takes spinors, r2SCAN, DFT+U and the dipole correction too, and pseudopotentials
-  of different kinds together. `uncertainty`, `corrections` and `ranks` of its result, which
-  described the model, are deprecated and go in 2.6.
+  544 eV. It now takes spinors, r2SCAN, the functionals of hot electrons, DFT+U and the dipole
+  correction too, and pseudopotentials of different kinds together. With hot electrons from
+  3 eV on it includes the free electron gas above the bands. `uncertainty`, `corrections` and
+  `ranks` of its result, which described the model, are deprecated and go in 2.6.
 - Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
   not converge with a tight `tolerance`. Since 2.3.0.
 - `phonons` of `electronic_structure` warns where the density cutoff is too low for the
@@ -866,6 +883,30 @@ details may still change before 2.4.0.
   `vacancy_formation_energy` with their results. Import them from
   `mdapy.properties.phonons`, `.elastic`, `.transport`, `.thermodynamics` and `.defects`,
   where their warnings pointed. See [Compatibility](compatibility.md).
+
+## 2.3.3
+
+Two fixes and nothing else: `MEAM` on the GPU, and molecular dynamics on several GPUs in
+boxes with empty space. Some runs of the second kind were wrong without an error. Please read
+whether yours are among them.
+
+- Fixed: **forces that are not numbers from `MEAM` on the GPU.** Where an atom screens the pair
+  of two others with C equal to Cmin to rounding, the three could get forces that are not
+  numbers; a simulation then stops with "the energy or the forces are not finite". Seen in
+  mixed precision, after 262 steps of 864 000 atoms of copper; in double precision it is far
+  less likely. Since 2.2.0. The processor is not affected.
+- Fixed: **wrong energies and forces, without an error, in molecular dynamics on several GPUs
+  when a process has no atoms left.** Each process holds the atoms of its brick of the box.
+  Where the last atoms of a brick left it during a run, and atoms of the bricks around stayed
+  within the reach of the potential, the process took these for its own. As long as this
+  lasted, the potential energy counted them twice with every potential, and with `NEP`,
+  `Tersoff` and `StillingerWeber` the forces, and so the motion of the atoms, were wrong. The
+  temperature and the pressure in `thermo` were nan, by which such a run can be told, and a
+  Nosé–Hoover thermostat spread this to all the atoms. It takes a box with empty space: a
+  film, a wire or a cluster in vacuum, a large void, a crystal that breaks. A box filled with
+  atoms is not affected, nor is a run on one GPU or on the processor. Since 2.3.0. Please run
+  such simulations again. A run with a brick empty from the start stopped with "the GPU needs
+  atoms"; it now runs.
 
 ## 2.3.2
 

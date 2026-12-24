@@ -5,7 +5,8 @@
 
 """Pools of processes over the pairs of spin and k-point, run by mpirun with
 mpi4py (all on one GPU here), against one process: silicon without spin,
-iron of PAW with spin (free, at a fixed total moment and in a charged cell), the dielectric response of silicon carbide, HSE06 of
+iron of PAW with spin (free, at a fixed total moment and in a charged cell), the
+dielectric response of silicon carbide, norm-conserving and of PAW, HSE06 of
 silicon on four k-points and of oxygen with spin on two, two and three
 pools, the three of them holding different numbers of pairs. Band groups, where the processes are more than
 the pairs: the processes of a pool share the plane waves of its bands, with
@@ -36,7 +37,7 @@ import pytest
 from mdapy.calculators._dft import scf
 from mdapy.calculators._dft.upf import read_upf
 
-from dft import espresso, gpu
+from dft import espresso, gpu, public
 
 BOHR = 0.529177210903
 
@@ -46,12 +47,21 @@ def cases():
     c = read_upf(espresso.pseudo("C_std.upf"))
     fe = read_upf(espresso.pseudo("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"))
     o = read_upf(espresso.pseudo("O_std.upf"))
+    paw = [
+        read_upf(espresso.pseudo("pslibrary/Si.pbe-n-kjpaw_psl.1.0.0.UPF")),
+        read_upf(public.path("C.pbe-n-kjpaw_psl.1.0.0.UPF")),
+    ]
     h, b, s = 5.431 / 2 / BOHR, 2.87 / 2 / BOHR, 4.36 / 2 / BOHR
     return {
         "the dielectric response of silicon carbide": dict(
             cell=[[0, s, s], [s, 0, s], [s, s, 0]], positions=[[0, 0, 0], [0.26, 0.23, 0.255]], kinds=[0, 1],
             pseudos=[si, c], cutoff=12.0, kgrid=(2, 2, 2), offset=(0.5, 0.5, 0.5), bands=8, dielectric=True,
             stress=False,
+        ),
+        "the dielectric response of silicon carbide of PAW": dict(
+            cell=[[0, s, s], [s, 0, s], [s, s, 0]], positions=[[0, 0, 0], [0.26, 0.23, 0.255]], kinds=[0, 1],
+            pseudos=paw, cutoff=14.0, density_cutoff=56.0, kgrid=(2, 2, 2), offset=(0.5, 0.5, 0.5), bands=8,
+            dielectric=True, stress=False,
         ),
         "silicon": dict(
             cell=[[0, h, h], [h, 0, h], [h, h, 0]], positions=[[0, 0, 0], [0.26, 0.25, 0.24]], kinds=[0, 0],

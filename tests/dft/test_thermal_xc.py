@@ -496,8 +496,6 @@ def test_what_it_does_not_take(tmp_path):
     with pytest.raises(InvalidParameter, match="without electron_temperature"):
         hot_electrons(system, hot, [2000.0, 3000.0])
     # the responses: test_response_settings.py
-    with pytest.raises(InvalidParameter, match="takes no lda_gdsmfb yet"):
-        hot._mesh_error({}, 2)
 
 
 def test_the_field_refuses(folder):

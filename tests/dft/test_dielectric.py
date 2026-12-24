@@ -9,7 +9,8 @@ perturbation theory: dH/dk against central differences of H(k), at Gamma
 off it; epsilon_inf and the Born effective charges against Quantum ESPRESSO's
 ph.x 7.6 (epsil) run live on the same cell, pseudopotentials, cutoff and
 mesh, SiC off its sites; the tensors turning with the cell and unchanged as
-the atoms move together; what it refuses."""
+the atoms move together; atoms whose electrons are all of one spin, against
+the dipole of the density; what it refuses."""
 
 import math
 
@@ -19,7 +20,7 @@ import pytest
 from mdapy.calculators._dft import scf
 from mdapy.calculators._dft.upf import read_upf
 
-from dft import espresso, gpu, hamiltonians
+from dft import espresso, gpu, hamiltonians, public
 
 _dft = gpu.module()
 if _dft.device_count() == 0:
@@ -168,6 +169,53 @@ def test_turned_and_moved():
     np.testing.assert_allclose(moved["born_charges"], r["born_charges"], atol=1e-6)
 
 
+@pytest.mark.parametrize("kind", ["norm-conserving", "PAW"])
+def test_a_spin_without_electrons(kind):
+    """Three hydrogen atoms with parallel spins, far enough apart that no
+    electron has the other spin: the Born charges against the slope of the
+    dipole of the density as an atom moves, and the same with all spins down.
+    The box is wide, since the dipole takes no density at its faces (4e-4 off
+    at 24 bohr, 1.4e-2 at 16); the mean over the atoms, which the plane waves
+    of the cutoff leave of the sum rule, is taken off the charges."""
+    length = 24.0
+    cell = np.eye(3) * length
+    positions = np.array([[-2.3, -2.1, -0.2], [2.4, -1.5, 0.1], [-0.4, 2.6, -0.5]])
+    paw = kind == "PAW"
+    file = public.path("H.pbe-kjpaw_psl.1.0.0.UPF") if paw else espresso.pseudo("H_std.upf")  # fmt: skip
+    pps = [read_upf(file)]
+
+    def run(x, sign=1.0, **settings):
+        return scf.run(cell, x / length + 0.5, [0, 0, 0], pps, 20.0, density_cutoff=160.0 if paw else None, kgrid=(1, 1, 1), smearing="gaussian",
+                       sigma=0.002, magmoms=[sign] * 3, functional="lda_pw", **{**TIGHT, "bands": 6, **settings})  # fmt: skip
+
+    up, down = run(positions, dielectric=True), run(positions, -1.0, dielectric=True)
+    for r, sign in ((up, 1.0), (down, -1.0)):
+        assert r["converged"] and r["dielectric_converged"]
+        assert r["magnetization"] == pytest.approx(3.0 * sign, abs=1e-9)
+    np.testing.assert_allclose(down["dielectric"], up["dielectric"], atol=1e-8)
+    np.testing.assert_allclose(down["born_charges"], up["born_charges"], atol=1e-7)
+    assert (np.diag(up["dielectric"]) > 1.01).all()
+
+    def dipole(x):
+        n = np.asarray(run(x)["density"]).sum(axis=0)
+        r = np.stack(np.meshgrid(*(np.arange(m) * length / m for m in n.shape), indexing="ij"))  # fmt: skip
+        moment = (n * (r - length / 2)).sum(axis=(1, 2, 3)) * length**3 / n.size
+        return x.sum(axis=0) - moment
+
+    charges = np.asarray(up["born_charges"])
+    found = charges[0] - charges.mean(axis=0)
+    slope = np.empty((3, 3))
+    for axis in range(3):
+        step = np.zeros((3, 3))
+        step[0, axis] = 0.02
+        slope[:, axis] = (dipole(positions + step) - dipole(positions - step)) / 0.04
+    assert np.abs(slope).max() > 1e-3
+    print(f"\n{kind}: charges to {np.abs(found - slope).max():.1e} of {np.abs(slope).max():.3f}, "
+          f"down less up {np.abs(np.subtract(down['born_charges'], charges)).max():.1e}, "
+          f"mean {np.abs(charges.mean(axis=0)).max():.1e}, eps {np.diag(up['dielectric'])}")  # fmt: skip
+    np.testing.assert_allclose(found, slope, atol=1e-4)
+
+
 def test_what_the_field_refuses():
     cell, positions = silicon_carbide()
     pps = [
@@ -299,7 +347,7 @@ def test_the_mesh_and_the_failures(monkeypatch):
         return run
 
     for result, kind, words in [
-        ({"error": "dielectric takes none of ultrasoft or PAW pseudopotentials yet"}, InvalidParameter, "PAW"),
+        ({"error": "dielectric takes none of gamma yet"}, InvalidParameter, "gamma"),
         ({"unconverged": np.array([2])}, CalculationFailed, "2 bands did not converge"),
         ({"dielectric_converged": False, "dielectric_residual": 1e-3}, CalculationFailed, "did not converge"),
     ]:  # fmt: skip

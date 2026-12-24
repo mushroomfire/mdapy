@@ -20,6 +20,7 @@ import numpy as np
 import polars as pl
 import pytest
 
+from mdapy import units
 from mdapy.build import add_vacancies, build_crystal
 from mdapy.calculators import EAM, Calculator, Morse, Overlay
 from mdapy.core.box import Box
@@ -1145,11 +1146,12 @@ def test_frames_tell_the_volume_and_the_melting_point_of_the_reference(hot):
         error = at(result, "frames", "volume", state, "error")
         noise = at(result, "frames", "volume", state, "reference_error")
         assert -3 * noise < error < 0.15 + 3 * noise
-    shift = at(result, "frames", "melting_shift", SOLID)
-    noise = at(result, "frames", "melting_shift", SOLID, "value_error")
-    assert 0 < noise < 3
-    assert shift == pytest.approx(-0.02 * 450, abs=3 * noise + 0.5)
-    assert at(result, "frames", "melting_shift", SOLID, "passed")
+    # -9 K; but so small a cell in so short a run, its liquid far below the
+    # melting point, gives -5 to -31 K with other seeds, and rounding is enough to
+    # part two processors: the size alone. test_the_first_order_of_a_free_energy
+    # and test_the_error_of_a_melting_point hold them to numbers
+    assert at(result, "frames", "melting_shift", SOLID, "value_error") > 0
+    assert abs(at(result, "frames", "melting_shift", SOLID)) < 45
     assert "melting_shift" in str(result) and LIQUID in str(result)
 
 
@@ -1368,6 +1370,26 @@ def test_the_first_order_of_a_free_energy():
     # the liquid 2 meV higher, with an entropy of 100 meV / 600 K
     assert why is None and zero.value == 0
     assert shift.value == pytest.approx(-0.002 / (0.1 / 600))
+
+
+def test_the_error_of_a_melting_point():
+    """Energies drawn from Gaussians, for which mean less variance over 2kT is the
+    free energy: the shift is right on average, and its error is its scatter."""
+    rng = np.random.default_rng(11)
+    kt, n, width = units.BOLTZMANN * 600.0, 10, 0.01
+    solid, liquid = frames_of(0.1), frames_of(0.1, enthalpy=-3.4)
+    found = []
+    for _ in range(400):
+        solid.energy = rng.normal(1.0, width, 12)
+        liquid.energy = rng.normal(1.05, 1.5 * width, 12)
+        shift, _, why = _validation._melting(solid, liquid, 600.0)
+        assert why is None
+        found.append((shift.value, shift.error))
+    value, error = np.array(found).T
+    higher = 0.05 - (1.5**2 - 1) * width**2 / (2 * kt)  # eV of the 10 atoms
+    exact = -higher / n / (0.1 / 600)
+    assert value.mean() == pytest.approx(exact, abs=4 * value.std() / 20)
+    assert np.sqrt((error**2).mean()) == pytest.approx(value.std(), rel=0.15)
 
 
 def test_when_frames_tell_no_shift(monkeypatch):

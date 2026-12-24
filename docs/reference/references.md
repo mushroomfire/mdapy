@@ -476,6 +476,11 @@ Phys.* **154**, 061101 (2021).
 [doi:10.1063/5.0041008](https://doi.org/10.1063/5.0041008)
 { #ehlert2021 }
 
+**Ehrenreich and Cohen (1959).** H. Ehrenreich and M. H. Cohen, Self-consistent field
+approach to the many-electron problem, *Phys. Rev.* **115**, 786 (1959).
+[doi:10.1103/PhysRev.115.786](https://doi.org/10.1103/PhysRev.115.786)
+{ #ehrenreich1959 }
+
 **Evans (1982).** D. J. Evans, Homogeneous NEMD algorithm for thermal
 conductivity: application of non-canonical linear response theory,
 *Phys. Lett. A* **91**, 457 (1982).
@@ -890,6 +895,11 @@ self-consistent pseudopotential calculations, *Phys. Rev. B* **23**, 3082
 [doi:10.1103/PhysRevB.23.3082](https://doi.org/10.1103/PhysRevB.23.3082)
 { #kerker1981 }
 
+**King-Smith and Vanderbilt (1993).** R. D. King-Smith and D. Vanderbilt, Theory of
+polarization of crystalline solids, *Phys. Rev. B* **47**, 1651 (1993).
+[doi:10.1103/PhysRevB.47.1651](https://doi.org/10.1103/PhysRevB.47.1651)
+{ #kingsmith1993 }
+
 **Koelling and Harmon (1977).** D. D. Koelling and B. N. Harmon, A technique for relativistic
 spin-polarised calculations, *J. Phys. C: Solid State Phys.* **10**, 3107 (1977).
 [doi:10.1088/0022-3719/10/16/019](https://doi.org/10.1088/0022-3719/10/16/019)
@@ -995,6 +1005,11 @@ icosahedral and crystal-like order in the hard spheres glass transition, *Nat.
 Commun.* **3**, 974 (2012).
 [doi:10.1038/ncomms1974](https://doi.org/10.1038/ncomms1974)
 { #leocmach2012 }
+
+**Levine and Allan (1989).** Z. H. Levine and D. C. Allan, Linear optical response in
+silicon and germanium including self-energy effects, *Phys. Rev. Lett.* **63**, 1719 (1989).
+[doi:10.1103/PhysRevLett.63.1719](https://doi.org/10.1103/PhysRevLett.63.1719)
+{ #levine1989 }
 
 **Lin (2016).** L. Lin, Adaptively compressed exchange operator, *J. Chem. Theory
 Comput.* **12**, 2242 (2016).
@@ -1351,6 +1366,12 @@ covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 [doi:10.1103/PhysRev.136.A405](https://doi.org/10.1103/PhysRev.136.A405)
 { #rahman1964 }
 
+**Rakić et al. (1998).** A. D. Rakić, A. B. Djurišić, J. M. Elazar and M. L. Majewski,
+Optical properties of metallic films for vertical-cavity optoelectronic devices, *Appl.
+Opt.* **37**, 5271 (1998).
+[doi:10.1364/AO.37.005271](https://doi.org/10.1364/AO.37.005271)
+{ #rakic1998 }
+
 **Ranganathan (1966).** S. Ranganathan, On the geometry of coincidence-site lattices, *Acta
 Crystallogr.* **21**, 197 (1966).
 [doi:10.1107/S0365110X66002615](https://doi.org/10.1107/S0365110X66002615)
@@ -1675,6 +1696,11 @@ Structural characterization of deformed crystals by analysis of common atomic
 neighborhood, *Comput. Phys. Commun.* **177**, 518 (2007).
 [doi:10.1016/j.cpc.2007.05.018](https://doi.org/10.1016/j.cpc.2007.05.018)
 { #tsuzuki2007 }
+
+**Tóbik and Dal Corso (2004).** J. Tóbik and A. Dal Corso, Electric fields with ultrasoft
+pseudo-potentials: Applications to benzene and anthracene, *J. Chem. Phys.* **120**, 9934
+(2004). [doi:10.1063/1.1729853](https://doi.org/10.1063/1.1729853)
+{ #tobik2004 }
 
 **Togo et al. (2015).** A. Togo, L. Chaput and I. Tanaka, Distributions of phonon
 lifetimes in Brillouin zones, *Phys. Rev. B* **91**, 094306 (2015).

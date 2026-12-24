@@ -186,6 +186,14 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         throw std::invalid_argument("the operations of the response: their maps, turns, atoms and phases");
     if (in.time_reversal && (!at_gamma || ops > 0 || !in.screened.empty()))
         throw std::invalid_argument("the k-points with their opposites: of the response at q = 0, without operations");
+    const std::size_t spheres = in.sphere_offsets.empty() ? 0 : in.sphere_offsets.size() - 1;
+    if (spheres > 0) {
+        bool right = spins == 2 && in.sphere_weights.size() == in.sphere_points.size() && in.sphere_offsets.front() == 0 &&
+                     in.sphere_offsets.back() == static_cast<std::int64_t>(in.sphere_points.size());
+        for (std::size_t i = 0; i < spheres; ++i) right = right && in.sphere_offsets[i] <= in.sphere_offsets[i + 1];
+        for (std::int64_t at : in.sphere_points) right = right && at >= 0 && at < static_cast<std::int64_t>(points);
+        if (!right) throw std::invalid_argument("the spheres of the moments: two spins, points of the grid and their weights");
+    }
     const int tight = in.tight > 0 ? std::min(in.tight, in.bands) : in.bands;
     const bool elements = !in.screened.empty();
     if (elements && (in.screened.size() != 2 * modes * spins * points || solved != modes || in.augmentation || in.smooth))
@@ -1005,6 +1013,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     const double share = options.solver * std::min(1.0, shortest);
 
     std::vector<Complex> matrix(modes * modes, zero);  // D(p, p')
+    result.moments.assign(2 * modes * spheres, 0.0);
     const std::size_t batch =
         options.batch > 0 ? std::min<std::size_t>(static_cast<std::size_t>(options.batch), solved) : solved;
     if (ops > 0 && batch % 3 != 0) throw std::invalid_argument("with operations, whole atoms are solved together");
@@ -1487,6 +1496,24 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                 std::max(result.crossing, pot.crossing(dn.data() + p * points,
                                                        has_core ? dcore_batch.data() + p * points : nullptr,
                                                        kCrossingReach, field));
+        if (spheres > 0) {
+            // the density of the last step, with the augmentation, the
+            // operations and the shift of the Fermi level in it
+            host.resize(spins * field);
+            dn.download(host.data(), spins * field);
+            for (std::size_t p = 0; p < count; ++p)
+                for (std::size_t i = 0; i < spheres; ++i) {
+                    std::complex<double> sum = 0.0;
+                    for (std::int64_t e = in.sphere_offsets[i]; e < in.sphere_offsets[i + 1]; ++e) {
+                        const std::size_t at = p * points + static_cast<std::size_t>(in.sphere_points[static_cast<std::size_t>(e)]);
+                        const Complex up = host[at], down = host[field + at];
+                        sum += in.sphere_weights[static_cast<std::size_t>(e)] *
+                               std::complex<double>(up.x - down.x, up.y - down.y);
+                    }
+                    result.moments[2 * (list[p] * spheres + i)] = sum.real();
+                    result.moments[2 * (list[p] * spheres + i) + 1] = sum.imag();
+                }
+        }
         if (options.keep) {
             result.potential.resize(2 * modes * spins * points);
             for (std::size_t p = 0; p < count; ++p)

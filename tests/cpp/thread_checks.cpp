@@ -34,6 +34,7 @@
 #include "analysis/nufft.h"
 #include "analysis/wave_modes.h"
 #include "analysis/quests.h"
+#include "analysis/level_surfaces.h"
 #include "analysis/scaled_basis.h"
 #include "analysis/steinhardt.h"
 #include "analysis/strain.h"
@@ -1936,10 +1937,35 @@ void coverage() {
     }
 }
 
+// The surfaces of a band in many tetrahedra.
+void surfaces_of_a_band() {
+    const std::int64_t points = 4000;
+    std::vector<double> values(static_cast<std::size_t>(points));
+    const std::vector<double> ones(static_cast<std::size_t>(points), 1.0);
+    std::vector<std::int64_t> corners;
+    for (std::int64_t i = 0; i < points; ++i) {
+        values[static_cast<std::size_t>(i)] = std::sin(0.7 * static_cast<double>(i));
+        for (std::int64_t j = 0; j < 40; ++j) {
+            corners.push_back((i * (1 + j / 4) + 37 * j) % points);
+        }
+    }
+    std::vector<double> first;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        const std::vector<double> density = mdapy::analysis::level_surfaces(
+            values.data(), ones.data(), 1, corners.data(), 10 * points, -1.0, 0.01, 201);
+        if (first.empty()) {
+            first = density;
+        }
+        check(density == first, "surfaces in tetrahedra are the same for any thread count");
+    }
+}
+
 }  // namespace
 
 int main() {
     loops_and_reductions();
+    surfaces_of_a_band();
     idle_and_partial_pools();
     progress_cancellation_and_errors();
     nested_and_concurrent_regions();

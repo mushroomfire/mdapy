@@ -2305,6 +2305,18 @@ void Hamiltonian::set_spinor_strengths(const std::vector<std::vector<double>>& b
     spin_blocks_ = true;
 }
 
+void Hamiltonian::set_dipoles(const std::vector<double>& blocks) {
+    const std::size_t each = blocks.size() / 3;
+    std::vector<Complex> all;
+    for (std::size_t d = 0; d < 3; ++d) {
+        const auto first = blocks.begin() + static_cast<std::ptrdiff_t>(d * each);
+        const auto end = d == 2 ? blocks.end() : first + static_cast<std::ptrdiff_t>(each);
+        const auto one = packed_of(blocks_, packed_, std::vector<double>(first, end));
+        all.insert(all.end(), one.begin(), one.end());
+    }
+    dipoles_.assign(all.data(), all.size());
+}
+
 void Hamiltonian::set_overlaps(const std::vector<double>& blocks) {
     single_stale_ = true;
     const auto q = packed_of(blocks_, packed_, blocks);
@@ -3552,17 +3564,8 @@ void Hamiltonian::apply(const Complex* psi, Complex* hpsi, int count) {
     add_nonlocal(projections_.data(), count, hpsi);
 }
 
-void Hamiltonian::apply_velocity(const Complex* psi, Complex* out, int count, int d) {
-    if (split() || gamma_ || spinor_ || has_overlap_)
-        throw std::logic_error("the velocity of whole complex bands of one component, norm-conserving");
-    if (d < 0 || d > 2) throw std::invalid_argument("a Cartesian direction 0, 1 or 2");
-    MDAPY_SPAN("apply_velocity");
-    const std::size_t n = sphere_.size();
-    if (n == 0 || count == 0) return;
-    times_q_kernel<<<blocks(n * static_cast<std::size_t>(count)), kThreads>>>(n, count, d, q_.data(), psi, out);
-    check_cuda(cudaGetLastError(), "the velocity");
-    if (projectors_ == 0) return;
-    const std::size_t np = static_cast<std::size_t>(projectors_);
+void Hamiltonian::project_gradient(const Complex* psi, int count, int d) {
+    const std::size_t n = sphere_.size(), np = static_cast<std::size_t>(projectors_);
     dbeta_.reserve(n * np);
     projector_gradient_kernel<<<blocks(n * np), kThreads>>>(n, projectors_, miller_.data(), reciprocal_,
                                                             columns_.data(), tables_.data(), d, dbeta_.data());
@@ -3575,8 +3578,114 @@ void Hamiltonian::apply_velocity(const Complex* psi, Complex* out, int count, in
                projectors_);
     blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, dbeta_.data(), nn, psi, nn, zero, dprojections_.data(),
                projectors_);
-    add_projected(blas_, dbeta_.data(), nn, projectors_, dmatrix_.data(), projections_.data(), count, scaled_, out, row_blocks());
-    add_projected(blas_, beta_.data(), nn, projectors_, dmatrix_.data(), dprojections_.data(), count, scaled_, out, row_blocks());
+}
+
+void Hamiltonian::apply_velocity(const Complex* psi, Complex* out, int count, int d, const double* energies) {
+    if (split() || gamma_ || spinor_)
+        throw std::logic_error("the velocity of whole complex bands of one component");
+    // the columns of DFT+U hold S phi, whose S changes with k too
+    if (hubbard_overlap()) throw std::logic_error("the velocity of DFT+U with an overlap");
+    if (has_overlap_ && energies == nullptr)
+        throw std::invalid_argument("the velocity of ultrasoft bands needs their energies");
+    if (d < 0 || d > 2) throw std::invalid_argument("a Cartesian direction 0, 1 or 2");
+    MDAPY_SPAN("apply_velocity");
+    const std::size_t n = sphere_.size();
+    if (n == 0 || count == 0) return;
+    times_q_kernel<<<blocks(n * static_cast<std::size_t>(count)), kThreads>>>(n, count, d, q_.data(), psi, out);
+    check_cuda(cudaGetLastError(), "the velocity");
+    if (projectors_ == 0) return;
+    project_gradient(psi, count, d);
+    const int nn = static_cast<int>(n);
+    if (!has_overlap_) {
+        add_projected(blas_, dbeta_.data(), nn, projectors_, dmatrix_.data(), projections_.data(), count, scaled_, out, row_blocks());
+        add_projected(blas_, beta_.data(), nn, projectors_, dmatrix_.data(), dprojections_.data(), count, scaled_, out, row_blocks());
+        return;
+    }
+    // (D - e q) in place of D
+    const std::size_t np = static_cast<std::size_t>(projectors_), m = static_cast<std::size_t>(count);
+    const Complex one = make_cuDoubleComplex(1.0, 0.0);
+    band_energies_.upload(energies, m);
+    scaled_.reserve(2 * np * m);
+    Complex *dp = scaled_.data(), *qp = dp + np * m;
+    auto add = [&](const Complex* beta, const Complex* p) {
+        block_times(projectors_, count, row_blocks(), dmatrix_.data(), p, dp);
+        block_times(projectors_, count, row_blocks(), qmatrix_.data(), p, qp);
+        shift_kernel<<<blocks(np * m), kThreads>>>(np, m, 1, band_energies_.data(), qp, dp);
+        check_cuda(cudaGetLastError(), "D - e q on the projections");
+        blas_.gemm(Op::N, Op::N, nn, count, projectors_, one, beta, nn, dp, projectors_, one, out, nn);
+    };
+    add(dbeta_.data(), projections_.data());
+    add(beta_.data(), dprojections_.data());
+}
+
+void Hamiltonian::apply_dipole(const Complex* psi, Complex* out, int count, int d) {
+    if (split() || gamma_ || spinor_) throw std::logic_error("the dipole of whole complex bands of one component");
+    if (hubbard_overlap()) throw std::logic_error("the dipole of DFT+U with an overlap");
+    if (d < 0 || d > 2) throw std::invalid_argument("a Cartesian direction 0, 1 or 2");
+    const std::size_t n = sphere_.size();
+    if (n == 0 || count == 0) return;
+    check_cuda(cudaMemset(out, 0, n * static_cast<std::size_t>(count) * sizeof(Complex)), "cudaMemset");
+    if (!has_overlap_ || projectors_ == 0) return;
+    if (dipoles_.size() != 3 * packed_) throw std::invalid_argument("the dipoles of the augmentation are not set");
+    MDAPY_SPAN("apply_dipole");
+    project_gradient(psi, count, d);
+    const std::size_t np = static_cast<std::size_t>(projectors_);
+    const int nn = static_cast<int>(n), size = static_cast<int>(np);
+    scaled_.reserve(2 * np * static_cast<std::size_t>(count));
+    Complex *qp = scaled_.data(), *x = qp + np * static_cast<std::size_t>(count);
+    block_times(size, count, row_blocks(), qmatrix_.data(), dprojections_.data(), qp);
+    block_times(size, count, row_blocks(), dipoles_.data() + static_cast<std::size_t>(d) * packed_,
+                projections_.data(), x);
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), i = make_cuDoubleComplex(0.0, 1.0);
+    blas_.gemm(Op::N, Op::N, nn, count, size, i, beta_.data(), nn, qp, size, one, out, nn);
+    blas_.gemm(Op::N, Op::N, nn, count, size, one, beta_.data(), nn, x, size, one, out, nn);
+}
+
+void Hamiltonian::add_dipole_forces(const Complex* psi, int count, const double* weights, int d,
+                                    std::vector<double>& forces) {
+    if (split() || gamma_ || spinor_) throw std::logic_error("the dipole of whole complex bands of one component");
+    if (hubbard_overlap()) throw std::logic_error("the dipole of DFT+U with an overlap");
+    if (d < 0 || d > 2) throw std::invalid_argument("a Cartesian direction 0, 1 or 2");
+    if (forces.size() != 3 * atoms_.size()) throw std::invalid_argument("forces are (atoms, 3)");
+    const std::size_t n = sphere_.size(), np = static_cast<std::size_t>(projectors_),
+                      m = static_cast<std::size_t>(count);
+    if (n == 0 || m == 0 || np == 0 || !has_overlap_) return;
+    if (dipoles_.size() != 3 * packed_) throw std::invalid_argument("the dipoles of the augmentation are not set");
+    // with P = <beta|psi>, P' = <dbeta|psi>, B and B' the same of (k+G)_g psi,
+    // Re <psi|dC/dtau_g|psi> = Re conj(B) q P' - Re conj(P) q B' + 2 Im conj(B) d P
+    project_gradient(psi, count, d);
+    const std::size_t size = np * m;
+    DeviceArray<Complex> qpsi(n * m), work(size);
+    std::vector<Complex> qp(size), qdp(size), dp(size), b(size), db(size);
+    block_times(projectors_, count, row_blocks(), qmatrix_.data(), projections_.data(), work.data());
+    work.download(qp.data(), size);
+    block_times(projectors_, count, row_blocks(), qmatrix_.data(), dprojections_.data(), work.data());
+    work.download(qdp.data(), size);
+    block_times(projectors_, count, row_blocks(), dipoles_.data() + static_cast<std::size_t>(d) * packed_,
+                projections_.data(), work.data());
+    work.download(dp.data(), size);
+    const Complex one = make_cuDoubleComplex(1.0, 0.0), zero = make_cuDoubleComplex(0.0, 0.0);
+    const int nn = static_cast<int>(n);
+    for (int g = 0; g < 3; ++g) {
+        times_q_kernel<<<blocks(n * m), kThreads>>>(n, count, g, q_.data(), psi, qpsi.data());
+        check_cuda(cudaGetLastError(), "k+G times the bands");
+        blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, beta_.data(), nn, qpsi.data(), nn, zero, work.data(),
+                   projectors_);
+        work.download(b.data(), size);
+        blas_.gemm(Op::C, Op::N, projectors_, count, nn, one, dbeta_.data(), nn, qpsi.data(), nn, zero, work.data(),
+                   projectors_);
+        work.download(db.data(), size);
+        for (std::size_t a = 0; a < atoms_.size(); ++a) {
+            const std::size_t first = static_cast<std::size_t>(blocks_[2 * a]),
+                              width = static_cast<std::size_t>(blocks_[2 * a + 1]);
+            double total = 0.0;
+            for (std::size_t v = 0; v < m; ++v)
+                for (std::size_t j = v * np + first; j < v * np + first + width; ++j)
+                    total += weights[v] * (b[j].x * qdp[j].x + b[j].y * qdp[j].y - qp[j].x * db[j].x -
+                                           qp[j].y * db[j].y + 2.0 * (b[j].x * dp[j].y - b[j].y * dp[j].x));
+            forces[3 * a + static_cast<std::size_t>(g)] -= total;
+        }
+    }
 }
 
 void Hamiltonian::times_wave_vector(const Complex* psi, Complex* out, int count, int d) {

@@ -19,12 +19,14 @@ from mdapy.calculators._dft import loader, scf
 from mdapy.errors import InvalidParameter
 from mdapy.properties.electronic import ElectronicStructure, electronic_structure
 
-EVERY = ("dielectric", "phonons", "electron_phonon")
+EVERY = ("dielectric", "phonons", "electron_phonon", "dielectric_function")
+TO_FIRST_ORDER = EVERY[:3]
 HOT = {"electron_temperature": 5000.0, "sigma": 0.1}
 HELD = {"total_magnetization": 0.0, "smearing": "fixed"}
 # the settings, their names in the message, and the responses that refuse them
 TABLE = [
-    ({"hubbard": {"Al": ("3p", 3.0)}}, "hubbard", EVERY),
+    ({"hubbard": {"Al": ("3p", 3.0)}}, "hubbard", TO_FIRST_ORDER),
+    ({"hubbard": {"Al": ("3p", 3.0)}, "ultrasoft": True}, "hubbard", EVERY),
     ({"functional": "hse"}, 'functional="hse"', EVERY),
     ({"functional": "r2scan"}, 'functional="r2scan"', EVERY),
     ({"functional": "lda_gdsmfb", **HOT}, 'functional="lda_gdsmfb"', EVERY),
@@ -38,7 +40,7 @@ TABLE = [
     ({"magmoms": [[0.0, 0.0, 1.0]]}, "noncollinear magmoms", EVERY),
     ({"magmoms": [[1.0, 0.0, 0.0]], "spin_spiral": (0.0, 0.0, 0.25)}, "spin_spiral", EVERY),
     ({"magmoms": [1.0]}, "magmoms", ("electron_phonon",)),
-    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("dielectric", "electron_phonon")),
+    ({"ultrasoft": True}, "ultrasoft pseudopotentials or PAW datasets", ("electron_phonon",)),
     ({}, None, ()),
     ({"precision": "mixed", "bands_on_host": True, "restart": True}, None, ()),
 ]  # fmt: skip
@@ -63,6 +65,7 @@ def structure(monkeypatch, ultrasoft=False, **settings):
         "fermi": 0.0, "spins": 4 if spinors else 2 if collinear else 1, "bands": 8, "moments": moments,
         "pseudos": [types.SimpleNamespace(ultrasoft=ultrasoft, functional="PBE")],
         "hubbard": {0: ("3p", 0.1)} if dft.hubbard else None, "mesh": np.array([2, 2, 2]),
+        "occupations": np.ones((1, 1, 8)), "symmetric": False,
         "reciprocal": np.eye(3), "positions": np.zeros((1, 3)), "kinds": [0], "grid": (8, 8, 8),
     }  # fmt: skip
     monkeypatch.setattr(DFT, "_fixed_density", lambda self, system: field)
@@ -81,7 +84,10 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         words = str(caught.value)
         assert words.startswith(f"{response} does not take ") and name in words
         # nor do the passes themselves, for those that call them without it
-        if response != "electron_phonon":
+        if response == "dielectric_function":
+            with pytest.raises(InvalidParameter, match="does not take"):
+                dft._velocities(field, np.zeros((1, 3)), 8)
+        elif response != "electron_phonon":
             run = dft._dielectric if response == "dielectric" else dft._dynamical
             with pytest.raises(InvalidParameter, match="does not take"):
                 run(field, np.ones(3, dtype=int), np.zeros(3)) if response == "phonons" else run(field, np.ones(3, dtype=int))  # fmt: skip
@@ -93,6 +99,7 @@ def test_the_settings_of_a_response(monkeypatch, settings, name, refusing, respo
         # the first that each response computes
         monkeypatch.setattr(DFT, "_dielectric", computes)
         monkeypatch.setattr(DFT, "_dynamical", computes)
+        monkeypatch.setattr(DFT, "_bands", computes)
         monkeypatch.setattr(
             ElectronicStructure, "_ElectronicStructure__level", computes
         )
@@ -143,3 +150,96 @@ def test_the_response_to_displacements_refuses_hse(held, screened):
     phonon = {"q": (0.0, 0.0, 0.0), "screened": screened}
     with pytest.raises(ValueError, match="hse takes none of phonon yet"):
         scf.run(np.eye(3), np.zeros((1, 3)), [0], [pseudo], 10.0, functional="hse", phonon=phonon, held_exchange=held)  # fmt: skip
+
+
+@pytest.mark.parametrize(("settings", "name", "refusing"), TABLE)
+def test_the_settings_of_a_label(monkeypatch, settings, name, refusing):
+    """hessian=True refuses what phonons does, before the field."""
+    dft, field, _ = structure(monkeypatch, **settings)
+    if "phonons" not in refusing:
+        dft._check_response(field, "hessian")
+        return
+    with pytest.raises(InvalidParameter) as caught:
+        dft._check_response(field, "hessian")
+    assert str(caught.value).startswith("hessian does not take ")
+    assert name in str(caught.value) and "displaces" not in str(caught.value)
+
+
+@pytest.mark.parametrize("spins", [1, 2])
+def test_what_a_label_says(monkeypatch, spins):
+    """Of a made-up response of two atoms: the shifts taken out and their
+    sizes, and the unit, the order and the moments in words."""
+    from mdapy.calculators._dft import constraint
+
+    rng = np.random.default_rng(4)
+    raw, change = 0.01 * rng.normal(size=(6, 6)), rng.normal(size=(2, 6))
+    dft, _, _ = structure(monkeypatch, moment_radius=1.0)
+    up, down = rng.random((2, 20, 20, 20))
+    dft._DFT__fixed = {
+        "kinds": [0, 0], "spins": spins, "mesh": np.array([2, 2, 2]), "cell": 10.0 * np.eye(3),
+        "grid": (20, 20, 20), "positions": np.array([[0.0] * 3, [0.5] * 3]),
+    }  # fmt: skip
+    monkeypatch.setattr(DFT, "_dynamical", lambda self, *a, radii, **k: (raw + 0j, None if radii is None else change, 0.0))  # fmt: skip
+    dft.last = {}
+    said = dft._DFT__hessian({"density": np.array([up, down])})
+    assert said["unit"] == "eV/Å²" and said["order"] == "1x 1y 1z 2x 2y 2z ..."
+    blocks = raw.reshape(2, 3, 2, 3)
+    assert said["asr_residual"] == pytest.approx(np.abs(blocks.sum(axis=2)).max())
+    assert said["sym_error"] == pytest.approx(np.abs(raw - raw.T).max())
+    away = np.eye(6) - np.kron(np.full((2, 2), 0.5), np.eye(3))
+    np.testing.assert_allclose(dft.last["hessian"], away @ (raw + raw.T) @ away / 2, atol=1e-14)  # fmt: skip
+    if spins == 1:
+        assert "moments" not in said and "moment_response" not in dft.last
+        assert "moment_response_of" not in said
+        return
+    assert said["moments"] == "relaxed" and said["moment_response_of"] == "magmoms"
+    assert said["radius"] == 1.0 and said["inner_radius"] == 1.0 / constraint.OUTER
+    np.testing.assert_allclose(dft.last["moment_response"], change @ away, atol=1e-14)
+    mean = change.reshape(2, 2, 3).mean(axis=1)
+    assert said["moment_mean_residual"] == pytest.approx(np.abs(mean).max())
+    raw += 1.0  # a shift that the calculator warns of
+    with pytest.warns(UserWarning, match="shift of all atoms together changes a force"):
+        dft._DFT__hessian({"density": np.array([up, down])})
+
+
+def test_the_spheres_of_a_label(monkeypatch):
+    dft, field, _ = structure(monkeypatch, magmoms=[1.0], moment_radius=2.01)
+    check = dft._DFT__check_hessian
+    given = ({"hubbard": None}, field["pseudos"], np.ones(1), 4.0 * np.eye(3), np.zeros((1, 3)))  # fmt: skip
+    with pytest.raises(InvalidParameter, match="2.01 Å meet: two atoms are 4.000 Å"):
+        check(*given)
+    dft.moment_radius = 1.99
+    check(*given)
+    dft.moment_radius = None
+    with pytest.raises(InvalidParameter, match="needs moment_radius"):
+        check(*given)
+    dft.relax_moments = True
+    dft.comm = types.SimpleNamespace(Get_size=lambda: 2)
+    with pytest.raises(InvalidParameter, match="relax_moments, comm yet"):
+        check(*given)
+
+
+def test_the_velocities_of_several_passes(monkeypatch):
+    """Put together from the passes of the bands, in eV Å."""
+    dft, field, _ = structure(monkeypatch)
+    rng = np.random.default_rng(0)
+    v = rng.normal(size=(1, 5, 3, 4, 4)) + 1j * rng.normal(size=(1, 5, 3, 4, 4))
+
+    def passes(self, ground, kpoints, bands, *, on_result, shared, extra):
+        assert extra == {"velocities": True} and shared[0].shape == v.shape
+        on_result(0, {"velocities": v[:, :3]})
+        on_result(3, {"velocities": v[:, 3:]})
+        return np.zeros((1, 5, 4))
+
+    monkeypatch.setattr(DFT, "_bands", passes)
+    e, out = dft._velocities(field, np.zeros((5, 3)), 4)
+    assert e.shape == (1, 5, 4)
+    np.testing.assert_allclose(out, v * 27.211386245988 * 0.529177210903, rtol=1e-12)
+
+
+@pytest.mark.parametrize("held", [None, {"kpoints": np.zeros((1, 3))}])
+def test_the_velocities_refuse_hse(held):
+    """In the exchange that is held too, whose part of dH/dk they lack."""
+    pseudo = types.SimpleNamespace(ultrasoft=False)
+    with pytest.raises(ValueError, match="hse takes none of velocities"):
+        scf.run(np.eye(3), np.zeros((1, 3)), [0], [pseudo], 10.0, functional="hse", velocities=True, held_exchange=held)  # fmt: skip

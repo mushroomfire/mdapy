@@ -28,6 +28,10 @@
 
 ::: mdapy.properties.electronic.ElectronPhononCoupling
 
+::: mdapy.properties.electronic.write_electronic
+
+::: mdapy.properties.electronic.read_electronic
+
 ::: mdapy.properties.electronic.hot_electrons
 
 ::: mdapy.properties.electronic.HotElectrons

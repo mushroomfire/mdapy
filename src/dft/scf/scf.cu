@@ -513,6 +513,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // held, no part of the field
     const bool with_held = input.held_exchange.any();
     const bool hybrid = xc::hybrid(options.functional) && !with_held;
+    if (xc::thermal_functional(options.functional)) {  // a free energy of exchange and correlation
+        if (options.smearing != Smearing::FermiDirac || !(options.sigma > 0.0))
+            throw std::invalid_argument("a functional of the electron temperature takes the occupations of Fermi and "
+                                        "Dirac, of a positive width");
+        if (input.onecenter || std::any_of(input.paw.begin(), input.paw.end(), [](const auto& x) { return x.mesh > 0; }))
+            throw std::invalid_argument("a functional of the electron temperature takes no PAW dataset yet");
+    }
     const std::size_t spins = nc ? 1 : static_cast<std::size_t>(ns), parts = static_cast<std::size_t>(ns);
     const std::size_t bands = static_cast<std::size_t>(nb);
     if (nk == 0 || input.weights.size() != nk) throw std::invalid_argument("k-points and their weights");
@@ -597,6 +604,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     Potentials pot(input.lattice, input.grid, input.density_cutoff, options.functional, pot_spins,
                    options.xc_threshold, basis, input.kernels);
     pot.set_spiral(spiral_cartesian);
+    pot.set_temperature(options.smearing == Smearing::FermiDirac ? options.sigma : 0.0);
     if (input.dipole_axis >= 0)
         pot.set_dipole(input.dipole_axis, input.dipole_start, input.dipole_width, input.dipole_ions);
     if (!input.constraint_targets.empty())
@@ -2706,6 +2714,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         result.one_electron = band - e.hxc_density;
         result.hartree = e.hartree;
         result.xc = e.xc;
+        result.xc_entropy = e.xc_entropy;
         result.dipole_energy = e.dipole_energy;
         result.constraint_energy = e.constraint_energy;
         result.entropy = occ.entropy;

@@ -608,6 +608,12 @@ diamond shocked up to 26 Mbar, *Phys. Rev. B* **95**, 144114 (2017).
 functions*, dissertation, Heinrich-Heine-Universität Düsseldorf (2008).
 { #gilka2008 }
 
+**Groth et al. (2017).** S. Groth, T. Dornheim, T. Sjostrom, F. D. Malone, W. M. C.
+Foulkes and M. Bonitz, Ab initio exchange-correlation free energy of the uniform electron
+gas at warm dense matter conditions, *Phys. Rev. Lett.* **119**, 135001 (2017).
+[doi:10.1103/PhysRevLett.119.135001](https://doi.org/10.1103/PhysRevLett.119.135001)
+{ #groth2017 }
+
 **Grytsiuk et al. (2019).** S. Grytsiuk, M. Hoffmann, J.-P. Hanke, P. Mavropoulos,
 Y. Mokrousov, G. Bihlmayer and S. Blügel, Ab initio analysis of magnetic properties of the
 prototype B20 chiral magnet FeGe, *Phys. Rev. B* **100**, 214406 (2019).
@@ -837,6 +843,24 @@ major problem in the calculation of spin–spin coupling in triplet biradicals, 
 Chem. Phys.* **15**, 16426 (2013).
 [doi:10.1039/c3cp52568f](https://doi.org/10.1039/c3cp52568f)
 { #jost2013 }
+
+**Karasiev et al. (2014).** V. V. Karasiev, T. Sjostrom, J. Dufty and S. B. Trickey,
+Accurate homogeneous electron gas exchange-correlation free energy for local spin-density
+calculations, *Phys. Rev. Lett.* **112**, 076403 (2014).
+[doi:10.1103/PhysRevLett.112.076403](https://doi.org/10.1103/PhysRevLett.112.076403)
+{ #karasiev2014 }
+
+**Karasiev et al. (2018).** V. V. Karasiev, J. W. Dufty and S. B. Trickey, Nonempirical
+semilocal free-energy density functional for matter under extreme conditions, *Phys. Rev.
+Lett.* **120**, 076401 (2018).
+[doi:10.1103/PhysRevLett.120.076401](https://doi.org/10.1103/PhysRevLett.120.076401)
+{ #karasiev2018 }
+
+**Karasiev et al. (2022).** V. V. Karasiev, D. I. Mihaylov and S. X. Hu, Meta-GGA
+exchange-correlation free energy density functional to increase the accuracy of warm dense
+matter simulations, *Phys. Rev. B* **105**, L081109 (2022).
+[doi:10.1103/PhysRevB.105.L081109](https://doi.org/10.1103/PhysRevB.105.L081109)
+{ #karasiev2022 }
 
 **Kawasaki (1966).** K. Kawasaki, Diffusion constants near the critical point for
 time-dependent Ising models. I, *Phys. Rev.* **145**, 224–230 (1966).

@@ -36,17 +36,18 @@
 namespace mdapy::dft {
 
 enum class Functional : int {
-    LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5, R2scan = 6, Hse = 7
+    LdaPw = 0, LdaPwMod = 1, Pbe = 2, PbePw = 3, PbeSol = 4, PbeSolPw = 5, R2scan = 6, Hse = 7,
+    LdaGdsmfb = 8, Kdt16 = 9  // free energies, of electrons at a temperature (dft/xc/thermal.h)
 };
 
 namespace xc {
 
 constexpr double kPi = 3.14159265358979323846264338327950288;
 
-// Whether a functional has gradient terms (PBE, PBEsol and r2SCAN)
+// Whether a functional has gradient terms (PBE, PBEsol, r2SCAN, HSE06 and KDT16)
 MDAPY_HD constexpr bool gradient(Functional f) {
     return f == Functional::Pbe || f == Functional::PbePw || f == Functional::PbeSol || f == Functional::PbeSolPw ||
-           f == Functional::R2scan || f == Functional::Hse;
+           f == Functional::R2scan || f == Functional::Hse || f == Functional::Kdt16;
 }
 
 // Of a hybrid (HSE06), the share of exact exchange and its screening in 1/bohr
@@ -55,6 +56,12 @@ constexpr double kHseFraction = 0.25, kHseScreening = 0.106;
 
 // Whether it takes the kinetic energy densities too (r2SCAN)
 MDAPY_HD constexpr bool meta(Functional f) { return f == Functional::R2scan; }
+
+// Whether it is a free energy that depends on the temperature of the
+// electrons (evaluate_thermal of dft/xc/thermal.h)
+MDAPY_HD constexpr bool thermal_functional(Functional f) {
+    return f == Functional::LdaGdsmfb || f == Functional::Kdt16;
+}
 
 // Whether it takes the constants of PW92 correlation with libxc's digits
 // (lda_c_pw_mod) rather than those of the paper, as Quantum ESPRESSO does

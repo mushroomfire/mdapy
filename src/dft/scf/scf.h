@@ -395,6 +395,9 @@ struct ScfResult {
     int iterations = 0;
     double energy = 0.0;  // the free energy F
     double band = 0.0, one_electron = 0.0, hartree = 0.0, xc = 0.0, ewald = 0.0, entropy = 0.0;
+    // of a functional of the temperature, whose xc is a free energy, minus kT
+    // times its entropy; entropy above is that of the occupations alone
+    double xc_entropy = 0.0;
     double fermi = 0.0, lowest_empty = 0.0;
     // the Fermi levels of spin up and down: both fermi unless the total moment
     // is fixed (NaN then of a spin without electrons)

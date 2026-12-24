@@ -94,12 +94,18 @@ same atoms take the bands of the last at once. `last` holds:
 |---|---|---|---|
 | `bands` | int32 | | the bands per k-point and spin of the computation |
 | `entropy` | float64 | eV | −TS of the electrons, with any smearing: the free energy less the energy |
+| `xc_entropy` | float64 | eV | the part of `entropy` from exchange and correlation, with a [functional of the temperature](functionals.md#free-energies-for-hot-electrons); else zero |
 | `top_occupation` | float64 | | the largest occupation of the highest band, at most 1e-5 unless `bands` was given |
 
 Aluminium takes 7 bands per atom at 1 eV, 12 at 2 eV and 26 at 5 eV, and the cost of a
 field grows with them. Above 5 eV (58 023 K) the calculator warns: the pseudopotentials
-keep the core electrons frozen, which such temperatures begin to excite, and the
-functionals are those of the ground state. Above 10 eV it raises.
+keep the core electrons frozen, which such temperatures begin to excite. Above 10 eV it
+raises.
+
+LDA, PBE and the other functionals are those of cold electrons, at any
+`electron_temperature`. `functional="kdt16"` (GGA) and `"lda_gdsmfb"` (LDA) are
+[free energies of exchange and correlation](functionals.md#free-energies-for-hot-electrons) at
+the temperature of the electrons.
 
 ## Heat capacity, pressure and coupling
 
@@ -211,6 +217,7 @@ differently: at 10 000 K it is 2.8 times too high in copper. The `coupling` of
 | Error | When |
 |---|---|
 | `InvalidParameter` | `electron_temperature` is not positive or above 10 eV; `smearing` or `sigma` given with it |
+| `InvalidParameter` | a functional of the temperature without `electron_temperature`, or with PAW datasets, a dielectric response, phonons of perturbation theory or electron-phonon coupling |
 | `InvalidParameter` | the bands that the temperature needs are more than the plane waves of `encut` |
 | `CalculationFailed` | bands added six times still leave more than 1e-5 in the highest |
 | `InvalidParameter` | `hot_electrons`: `dft` is not `DFT`, or has an `electron_temperature`; an unknown `method`; temperatures that are not positive, or below 1000 K with `"self-consistent"`; a `coupling_moment` that is not positive; a `coupling_moment` with `smearing="fixed"` or a density of states that is zero at the Fermi level |

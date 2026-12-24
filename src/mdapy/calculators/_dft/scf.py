@@ -32,6 +32,9 @@ _FUNCTIONALS = {
     "LDA": "lda_pw",
     "SLA PW NOGX NOGC": "lda_pw",
 }
+# the free energies of exchange and correlation, which depend on the
+# temperature of the electrons
+THERMAL = ("lda_gdsmfb", "kdt16")
 # the occupation below which the highest bands do not enter a propagation:
 # together less than 1e-8 of an electron
 _LEFT_OUT = 1e-10
@@ -974,6 +977,21 @@ def run(
             core_kinetic.dataset(pp, functional_of([pp])) if pp.paw is not None else pp
             for pp in pseudos
         ]
+    if functional in THERMAL:
+        if smearing != "fermi-dirac" or not sigma > 0:
+            raise ValueError(
+                f"{functional} depends on the temperature of the electrons: smearing "
+                "'fermi-dirac' of the width k_B T"
+            )
+        refused = {"PAW datasets": any(pp.paw is not None for pp in pseudos),
+                   "dielectric": bool(dielectric), "phonon": phonon is not None,
+                   "spin": functional == "kdt16" and spins != 1}  # fmt: skip
+        if any(refused.values()):
+            raise ValueError(
+                f"{functional} takes none of "
+                + ", ".join(k for k, v in refused.items() if v)
+                + " yet"
+            )
     if spiral is not None and spins != 4:
         raise ValueError(
             "spin_spiral takes the moments of the atoms as vectors (magmoms (N, 3))"

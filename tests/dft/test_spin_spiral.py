@@ -359,9 +359,11 @@ def test_commensurate_spiral_is_the_supercell(functional):
     assert ds < 5e-7
 
 
-def test_the_zone_boundary_is_the_collinear_antiferromagnet():
+@pytest.mark.parametrize("functional", ["lda_pw", "lda_gdsmfb"])
+def test_the_zone_boundary_is_the_collinear_antiferromagnet(functional):
     """A flat spiral of q = b3 / 2: the moments of neighbouring cells
-    opposite, the collinear antiferromagnet of the cell twice as long."""
+    opposite, the collinear antiferromagnet of the cell twice as long; also
+    of a functional of the electron temperature, 6300 K."""
     from mdapy.calculators._dft import scf
 
     pp = _iron_pseudo()
@@ -371,8 +373,10 @@ def test_the_zone_boundary_is_the_collinear_antiferromagnet():
     # converged far, as both take few steps: the stress is of first order in
     # what the field lacks, 2e-7 at the tolerances of the others
     options = dict(OPTIONS, energy_tolerance=1e-14, density_tolerance=1e-16)
+    if functional == "lda_gdsmfb":  # with the bands of hot electrons in both
+        options.update(smearing="fermi-dirac", bands=44)
     spiral = scf.run(cell, x, [0], [pp], kpoints=k, weights=w, magmoms=[[2.2, 0.0, 0.0]], spin_spiral=q,
-                     functional="lda_pw", **options)  # fmt: skip
+                     functional=functional, **options)  # fmt: skip
     grid = spiral["grid"]
     big = cell.copy()
     big[2] *= 2
@@ -380,7 +384,7 @@ def test_the_zone_boundary_is_the_collinear_antiferromagnet():
     big_k, big_w = _mesh(2, 2, 2)
     big_grid = (grid[0], grid[1], 2 * grid[2])
     collinear = scf.run(big, atoms, [0, 0], [pp], kpoints=big_k, weights=big_w, magmoms=[2.2, -2.2],
-                        functional="lda_pw", grid=big_grid, smooth_grid=big_grid,
+                        functional=functional, grid=big_grid, smooth_grid=big_grid,
                         density_cutoff=_density_cutoff(cell, q), **options)  # fmt: skip
     assert spiral["converged"] and collinear["converged"]
     print(f"\nzone boundary - AFM: {spiral['energy'] - collinear['energy'] / 2:.2e} Ha")

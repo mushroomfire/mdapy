@@ -665,8 +665,13 @@ class _HostAtoms:
         elif not virial:
             wanted = wanted + (WITHOUT_VIRIAL,)
         # the energies too, but for the heat flux and a Switch, which records
-        # that of each interaction
-        needed = energy or self.__field is not None or self._target is not False
+        # that of each interaction, and the calculators that give them always
+        needed = (
+            energy
+            or self.__field is not None
+            or self._target is not False
+            or not getattr(self._calculator, "_leaves_energy_out", False)
+        )
         if not needed:
             wanted = wanted + (WITHOUT_ENERGY,)
         if self.moments:

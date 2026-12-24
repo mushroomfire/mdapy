@@ -14,6 +14,7 @@ tests/mpi/ checks the same under mpirun."""
 import itertools
 import shutil
 import sys
+import threading
 import types
 
 import numpy as np
@@ -131,6 +132,10 @@ def bricks_hold_every_atom(comm, h, pbc, reach, seed=7, crowded=False):
         add_rows(np.zeros((2, 3)), np.array([2]), np.zeros((1, 3)))
     with pytest.raises(ValueError, match="do not fit"):
         add_rows(np.zeros((2, 3)), np.array([1]), np.zeros((1, 2)))
+    # values without rows' own numbers, and of several numbers a row
+    assert bricks.reverse(np.ones((len(ig), 0))).shape == (local, 0)
+    many = bricks.reverse(np.ones((len(ig), 3, 3)))
+    np.testing.assert_array_equal(many[:, 2, 1], back[:, 0])
     # the ghosts follow their atoms
     nudge = rng.normal(0, 0.01, (n, 3))
     followed = bricks.follow(
@@ -143,6 +148,26 @@ def bricks_hold_every_atom(comm, h, pbc, reach, seed=7, crowded=False):
         bricks.total(local) == n
         and bricks.maximum(comm.Get_rank()) == comm.Get_size() - 1
     )
+
+
+def test_rows_are_never_added_to_a_copy():
+    """An array that would be converted is refused: what is added would be
+    lost with the copy."""
+    rows, added = np.array([1]), np.ones((1, 3))
+    fixed = np.zeros((3, 3))
+    fixed.flags.writeable = False
+    for values in (
+        np.zeros((3, 3), dtype=np.float32),
+        np.zeros((3, 3), dtype=np.int64),
+        np.zeros((6, 3))[::2],
+        np.zeros((3, 3), order="F"),
+        fixed,
+    ):
+        with pytest.raises(TypeError):
+            add_rows(values, rows, added)
+    values = np.zeros((3, 3))
+    add_rows(values, rows.astype(np.int32), added.astype(np.float32))
+    np.testing.assert_array_equal(values, [[0.0] * 3, [1.0] * 3, [0.0] * 3])
 
 
 BOXES = {
@@ -651,6 +676,140 @@ def test_bricks_without_atoms_on_gpus(monkeypatch, tmp_path, name, kind):
         half = len(system) // 2
         assert [held[rank][0][0] for rank in range(4)] == [half, 0, 0, half]
         assert (held[1][0][1] > 0) == (held[2][0][1] > 0) == (kind == "ghosts")
+
+
+@pytest.mark.parametrize("threads", [1, 2])
+@pytest.mark.parametrize("name", ["EAM", "ADP", "Lennard-Jones", "whole"])
+@pytest.mark.parametrize("kind", ["ghosts", "nothing", "left"])
+def test_bricks_without_atoms(monkeypatch, tmp_path, name, kind, threads):
+    """The same on the processor: processes without atoms, with ghosts or with
+    nothing, from the start or from the step their last atoms leave."""
+    from mdapy.core.threads import set_num_threads
+
+    even_bricks(monkeypatch)
+    potential = {
+        "EAM": lambda: EAM.zhou(["Cu"]),
+        "ADP": lambda: potentials(tmp_path)["ADP"][0],
+        "Lennard-Jones": lambda: LennardJones({"Cu": (0.4, 2.3)}, 5.0),
+        "whole": computed_whole,
+    }[name]()
+    if kind == "left":
+        system, size = leaving(["Cu"], FCC), 2
+    else:
+        system, size = across(["Cu"], 1.5 if kind == "ghosts" else 30.0, FCC), 4
+
+    def steps(rank=0):
+        with MolecularDynamics(system, potential, timestep=0.002) as md:
+            if kind != "left":
+                md.velocities(300, seed=1)
+            md.run(30, thermo=10)
+            return md.system, md.thermo
+
+    alone = steps()
+    held = {}  # of each process, the atoms and the ghosts of each build
+    borders = _domain.Bricks.borders
+
+    def spy(self, *args):
+        out = borders(self, *args)
+        now = (self.local, len(out[1]) - self.local)
+        held.setdefault(self.comm.Get_rank(), []).append(now)
+        return out
+
+    monkeypatch.setattr(_domain.Bricks, "borders", spy)
+    set_num_threads(threads)
+    for split in processes.run(size, steps, monkeypatch):
+        same(split, alone)
+    if kind == "left":
+        assert held[0][0][0] > 0 and held[0][-1][0] == 0 and held[0][-1][1] > 0
+    else:
+        half = len(system) // 2
+        assert [held[rank][0][0] for rank in range(4)] == [half, 0, 0, half]
+        assert (held[1][0][1] > 0) == (held[2][0][1] > 0) == (kind == "ghosts")
+
+
+def computed_whole():
+    """Two potentials of other elements, whose Overlay computes the atoms and
+    the ghosts of a process as a system."""
+    whole = Overlay(
+        [LennardJones({"Cu": (0.4, 2.3)}, 5.0), ZBL(["Cu", "Ni"], 1.0, 2.0)]
+    )
+    assert whole._split is None
+    return whole
+
+
+@pytest.mark.parametrize("name", ["whole", "EAM"])
+def test_the_positions_of_a_step_stay_as_they_were(monkeypatch, name):
+    """The atoms of a process move in one array between two builds of the
+    ghosts: what was read or computed at a step does not move with them."""
+    from mdapy.core.threads import set_num_threads
+    from mdapy.simulation._integrator import _HostAtoms
+
+    crystal = copper(6)
+    set_num_threads(1)
+    kept = []  # of the state of each process, as a restart file has it
+    state = _domain.DomainAtoms.state
+    seen = {}  # the systems a potential was given on each process
+
+    def task(rank):
+        here.rank = rank
+        potential = EAM.zhou(["Cu"]) if name == "EAM" else computed_whole()
+        taken = []
+        with MolecularDynamics(crystal, potential, timestep=0.002) as md:
+            md.velocities(300, seed=1)
+            for _ in range(6):
+                md.run(1)
+                x = md.system["positions"]
+                taken.append((x, x.copy()))
+            for frame in md.iterate(6, save_every=1):
+                x = frame["positions"]
+                taken.append((x, x.copy()))
+        return taken, seen.get(rank, [])
+
+    def spy(self):
+        out = state(self)
+        kept.append((out["_x"], out["_x"].copy()))
+        return out
+
+    monkeypatch.setattr(_domain.DomainAtoms, "state", spy)
+    here, whole = threading.local(), Overlay.compute
+
+    def given(self, system, *args, **options):
+        x = system["positions"]
+        seen.setdefault(here.rank, []).append((system, np.array(x)))
+        return whole(self, system, *args, **options)
+
+    monkeypatch.setattr(Overlay, "compute", given)
+    compute = _HostAtoms.compute
+    grown = []  # the array of a process, and what stood in it, at each step
+
+    def stepped(self, *args):
+        out = compute(self, *args)
+        grown.append((id(self), self._x, self._x.copy()))
+        self.state()
+        return out
+
+    monkeypatch.setattr(_HostAtoms, "compute", stepped)
+    for taken, systems in processes.run(2, task, monkeypatch):
+        assert len(taken) >= 12 and (name == "EAM" or len(systems) >= 12)
+        for x, before in taken:
+            np.testing.assert_array_equal(x, before)
+        for system, before in systems:
+            np.testing.assert_array_equal(system["positions"], before)
+        for (_, a), (_, b) in zip(taken[:5], taken[1:6]):
+            assert (a != b).any()
+        # no two steps the same to one who compares the systems: a run begins
+        # with the forces at the end of the one before, and iterate is one run
+        moved = [np.asarray(system["positions"]) for system, _ in systems]
+        for a, b in zip(moved[-6:], moved[-5:]):
+            assert a.shape != b.shape or (a != b).any()
+    assert len(kept) > 20
+    for x, before in kept:
+        np.testing.assert_array_equal(x, before)
+    # the array is one through the steps, or this test shows nothing
+    assert any(
+        a[0] == b[0] and np.shares_memory(a[1], b[1])
+        for a in grown for b in grown if a is not b
+    )  # fmt: skip
 
 
 FCC = ("fcc", 3.6, (2, 4, 4))

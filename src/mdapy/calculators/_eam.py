@@ -331,6 +331,11 @@ class EAM(Calculator):
     # takes the pairs of a list by _summed, once each on one thread
     _sums_halves = True
 
+    @property
+    def _leaves_energy_out(self) -> bool:
+        """Not a subclass with a compute of its own, which may add to it."""
+        return type(self).compute is EAM.compute
+
     # its forces are pairwise, and their virials split in halves
     _heat_flux = True
 

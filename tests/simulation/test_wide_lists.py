@@ -9,6 +9,8 @@ beyond their cutoffs: the runs are those of a list of the pairs within the
 cutoff at each step, to the last bit, the pairs being summed in the same
 order. Other calculators are given those pairs."""
 
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -147,3 +149,39 @@ def test_a_run_records_the_energies_of_its_steps():
         mdapy.System(x, system.box, elements="Cu"), ("energy", "forces", WITHOUT_ENERGY)
     )
     assert not np.isfinite(result.forces).all()
+
+
+def test_a_calculator_that_adds_to_the_energy_of_another():
+    """A class of the user's asks another potential with the properties it is
+    asked for: it gets the energy at every step."""
+
+    class Shifted(Calculator):
+        cutoff, elements, implemented = 5.0, ("Cu",), LennardJones.implemented
+        asked = []
+
+        def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+            self.asked.append(tuple(properties))
+            result = lj.compute(system, properties, neighbors=neighbors)
+            return dataclasses.replace(result, energy=result.energy + 1.0)
+
+    class Own(LennardJones):
+        def compute(self, system, properties=("energy", "forces"), **options):
+            result = super().compute(system, properties, **options)
+            return dataclasses.replace(result, energy=result.energy + 1.0)
+
+    lj, own = LennardJones({"Cu": (0.4, 2.3)}, 5.0), Own({"Cu": (0.4, 2.3)}, 5.0)
+
+    def energies(potential):
+        with MolecularDynamics(copper(4), potential, timestep=0.002) as md:
+            md.velocities(600, seed=1)
+            md.run(20, thermo=20)
+            return md.thermo["potential_energy"].to_numpy()
+
+    bare = energies(lj)
+    for potential in (Shifted(), own):
+        assert not potential._leaves_energy_out
+        np.testing.assert_allclose(energies(potential), bare + 1.0, rtol=1e-12)
+    both = Overlay([lj, Shifted()])
+    assert not both._leaves_energy_out and np.isfinite(energies(both)).all()
+    assert not any(WITHOUT_ENERGY in asked for asked in Shifted.asked)
+    assert lj._leaves_energy_out and Overlay([lj, lj])._leaves_energy_out

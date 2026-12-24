@@ -215,6 +215,7 @@ jobs:
         run: |
           for n in 1 2 3 4; do mpirun --oversubscribe -np $n python tests/mpi/check_bricks.py; done
           mpirun --oversubscribe -np 4 python tests/mpi/check_dynamics.py
+          for n in 2 4; do mpirun --oversubscribe -np $n python tests/mpi/check_empty.py; done
           mpirun --oversubscribe -np 3 python tests/mpi/check_pimd.py
           mpirun --oversubscribe -np 4 python tests/mpi/check_minimize.py
           mpirun --oversubscribe -np 3 python tests/mpi/check_neb.py

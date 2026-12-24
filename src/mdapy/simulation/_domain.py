@@ -398,13 +398,14 @@ class Bricks:
         The lists of the last ``borders`` are gone through backwards, so that
         the ghosts of ghosts come back through them. copy=False adds into
         values, an array of the caller's own."""
-        x = np.array(values) if copy else np.ascontiguousarray(values)
+        x = np.array(values, order="C") if copy else np.ascontiguousarray(values)
+        width = int(np.prod(x.shape[1:]))  # given, as a process may have no rows
         for chosen, _, destination, source, start, count in reversed(self.__sends):
             back = np.empty((len(chosen),) + x.shape[1:], dtype=x.dtype)
             self.__swap(x[start : start + count], source, back, destination)
             if len(chosen):
-                width = (len(chosen), -1)
-                _add_rows(x.reshape(len(x), -1), chosen, back.reshape(width))
+                every = x.reshape(len(x), width)
+                _add_rows(every, chosen, back.reshape(len(chosen), width))
         return x[: self.local]
 
     def neighbors_along(self, d: int, side: int) -> tuple[int | None, int | None]:

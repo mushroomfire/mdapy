@@ -112,6 +112,11 @@ class _PairCalculator(Calculator):
     # takes the pairs of a list by _summed, once each on one thread
     _sums_halves = True
 
+    @property
+    def _leaves_energy_out(self) -> bool:
+        """Not a subclass with a compute of its own, which may add to it."""
+        return type(self).compute is _PairCalculator.compute
+
     _style: str
     _name: str
     _heat_flux = True

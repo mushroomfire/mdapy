@@ -159,6 +159,7 @@ double largest_step(Positions positions, Positions built,
 }
 
 // values[rows] += added, row by row: what the ghosts have added to their atoms.
+// values takes no array that would be converted: the sums would go to the copy.
 void add_rows(nb::ndarray<double, nb::ndim<2>, nb::c_contig, nb::device::cpu> values,
               nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu> rows,
               nb::ndarray<const double, nb::ndim<2>, nb::c_contig, nb::device::cpu> added) {
@@ -194,7 +195,8 @@ void bind_core(nb::module_& m) {
     m.def("largest_step", &largest_step, nb::arg("positions"), nb::arg("built"),
           nb::arg("map") = nb::none(), nb::arg("lo") = std::array<double, 3>{},
           nb::arg("lo0") = std::array<double, 3>{});
-    m.def("add_rows", &add_rows, nb::arg("values"), nb::arg("rows"), nb::arg("added"));
+    m.def("add_rows", &add_rows, nb::arg("values").noconvert(), nb::arg("rows"),
+          nb::arg("added"));
     m.def("philox", &philox_block, nb::arg("c0"), nb::arg("c1"), nb::arg("c2"), nb::arg("c3"),
           nb::arg("k0"), nb::arg("k1"));
     m.def("normals", &normal_noise, nb::arg("indices"), nb::arg("seed"), nb::arg("stream"),

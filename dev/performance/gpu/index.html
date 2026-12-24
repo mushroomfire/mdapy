@@ -14498,7 +14498,10 @@ of one node, in mixed precision, for the largest systems of the cases above.</p>
 (driver 580.173.02), two on the PCIe of each of its two processors, without NVLink. MDAPY
 2.4 in development with mpi4py and LAMMPS stable_30Sep2026 ran on OpenMPI 5.0.3 built with
 CUDA, so that the memory of the GPUs goes to MPI itself, as KOKKOS does by default. The
-processes were started by <code>srun --mpi=pmix --gpus-per-task=1 --gpu-bind=none</code>.</p>
+processes were started by <code>srun --mpi=pmix --gpus-per-task=1 --gpu-bind=none</code>, which gave
+each a GPU of its own on the nodes of this page, but
+<a href="../../simulation/processes/#a-gpu-for-each-process">does not on every node</a>: the commands
+<a href="#running-it">below</a> do.</p>
 <table>
 <thead>
 <tr>
@@ -14745,9 +14748,9 @@ pressure with that of 0 GPa.</p>
 writes the atoms both codes start from and the input of LAMMPS into a folder, which holds
 the files of the potentials, and <code>mdapy</code> times MDAPY on the processes it is started on:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>benchmarks/gpus.py<span class="w"> </span>start<span class="w"> </span>eam<span class="w"> </span><span class="m">80</span><span class="w"> </span>potentials
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--gpus-per-task<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gpu-bind<span class="o">=</span>none<span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>python<span class="w"> </span>benchmarks/gpus.py<span class="w"> </span>mdapy<span class="w"> </span>eam<span class="w"> </span>mixed<span class="w"> </span>potentials
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">cd</span><span class="w"> </span>potentials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--gpus-per-task<span class="o">=</span><span class="m">1</span><span class="w"> </span>--gpu-bind<span class="o">=</span>none<span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">cd</span><span class="w"> </span>potentials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>lmp<span class="w"> </span>-k<span class="w"> </span>on<span class="w"> </span>g<span class="w"> </span><span class="m">4</span><span class="w"> </span>-sf<span class="w"> </span>kk<span class="w"> </span>-pk<span class="w"> </span>kokkos<span class="w"> </span>neigh<span class="w"> </span>full<span class="w"> </span>newton<span class="w"> </span>off<span class="w"> </span>-in<span class="w"> </span><span class="k">in</span>.run
 </code></pre></div>
 

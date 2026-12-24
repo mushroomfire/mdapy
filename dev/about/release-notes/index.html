@@ -15489,6 +15489,9 @@
   of the atoms of its process alone and sends the forces on the ghosts back, and the message
   layers, as of mirap's size XL, exchange their features, which takes less time and memory.
   MIRAP-X keeps the ghosts it had.</li>
+<li>Molecular dynamics and <code>minimize</code> on several GPUs warn when processes of a node
+  <a href="../../simulation/processes/#a-gpu-for-each-process">share a GPU</a> while another is idle, as
+  Slurm's <code>--gpu-bind=none</code> can cause; the commands of the documentation no longer use it.</li>
 <li>A <code>MIRAP</code> with <code>device="cuda"</code> reads its model file once, no longer again for every system of
   other elements or, of a model with composition experts, another composition, as the frames of a
   data set are: such a frame takes 28 ms in place of 1.1 s with mirap's size M, and 0.13 s in

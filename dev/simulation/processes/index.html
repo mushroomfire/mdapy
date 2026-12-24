@@ -3819,6 +3819,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="With a GPU each">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-gpu-for-each-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A GPU for each process
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13849,6 +13866,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="With a GPU each">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-gpu-for-each-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A GPU for each process
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -14082,9 +14116,10 @@ CUDA-aware), over NVLink or PCIe between the GPUs of a machine; otherwise throug
 the memory of the host, which takes longer. MDAPY asks Open MPI whether it moves
 the memory of the GPU (<code>MPIX_Query_cuda_support</code>). For another MPI, or to decide,
 set <code>MDAPY_GPU_AWARE_MPI</code> to <code>1</code> or <code>0</code> on every process:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">MDAPY_GPU_AWARE_MPI</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--gpus-per-task<span class="o">=</span><span class="m">1</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span>python<span class="w"> </span>heat.py
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">MDAPY_GPU_AWARE_MPI</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span>python<span class="w"> </span>heat.py
 </code></pre></div>
 <p>With <code>1</code> and an MPI that does not move the memory of the GPU, the processes crash.</p>
+<h3 id="a-gpu-for-each-process">A GPU for each process<a class="headerlink" href="#a-gpu-for-each-process" title="Permanent link">&para;</a></h3>
 <p>The processes on a machine share its GPUs in turn: the first process of the
 machine takes the first GPU, the second the second, and so on, starting again from
 the first when there are more processes than GPUs. The launcher numbers the
@@ -14092,6 +14127,12 @@ processes (<code>OMPI_COMM_WORLD_LOCAL_RANK</code> of Open MPI, <code>MPI_LOCALR
 <code>SLURM_LOCALID</code> of Slurm). On a cluster of nodes with 4 GPUs each:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>srun<span class="w"> </span>-N<span class="w"> </span><span class="m">2</span><span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span>python<span class="w"> </span>heat.py
 </code></pre></div>
+<p>Leave out <code>--gpu-bind=none</code>. With it Slurm 26.05 can give the processes a
+<code>CUDA_VISIBLE_DEVICES</code> that lacks some of the GPUs of the job, where these are spread
+unevenly over the processors of the node: processes then share a GPU while another is
+idle. At the start of a dynamics or a minimization MDAPY compares the GPUs of the processes
+and warns of this, a <code>UserWarning</code> of the first process. It does not warn when there are more
+processes than GPUs and every GPU has some.</p>
 <p>One process on its GPU, with the whole dynamics there, is the faster on one
 machine with one GPU: see <a href="../gpu/">On the GPU</a>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>

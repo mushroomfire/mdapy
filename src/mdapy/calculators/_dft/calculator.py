@@ -2466,13 +2466,33 @@ class DFT(Calculator):
             The copy, with nothing computed.
         """
         self.__one_level("the properties of hot electrons take the electrons")
+        other = self.__anew()
+        other.restart = True
+        other._reheat(temperature)
+        return other
+
+    def _for_small_strains(self, system: System) -> "DFT":
+        """This calculator with ``kpoints``; else a copy with the mesh that
+        ``kspacing`` gives the system, with nothing computed, which writes the
+        log of this one: a mesh that changed between the strained cells would
+        put the difference of the two meshes into their finite differences. A
+        ground state ``start`` that this one has not used yet is also that of
+        the copy, whose first computation takes it or raises."""
+        if self.kpoints is not None:
+            return self
+        self.__log_writer()  # one for both
+        other = self.__anew()
+        other.start, other.__start = self.start, self.__start
+        other.kpoints = self._kpoint_mesh(system)
+        return other
+
+    def __anew(self) -> "DFT":
+        """A copy of these settings with nothing computed."""
         other = copy.copy(self)
         other.__state = other.__fixed = other.__ground = other.__start = None
         other.__hot_bands = {}
         other.start = None
         other.last = {}
-        other.restart = True
-        other._reheat(temperature)
         return other
 
     def __above_the_bands(self, spinors: bool, paw: bool) -> tuple[bool, float]:

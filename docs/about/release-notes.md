@@ -40,6 +40,14 @@
   from a UPF file that holds it (`PP_TAUMOD`), as Quantum ESPRESSO: the lattice constant of silicon with
   a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
   a core charge without it.
+- Fixed: `elastic_constants`, `md_elastic_constants`, `thermal_elastic_constants` and
+  `quasi_harmonic` with a `DFT` hold the mesh of k-points over their
+  [small strains](../dft/convergence.md#elastic-constants-of-a-metal). With `kspacing` the mesh
+  could change from one strained cell to the next, and the difference of the two meshes went
+  into the results: 8 GPa of C11 of aluminium at 0.12 1/Å. Results at a `kspacing` where the
+  mesh changed will differ; with `kpoints` they stay the same. With `kspacing`, these
+  functions no longer change `last` of the calculator, and with `restart=True` they start from
+  the atoms and `magmoms`, not from the calculator's last field.
 - Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
   another model that needs less memory was made after it in the same process: in double
   precision, and in mixed precision for models of other sizes than mirap's own. No result

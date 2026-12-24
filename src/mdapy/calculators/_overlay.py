@@ -121,6 +121,12 @@ class Overlay(Calculator):
                 max(o.cutoff for o in on),
             )
 
+    def _for_small_strains(self, system: System) -> Calculator:
+        parts = [p._for_small_strains(system) for p in self.calculators]
+        if all(a is b for a, b in zip(parts, self.calculators)):
+            return self
+        return Overlay(parts)
+
     @property
     def _on_device(self) -> _gpu.OnDevice | None:
         """The sum on the GPU, for its molecular dynamics there."""

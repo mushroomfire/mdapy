@@ -321,7 +321,7 @@ a shock, and every other energy that is subtracted, with the same functional, at
 Both take norm-conserving and ultrasoft pseudopotentials and mixed precision, and
 `"lda_gdsmfb"` spin and noncollinear spins. There are no pseudopotentials made with them: those of LDA or PBE are taken.
 PAW datasets, the dielectric response, the phonons of perturbation theory, the
-electron-phonon coupling, the error of the mesh and
+electron-phonon coupling and
 `hot_electrons`, whose calculator is that of the ground state, do not take them.
 
 ## Definition

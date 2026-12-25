@@ -154,7 +154,10 @@ $$
 
 where $Z_i$ and $Z_j$ are the atomic numbers of the elements. Between `inner` and `cutoff` a
 polynomial in $r - r_\text{inner}$ is added, so that the energy and its first two
-derivatives go to zero at the cutoff.
+derivatives go to zero at the cutoff. For this, a constant is also subtracted from the
+energy at all distances, as in LAMMPS. Below `inner` the forces are those of the formula,
+and the energy is lower by this constant, which is 15.4 eV for two copper atoms with 1 and 2
+Å.
 
 ```python
 from mdapy.calculators import ZBL

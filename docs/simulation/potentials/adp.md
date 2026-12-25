@@ -105,7 +105,9 @@ file:
 - the number of elements and their names;
 - the line of the tables, Nrho drho Nr dr cutoff, in which Nrho and Nr must be at least 5
   and the other values positive;
-- the atomic number and the mass of an element.
+- the atomic number and the mass of an element;
+- the numbers of the tables. The file must contain all of them, and nothing that is not a
+  number.
 
 `compute` raises `InvalidParameter` for an atom of an element that has no tables, and
 `MissingProperty` when the system has no `element` column.

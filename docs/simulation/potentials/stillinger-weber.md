@@ -92,8 +92,13 @@ Both terms are zero beyond a σ.
 The angle j–i–k uses λ and cos θ0 of the entry i j k, and for its two bonds γ, σ and a of
 the entries i j j and i k k.
 
-**The tolerance.** With a tol above zero, each pair ends at the distance where its energy
-falls below tol, as in LAMMPS. Values above 0.01 count as 0.01.
+**The tolerance.** The tol of an entry shortens the cutoff of its pair, as in LAMMPS. It is
+a number without a unit. The energy of a pair contains the factor
+$e^{\sigma/(r - a\sigma)}$, which falls to zero toward the cutoff $a\sigma$. With a tol
+above zero, the pair ends at the distance where this factor has fallen to tol, or
+$e^{\gamma\sigma/(r - a\sigma)}$ if γ is below 1. The energy jumps to zero there. In silicon
+with a tol of 0.01, this happens at 3.316 Å, where the energy is −0.138 eV. Values above
+0.01 count as 0.01.
 
 **Entries that disagree.** The angle j–i–k is in the file twice, in the entries i j k and i
 k j, and so is the pair i–j, in i j j and j i i. If the two agree, the results are those of

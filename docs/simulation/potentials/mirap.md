@@ -104,9 +104,9 @@ result = potential.compute(iron, ("energy", "forces", "mforces"))
 ```
 
 The model uses each moment as a vector, with its direction and its size, and the sizes need
-not be those of the ground state. Spin-orbit coupling is not included. The energy therefore
-stays the same when all moments turn together while the lattice stays as it is, or when all
-of them change sign.
+not be those of the ground state. Spin-orbit coupling is not included, so the energy stays
+the same when all moments turn together while the lattice stays as it is. The energy also
+stays the same when all moments change sign.
 
 **Moments outside the training data.** `moment_range` tells you how large the moments of
 each element were in the training data. MDAPY does not refuse a larger moment, although the
@@ -156,10 +156,10 @@ memory of the GPU and computes the others again when it needs them. You do not h
 anything for this. A system that fills the GPU runs at about three quarters of the speed of
 a small one, and its results are the same to rounding.
 
-**Matrix products.** They take two thirds of the time. On an NVIDIA GPU the library cuBLAS
-computes them if MDAPY finds it, either loaded in the process already, on the library path
-(from the CUDA toolkit) or in the package `nvidia-cublas-cu12`. Otherwise MDAPY uses its own
-kernels, which make a run slower by a fifth.
+**Matrix products.** They take two thirds of the time. On an NVIDIA GPU under Linux, the
+library cuBLAS computes them if MDAPY finds it, either loaded in the process already, on the
+library path (from the CUDA toolkit) or in the package `nvidia-cublas-cu12`. Otherwise, and
+always under Windows, MDAPY uses its own kernels, which make a run slower by a fifth.
 
 You can change both with environment variables, which MDAPY reads when it prepares a model:
 
@@ -167,18 +167,17 @@ You can change both with environment variables, which MDAPY reads when it prepar
 |---|---|---|
 | `MDAPY_MIRAP_KEEP` | `1` | the share of the intermediate values to keep, from 0 to 1, as far as the free memory allows. `0` needs the least memory, which helps when other programs use the same GPU |
 | `MDAPY_MIRAP_BLAS` | `1` | `0` uses MDAPY's own matrix products instead of cuBLAS |
-| `MDAPY_MIRAP_TF32` | `0` | `1` lets cuBLAS compute the products in mixed precision in the TF32 format, which has 10 bits of mantissa. This is faster but less exact, and needs an Ampere GPU or a newer one |
+| `MDAPY_MIRAP_TF32` | `0` | `1` lets cuBLAS compute the products in mixed precision in the TF32 format, which has 10 bits of mantissa. This is faster but less exact, and needs an Ampere GPU or a newer one. Without cuBLAS it has no effect |
 
 **What it does not support.** Green–Kubo and HNEMD refuse a MIRAP-X model, because the
 virials of its atoms only add up to the total virial and do not give the heat flux. Monte
 Carlo swaps of atoms and `descriptors` do not work with it either.
 
-**Several GPUs.** One GPU is usually the best choice. On [several
-processes](../processes.md#with-a-gpu-each) the results are the same, but each GPU also
-computes all layers for its ghosts, the copies of atoms around its part of the box. For the
-released models, with a cutoff of 6 Å and 4 layers of 5 Å, the ghosts reach 52 Å to each
-side. Several GPUs are faster, or hold more atoms, only if the part of each GPU is much
-thicker than that.
+**Several GPUs.** On [several processes](../processes.md#with-a-gpu-each) the results are
+the same, but each GPU also computes all layers for its ghosts, the copies of atoms around
+its part of the box. For the released models, with a cutoff of 6 Å and 4 layers of 5 Å, the
+ghosts reach 52 Å to each side. With such a reach, MIRAP-X gains little from several GPUs
+unless the box is much larger.
 
 ## Errors
 

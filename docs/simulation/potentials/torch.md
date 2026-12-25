@@ -251,8 +251,10 @@ processor. The results are those of one process, to the rounding of the forces. 
 needs the ghosts within twice the `reach`, and it needs the neighbors of those atoms that
 lie within twice the `reach` minus the cutoff.
 
-A model with message layers must state its `reach`. If MDAPY knows only the cutoff, the
-processes miss atoms that the messages come from, and the forces are wrong.
+A model with message layers must state its `reach`. If MDAPY knows only the cutoff, atoms
+near the border of a domain miss neighbors, and their forces are wrong.
+
+A [magnetic model](#magnetic-models) runs in one process only.
 
 ## Errors
 

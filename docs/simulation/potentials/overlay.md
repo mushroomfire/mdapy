@@ -1,13 +1,14 @@
 # Overlaid potentials
 
-<p class="runs-on" markdown>**Runs on** the processor, also with many processes, and on the [GPU](../gpu.md) · LAMMPS has it as `pair_style hybrid/overlay`</p>
+<p class="runs-on" markdown>**Runs on** the processor, on many processes too for [most sums](#how-it-acts), and on the [GPU](../gpu.md) · LAMMPS has it as `pair_style hybrid/overlay`</p>
 
 `Overlay(calculators)` adds several calculators. Its energy, forces and virials are the sums
 of theirs, as with `pair_style hybrid/overlay` in LAMMPS.
 
 You need this most often for cascades of radiation damage. In a cascade, atoms come much
-closer to each other than in a solid, where most potentials are not fitted. Adding the [ZBL
-repulsion](pair-potentials.md#the-zbl-repulsion) describes these close collisions correctly.
+closer to each other than in a solid, where most potentials are not fitted. The [ZBL
+repulsion](pair-potentials.md#the-zbl-repulsion) describes the repulsion of nuclei at short
+distances, so you add it to the potential of the solid.
 
 The example brings two copper atoms together, once with the EAM of Zhou et al. alone and
 once with a ZBL that is switched off between 1 and 2 Å:
@@ -94,15 +95,17 @@ The potentials of MDAPY skip the pairs beyond their own cutoff, and other calcul
 receive only the pairs within theirs.
 
 **On the GPU.** The calculators must be potentials of MDAPY with `device="cuda"`, and they
-must have the same elements in the same order. Only a
-[`SpinHamiltonian`](../spin-lattice.md) has no list of elements and can be added to any of
-them. [MIRAP](mirap.md) cannot be part of a sum on the GPU. [D3](d3.md) can, and it finds
-its pairs itself, so its cutoff does not make the neighbor list longer.
+must have the same elements in the same order. A [`SpinHamiltonian`](../spin-lattice.md) has
+no elements and can be added to any of them. [D3](d3.md) needs `elements=` with the same
+elements in the same order. It finds its pairs itself, so its cutoff does not make the
+neighbor list longer. [MIRAP](mirap.md) cannot be part of a sum on the GPU.
 
 **On many processes.** If all calculators are potentials of MDAPY with the same elements in
 the same order, each is [split](../processes.md) as it would be alone, with ghosts within
 the largest cutoff. Otherwise each process computes its atoms and their ghosts as a whole.
-For a many-body potential the ghosts then reach twice the cutoff.
+For a many-body potential the ghosts then reach twice the cutoff. Molecular dynamics with a
+sum that contains [D3](d3.md), a `SpinHamiltonian`, `Springs`, or a calculator that is
+neither a potential of MDAPY nor a [`Torch`](torch.md) model runs on one process only.
 
 **In LAMMPS.** To use a sum in LAMMPS, write `pair_style hybrid/overlay` in a
 [`LAMMPS`](lammps.md) calculator. An `Overlay` of `EAM` and `ZBL` has the same energies,

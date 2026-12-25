@@ -157,4 +157,4 @@ $$
 - [原子应变](atomic-strain.md)：每个原子的非仿射位移。
 - [团簇连接](voronoi-connections.md)：玻璃中的二十面体。
 
-<!-- translated from cf573a6d2bec -->
+<!-- translated from 03dc513fb0d7 -->

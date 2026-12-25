@@ -2589,7 +2589,7 @@
 </tr>
 </tbody>
 </table>
-<p>XL 档含一个消息传递层，在相同数据上训练，计算同一合金，同样使用一个节点的四块 V100-PCIE-32GB，运行在带 CUDA 构建的 OpenMPI 4.1.6 上。等压时每步计算维里，多块 GPU 时还要重建近邻列表：</p>
+<p>XL 档含一个消息传递层，在相同数据上训练，计算同一合金，同样使用一个节点的四块 V100-PCIE-32GB，运行在带 CUDA 构建的 OpenMPI 4.1.6 上。等压时每步计算维里：</p>
 <table>
 <thead>
 <tr>
@@ -2604,37 +2604,37 @@
 <td>256,000</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">188.3</td>
-<td style="text-align: right;">189.7</td>
+<td style="text-align: right;">191.3</td>
 </tr>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">98.7 (95 %)</td>
-<td style="text-align: right;">123.9 (77 %)</td>
+<td style="text-align: right;">100.0 (96 %)</td>
 </tr>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">52.4 (90 %)</td>
-<td style="text-align: right;">66.0 (72 %)</td>
+<td style="text-align: right;">53.7 (89 %)</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">762.6</td>
-<td style="text-align: right;">766.6</td>
+<td style="text-align: right;">765.8</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">392.6 (97 %)</td>
-<td style="text-align: right;">478.5 (80 %)</td>
+<td style="text-align: right;">394.6 (97 %)</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">200.7 (95 %)</td>
-<td style="text-align: right;">250.4 (77 %)</td>
+<td style="text-align: right;">203.7 (94 %)</td>
 </tr>
 <tr>
 <td>500,000 每块 GPU</td>
@@ -2656,7 +2656,7 @@
 </tr>
 </tbody>
 </table>
-<p>MIRAP 的每个案例只运行一次。</p>
+<p>MIRAP 的每个案例只运行一次；256,000 原子的等压案例运行两次，表中为平均值。</p>
 <p>XL 需要大量内存。混合精度下，一块 32 GB 的 V100 在等容和等压时都可容纳该合金 1,000,188 个原子，四块在等容时可容纳 3,456,000 个，即每块 864,000 个。这是尝试过的最大规模，已占用 31 GiB，余量很小。这些运行有 220 步，因为重建近邻列表时内存会增长。</p>
 <h3 id="how-it-was-measured_1">测量方法<a class="headerlink" href="#how-it-was-measured_1" title="Permanent link">&para;</a></h3>
 <p>上述各表的运行为等能、skin 1 Å：MDAPY 在一块 GPU 上运行 50 步，两个程序都从其原子开始并对 300 步计时。KOKKOS 对 EAM、Lennard-Jones 和 Morse 用完整近邻列表并关闭牛顿第三定律，对需要开启该定律的 Stillinger–Weber 和 Tersoff 用半列表并开启。NEP 从 600 K 起以 2 fs 步长运行 30 步，随后另一次运行从这些原子出发，对接下来的 100 步计时。MIRAP 在 600 K 恒温下、步长 1 fs 运行，先 20 步再计时 100 步（256 000 原子为 200 步）；XL 计时 50 步，但 256 000 原子以及单块 GPU 上的 1 000 188 原子为 100 步，等压时压强为 0 GPa。</p>
@@ -2668,7 +2668,7 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">cd</span><span class="w"> </span>potentials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>lmp<span class="w"> </span>-k<span class="w"> </span>on<span class="w"> </span>g<span class="w"> </span><span class="m">4</span><span class="w"> </span>-sf<span class="w"> </span>kk<span class="w"> </span>-pk<span class="w"> </span>kokkos<span class="w"> </span>neigh<span class="w"> </span>full<span class="w"> </span>newton<span class="w"> </span>off<span class="w"> </span>-in<span class="w"> </span><span class="k">in</span>.run
 </code></pre></div>
-<!-- translated from ed4befae6cd5 -->
+<!-- translated from 7b33de1dbf70 -->
 
 
 

@@ -2639,7 +2639,7 @@ several times their number, or over that of several where each has as many atoms
 </table>
 <p>The size XL, with one message layer, trained on the same data, for the same alloy, also on
 four V100-PCIE-32GB of one node, on OpenMPI 4.1.6 built with CUDA. At constant pressure
-each step computes the virial, and on several GPUs builds the neighbor list too:</p>
+each step computes the virial:</p>
 <table>
 <thead>
 <tr>
@@ -2654,37 +2654,37 @@ each step computes the virial, and on several GPUs builds the neighbor list too:
 <td>256,000</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">188.3</td>
-<td style="text-align: right;">189.7</td>
+<td style="text-align: right;">191.3</td>
 </tr>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">98.7 (95 %)</td>
-<td style="text-align: right;">123.9 (77 %)</td>
+<td style="text-align: right;">100.0 (96 %)</td>
 </tr>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">52.4 (90 %)</td>
-<td style="text-align: right;">66.0 (72 %)</td>
+<td style="text-align: right;">53.7 (89 %)</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">762.6</td>
-<td style="text-align: right;">766.6</td>
+<td style="text-align: right;">765.8</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">392.6 (97 %)</td>
-<td style="text-align: right;">478.5 (80 %)</td>
+<td style="text-align: right;">394.6 (97 %)</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">200.7 (95 %)</td>
-<td style="text-align: right;">250.4 (77 %)</td>
+<td style="text-align: right;">203.7 (94 %)</td>
 </tr>
 <tr>
 <td>500,000 for each GPU</td>
@@ -2706,7 +2706,8 @@ each step computes the virial, and on several GPUs builds the neighbor list too:
 </tr>
 </tbody>
 </table>
-<p>Each case of MIRAP ran once.</p>
+<p>Each case of MIRAP ran once, those of 256,000 atoms at constant pressure twice, of which
+the mean is given.</p>
 <p>XL needs much memory. In mixed precision a V100 of 32 GB took 1,000,188 atoms of this alloy, at
 constant volume and at constant pressure, and four of them 3,456,000 at constant volume,
 864,000 each. These are the largest sizes tried, and with 31 GiB in use they leave little

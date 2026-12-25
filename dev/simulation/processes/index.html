@@ -2589,10 +2589,9 @@ the atoms as in the dynamics.</p>
 on a GPU, and the steps of the dynamics run there, as on <a href="../gpu/">one GPU</a>. At each
 step only the positions of the atoms that other processes keep as ghosts go out,
 and the few sums that the thermostats and the barostat need. Between two builds of
-the neighbor list nothing else leaves the GPUs. A build, when an atom of any process
-has moved half the skin or the box has changed, and so at every step with a barostat,
-moves the atoms to the processes of their bricks, whose faces move as on the processor,
-and finds the ghosts again.</p>
+the neighbor list nothing else leaves the GPUs. A build, when the atoms and the box moved
+so far that a pair could be missed, as on the processor, moves the atoms to the processes
+of their bricks, whose faces move as there too, and finds the ghosts again.</p>
 <p>The pair potentials, EAM, Stillinger-Weber, Tersoff, NEP and MIRAP take ghosts within their
 cutoff and the skin, as KOKKOS does. EAM sends the slopes of the embedding functions
 of the atoms to their ghosts at each step, between its densities and its forces. The

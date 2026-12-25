@@ -154,6 +154,11 @@ struct PhononSymmetry {
     // it as (re, im)
     std::vector<int> sources;
     std::vector<double> phases;
+    // ultrasoft: of each operation the rotations M of the real harmonics of l
+    // = 0 ... lmax, as SymmetryInput::harmonics, (operations, their values),
+    // and the angular momenta of the projectors of each atom
+    std::vector<double> harmonics;
+    std::vector<std::vector<int>> angular;
 };
 
 struct PhononInput {

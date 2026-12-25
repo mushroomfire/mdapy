@@ -100,11 +100,9 @@ vibrations = electronic_structure(iron, dft).phonons(4)
 ```
 
 With ultrasoft pseudopotentials and PAW datasets the density takes its own cutoff
-(`ecutrho` of the calculator) and the bands respond on their smooth grid; `symmetry`
-then reduces the wave vectors of the phonons alone: the dynamical matrix of each still
-comes from the whole mesh of the electrons and every atom, which costs more and gives
-the same. At Γ it comes from half of the mesh, one of $\mathbf k$ and $-\mathbf k$, whose
-bands are complex conjugates.
+(`ecutrho` of the calculator) and the bands respond on their smooth grid. Without
+`symmetry` the matrix at Γ comes from half of the mesh, one of $\mathbf k$ and
+$-\mathbf k$, whose bands are complex conjugates.
 
 ### Molecules and surfaces
 

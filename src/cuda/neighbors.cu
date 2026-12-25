@@ -497,9 +497,11 @@ void Neighbors::build(Atoms& atoms, const Box& box) {
     if (n > static_cast<std::int64_t>(kIndexMask)) {
         throw std::invalid_argument("the GPU holds at most 134217727 atoms");
     }
-    wrap<<<blocks(n), kBlock>>>(n, dbox, a.x.data(), a.images.data());
-    MDAPY_LAUNCHED();
-    ++a.version;
+    if (a.owned < 0) {
+        wrap<<<blocks(n), kBlock>>>(n, dbox, a.x.data(), a.images.data());
+        MDAPY_LAUNCHED();
+        ++a.version;
+    }
     // cells at least as wide as the reach, at most about 8 per atom
     int cells[3];
     for (int k = 0; k < 3; ++k) {

@@ -1,5 +1,16 @@
 # Release notes
 
+## 2.3.4
+
+- Fixed: **wrong forces in molecular dynamics on several GPUs with atoms exactly on a face of a
+  slanted box**, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong forces
+  at every second step, by up to some eV/Å on the atoms around the face: please run such
+  simulations again. Runs that start from a perfect crystal had wrong forces at their first
+  step alone. An atom and its copy on another GPU were wrapped to opposite sides of the box
+  by rounding. Since 2.3.0. Not affected: runs on one GPU or on the processor, also with many
+  processes, straight boxes, runs whose barostat changes the box at every step, and
+  `minimize`.
+
 ## 2.3.3
 
 Two fixes and nothing else: `MEAM` on the GPU, and molecular dynamics on several GPUs in

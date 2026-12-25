@@ -136,7 +136,8 @@ Three things help with millions of atoms:
 - **Share the neighbor list.** Analyses that need the same neighbors can use one list,
   which saves most of the time spent on the search. See [Sharing neighbor
   lists](../../examples/neighbor-lists.md).
-- **Draw on the GPU.** `render(..., device="gpu")` is usually ten times faster. See
+- **Draw on the GPU.** `render(..., device="gpu")` is about ten times faster on a GPU
+  with ray tracing units. See
   [Rendering](../../analysis/visualization/rendering.md).
 
 ## Try it

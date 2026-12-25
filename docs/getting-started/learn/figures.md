@@ -94,7 +94,7 @@ each structure.*
 
 ## The distribution of a column
 
-`Histogram` counts how often each value of a column occurs. This example computes how far
+`Histogram` counts how many atoms have a value of a column in each interval. This example computes how far
 each atom was moved, from the positions of the two systems, and draws the distribution:
 
 ```python
@@ -139,8 +139,8 @@ random step in three dimensions, whose components are Gaussian.*
         plot.save(fig, "images/two", formats=("png",))
     ```
 
-    The first peak drops to about half its height and becomes about twice as wide. Its
-    area stays the same, because it is the number of neighbors.
+    The first peak drops to about half its height, becomes wider and merges with the
+    second. The number of neighbors in it stays the same.
 
 Next: [your own files](your-files.md). [Figures with MDAPY](../../examples/plotting.md)
 shows how to change the size of the text, the lines and the colors. See also

@@ -8,7 +8,7 @@ crystal these functions show the phonons at the temperature of the run, with the
 In a liquid or a glass they show sound and relaxation.
 
 In MDAPY it is the class `DynamicStructureFactor`. It computes the functions at the wave
-vectors of the box, which you choose with `WaveVectors`. The example uses aluminium at 300
+vectors of the box, which you choose with `WaveVectors`. The example uses aluminum at 300
 K, along the path of its band structure:
 
 ```python
@@ -55,9 +55,9 @@ with plot.style():
     plot.save(fig, "images/dynamic-structure-factor", formats=("png",))
 ```
 
-![Maps of the longitudinal and transverse current spectra of aluminium at 300 K along the path of its band structure, with the phonons at rest as lines](images/dynamic-structure-factor.png)
+![Maps of the longitudinal and transverse current spectra of aluminum at 300 K along the path of its band structure, with the phonons at rest as lines](images/dynamic-structure-factor.png)
 
-*The spectra of the currents of aluminium at 300 K, along (a) and across (b) the wave
+*The spectra of the currents of aluminum at 300 K, along (a) and across (b) the wave
 vector. The lines are the phonons of the crystal at rest. Each map shows the branches that
 move the atoms in its direction. Away from the symmetry lines a branch appears in both.
 The box has only a few points on the path. Each column is one of them, and reaches halfway

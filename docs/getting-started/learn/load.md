@@ -59,8 +59,8 @@ largest stress 8.3 GPa at a strain of 0.084
 ```
 
 The stretching rate of 2 % per ps is 2 × 10¹⁰ per second, some thirteen orders of
-magnitude faster than in a laboratory, because molecular dynamics reaches nanoseconds at
-most. The stress is also far higher than a real crystal can bear. A real crystal has
+magnitude faster than in a laboratory, because molecular dynamics usually
+reaches only nanoseconds. The stress is also far higher than a real crystal can bear. A real crystal has
 defects, and they give way first.
 
 ## The curve
@@ -88,9 +88,10 @@ crystal is at 300 K, and it softens as it stretches.
 
 ## What gave way
 
-When a crystal yields, dislocations glide through it. In fcc copper they are partial
-dislocations, and each one leaves a stacking fault behind, where the atoms have the hcp
-structure. Common neighbor analysis finds these atoms:
+When a crystal yields, dislocations glide through it. In fcc copper a
+dislocation is split into two partial dislocations. The first leaves a stacking fault
+behind, where the atoms have the hcp structure, and the second removes it again. In this
+crystal many faults remain, and common neighbor analysis finds their atoms:
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -121,7 +122,7 @@ after {'other': 725, 'fcc': 952, 'hcp': 802, 'bcc': 41}
 ![The atoms of copper that are not fcc after it yields](images/tension-faults.png)
 
 *The atoms that are not fcc at the end of the run. The planes of hcp atoms are stacking
-faults. They lie on {111} planes at an angle to the pulling direction. The other atoms
+faults. They lie on {111} planes at an angle to the pulling direction. Most of the other atoms
 belong to no crystal structure. They are the cores of the partial dislocations at the
 edges of the faults, and the disorder where faults cross.*
 
@@ -157,7 +158,7 @@ edges of the faults, and the disorder where faults cross.*
         ```
 
     3. It bears 11.8 GPa and yields at a strain of about 10 %. The slope at the start is
-       159 GPa. It does not reach 191 GPa, because the crystal softens as it stretches.
+       about 160 GPa. It does not reach 191 GPa, because the crystal softens as it stretches.
 
 ## Where next
 

@@ -205,7 +205,7 @@ dynamics](../simulation/running.md).
 See [Rendering](../analysis/visualization/rendering.md) and
 [Plots](../analysis/visualization/plots.md).
 
-## Calls without a direct replacement { #what-20-does-otherwise }
+## Other changes { #what-20-does-otherwise }
 
 **`max_neigh`** is gone. A neighbor list now stores all pairs in one list, so each atom
 can have any number of neighbors. You no longer have to guess a limit before the search,

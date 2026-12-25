@@ -105,12 +105,12 @@ print(np.round(thermal.heat_capacity / classical, 3))
     print(np.abs(clamped.constants - elastic.constants).max())  # 0：fcc 铜的每个原子
     # 都是对称中心，因此应变不会让任何原子偏离其位置
 
-    aluminium = EAM.zhou(["Al"])
+    aluminum = EAM.zhou(["Al"])
     al = build_crystal("fcc", 4.05, elements="Al")
-    al = minimize(al, aluminium, cell="full", max_stress=1e-4).system
-    c = elastic_constants(al, aluminium).constants
+    al = minimize(al, aluminum, cell="full", max_stress=1e-4).system
+    c = elastic_constants(al, aluminum).constants
     print(f"C11 {c[0, 0]:.1f}, C12 {c[0, 1]:.1f}, C44 {c[3, 3]:.1f} GPa")
-    top = phonons(primitive_cell(al), aluminium).band_structure("fcc").frequencies.max()
+    top = phonons(primitive_cell(al), aluminum).band_structure("fcc").frequencies.max()
     print(f"highest frequency {top:.2f} THz")
     ```
 

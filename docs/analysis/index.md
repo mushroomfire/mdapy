@@ -53,7 +53,7 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
 
     Which atoms belong together? Where is the surface, and which molecules are there?
 
--   [![The dynamic structure factor of aluminium, bright along its phonon bands](images/dynamic-structure-factor.png)](#dynamics)
+-   [![The dynamic structure factor of aluminum, bright along its phonon bands](images/dynamic-structure-factor.png)](#dynamics)
 
     **[Dynamics](#dynamics)**
 

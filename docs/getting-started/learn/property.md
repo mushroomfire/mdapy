@@ -52,8 +52,8 @@ was fitted to them. The same result also contains the moduli along any direction
 
 ## Phonons
 
-Phonons are the vibrations of the crystal. `phonons` displaces each atom of a supercell a
-little and computes the forces. From these force constants follow the vibrations at any
+Phonons are the vibrations of the crystal. `phonons` displaces the atoms of one cell in a
+supercell a little and computes the forces. From these force constants follow the vibrations at any
 wave vector. The computation is fastest with the primitive cell, which has one atom here:
 
 ```python
@@ -122,7 +122,7 @@ molecular dynamics.
 
 1. Compute the elastic constants with `relax=False`. The atoms then stay where the strain
    puts them. Why do the constants of copper not change?
-2. Compute the elastic constants and the phonons of aluminium with `EAM.zhou(["Al"])` and
+2. Compute the elastic constants and the phonons of aluminum with `EAM.zhou(["Al"])` and
    a lattice constant of 4.05 Å. Is it softer than copper?
 
 ??? note "An answer"
@@ -132,12 +132,12 @@ molecular dynamics.
     print(np.abs(clamped.constants - elastic.constants).max())  # 0: every atom of
     # fcc copper is a center of symmetry, so a strain moves no atom off its place
 
-    aluminium = EAM.zhou(["Al"])
+    aluminum = EAM.zhou(["Al"])
     al = build_crystal("fcc", 4.05, elements="Al")
-    al = minimize(al, aluminium, cell="full", max_stress=1e-4).system
-    c = elastic_constants(al, aluminium).constants
+    al = minimize(al, aluminum, cell="full", max_stress=1e-4).system
+    c = elastic_constants(al, aluminum).constants
     print(f"C11 {c[0, 0]:.1f}, C12 {c[0, 1]:.1f}, C44 {c[3, 3]:.1f} GPa")
-    top = phonons(primitive_cell(al), aluminium).band_structure("fcc").frequencies.max()
+    top = phonons(primitive_cell(al), aluminum).band_structure("fcc").frequencies.max()
     print(f"highest frequency {top:.2f} THz")
     ```
 
@@ -146,9 +146,9 @@ molecular dynamics.
     highest frequency 9.09 THz
     ```
 
-    Aluminium is softer, as its elastic constants show, but its highest frequency is
+    Aluminum is softer, as its elastic constants show, but its highest frequency is
     above the 8.39 THz of copper. A frequency grows with the square root of the stiffness
-    over the mass, and an aluminium atom has a mass of only 27 u, against 63.5 u for
+    over the mass, and an aluminum atom has a mass of only 27 u, against 63.5 u for
     copper.
 
 Next: [a nanoparticle melts](trajectories.md). See also [Elastic

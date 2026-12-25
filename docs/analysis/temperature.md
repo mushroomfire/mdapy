@@ -96,5 +96,6 @@ center of mass of the group.
 
 Subtracting the motion of the center of mass removes three of the $3 n_i$ degrees of
 freedom. A group in equilibrium at a temperature $T$ therefore has $T_i = T$ on average,
-and a uniform drift of the atoms changes nothing. Periodic images of the atom itself are
-not counted.
+and a uniform drift of the atoms changes nothing. In a small periodic box,
+a neighbor within the cutoff through several images is counted once, and the images of
+the atom itself are not counted.

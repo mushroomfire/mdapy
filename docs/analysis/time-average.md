@@ -64,7 +64,7 @@ positions averaged over 20 frames all atoms are fcc.*
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `quantity` | str or callable | | | the quantity to average: a column of numbers of the atoms, such as `"positions"` or `"csp"`; `"box"` for the lattice vectors; or a function that takes a frame and returns a number, or an array with the same shape in every frame |
-| `unwrap` | bool | `True` | | only for positions. `True`: follow the atoms through the periodic boundaries; `False`: average the positions as they are |
+| `unwrap` | bool | `True` | | only for `positions` and its components, such as `positions.z`. `True`: follow the atoms through the periodic boundaries; `False`: average the positions as they are |
 
 `compute(frames)` takes an iterable of systems, such as a
 [`Trajectory`](../structures/trajectory.md) or a slice of one, and reads one frame at a

@@ -96,7 +96,7 @@ after 8 smoothing steps.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `radius` | float64 | 4 | Å | the radius of the probe sphere; it must be larger than the distance between neighbors and smaller than the voids that you want to find |
+| `radius` | float64 | 4 | Å | the radius of the probe sphere; it should be larger than the distance between neighbors, and must be smaller than the voids that you want to find |
 | `smoothing` | int32 | 8 | | the number of smoothing steps, which round the mesh and do not change the volumes |
 | `regions` | bool | `False` | | also split the solid and the empty space into regions, and find the voids |
 | `surface` | bool | `False` | | also mark the atoms on the surface |
@@ -106,8 +106,8 @@ analysis](index.md#parameters) does, but no neighbor list. No two atoms may be a
 position. Along a direction that is not periodic, the space outside the box is empty.
 
 **The radius of the probe.** A small probe fits into small gaps. If it is smaller than the
-distance between neighbors, the gaps between the atoms of a perfect crystal count as
-empty. If it is as large as a void, the void is filled.
+largest gaps between the atoms of a perfect crystal, these count as empty. In fcc, bcc,
+hcp and diamond, a radius larger than the distance between neighbors is always enough. If it is as large as a void, the void is filled.
 
 **Smoothing.** The volumes and areas of the regions do not depend on the smoothing. The
 area of the mesh does.

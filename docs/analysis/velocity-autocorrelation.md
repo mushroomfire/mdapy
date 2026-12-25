@@ -6,7 +6,7 @@ vibrational density of states at the temperature of the run, for all atoms and f
 element. Its integral is the diffusion coefficient.
 
 In MDAPY it is the class `VelocityAutocorrelation`. The example uses four independent runs
-of aluminium at 300 K, and compares the density of states with that of the
+of aluminum at 300 K, and compares the density of states with that of the
 [phonons](../properties/phonons.md) of the crystal at rest:
 
 ```python
@@ -60,9 +60,9 @@ with plot.style():
     plot.save(fig, "images/velocity-autocorrelation", formats=("png",))
 ```
 
-![The velocity autocorrelation of aluminium at 300 K, and its vibrational density of states beside that of its phonons](images/velocity-autocorrelation.png)
+![The velocity autocorrelation of aluminum at 300 K, and its vibrational density of states beside that of its phonons](images/velocity-autocorrelation.png)
 
-*Aluminium at 300 K. a: The velocities reverse within 0.1 ps, as is usual for atoms in a
+*Aluminum at 300 K. a: The velocities reverse within 0.1 ps, as is usual for atoms in a
 crystal. After 0.6 ps a twentieth of the correlation is left. b: The density of states of
 the moving atoms has the same two peaks as that of the phonons at rest. The peaks are
 lower and wider, because the vibrations at 300 K have a finite lifetime.*
@@ -150,7 +150,7 @@ change during the run.
 - **Length of a run.** A run must be longer than 1.5 / `resolution`. With ten times that
   length the errors become acceptably small.
 - **Size of the box.** A small crystal has few frequencies. They appear as separate peaks,
-  which a longer run does not remove, for example for 500 atoms of aluminium at a
+  which a longer run does not remove, for example for 500 atoms of aluminum at a
   resolution of 0.3 THz. Use a larger box or a wider resolution.
 - **Ensemble.** Record at constant energy. A Langevin thermostat damps the velocities. It
   adds 1 / (2π × its damping time) to the width of every line and changes the diffusion.

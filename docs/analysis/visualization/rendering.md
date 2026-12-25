@@ -50,7 +50,7 @@ To combine spheres, cylinders and polygons of your own, use a [`Scene`](#scenes)
 
 ## Parameters
 
-render(system, path=None, *, atoms=None, color=None, colormap="viridis",
+`render(system, path=None, *, atoms=None, color=None, colormap="viridis",
 value_range=None, representation="spheres", radius=None, bonds=None,
 bond_radius=None, box=True,
 box_radius=None, box_color="black", polyhedra=None, polyhedra_alpha=0.6,
@@ -60,7 +60,7 @@ burgers_vectors=False, burgers_scale=3.0, burgers_radius=0.3,
 burgers_color=(0.7, 0.7, 0.7), vectors=None, vector_scale=1.0,
 vector_radius=0.5, vector_color="#ed733f", vector_alignment="base",
 lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legend=False,
-**options)
+**options)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|

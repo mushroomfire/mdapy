@@ -119,9 +119,12 @@ system = system.with_columns(result)  # per-atom values, as columns
 
 Molecular dynamics runs with any calculator. MDAPY runs it on the CPU, or on the GPU if
 the potential is there. With a `LAMMPS` calculator, LAMMPS runs it. The same is true for
-the properties that use molecular dynamics. The only exception is the heat flux of
-`green_kubo` and `hnemd`, which needs EAM, a pair potential, MIRAP with at most one
-message layer, NEP, Stillinger–Weber or Tersoff.
+most properties that use molecular dynamics.
+
+Some controls and methods run only in MDAPY, as the line "Runs on" at the top of their
+pages says. The heat flux of `green_kubo` and `hnemd` needs EAM, a pair potential, MIRAP
+with at most one message layer, NEP, Stillinger–Weber or Tersoff. `green_kubo` also runs
+in LAMMPS with a `LAMMPS` calculator, but `hnemd` does not.
 
 See [Molecular dynamics](../../simulation/running.md),
 [Controls](../../simulation/controls.md), [Deformation](../../simulation/deformation.md),

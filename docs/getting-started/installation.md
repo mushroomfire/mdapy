@@ -12,9 +12,9 @@ pip install mdapy
 
 To check the installation, print what MDAPY finds on your machine:
 
-`` bash
+```bash
 python -c "import mdapy; mdapy.show_versions()"
-``
+```
 
 Nothing has to be compiled on the systems that MDAPY supports officially: Linux on x86-64
 and ARM, macOS on Apple silicon, and Windows on x86-64. On other systems, `pip` builds
@@ -218,8 +218,9 @@ pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_CUDA=ON
 - The DFT is built only if you also add `-Ccmake.define.MDAPY_DFT=ON`. It becomes the
   module `mdapy._dft`, and its build needs the headers of cuBLAS, cuFFT and cuSOLVER from
   the toolkit.
-- `DFT(kernels="vendor")` loads these three libraries when it is first used, either from
-  the system or from NVIDIA's packages:
+- `DFT(kernels="vendor")` loads these three libraries when it is first used, in the CUDA
+  version of the build. It takes them from NVIDIA's packages if they are installed, then
+  from the system, and then from the toolkit of the build. For CUDA 12 the packages are
   `pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12`.
 
 **For an AMD GPU**, the package `mdapy-rocm6` is built from a clone of the repository.

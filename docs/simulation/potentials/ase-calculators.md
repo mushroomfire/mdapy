@@ -72,8 +72,8 @@ one, since the forces derive from it.
 
 An MDAPY calculator in ASE computes again when any array of the atoms changes that it may
 read, such as the moments `magmoms`. An ASE calculator in MDAPY gets a `magmoms` column as the
-initial moments, as [`to_ase`](../../structures/interop/ase.md) gives them. An ASE calculator in MDAPY gives the full forces, also on
-atoms that a `movable` column holds, as every calculator of MDAPY does.
+initial moments, as [`to_ase`](../../structures/interop/ase.md) gives them, and returns the
+full forces, also on atoms that a `movable` column holds, as every calculator of MDAPY does.
 
 Each calculation converts the atoms with [`from_ase`](../../structures/interop/ase.md) or
 [`to_ase`](../../structures/interop/ase.md). An ASE calculator in MDAPY has a `cutoff` of 0: it

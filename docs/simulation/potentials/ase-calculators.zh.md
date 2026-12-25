@@ -70,4 +70,4 @@ potential.compute(system, ("energy", "forces", "virial"))
 - [计算器接口](calculators.md)。
 - [ASE calculators](https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html)。
 
-<!-- translated from 2da8795549ef -->
+<!-- translated from 4b3ca91d30e6 -->

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#generated-training-sets-for-aluminium" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1562,7 +1562,7 @@
   <a href="#the-teacher" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The teacher
+        教师模型
       
     </span>
   </a>
@@ -1573,7 +1573,7 @@
   <a href="#training-sets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Training sets
+        训练集
       
     </span>
   </a>
@@ -1584,7 +1584,7 @@
   <a href="#test-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Test structures
+        测试结构
       
     </span>
   </a>
@@ -1595,7 +1595,7 @@
   <a href="#training" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Training
+        训练
       
     </span>
   </a>
@@ -1606,7 +1606,7 @@
   <a href="#errors-on-the-test-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors on the test structures
+        测试结构上的误差
       
     </span>
   </a>
@@ -1617,7 +1617,7 @@
   <a href="#properties" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Properties
+        性质
       
     </span>
   </a>
@@ -1628,7 +1628,7 @@
   <a href="#on-their-own" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On their own
+        让模型自己运行
       
     </span>
   </a>
@@ -1639,7 +1639,7 @@
   <a href="#how-many-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How many structures
+        需要多少结构
       
     </span>
   </a>
@@ -1650,7 +1650,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2058,7 +2058,7 @@
   <a href="#the-teacher" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The teacher
+        教师模型
       
     </span>
   </a>
@@ -2069,7 +2069,7 @@
   <a href="#training-sets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Training sets
+        训练集
       
     </span>
   </a>
@@ -2080,7 +2080,7 @@
   <a href="#test-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Test structures
+        测试结构
       
     </span>
   </a>
@@ -2091,7 +2091,7 @@
   <a href="#training" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Training
+        训练
       
     </span>
   </a>
@@ -2102,7 +2102,7 @@
   <a href="#errors-on-the-test-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors on the test structures
+        测试结构上的误差
       
     </span>
   </a>
@@ -2113,7 +2113,7 @@
   <a href="#properties" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Properties
+        性质
       
     </span>
   </a>
@@ -2124,7 +2124,7 @@
   <a href="#on-their-own" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On their own
+        让模型自己运行
       
     </span>
   </a>
@@ -2135,7 +2135,7 @@
   <a href="#how-many-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How many structures
+        需要多少结构
       
     </span>
   </a>
@@ -2146,7 +2146,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2173,27 +2173,14 @@
   
 
 
-<h1 id="generated-training-sets-for-aluminium">Generated training sets for aluminium<a class="headerlink" href="#generated-training-sets-for-aluminium" title="Permanent link">&para;</a></h1>
-<p>How well does a machine-learned potential learn from
-<a href="../../mlip/generation/">generated structures</a>, against the usual
-training sets of perturbed crystals and molecular dynamics, and how many
-structures are enough? This page answers it for aluminium with a teacher
-and its students. The universal <a href="../../simulation/potentials/mirap/">MIRAP</a>
-model of tier L labels every structure in place of DFT; MIRAP models of tier M
-trained with <a href="https://github.com/mushroomfire/mirap">mirap</a> on each set are
-compared with it on structures none of them was trained on: crystals,
-defects, compressed and expanded solids, liquids, surfaces, grain
-boundaries and a cluster, and in molecular dynamics of their own.</p>
-<p>The page runs on one GPU with mirap installed. It took 6.4 hours on an NVIDIA
-V100 and 16 cores: 1.7 for the training sets, the teacher on the processor, 4.5
-for the 120 trainings and 10 minutes for the rest.</p>
+<h1 id="_1">用生成结构构建铝的训练集<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>机器学习势从<a href="../../mlip/generation/">生成结构</a>中能学得多好，与常用的扰动晶体和分子动力学训练集相比如何，需要多少结构才够？本页用一个教师模型和它的学生模型为铝回答这个问题。L 档通用 <a href="../../simulation/potentials/mirap/">MIRAP</a> 模型代替 DFT 标注每个结构；用 <a href="https://github.com/mushroomfire/mirap">mirap</a> 在每个训练集上训练的 M 档 MIRAP 模型，在它们谁都没有训练过的结构（晶体、缺陷、压缩和膨胀的固体、液体、表面、晶界和一个团簇）上以及在它们自己的分子动力学中与教师模型比较。</p>
+<p>本页在一块安装了 mirap 的 GPU 上运行。在一块 NVIDIA V100 和 16 个核心上共用 6.4 小时：训练集（教师模型在 CPU 上）1.7 小时，120 次训练 4.5 小时，其余 10 分钟。</p>
 <!-- needs: mirap -->
 <!-- needs: gpu -->
 
-<h2 id="the-teacher">The teacher<a class="headerlink" href="#the-teacher" title="Permanent link">&para;</a></h2>
-<p>The universal model of tier L, an MDAPY <a href="../../simulation/potentials/mirap/">MIRAP</a>
-calculator on the processor, labels frames with their energy, forces and virial and runs
-molecular dynamics:</p>
+<h2 id="the-teacher">教师模型<a class="headerlink" href="#the-teacher" title="Permanent link">&para;</a></h2>
+<p>L 档通用模型是一个在 CPU 上的 MDAPY <a href="../../simulation/potentials/mirap/">MIRAP</a> 计算器，为构型标注能量、力和维里，并运行分子动力学：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2213,8 +2200,7 @@ molecular dynamics:</p>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        <span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="k">return</span> <span class="n">out</span>
 </code></pre></div>
-<p><a href="../../simulation/running/">Molecular dynamics</a> runs in MDAPY,
-with the teacher or a student:</p>
+<p><a href="../../simulation/running/">分子动力学</a>在 MDAPY 中运行，用教师模型或学生模型：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculationFailed</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.neighbor</span><span class="w"> </span><span class="kn">import</span> <span class="n">NeighborList</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
@@ -2235,7 +2221,7 @@ with the teacher or a student:</p>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                <span class="n">thermo</span><span class="o">=</span><span class="n">steps</span><span class="p">,</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>                <span class="n">save_every</span><span class="o">=</span><span class="n">every</span><span class="p">,</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>            <span class="p">)</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="k">except</span> <span class="n">CalculationFailed</span><span class="p">:</span>  <span class="c1"># a model that fails: its snapshots so far</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="k">except</span> <span class="n">CalculationFailed</span><span class="p">:</span>  <span class="c1"># 失败的模型：保留到此为止的快照</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>            <span class="k">pass</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">run</span><span class="o">.</span><span class="n">frames</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"timestep"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">start</span><span class="p">]</span>
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
@@ -2246,24 +2232,16 @@ with the teacher or a student:</p>
 <a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">kept</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">timestep</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="kc">None</span><span class="p">))</span>
 <a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    <span class="k">return</span> <span class="n">out</span>
 </code></pre></div>
-<h2 id="training-sets">Training sets<a class="headerlink" href="#training-sets" title="Permanent link">&para;</a></h2>
-<p>Five sets of up to 4800 atoms, each made three times with other seeds:</p>
+<h2 id="training-sets">训练集<a class="headerlink" href="#training-sets" title="Permanent link">&para;</a></h2>
+<p>五个最多 4800 个原子的数据集，每个换用不同的随机种子构建三次：</p>
 <ul>
-<li><strong>crystals</strong>: fcc, bcc and hcp cells of 32 to 54 atoms at 0.85 to 1.15
-  times the volume of the crystal, their atoms displaced and their boxes
-  strained by <a href="../../mlip/perturbation/"><code>perturb</code></a>;</li>
-<li><strong>MD</strong>: snapshots of molecular dynamics of 32 atoms with the teacher, from
-  300 K in the crystal to 2500 K in the liquid;</li>
-<li><strong>generated, no vacuum</strong>: <code>generate_structures</code> with periodic cells only;</li>
-<li><strong>generated</strong>: <code>generate_structures</code> with its defaults, a fifth of the
-  cells slabs or clusters;</li>
-<li><strong>generated + crystals</strong>: two thirds of the atoms generated, one third
-  crystals, and the frames within 0.5 eV/atom of the lowest energy per atom
-  weighted three times in the training.</li>
+<li><strong>crystals</strong>：32 到 54 个原子的 fcc、bcc 和 hcp 晶胞，体积为晶体的 0.85 到 1.15 倍，原子位移和盒子应变由 <a href="../../mlip/perturbation/"><code>perturb</code></a> 施加；</li>
+<li><strong>MD</strong>：用教师模型对 32 个原子做分子动力学的快照，从 300 K 的晶体到 2500 K 的液体；</li>
+<li><strong>generated, no vacuum</strong>：只含周期性晶胞的 <code>generate_structures</code>；</li>
+<li><strong>generated</strong>：默认设置的 <code>generate_structures</code>，五分之一的晶胞是平板或团簇；</li>
+<li><strong>generated + crystals</strong>：原子数的三分之二是生成结构，三分之一是晶体，并且每原子能量在最低值 0.5 eV/atom 以内的构型在训练中权重为三倍。</li>
 </ul>
-<p>The generated structures span half to twice the volume per atom of the
-crystal, 16.6 Å³; each generation makes its default 1000 structures, some
-7000 atoms, of which the sets take the first.</p>
+<p>生成结构覆盖晶体每原子体积（16.6 Å³）的一半到两倍；每次生成默认产生 1000 个结构，约 7000 个原子，各数据集取其中的前面部分。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_structures</span><span class="p">,</span> <span class="n">perturb</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
@@ -2342,8 +2320,7 @@ crystal, 16.6 Å³; each generation makes its default 1000 structures, some
 <a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a>        <span class="s2">"generated + crystals"</span><span class="p">:</span> <span class="n">mixed</span><span class="p">([</span><span class="n">generated</span><span class="p">,</span> <span class="n">crystals</span><span class="p">(</span><span class="n">seed</span> <span class="o">+</span> <span class="mi">50</span><span class="p">)],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
 <a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a>    <span class="p">}</span>
 </code></pre></div>
-<p>Each set is labelled and written as an extended XYZ file. The frames keep
-their order, so that the first of them make the smaller sets:</p>
+<p>每个数据集经标注后写为扩展 XYZ 文件。构型保持顺序，因此前面的部分即构成较小的数据集：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2378,12 +2355,9 @@ their order, so that the first of them make the smaller sets:</p>
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>generated             seed 2: 713 frames, 4800 atoms
 <a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>generated + crystals  seed 2: 497 frames, 4822 atoms
 </code></pre></div>
-<p><em>Every set holds 4800 atoms: the crystals in 135 frames, MD in 150, the
-generated sets in 620 to 730 small cells of 7 to 8 atoms on average, the first of
-the 1000 structures of each generation.</em></p>
-<h2 id="test-structures">Test structures<a class="headerlink" href="#test-structures" title="Permanent link">&para;</a></h2>
-<p>Fifteen sets of structures that none of the training sets holds, in five
-groups, labelled by the teacher:</p>
+<p><em>每个数据集含 4800 个原子：crystals 为 135 个构型，MD 为 150 个，生成结构数据集为 620 到 730 个平均 7 到 8 个原子的小晶胞，即每次生成的 1000 个结构中的前面部分。</em></p>
+<h2 id="test-structures">测试结构<a class="headerlink" href="#test-structures" title="Permanent link">&para;</a></h2>
+<p>十五组任何训练集都不包含的结构，分为五类，由教师模型标注：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Box</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_interstitials</span><span class="p">,</span> <span class="n">add_vacuum</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
@@ -2409,8 +2383,8 @@ groups, labelled by the teacher:</p>
 <a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="n">cluster</span> <span class="o">=</span> <span class="n">fcc</span>
 <a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
 <a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>    <span class="n">cluster</span> <span class="o">=</span> <span class="n">add_vacuum</span><span class="p">(</span><span class="n">cluster</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">axis</span><span class="p">)</span>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="c1"># a solid-liquid interface: the upper half melted with the lower one held</span>
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="c1"># by the movable column, then all of it at 900 K</span>
+<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="c1"># 固-液界面：下半部分固定（由 movable 列指定）时熔化上半部分，</span>
+<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="c1"># 然后整体在 900 K 运行</span>
 <a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">scaled</span><span class="p">(</span><span class="n">crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">8</span><span class="p">)),</span> <span class="mf">1.06</span><span class="p">)</span>
 <a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a><span class="n">lower</span> <span class="o">=</span> <span class="n">slab</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">slab</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
 <a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a><span class="n">held</span> <span class="o">=</span> <span class="n">slab</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">movable</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="o">~</span><span class="n">lower</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="mi">3</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
@@ -2450,15 +2424,8 @@ groups, labelled by the teacher:</p>
 <a id="__codelineno-5-64" name="__codelineno-5-64" href="#__codelineno-5-64"></a>    <span class="s2">"cluster"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"cluster"</span><span class="p">],</span>
 <a id="__codelineno-5-65" name="__codelineno-5-65" href="#__codelineno-5-65"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="training">Training<a class="headerlink" href="#training" title="Permanent link">&para;</a></h2>
-<p>Each set and its first 600, 1200 and 2400 atoms train two MIRAP models each,
-of other random seeds, with the same model and schedule: 16 frames in each step
-and 6000 steps, whatever the size of the set, at a learning rate of 3e-3. These
-were chosen on sets of a third seed, against 2000 steps, 4, 8 and 32 frames in
-each step and learning rates of 3e-4 and 1e-3, never on the test structures.
-All the frames train the models, none held out: the test structures below
-judge them. mirap reads them as its validation set but only reports on them,
-at the end. Six trainings share the GPU at a time:</p>
+<h2 id="training">训练<a class="headerlink" href="#training" title="Permanent link">&para;</a></h2>
+<p>每个数据集及其前 600、1200 和 2400 个原子各训练两个 MIRAP 模型（随机种子不同），模型和训练计划相同：无论数据集多大，每步 16 个构型、共 6000 步，学习率 3e-3。这些设置是在第三个种子的数据集上、与 2000 步、每步 4、8 和 32 个构型以及 3e-4 和 1e-3 的学习率比较后选定的，从未在测试结构上选择。全部构型都用于训练，没有留出：由下面的测试结构来评判。mirap 把这些测试结构当作验证集读入，但只在训练结束时报告它们上的结果。六个训练同时共享 GPU：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
@@ -2483,8 +2450,8 @@ at the end. Six trainings share the GPU at a time:</p>
 <a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="s2">checkpoint_every = 0</span>
 <a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="s2">seed = </span><span class="si">{run}</span>
 <a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="s2">"""</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="n">BATCH</span> <span class="o">=</span> <span class="mi">16</span>  <span class="c1"># frames in each step</span>
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="n">STEPS</span> <span class="o">=</span> <span class="mi">6000</span>  <span class="c1"># steps of each training, whatever the size of its set</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="n">BATCH</span> <span class="o">=</span> <span class="mi">16</span>  <span class="c1"># 每步的构型数</span>
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="n">STEPS</span> <span class="o">=</span> <span class="mi">6000</span>  <span class="c1"># 每次训练的步数，与数据集大小无关</span>
 <a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="n">NAMES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"crystals"</span><span class="p">,</span> <span class="s2">"MD"</span><span class="p">,</span> <span class="s2">"generated, no vacuum"</span><span class="p">,</span> <span class="s2">"generated"</span><span class="p">,</span> <span class="s2">"generated + crystals"</span><span class="p">]</span>
 <a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>
 <a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>
@@ -2514,10 +2481,8 @@ at the end. Six trainings share the GPU at a time:</p>
 <a id="__codelineno-6-53" name="__codelineno-6-53" href="#__codelineno-6-53"></a><span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
 <a id="__codelineno-6-54" name="__codelineno-6-54" href="#__codelineno-6-54"></a>    <span class="n">models</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">jobs</span><span class="p">,</span> <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">job</span><span class="p">:</span> <span class="n">train</span><span class="p">(</span><span class="o">*</span><span class="n">job</span><span class="p">),</span> <span class="n">jobs</span><span class="p">),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="errors-on-the-test-structures">Errors on the test structures<a class="headerlink" href="#errors-on-the-test-structures" title="Permanent link">&para;</a></h2>
-<p>The root mean square errors of the forces and energies of the models of
-the largest sets, the mean of the six of each set over the test sets of
-each group:</p>
+<h2 id="errors-on-the-test-structures">测试结构上的误差<a class="headerlink" href="#errors-on-the-test-structures" title="Permanent link">&para;</a></h2>
+<p>最大数据集训练的模型的力和能量均方根误差，即每个数据集的六个模型在每一类的测试集上的平均值：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">predict</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
@@ -2552,17 +2517,8 @@ each group:</p>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>generated                 16 |    4     46 |    5     31 |    5     44 |    5    155 |   13
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>generated + crystals       6 |    1     40 |    1     20 |    5     38 |    4    188 |   23
 </code></pre></div>
-<p><em>The models of perturbed crystals are the best near equilibrium, 5 meV/Å;
-far from what they hold, those of crystals and of MD fail: an interstitial
-atom (0.35 and 0.49 eV/Å), the cluster, and for MD the energies of the extreme
-group (138 meV/atom). Generated structures cover all of these. Their slabs and
-clusters, the default, divide the error of the cluster's energy by five, but
-its forces and those of the interfaces come out worse, 155 against 109 meV/Å
-and 44 against 35. With a third of
-crystals, generated structures come close to the crystals at equilibrium
-(6 meV/Å, 1 meV/atom) and have the lowest energy errors, or close to them, in
-every group but the cluster.</em></p>
-<p>The mean over the fifteen test sets, against the atoms of the training set:</p>
+<p><em>扰动晶体训练的模型在平衡附近最好，为 5 meV/Å；远离它们所包含的结构时，crystals 和 MD 训练的模型失效：间隙原子（0.35 和 0.49 eV/Å）、团簇，对 MD 还有极端组的能量（138 meV/atom）。生成结构覆盖了所有这些情形。默认包含的平板和团簇使团簇能量误差降为五分之一，但团簇的力和界面的力反而变差：155 对 109 meV/Å，44 对 35。加入三分之一晶体后，生成结构在平衡处接近晶体模型（6 meV/Å、1 meV/atom），并且除团簇外的每一类中能量误差都最低或接近最低。</em></p>
+<p>对十五组测试集取平均的误差随训练集原子数的变化：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">curves</span> <span class="o">=</span> <span class="p">(</span>
@@ -2590,15 +2546,9 @@ every group but the cluster.</em></p>
 <a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/aluminium-learning"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Learning curves of the five training sets" src="../../../examples/images/aluminium-learning.png" /></p>
-<p><em>The mean errors over the fifteen test sets. Those of crystals and MD hardly
-fall past 1200 atoms, as more of the same adds little, and stay near
-100 meV/Å; those of the generated sets fall steadily, to 31 and 39 meV/Å at
-4800 atoms. Generated structures with crystals have the lowest energy errors at
-every size, below 10 meV/atom from 600 atoms on and 4 at 4800, and forces the lowest
-up to 1200 atoms and within 2 meV/Å of the lowest beyond, still falling.</em></p>
-<p>The predictions of one model of generated structures with crystals, the
-first of the largest set, against the teacher on every test structure:</p>
+<p><img alt="五个训练集的学习曲线" src="../../../examples/images/aluminium-learning.png" /></p>
+<p><em>对十五组测试集取平均的误差。crystals 和 MD 的误差超过 1200 个原子后几乎不再下降，因为更多同类结构增益很小，停留在约 100 meV/Å；生成结构数据集的误差持续下降，4800 个原子时为 31 和 39 meV/Å。含晶体的生成结构在每个规模下能量误差都最低，从 600 个原子起低于 10 meV/atom，4800 时为 4；力在 1200 个原子以内最低，超过之后与最低值相差不超过 2 meV/Å，且仍在下降。</em></p>
+<p>含晶体的生成结构训练的一个模型（最大数据集的第一个）对每个测试结构的预测与教师模型比较：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">path</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">models</span><span class="p">[(</span><span class="s2">"generated + crystals"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">BUDGET</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">student</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2618,16 +2568,10 @@ first of the largest set, against the teacher on every test structure:</p>
 <a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Student force (eV/Å)"</span><span class="p">)</span>
 <a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/aluminium-parity"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Energies and forces of a model of generated structures and crystals against the teacher" src="../../../examples/images/aluminium-parity.png" /></p>
-<p><em>One model, of the first seed: the energies within 0.6 to 13 meV/atom and the
-forces within 7 to 33 meV/Å in every group but the cluster (26 meV/atom,
-148 meV/Å), for forces from below 1 eV/Å in the cluster to 16 eV/Å around the
-interstitial atom, the largest of the tests.</em></p>
-<h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
-<p>The lattice constant, elastic constants, vacancy formation energy, surface
-energies and the energies of bcc and of compressed fcc against the crystal,
-of the teacher, and the mean absolute difference of the models of the
-largest sets from it:</p>
+<p><img alt="生成结构和晶体训练的模型与教师模型的能量和力比较" src="../../../examples/images/aluminium-parity.png" /></p>
+<p><em>第一个种子的一个模型：除团簇（26 meV/atom、148 meV/Å）外，每一类中能量误差在 0.6 到 13 meV/atom 之内，力误差在 7 到 33 meV/Å 之内；力的大小从团簇中的不到 1 eV/Å 到间隙原子周围的 16 eV/Å（测试中最大）。</em></p>
+<h2 id="properties">性质<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
+<p>教师模型的晶格常数、弹性常数、空位形成能、表面能以及 bcc 和压缩 fcc 相对晶体的能量，以及最大数据集训练的模型与之的平均绝对差：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_constants</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.defects</span><span class="w"> </span><span class="kn">import</span> <span class="n">surface_energy</span><span class="p">,</span> <span class="n">vacancy_formation_energy</span>
@@ -2715,21 +2659,9 @@ largest sets from it:</p>
 <a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>generated                    0.006        6.372        1.577        1.882        0.073        0.052        0.054        6.266       25.157
 <a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>generated + crystals         0.002        1.586        0.679        0.741        0.047        0.047        0.054        0.700        9.907
 </code></pre></div>
-<p><em>Near equilibrium, the models of crystals give the lattice constant and the
-elastic constants all but exactly, within 0.0005 Å and 0.5 GPa, and bcc over
-fcc within 0.04 meV/atom; those of MD are off by up to 2.3 GPa and
-16 meV/atom, those of generated structures alone by up to 0.006 Å, 6.4 GPa and
-6 meV/atom.
-The surfaces are another matter: crystals and MD miss them by 0.13 to
-0.18 J/m², the generated sets by 0.02 to 0.05. With a third of crystals,
-generated structures come within 0.002 Å, 1.6 GPa and 0.7 meV/atom, and give
-the energy of fcc at 0.6 V0 within 10 meV/atom, which crystals and MD miss by
-34 and 577.</em></p>
-<h2 id="on-their-own">On their own<a class="headerlink" href="#on-their-own" title="Permanent link">&para;</a></h2>
-<p>The real test of a model is the molecular dynamics it runs by itself: 108
-atoms for 1000 steps of 2 fs in a liquid at 3000 K, at half the volume of
-the crystal at 1500 K and at 1.6 times it at 600 K. The teacher computes the
-five snapshots of each run; a run fails when two atoms come within 1.5 Å.</p>
+<p><em>在平衡附近，crystals 训练的模型几乎精确给出晶格常数和弹性常数（0.0005 Å 和 0.5 GPa 以内），bcc 相对 fcc 的能量差在 0.04 meV/atom 以内；MD 训练的模型偏差最大达 2.3 GPa 和 16 meV/atom，只用生成结构训练的模型偏差最大达 0.006 Å、6.4 GPa 和 6 meV/atom。表面则是另一回事：crystals 和 MD 的偏差为 0.13 到 0.18 J/m²，生成结构数据集为 0.02 到 0.05。加入三分之一晶体后，生成结构的偏差在 0.002 Å、1.6 GPa 和 0.7 meV/atom 以内，0.6 V0 处 fcc 的能量偏差在 10 meV/atom 以内，而 crystals 和 MD 的偏差为 34 和 577。</em></p>
+<h2 id="on-their-own">让模型自己运行<a class="headerlink" href="#on-their-own" title="Permanent link">&para;</a></h2>
+<p>对模型真正的检验是它自己运行的分子动力学：108 个原子、1000 步、步长 2 fs，分别为 3000 K 的液体、体积为晶体一半的 1500 K 体系，以及体积为晶体 1.6 倍的 600 K 体系。教师模型计算每次运行的五个快照；两个原子相距小于 1.5 Å 时该运行即为失败。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">RUNS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"liquid 3000 K"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.15</span><span class="p">,</span> <span class="mi">3000</span><span class="p">),</span> <span class="s2">"0.5 V0 1500 K"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">1500</span><span class="p">)}</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">RUNS</span><span class="p">[</span><span class="s2">"1.6 V0 600 K"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.6</span><span class="p">,</span> <span class="mi">600</span><span class="p">)</span>
 <a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
@@ -2769,37 +2701,18 @@ five snapshots of each run; a run fails when two atoms come within 1.5 Å.</p>
 <a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>generated                      57  0/6          84  0/6          58  0/6
 <a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>generated + crystals           46  0/6         100  0/6          57  0/6
 </code></pre></div>
-<p><em>No run fails, but at half the volume of the crystal the forces of the models
-of crystals and of MD are off by 1.3 and 2.1 eV/Å, and those of crystals by
-0.23 eV/Å at 1.6 times it. The models of the generated sets stay within
-0.10 eV/Å in every run. MD, which was trained on the liquid, and generated
-structures with crystals are the best there, 46 meV/Å.</em></p>
-<h2 id="how-many-structures">How many structures<a class="headerlink" href="#how-many-structures" title="Permanent link">&para;</a></h2>
-<p>Each generation made its default 1000 structures, some 7000 atoms, of which
-the sets took 4800. The errors of the generated sets still fall at 4800
-atoms, by about a fifth in the forces and a quarter to two fifths in the
-energies in the last doubling, while those of crystals and MD hardly change:
-more of the same adds little, more generated structures add new
-environments. For aluminium, some thousands of atoms of generated
-structures, with a third as many of perturbed crystals for the details of
-equilibrium, make a set that holds from compressed solids to liquids and
-clusters, in cells small enough for DFT to compute many of them: with
-k-points of a fixed density, a calculation costs less per atom the fewer
-atoms it has. The entropy of a generation tells how much more structures
-would add, and <code>extend</code> makes them where it ended; see
-<a href="../../mlip/generation/#how-many-structures">Generated structures</a>.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><em>没有一次运行失败，但在晶体一半体积时，crystals 和 MD 训练的模型的力偏差为 1.3 和 2.1 eV/Å，1.6 倍体积时 crystals 训练的模型偏差 0.23 eV/Å。生成结构数据集训练的模型在每次运行中都在 0.10 eV/Å 以内。在液体上训练过的 MD 和含晶体的生成结构在液体上最好，为 46 meV/Å。</em></p>
+<h2 id="how-many-structures">需要多少结构<a class="headerlink" href="#how-many-structures" title="Permanent link">&para;</a></h2>
+<p>每次生成默认产生 1000 个结构，约 7000 个原子，各数据集从中取 4800 个原子。生成结构数据集的误差在 4800 个原子时仍在下降：最后一次翻倍使力的误差下降约五分之一，能量误差下降四分之一到五分之二，而 crystals 和 MD 的误差几乎不变：更多同类结构增益很小，更多生成结构则带来新的环境。对铝，几千个原子的生成结构加上原子数为其一半的扰动晶体（用于描述平衡处的细节），即构成一个从压缩固体到液体和团簇都适用的数据集，其晶胞足够小，DFT 可以计算许多个：在固定密度的 k 点下，原子越少，每原子的计算代价越低。生成的熵告诉我们再多结构能增加多少，<code>extend</code> 从上次结束处继续生成；见<a href="../../mlip/generation/#how-many-structures">生成结构</a>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../mlip/generation/">Generated structures</a> and
-  <a href="../../mlip/perturbation/">perturbed structures</a>: the training
-  sets.</li>
-<li><a href="../../mlip/coverage/">Coverage of descriptor space</a>: comparing
-  sets without labels.</li>
-<li><a href="../../mlip/vasp/">Training sets from VASP</a>: labels from DFT.</li>
-<li><a href="../crconi/">A machine-learned potential for CrCoNi</a>: checking a model
-  against DFT and measurements.</li>
+<li><a href="../../mlip/generation/">生成结构</a>和<a href="../../mlip/perturbation/">扰动结构</a>：训练集。</li>
+<li><a href="../../mlip/coverage/">描述符空间的覆盖度</a>：不用标签比较数据集。</li>
+<li><a href="../../mlip/vasp/">由 VASP 得到训练集</a>：来自 DFT 的标签。</li>
+<li><a href="../crconi/">CrCoNi 的机器学习势</a>：对照 DFT 和实验测量检验模型。</li>
 </ul>
-<p>Next: <a href="../dft-potential/">A potential from MDAPY's DFT</a>.</p>
+<p>下一篇：<a href="../dft-potential/">用 MDAPY 的 DFT 得到势函数</a>。</p>
+<!-- translated from a573e706a96d -->
 
 
 

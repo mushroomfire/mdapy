@@ -1380,7 +1380,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1391,7 +1391,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1402,7 +1402,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1413,7 +1413,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2437,7 +2437,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2448,7 +2448,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2459,7 +2459,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2470,7 +2470,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2498,29 +2498,25 @@
 
 
 <h1 id="chill">CHILL+<a class="headerlink" href="#chill" title="Permanent link">&para;</a></h1>
-<p><code>ChillPlus</code> tells hexagonal ice, cubic ice, clathrate hydrates and their
-interfaces from liquid water, by the correlation of the bond order of
-neighboring molecules.</p>
+<p><code>ChillPlus</code> 根据相邻分子键序的关联，把六方冰、立方冰、笼形水合物及其界面与液态水区分开。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChillPlus</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># the oxygen atoms of hexagonal ice, one per molecule, the upper half</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># disordered like liquid water</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">ice</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"lonsdaleite"</span><span class="p">,</span> <span class="mf">4.52</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">7.36</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"O"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">ice</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">22.0</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">shake</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ice</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">water</span> <span class="o">=</span> <span class="n">ice</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">ice</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="n">shake</span> <span class="o">*</span> <span class="n">upper</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span> <span class="o">=</span> <span class="n">ChillPlus</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.5</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">water</span><span class="p">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">result</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># {'other': 719, 'hexagonal_ice': 698, ...}</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">water</span> <span class="o">=</span> <span class="n">water</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column 'chill_plus_structure'</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 六方冰的氧原子，每个分子一个，上半部分打乱成类似液态水</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">ice</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"lonsdaleite"</span><span class="p">,</span> <span class="mf">4.52</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">7.36</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"O"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">ice</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">22.0</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">shake</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ice</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">water</span> <span class="o">=</span> <span class="n">ice</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">ice</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="n">shake</span> <span class="o">*</span> <span class="n">upper</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span> <span class="o">=</span> <span class="n">ChillPlus</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.5</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">water</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># {'other': 719, 'hexagonal_ice': 698, ...}</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">water</span> <span class="o">=</span> <span class="n">water</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 'chill_plus_structure'</span>
 </code></pre></div>
-<p>For water of more than oxygen, <code>water.filter(element="O")</code> keeps one atom per
-molecule. Each molecule in the color of its structure:</p>
+<p>对于不只含氧原子的水，<code>water.filter(element="O")</code> 为每个分子保留一个原子。每个分子按其结构着色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">side</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">]</span>  <span class="c1"># seen from the side, slightly from above</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">side</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">]</span>  <span class="c1"># 从侧面看，略微俯视</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">water</span><span class="p">,</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="s2">"images/chill-plus.png"</span><span class="p">,</span>
@@ -2531,20 +2527,17 @@ molecule. Each molecule in the color of its structure:</p>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="CHILL+ of ice and disordered water" src="../../../analysis/images/chill-plus.png" /></p>
-<p><em>Hexagonal ice (light blue) under its disordered half (white, other). The
-molecules at the two interfaces, the lower one across the periodic boundary,
-are interfacial ice (violet); a few disordered molecules happen to have the
-bonds of a hydrate (green).</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="冰和无序水的 CHILL+ 结果" src="../../../analysis/images/chill-plus.png" /></p>
+<p><em>六方冰（浅蓝色）位于打乱的上半部分（白色，other）之下。两个界面处的分子（下面那个界面跨过周期边界）是界面冰（紫色）；少数无序分子碰巧具有水合物的键（绿色）。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2553,83 +2546,75 @@ bonds of a hydrate (green).</em></p>
 <td>float64</td>
 <td>3.5</td>
 <td>Å</td>
-<td>neighbors are the molecules closer than it; 3.5 Å for the oxygen atoms of water</td>
+<td>距离小于它的分子为近邻；对水的氧原子取 3.5 Å</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>; the system holds one
-atom per molecule, for water its oxygen atoms. A given neighbor list must
-reach the cutoff.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <a href="../#results"><code>StructureResult</code></a> with the types below.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a cutoff that is not positive;
-<code>compute</code> raises it for a neighbor list that does not fit.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Each molecule <span class="arithmatex">\(i\)</span> gets the bond order <span class="arithmatex">\(q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf
-r}_{ij})\)</span> over its neighbors <span class="arithmatex">\(j\)</span>, with <span class="arithmatex">\(\hat{\mathbf r}_{ij}\)</span> the unit vector from <span class="arithmatex">\(i\)</span> to <span class="arithmatex">\(j\)</span>
-and the spherical harmonics <span class="arithmatex">\(Y_{3m}\)</span> of degree 3, <span class="arithmatex">\(m\)</span> from <span class="arithmatex">\(-3\)</span> to 3; and each bond
-the correlation</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数；体系中每个分子一个原子，对水即其氧原子。给定的近邻列表必须达到截断半径。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <a href="../#results"><code>StructureResult</code></a>，类型如下表。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>截断半径不为正时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>每个分子 <span class="arithmatex">\(i\)</span> 对其近邻 <span class="arithmatex">\(j\)</span> 求和得到键序 <span class="arithmatex">\(q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf r}_{ij})\)</span>，其中 <span class="arithmatex">\(\hat{\mathbf r}_{ij}\)</span> 是从 <span class="arithmatex">\(i\)</span> 指向 <span class="arithmatex">\(j\)</span> 的单位矢量，<span class="arithmatex">\(Y_{3m}\)</span> 是 3 阶球谐函数，<span class="arithmatex">\(m\)</span> 从 <span class="arithmatex">\(-3\)</span> 到 3；每根键得到关联</p>
 <div class="arithmatex">\[
 c(i, j) = \frac{\operatorname{Re} \sum_m q_{3m}(i)\, q_{3m}(j)^*}{|q_3(i)|\, |q_3(j)|},
 \]</div>
-<p>with <span class="arithmatex">\(\operatorname{Re}\)</span> the real part, <span class="arithmatex">\(^*\)</span> the complex conjugate and
-<span class="arithmatex">\(|q_3(i)| = \big(\sum_m |q_{3m}(i)|^2\big)^{1/2}\)</span>.</p>
-<p>A bond is staggered when <span class="arithmatex">\(c &lt; -0.8\)</span> and eclipsed when <span class="arithmatex">\(-0.35 &lt; c &lt; 0.25\)</span>. A
-molecule with four neighbors is, checked from the top of the table down:</p>
+<p>其中 <span class="arithmatex">\(\operatorname{Re}\)</span> 表示实部，<span class="arithmatex">\(^*\)</span> 表示复共轭，<span class="arithmatex">\(|q_3(i)| = \big(\sum_m |q_{3m}(i)|^2\big)^{1/2}\)</span>。</p>
+<p>当 <span class="arithmatex">\(c &lt; -0.8\)</span> 时键为交错式（staggered），当 <span class="arithmatex">\(-0.35 &lt; c &lt; 0.25\)</span> 时为重叠式（eclipsed）。有四个近邻的分子，按下表自上而下依次判断：</p>
 <table>
 <thead>
 <tr>
-<th>Index</th>
-<th>Name</th>
-<th>Default color</th>
-<th>Bonds</th>
+<th>索引</th>
+<th>名称</th>
+<th>默认颜色</th>
+<th>键</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
 <td><code>hexagonal_ice</code></td>
-<td>light blue</td>
-<td>3 staggered and 1 eclipsed</td>
+<td>浅蓝</td>
+<td>3 根交错、1 根重叠</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>cubic_ice</code></td>
-<td>dark blue</td>
-<td>4 staggered</td>
+<td>深蓝</td>
+<td>4 根交错</td>
 </tr>
 <tr>
 <td>3</td>
 <td><code>interfacial_ice</code></td>
-<td>violet</td>
-<td>3 staggered and no eclipsed, or 2 staggered</td>
+<td>紫色</td>
+<td>3 根交错且没有重叠，或 2 根交错</td>
 </tr>
 <tr>
 <td>4</td>
 <td><code>hydrate</code></td>
-<td>green</td>
-<td>4 eclipsed</td>
+<td>绿色</td>
+<td>4 根重叠</td>
 </tr>
 <tr>
 <td>5</td>
 <td><code>interfacial_hydrate</code></td>
-<td>pale green</td>
-<td>3 eclipsed</td>
+<td>浅绿</td>
+<td>3 根重叠</td>
 </tr>
 <tr>
 <td>0</td>
 <td><code>other</code></td>
-<td>white</td>
-<td>any other molecule</td>
+<td>白色</td>
+<td>任何其他分子</td>
 </tr>
 </tbody>
 </table>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#nguyen2015">Nguyen and Molinero (2015)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#nguyen2015">Nguyen and Molinero (2015)</a>。</p>
 </div>
+<!-- translated from f2f02e5af490 -->
 
 
 

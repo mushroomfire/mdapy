@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#a-first-calculation" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -994,7 +994,7 @@
   <a href="#install-the-gpu-part" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install the GPU part
+        安装 GPU 部分
       
     </span>
   </a>
@@ -1005,7 +1005,7 @@
   <a href="#get-pseudopotentials" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Get pseudopotentials
+        获取赝势
       
     </span>
   </a>
@@ -1016,7 +1016,7 @@
   <a href="#the-energy-and-the-forces" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The energy and the forces
+        能量和力
       
     </span>
   </a>
@@ -1027,7 +1027,7 @@
   <a href="#the-log" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The log
+        日志
       
     </span>
   </a>
@@ -1038,7 +1038,7 @@
   <a href="#the-bands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The bands
+        能带
       
     </span>
   </a>
@@ -1049,7 +1049,7 @@
   <a href="#where-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where next
+        接下来
       
     </span>
   </a>
@@ -2003,7 +2003,7 @@
   <a href="#install-the-gpu-part" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install the GPU part
+        安装 GPU 部分
       
     </span>
   </a>
@@ -2014,7 +2014,7 @@
   <a href="#get-pseudopotentials" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Get pseudopotentials
+        获取赝势
       
     </span>
   </a>
@@ -2025,7 +2025,7 @@
   <a href="#the-energy-and-the-forces" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The energy and the forces
+        能量和力
       
     </span>
   </a>
@@ -2036,7 +2036,7 @@
   <a href="#the-log" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The log
+        日志
       
     </span>
   </a>
@@ -2047,7 +2047,7 @@
   <a href="#the-bands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The bands
+        能带
       
     </span>
   </a>
@@ -2058,7 +2058,7 @@
   <a href="#where-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where next
+        接下来
       
     </span>
   </a>
@@ -2085,82 +2085,57 @@
   
 
 
-<h1 id="a-first-calculation">A first calculation<a class="headerlink" href="#a-first-calculation" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>This page goes from installing the DFT to the energy, the forces and the bands of
-silicon. Each step takes seconds on one GPU.</p>
-<h2 id="install-the-gpu-part">Install the GPU part<a class="headerlink" href="#install-the-gpu-part" title="Permanent link">&para;</a></h2>
-<p>The DFT is in the GPU part of MDAPY. On an NVIDIA GPU, from the V100 on:</p>
+<h1 id="_1">第一个计算<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p>本页从安装 DFT 讲起，一直到算出硅的能量、力和能带。每一步在一块 GPU 上都只需几秒。</p>
+<h2 id="install-the-gpu-part">安装 GPU 部分<a class="headerlink" href="#install-the-gpu-part" title="Permanent link">&para;</a></h2>
+<p>DFT 位于 MDAPY 的 GPU 部分。在 V100 及之后的 NVIDIA GPU 上：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># the row "GPU part" names the GPU</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># “GPU part”一行给出 GPU 的名称</span>
 </code></pre></div>
-<p>On an AMD GPU of the Instinct MI200 or MI300 series it is <code>pip install "mdapy[rocm6]"</code>; other AMD
-GPUs build it from source: see
-<a href="../../getting-started/installation/#potentials-dynamics-and-dft-on-an-amd-gpu">Installation</a>.</p>
-<h2 id="get-pseudopotentials">Get pseudopotentials<a class="headerlink" href="#get-pseudopotentials" title="Permanent link">&para;</a></h2>
-<p>The DFT reads pseudopotentials in the UPF format: norm-conserving, ultrasoft or PAW.
-Download a table of them, such as the norm-conserving PBE "standard" table of
-<a href="http://www.pseudo-dojo.org">PseudoDojo</a> or the
-<a href="https://www.materialscloud.org/discover/sssp">SSSP</a> library, and unpack it into a folder
-that holds one file per element, named <code>Si.upf</code> or <code>Si_&lt;anything&gt;.upf</code>. Then name the
-folder once for all scripts:</p>
+<p>在 Instinct MI200 或 MI300 系列的 AMD GPU 上用 <code>pip install "mdapy[rocm6]"</code>；其他 AMD GPU 需要从源码构建：见<a href="../../getting-started/installation/#potentials-dynamics-and-dft-on-an-amd-gpu">安装</a>。</p>
+<h2 id="get-pseudopotentials">获取赝势<a class="headerlink" href="#get-pseudopotentials" title="Permanent link">&para;</a></h2>
+<p>DFT 读取 UPF 格式的赝势：模守恒、超软或 PAW。下载一套赝势表，例如 <a href="http://www.pseudo-dojo.org">PseudoDojo</a> 的模守恒 PBE “standard” 表或 <a href="https://www.materialscloud.org/discover/sssp">SSSP</a> 库，解压到一个文件夹，其中每种元素放一个文件，命名为 <code>Si.upf</code> 或 <code>Si_&lt;anything&gt;.upf</code>。然后为所有脚本指定一次这个文件夹：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">MDAPY_PSEUDO_DIR</span><span class="o">=</span>/path/to/pseudopotentials
 </code></pre></div>
-<p>or give it to each calculator as <code>DFT(..., pseudopotentials="/path/to/pseudopotentials")</code>.
-A mapping such as <code>{"Si": "Si.upf"}</code> names the files one by one.
-<a href="../functionals/">Pseudopotentials and functionals</a> says which files it reads and which
-functional it takes from them.</p>
-<h2 id="the-energy-and-the-forces">The energy and the forces<a class="headerlink" href="#the-energy-and-the-forces" title="Permanent link">&para;</a></h2>
-<p>A <code>DFT</code> takes the cutoff of the plane waves in eV, as VASP's ENCUT, and the spacing of
-the mesh of k-points in 1/Å, as VASP's KSPACING. Silicon is an insulator, so its
-occupations are fixed:</p>
+<p>也可以在每个计算器中用 <code>DFT(..., pseudopotentials="/path/to/pseudopotentials")</code> 给出。像 <code>{"Si": "Si.upf"}</code> 这样的映射则逐个指定文件。<a href="../functionals/">赝势与泛函</a>说明它读取哪些文件，以及从中取用哪个泛函。</p>
+<h2 id="the-energy-and-the-forces">能量和力<a class="headerlink" href="#the-energy-and-the-forces" title="Permanent link">&para;</a></h2>
+<p><code>DFT</code> 接受以 eV 为单位的平面波截断能（相当于 VASP 的 ENCUT），以及以 1/Å 为单位的 k 点网格间距（相当于 VASP 的 KSPACING）。硅是绝缘体，所以占据数固定：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>  <span class="c1"># 2 atoms</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>  <span class="c1"># 2 个原子</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="s2">"silicon.log"</span><span class="p">)</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># eV, the whole cell</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">result</span><span class="o">.</span><span class="n">forces</span>  <span class="c1"># (2, 3) float64 eV/Å, zero by symmetry</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># eV，整个晶胞</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">result</span><span class="o">.</span><span class="n">forces</span>  <span class="c1"># (2, 3) float64 eV/Å，由对称性为零</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">result</span><span class="o">.</span><span class="n">stress</span>  <span class="c1"># GPa</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"iterations"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"kpoints"</span><span class="p">]</span>  <span class="c1"># steps of the field, the mesh</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"iterations"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"kpoints"</span><span class="p">]</span>  <span class="c1"># 自洽场步数，网格</span>
 </code></pre></div>
-<p><code>compute</code> gives what every <a href="../../simulation/potentials/calculators/">calculator</a> gives,
-so the same <code>dft</code> relaxes the cell with <a href="../../simulation/minimize/"><code>minimize</code></a>, runs
-<a href="../../simulation/running/">molecular dynamics</a> or computes
-<a href="../../properties/elastic-constants/">elastic constants</a>. <code>dft.last</code> holds the rest of the
-computation: the Fermi level, the moments, the memory of the GPU and every parameter it
-took.</p>
-<h2 id="the-log">The log<a class="headerlink" href="#the-log" title="Permanent link">&para;</a></h2>
-<p><code>log="silicon.log"</code> writes each step of the self-consistent field: the free energy, how
-much it changed, the residual of the density and, with spin, the magnetization. A field
-that converges shows the change falling by about a factor of ten every step or two.
-<a href="../logs/">Logs, labels and restarts</a> shows a log line by line.</p>
-<h2 id="the-bands">The bands<a class="headerlink" href="#the-bands" title="Permanent link">&para;</a></h2>
-<p>The same calculator gives the electronic structure: one more self-consistent field, then
-the bands and the density of states at any wave vectors in its potential.</p>
+<p><code>compute</code> 给出每个<a href="../../simulation/potentials/calculators/">计算器</a>都给出的结果，因此同一个 <code>dft</code> 可以用 <a href="../../simulation/minimize/"><code>minimize</code></a> 弛豫晶胞、运行<a href="../../simulation/running/">分子动力学</a>或计算<a href="../../properties/elastic-constants/">弹性常数</a>。<code>dft.last</code> 保存计算的其余信息：费米能级、磁矩、GPU 显存以及所用的全部参数。</p>
+<h2 id="the-log">日志<a class="headerlink" href="#the-log" title="Permanent link">&para;</a></h2>
+<p><code>log="silicon.log"</code> 记录自洽场的每一步：自由能、自由能的变化量、密度残差，有自旋时还记录磁化强度。收敛中的自洽场里，变化量大约每一两步下降一个数量级。<a href="../logs/">日志、标签与续算</a>逐行讲解一份日志。</p>
+<h2 id="the-bands">能带<a class="headerlink" href="#the-bands" title="Permanent link">&para;</a></h2>
+<p>同一个计算器还给出电子结构：再做一次自洽场，然后在其势场中计算任意波矢处的能带和态密度。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># Γ–X–U|K–Γ–L–W–X</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># states per eV, 14 × 14 × 14 wave vectors</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 每 eV 的态数，14 × 14 × 14 个波矢</span>
 </code></pre></div>
-<p><a href="../bands/">Bands and densities of states</a> draws both for this silicon and explains the
-paths and the meshes.</p>
-<h2 id="where-next">Where next<a class="headerlink" href="#where-next" title="Permanent link">&para;</a></h2>
+<p><a href="../bands/">能带与态密度</a>为这个硅绘制二者，并说明路径和网格。</p>
+<h2 id="where-next">接下来<a class="headerlink" href="#where-next" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Converge <code>encut</code> and <code>kspacing</code> for the quantity you need:
-  <a href="../convergence/">Cutoffs, k-points and their errors</a>.</li>
-<li>A metal needs a smearing, <code>smearing="marzari-vanderbilt"</code> and <code>sigma</code>, and a magnet
-  first moments, <code>magmoms</code>: <a href="../dft/">The DFT calculator</a> lists every parameter, and
-  <a href="../magnetism/">Magnetic states</a> how to start a magnet.</li>
-<li>Labels for a training set: <a href="../../examples/dft-potential/">A potential from DFT</a>.</li>
-<li>A field that does not converge: <a href="../scf/">When the field does not converge</a>.</li>
+<li>针对你需要的量收敛 <code>encut</code> 和 <code>kspacing</code>：<a href="../convergence/">截断能、k 点及其误差</a>。</li>
+<li>金属需要展宽，即 <code>smearing="marzari-vanderbilt"</code> 和 <code>sigma</code>；磁性体系还需要初始磁矩 <code>magmoms</code>：<a href="../dft/">DFT 计算器</a>列出全部参数，<a href="../magnetism/">磁态</a>说明如何启动磁性计算。</li>
+<li>训练集的标签：<a href="../../examples/dft-potential/">从 DFT 得到势函数</a>。</li>
+<li>不收敛的自洽场：<a href="../scf/">自洽场不收敛时</a>。</li>
 </ul>
+<!-- translated from 2be4b317d052 -->
 
 
 

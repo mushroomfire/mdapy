@@ -1836,7 +1836,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1847,7 +1847,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2359,7 +2359,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2370,7 +2370,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2397,10 +2397,8 @@
   
 
 
-<h1 id="movies">Movies<a class="headerlink" href="#movies" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.visualization.write_movie</code> writes pictures as a movie with
-<a href="https://ffmpeg.org">FFmpeg</a>, which must be on the <code>PATH</code>: <code>conda install ffmpeg</code>,
-<code>brew install ffmpeg</code> or <code>apt install ffmpeg</code>. MDAPY does not ship it.</p>
+<h1 id="movies">视频<a class="headerlink" href="#movies" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.visualization.write_movie</code> 用 <a href="https://ffmpeg.org">FFmpeg</a> 把图片写成视频，FFmpeg 必须在 <code>PATH</code> 中：<code>conda install ffmpeg</code>、<code>brew install ffmpeg</code> 或 <code>apt install ffmpeg</code>。MDAPY 不自带它。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_movie</span>
@@ -2412,19 +2410,17 @@
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">write_movie</span><span class="p">(</span><span class="s2">"run.mp4"</span><span class="p">,</span> <span class="n">pictures</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 </code></pre></div>
-<p>Give the pictures as a generator, as here: each is drawn when the movie needs it, so
-a long movie is not held in memory. Fix the frame with <code>focus</code> and <code>span</code>, or each
-picture frames its own atoms and the movie jumps.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>像这里一样以生成器给出图片：每张图在视频需要时才绘制，因此长视频不会全部保存在内存中。用 <code>focus</code> 和 <code>span</code> 固定画面范围，否则每张图按自己的原子取景，视频会跳动。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>write_movie(path, pictures, *, fps=30)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2433,39 +2429,34 @@ picture frames its own atoms and the movie jumps.</p>
 <td>str or path-like</td>
 <td></td>
 <td></td>
-<td>the file; its suffix, such as <code>.mp4</code>, tells FFmpeg the format</td>
+<td>文件；其后缀（如 <code>.mp4</code>）告诉 FFmpeg 格式</td>
 </tr>
 <tr>
 <td><code>pictures</code></td>
 <td>iterable of (H, W, 3) or (H, W, 4) uint8</td>
 <td></td>
 <td></td>
-<td>(H, W, 3) or (H, W, 4) uint8 images of one size, as <a href="../rendering/"><code>render</code></a> gives them</td>
+<td>大小相同的 (H, W, 3) 或 (H, W, 4) uint8 图像，如 <a href="../rendering/"><code>render</code></a> 给出的</td>
 </tr>
 <tr>
 <td><code>fps</code></td>
 <td>float64</td>
 <td>30</td>
 <td>1/s</td>
-<td>pictures per second</td>
+<td>每秒图片数</td>
 </tr>
 </tbody>
 </table>
-<p>The movie is H.264 where FFmpeg offers it, the usual choice for <code>.mp4</code>, with
-a picture of odd size padded to even sizes for players. Draw the pictures with a
-<code>background</code>: a movie has no transparency.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>write_movie</code> raises:</p>
+<p>FFmpeg 支持时视频为 H.264，这是 <code>.mp4</code> 的常用选择；奇数尺寸的图像会填充为偶数尺寸以便播放器播放。绘制图片时请带 <code>background</code>：视频没有透明度。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>write_movie</code> 抛出：</p>
 <ul>
-<li><code>FileNotFoundError</code> when FFmpeg is not on the <code>PATH</code>;</li>
-<li><a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when <code>fps</code> is
-  not positive, there are no pictures, a picture is not an image of the size of the
-  first, or they hold more than 8192 × 4320 pixels, the largest size of H.264;</li>
-<li><a href="../../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a> when FFmpeg
-  fails, with what it says.</li>
+<li>FFmpeg 不在 <code>PATH</code> 中时抛出 <code>FileNotFoundError</code>；</li>
+<li><code>fps</code> 不为正、没有图片、某张图片不是与第一张同样大小的图像，或它们超过 8192 × 4320 像素（H.264 的最大尺寸）时抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>；</li>
+<li>FFmpeg 失败时抛出 <a href="../../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>，附带它的输出。</li>
 </ul>
-<p>The tutorial <a href="../../../examples/movie/">A movie that flies through a crystal</a>
-makes a movie from one system.</p>
+<p>教程<a href="../../../examples/movie/">穿越晶体的视频</a>由一个体系制作视频。</p>
+<!-- translated from 0585b19eeeb9 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#a-polycrystal-of-fcc-and-bcc-grains" class="md-skip">
+        <a href="#fcc-bcc" class="md-skip">
           跳转至
         </a>
       
@@ -1340,7 +1340,7 @@
   <a href="#the-same-grains-twice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The same grains twice
+        同样的晶粒构建两次
       
     </span>
   </a>
@@ -1351,7 +1351,7 @@
   <a href="#atoms-too-close" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Atoms too close
+        距离过近的原子
       
     </span>
   </a>
@@ -1362,7 +1362,7 @@
   <a href="#the-structure-of-each-grain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The structure of each grain
+        每个晶粒的结构
       
     </span>
   </a>
@@ -1373,7 +1373,7 @@
   <a href="#a-picture" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A picture
+        图像
       
     </span>
   </a>
@@ -1384,7 +1384,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2070,7 +2070,7 @@
   <a href="#the-same-grains-twice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The same grains twice
+        同样的晶粒构建两次
       
     </span>
   </a>
@@ -2081,7 +2081,7 @@
   <a href="#atoms-too-close" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Atoms too close
+        距离过近的原子
       
     </span>
   </a>
@@ -2092,7 +2092,7 @@
   <a href="#the-structure-of-each-grain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The structure of each grain
+        每个晶粒的结构
       
     </span>
   </a>
@@ -2103,7 +2103,7 @@
   <a href="#a-picture" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A picture
+        图像
       
     </span>
   </a>
@@ -2114,7 +2114,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2141,15 +2141,9 @@
   
 
 
-<h1 id="a-polycrystal-of-fcc-and-bcc-grains">A polycrystal of fcc and bcc grains<a class="headerlink" href="#a-polycrystal-of-fcc-and-bcc-grains" title="Permanent link">&para;</a></h1>
-<p><code>build_polycrystal</code> fills every grain with the same crystal. For grains of
-two phases, build the polycrystal twice with the same seeds and
-orientations, once from each crystal: both then have the same grains, and
-each grain can be taken from either. This page builds a nanocomposite of
-copper (fcc) and tantalum (bcc) grains, removes the atoms that come too
-close where the phases meet, and checks each grain with common neighbor
-analysis.</p>
-<h2 id="the-same-grains-twice">The same grains twice<a class="headerlink" href="#the-same-grains-twice" title="Permanent link">&para;</a></h2>
+<h1 id="fcc-bcc">fcc 与 bcc 晶粒组成的多晶<a class="headerlink" href="#fcc-bcc" title="Permanent link">&para;</a></h1>
+<p><code>build_polycrystal</code> 用同一种晶体填充每个晶粒。要得到两相晶粒，可用相同的种子点和取向构建两次多晶，每种晶体一次：两者的晶粒完全相同，每个晶粒可以从任一个中选取。本页构建由铜（fcc）和钽（bcc）晶粒组成的纳米复合材料，删除两相相接处距离过近的原子，并用共近邻分析检查每个晶粒。</p>
+<h2 id="the-same-grains-twice">同样的晶粒构建两次<a class="headerlink" href="#the-same-grains-twice" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
@@ -2165,9 +2159,7 @@ analysis.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">fcc</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">rotations</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">tantalum</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">rotations</span><span class="p">)</span>
 </code></pre></div>
-<p>Both have a <code>grain</code> column, numbered as the seeds. Take grains 0 to 3
-from the copper polycrystal and the others from the tantalum one, and join
-the two tables:</p>
+<p>两者都带有 <code>grain</code> 列，编号与种子点一致。从铜多晶中取 0 到 3 号晶粒，其余晶粒取自钽多晶，然后合并两张表：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">in_copper</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">table</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="p">[</span>
@@ -2177,22 +2169,16 @@ the two tables:</p>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">)</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">composite</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="n">table</span><span class="p">,</span> <span class="n">box</span><span class="o">=</span><span class="n">fcc</span><span class="o">.</span><span class="n">box</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="atoms-too-close">Atoms too close<a class="headerlink" href="#atoms-too-close" title="Permanent link">&para;</a></h2>
-<p>Inside one polycrystal, <code>build_polycrystal</code> already removed the atoms of
-neighboring grains that came too close. Where a copper grain meets a
-tantalum grain the two crystals were built separately, so atoms of the two
-can overlap. Remove as few as possible, so that no two stay closer than 0.7 times the
-nearest distance of copper, with <a href="../../structures/overlapping/"><code>find_overlapping</code></a>, as
-<code>build_polycrystal</code> does:</p>
+<h2 id="atoms-too-close">距离过近的原子<a class="headerlink" href="#atoms-too-close" title="Permanent link">&para;</a></h2>
+<p>在同一个多晶内部，<code>build_polycrystal</code> 已经删除了相邻晶粒间距离过近的原子。在铜晶粒与钽晶粒相接处，两种晶体是分别构建的，因此两者的原子可能重叠。像 <code>build_polycrystal</code> 那样，用 <a href="../../structures/overlapping/"><code>find_overlapping</code></a> 删除尽可能少的原子，使任意两个原子的距离不小于铜最近邻距离的 0.7 倍：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.neighbor</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_overlapping</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">too_close</span> <span class="o">=</span> <span class="n">find_overlapping</span><span class="p">(</span><span class="n">composite</span><span class="p">,</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="mf">3.615</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">composite</span> <span class="o">=</span> <span class="n">composite</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="o">~</span><span class="n">too_close</span><span class="p">)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">too_close</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">composite</span><span class="p">)</span>  <span class="c1"># 672 atoms removed, 66 678 left</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">too_close</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">composite</span><span class="p">)</span>  <span class="c1"># 删除 672 个原子，剩 66 678 个</span>
 </code></pre></div>
-<h2 id="the-structure-of-each-grain">The structure of each grain<a class="headerlink" href="#the-structure-of-each-grain" title="Permanent link">&para;</a></h2>
-<p>Common neighbor analysis tells fcc from bcc. Attach the result as a column
-and count the structures in each grain with polars:</p>
+<h2 id="the-structure-of-each-grain">每个晶粒的结构<a class="headerlink" href="#the-structure-of-each-grain" title="Permanent link">&para;</a></h2>
+<p>共近邻分析能区分 fcc 和 bcc。将结果作为一列附加到体系上，再用 polars 统计每个晶粒中各结构的数目：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">composite</span><span class="p">)</span>
@@ -2208,11 +2194,9 @@ and count the structures in each grain with polars:</p>
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="p">)</span>
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
 </code></pre></div>
-<p>The copper grains come out about 70 % fcc and the tantalum grains about
-70 % bcc; the rest are atoms at the boundaries, whose neighbors fit
-neither structure.</p>
-<h2 id="a-picture">A picture<a class="headerlink" href="#a-picture" title="Permanent link">&para;</a></h2>
-<p>Color the atoms by structure and cut the box in half to see inside:</p>
+<p>铜晶粒中 fcc 约占 70 %，钽晶粒中 bcc 约占 70 %；其余是晶界处的原子，它们的近邻与两种结构都不匹配。</p>
+<h2 id="a-picture">图像<a class="headerlink" href="#a-picture" title="Permanent link">&para;</a></h2>
+<p>按结构给原子着色，并把盒子切掉一半以查看内部：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">front</span> <span class="o">=</span> <span class="n">composite</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">50.0</span>
@@ -2237,30 +2221,26 @@ neither structure.</p>
 <table>
 <thead>
 <tr>
-<th>By structure: fcc blue, bcc amber, others white</th>
-<th>By element</th>
+<th>按结构：fcc 为蓝色，bcc 为琥珀色，其他为白色</th>
+<th>按元素</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><img alt="Grains colored by structure" src="../../../examples/images/composite.png" /></td>
-<td><img alt="Grains colored by element" src="../../../examples/images/composite-elements.png" /></td>
+<td><img alt="按结构着色的晶粒" src="../../../examples/images/composite.png" /></td>
+<td><img alt="按元素着色的晶粒" src="../../../examples/images/composite-elements.png" /></td>
 </tr>
 </tbody>
 </table>
-<p>Before a simulation, relax the composite with a potential made for both
-elements (see <a href="../../simulation/minimize/">Energy minimization</a>): the
-boundaries between the phases rearrange, and how much depends strongly on
-the potential.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>做模拟之前，应使用针对这两种元素构造的势函数弛豫该复合材料（见<a href="../../simulation/minimize/">能量最小化</a>）：两相之间的界面会发生重排，重排程度强烈依赖于势函数。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a> and
-  <a href="../../structures/overlapping/">Overlapping atoms</a>.</li>
-<li><a href="../../simulation/minimize/">Energy minimization</a> and
-  <a href="../../analysis/cna/">Common neighbor analysis</a>.</li>
-<li><a href="../../analysis/visualization/rendering/">Rendering</a>.</li>
+<li><a href="../../structures/build/polycrystals/">多晶与孪晶</a>和<a href="../../structures/overlapping/">重叠原子</a>。</li>
+<li><a href="../../simulation/minimize/">能量最小化</a>和<a href="../../analysis/cna/">共近邻分析</a>。</li>
+<li><a href="../../analysis/visualization/rendering/">渲染</a>。</li>
 </ul>
-<p>Next: <a href="../columnar-polycrystal/">Columnar grains on a hexagonal pattern</a>.</p>
+<p>下一篇：<a href="../columnar-polycrystal/">六边形排布的柱状晶粒</a>。</p>
+<!-- translated from dbe614f5afb4 -->
 
 
 

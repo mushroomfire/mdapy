@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#sublattice-order" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1486,7 +1486,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1497,7 +1497,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1508,7 +1508,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1519,7 +1519,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1530,7 +1530,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2336,7 +2336,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2347,7 +2347,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2358,7 +2358,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2369,7 +2369,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2380,7 +2380,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2407,29 +2407,19 @@
   
 
 
-<h1 id="sublattice-order">Sublattice order<a class="headerlink" href="#sublattice-order" title="Permanent link">&para;</a></h1>
-<p><code>SublatticeOrder</code> measures the long-range chemical order of a bcc crystal
-on its two simple-cubic sublattices, the corners and the centers of the
-cubic cells: the order of the B2 (CsCl) structure. Two groups of elements
-are given. The order is +1 with the first group all on the corners and the
-second all on the centers, −1 the other way round, the two variants of the
-structure, and near 0 in a random alloy. Averaged over a cube around each
-site, the same order maps the antiphase domains of the two variants.</p>
+<h1 id="_1">亚晶格有序<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>SublatticeOrder</code> 度量 bcc 晶体在其两个简单立方亚晶格（立方晶胞的顶角和体心）上的长程化学有序：即 B2（CsCl）结构的有序。给定两组元素。当第一组全在顶角、第二组全在体心时有序度为 +1，反过来为 −1（即该结构的两种变体），随机合金中接近 0。在每个格点周围的立方体内取平均后，同一有序度可以描出两种变体的反相畴。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SublatticeOrder</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># CsCl-ordered MoTa: Mo on the corners, Ta on the centers</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># CsCl 型有序的 MoTa：Mo 在顶角，Ta 在体心</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">b2</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"cscl"</span><span class="p">,</span> <span class="mf">3.24</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Mo"</span><span class="p">,</span> <span class="s2">"Ta"</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">result</span> <span class="o">=</span> <span class="n">SublatticeOrder</span><span class="p">(</span><span class="s2">"Mo"</span><span class="p">,</span> <span class="s2">"Ta"</span><span class="p">,</span> <span class="mf">3.24</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">b2</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">result</span><span class="o">.</span><span class="n">order</span>  <span class="c1"># 1.0</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span><span class="o">.</span><span class="n">excess</span>  <span class="c1"># [1.0, -1.0]: of Mo and Ta, those on the corners less those on the centers</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">SublatticeOrder</span><span class="p">(</span><span class="s2">"Ta"</span><span class="p">,</span> <span class="s2">"Mo"</span><span class="p">,</span> <span class="mf">3.24</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">b2</span><span class="p">)</span><span class="o">.</span><span class="n">order</span>  <span class="c1"># -1.0, the other variant</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span><span class="o">.</span><span class="n">excess</span>  <span class="c1"># [1.0, -1.0]：Mo 和 Ta 各自位于顶角的原子数减去位于体心的</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">SublatticeOrder</span><span class="p">(</span><span class="s2">"Ta"</span><span class="p">,</span> <span class="s2">"Mo"</span><span class="p">,</span> <span class="mf">3.24</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">b2</span><span class="p">)</span><span class="o">.</span><span class="n">order</span>  <span class="c1"># -1.0，另一种变体</span>
 </code></pre></div>
-<p>An equiatomic NbMoTaW crystal in B2 domains of both variants, Mo and W
-against Nb and Ta, with a tenth of the atoms at random. The domains partly
-cancel in the global order; the local order in cubes of half edge 5 Å finds
-them, and the correlation of the spins, through
-<a href="../spatial-correlation/"><code>SpatialCorrelation</code></a>, their size:</p>
+<p>一个等原子比的 NbMoTaW 晶体，由两种变体的 B2 畴组成，Mo 和 W 对 Nb 和 Ta，另有十分之一的原子随机分布。两种畴在整体有序度中部分抵消；在半边长 5 Å 的立方体内的局部有序度能找出它们，而通过<a href="../spatial-correlation/"><code>SpatialCorrelation</code></a>得到的自旋关联给出其尺寸：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialCorrelation</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span><span class="p">,</span> <span class="n">render</span>
@@ -2438,7 +2428,7 @@ them, and the correlation of the spins, through
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># each atom takes the variant of the nearest of eight random centers</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># 每个原子取八个随机中心中最近者的变体</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">centers</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">step</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">centers</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">step</span> <span class="o">-=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">step</span> <span class="o">/</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span><span class="p">)</span> <span class="o">*</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>
@@ -2454,9 +2444,9 @@ them, and the correlation of the spins, through
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">element</span><span class="p">)</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="n">result</span> <span class="o">=</span> <span class="n">SublatticeOrder</span><span class="p">((</span><span class="s2">"Mo"</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Nb"</span><span class="p">,</span> <span class="s2">"Ta"</span><span class="p">),</span> <span class="n">a</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="n">result</span><span class="o">.</span><span class="n">order</span>  <span class="c1"># the variants partly cancel</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="n">result</span><span class="o">.</span><span class="n">fractions</span>  <span class="c1"># of the atoms in domains +1, -1 and between</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="n">result</span><span class="o">.</span><span class="n">compositions</span>  <span class="c1"># rows +1, -1 and between; columns result.elements</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="n">result</span><span class="o">.</span><span class="n">order</span>  <span class="c1"># 两种变体部分抵消</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="n">result</span><span class="o">.</span><span class="n">fractions</span>  <span class="c1"># 原子处于畴 +1、-1 和两者之间的比例</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="n">result</span><span class="o">.</span><span class="n">compositions</span>  <span class="c1"># 行为 +1、-1 和之间；列为 result.elements</span>
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>
 <a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="n">marked</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># sublattice, sublattice_spin, ...</span>
 <a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="n">render</span><span class="p">(</span>
@@ -2469,9 +2459,9 @@ them, and the correlation of the spins, through
 <a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
 <a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="p">)</span>
 <a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a><span class="c1"># every atom has a spin here, so correlation / rdf is the mean product of</span>
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a><span class="c1"># the spins of two atoms r apart; it falls to 1/e of its value at the</span>
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a><span class="c1"># nearest neighbors over the size of the domains</span>
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a><span class="c1"># 这里每个原子都有自旋，因此 correlation / rdf 是相距 r 的两个原子</span>
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a><span class="c1"># 自旋乘积的平均值；它在畴尺寸的范围内降到其最近邻处值的</span>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a><span class="c1"># 1/e</span>
 <a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a><span class="n">spins</span> <span class="o">=</span> <span class="n">SpatialCorrelation</span><span class="p">(</span><span class="s2">"sublattice_spin"</span><span class="p">,</span> <span class="n">grid_spacing</span><span class="o">=</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">marked</span><span class="p">)</span>
 <a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a><span class="n">paired</span> <span class="o">=</span> <span class="n">spins</span><span class="o">.</span><span class="n">rdf</span> <span class="o">&gt;</span> <span class="mi">0</span>
 <a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a><span class="n">r</span> <span class="o">=</span> <span class="n">spins</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="n">paired</span><span class="p">]</span>
@@ -2491,195 +2481,162 @@ them, and the correlation of the spins, through
 <a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"correlation of the spins"</span><span class="p">)</span>
 <a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/sublattice-order-correlation"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Antiphase B2 domains in NbMoTaW" src="../../../analysis/images/sublattice-order.png" width="49%" />
-<img alt="Correlation of the sublattice spins" src="../../../analysis/images/sublattice-order-correlation.png" width="49%" /></p>
-<p><em>Left: the local order of each atom, red in domains of Mo and W on the
-corners, blue in those of the other variant, white at the antiphase
-boundaries. Right: the correlation of the spins falls to 1/e of its value
-at the nearest neighbors, the gray lines, at about 18 Å.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="NbMoTaW 中的反相 B2 畴" src="../../../analysis/images/sublattice-order.png" width="49%" />
+<img alt="亚晶格自旋的关联" src="../../../analysis/images/sublattice-order-correlation.png" width="49%" /></p>
+<p><em>左：每个原子的局部有序度，Mo 和 W 在顶角的畴为红色，另一种变体的畴为蓝色，反相畴界处为白色。右：自旋关联降到其最近邻处值的 1/e（灰色线）时约为 18 Å。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>SublatticeOrder(plus, minus, a, *, lattice="bcc", origin=None, radius=None, threshold=0.5)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>plus</code></td>
-<td>str or sequence of str</td>
+<td>str 或 str 序列</td>
 <td></td>
 <td></td>
-<td>the elements that a positive order puts on the corners of the cubic cells</td>
+<td>有序度为正时位于立方晶胞顶角的元素</td>
 </tr>
 <tr>
 <td><code>minus</code></td>
-<td>str or sequence of str</td>
+<td>str 或 str 序列</td>
 <td></td>
 <td></td>
-<td>the elements that a positive order puts on the centers</td>
+<td>有序度为正时位于体心的元素</td>
 </tr>
 <tr>
 <td><code>a</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>the lattice constant, approximate: along each axis the box holds the whole number of cubic cells nearest its length over <code>a</code>, and the sites are spaced by the box over the cells</td>
+<td>近似的晶格常数：沿每个轴，盒子容纳最接近其长度除以 <code>a</code> 的整数个立方晶胞，格点间距由盒子除以晶胞数得到</td>
 </tr>
 <tr>
 <td><code>lattice</code></td>
 <td>str</td>
 <td><code>"bcc"</code></td>
 <td></td>
-<td>the lattice, one of <code>LATTICES</code>, which holds only bcc</td>
+<td>晶格，<code>LATTICES</code> 之一，其中只有 bcc</td>
 </tr>
 <tr>
 <td><code>origin</code></td>
 <td>(3,) float64</td>
-<td>the origin of the box</td>
+<td>盒子原点</td>
 <td>Å</td>
-<td>a site of the first sublattice, a corner</td>
+<td>第一个亚晶格上的一个格点，即顶角</td>
 </tr>
 <tr>
 <td><code>radius</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>half the edge of the cube around each site over which the local order is the mean spin; without, no local order</td>
+<td>每个格点周围立方体的半边长，局部有序度是其中自旋的平均值；不给时不计算局部有序度</td>
 </tr>
 <tr>
 <td><code>threshold</code></td>
 <td>float64</td>
 <td>0.5</td>
 <td></td>
-<td>the local order above which an atom is in a domain of the first variant, +1, and below minus which in one of the second, −1; from 0 to below 1</td>
+<td>局部有序度高于它的原子处于第一种变体（+1）的畴中，低于它的相反数则处于第二种（−1）的畴中；从 0 到小于 1</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system)</code> takes atoms with an <code>element</code> column in a box periodic
-along x, y and z, its edges along the cubic axes. Each atom must lie within
-0.45 of half the lattice constant of its site along every axis, and no two
-on one site; sites may be empty. Thermal vibrations at moderate
-temperatures stay within; for atoms that move farther, such as those of
-Monte Carlo runs that relax the atoms, give the positions of the ideal
-sites, those of the starting crystal, with the elements of the snapshot.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>SublatticeOrderResult</code>:</p>
+<p><code>compute(system)</code> 接收带 <code>element</code> 列的原子，盒子在 x、y、z 方向周期，棱沿立方轴。每个原子沿每个轴离其格点必须不超过半个晶格常数的 0.45 倍，且没有两个原子在同一格点上；格点可以是空的。中等温度下的热振动不会超出；对移动更远的原子（如弛豫原子的蒙特卡洛运行中的原子），请给理想格点的位置（即起始晶体的位置）并配上快照的元素。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>SublatticeOrderResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str</td>
-<td>the elements, by atomic number</td>
+<td>str 元组</td>
+<td>元素，按原子序数排列</td>
 </tr>
 <tr>
 <td><code>cells</code></td>
 <td>(3,) int64</td>
-<td>the number of cubic cells along x, y and z</td>
+<td>沿 x、y、z 的立方晶胞数</td>
 </tr>
 <tr>
 <td><code>sublattice</code></td>
 <td>(N,) int8</td>
-<td>+1 for an atom on a corner of the cubic cells, −1 on a center</td>
+<td>立方晶胞顶角上的原子为 +1，体心上的为 −1</td>
 </tr>
 <tr>
 <td><code>spin</code></td>
 <td>(N,) int8</td>
-<td>the sublattice for an atom of the plus elements, minus it for one of the minus elements, 0 for the others</td>
+<td>plus 元素的原子取其亚晶格值，minus 元素的取其相反数，其他元素为 0</td>
 </tr>
 <tr>
 <td><code>order</code></td>
 <td>float64</td>
-<td>the mean spin of the atoms of the plus and minus elements</td>
+<td>plus 和 minus 元素原子的平均自旋</td>
 </tr>
 <tr>
 <td><code>excess</code></td>
 <td>(elements,) float64</td>
-<td>of each element, its atoms on the corners less those on the centers, over all its atoms</td>
+<td>每种元素位于顶角的原子数减去位于体心的，再除以该元素的全部原子数</td>
 </tr>
 <tr>
 <td><code>local_order</code></td>
 <td>(N,) float64 or <code>None</code></td>
-<td>the mean spin of the atoms of the plus and minus elements in the cube around each atom's site, 0 where it holds none; with <code>radius</code></td>
+<td>每个原子格点周围立方体内 plus 和 minus 元素原子的平均自旋，其中没有这类原子时为 0；给 <code>radius</code> 时有</td>
 </tr>
 <tr>
 <td><code>domain</code></td>
 <td>(N,) int8 or <code>None</code></td>
-<td>+1 where the local order is above the threshold, −1 where it is below minus it, 0 between; with <code>radius</code></td>
+<td>局部有序度高于阈值处为 +1，低于其相反数处为 −1，两者之间为 0；给 <code>radius</code> 时有</td>
 </tr>
 <tr>
 <td><code>fractions</code></td>
 <td>(3,) float64 or <code>None</code></td>
-<td>the fractions of the atoms in the domains +1, −1 and 0; with <code>radius</code></td>
+<td>处于畴 +1、−1 和 0 的原子比例；给 <code>radius</code> 时有</td>
 </tr>
 <tr>
 <td><code>compositions</code></td>
 <td>(3, elements) float64 or <code>None</code></td>
-<td>the fraction of each element among the atoms of the domains +1, −1 and 0, a row of zeros for a domain without atoms; with <code>radius</code></td>
+<td>畴 +1、−1 和 0 的原子中每种元素的比例，没有原子的畴为全零行；给 <code>radius</code> 时有</td>
 </tr>
 </tbody>
 </table>
-<p><code>system.with_columns(result)</code> adds the columns <code>sublattice</code> and
-<code>sublattice_spin</code>, and with a radius <code>sublattice_order</code> and
-<code>sublattice_domain</code>. Where some atoms are of neither group, the mean
-product of the spins of two atoms r apart is the correlation of
-<code>"sublattice_spin"</code> over that of <code>"abs(sublattice_spin)"</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for <code>plus</code> or <code>minus</code> without an
-element, with an unknown element or one in both, an <code>a</code> or a <code>radius</code> that
-is not a positive finite number, a lattice not in <code>LATTICES</code>, an origin that is not three
-finite numbers, and a threshold outside 0 to below 1. <code>compute</code> raises it
-for a system of no atoms or no atom of the plus or minus elements, a box
-that is not periodic along x, y and z, not along them, or shorter than half
-a cubic cell, an atom farther from its site than 0.45 of half the lattice
-constant, not on a site of the bcc lattice or on the site of another; and
-<code>MissingProperty</code> without an <code>element</code> column.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Along each axis <span class="arithmatex">\(e\)</span> the box of length <span class="arithmatex">\(L_e\)</span> holds
-<span class="arithmatex">\(n_e = \operatorname{round}(L_e / a)\)</span> cubic cells, and the sites lie on the
-points of a grid of spacing <span class="arithmatex">\(h_e = L_e / 2n_e\)</span> from the origin <span class="arithmatex">\(\mathbf o\)</span>.
-The site of atom <span class="arithmatex">\(i\)</span> at <span class="arithmatex">\(\mathbf x_i\)</span> has the indices</p>
+<p><code>system.with_columns(result)</code> 添加列 <code>sublattice</code> 和 <code>sublattice_spin</code>，给半径时还有 <code>sublattice_order</code> 和 <code>sublattice_domain</code>。当有些原子不属于任何一组时，相距 r 的两个原子自旋乘积的平均值是 <code>"sublattice_spin"</code> 的关联除以 <code>"abs(sublattice_spin)"</code> 的关联。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>plus</code> 或 <code>minus</code> 没有元素、含未知元素或两者有共同元素、<code>a</code> 或 <code>radius</code> 不是正的有限数、晶格不在 <code>LATTICES</code> 中、原点不是三个有限数，以及阈值不在 0 到小于 1 之间时，构造函数抛出 <code>InvalidParameter</code>。体系没有原子或没有 plus、minus 元素的原子，盒子在 x、y、z 方向不是周期的、棱不沿这些方向或短于半个立方晶胞，原子离其格点超过半个晶格常数的 0.45 倍、不在 bcc 晶格的格点上或位于另一原子的格点上时，<code>compute</code> 抛出该异常；没有 <code>element</code> 列时抛出 <code>MissingProperty</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>沿每个轴 <span class="arithmatex">\(e\)</span>，长度为 <span class="arithmatex">\(L_e\)</span> 的盒子容纳 <span class="arithmatex">\(n_e = \operatorname{round}(L_e / a)\)</span> 个立方晶胞，格点位于从原点 <span class="arithmatex">\(\mathbf o\)</span> 起间距为 <span class="arithmatex">\(h_e = L_e / 2n_e\)</span> 的网格点上。位于 <span class="arithmatex">\(\mathbf x_i\)</span> 的原子 <span class="arithmatex">\(i\)</span> 的格点指标为</p>
 <div class="arithmatex">\[
 g_{ie} = \operatorname{round}\!\left(\frac{x_{ie} - o_e}{h_e}\right) \bmod 2n_e,
 \]</div>
-<p>all three even on the corners and all three odd on the centers. With
-<span class="arithmatex">\(p_i = +1\)</span> on a corner and <span class="arithmatex">\(-1\)</span> on a center, and <span class="arithmatex">\(\sigma_i = +1\)</span> for the
-plus elements, <span class="arithmatex">\(-1\)</span> for the minus ones and 0 for the others, the spin of
-atom <span class="arithmatex">\(i\)</span> is <span class="arithmatex">\(s_i = \sigma_i p_i\)</span>, and</p>
+<p>顶角上三个指标全为偶数，体心上全为奇数。记顶角处 <span class="arithmatex">\(p_i = +1\)</span>、体心处 <span class="arithmatex">\(-1\)</span>，plus 元素 <span class="arithmatex">\(\sigma_i = +1\)</span>、minus 元素 <span class="arithmatex">\(-1\)</span>、其他元素 0，则原子 <span class="arithmatex">\(i\)</span> 的自旋为 <span class="arithmatex">\(s_i = \sigma_i p_i\)</span>，且</p>
 <div class="arithmatex">\[
 \eta = \frac{\sum_i s_i}{\sum_i |s_i|},
 \qquad
 d_X = \frac{N_X^{c} - N_X^{b}}{N_X},
 \]</div>
-<p>the order and the excess of element <span class="arithmatex">\(X\)</span>, of whose <span class="arithmatex">\(N_X\)</span> atoms <span class="arithmatex">\(N_X^c\)</span> are on
-corners and <span class="arithmatex">\(N_X^b\)</span> on centers. For an equiatomic alloy AB, with A plus and B
-minus, <span class="arithmatex">\(\eta\)</span> is the long-range order parameter of Bragg and Williams. The
-local order of atom <span class="arithmatex">\(i\)</span> is <span class="arithmatex">\(\eta\)</span> over the atoms <span class="arithmatex">\(j\)</span> whose sites lie in the
-cube <span class="arithmatex">\(|g_{je} - g_{ie}| \le m_e\)</span> along every axis, with
-<span class="arithmatex">\(m_e = \operatorname{round}(R / h_e)\)</span> for the radius <span class="arithmatex">\(R\)</span>, counted once for
-each of their periodic images in it, and 0 where it holds no atom of a plus
-or minus element.</p>
+<p>分别是有序度和元素 <span class="arithmatex">\(X\)</span> 的过剩量，该元素的 <span class="arithmatex">\(N_X\)</span> 个原子中有 <span class="arithmatex">\(N_X^c\)</span> 个在顶角、<span class="arithmatex">\(N_X^b\)</span> 个在体心。对等原子比合金 AB（A 为 plus、B 为 minus），<span class="arithmatex">\(\eta\)</span> 即 Bragg 和 Williams 的长程序参量。原子 <span class="arithmatex">\(i\)</span> 的局部有序度是在格点位于沿每个轴满足 <span class="arithmatex">\(|g_{je} - g_{ie}| \le m_e\)</span> 的立方体内的原子 <span class="arithmatex">\(j\)</span> 上的 <span class="arithmatex">\(\eta\)</span>，其中 <span class="arithmatex">\(m_e = \operatorname{round}(R / h_e)\)</span>，<span class="arithmatex">\(R\)</span> 为半径，原子按其在立方体内的每个周期镜像各计一次；立方体内没有 plus 或 minus 元素的原子时为 0。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#bragg1934">Bragg and Williams (1934)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#bragg1934">Bragg and Williams (1934)</a>。</p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../warren-cowley/">Warren–Cowley parameters</a>, the short-range order.</li>
-<li><a href="../spatial-correlation/">Spatial correlation function</a>.</li>
+<li><a href="../warren-cowley/">Warren–Cowley 参数</a>：短程有序。</li>
+<li><a href="../spatial-correlation/">空间关联函数</a>。</li>
 </ul>
+<!-- translated from 5c4bf7b938b5 -->
 
 
 

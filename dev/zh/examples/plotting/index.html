@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#figures-with-mdapy" class="md-skip">
+        <a href="#mdapy" class="md-skip">
           跳转至
         </a>
       
@@ -1680,7 +1680,7 @@
   <a href="#the-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The data
+        数据
       
     </span>
   </a>
@@ -1691,7 +1691,7 @@
   <a href="#a-first-figure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A first figure
+        第一张图
       
     </span>
   </a>
@@ -1702,7 +1702,7 @@
   <a href="#the-look-of-a-figure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The look of a figure
+        图的外观
       
     </span>
   </a>
@@ -1713,7 +1713,7 @@
   <a href="#anything-else-by-its-name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Anything else by its name
+        按名称设置其他内容
       
     </span>
   </a>
@@ -1724,7 +1724,7 @@
   <a href="#one-line-differently" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One line differently
+        让某一条线不同
       
     </span>
   </a>
@@ -1735,7 +1735,7 @@
   <a href="#several-panels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Several panels
+        多个子图
       
     </span>
   </a>
@@ -1746,7 +1746,7 @@
   <a href="#saving" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Saving
+        保存
       
     </span>
   </a>
@@ -1757,7 +1757,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2019,7 +2019,7 @@
   <a href="#the-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The data
+        数据
       
     </span>
   </a>
@@ -2030,7 +2030,7 @@
   <a href="#a-first-figure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A first figure
+        第一张图
       
     </span>
   </a>
@@ -2041,7 +2041,7 @@
   <a href="#the-look-of-a-figure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The look of a figure
+        图的外观
       
     </span>
   </a>
@@ -2052,7 +2052,7 @@
   <a href="#anything-else-by-its-name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Anything else by its name
+        按名称设置其他内容
       
     </span>
   </a>
@@ -2063,7 +2063,7 @@
   <a href="#one-line-differently" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One line differently
+        让某一条线不同
       
     </span>
   </a>
@@ -2074,7 +2074,7 @@
   <a href="#several-panels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Several panels
+        多个子图
       
     </span>
   </a>
@@ -2085,7 +2085,7 @@
   <a href="#saving" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Saving
+        保存
       
     </span>
   </a>
@@ -2096,7 +2096,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2123,16 +2123,10 @@
   
 
 
-<h1 id="figures-with-mdapy">Figures with MDAPY<a class="headerlink" href="#figures-with-mdapy" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.visualization.plot</code> turns the results of MDAPY into figures for papers and
-talks: a style, figures of the width of a journal's column, plots of common results,
-and saving to PDF, SVG and PNG. This page draws its figures with <code>plot</code> and the
-axes it returns, and changes their look, from the size of the text to the colors
-of the lines, without importing matplotlib. See <a href="../../analysis/visualization/plots/">Plots</a>
-for every function.</p>
-<h2 id="the-data">The data<a class="headerlink" href="#the-data" title="Permanent link">&para;</a></h2>
-<p>The radial distribution function of copper, its atoms shaken by 0.05, 0.10 and
-0.15 Å from their sites, as by heat:</p>
+<h1 id="mdapy">用 MDAPY 绘制图表<a class="headerlink" href="#mdapy" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.visualization.plot</code> 把 MDAPY 的结果变成论文和报告用的图：一套样式、期刊栏宽的图幅、常见结果的绘图，以及保存为 PDF、SVG 和 PNG。本页用 <code>plot</code> 及它返回的坐标轴作图，并改变外观（从文字大小到线条颜色），全程不导入 matplotlib。全部函数见<a href="../../analysis/visualization/plots/">绘图</a>。</p>
+<h2 id="the-data">数据<a class="headerlink" href="#the-data" title="Permanent link">&para;</a></h2>
+<p>铜的径向分布函数，原子偏离格点 0.05、0.10 和 0.15 Å（如同热运动所致）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RadialDistributionFunction</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2147,10 +2141,8 @@ for every function.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">rdfs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">RadialDistributionFunction</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">240</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">shaken</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="a-first-figure">A first figure<a class="headerlink" href="#a-first-figure" title="Permanent link">&para;</a></h2>
-<p><code>plot.style()</code> holds the style while the figure is made, <code>plot.figure</code> gives a
-figure one column of a journal wide (88 mm) and its axes, and the methods of the
-axes draw on it:</p>
+<h2 id="a-first-figure">第一张图<a class="headerlink" href="#a-first-figure" title="Permanent link">&para;</a></h2>
+<p><code>plot.style()</code> 在作图期间保持样式，<code>plot.figure</code> 给出宽度为期刊单栏（88 mm）的图及其坐标轴，坐标轴的方法在图上绘制：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2162,16 +2154,11 @@ axes draw on it:</p>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"shaken by"</span><span class="p">)</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/plotting-first"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The radial distribution function of copper shaken by three amounts" src="../../../examples/images/plotting-first.png" /></p>
-<p><em>The style of a journal: text of 7 points, lines of 1 point, no top and right
-lines, and the colors of Okabe and Ito, which readers with color blindness tell
-apart.</em></p>
-<p><code>plot.figure</code> takes <code>"single"</code> (88 mm), <code>"double"</code> (180 mm) or a width in mm, and a
-height in mm, by default 3/4 of the width. Each line takes the next color by itself.</p>
-<h2 id="the-look-of-a-figure">The look of a figure<a class="headerlink" href="#the-look-of-a-figure" title="Permanent link">&para;</a></h2>
-<p>The options of <code>style</code> change the size of the text, the width of the lines and
-the colors the lines take in turn. For a slide, larger text and thicker lines on
-a wider figure:</p>
+<p><img alt="原子位移三种幅度的铜的径向分布函数" src="../../../examples/images/plotting-first.png" /></p>
+<p><em>期刊样式：7 磅文字、1 磅线宽、无上边框和右边框线，颜色采用色盲读者也能区分的 Okabe 与 Ito 配色。</em></p>
+<p><code>plot.figure</code> 接受 <code>"single"</code>（88 mm）、<code>"double"</code>（180 mm）或以 mm 为单位的宽度，以及以 mm 为单位的高度（默认为宽度的 3/4）。每条线自动取下一种颜色。</p>
+<h2 id="the-look-of-a-figure">图的外观<a class="headerlink" href="#the-look-of-a-figure" title="Permanent link">&para;</a></h2>
+<p><code>style</code> 的选项可以改变文字大小、线宽以及线条依次使用的颜色。做幻灯片时，在更宽的图上用更大的文字和更粗的线：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">(</span><span class="n">font_size</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">line_width</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="p">[</span><span class="s2">"#1b9e77"</span><span class="p">,</span> <span class="s2">"#d95f02"</span><span class="p">,</span> <span class="s2">"#7570b3"</span><span class="p">]):</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="mi">160</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="k">for</span> <span class="n">shake</span><span class="p">,</span> <span class="n">rdf</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">shakes</span><span class="p">,</span> <span class="n">rdfs</span><span class="p">):</span>
@@ -2181,45 +2168,42 @@ a wider figure:</p>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"shaken by"</span><span class="p">)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/plotting-slide"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The same figure for a slide, with larger text, thicker lines and other colors" src="../../../examples/images/plotting-slide.png" /></p>
-<p><em>A figure 160 mm by 90 mm, text of 12 points, lines of 2 points, three colors of
-one's own.</em></p>
+<p><img alt="用于幻灯片的同一张图，文字更大、线更粗、颜色不同" src="../../../examples/images/plotting-slide.png" /></p>
+<p><em>160 mm × 90 mm 的图，文字 12 磅，线宽 2 磅，三种自定义颜色。</em></p>
 <table>
 <thead>
 <tr>
-<th>Option</th>
-<th>Default</th>
-<th>Changes</th>
+<th>选项</th>
+<th>默认值</th>
+<th>改变什么</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>font_size</code></td>
 <td>7</td>
-<td>the text in points: labels and titles at this size, tick labels and legends at 6/7 of it</td>
+<td>文字大小（磅）：标签和标题用此大小，刻度标签和图例用其 6/7</td>
 </tr>
 <tr>
 <td><code>line_width</code></td>
 <td>1</td>
-<td>the width of the lines of data in points; the axes keep their thin lines</td>
+<td>数据线的宽度（磅）；坐标轴保持细线</td>
 </tr>
 <tr>
 <td><code>colors</code></td>
 <td><code>plot.COLORS</code></td>
-<td>the colors that lines and points take in turn: one color, such as <code>"black"</code>, or several, as names (<code>"tab:red"</code>), hexadecimal (<code>"#d95f02"</code>) or shades of gray (<code>"0.5"</code>)</td>
+<td>线和点依次使用的颜色：一种颜色，如 <code>"black"</code>，或多种，可用名称（<code>"tab:red"</code>）、十六进制（<code>"#d95f02"</code>）或灰度（<code>"0.5"</code>）</td>
 </tr>
 <tr>
 <td><code>settings</code></td>
 <td></td>
-<td>any other setting, by matplotlib's name for it</td>
+<td>任何其他设置，用 matplotlib 中的名称</td>
 </tr>
 </tbody>
 </table>
-<p><code>plot.COLORS</code> holds the eight colors of the default, so <code>colors=plot.COLORS[3:]</code>
-starts from the fourth.</p>
-<h2 id="anything-else-by-its-name">Anything else by its name<a class="headerlink" href="#anything-else-by-its-name" title="Permanent link">&para;</a></h2>
-<p>Every other part of the look has a setting in matplotlib, and <code>settings</code> takes them
-by name. Ticks inside on all four sides, a grid and a frame around the legend:</p>
+<p><code>plot.COLORS</code> 包含默认的八种颜色，因此 <code>colors=plot.COLORS[3:]</code> 从第四种开始。</p>
+<h2 id="anything-else-by-its-name">按名称设置其他内容<a class="headerlink" href="#anything-else-by-its-name" title="Permanent link">&para;</a></h2>
+<p>外观的其他每个部分在 matplotlib 中都有对应设置，<code>settings</code> 按名称接受它们。例如四边刻度朝内、网格以及图例边框：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">(</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>        <span class="s2">"xtick.direction"</span><span class="p">:</span> <span class="s2">"in"</span><span class="p">,</span>
@@ -2241,71 +2225,68 @@ by name. Ticks inside on all four sides, a grid and a frame around the legend:</
 <a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"shaken by"</span><span class="p">)</span>
 <a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/plotting-settings"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The figure with ticks inside, a grid and a frame around the legend" src="../../../examples/images/plotting-settings.png" /></p>
-<p><em>Settings take precedence over the other options of <code>style</code>.</em></p>
-<p>Settings that are often changed:</p>
+<p><img alt="刻度朝内、带网格和图例边框的图" src="../../../examples/images/plotting-settings.png" /></p>
+<p><em>这些设置的优先级高于 <code>style</code> 的其他选项。</em></p>
+<p>常改的设置：</p>
 <table>
 <thead>
 <tr>
-<th>Setting</th>
-<th>Example</th>
-<th>Does</th>
+<th>设置</th>
+<th>示例</th>
+<th>作用</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>font.family</code></td>
 <td><code>"serif"</code></td>
-<td>the typeface: <code>"sans-serif"</code> (the default, Arial or Helvetica), <code>"serif"</code></td>
+<td>字体：<code>"sans-serif"</code>（默认，Arial 或 Helvetica）、<code>"serif"</code></td>
 </tr>
 <tr>
-<td><code>xtick.direction</code>, <code>ytick.direction</code></td>
+<td><code>xtick.direction</code>、<code>ytick.direction</code></td>
 <td><code>"in"</code></td>
-<td>ticks inside the axes</td>
+<td>刻度朝坐标轴内侧</td>
 </tr>
 <tr>
-<td><code>xtick.top</code>, <code>ytick.right</code></td>
+<td><code>xtick.top</code>、<code>ytick.right</code></td>
 <td><code>True</code></td>
-<td>ticks on the top and right sides too</td>
+<td>上边和右边也画刻度</td>
 </tr>
 <tr>
-<td><code>axes.spines.top</code>, <code>axes.spines.right</code></td>
+<td><code>axes.spines.top</code>、<code>axes.spines.right</code></td>
 <td><code>True</code></td>
-<td>the top and right lines of the frame</td>
+<td>边框的上边线和右边线</td>
 </tr>
 <tr>
 <td><code>axes.linewidth</code></td>
 <td><code>0.8</code></td>
-<td>the width of the frame in points</td>
+<td>边框线宽（磅）</td>
 </tr>
 <tr>
 <td><code>axes.grid</code></td>
 <td><code>True</code></td>
-<td>a grid</td>
+<td>网格</td>
 </tr>
 <tr>
 <td><code>lines.markersize</code></td>
 <td><code>5</code></td>
-<td>the size of markers in points</td>
+<td>标记大小（磅）</td>
 </tr>
 <tr>
 <td><code>legend.frameon</code></td>
 <td><code>True</code></td>
-<td>a frame around the legend</td>
+<td>图例边框</td>
 </tr>
 <tr>
 <td><code>savefig.dpi</code></td>
 <td><code>300</code></td>
-<td>the resolution of pictures saved with <code>fig.savefig</code>; <code>plot.save</code> writes PNG at 300 dots per inch</td>
+<td>用 <code>fig.savefig</code> 保存图片的分辨率；<code>plot.save</code> 以每英寸 300 点写 PNG</td>
 </tr>
 </tbody>
 </table>
-<p>The <a href="https://matplotlib.org/stable/users/explain/customizing.html">list of matplotlib</a>
-names them all; an unknown name or value raises <code>InvalidParameter</code> with
-matplotlib's message.</p>
-<h2 id="one-line-differently">One line differently<a class="headerlink" href="#one-line-differently" title="Permanent link">&para;</a></h2>
-<p>A style sets every line; the options of one call set one line. The methods of the
-axes set the rest of the figure:</p>
+<p><a href="https://matplotlib.org/stable/users/explain/customizing.html">matplotlib 的清单</a>列出了全部设置；未知的名称或值会抛出 <code>InvalidParameter</code>，并附 matplotlib 的错误信息。</p>
+<h2 id="one-line-differently">让某一条线不同<a class="headerlink" href="#one-line-differently" title="Permanent link">&para;</a></h2>
+<p>样式作用于每条线；单次调用的选项只作用于一条线。坐标轴的方法用来设置图的其余部分：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">fit</span> <span class="o">=</span> <span class="n">rdfs</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
@@ -2322,64 +2303,60 @@ axes set the rest of the figure:</p>
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">)</span>
 <a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/plotting-lines"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="One line gray and wide, another dashed, the distances of the shells marked" src="../../../examples/images/plotting-lines.png" /></p>
-<p><em>The first three shells of fcc, at a/√2, a and a√(3/2).</em></p>
+<p><img alt="一条灰色粗线、另一条虚线，并标出各壳层距离" src="../../../examples/images/plotting-lines.png" /></p>
+<p><em>fcc 的前三个壳层，位于 a/√2、a 和 a√(3/2)。</em></p>
 <table>
 <thead>
 <tr>
-<th>To change</th>
-<th>Call</th>
+<th>要改变</th>
+<th>调用</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>color, width, dash, markers of one line</td>
+<td>一条线的颜色、宽度、线型、标记</td>
 <td><code>ax.plot(x, y, color="0.6", linewidth=2.5, linestyle="--", marker="o")</code></td>
 </tr>
 <tr>
-<td>points</td>
+<td>点</td>
 <td><code>ax.scatter(x, y, s=10)</code></td>
 </tr>
 <tr>
-<td>the range of an axis</td>
-<td><code>ax.set_xlim(2, 5)</code>, <code>ax.set_ylim(0, 11)</code></td>
+<td>坐标轴范围</td>
+<td><code>ax.set_xlim(2, 5)</code>、<code>ax.set_ylim(0, 11)</code></td>
 </tr>
 <tr>
-<td>a logarithmic axis</td>
+<td>对数坐标轴</td>
 <td><code>ax.set_yscale("log")</code></td>
 </tr>
 <tr>
-<td>labels and title</td>
-<td><code>ax.set_xlabel("r (Å)")</code>, <code>ax.set_title("Copper")</code></td>
+<td>标签和标题</td>
+<td><code>ax.set_xlabel("r (Å)")</code>、<code>ax.set_title("Copper")</code></td>
 </tr>
 <tr>
-<td>the place and columns of the legend</td>
+<td>图例的位置和列数</td>
 <td><code>ax.legend(loc="upper right", ncols=2)</code></td>
 </tr>
 <tr>
-<td>a line across</td>
-<td><code>ax.axhline(1.0)</code>, <code>ax.axvline(2.556)</code></td>
+<td>横贯的线</td>
+<td><code>ax.axhline(1.0)</code>、<code>ax.axvline(2.556)</code></td>
 </tr>
 <tr>
-<td>a note</td>
-<td><code>ax.annotate("a/√2", (2.556, 9.5))</code>, <code>ax.text(x, y, "text")</code></td>
+<td>注释</td>
+<td><code>ax.annotate("a/√2", (2.556, 9.5))</code>、<code>ax.text(x, y, "text")</code></td>
 </tr>
 <tr>
-<td>a band</td>
+<td>带状区域</td>
 <td><code>ax.fill_between(x, low, high, alpha=0.3)</code></td>
 </tr>
 <tr>
-<td>tick positions</td>
+<td>刻度位置</td>
 <td><code>ax.set_xticks([2, 3, 4, 5])</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="several-panels">Several panels<a class="headerlink" href="#several-panels" title="Permanent link">&para;</a></h2>
-<p><code>plot.figure</code> gives several panels with <code>nrows</code> and <code>ncols</code>, and the plots of MDAPY
-draw on any of them: here the partial radial distribution functions of a CuNi
-alloy, the structures of the shaken copper by common neighbor analysis, and the
-number of neighbors of the atoms of a nanoparticle against their distance from its
-center.</p>
+<h2 id="several-panels">多个子图<a class="headerlink" href="#several-panels" title="Permanent link">&para;</a></h2>
+<p><code>plot.figure</code> 用 <code>nrows</code> 和 <code>ncols</code> 给出多个子图，MDAPY 的绘图函数可以画在其中任意一个上：这里依次是 CuNi 合金的偏径向分布函数、位移后的铜按共近邻分析得到的结构，以及纳米颗粒中原子的近邻数随到中心距离的变化。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordinationNumber</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_alloy</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
@@ -2413,31 +2390,20 @@ center.</p>
 <a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/plotting-panels"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Three panels: partial radial distribution functions, structure counts and coordination against distance" src="../../../examples/images/plotting-panels.png" /></p>
-<p><em>a: the partial functions of CuNi. b: the shaken copper is fcc but for the atoms
-shaken most. c: 12 neighbors inside the nanoparticle, fewer at its surface.</em></p>
-<p><code>sharex=True</code> or <code>sharey=True</code> in <code>plot.figure</code> gives the panels one axis, and
-<code>plot.panel_label</code> a bold letter at the top left of each. Each plot of MDAPY sets its
-labels and returns its axes, so a line of one's own can go on top, as in the
-other figures.</p>
-<h2 id="saving">Saving<a class="headerlink" href="#saving" title="Permanent link">&para;</a></h2>
-<p><code>plot.save(fig, "figure")</code> writes <code>figure.pdf</code>, <code>figure.svg</code> and <code>figure.png</code>: PDF
-and SVG keep the text as text, which Illustrator or Inkscape can change, and the
-fonts embedded as TrueType, as journals ask; PNG has 300 dots per inch. <code>formats</code>
-chooses some of them, and <code>fig.savefig("figure.tiff", dpi=600)</code> writes any other
-format.</p>
-<p>In a notebook a figure shows when its <code>with plot.style():</code> ends, as the style
-holds only inside it: make the figure, change it and save it inside the <code>with</code>.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><img alt="三个子图：偏径向分布函数、结构计数和配位数随距离的变化" src="../../../examples/images/plotting-panels.png" /></p>
+<p><em>a：CuNi 的偏分布函数。b：位移后的铜除位移最大的原子外均为 fcc。c：纳米颗粒内部有 12 个近邻，表面处较少。</em></p>
+<p><code>plot.figure</code> 中的 <code>sharex=True</code> 或 <code>sharey=True</code> 使各子图共用一个坐标轴，<code>plot.panel_label</code> 在每个子图左上方加一个粗体字母。MDAPY 的每个绘图函数都设置好标签并返回坐标轴，因此可以像其他图一样再叠加自己的线。</p>
+<h2 id="saving">保存<a class="headerlink" href="#saving" title="Permanent link">&para;</a></h2>
+<p><code>plot.save(fig, "figure")</code> 写出 <code>figure.pdf</code>、<code>figure.svg</code> 和 <code>figure.png</code>：PDF 和 SVG 把文字保留为文字（可用 Illustrator 或 Inkscape 修改），字体按期刊要求以 TrueType 嵌入；PNG 为每英寸 300 点。<code>formats</code> 从中选择几种，<code>fig.savefig("figure.tiff", dpi=600)</code> 可写任何其他格式。</p>
+<p>在 notebook 中，图在其 <code>with plot.style():</code> 结束时显示，因为样式只在其内部有效：作图、修改和保存都在 <code>with</code> 内完成。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../analysis/visualization/plots/">Plots</a>.</li>
-<li><a href="../../analysis/rdf/">Radial distribution function</a>,
-  <a href="../../analysis/coordination/">Coordination number</a> and
-  <a href="../../analysis/cna/">Common neighbor analysis</a>.</li>
-<li><a href="../../structures/build/crystals/">Crystals</a> and
-  <a href="../../structures/build/alloys/">Random alloys</a>.</li>
+<li><a href="../../analysis/visualization/plots/">绘图</a>。</li>
+<li><a href="../../analysis/rdf/">径向分布函数</a>、<a href="../../analysis/coordination/">配位数</a>和<a href="../../analysis/cna/">共近邻分析</a>。</li>
+<li><a href="../../structures/build/crystals/">晶体</a>和<a href="../../structures/build/alloys/">随机合金</a>。</li>
 </ul>
-<p>Back to <a href="../">the examples</a>.</p>
+<p>返回<a href="../">示例</a>。</p>
+<!-- translated from 23c6cb74bd21 -->
 
 
 

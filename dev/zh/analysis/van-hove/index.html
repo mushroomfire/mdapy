@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#self-van-hove-function" class="md-skip">
+        <a href="#van-hove" class="md-skip">
           跳转至
         </a>
       
@@ -1638,7 +1638,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1649,7 +1649,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1660,7 +1660,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1671,7 +1671,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1682,7 +1682,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2453,7 +2453,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2464,7 +2464,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2491,12 +2491,9 @@
   
 
 
-<h1 id="self-van-hove-function">Self Van Hove function<a class="headerlink" href="#self-van-hove-function" title="Permanent link">&para;</a></h1>
-<p><code>SelfVanHove</code> gives how far the atoms of a trajectory go in given times: the distribution of
-their displacements, where the <a href="../msd/">mean squared displacement</a> is only its mean. It tells atoms
-that all diffuse a little from a few that jump while the others stay, as in a supercooled liquid or a
-glass, and the non-Gaussian parameter puts a number on the difference.</p>
-<p>Liquid argon at 90 K, near its melting point:</p>
+<h1 id="van-hove">自 Van Hove 函数<a class="headerlink" href="#van-hove" title="Permanent link">&para;</a></h1>
+<p><code>SelfVanHove</code> 给出轨迹中的原子在给定时间内走了多远，即它们位移的分布，而<a href="../msd/">均方位移</a>只是其平均值。它能区分所有原子都略有扩散与少数原子跳跃、其余原子停留这两种情况（如过冷液体或玻璃中），非高斯参数则给两者的差别一个数值。</p>
+<p>90 K（接近熔点）的液态氩：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelfVanHove</span>
@@ -2504,7 +2501,7 @@ glass, and the non-Gaussian parameter puts a number on the difference.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LennardJones</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">liquid</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">5.75</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>  <span class="c1"># 500 atoms</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">liquid</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">5.75</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>  <span class="c1"># 500 个原子</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">argon</span> <span class="o">=</span> <span class="n">LennardJones</span><span class="p">((</span><span class="mf">0.0104</span><span class="p">,</span> <span class="mf">3.40</span><span class="p">),</span> <span class="mf">8.5</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">liquid</span><span class="p">,</span> <span class="n">argon</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.005</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -2513,13 +2510,13 @@ glass, and the non-Gaussian parameter puts a number on the difference.</p>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        <span class="n">temperature</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        <span class="n">thermostat</span><span class="o">=</span><span class="s2">"langevin"</span><span class="p">,</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        <span class="n">keep_momentum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># the liquid must not drift</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        <span class="n">keep_momentum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># 液体不能漂移</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="p">)</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">12000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># 60 ps, every 0.05 ps</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">12000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># 60 ps，每 0.05 ps 一帧</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">few</span> <span class="o">=</span> <span class="n">SelfVanHove</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span> <span class="n">r_max</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">few</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="n">few</span><span class="o">.</span><span class="n">density</span>  <span class="c1"># Å, and (times, distances) in 1/Å</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">few</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="n">few</span><span class="o">.</span><span class="n">density</span>  <span class="c1"># Å，以及（时间, 距离）上的值，1/Å</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">many</span> <span class="o">=</span> <span class="n">SelfVanHove</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">geomspace</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">16</span><span class="p">))</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">many</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">many</span><span class="o">.</span><span class="n">non_gaussian</span>
@@ -2536,21 +2533,18 @@ glass, and the non-Gaussian parameter puts a number on the difference.</p>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/van-hove"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The distribution of the displacements of the atoms of liquid argon after three times, and the non-Gaussian parameter against time" src="../../../analysis/images/van-hove.png" /></p>
-<p><em>a: After 2 ps more atoms than in a Gaussian motion of the same mean squared displacement
-(dashed) are still near their start, and more have gone far. b: The non-Gaussian parameter is 0 while
-the atoms fly freely, highest at about 2 ps, when some have left the cage of their neighbors and others
-have not, and falls again as all of them diffuse.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="液态氩原子在三个时间后的位移分布，以及非高斯参数随时间的变化" src="../../../analysis/images/van-hove.png" /></p>
+<p><em>a：2 ps 后，与均方位移相同的高斯运动（虚线）相比，更多原子仍在起点附近，也有更多原子走得很远。b：原子自由飞行时非高斯参数为 0；约 2 ps 时最高，此时一些原子已离开近邻构成的笼子、另一些还没有；当全部原子都在扩散时又回落。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>SelfVanHove(times, r_max=10.0, bins=200, *, unwrap=True)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2559,48 +2553,42 @@ have not, and falls again as all of them diffuse.</em></p>
 <td>float64 or (T,) float64</td>
 <td></td>
 <td>ps</td>
-<td>the times, each taken to the nearest multiple of the time between frames; those that fall on the same one count once</td>
+<td>时间，每个取为帧间时间最接近的整数倍；落在同一倍数上的只计一次</td>
 </tr>
 <tr>
 <td><code>r_max</code></td>
 <td>float64</td>
 <td><code>10.0</code></td>
 <td>Å</td>
-<td>the largest displacement of the bins</td>
+<td>分箱的最大位移</td>
 </tr>
 <tr>
 <td><code>bins</code></td>
 <td>int32</td>
 <td><code>200</code></td>
 <td></td>
-<td>the number of bins</td>
+<td>分箱数</td>
 </tr>
 <tr>
 <td><code>unwrap</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>follow the atoms through the periodic boundaries, as for the <a href="../msd/#parameters">mean squared displacement</a>, or take the positions as they are, already unwrapped</td>
+<td>跨周期边界追踪原子，同<a href="../msd/#parameters">均方位移</a>；否则直接使用给定位置（已展开）</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(*runs, atoms=None, interval=None, progress=None, cancel=None)</code> takes the frames of a run or of
-several, some of the atoms, and the time between frames, as
-<a href="../velocity-autocorrelation/#parameters"><code>VelocityAutocorrelation</code></a> does. The box may change. Every
-frame is a time origin. A run must be longer than the longest time; ten times that gives a tail
-worth reading.</p>
-<p>The positions of as many frames as the longest time holds are kept: 0.24 GB for 10,000 atoms and
-1000 frames. For more, take some atoms with <code>atoms</code>, or the frames of the long times further apart.
-Ten thousand atoms take about 0.25 ms for each time and frame.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>SelfVanHoveResult</code>, for T times and B bins:</p>
+<p><code>compute(*runs, atoms=None, interval=None, progress=None, cancel=None)</code> 像 <a href="../velocity-autocorrelation/#parameters"><code>VelocityAutocorrelation</code></a> 那样接收一段或多段运行的帧、部分原子和帧间时间。盒子可以变化。每一帧都是一个时间起点。运行必须长于最长时间；长十倍才能得到值得看的尾部。</p>
+<p>会保留与最长时间对应帧数的位置：10,000 个原子、1000 帧为 0.24 GB。超过时，用 <code>atoms</code> 只取部分原子，或让长时间部分的帧间隔更大。一万个原子每个时间和每帧约需 0.25 ms。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>SelfVanHoveResult</code>，对 T 个时间和 B 个分箱：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2608,85 +2596,80 @@ Ten thousand atoms take about 0.25 ms for each time and frame.</p>
 <td><code>times</code></td>
 <td>(T,) float64</td>
 <td>ps</td>
-<td>the times, the shortest first, multiples of that between frames</td>
+<td>时间，从短到长，为帧间时间的整数倍</td>
 </tr>
 <tr>
 <td><code>r</code></td>
 <td>(B,) float64</td>
 <td>Å</td>
-<td>the middles of the bins</td>
+<td>分箱中点</td>
 </tr>
 <tr>
 <td><code>density</code></td>
 <td>(T, B) float64</td>
 <td>1/Å</td>
-<td>the distribution of the displacements, 4πr² G<sub>s</sub>(r, t); its integral is the fraction of the atoms that went less than <code>r_max</code></td>
+<td>位移分布 4πr² G<sub>s</sub>(r, t)；其积分是移动小于 <code>r_max</code> 的原子比例</td>
 </tr>
 <tr>
 <td><code>msd</code></td>
 <td>(T,) float64</td>
 <td>Å²</td>
-<td>the mean squared displacement, of any length</td>
+<td>均方位移，包括任意长度的位移</td>
 </tr>
 <tr>
 <td><code>non_gaussian</code></td>
 <td>(T,) float64</td>
 <td></td>
-<td>the non-Gaussian parameter α₂; NaN where no atom moved</td>
+<td>非高斯参数 α₂；没有原子移动时为 NaN</td>
 </tr>
 <tr>
 <td><code>partial_density</code>, <code>partial_msd</code>, <code>partial_non_gaussian</code></td>
 <td>dict</td>
 <td></td>
-<td>those of the atoms of each element</td>
+<td>各元素原子的对应量</td>
 </tr>
 <tr>
 <td><code>num_frames</code></td>
 <td>int32</td>
 <td></td>
-<td>the frames read</td>
+<td>读取的帧数</td>
 </tr>
 </tbody>
 </table>
-<p>A drift of the whole system counts as a displacement: keep the momentum in the run, as above, or
-take the drift out with <a href="../drift/"><code>remove_drift</code></a>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>整个体系的漂移也算作位移：像上面那样在运行中保持动量，或用 <a href="../drift/"><code>remove_drift</code></a> 去掉漂移。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Raised</th>
-<th>When</th>
+<th>抛出</th>
+<th>条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td>a time, <code>r_max</code> or <code>bins</code> is not positive; a time is shorter than half that between frames; a run is not longer than the longest time; there are no frames or atoms; the frames have no time and no <code>interval</code> is given, or are not equally apart; the runs have other atoms</td>
+<td>某个时间、<code>r_max</code> 或 <code>bins</code> 不为正；某个时间短于帧间时间的一半；运行不长于最长时间；没有帧或原子；帧没有时间且未给 <code>interval</code>，或帧间隔不相等；各段运行的原子不同</td>
 </tr>
 <tr>
 <td><code>Cancelled</code></td>
-<td>the calculation was cancelled</td>
+<td>计算被取消</td>
 </tr>
 </tbody>
 </table>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The self part of the function of <a href="../../reference/references/#vanhove1954">Van Hove (1954)</a> and the
-non-Gaussian parameter of <a href="../../reference/references/#rahman1964">Rahman (1964)</a> are</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p><a href="../../reference/references/#vanhove1954">Van Hove (1954)</a> 函数的自部分和 <a href="../../reference/references/#rahman1964">Rahman (1964)</a> 的非高斯参数为</p>
 <div class="arithmatex">\[
 G_s(\mathbf r, t) = \frac 1N \Big\langle \sum_j \delta\big(\mathbf r - \mathbf r_j(t_0 + t) + \mathbf r_j(t_0)\big) \Big\rangle ,
 \qquad
 \alpha_2(t) = \frac{3 \langle r^4 \rangle}{5 \langle r^2 \rangle^2} - 1 .
 \]</div>
-<p>For atoms that move freely, for a harmonic crystal whose sites are all alike and of cubic symmetry, and for isotropic
-diffusion over long times
-<span class="arithmatex">\(G_s\)</span> is a Gaussian and α₂ is 0. When a fraction c of the atoms jumps by one distance and the others
-stay, α₂ = 3 / (5c) − 1. The Fourier transform of <span class="arithmatex">\(G_s\)</span> is the self intermediate scattering function,
-<code>incoherent_f</code> of the <a href="../dynamic-structure-factor/">dynamic structure factor</a>.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>对自由运动的原子、格点全部等价且具有立方对称性的简谐晶体，以及长时间下的各向同性扩散，<span class="arithmatex">\(G_s\)</span> 是高斯分布，α₂ 为 0。当比例为 c 的原子跳跃同一距离而其余原子停留时，α₂ = 3 / (5c) − 1。<span class="arithmatex">\(G_s\)</span> 的傅里叶变换是自中间散射函数，即<a href="../dynamic-structure-factor/">动态结构因子</a>的 <code>incoherent_f</code>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../msd/">Mean squared displacement</a>: the mean, at every time.</li>
-<li><a href="../dynamic-structure-factor/">Dynamic structure factor</a>: the same at wave vectors, and of pairs of atoms.</li>
+<li><a href="../msd/">均方位移</a>：每个时间的平均值。</li>
+<li><a href="../dynamic-structure-factor/">动态结构因子</a>：波矢空间中的同一量，并包括原子对。</li>
 </ul>
+<!-- translated from 018c3385e7e9 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#bond-angle-distribution" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1336,7 +1336,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1347,7 +1347,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1358,7 +1358,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1369,7 +1369,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1380,7 +1380,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2364,7 +2364,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2375,7 +2375,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2386,7 +2386,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2397,7 +2397,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2408,7 +2408,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2435,22 +2435,21 @@
   
 
 
-<h1 id="bond-angle-distribution">Bond angle distribution<a class="headerlink" href="#bond-angle-distribution" title="Permanent link">&para;</a></h1>
-<p><code>BondAngleDistribution</code> counts the angles between the bonds of each atom, in
-total and for each triplet of elements.</p>
+<h1 id="_1">键角分布<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>BondAngleDistribution</code> 统计每个原子的化学键之间的夹角，给出总分布以及每种元素三元组的分布。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">BondAngleDistribution</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># fcc copper of 3 x 3 x 3 cubic cells</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 由 3 x 3 x 3 个立方晶胞构成的 fcc 铜</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">system</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">angles</span> <span class="o">=</span> <span class="n">BondAngleDistribution</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">180</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># per atom, 24, 12, 24 and 6 angles at 60, 90, 120 and 180 degrees</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># 每个原子在 60、90、120 和 180 度处分别有 24、12、24 和 6 个夹角</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">angles</span><span class="o">.</span><span class="n">angle</span><span class="p">,</span> <span class="n">angles</span><span class="o">.</span><span class="n">counts</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">angles</span><span class="o">.</span><span class="n">triplet</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">)</span>  <span class="c1"># the angles at Cu between two Cu neighbors</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">angles</span><span class="o">.</span><span class="n">triplet</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">)</span>  <span class="c1"># 以 Cu 为顶点、两个 Cu 近邻之间的夹角</span>
 </code></pre></div>
-<p>The three close-packed and body-centered lattices, each shaken by 0.05 Å:</p>
+<p>fcc、bcc 和 hcp 三种晶格，各自加 0.05 Å 的随机扰动：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2473,21 +2472,18 @@ total and for each triplet of elements.</p>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/bond-angles"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Bond angles of fcc, bcc and hcp" src="../../../analysis/images/bond-angles.png" /></p>
-<p><em>fcc and hcp share their angles at 60°, 90°, 120° and 180° and differ by
-those near 109° and 146° that only hcp has; bcc, with its 8 nearest
-neighbors, has 70.5°, 109.5° and 180°.</em></p>
-<p>For water, <code>BondAngleDistribution(cutoffs={("O", "H"): 1.2})</code> keeps only
-the O–H bonds and <code>triplet("O", "H", "H")</code> gives the H–O–H angles.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="fcc、bcc 和 hcp 的键角" src="../../../analysis/images/bond-angles.png" /></p>
+<p><em>fcc 和 hcp 在 60°、90°、120° 和 180° 处的夹角相同，区别在于只有 hcp 才有的约 109° 和 146° 处的夹角；bcc 有 8 个最近邻，其夹角为 70.5°、109.5° 和 180°。</em></p>
+<p>对于水，<code>BondAngleDistribution(cutoffs={("O", "H"): 1.2})</code> 只保留 O–H 键，<code>triplet("O", "H", "H")</code> 给出 H–O–H 键角。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2496,89 +2492,78 @@ the O–H bonds and <code>triplet("O", "H", "H")</code> gives the H–O–H angl
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>bonds are shorter than it</td>
+<td>化学键短于它</td>
 </tr>
 <tr>
 <td><code>bins</code></td>
 <td>int32</td>
 <td>180</td>
 <td></td>
-<td>number of bins of equal width from 0 to 180 degrees</td>
+<td>0 到 180 度之间等宽区间的个数</td>
 </tr>
 <tr>
 <td><code>cutoffs</code></td>
 <td>dict of (str, str) to float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>instead of <code>cutoff</code>, a bond length for each pair of elements <code>(a, b)</code>, in either order; pairs not given are never bonded</td>
+<td>代替 <code>cutoff</code>：每对元素 <code>(a, b)</code> 一个键长上限，顺序任意；未给出的元素对不成键</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>. A given neighbor list
-must reach the largest cutoff; without one, the bonds are found and used at
-once, never stored. Partial counts and <code>cutoffs</code> need an <code>element</code> column.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>BondAngleResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。给定的近邻列表必须达到最大的截断半径；不给时，化学键在找到的同时即被使用，不保存。分项计数和 <code>cutoffs</code> 需要 <code>element</code> 列。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>BondAngleResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>angle</code></td>
 <td>(bins,) float64</td>
-<td>bin centers in degrees</td>
+<td>区间中心（度）</td>
 </tr>
 <tr>
 <td><code>edges</code></td>
 <td>(bins + 1,) float64</td>
-<td>bin edges in degrees</td>
+<td>区间边界（度）</td>
 </tr>
 <tr>
 <td><code>counts</code></td>
 <td>(bins,) int64</td>
-<td>number of angles in each bin</td>
+<td>每个区间内的夹角数</td>
 </tr>
 <tr>
 <td><code>density</code></td>
 <td>(bins,) float64</td>
-<td>the counts normalized so that their integral over degrees is 1</td>
+<td>归一化的计数，对角度（度）积分为 1</td>
 </tr>
 <tr>
 <td><code>partial</code></td>
 <td>dict of (str, str, str) to (bins,) int64</td>
-<td>counts for each triplet <code>(a, b, c)</code>: an atom of element <code>a</code> at the vertex and neighbors of elements <code>b</code> and <code>c</code>, <code>b</code> not after <code>c</code> by atomic number; they add up to <code>counts</code></td>
+<td>每个三元组 <code>(a, b, c)</code> 的计数：顶点是元素 <code>a</code> 的原子，近邻为元素 <code>b</code> 和 <code>c</code>，按原子序数 <code>b</code> 不排在 <code>c</code> 之后；各项相加等于 <code>counts</code></td>
 </tr>
 <tr>
 <td><code>triplet(a, b, c)</code></td>
 <td>(bins,) int64</td>
-<td>the counts of the triplet, with <code>b</code> and <code>c</code> in either order</td>
+<td>该三元组的计数，<code>b</code> 和 <code>c</code> 顺序任意</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> without exactly one of <code>cutoff</code>
-and <code>cutoffs</code>, for a cutoff that is not positive, an unknown element or
-fewer than one bin; <code>compute</code> raises it for a neighbor list that does not
-fit, and <code>MissingProperty</code> for <code>cutoffs</code> without an <code>element</code> column;
-<code>triplet</code> raises <code>InvalidParameter</code> for a triplet without counts.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Every two bonds <span class="arithmatex">\(ij\)</span> and <span class="arithmatex">\(ik\)</span> of an atom <span class="arithmatex">\(i\)</span> give the angle <span class="arithmatex">\(\theta_{jik}\)</span>
-between the vectors to <span class="arithmatex">\(j\)</span> and <span class="arithmatex">\(k\)</span>, counted in the bin
-<span class="arithmatex">\(\lfloor \theta / \Delta\theta \rfloor\)</span>, with <span class="arithmatex">\(\Delta\theta\)</span> the width of a bin, 180 degrees over
-<code>bins</code>; an atom with <span class="arithmatex">\(n\)</span> bonds gives
-<span class="arithmatex">\(n(n - 1)/2\)</span> angles. Bonds join atoms closer than the cutoff of their pair
-of elements, also across periodic boundaries.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>cutoff</code> 和 <code>cutoffs</code> 没有恰好给出一个、截断半径不为正、元素未知或区间少于一个时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，给 <code>cutoffs</code> 而没有 <code>element</code> 列时抛出 <code>MissingProperty</code>；三元组没有计数时 <code>triplet</code> 抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>原子 <span class="arithmatex">\(i\)</span> 的每两根键 <span class="arithmatex">\(ij\)</span> 和 <span class="arithmatex">\(ik\)</span> 给出指向 <span class="arithmatex">\(j\)</span> 和 <span class="arithmatex">\(k\)</span> 的矢量之间的夹角 <span class="arithmatex">\(\theta_{jik}\)</span>，计入区间 <span class="arithmatex">\(\lfloor \theta / \Delta\theta \rfloor\)</span>，其中 <span class="arithmatex">\(\Delta\theta\)</span> 是区间宽度，即 180 度除以 <code>bins</code>；有 <span class="arithmatex">\(n\)</span> 根键的原子给出 <span class="arithmatex">\(n(n - 1)/2\)</span> 个夹角。化学键连接距离小于其元素对截断半径的原子，包括跨周期边界。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/bond_angle_distribution.html">Bond angle distribution</a>.</li>
-<li>LAMMPS <a href="https://docs.lammps.org/compute_adf.html"><code>compute adf</code></a>.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/bond_angle_distribution.html">Bond angle distribution</a>。</li>
+<li>LAMMPS <a href="https://docs.lammps.org/compute_adf.html"><code>compute adf</code></a>。</li>
 </ul>
+<!-- translated from a21e2aed7a1d -->
 
 
 

@@ -1715,7 +1715,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1726,7 +1726,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1737,7 +1737,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1947,7 +1947,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1958,7 +1958,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1969,7 +1969,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1997,10 +1997,7 @@
 
 
 <h1 id="pdb">PDB<a class="headerlink" href="#pdb" title="Permanent link">&para;</a></h1>
-<p>The format <code>pdb</code> reads the files of the Protein Data Bank: the atoms of each
-model, their names and residues, the cell and the bonds of the <code>CONECT</code>
-records. Files with extension <code>.pdb</code> or <code>.ent</code> are recognized. MDAPY reads
-PDB files but does not write them.</p>
+<p><code>pdb</code> 格式读取蛋白质数据库（Protein Data Bank）的文件：每个模型的原子、它们的名称和残基、晶胞，以及 <code>CONECT</code> 记录中的键。扩展名为 <code>.pdb</code> 或 <code>.ent</code> 的文件会被识别。MDAPY 读取 PDB 文件但不写出。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2024,99 +2021,89 @@ PDB files but does not write them.</p>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">ethanol</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"ethanol.pdb"</span><span class="p">)</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">ethanol</span><span class="p">[</span><span class="s2">"atom_name"</span><span class="p">]</span>  <span class="c1"># C1, C2, O1, H1, ...</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">ethanol</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span>  <span class="c1"># the eight bonds of CONECT</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">ethanol</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span>  <span class="c1"># CONECT 给出的八个键</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">ethanol</span><span class="p">,</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="s2">"images/ethanol.png"</span><span class="p">,</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">representation</span><span class="o">=</span><span class="s2">"ball_and_stick"</span><span class="p">,</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="n">box</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># the box about a molecule</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="n">box</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># 分子外围的盒子</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">view</span><span class="o">=</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">),</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">style</span><span class="o">=</span><span class="s2">"shiny"</span><span class="p">,</span>  <span class="c1"># shades the white hydrogens</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">style</span><span class="o">=</span><span class="s2">"shiny"</span><span class="p">,</span>  <span class="c1"># 给白色的氢原子加阴影</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">samples</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="n">width</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Ethanol" src="../../../../reference/formats/images/ethanol.png" /></p>
-<p><em>Ethanol read from the PDB text above: carbon (gray), oxygen (red) and
-hydrogen (white).</em></p>
-<h2 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
+<p><img alt="乙醇" src="../../../../reference/formats/images/ethanol.png" /></p>
+<p><em>由上面的 PDB 文本读入的乙醇：碳（灰色）、氧（红色）和氢（白色）。</em></p>
+<h2 id="reading">读取<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Record</th>
-<th>Columns</th>
-<th>In MDAPY</th>
+<th>记录</th>
+<th>列</th>
+<th>MDAPY 中</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>CRYST1</code></td>
-<td>a, b, c in 7–33, α, β, γ in 34–54</td>
-<td><code>box.matrix</code>: a along x, b in the xy plane; periodic in all directions</td>
+<td>a、b、c 在 7–33，α、β、γ 在 34–54</td>
+<td><code>box.matrix</code>：a 沿 x，b 在 xy 平面内；各方向周期性</td>
 </tr>
 <tr>
 <td><code>ATOM</code>, <code>HETATM</code></td>
-<td>serial 7–11</td>
-<td><code>id</code>; the number of the atom where the serial is not a number</td>
+<td>序号 7–11</td>
+<td><code>id</code>；序号不是数字时为原子的编号</td>
 </tr>
 <tr>
 <td></td>
-<td>atom name 13–16</td>
+<td>原子名 13–16</td>
 <td><code>atom_name</code></td>
 </tr>
 <tr>
 <td></td>
-<td>residue name 18–20, residue number 23–26</td>
+<td>残基名 18–20，残基号 23–26</td>
 <td><code>residue</code>, <code>residue_number</code></td>
 </tr>
 <tr>
 <td></td>
-<td>x, y, z 31–54</td>
+<td>x、y、z 31–54</td>
 <td><code>positions</code></td>
 </tr>
 <tr>
 <td></td>
-<td>element 77–78</td>
-<td><code>element</code>; without one, the element of the atom name: its second column when the first is blank or a digit (<code>CA</code> is carbon, <code>1HB</code> hydrogen), else its first two letters if they are an element (<code>CL1</code> is chlorine), else its first</td>
+<td>元素 77–78</td>
+<td><code>element</code>；缺省时取原子名对应的元素：当第一列为空或数字时取第二列（<code>CA</code> 是碳，<code>1HB</code> 是氢），否则若前两个字母是元素则取它们（<code>CL1</code> 是氯），否则取第一个字母</td>
 </tr>
 <tr>
 <td><code>MODEL</code>, <code>ENDMDL</code></td>
 <td></td>
-<td>one frame per model; a file without <code>MODEL</code> is one frame</td>
+<td>每个模型一帧；没有 <code>MODEL</code> 的文件为一帧</td>
 </tr>
 <tr>
 <td><code>CONECT</code></td>
-<td>serials 7–31</td>
-<td>bonds of the <code>Topology</code>, each pair once, by <code>id</code></td>
+<td>序号 7–31</td>
+<td><code>Topology</code> 的键，每对一次，按 <code>id</code></td>
 </tr>
 <tr>
 <td><code>END</code></td>
 <td></td>
-<td>the end of the frame</td>
+<td>帧的结束</td>
 </tr>
 </tbody>
 </table>
-<p>The <code>CRYST1</code> record before the first atom or model gives the cell of every
-model, unless a model has its own. Without a <code>CRYST1</code> record, or with one
-of 1 Å, as some programs write for molecules, the box encloses the atoms
-and is not periodic. Other records, and the alternate locations, chains,
-occupancies and temperature factors of atoms, are left out.</p>
-<p>The bonds are those of <code>CONECT</code> only; OVITO also bonds atoms close enough,
-as <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> does.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> at the line of
-the fault for: a cell parameter or coordinate that is not a number, an atom
-record that ends before its coordinates, an atom whose element cannot be
-told, a <code>CONECT</code> record with a word that is not a serial, and a bond to an
-atom the model lacks.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>第一个原子或模型之前的 <code>CRYST1</code> 记录给出每个模型的晶胞，除非某模型有自己的记录。没有 <code>CRYST1</code> 记录，或其边长为 1 Å（某些程序对分子如此书写）时，盒子包围原子且不具周期性。其他记录以及原子的交替位置、链、占有率和温度因子均舍去。</p>
+<p>键只取自 <code>CONECT</code>；OVITO 还会把足够近的原子连键，<a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> 就是这样做的。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>以下情况在出错行引发 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>：晶胞参数或坐标不是数字、原子记录在坐标之前结束、无法判定元素的原子、<code>CONECT</code> 记录中出现不是序号的单词，以及指向模型中不存在的原子的键。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../structures/io/">Reading and writing files</a></li>
-<li>The <a href="https://www.wwpdb.org/documentation/file-format">PDB format</a> of the
-  wwPDB.</li>
+<li><a href="../../../structures/io/">读写文件</a></li>
+<li>wwPDB 的 <a href="https://www.wwpdb.org/documentation/file-format">PDB 格式</a>。</li>
 </ul>
+<!-- translated from 478e4af53686 -->
 
 
 

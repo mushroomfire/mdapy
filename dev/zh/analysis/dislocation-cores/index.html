@@ -1504,7 +1504,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1515,7 +1515,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1526,7 +1526,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1537,7 +1537,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1548,7 +1548,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2336,7 +2336,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2347,7 +2347,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2358,7 +2358,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2369,7 +2369,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2380,7 +2380,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2407,11 +2407,8 @@
   
 
 
-<h1 id="dislocation-cores">Dislocation cores<a class="headerlink" href="#dislocation-cores" title="Permanent link">&para;</a></h1>
-<p><code>DifferentialDisplacement</code>, <code>NyeTensor</code> and <code>disregistry</code> show the core of a
-straight dislocation: how the columns of atoms around it moved against each other,
-where the Burgers vector lies, and how the slip spreads over the glide plane. Where the
-dislocations of a system are, the <a href="../dislocations/">dislocation analysis</a> tells.</p>
+<h1 id="dislocation-cores">位错芯<a class="headerlink" href="#dislocation-cores" title="Permanent link">&para;</a></h1>
+<p><code>DifferentialDisplacement</code>、<code>NyeTensor</code> 和 <code>disregistry</code> 显示直位错的芯：它周围的原子列彼此如何相对移动，Burgers 矢量位于何处，滑移在滑移面上如何展开。体系中的位错位于何处，由<a href="../dislocations/">位错分析</a>给出。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DifferentialDisplacement</span><span class="p">,</span> <span class="n">NyeTensor</span><span class="p">,</span> <span class="n">disregistry</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">dislocation_cylinder</span>
@@ -2425,7 +2422,7 @@ dislocations of a system are, the <a href="../dislocations/">dislocation analysi
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">model</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"bcc screw"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elastic</span><span class="p">,</span> <span class="mf">35.0</span><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">core</span> <span class="o">=</span> <span class="n">dislocation_cylinder</span><span class="p">(</span><span class="o">*</span><span class="n">model</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">element</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">perfect</span> <span class="o">=</span> <span class="n">dislocation_cylinder</span><span class="p">(</span><span class="o">*</span><span class="n">model</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">element</span><span class="p">,</span> <span class="n">displaced</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="c1"># moved a little at random, or a core of high symmetry would stay as built</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="c1"># 随机轻微移动原子，否则高对称的位错芯会保持构建时的样子</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">kick</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">core</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="n">core</span><span class="p">[</span><span class="s2">"movable"</span><span class="p">]</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">core</span> <span class="o">=</span> <span class="n">core</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">core</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="n">kick</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">core</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="n">element</span><span class="p">]),</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
@@ -2436,8 +2433,8 @@ dislocations of a system are, the <a href="../dislocations/">dislocation analysi
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">screw</span><span class="p">(</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="mf">2.866</span><span class="p">,</span> <span class="p">(</span><span class="mf">229.6</span><span class="p">,</span> <span class="mf">135.5</span><span class="p">,</span> <span class="mf">116.7</span><span class="p">))</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">tungsten</span> <span class="o">=</span> <span class="n">screw</span><span class="p">(</span><span class="s2">"W"</span><span class="p">,</span> <span class="mf">3.165</span><span class="p">,</span> <span class="p">(</span><span class="mf">522.0</span><span class="p">,</span> <span class="mf">204.0</span><span class="p">,</span> <span class="mf">161.0</span><span class="p">))</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">iron</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">screw</span>  <span class="c1"># Å, one for each pair of columns</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">iron</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">screw</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.866</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># 0.333, a third of b</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">iron</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">screw</span>  <span class="c1"># Å，每对原子列一个值</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">iron</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">screw</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.866</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># 0.333，b 的三分之一</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -2447,17 +2444,9 @@ dislocations of a system are, the <a href="../dislocations/">dislocation analysi
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">9</span><span class="p">,</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">9</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="mi">7</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="mi">7</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">)</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/differential-displacements"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Differential displacements of screw dislocations" src="../../../analysis/images/differential-displacements.png" /></p>
-<p><em>The cores of 1/2⟨111⟩ screw dislocations, seen along the line, with the potentials of
-Zhou et al. Each arrow is the displacement along the line between two columns of atoms, and
-joins them where it is a third of the Burgers vector; the arrows around any closed path add
-up to 0, or to the Burgers vector where it holds the line. Left: the compact core of iron,
-the same in six directions. Right: this potential gives tungsten the degenerate core, spread
-in three arms, as
-<a href="../../reference/references/#cereceda2013">Cereceda et al. (2013)</a> found; their
-density functional theory references give a compact one.</em></p>
-<p>The Nye tensor and the disregistry of an edge dislocation of nickel, which splits into two
-partials:</p>
+<p><img alt="螺位错的微分位移" src="../../../analysis/images/differential-displacements.png" /></p>
+<p><em>1/2⟨111⟩ 螺位错的芯，沿位错线方向观察，使用 Zhou 等人的势函数。每个箭头是两列原子之间沿位错线的位移，当它等于 Burgers 矢量的三分之一时正好连接两列；任一闭合路径上的箭头之和为 0，若路径包含位错线则为 Burgers 矢量。左：铁的紧凑芯，六个方向相同。右：该势函数给出钨的简并芯，向三个分支展开，与 <a href="../../reference/references/#cereceda2013">Cereceda et al. (2013)</a> 的发现一致；他们的密度泛函理论参照给出紧凑芯。</em></p>
+<p>镍的刃位错（它分解为两个不全位错）的 Nye 张量和错排量：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">a</span><span class="p">,</span> <span class="n">elastic</span> <span class="o">=</span> <span class="mf">3.5197</span><span class="p">,</span> <span class="p">(</span><span class="mf">243.9</span><span class="p">,</span> <span class="mf">145.8</span><span class="p">,</span> <span class="mf">123.9</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">model</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"fcc edge"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elastic</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"elements"</span><span class="p">:</span> <span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"dissociation"</span><span class="p">:</span> <span class="mf">24.0</span><span class="p">}</span>
@@ -2466,16 +2455,16 @@ partials:</p>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">core</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ni"</span><span class="p">]),</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">burgers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># a unit cell turned as the crystal is enough as the perfect crystal</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># 取向与晶体一致的一个单胞就足以作为完美晶体</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">nye</span> <span class="o">=</span> <span class="n">NyeTensor</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">0.85</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">core</span><span class="p">)</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">nye</span><span class="o">.</span><span class="n">tensor</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 1/Å, the Burgers vector along x of the lines along z</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">nye</span><span class="o">.</span><span class="n">tensor</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 1/Å，位错线沿 z、Burgers 矢量沿 x 的分量</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">center</span> <span class="o">=</span> <span class="n">core</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">origin</span> <span class="o">+</span> <span class="n">core</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">nye</span><span class="o">.</span><span class="n">burgers</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">)</span>  <span class="c1"># Å, about (-2.49, 0, 0): the whole dislocation</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">nye</span><span class="o">.</span><span class="n">burgers</span><span class="p">(</span><span class="n">center</span> <span class="o">+</span> <span class="p">[</span><span class="mf">12.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">8.0</span><span class="p">)</span>  <span class="c1"># Å, about (-1.19, 0, -0.71): one partial</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">nye</span><span class="o">.</span><span class="n">burgers</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">)</span>  <span class="c1"># Å，约 (-2.49, 0, 0)：整个位错</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">nye</span><span class="o">.</span><span class="n">burgers</span><span class="p">(</span><span class="n">center</span> <span class="o">+</span> <span class="p">[</span><span class="mf">12.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">8.0</span><span class="p">)</span>  <span class="c1"># Å，约 (-1.19, 0, -0.71)：一个不全位错</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">slip</span> <span class="o">=</span> <span class="n">disregistry</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">perfect</span><span class="p">,</span> <span class="n">burgers</span><span class="p">)</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">slip</span><span class="o">.</span><span class="n">width</span>  <span class="c1"># Å, about 25: the distance between the partials</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">slip</span><span class="o">.</span><span class="n">width</span>  <span class="c1"># Å，约 25：两个不全位错之间的距离</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">near</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">((</span><span class="n">core</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">center</span><span class="p">)[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">26</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">render</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="s2">"images/nye-tensor.png"</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">near</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">nye</span><span class="o">.</span><span class="n">tensor</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
@@ -2486,22 +2475,20 @@ partials:</p>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">disregistry</span><span class="p">(</span><span class="n">slip</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/disregistry"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Nye tensor of a split edge dislocation" src="../../../analysis/images/nye-tensor.png" /></p>
-<p><em>The component of the Nye tensor for the Burgers vector along x and the line along z: the
-two partials (blue) hold it, and the stacking fault between them almost none.</em></p>
-<p><img alt="Disregistry of a split edge dislocation" src="../../../analysis/images/disregistry.png" /></p>
-<p><em>The slip across the glide plane, over the Burgers vector: it grows by half of it at each
-partial, and stays near a half along the stacking fault.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>DifferentialDisplacement(reference, burgers, cutoff, *, line="z")</code>, <code>compute(system)</code></p>
+<p><img alt="分解刃位错的 Nye 张量" src="../../../analysis/images/nye-tensor.png" /></p>
+<p><em>Burgers 矢量沿 x、位错线沿 z 的 Nye 张量分量：两个不全位错（蓝色）携带它，两者之间的层错几乎没有。</em></p>
+<p><img alt="分解刃位错的错排量" src="../../../analysis/images/disregistry.png" /></p>
+<p><em>跨过滑移面的滑移除以 Burgers 矢量：它在每个不全位错处增加一半，沿层错保持在一半附近。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>DifferentialDisplacement(reference, burgers, cutoff, *, line="z")</code>，<code>compute(system)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2510,40 +2497,40 @@ partial, and stays near a half along the stacking fault.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the perfect crystal with the atoms of the systems, matched by <code>id</code> where both have it, else in the same order; <a href="../../structures/build/dislocations/"><code>dislocation_cylinder</code> and <code>dislocation_quadrupole</code></a> give it with <code>displaced=False</code>, and for <code>insert_dislocation</code> it is the system it was given</td>
+<td>与各体系原子相同的完美晶体，两者都有 <code>id</code> 时按它匹配，否则按相同顺序匹配；<a href="../../structures/build/dislocations/"><code>dislocation_cylinder</code> 和 <code>dislocation_quadrupole</code></a> 在 <code>displaced=False</code> 时给出它，对 <code>insert_dislocation</code> 则是传给它的体系</td>
 </tr>
 <tr>
 <td><code>burgers</code></td>
 <td>(3,) float64</td>
 <td></td>
 <td>Å</td>
-<td>the Burgers vector; displacements are taken less whole multiples of it</td>
+<td>Burgers 矢量；位移会减去它的整数倍</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>atoms closer than this in the reference are neighbors</td>
+<td>参考结构中比它近的原子互为近邻</td>
 </tr>
 <tr>
 <td><code>line</code></td>
 <td>int32 or str</td>
 <td><code>"z"</code></td>
 <td></td>
-<td>the Cartesian axis along the dislocation line</td>
+<td>沿位错线的笛卡尔轴</td>
 </tr>
 </tbody>
 </table>
-<p><code>NyeTensor(perfect, cutoff)</code>, <code>compute(system, *, progress=None, cancel=None)</code></p>
+<p><code>NyeTensor(perfect, cutoff)</code>，<code>compute(system, *, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2552,23 +2539,23 @@ partial, and stays near a half along the stacking fault.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the perfect crystal, turned as the crystal of the systems and of its lattice constant; a unit cell is enough, and its atoms need not match those of the systems</td>
+<td>完美晶体，取向与各体系的晶体一致、晶格常数相同；一个单胞就够了，其原子不必与各体系的原子匹配</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>the neighbors that are matched to it, between two of its shells</td>
+<td>此半径内的近邻与完美晶体匹配；取在完美晶体的两个近邻壳层之间</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Crystal</th>
+<th>晶体</th>
 <th><code>cutoff</code></th>
-<th>Neighbors</th>
+<th>近邻数</th>
 </tr>
 </thead>
 <tbody>
@@ -2599,18 +2586,16 @@ partial, and stays near a half along the stacking fault.</em></p>
 </tr>
 </tbody>
 </table>
-<p>Any other crystal works with a cutoff between two of its shells. Take no more shells than
-these: farther neighbors do not match well across a stacking fault, which gives the fault
-a false strain.</p>
+<p>其他任何晶体，只要截断半径取在两个壳层之间即可。壳层不要比上表更多：更远的近邻跨过层错后匹配不好，会给层错带来虚假应变。</p>
 <p><code>disregistry(system, reference, burgers, *, line="z", normal="y", height=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2619,209 +2604,172 @@ a false strain.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the atoms around one dislocation, not wrapped back into the box: <code>minimize</code> leaves them so</td>
+<td>一个位错周围的原子，未卷回盒内：<code>minimize</code> 保持它们如此</td>
 </tr>
 <tr>
 <td><code>reference</code>, <code>burgers</code>, <code>line</code></td>
 <td></td>
 <td></td>
 <td></td>
-<td>as for <code>DifferentialDisplacement</code>; the Burgers vector is the one the dislocation analysis finds along +<code>line</code></td>
+<td>同 <code>DifferentialDisplacement</code>；Burgers 矢量是位错分析沿 +<code>line</code> 找到的那个</td>
 </tr>
 <tr>
 <td><code>normal</code></td>
 <td>int32 or str</td>
 <td><code>"y"</code></td>
 <td></td>
-<td>the Cartesian axis normal to the glide plane</td>
+<td>垂直于滑移面的笛卡尔轴</td>
 </tr>
 <tr>
 <td><code>height</code></td>
 <td>float64</td>
-<td>middle of the box</td>
+<td>盒子中部</td>
 <td>Å</td>
-<td>the planes of atoms nearest above and below this position along <code>normal</code>, in the reference, are taken; it chooses between the glide and the shuffle set of diamond</td>
+<td>取参考结构中沿 <code>normal</code> 在此位置上下最近的原子面；它用来在金刚石的 glide 组与 shuffle 组之间选择</td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>DifferentialDisplacementResult</code>, one row for each pair of neighboring columns:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>DifferentialDisplacementResult</code>，每对相邻原子列一行：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>start</code>, <code>end</code></td>
 <td>(P, 3) float64</td>
-<td>the positions in the reference of an atom of each column, in Å</td>
+<td>参考结构中每列上一个原子的位置（Å）</td>
 </tr>
 <tr>
 <td><code>displacement</code></td>
 <td>(P, 3) float64</td>
-<td>how far the column at <code>end</code> moved relative to that at <code>start</code>, in Å, the mean over the pairs of atoms at the same place</td>
+<td><code>end</code> 处的原子列相对 <code>start</code> 处的原子列移动了多少（Å），对同一位置的原子对取平均</td>
 </tr>
 <tr>
 <td><code>screw</code></td>
 <td>(P,) float64</td>
-<td>its part along the line, in Å</td>
+<td>其沿位错线的分量（Å）</td>
 </tr>
 <tr>
 <td><code>edge</code></td>
 <td>(P,) float64</td>
-<td>its part along the edge part of the Burgers vector, in Å; of a pure screw, along the first axis across the line (x for a line along z)</td>
+<td>其沿 Burgers 矢量刃分量的分量（Å）；纯螺位错时沿垂直于位错线的第一个轴（位错线沿 z 时为 x）</td>
 </tr>
 <tr>
 <td><code>burgers</code>, <code>line</code></td>
 <td>(3,) float64, int32</td>
-<td>the Burgers vector and the axis of the line, as given</td>
+<td>给定的 Burgers 矢量和位错线的轴</td>
 </tr>
 <tr>
 <td><code>spacing</code></td>
 <td>float64</td>
-<td>the distance between the atoms of a column, in Å</td>
+<td>一列中原子之间的距离（Å）</td>
 </tr>
 </tbody>
 </table>
-<p>A <code>NyeTensorResult</code>:</p>
+<p>返回 <code>NyeTensorResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>tensor</code></td>
 <td>(N, 3, 3) float64</td>
-<td>the Nye tensor of each atom in 1/Å, component [i, j] of the Burgers vector along i of lines along j; NaN where the neighbors do not tell, as for an atom alone; its column <code>nye_tensor</code></td>
+<td>每个原子的 Nye 张量（1/Å），分量 [i, j] 是位错线沿 j、Burgers 矢量沿 i；近邻无法确定时（如孤立原子）为 NaN；对应的列为 <code>nye_tensor</code></td>
 </tr>
 <tr>
 <td><code>correspondence</code></td>
 <td>(N, 3, 3) float64</td>
-<td>the matrix that takes the vectors to the neighbors to those of the perfect crystal, the inverse of the elastic deformation gradient</td>
+<td>把指向近邻的矢量变为完美晶体对应矢量的矩阵，即弹性变形梯度的逆</td>
 </tr>
 <tr>
 <td><code>matched</code></td>
 <td>(N,) int32</td>
-<td>the number of neighbors matched; its column <code>nye_matched</code></td>
+<td>匹配上的近邻数；对应的列为 <code>nye_matched</code></td>
 </tr>
 <tr>
 <td><code>burgers(center, radius, *, line="z")</code></td>
 <td>(3,) float64</td>
-<td>the Burgers vector in Å of the dislocations through a circle about <code>center</code> normal to <code>line</code>, with the sign of the dislocation analysis</td>
+<td>穿过以 <code>center</code> 为圆心、垂直于 <code>line</code> 的圆的位错的 Burgers 矢量（Å），符号与位错分析一致</td>
 </tr>
 </tbody>
 </table>
-<p>Take a Burgers vector from <code>burgers</code>, not from a sum of the tensor over the atoms: the tensor
-is a picture of the core, where the crystal changes from one atom to the next, and its sum
-misses the Burgers vector by up to 16 % in the cores of the models. The circle needs only the
-crystal it runs through. In the elastic fields of <code>DISLOCATIONS</code> it gives the Burgers vector
-within 1.5 % at 12 Å from the line; it may cross a stacking fault, but not a core.</p>
-<p>Heat shows little in the tensor: in crystals of copper and tungsten at 300 K its components
-scatter by 0.001 and 0.0002 1/Å, at most by 0.01, against 0.05 to 0.2 in a core; a circle of
-8 to 16 Å in them gives up to 2 % of a Burgers vector where there is none.</p>
-<p>A <code>DisregistryResult</code>:</p>
+<p>Burgers 矢量要用 <code>burgers</code> 取得，不要对原子上的张量求和：张量描绘的是位错芯，那里的晶体逐个原子地变化，对它求和与 Burgers 矢量之差在上述模型的芯中可达 16 %。这个圆只需要它所经过的晶体。在 <code>DISLOCATIONS</code> 的弹性场中，它在距位错线 12 Å 处给出的 Burgers 矢量误差在 1.5 % 以内；它可以穿过层错，但不能穿过位错芯。</p>
+<p>热运动在张量中几乎不显现：300 K 下铜和钨晶体中其分量的离散为 0.001 和 0.0002 1/Å，最大 0.01，而位错芯中为 0.05 到 0.2；在这些晶体中半径 8 到 16 Å 的圆，即使没有位错也会给出至多 2 % 的 Burgers 矢量。</p>
+<p>返回 <code>DisregistryResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>x</code></td>
 <td>(M,) float64</td>
-<td>the positions of the rows of atoms across the line in Å, along <code>normal</code> × <code>line</code></td>
+<td>位错线横向各原子行的位置（Å），沿 <code>normal</code> × <code>line</code></td>
 </tr>
 <tr>
 <td><code>disregistry</code></td>
 <td>(M, 3) float64</td>
-<td>the displacement of the plane above relative to that below, in Å, from about 0 to about the Burgers vector</td>
+<td>上方原子面相对下方原子面的位移（Å），从约 0 到约一个 Burgers 矢量</td>
 </tr>
 <tr>
 <td><code>burgers</code></td>
 <td>(3,) float64</td>
-<td>the Burgers vector, as given</td>
+<td>给定的 Burgers 矢量</td>
 </tr>
 <tr>
 <td><code>width</code></td>
 <td>float64</td>
-<td>the distance in Å between the places where a quarter and three quarters of the Burgers vector are reached: twice the half-width of a compact core, the distance between the partials of a split one</td>
+<td>达到 Burgers 矢量四分之一和四分之三处之间的距离（Å）：紧凑芯时为半宽的两倍，分解芯时为两个不全位错的间距</td>
 </tr>
 </tbody>
 </table>
-<p><a href="../visualization/plots/"><code>plot.differential_displacement</code> and <code>plot.disregistry</code></a> draw them.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>DifferentialDisplacement</code> and <code>disregistry</code> raise <code>InvalidParameter</code> for a Burgers vector
-that is zero or not of three numbers, an unknown axis and another number of atoms than the
-reference; the first for a cutoff that joins no two columns, the second for a <code>normal</code> along
-the line, no plane of atoms on one side of <code>height</code>, and a disregistry that grows by less
-than half or more than one and a half Burgers vectors across the crystal: without a
-dislocation, with a Burgers vector of the wrong sign, or with another dislocation of the
-opposite sign between the same planes, as in a dipole or quadrupole. It also refuses atoms
-wrapped into the box, which it knows by neighboring rows of one plane moved apart by more than
-three quarters of a Burgers vector. An
-atom whose <code>id</code> the reference does not have raises <code>MissingProperty</code>.</p>
-<p><code>NyeTensor</code> raises <code>InvalidParameter</code> for a cutoff that is not positive or holds no neighbors,
-and for a <code>perfect</code> whose atoms have more than 64 different surroundings; <code>burgers</code> for a
-circle that leaves the crystal or half a periodic box, or that passes an atom without a
-correspondence.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p><strong>Differential displacements.</strong> Of two neighbors <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(j\)</span> of the reference, at
-<span class="arithmatex">\(\mathbf X\)</span> there and <span class="arithmatex">\(\mathbf x\)</span> in the system,</p>
+<p><a href="../visualization/plots/"><code>plot.differential_displacement</code> 和 <code>plot.disregistry</code></a> 可绘制它们。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>Burgers 矢量为零或不是三个数、轴未知、原子数与参考结构不同时，<code>DifferentialDisplacement</code> 和 <code>disregistry</code> 抛出 <code>InvalidParameter</code>；截断半径连接不上任何两列时前者抛出该异常，<code>normal</code> 沿位错线、<code>height</code> 某一侧没有原子面，以及错排量跨过晶体的增量小于半个或大于一个半 Burgers 矢量时后者抛出该异常：没有位错、Burgers 矢量符号错误，或同两个原子面之间另有一个符号相反的位错（如偶极子或四极子中）。后者还拒绝卷回盒内的原子，依据是同一面内相邻原子行相对移开超过四分之三个 Burgers 矢量。参考结构中没有某原子的 <code>id</code> 时抛出 <code>MissingProperty</code>。</p>
+<p>截断半径不为正或不含近邻、<code>perfect</code> 的原子有超过 64 种不同的局部环境时，<code>NyeTensor</code> 抛出 <code>InvalidParameter</code>；当圆超出晶体或超出周期盒子的一半，或经过没有对应矩阵的原子时，<code>burgers</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p><strong>微分位移。</strong> 参考结构中位于 <span class="arithmatex">\(\mathbf X\)</span>、体系中位于 <span class="arithmatex">\(\mathbf x\)</span> 的两个近邻 <span class="arithmatex">\(i\)</span>、<span class="arithmatex">\(j\)</span>，</p>
 <div class="arithmatex">\[
 \mathbf d_{ij} = (\mathbf x_j - \mathbf x_i) - (\mathbf X_j - \mathbf X_i) - n \mathbf b ,
 \]</div>
-<p>each with the periodic image of the pair in its own box, <span class="arithmatex">\(\mathbf b\)</span> the Burgers vector and
-<span class="arithmatex">\(n\)</span> the whole number nearest <span class="arithmatex">\(\mathbf d_{ij} \cdot \mathbf b / b^2\)</span> before.</p>
-<p><strong>Nye tensor.</strong> The neighbors of an atom, at the vectors <span class="arithmatex">\(\mathbf q\)</span>, are matched to the
-vectors <span class="arithmatex">\(\mathbf p\)</span> of a site of the perfect crystal along the same directions, within 0.45
-of the smallest angle between two <span class="arithmatex">\(\mathbf p\)</span> (27° in fcc). Of the sites with neighbors of
-their own, two in hcp and diamond, an atom takes the one that matches the most neighbors,
-then the closest. The correspondence <span class="arithmatex">\(H\)</span> minimizes <span class="arithmatex">\(\sum |\mathbf p - H \mathbf q|^2\)</span>, and its
-derivatives <span class="arithmatex">\(\partial_k H\)</span> the same way the differences of <span class="arithmatex">\(H\)</span> to the neighbors. The Nye
-tensor is the curl of its rows,</p>
+<p>每一项都用各自盒子中该原子对的周期镜像，<span class="arithmatex">\(\mathbf b\)</span> 为 Burgers 矢量，<span class="arithmatex">\(n\)</span> 是减去之前最接近 <span class="arithmatex">\(\mathbf d_{ij} \cdot \mathbf b / b^2\)</span> 的整数。</p>
+<p><strong>Nye 张量。</strong> 原子位于矢量 <span class="arithmatex">\(\mathbf q\)</span> 处的近邻，与完美晶体中某个位点方向相同的矢量 <span class="arithmatex">\(\mathbf p\)</span> 相匹配，夹角须在两个 <span class="arithmatex">\(\mathbf p\)</span> 之间最小夹角的 0.45 倍以内（fcc 中为 27°）。在自身拥有近邻集合的位点中（hcp 和金刚石中有两个），原子取匹配近邻最多、其次最接近的那个。对应矩阵 <span class="arithmatex">\(H\)</span> 使 <span class="arithmatex">\(\sum |\mathbf p - H \mathbf q|^2\)</span> 最小，其导数 <span class="arithmatex">\(\partial_k H\)</span> 以同样方式由该原子与各近邻的 <span class="arithmatex">\(H\)</span> 之差求得。Nye 张量是其各行的旋度，</p>
 <div class="arithmatex">\[
 \alpha_{ij} = \sum_{kl} \epsilon_{jkl}\, \partial_k H_{il} ,
 \]</div>
-<p>with <span class="arithmatex">\(\epsilon\)</span> the permutation symbol: in a perfect or evenly strained crystal it is zero. By
-the theorem of Stokes its integral over an area normal to <span class="arithmatex">\(j\)</span> is that of <span class="arithmatex">\(H\)</span> around its edge,</p>
+<p>其中 <span class="arithmatex">\(\epsilon\)</span> 为置换符号：在完美或均匀应变的晶体中为零。由 Stokes 定理，它在垂直于 <span class="arithmatex">\(j\)</span> 的面积上的积分等于 <span class="arithmatex">\(H\)</span> 沿其边界的积分，</p>
 <div class="arithmatex">\[
 b_i = \oint \sum_l H_{il}\, dx_l ,
 \]</div>
-<p>which <code>burgers</code> takes counterclockwise about +<code>line</code>, with <span class="arithmatex">\(H\)</span> at each point from the nearest
-atom and its derivatives, the mean of eight heights along the line. With the neighbors of the
-table (without the last of hexagonal diamond) <span class="arithmatex">\(\tfrac12(I - H^T H)\)</span> is the
-<a href="../elastic-strain/">elastic strain</a> up to the square of the strain, where all neighbors match.</p>
-<p><strong>Disregistry.</strong> The mean displacements of the rows of atoms of the plane above the glide plane
-less those of the plane below, each taken linear between its rows, less the whole Burgers
-vectors at the first row. The width counts from the ends: what the finite crystal leaves out of
-the tails is shared by both.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><code>burgers</code> 绕 +<code>line</code> 逆时针取此积分，每个点处的 <span class="arithmatex">\(H\)</span> 由最近的原子及其导数给出，并对沿位错线的八个高度取平均。用表中的近邻（六方金刚石不含最后一层）时，在所有近邻都匹配之处，<span class="arithmatex">\(\tfrac12(I - H^T H)\)</span> 即<a href="../elastic-strain/">弹性应变</a>，两者之差为应变平方量级。</p>
+<p><strong>错排量。</strong> 滑移面上方原子面各原子行的平均位移减去下方原子面的，每一面在其原子行之间线性插值，再减去第一行处的整数个 Burgers 矢量。宽度从两端计起：Burgers 矢量落在有限晶体之外的尾部的部分，由两端平分。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/build/dislocations/">Dislocations</a>, which builds these cores.</li>
-<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a>, which gives the disregistry
-  from the gamma surface and the elastic constants.</li>
-<li><a href="../../properties/defect-energies/">Stacking fault energies</a>, which set the distance between
-  partials.</li>
-<li><a href="https://www.ctcms.nist.gov/potentials/atomman/">atomman</a>, whose Nye tensor is minus the
-  transpose of this one: another sign of the Burgers vector and the line as the first index.</li>
+<li><a href="../../structures/build/dislocations/">位错</a>：构建这些位错芯。</li>
+<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro 模型</a>：由广义层错能面和弹性常数给出错排量。</li>
+<li><a href="../../properties/defect-energies/">层错能</a>：决定不全位错的间距。</li>
+<li><a href="https://www.ctcms.nist.gov/potentials/atomman/">atomman</a>：它的 Nye 张量是这里的负转置：Burgers 矢量的符号不同，且以位错线作第一个指标。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p>For differential displacements
-<a href="../../reference/references/#vitek1970">Vitek, Perrin and Bowen (1970)</a>, for the Nye tensor
-of atoms <a href="../../reference/references/#hartley2005">Hartley and Mishin (2005)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p>微分位移引 <a href="../../reference/references/#vitek1970">Vitek, Perrin and Bowen (1970)</a>，原子的 Nye 张量引 <a href="../../reference/references/#hartley2005">Hartley and Mishin (2005)</a>。</p>
 </div>
+<!-- translated from 45ef70fbc0f1 -->
 
 
 

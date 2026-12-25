@@ -1416,19 +1416,19 @@
   <a href="#the-calculator-with-hot-electrons" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The calculator with hot electrons
+        带热电子的计算器
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The calculator with hot electrons">
+    <nav class="md-nav" aria-label="带热电子的计算器">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#electrons-above-the-bands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Electrons above the bands
+        能带之上的电子
       
     </span>
   </a>
@@ -1444,7 +1444,7 @@
   <a href="#heat-capacity-pressure-and-coupling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Heat capacity, pressure and coupling
+        热容、压强与耦合系数
       
     </span>
   </a>
@@ -1455,7 +1455,7 @@
   <a href="#the-coupling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The coupling
+        耦合系数
       
     </span>
   </a>
@@ -1466,7 +1466,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2092,19 +2092,19 @@
   <a href="#the-calculator-with-hot-electrons" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The calculator with hot electrons
+        带热电子的计算器
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The calculator with hot electrons">
+    <nav class="md-nav" aria-label="带热电子的计算器">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#electrons-above-the-bands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Electrons above the bands
+        能带之上的电子
       
     </span>
   </a>
@@ -2120,7 +2120,7 @@
   <a href="#heat-capacity-pressure-and-coupling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Heat capacity, pressure and coupling
+        热容、压强与耦合系数
       
     </span>
   </a>
@@ -2131,7 +2131,7 @@
   <a href="#the-coupling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The coupling
+        耦合系数
       
     </span>
   </a>
@@ -2142,7 +2142,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2169,15 +2169,9 @@
   
 
 
-<h1 id="hot-electrons">Hot electrons<a class="headerlink" href="#hot-electrons" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#hot-electrons">How it was checked</a></p>
-<p>A femtosecond laser pulse, or a fast ion, heats the electrons of a metal to tens of
-thousands of kelvin while its atoms are still cold. <code>DFT(electron_temperature=T)</code>
-computes the crystal with its electrons at a temperature of their own, and
-<code>hot_electrons</code> makes of such fields what the
-<a href="../../simulation/two-temperature/">two-temperature model</a> needs: the heat capacity of
-the electrons and their coupling to the atoms as tables of the electron temperature,
-with their free energy, entropy, chemical potential and pressure:</p>
+<h1 id="hot-electrons">热电子<a class="headerlink" href="#hot-electrons" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/#hot-electrons">验证方法</a></p>
+<p>飞秒激光脉冲或快离子会把金属的电子加热到数万开尔文，而原子仍是冷的。<code>DFT(electron_temperature=T)</code> 计算电子处于自身温度时的晶体，<code>hot_electrons</code> 则由这类自洽场得到<a href="../../simulation/two-temperature/">双温模型</a>所需的量：电子热容及电子与原子的耦合系数（作为电子温度的数值表），同时给出电子的自由能、熵、化学势和压强：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2190,23 +2184,23 @@ with their free energy, entropy, chemical potential and pressure:</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.04</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>  <span class="c1"># the ground state</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>  <span class="c1"># 基态</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1000.0</span><span class="p">,</span> <span class="mf">2000.0</span><span class="p">,</span> <span class="mf">5000.0</span><span class="p">,</span> <span class="mf">10000.0</span><span class="p">,</span> <span class="mf">20000.0</span><span class="p">,</span> <span class="mf">50000.0</span><span class="p">])</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">hot_electrons</span><span class="p">(</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">aluminium</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">coupling_moment</span><span class="o">=</span><span class="mf">185.9</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">24</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">)</span>  <span class="c1"># meV²</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">hot</span><span class="o">.</span><span class="n">heat_capacity</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">BOLTZMANN</span>  <span class="c1"># per atom: 0.10 at 1000 K, 3.56 at 50 000 K</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">hot</span><span class="o">.</span><span class="n">electronic_pressure</span>  <span class="c1"># GPa: 3.2 at 10 000 K, 63 at 50 000 K</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">hot</span><span class="o">.</span><span class="n">coupling</span>  <span class="c1"># W/(m³ K): 2.9e17 at 1000 K, 3.2e17 at 20 000 K</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">hot</span><span class="o">.</span><span class="n">consistency</span>  <span class="c1"># at most 1e-4: the fields are converged and their bands enough</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">hot</span><span class="o">.</span><span class="n">heat_capacity</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">BOLTZMANN</span>  <span class="c1"># 每原子：1000 K 时 0.10，50 000 K 时 3.56</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">hot</span><span class="o">.</span><span class="n">electronic_pressure</span>  <span class="c1"># GPa：10 000 K 时 3.2，50 000 K 时 63</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">hot</span><span class="o">.</span><span class="n">coupling</span>  <span class="c1"># W/(m³ K)：1000 K 时 2.9e17，20 000 K 时 3.2e17</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">hot</span><span class="o">.</span><span class="n">consistency</span>  <span class="c1"># 不超过 1e-4：自洽场已收敛，能带数足够</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># the tables of the two-temperature model</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># 双温模型所用的表</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">electrons</span> <span class="o">=</span> <span class="n">TwoTemperature</span><span class="p">(</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">hot</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"heat_capacity"</span><span class="p">),</span> <span class="mf">237.0</span><span class="p">,</span> <span class="n">hot</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="s2">"coupling"</span><span class="p">)</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">)</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">fixed</span> <span class="o">=</span> <span class="n">hot</span><span class="o">.</span><span class="n">fixed_dos</span>  <span class="c1"># the same at the density of states of the ground state</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">fixed</span> <span class="o">=</span> <span class="n">hot</span><span class="o">.</span><span class="n">fixed_dos</span>  <span class="c1"># 用基态态密度得到的同样结果</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">kilo</span> <span class="o">=</span> <span class="n">temperatures</span> <span class="o">/</span> <span class="mf">1e3</span>
@@ -2223,19 +2217,17 @@ with their free energy, entropy, chemical potential and pressure:</p>
 <a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"coupling ($10^</span><span class="si">{17}</span><span class="s2">$ W m$^{-3}$ K$^{-1}$)"</span><span class="p">)</span>
 <a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/hot-electrons-aluminium"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The heat capacity and the coupling of the electrons of aluminium" src="../../../dft/images/hot-electrons-aluminium.png" /></p>
-<p><em>The heat capacity of the electrons of aluminium and their coupling to the atoms with
-the temperature of the electrons, PBE: from a self-consistent field at each temperature
-and from the density of states of the ground state.</em></p>
-<h2 id="the-calculator-with-hot-electrons">The calculator with hot electrons<a class="headerlink" href="#the-calculator-with-hot-electrons" title="Permanent link">&para;</a></h2>
+<p><img alt="铝电子的热容和耦合系数" src="../../../dft/images/hot-electrons-aluminium.png" /></p>
+<p><em>铝电子的热容以及它们与原子的耦合系数随电子温度的变化，PBE：分别由每个温度下的自洽场和基态的态密度得到。</em></p>
+<h2 id="the-calculator-with-hot-electrons">带热电子的计算器<a class="headerlink" href="#the-calculator-with-hot-electrons" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2244,37 +2236,19 @@ and from the density of states of the ground state.</em></p>
 <td>float64</td>
 <td><code>None</code></td>
 <td>K</td>
-<td>the temperature of the electrons, positive, up to 348 136 K (30 eV); <code>None</code> for the smearing of <code>smearing</code> and <code>sigma</code></td>
+<td>电子温度，为正，最高 348 136 K（30 eV）；<code>None</code> 表示用 <code>smearing</code> 和 <code>sigma</code> 的展宽</td>
 </tr>
 </tbody>
 </table>
-<p>With an <code>electron_temperature</code> the occupations are those of Fermi and Dirac at that
-temperature, <code>smearing="fermi-dirac"</code> with <code>sigma</code> of k<sub>B</sub>T, and <code>smearing</code> and
-<code>sigma</code> are left out. The energy that <code>compute</code> gives is the free energy of the
-electrons at that temperature, E − TS (<a href="../../reference/references/#mermin1965">Mermin 1965</a>),
-and the forces and the virial are its derivatives
-(<a href="../../reference/references/#weinert1992">Weinert and Davenport 1992</a>): atoms that move
-by them, in <a href="../../simulation/">molecular dynamics</a> or a relaxation,
-keep the free energy with their kinetic energy, not the energy
-(<a href="../../reference/references/#wentzcovitch1992">Wentzcovitch et al. 1992</a>), as electrons
-held at a temperature exchange heat with what holds them. The result also gives −TS as
-<code>entropy_term</code>, and <code>thermo</code> the
-<a href="../warm-dense-matter/#free-energy-and-internal-energy">internal energy</a>. Everything the calculator
-computes at a <code>sigma</code> it computes at an <code>electron_temperature</code>.</p>
-<p>Hot electrons fill bands far above the Fermi level. Without <code>bands</code>, the calculator
-takes as many as leave at most 1e-5 of a full band in the highest, from the number of
-states of free electrons in the cell up to the energy where the occupations have fallen
-that far; where the field then shows more in the highest band, it adds bands and starts
-again, up to six times, and writes a line to the log each time. From 10 eV (116 045 K)
-to 20 eV the 1e-5 rises gradually to 1e-4, and stays there; with PAW datasets it stays 1e-5. Computations of the
-same atoms take the bands of the last at once. <code>last</code> holds:</p>
+<p>给出 <code>electron_temperature</code> 后，占据数就是该温度下的 Fermi-Dirac 分布，即 <code>smearing="fermi-dirac"</code>、<code>sigma</code> 取 k<sub>B</sub>T，此时不给 <code>smearing</code> 和 <code>sigma</code>。<code>compute</code> 给出的能量是该温度下电子的自由能 E − TS（<a href="../../reference/references/#mermin1965">Mermin 1965</a>），力和维里是它的导数（<a href="../../reference/references/#weinert1992">Weinert 与 Davenport 1992</a>）：在<a href="../../simulation/">分子动力学</a>或弛豫中按这些力运动的原子，守恒的是自由能与动能之和，而不是能量之和（<a href="../../reference/references/#wentzcovitch1992">Wentzcovitch 等 1992</a>），因为保持在某一温度的电子与维持其温度的环境交换热量。结果还以 <code>entropy_term</code> 给出 −TS，<code>thermo</code> 给出<a href="../warm-dense-matter/#free-energy-and-internal-energy">内能</a>。计算器在某个 <code>sigma</code> 下能计算的一切，在 <code>electron_temperature</code> 下同样能计算。</p>
+<p>热电子占据到远高于费米能级的能带。不给 <code>bands</code> 时，计算器取的能带数要使最高能带的占据不超过满带的 1e-5，起点是按自由电子估算的晶胞内能量低于占据数降到该值处的态数；若自洽场显示最高能带的占据更多，就增加能带并重新开始，最多六次，每次在日志中写一行。从 10 eV（116 045 K）到 20 eV，1e-5 逐渐放宽到 1e-4，并保持此值；对 PAW 数据集仍保持 1e-5。同一批原子的后续计算直接采用上一次的能带数。<code>last</code> 包含：</p>
 <table>
 <thead>
 <tr>
-<th>Key</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>键</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2282,60 +2256,46 @@ same atoms take the bands of the last at once. <code>last</code> holds:</p>
 <td><code>bands</code></td>
 <td>int32</td>
 <td></td>
-<td>the bands per k-point and spin of the computation</td>
+<td>本次计算每个 k 点和自旋的能带数</td>
 </tr>
 <tr>
 <td><code>entropy</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>−TS of the electrons, with any smearing: the free energy less the energy</td>
+<td>电子的 −TS，任意展宽下都有：自由能减去能量</td>
 </tr>
 <tr>
 <td><code>xc_entropy</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>the part of <code>entropy</code> from exchange and correlation, with a <a href="../functionals/#free-energies-for-hot-electrons">functional of the temperature</a>; else zero</td>
+<td><code>entropy</code> 中来自交换关联的部分，使用<a href="../functionals/#free-energies-for-hot-electrons">依赖温度的泛函</a>时非零；否则为零</td>
 </tr>
 <tr>
 <td><code>top_occupation</code></td>
 <td>float64</td>
 <td></td>
-<td>the largest occupation of the highest band, at most 1e-5, from 20 eV on 1e-4 without PAW, unless <code>bands</code> was given</td>
+<td>最高能带的最大占据数，不超过 1e-5，20 eV 起无 PAW 时为 1e-4，除非给了 <code>bands</code></td>
 </tr>
 <tr>
 <td><code>free_gas</code></td>
 <td>dict</td>
 <td></td>
-<td>what the <a href="#electrons-above-the-bands">electrons above the bands</a> add, already part of the results: <code>free_energy</code>, <code>energy</code> and <code>entropy</code> (−TS) in eV, <code>pressure</code> in GPa, and <code>electrons</code>, those of the gas; <code>None</code> where they are left out</td>
+<td><a href="#electrons-above-the-bands">能带之上的电子</a>的贡献，已计入结果：以 eV 为单位的 <code>free_energy</code>、<code>energy</code> 和 <code>entropy</code>（−TS），以 GPa 为单位的 <code>pressure</code>，以及 <code>electrons</code>，即气体中的电子数；不计入时为 <code>None</code></td>
 </tr>
 </tbody>
 </table>
-<p>Aluminium takes 7 bands per atom at 1 eV, 12 at 2 eV and 26 at 5 eV, and the cost of a
-field grows with them. Above 5 eV (58 023 K) the calculator warns: the pseudopotentials
-keep the core electrons frozen, which such temperatures begin to excite: check that the
-levels left in the core lie <a href="../warm-dense-matter/#pseudopotentials">deep enough</a>. Above
-30 eV it raises.</p>
-<p>LDA, PBE and the other functionals are those of cold electrons, at any
-<code>electron_temperature</code>. <code>functional="kdt16"</code> (GGA) and <code>"lda_gdsmfb"</code> (LDA) are
-<a href="../functionals/#free-energies-for-hot-electrons">free energies of exchange and correlation</a> at
-the temperature of the electrons.</p>
-<h3 id="electrons-above-the-bands">Electrons above the bands<a class="headerlink" href="#electrons-above-the-bands" title="Permanent link">&para;</a></h3>
-<p>From 34 814 K (3 eV) on, the electrons that would sit above the highest band are added
-to the energy, the entropy and the pressure as those of a free electron gas in the same
-volume: the gas in all its states less the gas in only its lowest, as many as there are
-bands. The gas has the electrons that give it, cut so, the chemical potential of the
-field, which leaves out those bound to the atoms; the density and the forces stay those
-of the bands.</p>
-<p>What is left of the bands that are not there, against bands to an occupation of 1e-7: the largest over
-carbon at 3.515 and 8.5 g/cm³, aluminium at 2.7 and 5.4 and copper at 8.96, cells of four or
-eight atoms off their sites at Γ:</p>
+<p>铝在 1 eV 时每原子需要 7 条能带，2 eV 时 12 条，5 eV 时 26 条，自洽场的开销随之增大。高于 5 eV（58 023 K）时计算器会给出警告：赝势把芯电子冻结，而这样的温度开始激发它们：请检查芯中保留的能级是否<a href="../warm-dense-matter/#pseudopotentials">足够深</a>。高于 30 eV 时报错。</p>
+<p>LDA、PBE 和其他泛函在任何 <code>electron_temperature</code> 下都是冷电子的泛函。<code>functional="kdt16"</code>（GGA）和 <code>"lda_gdsmfb"</code>（LDA）是电子温度下的<a href="../functionals/#free-energies-for-hot-electrons">交换关联自由能</a>。</p>
+<h3 id="electrons-above-the-bands">能带之上的电子<a class="headerlink" href="#electrons-above-the-bands" title="Permanent link">&para;</a></h3>
+<p>从 34 814 K（3 eV）起，本应占据最高能带之上的电子，按同一体积中自由电子气的形式加到能量、熵和压强上：即全部态的气体减去只占最低若干态（数目等于能带数）的气体。气体的电子数按如下条件确定：这样截断后的气体恰好具有自洽场的化学势（从自由态的底部算起）。束缚在原子上的电子不在其中，因此它不等于自洽场的电子数；密度和力仍是能带的。</p>
+<p>加上自由气体后，缺失能带仍遗留的误差以占据数降到 1e-7 的能带结果为基准衡量：下表是 3.515 和 8.5 g/cm³ 的碳、2.7 和 5.4 g/cm³ 的铝以及 8.96 g/cm³ 的铜，含四个或八个偏离格点原子的晶胞、仅取 Γ 点的最大值：</p>
 <table>
 <thead>
 <tr>
 <th>k<sub>B</sub>T (eV)</th>
-<th>Energy (meV per atom)</th>
-<th>Pressure</th>
-<th>Without the free gas</th>
+<th>能量（meV/原子）</th>
+<th>压强</th>
+<th>不加自由气体</th>
 </tr>
 </thead>
 <tbody>
@@ -2377,29 +2337,21 @@ eight atoms off their sites at Γ:</p>
 </tr>
 </tbody>
 </table>
-<p>These are norm-conserving pseudopotentials; of ultrasoft aluminium as much is left. Of a PAW carbon up to 59 meV
-per atom and 0.07 % would be left at 20 eV: its high bands are not those of free electrons. PAW datasets therefore take more
-bands, which leaves at most 3 meV per atom and 0.005 %.</p>
-<p>The forces are the derivatives of the free energy of the bands alone. Differences of the whole free energy
-at 20 eV give them within 0.002 eV/Å of up to 64, and the pressure within 0.014 %; in 25 fs of
-dynamics of 32 carbon atoms at 8.5 g/cm³ the free gas varied by 0.06 meV per atom, while the time step of 0.1 fs moved the conserved energy
-by 2.5.</p>
-<p>With <code>functional="hse"</code> or <code>"r2scan"</code>, <code>hubbard</code>, a <code>charge</code>, an <code>excitation</code>,
-<code>constrain_moments</code>, a <code>dipole_correction</code>, spin spirals, spin-orbit coupling or
-noncollinear moments the correction is not tested yet. The calculator then warns, leaves
-it out and takes bands to 1e-5 at every temperature.</p>
-<h2 id="heat-capacity-pressure-and-coupling">Heat capacity, pressure and coupling<a class="headerlink" href="#heat-capacity-pressure-and-coupling" title="Permanent link">&para;</a></h2>
+<p>以上是模守恒赝势的结果；超软赝势的铝剩下的量相当。对某个碳的 PAW 数据集，20 eV 时最多会剩 59 meV/原子和 0.07 %：它的高能带不是自由电子的。因此 PAW 数据集取更多能带，使剩余最多 3 meV/原子和 0.005 %。</p>
+<p>力是仅由能带给出的自由能的导数。在 20 eV 下对整个自由能做差分，得到的力与之相差在 0.002 eV/Å 以内（力最大达 64 eV/Å），压强相差在 0.014 % 以内；8.5 g/cm³ 的 32 个碳原子做 25 fs 动力学时，自由气体部分变化了 0.06 meV/原子，而 0.1 fs 的时间步长使守恒能量变化了 2.5。</p>
+<p>对 <code>functional="hse"</code> 或 <code>"r2scan"</code>、<code>hubbard</code>、<code>charge</code>、<code>excitation</code>、<code>constrain_moments</code>、<code>dipole_correction</code>、自旋螺旋、自旋轨道耦合或非共线磁矩，该修正尚未经过检验。这时计算器给出警告、不加修正，并在任何温度下取能带直到 1e-5。</p>
+<h2 id="heat-capacity-pressure-and-coupling">热容、压强与耦合系数<a class="headerlink" href="#heat-capacity-pressure-and-coupling" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>hot_electrons(system, dft, temperatures, *, method="self-consistent",
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>              coupling_moment=None, mesh=None)
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2408,65 +2360,54 @@ it out and takes bands to 1e-5 at every temperature.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the crystal, its atoms where they stay</td>
+<td>晶体，原子位置固定</td>
 </tr>
 <tr>
 <td><code>dft</code></td>
 <td><code>DFT</code></td>
 <td></td>
 <td></td>
-<td>the calculator of the ground state, without an <code>electron_temperature</code></td>
+<td>基态计算器，不带 <code>electron_temperature</code></td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
 <td>(T,) float64</td>
 <td></td>
 <td>K</td>
-<td>the temperatures of the electrons, positive; with <code>"self-consistent"</code> from 1000 K to 113 769 K</td>
+<td>电子温度，为正；<code>"self-consistent"</code> 时从 1000 K 到 113 769 K</td>
 </tr>
 <tr>
 <td><code>method</code></td>
 <td>str</td>
 <td><code>"self-consistent"</code></td>
 <td></td>
-<td><code>"self-consistent"</code>: a field at each temperature; <code>"fixed-dos"</code>: the density of states of the ground state at every temperature</td>
+<td><code>"self-consistent"</code>：每个温度做一次自洽场；<code>"fixed-dos"</code>：所有温度都用基态的态密度</td>
 </tr>
 <tr>
 <td><code>coupling_moment</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>meV²</td>
-<td>λ⟨ω²⟩ of the electron-phonon spectral function, times ħ²: with it the coupling is computed</td>
+<td>电声谱函数的 λ⟨ω²⟩ 乘以 ħ²：给出后计算耦合系数</td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
-<td>int32 or (3,) int32</td>
+<td>int32 或 (3,) int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>the wave vectors along each reciprocal lattice vector of the densities of states, as of <a href="../bands/#electrons-at-a-temperature"><code>thermal</code></a></td>
+<td>态密度沿各倒格矢方向的波矢数，与 <a href="../bands/#electrons-at-a-temperature"><code>thermal</code></a> 中一样</td>
 </tr>
 </tbody>
 </table>
-<p><code>"self-consistent"</code> computes, at each temperature, the field of the crystal with its
-electrons that hot, and two more at temperatures 2 % above and below it, whose
-difference of energies is the heat capacity. The bands, the density and the potential
-change with the temperature: the moment of nickel, for one, falls and is gone by
-12 000 K. <code>"fixed-dos"</code> takes the density
-of states of the ground state at every temperature, as
-<a href="../bands/#electrons-at-a-temperature"><code>thermal</code></a> does and as the tables of
-<a href="../../reference/references/#lin2008b">Lin et al. (2008b)</a> were made: one field, any
-number of temperatures, and the only way below 1000 K, where the occupations fall
-within a width that a mesh of the field no longer resolves. The self-consistent result
-carries the other as <code>fixed_dos</code>, at no cost worth naming, and where the two agree the
-ground state's bands were enough.</p>
-<p>The result, <code>HotElectrons</code>, holds per atom at each temperature:</p>
+<p><code>"self-consistent"</code> 在每个温度下计算电子处于该温度的晶体的自洽场，并在比它高和低 2 % 的温度再各算一次，两者能量之差给出热容。能带、密度和势都随温度变化：例如镍的磁矩下降，到 12 000 K 时消失。<code>"fixed-dos"</code> 在每个温度都用基态的态密度，<a href="../bands/#electrons-at-a-temperature"><code>thermal</code></a> 也是如此，<a href="../../reference/references/#lin2008b">Lin 等 (2008b)</a> 的数值表也是这样做出的：只需一个自洽场、任意多个温度，也是低于 1000 K 时的唯一办法，因为那里占据数在一个自洽场网格已分辨不出的能量宽度内下降。自洽结果以 <code>fixed_dos</code> 附带另一种结果，几乎不增加开销，两者一致之处说明基态的能带已经够用。</p>
+<p>结果 <code>HotElectrons</code> 在每个温度下按每原子给出：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2474,19 +2415,19 @@ ground state's bands were enough.</p>
 <td><code>method</code></td>
 <td>str</td>
 <td></td>
-<td><code>"self-consistent"</code> or <code>"fixed-dos"</code></td>
+<td><code>"self-consistent"</code> 或 <code>"fixed-dos"</code></td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
 <td>(T,) float64</td>
 <td>K</td>
-<td>as given</td>
+<td>与给定值相同</td>
 </tr>
 <tr>
 <td><code>free_energy</code>, <code>energy</code></td>
 <td>(T,) float64</td>
 <td>eV</td>
-<td>relative to the energy of the ground state</td>
+<td>相对基态能量</td>
 </tr>
 <tr>
 <td><code>entropy</code></td>
@@ -2498,152 +2439,113 @@ ground state's bands were enough.</p>
 <td><code>heat_capacity</code></td>
 <td>(T,) float64</td>
 <td>eV/K</td>
-<td>at constant volume</td>
+<td>定容</td>
 </tr>
 <tr>
 <td><code>chemical_potential</code></td>
 <td>(T,) float64</td>
 <td>eV</td>
-<td>relative to the Fermi level of the ground state</td>
+<td>相对基态费米能级</td>
 </tr>
 <tr>
 <td><code>volume</code></td>
 <td>float64</td>
 <td>Å³</td>
-<td>per atom</td>
+<td>每原子</td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
 <td>(T,) float64</td>
 <td>GPa</td>
-<td>of the cell with its electrons at each temperature; <code>None</code> with <code>"fixed-dos"</code></td>
+<td>电子处于各温度时晶胞的压强；<code>"fixed-dos"</code> 时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>electronic_pressure</code></td>
 <td>(T,) float64</td>
 <td>GPa</td>
-<td><code>pressure</code> less that of the ground state; <code>None</code> with <code>"fixed-dos"</code></td>
+<td><code>pressure</code> 减去基态压强；<code>"fixed-dos"</code> 时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>coupling</code></td>
 <td>(T,) float64</td>
 <td>W/(m³ K)</td>
-<td>the electron-phonon coupling; <code>None</code> without <code>coupling_moment</code></td>
+<td>电声耦合系数；没有 <code>coupling_moment</code> 时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>consistency</code></td>
 <td>(T,) float64</td>
 <td></td>
-<td>the relative difference of the heat capacity from the energies and that from the entropies; <code>None</code> with <code>"fixed-dos"</code></td>
+<td>由能量得到的热容与由熵得到的热容的相对差；<code>"fixed-dos"</code> 时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>magnetization</code></td>
 <td>(T,) float64</td>
-<td>Bohr magneton</td>
-<td>of the cell, with spin; else <code>None</code></td>
+<td>Bohr 磁子</td>
+<td>晶胞的磁化强度，有自旋时；否则 <code>None</code></td>
 </tr>
 <tr>
 <td><code>bands</code></td>
 <td>(T,) int32</td>
 <td></td>
-<td>the bands of the fields; <code>None</code> with <code>"fixed-dos"</code></td>
+<td>各自洽场的能带数；<code>"fixed-dos"</code> 时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>fixed_dos</code></td>
 <td><code>HotElectrons</code></td>
 <td></td>
-<td>with <code>"self-consistent"</code>, the same at the density of states of the ground state</td>
+<td><code>"self-consistent"</code> 时，用基态态密度得到的同样结果</td>
 </tr>
 </tbody>
 </table>
-<p><code>table(name)</code> gives <code>"heat_capacity"</code>, per volume in J/(m³ K), or <code>"coupling"</code>, in
-W/(m³ K), as the pair of the temperatures and the values that
-<a href="../../simulation/two-temperature/"><code>TwoTemperature</code></a> takes; it needs two temperatures
-or more.</p>
-<p><code>consistency</code> checks each temperature by itself. The heat capacity is the derivative of
-the energy by the temperature and the temperature times that of the entropy, and the
-two are equal only for a field that is converged with enough bands: the entropy, unlike
-the free energy, feels the errors of the field in first order. Values below 1e-3 are
-those of converged fields; a larger one asks for a smaller <code>tolerance</code> of the
-calculator.</p>
-<p><code>chemical_potential</code> is counted from the Fermi level of the field of the ground state,
-which carries the error of its k-points and its smearing, for aluminium 0.17 eV
-between meshes of 8 and 12; the energies, the heat capacity and the pressure do not
-depend on it.</p>
-<p>The pressure of the hot electrons, tens of gigapascals at a few electronvolts, is what
-drives a film irradiated by a short pulse apart before its atoms have heated.
-<code>electronic_pressure</code> is that at the volume and the positions given, and below a few
-thousand kelvin it is smaller than what the k-points and the smearing of the ground
-state leave of the difference, 0.06 GPa in the example; the forces on the
-atoms at an electron temperature come from the calculator itself.</p>
-<h2 id="the-coupling">The coupling<a class="headerlink" href="#the-coupling" title="Permanent link">&para;</a></h2>
-<p>The coupling G is the power per volume that the electrons give to the atoms for each
-kelvin between their temperatures. <code>hot_electrons</code> computes it as
-<a href="../../reference/references/#lin2008b">Lin et al. (2008b)</a> did, from the density of
-states g, the occupations f at the temperature and chemical potential of the
-electrons, and the Fermi level ε<sub>F</sub>:</p>
+<p><code>table(name)</code> 以温度与数值对的形式给出 <code>"heat_capacity"</code>（单位体积，J/(m³ K)）或 <code>"coupling"</code>（W/(m³ K)），供 <a href="../../simulation/two-temperature/"><code>TwoTemperature</code></a> 使用；它需要两个或更多温度。</p>
+<p><code>consistency</code> 对每个温度单独做检验。热容既是能量对温度的导数，也是熵对温度的导数乘以温度，只有自洽场收敛且能带足够时两者才相等：熵不像自由能那样，它对自洽场误差是一阶敏感的。小于 1e-3 的值说明自洽场已收敛；更大的值要求计算器取更小的 <code>tolerance</code>。</p>
+<p><code>chemical_potential</code> 从基态自洽场的费米能级算起，它带有该场的 k 点和展宽误差，铝在 8 与 12 的网格之间相差 0.17 eV；能量、热容和压强与它无关。</p>
+<p>热电子的压强在几个电子伏时达几十 GPa，正是它使受短脉冲辐照的薄膜在原子升温之前就解体。<code>electronic_pressure</code> 是给定体积和原子位置下的值，在几千开尔文以下，它小于基态的 k 点和展宽所留下的压强差误差（例子中为 0.06 GPa）；某一电子温度下原子所受的力由计算器本身给出。</p>
+<h2 id="the-coupling">耦合系数<a class="headerlink" href="#the-coupling" title="Permanent link">&para;</a></h2>
+<p>耦合系数 G 是单位体积内、电子与原子温度每相差一开尔文时电子传给原子的功率。<code>hot_electrons</code> 按 <a href="../../reference/references/#lin2008b">Lin 等 (2008b)</a> 的做法计算它，用到态密度 g、电子温度和化学势下的占据数 f，以及费米能级 ε<sub>F</sub>：</p>
 <div class="arithmatex">\[
 G(T_e) = \frac{\pi \hbar k_B \, \lambda\langle\omega^2\rangle}{g(\varepsilon_F)}
 \int g^2(\varepsilon) \left(-\frac{\partial f}{\partial \varepsilon}\right) d\varepsilon ,
 \]</div>
-<p>per volume of the cell. At low temperatures it is the constant of
-<a href="../../reference/references/#allen1987">Allen (1987)</a>, π ħ k<sub>B</sub> λ⟨ω²⟩
-g(ε<sub>F</sub>), and it changes with the temperature as the electrons reach parts of
-the bands with more or fewer states
-(<a href="../../reference/references/#wang1994">Wang et al. 1994</a>): little in aluminium, upward
-by several times in copper and gold once their d bands are reached, downward in nickel
-and platinum. With <code>"self-consistent"</code> the density of states is that of the field at
-each temperature, and ε<sub>F</sub> the level that would hold its electrons at zero
-temperature.</p>
-<p><code>coupling_moment</code> is λ⟨ω²⟩, the second moment of the electron-phonon spectral function,
-as an energy squared. <a href="../electron-phonon/"><code>electron_phonon</code></a> computes it from first
-principles for the metals it takes; else it comes from a measurement of the relaxation
-of the electrons, or from λ of the superconductor with a mean square frequency of the
-phonons. It scales G as a whole; the tables that Lin et al. distribute for aluminium correspond to
-185.9 meV², with 16.6 Å³ per atom. The expression takes one matrix element for all
-states, of whatever band, which is its known weakness where s and d electrons couple
-differently: at 10 000 K it is 2.8 times too high in copper. The <code>coupling</code> of
-<a href="../electron-phonon/"><code>electron_phonon</code></a> has the matrix elements of each energy.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>按晶胞单位体积计。低温时它就是 <a href="../../reference/references/#allen1987">Allen (1987)</a> 的常数 π ħ k<sub>B</sub> λ⟨ω²⟩ g(ε<sub>F</sub>)，并随着电子到达能带中态数更多或更少的部分而变化（<a href="../../reference/references/#wang1994">Wang 等 1994</a>）：铝中变化很小，铜和金在触及 d 带后增大数倍，镍和铂则减小。<code>"self-consistent"</code> 时态密度取各温度下自洽场的，ε<sub>F</sub> 取零温下能容纳其电子的能级。</p>
+<p><code>coupling_moment</code> 是 λ⟨ω²⟩，即电声谱函数的二阶矩，以能量平方表示。<a href="../electron-phonon/"><code>electron_phonon</code></a> 对它所支持的金属从第一性原理计算它；否则它来自电子弛豫的测量，或来自超导体的 λ 与声子均方频率。它整体缩放 G；Lin 等为铝发布的表对应于 185.9 meV²，每原子 16.6 Å³。该表达式对所有态（不论属于哪条能带）用同一个矩阵元，这是它在 s 电子与 d 电子耦合不同时的已知弱点：铜在 10 000 K 时给出的值高达正确值的 2.8 倍。<a href="../electron-phonon/"><code>electron_phonon</code></a> 的 <code>coupling</code> 带有每个能量处的矩阵元。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>When</th>
+<th>错误</th>
+<th>触发条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>electron_temperature</code> is not positive or above 30 eV; <code>smearing</code> or <code>sigma</code> given with it</td>
+<td><code>electron_temperature</code> 不为正或高于 30 eV；同时给了 <code>smearing</code> 或 <code>sigma</code></td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td>a functional of the temperature without <code>electron_temperature</code>, or with PAW datasets, a dielectric response, phonons of perturbation theory or electron-phonon coupling</td>
+<td>依赖温度的泛函没有 <code>electron_temperature</code>，或用于 PAW 数据集、介电响应、微扰理论声子或电声耦合</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td>the bands that the temperature needs are more than the plane waves of <code>encut</code></td>
+<td>该温度所需的能带数超过 <code>encut</code> 的平面波数</td>
 </tr>
 <tr>
 <td><code>CalculationFailed</code></td>
-<td>bands added six times still leave more than this in the highest</td>
+<td>增加能带六次后最高能带的占据仍超过限值</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>hot_electrons</code>: <code>dft</code> is not <code>DFT</code>, or has an <code>electron_temperature</code>; an unknown <code>method</code>; temperatures that are not positive, or below 1000 K with <code>"self-consistent"</code>; a <code>coupling_moment</code> that is not positive; a <code>coupling_moment</code> with <code>smearing="fixed"</code> or a density of states that is zero at the Fermi level</td>
+<td><code>hot_electrons</code>：<code>dft</code> 不是 <code>DFT</code>，或带 <code>electron_temperature</code>；未知的 <code>method</code>；温度不为正，或 <code>"self-consistent"</code> 时低于 1000 K；<code>coupling_moment</code> 不为正；<code>coupling_moment</code> 配合 <code>smearing="fixed"</code>，或费米能级处态密度为零</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>table</code>: an unknown name, a coupling that was not computed, fewer than two temperatures, values that are not positive</td>
+<td><code>table</code>：未知名称、未计算的耦合系数、温度少于两个、数值不为正</td>
 </tr>
 </tbody>
 </table>
-<p><code>DFT</code> warns above 5 eV, where <code>bands</code> given leave more in the highest band than it does itself,
-where the electrons above the bands are left out,
-and where the bands reach above half of <code>encut</code>; <code>hot_electrons</code> warns for a field of
-one k-point below k<sub>B</sub>T of 0.2 eV, whose levels are too few to be a density of
-states.</p>
+<p><code>DFT</code> 在以下情况给出警告：高于 5 eV、给定的 <code>bands</code> 使最高能带的占据超过它自己会取的限值、能带之上的电子没有计入，以及能带高于 <code>encut</code> 的一半；<code>hot_electrons</code> 对 k<sub>B</sub>T 低于 0.2 eV 时只有一个 k 点的自洽场给出警告，因为其能级太少，不能当作态密度。</p>
+<!-- translated from a6c7842f98a2 -->
 
 
 

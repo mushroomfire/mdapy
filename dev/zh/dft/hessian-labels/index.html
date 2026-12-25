@@ -2249,8 +2249,9 @@ silicon at 435 eV with 2 × 2 × 2 takes 14 s for 8 atoms and 131 s for 16, wher
 alone takes 1 to 2 s. The host needs memory too: 2.7 GB for the 16 atoms, 5.8 GB for 32.</p>
 <p>With an <code>electron_temperature</code> from k<sub>B</sub>T = 3 eV on, the energy has the free gas of
 the <a href="../hot-electrons/#electrons-above-the-bands">electrons above the bands</a>, and the forces and
-<code>hessian</code> do not. Very hot frames have less exact labels: against the forces of moved frames, that of
-two aluminium atoms was off by 0.02 % at 20 000 K and by 0.15 % at 40 000 K.</p>
+<code>hessian</code> do not. The label of very hot frames is as exact as their bands: against the forces of
+moved frames, that of two aluminium atoms at 40 000 K was off by 0.004 % with the default <code>bands</code>
+and by less than 0.001 % with 60.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

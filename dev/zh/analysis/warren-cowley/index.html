@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#warrencowley-parameters" class="md-skip">
+        <a href="#warrencowley" class="md-skip">
           跳转至
         </a>
       
@@ -1458,7 +1458,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1469,7 +1469,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1480,7 +1480,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1491,7 +1491,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2325,7 +2325,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2336,7 +2336,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2347,7 +2347,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2358,7 +2358,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2385,30 +2385,27 @@
   
 
 
-<h1 id="warrencowley-parameters">Warren–Cowley parameters<a class="headerlink" href="#warrencowley-parameters" title="Permanent link">&para;</a></h1>
-<p><code>WarrenCowley</code> measures the chemical short-range order of an alloy: whether
-the neighbors of each element are richer or poorer in another element than
-the alloy as a whole, among the nearest neighbors or shell by shell.</p>
+<h1 id="warrencowley">Warren–Cowley 参数<a class="headerlink" href="#warrencowley" title="Permanent link">&para;</a></h1>
+<p><code>WarrenCowley</code> 度量合金的化学短程有序：每种元素的近邻中另一种元素是比合金整体更富还是更贫，可按最近邻或按壳层逐层统计。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">WarrenCowley</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># a CsCl-ordered CuZn crystal of 4 x 4 x 4 cubic cells</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 由 4 x 4 x 4 个立方晶胞构成的 CsCl 型有序 CuZn 晶体</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">system</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"cscl"</span><span class="p">,</span> <span class="mf">2.95</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">order</span> <span class="o">=</span> <span class="n">WarrenCowley</span><span class="p">(</span><span class="n">num_neighbors</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">order</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">]</span>  <span class="c1"># -1: every neighbor of Cu is Zn</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">order</span><span class="o">.</span><span class="n">alpha</span>  <span class="c1"># rows and columns by atomic number</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">order</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">]</span>  <span class="c1"># -1：Cu 的每个近邻都是 Zn</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">order</span><span class="o">.</span><span class="n">alpha</span>  <span class="c1"># 行和列按原子序数排列</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># shells: the 8 nearest, then the 6 next; or between cutoffs</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># 壳层：先是 8 个最近邻，再是其后 6 个；或按截断半径划分</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">shells</span> <span class="o">=</span> <span class="n">WarrenCowley</span><span class="p">(</span><span class="n">num_neighbors</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">shells</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">]</span>  <span class="c1"># [-1, 1]: Zn around Cu, then Cu</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">shells</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># 1.0, the second shell only</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">shells</span><span class="o">.</span><span class="n">alpha</span><span class="o">.</span><span class="n">shape</span>  <span class="c1"># (2, 2, 2): shell, row, column</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">shells</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">]</span>  <span class="c1"># [-1, 1]：Cu 周围先是 Zn，然后是 Cu</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">shells</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># 1.0，仅第二壳层</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">shells</span><span class="o">.</span><span class="n">alpha</span><span class="o">.</span><span class="n">shape</span>  <span class="c1"># (2, 2, 2)：壳层、行、列</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">same</span> <span class="o">=</span> <span class="n">WarrenCowley</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="p">(</span><span class="mf">2.7</span><span class="p">,</span> <span class="mf">3.3</span><span class="p">))</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 </code></pre></div>
-<p>The ordered crystal against the same atoms with their elements shuffled,
-over the first four shells of the bcc lattice:</p>
+<p>有序晶体与元素被打乱的同一批原子，在 bcc 晶格的前四个壳层上对比：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">render</span><span class="p">(</span>
@@ -2433,12 +2430,10 @@ over the first four shells of the bcc lattice:</p>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/warren-cowley"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="CsCl-ordered CuZn" src="../../../analysis/images/warren-cowley-b2.png" width="49%" />
-<img alt="Warren–Cowley parameters by shell" src="../../../analysis/images/warren-cowley.png" width="49%" /></p>
-<p><em>Left: CuZn in the CsCl order, Cu orange and Zn gray-violet. Right: the order of Zn
-around Cu shell by shell, −1 for a shell of Zn only and 1 for one of Cu
-only; with the elements shuffled it stays near 0.</em></p>
-<p>The parameters of one shell, every pair at once, as a matrix with its values:</p>
+<p><img alt="CsCl 型有序的 CuZn" src="../../../analysis/images/warren-cowley-b2.png" width="49%" />
+<img alt="按壳层的 Warren–Cowley 参数" src="../../../analysis/images/warren-cowley.png" width="49%" /></p>
+<p><em>左：CsCl 型有序的 CuZn，Cu 为橙色，Zn 为灰紫色。右：Cu 周围 Zn 按壳层的有序度，只含 Zn 的壳层为 −1，只含 Cu 的壳层为 1；元素打乱后保持在 0 附近。</em></p>
+<p>单个壳层的参数，所有元素对一次给出，以带数值的矩阵表示：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_alloy</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">ordered</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.75</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
@@ -2451,98 +2446,82 @@ only; with the elements shuffled it stays near 0.</em></p>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">warren_cowley</span><span class="p">(</span><span class="n">WarrenCowley</span><span class="p">(</span><span class="n">num_neighbors</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">),</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">)</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/warren-cowley-matrix"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Warren–Cowley parameters as matrices" src="../../../analysis/images/warren-cowley-matrix.png" /></p>
-<p><em>Left: Cu<sub>3</sub>Au in the L1<sub>2</sub> order, where Au has only Cu around
-it, so that the Au–Au parameter is 1. Right: a random CoCrFeNi, near 0 for every
-pair. For parameters of several shells, <code>shell</code> chooses the one to draw; see
-<a href="../visualization/plots/">plots</a>.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="矩阵形式的 Warren–Cowley 参数" src="../../../analysis/images/warren-cowley-matrix.png" /></p>
+<p><em>左：L1<sub>2</sub> 有序的 Cu<sub>3</sub>Au，其中 Au 周围只有 Cu，因此 Au–Au 参数为 1。右：随机 CoCrFeNi，每个元素对都接近 0。对于多个壳层的参数，用 <code>shell</code> 选择要画的壳层；见<a href="../visualization/plots/">绘图</a>。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>cutoff</code></td>
-<td>float64 or sequence of float64</td>
+<td>float64 或 float64 序列</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>neighbors are closer than it; increasing cutoffs make shells, each from the cutoff before it to its own</td>
+<td>距离小于它的是近邻；递增的截断半径构成壳层，每层从前一个截断半径到它自己的截断半径</td>
 </tr>
 <tr>
 <td><code>num_neighbors</code></td>
-<td>int32 or sequence of int32</td>
+<td>int32 或 int32 序列</td>
 <td><code>None</code></td>
 <td></td>
-<td>instead of <code>cutoff</code>, the number of nearest neighbors; a sequence makes shells of so many nearest neighbors one after the other, such as (12, 6, 24) in fcc</td>
+<td>代替 <code>cutoff</code>，最近邻个数；序列表示依次由这么多个最近邻构成的壳层，如 fcc 中的 (12, 6, 24)</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>; the system needs an
-<code>element</code> column. A given neighbor list must reach the cutoff or hold the
-<code>num_neighbors</code> nearest neighbors of every atom.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>WarrenCowleyResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数；体系需要 <code>element</code> 列。给定的近邻列表必须达到截断半径，或包含每个原子的 <code>num_neighbors</code> 个最近邻。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>WarrenCowleyResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str</td>
-<td>the elements, by atomic number</td>
+<td>str 元组</td>
+<td>元素，按原子序数排列</td>
 </tr>
 <tr>
 <td><code>alpha</code></td>
 <td>(n, n) float64</td>
-<td><span class="arithmatex">\(\alpha_{ab}\)</span>, row <span class="arithmatex">\(a\)</span> and column <span class="arithmatex">\(b\)</span>; NaN for an element whose atoms have no neighbors; (shells, n, n) for shells</td>
+<td><span class="arithmatex">\(\alpha_{ab}\)</span>，第 <span class="arithmatex">\(a\)</span> 行第 <span class="arithmatex">\(b\)</span> 列；某元素的原子没有近邻时为 NaN；有壳层时为 (shells, n, n)</td>
 </tr>
 <tr>
 <td><code>result[a, b]</code></td>
 <td>float64</td>
-<td>one parameter; an array over the shells for shells</td>
+<td>一个参数；有壳层时为各壳层组成的数组</td>
 </tr>
 <tr>
 <td><code>result[a, b, shell]</code></td>
 <td>float64</td>
-<td>the parameter of one shell</td>
+<td>一个壳层的参数</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> without exactly one of <code>cutoff</code>
-and <code>num_neighbors</code>, for one that is not positive, cutoffs that do not
-increase, or numbers of neighbors that are not integers; <code>compute</code> raises it
-for a neighbor list that does not fit, and <code>MissingProperty</code> without an
-<code>element</code> column; <code>result[a, b]</code> raises <code>InvalidParameter</code> for an element
-not in the system, and <code>result[a, b, shell]</code> for parameters of one shell.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>cutoff</code> 和 <code>num_neighbors</code> 没有恰好给出一个、其值不为正、截断半径不递增或近邻数不是整数时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，没有 <code>element</code> 列时抛出 <code>MissingProperty</code>；元素不在体系中时 <code>result[a, b]</code> 抛出 <code>InvalidParameter</code>，对单个壳层的参数调用 <code>result[a, b, shell]</code> 也抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <div class="arithmatex">\[
 \alpha_{ab} = 1 - \frac{p(b \mid a)}{x_b},
 \]</div>
-<p>where <span class="arithmatex">\(p(b \mid a)\)</span> is the fraction of atoms of element <span class="arithmatex">\(b\)</span> among the
-neighbors of all atoms of element <span class="arithmatex">\(a\)</span>, and <span class="arithmatex">\(x_b\)</span> the fraction of <span class="arithmatex">\(b\)</span> in the
-system; in a shell, the neighbors are those of the shell. It is 0 for a
-random alloy, negative for pairs that attract each
-other and positive for pairs that avoid each other; in the CsCl structure
-with 8 neighbors, <span class="arithmatex">\(\alpha_{ab} = -1\)</span> between unlike and 1 between like
-elements.</p>
+<p>其中 <span class="arithmatex">\(p(b \mid a)\)</span> 是元素 <span class="arithmatex">\(a\)</span> 所有原子的近邻中元素 <span class="arithmatex">\(b\)</span> 原子所占比例，<span class="arithmatex">\(x_b\)</span> 是 <span class="arithmatex">\(b\)</span> 在体系中的比例；对某个壳层，近邻即该壳层的近邻。随机合金中它为 0，相互吸引的元素对为负，相互排斥的元素对为正；在取 8 个近邻的 CsCl 结构中，异类元素间 <span class="arithmatex">\(\alpha_{ab} = -1\)</span>，同类元素间为 1。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#cowley1950">Cowley (1950)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#cowley1950">Cowley (1950)</a>。</p>
 </div>
+<!-- translated from 23fcbeac73f4 -->
 
 
 

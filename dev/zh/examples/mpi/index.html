@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#lammps-on-many-processes-with-mpi" class="md-skip">
+        <a href="#mpi-lammps" class="md-skip">
           跳转至
         </a>
       
@@ -1650,7 +1650,7 @@
   <a href="#what-it-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it needs
+        需要什么
       
     </span>
   </a>
@@ -1661,7 +1661,7 @@
   <a href="#building-and-running" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Building and running
+        构建与运行
       
     </span>
   </a>
@@ -1672,7 +1672,7 @@
   <a href="#analysing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Analysing
+        分析
       
     </span>
   </a>
@@ -1683,7 +1683,7 @@
   <a href="#how-long-it-takes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How long it takes
+        需要多长时间
       
     </span>
   </a>
@@ -1694,7 +1694,7 @@
   <a href="#why-two-scripts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why two scripts
+        为什么用两个脚本
       
     </span>
   </a>
@@ -1705,7 +1705,7 @@
   <a href="#what-to-keep-in-mind" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to keep in mind
+        需要注意的几点
       
     </span>
   </a>
@@ -1716,7 +1716,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2036,7 +2036,7 @@
   <a href="#what-it-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it needs
+        需要什么
       
     </span>
   </a>
@@ -2047,7 +2047,7 @@
   <a href="#building-and-running" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Building and running
+        构建与运行
       
     </span>
   </a>
@@ -2058,7 +2058,7 @@
   <a href="#analysing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Analysing
+        分析
       
     </span>
   </a>
@@ -2069,7 +2069,7 @@
   <a href="#how-long-it-takes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How long it takes
+        需要多长时间
       
     </span>
   </a>
@@ -2080,7 +2080,7 @@
   <a href="#why-two-scripts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why two scripts
+        为什么用两个脚本
       
     </span>
   </a>
@@ -2091,7 +2091,7 @@
   <a href="#what-to-keep-in-mind" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to keep in mind
+        需要注意的几点
       
     </span>
   </a>
@@ -2102,7 +2102,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2129,66 +2129,48 @@
   
 
 
-<h1 id="lammps-on-many-processes-with-mpi">LAMMPS on many processes with MPI<a class="headerlink" href="#lammps-on-many-processes-with-mpi" title="Permanent link">&para;</a></h1>
-<p>LAMMPS runs a large system on many processes with MPI: each owns a part of the
-box and its atoms. A script that drives LAMMPS through MDAPY runs this way too.
-<code>mpirun</code> starts the same script in every process, and every LAMMPS call made
-through MDAPY, the <a href="../../simulation/potentials/lammps/">LAMMPS calculator</a> and
-<a href="../../simulation/running/"><code>MolecularDynamics</code></a>, runs on all of
-them together: LAMMPS splits the atoms among the processes, and the results
-come back whole to each. One script then builds a structure and runs it, and
-LAMMPS writes the frames as it goes; a second script analyses them afterwards,
-with every core.</p>
-<p>MDAPY's own dynamics runs on many processes too, with MDAPY's potentials: see
-<a href="../../simulation/processes/">On many processes</a>. This page heats a copper
-crystal with a void on many processes in LAMMPS, and finds how much of it stays fcc.</p>
-<h2 id="what-it-needs">What it needs<a class="headerlink" href="#what-it-needs" title="Permanent link">&para;</a></h2>
-<p>LAMMPS built with MPI as a shared library, its Python module installed in the
-Python that runs MDAPY, and <a href="https://mpi4py.readthedocs.io">mpi4py</a>, built
-with the same MPI:</p>
+<h1 id="mpi-lammps">用 MPI 在多个进程上运行 LAMMPS<a class="headerlink" href="#mpi-lammps" title="Permanent link">&para;</a></h1>
+<p>LAMMPS 用 MPI 在多个进程上运行大体系：每个进程拥有盒子的一部分及其原子。通过 MDAPY 驱动 LAMMPS 的脚本也能这样运行。<code>mpirun</code> 在每个进程中启动同一个脚本，经由 MDAPY 发出的每个 LAMMPS 调用（<a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>和 <a href="../../simulation/running/"><code>MolecularDynamics</code></a>）都在所有进程上一起运行：LAMMPS 把原子分给各进程，结果完整地返回给每个进程。于是一个脚本构建结构并运行它，LAMMPS 在运行中写出帧；第二个脚本事后用全部核心分析它们。</p>
+<p>MDAPY 自身的动力学配合 MDAPY 的势函数也能在多个进程上运行：见<a href="../../simulation/processes/">在多个进程上</a>。本页在 LAMMPS 中用多个进程加热一个含孔洞的铜晶体，并求出其中保持 fcc 的部分。</p>
+<h2 id="what-it-needs">需要什么<a class="headerlink" href="#what-it-needs" title="Permanent link">&para;</a></h2>
+<p>以共享库方式用 MPI 编译的 LAMMPS，其 Python 模块安装在运行 MDAPY 的 Python 中，以及用同一 MPI 编译的 <a href="https://mpi4py.readthedocs.io">mpi4py</a>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cmake<span class="w"> </span>-S<span class="w"> </span>lammps/cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-D<span class="w"> </span><span class="nv">BUILD_MPI</span><span class="o">=</span>yes<span class="w"> </span>-D<span class="w"> </span><span class="nv">BUILD_SHARED_LIBS</span><span class="o">=</span>yes<span class="w"> </span>-D<span class="w"> </span><span class="nv">PKG_MANYBODY</span><span class="o">=</span>yes
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>install-python<span class="w">  </span><span class="c1"># into the Python that runs MDAPY</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>install-python<span class="w">  </span><span class="c1"># 安装到运行 MDAPY 的 Python 中</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>pip<span class="w"> </span>install<span class="w"> </span>mpi4py
 </code></pre></div>
-<p>A LAMMPS from pip or conda may have been built without MPI: then every
-process runs a LAMMPS of its own, each with the whole system.
-<code>lammps().has_mpi_support</code> tells. The
-<a href="https://docs.lammps.org/Python_install.html">LAMMPS manual</a> has the other
-ways to build it.</p>
-<h2 id="building-and-running">Building and running<a class="headerlink" href="#building-and-running" title="Permanent link">&para;</a></h2>
-<p>Save this as <code>void.py</code>, with the potential
-<a href="https://github.com/lammps/lammps/blob/develop/potentials/Cu_mishin1.eam.alloy"><code>Cu_mishin1.eam.alloy</code></a>
-of LAMMPS in the same folder:</p>
+<p>pip 或 conda 提供的 LAMMPS 可能编译时不带 MPI：那样每个进程各自运行一个 LAMMPS，每个都含整个体系。<code>lammps().has_mpi_support</code> 可以判断。其他编译方式见 <a href="https://docs.lammps.org/Python_install.html">LAMMPS 手册</a>。</p>
+<h2 id="building-and-running">构建与运行<a class="headerlink" href="#building-and-running" title="Permanent link">&para;</a></h2>
+<p>将下面的内容保存为 <code>void.py</code>，并把 LAMMPS 的势函数 <a href="https://github.com/lammps/lammps/blob/develop/potentials/Cu_mishin1.eam.alloy"><code>Cu_mishin1.eam.alloy</code></a> 放在同一文件夹：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>  <span class="c1"># first, so that MPI starts before LAMMPS</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>  <span class="c1"># 放在最前，使 MPI 在 LAMMPS 之前启动</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAMMPS</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">comm</span> <span class="o">=</span> <span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">main</span> <span class="o">=</span> <span class="n">comm</span><span class="o">.</span><span class="n">rank</span> <span class="o">==</span> <span class="mi">0</span>  <span class="c1"># the main process, of rank 0</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">main</span> <span class="o">=</span> <span class="n">comm</span><span class="o">.</span><span class="n">rank</span> <span class="o">==</span> <span class="mi">0</span>  <span class="c1"># 主进程，rank 为 0</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># 1. Building, on the main process alone; the others receive its system.</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># 1. 构建：只在主进程上进行；其他进程接收它的体系。</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">system</span> <span class="o">=</span> <span class="kc">None</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">if</span> <span class="n">main</span><span class="p">:</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># the middle of the box</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># 盒子中心</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">void</span> <span class="o">=</span> <span class="p">(</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="sa">f</span><span class="s2">"(positions.x - </span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">)**2 + (positions.y - </span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">)**2 + (positions.z - </span><span class="si">{</span><span class="n">z</span><span class="si">}</span><span class="s2">)**2 &lt; 64"</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="p">)</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">system</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="sa">f</span><span class="s2">"~(</span><span class="si">{</span><span class="n">void</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>  <span class="c1"># a void of 8 Å radius</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">system</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="sa">f</span><span class="s2">"~(</span><span class="si">{</span><span class="n">void</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>  <span class="c1"># 半径 8 Å 的孔洞</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">)</span><span class="si">}</span><span class="s2"> atoms on </span><span class="si">{</span><span class="n">comm</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> processes"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">system</span> <span class="o">=</span> <span class="n">comm</span><span class="o">.</span><span class="n">bcast</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c1"># 2. LAMMPS, on every process together: the same calls in the same order.</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c1"># 2. LAMMPS：在所有进程上一起进行：相同的调用，相同的顺序。</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">LAMMPS</span><span class="p">(</span>
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="s2">"pair_style eam/alloy</span><span class="se">\n</span><span class="s2">pair_coeff * * Cu_mishin1.eam.alloy Cu"</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">]</span>
 <a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="p">)</span>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mf">1800.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="c1"># LAMMPS writes a frame every 1000 steps as it runs, and keeps none</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="c1"># LAMMPS 运行中每 1000 步写一帧，不保留任何帧</span>
 <a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>    <span class="n">md</span><span class="o">.</span><span class="n">command</span><span class="p">(</span>
 <a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>        <span class="s2">"dump frames all custom 1000 void.*.lammpstrj id element x y z</span><span class="se">\n</span><span class="s2">"</span>
 <a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        <span class="s2">"dump_modify frames element Cu time yes"</span>
@@ -2197,36 +2179,26 @@ of LAMMPS in the same folder:</p>
 <a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    <span class="n">md</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s2">"undump frames"</span><span class="p">)</span>
 <a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>    <span class="n">thermo</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>
 <a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="c1"># 3. The thermodynamic state, written by the main process.</span>
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="c1"># 3. 热力学状态：由主进程写出。</span>
 <a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="k">if</span> <span class="n">main</span><span class="p">:</span>
 <a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">,</span> <span class="s2">"potential_energy"</span><span class="p">,</span> <span class="s2">"pressure"</span><span class="p">,</span> <span class="s2">"volume"</span><span class="p">]</span>
 <a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>    <span class="n">thermo</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">write_csv</span><span class="p">(</span><span class="s2">"thermo.csv"</span><span class="p">)</span>
 </code></pre></div>
-<p>The script has three parts, by where they run:</p>
+<p>按运行位置，脚本分为三部分：</p>
 <ol>
-<li><strong>Building, on the main process.</strong> The other processes wait at
-   <code>comm.bcast</code>, which gives them the system of the main process: a <code>System</code>
-   travels between processes as any Python object does.</li>
-<li><strong>LAMMPS, on every process.</strong> Each process makes the calculator and the
-   <code>MolecularDynamics</code>, and makes the same calls in the same order: each is one
-   step of one LAMMPS that spans the processes. The dump writes a frame every
-   1000 steps, from step 0, with its time: the main process takes the atoms of
-   one process at a time and writes them, and no frame stays in memory.</li>
-<li><strong>The thermodynamic state, from the main process.</strong> Every process holds
-   the same <code>thermo</code>; the main process alone writes it.</li>
+<li><strong>构建，在主进程上。</strong>其他进程在 <code>comm.bcast</code> 处等待，它把主进程的体系发给它们：<code>System</code> 像任何 Python 对象一样在进程间传递。</li>
+<li><strong>LAMMPS，在每个进程上。</strong>每个进程都创建计算器和 <code>MolecularDynamics</code>，并按相同顺序做相同的调用：每次调用都是让跨越所有进程的同一个 LAMMPS 做一件事。dump 从第 0 步起每 1000 步写一帧并附带时间：主进程逐个取来各进程的原子并写出，内存中不保留任何帧。</li>
+<li><strong>热力学状态，来自主进程。</strong>每个进程持有相同的 <code>thermo</code>；只由主进程写出。</li>
 </ol>
-<p>Run it on 8 processes with</p>
+<p>用下面的命令在 8 个进程上运行：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">8</span><span class="w"> </span>python<span class="w"> </span>void.py
 </code></pre></div>
-<p>On a cluster with Slurm, <code>srun</code> starts the processes, with the plugin of
-MPI that the cluster names, often PMIx:</p>
+<p>在使用 Slurm 的集群上，用 <code>srun</code> 启动进程，并指定该集群要求的 MPI 插件，常见的是 PMIx：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">16</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span>python<span class="w"> </span>void.py
 </code></pre></div>
-<p>It writes the frames <code>void.0.lammpstrj</code> to <code>void.5000.lammpstrj</code>, 21 MB in
-all, and <code>thermo.csv</code>.</p>
-<h2 id="analysing">Analysing<a class="headerlink" href="#analysing" title="Permanent link">&para;</a></h2>
-<p>Save this as <code>analyse.py</code> in the same folder, and run it with
-<code>python analyse.py</code>, one process with every core:</p>
+<p>它写出帧文件 <code>void.0.lammpstrj</code> 到 <code>void.5000.lammpstrj</code>（共 21 MB）以及 <code>thermo.csv</code>。</p>
+<h2 id="analysing">分析<a class="headerlink" href="#analysing" title="Permanent link">&para;</a></h2>
+<p>将下面的内容保存为同一文件夹中的 <code>analyse.py</code>，用 <code>python analyse.py</code> 运行，即一个进程使用全部核心：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
@@ -2234,12 +2206,12 @@ all, and <code>thermo.csv</code>.</p>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"void.*.lammpstrj"</span><span class="p">)</span> <span class="k">as</span> <span class="n">trajectory</span><span class="p">:</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">trajectory</span><span class="p">:</span>  <span class="c1"># one frame in memory at a time</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">trajectory</span><span class="p">:</span>  <span class="c1"># 内存中每次只有一帧</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="n">fcc</span> <span class="o">=</span> <span class="n">cna</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()[</span><span class="s2">"fcc"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s1">'time'</span><span class="p">]</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> ps: </span><span class="si">{</span><span class="n">fcc</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> fcc"</span><span class="p">)</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">trajectory</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># a slice of 8 Å through the void, from above</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># 过孔洞的 8 Å 切片，俯视</span>
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">last</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">origin</span> <span class="o">+</span> <span class="n">last</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">slab</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">last</span><span class="p">[</span><span class="s2">"positions.z"</span><span class="p">]</span> <span class="o">-</span> <span class="n">middle</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">4</span>
 <a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">render</span><span class="p">(</span>
@@ -2253,7 +2225,7 @@ all, and <code>thermo.csv</code>.</p>
 <a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span>
 <a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="p">)</span>
 </code></pre></div>
-<p>For the frames of 16 processes it prints</p>
+<p>对 16 个进程产生的帧，它打印</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>  0.0 ps: 99.8% fcc
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  2.0 ps: 85.7% fcc
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  4.0 ps: 85.9% fcc
@@ -2261,24 +2233,18 @@ all, and <code>thermo.csv</code>.</p>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  8.0 ps: 85.9% fcc
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a> 10.0 ps: 85.7% fcc
 </code></pre></div>
-<p>and draws the slice of the last frame:</p>
-<p><img alt="A slice through the void in copper at 900 K, colored by structure" src="../../../examples/images/mpi.png" /></p>
-<p><em>The void, 8 Å in radius, after 10 ps at 900 K: most atoms stay fcc, and
-the vibrations make the rest, scattered through the crystal, "other".</em></p>
-<p>The atoms of a dump come in the order LAMMPS holds them, each with its <code>id</code>,
-which counting structures does not need;
-<a href="../../simulation/records/#frames-in-files">Frames in files</a> says
-how they match the atoms of the system.</p>
-<h2 id="how-long-it-takes">How long it takes<a class="headerlink" href="#how-long-it-takes" title="Permanent link">&para;</a></h2>
-<p>On a node of the Triton cluster of Aalto University (Intel Xeon Gold 6248,
-shared with other jobs), LAMMPS stable_30Sep2026 built with Open MPI 4.1.6,
-<code>void.py</code>:</p>
+<p>并绘出最后一帧的切片：</p>
+<p><img alt="900 K 下铜中过孔洞的切片，按结构着色" src="../../../examples/images/mpi.png" /></p>
+<p><em>半径 8 Å 的孔洞，在 900 K 下 10 ps 之后：大多数原子仍为 fcc，热振动使其余散布在晶体中的原子判为“other”。</em></p>
+<p>dump 中原子按 LAMMPS 保存它们的顺序排列，每个带有 <code>id</code>，统计结构数目时用不到；它们与体系原子的对应关系见<a href="../../simulation/records/#frames-in-files">写入文件的帧</a>。</p>
+<h2 id="how-long-it-takes">需要多长时间<a class="headerlink" href="#how-long-it-takes" title="Permanent link">&para;</a></h2>
+<p>在 Aalto 大学 Triton 集群的一个节点上（Intel Xeon Gold 6248，与其他作业共享），使用用 Open MPI 4.1.6 编译的 LAMMPS stable_30Sep2026，运行 <code>void.py</code>：</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: right;">Processes</th>
-<th style="text-align: right;">Time</th>
-<th style="text-align: right;">Faster by</th>
+<th style="text-align: right;">进程数</th>
+<th style="text-align: right;">时间</th>
+<th style="text-align: right;">加速倍数</th>
 </tr>
 </thead>
 <tbody>
@@ -2299,73 +2265,33 @@ shared with other jobs), LAMMPS stable_30Sep2026 built with Open MPI 4.1.6,
 </tr>
 </tbody>
 </table>
-<p>and <code>analyse.py</code> with 16 threads, 5 to 8 s with the picture. The parts of fcc
-atoms are the same on every number of processes.</p>
-<h2 id="why-two-scripts">Why two scripts<a class="headerlink" href="#why-two-scripts" title="Permanent link">&para;</a></h2>
-<p>Building, running and analysing could be one script under <code>mpirun</code>, the
-analysis on the main process after the run. With more atoms, more frames or a
-longer analysis, that costs memory and cores:</p>
+<p><code>analyse.py</code> 用 16 线程，连同出图需 5 到 8 s。fcc 原子的比例在任何进程数下都相同。</p>
+<h2 id="why-two-scripts">为什么用两个脚本<a class="headerlink" href="#why-two-scripts" title="Permanent link">&para;</a></h2>
+<p>构建、运行和分析也可以写在一个脚本里用 <code>mpirun</code> 运行，运行结束后在主进程上分析。但原子更多、帧更多或分析更长时，这样会耗费内存和核心：</p>
 <ul>
-<li><strong>Frames kept in memory fill every process.</strong> The frames of <code>save_every</code>
-  come whole to every process, as LAMMPS gathers the atoms of all the
-  processes into each, and stay to the end of the script: about 60 bytes per
-  atom and frame, on each process. A hundred frames of a million atoms would
-  take 6 GB on each, 100 GB on 16 processes. On 4 processes, 40 frames of
-  108 000 atoms kept by <code>save_every</code> took 280 MB more on each process;
-  written by the dump, less than 25 MB, whatever their number.</li>
-<li><strong>The other processes would wait.</strong> Every process started by <code>mpirun</code> is
-  held to the end of the script, and only LAMMPS uses them all: an analysis
-  on the main process, such as a dislocation analysis of every frame, leaves
-  the rest idle. In a script of its own it takes every core as threads of
-  MDAPY, or one frame per process as in
-  <a href="../high-throughput/">Screening alloys in many processes</a>. A large structure,
-  such as a polycrystal, is likewise better built in a script of its own and
-  written as a LAMMPS data file, which <code>void.py</code> then reads with
-  <code>mdapy.io.read</code> on the main process.</li>
-<li><strong>Every process holds the whole system.</strong> <code>comm.bcast</code> sends it to each, and
-  MDAPY gives LAMMPS all the atoms from each process, of which each keeps its
-  own. For tens of millions of atoms, run LAMMPS on an input of its own, which
-  reads a data file in pieces on the main process, each process keeping the
-  atoms of each piece that are its own.</li>
+<li><strong>保存在内存中的帧会占满每个进程。</strong> <code>save_every</code> 的帧会完整地发给每个进程（LAMMPS 把所有进程的原子汇集到每个进程），并保留到脚本结束：每个进程上约为每原子每帧 60 字节。一百帧、一百万原子，每个进程要占 6 GB，16 个进程共 100 GB。在 4 个进程上，<code>save_every</code> 保留的 40 帧、108 000 个原子使每个进程多占 280 MB；改由 dump 写出则少于 25 MB，与帧数无关。</li>
+<li><strong>其他进程会空等。</strong> <code>mpirun</code> 启动的每个进程都要占用到脚本结束，而只有 LAMMPS 用到它们全部：在主进程上做分析（例如对每一帧做位错分析）时其余进程闲置。单独成脚本时，分析可以用全部核心作为 MDAPY 的线程，或像<a href="../high-throughput/">多进程筛选合金</a>那样每个进程处理一帧。大结构（如多晶）同样最好在单独的脚本中构建，写成 LAMMPS 的 data 文件，再由 <code>void.py</code> 在主进程上用 <code>mdapy.io.read</code> 读入。</li>
+<li><strong>每个进程都持有整个体系。</strong> <code>comm.bcast</code> 把它发给每个进程，MDAPY 从每个进程把全部原子交给 LAMMPS，每个进程只保留自己的那部分。对数千万原子，应让 LAMMPS 用它自己的输入脚本运行：由主进程分块读取 data 文件，各进程保留每块中属于自己的原子。</li>
 </ul>
-<h2 id="what-to-keep-in-mind">What to keep in mind<a class="headerlink" href="#what-to-keep-in-mind" title="Permanent link">&para;</a></h2>
+<h2 id="what-to-keep-in-mind">需要注意的几点<a class="headerlink" href="#what-to-keep-in-mind" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Every line runs on every process</strong> unless it is under <code>if main</code>: building
-  and analysing there would be repeated on each process, each with the whole
-  system, for the same result.</li>
-<li><strong>Every LAMMPS call runs on every process</strong>, never under <code>if main</code>: the
-  calculator's <code>compute</code>, <code>MolecularDynamics</code> and its <code>run</code> and <code>command</code>, and
-  what calls them, such as <code>minimize</code> with the LAMMPS calculator. A call made
-  by one process alone waits forever for the others.</li>
-<li><strong>The processes need the same inputs.</strong> Send them what the main process
-  made with <code>comm.bcast</code>, and give every random choice a seed.</li>
-<li><strong>Files and messages come from the main process</strong>; otherwise every process
-  writes the same file at once.</li>
-<li><strong><code>MDAPY_NUM_THREADS=1</code></strong> under <code>mpirun</code>: the processes already take the
-  cores, and threads of MDAPY in each would compete for them. The analysis,
-  in a script of its own, takes every core as threads.</li>
-<li><strong>The trajectory depends on the number of processes</strong>, by rounding: the
-  processes sum the forces in another order, and molecular dynamics makes the
-  difference grow, as in LAMMPS alone. Averages, such as the temperature or
-  the part of fcc atoms, agree.</li>
-<li><strong><code>minimize</code> gains less.</strong> It moves the atoms in MDAPY, which takes every
-  force on every process at each step: on 8 processes, 1.6 times faster for
-  108 000 atoms against 7.2 times for molecular dynamics. For large systems,
-  the minimizer of LAMMPS runs on the processes alone:
-  <code>md.command("minimize 0 1e-6 1000 10000")</code>.</li>
-<li><strong>A small system gains little</strong> from many processes, as each holds few
-  atoms. One process with the threads of LAMMPS, such as
-  <code>cmdargs=["-k", "on", "t", "8", "-sf", "kk"]</code> with Kokkos, does as well.</li>
+<li><strong>每一行都在每个进程上运行</strong>，除非它在 <code>if main</code> 之下：在那里做构建和分析，会在每个进程上各重复一遍，每个都带整个体系，得到相同结果。</li>
+<li><strong>每个 LAMMPS 调用都在每个进程上运行</strong>，绝不能放在 <code>if main</code> 之下：计算器的 <code>compute</code>、<code>MolecularDynamics</code> 及其 <code>run</code> 和 <code>command</code>，以及调用它们的函数，例如使用 LAMMPS 计算器的 <code>minimize</code>。只由一个进程发出的调用会一直等待其他进程。</li>
+<li><strong>各进程需要相同的输入。</strong> 主进程生成的内容用 <code>comm.bcast</code> 发给其他进程，每个随机选择都给定种子。</li>
+<li><strong>文件和消息由主进程输出</strong>；否则每个进程会同时写同一个文件。</li>
+<li><strong>在 <code>mpirun</code> 下设 <code>MDAPY_NUM_THREADS=1</code></strong>：进程本身已占用核心，各进程中的 MDAPY 线程会相互争抢。分析放在单独的脚本中时，用全部核心作为线程。</li>
+<li><strong>轨迹依赖于进程数</strong>，原因是舍入：各进程按不同顺序对力求和，分子动力学使差异增长，单独运行 LAMMPS 时也是如此。温度或 fcc 原子比例等平均值则一致。</li>
+<li><strong><code>minimize</code> 获益较少。</strong> 它在 MDAPY 中移动原子，每一步都在每个进程上取得所有力：108 000 个原子在 8 个进程上快 1.6 倍，而分子动力学快 7.2 倍。大体系可以让 LAMMPS 的最小化器独自在各进程上运行：<code>md.command("minimize 0 1e-6 1000 10000")</code>。</li>
+<li><strong>小体系从多进程获益很少</strong>，因为每个进程只有很少的原子。一个进程配 LAMMPS 的线程，例如用 Kokkos 的 <code>cmdargs=["-k", "on", "t", "8", "-sf", "kk"]</code>，效果一样好。</li>
 </ul>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../simulation/potentials/lammps/">The LAMMPS calculator</a> and
-  <a href="../../simulation/processes/">On many processes</a>.</li>
-<li><a href="../../simulation/running/">Running molecular dynamics</a> and
-  <a href="../../simulation/records/">Records and frames</a>.</li>
-<li><a href="../../analysis/cna/">Common neighbor analysis</a>.</li>
+<li><a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>和<a href="../../simulation/processes/">在多个进程上</a>。</li>
+<li><a href="../../simulation/running/">运行分子动力学</a>和<a href="../../simulation/records/">记录与帧</a>。</li>
+<li><a href="../../analysis/cna/">共近邻分析</a>。</li>
 </ul>
-<p>Next, in Pictures and figures: <a href="../movie/">A movie that flies through a crystal</a>.</p>
+<p>下一篇（图像与图表部分）：<a href="../movie/">穿越晶体的视频</a>。</p>
+<!-- translated from b991207a16f1 -->
 
 
 

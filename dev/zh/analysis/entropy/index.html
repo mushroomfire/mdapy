@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#entropy-fingerprint" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1374,7 +1374,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1385,7 +1385,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1396,7 +1396,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1407,7 +1407,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1418,7 +1418,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2336,7 +2336,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2347,7 +2347,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2358,7 +2358,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2369,7 +2369,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2380,7 +2380,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2407,25 +2407,23 @@
   
 
 
-<h1 id="entropy-fingerprint">Entropy fingerprint<a class="headerlink" href="#entropy-fingerprint" title="Permanent link">&para;</a></h1>
-<p><code>EntropyFingerprint</code> gives the pair entropy fingerprint of each atom, a
-measure of local order that needs no reference structure: low (more
-negative) in crystals, high in liquids and gases.</p>
+<h1 id="_1">熵指纹<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>EntropyFingerprint</code> 给出每个原子的对熵指纹，这是一种无需参考结构的局部有序度量：晶体中低（更负），液体和气体中高。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">EntropyFingerprint</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># fcc copper of 4 x 4 x 4 cubic cells, slightly disordered</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 由 4 x 4 x 4 个立方晶胞构成、略有无序的 fcc 铜</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">shake</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">system</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="n">shake</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span> <span class="o">=</span> <span class="n">EntropyFingerprint</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">average_cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span><span class="o">.</span><span class="n">entropy</span>  <span class="c1"># in units of the Boltzmann constant</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column entropy_average</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span><span class="o">.</span><span class="n">entropy</span>  <span class="c1"># 以玻尔兹曼常数为单位</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 entropy_average</span>
 </code></pre></div>
-<p>In a polycrystal, cut in half:</p>
+<p>用于一个切成两半的多晶：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2438,18 +2436,17 @@ negative) in crystals, high in liquids and gases.</p>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">render</span><span class="p">(</span><span class="n">grains</span><span class="p">,</span> <span class="s2">"images/entropy.png"</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">grains</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">25</span><span class="p">,</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>       <span class="n">color</span><span class="o">=</span><span class="n">fingerprint</span><span class="o">.</span><span class="n">entropy</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"entropy"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Entropy fingerprint of a polycrystal" src="../../../analysis/images/entropy.png" /></p>
-<p><em>The averaged entropy is lowest in the ordered grains (dark) and highest at
-the boundaries and their junctions (green and yellow).</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="多晶的熵指纹" src="../../../analysis/images/entropy.png" /></p>
+<p><em>平均后的熵在有序的晶粒内部最低（深色），在晶界及其交汇处最高（绿色和黄色）。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2458,91 +2455,76 @@ the boundaries and their junctions (green and yellow).</em></p>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>neighbors are closer than it</td>
+<td>距离小于它的是近邻</td>
 </tr>
 <tr>
 <td><code>sigma</code></td>
 <td>float64</td>
 <td>0.2</td>
 <td>Å</td>
-<td>width of the Gaussian of each neighbor, below <code>cutoff</code></td>
+<td>每个近邻对应高斯函数的宽度，小于 <code>cutoff</code></td>
 </tr>
 <tr>
 <td><code>local_density</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>use the density of each atom's neighbors instead of that of the system</td>
+<td>使用每个原子近邻的密度，而不是体系的密度</td>
 </tr>
 <tr>
 <td><code>average_cutoff</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>average each value with those of the neighbors closer than it</td>
+<td>把每个值与距离小于它的近邻的值一起平均</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>. A given neighbor list
-must reach the larger of <code>cutoff</code> and <code>average_cutoff</code>; without one, the
-neighbors within <code>cutoff</code> are found and used at once, never stored.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>An <code>EntropyResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。给定的近邻列表必须达到 <code>cutoff</code> 和 <code>average_cutoff</code> 中较大者；不给时，<code>cutoff</code> 以内的近邻在找到的同时即被使用，不保存。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>EntropyResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>entropy</code></td>
 <td>(N,) float64</td>
-<td>the fingerprint of each atom, in units of the Boltzmann constant; its column <code>entropy</code>, with the options in the name: <code>entropy_average</code>, <code>entropy_local_density</code>, <code>entropy_average_local_density</code></td>
+<td>每个原子的指纹，以玻尔兹曼常数为单位；对应的列为 <code>entropy</code>，选项体现在列名中：<code>entropy_average</code>、<code>entropy_local_density</code>、<code>entropy_average_local_density</code></td>
 </tr>
 <tr>
 <td><code>average</code></td>
 <td>bool</td>
-<td>whether the values are averaged</td>
+<td>数值是否经过平均</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a cutoff that is not
-positive, a <code>sigma</code> not between 0 and the cutoff, or an <code>average_cutoff</code>
-that is not positive; <code>compute</code> raises it for a neighbor list that does not
-fit.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>For each atom <span class="arithmatex">\(i\)</span> a local radial distribution is built from its neighbors
-<span class="arithmatex">\(j\)</span> closer than the cutoff <span class="arithmatex">\(r_c\)</span>, each smeared by a Gaussian of width
-<span class="arithmatex">\(\sigma\)</span>:</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>截断半径不为正、<code>sigma</code> 不在 0 与截断半径之间，或 <code>average_cutoff</code> 不为正时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>对每个原子 <span class="arithmatex">\(i\)</span>，由距离小于截断半径 <span class="arithmatex">\(r_c\)</span> 的近邻 <span class="arithmatex">\(j\)</span> 构建局部径向分布，每个近邻用宽度为 <span class="arithmatex">\(\sigma\)</span> 的高斯函数展宽：</p>
 <div class="arithmatex">\[
 g_i(r) = \frac{1}{4\pi\rho r^2} \sum_j \frac{1}{\sqrt{2\pi}\,\sigma}
 e^{-(r - r_{ij})^2 / 2\sigma^2},
 \qquad
 s_i = -2\pi\rho \int_0^{r_c} \big[g_i \ln g_i - g_i + 1\big]\, r^2 \,\mathrm dr ,
 \]</div>
-<p>where <span class="arithmatex">\(r_{ij}\)</span> is the distance of atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span>, <span class="arithmatex">\(s_i\)</span> the fingerprint of atom <span class="arithmatex">\(i\)</span>
-(<code>entropy</code>), and <span class="arithmatex">\(\rho\)</span> the number density of the system or, with <code>local_density</code>,
-the number of neighbors over the volume of the cutoff sphere. <span class="arithmatex">\(g_i\)</span> is
-evaluated at <span class="arithmatex">\(r = k\sigma\)</span> for <span class="arithmatex">\(k = 0, 1, 2, \dots\)</span> up to the cutoff and the integral is the
-trapezoid rule over those points, as in LAMMPS; where <span class="arithmatex">\(g_i &lt; 10^{-10}\)</span> the
-integrand is <span class="arithmatex">\(r^2\)</span>. With <code>average_cutoff</code>, <span class="arithmatex">\(s_i\)</span> is averaged with the values
-of the neighbors closer than it.</p>
-<p>LAMMPS <code>compute entropy/atom</code> spreads each neighbor over seven points only;
-MDAPY uses the whole Gaussian, so that equivalent atoms get equal values.
-The two agree to within about 0.7 %.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>其中 <span class="arithmatex">\(r_{ij}\)</span> 是原子 <span class="arithmatex">\(i\)</span> 与 <span class="arithmatex">\(j\)</span> 的距离，<span class="arithmatex">\(s_i\)</span> 是原子 <span class="arithmatex">\(i\)</span> 的指纹（<code>entropy</code>），<span class="arithmatex">\(\rho\)</span> 是体系的数密度；给 <code>local_density</code> 时为近邻数除以截断球的体积。<span class="arithmatex">\(g_i\)</span> 在 <span class="arithmatex">\(r = k\sigma\)</span>（<span class="arithmatex">\(k = 0, 1, 2, \dots\)</span>，直到截断半径）处求值，积分是这些点上的梯形公式，与 LAMMPS 相同；当 <span class="arithmatex">\(g_i &lt; 10^{-10}\)</span> 时被积函数取 <span class="arithmatex">\(r^2\)</span>。给 <code>average_cutoff</code> 时，<span class="arithmatex">\(s_i\)</span> 与距离小于它的近邻的值一起平均。</p>
+<p>LAMMPS <code>compute entropy/atom</code> 只把每个近邻分摊到七个点上；MDAPY 使用完整的高斯函数，因此等价的原子得到相等的值。两者相差在约 0.7 % 以内。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>LAMMPS <a href="https://docs.lammps.org/compute_entropy_atom.html"><code>compute entropy/atom</code></a>.</li>
+<li>LAMMPS <a href="https://docs.lammps.org/compute_entropy_atom.html"><code>compute entropy/atom</code></a>。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#piaggi2017">Piaggi and Parrinello (2017)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#piaggi2017">Piaggi and Parrinello (2017)</a>。</p>
 </div>
+<!-- translated from 12bf80ea5c01 -->
 
 
 

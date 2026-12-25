@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#dzyaloshinskiimoriya-interaction" class="md-skip">
+        <a href="#dzyaloshinskiimoriya" class="md-skip">
           跳转至
         </a>
       
@@ -1328,7 +1328,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1339,7 +1339,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1350,7 +1350,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2204,7 +2204,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2215,7 +2215,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2226,7 +2226,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2253,16 +2253,9 @@
   
 
 
-<h1 id="dzyaloshinskiimoriya-interaction">Dzyaloshinskii–Moriya interaction<a class="headerlink" href="#dzyaloshinskiimoriya-interaction" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#dzyaloshinskiimoriya-interaction">How it was checked</a></p>
-<p>In a ferromagnet without inversion symmetry, spin-orbit coupling favours one sense of
-rotation of the moments over the other: the Dzyaloshinskii–Moriya interaction
-(<a href="../../reference/references/#dzyaloshinsky1958">Dzyaloshinsky 1958</a>,
-<a href="../../reference/references/#moriya1960">Moriya 1960</a>). It makes the long helices and the
-skyrmions of the B20 crystals and of thin films. <code>spiralization</code> gives it for slowly
-varying moments, from flat <a href="../spin-spirals/">spin spirals</a> of small wave vector and the
-first order of the spin-orbit coupling on them
-(<a href="../../reference/references/#heide2009">Heide et al. 2009</a>):</p>
+<h1 id="dzyaloshinskiimoriya">Dzyaloshinskii–Moriya 相互作用<a class="headerlink" href="#dzyaloshinskiimoriya" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/#dzyaloshinskiimoriya-interaction">验证方法</a></p>
+<p>在没有反演对称性的铁磁体中，自旋轨道耦合使磁矩偏好某一种旋转方向胜过另一种：这就是 Dzyaloshinskii–Moriya 相互作用（<a href="../../reference/references/#dzyaloshinsky1958">Dzyaloshinsky 1958</a>，<a href="../../reference/references/#moriya1960">Moriya 1960</a>）。它使 B20 晶体和薄膜出现长周期螺旋和斯格明子。<code>spiralization</code> 针对缓慢变化的磁矩给出它，方法是用小波矢平面<a href="../spin-spirals/">自旋螺旋</a>及其上自旋轨道耦合的一阶项（<a href="../../reference/references/#heide2009">Heide et al. 2009</a>）：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2270,7 +2263,7 @@ first order of the spin-orbit coupling on them
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.magnetism</span><span class="w"> </span><span class="kn">import</span> <span class="n">spiralization</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># FeGe, P2_1 3: iron and germanium on (u, u, u) and its three images</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># FeGe，P2_1 3：铁和锗位于 (u, u, u) 及其三个像</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">a</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="mf">4.670</span><span class="p">,</span> <span class="p">[]</span>  <span class="c1"># Å</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.134</span><span class="p">,</span> <span class="mf">0.842</span><span class="p">):</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">rows</span> <span class="o">+=</span> <span class="p">[[</span><span class="n">u</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">u</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span> <span class="o">-</span> <span class="n">u</span><span class="p">,</span> <span class="o">-</span><span class="n">u</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">+</span> <span class="n">u</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="n">u</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">+</span> <span class="n">u</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">-</span> <span class="n">u</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">u</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">-</span> <span class="n">u</span><span class="p">,</span> <span class="o">-</span><span class="n">u</span><span class="p">]]</span>  <span class="c1"># fmt: skip</span>
@@ -2278,22 +2271,22 @@ first order of the spin-orbit coupling on them
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">%</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">a</span><span class="p">,</span> <span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">a</span><span class="p">),</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Fe"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"Ge"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># fully relativistic pseudopotentials; more k-points along the spirals</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 全相对论赝势；沿螺旋方向取更多 k 点</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1100.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fermi-dirac"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>          <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">},</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span> <span class="o">=</span> <span class="n">spiralization</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span> <span class="n">log</span><span class="o">=</span><span class="s2">"fege.log"</span><span class="p">)</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">tensor</span><span class="p">)</span>  <span class="c1"># meV Å per cell</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">tensor</span><span class="p">)</span>  <span class="c1"># 每晶胞 meV Å</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">density</span><span class="p">)</span>  <span class="c1"># mJ/m²</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># of the fit, meV Å per cell</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># 拟合误差，每晶胞 meV Å</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2301,169 +2294,118 @@ first order of the spin-orbit coupling on them
 <td><code>system</code></td>
 <td>System</td>
 <td></td>
-<td>the cell, with any number of magnetic atoms</td>
+<td>晶胞，可含任意多个磁性原子</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
 <td>DFT</td>
 <td></td>
-<td>the calculator of the ferromagnet, with <code>magmoms</code>, without <code>spin_spiral</code> and <code>spin_orbit</code>; fully relativistic norm-conserving pseudopotentials</td>
+<td>铁磁体的计算器，带 <code>magmoms</code>，不带 <code>spin_spiral</code> 和 <code>spin_orbit</code>；全相对论模守恒赝势</td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
-<td>int32 or (3,) int32</td>
-<td>the k-points of the calculator</td>
-<td>the k-points of the spin-orbit coupling along each reciprocal lattice vector, in one pass at the density of each spiral</td>
+<td>int32 或 (3,) int32</td>
+<td>计算器的 k 点</td>
+<td>沿每个倒格矢用于自旋轨道耦合的 k 点，在每个螺旋的密度下单遍计算</td>
 </tr>
 <tr>
 <td><code>log</code></td>
-<td>str, path or stream</td>
+<td>str、路径或流</td>
 <td>None</td>
-<td>one flushed line per spiral, the ferromagnet first: its wave vector, energy, moment, steps and first order</td>
+<td>每个螺旋一行并即时写出，铁磁体在先：波矢、能量、磁矩、步数和一阶项</td>
 </tr>
 </tbody>
 </table>
-<p>The function chooses the spirals. They run along as few reciprocal lattice vectors as the
-symmetry of the crystal needs for the whole tensor: one in a cubic crystal or in a film of
-threefold or fourfold symmetry. Of equal ones it takes the vector with the most
-k-points. Along a vector with N k-points the wave vectors are 2/N, 4/N and 6/N of it, so N sets how
-small q is; it is at least 12. An elongated mesh, as in the example, gives a small q
-with few k-points.</p>
-<p><strong>q</strong>/2 is then a k-point. The two spins of a spiral lie at <strong>k</strong> − <strong>q</strong>/2 and
-<strong>k</strong> + <strong>q</strong>/2. Unless those are one set of points, their sums differ even in a crystal
-without moments, by an amount linear in q that looks like the interaction. For that it is enough
-that <strong>q</strong> is a k-point; with <strong>q</strong>/2 one, the set is also the mesh of the ferromagnet, so
-that the energies of the spirals compare with its energy.</p>
-<p>Three numbers need convergence, and <code>error</code> holds none of them:</p>
+<p>函数自行选择螺旋。螺旋沿晶体对称性确定整个张量所需的最少几个倒格矢方向：立方晶体或三重、四重对称的薄膜中只需一个。在等价的方向中取 k 点最多的矢量。沿含 N 个 k 点的矢量，波矢取其 2/N、4/N 和 6/N，因此 N 决定 q 有多小；N 至少为 12。像示例中那样拉长的网格用较少的 k 点就能得到小 q。</p>
+<p><strong>q</strong>/2 因此是一个 k 点。螺旋的两种自旋位于 <strong>k</strong> − <strong>q</strong>/2 和 <strong>k</strong> + <strong>q</strong>/2。除非它们是同一组点，否则即使在没有磁矩的晶体中，两者的求和也不同，相差一个与 q 成线性的量，看起来像这个相互作用。要使两者成为同一组点，只要 <strong>q</strong> 是 k 点即可；<strong>q</strong>/2 是 k 点时，这组点还与铁磁体的网格相同，使螺旋的能量可与铁磁体的能量比较。</p>
+<p>有三项需要收敛，而 <code>error</code> 不包含其中任何一项：</p>
 <ul>
-<li><strong>The k-points of the spin-orbit coupling</strong>, <code>mesh</code>. This is the slowest one in a metal.
-  <code>mesh</code> is a multiple of the k-points of the calculator along the spirals and free along the
-  other vectors. A pass costs a few steps of a field, so that a dense mesh costs little.</li>
-<li><strong>The k-points of the field</strong>, <code>kpoints</code> of the calculator. The interaction is of first
-  order in what the field lacks, unlike the energy, so its error stays however dense
-  <code>mesh</code> is. Compare two field meshes at one <code>mesh</code>.</li>
-<li><strong>The smearing and the tolerance.</strong> Take 1e-8 eV for the tolerance. With a wide smearing
-  give more <code>bands</code>: a highest band that still holds electrons may be one of a pair of spins,
-  whose other half is left out. A warning comes above 1e-4 of a full band.</li>
+<li><strong>自旋轨道耦合的 k 点</strong> <code>mesh</code>。在金属中这是收敛最慢的一项。<code>mesh</code> 沿螺旋方向是计算器 k 点的整数倍，沿其他矢量可任意取。一遍计算的代价相当于自洽场的几步，因此密网格开销很小。</li>
+<li><strong>自洽场的 k 点</strong>，即计算器的 <code>kpoints</code>。与能量不同，相互作用对自洽场缺失部分是一阶的，因此无论 <code>mesh</code> 多密，它的误差都保留。应在同一 <code>mesh</code> 下比较两个自洽场网格。</li>
+<li><strong>展宽和容差。</strong> 容差取 1e-8 eV。使用宽展宽时应增加 <code>bands</code>：仍含电子的最高能带可能是一对自旋态中的一个，另一个就被漏掉了。超过满带的 1e-4 时给出警告。</li>
 </ul>
-<p><code>spirals</code> gives the first order on both meshes, <code>dmi_x</code> and <code>field_x</code>, which shows at once
-how far the k-points are from converged.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>spiralization</code> returns a <code>Spiralization</code>, whose arrays are read-only:</p>
+<p><code>spirals</code> 给出两种网格上的一阶项 <code>dmi_x</code> 和 <code>field_x</code>，由此立刻看出 k 点离收敛还有多远。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>spiralization</code> 返回一个 <code>Spiralization</code>，其数组是只读的：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>tensor</code></td>
 <td>(3, 3) float64</td>
-<td>meV Å per cell</td>
-<td>D: a spiral of small <strong>q</strong> whose moments turn about the unit vector <strong>n</strong> has the energy <strong>n</strong> · D <strong>q</strong> per cell</td>
+<td>每晶胞 meV Å</td>
+<td>D：磁矩绕单位矢量 <strong>n</strong> 旋转、波矢 <strong>q</strong> 很小的螺旋，每晶胞能量为 <strong>n</strong> · D <strong>q</strong></td>
 </tr>
 <tr>
 <td><code>density</code></td>
 <td>(3, 3) float64</td>
 <td>mJ/m²</td>
-<td>D over the volume of the cell</td>
+<td>D 除以晶胞体积</td>
 </tr>
 <tr>
 <td><code>error</code></td>
 <td>float64</td>
-<td>meV Å per cell</td>
-<td>the error of the fit in q</td>
+<td>每晶胞 meV Å</td>
+<td>对 q 拟合的误差</td>
 </tr>
 <tr>
 <td><code>stiffness</code></td>
-<td>(3, 3) float64 or None</td>
-<td>meV Å² per cell</td>
-<td>S of the energy <strong>q</strong> · S <strong>q</strong> of flat spirals without spin-orbit coupling; None where the directions of the spirals do not determine it</td>
+<td>(3, 3) float64 或 None</td>
+<td>每晶胞 meV Å²</td>
+<td>无自旋轨道耦合的平面螺旋能量 <strong>q</strong> · S <strong>q</strong> 中的 S；当螺旋方向不足以确定它时为 None</td>
 </tr>
 <tr>
 <td><code>spirals</code></td>
 <td>polars.DataFrame</td>
 <td></td>
-<td>one row per spiral: <code>q1</code>, <code>q2</code>, <code>q3</code> (fractions), <code>qx</code>, <code>qy</code>, <code>qz</code> (1/Å), <code>energy</code> (meV per cell, without spin-orbit coupling, against the ferromagnet), <code>dmi_x</code>, <code>dmi_y</code>, <code>dmi_z</code> (meV per cell, the first order for moments that turn about x, y, z), <code>field_x</code>, <code>field_y</code>, <code>field_z</code> (the same on the k-points of the field), <code>moment</code> (Bohr magneton, the largest of the spheres) and <code>iterations</code></td>
+<td>每个螺旋一行：<code>q1</code>、<code>q2</code>、<code>q3</code>（分数），<code>qx</code>、<code>qy</code>、<code>qz</code>（1/Å），<code>energy</code>（每晶胞 meV，不含自旋轨道耦合，相对铁磁体），<code>dmi_x</code>、<code>dmi_y</code>、<code>dmi_z</code>（每晶胞 meV，磁矩绕 x、y、z 旋转的一阶项），<code>field_x</code>、<code>field_y</code>、<code>field_z</code>（自洽场 k 点上的同一量），<code>moment</code>（Bohr 磁子，各球磁矩中最大者）和 <code>iterations</code></td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
 <td>(3,) int32</td>
 <td></td>
-<td>the k-points of the spin-orbit coupling</td>
+<td>自旋轨道耦合的 k 点</td>
 </tr>
 <tr>
 <td><code>field_mesh</code></td>
 <td>(3,) int32</td>
 <td></td>
-<td>those of the fields</td>
+<td>自洽场的 k 点</td>
 </tr>
 </tbody>
 </table>
-<p>The rows of the tensors are the axis <strong>n</strong>, the columns the direction of <strong>q</strong>. The
-moments turn counterclockwise about <strong>n</strong> as <strong>r</strong> advances along <strong>q</strong>. The tensor has the
-symmetry of the crystal: D times the unit matrix in a B20 crystal, D<sub>xy</sub> =
-−D<sub>yx</sub> alone in a film of symmetry 3m or 4mm with its normal along z. The mirror image of
-a crystal has the opposite sign.</p>
-<p><strong>The fit.</strong> The first order A(q) of the three spirals is fitted by D q + c q³ + e q⁵, which goes
-through all three. <code>error</code> is the largest change of D to the fits of D q + c q³ to the
-first two spirals and to all three, or what the symmetric tensor misses of the energies if
-that is more. How large the cubic term is depends on the material and on the range of q: in
-<a href="../verification/#fege">FeGe</a> it is 2 % of D q at the first spiral, 0.11 1/Å, and about 15 % at the third, 0.34 1/Å.
-Only several q show it, which is why there are three spirals. When <code>error</code> is not small
-against D, take more k-points along the spirals.</p>
-<p>The wave vector of least energy is −D/2S in a B20 crystal, and the pitch of its helix
-4πS/|D|. Do not take it for a prediction: for FeGe, calculations of this kind give
-<a href="../verification/#fege">1000 to 1560 Å</a>, and 700 Å is measured.</p>
-<p><code>spiral_energies(system, calculator, q, spin_orbit=True)</code> is the step below: beside the
-energies its <code>SpiralEnergies</code> holds <code>dmi</code>, (Q, 3) float64, the first order for moments
-that turn about x, y and z in meV per magnetic atom, and <code>dmi_atoms</code>, (Q, N, 3) float64, the part
-of the spin-orbit coupling of each atom. <strong>q</strong>/2 of every spiral must be a k-point.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>spiralization</code> raises <code>InvalidParameter</code> when the symmetry of the crystal leaves no such
-interaction, as with inversion, when the k-points along the spirals are fewer than 12, and when
-<code>mesh</code> is not a multiple of them there. <code>spiral_energies</code> with <code>spin_orbit</code> raises it for a <strong>q</strong>
-whose half is not a k-point. Both raise it without a fully relativistic pseudopotential,
-and for what <a href="../exchange/#errors">spirals</a> do not take: ultrasoft and PAW pseudopotentials,
-DFT+U, <code>"r2scan"</code>, <code>"hse"</code>, mixed precision and constrained moments. A band of the pass that does
-not converge raises <code>CalculationFailed</code>.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>A fully relativistic norm-conserving pseudopotential is, exactly, a part alike on both
-spins and the spin-orbit coupling. For each l, with the projectors of j = l ± 1/2,</p>
+<p>张量的行是轴 <strong>n</strong>，列是 <strong>q</strong> 的方向。沿 <strong>q</strong> 方向随 <strong>r</strong> 前进，磁矩绕 <strong>n</strong> 逆时针旋转。张量具有晶体的对称性：B20 晶体中为 D 乘单位矩阵；对称性 3m 或 4mm、法线沿 z 的薄膜中只有 D<sub>xy</sub> = −D<sub>yx</sub>。晶体的镜像给出相反的符号。</p>
+<p><strong>拟合。</strong> 三个螺旋的一阶项 A(q) 用 D q + c q³ + e q⁵ 拟合，恰好通过三点。<code>error</code> 是 D 与两种 D q + c q³ 拟合（分别取前两个螺旋和全部三个）结果的最大差别；若对称张量对能量的偏差更大，则取该偏差。三次项有多大取决于材料和 q 的范围：在 <a href="../verification/#fege">FeGe</a> 中，它在第一个螺旋（0.11 1/Å）处是 D q 的 2 %，在第三个（0.34 1/Å）处约 15 %。只有多个 q 才能显现出它，因此用三个螺旋。当 <code>error</code> 相对 D 不小时，应沿螺旋方向增加 k 点。</p>
+<p>B20 晶体中能量最低的波矢为 −D/2S，螺旋的螺距为 4πS/|D|。不要把它当作预言：对 FeGe，这类计算给出 <a href="../verification/#fege">1000 到 1560 Å</a>，而实测为 700 Å。</p>
+<p><code>spiral_energies(system, calculator, q, spin_orbit=True)</code> 是其下一层：除能量外，它的 <code>SpiralEnergies</code> 还包含 <code>dmi</code>（(Q, 3) float64，磁矩绕 x、y、z 旋转的一阶项，meV 每磁性原子）和 <code>dmi_atoms</code>（(Q, N, 3) float64，每个原子的自旋轨道耦合部分）。每个螺旋的 <strong>q</strong>/2 必须是 k 点。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当晶体对称性不允许这种相互作用（如有反演）、沿螺旋方向的 k 点少于 12、<code>mesh</code> 在这些方向上不是该 k 点数的整数倍时，<code>spiralization</code> 抛出 <code>InvalidParameter</code>。带 <code>spin_orbit</code> 的 <code>spiral_energies</code> 在 <strong>q</strong> 的一半不是 k 点时抛出它。两者在没有全相对论赝势时，以及遇到<a href="../exchange/#errors">螺旋</a>不支持的设置（超软和 PAW 赝势、DFT+U、<code>"r2scan"</code>、<code>"hse"</code>、混合精度和约束磁矩）时都抛出它。单遍计算中某条能带不收敛时抛出 <code>CalculationFailed</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>全相对论模守恒赝势精确地等于对两种自旋相同的部分加自旋轨道耦合。对每个 l，用 j = l ± 1/2 的投影子，</p>
 <div class="arithmatex">\[
 V = \sum_l \frac{(l+1) V_{l+} + l V_{l-}}{2l+1}
   + \sum_l \frac{2}{2l+1} \left( V_{l+} - V_{l-} \right) \mathbf L \cdot \mathbf S .
 \]</div>
-<p>The self-consistent field of the spiral takes the first part. (The calculator without
-<code>spin_orbit</code> takes one averaged projector for each pair instead, close to it but not equal.)
-Of the second part only L<sub>n</sub>S<sub>n</sub>, along the axis of the moments, has a
-first order: the others turn with the spiral and cancel over the crystal. By the theorem
-of Hellmann and Feynman the free energy changes by its expectation value in the bands
-without it,</p>
+<p>螺旋的自洽场取第一部分。（不带 <code>spin_orbit</code> 的计算器则对每对取一个平均投影子，与之接近但不相等。）第二部分中只有沿磁矩轴的 L<sub>n</sub>S<sub>n</sub> 有一阶贡献：其余分量随螺旋旋转，在晶体上抵消。由 Hellmann–Feynman 定理，自由能的改变等于第二部分在不含它时的能带中的期望值：</p>
 <div class="arithmatex">\[
 E(\mathbf n, \mathbf q) = \mathbf n \cdot \mathbf A(\mathbf q), \qquad
 A_a(\mathbf q) = \sum_{\mathbf k b} f_{\mathbf k b}
 \langle \psi_{\mathbf k b} | \textstyle\sum_l \frac{2}{2l+1} (V_{l+} - V_{l-}) L_a S_z | \psi_{\mathbf k b} \rangle ,
 \]</div>
-<p>with S<sub>z</sub> along the axis in the frame of the spins. One field thus gives the energy for every axis <strong>n</strong>.
-The phases between the magnetic atoms of a cell are those that the field of the spiral
-finds, not held at <strong>q</strong> · <strong>x</strong>. <strong>A</strong> is odd in <strong>q</strong>, and D is its slope at zero. For a slowly
-varying unit magnetization <strong>e</strong>(<strong>r</strong>) the energy density is</p>
+<p>其中 S<sub>z</sub> 在自旋坐标架中沿该轴。因此一次自洽场就给出所有轴 <strong>n</strong> 的能量。晶胞中磁性原子间的相位由螺旋的自洽场决定，而不是固定为 <strong>q</strong> · <strong>x</strong>。<strong>A</strong> 是 <strong>q</strong> 的奇函数，D 是它在零点的斜率。对缓慢变化的单位磁化强度 <strong>e</strong>(<strong>r</strong>)，能量密度为</p>
 <div class="arithmatex">\[
 w = \sum_{aj} \frac{D_{aj}}{V} \left( \mathbf e \times \partial_j \mathbf e \right)_a ,
 \]</div>
-<p>in a B20 crystal −(D/V) <strong>e</strong> · (∇ × <strong>e</strong>): the D of the usual w = D <strong>e</strong> · (∇ × <strong>e</strong>) has the
-opposite sign. A negative D favours the right-handed helix.</p>
-<p><strong>This is a first-order method.</strong> It holds where the spin-orbit coupling is weak against
-the exchange splitting. In a test crystal of iron and platinum it is
-<a href="../verification/#the-supercell-with-the-whole-coupling">7 to 18 % larger</a> than a supercell
-with the whole coupling; for FeGe the difference is not measured. Not computed are the
-second order, the interactions D<sub>ij</sub> between pairs of atoms, and the tilt of the
-moments of the sublattices out of the plane of the spiral.</p>
+<p>在 B20 晶体中为 −(D/V) <strong>e</strong> · (∇ × <strong>e</strong>)：通常写法 w = D <strong>e</strong> · (∇ × <strong>e</strong>) 中的 D 符号相反。负的 D 偏好右手螺旋。</p>
+<p><strong>这是一阶方法。</strong> 它在自旋轨道耦合相对交换劈裂很弱时成立。在铁和铂的一个测试晶体中，它比带完整耦合的超胞<a href="../verification/#the-supercell-with-the-whole-coupling">大 7 到 18 %</a>；FeGe 的差别没有测过。不计算二阶项、原子对之间的相互作用 D<sub>ij</sub>，以及子格磁矩偏离螺旋平面的倾斜。</p>
+<!-- translated from dd848f9e7acc -->
 
 
 

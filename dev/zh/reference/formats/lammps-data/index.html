@@ -1659,7 +1659,7 @@
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
+        选项
       
     </span>
   </a>
@@ -1670,7 +1670,7 @@
   <a href="#atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Atoms
+        原子
       
     </span>
   </a>
@@ -1681,7 +1681,7 @@
   <a href="#types-masses-and-elements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Types, masses and elements
+        类型、质量和元素
       
     </span>
   </a>
@@ -1692,7 +1692,7 @@
   <a href="#box" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Box
+        盒子
       
     </span>
   </a>
@@ -1703,7 +1703,7 @@
   <a href="#topology-labels-and-coefficients" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Topology, labels and coefficients
+        拓扑、标签和系数
       
     </span>
   </a>
@@ -1714,7 +1714,7 @@
   <a href="#units" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Units
+        单位
       
     </span>
   </a>
@@ -1725,7 +1725,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1991,7 +1991,7 @@
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
+        选项
       
     </span>
   </a>
@@ -2002,7 +2002,7 @@
   <a href="#atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Atoms
+        原子
       
     </span>
   </a>
@@ -2013,7 +2013,7 @@
   <a href="#types-masses-and-elements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Types, masses and elements
+        类型、质量和元素
       
     </span>
   </a>
@@ -2024,7 +2024,7 @@
   <a href="#box" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Box
+        盒子
       
     </span>
   </a>
@@ -2035,7 +2035,7 @@
   <a href="#topology-labels-and-coefficients" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Topology, labels and coefficients
+        拓扑、标签和系数
       
     </span>
   </a>
@@ -2046,7 +2046,7 @@
   <a href="#units" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Units
+        单位
       
     </span>
   </a>
@@ -2057,7 +2057,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2085,11 +2085,7 @@
 
 
 <h1 id="lammps-data">LAMMPS data<a class="headerlink" href="#lammps-data" title="Permanent link">&para;</a></h1>
-<p>The format <code>lammps-data</code> reads and writes the data files of LAMMPS
-(<a href="../../references/#thompson2022">Thompson et al. (2022)</a>) <code>read_data</code> and <code>write_data</code>, following LAMMPS stable_30Sep2026, for the
-atom styles of molecular dynamics: <code>atomic</code>, <code>charge</code>, <code>bond</code>, <code>angle</code>,
-<code>molecular</code> and <code>full</code>. Files with extension <code>.data</code> or <code>.lmp</code>, or names
-starting with <code>data.</code>, are recognized.</p>
+<p><code>lammps-data</code> 格式读写 LAMMPS（<a href="../../references/#thompson2022">Thompson et al. (2022)</a>）的 <code>read_data</code> 和 <code>write_data</code> 数据文件，遵循 LAMMPS stable_30Sep2026，支持分子动力学的原子样式：<code>atomic</code>、<code>charge</code>、<code>bond</code>、<code>angle</code>、<code>molecular</code> 和 <code>full</code>。扩展名为 <code>.data</code> 或 <code>.lmp</code>，或文件名以 <code>data.</code> 开头的文件会被识别。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
@@ -2102,9 +2098,9 @@ starting with <code>data.</code>, are recognized.</p>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">charge</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">0.8476</span><span class="p">,</span> <span class="mf">0.4238</span><span class="p">,</span> <span class="mf">0.4238</span><span class="p">],</span> <span class="n">molecule</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">write</span><span class="p">(</span><span class="s2">"water.data"</span><span class="p">,</span> <span class="n">water</span><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">same</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"water.data"</span><span class="p">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">same</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># ['O', 'H', 'H'], from the Masses comments</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">same</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># ['O', 'H', 'H']，来自 Masses 段的注释</span>
 </code></pre></div>
-<p><code>water.data</code> is</p>
+<p><code>water.data</code> 的内容为</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>LAMMPS data file via MDAPY 2.0.0, timestep = 0, units = metal
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>3 atoms
@@ -2138,51 +2134,50 @@ starting with <code>data.</code>, are recognized.</p>
 <a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>
 <a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>1 1 2 1 3
 </code></pre></div>
-<h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
+<h2 id="options">选项<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>atom_style</code></td>
 <td>str</td>
-<td>from the file</td>
-<td>Reading: atom style of the Atoms section, when the file does not name it. Writing: the atom style to write.</td>
+<td>来自文件</td>
+<td>读取时：文件未注明时 Atoms 段的原子样式。写出时：要写出的原子样式。</td>
 </tr>
 <tr>
 <td><code>units</code></td>
 <td>str</td>
-<td>from the file</td>
-<td><code>"metal"</code> or <code>"real"</code>. Reading: overrides the units named in the first line (<code>units = ...</code>, written by <code>write_data</code>), metal if it names none. Writing: the units to write, otherwise those the file was read in (<code>info["lammps"]["units"]</code>), otherwise metal.</td>
+<td>来自文件</td>
+<td><code>"metal"</code> 或 <code>"real"</code>。读取时覆盖首行中注明的单位（<code>units = ...</code>，由 <code>write_data</code> 写出），未注明则为 metal。写出时为要写出的单位，否则用读入该文件时的单位（<code>info["lammps"]["units"]</code>），再否则为 metal。</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>list of str</td>
 <td></td>
-<td>Reading: the element of each atom type, in type order. Writing: the order of the elements as atom types, for a system without a <code>type</code> column.</td>
+<td>读取时：按类型顺序给出每个原子类型的元素。写出时：对没有 <code>type</code> 列的体系，指定元素作为原子类型的顺序。</td>
 </tr>
 <tr>
 <td><code>triclinic</code></td>
 <td>str</td>
 <td><code>"auto"</code></td>
-<td>Writing only: how to write the box, see <a href="#box">Box</a>.</td>
+<td>仅写出：盒子的写法，见<a href="#box">盒子</a>。</td>
 </tr>
 </tbody>
 </table>
-<h2 id="atoms">Atoms<a class="headerlink" href="#atoms" title="Permanent link">&para;</a></h2>
-<p>Each atom style has these columns, which become the columns of the same
-name:</p>
+<h2 id="atoms">原子<a class="headerlink" href="#atoms" title="Permanent link">&para;</a></h2>
+<p>每种原子样式有以下各列，它们成为同名的列：</p>
 <table>
 <thead>
 <tr>
-<th>Atom style</th>
-<th>Atoms line</th>
+<th>原子样式</th>
+<th>Atoms 行</th>
 </tr>
 </thead>
 <tbody>
@@ -2204,150 +2199,114 @@ name:</p>
 </tr>
 </tbody>
 </table>
-<p>Three integers at the end of every line are the image flags, the <code>image</code>
-column. The atom type may be a number or a type label of the
-<code>Atom Type Labels</code> section; the <code>type</code> column holds the number and, when the
-file has labels, <code>type_label</code> holds the label.</p>
-<p>The atom style is taken from the comment of the section keyword, as in
-<code>Atoms # full</code>. Without it, lines of 5 values are <code>atomic</code> (8 with image
-flags) and lines of 7 values <code>full</code> (10). Lines of 6 values fit both <code>charge</code>
-and <code>molecular</code>: they are read as <code>molecular</code> if the header declares bonds,
-angles, dihedrals or impropers, and otherwise need <code>atom_style=</code>.</p>
-<p>Other atom styles, such as <code>sphere</code> or <code>ellipsoid</code>, and the sections of
-finite-size particles (Ellipsoids, Lines, Triangles, Bodies) raise
-<a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>.</p>
-<p>When writing, the style is <code>atom_style=</code>, otherwise the style the file was
-read with (<code>info["lammps"]["atom_style"]</code>), otherwise the simplest style that
-holds the system: <code>full</code> with a topology or <code>molecule</code> column and a <code>charge</code>
-column, <code>molecular</code> with only the first, <code>charge</code> with only the second, and
-<code>atomic</code> otherwise. A missing <code>molecule</code> column is written as molecule ID 0,
-which LAMMPS reads as "not in a molecule". IDs are the <code>id</code> column, or 1 to N.</p>
-<h2 id="types-masses-and-elements">Types, masses and elements<a class="headerlink" href="#types-masses-and-elements" title="Permanent link">&para;</a></h2>
-<p>Data files have no elements. When reading, every atom type gets an element
-from the first of these that names one for every type that has atoms:</p>
+<p>每行末尾的三个整数是周期镜像标志，即 <code>image</code> 列。原子类型可以是数字，也可以是 <code>Atom Type Labels</code> 段的类型标签；<code>type</code> 列保存数字，当文件带标签时，<code>type_label</code> 保存标签。</p>
+<p>原子样式取自段关键字的注释，如 <code>Atoms # full</code>。没有注释时，5 个值的行是 <code>atomic</code>（带镜像标志为 8 个），7 个值的行是 <code>full</code>（10 个）。6 个值的行同时符合 <code>charge</code> 和 <code>molecular</code>：若文件头声明了 bonds、angles、dihedrals 或 impropers 则读为 <code>molecular</code>，否则需要 <code>atom_style=</code>。</p>
+<p>其他原子样式（如 <code>sphere</code> 或 <code>ellipsoid</code>）以及有限尺寸粒子的段（Ellipsoids、Lines、Triangles、Bodies）引发 <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>。</p>
+<p>写出时，样式取 <code>atom_style=</code>，否则取读入该文件时的样式（<code>info["lammps"]["atom_style"]</code>），否则取能容纳体系的最简样式：有拓扑或 <code>molecule</code> 列且有 <code>charge</code> 列时为 <code>full</code>，只有前者时为 <code>molecular</code>，只有后者时为 <code>charge</code>，其他情况为 <code>atomic</code>。缺少的 <code>molecule</code> 列写为分子 ID 0，LAMMPS 读作“不属于任何分子”。ID 取 <code>id</code> 列，否则为 1 到 N。</p>
+<h2 id="types-masses-and-elements">类型、质量和元素<a class="headerlink" href="#types-masses-and-elements" title="Permanent link">&para;</a></h2>
+<p>data 文件没有元素信息。读取时，每个原子类型的元素取自下列各项中第一个能为所有含原子的类型命名的一项：</p>
 <ol>
-<li>the <code>elements=</code> option;</li>
-<li>the comment after each mass in the Masses section, as in <code>1 63.546 # Cu</code>;</li>
-<li>the atom type labels, when they are element symbols, with the same case;</li>
-<li>the masses, each matching exactly one stable element within 0.01 amu.</li>
+<li><code>elements=</code> 选项；</li>
+<li>Masses 段中每个质量后的注释，如 <code>1 63.546 # Cu</code>；</li>
+<li>原子类型标签，当它们是大小写一致的元素符号时；</li>
+<li>质量，每个在 0.01 amu 内恰好匹配一种稳定元素。</li>
 </ol>
-<p>Otherwise the system has no <code>element</code> column. The masses of the Masses
-section become the <code>mass</code> column.</p>
-<p>When writing, atom types are the <code>type</code> column. Without it, each element is a
-type, in the order of <code>elements=</code> or else in the order of first appearance.
-The Masses section takes, for each type, the <code>mass</code> column, otherwise the
-masses read from a file (<code>info["lammps"]["masses"]</code>), otherwise the standard
-atomic weight of the element; a type whose atoms are all one element gets
-the comment <code># symbol</code>. Types without atoms keep the masses and labels read
-from the file.</p>
-<h2 id="box">Box<a class="headerlink" href="#box" title="Permanent link">&para;</a></h2>
-<p>A data file has no periodicity: the box is periodic in all directions.
-A box given by <code>xlo xhi</code>, <code>ylo yhi</code>, <code>zlo zhi</code> and <code>xy xz yz</code> becomes a box
-with rows (xhi − xlo, 0, 0), (xy, yhi − ylo, 0), (xz, yz, zhi − zlo) and
-origin (xlo, ylo, zlo). A general triclinic box, given by <code>avec</code>, <code>bvec</code>,
-<code>cvec</code> and <code>abc origin</code>, keeps its edge vectors and origin unchanged.
-Missing bounds are −0.5 and 0.5, as in LAMMPS.</p>
-<p>When writing, <code>triclinic</code> selects the form:</p>
+<p>否则体系没有 <code>element</code> 列。Masses 段的质量成为 <code>mass</code> 列。</p>
+<p>写出时，原子类型取 <code>type</code> 列。没有该列时，每个元素为一个类型，按 <code>elements=</code> 的顺序，否则按首次出现的顺序。Masses 段对每个类型取 <code>mass</code> 列，否则取从文件读入的质量（<code>info["lammps"]["masses"]</code>），否则取元素的标准原子量；原子全为同一元素的类型加注释 <code># symbol</code>。没有原子的类型保留从文件读入的质量和标签。</p>
+<h2 id="box">盒子<a class="headerlink" href="#box" title="Permanent link">&para;</a></h2>
+<p>data 文件不带周期性信息：盒子在所有方向周期性。由 <code>xlo xhi</code>、<code>ylo yhi</code>、<code>zlo zhi</code> 和 <code>xy xz yz</code> 给出的盒子成为以 (xhi − xlo, 0, 0)、(xy, yhi − ylo, 0)、(xz, yz, zhi − zlo) 为行、原点为 (xlo, ylo, zlo) 的盒子。由 <code>avec</code>、<code>bvec</code>、<code>cvec</code> 和 <code>abc origin</code> 给出的一般三斜盒子保持其边矢量和原点不变。缺失的边界为 −0.5 和 0.5，与 LAMMPS 一致。</p>
+<p>写出时由 <code>triclinic</code> 选择形式：</p>
 <table>
 <thead>
 <tr>
 <th><code>triclinic</code></th>
-<th>Box written</th>
+<th>写出的盒子</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>"auto"</code></td>
-<td>Bounds and tilt factors when <strong>a</strong> lies along x and <strong>b</strong> in the xy plane; otherwise the general form. Positions are never rotated.</td>
+<td>当 <strong>a</strong> 沿 x 且 <strong>b</strong> 在 xy 平面内时写边界和倾斜因子；否则写一般形式。原子位置从不旋转。</td>
 </tr>
 <tr>
 <td><code>"general"</code></td>
-<td>Always the general form, <code>avec bvec cvec abc origin</code>.</td>
+<td>总是一般形式 <code>avec bvec cvec abc origin</code>。</td>
 </tr>
 <tr>
 <td><code>"restricted"</code></td>
-<td>Always bounds and tilt factors; the box, positions and velocities are rotated as by <a href="../../../structures/box/"><code>Box.to_lammps</code></a>.</td>
+<td>总是边界和倾斜因子；盒子、原子位置和速度按 <a href="../../../structures/box/"><code>Box.to_lammps</code></a> 旋转。</td>
 </tr>
 </tbody>
 </table>
-<p>LAMMPS needs right-handed edge vectors, so for a left-handed box <strong>b</strong> and
-<strong>c</strong>, and the second and third image flags, are swapped; the lattice and
-the positions are unchanged.</p>
-<h2 id="topology-labels-and-coefficients">Topology, labels and coefficients<a class="headerlink" href="#topology-labels-and-coefficients" title="Permanent link">&para;</a></h2>
-<p>Bonds, Angles, Dihedrals and Impropers become the <a href="../../../structures/topology/">topology</a>,
-with atom IDs turned into rows; type labels of the Bond, Angle, Dihedral and
-Improper Type Labels sections become <code>type_label</code> columns of its tables.
-Bond IDs are not kept: written terms are numbered from 1.</p>
-<p>The other sections and header values are kept in <code>info["lammps"]</code> and are
-written back unchanged:</p>
+<p>LAMMPS 要求右手系的边矢量，因此对左手系盒子，交换 <strong>b</strong> 与 <strong>c</strong> 以及第二和第三个镜像标志；晶格和原子位置不变。</p>
+<h2 id="topology-labels-and-coefficients">拓扑、标签和系数<a class="headerlink" href="#topology-labels-and-coefficients" title="Permanent link">&para;</a></h2>
+<p>Bonds、Angles、Dihedrals 和 Impropers 成为<a href="../../../structures/topology/">拓扑</a>，原子 ID 转为行号；Bond、Angle、Dihedral 和 Improper Type Labels 段的类型标签成为其各表的 <code>type_label</code> 列。键的 ID 不保留：写出的各项从 1 编号。</p>
+<p>其他段和文件头的值保存在 <code>info["lammps"]</code> 中并原样写回：</p>
 <table>
 <thead>
 <tr>
-<th>Key</th>
-<th>Content</th>
+<th>键</th>
+<th>内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>atom_style</code>, <code>units</code></td>
-<td>as read</td>
+<td>按读入值</td>
 </tr>
 <tr>
 <td><code>atom_types</code>, <code>bond_types</code>, ...</td>
-<td>the type counts of the header</td>
+<td>文件头的类型数</td>
 </tr>
 <tr>
 <td><code>masses</code></td>
-<td>mass of every atom type</td>
+<td>每个原子类型的质量</td>
 </tr>
 <tr>
 <td><code>type_labels</code></td>
-<td>labels of every type, by kind: <code>atom</code>, <code>bond</code>, ...</td>
+<td>按种类（<code>atom</code>、<code>bond</code>、...）给出的每个类型的标签</td>
 </tr>
 <tr>
 <td><code>coeffs</code></td>
-<td>each coefficient section (<code>Pair Coeffs</code>, <code>PairIJ Coeffs</code>, <code>Bond Coeffs</code>, the class2 sections, ...), as its style comment and its lines</td>
+<td>每个系数段（<code>Pair Coeffs</code>、<code>PairIJ Coeffs</code>、<code>Bond Coeffs</code>、class2 的各段、...），保存为其样式注释和行</td>
 </tr>
 <tr>
 <td><code>extra</code></td>
-<td>the <code>extra ... per atom</code> header values</td>
+<td>文件头的 <code>extra ... per atom</code> 值</td>
 </tr>
 </tbody>
 </table>
-<p>The timestep of the first line becomes <code>info["timestep"]</code>. Coefficients are
-not converted between units, so a file read in one unit system cannot be
-written with coefficients in the other.</p>
-<h2 id="units">Units<a class="headerlink" href="#units" title="Permanent link">&para;</a></h2>
+<p>首行的时间步成为 <code>info["timestep"]</code>。系数不做单位换算，因此在一种单位制下读入的文件不能在另一单位制下写出系数。</p>
+<h2 id="units">单位<a class="headerlink" href="#units" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th><code>units</code></th>
-<th>Velocities in the file</th>
-<th>Everything else</th>
+<th>文件中的速度</th>
+<th>其他量</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>metal</code></td>
 <td>Å/ps</td>
-<td>as in MDAPY</td>
+<td>与 MDAPY 相同</td>
 </tr>
 <tr>
 <td><code>real</code></td>
-<td>Å/fs, converted to and from Å/ps</td>
-<td>as in MDAPY (g/mol equals amu; coefficients are not converted)</td>
+<td>Å/fs，与 Å/ps 相互换算</td>
+<td>与 MDAPY 相同（g/mol 等于 amu；系数不换算）</td>
 </tr>
 </tbody>
 </table>
-<p>The conversion moves the decimal point, so it adds no rounding. Other unit
-systems raise <code>UnsupportedFormat</code>; <code>units="metal"</code> reads such a file with
-its numbers unchanged.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>换算通过移动小数点完成，不引入舍入误差。其他单位制引发 <code>UnsupportedFormat</code>；<code>units="metal"</code> 读取这类文件时数值保持不变。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>LAMMPS documentation of <code>read_data</code> and <code>write_data</code>:
-  <a href="https://docs.lammps.org/read_data.html">https://docs.lammps.org/read_data.html</a>,
+<li>LAMMPS 关于 <code>read_data</code> 和 <code>write_data</code> 的文档：
+  <a href="https://docs.lammps.org/read_data.html">https://docs.lammps.org/read_data.html</a>、
   <a href="https://docs.lammps.org/write_data.html">https://docs.lammps.org/write_data.html</a></li>
 </ul>
+<!-- translated from a88d8dbb409b -->
 
 
 

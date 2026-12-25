@@ -2326,7 +2326,7 @@ PAW pseudopotentials with their augmentation charges
 (<a href="../../reference/references/#dalcorso2005">Dal Corso and Mosca Conte 2005</a>,
 <a href="../../reference/references/#dalcorso2010">Dal Corso 2010</a>).</p>
 <p>With PBE and moments that all start parallel, the gradient correction takes the sign of <strong>m</strong>
-along their direction, which jumps where spin-orbit coupling turns <strong>m</strong> across it: the
+along their direction, which jumps where spin-orbit coupling turns <strong>m</strong> past 90° from it: the
 field of <code>pw.x</code> then does not settle. MDAPY takes a smooth sign there, so that iron with PAW
 converges in about 20 steps; its energy of magnetic anisotropy is within 1 % of that of
 <code>pw.x</code>, and its moment 0.01 to 0.04 μB smaller.</p>

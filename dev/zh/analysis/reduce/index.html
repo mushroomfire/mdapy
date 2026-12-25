@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#reductions" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1906,7 +1906,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1917,7 +1917,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1928,7 +1928,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1939,7 +1939,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2469,12 +2469,8 @@
   
 
 
-<h1 id="reductions">Reductions<a class="headerlink" href="#reductions" title="Permanent link">&para;</a></h1>
-<p><code>reduce</code> gives one number from the values of a column of the atoms: their
-mean, sum, extremes, median, spread, the number of those not zero or the
-atom of the lowest or highest, as OVITO's reduce property. Over the frames
-of a trajectory, <a href="../time-series/"><code>TimeSeries</code></a> takes one such number from
-each frame.</p>
+<h1 id="_1">归约<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>reduce</code> 由原子某一列的数值得到一个数：均值、总和、极值、中位数、离散程度、非零值的个数，或取最小值、最大值的原子，与 OVITO 的 Reduce property 相同。对轨迹的各帧，<a href="../time-series/"><code>TimeSeries</code></a> 从每一帧取一个这样的数。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">reduce</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2486,25 +2482,24 @@ each frame.</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">charge</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">copper</span><span class="p">)),</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">reduce</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"charge"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">)</span>  <span class="c1"># the total charge</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">reduce</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"velocities"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">)</span>  <span class="c1"># (3,) the mean of each component</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">reduce</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"velocities.z"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">)</span>  <span class="c1"># the fastest along z</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">reduce</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"charge"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">)</span>  <span class="c1"># 总电荷</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">reduce</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"velocities"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">)</span>  <span class="c1"># (3,) 每个分量的均值</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">reduce</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"velocities.z"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">)</span>  <span class="c1"># 沿 z 最快者</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">fastest</span> <span class="o">=</span> <span class="n">reduce</span><span class="p">(</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">copper</span><span class="p">,</span> <span class="s2">"velocities.x**2 + velocities.y**2 + velocities.z**2"</span><span class="p">,</span> <span class="s2">"argmax"</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">reduce</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"charge"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">copper</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="s2">"positions.z &gt; 10"</span><span class="p">))</span>
 </code></pre></div>
-<p><code>fastest</code> is the index of the fastest atom among all atoms, also when
-<code>atoms</code> chooses some of them.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>fastest</code> 是最快原子在全部原子中的索引，即使 <code>atoms</code> 只选了其中一部分也是如此。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>reduce(system, column, operation="mean", *, atoms=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2512,81 +2507,77 @@ each frame.</p>
 <td><code>system</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the atoms</td>
+<td>原子</td>
 </tr>
 <tr>
 <td><code>column</code></td>
 <td>str</td>
 <td></td>
-<td>a column of numbers, a component such as <code>"positions.z"</code> or an expression over the columns</td>
+<td>数值列、某个分量（如 <code>"positions.z"</code>），或对各列的表达式</td>
 </tr>
 <tr>
 <td><code>operation</code></td>
 <td>str</td>
 <td><code>"mean"</code></td>
-<td>one of <code>OPERATIONS</code>, below</td>
+<td><code>OPERATIONS</code> 之一，见下表</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>(N,) bool or indices</td>
 <td><code>None</code></td>
-<td>a boolean mask or indices of the atoms to take, such as those of <a href="../../structures/selecting/#masks"><code>System.where</code></a>; all by default</td>
+<td>要选取原子的布尔掩码或索引，如 <a href="../../structures/selecting/#masks"><code>System.where</code></a> 给出的那些；默认全部</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Operation</th>
-<th>Gives</th>
+<th>操作</th>
+<th>给出</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>"mean"</code></td>
-<td>the mean</td>
+<td>均值</td>
 </tr>
 <tr>
 <td><code>"sum"</code></td>
-<td>the sum; 0 of no values</td>
+<td>总和；没有数值时为 0</td>
 </tr>
 <tr>
 <td><code>"min"</code>, <code>"max"</code></td>
-<td>the lowest and highest value</td>
+<td>最小值和最大值</td>
 </tr>
 <tr>
 <td><code>"median"</code></td>
-<td>the median, the mean of the two middle values for an even number</td>
+<td>中位数，个数为偶数时取中间两个值的均值</td>
 </tr>
 <tr>
 <td><code>"variance"</code>, <code>"std"</code></td>
-<td>the variance and standard deviation of a sample, divided by the number of values minus one</td>
+<td>样本方差和样本标准差，除以数值个数减一</td>
 </tr>
 <tr>
 <td><code>"nonzero"</code></td>
-<td>the number of values not zero</td>
+<td>非零值的个数</td>
 </tr>
 <tr>
 <td><code>"argmin"</code>, <code>"argmax"</code></td>
-<td>the index of the atom of the lowest and highest value, the first of equal ones</td>
+<td>取最小值和最大值的原子索引，相等时取第一个</td>
 </tr>
 </tbody>
 </table>
-<p>NaN values are left out of every operation. The mean, extremes and median of
-no values are NaN, and so are the variance and standard deviation of fewer
-than two.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>float64</code>, or an <code>int64</code> for <code>"nonzero"</code>, <code>"argmin"</code> and <code>"argmax"</code>; for a column
-of several components, such as <code>"velocities"</code>, an array of one per
-component.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for an unknown operation, a column of text, a wrong mask,
-or <code>"argmin"</code> or <code>"argmax"</code> of no values.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>每种操作都排除 NaN 值。没有数值时，均值、极值和中位数为 NaN；少于两个数值时，方差和标准差也为 NaN。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>float64</code>；<code>"nonzero"</code>、<code>"argmin"</code> 和 <code>"argmax"</code> 返回 <code>int64</code>。对多分量列（如 <code>"velocities"</code>），返回每个分量一个值的数组。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>操作未知、列为文本、掩码错误，或对没有数值的数据求 <code>"argmin"</code> 或 <code>"argmax"</code> 时抛出 <code>InvalidParameter</code>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../histogram/">Histograms</a>.</li>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/reduce_property.html">Reduce property</a>.</li>
+<li><a href="../histogram/">直方图</a>。</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/reduce_property.html">Reduce property</a>。</li>
 </ul>
+<!-- translated from 544b5f48cc9e -->
 
 
 

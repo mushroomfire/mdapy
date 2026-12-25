@@ -1752,19 +1752,19 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Parameters">
+    <nav class="md-nav" aria-label="参数">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#colormaps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Colormaps
+        色图
       
     </span>
   </a>
@@ -1780,7 +1780,7 @@
   <a href="#soft-shadows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Soft shadows
+        柔和阴影
       
     </span>
   </a>
@@ -1791,7 +1791,7 @@
   <a href="#on-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On the GPU
+        在 GPU 上
       
     </span>
   </a>
@@ -1802,7 +1802,7 @@
   <a href="#molecules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Molecules
+        分子
       
     </span>
   </a>
@@ -1813,7 +1813,7 @@
   <a href="#vectors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Vectors
+        矢量
       
     </span>
   </a>
@@ -1824,7 +1824,7 @@
   <a href="#scenes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Scenes
+        场景
       
     </span>
   </a>
@@ -1835,7 +1835,7 @@
   <a href="#in-a-notebook" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In a notebook
+        在 notebook 中
       
     </span>
   </a>
@@ -1846,7 +1846,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1857,7 +1857,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1868,7 +1868,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2464,19 +2464,19 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Parameters">
+    <nav class="md-nav" aria-label="参数">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#colormaps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Colormaps
+        色图
       
     </span>
   </a>
@@ -2492,7 +2492,7 @@
   <a href="#soft-shadows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Soft shadows
+        柔和阴影
       
     </span>
   </a>
@@ -2503,7 +2503,7 @@
   <a href="#on-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On the GPU
+        在 GPU 上
       
     </span>
   </a>
@@ -2514,7 +2514,7 @@
   <a href="#molecules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Molecules
+        分子
       
     </span>
   </a>
@@ -2525,7 +2525,7 @@
   <a href="#vectors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Vectors
+        矢量
       
     </span>
   </a>
@@ -2536,7 +2536,7 @@
   <a href="#scenes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Scenes
+        场景
       
     </span>
   </a>
@@ -2547,7 +2547,7 @@
   <a href="#in-a-notebook" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In a notebook
+        在 notebook 中
       
     </span>
   </a>
@@ -2558,7 +2558,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2569,7 +2569,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2580,7 +2580,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2607,12 +2607,8 @@
   
 
 
-<h1 id="rendering">Rendering<a class="headerlink" href="#rendering" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.visualization.render</code> draws a system by ray tracing: atoms as
-spheres, optionally bonds, the box, Voronoi cells, surfaces, dislocations and
-arrows of vectors, with ambient
-occlusion, shadows and outlines, in five styles. A <code>Scene</code> takes any
-spheres, cylinders and polygons for pictures made by hand.</p>
+<h1 id="rendering">渲染<a class="headerlink" href="#rendering" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.visualization.render</code> 用光线追踪绘制体系：原子画成球，可选键、盒子、Voronoi 胞、表面、位错和矢量箭头，带环境光遮蔽、阴影和轮廓线，共五种样式。<code>Scene</code> 接受任意球、圆柱和多边形，用于手工绘图。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
@@ -2632,16 +2628,15 @@ spheres, cylinders and polygons for pictures made by hand.</p>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">pictures</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">render</span><span class="p">(</span><span class="n">grains</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">structures</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="k">for</span> <span class="n">style</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"bright"</span><span class="p">,</span> <span class="s2">"matte"</span><span class="p">,</span> <span class="s2">"fast"</span><span class="p">,</span> <span class="s2">"shiny"</span><span class="p">,</span> <span class="s2">"flat"</span><span class="p">)</span>  <span class="c1"># STYLES holds the names</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="k">for</span> <span class="n">style</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"bright"</span><span class="p">,</span> <span class="s2">"matte"</span><span class="p">,</span> <span class="s2">"fast"</span><span class="p">,</span> <span class="s2">"shiny"</span><span class="p">,</span> <span class="s2">"flat"</span><span class="p">)</span>  <span class="c1"># STYLES 保存这些名称</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">]</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">blank</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">pictures</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">255</span><span class="p">)</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">[:</span><span class="mi">3</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="o">*</span><span class="n">pictures</span><span class="p">[</span><span class="mi">3</span><span class="p">:],</span> <span class="n">blank</span><span class="p">])]</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/styles.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
 </code></pre></div>
-<p><img alt="The styles" src="../../../../analysis/visualization/images/styles.png" /></p>
-<p><em>The five styles on a polycrystal colored by common neighbor analysis.
-Top: bright, the default, matte and fast. Bottom: shiny and flat.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="各种样式" src="../../../../analysis/visualization/images/styles.png" /></p>
+<p><em>五种样式绘制的按共近邻分析着色的多晶。上：bright（默认）、matte 和 fast。下：shiny 和 flat。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>render(system, path=None, *, atoms=None, color=None, colormap="viridis",
 value_range=None, representation="spheres", radius=None, bonds=None,
 bond_radius=None, box=True,
@@ -2656,11 +2651,11 @@ lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legen
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2669,309 +2664,284 @@ lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legen
 <td>str or path</td>
 <td><code>None</code></td>
 <td></td>
-<td>a PNG file to write</td>
+<td>要写出的 PNG 文件</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>mask or indices</td>
-<td>all</td>
+<td>全部</td>
 <td></td>
-<td>the atoms shown</td>
+<td>显示的原子</td>
 </tr>
 <tr>
 <td><code>color</code></td>
 <td></td>
-<td>the <code>color</code> column, else elements</td>
+<td><code>color</code> 列，否则按元素</td>
 <td></td>
-<td>the colors of the atoms, below</td>
+<td>原子的颜色，见下文</td>
 </tr>
 <tr>
 <td><code>colormap</code></td>
 <td>str</td>
 <td><code>"viridis"</code></td>
 <td></td>
-<td>one of <code>COLORMAPS</code>, for values: <a href="#colormaps">below</a></td>
+<td><code>COLORMAPS</code> 之一，用于数值：<a href="#colormaps">见下文</a></td>
 </tr>
 <tr>
 <td><code>value_range</code></td>
 <td>(float64, float64)</td>
-<td>finite range</td>
+<td>有限值范围</td>
 <td></td>
-<td>the values at the ends of the colormap</td>
+<td>色图两端对应的值</td>
 </tr>
 <tr>
 <td><code>representation</code></td>
 <td>str</td>
 <td><code>"spheres"</code></td>
 <td></td>
-<td>how atoms and bonds are drawn, below; it sets the defaults of <code>radius</code>, <code>bonds</code> and <code>bond_radius</code></td>
+<td>原子和键的画法，见下文；它决定 <code>radius</code>、<code>bonds</code> 和 <code>bond_radius</code> 的默认值</td>
 </tr>
 <tr>
 <td><code>radius</code></td>
 <td>float32, (N,) float32 or str</td>
-<td>the <code>radius</code> column, else of the representation</td>
+<td><code>radius</code> 列，否则由画法决定</td>
 <td>Å</td>
-<td>the radius of the atoms, or those of the elements: <code>"display"</code>, <code>"covalent"</code> or <code>"vdw"</code></td>
+<td>原子半径，或元素半径：<code>"display"</code>、<code>"covalent"</code> 或 <code>"vdw"</code></td>
 </tr>
 <tr>
 <td><code>bonds</code></td>
 <td>float64, <code>NeighborList</code>, <code>"covalent"</code> or <code>"topology"</code></td>
-<td>of the representation</td>
+<td>由画法决定</td>
 <td>Å</td>
-<td>bonds between atoms closer than a cutoff, the pairs of a list, covalent bonds, or the bonds of the topology of the system, such as those of a data file or of <a href="../../../structures/build/bonds/"><code>create_bonds</code></a></td>
+<td>比某截断半径近的原子之间的键、某列表中的原子对、共价键，或体系拓扑中的键（如数据文件中的，或 <a href="../../../structures/build/bonds/"><code>create_bonds</code></a> 的）</td>
 </tr>
 <tr>
 <td><code>bond_radius</code></td>
 <td>float32</td>
-<td>of the representation</td>
+<td>由画法决定</td>
 <td>Å</td>
 <td></td>
 </tr>
 <tr>
 <td><code>box</code>, <code>box_radius</code></td>
 <td>bool, float32</td>
-<td><code>True</code>, 0.1 × radius</td>
+<td><code>True</code>, 0.1 × 半径</td>
 <td>Å</td>
-<td>the edges of the box</td>
+<td>盒子的棱</td>
 </tr>
 <tr>
 <td><code>box_color</code></td>
 <td>color</td>
 <td><code>"black"</code></td>
 <td></td>
-<td>their color</td>
+<td>它们的颜色</td>
 </tr>
 <tr>
 <td><code>polyhedra</code></td>
 <td><code>VoronoiPolyhedra</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>the <a href="../../voronoi/">Voronoi cells</a> of the atoms shown</td>
+<td>所显示原子的 <a href="../../voronoi/">Voronoi 胞</a></td>
 </tr>
 <tr>
 <td><code>polyhedra_alpha</code></td>
 <td>float32</td>
 <td>0.6</td>
 <td></td>
-<td>their opacity</td>
+<td>它们的不透明度</td>
 </tr>
 <tr>
 <td><code>polyhedra_color</code></td>
 <td>str</td>
 <td><code>"atom"</code></td>
 <td></td>
-<td>faces colored as their atoms, or <code>"edges"</code> by their number of edges</td>
+<td>面按其原子着色，或用 <code>"edges"</code> 按棱数着色</td>
 </tr>
 <tr>
 <td><code>polyhedra_edges</code></td>
 <td>float32</td>
-<td>0.05 × radius</td>
+<td>0.05 × 半径</td>
 <td>Å</td>
-<td>the radius of the edges of the cells, 0 for none</td>
+<td>胞棱的半径，0 为不画</td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
 <td><code>TriangleMesh</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>a surface, such as that of a <a href="../../surface-mesh/">surface mesh</a>; triangles across a periodic boundary are cut there and the part outside moved in through the opposite face</td>
+<td>一个表面，如<a href="../../surface-mesh/">表面网格</a>的；跨周期边界的三角形在边界处切开，盒外部分从对面移入</td>
 </tr>
 <tr>
 <td><code>mesh_color</code></td>
 <td>color or (F, 3) float32</td>
-<td>light blue</td>
+<td>浅蓝</td>
 <td></td>
-<td>one color, or one per triangle</td>
+<td>一种颜色，或每个三角形一种</td>
 </tr>
 <tr>
 <td><code>mesh_alpha</code></td>
 <td>float32</td>
 <td>1</td>
 <td></td>
-<td>its opacity</td>
+<td>它的不透明度</td>
 </tr>
 <tr>
 <td><code>dislocations</code></td>
 <td><code>DislocationResult</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>dislocation lines, such as those of the <a href="../../dislocations/">dislocation analysis</a>: tubes in the colors of the families of their Burgers vectors, cut at the periodic faces of the box</td>
+<td>位错线，如<a href="../../dislocations/">位错分析</a>的：按 Burgers 矢量族着色的管，在盒子周期面处切开</td>
 </tr>
 <tr>
 <td><code>dislocation_radius</code></td>
 <td>float32</td>
 <td>0.5</td>
 <td>Å</td>
-<td>the radius of the tubes</td>
+<td>管的半径</td>
 </tr>
 <tr>
 <td><code>dislocation_color</code></td>
 <td></td>
 <td><code>"family"</code></td>
 <td></td>
-<td><code>"family"</code>, the color of the family of the Burgers vector of each line; <code>"character"</code>, the angle of each piece to its Burgers vector, from blue for screw (0°) to red for edge (90°) on coolwarm; or one color</td>
+<td><code>"family"</code>，每条线的 Burgers 矢量族的颜色；<code>"character"</code>，每一段与其 Burgers 矢量的夹角，用 coolwarm 从螺型（0°）的蓝色到刃型（90°）的红色；或一种颜色</td>
 </tr>
 <tr>
 <td><code>burgers_vectors</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>also an arrow from the middle of each line along its Burgers vector in space</td>
+<td>同时从每条线的中点沿其空间 Burgers 矢量画一个箭头</td>
 </tr>
 <tr>
 <td><code>burgers_scale</code></td>
 <td>float32</td>
 <td>3</td>
 <td></td>
-<td>the length of the arrows in Burgers vectors</td>
+<td>箭头长度，以 Burgers 矢量为单位</td>
 </tr>
 <tr>
 <td><code>burgers_radius</code></td>
 <td>float32</td>
 <td>0.3</td>
 <td>Å</td>
-<td>the radius of their shafts</td>
+<td>箭杆半径</td>
 </tr>
 <tr>
 <td><code>burgers_color</code></td>
 <td>color or <code>"family"</code></td>
-<td>light gray</td>
+<td>浅灰</td>
 <td></td>
-<td>one color for the arrows, or the color of each line</td>
+<td>箭头的一种颜色，或每条线自身的颜色</td>
 </tr>
 <tr>
 <td><code>vectors</code></td>
 <td>str or (N, 3) float32</td>
 <td><code>None</code></td>
 <td></td>
-<td>an arrow for each atom shown: a column of three components, such as <code>displacement</code>, <code>velocities</code> or <code>forces</code>, or vectors; <a href="#vectors">below</a></td>
+<td>每个显示原子的箭头：三分量的列（如 <code>displacement</code>、<code>velocities</code> 或 <code>forces</code>）或矢量；<a href="#vectors">见下文</a></td>
 </tr>
 <tr>
 <td><code>vector_scale</code></td>
 <td>float32</td>
 <td>1</td>
 <td></td>
-<td>the length of the arrows in units of the vectors; negative reverses them</td>
+<td>箭头长度，以矢量为单位；负值使其反向</td>
 </tr>
 <tr>
 <td><code>vector_radius</code></td>
 <td>float32</td>
 <td>0.5</td>
 <td>Å</td>
-<td>the radius of their shafts</td>
+<td>箭杆半径</td>
 </tr>
 <tr>
 <td><code>vector_color</code></td>
 <td>color or <code>"atom"</code></td>
-<td>orange</td>
+<td>橙色</td>
 <td></td>
-<td>one color for the arrows, or the color of each atom</td>
+<td>箭头的一种颜色，或每个原子的颜色</td>
 </tr>
 <tr>
 <td><code>vector_alignment</code></td>
 <td>str</td>
 <td><code>"base"</code></td>
 <td></td>
-<td>the point of the arrow at its atom: <code>base</code>, <code>center</code> or <code>head</code></td>
+<td>箭头位于原子处的点：<code>base</code>、<code>center</code> 或 <code>head</code></td>
 </tr>
 <tr>
 <td><code>lines</code></td>
-<td>(M, T, 3) float32 or list of (T, 3) float32</td>
+<td>(M, T, 3) float32 or (T, 3) float32 列表</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>polylines, such as the paths of <a href="../../trajectory-lines/"><code>trajectory_lines</code></a></td>
+<td>折线，如 <a href="../../trajectory-lines/"><code>trajectory_lines</code></a> 的路径</td>
 </tr>
 <tr>
 <td><code>line_radius</code>, <code>line_color</code></td>
 <td>float32, color or a color for each line</td>
-<td>0.1, gray</td>
+<td>0.1, 灰色</td>
 <td>Å</td>
-<td>their radius and color</td>
+<td>它们的半径和颜色</td>
 </tr>
 <tr>
 <td><code>wrap_lines</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>cut the lines at the periodic faces of the box and move the parts outside in through the opposite faces</td>
+<td>在盒子周期面处切开折线，把盒外部分从对面移入</td>
 </tr>
 <tr>
 <td><code>legend</code></td>
 <td>bool, str or mapping</td>
 <td><code>False</code></td>
 <td></td>
-<td>a legend in a column of its own at the left, the scene framed beside it, drawn by matplotlib: <code>True</code> gives the names of the structures or elements of the atoms shown with their colors, or a bar with the values and the colormap of a column or of (N,) values; a string does the same with this title; a mapping gives its own names and colors</td>
+<td>左侧单独一栏的图例，场景在其旁取景，由 matplotlib 绘制：<code>True</code> 给出所显示原子的结构或元素名称及颜色，或某列或 (N,) 数值的色条（带数值和色图）；字符串同上，并以它为标题；映射给出自定的名称和颜色</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Representation</th>
-<th>Atoms</th>
-<th>Bonds</th>
+<th>画法</th>
+<th>原子</th>
+<th>键</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>spheres</code></td>
-<td>display radii</td>
-<td>none, radius 0.15 Å when given</td>
+<td>显示半径</td>
+<td>无；给了时半径 0.15 Å</td>
 </tr>
 <tr>
 <td><code>ball_and_stick</code></td>
-<td>a quarter of the van der Waals radii</td>
-<td>covalent, radius 0.15 Å</td>
+<td>van der Waals 半径的四分之一</td>
+<td>共价键，半径 0.15 Å</td>
 </tr>
 <tr>
 <td><code>space_filling</code></td>
-<td>van der Waals radii</td>
-<td>none</td>
+<td>van der Waals 半径</td>
+<td>无</td>
 </tr>
 <tr>
 <td><code>licorice</code></td>
-<td>as wide as the bonds</td>
-<td>covalent, radius 0.2 Å</td>
+<td>与键一样粗</td>
+<td>共价键，半径 0.2 Å</td>
 </tr>
 </tbody>
 </table>
-<p><code>color</code> is one of: <code>None</code> for the <code>color</code> column of the system, which
-<a href="../colors/"><code>color_coding</code>, <code>color_by_type</code> and <code>assign_color</code></a> set, or
-without one the colors of the elements; a single color,
-<code>"#rrggbb"</code>, a name such as <code>"red"</code> or three numbers from 0 to 1; (N, 3)
-colors; a column, a component such as <code>"positions.z"</code>, an expression over the
-columns or (N,) values, through the colormap; or a structure
-result such as that of <a href="../../cna/"><code>CommonNeighborAnalysis</code></a>, in
-its colors. The <a href="../colors/#the-colors-of-elements">colors of the elements</a> are
-MDAPY's own. Their display radii are those of OVITO, and for the elements OVITO
-leaves out the covalent radii; covalent radii are those of
-<a href="../../../reference/references/#cordero2008">Cordero et al. (2008)</a>, van der
-Waals radii those of <a href="../../../reference/references/#alvarez2013">Alvarez (2013)</a>,
-1.5 Å and 2 Å for elements without one. Covalent bonds,
-<code>covalent_bonds(system)</code>, join the atoms closer than the sum of their
-covalent radii and 0.45 Å, as in Jmol.
-Bonds are drawn as two halves in the colors of their atoms; a bond to a
-periodic image is drawn as the half next to each atom only, so nothing
-leaves the box.</p>
-<h3 id="colormaps">Colormaps<a class="headerlink" href="#colormaps" title="Permanent link">&para;</a></h3>
-<p><code>colormap(values, name="viridis", value_range=None)</code> gives the (N, 3)
-colors of values; <code>COLORMAPS</code> holds the names. rainbow (OVITO's default),
-viridis, magma, jet, hot, blue_white_red and gray are computed as OVITO's
-color coding computes them, viridis and magma from their tables of 256
-colors; plasma and coolwarm are MDAPY's own.</p>
-<p><code>labels</code> is for discrete values such as clusters, layers or grains:
-<code>render(system, color="grain", colormap="labels", legend=True)</code>. Each value takes
-one of <code>LABEL_COLORS</code>, in increasing order, and the colors start again after the
-twelfth. It takes no <code>value_range</code>, and the legend lists the values with their
-colors, up to twelve of them.</p>
-<p>The <code>options</code> are those of <code>Scene.render</code>:</p>
+<p><code>color</code> 可以是：<code>None</code>，取体系的 <code>color</code> 列（由 <a href="../colors/"><code>color_coding</code>、<code>color_by_type</code> 和 <code>assign_color</code></a> 设置），没有时取元素颜色；单一颜色（<code>"#rrggbb"</code>、名称如 <code>"red"</code>，或三个 0 到 1 的数）；(N, 3) 颜色；某列、分量（如 <code>"positions.z"</code>）、对各列的表达式或 (N,) 数值，经色图着色；或结构识别结果（如 <a href="../../cna/"><code>CommonNeighborAnalysis</code></a> 的），用其颜色。<a href="../colors/#the-colors-of-elements">元素的颜色</a>是 MDAPY 自己的。它们的显示半径是 OVITO 的，OVITO 未给出的元素取共价半径；共价半径取自 <a href="../../../reference/references/#cordero2008">Cordero et al. (2008)</a>，van der Waals 半径取自 <a href="../../../reference/references/#alvarez2013">Alvarez (2013)</a>，没有该值的元素分别取 1.5 Å 和 2 Å。共价键 <code>covalent_bonds(system)</code> 连接距离小于两者共价半径之和加 0.45 Å 的原子，与 Jmol 相同。键画成两半，各取其原子的颜色；与周期镜像的键只画靠近各原子的那一半，因此没有东西伸出盒外。</p>
+<h3 id="colormaps">色图<a class="headerlink" href="#colormaps" title="Permanent link">&para;</a></h3>
+<p><code>colormap(values, name="viridis", value_range=None)</code> 给出数值的 (N, 3) 颜色；<code>COLORMAPS</code> 保存名称。rainbow（OVITO 的默认）、viridis、magma、jet、hot、blue_white_red 和 gray 按 OVITO 的 color coding 计算，viridis 和 magma 来自其 256 色表；plasma 和 coolwarm 是 MDAPY 自己的。</p>
+<p><code>labels</code> 用于离散值，如团簇、层或晶粒：<code>render(system, color="grain", colormap="labels", legend=True)</code>。每个值按递增顺序取 <code>LABEL_COLORS</code> 之一，超过第十二个后颜色重新开始。它不接受 <code>value_range</code>，图例列出各值及其颜色，至多十二个。</p>
+<p><code>options</code> 即 <code>Scene.render</code> 的选项：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2979,157 +2949,126 @@ colors, up to twelve of them.</p>
 <td><code>width</code>, <code>height</code></td>
 <td>int32</td>
 <td>1200, 900</td>
-<td>size in pixels</td>
+<td>像素尺寸</td>
 </tr>
 <tr>
 <td><code>view</code></td>
 <td>str or (3,) float32</td>
 <td><code>"iso"</code></td>
-<td><code>top</code>, <code>bottom</code>, <code>front</code>, <code>back</code>, <code>left</code>, <code>right</code>, <code>iso</code>, or a direction of view</td>
+<td><code>top</code>、<code>bottom</code>、<code>front</code>、<code>back</code>、<code>left</code>、<code>right</code>、<code>iso</code>，或一个观察方向</td>
 </tr>
 <tr>
 <td><code>up</code></td>
 <td>(3,) float32</td>
-<td>of the view</td>
-<td>the direction up in the picture</td>
+<td>由视角决定</td>
+<td>图片中向上的方向</td>
 </tr>
 <tr>
 <td><code>perspective</code>, <code>fov</code></td>
 <td>bool, float32</td>
 <td><code>False</code>, 30</td>
-<td>a perspective camera and its vertical angle in degrees</td>
+<td>透视相机及其竖直视角（度）</td>
 </tr>
 <tr>
 <td><code>zoom</code></td>
 <td>float32</td>
 <td>1</td>
-<td>magnification of the scene framed to fill the picture</td>
+<td>对已取景填满图片的场景的放大倍数</td>
 </tr>
 <tr>
 <td><code>focus</code></td>
 <td>(3,) float32</td>
-<td>middle of the scene</td>
-<td>the point in Å at the middle of the picture</td>
+<td>场景中心</td>
+<td>图片中心处的点（Å）</td>
 </tr>
 <tr>
 <td><code>span</code></td>
 <td>float32</td>
-<td>the scene framed</td>
-<td>the length in Å the picture shows from bottom to top at the focus, in place of the framing and <code>zoom</code>: with <code>focus</code>, the region a viewport shows</td>
+<td>取景的场景</td>
+<td>焦点处图片自下而上显示的长度（Å），取代取景和 <code>zoom</code>：配合 <code>focus</code> 即视口所显示的区域</td>
 </tr>
 <tr>
 <td><code>style</code></td>
 <td>str</td>
 <td><code>"bright"</code></td>
-<td>one of the styles below</td>
+<td>下列样式之一</td>
 </tr>
 <tr>
 <td><code>background</code></td>
 <td>color or <code>None</code></td>
 <td><code>"white"</code></td>
-<td><code>None</code> for transparent</td>
+<td><code>None</code> 为透明</td>
 </tr>
 <tr>
 <td><code>device</code></td>
 <td>str</td>
 <td><code>"cpu"</code></td>
-<td><code>"cpu"</code>, <code>"gpu"</code>, or <code>"auto"</code> for the GPU when there is one; see below</td>
+<td><code>"cpu"</code>、<code>"gpu"</code>，或 <code>"auto"</code>（有 GPU 时用 GPU）；见下文</td>
 </tr>
 <tr>
 <td><code>progress</code>, <code>cancel</code></td>
 <td></td>
 <td><code>None</code></td>
-<td>as in <a href="../../../structures/parallelism/#progress-and-cancellation">Parallelism</a></td>
+<td>同<a href="../../../structures/parallelism/#progress-and-cancellation">并行</a></td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Style</th>
-<th>Look</th>
+<th>样式</th>
+<th>外观</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>fast</code></td>
-<td>quick, as the viewports of OVITO: an ambient part, a light from the viewer and a broad highlight from the upper left, neither occlusion nor shadows</td>
+<td>快速，同 OVITO 的视口：环境光部分、一个来自观察者的光和一个左上方的宽高光，既无遮蔽也无阴影</td>
 </tr>
 <tr>
 <td><code>matte</code></td>
-<td>matte spheres, as the pictures of the Tachyon renderer of OVITO: a bright sky darkened by ambient occlusion, a weak light from the viewer with sharp shadows</td>
+<td>哑光球，同 OVITO 的 Tachyon 渲染器图片：明亮的天空被环境光遮蔽压暗，来自观察者的弱光带清晰阴影</td>
 </tr>
 <tr>
 <td><code>bright</code></td>
-<td>matte spheres in more light: <code>matte</code> with a little more light where the sky is hidden, so that the faces of a crystal show the colors of its atoms nearly as given</td>
+<td>光更多的哑光球：<code>matte</code> 在天空被挡处稍亮，使晶体各面几乎按给定颜色呈现原子颜色</td>
 </tr>
 <tr>
 <td><code>shiny</code></td>
-<td>shiny spheres with a metallic sheen, after the pictures of the OSPRay renderer of OVITO: light from a sky and a wide key light that bounces once between the atoms, soft shadows and small highlights; about three times slower than <code>matte</code></td>
+<td>带金属光泽的亮面球，仿 OVITO 的 OSPRay 渲染器图片：来自天空和一个大面积主光的光在原子间反弹一次，柔和阴影和小高光；比 <code>matte</code> 慢约三倍</td>
 </tr>
 <tr>
 <td><code>flat</code></td>
-<td>plain colors, every atom outlined, as ASE draws atoms; for small systems</td>
+<td>纯色，每个原子描边，同 ASE 画原子的方式；用于小体系</td>
 </tr>
 </tbody>
 </table>
-<p>Any setting of a style can be changed by name: <code>ambient</code>, <code>diffuse</code>,
-<code>specular</code>, <code>shininess</code>, <code>metalness</code> (from 0 to 1: metals reflect less
-light diffusely and color their highlights), <code>key</code>, <code>highlight</code> and <code>fill</code>
-(directions toward the key light, the light of the highlights, by default
-the key light, and the fill light: right, up and toward the viewer),
-<code>fill_intensity</code>, <code>base_light</code> (light every surface gets, whatever hides
-it), <code>srgb</code> (light the colors as given in sRGB, as the renderers of OVITO
-do, in place of linear light: stronger contrast), <code>ao_samples</code>,
-<code>ao_distance</code> (Å, default 3 times the median radius), <code>ao_strength</code>,
-<code>shadows</code>, <code>shadow_strength</code>, <code>flat</code>, <code>toon_levels</code>, <code>outline_width</code>
-(pixels, at most 100), <code>outline_depth</code> (Å), <code>outline_color</code>, <code>fog</code>, <code>supersample</code>
-(rays per pixel along each axis), <code>samples</code> (rays per subpixel, the first
-through its middle and the others anywhere in it: more for smoother soft
-shadows, depth of field and global illumination), <code>light_size</code> (the
-angular radius of the key light in radians, 0 for a point, wider for softer
-shadows) and, for global illumination, <code>bounces</code> (0 for none).
-<code>style_settings(style)</code> gives every setting of a style as a dictionary.</p>
-<h2 id="soft-shadows">Soft shadows<a class="headerlink" href="#soft-shadows" title="Permanent link">&para;</a></h2>
-<p>A key light <code>light_size</code> radians wide casts soft shadows in every style. They are
-sampled by the rays of each pixel and look grainy with few of them: raise <code>samples</code>
-for smoother pictures, at a cost in time that grows with it.</p>
-<h2 id="on-the-gpu">On the GPU<a class="headerlink" href="#on-the-gpu" title="Permanent link">&para;</a></h2>
-<p>With <code>device="gpu"</code> the rays are traced on the GPU: with Metal on macOS, with
-Direct3D 12 on Windows, which comes with the system, and with Vulkan on Linux,
-whose loader and driver come with the graphics drivers of NVIDIA, AMD and Intel
-(a build from source needs Vulkan's headers, see
-<a href="../../../getting-started/installation/#pictures-on-the-gpu">Installation</a>).
-<code>gpu_available()</code> tells whether there is a GPU. A driver that runs on the processor, as in a
-virtual machine without a GPU, does not count: MDAPY's own threads trace faster there, so
-<code>device="auto"</code> uses them. A GPU with ray tracing
-units uses them: on Linux and Windows those of NVIDIA RTX, AMD Radeon RX 6000
-and later and Intel Arc, for every ray; on macOS those of M3 and later, for the
-rays of occlusion and shadows. The environment variable
-<code>MDAPY_GPU_RAY_TRACING=0</code> turns them off. The picture is the same as on the
-processor, with the same random samples in the same precision, up to
-rounding at a few edges. For a million atoms at 1920 × 1080:</p>
+<p>样式的任何设置都可按名称更改：<code>ambient</code>、<code>diffuse</code>、<code>specular</code>、<code>shininess</code>、<code>metalness</code>（0 到 1：金属的漫反射较少，高光带颜色）、<code>key</code>、<code>highlight</code> 和 <code>fill</code>（指向主光、高光光源（默认为主光）和补光的方向：右、上、朝向观察者）、<code>fill_intensity</code>、<code>base_light</code>（无论什么遮挡，每个表面都受到的光）、<code>srgb</code>（像 OVITO 的渲染器那样按给定的 sRGB 颜色打光，而不是按线性光：对比更强）、<code>ao_samples</code>、<code>ao_distance</code>（Å，默认为半径中位数的 3 倍）、<code>ao_strength</code>、<code>shadows</code>、<code>shadow_strength</code>、<code>flat</code>、<code>toon_levels</code>、<code>outline_width</code>（像素，至多 100）、<code>outline_depth</code>（Å）、<code>outline_color</code>、<code>fog</code>、<code>supersample</code>（沿每个轴每像素的光线数）、<code>samples</code>（每子像素的光线数，第一条过其中心，其余在其中任意位置：数目越多，柔和阴影、景深和全局光照越平滑）、<code>light_size</code>（主光的角半径，弧度，0 为点光源，越大阴影越柔和），以及用于全局光照的 <code>bounces</code>（0 为不用）。<code>style_settings(style)</code> 以字典给出某样式的全部设置。</p>
+<h2 id="soft-shadows">柔和阴影<a class="headerlink" href="#soft-shadows" title="Permanent link">&para;</a></h2>
+<p>张角为 <code>light_size</code> 弧度的主光在所有样式中都投射柔和阴影。它们由每个像素的光线采样，光线少时显得颗粒感重：提高 <code>samples</code> 使图片更平滑，时间代价随之增长。</p>
+<h2 id="on-the-gpu">在 GPU 上<a class="headerlink" href="#on-the-gpu" title="Permanent link">&para;</a></h2>
+<p>给 <code>device="gpu"</code> 时光线在 GPU 上追踪：macOS 上用 Metal，Windows 上用系统自带的 Direct3D 12，Linux 上用 Vulkan，其加载器和驱动随 NVIDIA、AMD 和 Intel 的显卡驱动提供（从源码构建需要 Vulkan 的头文件，见<a href="../../../getting-started/installation/#pictures-on-the-gpu">安装</a>）。<code>gpu_available()</code> 表明是否有 GPU。运行在 CPU 上的驱动（如没有 GPU 的虚拟机中）不算：MDAPY 自己的线程在那里追踪更快，因此 <code>device="auto"</code> 用它们。带光线追踪单元的 GPU 会使用它们：Linux 和 Windows 上 NVIDIA RTX、AMD Radeon RX 6000 及更新型号和 Intel Arc 用于每条光线；macOS 上 M3 及更新型号用于遮蔽和阴影光线。环境变量 <code>MDAPY_GPU_RAY_TRACING=0</code> 关闭它们。图片与 CPU 上的相同，使用相同精度的相同随机样本，仅在少数边缘处有舍入差别。100 万原子、1920 × 1080：</p>
 <table>
 <thead>
 <tr>
-<th>Device</th>
+<th>设备</th>
 <th>matte</th>
 <th>shiny</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Apple M5, GPU</td>
+<td>Apple M5，GPU</td>
 <td>0.3 s</td>
 <td>1.6 s</td>
 </tr>
 <tr>
-<td>the same without its ray tracing units</td>
+<td>同上，不用光线追踪单元</td>
 <td>0.9 s</td>
 <td>2.2 s</td>
 </tr>
 <tr>
-<td>Apple M5, processor</td>
+<td>Apple M5，CPU</td>
 <td>3.9 s</td>
 <td>11.2 s</td>
 </tr>
@@ -3139,12 +3078,12 @@ rounding at a few edges. For a million atoms at 1920 × 1080:</p>
 <td>1.0 s</td>
 </tr>
 <tr>
-<td>the same without its ray tracing units</td>
+<td>同上，不用光线追踪单元</td>
 <td>1.2 s</td>
 <td>2.8 s</td>
 </tr>
 <tr>
-<td>Intel Core i5-12600K, processor</td>
+<td>Intel Core i5-12600K，CPU</td>
 <td>4.2 s</td>
 <td>11.8 s</td>
 </tr>
@@ -3154,12 +3093,12 @@ rounding at a few edges. For a million atoms at 1920 × 1080:</p>
 <td>0.5 s</td>
 </tr>
 <tr>
-<td>the same without its ray tracing units</td>
+<td>同上，不用光线追踪单元</td>
 <td>0.7 s</td>
 <td>1.5 s</td>
 </tr>
 <tr>
-<td>AMD Ryzen 9 7945HX, processor</td>
+<td>AMD Ryzen 9 7945HX，CPU</td>
 <td>2.3 s</td>
 <td>7.4 s</td>
 </tr>
@@ -3170,11 +3109,11 @@ rounding at a few edges. For a million atoms at 1920 × 1080:</p>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">device</span> <span class="o">=</span> <span class="s2">"gpu"</span> <span class="k">if</span> <span class="n">gpu_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">picture</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span><span class="n">grains</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">structures</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="molecules">Molecules<a class="headerlink" href="#molecules" title="Permanent link">&para;</a></h2>
-<p>Organic molecules are drawn with covalent bonds, found from the elements:</p>
+<h2 id="molecules">分子<a class="headerlink" href="#molecules" title="Permanent link">&para;</a></h2>
+<p>有机分子用由元素确定的共价键绘制：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># benzene: C-C 1.39 Å, C-H 1.09 Å</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># 苯：C-C 1.39 Å，C-H 1.09 Å</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">angles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">3</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">ring</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angles</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angles</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">benzene</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span>
@@ -3196,13 +3135,10 @@ rounding at a few edges. For a million atoms at 1920 × 1080:</p>
 <a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="p">}</span>
 <a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/molecules.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">drawn</span><span class="o">.</span><span class="n">values</span><span class="p">())))</span>
 </code></pre></div>
-<p><img alt="Molecules" src="../../../../analysis/visualization/images/molecules.png" /></p>
-<p><em>Benzene in the representations ball_and_stick, licorice and
-space_filling, in the shiny style.</em></p>
-<h2 id="vectors">Vectors<a class="headerlink" href="#vectors" title="Permanent link">&para;</a></h2>
-<p>An arrow along a vector of each atom, such as its displacement, velocity or
-force: here the displacements of the atoms of copper around an extra atom, put
-at an octahedral site and relaxed, in the plane of that atom.</p>
+<p><img alt="分子" src="../../../../analysis/visualization/images/molecules.png" /></p>
+<p><em>shiny 样式下 ball_and_stick、licorice 和 space_filling 三种画法的苯。</em></p>
+<h2 id="vectors">矢量<a class="headerlink" href="#vectors" title="Permanent link">&para;</a></h2>
+<p>沿每个原子某个矢量（如位移、速度或力）画箭头：这里是铜中一个额外原子（放在八面体间隙位后弛豫）周围原子的位移，位于该原子所在平面内。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -3211,7 +3147,7 @@ at an octahedral site and relaxed, in the plane of that atom.</p>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">3.615</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">9</span><span class="p">))</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">site</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">4.5</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])</span> <span class="o">*</span> <span class="n">a</span>  <span class="c1"># the middle of an edge of a cubic cell</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">site</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">4.5</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])</span> <span class="o">*</span> <span class="n">a</span>  <span class="c1"># 立方晶胞一条棱的中点</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">start</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">site</span><span class="p">]),</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">]),</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">relaxed</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">start</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
@@ -3237,17 +3173,10 @@ at an octahedral site and relaxed, in the plane of that atom.</p>
 <a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">700</span><span class="p">,</span>
 <a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Displacements around an extra atom" src="../../../../analysis/visualization/images/vectors.png" /></p>
-<p><em>The displacements of the atoms of copper around an extra atom in the middle, five
-times their length, from where the atoms were, in the color of their length: its four
-nearest neighbors in this (001) plane move out by 0.44 Å, the next ones by 0.13 Å,
-and the rest by less.</em></p>
-<p>The arrows are those of OVITO's vector display with normal shading: a shaft
-of <code>vector_radius</code>, which is OVITO's arrow width, and a head 2.5 times as
-wide and 4.5 times as long as that radius; an arrow shorter than its head is
-a cone only, narrowed in proportion. OVITO draws flat arrows facing the
-viewer by default. Zero vectors and atoms not shown get no arrow.</p>
-<h2 id="scenes">Scenes<a class="headerlink" href="#scenes" title="Permanent link">&para;</a></h2>
+<p><img alt="额外原子周围的位移" src="../../../../analysis/visualization/images/vectors.png" /></p>
+<p><em>铜中位于中心的额外原子周围原子的位移（放大五倍），从原子原来的位置画起，颜色表示其长度：该 (001) 面内的四个最近邻向外移动 0.44 Å，次近邻移动 0.13 Å，其余更少。</em></p>
+<p>箭头即 OVITO 矢量显示在法向着色下的箭头：半径为 <code>vector_radius</code>（即 OVITO 的箭头宽度）的箭杆，以及宽为该半径 2.5 倍、长为 4.5 倍的箭头尖；长度短于箭头尖的箭头只画一个按比例缩窄的圆锥。OVITO 默认画朝向观察者的平面箭头。零矢量和未显示的原子没有箭头。</p>
+<h2 id="scenes">场景<a class="headerlink" href="#scenes" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">Scene</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
@@ -3260,89 +3189,51 @@ viewer by default. Zero vectors and atoms not shown get no arrow.</p>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Adds</th>
+<th>方法</th>
+<th>添加</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>add_spheres(centers, radii, colors, *, ids=None)</code></td>
-<td>spheres</td>
+<td>球</td>
 </tr>
 <tr>
 <td><code>add_cylinders(starts, ends, radii, colors, *, ids=None)</code></td>
-<td>cylinders without caps</td>
+<td>无端盖的圆柱</td>
 </tr>
 <tr>
 <td><code>add_triangles(vertices, colors, *, alpha=1.0, ids=None)</code></td>
-<td>(T, 3, 3) triangles, seen from both sides, opaque or not</td>
+<td>(T, 3, 3) 三角形，两面可见，不透明或半透明</td>
 </tr>
 <tr>
 <td><code>add_polygons(vertices, corner_offsets, corners, colors, *, alpha=1.0, ids=None)</code></td>
-<td>convex polygons, in the layout of <code>VoronoiPolyhedra</code></td>
+<td>凸多边形，采用 <code>VoronoiPolyhedra</code> 的布局</td>
 </tr>
 <tr>
 <td><code>add_box(box, *, radius=0.15, color="black")</code></td>
-<td>the twelve edges of a box</td>
+<td>盒子的十二条棱</td>
 </tr>
 </tbody>
 </table>
-<p>Outlines separate primitives of different <code>ids</code>. <code>write_png(path, image)</code>
-writes a picture, (H, W, 4) RGBA or (H, W, 3) RGB uint8; <code>voxel_faces(values, box)</code> gives the cells of a grid over
-the box as triangles on its faces, for <code>mesh</code> (see
-<a href="../../isosurface/">Isosurfaces and voxels</a>); <code>colormap(values, name, value_range)</code>,
-<code>element_colors(elements)</code> and <code>element_radii(elements, kind="display")</code> give the colors
-and radii used by <code>render</code>.</p>
-<h2 id="in-a-notebook">In a notebook<a class="headerlink" href="#in-a-notebook" title="Permanent link">&para;</a></h2>
-<p><code>render</code> returns the picture, and <code>show_image</code> shows it in a notebook such as
-Jupyter, without saving a file. It also takes a PNG or JPEG file, and <code>width</code>
-sets the width on the page in pixels. It needs IPython.</p>
+<p>轮廓线分隔 <code>ids</code> 不同的图元。<code>write_png(path, image)</code> 写出图片（(H, W, 4) RGBA 或 (H, W, 3) RGB uint8）；<code>voxel_faces(values, box)</code> 把盒子上网格的单元作为其各面上的三角形给出，用于 <code>mesh</code>（见<a href="../../isosurface/">等值面与体素</a>）；<code>colormap(values, name, value_range)</code>、<code>element_colors(elements)</code> 和 <code>element_radii(elements, kind="display")</code> 给出 <code>render</code> 使用的颜色和半径。</p>
+<h2 id="in-a-notebook">在 notebook 中<a class="headerlink" href="#in-a-notebook" title="Permanent link">&para;</a></h2>
+<p><code>render</code> 返回图片，<code>show_image</code> 在 Jupyter 等 notebook 中显示它，无需保存文件。它也接受 PNG 或 JPEG 文件，<code>width</code> 设置页面上的宽度（像素）。它需要 IPython。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">show_image</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">show_image</span><span class="p">(</span><span class="n">render</span><span class="p">(</span><span class="n">system</span><span class="p">))</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">show_image</span><span class="p">(</span><span class="s2">"picture.png"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>An (height, width, 4) uint8 array of RGBA pixels in sRGB, rows from the top,
-the same for any number of threads.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>They raise <code>InvalidParameter</code> for an unknown style, view, colormap, color
-or option, a size that is not positive or is above the limits below, arrays of the wrong shape, an
-opacity out of [0, 1], a polygon of fewer than three corners, a negative
-id or an invalid mask of atoms; <code>Cancelled</code> when cancelled.</p>
-<p>A picture has at most 8192 pixels on a side, and <code>supersample</code> times that side
-is at most 16384, as larger pictures can use up the memory: 8192 × 8192 pixels
-with <code>supersample=2</code> take about 5 GB, and each doubling of the side four times as much.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Every pixel traces <code>supersample</code>² × <code>samples</code> rays from an orthographic or
-perspective camera into a bounding volume hierarchy of the primitives;
-through a lens, each ray starts at a random point of it and passes through
-the point where the ray from its middle meets the sharp plane. At the nearest
-hit, the color of the primitive, in linear RGB (or as given with <code>srgb</code>),
-is lit by <code>base_light</code>, by an ambient term weighted by ambient occlusion,
-the fraction of <code>ao_samples</code> rays that leave without hitting anything
-closer than <code>ao_distance</code> (cosine-weighted about the normal, one in each of
-<code>ao_samples</code> rings of equal weight, their turns a golden angle apart), by
-the diffuse light of the key light, darkened by its shadow toward a random
-point of the light, and of the fill light, and by a Phong highlight, the
-light from <code>highlight</code> mirrored about the normal toward the viewer. A metal
-reflects 1 − 0.6 <code>metalness</code> of the diffuse light and colors its
-highlights, as the rasterizer of OVITO approximates metals. See-through triangles
-add their color and let the ray go on. An outline is drawn on the pixels
-next to a different primitive that lies at least <code>outline_depth</code> closer, or
-next to the background. The rays of a pixel are averaged, over the
-background, into sRGB.</p>
-<p>With <code>bounces</code> above 0, each ray instead follows <code>samples</code> paths, the first
-through the center of its part of the pixel and the others anywhere in it.
-At each surface a path adds the light of the key light, sampled over a disk
-<code>light_size</code> wide and blocked by anything in the way, then turns into a
-cosine-weighted direction about the normal (the first turns of the paths
-of a subpixel spread over rings of equal weight): if it leaves the scene it adds
-the sky, of brightness <code>ambient</code>, otherwise it goes on to the next surface,
-its light now colored by the surfaces it met, for at most <code>bounces</code> more
-surfaces. Shadows soften and corners darken without ambient occlusion, and
-colors bleed onto neighbors; the noise falls as the samples grow.</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>(height, width, 4) 的 uint8 数组，sRGB 的 RGBA 像素，行从上到下，任意线程数下相同。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>样式、视角、色图、颜色或选项未知，尺寸不为正或超过下面的限制，数组形状错误，不透明度超出 [0, 1]，多边形少于三个角点，id 为负或原子掩码无效时抛出 <code>InvalidParameter</code>；取消时抛出 <code>Cancelled</code>。</p>
+<p>图片边长至多 8192 像素，<code>supersample</code> 乘以该边长至多 16384，因为更大的图片会耗尽内存：8192 × 8192 像素且 <code>supersample=2</code> 约占 5 GB，边长每增加一倍占用增加四倍。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>每个像素从正交或透视相机向图元的层次包围盒追踪 <code>supersample</code>² × <code>samples</code> 条光线；经过透镜时，每条光线从透镜上一个随机点出发，并经过从透镜中心发出的光线与清晰平面的交点。在最近的交点处，图元颜色（线性 RGB，给 <code>srgb</code> 时按给定值）由以下几部分照亮：<code>base_light</code>；按环境光遮蔽加权的环境光项（遮蔽为 <code>ao_samples</code> 条光线中，在 <code>ao_distance</code> 以内没有击中任何东西而离开的比例；方向按绕法线的余弦加权分布，<code>ao_samples</code> 个等权环中各一条，相邻环间旋转黄金角）；主光的漫反射光（用指向光源上一个随机点的阴影减弱）和补光的漫反射光；以及一个 Phong 高光，即来自 <code>highlight</code> 的光绕法线镜面反射向观察者。金属反射 1 − 0.6 <code>metalness</code> 的漫反射光并给高光着色，这是 OVITO 光栅化器对金属的近似。半透明三角形叠加其颜色并让光线继续前进。轮廓线画在与另一图元相邻、且该图元至少近 <code>outline_depth</code> 的像素上，或与背景相邻处。像素的各光线在背景之上取平均，转为 sRGB。</p>
+<p>当 <code>bounces</code> 大于 0 时，每条光线改为追踪 <code>samples</code> 条路径，第一条过其像素部分的中心，其余在其中任意位置。在每个表面，路径累加主光的光（在 <code>light_size</code> 宽的圆盘上采样，被途中任何东西挡住），然后转向绕法线的余弦加权方向（一个子像素各路径的第一次转向分布在等权环上）：若离开场景则累加天空（亮度 <code>ambient</code>），否则继续到下一个表面（此时它的光已带上所经各表面的颜色），至多再经过 <code>bounces</code> 个表面。无需环境光遮蔽，阴影就会变柔、角落变暗，颜色会渗到近邻上；噪声随样本数增加而减小。</p>
+<!-- translated from 447a1f1ac84b -->
 
 
 

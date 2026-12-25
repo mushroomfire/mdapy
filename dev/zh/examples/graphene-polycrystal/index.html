@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#a-polycrystal-of-graphene" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1424,7 +1424,7 @@
   <a href="#the-grains" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The grains
+        晶粒
       
     </span>
   </a>
@@ -1435,7 +1435,7 @@
   <a href="#the-boundaries-settle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The boundaries settle
+        晶界弛豫
       
     </span>
   </a>
@@ -1446,7 +1446,7 @@
   <a href="#the-rings-show-the-boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The rings show the boundaries
+        由环看出晶界
       
     </span>
   </a>
@@ -1457,7 +1457,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2059,7 +2059,7 @@
   <a href="#the-grains" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The grains
+        晶粒
       
     </span>
   </a>
@@ -2070,7 +2070,7 @@
   <a href="#the-boundaries-settle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The boundaries settle
+        晶界弛豫
       
     </span>
   </a>
@@ -2081,7 +2081,7 @@
   <a href="#the-rings-show-the-boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The rings show the boundaries
+        由环看出晶界
       
     </span>
   </a>
@@ -2092,7 +2092,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2119,16 +2119,10 @@
   
 
 
-<h1 id="a-polycrystal-of-graphene">A polycrystal of graphene<a class="headerlink" href="#a-polycrystal-of-graphene" title="Permanent link">&para;</a></h1>
-<p>Two-dimensional grains are a columnar polycrystal one layer thick. This page builds four
-grains of graphene with <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a>, lets the
-atoms at the boundaries settle with a potential, and finds the boundaries from the rings of
-the sheet.</p>
-<h2 id="the-grains">The grains<a class="headerlink" href="#the-grains" title="Permanent link">&para;</a></h2>
-<p>The unit needs an orthogonal box, such as graphene with x and y along two directions of the
-plane and vacuum along z. The box of the polycrystal is no longer than the unit along z, so
-every grain spans it and turns about it. A <code>min_distance</code> of 1.2 Å removes atoms much closer
-than a bond across the boundaries:</p>
+<h1 id="_1">多晶石墨烯<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>二维晶粒就是只有一层原子厚的柱状多晶。本页用 <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> 构建四个石墨烯晶粒，用势函数让晶界处的原子松弛到位，并根据薄片中的环找出晶界。</p>
+<h2 id="the-grains">晶粒<a class="headerlink" href="#the-grains" title="Permanent link">&para;</a></h2>
+<p>结构单元需要正交盒子，例如 x 和 y 沿面内两个方向、z 方向留真空的石墨烯。多晶的盒子在 z 方向不比结构单元长，因此每个晶粒都在该方向贯穿盒子，并绕 z 轴旋转。<code>min_distance</code> 取 1.2 Å，删除晶界两侧距离远小于键长的原子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
@@ -2143,25 +2137,18 @@ than a bond across the boundaries:</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">flakes</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">sheet</span><span class="p">,</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),</span> <span class="mi">4</span><span class="p">,</span> <span class="n">min_distance</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">4</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">flakes</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># 80, 80 and 10 Å</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">flakes</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># 80、80 和 10 Å</span>
 </code></pre></div>
-<p>A unit with two kinds of atoms, such as boron nitride with <code>elements=["B", "N"]</code>, goes the
-same way.</p>
-<h2 id="the-boundaries-settle">The boundaries settle<a class="headerlink" href="#the-boundaries-settle" title="Permanent link">&para;</a></h2>
-<p>Minimizing and a short run at 300 K bond the atoms at the boundaries where they can reach
-each other, here with a <a href="../../simulation/potentials/nep/">NEP</a> model of carbon trained with
-TorchNEP on the GAP-2017 data. The box follows the sheet with <code>barostat="xy"</code>.</p>
+<p>含两种原子的结构单元，例如 <code>elements=["B", "N"]</code> 的氮化硼，做法相同。</p>
+<h2 id="the-boundaries-settle">晶界弛豫<a class="headerlink" href="#the-boundaries-settle" title="Permanent link">&para;</a></h2>
+<p>能量最小化加上 300 K 下的一段短时间运行，使晶界处彼此够得着的原子成键；这里用的是用 TorchNEP 在 GAP-2017 数据上训练的碳 <a href="../../simulation/potentials/nep/">NEP</a> 模型。<code>barostat="xy"</code> 使盒子随薄片调整。</p>
 <div class="admonition note">
-<p class="admonition-title">Cite the model and the data</p>
-<p>The model comes from <a href="../../reference/references/#wu2026torchnep">Wu et al. (2026), TorchNEP</a>,
-trained on the data of <a href="../../reference/references/#deringer2017">Deringer and Csányi (2017)</a>.
-Cite both when you use it.</p>
+<p class="admonition-title">请引用模型和数据</p>
+<p>模型来自 <a href="../../reference/references/#wu2026torchnep">Wu et al. (2026), TorchNEP</a>，在 <a href="../../reference/references/#deringer2017">Deringer and Csányi (2017)</a> 的数据上训练。使用时请引用两者。</p>
 </div>
 <!-- files: carbon -->
 
-<p>Download the model <a href="../../../examples/carbon/nep.txt"><code>nep.txt</code></a> (a copy of <code>carbon/nep_torchnep.txt</code> of the
-<a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP models</a>) into the working
-directory:</p>
+<p>下载模型 <a href="../../../examples/carbon/nep.txt"><code>nep.txt</code></a>（即 <a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP 模型库</a>中 <code>carbon/nep_torchnep.txt</code> 的副本）到工作目录：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span><span class="p">,</span> <span class="n">minimize</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2172,15 +2159,13 @@ directory:</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">6000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">300.0</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"xy"</span><span class="p">)</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">settled</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
 </code></pre></div>
-<h2 id="the-rings-show-the-boundaries">The rings show the boundaries<a class="headerlink" href="#the-rings-show-the-boundaries" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/rings/">Ring statistics</a> finds hexagons inside the grains and other
-rings along their boundaries. A ring larger than <code>max_size</code>, here 20, is not found and stays
-white:</p>
+<h2 id="the-rings-show-the-boundaries">由环看出晶界<a class="headerlink" href="#the-rings-show-the-boundaries" title="Permanent link">&para;</a></h2>
+<p><a href="../../analysis/rings/">环统计</a>在晶粒内部找到六元环，沿晶界找到其他环。大于 <code>max_size</code>（这里为 20）的环不会被找出，保持白色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RingStatistics</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">rings</span> <span class="o">=</span> <span class="n">RingStatistics</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">settled</span><span class="p">)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">rings</span><span class="o">.</span><span class="n">counts</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">/</span> <span class="n">rings</span><span class="o">.</span><span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># about 0.91 of the rings are hexagons</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">rings</span><span class="o">.</span><span class="n">counts</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">/</span> <span class="n">rings</span><span class="o">.</span><span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 约 0.91 的环是六元环</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">mesh</span><span class="p">,</span> <span class="n">ring</span> <span class="o">=</span> <span class="n">rings</span><span class="o">.</span><span class="n">polygons</span><span class="p">(</span><span class="n">settled</span><span class="p">)</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">colors</span> <span class="o">=</span> <span class="p">{</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="mi">3</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.69</span><span class="p">,</span> <span class="mf">0.29</span><span class="p">),</span>
@@ -2190,7 +2175,7 @@ white:</p>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="mi">7</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.62</span><span class="p">,</span> <span class="mf">0.94</span><span class="p">),</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="mi">8</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.97</span><span class="p">,</span> <span class="mf">0.51</span><span class="p">,</span> <span class="mf">0.47</span><span class="p">),</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="mi">9</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.60</span><span class="p">,</span> <span class="mf">0.31</span><span class="p">,</span> <span class="mf">0.64</span><span class="p">),</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="mi">10</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">),</span>  <span class="c1"># the larger rings too</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="mi">10</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">),</span>  <span class="c1"># 更大的环也用此色</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">}</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">sizes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">rings</span><span class="o">.</span><span class="n">sizes</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">top</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"view"</span><span class="p">:</span> <span class="s2">"top"</span><span class="p">,</span> <span class="s2">"box"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="mi">1100</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">:</span> <span class="mi">800</span><span class="p">,</span> <span class="s2">"bonds"</span><span class="p">:</span> <span class="mf">1.8</span><span class="p">}</span>
@@ -2216,22 +2201,17 @@ white:</p>
 <a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a><span class="p">)</span>
 <a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/graphene-polycrystal.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">by_grain</span><span class="p">,</span> <span class="n">by_ring</span><span class="p">]))</span>
 </code></pre></div>
-<p><img alt="Grains of graphene" src="../../../examples/images/graphene-polycrystal.png" /></p>
-<p><em>Four grains of graphene, turned about the normal of the sheet, after 3 ps at 300 K. Left:
-the grains stay whole. Right: the rings up to 20 atoms, those of 10 or more in one color.
-Pentagons, heptagons and rings of four to nine atoms form where the boundaries closed; with
-this potential they closed whole, leaving no larger ring.</em></p>
-<p>The elastic constants and phonons of a perfect sheet are on <a href="../../properties/sheets/">Sheets</a>.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><img alt="石墨烯晶粒" src="../../../examples/images/graphene-polycrystal.png" /></p>
+<p><em>四个绕薄片法线旋转的石墨烯晶粒，300 K 下运行 3 ps 之后。左：晶粒保持完整。右：20 个原子以内的环，10 个及以上原子的环用同一种颜色。晶界闭合处形成五元环、七元环以及四到九个原子的环；用这一势函数，晶界完全闭合，没有留下更大的环。</em></p>
+<p>完美薄片的弹性常数和声子见<a href="../../properties/sheets/">二维材料</a>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a> and
-  <a href="../../structures/build/graphene/">Graphene on grain boundaries</a>.</li>
-<li><a href="../../simulation/potentials/nep/">NEP</a>, <a href="../../simulation/minimize/">Energy minimization</a>
-  and <a href="../../simulation/running/">Running molecular dynamics</a>.</li>
-<li><a href="../../analysis/rings/">Ring statistics</a> and
-  <a href="../../analysis/visualization/rendering/">Rendering</a>.</li>
+<li><a href="../../structures/build/polycrystals/">多晶与孪晶</a>和<a href="../../structures/build/graphene/">晶界上的石墨烯</a>。</li>
+<li><a href="../../simulation/potentials/nep/">NEP</a>、<a href="../../simulation/minimize/">能量最小化</a>和<a href="../../simulation/running/">运行分子动力学</a>。</li>
+<li><a href="../../analysis/rings/">环统计</a>和<a href="../../analysis/visualization/rendering/">渲染</a>。</li>
 </ul>
-<p>Next: <a href="../molecular-polycrystal/">A molecular polycrystal</a>.</p>
+<p>下一篇：<a href="../molecular-polycrystal/">分子多晶</a>。</p>
+<!-- translated from aaec091d8ec0 -->
 
 
 

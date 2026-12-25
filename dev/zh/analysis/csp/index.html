@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#centro-symmetry-parameter" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1296,7 +1296,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1307,7 +1307,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1318,7 +1318,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1329,7 +1329,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1340,7 +1340,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2448,7 +2448,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2459,7 +2459,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2470,7 +2470,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2481,7 +2481,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2492,7 +2492,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2519,24 +2519,21 @@
   
 
 
-<h1 id="centro-symmetry-parameter">Centro-symmetry parameter<a class="headerlink" href="#centro-symmetry-parameter" title="Permanent link">&para;</a></h1>
-<p><code>CentroSymmetryParameter</code> measures how far the neighbors of each atom are
-from coming in opposite pairs: zero in perfect fcc and bcc, large at
-surfaces, dislocation cores and stacking faults.</p>
+<h1 id="_1">中心对称参数<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>CentroSymmetryParameter</code> 度量每个原子的近邻偏离成对反向排列的程度：完美 fcc 和 bcc 中为零，表面、位错芯和层错处大。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CentroSymmetryParameter</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># fcc copper of 4 x 4 x 4 cubic cells, with one atom missing</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 由 4 x 4 x 4 个立方晶胞构成、缺一个原子的 fcc 铜</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">system</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">result</span> <span class="o">=</span> <span class="n">CentroSymmetryParameter</span><span class="p">(</span><span class="n">num_neighbors</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span><span class="o">.</span><span class="n">csp</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># Å^2, at the neighbors of the vacancy</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column 'csp'</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span><span class="o">.</span><span class="n">csp</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># Å^2，位于空位的近邻处</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 'csp'</span>
 </code></pre></div>
-<p>Around a dislocation, the stacking fault and the partial dislocations stand
-out:</p>
+<p>在位错周围，层错和不全位错清晰可见：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">edge_dislocation</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
@@ -2550,27 +2547,24 @@ out:</p>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">csp</span> <span class="o">=</span> <span class="n">CentroSymmetryParameter</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">relaxed</span><span class="p">)</span><span class="o">.</span><span class="n">csp</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">z</span> <span class="o">=</span> <span class="n">relaxed</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">shown</span> <span class="o">=</span> <span class="p">(</span><span class="n">csp</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="n">z</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mi">15</span><span class="p">)</span>  <span class="c1"># not the free surfaces</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">shown</span> <span class="o">=</span> <span class="p">(</span><span class="n">csp</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="n">z</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mi">15</span><span class="p">)</span>  <span class="c1"># 不含自由表面</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">write_png</span><span class="p">(</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="s2">"images/csp.png"</span><span class="p">,</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">render</span><span class="p">(</span><span class="n">relaxed</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">shown</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">csp</span><span class="p">,</span> <span class="n">colormap</span><span class="o">=</span><span class="s2">"plasma"</span><span class="p">,</span> <span class="n">value_range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>           <span class="n">view</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"CSP (Å²)"</span><span class="p">),</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Centrosymmetry around a dissociated dislocation" src="../../../analysis/images/csp.png" /></p>
-<p><em>A relaxed edge dislocation in copper seen from above its glide plane, the
-atoms with a parameter above 0.5 Å²: the stacking fault (yellow, about
-5.7 Å²) between the cores of the two Shockley partials (purple, about
-1.7 Å²).</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="扩展位错周围的中心对称参数" src="../../../analysis/images/csp.png" /></p>
+<p><em>铜中弛豫后的刃位错，从滑移面上方观察，只显示参数大于 0.5 Å² 的原子：两个 Shockley 不全位错的芯（紫色，约 1.7 Å²）之间是层错（黄色，约 5.7 Å²）。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2579,22 +2573,20 @@ atoms with a parameter above 0.5 Å²: the stacking fault (yellow, about
 <td>int32</td>
 <td>12</td>
 <td></td>
-<td>number <span class="arithmatex">\(N\)</span> of nearest neighbors, even: 12 for fcc, 8 for bcc</td>
+<td>最近邻数 <span class="arithmatex">\(N\)</span>，须为偶数：fcc 取 12，bcc 取 8</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>. A given neighbor list
-must hold the <code>num_neighbors</code> nearest neighbors of every atom.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>CentroSymmetryResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。给定的近邻列表必须包含每个原子的 <code>num_neighbors</code> 个最近邻。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>CentroSymmetryResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2602,31 +2594,24 @@ must hold the <code>num_neighbors</code> nearest neighbors of every atom.</p>
 <td><code>csp</code></td>
 <td>(N,) float64</td>
 <td>Å²</td>
-<td>the parameter of each atom; also its column <code>csp</code></td>
+<td>每个原子的参数；对应的列为 <code>csp</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a <code>num_neighbors</code> that is odd
-or below 2; <code>compute</code> raises it for a neighbor list that does not hold the
-<code>num_neighbors</code> nearest neighbors, or a system without periodic directions
-with no more atoms than <code>num_neighbors</code>.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Of the <span class="arithmatex">\(N\)</span> nearest neighbors of an atom, at <span class="arithmatex">\(\mathbf r_1, \dots, \mathbf r_N\)</span>
-from it, every pair <span class="arithmatex">\((a, b)\)</span> gives <span class="arithmatex">\(|\mathbf r_a + \mathbf r_b|^2\)</span>, which is
-zero for opposite neighbors. The parameter is the sum of the <span class="arithmatex">\(N/2\)</span> smallest
-of these values. It is zero in perfect fcc and bcc and <span class="arithmatex">\(a^2\)</span> for the twelve
-neighbors of ideal hcp of lattice constant <span class="arithmatex">\(a\)</span>.</p>
-<p>The sum of the smallest values is the definition of LAMMPS <code>compute
-centro/atom</code>; it can use one neighbor in two pairs.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>num_neighbors</code> 为奇数或小于 2 时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不包含 <code>num_neighbors</code> 个最近邻，或没有周期方向的体系的原子数不超过 <code>num_neighbors</code> 时，<code>compute</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>原子的 <span class="arithmatex">\(N\)</span> 个最近邻相对它位于 <span class="arithmatex">\(\mathbf r_1, \dots, \mathbf r_N\)</span> 处，每一对 <span class="arithmatex">\((a, b)\)</span> 给出 <span class="arithmatex">\(|\mathbf r_a + \mathbf r_b|^2\)</span>，对反向的近邻它为零。参数是这些值中最小的 <span class="arithmatex">\(N/2\)</span> 个之和。它在完美 fcc 和 bcc 中为零，对晶格常数为 <span class="arithmatex">\(a\)</span> 的理想 hcp 的十二个近邻为 <span class="arithmatex">\(a^2\)</span>。</p>
+<p>取最小值之和是 LAMMPS <code>compute centro/atom</code> 的定义；它可能让一个近邻出现在两对中。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>LAMMPS <a href="https://docs.lammps.org/compute_centro_atom.html"><code>compute centro/atom</code></a>.</li>
+<li>LAMMPS <a href="https://docs.lammps.org/compute_centro_atom.html"><code>compute centro/atom</code></a>。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#kelchner1998">Kelchner et al. (1998)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#kelchner1998">Kelchner et al. (1998)</a>。</p>
 </div>
+<!-- translated from 69f91b13a1eb -->
 
 
 

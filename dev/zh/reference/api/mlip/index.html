@@ -6107,7 +6107,8 @@ at most 4 atoms nor of kinds of fewer than 20 frames. Default 0.1.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The size of the model, <code>"S"</code>, <code>"M"</code> or <code>"L"</code>. Default <code>"M"</code>.</p>
+                <p>The size of the model, <code>"S"</code>, <code>"M"</code>, <code>"L"</code> or <code>"XL"</code>, the last with a
+message layer. Default <code>"M"</code>.</p>
               </div>
             </td>
             <td>
@@ -6432,6 +6433,16 @@ training of other frames or settings.</p>
             <td>
               <div class="doc-md-description">
                 <p>If <code>cancel</code> was set.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="MemoryError">MemoryError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a step does not fit in the memory of the GPU.</p>
               </div>
             </td>
           </tr>

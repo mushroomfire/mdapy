@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#constrained-moments" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1188,7 +1188,7 @@
   <a href="#labels-of-the-moments" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Labels of the moments
+        磁矩标签
       
     </span>
   </a>
@@ -1199,19 +1199,19 @@
   <a href="#relaxing-the-moments-of-a-field-that-does-not-converge" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relaxing the moments of a field that does not converge
+        弛豫磁矩
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Relaxing the moments of a field that does not converge">
+    <nav class="md-nav" aria-label="弛豫磁矩">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#when-to-use-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When to use it
+        何时使用
       
     </span>
   </a>
@@ -2210,7 +2210,7 @@
   <a href="#labels-of-the-moments" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Labels of the moments
+        磁矩标签
       
     </span>
   </a>
@@ -2221,19 +2221,19 @@
   <a href="#relaxing-the-moments-of-a-field-that-does-not-converge" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relaxing the moments of a field that does not converge
+        弛豫磁矩
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Relaxing the moments of a field that does not converge">
+    <nav class="md-nav" aria-label="弛豫磁矩">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#when-to-use-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When to use it
+        何时使用
       
     </span>
   </a>
@@ -2265,58 +2265,25 @@
   
 
 
-<h1 id="constrained-moments">Constrained moments<a class="headerlink" href="#constrained-moments" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>With <code>constrain_moments</code>, the moment of each atom is held at its value in <code>magmoms</code>. The
-energy, the forces and the virial are those of the cell with those moments, a state the
-self-consistent field would leave without the hold: the energy of moments larger or
-smaller than the ground state's, as in the longitudinal fluctuations of a magnet heated
-toward its Curie point, or labels of moments, energies and forces for a model of both:</p>
+<h1 id="_1">约束磁矩<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p>设置 <code>constrain_moments</code> 后，每个原子的磁矩固定为它在 <code>magmoms</code> 中的值。能量、力和维里是晶胞在这些磁矩下的值，若不加固定，自洽场就会离开这一状态。由此可以得到磁矩大于或小于基态磁矩时的能量（如被加热到接近居里点的磁体中的纵向涨落），也可以为同时描述原子和磁矩的模型生成磁矩、能量和力的标签：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># cell: a System of bcc iron, periodic along a, b and c</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># cell: bcc 铁的 System，沿 a、b、c 周期</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.6</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.4</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">):</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="n">m</span><span class="p">},</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">moment_radius</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">energy</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"constraint_fields"</span><span class="p">])</span>
 </code></pre></div>
-<p>The moment of atom I is M<sub>I</sub> = Σ w(|r − τ<sub>I</sub>|) m(r) dV over the grid, m
-the magnetization density, w 1 within the inner radius of its sphere and 0 beyond the
-outer one, 1.2 times longer, between them a cubic of zero slope at both ends. By default
-the outer radius is 0.99 of half the distance from the atom's species to the nearest
-atom, periodic images included, as Quantum ESPRESSO takes it, so that no two spheres meet;
-<code>moment_radius</code> gives one for all atoms. The values are the moments of those spheres,
-which depend on their radii. The energy of the constraint,
-Σ μ0<sub>I</sub> (M<sub>I</sub> − m<sub>I</sub>) + λ (M<sub>I</sub> − m<sub>I</sub>)²
-with λ the <code>constraint_strength</code>, puts the field
-μ<sub>I</sub> = μ0<sub>I</sub> + 2λ (M<sub>I</sub> − m<sub>I</sub>) into the potential
-of each sphere, w μ<sub>I</sub> added to that of spin up and taken from that of spin down.</p>
+<p>原子 I 的磁矩为网格上的 M<sub>I</sub> = Σ w(|r − τ<sub>I</sub>|) m(r) dV，m 是磁化密度，w 在其球的内半径以内为 1、在外半径以外为 0，外半径为内半径的 1.2 倍，两者之间是两端斜率为零的三次函数。默认外半径按原子种类确定：该种类原子到最近原子（含周期镜像）距离一半的 0.99 倍，与 Quantum ESPRESSO 的取法相同，使任意两个球不相交；<code>moment_radius</code> 为所有原子给定同一个半径。这些值是这些球的磁矩，取决于球的半径。约束能 Σ μ0<sub>I</sub> (M<sub>I</sub> − m<sub>I</sub>) + λ (M<sub>I</sub> − m<sub>I</sub>)²（λ 是 <code>constraint_strength</code>）在每个球的势中加入场 μ<sub>I</sub> = μ0<sub>I</sub> + 2λ (M<sub>I</sub> − m<sub>I</sub>)：w μ<sub>I</sub> 加到自旋向上的势上，从自旋向下的势中减去。</p>
 <ul>
-<li><code>True</code> or <code>"exact"</code>: the self-consistent field runs again from its last density, each
-  μ0<sub>I</sub> raised by 2λ (M<sub>I</sub> − m<sub>I</sub>), until every moment is
-  within 1e-4 Bohr magneton of its value; <code>last["constraint_steps"]</code> counts the runs. The
-  energy of the constraint is then below 1e-5 eV, and the energy that of the held state.
-  A larger λ reaches the values in fewer runs; after 50 the computation raises
-  <code>CalculationFailed</code>.</li>
-<li><code>"penalty"</code>: one self-consistent field with λ (M<sub>I</sub> − m<sub>I</sub>)² alone,
-  Quantum ESPRESSO's <code>constrained_magnetization = "atomic"</code> with its <code>lambda</code>. The moments
-  stop short of their values, the nearer the larger λ, and the energy holds that of the
-  constraint.</li>
+<li><code>True</code> 或 <code>"exact"</code>：自洽场从其上一次密度重新运行，每个 μ0<sub>I</sub> 增加 2λ (M<sub>I</sub> − m<sub>I</sub>)，直到每个磁矩与其给定值相差在 1e-4 Bohr 磁子以内；<code>last["constraint_steps"]</code> 记录运行次数。此时约束能低于 1e-5 eV，能量就是固定态的能量。λ 越大，达到给定值所需的次数越少；超过 50 次后计算抛出 <code>CalculationFailed</code>。</li>
+<li><code>"penalty"</code>：只用 λ (M<sub>I</sub> − m<sub>I</sub>)² 做一次自洽场，即 Quantum ESPRESSO 的 <code>constrained_magnetization = "atomic"</code> 配合其 <code>lambda</code>。磁矩达不到给定值（λ 越大越接近），能量包含约束能。</li>
 </ul>
-<p>In both, <code>last["constraint_fields"]</code> gives μ<sub>I</sub> in eV per Bohr magneton, minus
-the derivative of the energy by the value m<sub>I</sub>: the force on the moment, as
-the forces are on the atoms. The forces and the virial hold the terms of the spheres as
-they move with the atoms and strain with the cell. Along a relaxation or molecular
-dynamics give <code>moment_radius</code>: the default radius follows the shortest distance, and
-the forces do not count its change.</p>
-<p>Of <a href="../noncollinear/#noncollinear-magnetism">noncollinear spins</a> and
-<a href="../noncollinear/#spin-orbit-coupling">spin-orbit coupling</a> the moments are vectors, each held at its
-vector in <code>magmoms</code> (a number stands along z): <strong>M</strong><sub>I</sub> the sphere's integral of
-the magnetization <strong>m</strong>, the field <strong>μ</strong><sub>I</sub> a vector added to the magnetic
-potential <strong>B</strong>, and <code>last["magnetic_moments"]</code> and <code>last["constraint_fields"]</code> (N, 3).
-A moment held in size and direction gives the energy of a canted or tilted state, or with
-spin-orbit coupling that of a moment turned away from the easy axis:</p>
+<p>两种方式中，<code>last["constraint_fields"]</code> 给出 μ<sub>I</sub>（eV 每 Bohr 磁子），即能量对 m<sub>I</sub> 值的导数的负值：作用在磁矩上的力，就像力作用在原子上一样。力和维里包含各球随原子移动、随晶胞应变的项。在弛豫或分子动力学中应给出 <code>moment_radius</code>：默认半径随最短距离变化，而力没有计入它的变化。</p>
+<p>对<a href="../noncollinear/#noncollinear-magnetism">非共线自旋</a>和<a href="../noncollinear/#spin-orbit-coupling">自旋轨道耦合</a>，磁矩是矢量，各固定为其在 <code>magmoms</code> 中的矢量（单个数值沿 z）：<strong>M</strong><sub>I</sub> 是球内磁化强度 <strong>m</strong> 的积分，场 <strong>μ</strong><sub>I</sub> 是加到磁势 <strong>B</strong> 上的矢量，<code>last["magnetic_moments"]</code> 和 <code>last["constraint_fields"]</code> 为 (N, 3)。固定大小和方向的磁矩给出倾斜或偏转态的能量，带自旋轨道耦合时则给出磁矩偏离易轴时的能量：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
@@ -2324,13 +2291,10 @@ spin-orbit coupling that of a moment turned away from the easy axis:</p>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.83</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">))</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">,</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>          <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="p">(</span><span class="mf">2.2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)},</span> <span class="n">constrain_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># its moment held along x</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># 磁矩固定沿 x</span>
 </code></pre></div>
-<h2 id="labels-of-the-moments">Labels of the moments<a class="headerlink" href="#labels-of-the-moments" title="Permanent link">&para;</a></h2>
-<p><code>attach</code> writes the moments into the system as the column <code>magmoms</code> and the force on each,
-−∂E/∂<strong>m</strong>, as <code>mforces</code>, which <a href="../../reference/formats/extxyz/">extended XYZ</a> files keep:
-numbers of collinear spins, vectors of noncollinear ones. A set of such frames labels a
-model of both the atoms and their moments:</p>
+<h2 id="labels-of-the-moments">磁矩标签<a class="headerlink" href="#labels-of-the-moments" title="Permanent link">&para;</a></h2>
+<p><code>attach</code> 把磁矩作为列 <code>magmoms</code> 写入体系，把每个磁矩所受的力 −∂E/∂<strong>m</strong> 作为 <code>mforces</code>，<a href="../../reference/formats/extxyz/">扩展 XYZ</a> 文件会保留它们：共线自旋时是数值，非共线时是矢量。这样的一批构型为同时描述原子及其磁矩的模型提供标签：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -2339,73 +2303,39 @@ model of both the atoms and their moments:</p>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">write</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">frame</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">frame</span><span class="p">[</span><span class="s2">"magmoms"</span><span class="p">]</span>  <span class="c1"># Bohr magnetons</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">frame</span><span class="p">[</span><span class="s2">"mforces"</span><span class="p">]</span>  <span class="c1"># eV per Bohr magneton</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"dft"</span><span class="p">][</span><span class="s2">"constraint_radii"</span><span class="p">]</span>  <span class="c1"># {"Fe": 1.2}, in Å</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">frame</span><span class="p">[</span><span class="s2">"magmoms"</span><span class="p">]</span>  <span class="c1"># Bohr 磁子</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">frame</span><span class="p">[</span><span class="s2">"mforces"</span><span class="p">]</span>  <span class="c1"># eV 每 Bohr 磁子</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"dft"</span><span class="p">][</span><span class="s2">"constraint_radii"</span><span class="p">]</span>  <span class="c1"># {"Fe": 1.2}，单位 Å</span>
 </code></pre></div>
 <ul>
-<li>The <code>energy</code> of the frame is that of the held state, <code>mforces</code> minus its derivative by
-  <code>magmoms</code>, and <code>forces</code> minus its derivative by the positions at these moments.</li>
-<li><code>"penalty"</code> gives both columns too, at the moments its field reaches, in one
-  self-consistent field. The <code>energy</code> of the frame is then that of the result less
-  <code>constraint_energy</code>.</li>
-<li><a href="../scf/#rescuing-a-field"><code>rescue=True</code></a> keeps the constraint in all it tries.</li>
-<li>Without <code>constrain_moments</code>, a computation with spin gives <code>magmoms</code> alone, the moments
-  of spheres of <code>moment_radius</code> with a sharp edge.</li>
+<li>构型的 <code>energy</code> 是固定态的能量，<code>mforces</code> 是它对 <code>magmoms</code> 导数的负值，<code>forces</code> 是在这些磁矩下它对原子位置导数的负值。</li>
+<li><code>"penalty"</code> 也给出这两列，对应其自洽场达到的磁矩，只需一次自洽场。构型的 <code>energy</code> 则是结果能量减去 <code>constraint_energy</code>。</li>
+<li><a href="../scf/#rescuing-a-field"><code>rescue=True</code></a> 在它尝试的所有办法中保持约束。</li>
+<li>不设 <code>constrain_moments</code> 时，带自旋的计算只给出 <code>magmoms</code>，即半径为 <code>moment_radius</code>、边缘锐利的球内磁矩。</li>
 </ul>
-<p>The moments depend on the radius of the spheres, and the default one on the distances in
-each cell: give one <code>moment_radius</code> for every label of a set.</p>
-<p>Labels of collinear and of noncollinear spins belong in one set: parallel noncollinear
-moments give the collinear energy, and with PBE the energy turns from it smoothly as the
-moments tilt, at second order in the angle
-(<a href="../noncollinear/#noncollinear-magnetism">Noncollinear magnetism</a>).</p>
-<h2 id="relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments of a field that does not converge<a class="headerlink" href="#relaxing-the-moments-of-a-field-that-does-not-converge" title="Permanent link">&para;</a></h2>
-<p>In alloys whose magnetic moments compete, such as CrCoNi expanded a few percent, the
-energy hardly changes as the moments of some atoms turn or shrink, and the
-self-consistent field can wander among such arrangements without converging. With
-<code>relax_moments=True</code> a field of collinear spin that does not converge in <code>max_iterations</code>
-relaxes its moments instead of failing:</p>
+<p>磁矩取决于球的半径，而默认半径取决于各晶胞中的距离：应为一个数据集中的所有标签给出同一个 <code>moment_radius</code>。</p>
+<p>共线和非共线自旋的标签属于同一数据集：平行的非共线磁矩给出共线能量，对 PBE，当磁矩彼此倾斜时能量从该值平滑地变化，变化量是夹角的二阶小量（<a href="../noncollinear/#noncollinear-magnetism">非共线磁性</a>）。</p>
+<h2 id="relaxing-the-moments-of-a-field-that-does-not-converge">弛豫磁矩<a class="headerlink" href="#relaxing-the-moments-of-a-field-that-does-not-converge" title="Permanent link">&para;</a></h2>
+<p>在磁矩相互竞争的合金中（如膨胀百分之几的 CrCoNi），某些原子的磁矩转向或缩小时能量几乎不变，自洽场会在这些排布之间游移而不收敛。设置 <code>relax_moments=True</code> 后，在 <code>max_iterations</code> 内不收敛的共线自旋自洽场不会失败，而是弛豫其磁矩：</p>
 <ol>
-<li>the moment of each atom in its sphere, from the last density, becomes its target;</li>
-<li>a field with each moment held near its target by a penalty λ (M − t)², first
-   λ = 1 eV per Bohr magneton², converges readily, the soft arrangements held. It
-   minimizes the energy plus the penalty: a step downhill of length 1/(2λ), stable however
-   long, and its field μ<sub>I</sub> = 2λ (M<sub>I</sub> − t<sub>I</sub>) is minus the
-   derivative of the energy by the moment;</li>
-<li>its moments become the next targets and the held field runs again from its density.
-   λ halves after a held field that converges in half of <code>max_iterations</code>, so that the
-   steps along the soft arrangements grow, and doubles after one that does not, which runs
-   again, between 0.01 and 8; below 0.05 eV per Bohr magneton the held fields converge a
-   hundred times tighter. Until the largest field is below 0.002 eV per Bohr magneton, at
-   most 40 held fields, or until one does not converge at the strongest hold, 8;</li>
-<li>the free field runs from that density. Should it not converge although the held fields
-   reached 0.002 eV per Bohr magneton, the last held field is the result, with a warning: its
-   fields vanishing, it is a solution of the free equations, its energy that less the energy
-   of the constraint, its moments off the free ones by the field over the stiffness of each
-   (some 1e-3 Bohr magneton) and its energy by the square of that.</li>
+<li>由上一次密度得到的每个原子球内磁矩作为它的目标值；</li>
+<li>用罚项 λ (M − t)² 把每个磁矩固定在目标附近做自洽场（起始 λ = 1 eV 每 Bohr 磁子²），软的排布被固定住，容易收敛。它使能量加罚项最小：相当于长度 1/(2λ) 的下坡步，步长多长都稳定；它的场 μ<sub>I</sub> = 2λ (M<sub>I</sub> − t<sub>I</sub>) 就是能量对磁矩导数的负值；</li>
+<li>它的磁矩成为下一次的目标，固定磁矩的自洽场从其密度再次运行。若某次固定磁矩的自洽场在 <code>max_iterations</code> 的一半内收敛，λ 减半，使沿软排布的步长增大；若不收敛，λ 加倍并重新运行，范围在 0.01 到 8 之间；当最大场低于 0.05 eV 每 Bohr 磁子时，固定磁矩的自洽场收敛容差收紧一百倍。如此直到最大场低于 0.002 eV 每 Bohr 磁子（最多 40 次固定磁矩的自洽场），或某次固定磁矩的自洽场在最强固定（8）下仍不收敛为止；</li>
+<li>从该密度运行自由自洽场。如果固定磁矩的自洽场已达到 0.002 eV 每 Bohr 磁子而它仍不收敛，就以最后一次固定磁矩的自洽场为结果并给出警告：由于其场趋于零，它是自由方程的一个解，其能量取这次自洽场的能量减去约束能，其磁矩与自由值相差场除以各自的刚度（约 1e-3 Bohr 磁子），能量与自由值相差该值的平方量级。</li>
 </ol>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># alloy: a System of chromium, cobalt and nickel, periodic along a, b and c</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># alloy: 铬、钴、镍的 System，沿 a、b、c 周期</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>          <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">energy</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># the largest field, strength and steps of each held field, the steps of the free one</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># 每次固定磁矩的自洽场的最大场、强度和步数，以及自由自洽场的步数</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"moment_relaxation"</span><span class="p">]</span>
 </code></pre></div>
-<p>A field that converges is returned as it is, so <code>relax_moments</code> costs nothing where it is
-not needed and can stay on through a whole set of cells. For the labels of a
-machine-learned potential take <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a>, which tries two
-cheaper remedies first and relaxes the moments last.</p>
-<h3 id="when-to-use-it">When to use it<a class="headerlink" href="#when-to-use-it" title="Permanent link">&para;</a></h3>
+<p>能收敛的自洽场原样返回，因此 <code>relax_moments</code> 在不需要时没有任何开销，可以在整批晶胞中一直开启。为机器学习势做标签时应使用 <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a>，它先尝试两种更便宜的补救办法，最后才弛豫磁矩。</p>
+<h3 id="when-to-use-it">何时使用<a class="headerlink" href="#when-to-use-it" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Collinear magnetic cells whose field does not converge</strong>: alloys and compounds whose
-  moments compete, such as CrCoNi expanded, whose chromium is frustrated. Take it with
-  <code>preconditioner="ldos"</code>, which converges more of these cells in the first field.</li>
-<li><strong>For the lowest of several states, from several first moments.</strong> Such cells hold many
-  self-consistent arrangements of their moments a few meV per atom apart, and the field
-  ends in one near its first moments: the relaxation gives a result, not the lowest.
-  Start from several first moments, such as random signs for the moments of chromium,
-  and keep the lowest energy:</li>
+<li><strong>自洽场不收敛的共线磁性晶胞</strong>：磁矩相互竞争的合金和化合物，例如铬受阻挫的膨胀 CrCoNi。应配合 <code>preconditioner="ldos"</code>，它能让更多这类晶胞在第一次自洽场中收敛。</li>
+<li><strong>要从几个态中找最低者时，用几种初始磁矩。</strong> 这类晶胞有许多相差几 meV/原子的自洽磁矩排布，自洽场最终停在靠近其初始磁矩的那一个：弛豫给出一个结果，但不保证是最低的。应从几种初始磁矩出发（例如给铬的磁矩随机取符号），保留能量最低者：</li>
 </ul>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2419,10 +2349,8 @@ cheaper remedies first and relaxes the moments last.</p>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">first</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span> <span class="n">relax_moments</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">lowest</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="p">)</span>
 </code></pre></div>
-<p>In CrCoNi of 27 atoms expanded by 8 and 12 %, where neither the defaults nor Quantum
-ESPRESSO converge, every start gave a result; one random start ended on average 2.9 and
-7.6 meV per atom above the lowest state found, the lowest of eight 0.2 and 1.4: see
-<a href="../verification/#moments-that-compete">How it was checked</a>.</p>
+<p>在膨胀 8 % 和 12 % 的 27 原子 CrCoNi 中，默认设置和 Quantum ESPRESSO 都不收敛，而每个起点都得到了结果；单个随机起点最终平均比找到的最低态高 2.9 和 7.6 meV/原子，取 8 个中最低者则高 0.2 和 1.4：见<a href="../verification/#moments-that-compete">验证方法</a>。</p>
+<!-- translated from 7b6893ed12c8 -->
 
 
 

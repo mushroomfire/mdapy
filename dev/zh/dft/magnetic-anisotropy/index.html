@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#magnetic-anisotropy" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1356,7 +1356,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1367,7 +1367,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1378,7 +1378,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1389,7 +1389,7 @@
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How the results compare with Quantum ESPRESSO
+        与 Quantum ESPRESSO 的结果比较
       
     </span>
   </a>
@@ -2215,7 +2215,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2226,7 +2226,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2237,7 +2237,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2248,7 +2248,7 @@
   <a href="#how-the-results-compare-with-quantum-espresso" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How the results compare with Quantum ESPRESSO
+        与 Quantum ESPRESSO 的结果比较
       
     </span>
   </a>
@@ -2275,17 +2275,9 @@
   
 
 
-<h1 id="magnetic-anisotropy">Magnetic anisotropy<a class="headerlink" href="#magnetic-anisotropy" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · its comparison with the force theorem of Quantum ESPRESSO (<code>lforcet</code>) is <a href="#how-the-results-compare-with-quantum-espresso">below</a></p>
-<p><code>ElectronicStructure.magnetic_anisotropy(directions)</code> gives the energy of magnetic
-anisotropy by the force theorem: how the energy of a magnet changes as its
-magnetization turns from one direction of the crystal to another, through spin-orbit
-coupling. The <a href="../electronic-structure/">electronic structure</a> runs the self-consistent
-field once, with collinear spins and without spin-orbit coupling; for each direction
-its magnetization is turned along it at every point, spin-orbit coupling is added, and
-the bands of one pass in that potential give the band energy. Differences of the band
-energies are the anisotropy, at the cost of one pass of the bands for each direction
-instead of a self-consistent field with spin-orbit coupling for each.</p>
+<h1 id="_1">磁各向异性<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · 与 Quantum ESPRESSO 力定理（<code>lforcet</code>）的比较见<a href="#how-the-results-compare-with-quantum-espresso">下文</a></p>
+<p><code>ElectronicStructure.magnetic_anisotropy(directions)</code> 用力定理给出磁各向异性能：当磁体的磁化从晶体的一个方向转到另一个方向时，其能量经由自旋轨道耦合如何变化。<a href="../electronic-structure/">电子结构</a>先做一次自洽场，采用共线自旋、不含自旋轨道耦合；对每个方向，把各点的磁化强度转到沿该方向，加入自旋轨道耦合，再在该势场中做一遍能带计算得到带能。带能之差就是各向异性能，代价是每个方向只做一遍能带计算，而不是为每个方向做带自旋轨道耦合的自洽场。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2294,18 +2286,18 @@ instead of a self-consistent field with spin-orbit coupling for each.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># L1_0 FePt in its tetragonal cell of two atoms</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 含两个原子的四方胞中的 L1_0 FePt</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">a</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="mf">3.85</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">2.0</span><span class="p">),</span> <span class="mf">3.71</span>  <span class="c1"># Å</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">fept</span> <span class="o">=</span> <span class="n">mdapy</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">c</span> <span class="o">/</span> <span class="mi">2</span><span class="p">]]),</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>                    <span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">c</span><span class="p">])),</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="s2">"Pt"</span><span class="p">])</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">9</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"marzari-vanderbilt"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>          <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">3.0</span><span class="p">,</span> <span class="s2">"Pt"</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">},</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">fept</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>  <span class="c1"># collinear spins, no spin-orbit coupling</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">fept</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>  <span class="c1"># 共线自旋，无自旋轨道耦合</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">91.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">))</span>  <span class="c1"># from c towards a</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">91.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">))</span>  <span class="c1"># 从 c 向 a</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">directions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">theta</span><span class="p">)])</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">mae</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">magnetic_anisotropy</span><span class="p">(</span><span class="n">directions</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">15</span><span class="p">))</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">mae</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># eV per cell, along a less along c</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">anisotropy</span> <span class="o">=</span> <span class="n">mae</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 每晶胞 eV，沿 a 减沿 c</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
@@ -2316,60 +2308,44 @@ instead of a self-consistent field with spin-orbit coupling for each.</p>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"energy (meV per cell)"</span><span class="p">)</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/magnetic-anisotropy-fept"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Magnetic anisotropy of FePt" src="../../../dft/images/magnetic-anisotropy-fept.png" /></p>
-<p><em>The band free energy of L1<sub>0</sub> FePt with PBE as its magnetization turns from c
-towards a, relative to that along c, on a mesh of 20 × 20 × 15 wave vectors, and the
-curve K sin²θ through the last point, gray. c is the easy axis.</em></p>
+<p><img alt="FePt 的磁各向异性" src="../../../dft/images/magnetic-anisotropy-fept.png" /></p>
+<p><em>PBE 下 L1<sub>0</sub> FePt 的磁化方向从 c 转向 a 时的带自由能（相对沿 c 的值），波矢网格 20 × 20 × 15，灰色曲线是过最后一个点的 K sin²θ。c 是易轴。</em></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>directions</code></td>
-<td>(D, 3) float64 or (3,) float64</td>
+<td>(D, 3) float64 或 (3,) float64</td>
 <td></td>
-<td>directions of the magnetization, Cartesian, of any length but zero; the energies are relative to the first</td>
+<td>磁化方向，Cartesian 坐标，长度任意但不为零；能量相对第一个方向</td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
-<td>int32 or (3,) int32</td>
-<td>that of the self-consistent field</td>
-<td>wave vectors along each reciprocal lattice vector, of a mesh through Γ</td>
+<td>int32 或 (3,) int32</td>
+<td>自洽场的网格</td>
+<td>沿每个倒格矢的波矢数，过 Γ 点的网格</td>
 </tr>
 </tbody>
 </table>
-<p>The self-consistent field is that of the electronic structure, of a calculator with
-<code>magmoms</code> of numbers, collinear spins, and fully relativistic pseudopotentials, such as
-PseudoDojo's FR sets, without <code>spin_orbit</code>: the field takes their scalar-relativistic
-average, as Quantum ESPRESSO does with such files and <code>lspinorb = .false.</code>, and each
-direction their projectors of l and j, as with <code>spin_orbit=True</code>. Its density then stays
-fixed. For each direction the charge of the field stays at every point and its
-magnetization, up less down, turns along the direction, as Quantum ESPRESSO's <code>lforcet</code>;
-the moments of the atoms turn with it, and the wave vectors are those of the mesh that
-the magnetic group of that direction does not relate. Every band of the pass is
-converged to a residual norm of 1e-6 hartree; the spinors are twice the <code>bands</code> of the
-calculator, or by default as many as spinors of its electrons take. The smearing is that
-of the calculator.</p>
-<p>The anisotropy depends on the moment, and the iron of PseudoDojo has
-<a href="../functionals/#iron-with-moments">too large a moment</a>.</p>
-<p>Anisotropies are micro- to millielectronvolts per atom, differences of band energies of
-tens to hundreds of electronvolts: they need dense meshes, denser than the field, and the
-mesh, the smearing and its width are best checked for convergence together.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>magnetic_anisotropy</code> returns a <code>MagneticAnisotropy</code>, whose arrays are read-only:</p>
+<p>自洽场就是电子结构的自洽场，所用计算器带数值形式的 <code>magmoms</code>（共线自旋）和全相对论赝势（如 PseudoDojo 的 FR 赝势集），不设 <code>spin_orbit</code>：自洽场取它们的标量相对论平均（与 Quantum ESPRESSO 用这类文件并设 <code>lspinorb = .false.</code> 时相同），每个方向则取其 l 和 j 的投影子，如同 <code>spin_orbit=True</code>。此后它的密度保持固定。对每个方向，自洽场的电荷在各点保持不变，磁化强度（向上减向下）转到沿该方向，同 Quantum ESPRESSO 的 <code>lforcet</code>；原子磁矩随之转动，波矢取网格中该方向的磁群无法联系起来的那些。单遍计算中每条能带收敛到残差范数 1e-6 hartree；旋量能带数是计算器 <code>bands</code> 的两倍，默认则按其电子数的旋量所需确定。展宽用计算器的展宽。</p>
+<p>各向异性能取决于磁矩，而 PseudoDojo 的铁赝势<a href="../functionals/#iron-with-moments">磁矩偏大</a>。</p>
+<p>各向异性能为每原子微电子伏到毫电子伏量级，是数十到数百电子伏带能之差：需要密的网格，比自洽场的网格更密，最好一起检查网格、展宽及其宽度的收敛性。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>magnetic_anisotropy</code> 返回一个 <code>MagneticAnisotropy</code>，其数组是只读的：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2377,90 +2353,59 @@ mesh, the smearing and its width are best checked for convergence together.</p>
 <td><code>directions</code></td>
 <td>(D, 3) float64</td>
 <td></td>
-<td>the directions, unit vectors</td>
+<td>各方向，单位矢量</td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(D,) float64</td>
-<td>eV per cell</td>
-<td>the band free energy along each direction less that along the first</td>
+<td>每晶胞 eV</td>
+<td>各方向的带自由能减第一个方向的带自由能</td>
 </tr>
 <tr>
 <td><code>band_energies</code></td>
 <td>(D,) float64</td>
-<td>eV per cell</td>
-<td>the sum of the occupations times the energies of the bands along each direction, Quantum ESPRESSO's <code>eband</code></td>
+<td>每晶胞 eV</td>
+<td>各方向上占据数乘能带能量之和，即 Quantum ESPRESSO 的 <code>eband</code></td>
 </tr>
 <tr>
 <td><code>fermi</code></td>
 <td>(D,) float64</td>
 <td>eV</td>
-<td>the Fermi level along each direction</td>
+<td>各方向的费米能级</td>
 </tr>
 <tr>
 <td><code>kpoints</code></td>
 <td>(D,) int32</td>
 <td></td>
-<td>the wave vectors solved along each direction</td>
+<td>各方向求解的波矢数</td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
 <td>(3,) int32</td>
 <td></td>
-<td>wave vectors along each reciprocal lattice vector</td>
+<td>沿每个倒格矢的波矢数</td>
 </tr>
 </tbody>
 </table>
-<p>The opposite of a direction gives the same energy, by time reversal, and so do the
-directions that an operation of the crystal takes into each other, [100] and [010] of a
-tetragonal crystal.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>magnetic_anisotropy</code> raises <code>InvalidParameter</code> for directions that are not (D, 3) or
-(3,), not finite or of zero length, and a mesh that is not one or three positive
-integers; for a field without collinear spins (without spin, with noncollinear spins or
-spin-orbit coupling), without fully relativistic pseudopotentials, and for ultrasoft
-and PAW pseudopotentials, which Quantum ESPRESSO's force theorem does not take either
-(compare self-consistent fields with <code>spin_orbit=True</code> and the magnetization along each
-direction instead), DFT+U, HSE06 and r2SCAN. It raises <code>CalculationFailed</code> when a band
-does not converge.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The force theorem (<a href="../../reference/references/#weinert1985">Weinert et al. (1985)</a>,
-<a href="../../reference/references/#daalderop1990">Daalderop et al. (1990)</a>) takes the
-difference of the total energies of two directions <span class="arithmatex">\(\hat{\mathbf u}\)</span> of the
-magnetization, to first order in the change of the density, as that of the band
-energies in the potential of one density:</p>
+<p>相反方向由时间反演对称性给出相同能量，被晶体操作互相转换的方向（如四方晶体的 [100] 和 [010]）也是如此。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>遇到以下情况 <code>magnetic_anisotropy</code> 抛出 <code>InvalidParameter</code>：方向形状不是 (D, 3) 或 (3,)、非有限值或长度为零，网格不是一个或三个正整数；自洽场没有共线自旋（无自旋、非共线自旋或带自旋轨道耦合）、没有全相对论赝势、超软和 PAW 赝势（Quantum ESPRESSO 的力定理同样不支持；应改为对每个方向分别做带 <code>spin_orbit=True</code>、磁化沿该方向的自洽场，再作比较）、DFT+U、HSE06 和 r2SCAN。当某条能带不收敛时抛出 <code>CalculationFailed</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>力定理（<a href="../../reference/references/#weinert1985">Weinert et al. (1985)</a>，<a href="../../reference/references/#daalderop1990">Daalderop et al. (1990)</a>）把磁化两个方向 <span class="arithmatex">\(\hat{\mathbf u}\)</span> 的总能量差，在密度变化的一阶上，取为同一密度势场中带能之差：</p>
 <div class="arithmatex">\[
 E(\hat{\mathbf u}) - E(\hat{\mathbf u}_0) = \sum_{n\mathbf k} w_{\mathbf k}
 f_{n\mathbf k}(\hat{\mathbf u})\, \varepsilon_{n\mathbf k}(\hat{\mathbf u})
 - TS(\hat{\mathbf u}) - \bigl[\hat{\mathbf u}_0\bigr],
 \]</div>
-<p>where <span class="arithmatex">\(\varepsilon_{n\mathbf k}(\hat{\mathbf u})\)</span> are the energies of the spinors of the
-Hamiltonian with spin-orbit coupling in the potential of the charge <span class="arithmatex">\(n(\mathbf r)\)</span> and the
-magnetization <span class="arithmatex">\(m(\mathbf r)\,\hat{\mathbf u}\)</span> of the collinear field, <span class="arithmatex">\(m = n_\uparrow -
-n_\downarrow\)</span>, <span class="arithmatex">\(w_{\mathbf k}\)</span> the weights of the wave vectors, <span class="arithmatex">\(f_{n\mathbf k}\)</span> the
-occupations of the smearing with the Fermi level of that direction, which holds the
-electrons of the cell, and <span class="arithmatex">\(-TS\)</span> the term of the smearing, which is zero without one. The
-terms of the energy that depend on the density alone cancel in the difference.</p>
-<p>For a uniaxial crystal <span class="arithmatex">\(E(\theta) - E(0) = K_1 \sin^2\theta + K_2 \sin^4\theta\)</span> to fourth
-order, <span class="arithmatex">\(\theta\)</span> the angle from the axis; <span class="arithmatex">\(K_1 &gt; 0\)</span> makes the axis easy.</p>
-<h2 id="how-the-results-compare-with-quantum-espresso">How the results compare with Quantum ESPRESSO<a class="headerlink" href="#how-the-results-compare-with-quantum-espresso" title="Permanent link">&para;</a></h2>
-<p>Quantum ESPRESSO 7.6 runs in the tests each time on the same input: a tetragonal lattice
-of iron, one atom in a cell of 2.83 × 2.83 × 3.113 Å, PseudoDojo's fully relativistic
-file of iron, LDA (<code>input_dft = 'sla+pw'</code>), a cutoff of 20 hartree, a 4 × 4 × 4 mesh,
-Gaussian smearing of 0.01 hartree and the same FFT grid. <code>pw.x</code> computes the collinear
-field with <code>nspin = 2</code> from the same file, averaged, and then each direction with
-<code>noncolin</code>, <code>lspinorb</code>, <code>lforcet</code>, <code>angle1</code> and <code>angle2</code> and every band converged
-(<code>diago_full_acc</code>), each from a fresh copy of the folder of the collinear field
-(<code>lforcet</code> writes the turned density back into it).</p>
+<p>其中 <span class="arithmatex">\(\varepsilon_{n\mathbf k}(\hat{\mathbf u})\)</span> 是在共线自洽场的电荷 <span class="arithmatex">\(n(\mathbf r)\)</span> 和磁化强度 <span class="arithmatex">\(m(\mathbf r)\,\hat{\mathbf u}\)</span>（<span class="arithmatex">\(m = n_\uparrow - n_\downarrow\)</span>）的势场中、带自旋轨道耦合的 Hamilton 量的旋量能量，<span class="arithmatex">\(w_{\mathbf k}\)</span> 是波矢权重，<span class="arithmatex">\(f_{n\mathbf k}\)</span> 是展宽的占据数（费米能级取该方向的值，使晶胞电子数正确），<span class="arithmatex">\(-TS\)</span> 是展宽项，无展宽时为零。仅依赖密度的能量项在差值中抵消。</p>
+<p>单轴晶体到四阶为 <span class="arithmatex">\(E(\theta) - E(0) = K_1 \sin^2\theta + K_2 \sin^4\theta\)</span>，<span class="arithmatex">\(\theta\)</span> 是与轴的夹角；<span class="arithmatex">\(K_1 &gt; 0\)</span> 时该轴是易轴。</p>
+<h2 id="how-the-results-compare-with-quantum-espresso">与 Quantum ESPRESSO 的结果比较<a class="headerlink" href="#how-the-results-compare-with-quantum-espresso" title="Permanent link">&para;</a></h2>
+<p>测试中每次都用相同输入运行 Quantum ESPRESSO 7.6：铁的四方晶格，2.83 × 2.83 × 3.113 Å 晶胞中一个原子，PseudoDojo 的铁全相对论文件，LDA（<code>input_dft = 'sla+pw'</code>），截断能 20 hartree，4 × 4 × 4 网格，0.01 hartree 的 Gauss 展宽，以及相同的 FFT 网格。<code>pw.x</code> 用同一文件（取平均）以 <code>nspin = 2</code> 计算共线自洽场，然后对每个方向用 <code>noncolin</code>、<code>lspinorb</code>、<code>lforcet</code>、<code>angle1</code>、<code>angle2</code> 并使每条能带收敛（<code>diago_full_acc</code>）计算，每次都从共线自洽场文件夹的全新副本出发（<code>lforcet</code> 会把转动后的密度写回其中）。</p>
 <ul>
-<li><strong>Collinear field.</strong> The energies agree to 2e-8 hartree and the Fermi levels to
-  3e-8 hartree.</li>
-<li><strong>Directions.</strong> [001], [100], [110] and [101], 18 to 30 wave vectors each, as many as
-  <code>pw.x</code> solves: the band energies agree to 1.1e-7 hartree and the Fermi levels to
-  1.2e-8 hartree, the differences that two fields so close leave; the differences of the
-  band energies between the directions, up to 1e-5 hartree, agree to 2e-11 hartree, and
-  those of the Fermi levels to 4e-12 hartree.</li>
+<li><strong>共线自洽场。</strong> 能量相差在 2e-8 hartree 以内，费米能级相差在 3e-8 hartree 以内。</li>
+<li><strong>各方向。</strong> [001]、[100]、[110] 和 [101]，每个 18 到 30 个波矢，与 <code>pw.x</code> 求解的数目相同：带能相差在 1.1e-7 hartree 以内，费米能级相差在 1.2e-8 hartree 以内，这是两个如此接近的自洽场本身的差别；各方向之间带能差最大 1e-5 hartree，两个程序相差在 2e-11 hartree 以内，费米能级差相差在 4e-12 hartree 以内。</li>
 </ul>
+<!-- translated from 31c663a5b0ce -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#elements" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1561,7 +1561,7 @@
   <a href="#contents" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Contents
+        内容
       
     </span>
   </a>
@@ -1572,7 +1572,7 @@
   <a href="#the-element-column" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The element column
+        element 列
       
     </span>
   </a>
@@ -1583,7 +1583,7 @@
   <a href="#identifying-elements-from-masses" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Identifying elements from masses
+        由质量识别元素
       
     </span>
   </a>
@@ -1835,7 +1835,7 @@
   <a href="#contents" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Contents
+        内容
       
     </span>
   </a>
@@ -1846,7 +1846,7 @@
   <a href="#the-element-column" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The element column
+        element 列
       
     </span>
   </a>
@@ -1857,7 +1857,7 @@
   <a href="#identifying-elements-from-masses" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Identifying elements from masses
+        由质量识别元素
       
     </span>
   </a>
@@ -1884,85 +1884,68 @@
   
 
 
-<h1 id="elements">Elements<a class="headerlink" href="#elements" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.elements</code> holds the chemical symbols, standard atomic weights and
-radii used everywhere in MDAPY. The atomic weights are those of IUPAC
-(<a href="../references/#meija2016">Meija et al. (2016)</a>); for an element without stable
-isotopes, the mass of its longest-lived isotope. The covalent radii are
-those of <a href="../references/#cordero2008">Cordero et al. (2008)</a>, with sp³
-carbon and low-spin manganese, iron and cobalt; the van der Waals radii
-those of <a href="../references/#alvarez2013">Alvarez (2013)</a>.</p>
+<h1 id="_1">元素<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.elements</code> 保存 MDAPY 中处处使用的化学符号、标准原子量和半径。原子量取自 IUPAC（<a href="../references/#meija2016">Meija et al. (2016)</a>）；没有稳定同位素的元素取其寿命最长同位素的质量。共价半径取自 <a href="../references/#cordero2008">Cordero et al. (2008)</a>，其中碳取 sp³，锰、铁和钴取低自旋；范德华半径取自 <a href="../references/#alvarez2013">Alvarez (2013)</a>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">elements</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">elements</span><span class="o">.</span><span class="n">atomic_numbers</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">])</span>  <span class="c1"># array([29, 28])</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">elements</span><span class="o">.</span><span class="n">atomic_masses</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">])</span>  <span class="c1"># array([63.546 , 58.6934])</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">elements</span><span class="o">.</span><span class="n">element_from_mass</span><span class="p">(</span><span class="mf">26.98</span><span class="p">)</span>  <span class="c1"># 'Al'</span>
 </code></pre></div>
-<h2 id="contents">Contents<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
+<h2 id="contents">内容<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>SYMBOLS</code></td>
-<td>The 118 chemical symbols, indexed by atomic number. Index 0 is <code>"X"</code>, an unknown element.</td>
+<td>118 个化学符号，以原子序数为索引。索引 0 是 <code>"X"</code>，即未知元素。</td>
 </tr>
 <tr>
 <td><code>ATOMIC_MASSES</code></td>
-<td>Standard atomic weights in amu, indexed by atomic number. Read-only.</td>
+<td>以 amu 表示的标准原子量，以原子序数为索引。只读。</td>
 </tr>
 <tr>
 <td><code>ELEMENT_DTYPE</code></td>
-<td>The polars type of the <code>element</code> column.</td>
+<td><code>element</code> 列的 polars 类型。</td>
 </tr>
 <tr>
 <td><code>atomic_numbers(symbols)</code></td>
-<td>Atomic numbers of chemical symbols.</td>
+<td>化学符号的原子序数。</td>
 </tr>
 <tr>
 <td><code>atomic_masses(elements)</code></td>
-<td>Atomic weights of symbols or atomic numbers.</td>
+<td>符号或原子序数的原子量。</td>
 </tr>
 <tr>
 <td><code>COVALENT_RADII</code>, <code>VDW_RADII</code></td>
-<td>Covalent and van der Waals radii in Å, indexed by atomic number; NaN where there is none. Read-only.</td>
+<td>以 Å 表示的共价半径和范德华半径，以原子序数为索引；没有数据处为 NaN。只读。</td>
 </tr>
 <tr>
 <td><code>covalent_radii(elements)</code>, <code>vdw_radii(elements)</code></td>
-<td>The radii of symbols or atomic numbers; <code>InvalidParameter</code> for an element without one.</td>
+<td>符号或原子序数的半径；没有半径的元素引发 <code>InvalidParameter</code>。</td>
 </tr>
 <tr>
 <td><code>element_from_mass(mass, *, tolerance=0.01, candidates=None)</code></td>
-<td>The element whose atomic weight matches a mass.</td>
+<td>原子量与给定质量匹配的元素。</td>
 </tr>
 </tbody>
 </table>
-<h2 id="the-element-column">The <code>element</code> column<a class="headerlink" href="#the-element-column" title="Permanent link">&para;</a></h2>
-<p>Per-atom chemical symbols are stored with the polars type <code>ELEMENT_DTYPE</code>, an
-enumeration of <code>SYMBOLS</code> in order of atomic number. Each atom takes one byte,
-symbols are checked when the column is created, and the underlying integer
-of each value is its atomic number:</p>
+<h2 id="the-element-column"><code>element</code> 列<a class="headerlink" href="#the-element-column" title="Permanent link">&para;</a></h2>
+<p>每个原子的化学符号以 polars 类型 <code>ELEMENT_DTYPE</code> 存储，它是按原子序数排列的 <code>SYMBOLS</code> 的枚举类型。每个原子占一个字节，建列时检查符号，每个值的底层整数就是其原子序数：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">s</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">elements</span><span class="o">.</span><span class="n">ELEMENT_DTYPE</span><span class="p">)</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">s</span><span class="o">.</span><span class="n">to_physical</span><span class="p">()</span>  <span class="c1"># [29, 28]</span>
 </code></pre></div>
-<h2 id="identifying-elements-from-masses">Identifying elements from masses<a class="headerlink" href="#identifying-elements-from-masses" title="Permanent link">&para;</a></h2>
-<p>Some files, such as LAMMPS data files, give masses but no chemical symbols.
-<code>element_from_mass</code> returns the element whose atomic weight lies within
-<code>tolerance</code> (0.01 amu by default) of the mass, and raises
-<a href="../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when no element or
-more than one element matches.</p>
-<p>By default only elements with a standard atomic weight are considered: those
-with at least one stable isotope, H to Bi except Tc and Pm, and Th, Pa and U.
-No two of them have atomic weights within 0.02 amu of each other, so the match
-is unique. Other radioactive elements must be listed in
-<code>candidates</code>, because their atomic weights can be almost equal to another
-element's: ²⁰⁹Po and Bi differ by 0.002 amu, ²⁴⁷Cm and ²⁴⁷Bk by 0.00004 amu.</p>
+<h2 id="identifying-elements-from-masses">由质量识别元素<a class="headerlink" href="#identifying-elements-from-masses" title="Permanent link">&para;</a></h2>
+<p>有些文件（如 LAMMPS data 文件）给出质量而没有化学符号。<code>element_from_mass</code> 返回原子量与该质量相差在 <code>tolerance</code>（默认 0.01 amu）以内的元素；当没有元素或有多个元素匹配时引发 <a href="../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<p>默认只考虑有标准原子量的元素：至少有一种稳定同位素者，即 H 到 Bi（Tc 和 Pm 除外），以及 Th、Pa 和 U。它们之中任意两个的原子量之差都大于 0.02 amu，因此匹配是唯一的。其他放射性元素必须列在 <code>candidates</code> 中，因为它们的原子量可能与另一元素几乎相等：²⁰⁹Po 与 Bi 相差 0.002 amu，²⁴⁷Cm 与 ²⁴⁷Bk 相差 0.00004 amu。</p>
+<!-- translated from de6860e6ce09 -->
 
 
 

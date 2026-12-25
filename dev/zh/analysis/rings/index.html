@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#ring-statistics" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1448,7 +1448,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1459,7 +1459,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1470,7 +1470,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1481,7 +1481,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1492,7 +1492,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2364,7 +2364,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2375,7 +2375,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2386,7 +2386,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2397,7 +2397,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2408,7 +2408,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2435,18 +2435,14 @@
   
 
 
-<h1 id="ring-statistics">Ring statistics<a class="headerlink" href="#ring-statistics" title="Permanent link">&para;</a></h1>
-<p><code>RingStatistics</code> finds the rings of a network of bonds, as in silica,
-amorphous silicon, carbon or ice: closed paths of bonds through distinct
-atoms in which no two atoms are closer through the network than along the
-ring, the shortest-path rings of Franzblau. It gives each ring, how many
-there are of each size and how many rings each atom is in.</p>
+<h1 id="_1">环统计<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>RingStatistics</code> 找出成键网络（如二氧化硅、非晶硅、碳或冰）中的环：由化学键构成、经过互不相同原子的闭合路径，其中任意两个原子沿网络走都不比沿环走更近，即 Franzblau 的最短路径环。它给出每个环、每种大小的环数，以及每个原子所在的环数。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RingStatistics</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">colormap</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># graphene with a Stone-Wales defect: one bond turned by 90 degrees</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 带一个 Stone-Wales 缺陷的石墨烯：一根键转过 90 度</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">sheet</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"graphene"</span><span class="p">,</span> <span class="mf">2.46</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">x</span> <span class="o">=</span> <span class="n">sheet</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
@@ -2458,31 +2454,29 @@ there are of each size and how many rings each atom is in.</p>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">defect</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">x</span><span class="p">)</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">rings</span> <span class="o">=</span> <span class="n">RingStatistics</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">1.7</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">defect</span><span class="p">)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">rings</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># [0, 0, 0, 0, 0, 2, 60, 2, 0]: two pentagons, two heptagons</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">rings</span><span class="o">.</span><span class="n">atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">rings</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># the atoms of the first ring and its size</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">defect</span> <span class="o">=</span> <span class="n">defect</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">rings</span><span class="p">)</span>  <span class="c1"># the number of rings of each atom</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">rings</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># [0, 0, 0, 0, 0, 2, 60, 2, 0]：两个五元环，两个七元环</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">rings</span><span class="o">.</span><span class="n">atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">rings</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 第一个环的原子及其大小</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">defect</span> <span class="o">=</span> <span class="n">defect</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">rings</span><span class="p">)</span>  <span class="c1"># 每个原子所在的环数</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">mesh</span><span class="p">,</span> <span class="n">ring</span> <span class="o">=</span> <span class="n">rings</span><span class="o">.</span><span class="n">polygons</span><span class="p">(</span><span class="n">defect</span><span class="p">)</span>  <span class="c1"># a fan of triangles about each ring</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">mesh</span><span class="p">,</span> <span class="n">ring</span> <span class="o">=</span> <span class="n">rings</span><span class="o">.</span><span class="n">polygons</span><span class="p">(</span><span class="n">defect</span><span class="p">)</span>  <span class="c1"># 每个环对应一个扇形三角形组</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">size</span> <span class="o">=</span> <span class="n">rings</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="n">ring</span><span class="p">]</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">named</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> atoms"</span><span class="p">:</span> <span class="n">colormap</span><span class="p">([</span><span class="n">n</span><span class="p">],</span> <span class="s2">"coolwarm"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">)}</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">render</span><span class="p">(</span><span class="n">defect</span><span class="p">,</span> <span class="s2">"images/rings.png"</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span> <span class="n">bonds</span><span class="o">=</span><span class="mf">1.7</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>       <span class="n">mesh_color</span><span class="o">=</span><span class="n">colormap</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="s2">"coolwarm"</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">)),</span> <span class="n">view</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">box</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>       <span class="n">legend</span><span class="o">=</span><span class="n">named</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">860</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">520</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Rings of a Stone–Wales defect" src="../../../analysis/images/rings.png" /></p>
-<p><em>The rings of graphene with a Stone–Wales defect, colored by size: the
-turned bond makes two pentagons (blue) and two heptagons (red) among the
-hexagons.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="Stone–Wales 缺陷的环" src="../../../analysis/images/rings.png" /></p>
+<p><em>带 Stone–Wales 缺陷的石墨烯中的环，按大小着色：转过的键在六元环之间形成两个五元环（蓝色）和两个七元环（红色）。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>RingStatistics(max_size=8, *, min_size=3, cutoff=None, cutoffs=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2491,119 +2485,90 @@ hexagons.</em></p>
 <td>int32</td>
 <td>8</td>
 <td></td>
-<td>the largest ring, at most 36</td>
+<td>最大的环，至多 36</td>
 </tr>
 <tr>
 <td><code>min_size</code></td>
 <td>int32</td>
 <td>3</td>
 <td></td>
-<td>the smallest ring, at least 3</td>
+<td>最小的环，至少 3</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>atoms closer than it are bonded</td>
+<td>距离小于它的原子成键</td>
 </tr>
 <tr>
 <td><code>cutoffs</code></td>
 <td>dict of (str, str) to float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>the bond length of each pair of elements <code>(a, b)</code>, in either order; pairs not given are never bonded, as for <a href="../clusters/">clusters</a></td>
+<td>每对元素 <code>(a, b)</code> 的键长上限，顺序任意；未给出的元素对不成键，同<a href="../clusters/">团簇</a></td>
 </tr>
 </tbody>
 </table>
-<p>Without <code>cutoff</code> or <code>cutoffs</code>, the bonds are those of the
-<a href="../../structures/topology/">topology</a> of the system, such as those of
-a LAMMPS data file, each between the nearest periodic images of its two
-atoms. <code>compute(system, *, progress=None, cancel=None)</code> takes the arguments
-of <a href="../#parameters">every analysis</a>. The time grows with the number
-of paths of up to half the largest ring from each atom: rings of up to 12
-atoms of a thousand atoms of diamond take a tenth of a second.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>RingResult</code>:</p>
+<p>不给 <code>cutoff</code> 或 <code>cutoffs</code> 时，化学键取体系<a href="../../structures/topology/">拓扑</a>中的键（如 LAMMPS data 文件中的键），每根键连接两个原子的最近周期镜像。<code>compute(system, *, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。耗时随从每个原子出发、长度不超过最大环一半的路径数增长：一千个原子的金刚石中，找大小不超过 12 的环需要十分之一秒。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>RingResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>atoms</code></td>
 <td>(M, max_size) int64</td>
-<td>the atoms of each ring in order around it, from its atom of the smallest index on toward the smaller of its two neighbors; -1 after the last</td>
+<td>每个环上按顺序排列的原子，从索引最小的原子开始，朝其两个近邻中索引较小者方向；末尾之后填 -1</td>
 </tr>
 <tr>
 <td><code>shifts</code></td>
 <td>(M, max_size, 3) int32</td>
-<td>the periodic image of each atom of a ring relative to its first atom, so that <code>positions[atoms] + shifts @ box.matrix</code> is the ring whole</td>
+<td>环中每个原子相对第一个原子所在的周期镜像，因此 <code>positions[atoms] + shifts @ box.matrix</code> 给出完整的环</td>
 </tr>
 <tr>
 <td><code>sizes</code></td>
 <td>(M,) int64</td>
-<td>the number of atoms of each ring</td>
+<td>每个环的原子数</td>
 </tr>
 <tr>
 <td><code>counts</code></td>
 <td>(max_size + 1,) int64</td>
-<td>the number of rings of each size</td>
+<td>每种大小的环数</td>
 </tr>
 <tr>
 <td><code>per_atom</code></td>
 <td>(N,) int64</td>
-<td>the number of rings each atom is in; its column <code>rings</code></td>
+<td>每个原子所在的环数；对应的列为 <code>rings</code></td>
 </tr>
 </tbody>
 </table>
-<p>The rings are in the order of their first atom, then of size, then of
-their atoms. <code>polygons(system)</code> gives a <code>TriangleMesh</code> of the rings, a fan
-of triangles about the center of each, and the ring of each triangle, for
-<code>render(mesh=..., mesh_color=...)</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>RingStatistics</code> raises <code>InvalidParameter</code> for sizes that are not integers
-with 3 ≤ <code>min_size</code> ≤ <code>max_size</code> ≤ 36, and for both <code>cutoff</code> and
-<code>cutoffs</code>; <code>compute</code> raises <code>MissingProperty</code> without a cutoff for a
-system with no bonds in its topology, and with <code>cutoffs</code> for a system
-without an element column.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>A ring is a closed path of bonds through distinct atoms, its atoms told
-apart by their periodic images, so that a path around a periodic box is no
-ring however small the box. A ring of n atoms is a shortest-path ring when
-the number of bonds between any two of its atoms along the shortest path
-through the whole network equals the smaller number along the ring:</p>
+<p>环按其第一个原子、其次按大小、再按原子排序。<code>polygons(system)</code> 返回环的 <code>TriangleMesh</code>（围绕每个环中心的扇形三角形），以及每个三角形所属的环，用于 <code>render(mesh=..., mesh_color=...)</code>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>大小不是满足 3 ≤ <code>min_size</code> ≤ <code>max_size</code> ≤ 36 的整数，或同时给出 <code>cutoff</code> 和 <code>cutoffs</code> 时，<code>RingStatistics</code> 抛出 <code>InvalidParameter</code>；不给截断半径而体系拓扑中没有化学键，或给 <code>cutoffs</code> 而体系没有元素列时，<code>compute</code> 抛出 <code>MissingProperty</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>环是经过互不相同原子的化学键闭合路径，原子以其周期镜像区分，因此无论盒子多小，绕过周期盒子一圈的路径都不是环。当环上任意两个原子之间在整个网络中最短路径的键数等于沿环较短的键数时，n 原子环是最短路径环：</p>
 <div class="arithmatex">\[
 d(i, j) = \min(|k_i - k_j|,\; n - |k_i - k_j|)
 \]</div>
-<p>for atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span> at places <span class="arithmatex">\(k_i\)</span> and <span class="arithmatex">\(k_j\)</span> of the ring of <span class="arithmatex">\(n\)</span> atoms, with
-<span class="arithmatex">\(d(i, j)\)</span> the number of bonds of the shortest path between them in the network. A ring with a shortcut,
-a shorter path between two of its atoms elsewhere in the network, is
-two smaller rings and is left out. Two atoms joined by several paths of
-the same length make every ring of two of them a shortest-path ring: the
-faces of a cube and the four hexagons about its body diagonals, three
-rings of six atoms where two atoms are joined by three paths of three
-bonds. Other definitions differ in such cases: OVITO's find rings keeps
-some of them, and primitive or strong rings keep fewer.</p>
-<p>Each ring is found from its atom of the smallest index: a breadth-first
-search of the network from it, each atom in each periodic image a node of
-its own, gives every shortest path out to half the largest ring; a ring of
-2k atoms is two such paths to an atom k bonds away that share no other
-atom, a ring of 2k + 1 atoms two paths to the two ends of a bond k bonds
-away, and each is kept when no two of its atoms have a shortcut.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>其中 <span class="arithmatex">\(i\)</span>、<span class="arithmatex">\(j\)</span> 是位于 <span class="arithmatex">\(n\)</span> 原子环第 <span class="arithmatex">\(k_i\)</span>、<span class="arithmatex">\(k_j\)</span> 位置的原子，<span class="arithmatex">\(d(i, j)\)</span> 是网络中两者之间最短路径的键数。有捷径（两个原子之间经网络别处有更短路径）的环实际上是两个较小的环，予以舍弃。当两个原子由若干条长度相同的路径连接时，其中任意两条构成的环都是最短路径环：例如立方体的各个面和绕其体对角线的四个六元环；两个原子由三条长度为三根键的路径连接时，得到三个六原子环。其他定义在这类情形下有所不同：OVITO 的查找环保留其中一部分，而本原环（primitive ring）或强环（strong ring）保留得更少。</p>
+<p>每个环从其索引最小的原子出发寻找：从它开始对网络做广度优先搜索（每个周期镜像中的每个原子各为一个节点），给出长度不超过最大环一半的所有最短路径；2k 原子环是到达 k 键远处某原子、且没有其他公共原子的两条这样的路径，2k + 1 原子环是到达 k 键远处某根键两端的两条路径，仅当环上没有任何两个原子之间存在捷径时保留。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/find_rings.html">Find rings</a>.</li>
-<li><a href="../clusters/">Cluster analysis</a>, with the same bonds.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/find_rings.html">Find rings</a>。</li>
+<li><a href="../clusters/">团簇分析</a>，化学键定义相同。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#franzblau1991">Franzblau (1991)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#franzblau1991">Franzblau (1991)</a>。</p>
 </div>
+<!-- translated from 3b72a7f28c1e -->
 
 
 

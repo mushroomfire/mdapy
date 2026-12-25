@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#compatibility" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1494,7 +1494,7 @@
   <a href="#versions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Versions
+        版本号
       
     </span>
   </a>
@@ -1505,7 +1505,7 @@
   <a href="#what-stays" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What stays
+        保持不变的内容
       
     </span>
   </a>
@@ -1516,7 +1516,7 @@
   <a href="#when-something-has-to-change" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When something has to change
+        当某些内容必须改变时
       
     </span>
   </a>
@@ -1527,7 +1527,7 @@
   <a href="#python-and-the-packages-mdapy-requires" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Python and the packages MDAPY requires
+        Python 和 MDAPY 依赖的包
       
     </span>
   </a>
@@ -1703,7 +1703,7 @@
   <a href="#versions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Versions
+        版本号
       
     </span>
   </a>
@@ -1714,7 +1714,7 @@
   <a href="#what-stays" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What stays
+        保持不变的内容
       
     </span>
   </a>
@@ -1725,7 +1725,7 @@
   <a href="#when-something-has-to-change" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When something has to change
+        当某些内容必须改变时
       
     </span>
   </a>
@@ -1736,7 +1736,7 @@
   <a href="#python-and-the-packages-mdapy-requires" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Python and the packages MDAPY requires
+        Python 和 MDAPY 依赖的包
       
     </span>
   </a>
@@ -1774,82 +1774,58 @@
   
 
 
-<h1 id="compatibility">Compatibility<a class="headerlink" href="#compatibility" title="Permanent link">&para;</a></h1>
-<p>From 2.0.0 on, stability comes first: what code written for one MDAPY 2.x release uses
-stays, with the same results, in every later 2.x release. At most the module a name is
-imported from changes, and the old import warns two minor releases before it goes.</p>
-<h2 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
-<p>Version numbers follow <a href="https://semver.org">semantic versioning</a>, major.minor.patch:</p>
+<h1 id="_1">兼容性<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>从 2.0.0 起，稳定性优先：为某个 MDAPY 2.x 版本写的代码所使用的内容，在以后每个 2.x 版本中保持不变，且结果相同。最多只是名称所在的导入模块改变，而且旧导入方式在被移除前会警告两个次版本。</p>
+<h2 id="versions">版本号<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
+<p>版本号遵循<a href="https://semver.org">语义化版本</a>，即 主版本.次版本.补丁：</p>
 <table>
 <thead>
 <tr>
-<th>Release</th>
-<th>Holds</th>
+<th>发布类型</th>
+<th>内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Patch, such as 2.0.1</td>
-<td>bug fixes and documentation</td>
+<td>补丁版，如 2.0.1</td>
+<td>bug 修复和文档</td>
 </tr>
 <tr>
-<td>Minor, such as 2.1.0</td>
-<td>new features, which leave what exists as it was; a name may move to another module</td>
+<td>次版本，如 2.1.0</td>
+<td>新功能，已有内容保持原样；名称可能移到另一个模块</td>
 </tr>
 <tr>
-<td>Major, such as 3.0.0</td>
-<td>the only releases that may remove or change what exists</td>
+<td>主版本，如 3.0.0</td>
+<td>唯一可以删除或改变已有内容的版本</td>
 </tr>
 </tbody>
 </table>
-<p>Pre-releases, such as 2.0.0b1 or 2.0.0rc1, make no promise, and <code>pip</code> installs them only
-with <code>--pre</code>.</p>
-<h2 id="what-stays">What stays<a class="headerlink" href="#what-stays" title="Permanent link">&para;</a></h2>
-<p>Within 2.x, these stay as they are:</p>
+<p>预发布版（如 2.0.0b1 或 2.0.0rc1）不作任何承诺，<code>pip</code> 只在带 <code>--pre</code> 时安装它们。</p>
+<h2 id="what-stays">保持不变的内容<a class="headerlink" href="#what-stays" title="Permanent link">&para;</a></h2>
+<p>在 2.x 内，以下内容保持原样：</p>
 <ul>
-<li>every name of the <a href="../../reference/api/">Python API</a>: functions, classes, their
-  methods and the attributes of their results, though a name may move to another
-  module (see below). Names that begin with an underscore are not part of it;</li>
-<li>the parameters of each, their names, their order and their defaults;</li>
-<li>the types, shapes and <a href="../../reference/units/">units</a> of the results;</li>
-<li>the names of the columns that analyses add to a system;</li>
-<li>the files MDAPY writes: every later 2.x release reads them.</li>
+<li><a href="../../reference/api/">Python API</a> 的每个名称：函数、类、它们的方法及其结果的属性，但名称可能移到另一个模块（见下文）。以下划线开头的名称不属于 API；</li>
+<li>每个名称的参数，及参数的名称、顺序和默认值；</li>
+<li>结果的类型、形状和<a href="../../reference/units/">单位</a>；</li>
+<li>各分析添加到体系的列名；</li>
+<li>MDAPY 写出的文件：之后每个 2.x 版本都能读取。</li>
 </ul>
-<p>A new parameter comes with a default that keeps the earlier behavior and is given by
-name, and a new result is added beside the old ones, never in their place. Results, such
-as a <code>RadialDistributionResult</code>, are made by MDAPY: their attributes are part of the API,
-their constructors are not, so that a later release can add to them.</p>
-<p>How a picture looks is not part of this: the colors of the structures and the style drawn
-by default may change in a minor release, as they did in 2.3, and the release notes say
-so. A <code>style</code> and colors that a script gives are drawn as before.</p>
-<p>A test holds MDAPY to this: it compares the API with that of each release and fails on
-a name that went away, from its module and from every other, on a parameter that
-changed, and on an addition or a move the release notes do not name.</p>
-<h2 id="when-something-has-to-change">When something has to change<a class="headerlink" href="#when-something-has-to-change" title="Permanent link">&para;</a></h2>
+<p>新参数带有保持原有行为的默认值并按名称给出，新结果加在旧结果旁，绝不取代它们。结果对象（如 <code>RadialDistributionResult</code>）由 MDAPY 创建：其属性属于 API，其构造函数不属于，使以后的版本可以向其中添加内容。</p>
+<p>图片的外观不在此列：结构的颜色和默认的绘图风格可能在次版本中改变，如 2.3 中那样，版本说明会说明。脚本给出的 <code>style</code> 和颜色仍按以前的方式绘制。</p>
+<p>有一个测试保证 MDAPY 做到这一点：它将 API 与各版本的 API 比较，当名称从其模块及所有其他模块中消失、参数改变，或出现版本说明未提及的新增或移动时失败。</p>
+<h2 id="when-something-has-to-change">当某些内容必须改变时<a class="headerlink" href="#when-something-has-to-change" title="Permanent link">&para;</a></h2>
 <ul>
-<li>A name that is replaced keeps working until 3.0. From the release that replaces it on,
-  using it warns with a <code>DeprecationWarning</code> that names what to use instead.</li>
-<li>A name that moves to another module, so that the modules hold what belongs together,
-  keeps its parameters and its results: only its import changes. Its old import keeps
-  working in the minor release that moves it and in the next, with a
-  <code>DeprecationWarning</code> that names the new one, and goes two minor releases after the
-  move: the names that moved to <code>mdapy.properties</code> in 2.2 are found at their old places
-  in 2.2 and 2.3, not in 2.4. The release notes list every move.</li>
-<li>A result changes only when it was wrong. The release notes name every result that a
-  fix changes.</li>
+<li>被替换的名称在 3.0 之前继续可用。从替换它的版本起，使用它会发出 <code>DeprecationWarning</code>，指出应改用什么。</li>
+<li>为使各模块容纳同类内容而移到另一模块的名称，保持其参数和结果：只有导入方式改变。旧导入方式在移动它的次版本及下一个次版本中继续可用，并发出指明新名称的 <code>DeprecationWarning</code>，在移动两个次版本之后移除：2.2 中移到 <code>mdapy.properties</code> 的名称在 2.2 和 2.3 中可在旧位置找到，2.4 中不再可以。版本说明列出每一次移动。</li>
+<li>结果只在它原本错误时才改变。版本说明列出修复改变的每一个结果。</li>
 </ul>
-<h2 id="python-and-the-packages-mdapy-requires">Python and the packages MDAPY requires<a class="headerlink" href="#python-and-the-packages-mdapy-requires" title="Permanent link">&para;</a></h2>
-<p>Each release supports a version of Python for at least three years after it came out.
-The lowest versions of Python and of the packages MDAPY requires (NumPy, polars,
-matplotlib, spglib and seekpath) rise only in a minor release, and the release notes say
-so. Every change is tested with the lowest and the newest versions it accepts, and every
-week with what NumPy and polars are about to release (see
-<a href="../contributing/#tests">Contributing</a>).</p>
+<h2 id="python-and-the-packages-mdapy-requires">Python 和 MDAPY 依赖的包<a class="headerlink" href="#python-and-the-packages-mdapy-requires" title="Permanent link">&para;</a></h2>
+<p>一个 Python 版本自其发布起至少三年内，各 MDAPY 版本都支持它。Python 和 MDAPY 所需包（NumPy、polars、matplotlib、spglib 和 seekpath）的最低版本只在次版本中提高，版本说明会说明。每项改动都用它接受的最低和最新版本测试，并且每周用 NumPy 和 polars 即将发布的版本测试（见<a href="../contributing/#tests">参与贡献</a>）。</p>
 <h2 id="mdapy-1x">MDAPY 1.x<a class="headerlink" href="#mdapy-1x" title="Permanent link">&para;</a></h2>
-<p>MDAPY 1.x is no longer developed. Its code stays on the branch
-<a href="https://github.com/mushroomfire/mdapy/tree/1.x"><code>1.x</code></a> and its releases stay on PyPI:</p>
+<p>MDAPY 1.x 不再开发。其代码保留在分支 <a href="https://github.com/mushroomfire/mdapy/tree/1.x"><code>1.x</code></a>，发布版保留在 PyPI：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy&lt;2"</span>
 </code></pre></div>
+<!-- translated from 81f3d187cfc9 -->
 
 
 

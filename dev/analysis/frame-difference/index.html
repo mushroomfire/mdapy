@@ -2531,8 +2531,9 @@ fewer (blue) and a few more (orange).</em></p>
 </table>
 <p><code>compute(system, reference)</code> takes the frame and the reference frame. Their
 atoms are matched by the <code>id</code> column where both have one, else taken in the
-same order. Positions change through the periodic boundaries as they are
-given; the <a href="../displacement/">atomic displacement</a> follows them.</p>
+same order. Positions are subtracted as they are given, so an atom that crosses a
+periodic boundary changes by a whole box; the
+<a href="../displacement/">atomic displacement</a> takes the crossing into account.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>A <code>FrameDifferenceResult</code>:</p>
 <table>

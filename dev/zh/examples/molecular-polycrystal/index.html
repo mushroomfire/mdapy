@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#a-molecular-polycrystal" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1452,7 +1452,7 @@
   <a href="#the-unit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The unit
+        结构单元
       
     </span>
   </a>
@@ -1463,7 +1463,7 @@
   <a href="#the-polycrystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The polycrystal
+        多晶
       
     </span>
   </a>
@@ -1474,7 +1474,7 @@
   <a href="#are-the-molecules-whole" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Are the molecules whole?
+        分子是否完整？
       
     </span>
   </a>
@@ -1485,7 +1485,7 @@
   <a href="#which-ice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Which ice?
+        是哪种冰？
       
     </span>
   </a>
@@ -1496,7 +1496,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2070,7 +2070,7 @@
   <a href="#the-unit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The unit
+        结构单元
       
     </span>
   </a>
@@ -2081,7 +2081,7 @@
   <a href="#the-polycrystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The polycrystal
+        多晶
       
     </span>
   </a>
@@ -2092,7 +2092,7 @@
   <a href="#are-the-molecules-whole" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Are the molecules whole?
+        分子是否完整？
       
     </span>
   </a>
@@ -2103,7 +2103,7 @@
   <a href="#which-ice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Which ice?
+        是哪种冰？
       
     </span>
   </a>
@@ -2114,7 +2114,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2141,16 +2141,10 @@
   
 
 
-<h1 id="a-molecular-polycrystal">A molecular polycrystal<a class="headerlink" href="#a-molecular-polycrystal" title="Permanent link">&para;</a></h1>
-<p>A crystal of molecules must not be cut at its grain boundaries. With a <code>molecule</code> column in
-its unit, <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> keeps each molecule whole:
-a molecule belongs to the grain that holds its center, and of molecules too close to each
-other whole ones are removed. This page builds a polycrystal of ice and checks it.</p>
-<h2 id="the-unit">The unit<a class="headerlink" href="#the-unit" title="Permanent link">&para;</a></h2>
-<p>MDAPY has no builder for molecular crystals, so the unit comes from a file or from a few lines
-of code. Here it is cubic ice: the oxygen atoms on a diamond lattice, each with two hydrogen
-atoms along two of its four bonds, so that each bond holds one hydrogen. The <code>molecule</code> column
-says which atoms belong together, and the topology holds their bonds and angles:</p>
+<h1 id="_1">分子多晶<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>分子晶体在晶界处不能把分子切断。当结构单元带有 <code>molecule</code> 列时，<a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> 会保持每个分子完整：分子属于包含其中心的晶粒；对相距过近的分子，则整个分子地删除。本页构建一个冰的多晶并加以检查。</p>
+<h2 id="the-unit">结构单元<a class="headerlink" href="#the-unit" title="Permanent link">&para;</a></h2>
+<p>MDAPY 没有分子晶体的构建器，因此结构单元来自文件或几行代码。这里用的是立方冰：氧原子位于金刚石点阵上，每个氧沿其四个键中的两个各带一个氢原子，使每个键上恰有一个氢。<code>molecule</code> 列指明哪些原子属于同一分子，拓扑（topology）中保存它们的键和键角：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
@@ -2176,28 +2170,21 @@ says which atoms belong together, and the topology holds their bonds and angles:
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="p">)</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="p">)</span>
 </code></pre></div>
-<p>A file without molecules gets them from <a href="../../analysis/species/"><code>ChemicalSpecies</code></a>:
-<code>unit.with_columns(ChemicalSpecies().compute(unit))</code>.</p>
-<h2 id="the-polycrystal">The polycrystal<a class="headerlink" href="#the-polycrystal" title="Permanent link">&para;</a></h2>
-<p>The call is the same as for atoms. No two atoms of different molecules stay closer than
-<code>min_distance</code>. Its default is 0.7 times the nearest distance between molecules in the unit,
-here 1.25 Å. At 1.78 Å, just under the 1.79 Å of a hydrogen bond in the crystal, no two
-molecules are left within the reach of a chemical bond:</p>
+<p>不含分子信息的文件可由 <a href="../../analysis/species/"><code>ChemicalSpecies</code></a> 得到分子：<code>unit.with_columns(ChemicalSpecies().compute(unit))</code>。</p>
+<h2 id="the-polycrystal">多晶<a class="headerlink" href="#the-polycrystal" title="Permanent link">&para;</a></h2>
+<p>调用方式与原子体系相同。不同分子的两个原子之间距离不会小于 <code>min_distance</code>。其默认值是结构单元中分子间最近距离的 0.7 倍，这里为 1.25 Å。取 1.78 Å（略小于晶体中氢键的 1.79 Å）时，任何两个分子都不会近到处于化学键的作用范围内：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">ice</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">100.0</span><span class="p">),</span> <span class="mi">8</span><span class="p">,</span> <span class="n">min_distance</span><span class="o">=</span><span class="mf">1.78</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">ice</span><span class="p">[</span><span class="s2">"molecule"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">ice</span><span class="p">)</span>  <span class="c1"># 29805 molecules, 89415 atoms</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">ice</span><span class="p">[</span><span class="s2">"molecule"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">ice</span><span class="p">)</span>  <span class="c1"># 29805 个分子，89415 个原子</span>
 </code></pre></div>
-<h2 id="are-the-molecules-whole">Are the molecules whole?<a class="headerlink" href="#are-the-molecules-whole" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/species/"><code>ChemicalSpecies</code></a> finds the molecules from the distances
-alone, without the <code>molecule</code> column:</p>
+<h2 id="are-the-molecules-whole">分子是否完整？<a class="headerlink" href="#are-the-molecules-whole" title="Permanent link">&para;</a></h2>
+<p><a href="../../analysis/species/"><code>ChemicalSpecies</code></a> 仅根据原子间距离找出分子，不使用 <code>molecule</code> 列：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChemicalSpecies</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">ChemicalSpecies</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">ice</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># H2O 29805, and nothing else</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">ChemicalSpecies</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">ice</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># H2O 29805 个，没有别的</span>
 </code></pre></div>
-<p>The bonds and the angles follow the molecules, and the <code>image</code> column tells how to put together
-those that the box wraps, so <code>mdapy.io.write("ice.data", ice)</code> makes a data file for LAMMPS.</p>
-<h2 id="which-ice">Which ice?<a class="headerlink" href="#which-ice" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/chill-plus/">CHILL+</a> looks at the oxygen atoms alone: cubic ice inside
-the grains, and other structures at the boundaries.</p>
+<p>键和键角随分子一起保留，<code>image</code> 列说明如何把被盒子边界卷回的分子拼合起来，因此 <code>mdapy.io.write("ice.data", ice)</code> 即可生成 LAMMPS 的 data 文件。</p>
+<h2 id="which-ice">是哪种冰？<a class="headerlink" href="#which-ice" title="Permanent link">&para;</a></h2>
+<p><a href="../../analysis/chill-plus/">CHILL+</a> 只考察氧原子：晶粒内部是立方冰，晶界处是其他结构。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChillPlus</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2215,7 +2202,7 @@ the grains, and other structures at the boundaries.</p>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">box</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># a slab of whole molecules, chosen by their oxygen atoms</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># 由完整分子组成的薄层，按其中的氧原子选取</span>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">middle</span> <span class="o">=</span> <span class="p">(</span><span class="n">water</span><span class="p">[</span><span class="s2">"positions.z"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">48.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">water</span><span class="p">[</span><span class="s2">"positions.z"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">54.0</span><span class="p">)</span>
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">ice</span><span class="p">[</span><span class="s2">"molecule"</span><span class="p">],</span> <span class="n">water</span><span class="p">[</span><span class="s2">"molecule"</span><span class="p">][</span><span class="n">middle</span><span class="p">])</span>
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">molecules</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span>
@@ -2233,18 +2220,17 @@ the grains, and other structures at the boundaries.</p>
 <a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="p">)</span>
 <a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/molecular-polycrystal.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">structures</span><span class="p">,</span> <span class="n">molecules</span><span class="p">]))</span>
 </code></pre></div>
-<p><img alt="A polycrystal of ice" src="../../../examples/images/molecular-polycrystal.png" /></p>
-<p><em>Left: the oxygen atoms of the lower half of the box, by the structure CHILL+ finds. Right: a
-slab of whole molecules, by grain, with the bonds of the topology.</em></p>
-<p>At the boundaries the hydrogen bonds do not follow the rules of ice, so relax the polycrystal
-with a potential for water before computing anything that depends on them.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><img alt="冰的多晶" src="../../../examples/images/molecular-polycrystal.png" /></p>
+<p><em>左：盒子下半部分的氧原子，按 CHILL+ 识别出的结构着色。右：由完整分子组成的薄层，按晶粒着色，并画出拓扑中的键。</em></p>
+<p>晶界处的氢键不遵循冰的成键规则，因此在计算任何依赖它们的量之前，应先用水的势函数弛豫该多晶。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a>.</li>
-<li><a href="../../analysis/species/">Chemical species</a> and <a href="../../analysis/chill-plus/">CHILL+</a>.</li>
-<li><a href="../../analysis/visualization/rendering/">Rendering</a>.</li>
+<li><a href="../../structures/build/polycrystals/">多晶与孪晶</a>。</li>
+<li><a href="../../analysis/species/">化学物种</a>和 <a href="../../analysis/chill-plus/">CHILL+</a>。</li>
+<li><a href="../../analysis/visualization/rendering/">渲染</a>。</li>
 </ul>
-<p>Next, in Molecular dynamics: <a href="../cluster-melting/">A copper cluster melting</a>.</p>
+<p>下一篇（分子动力学部分）：<a href="../cluster-melting/">铜团簇的熔化</a>。</p>
+<!-- translated from 8d1de23d86da -->
 
 
 

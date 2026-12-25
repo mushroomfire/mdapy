@@ -2640,8 +2640,8 @@ that <span class="arithmatex">\(\mathbf q \cdot \mathbf r_j = 2\pi\, \mathbf m \
 with <span class="arithmatex">\(\mathbf s_j\)</span> the fractional coordinates of atom <span class="arithmatex">\(j\)</span>. <code>method="direct"</code>
 sums over the atoms at each vector of the half space within <span class="arithmatex">\(q_\text{max} =
 4\pi \sin(\theta_\text{max}) / \lambda\)</span>, about <span class="arithmatex">\(q_\text{max}^3 V /
-(12\pi^2)\)</span> vectors for a box of volume <span class="arithmatex">\(V\)</span>, each costing the number of atoms,
-as MDAPY 2.3 did, to the last digit. The transforms take the modes
+(12\pi^2)\)</span> vectors for a box of volume <span class="arithmatex">\(V\)</span>, each costing the number of atoms;
+MDAPY 2.3 did the same, and the results agree to the last digit. The transforms take the modes
 <span class="arithmatex">\(\mathbf m\)</span> of the box instead, in tiles of at most 191 along each axis that
 cover the half space of the vectors, those beyond <span class="arithmatex">\(q_\text{max}\)</span> left out:</p>
 <ul>

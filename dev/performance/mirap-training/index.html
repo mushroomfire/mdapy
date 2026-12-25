@@ -1807,9 +1807,9 @@ periodic table. A tenth of the frames is held out; the cutoffs are 6 Å and 5 Å
 other settings those both programs start from.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>One NVIDIA Tesla V100-PCIE-32GB (driver 580.173.02) and 6 cores of an Intel Xeon Gold 6134,
-everything in one job:</p>
+S, M and L in one job, XL in another, both programs in each:</p>
 <ul>
-<li>MDAPY 2.4.0a2, branch <code>mirap-train</code>, built with CUDA 12.6.2 and GCC 13.3.0.</li>
+<li>MDAPY 2.4.0a2, branch <code>mirap-train</code>, for XL <code>mirap-train-xl</code>, built with CUDA 12.6.2 and GCC 13.3.0.</li>
 <li>mirap 1.1.0 with PyTorch 2.14.0 for CUDA 12.6.</li>
 </ul>
 <p>The time of an epoch in seconds: every training frame once, and the errors of all frames;
@@ -1855,6 +1855,15 @@ and the most memory the arrays of the program held on the GPU.</p>
 <td style="text-align: right;">1.34</td>
 </tr>
 <tr>
+<td>UNEP-v1</td>
+<td>XL</td>
+<td style="text-align: right;">90.7</td>
+<td style="text-align: right;">64.4</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">4.13</td>
+<td style="text-align: right;">2.17</td>
+</tr>
+<tr>
 <td>MatPES</td>
 <td>S</td>
 <td style="text-align: right;">6.2</td>
@@ -1881,12 +1890,21 @@ and the most memory the arrays of the program held on the GPU.</p>
 <td style="text-align: right;">10.20</td>
 <td style="text-align: right;">2.92</td>
 </tr>
+<tr>
+<td>MatPES</td>
+<td>XL</td>
+<td style="text-align: right;">57.4</td>
+<td style="text-align: right;">37.5</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">17.32</td>
+<td style="text-align: right;">3.98</td>
+</tr>
 </tbody>
 </table>
 <ul>
-<li><strong>An epoch</strong> takes mirap 1.5 to 1.9 times as long as MDAPY, and 1.1 times for S on MatPES.</li>
-<li><strong>The memory</strong> mirap holds on the GPU is 2.0 to 3.5 times that of MDAPY.</li>
-<li><strong>The first epoch</strong> of mirap, in which it compiles, takes 141 to 237 s; that of MDAPY
+<li><strong>An epoch</strong> takes mirap 1.4 to 1.9 times as long as MDAPY, and 1.1 times for S on MatPES.</li>
+<li><strong>The memory</strong> mirap holds on the GPU is 1.9 to 4.4 times that of MDAPY.</li>
+<li><strong>The first epoch</strong> of mirap, in which it compiles, takes 141 to 361 s; that of MDAPY
   takes as long as the others.</li>
 </ul>
 <h2 id="how-it-was-measured">How it was measured<a class="headerlink" href="#how-it-was-measured" title="Permanent link">&para;</a></h2>

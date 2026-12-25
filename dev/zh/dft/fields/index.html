@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#densities-and-potentials-on-the-grid" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1368,7 +1368,7 @@
   <a href="#cube-and-vasp-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cube and VASP files
+        Cube 与 VASP 文件
       
     </span>
   </a>
@@ -1379,7 +1379,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2165,7 +2165,7 @@
   <a href="#cube-and-vasp-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cube and VASP files
+        Cube 与 VASP 文件
       
     </span>
   </a>
@@ -2176,7 +2176,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2203,23 +2203,19 @@
   
 
 
-<h1 id="densities-and-potentials-on-the-grid">Densities and potentials on the grid<a class="headerlink" href="#densities-and-potentials-on-the-grid" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p><code>density</code>, <code>magnetization</code>, <code>electrostatic_potential</code>, <code>kinetic_energy_density</code> and
-<code>elf</code> give the fields of the self-consistent field on its grid, each a
-<code>VolumetricField</code>: integrate it, cut an isosurface for a picture, average it over planes
-or write it to a file. These are methods of an <code>ElectronicStructure</code>, the result of <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a>, which runs the self-consistent field once; <code>structure</code> below is one.
-The density of silicon and the magnetization of iron:</p>
+<h1 id="_1">网格上的密度与势<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p><code>density</code>、<code>magnetization</code>、<code>electrostatic_potential</code>、<code>kinetic_energy_density</code> 和 <code>elf</code> 给出自洽场在其网格上的各个场，每个都是一个 <code>VolumetricField</code>：可对它积分、切出等值面绘图、做面内平均或写入文件。它们是 <code>ElectronicStructure</code> 的方法，后者是 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> 的结果，该函数运行一次自洽场；下面的 <code>structure</code> 就是这样一个对象。硅的密度和铁的磁化强度：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">)</span>  <span class="c1"># the cubic cell</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">)</span>  <span class="c1"># 立方胞</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">density</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">density</span><span class="p">()</span>  <span class="c1"># e/Å³</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">density</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># 32 valence electrons</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">density</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># 32 个价电子</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">density</span><span class="o">.</span><span class="n">isosurface</span><span class="p">(</span><span class="mf">0.45</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">blue</span><span class="p">,</span> <span class="n">red</span> <span class="o">=</span> <span class="s2">"#4a92dd"</span><span class="p">,</span> <span class="s2">"#d32b48"</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">render</span><span class="p">(</span>
@@ -2229,7 +2225,7 @@ The density of silicon and the magnetization of iron:</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.83</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"marzari-vanderbilt"</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">})</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">m</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">magnetization</span><span class="p">()</span>  <span class="c1"># μB/Å³</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">m</span><span class="o">.</span><span class="n">integral</span><span class="p">(),</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># the same</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">m</span><span class="o">.</span><span class="n">integral</span><span class="p">(),</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># 两者相同</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">isosurface</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">iron</span><span class="p">,</span>
@@ -2239,91 +2235,72 @@ The density of silicon and the magnetization of iron:</p>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">mesh_color</span><span class="o">=</span><span class="n">red</span><span class="p">,</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Valence density of silicon" src="../../../dft/images/electronic-density.png" width="49%" />
-<img alt="Magnetization of iron" src="../../../dft/images/electronic-magnetization.png" width="49%" /></p>
-<p><em>Left: where the valence density of silicon is 0.45 e/Å³, on the bonds between
-neighboring atoms. Right: where the magnetization of bcc iron is 1.5 μB/Å³, in the
-d shells of its atoms, at the corner and the center of the cubic cell.</em></p>
-<p><code>density</code> holds both spins and, with ultrasoft and PAW pseudopotentials, the
-augmentation charges, as the field mixes it; it integrates to the valence electrons.
-<code>electrostatic_potential</code> is the Hartree potential of that density and the local part
-of the pseudopotentials, as an electron feels them, without exchange and correlation:
-the potential the eigenvalues and <code>fermi</code> are measured in, with the zero of the
-self-consistent field, where the Hartree potential averages to zero over the cell. With
-the calculator's <a href="../slabs/#slabs-and-the-dipole-correction">dipole correction</a>
-it holds its sawtooth too.</p>
-<p><code>kinetic_energy_density</code> is ½ Σ f |∇ψ|² of the bands of the field, both spins; it
-integrates to their kinetic energy. <code>elf</code> is the electron localization function of
-<a href="../../reference/references/#becke1990">Becke and Edgecombe (1990)</a> in the form of
-<a href="../../reference/references/#savin1992">Savin et al. (1992)</a>, near 1 where electrons pair,
-in bonds, lone pairs and shells, ½ where they are as free as in a uniform gas, and small
-between shells and in metals' interstices (<a href="#definition">below</a>). Both are of the
-pseudo-wavefunctions of the valence, as VASP's and Quantum ESPRESSO's are:</p>
+<p><img alt="硅的价电子密度" src="../../../dft/images/electronic-density.png" width="49%" />
+<img alt="铁的磁化强度" src="../../../dft/images/electronic-magnetization.png" width="49%" /></p>
+<p><em>左：硅价电子密度为 0.45 e/Å³ 的位置，在相邻原子之间的键上。右：bcc 铁磁化强度为 1.5 μB/Å³ 的位置，在位于立方胞顶角和体心的原子的 d 壳层中。</em></p>
+<p><code>density</code> 包含两种自旋，对超软和 PAW 赝势还包含缀加电荷，即自洽场所混合的密度；它积分得到价电子数。<code>electrostatic_potential</code> 是该密度的 Hartree 势加上赝势的局域部分，即电子感受到的势，不含交换关联：它是本征值和 <code>fermi</code> 所用的势，零点取自洽场的零点（Hartree 势在晶胞上的平均为零）。使用计算器的<a href="../slabs/#slabs-and-the-dipole-correction">偶极修正</a>时，它还包含锯齿势。</p>
+<p><code>kinetic_energy_density</code> 是自洽场能带的 ½ Σ f |∇ψ|²，两种自旋合计；它积分得到这些能带的动能。<code>elf</code> 是 <a href="../../reference/references/#becke1990">Becke and Edgecombe (1990)</a> 的电子局域化函数，采用 <a href="../../reference/references/#savin1992">Savin et al. (1992)</a> 的形式，在电子成对处（键、孤对电子和壳层）接近 1，在电子像均匀电子气那样自由处为 ½，在壳层之间和金属的间隙中很小（见<a href="#definition">下文</a>）。两者都基于价电子的赝波函数，与 VASP 和 Quantum ESPRESSO 相同：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">elf</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">elf</span><span class="p">()</span>  <span class="c1"># the silicon above</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">elf</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">elf</span><span class="p">()</span>  <span class="c1"># 上面的硅</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">elf</span><span class="o">.</span><span class="n">isosurface</span><span class="p">(</span><span class="mf">0.85</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">render</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="s2">"images/electronic-elf.png"</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.45</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="n">surface</span><span class="p">,</span> <span class="n">mesh_color</span><span class="o">=</span><span class="n">blue</span><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Electron localization function of silicon" src="../../../dft/images/electronic-elf.png" width="49%" /></p>
-<p><em>Where the electron localization function of silicon is 0.85: a pair of electrons at the
-middle of each bond, and a shell around each atom, where the pseudo-wavefunctions,
-without the core electrons, are smooth.</em></p>
+<p><img alt="硅的电子局域化函数" src="../../../dft/images/electronic-elf.png" width="49%" /></p>
+<p><em>硅的电子局域化函数为 0.85 的位置：每个键的中点处有一对电子，每个原子周围有一个壳层，那里不含芯电子的赝波函数是光滑的。</em></p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>values</code></td>
 <td>(n1, n2, n3) float64</td>
-<td>the field at the points origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong> of the box</td>
+<td>场在盒子的点 origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong> 处的值</td>
 </tr>
 <tr>
 <td><code>box</code></td>
 <td><code>Box</code></td>
-<td>the box of the system</td>
+<td>体系的盒子</td>
 </tr>
 <tr>
 <td><code>unit</code></td>
 <td>str</td>
-<td><code>"e/Å^3"</code>, <code>"muB/Å^3"</code>, <code>"eV"</code>, <code>"eV/Å^3"</code> or <code>""</code></td>
+<td><code>"e/Å^3"</code>、<code>"muB/Å^3"</code>、<code>"eV"</code>、<code>"eV/Å^3"</code> 或 <code>""</code></td>
 </tr>
 <tr>
 <td><code>integral()</code></td>
 <td>float64</td>
-<td>the integral over the box, the mean of the values times the volume</td>
+<td>在盒子上的积分，即各值的平均乘以体积</td>
 </tr>
 <tr>
 <td><code>isosurface(level)</code></td>
 <td><code>TriangleMesh</code></td>
-<td>the surface where the field crosses the level, across the periodic boundaries, for <a href="../../analysis/visualization/rendering/"><code>render</code></a> (<code>mesh=</code>)</td>
+<td>场取给定值的曲面，跨周期边界，用于 <a href="../../analysis/visualization/rendering/"><code>render</code></a>（<code>mesh=</code>）</td>
 </tr>
 <tr>
 <td><code>at(positions, width=0.5)</code></td>
 <td>(P,) float64</td>
-<td>the field at points in Å, averaged around each with a Gaussian of the standard deviation <code>width</code> in Å, 0 for the field itself: the <a href="../../properties/charged-defects/">site potentials</a> of the atoms</td>
+<td>场在给定点（Å）处的值，在每个点周围用标准差为 <code>width</code>（Å）的 Gauss 函数平均，0 表示场本身：即原子的<a href="../../properties/charged-defects/">位点势</a></td>
 </tr>
 <tr>
 <td><code>planar_average(axis=2)</code></td>
-<td>tuple of (n,) float64</td>
-<td>the distance in Å of each plane of the grid spanned by the other two box vectors, and the mean of the field on it</td>
+<td>(n,) float64 的元组</td>
+<td>由另外两个盒子矢量张成的每个网格面的距离（Å），以及场在该面上的平均值</td>
 </tr>
 </tbody>
 </table>
-<h2 id="cube-and-vasp-files">Cube and VASP files<a class="headerlink" href="#cube-and-vasp-files" title="Permanent link">&para;</a></h2>
-<p><code>read_volumetric</code> reads the atoms and the fields of a cube file, which many programs
-write, and of VASP's CHGCAR, CHG, AECCAR, PARCHG, LOCPOT and ELFCAR. <code>write_cube</code> writes
-a field to a cube, for other programs. Neither needs a GPU:</p>
+<h2 id="cube-and-vasp-files">Cube 与 VASP 文件<a class="headerlink" href="#cube-and-vasp-files" title="Permanent link">&para;</a></h2>
+<p><code>read_volumetric</code> 读取 cube 文件（许多程序会写出）以及 VASP 的 CHGCAR、CHG、AECCAR、PARCHG、LOCPOT 和 ELFCAR 中的原子和场。<code>write_cube</code> 把一个场写为 cube 文件供其他程序使用。两者都不需要 GPU：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">VolumetricField</span><span class="p">,</span> <span class="n">read_volumetric</span><span class="p">,</span> <span class="n">write_cube</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># a model density: 8 electrons in a Gaussian on each oxygen of MgO</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># 一个模型密度：MgO 的每个氧上有含 8 个电子的 Gauss 分布</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"rocksalt"</span><span class="p">,</span> <span class="mf">4.21</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">])</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">48</span><span class="p">)</span> <span class="o">/</span> <span class="mi">48</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="n">indexing</span><span class="o">=</span><span class="s2">"ij"</span><span class="p">),</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">density</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">48</span><span class="p">,</span> <span class="mi">48</span><span class="p">,</span> <span class="mi">48</span><span class="p">)),</span> <span class="mf">0.45</span>
@@ -2335,7 +2312,7 @@ a field to a cube, for other programs. Neither needs a GPU:</p>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">system</span><span class="p">,</span> <span class="n">fields</span> <span class="o">=</span> <span class="n">read_volumetric</span><span class="p">(</span><span class="s2">"mgo.cube"</span><span class="p">)</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">field</span> <span class="o">=</span> <span class="n">fields</span><span class="p">[</span><span class="s2">"field"</span><span class="p">]</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">field</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># 32 electrons</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">field</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># 32 个电子</span>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">isosurface</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">system</span><span class="p">,</span>
@@ -2347,149 +2324,115 @@ a field to a cube, for other programs. Neither needs a GPU:</p>
 <a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>    <span class="n">view</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span>
 <a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Model density of MgO from a cube file" src="../../../dft/images/volumetric-cube.png" width="49%" /></p>
-<p><em>Where the model density read from the cube is 1.5 e/Å³, around
-each oxygen of MgO, with the magnesium atoms between.</em></p>
-<p>Of a calculation of VASP with spin:</p>
+<p><img alt="由 cube 文件得到的 MgO 模型密度" src="../../../dft/images/volumetric-cube.png" width="49%" /></p>
+<p><em>从 cube 读出的模型密度为 1.5 e/Å³ 的位置，在 MgO 的每个氧周围，镁原子位于其间。</em></p>
+<p>对 VASP 的自旋计算：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">system</span><span class="p">,</span> <span class="n">fields</span> <span class="o">=</span> <span class="n">read_volumetric</span><span class="p">(</span><span class="s2">"CHGCAR"</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">fields</span><span class="p">[</span><span class="s2">"density"</span><span class="p">]</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># the valence electrons</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">fields</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># the moment of the cell in Bohr magnetons</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">fields</span><span class="p">[</span><span class="s2">"density"</span><span class="p">]</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># 价电子数</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">fields</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span><span class="o">.</span><span class="n">integral</span><span class="p">()</span>  <span class="c1"># 晶胞的磁矩，单位 Bohr 磁子</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">_</span><span class="p">,</span> <span class="n">fields</span> <span class="o">=</span> <span class="n">read_volumetric</span><span class="p">(</span><span class="s2">"LOCPOT"</span><span class="p">)</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">z</span><span class="p">,</span> <span class="n">mean</span> <span class="o">=</span> <span class="n">fields</span><span class="p">[</span><span class="s2">"potential"</span><span class="p">]</span><span class="o">.</span><span class="n">planar_average</span><span class="p">(</span><span class="s2">"z"</span><span class="p">)</span>  <span class="c1"># eV</span>
 </code></pre></div>
-<p>It returns a <code>System</code>, periodic along the three vectors, and a dict of
-<code>VolumetricField</code>:</p>
+<p>它返回沿三个矢量均周期的 <code>System</code>，以及一个由 <code>VolumetricField</code> 组成的 dict：</p>
 <table>
 <thead>
 <tr>
-<th>File</th>
-<th>Fields</th>
-<th>Unit</th>
+<th>文件</th>
+<th>场</th>
+<th>单位</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>cube</td>
 <td><code>field</code></td>
-<td>that of <code>unit</code></td>
+<td>由 <code>unit</code> 决定</td>
 </tr>
 <tr>
-<td>CHGCAR, CHG, AECCAR, PARCHG</td>
-<td><code>density</code>; with spin <code>magnetization</code>, up less down; noncollinear <code>magnetization_x</code>, <code>_y</code>, <code>_z</code>, along the axes of <code>SAXIS</code></td>
-<td>e/Å³, μB/Å³</td>
+<td>CHGCAR、CHG、AECCAR、PARCHG</td>
+<td><code>density</code>；有自旋时 <code>magnetization</code>（向上减向下）；非共线时沿 <code>SAXIS</code> 各轴的 <code>magnetization_x</code>、<code>_y</code>、<code>_z</code></td>
+<td>e/Å³、μB/Å³</td>
 </tr>
 <tr>
 <td>LOCPOT</td>
-<td><code>potential</code>; with spin <code>potential_up</code>, <code>potential_down</code>; noncollinear <code>potential</code> and <code>field_x</code>, <code>_y</code>, <code>_z</code></td>
+<td><code>potential</code>；有自旋时 <code>potential_up</code>、<code>potential_down</code>；非共线时 <code>potential</code> 和 <code>field_x</code>、<code>_y</code>、<code>_z</code></td>
 <td>eV</td>
 </tr>
 <tr>
 <td>ELFCAR</td>
-<td><code>elf</code>; with spin <code>elf_up</code>, <code>elf_down</code></td>
+<td><code>elf</code>；有自旋时 <code>elf_up</code>、<code>elf_down</code></td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<p>VASP writes the density times the volume of the cell, which is divided out. The
-potential is what VASP wrote, with the exchange and correlation or without
-(<code>LVTOT</code>, <code>LVHAR</code>). The occupancies of the augmentation charges and the moments of the
-atoms that stand between the grids of a CHGCAR are not kept.</p>
+<p>VASP 写出的是密度乘以晶胞体积，读取时会除掉。势是 VASP 写出的那个势，含或不含交换关联（<code>LVTOT</code>、<code>LVHAR</code>）。CHGCAR 中位于各网格之间的缀加电荷占据数和原子磁矩不予保留。</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str or path</td>
+<td>str 或路径</td>
 <td></td>
-<td>the file, also compressed with gzip, bzip2, xz or zstd</td>
+<td>文件，也可以是用 gzip、bzip2、xz 或 zstd 压缩的</td>
 </tr>
 <tr>
 <td><code>format</code></td>
 <td>str</td>
-<td>from the name</td>
-<td><code>"cube"</code>, <code>"chgcar"</code> (also CHG, AECCAR and PARCHG), <code>"locpot"</code> or <code>"elfcar"</code>; the name tells it by <code>.cube</code> or <code>.cub</code>, by its beginning (<code>CHG</code>, <code>AECCAR</code>, <code>PARCHG</code>, <code>LOCPOT</code>, <code>ELFCAR</code>) or by an extension as <code>.chgcar</code>. The grids of VASP look the same inside, so another name needs <code>format</code></td>
+<td>由文件名决定</td>
+<td><code>"cube"</code>、<code>"chgcar"</code>（也用于 CHG、AECCAR 和 PARCHG）、<code>"locpot"</code> 或 <code>"elfcar"</code>；根据文件名判定格式时，看扩展名 <code>.cube</code> 或 <code>.cub</code>、文件名开头（<code>CHG</code>、<code>AECCAR</code>、<code>PARCHG</code>、<code>LOCPOT</code>、<code>ELFCAR</code>），或 <code>.chgcar</code> 这样的扩展名。VASP 的各种网格文件内部格式看起来一样，因此其他文件名需要给出 <code>format</code></td>
 </tr>
 <tr>
 <td><code>unit</code></td>
 <td>str</td>
 <td><code>"e/bohr^3"</code></td>
-<td>of a cube, the unit of its values: <code>"e/bohr^3"</code>, <code>"e/Å^3"</code>, <code>"muB/bohr^3"</code>, <code>"Ha"</code>, <code>"Ry"</code>, <code>"eV"</code>, <code>"Ha/bohr^3"</code> or <code>""</code></td>
+<td>cube 文件数值的单位：<code>"e/bohr^3"</code>、<code>"e/Å^3"</code>、<code>"muB/bohr^3"</code>、<code>"Ha"</code>、<code>"Ry"</code>、<code>"eV"</code>、<code>"Ha/bohr^3"</code> 或 <code>""</code></td>
 </tr>
 <tr>
 <td><code>repeated</code></td>
 <td>bool</td>
-<td>from the planes</td>
-<td>of a cube, whether its last plane along each axis is its first again</td>
+<td>由末尾平面判定</td>
+<td>cube 文件每个轴向的最后一个平面是否是第一个平面的重复</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>sequence of str</td>
+<td>str 序列</td>
 <td></td>
-<td>of a file of VASP 4, the element of each atom count</td>
+<td>VASP 4 的文件中每个原子计数对应的元素</td>
 </tr>
 </tbody>
 </table>
-<p>A cube does not say what it holds, so three things are assumed:</p>
+<p>cube 文件不说明自己存的是什么，因此做三点假设：</p>
 <ul>
-<li><strong>The unit.</strong> The values are taken as a density in electrons per bohr³ unless <code>unit</code>
-  says otherwise; a potential in rydberg, as Quantum ESPRESSO writes, needs <code>unit="Ry"</code>.
-  Densities become e/Å³ or μB/Å³ and energies eV. The lengths of a cube are in bohr.</li>
-<li><strong>The period.</strong> The grid is taken to divide a periodic cell. That of a molecule in a box
-  is read the same way: its box is then repeated.</li>
-<li><strong>The last planes.</strong> Some programs write the first plane of each axis again at the end.
-  When the last planes equal the first to the digits of the file, they are left out;
-  when they differ, the grid is taken as it is. Planes in vacuum, where the field does not
-  change, and equal planes that a mirror between them explains tell nothing; where nothing
-  tells, or the axes differ, <code>InvalidParameter</code> asks for <code>repeated</code>.</li>
+<li><strong>单位。</strong> 除非 <code>unit</code> 另有说明，数值视为每 bohr³ 电子数的密度；像 Quantum ESPRESSO 写出的以 rydberg 为单位的势需要 <code>unit="Ry"</code>。密度换算为 e/Å³ 或 μB/Å³，能量换算为 eV。cube 中的长度单位是 bohr。</li>
+<li><strong>周期性。</strong> 网格视为划分一个周期性晶胞。盒子中分子的网格也这样读取：其盒子随之周期重复。</li>
+<li><strong>最后的平面。</strong> 一些程序在每个轴的末尾再写一遍第一个平面。当末尾平面在文件精度内与第一个相等时，将其去掉；不相等时按原网格读取。场不变化的真空中的平面，以及可由其间的镜面解释的相等平面，不能说明任何问题；当没有任何依据，或各轴结论不一致时，抛出 <code>InvalidParameter</code> 要求给出 <code>repeated</code>。</li>
 </ul>
-<p><code>write_cube(path, system, field)</code> writes the atoms, the origin and the grid in bohr and
-the values with six digits, in e/bohr³, μB/bohr³, hartree or without a unit. The last
-planes are not repeated. The second line of the file says both, and
-<code>read_volumetric</code> goes by it.</p>
-<p>A damaged file, or one cut short, raises <code>FileFormatError</code> with the line. A CHGCAR that
-ends exactly after a grid reads as one with fewer grids, as nothing in it tells how many
-there should be. Cubes with several values at each point, of molecular orbitals, or with
-negative numbers of points, whose meaning programs disagree on, are refused, as is a CHG with
-the densities of several steps of a molecular dynamics.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The electron localization function of a density <span class="arithmatex">\(n = \sum_s n_s\)</span> and the kinetic
-energy density of its bands <span class="arithmatex">\(\tau = \frac12\sum_{b} f_b |\nabla\psi_b|^2\)</span> is</p>
+<p><code>write_cube(path, system, field)</code> 以 bohr 写出原子、原点和网格，数值取六位有效数字，单位为 e/bohr³、μB/bohr³、hartree 或无单位。末尾平面不重复写出。文件的第二行说明这两点，<code>read_volumetric</code> 以此为准。</p>
+<p>损坏或被截断的文件抛出 <code>FileFormatError</code>，并给出行号。恰好在某个网格之后结束的 CHGCAR 会被当作网格较少的文件读入，因为其中没有任何信息说明应有多少个网格。每个点有多个值的 cube、分子轨道 cube 以及点数为负的 cube（各程序对点数为负的含义不一致）会被拒绝，含分子动力学多步密度的 CHG 也会被拒绝。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>密度 <span class="arithmatex">\(n = \sum_s n_s\)</span> 及其能带动能密度 <span class="arithmatex">\(\tau = \frac12\sum_{b} f_b |\nabla\psi_b|^2\)</span> 的电子局域化函数为</p>
 <div class="arithmatex">\[
 \mathrm{ELF} = \frac{1}{1 + \chi^2}, \qquad
 \chi = \frac{\tau - \sum_s |\nabla n_s|^2/(8 n_s) + 5\times10^{-6}}
 {\frac{3}{10}(6\pi^2)^{2/3}\sum_s n_s^{5/3}},
 \]</div>
-<p>in hartree atomic units: <span class="arithmatex">\(|\nabla n_s|^2/(8 n_s)\)</span> is the kinetic energy density of a
-single orbital of each spin (von Weizsäcker's) and the denominator that of the uniform
-gas (Thomas and Fermi's), <span class="arithmatex">\(\frac{3}{10}(3\pi^2)^{2/3} n^{5/3}\)</span> without spin. The small
-constant is Quantum ESPRESSO's, which keeps the function near zero where the density
-vanishes; it is zero where a density is not positive. The gradients come from the
-Fourier components of the density on its sphere.</p>
-<p>Of magnetized spinors, with noncollinear spins or a moment with spin-orbit coupling, the
-spins are those along the magnetization <span class="arithmatex">\(\mathbf m\)</span> at each point,
-<span class="arithmatex">\(n_\pm = (n \pm |\mathbf m|)/2\)</span>, and the von Weizsäcker term is the least kinetic energy
-density that spinor orbitals of the density and magnetization there and their gradients
-can have,</p>
+<p>采用 hartree 原子单位：<span class="arithmatex">\(|\nabla n_s|^2/(8 n_s)\)</span> 是每种自旋单个轨道的动能密度（von Weizsäcker 动能密度），分母是均匀电子气的动能密度（Thomas–Fermi），无自旋时为 <span class="arithmatex">\(\frac{3}{10}(3\pi^2)^{2/3} n^{5/3}\)</span>。小常数取自 Quantum ESPRESSO，使密度趋于零处该函数接近零；密度非正处函数为零。梯度由密度在其球内的 Fourier 分量求得。</p>
+<p>对非共线自旋或带自旋轨道耦合磁矩的磁化旋量，自旋取每点沿磁化强度 <span class="arithmatex">\(\mathbf m\)</span> 的方向，<span class="arithmatex">\(n_\pm = (n \pm |\mathbf m|)/2\)</span>，von Weizsäcker 项是具有该处密度、磁化强度及其梯度的旋量轨道所能达到的最小动能密度：</p>
 <div class="arithmatex">\[
 \tau_W = \sum_\pm \frac{|\nabla n_\pm|^2}{8 n_\pm}
 + \frac{\sum_a |\nabla m_a|^2 - |\nabla|\mathbf m||^2}{8 n},
 \]</div>
-<p>an eighth of the quantum Fisher information of the spin density matrix
-<span class="arithmatex">\((n + \mathbf m\cdot\boldsymbol\sigma)/2\)</span>
-(<a href="../../reference/references/#braunstein1994">Braunstein and Caves 1994</a>), as
-<span class="arithmatex">\(|\nabla n|^2/(8n)\)</span> is an eighth of the classical one. Its last term, of the turning of
-<span class="arithmatex">\(\mathbf m\)</span>, vanishes where <span class="arithmatex">\(\mathbf m\)</span> keeps its direction: there the ELF is that of
-collinear spins along it, which a rotation of all the spins does not change. It never
-exceeds <span class="arithmatex">\(\tau\)</span>: of one spinor orbital <span class="arithmatex">\(\tau - \tau_W\)</span> is the energy of its current alone.</p>
+<p>即自旋密度矩阵 <span class="arithmatex">\((n + \mathbf m\cdot\boldsymbol\sigma)/2\)</span> 的量子 Fisher 信息的八分之一（<a href="../../reference/references/#braunstein1994">Braunstein and Caves 1994</a>），正如 <span class="arithmatex">\(|\nabla n|^2/(8n)\)</span> 是经典 Fisher 信息的八分之一。其最后一项来自 <span class="arithmatex">\(\mathbf m\)</span> 方向的转动，当 <span class="arithmatex">\(\mathbf m\)</span> 方向不变时为零：此时 ELF 就是沿该方向的共线自旋的 ELF，整体旋转全部自旋不改变它。该动能密度从不超过 <span class="arithmatex">\(\tau\)</span>：对单个旋量轨道，<span class="arithmatex">\(\tau - \tau_W\)</span> 只是其电流的能量。</p>
+<!-- translated from c6a23596aee8 -->
 
 
 

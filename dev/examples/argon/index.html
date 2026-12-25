@@ -2343,8 +2343,8 @@ with the second; within 6.5 Å they cover the first three shells of neighbors:</
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">rta</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">anharmonic</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">rta</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 1.47, 1.04, 0.82, 0.57, 0.43 W/(m K)</span>
 </code></pre></div>
-<p>Molecular dynamics holds every order of anharmonicity, in a box of 256 atoms of the
-same size, 400 ps at constant energy at each temperature:</p>
+<p>Molecular dynamics holds every order of anharmonicity, in a box of 256 atoms with the
+same lattice constant, 400 ps at constant energy at each temperature:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">md</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">green_kubo</span><span class="p">(</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>        <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span>

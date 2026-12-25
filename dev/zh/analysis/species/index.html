@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#chemical-species" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1622,7 +1622,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1633,7 +1633,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1644,7 +1644,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1655,7 +1655,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2269,7 +2269,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2280,7 +2280,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2291,7 +2291,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2302,7 +2302,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2329,16 +2329,13 @@
   
 
 
-<h1 id="chemical-species">Chemical species<a class="headerlink" href="#chemical-species" title="Permanent link">&para;</a></h1>
-<p><code>ChemicalSpecies</code> finds the molecules of a system, the groups of atoms
-joined by bonds, and their chemical formulas, from the radii of the
-elements or bond lengths given by hand; and counts the molecules of each
-formula along a trajectory, as the products of reactions form.</p>
+<h1 id="_1">化学物种<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>ChemicalSpecies</code> 根据元素半径或手动给定的键长找出体系中的分子（由化学键连接的原子组）及其化学式；并统计轨迹中每种化学式的分子数随帧的变化，例如反应产物的生成。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChemicalSpecies</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># two water molecules and a carbon dioxide in a 20 Å box</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 20 Å 盒子中的两个水分子和一个二氧化碳分子</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">water</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.119</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.763</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.477</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.763</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.477</span><span class="p">]])</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">co2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.16</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.16</span><span class="p">]])</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">water</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="n">water</span> <span class="o">+</span> <span class="mi">8</span><span class="p">,</span> <span class="n">co2</span> <span class="o">+</span> <span class="mi">14</span><span class="p">])</span>
@@ -2348,13 +2345,13 @@ formula along a trajectory, as the products of reactions form.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">result</span> <span class="o">=</span> <span class="n">ChemicalSpecies</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">result</span><span class="o">.</span><span class="n">formulas</span>  <span class="c1"># ['H2O', 'H2O', 'CO2']</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># formula and count: H2O 2, CO2 1</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column 'molecule', from 1</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># 化学式和数目：H2O 2，CO2 1</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 'molecule'，从 1 开始</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># by the van der Waals radii, as VMD and OVITO bond atoms</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 用范德华半径，即 VMD 和 OVITO 的成键方式</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">vdw</span> <span class="o">=</span> <span class="n">ChemicalSpecies</span><span class="p">(</span><span class="s2">"vdw"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 </code></pre></div>
-<p>A box of 64 molecules of three kinds, each kind in its own color:</p>
+<p>一个含三类共 64 个分子的盒子，每类分子用一种颜色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">methane</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.629</span><span class="p">,</span> <span class="mf">0.629</span><span class="p">,</span> <span class="mf">0.629</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.629</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.629</span><span class="p">,</span> <span class="mf">0.629</span><span class="p">],</span>
@@ -2370,7 +2367,7 @@ formula along a trajectory, as the products of reactions form.</p>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="o">+</span> <span class="mf">2.5</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">)</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">positions</span><span class="p">,</span> <span class="n">elements</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">for</span> <span class="n">center</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">:</span>  <span class="c1"># a molecule of a random kind, turned at random, near each point</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">for</span> <span class="n">center</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">:</span>  <span class="c1"># 每个格点附近放一个随机种类、随机取向的分子</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">shape</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">kinds</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">turn</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">qr</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))[</span><span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">positions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">shape</span> <span class="o">@</span> <span class="n">turn</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">center</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
@@ -2378,25 +2375,24 @@ formula along a trajectory, as the products of reactions form.</p>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">gas</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">positions</span><span class="p">),</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">20.0</span><span class="p">),</span> <span class="n">elements</span><span class="o">=</span><span class="n">elements</span><span class="p">)</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="n">found</span> <span class="o">=</span> <span class="n">ChemicalSpecies</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">gas</span><span class="p">)</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="n">found</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># CH4 28, CO2 19, H2O 17</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="n">found</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># CH4 28，CO2 19，H2O 17</span>
 <a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="n">kind</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">formulas</span><span class="p">)[</span><span class="n">found</span><span class="o">.</span><span class="n">molecule</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="n">palette</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"H2O"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">],</span> <span class="s2">"CO2"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span> <span class="s2">"CH4"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]}</span>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="n">render</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="s2">"images/species.png"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">palette</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">kind</span><span class="p">]),</span>
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>       <span class="n">representation</span><span class="o">=</span><span class="s2">"ball_and_stick"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">700</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="n">palette</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Molecules found in a gas" src="../../../analysis/images/species.png" /></p>
-<p><em>Water in blue, carbon dioxide in orange and methane in green: every atom
-takes the color of the formula of its molecule.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="气体中找到的分子" src="../../../analysis/images/species.png" /></p>
+<p><em>水为蓝色，二氧化碳为橙色，甲烷为绿色：每个原子取其分子化学式的颜色。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>ChemicalSpecies(radii="covalent", *, scale=None, tolerance=None, cutoffs=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2405,105 +2401,78 @@ takes the color of the formula of its molecule.</em></p>
 <td>str or dict of str to float64</td>
 <td><code>"covalent"</code></td>
 <td>Å</td>
-<td>the radius of each element: <code>"covalent"</code>, the covalent radii, <code>"vdw"</code>, the van der Waals radii, or radii by element such as <code>{"H": 0.4, "O": 0.7}</code></td>
+<td>每种元素的半径：<code>"covalent"</code> 为共价半径，<code>"vdw"</code> 为范德华半径，或按元素给出，如 <code>{"H": 0.4, "O": 0.7}</code></td>
 </tr>
 <tr>
 <td><code>scale</code></td>
 <td>float64</td>
-<td>0.6 with <code>"vdw"</code>, else 1</td>
+<td><code>"vdw"</code> 时 0.6，否则 1</td>
 <td></td>
-<td>factor on the sum of the radii of two atoms</td>
+<td>两个原子半径之和的系数</td>
 </tr>
 <tr>
 <td><code>tolerance</code></td>
 <td>float64</td>
-<td>0.45 with <code>"covalent"</code>, else 0</td>
+<td><code>"covalent"</code> 时 0.45，否则 0</td>
 <td>Å</td>
-<td>length added to it</td>
+<td>加到其上的长度</td>
 </tr>
 <tr>
 <td><code>cutoffs</code></td>
 <td>dict of (str, str) to float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>bond lengths for pairs of elements <code>(a, b)</code>, in either order, instead of the radii; 0 for pairs never bonded</td>
+<td>代替半径，按元素对 <code>(a, b)</code>（顺序任意）给出键长上限；0 表示该元素对不成键</td>
 </tr>
 </tbody>
 </table>
-<p>Two atoms are bonded when they are closer than
-<span class="arithmatex">\(s(r_i + r_j) + t\)</span>, with <span class="arithmatex">\(r\)</span> their radii, <span class="arithmatex">\(s\)</span> the scale and <span class="arithmatex">\(t\)</span> the
-tolerance, or than the cutoff of their pair of elements. Two rules come
-ready:</p>
+<p>当两个原子的距离小于 <span class="arithmatex">\(s(r_i + r_j) + t\)</span>（<span class="arithmatex">\(r\)</span> 为各自半径，<span class="arithmatex">\(s\)</span> 为系数，<span class="arithmatex">\(t\)</span> 为容差），或小于其元素对的截断半径时成键。现成的规则有两种：</p>
 <ul>
-<li><code>"covalent"</code>, the default: the covalent radii plus 0.45 Å, the rule of
-  Jmol and OpenBabel, and of the bonds MDAPY draws in
-  <a href="../visualization/rendering/">pictures</a>;</li>
-<li><code>"vdw"</code>: 0.6 of the van der Waals radii, without tolerance, and two
-  hydrogen atoms never bonded, the rule of VMD and of OVITO's <em>Create
-  bonds</em> in its van der Waals mode. VMD and OVITO have tables of radii of
-  their own, so their bonds can differ from these. A cutoff for
-  <code>("H", "H")</code> bonds hydrogen atoms again, as in the H<sub>2</sub>
-  molecule.</li>
+<li><code>"covalent"</code>（默认）：共价半径加 0.45 Å，即 Jmol 和 OpenBabel 的规则，也是 MDAPY 在<a href="../visualization/rendering/">图片</a>中绘制化学键的规则；</li>
+<li><code>"vdw"</code>：范德华半径的 0.6 倍，无容差，且两个氢原子从不成键，即 VMD 的规则，以及 OVITO 的 <em>Create bonds</em> 在范德华模式下的规则。VMD 和 OVITO 有各自的半径表，因此它们的键可能与这里不同。为 <code>("H", "H")</code> 给出截断半径则氢原子之间重新可以成键，如 H<sub>2</sub> 分子。</li>
 </ul>
-<p>Hydrogen bonds and other contacts are left out by both. Radii by element
-default to a scale of 1 and no tolerance: atoms closer than the sum of
-their radii.</p>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>; <code>neighbors</code> must
-reach the longest bond. <code>bond_lengths(elements)</code> gives the bond length of
-each pair of elements.</p>
-<p><code>count(frames)</code> computes each frame and gives a table of the number of
-molecules of each formula in each frame: a <code>frame</code> column and a column for
-each formula, the most common first.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>SpeciesResult</code>:</p>
+<p>两种规则都不计氢键和其他接触。按元素给出半径时，默认系数为 1、无容差：距离小于半径之和的原子成键。</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数；<code>neighbors</code> 必须达到最长的键。<code>bond_lengths(elements)</code> 给出每对元素的键长上限。</p>
+<p><code>count(frames)</code> 计算每一帧，给出每帧中每种化学式分子数的表：一个 <code>frame</code> 列和每种化学式一列，最常见的排在前面。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>SpeciesResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>molecule</code></td>
 <td>(N,) int64</td>
-<td>the molecule of each atom, numbered from 1 by decreasing size, ties by their first atom</td>
+<td>每个原子所在的分子，按原子数从大到小从 1 编号，相同时按其第一个原子</td>
 </tr>
 <tr>
 <td><code>formulas</code></td>
 <td>(M,) str</td>
-<td>the chemical formula of each molecule</td>
+<td>每个分子的化学式</td>
 </tr>
 <tr>
 <td><code>sizes</code></td>
 <td>(M,) int64</td>
-<td>the number of atoms of each molecule</td>
+<td>每个分子的原子数</td>
 </tr>
 <tr>
 <td><code>counts()</code></td>
 <td>polars <code>DataFrame</code></td>
-<td><code>formula</code> and <code>count</code>, the most common first</td>
+<td><code>formula</code> 和 <code>count</code>，最常见的排在前面</td>
 </tr>
 </tbody>
 </table>
-<p>The column is <code>molecule</code>, the molecule ID of LAMMPS data files. Formulas
-are in Hill order: carbon, then hydrogen, then the other elements
-alphabetically, or all alphabetically without carbon, so that ammonia is
-<code>H3N</code> and sodium chloride <code>ClNa</code>; isomers have the same formula.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for unknown radii, elements or
-pairs, radii that are not positive, a scale that is not positive, a
-negative tolerance or cutoff; <code>compute</code> raises <code>MissingProperty</code> without an
-<code>element</code> column and <code>InvalidParameter</code> for an element without a radius,
-such as <code>"X"</code>, unless cutoffs cover its pairs.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Molecules are the <a href="../clusters/">clusters</a> of atoms joined by bonds,
-across periodic boundaries too. The covalent radii are those of
-<a href="../../reference/references/#cordero2008">Cordero et al. (2008)</a>, the van der
-Waals radii those of <a href="../../reference/references/#alvarez2013">Alvarez (2013)</a>,
-both in <a href="../../reference/elements/"><code>mdapy.elements</code></a>.</p>
+<p>对应的列为 <code>molecule</code>，即 LAMMPS data 文件的分子 ID。化学式按 Hill 顺序：先碳，再氢，然后其他元素按字母顺序；没有碳时全部按字母顺序，因此氨写作 <code>H3N</code>，氯化钠写作 <code>ClNa</code>；异构体化学式相同。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>半径、元素或元素对未知，半径不为正，系数不为正，容差或截断半径为负时，构造函数抛出 <code>InvalidParameter</code>；没有 <code>element</code> 列时 <code>compute</code> 抛出 <code>MissingProperty</code>，遇到没有半径的元素（如 <code>"X"</code>）且截断半径未覆盖其元素对时抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>分子是由化学键连接的原子<a href="../clusters/">团簇</a>，也包括跨周期边界的连接。共价半径取自 <a href="../../reference/references/#cordero2008">Cordero et al. (2008)</a>，范德华半径取自 <a href="../../reference/references/#alvarez2013">Alvarez (2013)</a>，两者都在 <a href="../../reference/elements/"><code>mdapy.elements</code></a> 中。</p>
+<!-- translated from f261da2387dd -->
 
 
 

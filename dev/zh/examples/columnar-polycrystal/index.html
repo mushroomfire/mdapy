@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#columnar-grains-on-a-hexagonal-pattern" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1368,7 +1368,7 @@
   <a href="#the-unit-along-the-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The unit along the columns
+        沿柱轴的结构单元
       
     </span>
   </a>
@@ -1379,7 +1379,7 @@
   <a href="#seeds-on-a-triangular-lattice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Seeds on a triangular lattice
+        三角点阵上的种子点
       
     </span>
   </a>
@@ -1390,7 +1390,7 @@
   <a href="#turns-about-the-column-axis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Turns about the column axis
+        绕柱轴旋转
       
     </span>
   </a>
@@ -1401,7 +1401,7 @@
   <a href="#relax" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relax
+        弛豫
       
     </span>
   </a>
@@ -1412,7 +1412,7 @@
   <a href="#every-boundary-is-of-high-angle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Every boundary is of high angle
+        每条晶界都是大角晶界
       
     </span>
   </a>
@@ -1423,7 +1423,7 @@
   <a href="#a-picture" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A picture
+        图像
       
     </span>
   </a>
@@ -1434,7 +1434,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2092,7 +2092,7 @@
   <a href="#the-unit-along-the-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The unit along the columns
+        沿柱轴的结构单元
       
     </span>
   </a>
@@ -2103,7 +2103,7 @@
   <a href="#seeds-on-a-triangular-lattice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Seeds on a triangular lattice
+        三角点阵上的种子点
       
     </span>
   </a>
@@ -2114,7 +2114,7 @@
   <a href="#turns-about-the-column-axis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Turns about the column axis
+        绕柱轴旋转
       
     </span>
   </a>
@@ -2125,7 +2125,7 @@
   <a href="#relax" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relax
+        弛豫
       
     </span>
   </a>
@@ -2136,7 +2136,7 @@
   <a href="#every-boundary-is-of-high-angle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Every boundary is of high angle
+        每条晶界都是大角晶界
       
     </span>
   </a>
@@ -2147,7 +2147,7 @@
   <a href="#a-picture" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A picture
+        图像
       
     </span>
   </a>
@@ -2158,7 +2158,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2185,16 +2185,10 @@
   
 
 
-<h1 id="columnar-grains-on-a-hexagonal-pattern">Columnar grains on a hexagonal pattern<a class="headerlink" href="#columnar-grains-on-a-hexagonal-pattern" title="Permanent link">&para;</a></h1>
-<p>A columnar polycrystal has grains that all span one axis of the box, so
-its boundaries are planes parallel to that axis: a quasi two-dimensional
-polycrystal, thin and quick to simulate. With the seeds on a triangular
-lattice, the grains are regular hexagons. This page builds such a
-polycrystal of copper with its columns along [111], turns the grains so
-that every boundary is of high angle, and relaxes it.</p>
-<h2 id="the-unit-along-the-columns">The unit along the columns<a class="headerlink" href="#the-unit-along-the-columns" title="Permanent link">&para;</a></h2>
-<p>The columns run along z, so the unit has z along [111]; about [111], fcc
-looks the same after a turn of 60°.</p>
+<h1 id="_1">六边形排布的柱状晶粒<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>柱状多晶中的晶粒都沿盒子的某一个轴贯穿整个盒子，因此晶界是平行于该轴的平面：这是一种准二维多晶，很薄，模拟起来很快。将种子点放在三角点阵上，晶粒就是正六边形。本页构建这样一个柱轴沿 [111] 的铜多晶，旋转各晶粒使每条晶界都是大角晶界，然后进行弛豫。</p>
+<h2 id="the-unit-along-the-columns">沿柱轴的结构单元<a class="headerlink" href="#the-unit-along-the-columns" title="Permanent link">&para;</a></h2>
+<p>柱体沿 z 方向，因此结构单元的 z 轴沿 [111]；绕 [111] 旋转 120° 后，fcc 看起来没有变化，旋转 60° 则得到它的孪晶。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
@@ -2203,12 +2197,10 @@ looks the same after a turn of 60°.</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">unit</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">unit</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 6.26 Å, three (111) planes</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">unit</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 6.26 Å，三个 (111) 面</span>
 </code></pre></div>
-<h2 id="seeds-on-a-triangular-lattice">Seeds on a triangular lattice<a class="headerlink" href="#seeds-on-a-triangular-lattice" title="Permanent link">&para;</a></h2>
-<p>A rectangle of <span class="arithmatex">\(d \times d\sqrt{3}\)</span> holds two points of a triangular
-lattice of spacing <span class="arithmatex">\(d\)</span>. Repeat it 3 × 2 times for twelve grains 40 Å
-across:</p>
+<h2 id="seeds-on-a-triangular-lattice">三角点阵上的种子点<a class="headerlink" href="#seeds-on-a-triangular-lattice" title="Permanent link">&para;</a></h2>
+<p>一个 <span class="arithmatex">\(d \times d\sqrt{3}\)</span> 的矩形包含间距为 <span class="arithmatex">\(d\)</span> 的三角点阵的两个格点。将它重复 3 × 2 次，得到十二个宽 40 Å 的晶粒：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">d</span> <span class="o">=</span> <span class="mf">40.0</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">cells</span> <span class="o">=</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">pair</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="n">d</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
@@ -2221,12 +2213,8 @@ across:</p>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">)</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>  <span class="c1"># 12</span>
 </code></pre></div>
-<h2 id="turns-about-the-column-axis">Turns about the column axis<a class="headerlink" href="#turns-about-the-column-axis" title="Permanent link">&para;</a></h2>
-<p>Each grain turns about z by its own angle. About [111], fcc looks the same after 60°, so
-two grains differ by at most 30°, and below about 15° their boundary is a row of separate
-dislocations, which a relaxation can all but remove. Points of a triangular lattice can
-take three families so that neighbors never share one: with families 20° apart, and a
-little of its own for each grain, every boundary is of high angle.</p>
+<h2 id="turns-about-the-column-axis">绕柱轴旋转<a class="headerlink" href="#turns-about-the-column-axis" title="Permanent link">&para;</a></h2>
+<p>每个晶粒绕 z 轴旋转各自的角度。绕 [111] 旋转 120° 后 fcc 看起来没有变化，所以两个晶粒的取向最多相差 60°，此时二者互为孪晶；相差小于约 15° 时，晶界是一排分立的位错，弛豫几乎可以把它们消除。三角点阵的格点可以分成三类，使相邻格点总不同类：三类的角度取 0°、20° 和 40°，每个晶粒再各自加上一点角度，这样每条晶界都是大角晶界。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">rotations_about</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">family</span> <span class="o">=</span> <span class="p">[</span>
@@ -2236,15 +2224,13 @@ little of its own for each grain, every boundary is of high angle.</p>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">angles</span> <span class="o">=</span> <span class="mf">20.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">family</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">))</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">rotations</span> <span class="o">=</span> <span class="n">rotations_about</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">angles</span><span class="p">)</span>
 </code></pre></div>
-<p>The box is no longer than the unit along z, so the polycrystal is
-columnar: the box takes the length of the unit there, and every grain spans
-it.</p>
+<p>盒子在 z 方向不比结构单元长，因此得到的是柱状多晶：盒子在该方向取结构单元的长度，每个晶粒都贯穿盒子。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="n">cells</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="n">cells</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">])</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">columns</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">rotations</span><span class="p">)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">),</span> <span class="n">columns</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 8531 atoms, 6.26 Å</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">),</span> <span class="n">columns</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 8531 个原子，6.26 Å</span>
 </code></pre></div>
-<h2 id="relax">Relax<a class="headerlink" href="#relax" title="Permanent link">&para;</a></h2>
-<p>Relax the positions with the EAM potential of copper of Zhou et al.:</p>
+<h2 id="relax">弛豫<a class="headerlink" href="#relax" title="Permanent link">&para;</a></h2>
+<p>用 Zhou 等人的铜 EAM 势弛豫原子位置：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -2252,27 +2238,25 @@ it.</p>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">result</span><span class="o">.</span><span class="n">converged</span>  <span class="c1"># True</span>
 </code></pre></div>
-<h2 id="every-boundary-is-of-high-angle">Every boundary is of high angle<a class="headerlink" href="#every-boundary-is-of-high-angle" title="Permanent link">&para;</a></h2>
-<p>Two grains meet where an atom of one has a neighbor in the other. Their
-misorientation is the difference of their angles, modulo the 60° of the
-[111] axis:</p>
+<h2 id="every-boundary-is-of-high-angle">每条晶界都是大角晶界<a class="headerlink" href="#every-boundary-is-of-high-angle" title="Permanent link">&para;</a></h2>
+<p>一个晶粒中的原子在另一个晶粒中有近邻时，这两个晶粒即相接。它们的取向差是两者旋转角之差对 [111] 轴的 120° 取模：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">grain</span> <span class="o">=</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"grain"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">nl</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">relaxed</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">)</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">across</span> <span class="o">=</span> <span class="n">grain</span><span class="p">[</span><span class="n">nl</span><span class="o">.</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">grain</span><span class="p">[</span><span class="n">nl</span><span class="o">.</span><span class="n">j</span><span class="p">]</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">pairs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">grain</span><span class="p">[</span><span class="n">nl</span><span class="o">.</span><span class="n">i</span><span class="p">][</span><span class="n">across</span><span class="p">],</span> <span class="n">grain</span><span class="p">[</span><span class="n">nl</span><span class="o">.</span><span class="n">j</span><span class="p">][</span><span class="n">across</span><span class="p">]],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">pairs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># each pair of grains that meet, once</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">turn</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="n">pairs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]]</span> <span class="o">-</span> <span class="n">angles</span><span class="p">[</span><span class="n">pairs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]])</span> <span class="o">%</span> <span class="mf">60.0</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">misorientation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">turn</span><span class="p">,</span> <span class="mf">60.0</span> <span class="o">-</span> <span class="n">turn</span><span class="p">)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>  <span class="c1"># 36: each grain meets six others</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">misorientation</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">misorientation</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 17.2 and 22.6 degrees</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">pairs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># 每对相接的晶粒，只计一次</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">turn</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="n">pairs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]]</span> <span class="o">-</span> <span class="n">angles</span><span class="p">[</span><span class="n">pairs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]])</span> <span class="o">%</span> <span class="mf">120.0</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">misorientation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">turn</span><span class="p">,</span> <span class="mf">120.0</span> <span class="o">-</span> <span class="n">turn</span><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>  <span class="c1"># 36：每个晶粒与另外六个相接</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">misorientation</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">misorientation</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 17.2 度和 42.6 度</span>
 </code></pre></div>
-<h2 id="a-picture">A picture<a class="headerlink" href="#a-picture" title="Permanent link">&para;</a></h2>
-<p>Look down the columns, colored by structure and by grain:</p>
+<h2 id="a-picture">图像<a class="headerlink" href="#a-picture" title="Permanent link">&para;</a></h2>
+<p>沿柱体方向俯视，分别按结构和按晶粒着色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">relaxed</span><span class="p">)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">cna</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># mostly fcc; boundaries "other"</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">cna</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># 大部分为 fcc；晶界处为 "other"</span>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="n">relaxed</span><span class="p">,</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="s2">"images/columns.png"</span><span class="p">,</span>
@@ -2296,27 +2280,26 @@ misorientation is the difference of their angles, modulo the 60° of the
 <table>
 <thead>
 <tr>
-<th>By structure: fcc blue, others white</th>
-<th>By grain</th>
+<th>按结构：fcc 为蓝色，其他为白色</th>
+<th>按晶粒</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><img alt="Columnar grains colored by structure" src="../../../examples/images/columns.png" /></td>
-<td><img alt="Columnar grains colored by grain" src="../../../examples/images/grains.png" /></td>
+<td><img alt="按结构着色的柱状晶粒" src="../../../examples/images/columns.png" /></td>
+<td><img alt="按晶粒着色的柱状晶粒" src="../../../examples/images/grains.png" /></td>
 </tr>
 </tbody>
 </table>
-<p>Every boundary stays after the relaxation, as a continuous line of white atoms.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>弛豫之后每条晶界都保留下来，呈一条连续的白色原子线。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a> and
-  <a href="../../simulation/minimize/">Energy minimization</a>.</li>
-<li><a href="../../simulation/potentials/eam/">EAM</a>.</li>
-<li><a href="../../analysis/cna/">Common neighbor analysis</a> and
-  <a href="../../analysis/visualization/rendering/">Rendering</a>.</li>
+<li><a href="../../structures/build/polycrystals/">多晶与孪晶</a>和<a href="../../simulation/minimize/">能量最小化</a>。</li>
+<li><a href="../../simulation/potentials/eam/">EAM</a>。</li>
+<li><a href="../../analysis/cna/">共近邻分析</a>和<a href="../../analysis/visualization/rendering/">渲染</a>。</li>
 </ul>
-<p>Next: <a href="../gradient-polycrystals/">A gradient polycrystal</a>.</p>
+<p>下一篇：<a href="../gradient-polycrystals/">梯度多晶</a>。</p>
+<!-- translated from 3791bb9df8b8 -->
 
 
 

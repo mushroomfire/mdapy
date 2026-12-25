@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#bond-length-distribution" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1364,7 +1364,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1375,7 +1375,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1386,7 +1386,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1397,7 +1397,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1408,7 +1408,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2364,7 +2364,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2375,7 +2375,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2386,7 +2386,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2397,7 +2397,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2408,7 +2408,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2435,17 +2435,14 @@
   
 
 
-<h1 id="bond-length-distribution">Bond length distribution<a class="headerlink" href="#bond-length-distribution" title="Permanent link">&para;</a></h1>
-<p><code>BondLengthDistribution</code> counts the lengths of the bonds of a topology, in
-total and for each pair of elements, as OVITO's bond length distribution.
-The bonds come from a file, such as a LAMMPS data file, or from
-<a href="../../structures/build/bonds/"><code>create_bonds</code></a>.</p>
+<h1 id="_1">键长分布<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>BondLengthDistribution</code> 统计拓扑中化学键的长度，给出总分布以及每对元素的分布，与 OVITO 的键长分布相同。化学键来自文件（如 LAMMPS data 文件）或 <a href="../../structures/build/bonds/"><code>create_bonds</code></a>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">BondLengthDistribution</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_bonds</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># a silicon-germanium alloy on the diamond lattice, its atoms shaken by 0.05 Å</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 金刚石晶格上的硅锗合金，原子随机扰动 0.05 Å</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.53</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
@@ -2455,11 +2452,11 @@ The bonds come from a file, such as a LAMMPS data file, or from
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">bonded</span> <span class="o">=</span> <span class="n">create_bonds</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">lengths</span> <span class="o">=</span> <span class="n">BondLengthDistribution</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">2.8</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">bonded</span><span class="p">)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">lengths</span><span class="o">.</span><span class="n">length</span><span class="p">,</span> <span class="n">lengths</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># bin centers in Å, bonds in each bin</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">lengths</span><span class="o">.</span><span class="n">bond_lengths</span>  <span class="c1"># the length of each bond</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">lengths</span><span class="o">.</span><span class="n">pair</span><span class="p">(</span><span class="s2">"Si"</span><span class="p">,</span> <span class="s2">"Ge"</span><span class="p">)</span>  <span class="c1"># the Si-Ge bonds</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">lengths</span><span class="o">.</span><span class="n">length</span><span class="p">,</span> <span class="n">lengths</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># 区间中心（Å），每个区间内的键数</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">lengths</span><span class="o">.</span><span class="n">bond_lengths</span>  <span class="c1"># 每根键的长度</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">lengths</span><span class="o">.</span><span class="n">pair</span><span class="p">(</span><span class="s2">"Si"</span><span class="p">,</span> <span class="s2">"Ge"</span><span class="p">)</span>  <span class="c1"># Si-Ge 键</span>
 </code></pre></div>
-<p>The total distribution and its three pairs:</p>
+<p>总分布及其三个元素对的分布：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2473,19 +2470,18 @@ The bonds come from a file, such as a LAMMPS data file, or from
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/bond-lengths"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Bond lengths of a shaken SiGe alloy" src="../../../analysis/images/bond-lengths.png" /></p>
-<p><em>The bonds of 2.39 Å on the common lattice, spread by the shaking; the
-random alloy has twice as many Si–Ge bonds as Si–Si or Ge–Ge bonds.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="扰动 SiGe 合金的键长" src="../../../analysis/images/bond-lengths.png" /></p>
+<p><em>公共晶格上 2.39 Å 的键，因随机扰动而展宽；随机合金中 Si–Ge 键的数目是 Si–Si 键或 Ge–Ge 键的两倍。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>BondLengthDistribution(cutoff=None, bins=100)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2494,84 +2490,76 @@ random alloy has twice as many Si–Ge bonds as Si–Si or Ge–Ge bonds.</em></
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>the upper end of the bins; longer bonds are not counted. By default the longest bond</td>
+<td>区间的上限；更长的键不计入。默认为最长的键</td>
 </tr>
 <tr>
 <td><code>bins</code></td>
 <td>int32</td>
 <td>100</td>
 <td></td>
-<td>number of bins of equal width from 0 to the cutoff</td>
+<td>0 到截断半径之间等宽区间的个数</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system)</code> takes a system with bonds in its topology. Each bond is
-measured to the nearest periodic image of its second atom. Partial counts
-need an <code>element</code> column.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>BondLengthResult</code>:</p>
+<p><code>compute(system)</code> 接收拓扑中带有化学键的体系。每根键量到第二个原子的最近周期镜像。分项计数需要 <code>element</code> 列。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>BondLengthResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>length</code></td>
 <td>(bins,) float64</td>
-<td>bin centers in Å</td>
+<td>区间中心（Å）</td>
 </tr>
 <tr>
 <td><code>edges</code></td>
 <td>(bins + 1,) float64</td>
-<td>bin edges in Å</td>
+<td>区间边界（Å）</td>
 </tr>
 <tr>
 <td><code>counts</code></td>
 <td>(bins,) int64</td>
-<td>number of bonds in each bin</td>
+<td>每个区间内的键数</td>
 </tr>
 <tr>
 <td><code>density</code></td>
 <td>(bins,) float64</td>
-<td>the counts normalized so that their integral over Å is 1</td>
+<td>归一化的计数，对长度（Å）积分为 1</td>
 </tr>
 <tr>
 <td><code>bond_lengths</code></td>
 <td>(bonds,) float64</td>
-<td>the length of each bond, in the order of the topology</td>
+<td>每根键的长度，按拓扑中的顺序</td>
 </tr>
 <tr>
 <td><code>partial</code></td>
 <td>dict of (str, str) to (bins,) int64</td>
-<td>counts for each pair of elements <code>(a, b)</code>, <code>a</code> not after <code>b</code> by atomic number; they add up to <code>counts</code></td>
+<td>每对元素 <code>(a, b)</code> 的计数，按原子序数 <code>a</code> 不排在 <code>b</code> 之后；各项相加等于 <code>counts</code></td>
 </tr>
 <tr>
 <td><code>pair(a, b)</code></td>
 <td>(bins,) int64</td>
-<td>the counts of the pair, <code>a</code> and <code>b</code> in either order</td>
+<td>该元素对的计数，<code>a</code> 和 <code>b</code> 顺序任意</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for fewer than one bin or a
-cutoff that is not positive; <code>compute</code> raises <code>MissingProperty</code> for a
-system without bonds; <code>pair</code> raises <code>InvalidParameter</code> for a pair without
-counts.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>A bond between atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span>, at the positions <span class="arithmatex">\(\mathbf r_i\)</span> and <span class="arithmatex">\(\mathbf r_j\)</span>, is
-<span class="arithmatex">\(l = \lvert \mathbf{r}_j - \mathbf{r}_i \rvert\)</span> long, the difference taken to
-the nearest periodic image, and counted in the bin
-<span class="arithmatex">\(\lfloor l / \Delta l \rfloor\)</span>, <span class="arithmatex">\(\Delta l\)</span> the cutoff over the number of
-bins.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>区间少于一个或截断半径不为正时，构造函数抛出 <code>InvalidParameter</code>；体系没有化学键时 <code>compute</code> 抛出 <code>MissingProperty</code>；元素对没有计数时 <code>pair</code> 抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>位于 <span class="arithmatex">\(\mathbf r_i\)</span> 和 <span class="arithmatex">\(\mathbf r_j\)</span> 的原子 <span class="arithmatex">\(i\)</span> 与 <span class="arithmatex">\(j\)</span> 之间的键长为 <span class="arithmatex">\(l = \lvert \mathbf{r}_j - \mathbf{r}_i \rvert\)</span>，差值取最近周期镜像，计入区间 <span class="arithmatex">\(\lfloor l / \Delta l \rfloor\)</span>，<span class="arithmatex">\(\Delta l\)</span> 为截断半径除以区间数。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../bond-angles/">Bond angle distribution</a>.</li>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/bond_length_distribution.html">Bond length distribution</a>.</li>
+<li><a href="../bond-angles/">键角分布</a>。</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/bond_length_distribution.html">Bond length distribution</a>。</li>
 </ul>
+<!-- translated from 891d6affa6b8 -->
 
 
 

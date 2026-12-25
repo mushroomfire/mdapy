@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#smoothed-trajectories" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1794,7 +1794,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1805,7 +1805,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1816,7 +1816,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1827,7 +1827,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2469,18 +2469,14 @@
   
 
 
-<h1 id="smoothed-trajectories">Smoothed trajectories<a class="headerlink" href="#smoothed-trajectories" title="Permanent link">&para;</a></h1>
-<p><code>smooth_trajectory</code> averages the positions of each frame over a window of
-frames about it, the atoms followed through the periodic boundaries, as
-OVITO's smooth trajectory. The thermal vibrations average out and the slow
-motion stays; velocities, forces and other columns of real numbers are
-averaged too.</p>
+<h1 id="_1">轨迹平滑<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>smooth_trajectory</code> 把每一帧的位置在其附近若干帧的窗口内取平均，原子跨周期边界追踪，与 OVITO 的轨迹平滑相同。热振动被平均掉，缓慢运动保留下来；速度、力和其他实数列也同样取平均。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">smooth_trajectory</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># an atom that drifts slowly along x through a periodic box of 10 Å,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># vibrating by 0.3 Å in each of 100 frames</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 一个原子在 10 Å 的周期盒子中沿 x 缓慢漂移，</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 100 帧中每帧有 0.3 Å 的振动</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
@@ -2490,10 +2486,10 @@ averaged too.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">t</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">]</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">smoothed</span> <span class="o">=</span> <span class="n">smooth_trajectory</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>  <span class="c1"># the frames, each computed when used</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">smoothed</span><span class="p">[</span><span class="mi">50</span><span class="p">][</span><span class="s2">"positions"</span><span class="p">]</span>  <span class="c1"># the mean of frames 46 to 54 about the atom</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">smoothed</span> <span class="o">=</span> <span class="n">smooth_trajectory</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>  <span class="c1"># 各帧，使用时才计算</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">smoothed</span><span class="p">[</span><span class="mi">50</span><span class="p">][</span><span class="s2">"positions"</span><span class="p">]</span>  <span class="c1"># 第 46 到 54 帧中原子的平均位置</span>
 </code></pre></div>
-<p>The path of the atom unwrapped, frame by frame and smoothed:</p>
+<p>逐帧和平滑后的原子展开路径：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">trajectory_lines</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2508,46 +2504,41 @@ averaged too.</p>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/smooth-trajectory"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="A path smoothed over nine frames" src="../../../analysis/images/smooth-trajectory.png" /></p>
-<p><em>The atom crosses the box about once every 80 frames; the smoothed path
-follows the drift through the boundary without the jumps.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="在九帧上平滑的路径" src="../../../analysis/images/smooth-trajectory.png" /></p>
+<p><em>原子大约每 80 帧穿越盒子一次；平滑后的路径跨过边界跟随漂移，没有跳变。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>smooth_trajectory(frames, window)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>frames</code></td>
-<td>sequence of <code>System</code></td>
-<td>the same atoms in every frame, such as a <a href="../../structures/trajectory/"><code>Trajectory</code></a>, matched by the <code>id</code> column where the frames have one, else in the same order; without an <code>image</code> column, atoms must move less than half the box between frames</td>
+<td><code>System</code> 序列</td>
+<td>各帧原子相同，如 <a href="../../structures/trajectory/"><code>Trajectory</code></a>；帧带 <code>id</code> 列时按该列匹配，否则按相同顺序；没有 <code>image</code> 列时，原子在帧间的移动必须小于盒子的一半</td>
 </tr>
 <tr>
 <td><code>window</code></td>
 <td>int32</td>
-<td>the number of frames averaged: the frame, <code>(window - 1) // 2</code> frames before it and <code>window // 2</code> after it, the first and last frames repeated beyond the ends; 1 leaves the positions as they are</td>
+<td>参与平均的帧数：本帧、之前的 <code>(window - 1) // 2</code> 帧和之后的 <code>window // 2</code> 帧，超出两端时重复首末帧；1 表示位置保持不变</td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A sequence of systems, one per frame, each computed when it is used: the
-mean positions placed about the atoms where they are in that frame, the
-mean of every other column of real numbers matched by atom, and the columns
-of integers or text, such as ids and elements, as they are.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for a window that is not a positive integer, no frames,
-or frames that do not hold the same atoms; <code>IndexError</code> for a frame beyond
-the end.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回体系序列，每帧一个，使用时才计算：平均位置放在原子在该帧所处位置的附近；其他实数列取按原子匹配的平均值；整数列和文本列（如 id 和元素）保持原样。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>窗口不是正整数、没有帧或各帧原子不相同时抛出 <code>InvalidParameter</code>；访问超出末尾的帧时抛出 <code>IndexError</code>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../time-average/">Time averages</a>: the mean over all frames.</li>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/smooth_trajectory.html">Smooth trajectory</a>.</li>
+<li><a href="../time-average/">时间平均</a>：对所有帧的平均。</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/smooth_trajectory.html">Smooth trajectory</a>。</li>
 </ul>
+<!-- translated from a9bcd834d1bf -->
 
 
 

@@ -1778,7 +1778,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1789,7 +1789,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1800,7 +1800,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1811,7 +1811,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1822,7 +1822,7 @@
   <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checks
+        验证
       
     </span>
   </a>
@@ -1833,7 +1833,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2453,7 +2453,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2464,7 +2464,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2475,7 +2475,7 @@
   <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checks
+        验证
       
     </span>
   </a>
@@ -2486,7 +2486,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2513,14 +2513,9 @@
   
 
 
-<h1 id="spin-structure-factor">Spin structure factor<a class="headerlink" href="#spin-structure-factor" title="Permanent link">&para;</a></h1>
-<p><code>SpinStructureFactor</code> gives how the magnetic moments of a trajectory move at the wave
-vectors of its box: the dynamic structure factor S(q, ν) of the moments, which neutrons
-measure. Its lines are the spin waves, or magnons, at the temperature of the run, with their
-widths. It takes the frames of <a href="../../simulation/spin-lattice/">spin-lattice dynamics</a>, or of any
-program that writes the moments as vectors.</p>
-<p>A ferromagnet and an antiferromagnet, the same crystal with the sign of the exchange of the
-nearest neighbors changed, at 20 K. The atoms are held here; moving ones need nothing else:</p>
+<h1 id="spin-structure-factor">自旋结构因子<a class="headerlink" href="#spin-structure-factor" title="Permanent link">&para;</a></h1>
+<p><code>SpinStructureFactor</code> 给出轨迹中的磁矩在盒子各波矢处如何运动：磁矩的动态结构因子 S(q, ν)，即中子测量的量。它的谱线是运行温度下的自旋波（磁振子）及其宽度。它接收<a href="../../simulation/spin-lattice/">自旋-晶格动力学</a>的帧，或任何把磁矩写为矢量的程序的帧。</p>
+<p>一个铁磁体和一个反铁磁体（同一晶体，最近邻交换作用反号），温度 20 K。这里原子固定不动；运动的原子不需要别的处理：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpinStructureFactor</span><span class="p">,</span> <span class="n">WaveVectors</span>
@@ -2530,34 +2525,34 @@ nearest neighbors changed, at 20 K. The atoms are held here; moving ones need no
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hold</span><span class="p">,</span> <span class="n">SpinLangevin</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">a</span><span class="p">,</span> <span class="n">moment</span> <span class="o">=</span> <span class="mf">2.87</span><span class="p">,</span> <span class="mf">2.2</span>  <span class="c1"># Å, μB</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>  <span class="c1"># 432 atoms</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">a</span><span class="p">,</span> <span class="n">moment</span> <span class="o">=</span> <span class="mf">2.87</span><span class="p">,</span> <span class="mf">2.2</span>  <span class="c1"># Å、μB</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>  <span class="c1"># 432 个原子</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">))</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">waves</span> <span class="o">=</span> <span class="n">WaveVectors</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="s2">"bcc"</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">corner</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">a</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span>  <span class="c1"># one sublattice</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">corner</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">a</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span>  <span class="c1"># 一个亚晶格</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">hold</span> <span class="o">=</span> <span class="n">Hold</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">))</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">first</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"ferromagnet"</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">),</span> <span class="p">(</span><span class="s2">"antiferromagnet"</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.002</span><span class="p">)):</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="c1"># J of the first and the second neighbors in eV, at their distances in Å</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="c1"># 第一、第二近邻的 J（eV），及其距离（Å）</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">spins</span> <span class="o">=</span> <span class="n">SpinHamiltonian</span><span class="p">(([</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">a</span><span class="p">],</span> <span class="p">[</span><span class="n">first</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">]),</span> <span class="mf">3.0</span><span class="p">)</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">up</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">corner</span> <span class="o">|</span> <span class="p">(</span><span class="n">first</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span> <span class="n">moment</span><span class="p">,</span> <span class="o">-</span><span class="n">moment</span><span class="p">)</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">start</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">magmoms</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">up</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">analysis</span> <span class="o">=</span> <span class="n">SpinStructureFactor</span><span class="p">(</span><span class="n">waves</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">spins</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="n">bath</span> <span class="o">=</span> <span class="n">SpinLangevin</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">hold</span><span class="p">,</span> <span class="n">bath</span><span class="p">])</span>  <span class="c1"># a bath sets the temperature</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="n">frames</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">hold</span><span class="p">])</span>  <span class="c1"># and is taken off</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">hold</span><span class="p">,</span> <span class="n">bath</span><span class="p">])</span>  <span class="c1"># 热浴设定温度</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="n">frames</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">hold</span><span class="p">])</span>  <span class="c1"># 然后撤去热浴</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="n">results</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">results</span><span class="p">[</span><span class="s2">"ferromagnet"</span><span class="p">]</span><span class="o">.</span><span class="n">transverse</span>  <span class="c1"># (wave vectors, frequencies) in μB²/THz</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">results</span><span class="p">[</span><span class="s2">"ferromagnet"</span><span class="p">]</span><span class="o">.</span><span class="n">transverse</span>  <span class="c1"># （波矢, 频率），单位 μB²/THz</span>
 </code></pre></div>
-<p>The lines of linear spin wave theory for the same exchange:</p>
+<p>同一交换作用下线性自旋波理论的谱线：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">corners</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">near</span><span class="p">,</span> <span class="n">far</span> <span class="o">=</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">corners</span><span class="p">,</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)])</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">j1</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">waves</span><span class="o">.</span><span class="n">q</span> <span class="o">@</span> <span class="n">near</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># J(q) of each shell, meV</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">j1</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">waves</span><span class="o">.</span><span class="n">q</span> <span class="o">@</span> <span class="n">near</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 每个壳层的 J(q)，meV</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">j2</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">waves</span><span class="o">.</span><span class="n">q</span> <span class="o">@</span> <span class="n">far</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">lines</span> <span class="o">=</span> <span class="p">{</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="s2">"ferromagnet"</span><span class="p">:</span> <span class="mi">4</span> <span class="o">*</span> <span class="p">(</span><span class="mi">16</span> <span class="o">-</span> <span class="n">j1</span> <span class="o">+</span> <span class="mi">6</span> <span class="o">-</span> <span class="n">j2</span><span class="p">)</span> <span class="o">/</span> <span class="n">moment</span><span class="p">,</span>
@@ -2574,21 +2569,18 @@ nearest neighbors changed, at 20 K. The atoms are held here; moving ones need no
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/spin-structure-factor"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Maps of the transverse dynamic structure factor of the moments of a ferromagnet and an antiferromagnet along the path of their zone, with the energies of linear spin wave theory" src="../../../analysis/images/spin-structure-factor.png" /></p>
-<p><em>The spin waves of the ferromagnet (a) and of the antiferromagnet (b) at 20 K, with the
-energies of linear theory at each wave vector of the box as points. Each column is one of
-these wave vectors, as wide as half the way to its neighbors. The bright spots at H in (b) are the
-order of the antiferromagnet, whose axis has turned a little from z.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="铁磁体和反铁磁体磁矩沿布里渊区路径的横向动态结构因子图，以及线性自旋波理论的能量" src="../../../analysis/images/spin-structure-factor.png" /></p>
+<p><em>20 K 下铁磁体 (a) 和反铁磁体 (b) 的自旋波，盒子各波矢处线性理论的能量画为点。每一列是这些波矢之一，向两侧各延伸到与相邻波矢的中点。(b) 中 H 处的亮斑是反铁磁体的有序，其轴已略偏离 z。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>SpinStructureFactor(waves, resolution=0.2, *, axis=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2597,49 +2589,40 @@ order of the antiferromagnet, whose axis has turned a little from z.</em></p>
 <td><code>WaveVectors</code></td>
 <td></td>
 <td></td>
-<td>the <a href="../dynamic-structure-factor/#wave-vectors">wave vectors</a> of the box: on a path, in shells of their length or given; q = 0 is the moment of the whole</td>
+<td>盒子的<a href="../dynamic-structure-factor/#wave-vectors">波矢</a>：在路径上、按长度分的球壳中或直接给定；q = 0 处是整体的磁矩</td>
 </tr>
 <tr>
 <td><code>resolution</code></td>
 <td>float64</td>
 <td><code>0.2</code></td>
 <td>THz</td>
-<td>the full width at half maximum of the Gaussian that broadens the spectra; the lags reach 1.5 / <code>resolution</code>. 1 THz is 4.136 meV</td>
+<td>使谱展宽的高斯的半高全宽；间隔最大到 1.5 / <code>resolution</code>。1 THz 为 4.136 meV</td>
 </tr>
 <tr>
 <td><code>axis</code></td>
 <td>(3,) float64</td>
-<td>the mean moment</td>
+<td>平均磁矩</td>
 <td></td>
-<td>the direction, of any length, of the longitudinal part. An antiferromagnet has no mean moment and needs it</td>
+<td>纵向部分的方向，长度任意。反铁磁体没有平均磁矩，需要给出</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(*runs, interval=None, progress=None, cancel=None)</code> takes the frames of a run or of several
-as <a href="../velocity-autocorrelation/#parameters"><code>VelocityAutocorrelation</code></a> does. Each frame has
-<code>magmoms</code>, (N, 3) float64 in μ<sub>B</sub>, and the box of <code>waves</code>, which stays as it is.</p>
+<p><code>compute(*runs, interval=None, progress=None, cancel=None)</code> 像 <a href="../velocity-autocorrelation/#parameters"><code>VelocityAutocorrelation</code></a> 那样接收一段或多段运行的帧。每一帧有 <code>magmoms</code>（(N, 3) float64，单位 μ<sub>B</sub>）和 <code>waves</code> 的盒子，盒子保持不变。</p>
 <ul>
-<li><strong>Ensemble.</strong> A bath of the moments damps them: with a damping of Gilbert α a line of a
-  ferromagnet at the frequency ν is 2αν wide. Reach the temperature with
-  <a href="../../simulation/spin-lattice/"><code>SpinLangevin</code></a> and record without it, as above. Never record with
-  <code>precession=False</code>: such moments do not move as in time.</li>
-<li><strong>Time between frames.</strong> At least four frames in the shortest period: 0.01 ps up to
-  100 meV. Exchange fields of iron make waves of some hundred meV, which need 0.002 ps.</li>
-<li><strong>Several runs.</strong> At a low temperature a spin wave keeps the energy it had at the start, as a
-  <a href="../velocity-autocorrelation/#parameters">vibration</a> does: one run gives the lines in their places,
-  several with other seeds their heights.</li>
-<li><strong>Direction.</strong> The bath slowly turns the moment of a small magnet as a whole. Runs that
-  are averaged must share an axis: an easy axis or a field in the <code>SpinHamiltonian</code> holds it.</li>
+<li><strong>系综。</strong> 磁矩热浴使磁矩受阻尼：Gilbert 阻尼为 α 时，频率 ν 处铁磁体的谱线宽 2αν。用 <a href="../../simulation/spin-lattice/"><code>SpinLangevin</code></a> 达到温度，然后像上面那样不带它记录。绝不要用 <code>precession=False</code> 记录：这样的磁矩并不像实际那样随时间运动。</li>
+<li><strong>帧间时间。</strong> 最短周期内至少四帧：最高 100 meV 时取 0.01 ps。铁的交换场产生数百 meV 的波，需要 0.002 ps。</li>
+<li><strong>多次运行。</strong> 低温下自旋波保持起始时的能量，和<a href="../velocity-autocorrelation/#parameters">振动</a>一样：一次运行给出位置正确的谱线，多次用不同种子的运行才给出它们的高度。</li>
+<li><strong>方向。</strong> 热浴使小磁体的整体磁矩缓慢转动。要做平均的各次运行必须共用同一个轴：<code>SpinHamiltonian</code> 中的易轴或外场可将它固定。</li>
 </ul>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>SpinStructureFactorResult</code>, for Q groups of wave vectors and L + 1 lags and frequencies:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>SpinStructureFactorResult</code>，对 Q 组波矢和 L + 1 个间隔及频率：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2647,136 +2630,122 @@ as <a href="../velocity-autocorrelation/#parameters"><code>VelocityAutocorrelati
 <td><code>waves</code></td>
 <td><code>WaveVectors</code></td>
 <td></td>
-<td>the wave vectors</td>
+<td>波矢</td>
 </tr>
 <tr>
 <td><code>times</code></td>
 <td>(L + 1,) float64</td>
 <td>ps</td>
-<td>the lags</td>
+<td>间隔</td>
 </tr>
 <tr>
 <td><code>frequencies</code>, <code>energies</code></td>
 <td>(L + 1,) float64</td>
 <td>THz, meV</td>
-<td>ν, not 2πν, and hν</td>
+<td>ν（不是 2πν）和 hν</td>
 </tr>
 <tr>
 <td><code>transverse</code></td>
 <td>(Q, L + 1) float64 or None</td>
 <td>μ<sub>B</sub>²/THz</td>
-<td>S(q, ν) across the axis, for each of the two directions: the spin waves</td>
+<td>垂直于轴的 S(q, ν)，按两个方向中每个方向计：即自旋波</td>
 </tr>
 <tr>
 <td><code>longitudinal</code></td>
 <td>(Q, L + 1) float64 or None</td>
 <td>μ<sub>B</sub>²/THz</td>
-<td>that along the axis; at q = 0 and at the wave vectors of the magnetic order it holds the ordered moments as a line at ν = 0</td>
+<td>沿轴的那部分；在 q = 0 和磁有序波矢处，它以 ν = 0 处的谱线形式包含有序磁矩</td>
 </tr>
 <tr>
 <td><code>total</code></td>
 <td>(Q, L + 1) float64</td>
 <td>μ<sub>B</sub>²/THz</td>
-<td>the three directions together</td>
+<td>三个方向合在一起</td>
 </tr>
 <tr>
 <td><code>total_error</code>, <code>longitudinal_error</code>, <code>transverse_error</code></td>
 <td>(Q, L + 1) float64 or None</td>
 <td>μ<sub>B</sub>²/THz</td>
-<td>standard errors, as for the <a href="../velocity-autocorrelation/#results">velocities</a>, somewhat small at ν = 0</td>
+<td>标准误差，同<a href="../velocity-autocorrelation/#results">速度</a>的做法，在 ν = 0 处偏小</td>
 </tr>
 <tr>
 <td><code>tensor</code></td>
 <td>(Q, L + 1, 3, 3) float64</td>
 <td>μ<sub>B</sub>²/THz</td>
-<td>that of each two components x, y, z</td>
+<td>每两个分量 x、y、z 的 S</td>
 </tr>
 <tr>
 <td><code>tensor_f</code></td>
 <td>(Q, L + 1, 3, 3) float64</td>
 <td>μ<sub>B</sub>²</td>
-<td>the correlations in time, not broadened; <code>tensor_f[:, 0]</code> is the static one</td>
+<td>时间域关联，不展宽；<code>tensor_f[:, 0]</code> 是静态的</td>
 </tr>
 <tr>
 <td><code>axis</code></td>
 <td>(3,) float64 or None</td>
 <td></td>
-<td>the unit vector of the longitudinal part. None, and with it the two parts, when none was given and the mean moment is below a tenth of the size of the moments</td>
+<td>纵向部分的单位矢量。未给出且平均磁矩低于磁矩大小的十分之一时为 None，横向和纵向两部分也随之为 None</td>
 </tr>
 <tr>
 <td><code>magnetization</code>, <code>mean_moment</code></td>
 <td>(3,) float64, float64</td>
 <td>μ<sub>B</sub></td>
-<td>the mean moment as a vector, and the mean size</td>
+<td>作为矢量的平均磁矩，以及平均大小</td>
 </tr>
 <tr>
 <td><code>num_frames</code>, <code>num_blocks</code></td>
 <td>int32</td>
 <td></td>
-<td>the frames read, and the blocks behind the errors</td>
+<td>读取的帧数，以及计算误差所用的分块数</td>
 </tr>
 </tbody>
 </table>
-<p><a href="../visualization/plots/"><code>plot.dynamic_structure_factor</code></a> draws <code>"transverse"</code>, <code>"longitudinal"</code> or <code>"total"</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><a href="../visualization/plots/"><code>plot.dynamic_structure_factor</code></a> 可绘制 <code>"transverse"</code>、<code>"longitudinal"</code> 或 <code>"total"</code>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Raised</th>
-<th>When</th>
+<th>抛出</th>
+<th>条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>MissingProperty</code></td>
-<td>the frames have no <code>magmoms</code></td>
+<td>帧没有 <code>magmoms</code></td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>magmoms</code> are numbers, not vectors; <code>axis</code> is not three numbers or is zero; and as for the <a href="../dynamic-structure-factor/#errors"><code>DynamicStructureFactor</code></a></td>
+<td><code>magmoms</code> 是数而不是矢量；<code>axis</code> 不是三个数或为零；以及同 <a href="../dynamic-structure-factor/#errors"><code>DynamicStructureFactor</code></a> 的情况</td>
 </tr>
 <tr>
 <td><code>Cancelled</code></td>
-<td>the calculation was cancelled</td>
+<td>计算被取消</td>
 </tr>
 </tbody>
 </table>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(\mathbf s(\mathbf q, t) = \sum_j \mathbf m_j(t)\, e^{-i \mathbf q \cdot \mathbf r_j(t)}\)</span> and every
-frame a time origin <a href="../../reference/references/#vanhove1954b">(Van Hove 1954b)</a>, for the components a, b,</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(\mathbf s(\mathbf q, t) = \sum_j \mathbf m_j(t)\, e^{-i \mathbf q \cdot \mathbf r_j(t)}\)</span>，每一帧都是一个时间起点 <a href="../../reference/references/#vanhove1954b">(Van Hove 1954b)</a>，对分量 a、b，</p>
 <div class="arithmatex">\[
 S_{ab}(\mathbf q, \nu) = \frac 1N \int_{-\infty}^{\infty} \operatorname{Re} \langle s_a(\mathbf q, t_0 + t)\,
 s_b^*(\mathbf q, t_0) \rangle\, w(t) \cos(2\pi\nu t)\, dt ,
 \]</div>
-<p>symmetric in a and b, with the Gaussian <span class="arithmatex">\(w\)</span> of the resolution of the
-<a href="../velocity-autocorrelation/#definition">velocities</a>. Along a unit vector <span class="arithmatex">\(\mathbf n\)</span> the
-longitudinal part is <span class="arithmatex">\(\mathbf n \cdot S\, \mathbf n\)</span> and the transverse one
-<span class="arithmatex">\((\operatorname{tr} S - \mathbf n \cdot S\, \mathbf n) / 2\)</span>. S is the same at −ν, and twice its integral over
-ν is the static structure factor. It does not tell which way a wave turns.</p>
-<p>For the energy −Σ<sub>i≠j</sub> J<sub>ij</sub> <strong>e</strong><sub>i</sub> · <strong>e</strong><sub>j</sub> of a
-<a href="../../simulation/spin-lattice/"><code>SpinHamiltonian</code></a> linear theory gives the waves of a ferromagnet the energy
-<span class="arithmatex">\(E = 4\,(J(0) - J(\mathbf q)) / m\)</span>, as <a href="../../dft/exchange/"><code>Exchange.magnons</code></a> of the DFT does, and
-their transverse part the weight <span class="arithmatex">\(2 m k_B T / E\)</span>. The moments are classical: no wave has a
-zero-point motion, and at a temperature well below that of the wave, E / k<sub>B</sub>, it is
-far more excited than in a real magnet.</p>
-<p>The spectra hold the moments alone: the magnetic form factor of the atoms and the factor of the
-direction of <strong>q</strong>, which a neutron experiment also has, are not in them.</p>
-<h2 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
+<p>它关于 a、b 对称，高斯 <span class="arithmatex">\(w\)</span> 即<a href="../velocity-autocorrelation/#definition">速度</a>的分辨率窗。沿单位矢量 <span class="arithmatex">\(\mathbf n\)</span> 的纵向部分为 <span class="arithmatex">\(\mathbf n \cdot S\, \mathbf n\)</span>，横向部分为 <span class="arithmatex">\((\operatorname{tr} S - \mathbf n \cdot S\, \mathbf n) / 2\)</span>。S 在 −ν 处相同，对 ν 积分的两倍是静态结构因子。它不能说明波向哪个方向转动。</p>
+<p>对 <a href="../../simulation/spin-lattice/"><code>SpinHamiltonian</code></a> 的能量 −Σ<sub>i≠j</sub> J<sub>ij</sub> <strong>e</strong><sub>i</sub> · <strong>e</strong><sub>j</sub>，线性理论给出铁磁体的波能量 <span class="arithmatex">\(E = 4\,(J(0) - J(\mathbf q)) / m\)</span>（与 DFT 的 <a href="../../dft/exchange/"><code>Exchange.magnons</code></a> 一致），其横向部分的权重为 <span class="arithmatex">\(2 m k_B T / E\)</span>。磁矩是经典的：波没有零点运动，在远低于波的温度 E / k<sub>B</sub> 时，它的激发程度远高于真实磁体。</p>
+<p>谱中只含磁矩：原子的磁形状因子和 <strong>q</strong> 的方向因子（中子实验中也有）不在其中。</p>
+<h2 id="checks">验证<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
 <ul>
-<li>A moment in a field of 100 T turns at 2.7992 THz, to 10⁻⁴, and only across the field.</li>
-<li>Moments tilted by 10⁻³ rad on a body-centered lattice have the lines of linear theory to
-  3 · 10⁻⁴, in the ferromagnet and in the antiferromagnet.</li>
-<li>At a temperature the waves of a ferromagnet lower the energies of each other. At 20 K those of the
-  example's ferromagnet, in a box of 128 atoms, lie 3.8 % below linear theory; the correction
-  of first order in the temperature, that of <a href="../../reference/references/#bloch1962">Bloch (1962)</a>
-  with classical numbers of waves, is 3.9 %.</li>
+<li>100 T 场中的一个磁矩以 2.7992 THz 转动（精确到 10⁻⁴），且只在垂直于场的方向转动。</li>
+<li>体心晶格上倾斜 10⁻³ rad 的磁矩，其谱线与线性理论相符到 3 · 10⁻⁴，铁磁体和反铁磁体都如此。</li>
+<li>在有限温度下，铁磁体的波相互降低彼此的能量。在 20 K 时，例子中铁磁体的波在 128 个原子的盒子中比线性理论低 3.8 %；温度一阶修正，即 <a href="../../reference/references/#bloch1962">Bloch (1962)</a> 的修正（波的占据数取经典值 <span class="arithmatex">\(k_B T / E\)</span>），为 3.9 %。</li>
 </ul>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../simulation/spin-lattice/">Spin-lattice dynamics</a>: the runs.</li>
-<li><a href="../../dft/exchange/">Exchange interactions</a>: the J of a ferromagnet from the DFT.</li>
-<li><a href="../dynamic-structure-factor/">Dynamic structure factor</a>: that of the atoms.</li>
+<li><a href="../../simulation/spin-lattice/">自旋-晶格动力学</a>：运行。</li>
+<li><a href="../../dft/exchange/">交换相互作用</a>：由 DFT 得到铁磁体的 J。</li>
+<li><a href="../dynamic-structure-factor/">动态结构因子</a>：原子的动态结构因子。</li>
 </ul>
+<!-- translated from b321a822d777 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#noncollinear-magnetism-and-spin-orbit-coupling" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1244,7 +1244,7 @@
   <a href="#noncollinear-magnetism" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Noncollinear magnetism
+        非共线磁性
       
     </span>
   </a>
@@ -1255,7 +1255,7 @@
   <a href="#spin-orbit-coupling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Spin-orbit coupling
+        自旋轨道耦合
       
     </span>
   </a>
@@ -2193,7 +2193,7 @@
   <a href="#noncollinear-magnetism" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Noncollinear magnetism
+        非共线磁性
       
     </span>
   </a>
@@ -2204,7 +2204,7 @@
   <a href="#spin-orbit-coupling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Spin-orbit coupling
+        自旋轨道耦合
       
     </span>
   </a>
@@ -2231,68 +2231,37 @@
   
 
 
-<h1 id="noncollinear-magnetism-and-spin-orbit-coupling">Noncollinear magnetism and spin-orbit coupling<a class="headerlink" href="#noncollinear-magnetism-and-spin-orbit-coupling" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>Moments given as vectors make the spins noncollinear, and <code>spin_orbit=True</code> couples the spin of the electrons to their motion; both make the bands spinors.</p>
-<h2 id="noncollinear-magnetism">Noncollinear magnetism<a class="headerlink" href="#noncollinear-magnetism" title="Permanent link">&para;</a></h2>
-<p>With <code>magmoms</code> of vectors the spins are noncollinear: each band is a spinor of a spin-up
-and a spin-down part and holds one electron, and the magnetization is a vector field
-that turns from point to point, as in the spirals, the triangular and the canted orders of
-frustrated magnets:</p>
+<h1 id="_1">非共线磁性与自旋轨道耦合<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p>以矢量给出磁矩使自旋非共线，<code>spin_orbit=True</code> 把电子的自旋与其运动耦合起来；两者都使能带成为旋量。</p>
+<h2 id="noncollinear-magnetism">非共线磁性<a class="headerlink" href="#noncollinear-magnetism" title="Permanent link">&para;</a></h2>
+<p><code>magmoms</code> 为矢量时自旋是非共线的：每条能带是由自旋向上和向下两部分组成的旋量，容纳一个电子，磁化强度是逐点转向的矢量场，例如阻挫磁体中的螺旋、三角和倾斜磁序：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># triangle: a System of three atoms of a triangular lattice, periodic along a, b and c;</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># their moments at 120 degrees in the plane</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># triangle: 三角晶格的三个原子的 System，沿 a、b、c 周期；</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 磁矩在平面内互成 120 度</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">moments</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">240</span><span class="p">])]</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">moments</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">triangle</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># the vector of the cell, near zero</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">]</span>  <span class="c1"># (3, 3): the vector of each atom</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># 晶胞磁矩矢量，接近零</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">]</span>  <span class="c1"># (3, 3)：每个原子的矢量</span>
 </code></pre></div>
-<p>A number among vectors in a mapping by element stands along z. A state the field reaches
-only by turning moments converges slowly, as the angle relaxes over the steps: start from
-moments near the state you look for.</p>
+<p>按元素给出的映射中，矢量中间的单个数值表示沿 z 方向。只能靠转动磁矩才能达到的状态收敛很慢，因为角度是逐步弛豫的：应从接近目标状态的磁矩出发。</p>
 <ul>
-<li><strong>Direction</strong>: without spin-orbit coupling the energy depends only on the angles between
-  the moments. Moments that all start parallel give the energy, the forces, the stress and
-  the levels of the collinear computation.</li>
-<li><strong>Symmetry</strong>: the first moments decide the magnetic group, and with it the k-points: the
-  operations of the crystal that keep the moments, and those that reverse them, joined with
-  time reversal. A state that breaks it stays out of reach; <code>symmetry=False</code> lets the
-  moments turn freely.</li>
-<li><strong>Pseudopotentials</strong>: norm-conserving, ultrasoft and PAW.</li>
-<li><strong>With other options</strong>: <a href="../functionals/#dftu">DFT+U</a>, <code>precision="mixed"</code>, <code>start</code>, and the
-  <a href="../electronic-structure/">electronic structure</a> take noncollinear spins as they take
-  collinear ones; <code>hirshfeld</code> and <code>bader</code> give the moments as vectors, (N, 3).</li>
+<li><strong>方向</strong>：没有自旋轨道耦合时，能量只取决于磁矩之间的夹角。初始全部平行的磁矩给出与共线计算相同的能量、力、应力和能级。</li>
+<li><strong>对称性</strong>：初始磁矩决定磁群，从而决定 k 点：保持磁矩不变的晶体操作，以及使磁矩反向、再与时间反演结合的操作。打破它的状态无法达到；<code>symmetry=False</code> 使磁矩可自由转动。</li>
+<li><strong>赝势</strong>：模守恒、超软和 PAW。</li>
+<li><strong>与其他选项</strong>：<a href="../functionals/#dftu">DFT+U</a>、<code>precision="mixed"</code>、<code>start</code> 以及<a href="../electronic-structure/">电子结构</a>对非共线自旋的支持与共线自旋相同；<code>hirshfeld</code> 和 <code>bader</code> 以矢量形式 (N, 3) 给出磁矩。</li>
 </ul>
-<p>Exchange and correlation take the densities (n ± |<strong>m</strong>|)/2 along the local magnetization,
-as Quantum ESPRESSO does. The gradient correction of exchange of PBE, PBEsol and HSE06
-differs: where |<strong>m</strong>| is small against n it is that of the multi-collinear approach
-(<a href="../../reference/references/#pu2023">Pu et al. 2023</a>), the collinear correction averaged
-over all directions, as that of (n ± |<strong>m</strong>|)/2 has a kink where <strong>m</strong> vanishes. With PBE
-and moments that are not parallel the energies therefore differ from those of Quantum
-ESPRESSO; with LDA they agree.</p>
-<p>The difference is not small. In bcc iron a spiral whose moments turn by 45° from one plane
-of atoms to the next lies 39 meV per atom above the collinear ferromagnet, and 50 to 51 meV with
-the gradient of |<strong>m</strong>|, in MDAPY and in the all-electron code Elk
-(<a href="../verification/#iron-with-other-pseudopotentials-and-with-elk">the check</a>). Part of that is there
-however little the moments turn: once its spins are noncollinear, Elk has the ferromagnet
-itself 6.5 meV per atom above the collinear one, as |<strong>m</strong>| has its kinks between the atoms, where
-the magnetization changes sign. Counted from the noncollinear ferromagnet
-the form on |<strong>m</strong>| still raises that spiral of iron by 14 %, and the stiffness of
-<a href="../verification/#fege">FeGe</a> by 19 %. Compare energies of turned moments, and train on them,
-within one form.</p>
-<h2 id="spin-orbit-coupling">Spin-orbit coupling<a class="headerlink" href="#spin-orbit-coupling" title="Permanent link">&para;</a></h2>
-<p><code>spin_orbit=True</code> couples the spin of the electrons to their motion around the nuclei, which
-splits the levels of heavy elements by tenths of an eV to eV, as the 6p of lead or the 5d
-of gold and tungsten, and ties the direction of a magnetization to the crystal. The bands are
-spinors, as for noncollinear spins, and the pseudopotentials are fully relativistic: each
-projector belongs to l and to a total angular momentum j = l ± 1/2, PseudoDojo's FR sets.</p>
+<p>交换关联取沿局域磁化方向的密度 (n ± |<strong>m</strong>|)/2，与 Quantum ESPRESSO 相同。PBE、PBEsol 和 HSE06 的交换梯度修正则不同：当 |<strong>m</strong>| 远小于 n 时采用多共线方法（<a href="../../reference/references/#pu2023">Pu et al. 2023</a>），即把共线修正对所有方向取平均，因为 (n ± |<strong>m</strong>|)/2 的修正在 <strong>m</strong> 消失处有尖点。因此对 PBE 和不平行的磁矩，能量与 Quantum ESPRESSO 不同；对 LDA 则一致。</p>
+<p>差别并不小。在 bcc 铁中，一个相邻原子面间磁矩转过 45° 的螺旋，比共线铁磁体高 39 meV/原子，而按 |<strong>m</strong>| 的梯度计算则为 50 到 51 meV，MDAPY 和全电子程序 Elk 均如此（<a href="../verification/#iron-with-other-pseudopotentials-and-with-elk">验证</a>）。其中一部分不论磁矩转得多小都存在：一旦自旋是非共线的，Elk 中铁磁体本身就比共线铁磁体高 6.5 meV/原子，因为 |<strong>m</strong>| 在原子之间磁化强度变号处有尖点。从非共线铁磁体起算，按 |<strong>m</strong>| 的形式仍使铁的该螺旋能量高 14 %，<a href="../verification/#fege">FeGe</a> 的刚度高 19 %。转动磁矩的能量应在同一种形式内比较和用于训练。</p>
+<h2 id="spin-orbit-coupling">自旋轨道耦合<a class="headerlink" href="#spin-orbit-coupling" title="Permanent link">&para;</a></h2>
+<p><code>spin_orbit=True</code> 把电子的自旋与其绕原子核的运动耦合，使重元素的能级分裂十分之几 eV 到数 eV（如铅的 6p 或金和钨的 5d），并把磁化方向与晶体联系起来。能带与非共线自旋时一样是旋量，赝势是全相对论的：每个投影子属于一个 l 和一个总角动量 j = l ± 1/2，如 PseudoDojo 的 FR 赝势集。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
@@ -2301,37 +2270,22 @@ projector belongs to l and to a total angular momentum j = l ± 1/2, PseudoDojo'
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">gold</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.08</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Au"</span><span class="p">))</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.83</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">))</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># no magnetization</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># 无磁化</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>          <span class="n">magmoms</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">]],</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># magnetized along z; along x gives another energy</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span>  <span class="c1"># 沿 z 磁化；沿 x 给出另一个能量</span>
 </code></pre></div>
 <ul>
-<li><strong>Without <code>magmoms</code></strong> the magnetization is held at zero, as with <code>domag = .false.</code> of
-  Quantum ESPRESSO: a nonmagnetic crystal.</li>
-<li><strong>With them</strong>, numbers along z or vectors, the direction of the magnetization changes the
-  energy. The difference between two directions is the energy of magnetic anisotropy, micro-
-  to millielectronvolts, which needs dense meshes of k-points; the
-  <a href="../magnetic-anisotropy/">force theorem</a> gives it from one collinear field.</li>
-<li><strong>Pseudopotentials</strong>: fully relativistic norm-conserving, ultrasoft and PAW ones, such as
-  the <code>rel-pbe</code> datasets of pslibrary. Scalar-relativistic ones may stand beside them and act
-  alike on both spins.</li>
-<li><strong>Without <code>spin_orbit</code></strong> fully relativistic norm-conserving ones act through their
-  scalar-relativistic average, as in Quantum ESPRESSO; ultrasoft and PAW ones are refused:
-  take their scalar-relativistic files.</li>
-<li><strong>With other options</strong> it takes what noncollinear spins take.</li>
+<li><strong>不给 <code>magmoms</code></strong> 时磁化强度固定为零，如同 Quantum ESPRESSO 的 <code>domag = .false.</code>：非磁性晶体。</li>
+<li><strong>给出时</strong>（沿 z 的数值或矢量），磁化方向改变能量。两个方向之间的能量差即磁各向异性能，微电子伏到毫电子伏量级，需要密的 k 点网格；<a href="../magnetic-anisotropy/">力定理</a>可由一次共线自洽场得到它。</li>
+<li><strong>赝势</strong>：全相对论的模守恒、超软和 PAW 赝势，如 pslibrary 的 <code>rel-pbe</code> 数据集。标量相对论赝势可与它们并用，对两种自旋作用相同。</li>
+<li><strong>不设 <code>spin_orbit</code></strong> 时，全相对论模守恒赝势按其标量相对论平均起作用，与 Quantum ESPRESSO 相同；超软和 PAW 的则被拒绝：应使用它们的标量相对论文件。</li>
+<li><strong>与其他选项</strong>：支持非共线自旋所支持的各项。</li>
 </ul>
-<p>The projectors act through the states of total angular momentum j
-(<a href="../../reference/references/#theurich2001">Theurich and Hill 2001</a>), those of ultrasoft and
-PAW pseudopotentials with their augmentation charges
-(<a href="../../reference/references/#dalcorso2005">Dal Corso and Mosca Conte 2005</a>,
-<a href="../../reference/references/#dalcorso2010">Dal Corso 2010</a>).</p>
-<p>With PBE and moments that all start parallel, the gradient correction takes the sign of <strong>m</strong>
-along their direction, which jumps where spin-orbit coupling turns <strong>m</strong> across it: the
-field of <code>pw.x</code> then does not settle. MDAPY takes a smooth sign there, so that iron with PAW
-converges in about 20 steps; its energy of magnetic anisotropy is within 1 % of that of
-<code>pw.x</code>, and its moment 0.01 to 0.04 μB smaller.</p>
+<p>投影子通过总角动量 j 的态起作用（<a href="../../reference/references/#theurich2001">Theurich and Hill 2001</a>），超软和 PAW 赝势的投影子连同其缀加电荷（<a href="../../reference/references/#dalcorso2005">Dal Corso and Mosca Conte 2005</a>，<a href="../../reference/references/#dalcorso2010">Dal Corso 2010</a>）。</p>
+<p>对 PBE 且初始全部平行的磁矩，梯度修正按 <strong>m</strong> 在该方向上投影的正负取号；当自旋轨道耦合使 <strong>m</strong> 与该方向的夹角越过 90° 时，符号发生跳变：这时 <code>pw.x</code> 的自洽场无法稳定。MDAPY 在那里取光滑的符号，因此带 PAW 的铁约 20 步收敛；其磁各向异性能与 <code>pw.x</code> 相差在 1 % 以内，磁矩小 0.01 到 0.04 μB。</p>
+<!-- translated from 837b2b3d7cb4 -->
 
 
 

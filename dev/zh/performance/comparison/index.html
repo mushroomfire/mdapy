@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mdapy-ovito-and-freud" class="md-skip">
+        <a href="#mdapyovito-freud" class="md-skip">
           跳转至
         </a>
       
@@ -1345,19 +1345,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#what-they-show" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What they show
+        结果说明
       
     </span>
   </a>
@@ -1368,12 +1368,12 @@
   <a href="#times-and-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Times and memory
+        时间和内存
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Times and memory">
+    <nav class="md-nav" aria-label="时间和内存">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1412,7 +1412,7 @@
   <a href="#cases" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cases
+        案例
       
     </span>
   </a>
@@ -1423,7 +1423,7 @@
   <a href="#how-it-is-measured" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it is measured
+        测量方法
       
     </span>
   </a>
@@ -1434,7 +1434,7 @@
   <a href="#running-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running it
+        运行
       
     </span>
   </a>
@@ -1785,19 +1785,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#what-they-show" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What they show
+        结果说明
       
     </span>
   </a>
@@ -1808,12 +1808,12 @@
   <a href="#times-and-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Times and memory
+        时间和内存
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Times and memory">
+    <nav class="md-nav" aria-label="时间和内存">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1852,7 +1852,7 @@
   <a href="#cases" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cases
+        案例
       
     </span>
   </a>
@@ -1863,7 +1863,7 @@
   <a href="#how-it-is-measured" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it is measured
+        测量方法
       
     </span>
   </a>
@@ -1874,7 +1874,7 @@
   <a href="#running-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running it
+        运行
       
     </span>
   </a>
@@ -1901,70 +1901,30 @@
   
 
 
-<h1 id="mdapy-ovito-and-freud">MDAPY, OVITO and freud<a class="headerlink" href="#mdapy-ovito-and-freud" title="Permanent link">&para;</a></h1>
-<p>The analyses that MDAPY shares with <a href="https://www.ovito.org">OVITO</a> and
-<a href="https://freud.readthedocs.io">freud</a>, computed on the same systems with
-the same parameters, from 4 000 to 2 million atoms. A program is timed only
-where it gives the result of MDAPY, atom by atom.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A node of the Triton cluster of Aalto University, alone for the run: two
-Intel Xeon Gold 6248 (40 cores, two NUMA nodes), 191 GB, Linux. Python
-3.13, MDAPY 2.1.0rc1 built with GCC 12.3, OVITO 3.17.1
-and freud 3.6.1 from pip, each with 40 threads. <a href="../files/">Reading and writing
-files</a> and <a href="../builders/">building structures</a> ran on another
-node, with Intel Xeon Gold 6148, so their times do not compare with these.</p>
-<p><img alt="Time of OVITO and of freud over the time of MDAPY for each case and size" src="../../../performance/images/comparison.png" /></p>
-<p><em>How many times faster MDAPY is: a row for each case, the largest gain on
-top, and a point for each size, larger and darker for more atoms; the number
-on the right is the speed-up at the largest size. Left of 1×, the other program
-is faster.</em></p>
-<h3 id="what-they-show">What they show<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
+<h1 id="mdapyovito-freud">MDAPY、OVITO 和 freud<a class="headerlink" href="#mdapyovito-freud" title="Permanent link">&para;</a></h1>
+<p>MDAPY 与 <a href="https://www.ovito.org">OVITO</a> 和 <a href="https://freud.readthedocs.io">freud</a> 共有的分析，用相同的参数在相同的体系上计算，体系从 4 000 到 200 万原子。只有当某个程序逐个原子地给出与 MDAPY 相同的结果时才对它计时。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>Aalto 大学 Triton 集群的一个节点，运行时独占：两颗 Intel Xeon Gold 6248（40 核，两个 NUMA 节点），191 GB，Linux。Python 3.13，用 GCC 12.3 构建的 MDAPY 2.1.0rc1，pip 安装的 OVITO 3.17.1 和 freud 3.6.1，各用 40 个线程。<a href="../files/">读写文件</a>和<a href="../builders/">构建结构</a>在另一个节点上运行，该节点为 Intel Xeon Gold 6148，因此它们的时间不能与本页比较。</p>
+<p><img alt="各案例和规模下 OVITO 与 freud 的时间与 MDAPY 时间之比" src="../../../performance/images/comparison.png" /></p>
+<p><em>MDAPY 快多少倍：每个案例一行，增益最大的在上方；每个规模一个点，原子数越多点越大、颜色越深；右侧数字是最大规模下的加速比。在 1× 左侧时另一个程序更快。</em></p>
+<h3 id="what-they-show">结果说明<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>OVITO</strong>: at 2 million atoms MDAPY is faster in every analysis they
-  share. It builds neighbor lists 7.5 times faster in a quarter of the
-  memory, Voronoi cells 22 to 24 times faster, computes Steinhardt
-  parameters over Voronoi faces 502 times faster (1.3 s against 11
-  minutes) and finds clusters 5.7 times faster; the other analyses take 1.2
-  to 3.7 times less time. From 32 000 atoms on, only atomic strain is not
-  faster: OVITO is faster below some 100 000 atoms (3 times at 4 000 and
-  1.3 times at 32 000), and MDAPY is 1.1 times faster at 256 000 and 1.2
-  times at 2 million.</li>
-<li><strong>freud</strong>: from 256 000 atoms on, MDAPY is faster in every analysis:
-  neighbor lists 23 to 26 times, in a seventh of the memory; the 12 nearest
-  neighbors 6 to 9 times; Voronoi cells 32 to 39 times; Steinhardt
-  parameters over Voronoi faces 39 to 42 times; Steinhardt parameters and
-  the radial distribution function 2.9 to 4.7 times; cluster analysis 2.2
-  to 2.5 times. At 32 000 atoms the two are on par in cluster analysis.</li>
-<li><strong>One neighbor search for several analyses</strong>: the six analyses of copper
-  from one list take 0.80 s at 2 million atoms, against 1.54 s for the six
-  cases timed apart (0.11 s against 0.21 s at 256 000; the radial
-  distribution function apart reaches 6 Å instead of 5 Å). OVITO's pipeline
-  of the six takes about the sum of its cases (2.97 s against 3.11 s).</li>
-<li><strong>Voronoi faces on demand</strong>: the volumes and coordination of 2 million
-  cells take MDAPY 0.99 s and 205 MB; with every face, its neighbor, area
-  and edges, 1.17 s and 1.7 GB.</li>
-<li><strong>Polyhedral template matching</strong> finds the neighbors of each atom as it
-  needs them: 174 MB beyond the system at 2 million atoms, against 248 MB
-  for OVITO.</li>
-<li><strong>A trajectory</strong>: the mean squared displacement of 20 frames read from a
-  dump, most of the time spent reading, takes 1.6 to 1.7 times less time
-  than with OVITO from 32 000 atoms on.</li>
-<li><strong>4 000 atoms</strong> take a few milliseconds; MDAPY is faster there in every
-  analysis but cluster analysis, Wigner–Seitz occupancies and atomic
-  strain against OVITO, with the mean squared displacement on par, and
-  cluster analysis against freud (0.0056 s against 0.0009 s), with the 12
-  nearest neighbors on par.</li>
+<li><strong>OVITO</strong>：在 200 万原子时，MDAPY 在两者共有的每项分析中都更快。建立近邻列表快 7.5 倍、内存为四分之一，Voronoi 胞快 22 到 24 倍，在 Voronoi 面上计算 Steinhardt 参数快 502 倍（1.3 s 对 11 分钟），查找团簇快 5.7 倍；其他分析用时为对方的 1/3.7 到 1/1.2。从 32 000 原子起，只有原子应变不更快：约 100 000 原子以下 OVITO 更快（4 000 时快 3 倍，32 000 时快 1.3 倍），在 256 000 时 MDAPY 快 1.1 倍，200 万时快 1.2 倍。</li>
+<li><strong>freud</strong>：从 256 000 原子起，MDAPY 在每项分析中都更快：近邻列表快 23 到 26 倍、内存为七分之一；12 个最近邻快 6 到 9 倍；Voronoi 胞快 32 到 39 倍；在 Voronoi 面上计算 Steinhardt 参数快 39 到 42 倍；Steinhardt 参数和径向分布函数快 2.9 到 4.7 倍；团簇分析快 2.2 到 2.5 倍。在 32 000 原子时两者的团簇分析持平。</li>
+<li><strong>多个分析共用一次近邻搜索</strong>：在 200 万原子时，用同一个列表对铜做六项分析需 0.80 s，而六个案例分别计时合计 1.54 s（256 000 时为 0.11 s 对 0.21 s；单独计时的径向分布函数算到 6 Å 而不是 5 Å）。OVITO 的六项流水线用时约等于各案例之和（2.97 s 对 3.11 s）。</li>
+<li><strong>按需给出 Voronoi 面</strong>：200 万个胞的体积和配位数，MDAPY 用 0.99 s 和 205 MB；加上每个面及其邻居、面积和棱，用 1.17 s 和 1.7 GB。</li>
+<li><strong>多面体模板匹配</strong>在需要时查找每个原子的近邻：200 万原子时在体系之外占 174 MB，OVITO 为 248 MB。</li>
+<li><strong>轨迹</strong>：从 dump 读入 20 帧计算均方位移，大部分时间用于读取，从 32 000 原子起用时为 OVITO 的 1/1.7 到 1/1.6。</li>
+<li><strong>4 000 原子</strong>只需几毫秒；此规模下，相对 OVITO，MDAPY 除团簇分析、Wigner–Seitz 占据数和原子应变外在每项分析中都更快，均方位移持平；相对 freud，除团簇分析（0.0056 s 对 0.0009 s）外都更快，12 个最近邻持平。</li>
 </ul>
-<h3 id="times-and-memory">Times and memory<a class="headerlink" href="#times-and-memory" title="Permanent link">&para;</a></h3>
-<p>Every case at every size: the shortest of three times, and the memory each
-computation took beyond the system, the peak resident memory of the
-process minus its peak before the timings.</p>
+<h3 id="times-and-memory">时间和内存<a class="headerlink" href="#times-and-memory" title="Permanent link">&para;</a></h3>
+<p>每个规模下的每个案例：三次中最短的时间，以及每次计算在体系之外占用的内存，即进程的峰值常驻内存减去计时之前的峰值。</p>
 <h4 id="ovito">OVITO<a class="headerlink" href="#ovito" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
 <tr>
-<th>Case</th>
-<th style="text-align: right;">Atoms</th>
+<th>案例</th>
+<th style="text-align: right;">原子数</th>
 <th style="text-align: right;">MDAPY 2.1.0rc1 (s)</th>
 <th style="text-align: right;">OVITO 3.17.1 (s)</th>
 <th style="text-align: right;">OVITO / MDAPY</th>
@@ -1974,7 +1934,7 @@ process minus its peak before the timings.</p>
 </thead>
 <tbody>
 <tr>
-<td>Neighbor list, 5 Å</td>
+<td>近邻列表，5 Å</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0038</td>
 <td style="text-align: right;">0.0084</td>
@@ -1983,7 +1943,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">12</td>
 </tr>
 <tr>
-<td>Neighbor list, 5 Å</td>
+<td>近邻列表，5 Å</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0088</td>
 <td style="text-align: right;">0.035</td>
@@ -1992,7 +1952,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">93</td>
 </tr>
 <tr>
-<td>Neighbor list, 5 Å</td>
+<td>近邻列表，5 Å</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.025</td>
 <td style="text-align: right;">0.175</td>
@@ -2001,7 +1961,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">726</td>
 </tr>
 <tr>
-<td>Neighbor list, 5 Å</td>
+<td>近邻列表，5 Å</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.185</td>
 <td style="text-align: right;">1.381</td>
@@ -2010,7 +1970,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">5416</td>
 </tr>
 <tr>
-<td>12 nearest neighbors</td>
+<td>12 个最近邻</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0025</td>
 <td style="text-align: right;">0.0082</td>
@@ -2019,7 +1979,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">3</td>
 </tr>
 <tr>
-<td>12 nearest neighbors</td>
+<td>12 个最近邻</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0051</td>
 <td style="text-align: right;">0.012</td>
@@ -2028,7 +1988,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">13</td>
 </tr>
 <tr>
-<td>12 nearest neighbors</td>
+<td>12 个最近邻</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.030</td>
 <td style="text-align: right;">0.049</td>
@@ -2037,7 +1997,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">111</td>
 </tr>
 <tr>
-<td>12 nearest neighbors</td>
+<td>12 个最近邻</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.181</td>
 <td style="text-align: right;">0.439</td>
@@ -2046,7 +2006,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">828</td>
 </tr>
 <tr>
-<td>Adaptive common neighbor analysis</td>
+<td>自适应共近邻分析</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0018</td>
 <td style="text-align: right;">0.015</td>
@@ -2055,7 +2015,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Adaptive common neighbor analysis</td>
+<td>自适应共近邻分析</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0050</td>
 <td style="text-align: right;">0.020</td>
@@ -2064,7 +2024,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">8</td>
 </tr>
 <tr>
-<td>Adaptive common neighbor analysis</td>
+<td>自适应共近邻分析</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.039</td>
 <td style="text-align: right;">0.075</td>
@@ -2073,7 +2033,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">48</td>
 </tr>
 <tr>
-<td>Adaptive common neighbor analysis</td>
+<td>自适应共近邻分析</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.214</td>
 <td style="text-align: right;">0.598</td>
@@ -2082,7 +2042,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">194</td>
 </tr>
 <tr>
-<td>Common neighbor analysis, cutoff 3.09 Å</td>
+<td>共近邻分析，截断半径 3.09 Å</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0029</td>
 <td style="text-align: right;">0.0066</td>
@@ -2091,7 +2051,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Common neighbor analysis, cutoff 3.09 Å</td>
+<td>共近邻分析，截断半径 3.09 Å</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0045</td>
 <td style="text-align: right;">0.0091</td>
@@ -2100,7 +2060,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">6</td>
 </tr>
 <tr>
-<td>Common neighbor analysis, cutoff 3.09 Å</td>
+<td>共近邻分析，截断半径 3.09 Å</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.011</td>
 <td style="text-align: right;">0.024</td>
@@ -2109,7 +2069,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">26</td>
 </tr>
 <tr>
-<td>Common neighbor analysis, cutoff 3.09 Å</td>
+<td>共近邻分析，截断半径 3.09 Å</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.068</td>
 <td style="text-align: right;">0.156</td>
@@ -2118,7 +2078,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">90</td>
 </tr>
 <tr>
-<td>Ackland–Jones analysis</td>
+<td>Ackland–Jones 分析</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0012</td>
 <td style="text-align: right;">0.0045</td>
@@ -2127,7 +2087,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Ackland–Jones analysis</td>
+<td>Ackland–Jones 分析</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0069</td>
 <td style="text-align: right;">0.010</td>
@@ -2136,7 +2096,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">8</td>
 </tr>
 <tr>
-<td>Ackland–Jones analysis</td>
+<td>Ackland–Jones 分析</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.040</td>
 <td style="text-align: right;">0.067</td>
@@ -2145,7 +2105,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">45</td>
 </tr>
 <tr>
-<td>Ackland–Jones analysis</td>
+<td>Ackland–Jones 分析</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.301</td>
 <td style="text-align: right;">0.559</td>
@@ -2154,7 +2114,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">194</td>
 </tr>
 <tr>
-<td>Polyhedral template matching</td>
+<td>多面体模板匹配</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.015</td>
 <td style="text-align: right;">0.026</td>
@@ -2163,7 +2123,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Polyhedral template matching</td>
+<td>多面体模板匹配</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.036</td>
 <td style="text-align: right;">0.040</td>
@@ -2172,7 +2132,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">12</td>
 </tr>
 <tr>
-<td>Polyhedral template matching</td>
+<td>多面体模板匹配</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.235</td>
 <td style="text-align: right;">0.275</td>
@@ -2181,7 +2141,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">40</td>
 </tr>
 <tr>
-<td>Polyhedral template matching</td>
+<td>多面体模板匹配</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">1.777</td>
 <td style="text-align: right;">2.222</td>
@@ -2190,7 +2150,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">248</td>
 </tr>
 <tr>
-<td>Centro-symmetry parameter, 12 neighbors</td>
+<td>中心对称参数，12 个近邻</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0018</td>
 <td style="text-align: right;">0.010</td>
@@ -2199,7 +2159,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Centro-symmetry parameter, 12 neighbors</td>
+<td>中心对称参数，12 个近邻</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0058</td>
 <td style="text-align: right;">0.015</td>
@@ -2208,7 +2168,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">8</td>
 </tr>
 <tr>
-<td>Centro-symmetry parameter, 12 neighbors</td>
+<td>中心对称参数，12 个近邻</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.033</td>
 <td style="text-align: right;">0.058</td>
@@ -2217,7 +2177,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">40</td>
 </tr>
 <tr>
-<td>Centro-symmetry parameter, 12 neighbors</td>
+<td>中心对称参数，12 个近邻</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.252</td>
 <td style="text-align: right;">0.483</td>
@@ -2226,7 +2186,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">185</td>
 </tr>
 <tr>
-<td>Diamond structure</td>
+<td>金刚石结构</td>
 <td style="text-align: right;">4,096</td>
 <td style="text-align: right;">0.0026</td>
 <td style="text-align: right;">0.0033</td>
@@ -2235,7 +2195,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Diamond structure</td>
+<td>金刚石结构</td>
 <td style="text-align: right;">32,768</td>
 <td style="text-align: right;">0.0049</td>
 <td style="text-align: right;">0.010</td>
@@ -2244,7 +2204,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">21</td>
 </tr>
 <tr>
-<td>Diamond structure</td>
+<td>金刚石结构</td>
 <td style="text-align: right;">262,144</td>
 <td style="text-align: right;">0.034</td>
 <td style="text-align: right;">0.068</td>
@@ -2253,7 +2213,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">76</td>
 </tr>
 <tr>
-<td>Diamond structure</td>
+<td>金刚石结构</td>
 <td style="text-align: right;">2,000,376</td>
 <td style="text-align: right;">0.197</td>
 <td style="text-align: right;">0.514</td>
@@ -2262,7 +2222,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">354</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, 12 neighbors</td>
+<td>Steinhardt q2–q6，12 个近邻</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0021</td>
 <td style="text-align: right;">0.014</td>
@@ -2271,7 +2231,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, 12 neighbors</td>
+<td>Steinhardt q2–q6，12 个近邻</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0066</td>
 <td style="text-align: right;">0.017</td>
@@ -2280,7 +2240,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">7</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, 12 neighbors</td>
+<td>Steinhardt q2–q6，12 个近邻</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.047</td>
 <td style="text-align: right;">0.062</td>
@@ -2289,7 +2249,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">57</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, 12 neighbors</td>
+<td>Steinhardt q2–q6，12 个近邻</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.368</td>
 <td style="text-align: right;">0.518</td>
@@ -2298,7 +2258,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">155</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, Voronoi faces weighted by area</td>
+<td>Steinhardt q2–q6，按面积加权的 Voronoi 面</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0033</td>
 <td style="text-align: right;">0.295</td>
@@ -2307,7 +2267,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, Voronoi faces weighted by area</td>
+<td>Steinhardt q2–q6，按面积加权的 Voronoi 面</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.022</td>
 <td style="text-align: right;">1.399</td>
@@ -2316,7 +2276,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">12</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, Voronoi faces weighted by area</td>
+<td>Steinhardt q2–q6，按面积加权的 Voronoi 面</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.172</td>
 <td style="text-align: right;">22.574</td>
@@ -2325,7 +2285,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">47</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, Voronoi faces weighted by area</td>
+<td>Steinhardt q2–q6，按面积加权的 Voronoi 面</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">1.311</td>
 <td style="text-align: right;">658.063</td>
@@ -2334,7 +2294,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">139</td>
 </tr>
 <tr>
-<td>Radial distribution function, 6 Å, 200 bins</td>
+<td>径向分布函数，6 Å，200 个分箱</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0037</td>
 <td style="text-align: right;">0.0060</td>
@@ -2343,7 +2303,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Radial distribution function, 6 Å, 200 bins</td>
+<td>径向分布函数，6 Å，200 个分箱</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0043</td>
 <td style="text-align: right;">0.0095</td>
@@ -2352,7 +2312,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">4</td>
 </tr>
 <tr>
-<td>Radial distribution function, 6 Å, 200 bins</td>
+<td>径向分布函数，6 Å，200 个分箱</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.029</td>
 <td style="text-align: right;">0.045</td>
@@ -2361,7 +2321,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">18</td>
 </tr>
 <tr>
-<td>Radial distribution function, 6 Å, 200 bins</td>
+<td>径向分布函数，6 Å，200 个分箱</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.199</td>
 <td style="text-align: right;">0.355</td>
@@ -2370,7 +2330,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">69</td>
 </tr>
 <tr>
-<td>Bond angle distribution, 3 Å, 180 bins</td>
+<td>键角分布，3 Å，180 个分箱</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0037</td>
 <td style="text-align: right;">0.014</td>
@@ -2379,7 +2339,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>Bond angle distribution, 3 Å, 180 bins</td>
+<td>键角分布，3 Å，180 个分箱</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0083</td>
 <td style="text-align: right;">0.020</td>
@@ -2388,7 +2348,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">35</td>
 </tr>
 <tr>
-<td>Bond angle distribution, 3 Å, 180 bins</td>
+<td>键角分布，3 Å，180 个分箱</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.026</td>
 <td style="text-align: right;">0.079</td>
@@ -2397,7 +2357,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">254</td>
 </tr>
 <tr>
-<td>Bond angle distribution, 3 Å, 180 bins</td>
+<td>键角分布，3 Å，180 个分箱</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.203</td>
 <td style="text-align: right;">0.595</td>
@@ -2406,7 +2366,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1423</td>
 </tr>
 <tr>
-<td>Voronoi volumes and coordination</td>
+<td>Voronoi 体积和配位数</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0054</td>
 <td style="text-align: right;">0.046</td>
@@ -2415,7 +2375,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Voronoi volumes and coordination</td>
+<td>Voronoi 体积和配位数</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.022</td>
 <td style="text-align: right;">0.372</td>
@@ -2424,7 +2384,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>Voronoi volumes and coordination</td>
+<td>Voronoi 体积和配位数</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.124</td>
 <td style="text-align: right;">2.957</td>
@@ -2433,7 +2393,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">10</td>
 </tr>
 <tr>
-<td>Voronoi volumes and coordination</td>
+<td>Voronoi 体积和配位数</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.991</td>
 <td style="text-align: right;">23.851</td>
@@ -2442,7 +2402,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">91</td>
 </tr>
 <tr>
-<td>Voronoi cells with their faces</td>
+<td>带面的 Voronoi 胞</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0030</td>
 <td style="text-align: right;">0.049</td>
@@ -2451,7 +2411,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>Voronoi cells with their faces</td>
+<td>带面的 Voronoi 胞</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.018</td>
 <td style="text-align: right;">0.392</td>
@@ -2460,7 +2420,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">18</td>
 </tr>
 <tr>
-<td>Voronoi cells with their faces</td>
+<td>带面的 Voronoi 胞</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.151</td>
 <td style="text-align: right;">3.159</td>
@@ -2469,7 +2429,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">151</td>
 </tr>
 <tr>
-<td>Voronoi cells with their faces</td>
+<td>带面的 Voronoi 胞</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">1.168</td>
 <td style="text-align: right;">25.336</td>
@@ -2478,7 +2438,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">989</td>
 </tr>
 <tr>
-<td>Cluster analysis, 2 Å</td>
+<td>团簇分析，2 Å</td>
 <td style="text-align: right;">3,998</td>
 <td style="text-align: right;">0.0056</td>
 <td style="text-align: right;">0.0028</td>
@@ -2487,7 +2447,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Cluster analysis, 2 Å</td>
+<td>团簇分析，2 Å</td>
 <td style="text-align: right;">31,966</td>
 <td style="text-align: right;">0.0084</td>
 <td style="text-align: right;">0.019</td>
@@ -2496,7 +2456,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">6</td>
 </tr>
 <tr>
-<td>Cluster analysis, 2 Å</td>
+<td>团簇分析，2 Å</td>
 <td style="text-align: right;">255,756</td>
 <td style="text-align: right;">0.033</td>
 <td style="text-align: right;">0.174</td>
@@ -2505,7 +2465,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">26</td>
 </tr>
 <tr>
-<td>Cluster analysis, 2 Å</td>
+<td>团簇分析，2 Å</td>
 <td style="text-align: right;">2,046,192</td>
 <td style="text-align: right;">0.350</td>
 <td style="text-align: right;">2.000</td>
@@ -2514,7 +2474,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Wigner–Seitz occupancies</td>
+<td>Wigner–Seitz 占据数</td>
 <td style="text-align: right;">3,974</td>
 <td style="text-align: right;">0.0014</td>
 <td style="text-align: right;">0.0010</td>
@@ -2523,7 +2483,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Wigner–Seitz occupancies</td>
+<td>Wigner–Seitz 占据数</td>
 <td style="text-align: right;">31,811</td>
 <td style="text-align: right;">0.0027</td>
 <td style="text-align: right;">0.0055</td>
@@ -2532,7 +2492,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">8</td>
 </tr>
 <tr>
-<td>Wigner–Seitz occupancies</td>
+<td>Wigner–Seitz 占据数</td>
 <td style="text-align: right;">254,734</td>
 <td style="text-align: right;">0.022</td>
 <td style="text-align: right;">0.036</td>
@@ -2541,7 +2501,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">44</td>
 </tr>
 <tr>
-<td>Wigner–Seitz occupancies</td>
+<td>Wigner–Seitz 占据数</td>
 <td style="text-align: right;">2,037,841</td>
 <td style="text-align: right;">0.091</td>
 <td style="text-align: right;">0.322</td>
@@ -2550,7 +2510,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">262</td>
 </tr>
 <tr>
-<td>Mean squared displacement, 20 frames read from a dump</td>
+<td>均方位移，从 dump 读入的 20 帧</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.043</td>
 <td style="text-align: right;">0.041</td>
@@ -2559,7 +2519,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">10</td>
 </tr>
 <tr>
-<td>Mean squared displacement, 20 frames read from a dump</td>
+<td>均方位移，从 dump 读入的 20 帧</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.166</td>
 <td style="text-align: right;">0.260</td>
@@ -2568,7 +2528,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">50</td>
 </tr>
 <tr>
-<td>Mean squared displacement, 20 frames read from a dump</td>
+<td>均方位移，从 dump 读入的 20 帧</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">1.169</td>
 <td style="text-align: right;">1.891</td>
@@ -2577,7 +2537,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">303</td>
 </tr>
 <tr>
-<td>Mean squared displacement, 20 frames read from a dump</td>
+<td>均方位移，从 dump 读入的 20 帧</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">9.061</td>
 <td style="text-align: right;">14.999</td>
@@ -2586,7 +2546,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">862</td>
 </tr>
 <tr>
-<td>Six analyses of copper, one neighbor search</td>
+<td>铜的六项分析，一次近邻搜索</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0081</td>
 <td style="text-align: right;">0.065</td>
@@ -2595,7 +2555,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">8</td>
 </tr>
 <tr>
-<td>Six analyses of copper, one neighbor search</td>
+<td>铜的六项分析，一次近邻搜索</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.018</td>
 <td style="text-align: right;">0.094</td>
@@ -2604,7 +2564,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">79</td>
 </tr>
 <tr>
-<td>Six analyses of copper, one neighbor search</td>
+<td>铜的六项分析，一次近邻搜索</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.110</td>
 <td style="text-align: right;">0.367</td>
@@ -2613,7 +2573,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">459</td>
 </tr>
 <tr>
-<td>Six analyses of copper, one neighbor search</td>
+<td>铜的六项分析，一次近邻搜索</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.798</td>
 <td style="text-align: right;">2.971</td>
@@ -2622,7 +2582,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1781</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6 and the RDF, one neighbor search</td>
+<td>Steinhardt q2–q6 与 RDF，一次近邻搜索</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0056</td>
 <td style="text-align: right;">0.020</td>
@@ -2631,7 +2591,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6 and the RDF, one neighbor search</td>
+<td>Steinhardt q2–q6 与 RDF，一次近邻搜索</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.014</td>
 <td style="text-align: right;">0.025</td>
@@ -2640,7 +2600,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">12</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6 and the RDF, one neighbor search</td>
+<td>Steinhardt q2–q6 与 RDF，一次近邻搜索</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.058</td>
 <td style="text-align: right;">0.095</td>
@@ -2649,7 +2609,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">84</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6 and the RDF, one neighbor search</td>
+<td>Steinhardt q2–q6 与 RDF，一次近邻搜索</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.427</td>
 <td style="text-align: right;">0.753</td>
@@ -2658,7 +2618,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">191</td>
 </tr>
 <tr>
-<td>Atomic strain, 3 Å</td>
+<td>原子应变，3 Å</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0033</td>
 <td style="text-align: right;">0.0011</td>
@@ -2667,7 +2627,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Atomic strain, 3 Å</td>
+<td>原子应变，3 Å</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0043</td>
 <td style="text-align: right;">0.0034</td>
@@ -2676,7 +2636,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">6</td>
 </tr>
 <tr>
-<td>Atomic strain, 3 Å</td>
+<td>原子应变，3 Å</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.013</td>
 <td style="text-align: right;">0.014</td>
@@ -2685,7 +2645,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">45</td>
 </tr>
 <tr>
-<td>Atomic strain, 3 Å</td>
+<td>原子应变，3 Å</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.075</td>
 <td style="text-align: right;">0.090</td>
@@ -2699,8 +2659,8 @@ process minus its peak before the timings.</p>
 <table>
 <thead>
 <tr>
-<th>Case</th>
-<th style="text-align: right;">Atoms</th>
+<th>案例</th>
+<th style="text-align: right;">原子数</th>
 <th style="text-align: right;">MDAPY 2.1.0rc1 (s)</th>
 <th style="text-align: right;">freud 3.6.1 (s)</th>
 <th style="text-align: right;">freud / MDAPY</th>
@@ -2710,7 +2670,7 @@ process minus its peak before the timings.</p>
 </thead>
 <tbody>
 <tr>
-<td>Neighbor list, 5 Å</td>
+<td>近邻列表，5 Å</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0038</td>
 <td style="text-align: right;">0.0075</td>
@@ -2719,7 +2679,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">21</td>
 </tr>
 <tr>
-<td>Neighbor list, 5 Å</td>
+<td>近邻列表，5 Å</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0088</td>
 <td style="text-align: right;">0.067</td>
@@ -2728,7 +2688,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">200</td>
 </tr>
 <tr>
-<td>Neighbor list, 5 Å</td>
+<td>近邻列表，5 Å</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.025</td>
 <td style="text-align: right;">0.581</td>
@@ -2737,7 +2697,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1593</td>
 </tr>
 <tr>
-<td>Neighbor list, 5 Å</td>
+<td>近邻列表，5 Å</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.185</td>
 <td style="text-align: right;">4.871</td>
@@ -2746,7 +2706,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">9710</td>
 </tr>
 <tr>
-<td>12 nearest neighbors</td>
+<td>12 个最近邻</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0025</td>
 <td style="text-align: right;">0.0023</td>
@@ -2755,7 +2715,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>12 nearest neighbors</td>
+<td>12 个最近邻</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0051</td>
 <td style="text-align: right;">0.020</td>
@@ -2764,7 +2724,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">53</td>
 </tr>
 <tr>
-<td>12 nearest neighbors</td>
+<td>12 个最近邻</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.030</td>
 <td style="text-align: right;">0.186</td>
@@ -2773,7 +2733,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">432</td>
 </tr>
 <tr>
-<td>12 nearest neighbors</td>
+<td>12 个最近邻</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.181</td>
 <td style="text-align: right;">1.646</td>
@@ -2782,7 +2742,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">3310</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, 12 neighbors</td>
+<td>Steinhardt q2–q6，12 个近邻</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0021</td>
 <td style="text-align: right;">0.0034</td>
@@ -2791,7 +2751,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, 12 neighbors</td>
+<td>Steinhardt q2–q6，12 个近邻</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0066</td>
 <td style="text-align: right;">0.022</td>
@@ -2800,7 +2760,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">15</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, 12 neighbors</td>
+<td>Steinhardt q2–q6，12 个近邻</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.047</td>
 <td style="text-align: right;">0.199</td>
@@ -2809,7 +2769,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">127</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, 12 neighbors</td>
+<td>Steinhardt q2–q6，12 个近邻</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.368</td>
 <td style="text-align: right;">1.713</td>
@@ -2818,7 +2778,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">951</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, Voronoi faces weighted by area</td>
+<td>Steinhardt q2–q6，按面积加权的 Voronoi 面</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0033</td>
 <td style="text-align: right;">0.103</td>
@@ -2827,7 +2787,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">6</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, Voronoi faces weighted by area</td>
+<td>Steinhardt q2–q6，按面积加权的 Voronoi 面</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.022</td>
 <td style="text-align: right;">0.841</td>
@@ -2836,7 +2796,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">61</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, Voronoi faces weighted by area</td>
+<td>Steinhardt q2–q6，按面积加权的 Voronoi 面</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.172</td>
 <td style="text-align: right;">6.692</td>
@@ -2845,7 +2805,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">465</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, Voronoi faces weighted by area</td>
+<td>Steinhardt q2–q6，按面积加权的 Voronoi 面</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">1.311</td>
 <td style="text-align: right;">54.447</td>
@@ -2854,7 +2814,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">3715</td>
 </tr>
 <tr>
-<td>Radial distribution function, 6 Å, 200 bins</td>
+<td>径向分布函数，6 Å，200 个分箱</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0037</td>
 <td style="text-align: right;">0.0084</td>
@@ -2863,7 +2823,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Radial distribution function, 6 Å, 200 bins</td>
+<td>径向分布函数，6 Å，200 个分箱</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0043</td>
 <td style="text-align: right;">0.017</td>
@@ -2872,7 +2832,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">34</td>
 </tr>
 <tr>
-<td>Radial distribution function, 6 Å, 200 bins</td>
+<td>径向分布函数，6 Å，200 个分箱</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.029</td>
 <td style="text-align: right;">0.083</td>
@@ -2881,7 +2841,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">62</td>
 </tr>
 <tr>
-<td>Radial distribution function, 6 Å, 200 bins</td>
+<td>径向分布函数，6 Å，200 个分箱</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.199</td>
 <td style="text-align: right;">0.724</td>
@@ -2890,7 +2850,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">231</td>
 </tr>
 <tr>
-<td>Voronoi volumes and coordination</td>
+<td>Voronoi 体积和配位数</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0054</td>
 <td style="text-align: right;">0.074</td>
@@ -2899,7 +2859,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">6</td>
 </tr>
 <tr>
-<td>Voronoi volumes and coordination</td>
+<td>Voronoi 体积和配位数</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.022</td>
 <td style="text-align: right;">0.603</td>
@@ -2908,7 +2868,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">61</td>
 </tr>
 <tr>
-<td>Voronoi volumes and coordination</td>
+<td>Voronoi 体积和配位数</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.124</td>
 <td style="text-align: right;">4.814</td>
@@ -2917,7 +2877,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">465</td>
 </tr>
 <tr>
-<td>Voronoi volumes and coordination</td>
+<td>Voronoi 体积和配位数</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.991</td>
 <td style="text-align: right;">38.785</td>
@@ -2926,7 +2886,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">3692</td>
 </tr>
 <tr>
-<td>Voronoi cells with their faces</td>
+<td>带面的 Voronoi 胞</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0030</td>
 <td style="text-align: right;">0.072</td>
@@ -2935,7 +2895,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">6</td>
 </tr>
 <tr>
-<td>Voronoi cells with their faces</td>
+<td>带面的 Voronoi 胞</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.018</td>
 <td style="text-align: right;">0.597</td>
@@ -2944,7 +2904,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">61</td>
 </tr>
 <tr>
-<td>Voronoi cells with their faces</td>
+<td>带面的 Voronoi 胞</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.151</td>
 <td style="text-align: right;">4.799</td>
@@ -2953,7 +2913,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">465</td>
 </tr>
 <tr>
-<td>Voronoi cells with their faces</td>
+<td>带面的 Voronoi 胞</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">1.168</td>
 <td style="text-align: right;">37.586</td>
@@ -2962,7 +2922,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">3693</td>
 </tr>
 <tr>
-<td>Cluster analysis, 2 Å</td>
+<td>团簇分析，2 Å</td>
 <td style="text-align: right;">3,998</td>
 <td style="text-align: right;">0.0056</td>
 <td style="text-align: right;">0.0009</td>
@@ -2971,7 +2931,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>Cluster analysis, 2 Å</td>
+<td>团簇分析，2 Å</td>
 <td style="text-align: right;">31,966</td>
 <td style="text-align: right;">0.0084</td>
 <td style="text-align: right;">0.0075</td>
@@ -2980,7 +2940,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Cluster analysis, 2 Å</td>
+<td>团簇分析，2 Å</td>
 <td style="text-align: right;">255,756</td>
 <td style="text-align: right;">0.033</td>
 <td style="text-align: right;">0.072</td>
@@ -2989,7 +2949,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">25</td>
 </tr>
 <tr>
-<td>Cluster analysis, 2 Å</td>
+<td>团簇分析，2 Å</td>
 <td style="text-align: right;">2,046,192</td>
 <td style="text-align: right;">0.350</td>
 <td style="text-align: right;">0.867</td>
@@ -2998,7 +2958,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">250</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6 and the RDF, one neighbor search</td>
+<td>Steinhardt q2–q6 与 RDF，一次近邻搜索</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0056</td>
 <td style="text-align: right;">0.012</td>
@@ -3007,7 +2967,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">32</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6 and the RDF, one neighbor search</td>
+<td>Steinhardt q2–q6 与 RDF，一次近邻搜索</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.014</td>
 <td style="text-align: right;">0.040</td>
@@ -3016,7 +2976,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">17</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6 and the RDF, one neighbor search</td>
+<td>Steinhardt q2–q6 与 RDF，一次近邻搜索</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.058</td>
 <td style="text-align: right;">0.231</td>
@@ -3025,7 +2985,7 @@ process minus its peak before the timings.</p>
 <td style="text-align: right;">149</td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6 and the RDF, one neighbor search</td>
+<td>Steinhardt q2–q6 与 RDF，一次近邻搜索</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.427</td>
 <td style="text-align: right;">1.797</td>
@@ -3035,12 +2995,12 @@ process minus its peak before the timings.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="cases">Cases<a class="headerlink" href="#cases" title="Permanent link">&para;</a></h2>
+<h2 id="cases">案例<a class="headerlink" href="#cases" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Case</th>
-<th>System</th>
+<th>案例</th>
+<th>体系</th>
 <th>MDAPY</th>
 <th>OVITO</th>
 <th>freud</th>
@@ -3048,198 +3008,158 @@ process minus its peak before the timings.</p>
 </thead>
 <tbody>
 <tr>
-<td>Neighbor list, 5 Å</td>
+<td>近邻列表，5 Å</td>
 <td>fcc Cu</td>
 <td><code>NeighborList.build(system, 5.0)</code></td>
 <td><code>CutoffNeighborFinder(5.0, data).find_all()</code></td>
 <td><code>AABBQuery(box, points).query(points, {"r_max": 5.0, "exclude_ii": True}).toNeighborList()</code></td>
 </tr>
 <tr>
-<td>12 nearest neighbors</td>
+<td>12 个最近邻</td>
 <td>fcc Cu</td>
 <td><code>NeighborList.build(system, num_neighbors=12)</code></td>
 <td><code>NearestNeighborFinder(12, data).find_all()</code></td>
-<td>the same query with <code>{"num_neighbors": 12, "exclude_ii": True}</code></td>
+<td>同样的查询，使用 <code>{"num_neighbors": 12, "exclude_ii": True}</code></td>
 </tr>
 <tr>
-<td>Adaptive common neighbor analysis</td>
+<td>自适应共近邻分析</td>
 <td>fcc Cu</td>
 <td><code>CommonNeighborAnalysis()</code></td>
 <td><code>CommonNeighborAnalysisModifier()</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Common neighbor analysis, cutoff 3.09 Å</td>
+<td>共近邻分析，截断半径 3.09 Å</td>
 <td>fcc Cu</td>
 <td><code>CommonNeighborAnalysis(3.086)</code></td>
 <td><code>CommonNeighborAnalysisModifier(mode=FixedCutoff, cutoff=3.086)</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Ackland–Jones analysis</td>
+<td>Ackland–Jones 分析</td>
 <td>fcc Cu</td>
 <td><code>AcklandJonesAnalysis()</code></td>
 <td><code>AcklandJonesModifier()</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Polyhedral template matching</td>
+<td>多面体模板匹配</td>
 <td>fcc Cu</td>
 <td><code>PolyhedralTemplateMatching()</code></td>
 <td><code>PolyhedralTemplateMatchingModifier()</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Centro-symmetry parameter</td>
+<td>中心对称参数</td>
 <td>fcc Cu</td>
 <td><code>CentroSymmetryParameter(12)</code></td>
 <td><code>CentroSymmetryModifier(num_neighbors=12)</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Diamond structure</td>
-<td>diamond Si</td>
+<td>金刚石结构</td>
+<td>金刚石 Si</td>
 <td><code>DiamondStructure()</code></td>
 <td><code>IdentifyDiamondModifier()</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, 12 neighbors</td>
+<td>Steinhardt q2–q6，12 个近邻</td>
 <td>fcc Cu</td>
 <td><code>SteinhardtParameters((2, 3, 4, 5, 6), num_neighbors=12)</code></td>
 <td><code>SteinhardtParametersModifier(neighbor_mode=NearestNeighbors, num_neighbors=12, max_l=6)</code></td>
-<td><code>Steinhardt([2, 3, 4, 5, 6])</code> with <code>{"num_neighbors": 12, "exclude_ii": True}</code></td>
+<td><code>Steinhardt([2, 3, 4, 5, 6])</code>，使用 <code>{"num_neighbors": 12, "exclude_ii": True}</code></td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6, Voronoi</td>
+<td>Steinhardt q2–q6，Voronoi</td>
 <td>fcc Cu</td>
 <td><code>SteinhardtParameters((2, 3, 4, 5, 6), voronoi=True, weighted=True)</code></td>
 <td><code>SteinhardtParametersModifier(neighbor_mode=Voronoi, max_l=6)</code></td>
-<td><code>Voronoi()</code>, then <code>Steinhardt([2, 3, 4, 5, 6], weighted=True)</code> on its neighbors</td>
+<td><code>Voronoi()</code>，再在其近邻上用 <code>Steinhardt([2, 3, 4, 5, 6], weighted=True)</code></td>
 </tr>
 <tr>
-<td>Radial distribution function</td>
+<td>径向分布函数</td>
 <td>fcc Cu</td>
 <td><code>RadialDistributionFunction(6.0, bins=200)</code></td>
 <td><code>CoordinationAnalysisModifier(cutoff=6.0, number_of_bins=200)</code></td>
 <td><code>RDF(bins=200, r_max=6.0)</code></td>
 </tr>
 <tr>
-<td>Bond angle distribution</td>
+<td>键角分布</td>
 <td>fcc Cu</td>
 <td><code>BondAngleDistribution(cutoff=3.0, bins=180)</code></td>
 <td><code>CreateBondsModifier(cutoff=3.0)</code>, <code>BondAngleDistributionModifier(bins=180)</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Voronoi volumes and coordination</td>
+<td>Voronoi 体积和配位数</td>
 <td>fcc Cu</td>
 <td><code>VoronoiAnalysis()</code></td>
 <td><code>VoronoiAnalysisModifier()</code></td>
 <td><code>Voronoi()</code></td>
 </tr>
 <tr>
-<td>Voronoi cells with their faces</td>
+<td>带面的 Voronoi 胞</td>
 <td>fcc Cu</td>
 <td><code>VoronoiAnalysis(faces=True)</code></td>
 <td><code>VoronoiAnalysisModifier(generate_bonds=True)</code></td>
 <td><code>Voronoi()</code></td>
 </tr>
 <tr>
-<td>Cluster analysis, 2 Å</td>
-<td>random points</td>
+<td>团簇分析，2 Å</td>
+<td>随机点</td>
 <td><code>ClusterAnalysis(cutoff=2.0)</code></td>
 <td><code>ClusterAnalysisModifier(cutoff=2.0, sort_by_size=True)</code></td>
-<td><code>Cluster()</code> with <code>{"r_max": 2.0}</code></td>
+<td><code>Cluster()</code>，使用 <code>{"r_max": 2.0}</code></td>
 </tr>
 <tr>
-<td>Wigner–Seitz occupancies</td>
-<td>fcc Cu, 0.5 % vacancies</td>
+<td>Wigner–Seitz 占据数</td>
+<td>fcc Cu，0.5 % 空位</td>
 <td><code>WignerSeitz(reference)</code></td>
 <td><code>WignerSeitzAnalysisModifier()</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Atomic strain, 3 Å</td>
-<td>strained fcc Cu</td>
+<td>原子应变，3 Å</td>
+<td>应变的 fcc Cu</td>
 <td><code>AtomicStrain(reference, 3.0)</code></td>
 <td><code>AtomicStrainModifier(cutoff=3.0)</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Mean squared displacement, 20 frames</td>
-<td>fcc Cu walking at random, read from a dump</td>
+<td>均方位移，20 帧</td>
+<td>随机行走的 fcc Cu，从 dump 读入</td>
 <td><code>MeanSquaredDisplacement(unwrap=False).compute(read_trajectory(path))</code></td>
-<td><code>DiffusionModifier()</code> over the frames of the file</td>
+<td>对文件各帧用 <code>DiffusionModifier()</code></td>
 <td></td>
 </tr>
 <tr>
-<td>Six analyses of copper, one neighbor search</td>
+<td>铜的六项分析，一次近邻搜索</td>
 <td>fcc Cu</td>
-<td><code>NeighborList.build(system, 5.0)</code> given to the analyses of adaptive common neighbors, Ackland–Jones, centro-symmetry, Steinhardt (12 neighbors), the radial distribution function within 5 Å and bond angles within 3 Å</td>
-<td>one pipeline of the six modifiers</td>
+<td><code>NeighborList.build(system, 5.0)</code> 交给自适应共近邻、Ackland–Jones、中心对称、Steinhardt（12 个近邻）、5 Å 内的径向分布函数和 3 Å 内的键角分析</td>
+<td>六个修改器组成的一条流水线</td>
 <td></td>
 </tr>
 <tr>
-<td>Steinhardt q2–q6 and the RDF, one neighbor search</td>
+<td>Steinhardt q2–q6 与 RDF，一次近邻搜索</td>
 <td>fcc Cu</td>
-<td><code>NeighborList.build(system, 5.0)</code> given to both</td>
-<td>one pipeline of the two modifiers</td>
-<td>one <code>AABBQuery</code> for both</td>
+<td><code>NeighborList.build(system, 5.0)</code> 交给两者</td>
+<td>两个修改器组成的一条流水线</td>
+<td>两者共用一个 <code>AABBQuery</code></td>
 </tr>
 </tbody>
 </table>
-<p>The fcc copper has its atoms displaced at random by 0.1 Å along each axis,
-as at room temperature; the silicon by 0.05 Å. The random points have the
-density of copper and, with a cutoff of 2 Å, are close to percolation, so
-that clusters of every size form; points with a neighbor within 1e-4 Å of
-2 Å are left out, so that single precision gives the same bonds. OVITO's
-coordination analysis also counts the neighbors of each atom along with the
-radial distribution function.</p>
-<h2 id="how-it-is-measured">How it is measured<a class="headerlink" href="#how-it-is-measured" title="Permanent link">&para;</a></h2>
+<p>fcc 铜的原子沿每个轴随机位移 0.1 Å，如同室温下的情形；硅为 0.05 Å。随机点的密度与铜相同，截断半径为 2 Å 时接近逾渗，因此形成各种尺寸的团簇；有近邻距离与 2 Å 相差在 1e-4 Å 以内的点被剔除，使单精度给出相同的键。OVITO 的配位分析在计算径向分布函数的同时还统计每个原子的近邻数。</p>
+<h2 id="how-it-is-measured">测量方法<a class="headerlink" href="#how-it-is-measured" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Each program runs in a process of its own, with the same number of
-  threads (<code>MDAPY_NUM_THREADS</code>, <code>OVITO_THREAD_COUNT</code> and
-  <code>freud.parallel.set_num_threads</code>).</li>
-<li>Before the timings, a separate process computes the case with MDAPY and
-  with the other program and compares the results. With OVITO, which
-  computes in double precision as MDAPY does: the same structure types,
-  cluster sizes, occupancies and bins, floating-point values within 1e-10
-  (1e-8 for Steinhardt parameters weighted by Voronoi faces, whose areas
-  come from two tessellations), for neighbor lists the same number of
-  neighbors of each atom and the same sum of their distances, and for
-  Voronoi cells the same volumes and numbers of faces, and with the faces
-  as many of OVITO's bonds at each atom, but for faces of no area that one
-  tessellation of millions of atoms finds and the other not (at most one
-  atom in 100 000). freud computes in single precision, which
-  rounds positions in a box of 600 Å by some 3e-5 Å: values agree within
-  1e-4; the numbers of neighbors and the bins of the radial distribution
-  function within the pairs closer than 1e-4 Å to a cutoff or the edge of a
-  bin; Steinhardt parameters of the 12 nearest agree with those MDAPY
-  computes from the positions freud has, within 3e-4, for the atoms whose
-  12th and 13th neighbors are farther apart than 1e-4 Å, nearly all (freud's
-  harmonics in single precision differ by 2e-5 for all but a few atoms in a
-  million, by up to 2e-4 for those); every Voronoi face of freud above
-  0.01 Å² is one of MDAPY, and the faces freud leaves out, of distant
-  neighbors, are all below 0.02 Å², so its Steinhardt parameters over Voronoi faces agree within 1e-3.
-  The mean squared displacements agree within 1e-10. A program that
-  differs is not timed.</li>
-<li>Each process first computes the case for 500 atoms, so that loading
-  libraries and starting threads are not timed, then three times for the
-  system; the shortest time counts.</li>
-<li>The time runs from the call to the result, with every neighbor search.
-  Making the system and converting it into OVITO's data collection or
-  freud's box and points are not timed. OVITO computes a new pipeline each
-  time, so nothing is cached.</li>
-<li>A process that grows beyond 170 GB or runs for more than 15 minutes is
-  stopped (80 minutes for Steinhardt parameters over Voronoi faces at 2
-  million atoms, which take OVITO 11 minutes each time), and a size is
-  skipped where the previous one predicts more memory.</li>
+<li>每个程序在各自的进程中运行，线程数相同（<code>MDAPY_NUM_THREADS</code>、<code>OVITO_THREAD_COUNT</code> 和 <code>freud.parallel.set_num_threads</code>）。</li>
+<li>计时之前，由一个单独的进程用 MDAPY 和另一个程序计算该案例并比较结果。OVITO 与 MDAPY 一样用双精度计算：结构类型、团簇大小、占据数和分箱相同，浮点值相差在 1e-10 以内（Voronoi 面加权的 Steinhardt 参数为 1e-8，其面积来自两次剖分）；近邻列表要求每个原子的近邻数相同、距离之和相同；Voronoi 胞要求体积和面数相同，带面时每个原子上 OVITO 的键数与之相同，但零面积的面除外：在数百万原子的剖分中，这种面一方找得到而另一方找不到（涉及的原子至多为十万分之一，带面时至多为十万分之二）。freud 用单精度计算，在 600 Å 的盒子中把位置舍入约 3e-5 Å：数值在 1e-4 内一致；近邻数和径向分布函数的分箱，差异不超过与截断半径或分箱边界距离小于 1e-4 Å 的原子对数目；12 个最近邻的 Steinhardt 参数与 MDAPY 用 freud 所持位置计算的值在 3e-4 内一致，限第 12 和第 13 近邻相距超过 1e-4 Å 的原子，即几乎全部（freud 的单精度球谐函数除百万分之几的原子外相差 2e-5，这些原子最多 2e-4）；freud 中面积大于 0.01 Å² 的每个 Voronoi 面都是 MDAPY 的一个面，freud 遗漏的远邻面面积都小于 0.02 Å²，因此其 Voronoi 面上的 Steinhardt 参数在 1e-3 内一致。均方位移在 1e-10 内一致。结果不同的程序不予计时。</li>
+<li>每个进程先对 500 原子计算该案例，使库的加载和线程启动不计入时间，然后对目标体系计算三次，取最短时间。</li>
+<li>时间从调用到得出结果，包含每一次近邻搜索。构建体系以及把它转换为 OVITO 的数据集合或 freud 的盒子和点不计时。OVITO 每次计算一条新的流水线，因此没有任何缓存。</li>
+<li>进程内存增长超过 170 GB 或运行超过 15 分钟即停止（200 万原子的 Voronoi 面 Steinhardt 参数为 80 分钟，OVITO 每次需 11 分钟）；若前一规模预测内存会超限，则跳过该规模。</li>
 </ul>
-<h2 id="running-it">Running it<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
-<p>The comparison is <code>benchmarks/comparison.py</code> in the source repository. It
-needs OVITO (<code>pip install ovito</code>), freud (<code>pip install freud-analysis</code>)
-and, for the figure, matplotlib.</p>
+<h2 id="running-it">运行<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
+<p>比较脚本是源码仓库中的 <code>benchmarks/comparison.py</code>。它需要 OVITO（<code>pip install ovito</code>）、freud（<code>pip install freud-analysis</code>），绘图还需要 matplotlib。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>benchmarks/comparison.py<span class="w"> </span>run<span class="w">                     </span><span class="c1"># every case</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>benchmarks/comparison.py<span class="w"> </span>run<span class="w"> </span>cna<span class="w"> </span>voronoi<span class="w"> </span>--sizes<span class="w"> </span><span class="m">4000</span><span class="w"> </span><span class="m">32000</span><span class="w"> </span>--threads<span class="w"> </span><span class="m">1</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>benchmarks/comparison.py<span class="w"> </span>run<span class="w"> </span>--sizes<span class="w"> </span><span class="m">4000</span><span class="w"> </span><span class="m">32000</span><span class="w"> </span><span class="m">256000</span><span class="w"> </span><span class="m">2048000</span><span class="w"> </span><span class="se">\</span>
@@ -3247,11 +3167,8 @@ and, for the figure, matplotlib.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>python<span class="w"> </span>benchmarks/comparison.py<span class="w"> </span>table<span class="w"> </span>results.json<span class="w">      </span><span class="c1"># Markdown tables</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>python<span class="w"> </span>benchmarks/comparison.py<span class="w"> </span>plot<span class="w"> </span>results.json<span class="w"> </span>ratio.png
 </code></pre></div>
-<p><code>run</code> appends one line of JSON per case and size to <code>results.json</code> (the
-option <code>--output</code>): the machine, the versions, the agreement of each
-program, and the times and peak memory of each. A new case is a <code>Case</code> in
-<code>_cases()</code>: how to make its system, the MDAPY call, and for each other
-program its call and how to compare its result with that of MDAPY.</p>
+<p><code>run</code> 把每个案例和规模的一行 JSON 追加到 <code>results.json</code>（选项 <code>--output</code>）：机器、版本、各程序结果的一致性，以及各自的时间和峰值内存。新案例是 <code>_cases()</code> 中的一个 <code>Case</code>：如何构建其体系、MDAPY 的调用，以及对每个其他程序的调用和如何将其结果与 MDAPY 的结果比较。</p>
+<!-- translated from 8d154c05e2b7 -->
 
 
 

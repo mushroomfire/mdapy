@@ -1522,7 +1522,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1533,7 +1533,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1544,7 +1544,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1555,7 +1555,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2297,7 +2297,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2308,7 +2308,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2319,7 +2319,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2330,7 +2330,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2357,16 +2357,10 @@
   
 
 
-<h1 id="electron-diffraction">Electron diffraction<a class="headerlink" href="#electron-diffraction" title="Permanent link">&para;</a></h1>
+<h1 id="electron-diffraction">电子衍射<a class="headerlink" href="#electron-diffraction" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.analysis.ElectronDiffraction(zone_axis=(0, 0, 1), voltage=200.0,
-k_max=1.7, thickness=0.01)</code> gives the selected area electron diffraction (SAED)
-pattern of a periodic system: the scattering of the reciprocal lattice vectors
-of its box that lie on the Ewald sphere of a beam along the zone axis, each atom
-weighted by its scattering factor for electrons. A crystal shows the spots of
-the planes parallel to the beam, a liquid or a glass its rings, and defects,
-twins, strains and new phases their own spots and streaks, as in a transmission
-electron microscope.</p>
-<p>Copper at 300 K along [001] and [111], and liquid copper at 2000 K:</p>
+k_max=1.7, thickness=0.01)</code> 给出周期体系的选区电子衍射（SAED）图样：盒子的倒易点阵矢量中落在沿晶带轴入射束的 Ewald 球上的那些所产生的散射，每个原子按其电子散射因子加权。晶体显示平行于电子束的晶面的斑点，液体或玻璃显示环，缺陷、孪晶、应变和新相则有各自的斑点和条纹，与透射电子显微镜中一样。</p>
+<p>300 K 的铜沿 [001] 和 [111]，以及 2000 K 的液态铜：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElectronDiffraction</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2385,11 +2379,11 @@ electron microscope.</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">liquid</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">frames</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># a shell thick enough for the spots that the sphere bends away from</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># 一个足够厚的壳层，以纳入因球面弯曲而偏离的斑点</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">along_001</span> <span class="o">=</span> <span class="n">ElectronDiffraction</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mf">0.08</span><span class="p">)</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">along_111</span> <span class="o">=</span> <span class="n">ElectronDiffraction</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mf">0.08</span><span class="p">)</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">along_001</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">solid</span><span class="p">),</span> <span class="n">along_111</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">solid</span><span class="p">)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># the frames of one box have the same vectors: their intensities average</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># 同一盒子的各帧有相同的矢量：它们的强度可取平均</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">along_001</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">liquid</span><span class="p">]</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">mean</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">frame</span><span class="o">.</span><span class="n">intensity</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">shown</span> <span class="o">=</span> <span class="p">[(</span><span class="n">first</span><span class="p">,</span> <span class="n">first</span><span class="o">.</span><span class="n">intensity</span><span class="p">),</span> <span class="p">(</span><span class="n">second</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">intensity</span><span class="p">),</span> <span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">mean</span><span class="p">)]</span>
@@ -2398,7 +2392,7 @@ electron microscope.</p>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">intensity</span><span class="p">),</span> <span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">shown</span><span class="p">,</span> <span class="n">titles</span><span class="p">):</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="n">keep</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">hkl</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># all but the transmitted beam</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="n">keep</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">hkl</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 除透射束外的全部</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">plane</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span><span class="o">.</span><span class="n">T</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>        <span class="n">level</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">intensity</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span> <span class="o">/</span> <span class="n">intensity</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>        <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
@@ -2409,154 +2403,120 @@ electron microscope.</p>
 <a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">"equal"</span><span class="p">)</span>
 <a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/electron-diffraction"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Electron diffraction patterns of copper along two zone axes and of liquid copper" src="../../../analysis/images/electron-diffraction.png" /></p>
-<p><em>Copper at 300 K and 200 kV, the square root of the intensity of each vector as
-the size and brightness of its spot, out to 1/d = 1.7 1/Å. Along [001] the
-spots of the {200} planes lie at 1/d = 0.55 1/Å, those of {220} at 0.78; along
-[111] the {220} spots form the inner hexagon and the {422} spots, at 1.34, the
-outer one. The liquid, ten frames averaged, scatters into a ring whose
-intensity peaks at 0.45 1/Å; divided by the squared scattering factor, which
-falls with K, it peaks at 0.47 1/Å, q = 2.95 1/Å, the first peak of the
-structure factor of the liquid.</em></p>
-<p>A beam of 200 kV electrons has a wavelength of 0.0251 Å, so the Ewald sphere,
-of radius 1/λ = 40 1/Å, is almost flat; still it bends away from the plane of
-the spots of a perfect crystal, by λK²/2 = 0.036 1/Å at K = 1.7 1/Å. With the
-default <code>thickness</code> of 0.01 1/Å only the spots within about 0.6 1/Å of the
-center lie on the shell; a thicker shell, as 0.08 above, takes in the spots
-farther out, as the finite thickness of a real specimen does.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="铜沿两个晶带轴的电子衍射图样和液态铜的图样" src="../../../analysis/images/electron-diffraction.png" /></p>
+<p><em>300 K、200 kV 下的铜，每个矢量强度的平方根表示为其斑点的大小和亮度，范围到 1/d = 1.7 1/Å。沿 [001]，{200} 晶面的斑点位于 1/d = 0.55 1/Å，{220} 的位于 0.78；沿 [111]，{220} 斑点构成内层六边形，位于 1.34 的 {422} 斑点构成外层。液体（十帧平均）散射成一个环，强度在 0.45 1/Å 处最高；除以随 K 下降的散射因子平方后，峰在 0.47 1/Å 处，即 q = 2.95 1/Å，为该液体结构因子的第一峰。</em></p>
+<p>200 kV 电子束的波长为 0.0251 Å，因此半径 1/λ = 40 1/Å 的 Ewald 球几乎是平的；但它仍偏离完美晶体斑点所在的平面，在 K = 1.7 1/Å 处偏离 λK²/2 = 0.036 1/Å。用默认的 <code>thickness</code> 0.01 1/Å 时，只有距中心约 0.6 1/Å 以内的斑点落在壳层上；更厚的壳层（如上面的 0.08）能纳入更外侧的斑点，这与实际样品有限厚度的作用相同。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>zone_axis</code></td>
-<td>tuple of float64</td>
+<td>float64 元组</td>
 <td>(0, 0, 1)</td>
 <td></td>
-<td>Cartesian direction from the sample toward the source; the beam goes the other way</td>
+<td>从样品指向电子源的笛卡尔方向；电子束沿反方向</td>
 </tr>
 <tr>
 <td><code>voltage</code></td>
 <td>float64</td>
 <td>200.0</td>
 <td>kV</td>
-<td>accelerating voltage of the electrons, which sets their wavelength</td>
+<td>电子的加速电压，决定其波长</td>
 </tr>
 <tr>
 <td><code>k_max</code></td>
 <td>float64</td>
 <td>1.7</td>
 <td>1/Å</td>
-<td>largest length of the vectors, 1/d of the finest spacing d; at most 4, the range of the scattering factors</td>
+<td>矢量的最大长度，即最细面间距 d 的 1/d；至多为 4（散射因子的适用范围）</td>
 </tr>
 <tr>
 <td><code>thickness</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td>1/Å</td>
-<td>thickness of the shell around the Ewald sphere within which a vector counts as on it</td>
+<td>Ewald 球周围壳层的厚度，矢量落在其内即算在球上</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, progress=None, cancel=None)</code> needs an <code>element</code> column and
-a box periodic in every direction, of any shape. It costs the number of vectors
-on the shell, about <span class="arithmatex">\(\pi k_\text{max}^2 \times\)</span> <code>thickness</code> <span class="arithmatex">\(\times V\)</span> for a box
-of volume <span class="arithmatex">\(V\)</span> in Å³, times the number of atoms.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>An <code>ElectronDiffractionResult</code>:</p>
+<p><code>compute(system, *, progress=None, cancel=None)</code> 需要 <code>element</code> 列和各方向周期的任意形状的盒子。计算量是壳层上的矢量数（体积 <span class="arithmatex">\(V\)</span>（Å³）的盒子约为 <span class="arithmatex">\(\pi k_\text{max}^2 \times\)</span> <code>thickness</code> <span class="arithmatex">\(\times V\)</span>）乘以原子数。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>ElectronDiffractionResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>k</code></td>
 <td>(M, 3) float64</td>
-<td>the vectors on the shell, Cartesian, in 1/Å without the factor 2π, a spot of spacing d at 1/d; the transmitted beam at the origin among them</td>
+<td>壳层上的矢量，笛卡尔坐标，单位 1/Å，不含因子 2π，面间距 d 的斑点位于 1/d；其中包括原点处的透射束</td>
 </tr>
 <tr>
 <td><code>hkl</code></td>
 <td>(M, 3) int32</td>
-<td>indices of each vector on the reciprocal lattice of the box</td>
+<td>每个矢量在盒子倒易点阵上的指数</td>
 </tr>
 <tr>
 <td><code>intensity</code></td>
 <td>(M,) float64</td>
-<td>intensity of each vector per atom, in Å²</td>
+<td>每个矢量的每原子强度（Å²）</td>
 </tr>
 <tr>
 <td><code>plane</code></td>
 <td>(M, 2) float64</td>
-<td>components of each vector along the two axes of the pattern, in 1/Å</td>
+<td>每个矢量沿图样两个轴的分量（1/Å）</td>
 </tr>
 <tr>
 <td><code>axes</code></td>
 <td>(2, 3) float64</td>
-<td>unit vectors of the plane of the pattern: the first box vector not along the zone axis, made perpendicular to it, then the zone axis crossed with it</td>
+<td>图样平面的单位矢量：第一个不沿晶带轴的盒子矢量（取其垂直于晶带轴的分量），然后是晶带轴与它的叉积</td>
 </tr>
 <tr>
 <td><code>zone_axis</code></td>
 <td>(3,) float64</td>
-<td>unit vector of the zone axis</td>
+<td>晶带轴的单位矢量</td>
 </tr>
 <tr>
 <td><code>wavelength</code></td>
 <td>float64</td>
-<td>wavelength of the electrons in Å</td>
+<td>电子波长（Å）</td>
 </tr>
 </tbody>
 </table>
-<p>The vectors of a box index the spots of a crystal in it: for a box of
-<span class="arithmatex">\(n_1 \times n_2 \times n_3\)</span> cells, <code>hkl / (n1, n2, n3)</code> gives the indices of the
-spots in the cell. <a href="../../reference/api/utilities/"><code>mdapy.elements</code></a> has the
-scattering factors, <code>electron_form_factors(elements, q)</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>ElectronDiffraction</code> raises <code>InvalidParameter</code> for a zone axis that is not
-three finite numbers or is zero, a voltage or thickness that is not positive,
-and a <code>k_max</code> that is not positive or beyond 4 1/Å; <code>compute</code> raises
-<code>MissingProperty</code> without an <code>element</code> column and <code>InvalidParameter</code> for a box
-that is not periodic.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Each vector <span class="arithmatex">\(\mathbf K = h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3\)</span> of the box,
-with integers <span class="arithmatex">\(h\)</span>, <span class="arithmatex">\(k\)</span>, <span class="arithmatex">\(l\)</span> and <span class="arithmatex">\(\mathbf b_i\)</span> its reciprocal vectors
-(<span class="arithmatex">\(\mathbf a_i \cdot \mathbf b_j = \delta_{ij}\)</span>), lies on the pattern when
-<span class="arithmatex">\(|\mathbf K| &lt; k_\text{max}\)</span> and</p>
+<p>用盒子的矢量可以标定盒中晶体的斑点：对 <span class="arithmatex">\(n_1 \times n_2 \times n_3\)</span> 个晶胞的盒子，<code>hkl / (n1, n2, n3)</code> 给出斑点在晶胞中的指数。<a href="../../reference/api/utilities/"><code>mdapy.elements</code></a> 提供散射因子 <code>electron_form_factors(elements, q)</code>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>晶带轴不是三个有限数或为零、电压或厚度不为正，以及 <code>k_max</code> 不为正或超过 4 1/Å 时，<code>ElectronDiffraction</code> 抛出 <code>InvalidParameter</code>；没有 <code>element</code> 列时 <code>compute</code> 抛出 <code>MissingProperty</code>，盒子非周期时抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>盒子的每个矢量 <span class="arithmatex">\(\mathbf K = h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3\)</span>（<span class="arithmatex">\(h\)</span>、<span class="arithmatex">\(k\)</span>、<span class="arithmatex">\(l\)</span> 为整数，<span class="arithmatex">\(\mathbf b_i\)</span> 为其倒易矢量，<span class="arithmatex">\(\mathbf a_i \cdot \mathbf b_j = \delta_{ij}\)</span>）在满足 <span class="arithmatex">\(|\mathbf K| &lt; k_\text{max}\)</span> 和</p>
 <div class="arithmatex">\[
 \Big|\, \big|\mathbf K - \hat{\mathbf z} / \lambda\big| - 1/\lambda \,\Big| &lt;
 t / 2,
 \]</div>
-<p>with <span class="arithmatex">\(\hat{\mathbf z}\)</span> the zone axis and <span class="arithmatex">\(t\)</span> the thickness, and scatters</p>
+<p>时落在图样上，其中 <span class="arithmatex">\(\hat{\mathbf z}\)</span> 为晶带轴，<span class="arithmatex">\(t\)</span> 为厚度，其散射为</p>
 <div class="arithmatex">\[
 I(\mathbf K) = \frac{1}{N} \Big| \sum_j f_j(s)\, e^{2\pi i \mathbf K \cdot
 \mathbf r_j} \Big|^2, \qquad s = \frac{|\mathbf K|}{2} = \frac{\sin\theta}{\lambda},
 \]</div>
-<p>the kinematic intensity of a single scattering, with <span class="arithmatex">\(f_j\)</span> the scattering factor
-of atom <span class="arithmatex">\(j\)</span> for electrons
-(<a href="../../reference/references/#peng1996">Peng et al. 1996</a>). The wavelength of
-electrons accelerated through a voltage <span class="arithmatex">\(U\)</span> is the relativistic
-<span class="arithmatex">\(\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}\)</span>. This is the method of
-<a href="../../reference/references/#coleman2013">Coleman, Spearot and Capolungo (2013)</a>; LAMMPS's
-<code>compute saed</code> takes the same vectors of an orthogonal box, with half the
-thickness as its <code>dR_Ewald</code>, and the same scattering factors, and the two agree
-to round-off.</p>
+<p>即单次散射的运动学强度，<span class="arithmatex">\(f_j\)</span> 为原子 <span class="arithmatex">\(j\)</span> 的电子散射因子（<a href="../../reference/references/#peng1996">Peng et al. 1996</a>）。经电压 <span class="arithmatex">\(U\)</span> 加速的电子波长取相对论值 <span class="arithmatex">\(\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}\)</span>。这是 <a href="../../reference/references/#coleman2013">Coleman, Spearot and Capolungo (2013)</a> 的方法；LAMMPS 的 <code>compute saed</code> 对正交盒子取同样的矢量（其 <code>dR_Ewald</code> 为厚度的一半）和同样的散射因子，两者在舍入误差内一致。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#peng1996">Peng et al. (1996)</a> for the scattering
-factors and <a href="../../reference/references/#coleman2013">Coleman, Spearot and Capolungo (2013)</a>
-for the method.</p>
+<p class="admonition-title">请引用</p>
+<p>散射因子引 <a href="../../reference/references/#peng1996">Peng et al. (1996)</a>，方法引 <a href="../../reference/references/#coleman2013">Coleman, Spearot and Capolungo (2013)</a>。</p>
 </div>
+<!-- translated from e6d2d3d749de -->
 
 
 

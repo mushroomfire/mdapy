@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#a-gradient-polycrystal" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1396,7 +1396,7 @@
   <a href="#three-profiles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Three profiles
+        三种分布
       
     </span>
   </a>
@@ -1407,7 +1407,7 @@
   <a href="#in-three-dimensions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In three dimensions
+        三维情形
       
     </span>
   </a>
@@ -1418,7 +1418,7 @@
   <a href="#free-surfaces" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Free surfaces
+        自由表面
       
     </span>
   </a>
@@ -1429,7 +1429,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2059,7 +2059,7 @@
   <a href="#three-profiles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Three profiles
+        三种分布
       
     </span>
   </a>
@@ -2070,7 +2070,7 @@
   <a href="#in-three-dimensions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In three dimensions
+        三维情形
       
     </span>
   </a>
@@ -2081,7 +2081,7 @@
   <a href="#free-surfaces" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Free surfaces
+        自由表面
       
     </span>
   </a>
@@ -2092,7 +2092,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2119,20 +2119,11 @@
   
 
 
-<h1 id="a-gradient-polycrystal">A gradient polycrystal<a class="headerlink" href="#a-gradient-polycrystal" title="Permanent link">&para;</a></h1>
-<p>In a gradient polycrystal the grain size changes along one direction, as in a metal whose
-surface was deformed. <a href="../../structures/build/polycrystals/#gradient-polycrystals"><code>gradient_seeds</code></a>
-gives seeds for <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> from a list of
-grain sizes along a box vector, so one list holds any profile. This page builds three
-profiles in columns of copper, where the grains are easy to see, and then one that fills a
-box.</p>
-<h2 id="three-profiles">Three profiles<a class="headerlink" href="#three-profiles" title="Permanent link">&para;</a></h2>
-<p>Each pair of <code>sizes</code> is a position along the box vector, as a fraction from 0 to 1, and the
-grain size there in Å, linear between them. A gradient from one side takes two pairs; three
-pairs give fine grains on both sides and coarse ones in the middle, with a gradient of its
-own on each side.</p>
-<p>Columns along [110] have few pairs of grains that differ by a small angle, so nearly every
-boundary shows:</p>
+<h1 id="_1">梯度多晶<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>梯度多晶中晶粒尺寸沿一个方向变化，就像表面经过变形的金属。<a href="../../structures/build/polycrystals/#gradient-polycrystals"><code>gradient_seeds</code></a> 根据沿某一盒子矢量给出的一组晶粒尺寸，生成供 <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> 使用的种子点，因此一个列表就能描述任意的尺寸分布曲线。本页先在铜的柱状晶中构建三种分布（这样晶粒容易看清），再构建一个填满盒子的分布。</p>
+<h2 id="three-profiles">三种分布<a class="headerlink" href="#three-profiles" title="Permanent link">&para;</a></h2>
+<p><code>sizes</code> 中的每一对数值是沿盒子矢量的位置（以 0 到 1 的分数表示）和该处的晶粒尺寸（单位 Å），两点之间线性变化。单侧梯度用两对数值；三对数值可以给出两侧细晶、中间粗晶的分布，每一侧各有自己的梯度。</p>
+<p>沿 [110] 的柱状晶中，取向只差一个小角度的晶粒对很少，因此几乎每条晶界都能显示出来：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span><span class="p">,</span> <span class="n">gradient_seeds</span>
@@ -2158,19 +2149,15 @@ boundary shows:</p>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="p">)</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/gradient-polycrystals.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
-<p><img alt="Three gradient polycrystals" src="../../../examples/images/gradient-polycrystals.png" /></p>
-<p><em>Columnar copper, the atoms of the grains blue and those of the boundaries white. Top:
-fine grains on the left growing to the right. Middle: fine grains on both sides and coarse
-ones in the middle. Bottom: a steep gradient on the left and a gentle one on the right,
-with grains of different sizes at the two ends.</em></p>
-<h2 id="in-three-dimensions">In three dimensions<a class="headerlink" href="#in-three-dimensions" title="Permanent link">&para;</a></h2>
-<p>Without <code>columns</code> the seeds fill the box, and a grain size is the diameter of the sphere of
-the same volume:</p>
+<p><img alt="三种梯度多晶" src="../../../examples/images/gradient-polycrystals.png" /></p>
+<p><em>柱状铜多晶，晶粒内的原子为蓝色，晶界原子为白色。上：左侧细晶，向右逐渐变粗。中：两侧细晶，中间粗晶。下：左侧梯度陡，右侧梯度缓，两端的晶粒尺寸不同。</em></p>
+<h2 id="in-three-dimensions">三维情形<a class="headerlink" href="#in-three-dimensions" title="Permanent link">&para;</a></h2>
+<p>不给 <code>columns</code> 时，种子点填满整个盒子，晶粒尺寸指与晶粒体积相同的球的直径：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mf">240.0</span><span class="p">])</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">seeds</span> <span class="o">=</span> <span class="n">gradient_seeds</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)],</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">graded</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">graded</span><span class="p">)</span>  <span class="c1"># 103 grains, 122207 atoms</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">graded</span><span class="p">)</span>  <span class="c1"># 103 个晶粒，122207 个原子</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">graded</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">graded</span><span class="p">,</span>
@@ -2183,22 +2170,19 @@ the same volume:</p>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="The boundaries of a gradient polycrystal" src="../../../examples/images/gradient-3d.png" /></p>
-<p><em>The atoms of the grain boundaries alone, z to the right: dense at both ends, where the
-grains are of 20 Å, and sparse in the middle, where they are of 50 Å.</em></p>
-<h2 id="free-surfaces">Free surfaces<a class="headerlink" href="#free-surfaces" title="Permanent link">&para;</a></h2>
-<p>The box of a polycrystal is periodic, so across its ends the first grains meet the last:
-that suits a profile with the same size at both ends, and otherwise makes a boundary
-between fine and coarse grains. For free surfaces, open the box along the gradient:</p>
+<p><img alt="梯度多晶的晶界" src="../../../examples/images/gradient-3d.png" /></p>
+<p><em>仅显示晶界原子，z 轴向右：两端晶粒尺寸为 20 Å，晶界密集；中间晶粒尺寸为 50 Å，晶界稀疏。</em></p>
+<h2 id="free-surfaces">自由表面<a class="headerlink" href="#free-surfaces" title="Permanent link">&para;</a></h2>
+<p>多晶的盒子是周期性的，因此在盒子两端，最前面的晶粒与最后面的晶粒相接：这适合两端尺寸相同的分布；否则会在细晶和粗晶之间形成一条晶界。若要自由表面，就沿梯度方向把盒子打开：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">surfaces</span> <span class="o">=</span> <span class="n">graded</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">graded</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">)))</span>
 </code></pre></div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a>.</li>
-<li><a href="../../analysis/cna/">Common neighbor analysis</a> and
-  <a href="../../analysis/visualization/rendering/">Rendering</a>.</li>
+<li><a href="../../structures/build/polycrystals/">多晶与孪晶</a>。</li>
+<li><a href="../../analysis/cna/">共近邻分析</a>和<a href="../../analysis/visualization/rendering/">渲染</a>。</li>
 </ul>
-<p>Next: <a href="../graphene-polycrystal/">A polycrystal of graphene</a>.</p>
+<p>下一篇：<a href="../graphene-polycrystal/">多晶石墨烯</a>。</p>
+<!-- translated from 8989048bc80a -->
 
 
 

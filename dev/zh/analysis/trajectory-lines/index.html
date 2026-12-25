@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#trajectory-lines" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1822,7 +1822,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1833,7 +1833,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1844,7 +1844,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2398,7 +2398,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2447,16 +2447,14 @@
   
 
 
-<h1 id="trajectory-lines">Trajectory lines<a class="headerlink" href="#trajectory-lines" title="Permanent link">&para;</a></h1>
-<p><code>trajectory_lines</code> gives the path of each atom over the frames of a
-trajectory, followed through the periodic boundaries, as OVITO's generate
-trajectory lines does; <code>render(lines=...)</code> draws the paths.</p>
+<h1 id="_1">轨迹线<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>trajectory_lines</code> 给出每个原子在轨迹各帧上的路径，跨周期边界追踪，与 OVITO 的生成轨迹线相同；<code>render(lines=...)</code> 绘制这些路径。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">trajectory_lines</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">colormap</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># twelve atoms that wander through a periodic box for 300 frames</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 十二个原子在周期盒子中游走 300 帧</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">20.0</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">walk</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">12</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="mi">20</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
@@ -2465,9 +2463,9 @@ trajectory lines does; <code>render(lines=...)</code> draws the paths.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">walk</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">]</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">paths</span> <span class="o">=</span> <span class="n">trajectory_lines</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>  <span class="c1"># (12, 300, 3), unwrapped</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">paths</span> <span class="o">=</span> <span class="n">trajectory_lines</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>  <span class="c1"># (12, 300, 3)，已展开</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">some</span> <span class="o">=</span> <span class="n">trajectory_lines</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>  <span class="c1"># (3, 300, 3)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">colors</span> <span class="o">=</span> <span class="n">colormap</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="s2">"labels"</span><span class="p">)</span>  <span class="c1"># one for each atom and its path</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">colors</span> <span class="o">=</span> <span class="n">colormap</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="s2">"labels"</span><span class="p">)</span>  <span class="c1"># 每个原子及其路径一种颜色</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">frames</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="s2">"images/trajectory-lines.png"</span><span class="p">,</span>
@@ -2482,19 +2480,17 @@ trajectory lines does; <code>render(lines=...)</code> draws the paths.</p>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Paths of wandering atoms" src="../../../analysis/images/trajectory-lines.png" /></p>
-<p><em>The paths of twelve atoms over 300 frames, each in the color of its atom, cut at
-the faces of the periodic box and moved in through the opposite faces, and the
-atoms where they end.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="游走原子的路径" src="../../../analysis/images/trajectory-lines.png" /></p>
+<p><em>十二个原子在 300 帧中的路径，每条用其原子的颜色，在周期盒子的面处切开并从对面移入，原子画在路径终点。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>trajectory_lines(frames, *, atoms=None, unwrap=True)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2502,38 +2498,29 @@ atoms where they end.</em></p>
 <td><code>frames</code></td>
 <td>iterable of <code>System</code></td>
 <td></td>
-<td>the frames, such as a <a href="../../structures/trajectory/"><code>Trajectory</code></a> or a slice of one, read one at a time</td>
+<td>各帧，如 <a href="../../structures/trajectory/"><code>Trajectory</code></a> 或其切片，逐帧读取</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>mask or indices</td>
 <td>all</td>
-<td>the atoms of the first frame whose paths are wanted</td>
+<td>要取路径的第一帧中的原子</td>
 </tr>
 <tr>
 <td><code>unwrap</code></td>
 <td>bool</td>
 <td><code>True</code></td>
-<td>follow the atoms through the periodic boundaries, or take the positions as they are</td>
+<td>跨周期边界追踪原子，否则直接使用给定位置</td>
 </tr>
 </tbody>
 </table>
-<p>The atoms are matched by their ids and unwrapped as for the
-<a href="../msd/#parameters">mean squared displacement</a>: by the image flags, or else
-through the nearest periodic image of each step. OVITO follows the nearest
-image only, so that its lines of atoms that move more than half the box
-between frames differ.</p>
-<p><code>render</code> draws polylines with <code>lines</code>, <code>line_radius</code> (Å, 0.1 as OVITO's
-line width of 0.2), <code>line_color</code>, one or one for each line, and <code>wrap_lines</code>, which cuts the lines at
-the periodic faces of the box and moves the parts outside in through the
-opposite faces; see <a href="../visualization/rendering/#parameters">Rendering</a>.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A (M, T, 3) float64 array: the position of each atom chosen in each frame,
-the atoms in the order of the first frame.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>trajectory_lines</code> raises <code>InvalidParameter</code> as the
-<a href="../msd/#errors">mean squared displacement</a> does, and for atoms that are not
-a mask or indices of the first frame.</p>
+<p>原子像<a href="../msd/#parameters">均方位移</a>那样按 id 匹配并展开：依据镜像标志，否则依据每一步的最近周期镜像。OVITO 只依据最近镜像，因此对帧间移动超过盒子一半的原子，它的线会有所不同。</p>
+<p><code>render</code> 用 <code>lines</code>、<code>line_radius</code>（Å，0.1 相当于 OVITO 线宽 0.2）、<code>line_color</code>（一种，或每条线一种）和 <code>wrap_lines</code> 绘制折线，后者在盒子的周期面处切开线，并把外面的部分从对面移入；见<a href="../visualization/rendering/#parameters">渲染</a>。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 (M, T, 3) float64 数组：每个所选原子在每一帧的位置，原子按第一帧的顺序。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>trajectory_lines</code> 在<a href="../msd/#errors">均方位移</a>抛出 <code>InvalidParameter</code> 的情形下，以及给出的原子不是第一帧的掩码或索引时抛出该异常。</p>
+<!-- translated from 19937d97cab4 -->
 
 
 

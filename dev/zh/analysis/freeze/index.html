@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#frozen-values" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1766,7 +1766,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1777,7 +1777,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1788,7 +1788,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1799,7 +1799,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2469,15 +2469,9 @@
   
 
 
-<h1 id="frozen-values">Frozen values<a class="headerlink" href="#frozen-values" title="Permanent link">&para;</a></h1>
-<p><code>freeze</code> gives the atoms of one frame the values a column has in another,
-such as the first of a trajectory, matched by their ids, as OVITO's freeze
-property. It keeps a property of the start, such as where each atom was or
-its structure, at hand in every later frame, to compare with what the atom is
-now.</p>
-<p>Copper melts at 2500 K, here in <a href="../../simulation/running/">molecular dynamics</a> for
-10 ps.
-Where did each atom of the liquid start?</p>
+<h1 id="_1">冻结值<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>freeze</code> 让一帧的原子带上某一列在另一帧（如轨迹的第一帧）中的值，原子按 id 匹配，与 OVITO 的冻结属性相同。它让起始时的某个性质（如每个原子原来在哪里，或它原来的结构）在之后的每一帧都可用，以便与原子现在的状态比较。</p>
+<p>铜在 2500 K 下熔化，这里用<a href="../../simulation/running/">分子动力学</a>运行 10 ps。液体中每个原子从哪里出发？</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2493,16 +2487,16 @@ Where did each atom of the liquid start?</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">2500.0</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">liquid</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">liquid</span> <span class="o">=</span> <span class="n">freeze</span><span class="p">(</span><span class="n">liquid</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="s2">"positions.x"</span><span class="p">)</span>  <span class="c1"># the column positions_x_frozen</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">liquid</span> <span class="o">=</span> <span class="n">freeze</span><span class="p">(</span><span class="n">liquid</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="s2">"positions.x"</span><span class="p">)</span>  <span class="c1"># 列 positions_x_frozen</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># the same for the structure: the atoms that are no longer what they were</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 结构也一样处理：找出已不是原来结构的原子</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">start</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">cna</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">copper</span><span class="p">))</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">liquid</span> <span class="o">=</span> <span class="n">freeze</span><span class="p">(</span><span class="n">liquid</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">cna</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">liquid</span><span class="p">)),</span> <span class="n">start</span><span class="p">,</span> <span class="s2">"cna_structure"</span><span class="p">)</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">changed</span> <span class="o">=</span> <span class="n">liquid</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="s2">"cna_structure != cna_structure_frozen"</span><span class="p">)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">changed</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 1728: every atom, the crystal has melted</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">changed</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 1728：所有原子，晶体已经熔化</span>
 </code></pre></div>
-<p>The crystal and the liquid, each atom in the color of where it started along x:</p>
+<p>晶体和液体，每个原子按它出发时的 x 位置着色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
@@ -2523,20 +2517,17 @@ Where did each atom of the liquid start?</p>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="p">),</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Atoms colored by where they started" src="../../../analysis/images/freeze.png" /></p>
-<p><em>Left: the crystal, colored from blue to red along x. Right: the liquid after 10 ps,
-each atom still in the color of where it started: the stripes have mixed over some
-ångströms, and atoms that crossed the periodic boundary at the ends of the box carry
-their color to the other side.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="按出发位置着色的原子" src="../../../analysis/images/freeze.png" /></p>
+<p><em>左：晶体，沿 x 从蓝到红着色。右：10 ps 后的液体，每个原子仍是它出发处的颜色：条带在几埃的范围内发生了混合，越过盒子两端周期边界的原子把颜色带到了另一侧。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>freeze(system, reference, column, *, name=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2544,40 +2535,38 @@ their color to the other side.</em></p>
 <td><code>system</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the frame that takes the values</td>
+<td>接收这些值的帧</td>
 </tr>
 <tr>
 <td><code>reference</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the frame of the values, its atoms matched by the <code>id</code> column where both have one, else in the same order</td>
+<td>提供这些值的帧，两者都有 <code>id</code> 列时按该列匹配原子，否则按相同顺序</td>
 </tr>
 <tr>
 <td><code>column</code></td>
 <td>str</td>
 <td></td>
-<td>a column, a component such as <code>"positions.z"</code> or an expression over the columns</td>
+<td>一列、某个分量（如 <code>"positions.z"</code>），或对各列的表达式</td>
 </tr>
 <tr>
 <td><code>name</code></td>
 <td>str</td>
 <td><code>None</code></td>
-<td>the new column; by default the column, its dots as underscores, followed by <code>_frozen</code></td>
+<td>新列名；默认为原列名（点号换成下划线）后接 <code>_frozen</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The system with the values of the reference in the new column; its other
-columns as they are.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>MissingProperty</code> if an atom of the system is not in the reference;
-<code>InvalidParameter</code> for repeated ids in the reference or, without ids, a
-reference of another number of atoms.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回新列中带有参考帧数值的体系；它的其他列保持不变。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>体系中某原子不在参考帧中时抛出 <code>MissingProperty</code>；参考帧中 id 重复，或在没有 id 时参考帧原子数不同时抛出 <code>InvalidParameter</code>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../frame-difference/">Difference between frames</a>: the change since the reference.</li>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/freeze_property.html">Freeze property</a>.</li>
+<li><a href="../frame-difference/">帧间差值</a>：相对参考帧的变化。</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/freeze_property.html">Freeze property</a>。</li>
 </ul>
+<!-- translated from b0ed61b92c6b -->
 
 
 

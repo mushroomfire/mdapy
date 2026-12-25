@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#atomic-vibrations" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1694,7 +1694,7 @@
   <a href="#beside-the-first-rearrangement-under-shear" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Beside the first rearrangement under shear
+        与剪切下的首次重排相对照
       
     </span>
   </a>
@@ -1705,7 +1705,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1716,7 +1716,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1727,7 +1727,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1738,7 +1738,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1749,7 +1749,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#beside-the-first-rearrangement-under-shear" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Beside the first rearrangement under shear
+        与剪切下的首次重排相对照
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2453,7 +2453,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2464,7 +2464,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2475,7 +2475,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2486,7 +2486,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2513,23 +2513,16 @@
   
 
 
-<h1 id="atomic-vibrations">Atomic vibrations<a class="headerlink" href="#atomic-vibrations" title="Permanent link">&para;</a></h1>
-<p><code>AtomicVibrations</code> gives the mean square displacement of each atom about its own
-mean position, over a run in which the atoms stay in place. In a crystal it gives the
-Debye–Waller factors; in a glass at low temperature it shows which atoms are held loosely
-and which firmly, and so where it is likely to rearrange first under load. For atoms that wander, use the
-<a href="../msd/">mean squared displacement</a>; for the spectrum of the vibrations, the
-<a href="../velocity-autocorrelation/">velocity autocorrelation</a>.</p>
-<p>The potential,
-<a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley"><code>EAM.zhou</code></a>,
-is not fitted to this alloy and stands here for the use of the functions.</p>
+<h1 id="_1">原子振动<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>AtomicVibrations</code> 给出每个原子在一段运行中偏离自身平均位置的均方位移，这段运行中原子应停留在原处。在晶体中它给出 Debye–Waller 因子；在低温玻璃中，它显示哪些原子束缚得松、哪些束缚得牢，也就是受载时重排最可能先从哪里开始。对于四处游走的原子，用<a href="../msd/">均方位移</a>；要得到振动的频谱，用<a href="../velocity-autocorrelation/">速度自相关</a>。</p>
+<p>这里的势函数 <a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley"><code>EAM.zhou</code></a> 并未针对这种合金拟合，只是用来演示这些函数的用法。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">AtomicVibrations</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span><span class="p">,</span> <span class="n">minimize</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># a small glass of Cu64Zr36, cooled from 2000 K to 300 K in 12 ps and relaxed</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 一小块 Cu64Zr36 玻璃，在 12 ps 内从 2000 K 冷却到 300 K，再弛豫</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zr"</span><span class="p">])</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.64</span><span class="p">,</span> <span class="s2">"Zr"</span><span class="p">:</span> <span class="mf">0.36</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -2540,45 +2533,42 @@ is not fitted to this alloy and stands here for the use of the functions.</p>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">glass</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">glass</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">glass</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"isotropic"</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 5 ps to settle at 10 K, then 20 ps measured, in a fixed box</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 在固定盒子中，先用 5 ps 在 10 K 稳定下来，再测量 20 ps</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">cold</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">cold</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">thermostat</span><span class="o">=</span><span class="s2">"langevin"</span><span class="p">,</span> <span class="n">thermostat_damping</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">glass</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.004</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1250</span><span class="p">,</span> <span class="o">**</span><span class="n">cold</span><span class="p">)</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="o">**</span><span class="n">cold</span><span class="p">)</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">AtomicVibrations</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>  <span class="c1"># reads the frames as they come</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">AtomicVibrations</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>  <span class="c1"># 帧一产生就读取</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">result</span><span class="o">.</span><span class="n">amplitude</span>  <span class="c1"># Å², of each atom</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">result</span><span class="o">.</span><span class="n">tensor</span>  <span class="c1"># Å², (N, 3, 3), its parts along the axes</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">glass</span> <span class="o">=</span> <span class="n">glass</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column 'vibration'</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">result</span><span class="o">.</span><span class="n">amplitude</span>  <span class="c1"># Å²，每个原子的值</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">result</span><span class="o">.</span><span class="n">tensor</span>  <span class="c1"># Å²，(N, 3, 3)，沿各轴的分量</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">glass</span> <span class="o">=</span> <span class="n">glass</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 'vibration'</span>
 </code></pre></div>
-<h2 id="beside-the-first-rearrangement-under-shear">Beside the first rearrangement under shear<a class="headerlink" href="#beside-the-first-rearrangement-under-shear" title="Permanent link">&para;</a></h2>
-<p>To set the vibrations beside the place where a glass gives way, the glass is sheared
-in small steps, its energy minimized after each, as at 0 K and without hurry
-(athermal quasistatic shear), until atoms rearrange. The non-affine displacement
-<span class="arithmatex">\(D^2_\text{min}\)</span> of the <a href="../atomic-strain/">atomic strain</a> shows where:</p>
+<h2 id="beside-the-first-rearrangement-under-shear">与剪切下的首次重排相对照<a class="headerlink" href="#beside-the-first-rearrangement-under-shear" title="Permanent link">&para;</a></h2>
+<p>为了把振动与玻璃失稳的位置相对照，对玻璃以小步剪切，每步之后都做能量最小化，如同在 0 K 下不慌不忙地进行（非热准静态剪切），直到原子发生重排。<a href="../atomic-strain/">原子应变</a>中的非仿射位移 <span class="arithmatex">\(D^2_\text{min}\)</span> 显示重排发生在哪里：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">AtomicStrain</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">affine</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">step</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">step</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1e-3</span>  <span class="c1"># x moves with y</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">step</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1e-3</span>  <span class="c1"># x 随 y 移动</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">sheared</span><span class="p">,</span> <span class="n">strain</span> <span class="o">=</span> <span class="n">glass</span><span class="p">,</span> <span class="mf">0.0</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">while</span> <span class="n">strain</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">:</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">after</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">affine</span><span class="p">(</span><span class="n">sheared</span><span class="p">,</span> <span class="n">step</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">d2min</span> <span class="o">=</span> <span class="n">AtomicStrain</span><span class="p">(</span><span class="n">sheared</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="n">d2min</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">after</span><span class="p">)</span><span class="o">.</span><span class="n">d2min</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">sheared</span><span class="p">,</span> <span class="n">strain</span> <span class="o">=</span> <span class="n">after</span><span class="p">,</span> <span class="n">strain</span> <span class="o">+</span> <span class="mf">1e-3</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="k">if</span> <span class="n">d2min</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">:</span>  <span class="c1"># Å²; a step without a rearrangement gives about 0.01</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="k">if</span> <span class="n">d2min</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">:</span>  <span class="c1"># Å²；没有重排的一步约为 0.01</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="k">break</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">first</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">d2min</span><span class="p">))</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">strain</span>  <span class="c1"># where the first rearrangement comes</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># the fraction of the atoms that vibrate less than the first to move</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">strain</span>  <span class="c1"># 首次重排发生处的应变</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># 振动幅度小于首个移动原子的原子所占比例</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">amplitude</span> <span class="o">&lt;</span> <span class="n">result</span><span class="o">.</span><span class="n">amplitude</span><span class="p">[</span><span class="n">first</span><span class="p">])</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># the box moved to put the rearrangement in its middle, and cut open there</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># 移动盒子使重排处位于中央，并在该处剖开</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">glass</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">glass</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">origin</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">x</span> <span class="o">=</span> <span class="n">glass</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">wrap</span><span class="p">(</span><span class="n">glass</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">glass</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][</span><span class="n">first</span><span class="p">]</span> <span class="o">+</span> <span class="n">middle</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">view</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">atoms</span><span class="o">=</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">middle</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">box</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -2593,50 +2583,43 @@ in small steps, its energy minimized after each, as at 0 K and without hurry
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="p">),</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Vibrations of a glass and its first rearrangement" src="../../../analysis/images/atomic-vibrations.png" /></p>
-<p><em>The glass cut open at its first rearrangement, seen along z. Left: the vibration at 10 K, before any load, from dark
-(small) to bright (large). Right: <span class="arithmatex">\(D^2_\text{min}\)</span> of the first rearrangement under shear.
-Both on a logarithmic scale.</em></p>
-<p><strong>How well this works.</strong> In 40 other glasses of Cu<sub>64</sub>Zr<sub>36</sub>, of 2000 atoms and
-with the same potential, each sheared in six directions with steps of 0.0005, the atom that
-moved most in the first rearrangement (<span class="arithmatex">\(D^2_\text{min}\)</span> &gt; 0.5 Å²) was ranked among all atoms:
-C is the fraction of atoms with a smaller value less the fraction with a larger one, 0 by
-chance and 1 for the largest. Means over 20 glasses for each rate of cooling, each glass the
-mean of its directions, with standard errors:</p>
+<p><img alt="玻璃的振动及其首次重排" src="../../../analysis/images/atomic-vibrations.png" /></p>
+<p><em>在首次重排处剖开的玻璃，沿 z 方向观察。左：加载之前 10 K 下的振动，从暗（小）到亮（大）。右：剪切下首次重排的 <span class="arithmatex">\(D^2_\text{min}\)</span>。两图均为对数标度。</em></p>
+<p><strong>效果如何。</strong> 另取 40 个 2000 原子的 Cu<sub>64</sub>Zr<sub>36</sub> 玻璃，用同一势函数，每个沿六个方向以 0.0005 的步长剪切，把首次重排（首个有原子的 <span class="arithmatex">\(D^2_\text{min}\)</span> &gt; 0.5 Å² 的步）中移动最大的原子在全部原子中排位：C 为指标值比它小的原子比例减去比它大的原子比例，随机时为 0，该原子指标最大时为 1。下表是每种冷却速率 20 个玻璃的平均值及标准误差，每个玻璃的值取其各方向的平均：</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>C, cooled at 500 K/ps</th>
-<th>C, at 20 K/ps</th>
-<th>in the top tenth, 500 K/ps</th>
-<th>at 20 K/ps</th>
+<th>C，冷却速率 500 K/ps</th>
+<th>C，20 K/ps</th>
+<th>位于前十分之一，500 K/ps</th>
+<th>20 K/ps</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vibration at 10 K</td>
+<td>10 K 下的振动</td>
 <td>0.85 ± 0.03</td>
 <td>0.87 ± 0.02</td>
 <td>76 ± 5 %</td>
 <td>80 ± 4 %</td>
 </tr>
 <tr>
-<td>Voronoi volume</td>
+<td>Voronoi 体积</td>
 <td>−0.28 ± 0.05</td>
 <td>−0.14 ± 0.05</td>
 <td>3 ± 2 %</td>
 <td>2 ± 1 %</td>
 </tr>
 <tr>
-<td>volume less the mean of its element</td>
+<td>体积减去同元素的平均值</td>
 <td>0.00 ± 0.05</td>
 <td>0.10 ± 0.07</td>
 <td>8 ± 4 %</td>
 <td>18 ± 5 %</td>
 </tr>
 <tr>
-<td>the element alone</td>
+<td>仅元素种类</td>
 <td>0.28 ± 0.03</td>
 <td>0.22 ± 0.04</td>
 <td></td>
@@ -2644,32 +2627,20 @@ mean of its directions, with standard errors:</p>
 </tr>
 </tbody>
 </table>
-<p>So the vibrations tell much that the volume and the element do not, but not which of the loosely
-held atoms goes first: that depends on the direction of the load too. The
-numbers hold for the first rearrangement in this model, not for later ones. In the very stable
-glasses that only swap Monte Carlo makes, indicators from the vibrations do worse, and the
-residual plastic strength, the stress that must be added to make the surroundings of an atom yield, keeps
-its worth (<a href="../../reference/references/#richard2020">Richard et al. (2020)</a>, for models in two
-dimensions); MDAPY does not compute it.</p>
+<p>可见，振动能给出很多体积和元素种类给不出的信息，但不能说明松散束缚的原子中哪一个最先移动：那还取决于加载方向。这些数字只适用于该模型中的首次重排，不适用于之后的重排。在只有原子交换蒙特卡洛才能制备出的极稳定玻璃中，基于振动的指标表现较差，而残余塑性强度，即要使某原子周围区域屈服还需施加的应力，仍然有效（<a href="../../reference/references/#richard2020">Richard et al. (2020)</a>，针对二维模型）；MDAPY 不计算它。</p>
 <div class="admonition warning">
-<p class="admonition-title">Start from a stable minimum</p>
-<p>A quickly cooled glass, minimized once, may rest where the smallest push makes it
-rearrange. The first step of the strain then only finishes the relaxation: of 20 glasses of
-2000 atoms cooled at 500 K/ps, 7 rearranged at a strain of 0.0005 in each of six
-directions. Minimize the last frame of the run at 10 K too: if an atom has moved to
-another place, go on from the new minimum, and measure its vibrations again. The glasses of
-the table needed up to 4 such runs. Without them, 20 others for each rate gave a C of
-0.67 ± 0.07 at 500 K/ps and 0.79 ± 0.05 at 20 K/ps.</p>
+<p class="admonition-title">从稳定的极小值出发</p>
+<p>快速冷却的玻璃只做一次能量最小化，可能停在一个稍受推动就发生重排的位置。这样，应变的第一步只是完成弛豫：20 个以 500 K/ps 冷却的 2000 原子玻璃中，有 7 个在六个方向上都在应变 0.0005 处发生重排。对 10 K 运行的最后一帧也做最小化：如果有原子移到了别处，就从新的极小值继续，并重新测量其振动。表中的玻璃最多需要 4 次这样的运行。若不这样做，每种冷却速率另取 20 个玻璃，500 K/ps 时 C 为 0.67 ± 0.07，20 K/ps 时为 0.79 ± 0.05。</p>
 </div>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2678,98 +2649,77 @@ the table needed up to 4 such runs. Without them, 20 others for each rate gave a
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>follow the atoms through the periodic boundaries, or take the positions as they are, already unwrapped</td>
+<td>跨越周期边界追踪原子；否则直接使用给定位置（已展开）</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(frames)</code> takes the frames of a run: a list, a
-<a href="../../structures/trajectory/"><code>Trajectory</code></a>, or
-<a href="../../simulation/records/"><code>iterate</code></a> of a run as it goes. They are read once, and none
-is kept. The atoms are matched by their ids and followed through the boundaries as in the
-<a href="../msd/#parameters">mean squared displacement</a>.</p>
-<p><strong>How to run.</strong> The box must be fixed: <code>nve</code> or <code>nvt</code>, not <code>npt</code>. For a glass:</p>
+<p><code>compute(frames)</code> 接收一段运行的各帧：列表、<a href="../../structures/trajectory/"><code>Trajectory</code></a>，或运行过程中由 <a href="../../simulation/records/"><code>iterate</code></a> 给出的帧。它们只读取一遍，一个也不保留。原子按 id 匹配，并像<a href="../msd/#parameters">均方位移</a>中那样跨边界追踪。</p>
+<p><strong>如何运行。</strong> 盒子必须固定：用 <code>nve</code> 或 <code>nvt</code>，不用 <code>npt</code>。对于玻璃：</p>
 <ul>
-<li><strong>Minimize first</strong>, then hold a temperature of 1 to 10 K. Where an atom jumps to
-  another place during the run, the jump counts as vibration, and hides the rest. At
-  50 K atoms had jumped in all 20 glasses of the table cooled at 500 K/ps, and in 13 of the 20
-  cooled at 20 K/ps.</li>
-<li><strong>Use the <code>langevin</code> thermostat.</strong> At so low a temperature the vibrations hardly
-  exchange energy, and random forces give each of them its share.</li>
-<li><strong>Measure 20 ps or more.</strong> Shorter runs miss the slow vibrations, which are the largest.</li>
-<li><strong>Compare glasses at the same temperature</strong>, potential and length of run. In the
-  harmonic limit the amplitude is proportional to the temperature.</li>
+<li><strong>先做能量最小化</strong>，然后保持 1 到 10 K 的温度。运行中原子若跳到别处，这一跳会被算作振动，掩盖其余信息。在 50 K 下，表中 500 K/ps 冷却的 20 个玻璃全部发生了原子跳跃，20 K/ps 冷却的 20 个中有 13 个发生了跳跃。</li>
+<li><strong>使用 <code>langevin</code> 恒温器。</strong> 在这么低的温度下，各振动之间几乎不交换能量，而随机力使每个振动都分到应有的一份。</li>
+<li><strong>测量 20 ps 或更长。</strong> 较短的运行会漏掉慢振动，而它们幅度最大。</li>
+<li><strong>在相同的温度下比较玻璃</strong>，势函数和运行长度也要相同。在简谐极限下，振幅与温度成正比。</li>
 </ul>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>An <code>AtomicVibrationsResult</code>, the atoms in the order of the first frame:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>AtomicVibrationsResult</code>，原子按第一帧的顺序排列：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>amplitude</code></td>
 <td>(N,) float64</td>
-<td>the mean square displacement of each atom from its mean position in Å², over the three axes together; its column <code>vibration</code></td>
+<td>每个原子相对其平均位置的均方位移（Å²），三个轴合计；对应的列为 <code>vibration</code></td>
 </tr>
 <tr>
 <td><code>tensor</code></td>
 <td>(N, 3, 3) float64</td>
-<td>the mean products of the displacements along each pair of axes in Å²; <code>amplitude</code> is its trace</td>
+<td>沿每对坐标轴的位移乘积平均值（Å²）；<code>amplitude</code> 是它的迹</td>
 </tr>
 <tr>
 <td><code>mean_positions</code></td>
 <td>(N, 3) float64</td>
-<td>the mean position of each atom in Å; it may lie outside the box</td>
+<td>每个原子的平均位置（Å）；可能位于盒子之外</td>
 </tr>
 <tr>
 <td><code>num_frames</code></td>
 <td>int32</td>
-<td>the number of frames</td>
+<td>帧数</td>
 </tr>
 </tbody>
 </table>
-<p>The isotropic Debye–Waller factor of crystallography is
-<span class="arithmatex">\(B = 8 \pi^2 \langle u^2 \rangle / 3\)</span>, <code>8 * np.pi**2 / 3 * result.amplitude</code>, in Å².</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>compute</code> raises <code>InvalidParameter</code> for fewer than two frames, a frame whose box is not that
-of the first one, frames without atoms, and frames whose atoms or ids are not the same.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(\mathbf r_i(t)\)</span> the unwrapped positions and <span class="arithmatex">\(\mathbf c(t)\)</span> the displacement of the
-center of mass since the first frame, the displacements are
-<span class="arithmatex">\(\mathbf u_i(t) = \mathbf r_i(t) - \mathbf c(t) - \langle \mathbf r_i - \mathbf c \rangle\)</span>, and</p>
+<p>晶体学中的各向同性 Debye–Waller 因子为 <span class="arithmatex">\(B = 8 \pi^2 \langle u^2 \rangle / 3\)</span>，即 <code>8 * np.pi**2 / 3 * result.amplitude</code>，单位 Å²。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当帧数少于两帧、某帧的盒子与第一帧不同、某帧没有原子，或各帧的原子或 id 不一致时，<code>compute</code> 抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(\mathbf r_i(t)\)</span> 为展开后的位置，<span class="arithmatex">\(\mathbf c(t)\)</span> 为质心自第一帧以来的位移，则位移为 <span class="arithmatex">\(\mathbf u_i(t) = \mathbf r_i(t) - \mathbf c(t) - \langle \mathbf r_i - \mathbf c \rangle\)</span>，且</p>
 <div class="arithmatex">\[
 U_i^{ab} = \langle u_i^a u_i^b \rangle , \qquad
 \langle u_i^2 \rangle = U_i^{xx} + U_i^{yy} + U_i^{zz} ,
 \]</div>
-<p><span class="arithmatex">\(\langle \cdot \rangle\)</span> being the mean over the frames. The center is that of mass, with the
-<code>mass</code> column, else the masses of the elements, else equal ones: momentum is conserved about
-it, and the phonons leave its motion out too.</p>
-<p>In a harmonic solid of classical atoms every mode has the same energy <span class="arithmatex">\(k_B T\)</span>, so that</p>
+<p><span class="arithmatex">\(\langle \cdot \rangle\)</span> 表示对各帧取平均。这里的中心是质心，质量取自 <code>mass</code> 列，否则取元素的质量，再否则取相等质量：动量相对质心守恒，声子也不包含它的运动。</p>
+<p>在经典原子的简谐固体中，每个模式具有相同的能量 <span class="arithmatex">\(k_B T\)</span>，因此</p>
 <div class="arithmatex">\[
 \langle u_i^2 \rangle = \frac{k_B T}{m_i} \sum_k
 \frac{\lvert \mathbf e_{k,i} \rvert^2}{\omega_k^2} ,
 \]</div>
-<p>over the modes of frequency <span class="arithmatex">\(\omega_k &gt; 0\)</span> and eigenvectors <span class="arithmatex">\(\mathbf e_k\)</span> of the dynamical
-matrix. The sum, for equal masses, is the order parameter of
-<a href="../../reference/references/#tong2014">Tong and Xu (2014)</a>, later called vibrality. For small
-systems, <a href="../../properties/phonons/"><code>Phonons.thermal_displacements</code></a> gives it without
-a run, with the zero point motion of quantum mechanics, which a run of classical atoms lacks:
-the two agree far above the temperatures of the frequencies.</p>
+<p>求和遍及动力学矩阵中频率 <span class="arithmatex">\(\omega_k &gt; 0\)</span>、本征矢量为 <span class="arithmatex">\(\mathbf e_k\)</span> 的模式。质量相等时，这个求和就是 <a href="../../reference/references/#tong2014">Tong and Xu (2014)</a> 的序参量，后来称为 vibrality。对于小体系，<a href="../../properties/phonons/"><code>Phonons.thermal_displacements</code></a> 不需运行即可给出它，且包含经典原子运行所没有的量子力学零点运动：在远高于各频率对应温度时，两者一致。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#tong2014">Tong and Xu (2014)</a> for the vibrations as a measure
-of softness; <a href="../../reference/references/#richard2020">Richard et al. (2020)</a> for the
-comparison of indicators.</p>
+<p class="admonition-title">请引用</p>
+<p>以振动度量软度请引用 <a href="../../reference/references/#tong2014">Tong and Xu (2014)</a>；指标之间的比较请引用 <a href="../../reference/references/#richard2020">Richard et al. (2020)</a>。</p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../atomic-strain/">Atomic strain</a>, the non-affine displacement of each atom.</li>
-<li><a href="../voronoi-connections/">Connected clusters</a>, the icosahedra of a glass.</li>
+<li><a href="../atomic-strain/">原子应变</a>：每个原子的非仿射位移。</li>
+<li><a href="../voronoi-connections/">团簇连接</a>：玻璃中的二十面体。</li>
 </ul>
+<!-- translated from bb3ef3233d23 -->
 
 
 

@@ -2430,7 +2430,7 @@ computes a label again from its record:</p>
 </tr>
 <tr>
 <td><code>moments</code></td>
-<td>with spin, <code>magmoms</code>: <code>"sphere"</code> when the moments are those within the spheres of <code>sphere_radius</code> (Å), <code>"constraint"</code> when they are those of the spheres of the constraint</td>
+<td>with spin, a dict of what the moments are: <code>magmoms</code> is <code>"sphere"</code> when they are those within the spheres of <code>sphere_radius</code> (Å), and <code>"constraint"</code> when they are those of the spheres of the constraint, with <code>constrain_moments</code> or <code>hessian</code>; <code>sphere_radius</code> is the radius</td>
 </tr>
 <tr>
 <td><code>rescue</code></td>
@@ -2438,7 +2438,7 @@ computes a label again from its record:</p>
 </tr>
 <tr>
 <td><code>energy_less_constraint</code></td>
-<td>with <code>constrain_moments</code>, whether <code>energy</code> is that of the result less <code>constraint_energy</code>, as with <code>"penalty"</code></td>
+<td>with <code>constrain_moments</code>, whether <code>energy</code> is that of the result less <code>constraint_energy</code>: true with <code>"penalty"</code>, false with the exact constraint</td>
 </tr>
 </tbody>
 </table>

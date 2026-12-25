@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#isosurfaces-and-voxels" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1594,7 +1594,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1605,7 +1605,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1616,7 +1616,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1627,7 +1627,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1638,7 +1638,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2280,7 +2280,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2291,7 +2291,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2302,7 +2302,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2313,7 +2313,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2324,7 +2324,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2351,18 +2351,14 @@
   
 
 
-<h1 id="isosurfaces-and-voxels">Isosurfaces and voxels<a class="headerlink" href="#isosurfaces-and-voxels" title="Permanent link">&para;</a></h1>
-<p><code>isosurface</code> gives the surface where a field on a grid over the box, such
-as a property of the atoms binned along the three box vectors, crosses a
-level: the boundary of the regions of high density, of one element, of
-large strain. <code>voxel_faces</code> shows the grid itself, as colors of its cells
-on the faces of the box.</p>
+<h1 id="_1">等值面与体素<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>isosurface</code> 给出盒子上某个网格场穿过某一数值处的曲面，例如沿三个盒子矢量分箱的原子性质：高密度区域、某一元素区域或大应变区域的边界。<code>voxel_faces</code> 显示网格本身，即把盒子各面上的网格单元着色。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialBinning</span><span class="p">,</span> <span class="n">isosurface</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">colormap</span><span class="p">,</span> <span class="n">render</span><span class="p">,</span> <span class="n">voxel_faces</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># nickel with twelve spherical copper precipitates of radius 8 Å</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 含十二个半径 8 Å 球形铜析出相的镍</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">nickel</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.55</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">box</span> <span class="o">=</span> <span class="n">nickel</span><span class="o">.</span><span class="n">box</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">centers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">12</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
@@ -2373,9 +2369,9 @@ on the faces of the box.</p>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">element</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">inside</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">),</span> <span class="n">copper</span><span class="o">=</span><span class="n">inside</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">)</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># the copper fraction in 14 x 14 x 14 cells, and where it is one half</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># 14 x 14 x 14 个单元中的铜比例，以及它等于一半处</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">fraction</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"copper"</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">isosurface</span><span class="p">(</span><span class="n">fraction</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># a TriangleMesh</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">isosurface</span><span class="p">(</span><span class="n">fraction</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># 一个 TriangleMesh</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">surface</span><span class="o">.</span><span class="n">area</span>  <span class="c1"># Å²</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">render</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="s2">"images/isosurface.png"</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[],</span> <span class="n">mesh</span><span class="o">=</span><span class="n">surface</span><span class="p">,</span> <span class="n">mesh_color</span><span class="o">=</span><span class="s2">"#c8a24a"</span><span class="p">,</span>
@@ -2384,22 +2380,18 @@ on the faces of the box.</p>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">render</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="s2">"images/voxels.png"</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[],</span> <span class="n">mesh</span><span class="o">=</span><span class="n">faces</span><span class="p">,</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>       <span class="n">mesh_color</span><span class="o">=</span><span class="n">colormap</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="s2">"viridis"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">width</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Surfaces of copper precipitates" src="../../../analysis/images/isosurface.png" width="49%" />
-<img alt="The copper fraction on the faces of the box" src="../../../analysis/images/voxels.png" width="49%" /></p>
-<p><em>Left: the surface where the copper fraction is one half, which wraps the
-precipitates, cut at the faces of the box where it crosses them and
-moved in through the opposite faces. Right:
-the copper fraction of the cells at the faces of the box, from none
-(purple) to all (yellow), where the precipitates are cut by them.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>isosurface(values, box, level)</code> and <code>voxel_faces(values, box)</code></p>
+<p><img alt="铜析出相的表面" src="../../../analysis/images/isosurface.png" width="49%" />
+<img alt="盒子各面上的铜比例" src="../../../analysis/images/voxels.png" width="49%" /></p>
+<p><em>左：铜比例为一半处的曲面，它包裹着析出相，在穿过盒子面处被截断，并从对面移入。右：盒子各面上单元的铜比例，从无（紫色）到全部（黄色），析出相在此处被盒子面切开。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>isosurface(values, box, level)</code> 和 <code>voxel_faces(values, box)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2407,61 +2399,37 @@ the copper fraction of the cells at the faces of the box, from none
 <td><code>values</code></td>
 <td>(na, nb, nc) float64</td>
 <td></td>
-<td>the field at the centers of the cells of a grid that divides the box into na, nb and nc cells along a, b and c, such as <code>SpatialBinning(..., axes=(0, 1, 2)).compute(system).values</code></td>
+<td>网格单元中心处的场值，该网格把盒子沿 a、b、c 分为 na、nb、nc 个单元，例如 <code>SpatialBinning(..., axes=(0, 1, 2)).compute(system).values</code></td>
 </tr>
 <tr>
 <td><code>box</code></td>
 <td><code>Box</code></td>
 <td></td>
-<td>the box the grid divides</td>
+<td>被网格划分的盒子</td>
 </tr>
 <tr>
 <td><code>level</code></td>
 <td>float64</td>
-<td>as the field</td>
-<td>the value on the surface</td>
+<td>同场</td>
+<td>曲面上的数值</td>
 </tr>
 </tbody>
 </table>
-<p>The values must be finite: the mean of a property in a bin without atoms
-is NaN, and <code>np.nan_to_num</code> or a sum or density instead of the mean
-mends that.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>isosurface</code> gives a <a href="../surface-mesh/#results"><code>TriangleMesh</code></a>,
-the triangles of the surface, whose normals point toward lower values,
-from inside the regions above the level to outside; it crosses the
-periodic boundaries of the box, and ends at the outermost cell centers
-along the box vectors that are not periodic. Its <code>area</code> is the area in Å².
-Where the field does not cross the level, the mesh is empty.</p>
-<p><code>voxel_faces</code> gives a <code>TriangleMesh</code> of the six faces of the box, two
-triangles for each cell at each face, and the value of the cell of each
-triangle; <code>colormap(values, name, value_range)</code> makes them colors, and
-<code>render(mesh=..., mesh_color=...)</code> draws them, as OVITO shows a voxel
-grid.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>Both raise <code>InvalidParameter</code> for values that are not a three-dimensional
-grid of finite numbers, and <code>isosurface</code> for a level that is not finite.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The samples of the field are at the centers of the cells; between each
-eight neighboring samples, along the periodic box vectors also across the
-boundary, lies a cube of the dual grid. Each cube is cut into six
-tetrahedra that share its diagonal from corner (0, 0, 0) to (1, 1, 1),
-which neighboring cubes cut alike, so that their faces meet. A sample
-above the level is inside. In each tetrahedron whose corners are some
-inside and some not, the surface crosses each edge between an inside and
-an outside corner where the field, linear along the edge, equals the
-level: one triangle where one corner is on its own side, two where two
-are inside. Neighboring tetrahedra share the crossings on their common
-edges, so that the surface is one piece without gaps, closed where the
-regions above the level do not reach a box face that is not periodic.
-Unlike marching cubes, the tetrahedra leave no case ambiguous.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>场值必须是有限的：没有原子的分箱中某性质的平均值为 NaN，可用 <code>np.nan_to_num</code>，或以总和或密度代替平均值来解决。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>isosurface</code> 返回 <a href="../surface-mesh/#results"><code>TriangleMesh</code></a>，即曲面的三角形，其法向指向数值较低处，即从高于该值的区域内部指向外部；它穿过盒子的周期边界，在非周期的盒子矢量方向上止于最外层单元中心。它的 <code>area</code> 是以 Å² 为单位的面积。当场没有穿过该值时，网格为空。</p>
+<p><code>voxel_faces</code> 返回盒子六个面的 <code>TriangleMesh</code>（每个面上每个单元两个三角形），以及每个三角形所在单元的值；<code>colormap(values, name, value_range)</code> 把它们变为颜色，<code>render(mesh=..., mesh_color=...)</code> 绘制它们，如同 OVITO 显示体素网格。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当场值不是由有限数值构成的三维网格时，两者都抛出 <code>InvalidParameter</code>；给定的数值不是有限值时 <code>isosurface</code> 也抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>场的采样点位于单元中心；每八个相邻采样点之间（沿周期盒子矢量时也跨越边界）构成对偶网格的一个立方体。每个立方体切成六个四面体，它们共享从角 (0, 0, 0) 到 (1, 1, 1) 的对角线，相邻立方体切法相同，因此它们的面吻合。高于该值的采样点为内部。在角点部分在内、部分在外的每个四面体中，曲面穿过内外角点之间的每条棱，位置是沿棱线性变化的场等于该值处：当有一个角点单独位于一侧时为一个三角形，当两个角点在内时为两个。相邻四面体在公共棱上共享穿越点，因此曲面是没有缝隙的整体；当高于该值的区域没有触及非周期的盒子面时，曲面是闭合的。与 marching cubes 不同，四面体划分不会出现有歧义的情形。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../spatial-binning/">Spatial binning</a>, which gives the grids.</li>
-<li><a href="../surface-mesh/">Surface mesh</a>, the surface of the solid of the atoms
-  themselves.</li>
-<li><a href="../visualization/rendering/#parameters">Rendering</a>.</li>
+<li><a href="../spatial-binning/">空间分箱</a>，它给出网格。</li>
+<li><a href="../surface-mesh/">表面网格</a>，原子本身构成的固体的表面。</li>
+<li><a href="../visualization/rendering/#parameters">渲染</a>。</li>
 </ul>
+<!-- translated from 4aeb35a8ee36 -->
 
 
 

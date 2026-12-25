@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#space-group" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1464,7 +1464,7 @@
   <a href="#the-point-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The point group
+        点群
       
     </span>
   </a>
@@ -1475,7 +1475,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1486,7 +1486,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1497,7 +1497,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1508,7 +1508,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2448,7 +2448,7 @@
   <a href="#the-point-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The point group
+        点群
       
     </span>
   </a>
@@ -2459,7 +2459,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2470,7 +2470,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2481,7 +2481,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2492,7 +2492,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2519,29 +2519,19 @@
   
 
 
-<h1 id="space-group">Space group<a class="headerlink" href="#space-group" title="Permanent link">&para;</a></h1>
-<p><code>SpaceGroup</code> finds the space group of a crystal with
-<a href="https://spglib.readthedocs.io">spglib</a>: its number and symbol, its
-symmetry operations, and the atoms they make equivalent. The same
-operations let <a href="../../properties/phonons/">phonons</a> and
-<a href="../../properties/elastic-constants/">elastic constants</a> skip the
-displacements and strains that symmetry relates to others.</p>
+<h1 id="_1">空间群<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>SpaceGroup</code> 用 <a href="https://spglib.readthedocs.io">spglib</a> 找出晶体的空间群：其编号和符号、对称操作，以及被这些操作联系为等价的原子。同样的操作使<a href="../../properties/phonons/">声子</a>和<a href="../../properties/elastic-constants/">弹性常数</a>计算可以跳过那些由对称性与其他项相联系的位移和应变。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpaceGroup</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.75</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">))</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">result</span> <span class="o">=</span> <span class="n">SpaceGroup</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">result</span><span class="o">.</span><span class="n">number</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">symbol</span>  <span class="c1"># 221, 'Pm-3m'</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">rotations</span><span class="p">)</span>  <span class="c1"># 48 operations</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span><span class="o">.</span><span class="n">equivalent</span>  <span class="c1"># the Au corner on its own, the three Cu face centers together</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">rotations</span><span class="p">)</span>  <span class="c1"># 48 个操作</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span><span class="o">.</span><span class="n">equivalent</span>  <span class="c1"># Au 顶角单独一类，三个 Cu 面心归为一类</span>
 </code></pre></div>
-<h2 id="the-point-group">The point group<a class="headerlink" href="#the-point-group" title="Permanent link">&para;</a></h2>
-<p>The rotations of the operations, without their translations, form the point group of
-the crystal: the rotations about axes, mirrors, the inversion and their products that
-leave the directions of the crystal as they were. A rotation of order <span class="arithmatex">\(n\)</span> turns by
-<span class="arithmatex">\(360°/n\)</span>, and its trace is <span class="arithmatex">\(1 + 2\cos(360°/n)\)</span>; a mirror has the determinant <span class="arithmatex">\(-1\)</span> and
-the trace 1. Each axis and the normal of each mirror is the eigenvector of the
-eigenvalue 1 or <span class="arithmatex">\(-1\)</span>:</p>
+<h2 id="the-point-group">点群<a class="headerlink" href="#the-point-group" title="Permanent link">&para;</a></h2>
+<p>这些操作去掉平移后的旋转部分构成晶体的点群：使晶体在各个方向上看起来都与原来相同的绕轴旋转、镜面、反演及其组合。<span class="arithmatex">\(n\)</span> 重旋转转过 <span class="arithmatex">\(360°/n\)</span>，其迹为 <span class="arithmatex">\(1 + 2\cos(360°/n)\)</span>；镜面的行列式为 <span class="arithmatex">\(-1\)</span>，迹为 1。每根旋转轴和每个镜面法向是本征值 1 或 <span class="arithmatex">\(-1\)</span> 的本征矢量：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2558,7 +2548,7 @@ eigenvalue 1 or <span class="arithmatex">\(-1\)</span>:</p>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="k">elif</span> <span class="ow">not</span> <span class="n">proper</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">rotation</span><span class="p">),</span> <span class="mi">1</span><span class="p">):</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>            <span class="n">vector</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="n">vectors</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">values</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))],</span> <span class="mi">0</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>            <span class="k">continue</span>  <span class="c1"># the identity, the inversion and the rotoinversions</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>            <span class="k">continue</span>  <span class="c1"># 恒等、反演和旋转反演</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="n">vector</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="n">vector</span> <span class="o">*=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">vector</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-6</span><span class="p">)[</span><span class="mi">0</span><span class="p">]])</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="n">key</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">vector</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
@@ -2570,16 +2560,16 @@ eigenvalue 1 or <span class="arithmatex">\(-1\)</span>:</p>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="n">axes</span><span class="p">,</span> <span class="n">mirrors</span> <span class="o">=</span> <span class="n">symmetry_elements</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="nb">sorted</span><span class="p">(</span><span class="n">axes</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>  <span class="c1"># 6 two-fold, 4 three-fold and 3 four-fold axes</span>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="nb">len</span><span class="p">(</span><span class="n">mirrors</span><span class="p">)</span>  <span class="c1"># 9 mirrors: the point group m-3m</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="nb">sorted</span><span class="p">(</span><span class="n">axes</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>  <span class="c1"># 6 根二重轴、4 根三重轴和 3 根四重轴</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="nb">len</span><span class="p">(</span><span class="n">mirrors</span><span class="p">)</span>  <span class="c1"># 9 个镜面：点群 m-3m</span>
 </code></pre></div>
-<p>The axes drawn through an Au atom of the crystal, in its middle:</p>
+<p>过晶体中央一个 Au 原子画出各旋转轴：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">element_colors</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">ORDERS</span> <span class="o">=</span> <span class="p">{</span><span class="mi">6</span><span class="p">:</span> <span class="s2">"#9467bd"</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="s2">"#d62728"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"#1f77b4"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"#2ca02c"</span><span class="p">}</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># an Au atom</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># 一个 Au 原子</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">reach</span> <span class="o">=</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">legend</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">([</span><span class="s2">"Au"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">],</span> <span class="n">element_colors</span><span class="p">([</span><span class="s2">"Au"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">])))</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">render</span><span class="p">(</span>
@@ -2595,15 +2585,9 @@ eigenvalue 1 or <span class="arithmatex">\(-1\)</span>:</p>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="The rotation axes of Cu3Au" src="../../../analysis/images/space-group-axes.png" /></p>
-<p><em>Cu<sub>3</sub>Au, 2 × 2 × 2 cubic cells: the three four-fold axes along the edges of
-the cube, the four three-fold axes along its diagonals and the six two-fold axes along
-the diagonals of its faces.</em></p>
-<p>The usual picture of a point group is its stereogram: each axis and each mirror cut
-with a sphere about the crystal, and the upper half of the sphere projected onto its
-equator from its south pole. A mirror becomes a line or an arc, an axis a point in the
-symbol of its order. That of Cu<sub>3</sub>Au, and that of hcp magnesium, whose
-operations include the screw axis 6<sub>3</sub>:</p>
+<p><img alt="Cu3Au 的旋转轴" src="../../../analysis/images/space-group-axes.png" /></p>
+<p><em>Cu<sub>3</sub>Au 的 2 × 2 × 2 个立方晶胞：沿立方体棱的三根四重轴、沿体对角线的四根三重轴，以及沿面对角线的六根二重轴。</em></p>
+<p>点群的常用图示是其极射赤面投影图：每根轴和每个镜面与以晶体为心的球面相交，球的上半部分从南极投影到赤道面上。镜面变为直线或圆弧，轴变为用其重数符号表示的点。下面是 Cu<sub>3</sub>Au 的图，以及操作中包含螺旋轴 6<sub>3</sub> 的 hcp 镁的图：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">SYMBOLS</span> <span class="o">=</span> <span class="p">{</span><span class="mi">6</span><span class="p">:</span> <span class="s2">"h"</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="s2">"s"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"^"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"o"</span><span class="p">}</span>
@@ -2616,7 +2600,7 @@ operations include the screw axis 6<sub>3</sub>:</p>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">normal</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">normal</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">0.9</span> <span class="k">else</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="n">u</span> <span class="o">/=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="n">circle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">turn</span><span class="p">),</span> <span class="n">u</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">turn</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">normal</span><span class="p">,</span> <span class="n">u</span><span class="p">))</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="n">circle</span><span class="p">[</span><span class="n">circle</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">1e-9</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>  <span class="c1"># the upper half only</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="n">circle</span><span class="p">[</span><span class="n">circle</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">1e-9</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>  <span class="c1"># 只取上半部分</span>
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">circle</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">circle</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">])),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.4"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
 <a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="n">axes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
 <a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">axis</span><span class="p">),</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">axis</span><span class="p">)):</span>
@@ -2646,21 +2630,17 @@ operations include the screw axis 6<sub>3</sub>:</p>
 <a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside right center"</span><span class="p">)</span>
 <a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/space-group"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Stereograms of the point groups m-3m and 6/mmm" src="../../../analysis/images/space-group.png" /></p>
-<p><em>Left: m-3m, the point group of Cu<sub>3</sub>Au and of every cubic metal, 48
-operations: nine mirrors, three normal to the edges of the cube, one of them the
-equator, and six normal to the diagonals of its faces. Right: 6/mmm, that of hcp, 24
-operations: a six-fold axis along c, the equator a mirror, and six mirrors and six
-two-fold axes about it.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="点群 m-3m 和 6/mmm 的极射赤面投影图" src="../../../analysis/images/space-group.png" /></p>
+<p><em>左：m-3m，即 Cu<sub>3</sub>Au 和每种立方金属的点群，48 个操作：九个镜面，其中三个垂直于立方体的棱（其中一个是赤道面），六个垂直于其面对角线。右：6/mmm，即 hcp 的点群，24 个操作：沿 c 的一根六重轴，赤道面为镜面，绕轴分布着六个镜面和六根二重轴。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2669,68 +2649,55 @@ two-fold axes about it.</em></p>
 <td>float64</td>
 <td>1e-5</td>
 <td>Å</td>
-<td>atoms closer than it count as images of each other</td>
+<td>距离小于它的原子视为互为对称像（即重合）</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system)</code> takes the cell of a crystal, periodic in every direction,
-of at most 2000 atoms: spglib searches its translations pair by pair, which
-takes minutes for 100,000 atoms where a unit cell takes milliseconds.
-Atoms of different elements are different; without an <code>element</code> column,
-atoms of different types; without either, all atoms are alike. Relaxed
-crystals keep their symmetry to well below the default tolerance; a
-structure whose atoms have moved more, such as a crystal at a temperature,
-needs a larger one to show the symmetry of its lattice.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>SpaceGroupResult</code>:</p>
+<p><code>compute(system)</code> 接收沿每个方向都周期、至多 2000 个原子的晶体晶胞：spglib 逐对搜索其平移，10 万个原子需要数分钟，而单胞只需毫秒。不同元素的原子不同；没有 <code>element</code> 列时，不同类型的原子不同；两者都没有时，所有原子等同。弛豫过的晶体，其对称性的偏差远小于默认容差；原子移动得更多的结构（如处于某温度的晶体）需要更大的容差才能显示其晶格的对称性。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>SpaceGroupResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>number</code></td>
 <td>int32</td>
-<td>the number of the space group in the International Tables, 1 to 230</td>
+<td>空间群在 International Tables 中的编号，1 到 230</td>
 </tr>
 <tr>
 <td><code>symbol</code></td>
 <td>str</td>
-<td>its Hermann–Mauguin symbol, such as <code>"Fm-3m"</code></td>
+<td>其 Hermann–Mauguin 符号，如 <code>"Fm-3m"</code></td>
 </tr>
 <tr>
 <td><code>rotations</code></td>
 <td>(K, 3, 3) float64</td>
-<td>the rotations of the K symmetry operations, on Cartesian column vectors</td>
+<td>K 个对称操作的旋转部分，作用于笛卡尔列矢量</td>
 </tr>
 <tr>
 <td><code>translations</code></td>
 <td>(K, 3) float64</td>
-<td>their translations in Å: operation k moves the point <strong>r</strong> to <code>rotations[k] @ r + translations[k]</code></td>
+<td>它们的平移部分（Å）：操作 k 把点 <strong>r</strong> 移到 <code>rotations[k] @ r + translations[k]</code></td>
 </tr>
 <tr>
 <td><code>equivalent</code></td>
 <td>(N,) int64</td>
-<td>the first atom that symmetry makes each atom equivalent to</td>
+<td>对称性使每个原子与之等价的第一个原子</td>
 </tr>
 </tbody>
 </table>
-<p>The operations of a supercell include the translations of its lattice that
-are not translations of the supercell: a cubic cell of fcc has 192, four
-times the 48 of its primitive cell.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a tolerance that is not
-positive; <code>compute</code> raises it for a box that is not periodic and a system
-without atoms or of more than 2000.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The space group is the group of the rotations, reflections and translations
-that map the crystal onto itself, each atom onto an atom of its kind.
-spglib (<a href="../../reference/references/#togo2024">Togo et al. 2024</a>) finds it
-from the lattice and the positions, within the tolerance.</p>
+<p>超胞的操作包含其晶格平移中不属于超胞平移的那些：fcc 的立方晶胞有 192 个操作，是其原胞 48 个的四倍。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>容差不为正时，构造函数抛出 <code>InvalidParameter</code>；盒子不是周期的、体系没有原子或超过 2000 个原子时，<code>compute</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>空间群是把晶体映射到自身（每个原子映射到同种原子）的旋转、反射和平移构成的群。spglib（<a href="../../reference/references/#togo2024">Togo et al. 2024</a>）在容差范围内根据晶格和原子位置找出它。</p>
+<!-- translated from c26de14858d8 -->
 
 
 

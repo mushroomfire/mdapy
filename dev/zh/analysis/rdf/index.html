@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#radial-distribution-function" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1280,7 +1280,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1291,7 +1291,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1302,7 +1302,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1313,7 +1313,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1324,7 +1324,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2364,7 +2364,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2375,7 +2375,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2386,7 +2386,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2397,7 +2397,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2408,7 +2408,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2435,24 +2435,22 @@
   
 
 
-<h1 id="radial-distribution-function">Radial distribution function<a class="headerlink" href="#radial-distribution-function" title="Permanent link">&para;</a></h1>
-<p><code>RadialDistributionFunction</code> gives the radial distribution function g(r) of
-a system and its partial functions for each pair of elements.</p>
+<h1 id="_1">径向分布函数<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>RadialDistributionFunction</code> 给出体系的径向分布函数 g(r) 以及每对元素的偏径向分布函数。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RadialDistributionFunction</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># a random Cu-Ni alloy on an fcc lattice of 5 x 5 x 5 cubic cells</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 由 5 x 5 x 5 个立方晶胞构成的 fcc 晶格上的随机 Cu-Ni 合金</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">system</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">rdf</span> <span class="o">=</span> <span class="n">RadialDistributionFunction</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">160</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">rdf</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="n">rdf</span><span class="o">.</span><span class="n">g</span>  <span class="c1"># bin centers in Å and g(r)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">rdf</span><span class="o">.</span><span class="n">pair</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">)</span>  <span class="c1"># a partial function</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">rdf</span><span class="o">.</span><span class="n">coordination</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># mean number of neighbors closer than 8 Å</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">rdf</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="n">rdf</span><span class="o">.</span><span class="n">g</span>  <span class="c1"># 区间中心（Å）和 g(r)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">rdf</span><span class="o">.</span><span class="n">pair</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">)</span>  <span class="c1"># 一个偏分布函数</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">rdf</span><span class="o">.</span><span class="n">coordination</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 距离小于 8 Å 的近邻平均数</span>
 </code></pre></div>
-<p>Plotted with <a href="../visualization/plots/"><code>mdapy.visualization.plot</code></a>, for a
-larger alloy whose atoms are shaken by 0.12 Å as at a finite temperature:</p>
+<p>用 <a href="../visualization/plots/"><code>mdapy.visualization.plot</code></a> 绘制一个较大的合金，其原子扰动 0.12 Å，如同处于有限温度：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2467,19 +2465,17 @@ larger alloy whose atoms are shaken by 0.12 Å as at a finite temperature:</p>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">rdf</span><span class="p">(</span><span class="n">partials</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">partial</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/rdf"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Partial radial distribution functions" src="../../../analysis/images/rdf.png" /></p>
-<p><em>The three partial functions of the random alloy agree: Cu and Ni share the
-sites at random. The peaks are the neighbor shells of fcc at
-a/√2, a, a√(3/2), a√2 and beyond.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="偏径向分布函数" src="../../../analysis/images/rdf.png" /></p>
+<p><em>随机合金的三个偏分布函数一致：Cu 和 Ni 随机占据格点。峰位于 fcc 的各近邻壳层 a/√2、a、a√(3/2)、a√2 及更远处。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2488,41 +2484,38 @@ a/√2, a, a√(3/2), a√2 and beyond.</em></p>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>largest distance; it may exceed half the box, periodic images count</td>
+<td>最大距离；可以超过盒子的一半，周期镜像计入</td>
 </tr>
 <tr>
 <td><code>bins</code></td>
 <td>int32</td>
 <td>200</td>
 <td></td>
-<td>number of bins of equal width from 0 to <code>cutoff</code></td>
+<td>0 到 <code>cutoff</code> 之间等宽区间的个数</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>. A given neighbor list
-must reach <code>cutoff</code>; without one, the pairs are counted as they are found,
-never stored. Partial functions need an <code>element</code> column.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>RadialDistributionResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。给定的近邻列表必须达到 <code>cutoff</code>；不给时，原子对在找到的同时即被计数，不保存。偏分布函数需要 <code>element</code> 列。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>RadialDistributionResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>r</code></td>
 <td>(bins,) float64</td>
-<td>bin centers in Å</td>
+<td>区间中心（Å）</td>
 </tr>
 <tr>
 <td><code>edges</code></td>
 <td>(bins + 1,) float64</td>
-<td>bin edges in Å</td>
+<td>区间边界（Å）</td>
 </tr>
 <tr>
 <td><code>g</code></td>
@@ -2532,48 +2525,37 @@ never stored. Partial functions need an <code>element</code> column.</p>
 <tr>
 <td><code>coordination</code></td>
 <td>(bins,) float64</td>
-<td>mean number of neighbors closer than the upper edge of each bin</td>
+<td>距离小于各区间上边界的近邻平均数</td>
 </tr>
 <tr>
 <td><code>partial</code></td>
 <td>dict of (str, str) to (bins,) float64</td>
-<td>g_ab(r) of each pair of elements <code>(a, b)</code>, <code>a</code> not after <code>b</code> by atomic number</td>
+<td>每对元素 <code>(a, b)</code> 的 g_ab(r)，按原子序数 <code>a</code> 不排在 <code>b</code> 之后</td>
 </tr>
 <tr>
 <td><code>pair(a, b)</code></td>
 <td>(bins,) float64</td>
-<td>g_ab(r), with <code>a</code> and <code>b</code> in either order</td>
+<td>g_ab(r)，<code>a</code> 和 <code>b</code> 顺序任意</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a <code>cutoff</code> that is not
-positive or fewer than one bin; <code>compute</code> raises it for a neighbor list that
-does not fit, and <code>pair</code> for a pair of elements without a function.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(n_k\)</span> the number of ordered pairs <span class="arithmatex">\((i, j)\)</span>, <span class="arithmatex">\(j\)</span> any atom or periodic
-image other than <span class="arithmatex">\(i\)</span> itself, at a distance in bin <span class="arithmatex">\(k\)</span> from <span class="arithmatex">\(r_k\)</span> to
-<span class="arithmatex">\(r_{k+1}\)</span>, and <span class="arithmatex">\(n^{ab}_k\)</span> those with <span class="arithmatex">\(i\)</span> of element <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(j\)</span> of element
-<span class="arithmatex">\(b\)</span>,</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>cutoff</code> 不为正或区间少于一个时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，元素对没有对应函数时 <code>pair</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(n_k\)</span> 为距离落在从 <span class="arithmatex">\(r_k\)</span> 到 <span class="arithmatex">\(r_{k+1}\)</span> 的第 <span class="arithmatex">\(k\)</span> 个区间内的有序对 <span class="arithmatex">\((i, j)\)</span> 数（<span class="arithmatex">\(j\)</span> 是除 <span class="arithmatex">\(i\)</span> 本身以外的任意原子或周期镜像），<span class="arithmatex">\(n^{ab}_k\)</span> 为其中 <span class="arithmatex">\(i\)</span> 是元素 <span class="arithmatex">\(a\)</span>、<span class="arithmatex">\(j\)</span> 是元素 <span class="arithmatex">\(b\)</span> 的对数，则</p>
 <div class="arithmatex">\[
 g(r_k) = \frac{V}{N^2}\, \frac{n_k}{\tfrac{4}{3}\pi\,(r_{k+1}^3 - r_k^3)},
 \qquad
 g_{ab}(r_k) = \frac{V}{N_a N_b}\, \frac{n^{ab}_k}{\tfrac{4}{3}\pi\,(r_{k+1}^3 - r_k^3)},
 \]</div>
-<p>with <span class="arithmatex">\(V\)</span> the volume of the box, <span class="arithmatex">\(N\)</span> the number of atoms and <span class="arithmatex">\(N_a\)</span> that of
-element <span class="arithmatex">\(a\)</span>; a pair at distance <span class="arithmatex">\(r\)</span> is in bin <span class="arithmatex">\(\lfloor r / \Delta r \rfloor\)</span>, with
-<span class="arithmatex">\(\Delta r = r_{k+1} - r_k\)</span> the width of a bin, <code>cutoff</code> over <code>bins</code>.
-The partial functions add up as <span class="arithmatex">\(g = \sum_{a,b} x_a x_b\, g_{ab}\)</span> with the
-fractions <span class="arithmatex">\(x_a = N_a / N\)</span>. The volume is that of the box also along
-directions that are not periodic, where <span class="arithmatex">\(g\)</span> does not tend to 1.</p>
-<p>This is the normalization of OVITO. LAMMPS <code>compute rdf</code> divides by
-<span class="arithmatex">\(N(N - 1)\)</span> instead of <span class="arithmatex">\(N^2\)</span>, and by <span class="arithmatex">\(N_a(N_a - 1)\)</span> for like pairs, so its
-values are larger by about <span class="arithmatex">\(N / (N - 1)\)</span>.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>其中 <span class="arithmatex">\(V\)</span> 为盒子体积，<span class="arithmatex">\(N\)</span> 为原子数，<span class="arithmatex">\(N_a\)</span> 为元素 <span class="arithmatex">\(a\)</span> 的原子数；距离为 <span class="arithmatex">\(r\)</span> 的原子对落在区间 <span class="arithmatex">\(\lfloor r / \Delta r \rfloor\)</span> 内，<span class="arithmatex">\(\Delta r = r_{k+1} - r_k\)</span> 为区间宽度，即 <code>cutoff</code> 除以 <code>bins</code>。偏分布函数按比例 <span class="arithmatex">\(x_a = N_a / N\)</span> 相加：<span class="arithmatex">\(g = \sum_{a,b} x_a x_b\, g_{ab}\)</span>。体积即盒子体积，沿非周期方向也是如此，此时 <span class="arithmatex">\(g\)</span> 不趋于 1。</p>
+<p>这是 OVITO 的归一化。LAMMPS <code>compute rdf</code> 除以 <span class="arithmatex">\(N(N - 1)\)</span> 而非 <span class="arithmatex">\(N^2\)</span>，同类对除以 <span class="arithmatex">\(N_a(N_a - 1)\)</span>，因此它的值大约大 <span class="arithmatex">\(N / (N - 1)\)</span> 倍。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/coordination_analysis.html">Coordination analysis</a>.</li>
-<li>LAMMPS <a href="https://docs.lammps.org/compute_rdf.html"><code>compute rdf</code></a>.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/coordination_analysis.html">Coordination analysis</a>。</li>
+<li>LAMMPS <a href="https://docs.lammps.org/compute_rdf.html"><code>compute rdf</code></a>。</li>
 </ul>
+<!-- translated from b0fbe5df78ac -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#screening-alloys-in-many-processes" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1594,7 +1594,7 @@
   <a href="#the-script" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The script
+        脚本
       
     </span>
   </a>
@@ -1605,7 +1605,7 @@
   <a href="#one-thread-in-each-process" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One thread in each process
+        每个进程一个线程
       
     </span>
   </a>
@@ -1616,7 +1616,7 @@
   <a href="#start-the-processes-with-spawn" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Start the processes with spawn
+        用 spawn 启动进程
       
     </span>
   </a>
@@ -1627,7 +1627,7 @@
   <a href="#when-many-processes-pay" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When many processes pay
+        多进程何时划算
       
     </span>
   </a>
@@ -1638,7 +1638,7 @@
   <a href="#reading-the-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading the results
+        读取结果
       
     </span>
   </a>
@@ -1649,7 +1649,7 @@
   <a href="#the-costly-step-for-the-few" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The costly step for the few
+        对少数候选做昂贵的一步
       
     </span>
   </a>
@@ -1660,7 +1660,7 @@
   <a href="#on-a-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On a cluster
+        在集群上
       
     </span>
   </a>
@@ -1671,7 +1671,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2047,7 +2047,7 @@
   <a href="#the-script" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The script
+        脚本
       
     </span>
   </a>
@@ -2058,7 +2058,7 @@
   <a href="#one-thread-in-each-process" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One thread in each process
+        每个进程一个线程
       
     </span>
   </a>
@@ -2069,7 +2069,7 @@
   <a href="#start-the-processes-with-spawn" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Start the processes with spawn
+        用 spawn 启动进程
       
     </span>
   </a>
@@ -2080,7 +2080,7 @@
   <a href="#when-many-processes-pay" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When many processes pay
+        多进程何时划算
       
     </span>
   </a>
@@ -2091,7 +2091,7 @@
   <a href="#reading-the-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading the results
+        读取结果
       
     </span>
   </a>
@@ -2102,7 +2102,7 @@
   <a href="#the-costly-step-for-the-few" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The costly step for the few
+        对少数候选做昂贵的一步
       
     </span>
   </a>
@@ -2113,7 +2113,7 @@
   <a href="#on-a-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On a cluster
+        在集群上
       
     </span>
   </a>
@@ -2124,7 +2124,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2151,37 +2151,22 @@
   
 
 
-<h1 id="screening-alloys-in-many-processes">Screening alloys in many processes<a class="headerlink" href="#screening-alloys-in-many-processes" title="Permanent link">&para;</a></h1>
-<p>Some questions need no large system, but many small ones: hundreds of
-alloys, each relaxed by itself. Working this way is called high-throughput
-computing. A program makes the structures and computes them all, nobody looks
-at each one, every result goes into a table, and the costly calculations are
-spent only on the few candidates that pass a cheap test first.</p>
-<p>This page screens the binary alloys of seven fcc metals: it relaxes 189 random
-alloys, compares their energies with the pure metals, and computes elastic
-constants of the five with the lowest energy of mixing.</p>
+<h1 id="_1">多进程筛选合金<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>有些问题不需要大体系，而是需要许多小体系：几百种合金，每种各自弛豫。这种做法叫高通量计算。程序生成结构并全部计算，没有人逐个查看，每个结果都进入一张表，昂贵的计算只花在先通过廉价检验的少数候选上。</p>
+<p>本页筛选七种 fcc 金属的二元合金：弛豫 189 种随机合金，把它们的能量与纯金属比较，再计算混合能最低的五种合金的弹性常数。</p>
 <div class="admonition note">
-<p class="admonition-title">Cite the model and the data</p>
-<p>The MIRAP models for 16 metals and their alloys were trained with
-<a href="https://github.com/mushroomfire/mirap">mirap</a> on the data of
-<a href="../../reference/references/#song2024">Song et al. (2024)</a>. Cite that paper and
-MIRAP, as <a href="https://github.com/mushroomfire/mirap#citation">mirap's README</a> asks,
-when you use them.</p>
+<p class="admonition-title">请引用模型和数据</p>
+<p>16 种金属及其合金的 MIRAP 模型是用 <a href="https://github.com/mushroomfire/mirap">mirap</a> 在 <a href="../../reference/references/#song2024">Song et al. (2024)</a> 的数据上训练的。使用时请按 <a href="https://github.com/mushroomfire/mirap#citation">mirap 的 README</a> 的要求引用该论文和 MIRAP。</p>
 </div>
 <!-- files: high-throughput -->
 
-<p>Download the model <a href="../../../examples/high-throughput/mirap-s-unep16.txt.xz"><code>mirap-s-unep16.txt.xz</code></a>,
-the fastest of the MIRAP models of the 16 metals, from the releases of
-<a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a>, into the working
-directory.</p>
-<h2 id="the-script">The script<a class="headerlink" href="#the-script" title="Permanent link">&para;</a></h2>
-<p>Save this as <code>screen.py</code> and run it with <code>python screen.py</code>. Each structure is
-one job, each process computes one job at a time on one core, and each result
-is one row of <code>results.csv</code>:</p>
+<p>从 <a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a> 的 releases 下载 16 种金属的 MIRAP 模型中最快的 <a href="../../../examples/high-throughput/mirap-s-unep16.txt.xz"><code>mirap-s-unep16.txt.xz</code></a> 到工作目录。</p>
+<h2 id="the-script">脚本<a class="headerlink" href="#the-script" title="Permanent link">&para;</a></h2>
+<p>将下面的内容保存为 <code>screen.py</code>，用 <code>python screen.py</code> 运行。每个结构是一个任务，每个进程每次用一个核心计算一个任务，每个结果是 <code>results.csv</code> 中的一行：</p>
 <!-- script: screen.py -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># one thread for each library in each process, before they are imported</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># 导入各个库之前，让每个进程中每个库只用一个线程</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"MDAPY_NUM_THREADS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"POLARS_MAX_THREADS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_NUM_THREADS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>
@@ -2197,7 +2182,7 @@ is one row of <code>results.csv</code>:</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">MdapyError</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">POTENTIAL</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap-s-unep16.txt.xz"</span><span class="p">)</span>  <span class="c1"># each process reads it once, when it starts</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">POTENTIAL</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap-s-unep16.txt.xz"</span><span class="p">)</span>  <span class="c1"># 每个进程启动时读取一次</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">LATTICE</span> <span class="o">=</span> <span class="p">{</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">3.61</span><span class="p">,</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="s2">"Ag"</span><span class="p">:</span> <span class="mf">4.09</span><span class="p">,</span>
@@ -2260,31 +2245,22 @@ is one row of <code>results.csv</code>:</p>
 <a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a>            <span class="n">table</span><span class="o">.</span><span class="n">writerow</span><span class="p">(</span><span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">())</span>
 <a id="__codelineno-0-80" name="__codelineno-0-80" href="#__codelineno-0-80"></a>            <span class="n">file</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
 </code></pre></div>
-<p>The 196 relaxations take about 20 s on the ten cores of an Apple M5. Three things
-in it matter more than they seem to:</p>
+<p>196 次弛豫在 Apple M5 的十个核心上约需 20 s。脚本中有三点比看上去重要：</p>
 <ul>
-<li><strong>A failed job gives a row, not an end.</strong> A structure that MDAPY refuses or
-  that does not converge writes its reason in <code>error</code>, and the others go on.</li>
-<li><strong>Each row is written as soon as it is ready.</strong> Run the script again after
-  it was stopped, by a time limit or by a crash, and it computes only what is
-  missing. A job that kills its process, which no error of MDAPY does, ends the
-  run with <code>BrokenProcessPool</code>, and would do so again until it is taken out.</li>
-<li><strong>The jobs are small.</strong> A job holds four numbers and strings, not a system,
-  so little has to travel between processes. Systems can be
-  <a href="../../structures/changing/#other-processes">pickled</a> when a job has to carry one.</li>
+<li><strong>失败的任务得到一行，而不是终止。</strong> MDAPY 拒绝的结构或不收敛的结构在 <code>error</code> 中写下原因，其他任务继续。</li>
+<li><strong>每一行一就绪就写出。</strong> 被时间限制或崩溃中断后重新运行脚本，它只计算缺少的部分。会杀死进程的任务（MDAPY 的任何错误都不会如此）会使运行以 <code>BrokenProcessPool</code> 结束，而且在把它剔除之前每次都会如此。</li>
+<li><strong>任务很小。</strong> 一个任务保存四个数字和字符串，而不是一个体系，因此进程间传递的内容很少。当任务需要携带体系时，体系可以<a href="../../structures/changing/#other-processes">被 pickle 序列化</a>。</li>
 </ul>
-<h2 id="one-thread-in-each-process">One thread in each process<a class="headerlink" href="#one-thread-in-each-process" title="Permanent link">&para;</a></h2>
-<p>MDAPY uses all the CPUs by default, and every process would start as many
-threads: ten processes on ten cores make a hundred threads, which take the
-cores from each other. For 100 relaxations of 108 atoms with this model:</p>
+<h2 id="one-thread-in-each-process">每个进程一个线程<a class="headerlink" href="#one-thread-in-each-process" title="Permanent link">&para;</a></h2>
+<p>MDAPY 默认使用全部 CPU，每个进程都会启动同样多的线程：十个核心上的十个进程就有一百个线程，彼此争抢核心。用这个模型对 108 个原子做 100 次弛豫：</p>
 <table>
 <thead>
 <tr>
-<th>Processes</th>
-<th>Threads of MDAPY</th>
-<th>Threads of polars</th>
-<th>Apple M5, 10 cores</th>
-<th>Intel i5-12600K, 16 threads</th>
+<th>进程数</th>
+<th>MDAPY 线程数</th>
+<th>polars 线程数</th>
+<th>Apple M5，10 核</th>
+<th>Intel i5-12600K，16 线程</th>
 </tr>
 </thead>
 <tbody>
@@ -2297,22 +2273,22 @@ cores from each other. For 100 relaxations of 108 atoms with this model:</p>
 </tr>
 <tr>
 <td>1</td>
-<td>all</td>
-<td>all</td>
+<td>全部</td>
+<td>全部</td>
 <td>19.0 s</td>
 <td>61.5 s</td>
 </tr>
 <tr>
 <td>10</td>
-<td>all</td>
-<td>all</td>
+<td>全部</td>
+<td>全部</td>
 <td><strong>49.3 s</strong></td>
 <td><strong>58.1 s</strong></td>
 </tr>
 <tr>
 <td>10</td>
 <td>1</td>
-<td>all</td>
+<td>全部</td>
 <td>10.9 s</td>
 <td>9.8 s</td>
 </tr>
@@ -2325,46 +2301,17 @@ cores from each other. For 100 relaxations of 108 atoms with this model:</p>
 </tr>
 </tbody>
 </table>
-<p>The energies are the same in every row and on both machines, down to the
-5 decimals compared. Without a limit the ten processes are no faster than a
-single thread, and four to six times slower than they could be. The
-threads of MDAPY do the harm: after each piece of work they keep checking for more for a moment,
-<a href="../../structures/parallelism/#working-with-pytorch-and-lammps">as they should in one process</a>,
-and in many processes they check while others wait for the core. Those of polars
-cost no time here, as they sleep in such small jobs, but they are still threads:
-limit them too, because a cluster may count them.</p>
-<p>On the i5, one process with all 16 threads was hardly faster than one thread:
-another program kept one of its logical CPUs busy throughout. Measured again beside
-it, the same process took 17.3 s with 12 threads and 69.1 s with all 16. Threads that
-wait for each other lose most when one of them shares its core, so leave a CPU free, or
-set <code>MDAPY_NUM_THREADS</code>, where other programs run.</p>
-<p>Other libraries in a job have their own settings: <code>OPENBLAS_NUM_THREADS</code> and
-<code>OMP_NUM_THREADS</code> for NumPy's linear algebra and <code>torch.set_num_threads(1)</code> for a
-PyTorch model, called at the start of the job.</p>
-<p>Set the environment at the very top of the script, as above: polars reads
-its variable only when it is first imported, and MDAPY reads its own at import.</p>
-<p>Use one process for each logical CPU, as the script does, also where they share
-a core: on the i5, 200 relaxations ran 7.5 times faster in 10 processes than in
-one, and 8 times faster in 16. A process holds about 100 MB here.</p>
-<h2 id="start-the-processes-with-spawn">Start the processes with spawn<a class="headerlink" href="#start-the-processes-with-spawn" title="Permanent link">&para;</a></h2>
-<p>On Linux before Python 3.14, a <code>ProcessPoolExecutor</code> starts its processes with
-fork unless told otherwise. This is a limit of polars: a forked process inherits
-the state of its threads, but not the threads, so once the parent has used them, as
-<code>build_crystal</code> does, a worker that needs them waits forever, without a message.
-MDAPY warns in every forked process. <code>spawn</code> starts
-each process afresh, on every system, and costs an import of a fraction of a
-second. Each process then imports the script itself, so everything that runs the
-jobs goes under <code>if __name__ == "__main__":</code>, and what every process needs, like
-the model, stays at the top. See <a href="../../structures/parallelism/#many-processes">Parallelism</a>.</p>
-<h2 id="when-many-processes-pay">When many processes pay<a class="headerlink" href="#when-many-processes-pay" title="Permanent link">&para;</a></h2>
-<p>Processes pay for small systems, because each job is too short for threads to
-share it well. For larger ones the difference shrinks: 10 relaxations of 4000
-atoms took 37.3 s in ten processes and 40.7 s in one process with all its threads
-on the M5, and 42.1 s and 46.2 s on the i5. From some thousands of atoms on, one
-process using all its threads is nearly as fast and much simpler.</p>
-<h2 id="reading-the-results">Reading the results<a class="headerlink" href="#reading-the-results" title="Permanent link">&para;</a></h2>
-<p>The table is an ordinary file. The energy of mixing compares an alloy with the
-pure metals, and the three seeds tell how much the random arrangement matters:</p>
+<p>各行、两台机器上的能量相同，比较到 5 位小数一致。不加限制时，十个进程并不比单线程快，比它本可达到的速度慢四到六倍。造成损害的是 MDAPY 的线程：每做完一块工作后，它们会继续查找新工作片刻，<a href="../../structures/parallelism/#working-with-pytorch-and-lammps">在单进程中本该如此</a>，但在多进程中，它们查找的时候别的线程在等核心。这里 polars 的线程不耗费时间，因为在这样小的任务里它们处于休眠，但它们仍然是线程：也要加以限制，因为集群可能会把它们计数。</p>
+<p>在 i5 上，一个进程用全部 16 线程几乎不比单线程快：另一个程序始终占着它的一个逻辑 CPU。在该程序运行的同时重新测量，同一进程用 12 线程需 17.3 s，用全部 16 线程需 69.1 s。相互等待的线程在其中一个与别的程序共享核心时损失最大，因此在有其他程序运行的地方，要空出一个 CPU，或设置 <code>MDAPY_NUM_THREADS</code>。</p>
+<p>任务中的其他库有各自的设置：NumPy 线性代数用 <code>OPENBLAS_NUM_THREADS</code> 和 <code>OMP_NUM_THREADS</code>，PyTorch 模型用在任务开始时调用的 <code>torch.set_num_threads(1)</code>。</p>
+<p>像上面那样，在脚本最开头设置环境变量：polars 只在首次导入时读取它的变量，MDAPY 在导入时读取它自己的变量。</p>
+<p>像脚本那样，每个逻辑 CPU 用一个进程，即使它们共享物理核心：在 i5 上，200 次弛豫在 10 个进程中比 1 个进程快 7.5 倍，在 16 个进程中快 8 倍。这里一个进程约占 100 MB。</p>
+<h2 id="start-the-processes-with-spawn">用 spawn 启动进程<a class="headerlink" href="#start-the-processes-with-spawn" title="Permanent link">&para;</a></h2>
+<p>在 Python 3.14 之前的 Linux 上，除非另行指定，<code>ProcessPoolExecutor</code> 用 fork 启动进程。这是 polars 的限制：fork 出的进程继承线程的状态，但不继承线程本身，因此一旦父进程用过这些线程（例如 <code>build_crystal</code> 就会用），需要它们的工作进程会永远等待，且没有任何提示。MDAPY 在每个 fork 出的进程中给出警告。<code>spawn</code> 在任何系统上都全新启动每个进程，代价是不到一秒的导入时间。此时每个进程会自己导入脚本，因此运行任务的所有代码放在 <code>if __name__ == "__main__":</code> 之下，而每个进程需要的内容（如模型）留在顶层。见<a href="../../structures/parallelism/#many-processes">并行</a>。</p>
+<h2 id="when-many-processes-pay">多进程何时划算<a class="headerlink" href="#when-many-processes-pay" title="Permanent link">&para;</a></h2>
+<p>多进程适合小体系，因为每个任务太短，线程难以很好地分担。对较大的体系差别缩小：4000 个原子的 10 次弛豫，在 M5 上十个进程用 37.3 s，单进程用全部线程用 40.7 s；在 i5 上分别为 42.1 s 和 46.2 s。从几千个原子起，一个进程用全部线程几乎一样快，而且简单得多。</p>
+<h2 id="reading-the-results">读取结果<a class="headerlink" href="#reading-the-results" title="Permanent link">&para;</a></h2>
+<p>这张表是普通文件。混合能是把合金与纯金属作比较，三个种子则反映随机排布的影响有多大：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">results</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"results.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span><span class="o">.</span><span class="n">is_null</span><span class="p">())</span>
@@ -2400,10 +2347,7 @@ pure metals, and the three seeds tell how much the random arrangement matters:</
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>│ Pt  ┆ Al  ┆ 0.25 ┆ -473.6 ┆ 4.4    ┆ 3.962   │
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>└─────┴─────┴──────┴────────┴────────┴─────────┘
 </code></pre></div>
-<p>The energies are in meV per atom, the lattice constants in Å. These are random
-alloys on fcc sites, not the ordered compounds such elements form: a large
-negative energy tells that they bind strongly, not which phase appears. The alloys
-of equal parts show the whole screen in one figure:</p>
+<p>能量单位为 meV/原子，晶格常数单位为 Å。这些是 fcc 格点上的随机合金，不是这些元素会形成的有序化合物：很大的负能量说明它们结合很强，但并不说明会出现哪种相。等比例合金的结果用一张图就能展示整个筛选：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">equal</span> <span class="o">=</span> <span class="n">alloys</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"x"</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"mixing"</span><span class="p">,</span> <span class="n">descending</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -2418,14 +2362,10 @@ of equal parts show the whole screen in one figure:</p>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_axisbelow</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/high_throughput"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The energy of mixing of 21 alloys" src="../../../examples/images/high_throughput.png" /></p>
-<p><em>The energy of mixing of the fcc alloys of equal parts, each the mean of three
-random arrangements of 108 atoms.</em></p>
-<h2 id="the-costly-step-for-the-few">The costly step for the few<a class="headerlink" href="#the-costly-step-for-the-few" title="Permanent link">&para;</a></h2>
-<p>The first step cost a fraction of a second for each alloy, so it could look at
-all of them. Elastic constants cost more and answer a narrower question, so
-only the five best get them. These are few enough to run one after another in
-this process, on all its threads:</p>
+<p><img alt="21 种合金的混合能" src="../../../examples/images/high_throughput.png" /></p>
+<p><em>等比例 fcc 合金的混合能，每个是 108 个原子的三种随机排布的平均值。</em></p>
+<h2 id="the-costly-step-for-the-few">对少数候选做昂贵的一步<a class="headerlink" href="#the-costly-step-for-the-few" title="Permanent link">&para;</a></h2>
+<p>第一步每种合金只花不到一秒，因此可以考察全部合金。弹性常数代价更高，回答的问题更窄，因此只有最好的五种计算它。它们足够少，可以在本进程中用全部线程依次运行：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_constants</span>
@@ -2462,7 +2402,7 @@ this process, on all its threads:</p>
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>│ Pt  ┆ Al  ┆ 0.25 ┆ 105.3 ┆ 33.7  │
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>└─────┴─────┴──────┴───────┴───────┘
 </code></pre></div>
-<p>The moduli are in GPa, and side by side they separate the candidates:</p>
+<p>模量单位为 GPa，并排比较即可区分各个候选：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">moduli</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">names</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="si">}</span><span class="s2">$_</span><span class="se">{{</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">g</span><span class="se">}}</span><span class="si">}</span><span class="s2">$</span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="s2">$_</span><span class="se">{{</span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="si">:</span><span class="s2">g</span><span class="se">}}</span><span class="si">}</span><span class="s2">$"</span>
@@ -2483,32 +2423,25 @@ this process, on all its threads:</p>
 <a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">invert_yaxis</span><span class="p">()</span>
 <a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/high_throughput_elastic"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The moduli of the five candidates" src="../../../examples/images/high_throughput_elastic.png" /></p>
-<p><em>The bulk and shear moduli of the five alloys with the lowest energy of mixing, in the order
-of the table: each a random arrangement of 108 atoms, relaxed.</em></p>
-<p>A real screen goes on like this, step by step: each one costs more than the last and looks
-at fewer candidates, and the last of them may be a first-principles calculation.</p>
-<h2 id="on-a-cluster">On a cluster<a class="headerlink" href="#on-a-cluster" title="Permanent link">&para;</a></h2>
-<p>A job asks for the cores, and the script reads their number:</p>
+<p><img alt="五个候选的模量" src="../../../examples/images/high_throughput_elastic.png" /></p>
+<p><em>混合能最低的五种合金的体积模量和剪切模量，按上表顺序排列：每个是弛豫后的 108 个原子的一种随机排布。</em></p>
+<p>真正的筛选就这样一步步进行下去：每一步比上一步代价更高，考察的候选更少，最后一步可能是第一性原理计算。</p>
+<h2 id="on-a-cluster">在集群上<a class="headerlink" href="#on-a-cluster" title="Permanent link">&para;</a></h2>
+<p>作业申请若干核心，脚本读取其数目：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="ch">#!/bin/bash</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1">#SBATCH --cpus-per-task=32</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1">#SBATCH --time=01:00:00</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>python<span class="w"> </span>screen.py
 </code></pre></div>
-<p>A job that hits its time limit loses nothing but the structures in progress:
-submit it again and it goes on from <code>results.csv</code>. For work beyond one node, or
-for a record of how each number was made, workflow managers such as
-<a href="https://www.aiida.net">AiiDA</a> and <a href="https://github.com/materialsproject/jobflow">jobflow</a>
-run functions like <code>relax</code> as their jobs.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>达到时间限制的作业只丢失正在处理的结构：重新提交，它从 <code>results.csv</code> 处继续。超出单节点的工作，或需要记录每个数值是如何得到的，可以用 <a href="https://www.aiida.net">AiiDA</a> 和 <a href="https://github.com/materialsproject/jobflow">jobflow</a> 这类工作流管理器把 <code>relax</code> 这样的函数作为它们的任务来运行。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/parallelism/">Parallelism</a>.</li>
-<li><a href="../../structures/build/alloys/">Random alloys</a> and
-  <a href="../../simulation/minimize/">Energy minimization</a>.</li>
-<li><a href="../../properties/elastic-constants/">Elastic constants</a> and
-  <a href="../../simulation/potentials/mirap/">MIRAP</a>.</li>
+<li><a href="../../structures/parallelism/">并行</a>。</li>
+<li><a href="../../structures/build/alloys/">随机合金</a>和<a href="../../simulation/minimize/">能量最小化</a>。</li>
+<li><a href="../../properties/elastic-constants/">弹性常数</a>和 <a href="../../simulation/potentials/mirap/">MIRAP</a>。</li>
 </ul>
-<p>Next: <a href="../neighbor-lists/">Sharing neighbor lists</a>.</p>
+<p>下一篇：<a href="../neighbor-lists/">共享近邻列表</a>。</p>
+<!-- translated from dc607a02e6a7 -->
 
 
 

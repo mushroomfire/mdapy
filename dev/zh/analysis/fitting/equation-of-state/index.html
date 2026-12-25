@@ -1948,7 +1948,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1959,7 +1959,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1970,7 +1970,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1981,7 +1981,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1992,7 +1992,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2392,7 +2392,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2403,7 +2403,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2414,7 +2414,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2425,7 +2425,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2436,7 +2436,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2463,12 +2463,8 @@
   
 
 
-<h1 id="equations-of-state">Equations of state<a class="headerlink" href="#equations-of-state" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.fitting.fit_eos(volumes, energies, *, form="birch_murnaghan")</code> fits
-an equation of state to energies at volumes: the energy at the minimum, the
-volume there, the bulk modulus and its derivative with respect to the
-pressure, with their standard errors, and the energy and the pressure at any
-volume.</p>
+<h1 id="equations-of-state">状态方程<a class="headerlink" href="#equations-of-state" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.fitting.fit_eos(volumes, energies, *, form="birch_murnaghan")</code> 对不同体积下的能量拟合状态方程：给出能量最小值、该处的体积、体模量及其对压强的导数（带标准误差），以及任意体积下的能量和压强。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2477,14 +2473,14 @@ volume.</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">3.45</span><span class="p">,</span> <span class="mf">3.80</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">cells</span> <span class="o">=</span> <span class="p">[</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">a</span><span class="p">]</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">volumes</span> <span class="o">=</span> <span class="n">a</span><span class="o">**</span><span class="mi">3</span> <span class="o">/</span> <span class="mi">4</span>  <span class="c1"># Å³ per atom</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">volumes</span> <span class="o">=</span> <span class="n">a</span><span class="o">**</span><span class="mi">3</span> <span class="o">/</span> <span class="mi">4</span>  <span class="c1"># Å³ 每原子</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">energies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,))</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="mi">4</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cells</span><span class="p">])</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">eos</span> <span class="o">=</span> <span class="n">fit_eos</span><span class="p">(</span><span class="n">volumes</span><span class="p">,</span> <span class="n">energies</span><span class="p">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">eos</span><span class="o">.</span><span class="n">v0</span><span class="p">,</span> <span class="n">eos</span><span class="o">.</span><span class="n">e0</span>  <span class="c1"># 11.80 Å³ and -3.540 eV per atom</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">eos</span><span class="o">.</span><span class="n">b0</span><span class="p">,</span> <span class="n">eos</span><span class="o">.</span><span class="n">b0_prime</span>  <span class="c1"># 131.7 GPa and 4.7</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">eos</span><span class="o">.</span><span class="n">errors</span>  <span class="c1"># of e0, v0, b0 (GPa) and b0_prime</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">eos</span><span class="o">.</span><span class="n">pressure</span><span class="p">(</span><span class="mf">11.0</span><span class="p">)</span>  <span class="c1"># GPa, under compression</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">eos</span><span class="o">.</span><span class="n">v0</span><span class="p">,</span> <span class="n">eos</span><span class="o">.</span><span class="n">e0</span>  <span class="c1"># 11.80 Å³ 和 -3.540 eV 每原子</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">eos</span><span class="o">.</span><span class="n">b0</span><span class="p">,</span> <span class="n">eos</span><span class="o">.</span><span class="n">b0_prime</span>  <span class="c1"># 131.7 GPa 和 4.7</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">eos</span><span class="o">.</span><span class="n">errors</span>  <span class="c1"># e0、v0、b0 (GPa) 和 b0_prime 的误差</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">eos</span><span class="o">.</span><span class="n">pressure</span><span class="p">(</span><span class="mf">11.0</span><span class="p">)</span>  <span class="c1"># GPa，受压状态</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">vinet</span> <span class="o">=</span> <span class="n">fit_eos</span><span class="p">(</span><span class="n">volumes</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">form</span><span class="o">=</span><span class="s2">"vinet"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2502,16 +2498,16 @@ volume.</p>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">bottom</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Volume (Å³/atom)"</span><span class="p">)</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/equation-of-state"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The energy and the pressure of copper against its volume" src="../../../../analysis/fitting/images/equation-of-state.png" /></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="铜的能量和压强随体积的变化" src="../../../../analysis/fitting/images/equation-of-state.png" /></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2520,33 +2516,33 @@ volume.</p>
 <td>(n,) float64</td>
 <td></td>
 <td>Å³</td>
-<td>five or more volumes, of a cell or per atom</td>
+<td>五个或更多体积，晶胞的或每原子的</td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(n,) float64</td>
 <td></td>
 <td>eV</td>
-<td>the energies at the volumes, of the same cell or per atom</td>
+<td>这些体积下的能量，与体积同为晶胞或每原子的</td>
 </tr>
 <tr>
 <td><code>form</code></td>
 <td>str</td>
 <td><code>"birch_murnaghan"</code></td>
 <td></td>
-<td>one of <code>FORMS</code>: <code>"birch_murnaghan"</code> (third order), <code>"vinet"</code> or <code>"murnaghan"</code></td>
+<td><code>FORMS</code> 之一：<code>"birch_murnaghan"</code>（三阶）、<code>"vinet"</code> 或 <code>"murnaghan"</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>An <code>EquationOfState</code>:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>EquationOfState</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2554,84 +2550,75 @@ volume.</p>
 <td><code>form</code></td>
 <td>str</td>
 <td></td>
-<td>the form fitted</td>
+<td>拟合所用的形式</td>
 </tr>
 <tr>
 <td><code>e0</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>the energy at the minimum</td>
+<td>能量最小值</td>
 </tr>
 <tr>
 <td><code>v0</code></td>
 <td>float64</td>
 <td>Å³</td>
-<td>the volume at the minimum</td>
+<td>能量最小处的体积</td>
 </tr>
 <tr>
 <td><code>b0</code></td>
 <td>float64</td>
 <td>GPa</td>
-<td>the bulk modulus there</td>
+<td>该处的体模量</td>
 </tr>
 <tr>
 <td><code>b0_prime</code></td>
 <td>float64</td>
 <td></td>
-<td>its derivative with respect to the pressure</td>
+<td>体模量对压强的导数</td>
 </tr>
 <tr>
 <td><code>covariance</code></td>
 <td>(4, 4) float64</td>
 <td></td>
-<td>the covariance of <code>e0</code>, <code>v0</code>, <code>b0</code> and <code>b0_prime</code>, in their units</td>
+<td><code>e0</code>、<code>v0</code>、<code>b0</code> 和 <code>b0_prime</code> 的协方差，以各自的单位计</td>
 </tr>
 <tr>
 <td><code>errors</code></td>
 <td>(4,) float64</td>
 <td></td>
-<td>the standard errors of <code>e0</code>, <code>v0</code>, <code>b0</code> and <code>b0_prime</code></td>
+<td><code>e0</code>、<code>v0</code>、<code>b0</code> 和 <code>b0_prime</code> 的标准误差</td>
 </tr>
 <tr>
 <td><code>residuals</code></td>
 <td>(n,) float64</td>
 <td>eV</td>
-<td>the energies less the fit</td>
+<td>能量减去拟合值</td>
 </tr>
 <tr>
 <td><code>r_squared</code></td>
 <td>float64</td>
 <td></td>
-<td>the coefficient of determination</td>
+<td>决定系数</td>
 </tr>
 <tr>
 <td><code>energy(volume)</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>the energy at volumes</td>
+<td>给定体积下的能量</td>
 </tr>
 <tr>
 <td><code>pressure(volume)</code></td>
 <td>float64</td>
 <td>GPa</td>
-<td>−dE/dV at volumes</td>
+<td>给定体积下的 −dE/dV</td>
 </tr>
 </tbody>
 </table>
-<p><code>EquationOfState(form, parameters, covariance, residuals, r_squared)</code> makes one
-of given parameters, <code>e0</code>, <code>v0</code>, <code>b0</code> and <code>b0_prime</code> in the units above, such as
-those of a publication, for its energy and pressure at any volume.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for an unknown form, fewer than five volumes, volumes that are not positive,
-values that are not finite, and energies without a minimum within the
-volumes.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The energy <span class="arithmatex">\(E\)</span> at a volume <span class="arithmatex">\(V\)</span>, in each of the three forms, has four
-parameters: <span class="arithmatex">\(E_0\)</span> and <span class="arithmatex">\(V_0\)</span>, the energy and volume at the minimum (<code>e0</code> and
-<code>v0</code>); <span class="arithmatex">\(B_0\)</span>, the bulk modulus there (<code>b0</code>); and <span class="arithmatex">\(B_0'\)</span>, the derivative of the
-bulk modulus with respect to the pressure (<code>b0_prime</code>). With
-<span class="arithmatex">\(\eta = (V_0/V)^{2/3}\)</span> and <span class="arithmatex">\(x = (V/V_0)^{1/3}\)</span>:</p>
+<p><code>EquationOfState(form, parameters, covariance, residuals, r_squared)</code> 由给定参数（<code>e0</code>、<code>v0</code>、<code>b0</code> 和 <code>b0_prime</code>，单位如上，如文献给出的值）构造状态方程，用于求任意体积下的能量和压强。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>形式未知、体积少于五个、体积不为正、数值不是有限值，以及能量在体积范围内没有最小值时，抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>体积 <span class="arithmatex">\(V\)</span> 下的能量 <span class="arithmatex">\(E\)</span> 在三种形式中都有四个参数：<span class="arithmatex">\(E_0\)</span> 和 <span class="arithmatex">\(V_0\)</span>，能量最小值及其体积（<code>e0</code> 和 <code>v0</code>）；<span class="arithmatex">\(B_0\)</span>，该处的体模量（<code>b0</code>）；<span class="arithmatex">\(B_0'\)</span>，体模量对压强的导数（<code>b0_prime</code>）。记 <span class="arithmatex">\(\eta = (V_0/V)^{2/3}\)</span>、<span class="arithmatex">\(x = (V/V_0)^{1/3}\)</span>：</p>
 <div class="arithmatex">\[
 E_\text{BM} = E_0 + \frac{9 V_0 B_0}{16}\left[(\eta - 1)^3 B_0' + (\eta - 1)^2 (6 - 4\eta)\right],
 \]</div>
@@ -2641,22 +2628,17 @@ E_\text{Vinet} = E_0 + \frac{2 B_0 V_0}{(B_0' - 1)^2}\left[2 - \left(5 + 3B_0'(x
 <div class="arithmatex">\[
 E_\text{Murnaghan} = E_0 + \frac{B_0 V}{B_0'}\left[\frac{(V_0/V)^{B_0'}}{B_0' - 1} + 1\right] - \frac{V_0 B_0}{B_0' - 1}.
 \]</div>
-<p>The third-order Birch–Murnaghan energy is a cubic in <span class="arithmatex">\(V^{-2/3}\)</span>, whose least
-squares are linear; it also gives the first guess of the other forms, which
-<code>fit_curve</code> then fits.</p>
+<p>三阶 Birch–Murnaghan 能量是 <span class="arithmatex">\(V^{-2/3}\)</span> 的三次多项式，其最小二乘是线性的；它还为其他形式提供初始猜测，其他形式再由 <code>fit_curve</code> 拟合。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../../reference/references/#birch1947">Birch (1947)</a> for the
-Birch–Murnaghan form, <a href="../../../reference/references/#vinet1987">Vinet et al. (1987)</a>
-for the Vinet form and <a href="../../../reference/references/#murnaghan1944">Murnaghan (1944)</a>
-for the Murnaghan form.</p>
+<p class="admonition-title">请引用</p>
+<p>Birch–Murnaghan 形式引 <a href="../../../reference/references/#birch1947">Birch (1947)</a>，Vinet 形式引 <a href="../../../reference/references/#vinet1987">Vinet et al. (1987)</a>，Murnaghan 形式引 <a href="../../../reference/references/#murnaghan1944">Murnaghan (1944)</a>。</p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../curve-fitting/">Curve fitting</a>.</li>
-<li><a href="../../../properties/quasi-harmonic/">The quasi-harmonic approximation</a>, which
-  fits the free energy at each temperature in the same way.</li>
+<li><a href="../curve-fitting/">曲线拟合</a>。</li>
+<li><a href="../../../properties/quasi-harmonic/">准谐近似</a>：以同样方式对每个温度下的自由能做拟合。</li>
 </ul>
+<!-- translated from 1acce1ca1a1e -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#spin-spirals" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1272,7 +1272,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1283,7 +1283,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2193,7 +2193,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2204,7 +2204,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2231,13 +2231,9 @@
   
 
 
-<h1 id="spin-spirals">Spin spirals<a class="headerlink" href="#spin-spirals" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#spin-spirals">How it was checked</a></p>
-<p><code>spin_spiral</code> turns the moments of the crystal by 2π <strong>q</strong> · <strong>R</strong> about z from the cell
-at the origin to the cell at <strong>R</strong>: a flat spiral where the moments lie in the plane normal
-to z, a cone where they lean out of it. The spiral of any wave vector <strong>q</strong>, a fraction of
-the reciprocal lattice vectors or not, costs about as much as the cell of its atoms
-alone, where a supercell would need as many cells as the spiral takes to come round:</p>
+<h1 id="_1">自旋螺旋<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/#spin-spirals">验证方法</a></p>
+<p><code>spin_spiral</code> 使晶体的磁矩从原点处的晶胞到 <strong>R</strong> 处的晶胞绕 z 轴转过 2π <strong>q</strong> · <strong>R</strong>：磁矩在垂直于 z 的平面内时是平面螺旋，偏离该平面时是锥形螺旋。任意波矢 <strong>q</strong>（无论是否为倒格矢的分数）的螺旋，计算量都与其原子所在晶胞本身差不多，而超胞则需要螺旋转满一圈所需的那么多个晶胞：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2245,23 +2241,23 @@ alone, where a supercell would need as many cells as the spiral takes to come ro
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># bcc iron in its cubic cell of two atoms</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 含两个原子的 bcc 铁立方胞</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">2.83</span>  <span class="c1"># Å</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">mdapy</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">]]),</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>                    <span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">])),</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="s2">"Fe"</span><span class="p">])</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">fractional</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]])</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">xi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>  <span class="c1"># from Γ to H, q = ξ 2π/a along z</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">xi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>  <span class="c1"># 从 Γ 到 H，沿 z 的 q = ξ 2π/a</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">energies</span> <span class="o">=</span> <span class="p">[]</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">xi</span><span class="p">:</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">value</span><span class="p">])</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="c1"># each moment turned by 2π q · x of its atom: a flat spiral along z</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="c1"># 每个磁矩按其原子的 2π q · x 转动：沿 z 的平面螺旋</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">angle</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">fractional</span> <span class="o">@</span> <span class="n">q</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">moments</span> <span class="o">=</span> <span class="mf">2.2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">)])</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="c1"># one density cutoff for all: that of the largest q</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="c1"># 所有计算用同一个密度截断能：取最大 q 的值</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">ecutrho</span><span class="o">=</span><span class="mf">4000.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">14</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"marzari-vanderbilt"</span><span class="p">,</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>              <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">moments</span><span class="p">,</span> <span class="n">spin_spiral</span><span class="o">=</span><span class="n">q</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">energies</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># eV per atom</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">energies</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># eV/原子</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">energies</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">])</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2271,17 +2267,15 @@ alone, where a supercell would need as many cells as the spiral takes to come ro
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"energy (meV per atom)"</span><span class="p">)</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/spin-spirals-iron"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Flat spin spirals of iron" src="../../../dft/images/spin-spirals-iron.png" /></p>
-<p><em>The energy of flat spirals of bcc iron with PBE along Γ–H, relative to the
-ferromagnet; at H the moments of the two atoms of the cubic cell are opposite, the
-antiferromagnet of the CsCl structure.</em></p>
+<p><img alt="铁的平面自旋螺旋" src="../../../dft/images/spin-spirals-iron.png" /></p>
+<p><em>PBE 下 bcc 铁沿 Γ–H 的平面螺旋能量，相对铁磁态；在 H 点，立方胞两个原子的磁矩反向，即 CsCl 结构的反铁磁体。</em></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2289,64 +2283,29 @@ antiferromagnet of the CsCl structure.</em></p>
 <td><code>spin_spiral</code></td>
 <td>(3,) float64</td>
 <td>None</td>
-<td><strong>q</strong>, fractions of the reciprocal lattice vectors of the cell; None or zeros for none</td>
+<td><strong>q</strong>，以晶胞倒格矢的分数表示；None 或全零表示没有螺旋</td>
 </tr>
 <tr>
 <td><code>magmoms</code></td>
 <td>(N, 3) float64</td>
 <td></td>
-<td>the moments of the atoms of the cell at the origin, vectors, Bohr magnetons</td>
+<td>原点处晶胞中原子的磁矩，矢量，单位 Bohr 磁子</td>
 </tr>
 </tbody>
 </table>
-<p>A cell of one atom at the origin takes the moment itself, along x for a flat spiral and
-leaning from z by the cone angle for a cone. Of several atoms each takes its own vector,
-the one it has in the cell at the origin: a spiral in phase with the positions of the
-atoms, as above, turns the moment of the atom at <strong>x</strong> by 2π <strong>q</strong> · <strong>x</strong>; any other
-phases between the atoms of the cell are as free as in a cell without a spiral, and the
-field relaxes them. The moments of the cell at <strong>R</strong> are those turned by 2π <strong>q</strong> · <strong>R</strong>
-about z. A spiral of <strong>q</strong> and one of −<strong>q</strong> have the same energy, as have <strong>q</strong> and
-<strong>q</strong> plus a reciprocal lattice vector with the moments turned accordingly; at half a
-reciprocal lattice vector the moments of neighbouring cells are opposite, the collinear
-antiferromagnet of the cell twice as long.</p>
-<p>The bands are spinors, of the generalized Bloch theorem
-(<a href="../../reference/references/#sandratskii1991">Sandratskii 1991</a>): of each wave
-vector <strong>k</strong> the spin up lies on the plane waves <strong>k</strong> − <strong>q</strong>/2 + <strong>G</strong> and the spin
-down on <strong>k</strong> + <strong>q</strong>/2 + <strong>G</strong>, each within <code>encut</code>. In the frame that turns with the
-spiral the density, the magnetization and the potentials are periodic in the cell, and
-the self-consistent field runs there. Exchange and correlation are local in LDA; of PBE
-and PBEsol the gradients of the magnetization are those of the crystal turned into that
-frame. The density cutoff is by default the reach of the products of the bands in that
-frame, (√(8 E<sub>cut</sub>) + |<strong>q</strong>|)²/2 in hartree, a little above the 4 <code>encut</code> of a
-cell without a spiral; <code>ecutrho</code> sets another.</p>
-<p>No operation of the crystal keeps a spiral in general, so that the k-points are those
-of the mesh without the symmetry of the crystal; <code>symmetry=True</code> raises. Of a flat spiral,
-all <code>magmoms</code> normal to z, <strong>k</strong> and −<strong>k</strong> are one: time reversal turns the moments over and half
-a turn of the spins about z turns them back, which leaves half of the mesh. A cone takes the
-whole mesh. Energies of different <strong>q</strong> compare best on the same mesh and the same density
-cutoff, that of the largest <strong>q</strong> given to all as <code>ecutrho</code>: the default grows with |<strong>q</strong>|,
-and the cores of the pseudopotentials, cut on different spheres, would shift the spirals
-against each other. The differences of spirals are milli-electronvolts per atom, and
-they need meshes as dense as those of a magnetic anisotropy. Where the bands of such a
-mesh do not fit on the GPU, <code>bands_on_host=True</code> <a href="../gpus/#bands-on-the-host">keeps them on the host</a>
-with the same results: a spiral of FeGe (8 atoms, 4 × 4 × 24 k-points) took 6 % longer on a V100.</p>
-<p>Spirals take norm-conserving pseudopotentials, LDA, PBE and PBEsol, and the moments as
-vectors. That of iron from PseudoDojo has <a href="../functionals/#iron-with-moments">too large a moment</a>;
-the energy of the spiral compared <a href="../verification/#iron-with-other-pseudopotentials-and-with-elk">holds</a>. Spin-orbit coupling turns with the lattice, not with the spiral, so that the
-cell would not be periodic: spirals take no <code>spin_orbit</code>. Its first order is the
-<a href="../dmi/">Dzyaloshinskii–Moriya interaction</a>. Not with DFT+U, <code>"r2scan"</code>,
-<code>"hse"</code>, <code>constrain_moments</code>, <code>relax_moments</code> or <code>precision="mixed"</code> either.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>compute</code> gives the energy per cell, the forces on its atoms and the virial, at a fixed
-<strong>q</strong> in fractions of the reciprocal vectors: the spiral strains with the cell. <code>last</code>
-holds:</p>
+<p>原点处只有一个原子的晶胞取磁矩本身：平面螺旋沿 x，锥形螺旋则按锥角偏离 z。有多个原子时各取自己的矢量，即它在原点晶胞中的矢量：与原子位置同相的螺旋（如上）把位于 <strong>x</strong> 处原子的磁矩转过 2π <strong>q</strong> · <strong>x</strong>；晶胞中原子间的任何其他相位与没有螺旋的晶胞中一样自由，由自洽场弛豫。<strong>R</strong> 处晶胞的磁矩是这些磁矩绕 z 轴转过 2π <strong>q</strong> · <strong>R</strong>。<strong>q</strong> 与 −<strong>q</strong> 的螺旋能量相同，<strong>q</strong> 与 <strong>q</strong> 加一个倒格矢（磁矩相应转动）也如此；在半个倒格矢处相邻晶胞磁矩反向，即两倍长晶胞的共线反铁磁体。</p>
+<p>能带是广义 Bloch 定理（<a href="../../reference/references/#sandratskii1991">Sandratskii 1991</a>）的旋量：对每个波矢 <strong>k</strong>，自旋向上分量位于平面波 <strong>k</strong> − <strong>q</strong>/2 + <strong>G</strong> 上，自旋向下分量位于 <strong>k</strong> + <strong>q</strong>/2 + <strong>G</strong> 上，各在 <code>encut</code> 以内。在随螺旋旋转的坐标架中，密度、磁化强度和各势在晶胞中是周期的，自洽场就在其中进行。LDA 中交换关联是局域的；PBE 和 PBEsol 中磁化强度的梯度是晶体中的梯度转到该坐标架后的值。默认密度截断能为该坐标架中能带乘积所及的范围 (√(8 E<sub>cut</sub>) + |<strong>q</strong>|)²/2（hartree），略高于无螺旋晶胞的 4 倍 <code>encut</code>；<code>ecutrho</code> 可另行给定。</p>
+<p>一般没有晶体操作能保持螺旋不变，因此 k 点取不用晶体对称性的网格上的点；<code>symmetry=True</code> 会抛出异常。对平面螺旋（所有 <code>magmoms</code> 垂直于 z），<strong>k</strong> 与 −<strong>k</strong> 等价：时间反演把磁矩翻转，再让自旋绕 z 转半圈又转回来，因此只需一半网格。锥形螺旋需要整个网格。不同 <strong>q</strong> 的能量最好在相同网格和相同密度截断能下比较，即把最大 <strong>q</strong> 所需的值作为 <code>ecutrho</code> 给所有计算：默认值随 |<strong>q</strong>| 增大，而赝势的芯部在不同的球上被截断，会使各螺旋之间发生相对偏移。螺旋之间的能量差为 meV/原子量级，需要像磁各向异性那样密的网格。当这样的网格下能带放不进 GPU 时，<code>bands_on_host=True</code> <a href="../gpus/#bands-on-the-host">把它们存放在主机内存</a>，结果相同：FeGe 的一个螺旋（8 原子，4 × 4 × 24 k 点）在 V100 上耗时多 6 %。</p>
+<p>螺旋支持模守恒赝势、LDA、PBE 和 PBEsol，磁矩以矢量给出。PseudoDojo 的铁赝势给出的<a href="../functionals/#iron-with-moments">磁矩偏大</a>；所比较的螺旋能量<a href="../verification/#iron-with-other-pseudopotentials-and-with-elk">仍然成立</a>。自旋轨道耦合随晶格转动，而不随螺旋转动，晶胞就不再是周期的：螺旋不支持 <code>spin_orbit</code>。其一阶项是 <a href="../dmi/">Dzyaloshinskii–Moriya 相互作用</a>。也不支持 DFT+U、<code>"r2scan"</code>、<code>"hse"</code>、<code>constrain_moments</code>、<code>relax_moments</code> 或 <code>precision="mixed"</code>。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>compute</code> 给出每个晶胞的能量、原子上的力和维里，对应以倒格矢分数表示的固定 <strong>q</strong>：螺旋随晶胞一起应变。<code>last</code> 保存：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2354,48 +2313,44 @@ holds:</p>
 <td><code>spin_spiral</code></td>
 <td>(3,) float64</td>
 <td></td>
-<td><strong>q</strong>, as given</td>
+<td><strong>q</strong>，如输入所给</td>
 </tr>
 <tr>
 <td><code>magnetic_moments</code></td>
 <td>(N, 3) float64</td>
-<td>Bohr magneton</td>
-<td>the moment of each atom of the cell at the origin: the magnetization of its sphere in the frame that turns with the spiral about the atom</td>
+<td>Bohr 磁子</td>
+<td>原点晶胞中每个原子的磁矩：在以该原子为中心随螺旋旋转的坐标架中，其球内的磁化强度</td>
 </tr>
 <tr>
 <td><code>magnetization</code></td>
 <td>(3,) float64</td>
-<td>Bohr magneton</td>
-<td>(0, 0, M<sub>z</sub>) per cell: the parts in the plane cancel over the crystal</td>
+<td>Bohr 磁子</td>
+<td>每个晶胞 (0, 0, M<sub>z</sub>)：平面内分量在整个晶体上相互抵消</td>
 </tr>
 </tbody>
 </table>
-<p>The moment of an atom is that of its sphere as without a spiral, but the magnetization
-inside the sphere turns with <strong>q</strong> · (<strong>r</strong> − <strong>τ</strong>) about the atom first: in a supercell
-of the spiral the sphere's moment in the plane is smaller by the mean of
-cos(<strong>q</strong> · (<strong>r</strong> − <strong>τ</strong>)) over it.</p>
-<p>The density that <code>save</code> writes and <code>start</code> reads is that of the frame that turns. The
-<a href="../electronic-structure/">electronic structure</a>, phonons and the dielectric response
-are not computed of a spiral: they raise <code>InvalidParameter</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>原子磁矩与无螺旋时一样是其球内的磁矩，不过球内磁化强度要先绕该原子按 <strong>q</strong> · (<strong>r</strong> − <strong>τ</strong>) 转动：在螺旋的超胞中，球内磁矩的面内分量要小，因子为 cos(<strong>q</strong> · (<strong>r</strong> − <strong>τ</strong>)) 在球上的平均值。</p>
+<p><code>save</code> 写出、<code>start</code> 读入的密度是旋转坐标架中的密度。螺旋不计算<a href="../electronic-structure/">电子结构</a>、声子和介电响应：它们抛出 <code>InvalidParameter</code>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>When</th>
+<th>错误</th>
+<th>何时</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>spin_spiral</code> is not three finite numbers; with <code>spin_orbit</code>, <code>hubbard</code>, <code>"r2scan"</code>, <code>"hse"</code>, <code>symmetry=True</code>, <code>constrain_moments</code>, <code>relax_moments</code> or <code>precision="mixed"</code>; <code>magmoms</code> are not vectors</td>
+<td><code>spin_spiral</code> 不是三个有限数；与 <code>spin_orbit</code>、<code>hubbard</code>、<code>"r2scan"</code>、<code>"hse"</code>、<code>symmetry=True</code>、<code>constrain_moments</code>、<code>relax_moments</code> 或 <code>precision="mixed"</code> 同用；<code>magmoms</code> 不是矢量</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td>ultrasoft or PAW pseudopotentials</td>
+<td>超软或 PAW 赝势</td>
 </tr>
 </tbody>
 </table>
+<!-- translated from 05acf420c6f0 -->
 
 
 

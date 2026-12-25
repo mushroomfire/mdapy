@@ -1892,7 +1892,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1903,7 +1903,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1914,7 +1914,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1925,7 +1925,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1936,7 +1936,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2392,7 +2392,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2403,7 +2403,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2414,7 +2414,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2425,7 +2425,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2436,7 +2436,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2463,18 +2463,14 @@
   
 
 
-<h1 id="interpolation">Interpolation<a class="headerlink" href="#interpolation" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.fitting.Spline</code> draws a cubic spline through values at points on a
-line, and <code>GridSpline</code> one through values on a rectangular grid: a curve or
-a surface through every value, with continuous first and second
-derivatives, for values between the points, slopes, curvatures and
-integrals.</p>
+<h1 id="interpolation">插值<a class="headerlink" href="#interpolation" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.fitting.Spline</code> 过一条直线上各点的数值作三次样条，<code>GridSpline</code> 过矩形网格上的数值作样条：经过每个数值、一阶和二阶导数连续的曲线或曲面，用于求点间数值、斜率、曲率和积分。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.fitting</span><span class="w"> </span><span class="kn">import</span> <span class="n">Spline</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># the energy per atom of copper at eight lattice constants</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 八个晶格常数下铜的每原子能量</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">3.45</span><span class="p">,</span> <span class="mf">3.80</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">energy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
@@ -2487,23 +2483,22 @@ integrals.</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">curve</span> <span class="o">=</span> <span class="n">Spline</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">energy</span><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">fine</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">3.45</span><span class="p">,</span> <span class="mf">3.80</span><span class="p">,</span> <span class="mi">3501</span><span class="p">)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">best</span> <span class="o">=</span> <span class="n">fine</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">curve</span><span class="p">(</span><span class="n">fine</span><span class="p">))]</span>  <span class="c1"># Å, 3.615</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">curve</span><span class="p">(</span><span class="n">best</span><span class="p">)</span>  <span class="c1"># eV, -3.540</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">curve</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># eV/Å², 7.09: the curvature at the minimum</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">best</span> <span class="o">=</span> <span class="n">fine</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">curve</span><span class="p">(</span><span class="n">fine</span><span class="p">))]</span>  <span class="c1"># Å，3.615</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">curve</span><span class="p">(</span><span class="n">best</span><span class="p">)</span>  <span class="c1"># eV，-3.540</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">curve</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># eV/Å²，7.09：最小值处的曲率</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">curve</span><span class="o">.</span><span class="n">integral</span><span class="p">(</span><span class="mf">3.5</span><span class="p">,</span> <span class="mf">3.7</span><span class="p">)</span>  <span class="c1"># eV Å</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">curve</span><span class="p">(</span><span class="mf">3.9</span><span class="p">)</span>  <span class="c1"># NaN: no values beyond the points</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">curve</span><span class="p">(</span><span class="mf">3.9</span><span class="p">)</span>  <span class="c1"># NaN：数据点范围之外没有值</span>
 </code></pre></div>
-<p>A <code>Spline</code> takes several curves through the same points at once, as the
-columns of <code>y</code>; its values then have one more axis.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>Spline(x, y, *, boundary="not-a-knot", slopes=None, extrapolate=False)</code>:</p>
+<p><code>Spline</code> 可以一次处理过相同点的多条曲线，即 <code>y</code> 的各列；此时它的值多一个轴。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>Spline(x, y, *, boundary="not-a-knot", slopes=None, extrapolate=False)</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2511,42 +2506,42 @@ columns of <code>y</code>; its values then have one more axis.</p>
 <td><code>x</code></td>
 <td>(n,) float64</td>
 <td></td>
-<td>the points, strictly increasing, two or more</td>
+<td>数据点，严格递增，两个或更多</td>
 </tr>
 <tr>
 <td><code>y</code></td>
 <td>(n,) or (n, m) float64</td>
 <td></td>
-<td>the values at the points, or those of m curves</td>
+<td>各点的数值，或 m 条曲线的</td>
 </tr>
 <tr>
 <td><code>boundary</code></td>
 <td>str</td>
 <td><code>"not-a-knot"</code></td>
-<td>at the two ends, one of <code>BOUNDARIES</code>: <code>"not-a-knot"</code>, the third derivative continuous at the second and the second-last point; <code>"natural"</code>, second derivatives zero; <code>"clamped"</code>, first derivatives given by <code>slopes</code>; <code>"periodic"</code>, a periodic curve whose first and last values are equal</td>
+<td>两端的条件，<code>BOUNDARIES</code> 之一：<code>"not-a-knot"</code>，第二个和倒数第二个点处三阶导数连续；<code>"natural"</code>，二阶导数为零；<code>"clamped"</code>，一阶导数由 <code>slopes</code> 给出；<code>"periodic"</code>，首末数值相等的周期曲线</td>
 </tr>
 <tr>
 <td><code>slopes</code></td>
 <td>(2,) or (2, m) float64</td>
 <td><code>None</code></td>
-<td>the first derivatives at the two ends, for <code>"clamped"</code></td>
+<td>两端的一阶导数，用于 <code>"clamped"</code></td>
 </tr>
 <tr>
 <td><code>extrapolate</code></td>
 <td>bool</td>
 <td><code>False</code></td>
-<td>continue the end cubics beyond the points; otherwise values there are NaN, or repeat with the period for <code>"periodic"</code></td>
+<td>把两端的三次曲线延续到数据点之外；否则该处的值为 NaN，<code>"periodic"</code> 时按周期重复</td>
 </tr>
 </tbody>
 </table>
-<p><code>GridSpline(x, y, z, *, boundary="not-a-knot", extrapolate=False)</code>:</p>
+<p><code>GridSpline(x, y, z, *, boundary="not-a-knot", extrapolate=False)</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2554,68 +2549,66 @@ columns of <code>y</code>; its values then have one more axis.</p>
 <td><code>x</code>, <code>y</code></td>
 <td>(nx,) and (ny,) float64</td>
 <td></td>
-<td>the points along the two axes, each strictly increasing, two or more</td>
+<td>沿两个轴的数据点，各自严格递增，两个或更多</td>
 </tr>
 <tr>
 <td><code>z</code></td>
 <td>(nx, ny) float64</td>
 <td></td>
-<td>the values on the grid</td>
+<td>网格上的数值</td>
 </tr>
 <tr>
 <td><code>boundary</code></td>
 <td>str or (str, str)</td>
 <td><code>"not-a-knot"</code></td>
-<td>the condition along each axis, as for <code>Spline</code>, except <code>"clamped"</code>; <code>"periodic"</code> for a surface that repeats with the grid</td>
+<td>沿每个轴的条件，同 <code>Spline</code>，但没有 <code>"clamped"</code>；随网格重复的曲面用 <code>"periodic"</code></td>
 </tr>
 <tr>
 <td><code>extrapolate</code></td>
 <td>bool</td>
 <td><code>False</code></td>
-<td>as for <code>Spline</code></td>
+<td>同 <code>Spline</code></td>
 </tr>
 </tbody>
 </table>
-<p>Three or four points make one cubic or parabola with <code>"not-a-knot"</code>, and two
-make a straight line.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>用 <code>"not-a-knot"</code> 时，三个或四个点给出一条三次曲线或抛物线，两个点给出直线。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Method or attribute</th>
-<th>Returns</th>
+<th>方法或属性</th>
+<th>返回</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Spline(at, derivative=0)</code></td>
-<td>float64 values, or a derivative of order 1 to 3, at points of any shape, followed by (m,) for m curves</td>
+<td>float64 值，或 1 到 3 阶导数，位于任意形状的点处，m 条曲线时后接 (m,)</td>
 </tr>
 <tr>
 <td><code>Spline.integral(start, end)</code></td>
-<td>float64, or (m,) float64, the integral from start to end</td>
+<td>float64 或 (m,) float64，从 start 到 end 的积分</td>
 </tr>
 <tr>
 <td><code>GridSpline(x, y, *, dx=0, dy=0)</code></td>
-<td>float64 values or derivatives at points, x and y broadcast together</td>
+<td>各点处的 float64 值或导数，x 和 y 一起广播</td>
 </tr>
 <tr>
 <td><code>x</code>, <code>y</code>, <code>boundary</code></td>
-<td>the points, the values and the conditions given</td>
+<td>给定的点、数值和条件</td>
 </tr>
 </tbody>
 </table>
-<p>A surface of energies over the shifts of a lattice repeats with the cell of
-the lattice; a coarse periodic grid of such values gives the whole surface:</p>
+<p>晶格平移上的能量曲面随晶格的晶胞重复；这类数值的一个粗周期网格即可给出整个曲面：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.fitting</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridSpline</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># an energy on the shifts of a square cell: a 9 by 9 grid, its last row and</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># column equal to its first</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># 正方晶胞平移上的能量：9 乘 9 网格，最后一行和</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># 最后一列与第一行、第一列相同</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">x</span> <span class="o">=</span> <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">x</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">y</span><span class="p">)[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">**</span> <span class="mi">2</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">GridSpline</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="s2">"periodic"</span><span class="p">)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">fine</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">201</span><span class="p">)</span>  <span class="c1"># two cells</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">fine</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">201</span><span class="p">)</span>  <span class="c1"># 两个晶胞</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">fx</span><span class="p">,</span> <span class="n">fy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">fine</span><span class="p">,</span> <span class="n">fine</span><span class="p">,</span> <span class="n">indexing</span><span class="o">=</span><span class="s2">"ij"</span><span class="p">)</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -2629,25 +2622,16 @@ the lattice; a coarse periodic grid of such values gives the whole surface:</p>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"shift along y"</span><span class="p">)</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/interpolation"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="A coarse periodic grid and the spline through it" src="../../../../analysis/fitting/images/interpolation.png" /></p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for points that are not strictly increasing or not finite, values of
-another shape, an unknown boundary, slopes missing or of the wrong shape,
-periodic values whose ends differ, a derivative out of range, and the limits
-of an integral beyond the points of a spline that does not extrapolate.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>On each interval between neighboring points the spline is a cubic. The
-cubics meet with equal values, first and second derivatives at every point,
-which leaves two conditions to choose, set by <code>boundary</code>. A <code>GridSpline</code> is
-the spline along x of the splines along y: at every point of the grid it
-takes the values given, and along any line of the grid it is the <code>Spline</code>
-through them.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><img alt="一个粗周期网格和经过它的样条" src="../../../../analysis/fitting/images/interpolation.png" /></p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>点不严格递增或不是有限值、数值形状不对、边界未知、缺少斜率或形状不对、周期数值两端不同、导数阶数超出范围，以及不外推的样条的积分限超出数据点时，抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>在相邻点之间的每个区间上样条是一条三次曲线。各三次曲线在每个点处数值、一阶和二阶导数相等，剩下两个条件可以选择，由 <code>boundary</code> 设定。<code>GridSpline</code> 是沿 y 的样条再沿 x 作的样条：它在网格每个点处取给定的值，沿网格任意一条线即是过那些值的 <code>Spline</code>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../curve-fitting/">Curve fitting</a>, which passes near noisy values rather
-  than through them.</li>
+<li><a href="../curve-fitting/">曲线拟合</a>：从带噪声的数值附近穿过，而不经过它们。</li>
 </ul>
+<!-- translated from f5a3a6074185 -->
 
 
 

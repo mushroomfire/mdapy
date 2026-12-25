@@ -2444,7 +2444,7 @@ fits in double runs with <code>"double"</code>.</p>
 <tbody>
 <tr>
 <td><code>"mdapy"</code> (default)</td>
-<td>MDAPY's own: the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load. Only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. The same computation on the same GPU gives the same numbers to the last bit at each run</td>
+<td>MDAPY's own: the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, so everything a DFT would otherwise take from the libraries of the vendor; these are not loaded. Only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. The same computation on the same GPU gives the same numbers to the last bit at each run</td>
 </tr>
 <tr>
 <td><code>"vendor"</code></td>

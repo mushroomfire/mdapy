@@ -1396,7 +1396,7 @@
   <a href="#in-each-computation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In each computation
+        在每次计算中
       
     </span>
   </a>
@@ -1407,7 +1407,7 @@
   <a href="#bader-charges-of-a-ground-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bader charges of a ground state
+        基态的 Bader 电荷
       
     </span>
   </a>
@@ -2165,7 +2165,7 @@
   <a href="#in-each-computation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In each computation
+        在每次计算中
       
     </span>
   </a>
@@ -2176,7 +2176,7 @@
   <a href="#bader-charges-of-a-ground-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bader charges of a ground state
+        基态的 Bader 电荷
       
     </span>
   </a>
@@ -2203,17 +2203,11 @@
   
 
 
-<h1 id="charges-and-moments-of-the-atoms">Charges and moments of the atoms<a class="headerlink" href="#charges-and-moments-of-the-atoms" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>The density of a cell can be shared among its atoms in three ways: by Hirshfeld's weights and by Bader's surfaces, in each computation of the <a href="../dft/">DFT</a> or after it, and by the <a href="../projections/">projections on the pseudo-orbitals</a> of an electronic structure.</p>
-<h2 id="in-each-computation">In each computation<a class="headerlink" href="#in-each-computation" title="Permanent link">&para;</a></h2>
-<p>With <code>hirshfeld=True</code> each computation also shares the density among the atoms as
-Hirshfeld did: each point of the grid goes to the atoms in proportion to the densities
-their free atoms, those of the pseudopotentials, have there. The charge of an atom is its
-valence less the electrons of its share, and with spin its moment is its share of the
-magnetization. They are in <code>last</code> and become the columns <code>hirshfeld_charge</code> (elementary
-charges) and <code>hirshfeld_moment</code> (Bohr magnetons) of a result, and so of each frame that
-<code>attach</code> and <code>write</code> give:</p>
+<h1 id="charges-and-moments-of-the-atoms">原子的电荷与磁矩<a class="headerlink" href="#charges-and-moments-of-the-atoms" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p>晶胞的电荷密度可以用三种方式分配给各原子：按 Hirshfeld 权重和按 Bader 分割面（在 <a href="../dft/">DFT</a> 的每次计算中或之后进行），以及通过电子结构的<a href="../projections/">赝轨道投影</a>。</p>
+<h2 id="in-each-computation">在每次计算中<a class="headerlink" href="#in-each-computation" title="Permanent link">&para;</a></h2>
+<p>设置 <code>hirshfeld=True</code> 时，每次计算还按 Hirshfeld 方法把密度分给各原子：网格上的每个点按各自由原子（即赝势的自由原子）在该处的密度比例分给各原子。原子的电荷是其价电子数减去它分得的电子数，有自旋时其磁矩是它分得的磁化强度。它们保存在 <code>last</code> 中，并成为结果的 <code>hirshfeld_charge</code>（基本电荷）和 <code>hirshfeld_moment</code>（Bohr 磁子）两列，因而也进入 <code>attach</code> 和 <code>write</code> 给出的每个构型：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
@@ -2221,25 +2215,12 @@ charges) and <code>hirshfeld_moment</code> (Bohr magnetons) of a result, and so 
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span> <span class="n">hirshfeld</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">frame</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">frame</span><span class="p">[</span><span class="s2">"hirshfeld_charge"</span><span class="p">],</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"hirshfeld_moment"</span><span class="p">]</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">write</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>  <span class="c1"># with the two columns</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">write</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>  <span class="c1"># 带这两列</span>
 </code></pre></div>
-<p>The shares cover the whole cell, so the charges add up to zero in a neutral cell and the
-moments to <code>magnetization</code>, whatever the cell; the augmentation charges of ultrasoft and
-PAW pseudopotentials count, the one-center corrections of PAW do not. Unlike the moments in
-spheres, they need no radius, and they change smoothly as the atoms move, as the labels of
-a model of charges and moments need. They depend on the pseudopotentials, whose free atoms
-set the shares: compare them across labels computed with the same files.</p>
-<p>With <code>bader=True</code> each computation also shares the density by Bader's surfaces of zero
-flux, as <a href="#bader-charges-of-a-ground-state"><code>ElectronicStructure.bader</code></a> does:
-<code>last</code> holds <code>bader_charges</code>, <code>bader_volumes</code> (Å³) and with spin <code>bader_moments</code>, and a
-result the columns <code>bader_charge</code>, <code>bader_volume</code> and <code>bader_moment</code>. Bader's charges are
-larger than Hirshfeld's, which share every point among all atoms near it, and they jump when a
-surface of zero flux passes a saddle of the density as the atoms move.</p>
-<h2 id="bader-charges-of-a-ground-state">Bader charges of a ground state<a class="headerlink" href="#bader-charges-of-a-ground-state" title="Permanent link">&para;</a></h2>
-<p><code>bader()</code> shares the valence density among the atoms by the surfaces
-of zero flux of its gradient (<a href="../../reference/references/#bader1990">Bader 1990</a>):
-the basin of each maximum, the points from which the density rises to it. Each atom gets
-the electrons of its basin, the charge its valence less those, and its volume:</p>
+<p>各份额覆盖整个晶胞，因此无论晶胞如何，中性晶胞中电荷之和为零，磁矩之和等于 <code>magnetization</code>；超软和 PAW 赝势的缀加电荷计入在内，PAW 的单中心修正不计入。与球内磁矩不同，它们不需要半径，并且随原子运动平滑变化，这正是电荷和磁矩模型的标签所需要的。它们依赖于赝势，因为赝势的自由原子决定份额：只应在用相同文件计算的标签之间比较。</p>
+<p>设置 <code>bader=True</code> 时，每次计算还按 Bader 零通量面分割密度，做法同 <a href="#bader-charges-of-a-ground-state"><code>ElectronicStructure.bader</code></a>：<code>last</code> 保存 <code>bader_charges</code>、<code>bader_volumes</code>（Å³），有自旋时还有 <code>bader_moments</code>；结果中有 <code>bader_charge</code>、<code>bader_volume</code> 和 <code>bader_moment</code> 列。Bader 电荷比 Hirshfeld 电荷大（后者把每个点分给附近所有原子），并且当原子运动使零通量面越过密度的某个鞍点时会发生跳变。</p>
+<h2 id="bader-charges-of-a-ground-state">基态的 Bader 电荷<a class="headerlink" href="#bader-charges-of-a-ground-state" title="Permanent link">&para;</a></h2>
+<p><code>bader()</code> 按价电子密度梯度的零通量面把它分给各原子（<a href="../../reference/references/#bader1990">Bader 1990</a>）：每个极大值点的盆，即沿密度上升能到达它的那些点。每个原子得到其盆内的电子、等于价电子数减去这些电子的电荷以及盆的体积：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2248,7 +2229,7 @@ the electrons of its basin, the charge its valence less those, and its volume:</
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># rutile</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># 金红石</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">a</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">u</span> <span class="o">=</span> <span class="mf">4.594</span><span class="p">,</span> <span class="mf">2.959</span><span class="p">,</span> <span class="mf">0.305</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">c</span><span class="p">]))</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">fractions</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="n">u</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">u</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">u</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
@@ -2258,67 +2239,53 @@ the electrons of its basin, the charge its valence less those, and its volume:</
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="p">)</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">rutile</span><span class="p">,</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"gaussian"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.05</span><span class="p">))</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">bader</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">bader</span><span class="p">()</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">bader</span><span class="o">.</span><span class="n">charges</span>  <span class="c1"># e: 2.27 on Ti, -1.13 on O</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">bader</span><span class="o">.</span><span class="n">volumes</span>  <span class="c1"># Å³: 7.2 and 12.0</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">bader</span><span class="o">.</span><span class="n">charges</span>  <span class="c1"># e：Ti 上 2.27，O 上 -1.13</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">bader</span><span class="o">.</span><span class="n">volumes</span>  <span class="c1"># Å³：7.2 和 12.0</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">charged</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">rutile</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">bader</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>  <span class="c1"># bader_charge, bader_volume</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">render</span><span class="p">(</span><span class="n">charged</span><span class="p">,</span> <span class="s2">"images/electronic-bader.png"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"bader_charge"</span><span class="p">,</span> <span class="n">colormap</span><span class="o">=</span><span class="s2">"coolwarm"</span><span class="p">,</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>       <span class="n">value_range</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">),</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"Bader charge (e)"</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Bader charges of rutile" src="../../../dft/images/electronic-bader.png" /></p>
-<p><em>Rutile seen along c, each atom colored by its Bader charge: titanium gives oxygen 2.27
-electrons, 1.13 to each of the two oxygens of its formula.</em></p>
+<p><img alt="金红石的 Bader 电荷" src="../../../dft/images/electronic-bader.png" /></p>
+<p><em>沿 c 方向看的金红石，每个原子按其 Bader 电荷着色：钛给出 2.27 个电子给氧，化学式中的两个氧各得 1.13 个。</em></p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>charges</code></td>
 <td>(N,) float64</td>
-<td>the valence of each atom less the electrons of its basin, e</td>
+<td>每个原子的价电子数减去其盆内电子数，e</td>
 </tr>
 <tr>
 <td><code>volumes</code></td>
 <td>(N,) float64</td>
-<td>the volume of each basin, Å³</td>
+<td>每个盆的体积，Å³</td>
 </tr>
 <tr>
 <td><code>moments</code></td>
-<td>(N,) float64 or <code>None</code></td>
-<td>with spin, the magnetization of each basin, μB</td>
+<td>(N,) float64 或 <code>None</code></td>
+<td>有自旋时每个盆的磁化强度，μB</td>
 </tr>
 <tr>
 <td><code>nonnuclear</code></td>
 <td>(A, 3) float64</td>
-<td>the positions in Å of maxima farther than 0.53 Å from every atom</td>
+<td>距所有原子超过 0.53 Å 的极大值点位置（Å）</td>
 </tr>
 <tr>
-<td><code>vacuum_electrons</code>, <code>vacuum_volume</code></td>
+<td><code>vacuum_electrons</code>、<code>vacuum_volume</code></td>
 <td>float64</td>
-<td>the electrons and the volume (Å³) of the vacuum</td>
+<td>真空区的电子数和体积（Å³）</td>
 </tr>
 </tbody>
 </table>
-<p><code>system.with_columns(bader)</code> adds the columns <code>bader_charge</code>, <code>bader_volume</code> and, with
-spin, <code>bader_moment</code>.</p>
-<p>The basins follow the weight method of
-<a href="../../reference/references/#yu2011">Yu and Trinkle (2011)</a>: each point of the grid of
-the density goes to its neighbors of higher density in proportion to the flux through
-the faces of its Voronoi cell, in any cell, so that a point on a surface between basins
-goes to both in part and the charges converge quickly with the grid. The valence density
-of a pseudopotential need not have a maximum at its nucleus: the basins are those of the
-valence density with the partial core charges of the pseudopotentials, which put one
-there, as the surfaces of VASP's charges are those of the all-electron density with the
-cores; the electrons counted are the valence ones, with the augmentation charges of
-ultrasoft and PAW pseudopotentials. A maximum away from every atom, as metals of low
-density can have, gives its basin to the nearest atom and is listed in <code>nonnuclear</code>.
-Where the density with the cores is below 1e-3 e/Å³, in a vacuum, the points belong to
-no atom. With spin, the magnetization is shared with the same basins, so that the moments
-add up to the magnetization.</p>
+<p><code>system.with_columns(bader)</code> 添加 <code>bader_charge</code>、<code>bader_volume</code> 列，有自旋时还添加 <code>bader_moment</code>。</p>
+<p>盆的划分采用 <a href="../../reference/references/#yu2011">Yu and Trinkle (2011)</a> 的权重方法：密度网格上的每个点按通过其 Voronoi 胞各面的通量比例分给密度更高的近邻，适用于任意晶胞，因此盆交界面上的点按比例分给两边，电荷随网格加密快速收敛。赝势的价电子密度未必在原子核处有极大值：盆按价电子密度加上赝势的部分芯电荷划分，后者在核处形成极大值，正如 VASP 电荷的分割面是含芯电子的全电子密度的分割面；计数的电子是价电子，含超软和 PAW 赝势的缀加电荷。远离所有原子的极大值（低密度金属可能出现）把其盆归给最近的原子，并列在 <code>nonnuclear</code> 中。在含芯电荷的密度低于 1e-3 e/Å³ 处（即真空中），这些点不属于任何原子。有自旋时，磁化强度按相同的盆分配，因此各磁矩之和等于总磁化强度。</p>
+<!-- translated from a7aec7e162e7 -->
 
 
 

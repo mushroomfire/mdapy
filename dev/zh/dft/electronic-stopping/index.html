@@ -1472,7 +1472,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1483,7 +1483,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1494,7 +1494,7 @@
   <a href="#how-it-is-computed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it is computed
+        计算方法
       
     </span>
   </a>
@@ -1505,7 +1505,7 @@
   <a href="#what-to-converge" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to converge
+        需要收敛的量
       
     </span>
   </a>
@@ -1516,7 +1516,7 @@
   <a href="#what-it-does-not-do" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it does not do
+        做不到的事
       
     </span>
   </a>
@@ -1527,7 +1527,7 @@
   <a href="#long-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Long runs
+        长时间运行
       
     </span>
   </a>
@@ -1538,7 +1538,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1549,7 +1549,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另请参阅
       
     </span>
   </a>
@@ -2119,7 +2119,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2130,7 +2130,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2141,7 +2141,7 @@
   <a href="#how-it-is-computed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it is computed
+        计算方法
       
     </span>
   </a>
@@ -2152,7 +2152,7 @@
   <a href="#what-to-converge" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to converge
+        需要收敛的量
       
     </span>
   </a>
@@ -2163,7 +2163,7 @@
   <a href="#what-it-does-not-do" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it does not do
+        做不到的事
       
     </span>
   </a>
@@ -2174,7 +2174,7 @@
   <a href="#long-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Long runs
+        长时间运行
       
     </span>
   </a>
@@ -2185,7 +2185,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2196,7 +2196,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另请参阅
       
     </span>
   </a>
@@ -2223,21 +2223,13 @@
   
 
 
-<h1 id="electronic-stopping-from-tddft">Electronic stopping from TDDFT<a class="headerlink" href="#electronic-stopping-from-tddft" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#electronic-stopping">How it was checked</a></p>
+<h1 id="electronic-stopping-from-tddft">TDDFT 计算电子阻止本领<a class="headerlink" href="#electronic-stopping-from-tddft" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/#electronic-stopping">验证方法</a></p>
 <div class="admonition warning">
-<p class="admonition-title">Experimental</p>
-<p>New in this version and checked on hydrogen in aluminium and in lithium fluoride;
-its interface may still change.</p>
+<p class="admonition-title">实验性功能</p>
+<p>本版本新增，已用铝和氟化锂中的氢做过检验；接口仍可能改变。</p>
 </div>
-<p>A fast atom loses energy to the electrons it passes. <code>electronic_stopping</code> computes how
-much, from the electrons themselves: it takes one atom, the projectile, through a
-crystal at a constant velocity, lets the electrons follow in real time by
-time-dependent density functional theory, and gives the energy they gain per length of
-the path, the electronic stopping power. Its table goes straight into
-<a href="../../simulation/electronic-stopping/"><code>ElectronicStopping</code></a>, the friction of the
-electrons in molecular dynamics. A proton in aluminium, along the middle of a [100]
-channel:</p>
+<p>快速原子把能量损失给它经过的电子。<code>electronic_stopping</code> 从电子本身计算损失了多少：它让一个原子（入射粒子）以恒定速度穿过晶体，用含时密度泛函理论让电子实时跟随，给出单位路径长度上电子获得的能量，即电子阻止本领。它的数值表可直接用于 <a href="../../simulation/electronic-stopping/"><code>ElectronicStopping</code></a>，即分子动力学中电子的摩擦力。质子在铝中沿 [100] 沟道中央运动：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2250,7 +2242,7 @@ channel:</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">4.05</span>  <span class="c1"># Å</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">start</span> <span class="o">=</span> <span class="p">[[</span><span class="n">a</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">4</span><span class="p">]]</span>  <span class="c1"># in the middle of a channel along [100]</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">start</span> <span class="o">=</span> <span class="p">[[</span><span class="n">a</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">4</span><span class="p">]]</span>  <span class="c1"># 位于沿 [100] 的沟道中央</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">system</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">start</span><span class="p">]),</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="p">,</span>
@@ -2262,7 +2254,7 @@ channel:</p>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">s</span> <span class="o">=</span> <span class="n">electronic_stopping</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">energies</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">distance</span><span class="o">=</span><span class="mf">16.0</span><span class="p">,</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>                        <span class="n">restart</span><span class="o">=</span><span class="s2">"stopping"</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="s2">"stopping.log"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">s</span><span class="o">.</span><span class="n">stopping</span>  <span class="c1"># eV/Å</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">s</span><span class="o">.</span><span class="n">force_stopping</span>  <span class="c1"># eV/Å, from the force on the proton</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">s</span><span class="o">.</span><span class="n">force_stopping</span>  <span class="c1"># eV/Å，由质子所受的力得到</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">control</span> <span class="o">=</span> <span class="n">ElectronicStopping</span><span class="p">({</span><span class="s2">"H"</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">table</span><span class="p">()})</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
@@ -2276,10 +2268,9 @@ channel:</p>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"energy (keV)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"stopping power (eV/Å)"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/stopping-power-aluminium"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The force on a proton along its path through aluminium at three energies, and its stopping power" src="../../../dft/images/stopping-power-aluminium.png" /></p>
-<p><em>Left: the force that holds the proton back, which rises and falls as it passes the
-planes of atoms. Right: the stopping power, the mean of that force. PBE; the seven energies take 18 minutes on a GH200.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="三种能量下质子沿其在铝中路径所受的力，以及阻止本领" src="../../../dft/images/stopping-power-aluminium.png" /></p>
+<p><em>左：阻碍质子运动的力，它在经过各原子面时起伏。右：阻止本领，即该力的平均值。PBE；七个能量在一块 GH200 上耗时 18 分钟。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>electronic_stopping(system, dft, energies, direction, *, projectile=-1, distance=20.0,
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                    skip=4.0, step=0.05, timestep=5e-6, corrections=0, restart=None,
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>                    log=None)
@@ -2287,11 +2278,11 @@ planes of atoms. Right: the stopping power, the mean of that force. PBE; the sev
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2300,98 +2291,97 @@ planes of atoms. Right: the stopping power, the mean of that force. PBE; the sev
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the crystal and the projectile where its path starts, periodic along a, b and c, with an <code>element</code> column</td>
+<td>晶体和位于路径起点处的入射粒子，沿 a、b、c 周期性，带 <code>element</code> 列</td>
 </tr>
 <tr>
 <td><code>dft</code></td>
 <td><code>DFT</code></td>
 <td></td>
 <td></td>
-<td>the calculator of the ground state</td>
+<td>基态的计算器</td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(E,) float64</td>
 <td></td>
 <td>eV</td>
-<td>the kinetic energies of the projectile, positive and ascending</td>
+<td>入射粒子的动能，为正且升序</td>
 </tr>
 <tr>
 <td><code>direction</code></td>
 <td>(3,) float64</td>
 <td></td>
 <td></td>
-<td>the direction of its velocity, of any length</td>
+<td>其速度方向，长度任意</td>
 </tr>
 <tr>
 <td><code>projectile</code></td>
 <td>int32</td>
 <td>-1</td>
 <td></td>
-<td>the index of the projectile among the atoms; -1, the last</td>
+<td>入射粒子在原子中的下标；-1 为最后一个</td>
 </tr>
 <tr>
 <td><code>distance</code></td>
 <td>float64</td>
 <td>20.0</td>
 <td>Å</td>
-<td>the length of its path</td>
+<td>路径长度</td>
 </tr>
 <tr>
 <td><code>skip</code></td>
 <td>float64</td>
 <td>4.0</td>
 <td>Å</td>
-<td>the length at the start of the path that the averages leave out</td>
+<td>路径起始处在取平均时略去的长度</td>
 </tr>
 <tr>
 <td><code>step</code></td>
 <td>float64</td>
 <td>0.05</td>
 <td>Å</td>
-<td>the largest step of the path</td>
+<td>路径的最大步长</td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>float64</td>
 <td>5e-6</td>
 <td>ps</td>
-<td>the largest time step; it is the one that counts below 10 000 Å/ps, for hydrogen 5 keV</td>
+<td>最大时间步长；速度低于 10 000 Å/ps 时起限制作用的是它（对氢即 5 keV 以下）</td>
 </tr>
 <tr>
 <td><code>corrections</code></td>
 <td>int32</td>
 <td>0</td>
 <td></td>
-<td>how often each step is taken again from the potential at its own end</td>
+<td>每一步用步末自身的势重做的次数</td>
 </tr>
 <tr>
 <td><code>restart</code></td>
 <td>str or os.PathLike</td>
 <td><code>None</code></td>
 <td></td>
-<td>a folder that keeps the ground state and the state of the run</td>
+<td>保存基态和运行状态的文件夹</td>
 </tr>
 <tr>
 <td><code>log</code></td>
 <td>str, os.PathLike or stream</td>
 <td><code>None</code></td>
 <td></td>
-<td>a line of every step</td>
+<td>每一步写一行</td>
 </tr>
 </tbody>
 </table>
-<p>The mass that turns an energy into a velocity is that of the element of the
-projectile, or of a <code>mass</code> column.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>StoppingPower</code> holds:</p>
+<p>把能量换算成速度所用的质量，是入射粒子元素的质量，或 <code>mass</code> 列给出的质量。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>StoppingPower</code> 包含：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2399,208 +2389,155 @@ projectile, or of a <code>mass</code> column.</p>
 <td><code>projectile</code></td>
 <td>str</td>
 <td></td>
-<td>the element of the projectile</td>
+<td>入射粒子的元素</td>
 </tr>
 <tr>
 <td><code>direction</code></td>
 <td>(3,) float64</td>
 <td></td>
-<td>the unit vector of its velocity</td>
+<td>其速度的单位矢量</td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(E,) float64</td>
 <td>eV</td>
-<td>as given</td>
+<td>与给定值相同</td>
 </tr>
 <tr>
 <td><code>velocities</code></td>
 <td>(E,) float64</td>
 <td>Å/ps</td>
-<td>the speed at each energy</td>
+<td>各能量对应的速率</td>
 </tr>
 <tr>
 <td><code>stopping</code></td>
 <td>(E,) float64</td>
 <td>eV/Å</td>
-<td>the stopping power, from the energy gained</td>
+<td>阻止本领，由获得的能量得到</td>
 </tr>
 <tr>
 <td><code>force_stopping</code></td>
 <td>(E,) float64</td>
 <td>eV/Å</td>
-<td>the same from the force on the projectile</td>
+<td>同一量，由入射粒子所受的力得到</td>
 </tr>
 <tr>
 <td><code>skip</code></td>
 <td>float64</td>
 <td>Å</td>
-<td>the start of the path that the averages leave out</td>
+<td>路径起始处在取平均时略去的部分</td>
 </tr>
 <tr>
 <td><code>paths</code></td>
 <td>tuple of (T,) float64</td>
 <td>Å</td>
-<td>for each energy, the length of the path at each step</td>
+<td>各能量下每一步的路径长度</td>
 </tr>
 <tr>
 <td><code>gains</code></td>
 <td>tuple of (T,) float64</td>
 <td>eV</td>
-<td>the energy gained since the start</td>
+<td>从起点起获得的能量</td>
 </tr>
 <tr>
 <td><code>forces</code></td>
 <td>tuple of (T,) float64</td>
 <td>eV/Å</td>
-<td>the force on the projectile against its velocity</td>
+<td>入射粒子所受的与速度反向的力</td>
 </tr>
 </tbody>
 </table>
-<p><code>table()</code> gives <code>(energies, stopping)</code> as <code>ElectronicStopping</code> takes them for the
-element of the projectile. Below the first energy of a table <code>ElectronicStopping</code> has
-no friction, so the table should start low enough; in a metal the stopping power is
-proportional to the speed there. <code>averaged(skip, distance=None)</code> averages the same runs
-over another part of their paths.</p>
-<h2 id="how-it-is-computed">How it is computed<a class="headerlink" href="#how-it-is-computed" title="Permanent link">&para;</a></h2>
+<p><code>table()</code> 返回 <code>(energies, stopping)</code>，即 <code>ElectronicStopping</code> 对入射粒子元素所用的形式。低于表中第一个能量时 <code>ElectronicStopping</code> 没有摩擦力，因此表应从足够低的能量开始；在金属中，低速时阻止本领与速率成正比。<code>averaged(skip, distance=None)</code> 对同样的运行在路径的另一段上取平均。</p>
+<h2 id="how-it-is-computed">计算方法<a class="headerlink" href="#how-it-is-computed" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The atoms of the crystal stay where they are and the projectile keeps its velocity,
-  so that the stopping power is that of the electrons at one velocity, without the
-  recoil of the atoms.</li>
-<li>The bands start from the ground state with the projectile at rest at its first place, and follow
+<li>晶体中的原子保持不动，入射粒子保持其速度，因此阻止本领是单一速度下电子的阻止本领，不含原子反冲。</li>
+<li>能带从入射粒子静止于起始位置时的基态出发，按下式演化
   $<span class="arithmatex">\(i \frac{\partial \psi}{\partial t} = H[n(t), \mathbf{R}(t)]\, \psi ,\)</span>$
-  with the occupations of the ground state and the exchange and correlation of the
-  density at each time (the adiabatic approximation of
-  <a href="../../reference/references/#runge1984">Runge and Gross 1984</a>). A moving atom leaves
-  neither the symmetry of the crystal nor that of <strong>k</strong> and −<strong>k</strong>, so the whole mesh
-  of wave vectors is carried.</li>
-<li>A step is the exponential of the Hamiltonian at its midpoint
-  (<a href="../../reference/references/#castro2004">Castro et al. 2004</a>), summed in Chebyshev
-  polynomials (<a href="../../reference/references/#talezer1984">Tal-Ezer and Kosloff 1984</a>) to
-  1e-10; the potential there is extrapolated from the last three steps. The error
-  falls with the square of the step.</li>
-<li>The projectors of the moving atom's pseudopotential carry the phase
-  exp(i<strong>v</strong>·<strong>r</strong>) of its motion
-  (<a href="../../reference/references/#stengel2026">Stengel et al. 2026</a>). Without it an atom
-  and the electrons that move with it would not be the atom at rest. For hydrogen it
-  changes the stopping power by 0.1 % at 6 keV, 0.3 % at 25 keV and 1.4 % at 100 keV.</li>
-<li><code>gains</code> is the total energy of the electrons in the field of the atoms at each step,
-  less that at the start. <code>forces</code> is minus the derivative of that energy by the place of
-  the projectile with the bands and the velocity held (the force of Hellmann and
-  Feynman: the local pseudopotential, the projectors with their phase, the core charge
-  and the other ions), taken against the velocity. Only the moving atom makes the
-  Hamiltonian depend on time, so the integral of <code>forces</code> along the path, the work of
-  whatever holds the projectile at its velocity, is the energy gained. The two are
-  computed independently, and what the steps leave between them falls with the square of
-  the step: 0.1 to 0.2 % between <code>stopping</code> and <code>force_stopping</code> with the default
-  <code>step</code>, 0.01 % with 0.0125 Å.</li>
-<li>Both are averaged from <code>skip</code> to the end of the path under a window sin², which takes
-  out the rise and fall over the planes of atoms without knowing their period, once the
-  path holds two or more of them.</li>
+  占据数取基态的，交换和关联取每一时刻的密度（<a href="../../reference/references/#runge1984">Runge 与 Gross 1984</a> 的绝热近似）。运动的原子既不保留晶体对称性，也不保留 <strong>k</strong> 与 −<strong>k</strong> 的对称性，因此要带上整个波矢网格。</li>
+<li>每一步是中点处哈密顿量的指数（<a href="../../reference/references/#castro2004">Castro 等 2004</a>），用 Chebyshev 多项式求和（<a href="../../reference/references/#talezer1984">Tal-Ezer 与 Kosloff 1984</a>）到 1e-10；中点处的势由前三步外推。误差随步长的平方减小。</li>
+<li>运动原子赝势的投影子带有其运动的相位 exp(i<strong>v</strong>·<strong>r</strong>)（<a href="../../reference/references/#stengel2026">Stengel 等 2026</a>）。没有它，一个原子与随之运动的电子就不会是静止时的原子。对氢，它使阻止本领在 6 keV 时改变 0.1 %，25 keV 时 0.3 %，100 keV 时 1.4 %。</li>
+<li><code>gains</code> 是每一步电子在原子场中的总能量减去起点处的值。<code>forces</code> 是该能量对入射粒子位置的导数取负号，求导时能带和速度固定（即 Hellmann-Feynman 力：局域赝势、带相位的投影子、芯电荷和其他离子），取与速度反向的分量。只有运动原子使哈密顿量随时间变化，因此 <code>forces</code> 沿路径的积分，即维持入射粒子匀速的外部作用所做的功，就等于获得的能量。两者独立计算，有限步长在两者之间留下的差随步长平方减小：默认 <code>step</code> 下 <code>stopping</code> 与 <code>force_stopping</code> 相差 0.1 到 0.2 %，取 0.0125 Å 时为 0.01 %。</li>
+<li>两者都从 <code>skip</code> 到路径末端取平均，并加 sin² 窗函数，只要路径覆盖两个或更多原子面周期，就能在不知道周期的情况下消除经过原子面时的起伏。</li>
 </ul>
-<h2 id="what-to-converge">What to converge<a class="headerlink" href="#what-to-converge" title="Permanent link">&para;</a></h2>
+<h2 id="what-to-converge">需要收敛的量<a class="headerlink" href="#what-to-converge" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>What</th>
-<th>How it shows</th>
-<th>What to do</th>
+<th>项目</th>
+<th>表现</th>
+<th>处理办法</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>the start: the electrons need the first few Å to settle around the moving atom</td>
-<td><code>averaged(6.0)</code> differs from <code>averaged(4.0)</code> beyond the rise and fall that a longer path removes</td>
-<td>a larger <code>skip</code></td>
+<td>起点：电子需要最初几个 Å 在运动原子周围达到稳定</td>
+<td><code>averaged(6.0)</code> 与 <code>averaged(4.0)</code> 的差别超出更长路径所能消除的起伏</td>
+<td>增大 <code>skip</code></td>
 </tr>
 <tr>
-<td>the length of the path</td>
-<td>the same</td>
-<td>a longer <code>distance</code>, in a cell longer along it</td>
+<td>路径长度</td>
+<td>同上</td>
+<td>增大 <code>distance</code>，使用沿路径方向更长的晶胞</td>
 </tr>
 <tr>
-<td>the size of the cell across the path: the projectile meets its own wake, and long plasmons do not fit</td>
-<td>a wider cell gives another value, first at high speed</td>
-<td>a wider cell</td>
+<td>晶胞在垂直于路径方向的尺寸：入射粒子撞上自己的尾迹，长波长等离激元放不下</td>
+<td>更宽的晶胞给出不同的值，首先出现在高速时</td>
+<td>加宽晶胞</td>
 </tr>
 <tr>
-<td>the levels of the cell, too far apart for a slow projectile</td>
-<td>the stopping power falls below the line S ∝ v</td>
-<td>more k-points, a larger cell</td>
+<td>晶胞的能级，对慢速入射粒子间距过大</td>
+<td>阻止本领低于直线 S ∝ v</td>
+<td>更多 k 点、更大的晶胞</td>
 </tr>
 <tr>
-<td>the steps</td>
-<td><code>stopping</code> and <code>force_stopping</code> part</td>
-<td>a smaller <code>step</code>; at low speed a smaller <code>timestep</code></td>
+<td>步长</td>
+<td><code>stopping</code> 与 <code>force_stopping</code> 分离</td>
+<td>减小 <code>step</code>；低速时减小 <code>timestep</code></td>
 </tr>
 </tbody>
 </table>
-<p>The path must not come back to where it was: through the periodic cell the projectile
-would run into the electrons it has disturbed. <code>electronic_stopping</code> warns when a path
-comes within 1 Å of its own line again. In the example the cell is 16.2 Å long and the path 16 Å.</p>
-<p>What a crystal gives depends on the line. In the middle of a channel the projectile
-meets no cores; a table for atoms going in all directions is the average over lines
-that pass the atoms closely too, run one by one. There the core electrons matter as
-well: with the 3 electrons per atom that the pseudopotential of aluminium has here, the
-stopping power of hydrogen off the channels is too small above about 50 keV
-(<a href="../../reference/references/#schleife2015">Schleife et al. 2015</a>).</p>
-<h2 id="what-it-does-not-do">What it does not do<a class="headerlink" href="#what-it-does-not-do" title="Permanent link">&para;</a></h2>
-<p>It takes norm-conserving pseudopotentials with LDA, PBE or PBEsol, without spin or with
-collinear moments, on one GPU for each call. Ultrasoft and PAW pseudopotentials,
-r2SCAN, HSE06, DFT+U, spin-orbit coupling, charged cells, <code>excitation</code>, <code>relax_moments</code>,
-<code>rescue</code>, constrained moments and several GPUs are refused.
-The atoms do not move by the forces, and the functional has no memory of the density at earlier
-times, whose friction the adiabatic approximation leaves out at low speed.</p>
-<h2 id="long-runs">Long runs<a class="headerlink" href="#long-runs" title="Permanent link">&para;</a></h2>
-<p>Hydrogen in 256 atoms of aluminium takes 3.6 s a step on a GH200, 20 minutes for an
-energy. With
-<code>restart</code> the folder keeps the ground state and, every five minutes, the
-bands of the run, and the same call goes on from there after a job ends; energies
-that are done are read back, and new ones can be added. A folder of another system,
-calculator or path is refused. The energies of a list are independent: jobs side by
-side, each with its own folder, share them out.</p>
-<p><code>log</code> gets a line of each step as it is done, which <code>numpy.loadtxt</code> reads: the energy
-of the projectile, the step, the time in fs, the path in Å, the energy gained and the work of the force
-in eV, the force in eV/Å, the largest error of the norm of a band, and
-the seconds since the start.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>路径不能回到走过的地方：穿过周期性晶胞后，入射粒子会撞上被它扰动过的电子。当路径再次进入自身轨迹 1 Å 以内时，<code>electronic_stopping</code> 会给出警告。例子中晶胞长 16.2 Å，路径长 16 Å。</p>
+<p>晶体给出的结果依赖于所走的路线。在沟道中央，入射粒子碰不到任何原子芯；原子沿任意方向运动时用的表，是对也会近距离经过原子的各条路线逐一计算后取的平均。这时芯电子同样重要：这里铝的赝势每原子只含 3 个电子，在约 50 keV 以上，沟道外氢的阻止本领偏小（<a href="../../reference/references/#schleife2015">Schleife 等 2015</a>）。</p>
+<h2 id="what-it-does-not-do">做不到的事<a class="headerlink" href="#what-it-does-not-do" title="Permanent link">&para;</a></h2>
+<p>它支持模守恒赝势配合 LDA、PBE 或 PBEsol，无自旋或共线磁矩，每次调用使用一块 GPU。超软赝势和 PAW 赝势、r2SCAN、HSE06、DFT+U、自旋轨道耦合、带电晶胞、<code>excitation</code>、<code>relax_moments</code>、<code>rescue</code>、约束磁矩和多 GPU 都会被拒绝。原子不受力移动，泛函对更早时刻的密度没有记忆，绝热近似因此略去了低速时由记忆效应带来的摩擦。</p>
+<h2 id="long-runs">长时间运行<a class="headerlink" href="#long-runs" title="Permanent link">&para;</a></h2>
+<p>256 个铝原子中的氢在一块 GH200 上每步耗时 3.6 s，每个入射能量需 20 分钟。给了 <code>restart</code> 后，该文件夹保存基态，并每五分钟保存一次运行的能带，作业结束后用相同的调用即可从中断处继续；已完成的能量直接读回，也可以加入新的能量。来自另一体系、另一计算器或另一路径的文件夹会被拒绝。列表中的各能量彼此独立：可以并行提交多个作业，各用各的文件夹，分担这些能量。</p>
+<p><code>log</code> 在每一步完成时写一行，可用 <code>numpy.loadtxt</code> 读取：入射粒子能量、步数、以 fs 为单位的时间、以 Å 为单位的路径长度、以 eV 为单位的获得能量和力所做的功、以 eV/Å 为单位的力、能带范数的最大误差，以及从开始起的秒数。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>When</th>
+<th>错误</th>
+<th>触发条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>dft</code> is not <code>DFT</code>, or has what the propagation lacks; energies that are not positive and ascending; a <code>direction</code> that is not a vector; a <code>projectile</code> that is not an atom; <code>distance</code>, <code>step</code> or <code>timestep</code> that is not positive; a <code>skip</code> that leaves fewer than 8 steps; <code>corrections</code> below 0; a <code>restart</code> of another run</td>
+<td><code>dft</code> 不是 <code>DFT</code>，或含有时间演化所不支持的设置；能量不为正且升序；<code>direction</code> 不是矢量；<code>projectile</code> 不是某个原子；<code>distance</code>、<code>step</code> 或 <code>timestep</code> 不为正；<code>skip</code> 使剩下的步数少于 8；<code>corrections</code> 小于 0；<code>restart</code> 属于另一次运行</td>
 </tr>
 <tr>
 <td><code>MissingProperty</code></td>
-<td>the system has no <code>element</code> column</td>
+<td>体系没有 <code>element</code> 列</td>
 </tr>
 <tr>
 <td><code>CalculationFailed</code></td>
-<td>the self-consistent field does not converge, or the bands lose their norm</td>
+<td>自洽场不收敛，或能带丢失范数</td>
 </tr>
 <tr>
 <td><code>MemoryError</code></td>
-<td>the GPU has too little memory: 256 atoms of aluminium take 26 GB</td>
+<td>GPU 内存不足：256 个铝原子需要 26 GB</td>
 </tr>
 </tbody>
 </table>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另请参阅<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../simulation/electronic-stopping/"><code>ElectronicStopping</code></a>, the friction in
-  molecular dynamics, and the <a href="../../simulation/two-temperature/">two-temperature model</a>
-  that the energy can go to</li>
-<li><a href="../hot-electrons/">Hot electrons</a>, the tables of that model</li>
-<li><a href="http://www.srim.org">SRIM</a>, the stopping of ions in matter from measurements</li>
+<li><a href="../../simulation/electronic-stopping/"><code>ElectronicStopping</code></a>，分子动力学中的摩擦力；以及能量可以传给的<a href="../../simulation/two-temperature/">双温模型</a></li>
+<li><a href="../hot-electrons/">热电子</a>，该模型所用的数值表</li>
+<li><a href="http://www.srim.org">SRIM</a>，由实验测量得到的离子在物质中的阻止本领</li>
 </ul>
-<p>If you use it, cite <a href="../../reference/references/#schleife2015">Schleife et al. (2015)</a>,
-who compared the method with measurements for hydrogen and helium in aluminium, and
-the papers of the steps above.</p>
+<p>如果使用它，请引用 <a href="../../reference/references/#schleife2015">Schleife 等 (2015)</a>（他们用铝中氢和氦的实验测量检验了该方法），以及上述各步骤的论文。</p>
+<!-- translated from b74294a759fb -->
 
 
 

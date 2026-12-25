@@ -1410,7 +1410,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1421,7 +1421,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1432,7 +1432,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1443,7 +1443,7 @@
   <a href="#weighted-by-a-property-of-the-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Weighted by a property of the atoms
+        按原子属性加权
       
     </span>
   </a>
@@ -1454,7 +1454,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1465,7 +1465,7 @@
   <a href="#why-the-results-differ-from-ovito" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why the results differ from OVITO
+        结果为什么与 OVITO 不同
       
     </span>
   </a>
@@ -1476,7 +1476,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2330,7 +2330,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2341,7 +2341,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2352,7 +2352,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2363,7 +2363,7 @@
   <a href="#weighted-by-a-property-of-the-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Weighted by a property of the atoms
+        按原子属性加权
       
     </span>
   </a>
@@ -2374,7 +2374,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2385,7 +2385,7 @@
   <a href="#why-the-results-differ-from-ovito" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why the results differ from OVITO
+        结果为什么与 OVITO 不同
       
     </span>
   </a>
@@ -2396,7 +2396,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2423,24 +2423,21 @@
   
 
 
-<h1 id="structure-factor">Structure factor<a class="headerlink" href="#structure-factor" title="Permanent link">&para;</a></h1>
-<p><code>StructureFactor</code> gives the static structure factor S(q) of a periodic
-system and its partial factors for each pair of elements, by the exact sum
-over wave vectors or, for large systems, from the radial distribution
-function.</p>
+<h1 id="structure-factor">结构因子<a class="headerlink" href="#structure-factor" title="Permanent link">&para;</a></h1>
+<p><code>StructureFactor</code> 给出周期体系的静态结构因子 S(q) 以及每对元素的偏因子，通过对波矢的精确求和，或者（大体系）由径向分布函数得到。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">StructureFactor</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># a random Cu-Ni alloy on a disordered fcc lattice of 4 x 4 x 4 cubic cells</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 在 4 x 4 x 4 个立方晶胞的无序 fcc 晶格上的随机 Cu-Ni 合金</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">shake</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">disordered</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="n">shake</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">system</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">disordered</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">direct</span> <span class="o">=</span> <span class="n">StructureFactor</span><span class="p">(</span><span class="n">q_max</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">direct</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">direct</span><span class="o">.</span><span class="n">s</span>  <span class="c1"># bin centers in 1/Å and S(q)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">direct</span><span class="o">.</span><span class="n">faber_ziman</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">]</span>  <span class="c1"># a Faber-Ziman partial factor</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">direct</span><span class="o">.</span><span class="n">q</span><span class="p">,</span> <span class="n">direct</span><span class="o">.</span><span class="n">s</span>  <span class="c1"># 分箱中心（1/Å）和 S(q)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">direct</span><span class="o">.</span><span class="n">faber_ziman</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">]</span>  <span class="c1"># 一个 Faber-Ziman 偏因子</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">debye</span> <span class="o">=</span> <span class="n">StructureFactor</span><span class="p">(</span><span class="n">q_max</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"debye"</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">7.2</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2450,20 +2447,17 @@ function.</p>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">structure_factor</span><span class="p">(</span><span class="n">direct</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/structure-factor"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Structure factor" src="../../../analysis/images/structure-factor.png" /></p>
-<p><em>The disordered alloy scatters at the (111), (200), (220) and (311)
-reflections of fcc, <span class="arithmatex">\(q = 2\pi\sqrt{h^2+k^2+l^2}/a\)</span> = 3.02, 3.49, 4.94 and
-5.79 Å⁻¹, with <span class="arithmatex">\((hkl)\)</span> the Miller indices of the reflection and <span class="arithmatex">\(a\)</span> the lattice
-constant; between them <span class="arithmatex">\(S(q)\)</span> stays near zero.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="结构因子" src="../../../analysis/images/structure-factor.png" /></p>
+<p><em>该无序合金在 fcc 的 (111)、(200)、(220) 和 (311) 反射处散射，<span class="arithmatex">\(q = 2\pi\sqrt{h^2+k^2+l^2}/a\)</span> = 3.02、3.49、4.94 和 5.79 Å⁻¹，其中 <span class="arithmatex">\((hkl)\)</span> 是反射的 Miller 指数，<span class="arithmatex">\(a\)</span> 是晶格常数；在它们之间 <span class="arithmatex">\(S(q)\)</span> 保持在零附近。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2472,115 +2466,97 @@ constant; between them <span class="arithmatex">\(S(q)\)</span> stays near zero.
 <td>float64</td>
 <td></td>
 <td>1/Å</td>
-<td>largest <span class="arithmatex">\(\lvert \mathbf q \rvert\)</span></td>
+<td>最大的 <span class="arithmatex">\(\lvert \mathbf q \rvert\)</span></td>
 </tr>
 <tr>
 <td><code>bins</code></td>
 <td>int32</td>
 <td>200</td>
 <td></td>
-<td>number of bins of equal width from 0 to <code>q_max</code></td>
+<td>从 0 到 <code>q_max</code> 的等宽分箱数</td>
 </tr>
 <tr>
 <td><code>method</code></td>
 <td>str</td>
 <td><code>"direct"</code></td>
 <td></td>
-<td><code>"direct"</code>, the sum over the wave vectors that fit the box, or <code>"debye"</code>, the transform of the radial distribution function</td>
+<td><code>"direct"</code>，对与盒子相容的波矢求和；或 <code>"debye"</code>，对径向分布函数做变换</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>with the Debye method, the largest distance of the radial distribution function; default half the length of the longest lattice vector</td>
+<td>Debye 方法中径向分布函数的最大距离；默认为最长晶格矢量长度的一半</td>
 </tr>
 <tr>
 <td><code>weight</code></td>
 <td>str</td>
 <td><code>None</code></td>
 <td></td>
-<td>with the direct method, a column of one value per atom, a component or an expression over the columns, that weighs each atom: its magnetic moment gives the magnetic structure factor (<a href="#weighted-by-a-property-of-the-atoms">below</a>); by default each atom weighs 1</td>
+<td>直接法中每个原子的权重所在的列（每原子一个值）、某个分量或对各列的表达式：原子的磁矩给出磁结构因子（<a href="#weighted-by-a-property-of-the-atoms">见下文</a>）；默认每个原子权重为 1</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>; the box must be
-periodic in every direction. With the Debye method, a given neighbor list
-must reach <code>cutoff</code>. Partial factors need an <code>element</code> column.</p>
-<p>The direct method costs the number of wave vectors, about <span class="arithmatex">\(q_\text{max}^3 V
-/ (12\pi^2)\)</span> for a box of volume <span class="arithmatex">\(V\)</span>, times the number of atoms. The Debye
-method costs a radial distribution function up to <code>cutoff</code>, which can be
-chosen well below half the box for large systems.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>StructureFactorResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数；盒子必须在各方向周期。用 Debye 方法时，给定的近邻列表必须达到 <code>cutoff</code>。偏因子需要 <code>element</code> 列。</p>
+<p>直接法的代价是波矢数（体积 <span class="arithmatex">\(V\)</span> 的盒子约为 <span class="arithmatex">\(q_\text{max}^3 V / (12\pi^2)\)</span>）乘以原子数。Debye 方法的代价是到 <code>cutoff</code> 为止的一次径向分布函数，对大体系可以取远小于盒子一半的值。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>StructureFactorResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>q</code></td>
 <td>(bins,) float64</td>
-<td>bin centers in 1/Å</td>
+<td>分箱中心（1/Å）</td>
 </tr>
 <tr>
 <td><code>edges</code></td>
 <td>(bins + 1,) float64</td>
-<td>bin edges in 1/Å</td>
+<td>分箱边界（1/Å）</td>
 </tr>
 <tr>
 <td><code>s</code></td>
 <td>(bins,) float64</td>
-<td>S(q); with the direct method NaN in bins without wave vectors</td>
+<td>S(q)；直接法中没有波矢的分箱为 NaN</td>
 </tr>
 <tr>
 <td><code>vectors</code></td>
 <td>(bins,) int64 or <code>None</code></td>
-<td>with the direct method, the number of wave vectors in each bin, one of each pair <span class="arithmatex">\(\pm\mathbf q\)</span></td>
+<td>直接法中每个分箱的波矢数，每对 <span class="arithmatex">\(\pm\mathbf q\)</span> 计一个</td>
 </tr>
 <tr>
 <td><code>partial</code></td>
 <td>dict of (str, str) to (bins,) float64</td>
-<td><span class="arithmatex">\(S_{ab}(q)\)</span> of each pair of elements <code>(a, b)</code>, <code>a</code> not after <code>b</code> by atomic number</td>
+<td>每对元素 <code>(a, b)</code>（按原子序数 <code>a</code> 不在 <code>b</code> 之后）的 <span class="arithmatex">\(S_{ab}(q)\)</span></td>
 </tr>
 <tr>
 <td><code>faber_ziman</code></td>
 <td>dict of (str, str) to (bins,) float64</td>
-<td><span class="arithmatex">\(A_{ab}(q)\)</span>, keyed as <code>partial</code>; empty with a <code>weight</code></td>
+<td><span class="arithmatex">\(A_{ab}(q)\)</span>，键同 <code>partial</code>；给 <code>weight</code> 时为空</td>
 </tr>
 <tr>
 <td><code>method</code></td>
 <td>str</td>
-<td><code>"direct"</code> or <code>"debye"</code></td>
+<td><code>"direct"</code> 或 <code>"debye"</code></td>
 </tr>
 <tr>
 <td><code>pair(a, b)</code></td>
 <td>(bins,) float64</td>
-<td><span class="arithmatex">\(S_{ab}(q)\)</span>, with <code>a</code> and <code>b</code> in either order</td>
+<td><span class="arithmatex">\(S_{ab}(q)\)</span>，<code>a</code>、<code>b</code> 顺序任意</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a <code>q_max</code> that is not
-positive, fewer than one bin, an unknown method, a <code>cutoff</code> that is not
-positive or given to the direct method, or a <code>weight</code> with the Debye method;
-<code>compute</code> raises it for a <code>weight</code> that does not give one finite number per
-atom, a box that
-is not periodic in every direction, a neighbor list given to the direct
-method or one that does not fit, more than 10<sup>8</sup> wave vectors for the
-direct method, which would take 1.6 GB, and <code>pair</code> for a pair of elements without a
-factor.</p>
-<h2 id="weighted-by-a-property-of-the-atoms">Weighted by a property of the atoms<a class="headerlink" href="#weighted-by-a-property-of-the-atoms" title="Permanent link">&para;</a></h2>
-<p>With <code>weight</code>, each atom counts by the value of a column in the sums over the atoms.
-The magnetic moments of the atoms give the magnetic structure factor, where the
-magnetic order of a crystal scatters: in antiferromagnetic bcc chromium, the moments
-of the corners against those of the centers of the cubic cells scatter at (100), where
-the atoms alone do not:</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>q_max</code> 不为正、分箱少于一个、方法未知、<code>cutoff</code> 不为正或在直接法中给出，以及 Debye 方法带 <code>weight</code> 时，构造函数抛出 <code>InvalidParameter</code>；<code>weight</code> 不能给出每个原子一个有限数、盒子不是各方向周期、给直接法传了近邻列表或传的列表不合适、直接法的波矢超过 10<sup>8</sup> 个（需要 1.6 GB）时，<code>compute</code> 抛出该异常；元素对没有因子时 <code>pair</code> 抛出该异常。</p>
+<h2 id="weighted-by-a-property-of-the-atoms">按原子属性加权<a class="headerlink" href="#weighted-by-a-property-of-the-atoms" title="Permanent link">&para;</a></h2>
+<p>给 <code>weight</code> 时，对原子求和时每个原子按某列的值计入。原子的磁矩给出磁结构因子，即晶体磁有序散射的位置：在反铁磁 bcc 铬中，立方晶胞顶角与体心的磁矩反向，在 (100) 处散射，而原子本身在那里不散射：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">StructureFactor</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2605,64 +2581,36 @@ the atoms alone do not:</p>
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/magnetic-structure-factor"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Magnetic structure factor" src="../../../analysis/images/magnetic-structure-factor.png" /></p>
-<p><em>The atoms of bcc chromium scatter at (110), (200) and (211) of the cubic cell,
-<span class="arithmatex">\(q\)</span> = 3.09, 4.36 and 5.34 Å⁻¹; their antiferromagnetic moments at (100), (111) and
-(210), <span class="arithmatex">\(q\)</span> = 2.18, 3.78 and 4.88 Å⁻¹, where the atoms cancel.</em></p>
-<p>The moments can come from the <a href="../../dft/dft/">DFT</a> or from any other source, a
-moment per atom in a column. The weighted factor is in the square of the
-unit of the weight, here μB²: at a Bragg reflection of the order it is <span class="arithmatex">\(N m^2\)</span>. The
-form factor of the moments and the polarization factor of neutrons, which depend on
-the instrument, are not included. The correlation of the moments in real space, the
-mean of the product of two moments a distance apart, is a
-<a href="../spatial-correlation/">spatial correlation</a> of the column of the moments.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(\rho_a(\mathbf q) = \sum_{j \in a} w_j e^{i\mathbf q \cdot \mathbf r_j}\)</span>
-the density of element <span class="arithmatex">\(a\)</span> at wave vector <span class="arithmatex">\(\mathbf q\)</span>, <span class="arithmatex">\(w_j\)</span> the weight of atom <span class="arithmatex">\(j\)</span>
-(1 without <code>weight</code>), and <span class="arithmatex">\(N\)</span> the number of atoms,</p>
+<p><img alt="磁结构因子" src="../../../analysis/images/magnetic-structure-factor.png" /></p>
+<p><em>bcc 铬的原子在立方晶胞的 (110)、(200) 和 (211) 处散射，<span class="arithmatex">\(q\)</span> = 3.09、4.36 和 5.34 Å⁻¹；它们的反铁磁磁矩在 (100)、(111) 和 (210) 处散射，<span class="arithmatex">\(q\)</span> = 2.18、3.78 和 4.88 Å⁻¹，原子在那里相消。</em></p>
+<p>磁矩可以来自 <a href="../../dft/dft/">DFT</a> 或任何其他来源，在一列中每原子一个磁矩。加权因子的单位是权重单位的平方，这里是 μB²：在有序的 Bragg 反射处它为 <span class="arithmatex">\(N m^2\)</span>。磁矩的形状因子和中子的偏振因子依赖于仪器，未包含在内。实空间中磁矩的关联，即相距某距离的两个磁矩乘积的平均，是磁矩列的<a href="../spatial-correlation/">空间关联</a>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(\rho_a(\mathbf q) = \sum_{j \in a} w_j e^{i\mathbf q \cdot \mathbf r_j}\)</span> 为波矢 <span class="arithmatex">\(\mathbf q\)</span> 处元素 <span class="arithmatex">\(a\)</span> 的密度，<span class="arithmatex">\(w_j\)</span> 为原子 <span class="arithmatex">\(j\)</span> 的权重（不给 <code>weight</code> 时为 1），<span class="arithmatex">\(N\)</span> 为原子数，</p>
 <div class="arithmatex">\[
 S(\mathbf q) = \frac{1}{N} \Big| \sum_j w_j e^{i\mathbf q \cdot \mathbf r_j} \Big|^2,
 \qquad
 S_{ab}(\mathbf q) = \frac{1}{N} \operatorname{Re}\big[\rho_a(\mathbf q)\, \rho_b(\mathbf q)^*\big],
 \]</div>
-<p>so that <span class="arithmatex">\(S = \sum_a S_{aa} + 2 \sum_{a &lt; b} S_{ab}\)</span>. The direct method
-averages these over the wave vectors <span class="arithmatex">\(\mathbf q = h\mathbf b_1 + k\mathbf
-b_2 + l\mathbf b_3\)</span> of the box, with integers <span class="arithmatex">\(h\)</span>, <span class="arithmatex">\(k\)</span> and <span class="arithmatex">\(l\)</span> and <span class="arithmatex">\(\mathbf b\)</span> its
-reciprocal vectors, in each
-bin of <span class="arithmatex">\(0 &lt; |\mathbf q| \le q_\text{max}\)</span>. A perfect crystal gives <span class="arithmatex">\(N\)</span> at its
-Bragg reflections and 0 elsewhere; an ideal gas gives 1.</p>
-<p>The Debye method transforms the radial distribution function <span class="arithmatex">\(g\)</span> and its
-partial functions <span class="arithmatex">\(g_{ab}\)</span>, computed up to the cutoff <span class="arithmatex">\(r_c\)</span> in bins of 0.01 Å,
-with a window <span class="arithmatex">\(w(r) = \sin(\pi r / r_c) / (\pi r / r_c)\)</span>
-against the ripples of the cutoff, at the number density <span class="arithmatex">\(\rho = N / V\)</span>:</p>
+<p>因此 <span class="arithmatex">\(S = \sum_a S_{aa} + 2 \sum_{a &lt; b} S_{ab}\)</span>。直接法在 <span class="arithmatex">\(0 &lt; |\mathbf q| \le q_\text{max}\)</span> 的每个分箱中对盒子的波矢 <span class="arithmatex">\(\mathbf q = h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3\)</span>（<span class="arithmatex">\(h\)</span>、<span class="arithmatex">\(k\)</span>、<span class="arithmatex">\(l\)</span> 为整数，<span class="arithmatex">\(\mathbf b\)</span> 为其倒易矢量）取平均。完美晶体在其 Bragg 反射处给出 <span class="arithmatex">\(N\)</span>，别处为 0；理想气体给出 1。</p>
+<p>Debye 方法对径向分布函数 <span class="arithmatex">\(g\)</span> 及其偏函数 <span class="arithmatex">\(g_{ab}\)</span>（在 0.01 Å 的分箱中计算到截断半径 <span class="arithmatex">\(r_c\)</span>）做变换，用窗函数 <span class="arithmatex">\(w(r) = \sin(\pi r / r_c) / (\pi r / r_c)\)</span> 抑制截断引起的起伏，数密度为 <span class="arithmatex">\(\rho = N / V\)</span>：</p>
 <div class="arithmatex">\[
 S(q) = 1 + \frac{4\pi\rho}{q} \int_0^{r_c} r\, \big[g(r) - 1\big] \sin(qr)\, w(r)\, \mathrm dr ,
 \]</div>
-<p>and <span class="arithmatex">\(A_{ab}(q)\)</span> the same with <span class="arithmatex">\(g_{ab}\)</span>. The integral is the sum over the
-bins at their centers.</p>
-<p>The Faber–Ziman partial factors, which tend to 1 at large <span class="arithmatex">\(q\)</span>, and the
-partial factors are related by</p>
+<p><span class="arithmatex">\(A_{ab}(q)\)</span> 同样用 <span class="arithmatex">\(g_{ab}\)</span> 得到。积分为各分箱中心处的求和。</p>
+<p>Faber–Ziman 偏因子（大 <span class="arithmatex">\(q\)</span> 时趋于 1）与偏因子的关系为</p>
 <div class="arithmatex">\[
 A_{ab}(q) = \frac{S_{ab}(q) - x_a \delta_{ab}}{x_a x_b} + 1 ,
 \]</div>
-<p>with the fractions <span class="arithmatex">\(x_a = N_a / N\)</span> and <span class="arithmatex">\(\delta_{ab}\)</span> 1 for <span class="arithmatex">\(a = b\)</span> and 0 otherwise;
-these are the conventions of OVITO.</p>
-<h2 id="why-the-results-differ-from-ovito">Why the results differ from OVITO<a class="headerlink" href="#why-the-results-differ-from-ovito" title="Permanent link">&para;</a></h2>
-<p>MDAPY follows the definitions above. The direct methods of the two agree, both
-averaging over every pair of wave vectors <span class="arithmatex">\(\pm\mathbf q\)</span> of the box (OVITO before
-3.18 took those with <span class="arithmatex">\(h, k, l \ge 0\)</span> only). In the Debye method OVITO transforms
-<span class="arithmatex">\(g(r)\)</span> rather than <span class="arithmatex">\(g(r) - 1\)</span>, so that its curve differs from that of MDAPY,
-although the sums are the same. The difference,</p>
+<p>其中 <span class="arithmatex">\(x_a = N_a / N\)</span> 为比例，<span class="arithmatex">\(\delta_{ab}\)</span> 在 <span class="arithmatex">\(a = b\)</span> 时为 1，否则为 0；这是 OVITO 的约定。</p>
+<h2 id="why-the-results-differ-from-ovito">结果为什么与 OVITO 不同<a class="headerlink" href="#why-the-results-differ-from-ovito" title="Permanent link">&para;</a></h2>
+<p>MDAPY 遵循上述定义。两者的直接法一致，都对盒子的每对波矢 <span class="arithmatex">\(\pm\mathbf q\)</span> 取平均（3.18 之前的 OVITO 只取 <span class="arithmatex">\(h, k, l \ge 0\)</span> 的）。在 Debye 方法中，OVITO 变换的是 <span class="arithmatex">\(g(r)\)</span> 而不是 <span class="arithmatex">\(g(r) - 1\)</span>，因此虽然求和相同，它的曲线与 MDAPY 的不同。差值</p>
 <div class="arithmatex">\[
 \frac{4\pi\rho}{q} \int_0^{r_c} r \sin(qr)\, w(r)\, \mathrm dr ,
 \]</div>
-<p>is the transform of a uniform density inside <span class="arithmatex">\(r_c\)</span>: it holds
-nothing of the structure, grows without bound as <span class="arithmatex">\(q \to 0\)</span> and decays
-with ripples at large <span class="arithmatex">\(q\)</span>. MDAPY leaves it out, so that <span class="arithmatex">\(S(q)\)</span> tends to 1
-at large <span class="arithmatex">\(q\)</span> and stays finite at small <span class="arithmatex">\(q\)</span>.</p>
-<p>The alloy above with both integrands:</p>
+<p>是 <span class="arithmatex">\(r_c\)</span> 内均匀密度的变换：它不含任何结构信息，<span class="arithmatex">\(q \to 0\)</span> 时无界增长，大 <span class="arithmatex">\(q\)</span> 时带起伏地衰减。MDAPY 把它去掉，因此 <span class="arithmatex">\(S(q)\)</span> 在大 <span class="arithmatex">\(q\)</span> 时趋于 1，在小 <span class="arithmatex">\(q\)</span> 时保持有限。</p>
+<p>用两种被积函数处理上述合金：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">cutoff</span> <span class="o">=</span> <span class="mf">7.2</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">720</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.01</span>  <span class="c1"># the bins of the radial distribution function</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">720</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.01</span>  <span class="c1"># 径向分布函数的分箱</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">window</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sinc</span><span class="p">(</span><span class="n">r</span> <span class="o">/</span> <span class="n">cutoff</span><span class="p">)</span>  <span class="c1"># sin(πr/cutoff) / (πr/cutoff)</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">density</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">)</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">uniform</span> <span class="o">=</span> <span class="p">(</span>
@@ -2684,18 +2632,17 @@ at large <span class="arithmatex">\(q\)</span> and stays finite at small <span c
 <a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/structure-factor-ovito"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Debye structure factors with g(r) and with g(r) − 1" src="../../../analysis/images/structure-factor-ovito.png" /></p>
-<p><em>The Debye structure factor of the alloy from <span class="arithmatex">\(g(r)\)</span>, as OVITO computes
-it, and from <span class="arithmatex">\(g(r) - 1\)</span>: the transform of the uniform density that sets
-them apart dominates below 2 Å⁻¹; above, the two nearly agree.</em></p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><img alt="用 g(r) 和用 g(r) − 1 得到的 Debye 结构因子" src="../../../analysis/images/structure-factor-ovito.png" /></p>
+<p><em>该合金的 Debye 结构因子，分别由 <span class="arithmatex">\(g(r)\)</span>（OVITO 的做法）和由 <span class="arithmatex">\(g(r) - 1\)</span> 得到：两者相差的均匀密度变换在 2 Å⁻¹ 以下占主导；在 2 Å⁻¹ 以上两者几乎一致。</em></p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/structure_factor.html">Structure factor</a>.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/structure_factor.html">Structure factor</a>。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p>For the partial factors, <a href="../../reference/references/#faber1965">Faber and Ziman (1965)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p>偏因子引 <a href="../../reference/references/#faber1965">Faber and Ziman (1965)</a>。</p>
 </div>
+<!-- translated from 93648d6786d7 -->
 
 
 

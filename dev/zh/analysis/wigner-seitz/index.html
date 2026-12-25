@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#wignerseitz-analysis" class="md-skip">
+        <a href="#wignerseitz" class="md-skip">
           跳转至
         </a>
       
@@ -1532,7 +1532,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1543,7 +1543,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1554,7 +1554,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1565,7 +1565,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1576,7 +1576,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2336,7 +2336,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2347,7 +2347,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2358,7 +2358,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2369,7 +2369,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2380,7 +2380,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2407,32 +2407,29 @@
   
 
 
-<h1 id="wignerseitz-analysis">Wigner–Seitz analysis<a class="headerlink" href="#wignerseitz-analysis" title="Permanent link">&para;</a></h1>
-<p><code>WignerSeitz</code> finds vacancies and interstitials: each atom belongs to the
-Wigner–Seitz cell of its nearest site of a reference lattice, and the
-occupancy of the sites shows the defects.</p>
+<h1 id="wignerseitz">Wigner–Seitz 分析<a class="headerlink" href="#wignerseitz" title="Permanent link">&para;</a></h1>
+<p><code>WignerSeitz</code> 找出空位和间隙原子：每个原子归属于参考晶格中离它最近格点的 Wigner–Seitz 胞，格点的占据数显示缺陷。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">WignerSeitz</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># perfect fcc copper of 4 x 4 x 4 cubic cells as the reference</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 以 4 x 4 x 4 个立方晶胞构成的完美 fcc 铜作为参考</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">3.615</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">reference</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># the crystal after a Frenkel pair: atom 0 moved to an octahedral site</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 产生一个 Frenkel 对后的晶体：原子 0 移到一个八面体间隙位置</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">reference</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">moved</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">a</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">a</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">a</span><span class="p">]</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">current</span> <span class="o">=</span> <span class="n">reference</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">moved</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">analysis</span> <span class="o">=</span> <span class="n">WignerSeitz</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>  <span class="c1"># the reference sites are prepared once</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">analysis</span> <span class="o">=</span> <span class="n">WignerSeitz</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>  <span class="c1"># 参考格点只需准备一次</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">result</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">result</span><span class="o">.</span><span class="n">vacancy_count</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">interstitial_count</span>  <span class="c1"># 1, 1</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span><span class="o">.</span><span class="n">vacancies</span>  <span class="c1"># the empty site, 0</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">current</span> <span class="o">=</span> <span class="n">current</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># columns site and occupancy</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span><span class="o">.</span><span class="n">vacancies</span>  <span class="c1"># 空格点，0</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">current</span> <span class="o">=</span> <span class="n">current</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 site 和 occupancy</span>
 </code></pre></div>
-<p>Twelve Frenkel pairs in a larger crystal, the vacancies and the doubly
-occupied sites drawn alone:</p>
+<p>较大晶体中的十二个 Frenkel 对，单独画出空位和双重占据的格点：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2459,18 +2456,17 @@ occupied sites drawn alone:</p>
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="n">legend</span><span class="o">=</span><span class="p">{</span><span class="s2">"vacancy"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.23</span><span class="p">,</span> <span class="mf">0.44</span><span class="p">,</span> <span class="mf">0.85</span><span class="p">),</span> <span class="s2">"interstitial"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.88</span><span class="p">,</span> <span class="mf">0.29</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)},</span>
 <a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Vacancies and interstitials" src="../../../analysis/images/wigner-seitz.png" /></p>
-<p><em>Blue: the 12 empty sites. Red: the 24 atoms of the 12 sites that hold two,
-each moved atom with the atom of the site it landed in.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="空位和间隙原子" src="../../../analysis/images/wigner-seitz.png" /></p>
+<p><em>蓝色：12 个空格点。红色：12 个各容纳两个原子的格点上的 24 个原子，每个移动过的原子与它所到达格点的原子在一起。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2479,83 +2475,75 @@ each moved atom with the atom of the site it landed in.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the reference sites, usually the perfect crystal</td>
+<td>参考格点，通常是完美晶体</td>
 </tr>
 <tr>
 <td><code>affine</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>map the atoms into the reference box by their fractional coordinates first, which removes a homogeneous deformation of the box</td>
+<td>先按分数坐标把原子映射到参考盒子中，从而去掉盒子的均匀变形</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, progress=None, cancel=None)</code> takes the configuration to
-analyse, in a box with the periodicity of the reference; its atoms need not
-be those of the reference, nor as many.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>WignerSeitzResult</code>:</p>
+<p><code>compute(system, *, progress=None, cancel=None)</code> 接收待分析的构型，其盒子的周期性与参考盒子相同；原子不必是参考中的原子，数目也不必相同。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>WignerSeitzResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>site</code></td>
 <td>(N,) <code>index_dtype</code></td>
-<td>the reference site of each atom; its column <code>site</code></td>
+<td>每个原子的参考格点；对应的列为 <code>site</code></td>
 </tr>
 <tr>
 <td><code>occupancy</code></td>
 <td>(sites,) int64</td>
-<td>the number of atoms on each reference site; the column <code>occupancy</code> holds that of each atom's site</td>
+<td>每个参考格点上的原子数；列 <code>occupancy</code> 保存每个原子所在格点的占据数</td>
 </tr>
 <tr>
 <td><code>vacancies</code></td>
 <td>(V,) int64</td>
-<td>the sites without atoms</td>
+<td>没有原子的格点</td>
 </tr>
 <tr>
 <td><code>interstitials</code></td>
 <td>(I,) int64</td>
-<td>the sites with more than one atom</td>
+<td>原子多于一个的格点</td>
 </tr>
 <tr>
 <td><code>vacancy_count</code></td>
 <td>int64</td>
-<td>the number of sites without atoms</td>
+<td>没有原子的格点数</td>
 </tr>
 <tr>
 <td><code>interstitial_count</code></td>
 <td>int64</td>
-<td>the number of atoms beyond one on each site</td>
+<td>每个格点上超出一个的原子数之和</td>
 </tr>
 </tbody>
 </table>
-<p>The number of atoms less the number of sites is <code>interstitial_count</code> less
-<code>vacancy_count</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a reference without atoms;
-<code>compute</code> raises it for a system whose periodic directions differ from the
-reference's.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Each atom belongs to the reference site nearest to it, periodic images
-included; of equally near sites, to the one of lower index. With <code>affine</code>,
-the fractional coordinates of the atom in its own box are first taken as
-fractional coordinates in the reference box. Without it, a box stretched by
-10 % puts atoms near its far side on wrong sites.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>原子数减去格点数等于 <code>interstitial_count</code> 减去 <code>vacancy_count</code>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>参考体系没有原子时，构造函数抛出 <code>InvalidParameter</code>；体系的周期方向与参考体系不同时，<code>compute</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>每个原子归属于离它最近的参考格点（包括周期镜像）；距离相等时归属索引较小的格点。给 <code>affine</code> 时，先把原子在自身盒子中的分数坐标当作参考盒子中的分数坐标。不给时，拉伸 10 % 的盒子会使靠近其远端的原子归到错误的格点。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/wigner_seitz_analysis.html">Wigner–Seitz defect analysis</a>.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/wigner_seitz_analysis.html">Wigner–Seitz defect analysis</a>。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#nordlund1998">Nordlund et al. (1998)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#nordlund1998">Nordlund et al. (1998)</a>。</p>
 </div>
+<!-- translated from 5d4ff0767e9b -->
 
 
 

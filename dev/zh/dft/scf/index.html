@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#when-the-self-consistent-field-does-not-converge" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1174,7 +1174,7 @@
   <a href="#examples" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Examples
+        示例
       
     </span>
   </a>
@@ -1185,19 +1185,19 @@
   <a href="#rescuing-a-field" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Rescuing a field
+        补救自洽场
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Rescuing a field">
+    <nav class="md-nav" aria-label="补救自洽场">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#what-to-expect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to expect
+        预期效果
       
     </span>
   </a>
@@ -1208,7 +1208,7 @@
   <a href="#what-stays-held" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What stays held
+        哪些保持固定
       
     </span>
   </a>
@@ -1219,7 +1219,7 @@
   <a href="#what-the-label-tells" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the label tells
+        标签记录了什么
       
     </span>
   </a>
@@ -1230,7 +1230,7 @@
   <a href="#labels-far-too-high" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Labels far too high
+        能量高得离谱的标签
       
     </span>
   </a>
@@ -1241,7 +1241,7 @@
   <a href="#in-molecular-dynamics-and-relaxations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In molecular dynamics and relaxations
+        在分子动力学和弛豫中
       
     </span>
   </a>
@@ -2198,7 +2198,7 @@
   <a href="#examples" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Examples
+        示例
       
     </span>
   </a>
@@ -2209,19 +2209,19 @@
   <a href="#rescuing-a-field" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Rescuing a field
+        补救自洽场
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Rescuing a field">
+    <nav class="md-nav" aria-label="补救自洽场">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#what-to-expect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to expect
+        预期效果
       
     </span>
   </a>
@@ -2232,7 +2232,7 @@
   <a href="#what-stays-held" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What stays held
+        哪些保持固定
       
     </span>
   </a>
@@ -2243,7 +2243,7 @@
   <a href="#what-the-label-tells" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the label tells
+        标签记录了什么
       
     </span>
   </a>
@@ -2254,7 +2254,7 @@
   <a href="#labels-far-too-high" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Labels far too high
+        能量高得离谱的标签
       
     </span>
   </a>
@@ -2265,7 +2265,7 @@
   <a href="#in-molecular-dynamics-and-relaxations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In molecular dynamics and relaxations
+        在分子动力学和弛豫中
       
     </span>
   </a>
@@ -2297,88 +2297,77 @@
   
 
 
-<h1 id="when-the-self-consistent-field-does-not-converge">When the self-consistent field does not converge<a class="headerlink" href="#when-the-self-consistent-field-does-not-converge" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>A self-consistent field that has not converged after <code>max_iterations</code> steps raises
-<a href="../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a> with
-its last energies. Its <a href="../logs/">log</a> shows why: the change of the energy and the
-residual of the density should fall by about a factor of ten every step or two. The
-<a href="../#a-self-consistent-field">map of the field</a> shows which parameter acts on which
-stage.</p>
-<p>For a set of labels, <code>rescue=True</code> tries the usual changes by itself:
-<a href="#rescuing-a-field">Rescuing a field</a>.</p>
+<h1 id="_1">自洽场不收敛时<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p>经过 <code>max_iterations</code> 步仍未收敛的自洽场会抛出 <a href="../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>，异常中带有最后的能量。它的<a href="../logs/">日志</a>说明原因：能量变化量和密度残差应大约每一两步下降一个数量级。<a href="../#a-self-consistent-field">自洽场流程图</a>说明哪个参数作用于哪个阶段。</p>
+<p>对一批标签，<code>rescue=True</code> 会自动尝试常用的改动：见<a href="#rescuing-a-field">补救自洽场</a>。</p>
 <table>
 <thead>
 <tr>
-<th>What the log or <code>last</code> shows</th>
-<th>What to change</th>
+<th>日志或 <code>last</code> 中的现象</th>
+<th>应改什么</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>a slab, a surface, a vacancy or a cell of metal and vacuum that creeps or oscillates</td>
+<td>平板模型、表面、空位，或金属加真空层的晶胞，收敛缓慢或振荡</td>
 <td><code>preconditioner="ldos"</code></td>
 </tr>
 <tr>
-<td>a concentrated magnetic alloy, such as CrCoNi, whose moments wander or fall</td>
-<td><code>preconditioner="ldos"</code>; dilute ones with PAW, such as FeNi, converge better with the default</td>
+<td>浓磁性合金（如 CrCoNi），磁矩游移或衰减</td>
+<td><code>preconditioner="ldos"</code>；稀磁合金用 PAW（如 FeNi）时默认设置收敛更好</td>
 </tr>
 <tr>
-<td>with <code>preconditioner="ldos"</code> still, moments that compete, such as those of chromium in CrCoNi expanded, and a field that wanders among their arrangements</td>
-<td><code>relax_moments=True</code>, from several first moments, the lowest energy kept: see <a href="../constraints/#relaxing-the-moments-of-a-field-that-does-not-converge">Relaxing the moments</a></td>
+<td>用了 <code>preconditioner="ldos"</code> 仍不行，存在相互竞争的磁矩（如膨胀的 CrCoNi 中铬的磁矩），自洽场在各种磁矩排布之间游移</td>
+<td><code>relax_moments=True</code>，从几种初始磁矩出发，保留能量最低者：见<a href="../constraints/#relaxing-the-moments-of-a-field-that-does-not-converge">弛豫磁矩</a></td>
 </tr>
 <tr>
-<td>a large bulk cell of a magnetic metal that converges slowly, such as iron of 54 atoms</td>
-<td><code>kerker=3.0</code>, about half the steps; not for molecules and slabs, whose vacuum then takes more</td>
+<td>收敛缓慢的磁性金属大块体晶胞，如 54 个原子的铁</td>
+<td><code>kerker=3.0</code>，步数约减半；不适用于分子和平板模型，它们的真空层反而会使步数增加</td>
 </tr>
 <tr>
-<td>the change and the residual jump up and down from step to step</td>
-<td>a smaller <code>mixing</code>, 0.2 or 0.3, and more <code>max_iterations</code></td>
+<td>变化量和残差逐步忽高忽低</td>
+<td>减小 <code>mixing</code>（0.2 或 0.3），并增大 <code>max_iterations</code></td>
 </tr>
 <tr>
-<td>more absolute magnetization than there are electrons</td>
-<td>the steps ran away: a smaller <code>mixing</code>, 0.2 or 0.3</td>
+<td>绝对磁化强度超过电子数</td>
+<td>迭代发散了：减小 <code>mixing</code>（0.2 或 0.3）</td>
 </tr>
 <tr>
-<td>a magnet that loses its moments (<code>last["moments_lost"]</code>) or ends in another state</td>
-<td>first moments of the expected signs and sizes, <code>magmoms</code>: see <a href="../magnetism/">Magnetic states</a></td>
+<td>磁性体系失去磁矩（<code>last["moments_lost"]</code>），或收敛到另一个态</td>
+<td>给定符号和大小合乎预期的初始磁矩 <code>magmoms</code>：见<a href="../magnetism/">磁态</a></td>
 </tr>
 <tr>
-<td>a metal with <code>smearing="fixed"</code></td>
-<td>a smearing, such as <code>"marzari-vanderbilt"</code>, with <code>sigma</code></td>
+<td>金属却用了 <code>smearing="fixed"</code></td>
+<td>改用展宽，如 <code>"marzari-vanderbilt"</code>，并给出 <code>sigma</code></td>
 </tr>
 <tr>
-<td><code>last["top_occupation"]</code> above about 1e-3</td>
-<td>more <code>bands</code></td>
+<td><code>last["top_occupation"]</code> 大于约 1e-3</td>
+<td>增加 <code>bands</code></td>
 </tr>
 <tr>
-<td>the steps of a relaxation or of molecular dynamics each start far away</td>
-<td><code>restart=True</code> or <code>"second_order"</code></td>
+<td>弛豫或分子动力学中每一步都从离解很远处开始</td>
+<td><code>restart=True</code> 或 <code>"second_order"</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
-<p>The defaults suit bulk cells, magnetic ones included. Cells of metal and vacuum, surfaces,
-vacancies, random packings and concentrated magnetic alloys such as CrCoNi converge
-better with the preconditioner of the local density of states, which screens the metal and
-not the vacuum; dilute magnetic alloys with PAW, such as FeNi, better with the default:</p>
+<h2 id="examples">示例<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
+<p>默认设置适合大块体晶胞（包括磁性体系）。金属加真空层的晶胞、表面、空位、随机堆积和浓磁性合金（如 CrCoNi）用局域态密度预条件子收敛更好，它只对金属区域做屏蔽而不屏蔽真空；用 PAW 的稀磁合金（如 FeNi）则用默认设置更好：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculationFailed</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># slab: a System of a metal slab with vacuum, periodic along a, b and c</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># slab: 带真空层的金属平板模型的 System，沿 a、b、c 周期</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">except</span> <span class="n">CalculationFailed</span><span class="p">:</span>  <span class="c1"># slower still: a smaller share of the residual, more steps</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">except</span> <span class="n">CalculationFailed</span><span class="p">:</span>  <span class="c1"># 仍未收敛：减小残差的混合比例，增加步数</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"ldos"</span><span class="p">,</span> <span class="n">mixing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"iterations"</span><span class="p">])</span>
 </code></pre></div>
-<h2 id="rescuing-a-field">Rescuing a field<a class="headerlink" href="#rescuing-a-field" title="Permanent link">&para;</a></h2>
-<p>A training set of a magnetic alloy holds hundreds of cells, and the fields of a few do not
-converge with the settings that suit the others. With <code>rescue=True</code> such a field is started
-again with other settings, one remedy after another, until one converges:</p>
+<h2 id="rescuing-a-field">补救自洽场<a class="headerlink" href="#rescuing-a-field" title="Permanent link">&para;</a></h2>
+<p>一个磁性合金的训练集有数百个晶胞，其中少数几个的自洽场用适合其他晶胞的设置无法收敛。设置 <code>rescue=True</code> 后，这样的自洽场会换用其他设置重新开始，一种补救办法接一种，直到某一个收敛：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculationFailed</span>
@@ -2389,7 +2378,7 @@ again with other settings, one remedy after another, until one converges:</p>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"cells.xyz"</span><span class="p">):</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">except</span> <span class="n">CalculationFailed</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># every remedy failed</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">except</span> <span class="n">CalculationFailed</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># 所有补救办法都失败了</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="k">continue</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
@@ -2398,99 +2387,82 @@ again with other settings, one remedy after another, until one converges:</p>
 <table>
 <thead>
 <tr>
-<th>Remedy</th>
-<th>What it changes</th>
-<th>Steps at most, at the defaults</th>
+<th>补救办法</th>
+<th>改动内容</th>
+<th>默认设置下最多步数</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td></td>
-<td>the first attempt, as without <code>rescue</code></td>
+<td>第一次尝试，与不用 <code>rescue</code> 相同</td>
 <td>100</td>
 </tr>
 <tr>
 <td><code>"mixing"</code></td>
-<td><code>mixing</code> 0.2, or that given where it is smaller; twice <code>max_iterations</code></td>
+<td><code>mixing</code> 取 0.2，若给定值更小则用给定值；<code>max_iterations</code> 加倍</td>
 <td>200</td>
 </tr>
 <tr>
 <td><code>"preconditioner"</code></td>
-<td><code>"ldos"</code> in place of <code>"kerker"</code>, or the reverse, with the mixing given</td>
+<td>用 <code>"ldos"</code> 代替 <code>"kerker"</code> 或反之，混合参数用给定值</td>
 <td>100</td>
 </tr>
 <tr>
 <td><code>"moments"</code></td>
-<td>the <a href="../constraints/#relaxing-the-moments-of-a-field-that-does-not-converge">relaxation of the moments</a>, from the field of the first attempt</td>
-<td>40 held fields of 100, the free one of 100</td>
+<td>从第一次尝试的自洽场出发做<a href="../constraints/#relaxing-the-moments-of-a-field-that-does-not-converge">磁矩弛豫</a></td>
+<td>40 次固定磁矩的自洽场各 100 步，自由的一次 100 步</td>
 </tr>
 </tbody>
 </table>
-<p>A field that converges costs nothing more and is the same to the last bit. The ladder also
-runs where a field converges to more absolute magnetization than there are electrons, a
-state no density can have. The first two remedies start from the density and the moments
-that the first attempt started from. Every field, the forces and the stress are converged to the
-<code>tolerance</code> given, never a looser one. The <a href="../logs/">log</a> says which attempt is running.
-When every remedy fails, <code>CalculationFailed</code> lists them.</p>
-<p><strong>The aim is a self-consistent state whose energy, forces and stress belong together. It
-need not be the lowest state</strong>, nor the one <code>magmoms</code> describes. Magnetic cells hold many
-states; for the lowest, compute several first moments and compare
-(<a href="../magnetism/">magnetic states</a>).</p>
-<h3 id="what-to-expect">What to expect<a class="headerlink" href="#what-to-expect" title="Permanent link">&para;</a></h3>
-<p>Tried on 17 small cells of magnetic Cr–Co–Ni and Fe–Ni alloys, of 2 to 31 atoms, whose fields
-fail in 100 steps of the defaults:</p>
+<p>能收敛的自洽场不增加任何开销，结果逐比特相同。当自洽场收敛到绝对磁化强度超过电子数（任何密度都不可能有的状态）时，这套补救阶梯也会启动。前两种补救办法从第一次尝试所用的初始密度和磁矩出发。所有自洽场、力和应力都收敛到给定的 <code>tolerance</code>，绝不放宽。<a href="../logs/">日志</a>写明当前是哪一次尝试。所有补救办法都失败时，<code>CalculationFailed</code> 会列出它们。</p>
+<p><strong>目标是得到一个能量、力和应力彼此自洽的自洽态。它不一定是能量最低的态</strong>，也不一定是 <code>magmoms</code> 描述的态。磁性晶胞有许多个态；要找最低态，需要用几种初始磁矩计算并比较（<a href="../magnetism/">磁态</a>）。</p>
+<h3 id="what-to-expect">预期效果<a class="headerlink" href="#what-to-expect" title="Permanent link">&para;</a></h3>
+<p>在磁性 Cr–Co–Ni 和 Fe–Ni 合金的 17 个小晶胞（2 到 31 个原子）上试验，这些晶胞的自洽场在默认的 100 步内都失败了：</p>
 <table>
 <thead>
 <tr>
-<th>Outcome</th>
-<th style="text-align: right;">Cells</th>
-<th>With the defaults and <code>max_iterations=300</code></th>
+<th>结果</th>
+<th style="text-align: right;">晶胞数</th>
+<th>默认设置加 <code>max_iterations=300</code> 时</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>a label by <code>"mixing"</code></td>
+<td>由 <code>"mixing"</code> 得到标签</td>
 <td style="text-align: right;">8</td>
-<td>all 8 converge</td>
+<td>8 个全部收敛</td>
 </tr>
 <tr>
-<td>a label by <code>"preconditioner"</code></td>
+<td>由 <code>"preconditioner"</code> 得到标签</td>
 <td style="text-align: right;">0</td>
 <td></td>
 </tr>
 <tr>
-<td>a label by <code>"moments"</code></td>
+<td>由 <code>"moments"</code> 得到标签</td>
 <td style="text-align: right;">7</td>
-<td>none converges</td>
+<td>无一收敛</td>
 </tr>
 <tr>
-<td>no label: every remedy failed</td>
+<td>无标签：所有补救办法都失败</td>
 <td style="text-align: right;">2</td>
-<td>none converges</td>
+<td>无一收敛</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Patience replaces <code>"mixing"</code>, not <code>"moments"</code>.</strong> Without <code>rescue</code>, a larger
-  <code>max_iterations</code> gives the first eight a label too.</li>
-<li><strong>A label may be in a higher state.</strong> One of the eight lies 4.9 meV per atom above the state
-  that the defaults reach in 300 steps, and its warning says so. In another the defaults end
-  higher, by 2.2 meV per atom. The warning comes only where the first attempt had passed a
-  state lower by 2 meV per atom or more.</li>
-<li><strong>The seven labels of <code>"moments"</code> have no check.</strong> Nothing but the relaxation of the moments
-  converged there, so there is no other state to compare with.</li>
-<li><strong><code>"preconditioner"</code> is for slabs with much vacuum.</strong> An Al(100) slab of 48 layers with
-  100 Å of vacuum, and one of 72 layers with 60 Å, fail with <code>"kerker"</code>, at the defaults and
-  at the smaller mixing, and converge in 10 and 14 steps with <code>"ldos"</code>. With 48 layers and
-  40 Å the defaults converge.</li>
-<li><strong>The two cells without a label are almost empty</strong>, of 411 and 1149 Å³ per atom.</li>
+<li><strong>耐心可以代替 <code>"mixing"</code>，但代替不了 <code>"moments"</code>。</strong> 不用 <code>rescue</code> 时，增大 <code>max_iterations</code> 同样能让前 8 个得到标签。</li>
+<li><strong>标签可能处于能量较高的态。</strong> 8 个中有一个比默认设置 300 步达到的态高 4.9 meV/原子，其警告中指出了这一点。另一个晶胞则相反，默认设置最终停在更高的态上，高出 2.2 meV/原子。只有当第一次尝试曾经过一个低 2 meV/原子或更多的态时，才会发出警告。</li>
+<li><strong><code>"moments"</code> 得到的 7 个标签无从核对。</strong> 除磁矩弛豫外，没有任何办法在那里收敛，因此没有别的态可比。</li>
+<li><strong><code>"preconditioner"</code> 适用于真空很大的平板模型。</strong> 一个 48 层、100 Å 真空层的 Al(100) 平板模型，以及一个 72 层、60 Å 真空层的，用 <code>"kerker"</code> 在默认设置和更小混合参数下都失败，用 <code>"ldos"</code> 则分别在 10 步和 14 步收敛。48 层加 40 Å 时默认设置即可收敛。</li>
+<li><strong>两个得不到标签的晶胞几乎是空的</strong>，每原子体积分别为 411 和 1149 Å³。</li>
 </ul>
-<h3 id="what-stays-held">What stays held<a class="headerlink" href="#what-stays-held" title="Permanent link">&para;</a></h3>
-<p>No remedy lets go of what the calculator was asked to hold; one that would is left out:</p>
+<h3 id="what-stays-held">哪些保持固定<a class="headerlink" href="#what-stays-held" title="Permanent link">&para;</a></h3>
+<p>任何补救办法都不会放开计算器被要求固定的量；会放开的办法被略过：</p>
 <table>
 <thead>
 <tr>
-<th>Held</th>
+<th>固定的量</th>
 <th><code>"mixing"</code></th>
 <th><code>"preconditioner"</code></th>
 <th><code>"moments"</code></th>
@@ -2498,127 +2470,112 @@ fail in 100 steps of the defaults:</p>
 </thead>
 <tbody>
 <tr>
-<td>no spin</td>
-<td>yes</td>
-<td>yes</td>
-<td>left out: no moments</td>
+<td>无自旋</td>
+<td>是</td>
+<td>是</td>
+<td>略过：没有磁矩</td>
 </tr>
 <tr>
-<td><code>magmoms</code>, collinear</td>
-<td>yes</td>
-<td>yes</td>
-<td>yes; left out where all are zero</td>
+<td><code>magmoms</code>，共线</td>
+<td>是</td>
+<td>是</td>
+<td>是；全部为零时略过</td>
 </tr>
 <tr>
 <td><code>total_magnetization</code></td>
-<td>kept</td>
-<td>kept</td>
-<td>left out</td>
+<td>保持</td>
+<td>保持</td>
+<td>略过</td>
 </tr>
 <tr>
 <td><code>constrain_moments</code></td>
-<td>kept</td>
-<td>kept</td>
-<td>left out</td>
+<td>保持</td>
+<td>保持</td>
+<td>略过</td>
 </tr>
 <tr>
 <td><code>hubbard</code></td>
-<td>kept</td>
-<td>kept</td>
-<td>kept</td>
+<td>保持</td>
+<td>保持</td>
+<td>保持</td>
 </tr>
 <tr>
 <td><code>charge</code></td>
-<td>kept</td>
-<td>kept</td>
-<td>kept</td>
+<td>保持</td>
+<td>保持</td>
+<td>保持</td>
 </tr>
 <tr>
-<td><code>spin_orbit</code>, noncollinear moments, <code>spin_spiral</code></td>
-<td>kept</td>
-<td>kept</td>
-<td>left out: it takes collinear moments</td>
+<td><code>spin_orbit</code>、非共线磁矩、<code>spin_spiral</code></td>
+<td>保持</td>
+<td>保持</td>
+<td>略过：它只接受共线磁矩</td>
 </tr>
 </tbody>
 </table>
-<p>With <code>hessian=True</code> the relaxation is left out too, as its result may be a held field. The
-field that goes on, tighter, before a response such as the <a href="../dielectric/">dielectric tensor</a>
-or <a href="../dfpt/">phonons</a> is not rescued: the response belongs to the state it started from. With
-<code>electron_temperature</code>, a field that needs more bands after a rescue goes on from the rescued
-density with the settings of the remedy.</p>
-<p><code>rescue</code> is refused with <code>relax_moments</code>, which it holds already, and with <code>excitation</code>,
-whose orbitals are followed from step to step, and by <a href="../electronic-stopping/">electronic
-stopping</a>.</p>
-<h3 id="what-the-label-tells">What the label tells<a class="headerlink" href="#what-the-label-tells" title="Permanent link">&para;</a></h3>
-<p>Each rescued computation warns, in one line, and <code>last["rescue"]</code> keeps:</p>
+<p><code>hessian=True</code> 时也略过磁矩弛豫，因为它的结果可能是固定磁矩的自洽场。在计算<a href="../dielectric/">介电张量</a>或<a href="../dfpt/">声子</a>等响应之前继续进行、收敛得更紧的自洽场不做补救：响应属于它出发时所在的态。设置 <code>electron_temperature</code> 时，补救后需要更多能带的自洽场会用该补救办法的设置，从补救得到的密度继续。</p>
+<p><code>rescue</code> 不能与 <code>relax_moments</code> 同用（后者已经包含在其中），也不能与 <code>excitation</code> 同用（其轨道是逐步追踪的），<a href="../electronic-stopping/">电子阻止</a>同样拒绝它。</p>
+<h3 id="what-the-label-tells">标签记录了什么<a class="headerlink" href="#what-the-label-tells" title="Permanent link">&para;</a></h3>
+<p>每次经过补救的计算会发出一行警告，<code>last["rescue"]</code> 保存：</p>
 <table>
 <thead>
 <tr>
-<th>Key</th>
-<th>Meaning</th>
+<th>键</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>remedy</code>, <code>tried</code></td>
-<td>the remedy that converged, and all that ran</td>
+<td><code>remedy</code>、<code>tried</code></td>
+<td>收敛的那个补救办法，以及运行过的全部办法</td>
 </tr>
 <tr>
 <td><code>steps</code></td>
-<td>the steps of the first attempt and of each remedy; 0 where the memory of the GPU did not suffice</td>
+<td>第一次尝试和各补救办法的步数；GPU 显存不够处为 0</td>
 </tr>
 <tr>
 <td><code>settings</code></td>
-<td>what the remedy changed</td>
+<td>补救办法改了什么</td>
 </tr>
 <tr>
 <td><code>returned</code></td>
-<td><code>"free"</code>, or <code>"held"</code> where the relaxation of the moments ended in a field with small fields on them</td>
+<td><code>"free"</code>；若磁矩弛豫停在对磁矩施加小场的自洽场上，则为 <code>"held"</code></td>
 </tr>
 <tr>
-<td><code>turned</code>, <code>gone</code></td>
-<td>with <code>magmoms</code>, the atoms whose moment is opposite to the first, and those whose moment fell below 0.1 Bohr magneton</td>
+<td><code>turned</code>、<code>gone</code></td>
+<td>给定 <code>magmoms</code> 时，磁矩与初始值反向的原子，以及磁矩降到 0.1 Bohr 磁子以下的原子</td>
 </tr>
 <tr>
 <td><code>above_first</code></td>
-<td>the energy above the lowest that the first attempt had at a residual below 1e-3 eV per atom, in eV per atom; <code>None</code> where it had none. Above 0.002 the warning says so</td>
+<td>能量比第一次尝试在残差低于 1e-3 eV/原子时达到过的最低能量高多少，单位 eV/原子；没有达到过则为 <code>None</code>。高于 0.002 时警告中会说明</td>
 </tr>
 </tbody>
 </table>
-<p><code>attach</code> writes <code>rescue</code> into the <code>info</code> of the frame, <code>"none"</code> or the remedy, and the whole
-record into <code>info["dft"]["rescue"]</code>.</p>
-<h3 id="labels-far-too-high">Labels far too high<a class="headerlink" href="#labels-far-too-high" title="Permanent link">&para;</a></h3>
-<p>A state far above the others harms a training set more than a missing label.
-<code>above_first</code> finds only a state above one that the same field has passed. Compare also the
-labels with each other, before training and after:</p>
+<p><code>attach</code> 把 <code>rescue</code>（<code>"none"</code> 或补救办法名）写入该构型的 <code>info</code>，完整记录写入 <code>info["dft"]["rescue"]</code>。</p>
+<h3 id="labels-far-too-high">能量高得离谱的标签<a class="headerlink" href="#labels-far-too-high" title="Permanent link">&para;</a></h3>
+<p>能量远高于其他构型的态对训练集的危害比缺一个标签更大。<code>above_first</code> 只能发现高于同一自洽场曾经过的某个态的情况。训练前后还应把各标签相互比较：</p>
 <ul>
-<li><strong>Before</strong>: at one composition the energy per atom follows the volume per atom. Look at
-  the frames that lie far above the others of their volume, the rescued ones first.</li>
-<li><strong>After</strong>: look at the frames whose energy the model misses by far more than the others.
-  A model of positions alone gives the energy of similar structures, and so shows a label in
-  another magnetic state.</li>
+<li><strong>训练前</strong>：同一成分下，每原子能量随每原子体积变化。检查远高于同体积其他构型的那些构型，先查经过补救的。</li>
+<li><strong>训练后</strong>：检查模型能量误差远大于其他构型的那些构型。只依赖原子位置的模型对相似结构给出相近能量，因而能暴露处于另一磁态的标签。</li>
 </ul>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">))</span>  <span class="c1"># of one composition</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"labels.xyz"</span><span class="p">))</span>  <span class="c1"># 同一成分</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">volume</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">f</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">])</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">energy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">])</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">fit</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polynomial</span><span class="o">.</span><span class="n">Polynomial</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">volume</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">above</span> <span class="o">=</span> <span class="n">energy</span> <span class="o">-</span> <span class="n">fit</span><span class="p">(</span><span class="n">volume</span><span class="p">)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">above</span><span class="p">)[:</span><span class="mi">10</span><span class="p">]:</span>  <span class="c1"># the highest, in eV per atom</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">above</span><span class="p">)[:</span><span class="mi">10</span><span class="p">]:</span>  <span class="c1"># 最高的几个，单位 eV/原子</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">frames</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"rescue"</span><span class="p">],</span> <span class="n">frames</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">],</span> <span class="n">above</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">calm</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"rescue"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"none"</span><span class="p">]</span>  <span class="c1"># without the rescued ones</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">calm</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"rescue"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"none"</span><span class="p">]</span>  <span class="c1"># 去掉经过补救的构型</span>
 </code></pre></div>
-<p>Compute a suspect again from other first moments and keep the lower state, or leave it out.</p>
-<h3 id="in-molecular-dynamics-and-relaxations">In molecular dynamics and relaxations<a class="headerlink" href="#in-molecular-dynamics-and-relaxations" title="Permanent link">&para;</a></h3>
-<p>With <code>restart=True</code> or <code>"second_order"</code> a computation starts from the density of the one
-before. A rescue of it starts again from there, or from the free atoms and <code>magmoms</code> where the
-one before failed, and may end in another magnetic state: the energy then
-jumps between two steps. Leave <code>rescue</code> off in molecular dynamics that must stay in one state,
-or look at <code>last["rescue"]</code> after each step.</p>
+<p>对可疑构型换用别的初始磁矩重新计算，保留能量较低的态，或将其剔除。</p>
+<h3 id="in-molecular-dynamics-and-relaxations">在分子动力学和弛豫中<a class="headerlink" href="#in-molecular-dynamics-and-relaxations" title="Permanent link">&para;</a></h3>
+<p>设置 <code>restart=True</code> 或 <code>"second_order"</code> 时，计算从前一步的密度出发。对它的补救会再次从那里开始；若前一步失败，则从自由原子和 <code>magmoms</code> 开始，可能收敛到另一个磁态：此时能量在相邻两步之间发生跳变。在必须保持同一态的分子动力学中应关闭 <code>rescue</code>，或在每一步之后查看 <code>last["rescue"]</code>。</p>
+<!-- translated from 7f691a390ad9 -->
 
 
 

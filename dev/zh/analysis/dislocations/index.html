@@ -1476,7 +1476,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1487,19 +1487,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#screw-and-edge" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Screw and edge
+        螺与刃
       
     </span>
   </a>
@@ -1510,7 +1510,7 @@
   <a href="#core-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core atoms
+        芯原子
       
     </span>
   </a>
@@ -1521,7 +1521,7 @@
   <a href="#some-atoms-only" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Some atoms only
+        只分析部分原子
       
     </span>
   </a>
@@ -1532,7 +1532,7 @@
   <a href="#ca-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CA files
+        CA 文件
       
     </span>
   </a>
@@ -1548,7 +1548,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1559,7 +1559,7 @@
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Limits
+        局限
       
     </span>
   </a>
@@ -1570,7 +1570,7 @@
   <a href="#where-the-results-differ-from-ovito" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where the results differ from OVITO
+        结果与 OVITO 的差异
       
     </span>
   </a>
@@ -1581,7 +1581,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1592,7 +1592,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2408,7 +2408,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2419,19 +2419,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#screw-and-edge" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Screw and edge
+        螺与刃
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#core-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core atoms
+        芯原子
       
     </span>
   </a>
@@ -2453,7 +2453,7 @@
   <a href="#some-atoms-only" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Some atoms only
+        只分析部分原子
       
     </span>
   </a>
@@ -2464,7 +2464,7 @@
   <a href="#ca-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CA files
+        CA 文件
       
     </span>
   </a>
@@ -2480,7 +2480,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2491,7 +2491,7 @@
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Limits
+        局限
       
     </span>
   </a>
@@ -2502,7 +2502,7 @@
   <a href="#where-the-results-differ-from-ovito" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where the results differ from OVITO
+        结果与 OVITO 的差异
       
     </span>
   </a>
@@ -2513,7 +2513,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2524,7 +2524,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2551,37 +2551,30 @@
   
 
 
-<h1 id="dislocation-analysis">Dislocation analysis<a class="headerlink" href="#dislocation-analysis" title="Permanent link">&para;</a></h1>
-<p><code>DislocationAnalysis</code> finds the dislocations of a crystal, by the
-dislocation extraction algorithm (DXA) of OVITO: lines through the cores,
-the Burgers vector of each, and the junctions where they meet. Partial
-dislocations at the edges of stacking faults are found as well. The defects
-that are not dislocations, such as grain boundaries, free surfaces and
-voids, make the defect mesh around them.</p>
+<h1 id="dislocation-analysis">位错分析<a class="headerlink" href="#dislocation-analysis" title="Permanent link">&para;</a></h1>
+<p><code>DislocationAnalysis</code> 用 OVITO 的位错提取算法（DXA）找出晶体中的位错：穿过位错芯的线、每条线的 Burgers 矢量，以及它们相交处的结点。层错边缘的不全位错也能找出。不是位错的缺陷（如晶界、自由表面和空洞）则在其周围构成缺陷网格。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DislocationAnalysis</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">dislocation_quadrupole</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># two edge dislocations of copper and their opposites, each split into two</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Shockley partials 10 Å apart</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 铜中两条刃位错及其反号位错，每条分解为两个</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 相距 10 Å 的 Shockley 不全位错</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">system</span> <span class="o">=</span> <span class="n">dislocation_quadrupole</span><span class="p">(</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="s2">"fcc edge"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="p">(</span><span class="mf">168.4</span><span class="p">,</span> <span class="mf">121.4</span><span class="p">,</span> <span class="mf">75.4</span><span class="p">),</span> <span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">dissociation</span><span class="o">=</span><span class="mi">10</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">DislocationAnalysis</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">lines</span><span class="p">)</span>  <span class="c1"># 4 partials</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">lines</span><span class="p">)</span>  <span class="c1"># 4 条不全位错</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">line</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">line</span><span class="o">.</span><span class="n">family</span>  <span class="c1"># 1/6&lt;112&gt;: a Shockley partial</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">line</span><span class="o">.</span><span class="n">burgers</span>  <span class="c1"># [-1/6, -1/3, 1/6] in the lattice frame, units of a</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">line</span><span class="o">.</span><span class="n">spatial_burgers</span>  <span class="c1"># Å, [-1.278, 0, 0.738] along the axes of the box</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">line</span><span class="o">.</span><span class="n">loop</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">infinite</span>  <span class="c1"># True, True: straight through the periodic box</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">line</span><span class="o">.</span><span class="n">length</span>  <span class="c1"># Å, 26.6</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span><span class="o">.</span><span class="n">lengths</span><span class="p">()</span>  <span class="c1"># Å, {"1/2&lt;110&gt;": 0, "1/6&lt;112&gt;": 106.3, ..., "other": 0}</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">result</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># atoms, {"other": 120, "fcc": 3630, "hcp": 138, ...}</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">line</span><span class="o">.</span><span class="n">family</span>  <span class="c1"># 1/6&lt;112&gt;：Shockley 不全位错</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">line</span><span class="o">.</span><span class="n">burgers</span>  <span class="c1"># 晶格坐标系中的 [-1/6, -1/3, 1/6]，单位为 a</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">line</span><span class="o">.</span><span class="n">spatial_burgers</span>  <span class="c1"># Å，沿盒子各轴为 [-1.278, 0, 0.738]</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">line</span><span class="o">.</span><span class="n">loop</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">infinite</span>  <span class="c1"># True, True：直穿周期盒子</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">line</span><span class="o">.</span><span class="n">length</span>  <span class="c1"># Å，26.6</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span><span class="o">.</span><span class="n">lengths</span><span class="p">()</span>  <span class="c1"># Å，{"1/2&lt;110&gt;": 0, "1/6&lt;112&gt;": 106.3, ..., "other": 0}</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">result</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># 原子数，{"other": 120, "fcc": 3630, "hcp": 138, ...}</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># dxa_structure, dxa_crystal_cluster</span>
 </code></pre></div>
-<p>A disc of vacancies in a (111) plane collapses into a Frank loop, which in
-copper turns into a stacking-fault tetrahedron: six Shockley partials and
-six stair-rod dislocations along its edges, meeting at junctions.</p>
+<p>(111) 面内的一个空位圆盘坍塌成 Frank 环，在铜中它转变为层错四面体：六条 Shockley 不全位错和沿其棱的六条压杆位错（stair-rod），在结点处相交。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
@@ -2594,18 +2587,16 @@ six stair-rod dislocations along its edges, meeting at junctions.</p>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">)</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">p</span> <span class="o">=</span> <span class="n">copper</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">copper</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">plane</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">])),</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># the (111) plane through the middle</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">plane</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">])),</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 穿过中部的 (111) 面</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">disc</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">plane</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">p</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">copper</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="o">~</span><span class="n">disc</span><span class="p">),</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">]),</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">tetrahedron</span> <span class="o">=</span> <span class="n">DislocationAnalysis</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">relaxed</span><span class="p">)</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="nb">len</span><span class="p">(</span><span class="n">tetrahedron</span><span class="o">.</span><span class="n">lines</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">tetrahedron</span><span class="o">.</span><span class="n">junctions</span><span class="p">)</span>  <span class="c1"># 12 lines, 6 junctions</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">tetrahedron</span><span class="o">.</span><span class="n">lengths</span><span class="p">()</span>  <span class="c1"># Å, {"1/6&lt;112&gt;": 68.8, "1/6&lt;110&gt;": 56.7, ...}</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">tetrahedron</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">junctions</span>  <span class="c1"># the junctions at its first and last point</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="nb">len</span><span class="p">(</span><span class="n">tetrahedron</span><span class="o">.</span><span class="n">lines</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">tetrahedron</span><span class="o">.</span><span class="n">junctions</span><span class="p">)</span>  <span class="c1"># 12 条线，6 个结点</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">tetrahedron</span><span class="o">.</span><span class="n">lengths</span><span class="p">()</span>  <span class="c1"># Å，{"1/6&lt;112&gt;": 68.8, "1/6&lt;110&gt;": 56.7, ...}</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">tetrahedron</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">junctions</span>  <span class="c1"># 其首末两点处的结点</span>
 </code></pre></div>
-<p>The partials with the stacking faults between them, and the tetrahedron,
-drawn by the <a href="../visualization/rendering/">renderer</a> in the colors of
-their families, with a legend of the atoms and the lines shown:</p>
+<p>不全位错与它们之间的层错，以及四面体，由<a href="../visualization/rendering/">渲染器</a>按各自族的颜色绘出，并带有所显示的原子和线的图例：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">kinds</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"1/2&lt;110&gt;"</span><span class="p">:</span> <span class="s2">"perfect"</span><span class="p">,</span> <span class="s2">"1/6&lt;112&gt;"</span><span class="p">:</span> <span class="s2">"Shockley"</span><span class="p">,</span> <span class="s2">"1/6&lt;110&gt;"</span><span class="p">:</span> <span class="s2">"stair-rod"</span><span class="p">,</span>
@@ -2649,21 +2640,17 @@ their families, with a legend of the atoms and the lines shown:</p>
 <a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a><span class="p">]</span>
 <a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/dislocations.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
-<p><img alt="Partial dislocations and a stacking-fault tetrahedron" src="../../../analysis/images/dislocations.png" /></p>
-<p><em>Left: the four Shockley partials (amber) with their Burgers vectors (gray
-arrows), and between each pair the two layers of hcp atoms (red) of its
-stacking fault, one across the periodic boundary. Right: the stacking-fault tetrahedron of the relaxed Frank loop,
-Shockley partials (amber) and stair-rods (magenta) along its edges, with
-the hcp atoms of its faces and the other atoms of its corners (white).</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="不全位错和层错四面体" src="../../../analysis/images/dislocations.png" /></p>
+<p><em>左：四条 Shockley 不全位错（琥珀色）及其 Burgers 矢量（灰色箭头），每对之间是其层错的两层 hcp 原子（红色），其中一处跨过周期边界。右：弛豫后的 Frank 环形成的层错四面体，沿其棱为 Shockley 不全位错（琥珀色）和压杆位错（品红色），还有四面体各面的 hcp 原子和角上的其他原子（白色）。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2672,349 +2659,320 @@ the hcp atoms of its faces and the other atoms of its corners (white).</em></p>
 <td>str</td>
 <td></td>
 <td></td>
-<td>the crystal: <code>fcc</code>, <code>hcp</code>, <code>bcc</code>, <code>cubic_diamond</code> or <code>hexagonal_diamond</code></td>
+<td>晶体：<code>fcc</code>、<code>hcp</code>、<code>bcc</code>、<code>cubic_diamond</code> 或 <code>hexagonal_diamond</code></td>
 </tr>
 <tr>
 <td><code>circuit_length</code></td>
 <td>int32</td>
 <td>14</td>
 <td></td>
-<td>the number of edges of the longest Burgers circuit that finds a line; at least 3</td>
+<td>能找出位错线的最长 Burgers 回路的边数；至少为 3</td>
 </tr>
 <tr>
 <td><code>stretch</code></td>
 <td>int32</td>
 <td>9</td>
 <td></td>
-<td>the number of edges more a circuit may grow to follow a line</td>
+<td>回路为跟踪位错线可再增长的边数</td>
 </tr>
 <tr>
 <td><code>perfect_only</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>find perfect dislocations only: the atoms of stacking faults are other, and partials make one line</td>
+<td>只找全位错：层错原子视为其他结构，不全位错合成一条线</td>
 </tr>
 <tr>
 <td><code>point_separation</code></td>
 <td>float64</td>
 <td>2.5</td>
 <td></td>
-<td>how sparse the points along the lines are: each is the mean of a run of the points found, longer where the line is wider; 0 keeps them all</td>
+<td>沿线的点的稀疏程度：每个点是找到的一段点的平均，线越宽这段越长；0 表示全部保留</td>
 </tr>
 <tr>
 <td><code>smoothing</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>the number of smoothing steps of the lines</td>
+<td>位错线的平滑步数</td>
 </tr>
 <tr>
 <td><code>mesh_smoothing</code></td>
 <td>int32</td>
 <td>8</td>
 <td></td>
-<td>the number of smoothing steps of the defect mesh</td>
+<td>缺陷网格的平滑步数</td>
 </tr>
 <tr>
 <td><code>interface_mesh</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>also give the interface mesh, on which the circuits run</td>
+<td>同时给出界面网格（回路在其上运行）</td>
 </tr>
 <tr>
 <td><code>low_ca_ratio</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>for <code>hcp</code> of a low c/a: an atom whose 12 nearest neighbors are not hcp is tried again with them stretched along its c axis to the ideal c/a</td>
+<td>用于 c/a 较低的 <code>hcp</code>：12 个最近邻不呈 hcp 的原子，把这些近邻沿该原子的 c 轴拉伸到理想 c/a 后再判断一次</td>
 </tr>
 <tr>
 <td><code>core_atoms</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>also give the atoms of the core of each line, <a href="#core-atoms">below</a></td>
+<td>同时给出每条线芯部的原子，<a href="#core-atoms">见下文</a></td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, progress=None, cancel=None)</code> takes the <code>progress</code> and
-<code>cancel</code> of <a href="../#parameters">every analysis</a>, but no neighbor list.
-No two atoms may be at the same position.</p>
-<p>The structures are those of OVITO's dislocation analysis, found with the
-crystal: fcc and hcp for <code>fcc</code> or <code>hcp</code> (each the stacking fault of the
-other), bcc for <code>bcc</code>, cubic and hexagonal diamond for either diamond.
-Longer circuits find dislocations of wider cores, and take longer.</p>
-<p>Below a c/a of some 1.15 the 12 nearest neighbors of hcp no longer form
-its shells, and its atoms are other. With <code>low_ca_ratio=True</code> the c axis of
-an atom is that between the two triangles of its 6 nearest neighbors, and
-its 14 nearest neighbors are stretched along it to the ideal c/a; a hot
-crystal is then hcp down to a c/a of some 0.75, as in OVITO. The option
-does nothing for the other crystals.</p>
+<p><code>compute(system, *, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的 <code>progress</code> 和 <code>cancel</code>，但不接收近邻列表。任何两个原子不能位于同一位置。</p>
+<p>结构类型即 OVITO 位错分析中的类型，按晶体确定：<code>fcc</code> 或 <code>hcp</code> 时为 fcc 和 hcp（各自是对方的层错），<code>bcc</code> 时为 bcc，任一种金刚石时为立方和六方金刚石。回路越长，能找到芯越宽的位错，耗时也越长。</p>
+<p>当 c/a 低于约 1.15 时，hcp 的 12 个最近邻不再构成它的壳层，其原子被视为其他结构。给 <code>low_ca_ratio=True</code> 时，原子的 c 轴是其 6 个最近邻构成的两个三角形之间的方向，它的 14 个最近邻沿该轴拉伸到理想 c/a；这样热晶体直到 c/a 约 0.75 仍为 hcp，与 OVITO 一致。该选项对其他晶体不起作用。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">hcp</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">DislocationAnalysis</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">hcp</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()[</span><span class="s2">"hcp"</span><span class="p">]</span>  <span class="c1"># 0</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">DislocationAnalysis</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="n">low_ca_ratio</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">hcp</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()[</span><span class="s2">"hcp"</span><span class="p">]</span>  <span class="c1"># 400, all</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">DislocationAnalysis</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="n">low_ca_ratio</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">hcp</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()[</span><span class="s2">"hcp"</span><span class="p">]</span>  <span class="c1"># 400，全部</span>
 </code></pre></div>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>DislocationResult</code>:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>DislocationResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>crystal</code></td>
 <td>str</td>
-<td>the crystal analyzed</td>
+<td>所分析的晶体</td>
 </tr>
 <tr>
 <td><code>lines</code></td>
-<td>tuple of <code>DislocationLine</code></td>
-<td>the dislocation lines</td>
+<td><code>DislocationLine</code> 元组</td>
+<td>位错线</td>
 </tr>
 <tr>
 <td><code>junctions</code></td>
 <td>(J, 3) float64</td>
-<td>the points in Å where three or more lines meet, in the box</td>
+<td>三条或更多线相交的点（Å），位于盒内</td>
 </tr>
 <tr>
 <td><code>structure</code></td>
 <td>(N,) int8</td>
-<td>the structure of each atom, an index into <code>names</code>; its column <code>dxa_structure</code></td>
+<td>每个原子的结构类型，是 <code>names</code> 中的索引；对应的列为 <code>dxa_structure</code></td>
 </tr>
 <tr>
 <td><code>names</code></td>
-<td>tuple of str</td>
-<td><code>other</code>, <code>fcc</code>, <code>hcp</code>, <code>bcc</code>, <code>cubic_diamond</code>, <code>hexagonal_diamond</code></td>
+<td>str 元组</td>
+<td><code>other</code>、<code>fcc</code>、<code>hcp</code>、<code>bcc</code>、<code>cubic_diamond</code>、<code>hexagonal_diamond</code></td>
 </tr>
 <tr>
 <td><code>colors</code></td>
-<td>tuple of (3,) float64</td>
-<td>the default color of each structure</td>
+<td>(3,) float64 元组</td>
+<td>每种结构的默认颜色</td>
 </tr>
 <tr>
 <td><code>crystal_cluster</code></td>
 <td>(N,) int64</td>
-<td>the crystal cluster of each atom, −1 for none; its column <code>dxa_crystal_cluster</code></td>
+<td>每个原子所属的晶体团簇，不属于任何团簇时为 −1；对应的列为 <code>dxa_crystal_cluster</code></td>
 </tr>
 <tr>
 <td><code>clusters</code></td>
 <td><code>CrystalClusters</code></td>
-<td>the crystal clusters</td>
+<td>晶体团簇</td>
 </tr>
 <tr>
 <td><code>defect_mesh</code></td>
 <td><code>TriangleMesh</code></td>
-<td>the surface around the defects that are not dislocations, closed over the free ends of the lines, its normals pointing into the crystal</td>
+<td>非位错缺陷周围的表面，在位错线自由端处封闭，法向指向晶体内部</td>
 </tr>
 <tr>
 <td><code>defect_atoms</code></td>
 <td>(V,) int64</td>
-<td>the atom at each vertex of the defect mesh, −1 at the end of a line</td>
+<td>缺陷网格每个顶点处的原子，位错线末端处为 −1</td>
 </tr>
 <tr>
 <td><code>interface_mesh</code></td>
 <td><code>TriangleMesh</code> or <code>None</code></td>
-<td>the mesh between the good crystal and the rest, with <code>interface_mesh=True</code></td>
+<td>好晶体与其余部分之间的网格，给 <code>interface_mesh=True</code> 时有</td>
 </tr>
 <tr>
 <td><code>interface_atoms</code></td>
 <td>(V,) int64 or <code>None</code></td>
-<td>the atom at each of its vertices</td>
+<td>其每个顶点处的原子</td>
 </tr>
 <tr>
 <td><code>core_atoms</code></td>
 <td>(N,) int64 or <code>None</code></td>
-<td>the index into <code>lines</code> of the line whose core holds each atom, −1 for the atoms in no core, with <code>core_atoms=True</code>; its column <code>dxa_core_atoms</code></td>
+<td>每个原子所在芯的位错线在 <code>lines</code> 中的索引，不在任何芯中的原子为 −1；给 <code>core_atoms=True</code> 时有；对应的列为 <code>dxa_core_atoms</code></td>
 </tr>
 <tr>
 <td><code>lengths()</code></td>
 <td>dict of str to float64</td>
-<td>the total length of the lines of each family of the crystal in Å, <code>other</code> last</td>
+<td>晶体各族位错线的总长度（Å），<code>other</code> 排在最后</td>
 </tr>
 <tr>
 <td><code>total_length</code></td>
 <td>float64</td>
-<td>the total length of the lines in Å</td>
+<td>位错线总长度（Å）</td>
 </tr>
 <tr>
 <td><code>densities()</code></td>
 <td>dict of str to float64</td>
-<td>the length of the lines of each family per volume of the box in Å⁻², <code>other</code> last; times 10<sup>20</sup> in m⁻²</td>
+<td>单位盒子体积内各族位错线的长度（Å⁻²），<code>other</code> 排在最后；乘以 10<sup>20</sup> 即为 m⁻²</td>
 </tr>
 <tr>
 <td><code>density</code></td>
 <td>float64</td>
-<td>the total length of the lines per volume of the box in Å⁻²</td>
+<td>单位盒子体积内位错线的总长度（Å⁻²）</td>
 </tr>
 <tr>
 <td><code>counts()</code></td>
 <td>dict of str to int64</td>
-<td>the number of atoms of each structure, by name</td>
+<td>按名称给出每种结构的原子数</td>
 </tr>
 <tr>
 <td><code>write(path)</code></td>
 <td></td>
-<td>writes the lines, the crystal clusters and the defect mesh as a CA file, below</td>
+<td>把位错线、晶体团簇和缺陷网格写为 CA 文件，见下文</td>
 </tr>
 </tbody>
 </table>
-<p>A <code>DislocationLine</code>:</p>
+<p><code>DislocationLine</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>points</code></td>
 <td>(P, 3) float64</td>
-<td>the points along the line in Å, unwrapped: consecutive points are close also across a periodic boundary</td>
+<td>沿线的点（Å），展开的：相邻的点跨过周期边界时也彼此靠近</td>
 </tr>
 <tr>
 <td><code>burgers</code></td>
 <td>(3,) float64</td>
-<td>the Burgers vector in the lattice frame of its crystal cluster, in units of the lattice constant</td>
+<td>其晶体团簇晶格坐标系中的 Burgers 矢量，单位为晶格常数</td>
 </tr>
 <tr>
 <td><code>spatial_burgers</code></td>
 <td>(3,) float64</td>
-<td>the Burgers vector in Å along the axes of the box, as the crystal cluster is turned and stretched; where the lattice about the line, within 7 Å, is turned from the cluster by more than 3°, as when one cluster holds two grains, as that lattice is turned</td>
+<td>沿盒子各轴的 Burgers 矢量（Å），按晶体团簇的取向和拉伸得到；若线周围 7 Å 以内的晶格相对团簇转动超过 3°（如一个团簇包含两个晶粒时），则按该处晶格的取向得到</td>
 </tr>
 <tr>
 <td><code>cluster</code></td>
 <td>int32</td>
-<td>the crystal cluster of the lattice frame</td>
+<td>晶格坐标系所属的晶体团簇</td>
 </tr>
 <tr>
 <td><code>family</code></td>
 <td>str</td>
-<td>the family of the Burgers vector, or <code>other</code></td>
+<td>Burgers 矢量所属的族，或 <code>other</code></td>
 </tr>
 <tr>
 <td><code>length</code></td>
 <td>float64</td>
-<td>the length in Å</td>
+<td>长度（Å）</td>
 </tr>
 <tr>
 <td><code>loop</code></td>
 <td>bool</td>
-<td>whether the line closes on itself: a loop, or a line through periodic boundaries</td>
+<td>线是否自身闭合：位错环，或穿过周期边界的线</td>
 </tr>
 <tr>
 <td><code>infinite</code></td>
 <td>bool</td>
-<td>whether it closes through periodic boundaries</td>
+<td>是否经周期边界闭合</td>
 </tr>
 <tr>
 <td><code>junctions</code></td>
 <td>(int32, int32)</td>
-<td>the junctions at its first and last point, −1 for a free end and for the ends of a closed line</td>
+<td>其首末两点处的结点，自由端和闭合线的两端为 −1</td>
 </tr>
 <tr>
 <td><code>character()</code></td>
 <td>(P,) float64</td>
-<td>the angle in degrees between the line and <code>spatial_burgers</code> at each point: 0 for screw, 90 for edge</td>
+<td>每个点处位错线与 <code>spatial_burgers</code> 之间的夹角（度）：螺位错为 0，刃位错为 90</td>
 </tr>
 </tbody>
 </table>
-<p>The families of Burgers vectors, by crystal:</p>
+<p>各晶体的 Burgers 矢量族：</p>
 <table>
 <thead>
 <tr>
-<th>Crystal</th>
-<th>Families</th>
+<th>晶体</th>
+<th>族</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>fcc</code></td>
-<td><code>1/2&lt;110&gt;</code> perfect, <code>1/6&lt;112&gt;</code> Shockley, <code>1/6&lt;110&gt;</code> stair-rod of the Lomer–Cottrell lock, <code>1/3&lt;100&gt;</code> Hirth, <code>1/3&lt;111&gt;</code> Frank, <code>1/6&lt;310&gt;</code> and <code>1/3&lt;110&gt;</code> the stair-rods where Shockley partials on two {111} planes meet in other ways</td>
+<td><code>1/2&lt;110&gt;</code> 全位错，<code>1/6&lt;112&gt;</code> Shockley，<code>1/6&lt;110&gt;</code> Lomer–Cottrell 锁的压杆位错，<code>1/3&lt;100&gt;</code> Hirth，<code>1/3&lt;111&gt;</code> Frank，<code>1/6&lt;310&gt;</code> 和 <code>1/3&lt;110&gt;</code> 是两个 {111} 面上的 Shockley 不全位错以其他方式相交处的压杆位错</td>
 </tr>
 <tr>
 <td><code>bcc</code></td>
-<td><code>1/2&lt;111&gt;</code>, <code>&lt;100&gt;</code>, <code>&lt;110&gt;</code></td>
+<td><code>1/2&lt;111&gt;</code>、<code>&lt;100&gt;</code>、<code>&lt;110&gt;</code></td>
 </tr>
 <tr>
 <td><code>cubic_diamond</code></td>
-<td><code>1/2&lt;110&gt;</code>, <code>1/6&lt;112&gt;</code>, <code>1/6&lt;110&gt;</code>, <code>1/3&lt;111&gt;</code></td>
+<td><code>1/2&lt;110&gt;</code>、<code>1/6&lt;112&gt;</code>、<code>1/6&lt;110&gt;</code>、<code>1/3&lt;111&gt;</code></td>
 </tr>
 <tr>
 <td><code>hcp</code></td>
-<td><code>1/3&lt;11-20&gt;</code>, <code>&lt;0001&gt;</code>, <code>&lt;1-100&gt;</code>, <code>1/3&lt;1-100&gt;</code>, <code>1/3&lt;11-23&gt;</code></td>
+<td><code>1/3&lt;11-20&gt;</code>、<code>&lt;0001&gt;</code>、<code>&lt;1-100&gt;</code>、<code>1/3&lt;1-100&gt;</code>、<code>1/3&lt;11-23&gt;</code></td>
 </tr>
 <tr>
 <td><code>hexagonal_diamond</code></td>
-<td><code>1/3&lt;11-20&gt;</code>, <code>&lt;0001&gt;</code>, <code>&lt;1-100&gt;</code>, <code>1/3&lt;1-100&gt;</code></td>
+<td><code>1/3&lt;11-20&gt;</code>、<code>&lt;0001&gt;</code>、<code>&lt;1-100&gt;</code>、<code>1/3&lt;1-100&gt;</code></td>
 </tr>
 </tbody>
 </table>
-<p>A <code>CrystalClusters</code>:</p>
+<p><code>CrystalClusters</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>structure</code></td>
 <td>(C,) int8</td>
-<td>the structure of each cluster, an index into <code>names</code></td>
+<td>每个团簇的结构类型，是 <code>names</code> 中的索引</td>
 </tr>
 <tr>
 <td><code>sizes</code></td>
 <td>(C,) int64</td>
-<td>the number of atoms of each</td>
+<td>每个团簇的原子数</td>
 </tr>
 <tr>
 <td><code>orientation</code></td>
 <td>(C, 3, 3) float64</td>
-<td>the matrix that takes vectors of its lattice frame, in units of the lattice constant, to vectors in Å along the axes of the box</td>
+<td>把其晶格坐标系（单位为晶格常数）中的矢量变为沿盒子各轴的矢量（Å）的矩阵</td>
 </tr>
 </tbody>
 </table>
-<p>The lattice frame of a cubic crystal is that of its cubic cell; that of
-hcp and hexagonal diamond has c along z and a<sub>1</sub> along x, in units
-of the cubic lattice constant with the same nearest neighbors (√2 a for
-hcp). Of the frames the symmetry of the lattice allows, that of a cluster
-of the crystal is the one closest to the axes of the box, so that the
-lattice Burgers vectors of a crystal along the box read as usual.</p>
-<p><code>render(system, dislocations=result)</code> draws the lines as tubes in the
-colors of their families, cut at the periodic boundaries; their colors are
-<code>DislocationAnalysis.FAMILY_COLORS[crystal]</code>, or with <code>dislocation_color</code>
-those of their character, below, or one color. With <code>burgers_vectors=True</code>
-an arrow from the middle of each line shows its Burgers vector in space,
-<code>burgers_scale</code> times as long. <code>mesh=result.defect_mesh</code> draws the defect
-mesh.</p>
-<h3 id="screw-and-edge">Screw and edge<a class="headerlink" href="#screw-and-edge" title="Permanent link">&para;</a></h3>
-<p><code>line.character()</code> gives the angle between the line and its Burgers vector
-at each point, from the points before and after it, across the ends of a
-closed line: 0° where the line is screw and 90° where it is edge. The
-Shockley partials of an edge dislocation of fcc, as those of the first
-example, are 60° partials, and those of a screw dislocation 30° partials:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">angles</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">character</span><span class="p">()</span>  <span class="c1"># degrees, about 60 at every point</span>
+<p>立方晶体的晶格坐标系即其立方晶胞的坐标系；hcp 和六方金刚石的晶格坐标系中 c 沿 z、a<sub>1</sub> 沿 x，单位为具有相同最近邻距离的立方晶格常数（hcp 时为 √2 a）。在晶格对称性允许的各坐标系中，晶体团簇取最接近盒子各轴的那个，使得沿盒子放置的晶体，其晶格 Burgers 矢量按通常的方式书写。</p>
+<p><code>render(system, dislocations=result)</code> 把位错线画成按各族着色的管，并在周期边界处切开；其颜色为 <code>DislocationAnalysis.FAMILY_COLORS[crystal]</code>，或给 <code>dislocation_color</code> 时按下文的位错特征着色，或用一种颜色。给 <code>burgers_vectors=True</code> 时，从每条线的中点画一个箭头表示其在空间中的 Burgers 矢量，长度放大 <code>burgers_scale</code> 倍。<code>mesh=result.defect_mesh</code> 绘制缺陷网格。</p>
+<h3 id="screw-and-edge">螺与刃<a class="headerlink" href="#screw-and-edge" title="Permanent link">&para;</a></h3>
+<p><code>line.character()</code> 给出每个点处位错线与其 Burgers 矢量的夹角，由该点前后的点得到（闭合线跨过其两端）：线为螺型时 0°，为刃型时 90°。fcc 刃位错的 Shockley 不全位错（如第一个例子中的）是 60° 不全位错，螺位错的是 30° 不全位错：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">angles</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">character</span><span class="p">()</span>  <span class="c1"># 度，每个点约为 60</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">points</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">angles</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">)</span>  <span class="c1"># 60, the mean along the line</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">angles</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">)</span>  <span class="c1"># 60，沿线的平均值</span>
 </code></pre></div>
-<p>Around a loop the angle runs from screw where the line runs along its
-Burgers vector to edge where it runs across it.</p>
-<p><code>render(..., dislocation_color="character")</code> colors each piece of a line by
-that angle, on the colormap coolwarm, from blue for screw to red for edge:
-the 60° partials of the edge dislocations beside the 30° partials of screw
-dislocations, each pair with its stacking fault between them:</p>
+<p>沿一个位错环，该角度从线沿 Burgers 矢量处的螺型变到线垂直于它处的刃型。</p>
+<p><code>render(..., dislocation_color="character")</code> 按该角度给线的每一段着色，用色图 coolwarm，从螺型的蓝色到刃型的红色：刃位错的 60° 不全位错与螺位错的 30° 不全位错并列，每对之间带有其层错：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">colormap</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">screws</span> <span class="o">=</span> <span class="n">dislocation_quadrupole</span><span class="p">(</span>
@@ -3027,7 +2985,7 @@ dislocations, each pair with its stacking fault between them:</p>
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>        <span class="n">crystal</span><span class="p">,</span>
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>        <span class="n">atoms</span><span class="o">=</span><span class="n">found</span><span class="o">.</span><span class="n">structure</span> <span class="o">==</span> <span class="n">found</span><span class="o">.</span><span class="n">names</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">),</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>        <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">),</span>  <span class="c1"># gray, apart from the colors of the lines</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>        <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">),</span>  <span class="c1"># 灰色，与线的颜色区分</span>
 <a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>        <span class="n">radius</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span>
 <a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>        <span class="n">dislocations</span><span class="o">=</span><span class="n">found</span><span class="p">,</span>
 <a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>        <span class="n">dislocation_color</span><span class="o">=</span><span class="s2">"character"</span><span class="p">,</span>
@@ -3039,23 +2997,15 @@ dislocations, each pair with its stacking fault between them:</p>
 <a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="p">]</span>
 <a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/dislocation-character.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
-<p><img alt="Partial dislocations colored by their angle to the Burgers vector" src="../../../analysis/images/dislocation-character.png" /></p>
-<p><em>The Shockley partials of edge dislocations (left), at 60° to their Burgers
-vectors, and of screw dislocations (right), at 30°, colored from screw blue
-to edge red, with the hcp atoms of the stacking faults between each pair in
-gray.</em></p>
-<h3 id="core-atoms">Core atoms<a class="headerlink" href="#core-atoms" title="Permanent link">&para;</a></h3>
-<p>With <code>core_atoms=True</code> the result tells which atoms make the core of each
-line: <code>core_atoms</code> holds for each atom the index into <code>lines</code> of its line,
-−1 for the atoms in no core. The core of a line is the bad crystal its
-Burgers circuits enclose, see the <a href="#definition">definition</a>. The structure
-of an atom does not count: an atom of the crystal at the rim of the bad
-crystal is a core atom too.</p>
+<p><img alt="按与 Burgers 矢量夹角着色的不全位错" src="../../../analysis/images/dislocation-character.png" /></p>
+<p><em>刃位错（左）的 Shockley 不全位错与 Burgers 矢量成 60°，螺位错（右）的成 30°，从螺型的蓝色到刃型的红色着色，每对之间层错的 hcp 原子为灰色。</em></p>
+<h3 id="core-atoms">芯原子<a class="headerlink" href="#core-atoms" title="Permanent link">&para;</a></h3>
+<p>给 <code>core_atoms=True</code> 时，结果给出哪些原子构成每条线的芯：<code>core_atoms</code> 为每个原子保存其位错线在 <code>lines</code> 中的索引，不在任何芯中的原子为 −1。一条线的芯是其 Burgers 回路所围的坏晶体，见<a href="#definition">定义</a>。这与原子的结构类型无关：坏晶体边缘的晶体原子也是芯原子。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">cores</span> <span class="o">=</span> <span class="n">DislocationAnalysis</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">core_atoms</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">core</span> <span class="o">=</span> <span class="n">cores</span><span class="o">.</span><span class="n">core_atoms</span>  <span class="c1"># the line of each atom, -1 for none</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">core</span><span class="p">[</span><span class="n">core</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># atoms, [42, 42, 42, 42] in the cores of the partials</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">cores</span><span class="o">.</span><span class="n">structure</span><span class="p">[</span><span class="n">core</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># [120, 23, 25]: other, fcc and hcp</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">cores</span><span class="p">)</span>  <span class="c1"># with the column dxa_core_atoms too</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">core</span> <span class="o">=</span> <span class="n">cores</span><span class="o">.</span><span class="n">core_atoms</span>  <span class="c1"># 每个原子所属的线，没有则为 -1</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">core</span><span class="p">[</span><span class="n">core</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># 原子数，不全位错芯中为 [42, 42, 42, 42]</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">cores</span><span class="o">.</span><span class="n">structure</span><span class="p">[</span><span class="n">core</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># [120, 23, 25]：other、fcc 和 hcp</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">cores</span><span class="p">)</span>  <span class="c1"># 同时带 dxa_core_atoms 列</span>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">shown</span> <span class="o">=</span> <span class="n">core</span> <span class="o">&gt;=</span> <span class="mi">0</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">picture</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span>
@@ -3070,19 +3020,11 @@ crystal is a core atom too.</p>
 <a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="p">)</span>
 <a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/dislocation_cores.png"</span><span class="p">,</span> <span class="n">picture</span><span class="p">)</span>
 </code></pre></div>
-<p><img alt="The atoms of the cores of four partial dislocations" src="../../../analysis/images/dislocation_cores.png" /></p>
-<p><em>The atoms of the cores of the four Shockley partials of the first example,
-in the colors of their structures, around the lines (amber).</em></p>
-<p>A line that ends on a free surface has in its core the bad crystal up to
-the surface, not the atoms of the surface its circuits spread over. Where a
-line ends in other bad crystal, as at a grain boundary, the atoms nearer its
-last circuits than the rest of the boundary are in its core. An atom in the
-cores of two lines, as at a junction, is given to the first of them in
-<code>lines</code>.</p>
-<h3 id="some-atoms-only">Some atoms only<a class="headerlink" href="#some-atoms-only" title="Permanent link">&para;</a></h3>
-<p>To analyze some atoms only, as a sublattice of an alloy, analyze the system
-of those atoms; the others are as if they were not there. The gallium of
-gallium arsenide, a zinc blende of two fcc lattices, is fcc:</p>
+<p><img alt="四条不全位错芯中的原子" src="../../../analysis/images/dislocation_cores.png" /></p>
+<p><em>第一个例子中四条 Shockley 不全位错芯中的原子，按其结构类型着色，位于位错线（琥珀色）周围。</em></p>
+<p>终止于自由表面的线，其芯包含直到表面为止的坏晶体，但不包含其回路铺展到的表面原子。线终止于其他坏晶体（如晶界）时，离其最后回路比离边界其余部分更近的原子属于它的芯。同时处于两条线芯中的原子（如在结点处）归于 <code>lines</code> 中靠前的那条。</p>
+<h3 id="some-atoms-only">只分析部分原子<a class="headerlink" href="#some-atoms-only" title="Permanent link">&para;</a></h3>
+<p>只分析部分原子（如合金的一个亚晶格）时，分析由这些原子构成的体系；其他原子就像不存在一样。砷化镓是两个 fcc 晶格构成的闪锌矿，其中的镓是 fcc：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">dislocation_quadrupole</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">gaas</span> <span class="o">=</span> <span class="n">dislocation_quadrupole</span><span class="p">(</span>
@@ -3091,201 +3033,74 @@ gallium arsenide, a zinc blende of two fcc lattices, is fcc:</p>
 <a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">gallium</span> <span class="o">=</span> <span class="n">gaas</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Ga"</span>
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">found</span> <span class="o">=</span> <span class="n">DislocationAnalysis</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">gaas</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">gallium</span><span class="p">))</span>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="p">[</span><span class="n">line</span><span class="o">.</span><span class="n">family</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">lines</span><span class="p">]</span>  <span class="c1"># ["1/2&lt;110&gt;", "1/2&lt;110&gt;"]</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">gaas</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int8</span><span class="p">)</span>  <span class="c1"># of every atom, other for As</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">gaas</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int8</span><span class="p">)</span>  <span class="c1"># 所有原子的，As 为 other</span>
 <a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">structure</span><span class="p">[</span><span class="n">gallium</span><span class="p">]</span> <span class="o">=</span> <span class="n">found</span><span class="o">.</span><span class="n">structure</span>
 </code></pre></div>
-<p>The per-atom results are those of the atoms analyzed, in their order.</p>
-<h3 id="ca-files">CA files<a class="headerlink" href="#ca-files" title="Permanent link">&para;</a></h3>
-<p><code>result.write("dislocations.ca")</code> writes the result as a crystal analysis
-file of OVITO, version 6, which OVITO opens as it opens the files of its
-own dislocation analysis; <code>read_dislocations</code> reads such a file back, and
-those OVITO writes:</p>
+<p>逐原子结果是被分析原子的结果，按它们的顺序排列。</p>
+<h3 id="ca-files">CA 文件<a class="headerlink" href="#ca-files" title="Permanent link">&para;</a></h3>
+<p><code>result.write("dislocations.ca")</code> 把结果写为 OVITO 的晶体分析文件（版本 6），OVITO 打开它与打开自己位错分析的文件一样；<code>read_dislocations</code> 读回这样的文件以及 OVITO 写出的文件：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_dislocations</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">result</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"dislocations.ca"</span><span class="p">)</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">again</span> <span class="o">=</span> <span class="n">read_dislocations</span><span class="p">(</span><span class="s2">"dislocations.ca"</span><span class="p">)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">again</span><span class="o">.</span><span class="n">lengths</span><span class="p">()</span>  <span class="c1"># Å, as result.lengths()</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">again</span><span class="o">.</span><span class="n">lengths</span><span class="p">()</span>  <span class="c1"># Å，同 result.lengths()</span>
 </code></pre></div>
-<p>The file holds the box, the structures and their families of Burgers
-vectors with the colors of <code>FAMILY_COLORS</code>, the crystal clusters with their
-structure, orientation and size, each line with its points, its Burgers
-vector in the lattice frame and its cluster, the junctions, and the defect
-mesh, its triangles run the other way round as OVITO keeps them. OVITO
-keeps the orientations of the clusters in float32, so the Burgers vectors in
-space it gives differ from <code>spatial_burgers</code> by some <span class="arithmatex">\(10^{-6}\)</span> Å. The
-suffix <code>.gz</code>, <code>.bz2</code>, <code>.xz</code> or <code>.zst</code> compresses the file; OVITO reads
-<code>.gz</code>. OVITO names the families in its statistics by a vector of each, such
-as <code>1/2&lt;011&gt;</code>.</p>
-<p>A file holds no atoms: the result read has empty <code>structure</code> and
-<code>crystal_cluster</code>, and <code>defect_atoms</code> −1 at every vertex. Its
-<code>spatial_burgers</code> are those of the orientation of each cluster, also where
-the lattice about a line is turned from it, and the crystal is the one the
-file names, or for the files of OVITO the structure of the most atoms in
-clusters. <code>read_dislocations</code> reads versions 5 to 7, the first frame of a
-file of several, and raises <code>FileFormatError</code> for a file that does not
-follow the format. A CA file holds no atoms, so <code>mdapy.io.read</code> and
-<code>read_trajectory</code>, which read systems, do not read it, and their error for a
-<code>.ca</code> file names <code>read_dislocations</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for an unknown <code>crystal</code>, a
-<code>circuit_length</code> below 3, a <code>stretch</code>, <code>smoothing</code> or <code>mesh_smoothing</code> that
-is not an integer of at least 0, and a <code>point_separation</code> that is negative
-or not finite; <code>compute</code> raises it for a periodic box so short that an atom
-meets its own periodic image or an edge of the mesh spans half of it
-(replicate the system first).</p>
-<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p>该文件包含盒子、各结构及其 Burgers 矢量族（颜色取自 <code>FAMILY_COLORS</code>）、晶体团簇及其结构、取向和大小、每条线及其点、晶格坐标系中的 Burgers 矢量和所属团簇、结点，以及缺陷网格（三角形按 OVITO 的保存方式反向排列）。OVITO 以 float32 保存团簇取向，因此它给出的空间 Burgers 矢量与 <code>spatial_burgers</code> 相差约 <span class="arithmatex">\(10^{-6}\)</span> Å。后缀 <code>.gz</code>、<code>.bz2</code>、<code>.xz</code> 或 <code>.zst</code> 表示压缩文件；OVITO 能读 <code>.gz</code>。OVITO 在其统计中以每族的一个矢量命名该族，如 <code>1/2&lt;011&gt;</code>。</p>
+<p>文件不含原子：读回的结果中 <code>structure</code> 和 <code>crystal_cluster</code> 为空，每个顶点处的 <code>defect_atoms</code> 为 −1。它的 <code>spatial_burgers</code> 是按每个团簇取向得到的，即使线周围的晶格相对团簇有转动也如此；晶体取文件中给定的那个，对 OVITO 的文件则取各团簇中原子总数最多的那种结构类型。<code>read_dislocations</code> 读取版本 5 到 7（多帧文件只读第一帧），文件不符合格式时抛出 <code>FileFormatError</code>。CA 文件不含原子，因此读取体系的 <code>mdapy.io.read</code> 和 <code>read_trajectory</code> 不读它，它们对 <code>.ca</code> 文件的错误消息会指向 <code>read_dislocations</code>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>crystal</code> 未知、<code>circuit_length</code> 小于 3、<code>stretch</code>、<code>smoothing</code> 或 <code>mesh_smoothing</code> 不是不小于 0 的整数，以及 <code>point_separation</code> 为负或不是有限值时，构造函数抛出 <code>InvalidParameter</code>；周期盒子太短，以致原子遇到自身周期镜像或网格的某条棱跨过其一半时，<code>compute</code> 抛出该异常（请先复制体系）。</p>
+<h2 id="limits">局限<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Grain boundaries.</strong> In low-angle grain boundaries and twin boundaries the
-  analysis finds the dislocations well. In general grain boundaries it finds
-  a part of them only, and it is not clear what the lines it finds there are;
-  their number and length depend on which grain the atoms of the boundary are
-  given to. Draw no conclusions from the lines in such boundaries. OVITO says
-  the same of its own analysis.</li>
-<li><strong>Small loops</strong> come out shorter than 2πR, as the lines are smoothed: by
-  7 % for a radius of 10 Å, by 2 % for 18 Å.</li>
-<li><strong>Wide partials.</strong> With <code>perfect_only</code>, two partials more than about 12 Å
-  apart are not joined into one perfect line, and are left out; larger
-  <code>circuit_length</code> and <code>stretch</code>, such as 20 and 12, reach 20 Å.</li>
-<li><strong>Disorder.</strong> Lines hold in crystals whose atoms are moved at random by
-  0.15 Å; at 0.2 Å they break, at 0.25 Å none is found. The atoms of copper
-  vibrate by about 0.08 Å at room temperature.</li>
-<li><strong>Units.</strong> Positions are in Å: the test of empty space between atoms takes
-  five times the cutoff as a square of a length, as OVITO does, so that
-  lengths in other units find nothing.</li>
-<li><strong>Order of the atoms.</strong> Where a circuit could go two ways, the order of the
-  atoms decides; another order changes the lengths by about 1 %. For the same
-  order the results are the same on every run and for any number of threads.</li>
-<li><strong>Turned lattices.</strong> Where the lattice about a line is turned by more than
-  3° from the mean orientation of its cluster, as in a cluster that holds two
-  grains or in a strongly bent crystal, the spatial Burgers vector is that of
-  the lattice about the line. The spatial vectors of lines in differently
-  turned lattices then need not add up to zero at a junction; the lattice
-  vectors <code>burgers</code> of one cluster do.</li>
+<li><strong>晶界。</strong> 在小角度晶界和孪晶界中，分析能很好地找到位错。在一般晶界中它只找到一部分，而且它在那里找到的线究竟是什么并不清楚；其数量和长度取决于边界原子被归给哪个晶粒。不要从这类边界中的线得出结论。OVITO 对它自己的分析也这样说。</li>
+<li><strong>小位错环。</strong> 由于线经过平滑，得到的长度短于 2πR：半径 10 Å 时短 7 %，18 Å 时短 2 %。</li>
+<li><strong>宽不全位错。</strong> 给 <code>perfect_only</code> 时，相距超过约 12 Å 的两个不全位错不会合成一条全位错线，而被略去；更大的 <code>circuit_length</code> 和 <code>stretch</code>（如 20 和 12）可达到 20 Å。</li>
+<li><strong>无序。</strong> 原子随机移动 0.15 Å 的晶体中线仍能保持；0.2 Å 时断裂，0.25 Å 时一条也找不到。室温下铜原子的振动幅度约 0.08 Å。</li>
+<li><strong>单位。</strong> 位置以 Å 为单位：原子之间空的空间的判定像 OVITO 一样把截断半径的五倍当作长度的平方使用，因此用其他长度单位会什么也找不到。</li>
+<li><strong>原子顺序。</strong> 当回路可以走两条路时，由原子顺序决定；换一种顺序长度改变约 1 %。对相同顺序，每次运行、任意线程数下结果相同。</li>
+<li><strong>转动的晶格。</strong> 线周围的晶格相对其团簇平均取向转动超过 3° 时（如包含两个晶粒的团簇或强烈弯曲的晶体），空间 Burgers 矢量是线周围晶格的。此时晶格取向不同处各线的空间矢量在结点处不必相加为零；同一团簇的晶格矢量 <code>burgers</code> 则相加为零。</li>
 </ul>
-<h2 id="where-the-results-differ-from-ovito">Where the results differ from OVITO<a class="headerlink" href="#where-the-results-differ-from-ovito" title="Permanent link">&para;</a></h2>
-<p>On straight, split and bent dislocations, loops, locks, stacking-fault
-tetrahedra, twins, low-angle boundaries and crystals at temperature the two
-programs find the same lines, of the same families and Burgers vectors, with
-lengths within about 0.5 %. They differ in these ways:</p>
+<h2 id="where-the-results-differ-from-ovito">结果与 OVITO 的差异<a class="headerlink" href="#where-the-results-differ-from-ovito" title="Permanent link">&para;</a></h2>
+<p>在直位错、分解位错和弯曲位错、位错环、锁、层错四面体、孪晶、小角度晶界和有限温度晶体上，两个程序找到相同的线，族和 Burgers 矢量相同，长度相差约 0.5 % 以内。它们的不同之处如下：</p>
 <ul>
-<li><strong>Junctions.</strong> Where lines meet, one program can give a short junction line
-  where the other gives a node of four lines, or split a line in two; the
-  Burgers vectors add up the same. Two crossing loops of bcc make one node of
-  eight lines in MDAPY and two of four in OVITO, 4 % longer in all.</li>
-<li><strong>Slivers of crystal.</strong> A line traced in a cluster of fewer than 100 atoms,
-  such as the layer of crystal inside an extrinsic fault next to a lock, is
-  given in the largest crystal cluster related to it. OVITO keeps the frame
-  of the sliver, whose orientation is poorly fitted: its Burgers vector there
-  is off by up to 0.5 Å and need not be a lattice vector.</li>
-<li><strong>Grain boundaries.</strong> An atom outside the crystal takes the cluster of most
-  of the crystal atoms around it, where OVITO takes that of the first its
-  tessellation lists. The interface mesh of MDAPY then lies on the atoms of
-  the boundary, OVITO's a layer further out, and MDAPY finds 6 to 11 % more
-  line length in general boundaries; OVITO's own length changes by about 4 %
-  with the order of the atoms.</li>
-<li><strong>Turned lattices.</strong> MDAPY gives the spatial Burgers vector of the lattice
-  about a line, as above; OVITO that of the mean orientation of the cluster.</li>
-<li><strong>Families.</strong> OVITO names the stair-rods <code>1/6&lt;310&gt;</code> and <code>1/3&lt;110&gt;</code> of fcc
-  "Other".</li>
-<li><strong>Ties of the tessellation.</strong> In a perfect lattice four atoms on a circle
-  can be split along either diagonal. MDAPY moves the atoms by up to
-  <span class="arithmatex">\(10^{-4}\)</span> Å to settle it, OVITO has its own rule: the triangles of the
-  meshes there can differ, their areas do not.</li>
+<li><strong>结点。</strong> 线相交处，一个程序可能给出一段短的结点线，而另一个给出四条线的节点，或把一条线分成两段；Burgers 矢量之和相同。bcc 中两个交叉的环在 MDAPY 中构成一个八线节点，在 OVITO 中构成两个四线节点，总长多 4 %。</li>
+<li><strong>晶体薄片。</strong> 在少于 100 个原子的团簇中追踪到的线（如紧邻锁的外禀层错内的那层晶体），按与之相关的最大晶体团簇给出。OVITO 保留该薄片的坐标系，其取向拟合很差：它在那里的 Burgers 矢量偏差可达 0.5 Å，也不一定是晶格矢量。</li>
+<li><strong>晶界。</strong> 晶体之外的原子取其周围大多数晶体原子的团簇，而 OVITO 取其剖分列出的第一个原子的团簇。于是 MDAPY 的界面网格落在边界原子上，OVITO 的向外一层，在一般晶界中 MDAPY 找到的线长多 6 到 11 %；OVITO 自身的长度随原子顺序变化约 4 %。</li>
+<li><strong>转动的晶格。</strong> MDAPY 给出线周围晶格的空间 Burgers 矢量（如上）；OVITO 给出团簇平均取向下的。</li>
+<li><strong>族。</strong> OVITO 把 fcc 的压杆位错 <code>1/6&lt;310&gt;</code> 和 <code>1/3&lt;110&gt;</code> 命名为 "Other"。</li>
+<li><strong>剖分的简并。</strong> 完美晶格中，位于一个圆上的四个原子可沿任一对角线分开。MDAPY 移动原子至多 <span class="arithmatex">\(10^{-4}\)</span> Å 来确定，OVITO 有自己的规则：两者网格在那里的三角形可以不同，面积不变。</li>
 <li>
-<p><strong>Lattice frames.</strong> Of the frames the symmetry of the lattice allows, both
-  give a cluster the one closest to the axes of the box; when two are as
-  close, they may take different ones, and the lattice Burgers vectors then
-  differ by a rotation of the lattice, the spatial ones do not.</p>
+<p><strong>晶格坐标系。</strong> 在晶格对称性允许的各坐标系中，两者都给团簇取最接近盒子各轴的那个；两个同样接近时可能取不同的，此时晶格 Burgers 矢量相差一个晶格转动，空间矢量则相同。</p>
 </li>
 <li>
-<p><strong>Core atoms.</strong> <code>core_atoms=True</code> gives what OVITO's option to mark the
-  atoms of the dislocation cores gives in its particle property
-  <code>Dislocation</code>, the numbers of the lines aside. On loops, on loops that
-  cross with junctions, on a loop through a region of bad crystal 7 Å in
-  radius or past a void 4.5 Å in radius, and on straight lines through
-  periodic boxes of 7 to 11 Å along them, the two mark the same atoms, but
-  for up to three where their tessellations differ (ties, above), with
-  OVITO on macOS; on Linux OVITO marks next to some loops up to 11 atoms
-  more, of the good crystal, as it does next to long lines below, while
-  MDAPY's are the same on both. They differ in these ways:</p>
+<p><strong>芯原子。</strong> <code>core_atoms=True</code> 给出的结果与 OVITO 标记位错芯原子的选项在粒子属性 <code>Dislocation</code> 中给出的相同（线的编号除外）。在位错环、带结点的交叉环、穿过半径 7 Å 坏晶体区域或绕过半径 4.5 Å 空洞的环，以及沿线方向长 7 到 11 Å 的周期盒子中的直线上，两者标记相同的原子，最多相差三个（出现在剖分不同处，即上述简并），这里指 macOS 上的 OVITO；Linux 上的 OVITO 在某些环旁多标记至多 11 个好晶体原子，在下述长线旁也是如此，而 MDAPY 在两种系统上结果相同。两者的不同之处：</p>
 <ul>
-<li>On a line through a periodic box longer along it, from some 9 Å in
-  copper and 12 Å in iron, OVITO 3.18.0 marks at one place of the line 3
-  to 15 atoms of the good crystal next to the core, which are not on or
-  inside its interface mesh, and in boxes of 25 Å and more it can leave
-  a part of the line without core atoms: 37 Å of a partial in a box of
-  53 Å. MDAPY marks the same atoms in every period of such a line.</li>
-<li>Where lines end on a free surface, the ends of the lines of the two
-  programs lie some Å apart on it, and the core atoms next to them
-  differ: 3 of 44 on two partials through a plate 13 Å thick.</li>
-<li>Where a line ends in bad crystal its circuits do not pass around, the
-  two share out its atoms differently, and the lines there differ too:
-  of a region of bad crystal 9 Å in radius that breaks a loop, MDAPY
-  marks 103 of 146 atoms and OVITO 80, 67 of them the same.</li>
-<li>Around a void 6 Å in radius on a loop, whose tetrahedra are close to
-  the size that counts as empty space, MDAPY marks 4 atoms more, of 169.</li>
+<li>在穿过沿线方向更长的周期盒子的线上（铜约 9 Å 起，铁约 12 Å 起），OVITO 3.18.0 在线的某一处标记芯旁 3 到 15 个好晶体原子，这些原子不在其界面网格上或内部；在 25 Å 及更长的盒子中，它还可能使线的一部分没有芯原子：53 Å 的盒子中某不全位错有 37 Å 如此。MDAPY 在这类线的每个周期中标记相同的原子。</li>
+<li>线终止于自由表面时，两个程序的线端在表面上相距几 Å，紧邻的芯原子也不同：在穿过 13 Å 厚板的两条不全位错上，44 个中有 3 个不同。</li>
+<li>线终止于其回路绕不过去的坏晶体时，两者对该处原子的划分不同，线本身在那里也不同：对打断一个环的半径 9 Å 坏晶体区域，MDAPY 标记 146 个原子中的 103 个，OVITO 标记 80 个，其中 67 个相同。</li>
+<li>在环上半径 6 Å 的空洞周围（其四面体接近算作空的空间的尺寸），MDAPY 多标记 4 个原子（共 169 个）。</li>
 </ul>
 </li>
 </ul>
-<p>OVITO's option to analyze the selected atoms only is not here: analyze the
-system of those atoms, <a href="#some-atoms-only">above</a>.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The atoms of the crystal are found by common neighbor analysis with
-adaptive cutoffs, with the rules of OVITO's dislocation analysis, and their
-neighbors put in the order of the ideal ones of their lattice. Neighboring
-atoms of one structure whose neighbors map onto each other by a rotation of
-the lattice make a crystal cluster, with one lattice frame; two clusters
-that touch, or both touch a third, are related by the rotation between
-their frames. Each edge of the Delaunay tessellation of the atoms gets an
-ideal vector, the vector between its atoms in the perfect crystal, along
-the neighbors of the crystal atoms, at most four steps; an atom of no
-cluster takes that of most of the crystal atoms it neighbors.</p>
-<p>A tetrahedron is good when the ideal vectors of its six edges are known and
-add up to zero around each of its faces, the rotations between the frames
-too, the elastic mapping compatible there. The interface mesh is made of
-the faces between the good tetrahedra and the rest. A Burgers circuit is a
-closed path of <span class="arithmatex">\(n\)</span> edges along it; its Burgers vector</p>
+<p>OVITO 只分析选中原子的选项这里没有：请分析由那些原子构成的体系，<a href="#some-atoms-only">见上文</a>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>晶体原子由自适应截断半径的共近邻分析找出，规则与 OVITO 位错分析相同，并把它们的近邻按所属晶格理想近邻的顺序排列。结构相同、近邻可经晶格的一个旋转相互对应的相邻原子构成一个晶体团簇，共用一个晶格坐标系；相接触的两个团簇，或同时接触第三个团簇的两个团簇，由它们坐标系之间的旋转联系起来。原子的 Delaunay 剖分的每条棱得到一个理想矢量，即完美晶体中它两端原子之间的矢量，沿晶体原子的近邻，至多走四步；不属于任何团簇的原子取其近邻晶体原子中大多数的团簇。</p>
+<p>当六条棱的理想矢量都已知，沿每个面相加为零，坐标系之间的旋转沿每个面也闭合，即弹性映射在那里相容时，四面体是好的。界面网格由好四面体与其余部分之间的面组成。Burgers 回路是沿界面网格的一条有 <span class="arithmatex">\(n\)</span> 条棱的闭合路径；它的 Burgers 矢量</p>
 <div class="arithmatex">\[
 \mathbf b = \sum_{k=1}^{n} \mathsf R_k \, \mathbf v_k
 \]</div>
-<p>adds up the ideal vectors <span class="arithmatex">\(\mathbf v_k\)</span> of its edges, each turned by
-<span class="arithmatex">\(\mathsf R_k\)</span> into the frame of the first. Circuits that do not close,
-<span class="arithmatex">\(\mathbf b \neq 0\)</span>, enclose dislocations: found shortest first, up to
-<code>circuit_length</code> edges, each is swept along its line in both directions
-over the triangles of the mesh, taking them, and the centers of the
-circuits on the way are the points of the line. Lines whose circuits close
-in on each other meet in a junction, or, two of them, join; circuits around
-the holes left between others find the lines missing there. The faces of
-the mesh no circuit took, closed over the free ends of the lines, are the
-defect mesh. Burgers vectors are then given in the frame of a cluster of
-the crystal, each line runs along the axis it runs along most, and the
-lines are coarsened and smoothed.</p>
-<p>The core of a line is made of the bad tetrahedra, those that are not good
-and not empty space, behind the triangles its circuits took, and of those
-reached from them through other bad tetrahedra. Where bad tetrahedra can be
-reached from the triangles of several lines, or from those of the defect
-mesh, each goes to the one it is the fewest steps from, tetrahedron to
-tetrahedron: a line before the defect mesh, and the first line before the
-others. The core atoms of a line are the atoms at the corners of its
-tetrahedra.</p>
-<p>The sense of a line and its Burgers vector are those of OVITO, which
-<a href="../../structures/build/dislocations/"><code>insert_dislocation</code></a> and the dislocation
-models of the structure builder follow too: along +z the analysis finds
-the Burgers vector put in. In the convention of Hirth and Lothe (FS/RH) it
-is the opposite.</p>
+<p>是其各棱理想矢量 <span class="arithmatex">\(\mathbf v_k\)</span> 之和，每个矢量由 <span class="arithmatex">\(\mathsf R_k\)</span> 旋转到第一条棱的坐标系中。不闭合的回路（<span class="arithmatex">\(\mathbf b \neq 0\)</span>）围住位错：按从短到长寻找，至多 <code>circuit_length</code> 条棱，每个回路沿其位错线向两个方向扫过网格的三角形并占用它们，途中各回路的中心就是线上的点。回路彼此靠拢的线在结点处相遇，若只有两条则相连；围绕其余回路之间留下的孔洞的回路，找出那里缺失的线。没有被任何回路占用的网格面，在位错线自由端处封闭，构成缺陷网格。Burgers 矢量随后以晶体某个团簇的坐标系给出，每条线的走向取它主要沿着的那个坐标轴的正方向，最后对线做粗化和平滑。</p>
+<p>一条线的芯由其回路所占三角形背后的坏四面体（既不好也不是空的空间的四面体）以及从它们出发经其他坏四面体可到达的坏四面体组成。当坏四面体可从几条线的三角形或缺陷网格的三角形到达时，它归于按四面体逐个计步最近的那个：线优先于缺陷网格，靠前的线优先于其他线。一条线的芯原子是其四面体角上的原子。</p>
+<p>位错线的走向及其 Burgers 矢量与 OVITO 一致，<a href="../../structures/build/dislocations/"><code>insert_dislocation</code></a> 和结构构建器的位错模型也遵循它：沿 +z，分析找到放入的那个 Burgers 矢量。按 Hirth 和 Lothe 的约定（FS/RH）则相反。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#stukowski2010">Stukowski and Albe (2010)</a>
-and <a href="../../reference/references/#stukowski2012dxa">Stukowski, Bulatov and Arsenlis (2012)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#stukowski2010">Stukowski and Albe (2010)</a> 和 <a href="../../reference/references/#stukowski2012dxa">Stukowski, Bulatov and Arsenlis (2012)</a>。</p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/dislocation_analysis.html">Dislocation analysis (DXA)</a>,
-  the same method and the reference.</li>
-<li><a href="../../structures/build/dislocations/">Dislocations</a> to build them,
-  <a href="../cna/">common neighbor analysis</a> and <a href="../planar-faults/">planar faults</a>
-  for the atoms of the defects, and the <a href="../surface-mesh/">surface mesh</a>.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/dislocation_analysis.html">Dislocation analysis (DXA)</a>，同一方法，亦为参照。</li>
+<li>构建位错见<a href="../../structures/build/dislocations/">位错</a>，缺陷原子见<a href="../cna/">共近邻分析</a>和<a href="../planar-faults/">面缺陷</a>，另见<a href="../surface-mesh/">表面网格</a>。</li>
 </ul>
+<!-- translated from 54be00f3e5c3 -->
 
 
 

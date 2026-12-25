@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#common-neighbor-parameter" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1324,7 +1324,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1335,7 +1335,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1346,7 +1346,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1357,7 +1357,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2437,7 +2437,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2448,7 +2448,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2459,7 +2459,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2470,7 +2470,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2497,24 +2497,22 @@
   
 
 
-<h1 id="common-neighbor-parameter">Common neighbor parameter<a class="headerlink" href="#common-neighbor-parameter" title="Permanent link">&para;</a></h1>
-<p><code>CommonNeighborParameter</code> measures how symmetrically the common neighbors of
-each atom and its neighbors are arranged: zero in perfect fcc, bcc and
-diamond, large at defects and surfaces, defined for any structure.</p>
+<h1 id="_1">共近邻参数<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>CommonNeighborParameter</code> 度量每个原子与其近邻的公共近邻排布有多对称：在完美 fcc、bcc 和金刚石中为零，缺陷和表面处大，对任意结构都有定义。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborParameter</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># fcc copper of 4 x 4 x 4 cubic cells, with one atom missing</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 由 4 x 4 x 4 个立方晶胞构成、缺一个原子的 fcc 铜</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">system</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">CommonNeighborParameter</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">cnp</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># Å^2, at the neighbors of the vacancy</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column 'cnp'</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">cnp</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># Å^2，位于空位的近邻处</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 'cnp'</span>
 </code></pre></div>
-<p>In a polycrystal, cut in half to show the boundaries inside:</p>
+<p>用于一个多晶，切成两半以显示内部的晶界：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2525,17 +2523,17 @@ diamond, large at defects and surfaces, defined for any structure.</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">render</span><span class="p">(</span><span class="n">grains</span><span class="p">,</span> <span class="s2">"images/cnp.png"</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">grains</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">25</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">cnp</span><span class="p">,</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>       <span class="n">colormap</span><span class="o">=</span><span class="s2">"plasma"</span><span class="p">,</span> <span class="n">value_range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"CNP (Å²)"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Common neighbor parameter of a polycrystal" src="../../../analysis/images/cnp.png" /></p>
-<p><em>Zero inside the grains (dark blue), up to 20 Å² and more at the boundaries.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="多晶的共近邻参数" src="../../../analysis/images/cnp.png" /></p>
+<p><em>晶粒内部为零（深蓝色），晶界处可达 20 Å² 及更高。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2544,22 +2542,20 @@ diamond, large at defects and surfaces, defined for any structure.</p>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>neighbors and common neighbors are closer than it</td>
+<td>近邻和公共近邻的距离小于它</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>. A given neighbor list
-must reach the cutoff.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>CommonNeighborParameterResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。给定的近邻列表必须达到截断半径。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>CommonNeighborParameterResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2567,27 +2563,23 @@ must reach the cutoff.</p>
 <td><code>cnp</code></td>
 <td>(N,) float64</td>
 <td>Å²</td>
-<td>the parameter of each atom, NaN for an atom without neighbors; also its column <code>cnp</code></td>
+<td>每个原子的参数，没有近邻的原子为 NaN；对应的列为 <code>cnp</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a cutoff that is not positive;
-<code>compute</code> raises it for a neighbor list that does not fit.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>For an atom <span class="arithmatex">\(i\)</span> with <span class="arithmatex">\(N_i\)</span> neighbors <span class="arithmatex">\(j\)</span>, the common neighbors <span class="arithmatex">\(k\)</span> of <span class="arithmatex">\(i\)</span>
-and <span class="arithmatex">\(j\)</span> are the atoms closer than the cutoff to both. With <span class="arithmatex">\(\mathbf r_{ik} =
-\mathbf x_i - \mathbf x_k\)</span>,</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>截断半径不为正时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>对有 <span class="arithmatex">\(N_i\)</span> 个近邻 <span class="arithmatex">\(j\)</span> 的原子 <span class="arithmatex">\(i\)</span>，<span class="arithmatex">\(i\)</span> 和 <span class="arithmatex">\(j\)</span> 的公共近邻 <span class="arithmatex">\(k\)</span> 是到两者距离都小于截断半径的原子。记 <span class="arithmatex">\(\mathbf r_{ik} = \mathbf x_i - \mathbf x_k\)</span>，</p>
 <div class="arithmatex">\[
 Q_i = \frac{1}{N_i} \sum_{j} \Bigl| \sum_{k} (\mathbf r_{ik} + \mathbf r_{jk}) \Bigr|^2 .
 \]</div>
-<p>It is zero in perfect fcc, bcc and diamond, and <span class="arithmatex">\(2a^2/3\)</span> in ideal hcp of
-lattice constant <span class="arithmatex">\(a\)</span> with the cutoff between its first and second shells. Unlike the <a href="../csp/">centro-symmetry parameter</a> it needs a cutoff
-rather than a number of neighbors.</p>
+<p>它在完美 fcc、bcc 和金刚石中为零；对晶格常数为 <span class="arithmatex">\(a\)</span> 的理想 hcp，截断半径取在其第一、第二壳层之间时为 <span class="arithmatex">\(2a^2/3\)</span>。与<a href="../csp/">中心对称参数</a>不同，它需要的是截断半径而不是近邻数。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#tsuzuki2007">Tsuzuki et al. (2007)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#tsuzuki2007">Tsuzuki et al. (2007)</a>。</p>
 </div>
+<!-- translated from 1637b5a179ad -->
 
 
 

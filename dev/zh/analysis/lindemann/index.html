@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#lindemann-index" class="md-skip">
+        <a href="#lindemann" class="md-skip">
           跳转至
         </a>
       
@@ -1666,7 +1666,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1677,7 +1677,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1688,7 +1688,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1699,7 +1699,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2469,15 +2469,13 @@
   
 
 
-<h1 id="lindemann-index">Lindemann index<a class="headerlink" href="#lindemann-index" title="Permanent link">&para;</a></h1>
-<p><code>LindemannIndex</code> measures how much the distances between atoms fluctuate
-over a trajectory, relative to their mean; it rises sharply at melting,
-which makes it a criterion of melting for clusters and nanoparticles.</p>
+<h1 id="lindemann">Lindemann 指数<a class="headerlink" href="#lindemann" title="Permanent link">&para;</a></h1>
+<p><code>LindemannIndex</code> 度量原子间距离在轨迹中相对其平均值涨落有多大；它在熔化时急剧上升，因而可作为团簇和纳米颗粒的熔化判据。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">LindemannIndex</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># a cluster of 30 atoms vibrating about its sites for 50 frames</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 30 个原子的团簇在其格点附近振动 50 帧</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">sites</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">30</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">+</span> <span class="mi">10</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">30.0</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -2487,12 +2485,11 @@ which makes it a criterion of melting for clusters and nanoparticles.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">]</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">result</span> <span class="o">=</span> <span class="n">LindemannIndex</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span><span class="o">.</span><span class="n">index</span>  <span class="c1"># over every pair of atoms</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">result</span><span class="o">.</span><span class="n">running</span>  <span class="c1"># of the frames up to each one</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">system</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column 'lindemann'</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span><span class="o">.</span><span class="n">index</span>  <span class="c1"># 对所有原子对</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">result</span><span class="o">.</span><span class="n">running</span>  <span class="c1"># 截至每一帧的值</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">system</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 'lindemann'</span>
 </code></pre></div>
-<p>The same cluster with atoms that wander away, as in a liquid, against the
-one that vibrates:</p>
+<p>同一个团簇，原子像液体中那样游走开的情形，与振动的情形对比：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">steps</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
@@ -2511,19 +2508,17 @@ one that vibrates:</p>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/lindemann"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Running Lindemann index" src="../../../analysis/images/lindemann.png" /></p>
-<p><em>The running index levels off for atoms that vibrate about their sites and
-keeps rising for atoms that wander away. The dashed line marks 0.1, about
-where the index of a solid stands when it melts.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="累积 Lindemann 指数" src="../../../analysis/images/lindemann.png" /></p>
+<p><em>对在格点附近振动的原子，累积指数趋于平稳；对游走开的原子，它持续上升。虚线标出 0.1，大约是固体熔化时指数所处的值。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2532,51 +2527,43 @@ where the index of a solid stands when it melts.</em></p>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>follow the atoms through the periodic boundaries, or take the positions as they are, already unwrapped</td>
+<td>跨越周期边界追踪原子；否则直接使用给定位置（已展开）</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(frames, *, progress=None, cancel=None)</code> takes a sequence of systems
-as the <a href="../msd/#parameters">mean squared displacement</a> does, with the atoms
-matched by their ids and unwrapped in the same way, and the <code>progress</code> and
-<code>cancel</code> of <a href="../#parameters">every analysis</a>. The distances are
-those between the unwrapped positions, not between the nearest periodic
-images.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>LindemannResult</code>:</p>
+<p><code>compute(frames, *, progress=None, cancel=None)</code> 像<a href="../msd/#parameters">均方位移</a>那样接收体系序列，原子按 id 匹配并以同样方式展开，并接收<a href="../#parameters">所有分析</a>都有的 <code>progress</code> 和 <code>cancel</code>。距离是展开后位置之间的距离，而不是最近周期镜像之间的距离。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>LindemannResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>index</code></td>
 <td>float64</td>
-<td>the index <span class="arithmatex">\(\delta\)</span> over every pair of atoms and every frame</td>
+<td>对所有原子对和所有帧的指数 <span class="arithmatex">\(\delta\)</span></td>
 </tr>
 <tr>
 <td><code>atomic</code></td>
 <td>(N,) float64</td>
-<td>the index <span class="arithmatex">\(\delta_i\)</span> of each atom, averaged over its pairs, the atoms in the order of the first frame; its column <code>lindemann</code></td>
+<td>每个原子的指数 <span class="arithmatex">\(\delta_i\)</span>，对其各原子对取平均，原子按第一帧的顺序；对应的列为 <code>lindemann</code></td>
 </tr>
 <tr>
 <td><code>running</code></td>
 <td>(T,) float64</td>
-<td><span class="arithmatex">\(\delta\)</span> over the frames from the first to each one; 0 for the first</td>
+<td>从第一帧到每一帧的 <span class="arithmatex">\(\delta\)</span>；第一帧为 0</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>compute</code> raises <code>InvalidParameter</code> as the
-<a href="../msd/#errors">mean squared displacement</a> does and for fewer than two
-atoms, and <code>Cancelled</code> when cancelled.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(r_{ij}\)</span> the distance between atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span> and
-<span class="arithmatex">\(\langle \cdot \rangle\)</span> the average over the frames, for <span class="arithmatex">\(N\)</span> atoms,</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>compute</code> 在<a href="../msd/#errors">均方位移</a>抛出 <code>InvalidParameter</code> 的情形下以及原子少于两个时抛出该异常，取消时抛出 <code>Cancelled</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(r_{ij}\)</span> 为原子 <span class="arithmatex">\(i\)</span> 与 <span class="arithmatex">\(j\)</span> 的距离，<span class="arithmatex">\(\langle \cdot \rangle\)</span> 为对帧取平均，对 <span class="arithmatex">\(N\)</span> 个原子有</p>
 <div class="arithmatex">\[
 \delta = \frac{2}{N(N-1)} \sum_{i&lt;j}
 \frac{\sqrt{\langle r_{ij}^2 \rangle - \langle r_{ij} \rangle^2}}{\langle r_{ij} \rangle} ,
@@ -2584,12 +2571,12 @@ atoms, and <code>Cancelled</code> when cancelled.</p>
 \delta_i = \frac{1}{N-1} \sum_{j \ne i}
 \frac{\sqrt{\langle r_{ij}^2 \rangle - \langle r_{ij} \rangle^2}}{\langle r_{ij} \rangle} .
 \]</div>
-<p><span class="arithmatex">\(\delta\)</span> is the mean of the <span class="arithmatex">\(\delta_i\)</span>. A rigid motion of all atoms leaves
-every distance unchanged and gives 0.</p>
+<p><span class="arithmatex">\(\delta\)</span> 是各 <span class="arithmatex">\(\delta_i\)</span> 的平均值。全部原子的刚体运动使每个距离保持不变，给出 0。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#lindemann1910">Lindemann (1910)</a>; for this index of the distances, <a href="../../reference/references/#zhou2002">Zhou et al. (2002)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#lindemann1910">Lindemann (1910)</a>；基于距离的这一指数另引 <a href="../../reference/references/#zhou2002">Zhou et al. (2002)</a>。</p>
 </div>
+<!-- translated from def5bbe30bb7 -->
 
 
 

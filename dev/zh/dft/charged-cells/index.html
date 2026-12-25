@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#charged-cells" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1384,7 +1384,7 @@
   <a href="#the-charge" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The charge
+        电荷
       
     </span>
   </a>
@@ -1395,7 +1395,7 @@
   <a href="#what-the-energy-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the energy is
+        能量的含义
       
     </span>
   </a>
@@ -1406,7 +1406,7 @@
   <a href="#forces-and-stress" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Forces and stress
+        力与应力
       
     </span>
   </a>
@@ -1417,7 +1417,7 @@
   <a href="#relaxing-a-defect-with-spin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relaxing a defect with spin
+        弛豫带自旋的缺陷
       
     </span>
   </a>
@@ -1428,7 +1428,7 @@
   <a href="#what-is-refused" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is refused
+        哪些会被拒绝
       
     </span>
   </a>
@@ -2142,7 +2142,7 @@
   <a href="#the-charge" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The charge
+        电荷
       
     </span>
   </a>
@@ -2153,7 +2153,7 @@
   <a href="#what-the-energy-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the energy is
+        能量的含义
       
     </span>
   </a>
@@ -2164,7 +2164,7 @@
   <a href="#forces-and-stress" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Forces and stress
+        力与应力
       
     </span>
   </a>
@@ -2175,7 +2175,7 @@
   <a href="#relaxing-a-defect-with-spin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relaxing a defect with spin
+        弛豫带自旋的缺陷
       
     </span>
   </a>
@@ -2186,7 +2186,7 @@
   <a href="#what-is-refused" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is refused
+        哪些会被拒绝
       
     </span>
   </a>
@@ -2213,21 +2213,11 @@
   
 
 
-<h1 id="charged-cells">Charged cells<a class="headerlink" href="#charged-cells" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#charged-cells">How it was checked</a></p>
-<p>A point defect of a semiconductor or an insulator holds electrons it took from the
-crystal or gave to it: the vacancy of diamond is found neutral and with one electron
-more, the nitrogen-vacancy centre neutral and negative. <code>DFT(charge=q)</code> computes a cell
-with that charge, for the energies, the relaxed structures and the barriers of each
-charge state.</p>
-<h2 id="the-charge">The charge<a class="headerlink" href="#the-charge" title="Permanent link">&para;</a></h2>
-<p><code>charge</code> is in elementary charges, positive with electrons removed: the cell holds the
-valence electrons of its atoms less the charge, so <code>charge=-1</code> adds an electron and
-<code>charge=1</code> takes one away. It need not be a whole number. A periodic cell with a net
-charge has no finite energy, so a uniform background of the opposite charge fills the
-cell and makes it neutral, as in every plane-wave program. The vacancy of diamond with
-one electron more, in the cubic cell of 64 sites, started with a moment on each of the
-four atoms around it:</p>
+<h1 id="_1">带电晶胞<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/#charged-cells">验证方法</a></p>
+<p>半导体或绝缘体中的点缺陷会从晶体获得电子，或把电子交给晶体：金刚石的空位有中性和多一个电子两种状态，氮-空位色心有中性和带负电两种状态。<code>DFT(charge=q)</code> 计算带该电荷的晶胞，从而得到各电荷态的能量、弛豫结构和势垒。</p>
+<h2 id="the-charge">电荷<a class="headerlink" href="#the-charge" title="Permanent link">&para;</a></h2>
+<p><code>charge</code> 以基本电荷为单位，移走电子时为正：晶胞中的电子数等于其原子的价电子数减去该电荷，因此 <code>charge=-1</code> 增加一个电子，<code>charge=1</code> 移走一个。它不必是整数。带净电荷的周期性晶胞没有有限的能量，因此像所有平面波程序一样，用电荷相反的均匀背景填充晶胞使其呈电中性。在含 64 个位点的立方胞中，多一个电子的金刚石空位，周围四个原子各赋一个初始磁矩：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2236,18 +2226,18 @@ four atoms around it:</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">diamond</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>  <span class="c1"># 64 atoms</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">diamond</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># from the middle atom</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">vacancy</span> <span class="o">=</span> <span class="n">diamond</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 63 atoms</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">near</span> <span class="o">=</span> <span class="n">distance</span><span class="p">[</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1.6</span>  <span class="c1"># its four neighbors</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">diamond</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>  <span class="c1"># 64 个原子</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">diamond</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 到中间原子的距离</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">vacancy</span> <span class="o">=</span> <span class="n">diamond</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 63 个原子</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">near</span> <span class="o">=</span> <span class="n">distance</span><span class="p">[</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1.6</span>  <span class="c1"># 它的四个近邻</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">charge</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">near</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">vacancy</span><span class="p">)</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># -10288.408 eV</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">forces</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 2.82 eV/Å, on the four neighbors</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">forces</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 2.82 eV/Å，在四个近邻上</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"charge"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"electrons"</span><span class="p">]</span>  <span class="c1"># -1.0, 253.0</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># 3.0 Bohr magnetons: the quartet of V⁻</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># 3.0 Bohr 磁子：V⁻ 的四重态</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">m</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">vacancy</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">magnetization</span><span class="p">()</span>  <span class="c1"># μB/Å³</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">vacancy</span><span class="p">,</span>
@@ -2257,94 +2247,34 @@ four atoms around it:</p>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">mesh_color</span><span class="o">=</span><span class="s2">"#d32b48"</span><span class="p">,</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Spin density of the negative vacancy of diamond" src="../../../dft/images/charged-vacancy.png" width="60%" /></p>
-<p><em>Where the magnetization of the vacancy of diamond with one electron more is
-0.06 μB/Å³: the three unpaired electrons of its quartet sit in the dangling bonds of the
-four atoms around the empty site, in the middle of the cell.</em></p>
-<p>The result is used like that of a neutral cell: <a href="../../simulation/minimize/"><code>minimize</code></a>
-relaxes the atoms, <a href="../../simulation/neb/"><code>neb</code></a> and <a href="../../simulation/dimer/"><code>dimer</code></a>
-find the barriers of a hop in that charge state, and the labels of a training set hold
-the energy and the forces. <code>last["charge"]</code> and <code>last["electrons"]</code>, the parameters in the
-<a href="../logs/">log</a> and the file that <code>save</code> writes record the charge. A spin state is chosen
-as in a neutral cell, by the <a href="../magnetism/">first moments</a>, or held with
-<a href="../fixed-moment/"><code>total_magnetization</code></a>: <code>DFT(charge=q, total_magnetization=M)</code> gives
-(N − q + M) / 2 electrons of spin up and (N − q − M) / 2 of spin down, N the valence
-electrons of the atoms, such as 16 and 13 for the quartet of V⁻ here.</p>
-<h2 id="what-the-energy-is">What the energy is<a class="headerlink" href="#what-the-energy-is" title="Permanent link">&para;</a></h2>
-<p>The energy is that of the ions, the electrons and the background together, with nothing
-added or taken away:</p>
+<p><img alt="金刚石负电空位的自旋密度" src="../../../dft/images/charged-vacancy.png" width="60%" /></p>
+<p><em>多一个电子的金刚石空位磁化强度为 0.06 μB/Å³ 的位置：其四重态的三个未配对电子位于晶胞中部空位周围四个原子的悬挂键上。</em></p>
+<p>结果的用法与中性晶胞相同：<a href="../../simulation/minimize/"><code>minimize</code></a> 弛豫原子，<a href="../../simulation/neb/"><code>neb</code></a> 和 <a href="../../simulation/dimer/"><code>dimer</code></a> 求该电荷态下跳跃的势垒，训练集的标签包含能量和力。<code>last["charge"]</code> 和 <code>last["electrons"]</code>、<a href="../logs/">日志</a>中的参数以及 <code>save</code> 写出的文件都记录电荷。自旋态的选择与中性晶胞相同，用<a href="../magnetism/">初始磁矩</a>，或用 <a href="../fixed-moment/"><code>total_magnetization</code></a> 固定：<code>DFT(charge=q, total_magnetization=M)</code> 给出自旋向上电子 (N − q + M) / 2 个、向下 (N − q − M) / 2 个，N 是原子的价电子数，例如这里 V⁻ 四重态为 16 和 13 个。</p>
+<h2 id="what-the-energy-is">能量的含义<a class="headerlink" href="#what-the-energy-is" title="Permanent link">&para;</a></h2>
+<p>能量是离子、电子和背景三者合在一起的能量，没有加减任何项：</p>
 <ul>
-<li>the Hartree energy leaves out its term of G = 0, as in a neutral cell: the three
-  charges together have none;</li>
-<li>the electrons feel the part of the local pseudopotentials that is not Coulomb's
-  (its mean over the cell, the "alpha Z" term) in proportion to their true number, and
-  the background does not feel it;</li>
-<li>the Ewald energy is that of the ions in a background of their own charge, the same as
-  in the neutral cell.</li>
+<li>与中性晶胞一样，Hartree 能略去 G = 0 项：三种电荷合起来没有净电荷；</li>
+<li>电子按其实际数目感受局域赝势中的非 Coulomb 部分（它在晶胞上的平均值，即 “alpha Z” 项），背景不感受它；</li>
+<li>Ewald 能是离子处于与其自身电荷相抵的背景中的能量，与中性晶胞中相同。</li>
 </ul>
-<p>This is the convention of Quantum ESPRESSO's <code>tot_charge</code>. The
-zero of the potential is the same as for the levels and the Fermi level
-(<code>electrostatic_potential</code> of the <a href="../fields/">electronic structure</a>): the Hartree
-potential averages to zero. A program with another zero gives an energy that differs by
-the charge times a constant, so raw energies of charged cells compare between programs
-only when their conventions agree; between charge states computed here, the same
-cutoffs, k-points and cell make them comparable in the way a formation energy needs.</p>
-<p><strong>No correction for the size of the cell.</strong> The charge interacts with its periodic
-images and with the background. For a charge q that is well localized, in a cube of
-side L and without screening, the energy differs from that of the single charge by
-−αq²/(2L) with α = 2.8373, and by a term in L⁻³ after it
-(<a href="../../reference/references/#makov1995">Makov and Payne 1995</a>); in a crystal the
-dielectric constant divides the first term. MDAPY gives the energy of the cell as it is:
-a formation energy or a charge transition level needs the correction and the alignment
-of the potential, which <a href="../../properties/charged-defects/"><code>finite_size_correction</code></a>
-gives. To compare states of one charge in one cell, such as the two ends and the saddle
-point of a hop, the first term is the same for all and drops out.</p>
-<h2 id="forces-and-stress">Forces and stress<a class="headerlink" href="#forces-and-stress" title="Permanent link">&para;</a></h2>
-<p>The forces and the virial are the derivatives of that energy at the charge of the cell,
-and agree with differences of the energy. The forces need no correction.</p>
-<p>The stress needs care. As the cell is strained the density of the background follows
-its volume, and the zero of the potential, a convention, moves with it. The pressure of
-a charged cell is therefore the derivative of an energy that depends on that convention,
-and it is not the pressure of a defect that exchanges electrons with the crystal around
-it (<a href="../../reference/references/#bruneval2015">Bruneval et al. 2015</a>): for that the
-change of the level of the electrons with the strain enters as well, which is not added
-here. In practice: relax the atoms of a charged defect in the cell of the perfect
-crystal, at fixed volume and shape, and do not relax the cell or take a relaxation
-volume from the stress of a charged cell. Elastic constants and phonons by finite
-displacements of a charged cell run, as they only call the calculator; those that strain
-the cell carry the same caveat.</p>
-<h2 id="relaxing-a-defect-with-spin">Relaxing a defect with spin<a class="headerlink" href="#relaxing-a-defect-with-spin" title="Permanent link">&para;</a></h2>
-<p>A defect may have several spin states close in energy, and the one with the lowest
-energy may change as the atoms move: the quartet of V⁻ turns into the doublet along a
-relaxation of a small cell. Near such a crossing the field has more than one solution for
-the same atoms. A relaxation with <code>restart=True</code> follows the state it is in until that is
-a solution no more; the field that then does not converge starts again from the free
-atoms (a line of the log says so), and energy and forces jump to the other state. To stay on
-one spin state, which is what a barrier or a relaxation of that state means, hold its
-moment: <code>DFT(..., total_magnetization=3)</code> (<a href="../fixed-moment/">Fixed total moment</a>), which
-has no crossing and converges on every step. For a nudged elastic band with <code>restart=True</code>
-give each image a calculator of its own, since one calculator that goes from image to image
-finds the atoms too far from the last and starts cold.</p>
-<h2 id="what-is-refused">What is refused<a class="headerlink" href="#what-is-refused" title="Permanent link">&para;</a></h2>
-<p>Each with <code>InvalidParameter</code> and its reason:</p>
+<p>这是 Quantum ESPRESSO 的 <code>tot_charge</code> 的约定。势的零点与能级和费米能级所用的相同（<a href="../fields/">电子结构</a>的 <code>electrostatic_potential</code>）：Hartree 势的平均值为零。零点取法不同的程序给出的能量相差电荷乘以一个常数，因此只有约定一致时，带电晶胞的原始能量才能在程序之间比较；在此处计算的各电荷态之间，相同的截断能、k 点和晶胞使它们可以按形成能所需的方式比较。</p>
+<p><strong>不做晶胞尺寸修正。</strong> 电荷与其周期镜像以及背景相互作用。对边长 L 的立方胞中局域良好、无屏蔽的电荷 q，能量与单个电荷的能量相差 −αq²/(2L)（α = 2.8373），其后是一个 L⁻³ 项（<a href="../../reference/references/#makov1995">Makov and Payne 1995</a>）；在晶体中第一项要除以介电常数。MDAPY 给出的就是该晶胞的能量：形成能或电荷跃迁能级需要修正以及势的对齐，由 <a href="../../properties/charged-defects/"><code>finite_size_correction</code></a> 给出。比较同一晶胞中同一电荷的各个状态（如一次跳跃的两端和鞍点）时，第一项对所有状态相同，相互抵消。</p>
+<h2 id="forces-and-stress">力与应力<a class="headerlink" href="#forces-and-stress" title="Permanent link">&para;</a></h2>
+<p>力和维里是该能量在晶胞电荷下的导数，与能量差分一致。力不需要修正。</p>
+<p>应力需要小心。晶胞发生应变时，背景的密度随体积变化，作为约定的势零点也随之移动。因此带电晶胞的压强是依赖于该约定的能量的导数，它不是与周围晶体交换电子的缺陷的压强（<a href="../../reference/references/#bruneval2015">Bruneval et al. 2015</a>）：后者还要计入电子能级随应变的变化，这里没有添加。实践中：在完美晶体的晶胞中、体积和形状固定的条件下弛豫带电缺陷的原子，不要弛豫晶胞，也不要用带电晶胞的应力求弛豫体积。带电晶胞用有限位移法算的弹性常数和声子可以运行，因为它们只调用计算器；其中对晶胞施加应变的那些同样要注意上述问题。</p>
+<h2 id="relaxing-a-defect-with-spin">弛豫带自旋的缺陷<a class="headerlink" href="#relaxing-a-defect-with-spin" title="Permanent link">&para;</a></h2>
+<p>缺陷可能有几个能量接近的自旋态，能量最低者可能随原子运动而改变：在小晶胞中，V⁻ 的四重态沿弛豫过程变为二重态。在这种交叉点附近，同一组原子位置上自洽场的解不止一个。<code>restart=True</code> 的弛豫跟随当前所在的态，直到它不再是解；此后不收敛的自洽场会从自由原子重新开始（日志中有一行说明），能量和力跳到另一个态上。要停留在某个自旋态上（该态的势垒或弛豫正是指这个），就固定其磁矩：<code>DFT(..., total_magnetization=3)</code>（<a href="../fixed-moment/">固定总磁矩</a>），此时没有交叉，每一步都收敛。用 <code>restart=True</code> 做微动弹性带时，给每个像点各配一个计算器，因为在像点间轮换的单个计算器会发现原子离上一次太远而冷启动。</p>
+<h2 id="what-is-refused">哪些会被拒绝<a class="headerlink" href="#what-is-refused" title="Permanent link">&para;</a></h2>
+<p>以下各项都抛出 <code>InvalidParameter</code> 并说明原因：</p>
 <ul>
-<li><code>dipole_correction</code> with a charge: a charged slab in a uniform background has a field
-  of its own across the vacuum, which the sawtooth of a dipole does not describe.</li>
-<li><code>ElectronicStructure.dielectric()</code> and <code>phonons()</code>: the response of the electrons of
-  a charged cell is that of the cell with its background, not that of the defect;
-  <code>electron_phonon()</code>, which takes the same response, and <code>electronic_stopping</code>.</li>
-<li><code>ElectronicStructure.work_function()</code>: with the background the potential has no flat
-  level in the vacuum.</li>
-<li><code>DFT(start=...)</code> from the file of a ground state of another charge: its density holds
-  other electrons. With <code>restart</code>, a computation after a change of <code>charge</code> starts anew.</li>
-<li>A charge that leaves no electrons.</li>
+<li>带电荷时的 <code>dipole_correction</code>：均匀背景中的带电平板自身就有跨越真空层的电场，偶极的锯齿势描述不了它。</li>
+<li><code>ElectronicStructure.dielectric()</code> 和 <code>phonons()</code>：带电晶胞的电子响应是含背景的晶胞的响应，不是缺陷的响应；采用同样响应的 <code>electron_phonon()</code> 以及 <code>electronic_stopping</code> 同样拒绝。</li>
+<li><code>ElectronicStructure.work_function()</code>：有背景时，真空中的势没有平坦的能级。</li>
+<li>用另一电荷的基态文件做 <code>DFT(start=...)</code>：其密度含有别的电子。用 <code>restart</code> 时，改变 <code>charge</code> 之后的计算从头开始。</li>
+<li>使晶胞中没有电子的电荷。</li>
 </ul>
-<p>The self-consistent field takes a charge with everything else: PBE, LDA, r2SCAN and
-HSE06 (the screened exchange has no divergence at G = 0, so nothing in it depends on the charge); no spin, collinear and
-noncollinear spin, spin-orbit coupling and spin spirals; norm-conserving, ultrasoft and
-PAW pseudopotentials; symmetry; DFT+U; constrained moments; an electron temperature;
-mixed precision; several GPUs. With <code>smearing="fixed"</code> and no spin, an odd number of
-electrons does not fill whole bands: give <code>magmoms</code>, or a smearing.</p>
+<p>自洽场在其他所有设置下都支持带电：PBE、LDA、r2SCAN 和 HSE06（屏蔽交换在 G = 0 处没有发散，因此其中没有任何项依赖电荷）；无自旋、共线和非共线自旋、自旋轨道耦合和自旋螺旋；模守恒、超软和 PAW 赝势；对称性；DFT+U；约束磁矩；电子温度；混合精度；多 GPU。<code>smearing="fixed"</code> 且无自旋时，奇数个电子填不满整条能带：应给出 <code>magmoms</code> 或展宽。</p>
+<!-- translated from 5389f94a8620 -->
 
 
 

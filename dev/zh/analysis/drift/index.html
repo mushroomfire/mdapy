@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#center-of-mass-drift" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1834,7 +1834,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1845,7 +1845,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1856,7 +1856,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2398,7 +2398,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2447,29 +2447,25 @@
   
 
 
-<h1 id="center-of-mass-drift">Center-of-mass drift<a class="headerlink" href="#center-of-mass-drift" title="Permanent link">&para;</a></h1>
-<p><code>remove_drift</code> moves each frame of a trajectory so that the center of mass
-of its atoms stays where it is in a reference frame, as OVITO's center of
-mass correction does. It takes away the drift of the whole system, from a
-thermostat that does not keep the momentum or a cluster that flies off,
-before positions are averaged or paths drawn.</p>
+<h1 id="_1">质心漂移<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>remove_drift</code> 平移轨迹的每一帧，使其原子的质心停留在参考帧中的位置，与 OVITO 的质心修正相同。在对位置做平均或画路径之前，它去掉整个体系的漂移，这种漂移可能来自不守恒动量的恒温器，或飞走的团簇。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">trajectory_lines</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">remove_drift</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">colormap</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># ten atoms that wander and drift together through a periodic box</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 十个原子在周期盒子中游走并一起漂移</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">20.0</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">steps</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.08</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">walk</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="mi">20</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">wrap</span><span class="p">(</span><span class="n">x</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">box</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">walk</span><span class="p">]</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">steady</span> <span class="o">=</span> <span class="n">remove_drift</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>  <span class="c1"># the frames moved, read when they are used</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">colors</span> <span class="o">=</span> <span class="n">colormap</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="s2">"labels"</span><span class="p">)</span>  <span class="c1"># one for each atom and its path</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">steady</span> <span class="o">=</span> <span class="n">remove_drift</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>  <span class="c1"># 平移后的帧，使用时才读取</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">colors</span> <span class="o">=</span> <span class="n">colormap</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="s2">"labels"</span><span class="p">)</span>  <span class="c1"># 每个原子及其路径一种颜色</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">these</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"drift"</span><span class="p">,</span> <span class="n">frames</span><span class="p">),</span> <span class="p">(</span><span class="s2">"steady"</span><span class="p">,</span> <span class="n">steady</span><span class="p">)):</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">paths</span> <span class="o">=</span> <span class="n">trajectory_lines</span><span class="p">(</span><span class="n">these</span><span class="p">)</span>  <span class="c1"># unwrapped, (10, 200, 3)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">paths</span> <span class="o">=</span> <span class="n">trajectory_lines</span><span class="p">(</span><span class="n">these</span><span class="p">)</span>  <span class="c1"># 已展开，(10, 200, 3)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>        <span class="n">these</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">paths</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        <span class="sa">f</span><span class="s2">"images/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.png"</span><span class="p">,</span>
@@ -2483,75 +2479,53 @@ before positions are averaged or paths drawn.</p>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="n">height</span><span class="o">=</span><span class="mi">420</span><span class="p">,</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="p">)</span>
 </code></pre></div>
-<p><img alt="Paths with the drift" src="../../../analysis/images/drift.png" width="49%" />
-<img alt="Paths without the drift" src="../../../analysis/images/steady.png" width="49%" /></p>
-<p><em>The unwrapped paths of ten atoms over 200 frames, seen along the z axis, each
-in the color of its atom, and the atoms where they end: with the drift of the whole system toward the
-upper right (left), and with the center of mass kept where it is in the
-first frame (right).</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="带漂移的路径" src="../../../analysis/images/drift.png" width="49%" />
+<img alt="去掉漂移的路径" src="../../../analysis/images/steady.png" width="49%" /></p>
+<p><em>十个原子在 200 帧中展开后的路径，沿 z 轴观察，每条路径用其原子的颜色，原子画在路径终点：整个体系向右上方漂移（左），以及质心保持在第一帧的位置（右）。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>remove_drift(frames, reference=0, *, atoms=None, unwrap=True)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>frames</code></td>
-<td>sequence of <code>System</code></td>
+<td><code>System</code> 序列</td>
 <td></td>
-<td>the frames, such as a <a href="../../structures/trajectory/"><code>Trajectory</code></a>, a slice of one or a list</td>
+<td>各帧，如 <a href="../../structures/trajectory/"><code>Trajectory</code></a>、其切片或列表</td>
 </tr>
 <tr>
 <td><code>reference</code></td>
 <td>int32</td>
 <td><code>0</code></td>
-<td>the frame whose center of mass is kept; negative counts from the end</td>
+<td>保持其质心的那一帧；负数从末尾数起</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
-<td>mask or indices</td>
-<td>all</td>
-<td>the atoms of the first frame whose center of mass is kept, as OVITO's only selected</td>
+<td>掩码或索引</td>
+<td>全部</td>
+<td>第一帧中保持其质心的原子，相当于 OVITO 的“仅选中的原子”</td>
 </tr>
 <tr>
 <td><code>unwrap</code></td>
 <td>bool</td>
 <td><code>True</code></td>
-<td>follow the atoms through the periodic boundaries to find the center of mass, or take the positions as they are</td>
+<td>跨越周期边界追踪原子以求质心，否则直接使用给定位置</td>
 </tr>
 </tbody>
 </table>
-<p>The masses are the <code>mass</code> column of the first frame, else the masses of
-its elements, else all equal, which gives the geometric center. The atoms
-are matched by their ids and followed through the periodic boundaries as
-for the <a href="../msd/#parameters">mean squared displacement</a>: by the image flags,
-or else through the nearest periodic image of each step. OVITO takes the
-positions as they are, the same as <code>unwrap=False</code>; of wrapped positions,
-whose center of mass jumps when an atom crosses a boundary, it gives the
-right drift only after its unwrap trajectories modifier, the same as
-<code>unwrap=True</code>.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A sequence of the frames, as long as <code>frames</code>, read when they are used
-like a <a href="../../structures/trajectory/"><code>Trajectory</code></a>: indexing with an
-integer gives one frame, with a slice the frames it selects, and iterating
-goes through them in turn. Each frame has all its atoms moved by one
-translation, its other columns and its box unchanged; atoms may stand
-outside the box after the move, and <a href="../../structures/build/transform/"><code>wrap</code></a> puts
-them back. Its <code>shifts</code> are the (T, 3) translations in Å, the drift of
-the center of mass with the sign turned. The centers of mass are found in
-one pass over the frames when <code>remove_drift</code> is called.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>remove_drift</code> raises <code>InvalidParameter</code> for no frames, a reference that is
-not one of the frames, atoms that are not a mask or indices of the first
-frame, chosen atoms whose masses add up to zero, and frames that do not
-hold the same atoms, as the
-<a href="../msd/#errors">mean squared displacement</a> does.</p>
+<p>质量取第一帧的 <code>mass</code> 列，否则取其元素的质量，再否则全部相等，此时得到几何中心。原子按 id 匹配，并像<a href="../msd/#parameters">均方位移</a>中那样跨周期边界追踪：依据镜像标志，否则依据每一步的最近周期镜像。OVITO 直接使用给定的位置，与 <code>unwrap=False</code> 相同；对于卷回盒内的位置（原子越过边界时其质心会跳变），它只有在使用其展开轨迹（unwrap trajectories）修改器之后才给出正确的漂移，此时与 <code>unwrap=True</code> 相同。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回长度与 <code>frames</code> 相同的帧序列，像 <a href="../../structures/trajectory/"><code>Trajectory</code></a> 一样使用时才读取：用整数索引给出一帧，用切片给出所选各帧，迭代则依次遍历。每一帧的所有原子平移同一个矢量，其他列和盒子不变；平移后原子可能位于盒外，<a href="../../structures/build/transform/"><code>wrap</code></a> 可把它们放回。它的 <code>shifts</code> 是 (T, 3) 的平移量（Å），即质心漂移反号。各帧质心在调用 <code>remove_drift</code> 时对各帧遍历一次求出。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当没有帧、参考帧不在各帧之中、给出的原子不是第一帧的掩码或索引、所选原子质量之和为零，或各帧的原子不相同（同<a href="../msd/#errors">均方位移</a>）时，<code>remove_drift</code> 抛出 <code>InvalidParameter</code>。</p>
+<!-- translated from 5225e2a951a9 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#time-series" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1710,7 +1710,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1721,7 +1721,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1732,7 +1732,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1743,7 +1743,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2469,18 +2469,16 @@
   
 
 
-<h1 id="time-series">Time series<a class="headerlink" href="#time-series" title="Permanent link">&para;</a></h1>
-<p><code>TimeSeries</code> gives a quantity in every frame of a trajectory, as OVITO's
-time series: a column of the atoms reduced to one number in each frame, as
-<a href="../reduce/"><code>reduce</code></a> does, or anything a function computes from a frame.</p>
+<h1 id="_1">时间序列<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>TimeSeries</code> 给出某个量在轨迹每一帧中的值，与 OVITO 的时间序列相同：原子的某一列在每帧中归约成一个数（同 <a href="../reduce/"><code>reduce</code></a>），或任何由函数从一帧计算出的量。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># copper heated from 300 K to 1200 K over 20 frames 1000 steps apart:</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># velocities in Å/ps of the Maxwell-Boltzmann distribution of each temperature</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 铜从 300 K 加热到 1200 K，共 20 帧，帧间隔 1000 步：</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 各温度下 Maxwell-Boltzmann 分布的速度（Å/ps）</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">mass</span><span class="p">,</span> <span class="n">kB</span><span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="mf">63.546</span><span class="p">,</span> <span class="mf">8.617333e-5</span><span class="p">,</span> <span class="mf">1.0364269e-4</span>  <span class="c1"># amu, eV/K, eV per amu Å²/ps²</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">mass</span><span class="p">,</span> <span class="n">kB</span><span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="mf">63.546</span><span class="p">,</span> <span class="mf">8.617333e-5</span><span class="p">,</span> <span class="mf">1.0364269e-4</span>  <span class="c1"># amu, eV/K, 每 amu Å²/ps² 对应的 eV</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">T</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">1200</span><span class="p">,</span> <span class="mi">20</span><span class="p">)):</span>
@@ -2497,9 +2495,9 @@ time series: a column of the atoms reduced to one number in each frame, as
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">spread</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="s2">"velocities.x"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">heated</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">temperature</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">heated</span><span class="o">.</span><span class="n">timestep</span><span class="p">,</span> <span class="n">heated</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># (20,) each</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">heated</span><span class="o">.</span><span class="n">timestep</span><span class="p">,</span> <span class="n">heated</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># 各为 (20,)</span>
 </code></pre></div>
-<p>The temperature of each frame:</p>
+<p>每帧的温度：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2509,18 +2507,17 @@ time series: a column of the atoms reduced to one number in each frame, as
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Temperature (K)"</span><span class="p">)</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/time-series"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The temperature of each frame" src="../../../analysis/images/time-series.png" /></p>
-<p><em>The kinetic temperature of the 2048 atoms follows the ramp from 300 K to
-1200 K, within the spread of a sample of that size.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="每帧的温度" src="../../../analysis/images/time-series.png" /></p>
+<p><em>2048 个原子的动能温度沿着从 300 K 到 1200 K 的升温斜坡变化，偏差在该样本大小应有的离散范围内。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>TimeSeries(quantity, operation="mean")</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2528,62 +2525,58 @@ time series: a column of the atoms reduced to one number in each frame, as
 <td><code>quantity</code></td>
 <td>str or callable</td>
 <td></td>
-<td>a column of numbers, a component such as <code>"positions.z"</code> or an expression over the columns, reduced by <code>operation</code> in each frame; or a function of a frame that gives a number, or an array of the same shape in every frame</td>
+<td>数值列、某个分量（如 <code>"positions.z"</code>）或对各列的表达式，在每帧中按 <code>operation</code> 归约；或一帧的函数，返回一个数，或每帧形状相同的数组</td>
 </tr>
 <tr>
 <td><code>operation</code></td>
 <td>str</td>
 <td><code>"mean"</code></td>
-<td>for a column, one of the <a href="../reduce/#parameters">operations of <code>reduce</code></a></td>
+<td>对某一列，为 <a href="../reduce/#parameters"><code>reduce</code> 的操作</a>之一</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(frames)</code> takes an iterable of systems, such as a
-<a href="../../structures/trajectory/"><code>Trajectory</code></a> or a slice of one, read one
-at a time; <code>trajectory[::10]</code> takes every tenth frame.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>TimeSeriesResult</code>:</p>
+<p><code>compute(frames)</code> 接收体系的可迭代对象，如 <a href="../../structures/trajectory/"><code>Trajectory</code></a> 或其切片，逐帧读取；<code>trajectory[::10]</code> 每十帧取一帧。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>TimeSeriesResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>frame</code></td>
 <td>(F,) int64</td>
-<td>the place of each frame among those given, from 0</td>
+<td>每帧在给定序列中的位置，从 0 开始</td>
 </tr>
 <tr>
 <td><code>values</code></td>
 <td>(F,) or (F, k) float64</td>
-<td>the quantity in each frame; one column per component or value</td>
+<td>每帧中该量的值；每个分量或数值一列</td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>(F,) int64 or None</td>
-<td>the timestep of each frame, where every frame has one in its information</td>
+<td>每帧的 timestep（当每帧的信息中都有时）</td>
 </tr>
 <tr>
 <td><code>name</code></td>
 <td>str or <code>None</code></td>
-<td>the column; None for a function</td>
+<td>该列；函数时为 None</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a quantity that is neither a
-column name nor a function, or an unknown operation; <code>compute</code> raises it
-without frames, for a function whose result changes its shape, and as
-<code>reduce</code> does.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>给定的量既不是列名也不是函数，或操作未知时，构造函数抛出 <code>InvalidParameter</code>；没有帧、函数返回值形状发生变化时 <code>compute</code> 抛出该异常，<code>reduce</code> 抛出该异常的情形同样适用。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../time-average/">Time averages</a>: the mean over the frames.</li>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/time_series.html">Time series</a>.</li>
+<li><a href="../time-average/">时间平均</a>：对各帧的平均。</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/time_series.html">Time series</a>。</li>
 </ul>
+<!-- translated from 04e3ddc7ed12 -->
 
 
 

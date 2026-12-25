@@ -1444,7 +1444,7 @@
   <a href="#free-energy-and-internal-energy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Free energy and internal energy
+        自由能与内能
       
     </span>
   </a>
@@ -1455,7 +1455,7 @@
   <a href="#the-state-before-the-shock" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The state before the shock
+        冲击前的状态
       
     </span>
   </a>
@@ -1466,7 +1466,7 @@
   <a href="#classical-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Classical atoms
+        经典原子
       
     </span>
   </a>
@@ -1477,7 +1477,7 @@
   <a href="#pseudopotentials" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pseudopotentials
+        赝势
       
     </span>
   </a>
@@ -1488,7 +1488,7 @@
   <a href="#bands-cutoff-and-cell" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bands, cutoff and cell
+        能带、截断能与晶胞
       
     </span>
   </a>
@@ -1499,7 +1499,7 @@
   <a href="#with-the-hugoniostat" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With the Hugoniostat
+        配合 Hugoniostat
       
     </span>
   </a>
@@ -2097,7 +2097,7 @@
   <a href="#free-energy-and-internal-energy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Free energy and internal energy
+        自由能与内能
       
     </span>
   </a>
@@ -2108,7 +2108,7 @@
   <a href="#the-state-before-the-shock" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The state before the shock
+        冲击前的状态
       
     </span>
   </a>
@@ -2119,7 +2119,7 @@
   <a href="#classical-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Classical atoms
+        经典原子
       
     </span>
   </a>
@@ -2130,7 +2130,7 @@
   <a href="#pseudopotentials" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pseudopotentials
+        赝势
       
     </span>
   </a>
@@ -2141,7 +2141,7 @@
   <a href="#bands-cutoff-and-cell" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bands, cutoff and cell
+        能带、截断能与晶胞
       
     </span>
   </a>
@@ -2152,7 +2152,7 @@
   <a href="#with-the-hugoniostat" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With the Hugoniostat
+        配合 Hugoniostat
       
     </span>
   </a>
@@ -2179,17 +2179,10 @@
   
 
 
-<h1 id="shocks-and-warm-dense-matter">Shocks and warm dense matter<a class="headerlink" href="#shocks-and-warm-dense-matter" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#the-hugoniot-of-a-shock">How it was checked</a></p>
-<p>Matter behind a strong shock, or deep in a planet, is as dense as several times that at
-rest, and so hot that its electrons are excited with its atoms.
-Molecular dynamics on <code>DFT(electron_temperature=T)</code> describes it: the electrons at the
-temperature of the atoms, the forces and the pressure those of their free energy. A cell of
-64 to 256 atoms holds no shock front, and needs none: a state behind a steady shock is an
-equilibrium state, on the Hugoniot where its energy, volume and pressure satisfy
-E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures enclose it, and
-<a href="../../properties/shock-hugoniot/"><code>shock_hugoniot</code></a> finds it.</p>
-<p>Diamond, compressed to 8 g/cm³, 64 atoms at two temperatures:</p>
+<h1 id="shocks-and-warm-dense-matter">冲击与温稠密物质<a class="headerlink" href="#shocks-and-warm-dense-matter" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/#the-hugoniot-of-a-shock">验证方法</a></p>
+<p>强冲击波后方或行星深处的物质，密度可达静止时的数倍，温度高到电子与原子一同被激发。以 <code>DFT(electron_temperature=T)</code> 做分子动力学可以描述它：电子处于原子的温度，力和压强是其自由能给出的。64 到 256 个原子的晶胞容纳不下冲击波阵面，也不需要：稳定冲击波后方的状态是平衡态，当其能量、体积和压强满足 E − E₀ = ½(P + P₀)(V₀ − V) 时就位于 Hugoniot 线上。在某一体积和几个温度下做模拟即可把它夹在中间，<a href="../../properties/shock-hugoniot/"><code>shock_hugoniot</code></a> 则找到它。</p>
+<p>金刚石压缩到 8 g/cm³，64 个原子，两个温度：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
@@ -2197,7 +2190,7 @@ E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures e
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">lattice</span><span class="p">(</span><span class="n">density</span><span class="p">):</span>  <span class="c1"># Å, of diamond at a density in g/cm³</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">lattice</span><span class="p">(</span><span class="n">density</span><span class="p">):</span>  <span class="c1"># Å，给定密度（g/cm³）下金刚石的晶格常数</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">return</span> <span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="mf">12.011</span> <span class="o">/</span> <span class="p">(</span><span class="n">density</span> <span class="o">*</span> <span class="mf">0.602214</span><span class="p">))</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
@@ -2221,18 +2214,18 @@ E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures e
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="p">[</span><span class="mf">29000.0</span><span class="p">,</span> <span class="mf">35000.0</span><span class="p">]</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">runs</span> <span class="o">=</span> <span class="p">[</span><span class="n">state</span><span class="p">(</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">temperatures</span><span class="p">]</span>  <span class="c1"># each a job of its own</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">runs</span> <span class="o">=</span> <span class="p">[</span><span class="n">state</span><span class="p">(</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">temperatures</span><span class="p">]</span>  <span class="c1"># 各为一个单独的作业</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="n">lattice</span><span class="p">(</span><span class="mf">3.515</span><span class="p">),</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="n">e0</span> <span class="o">=</span> <span class="mi">64</span> <span class="o">*</span> <span class="o">-</span><span class="mf">163.594</span>  <span class="c1"># eV, the crystal at rest: see below</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="n">e0</span> <span class="o">=</span> <span class="mi">64</span> <span class="o">*</span> <span class="o">-</span><span class="mf">163.594</span>  <span class="c1"># eV，静止晶体：见下文</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">shock</span> <span class="o">=</span> <span class="n">shock_hugoniot</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="n">e0</span><span class="p">,</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">runs</span><span class="p">)</span>
 </code></pre></div>
-<p>The states of carbon found so, but sampled at Γ and corrected as <a href="#bands-cutoff-and-cell">below</a>:</p>
+<p>用这种方法得到的碳的状态，但仅取 Γ 点采样并按<a href="#bands-cutoff-and-cell">下文</a>修正：</p>
 <table>
 <thead>
 <tr>
-<th>Density (g/cm³)</th>
-<th>Phase</th>
+<th>密度 (g/cm³)</th>
+<th>相</th>
 <th>T (K)</th>
 <th>P (GPa)</th>
 <th>U<sub>s</sub> (km/s)</th>
@@ -2242,7 +2235,7 @@ E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures e
 <tbody>
 <tr>
 <td>5.5</td>
-<td>diamond</td>
+<td>金刚石</td>
 <td>4570 ± 60</td>
 <td>471.5 ± 0.2</td>
 <td>19.28</td>
@@ -2250,7 +2243,7 @@ E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures e
 </tr>
 <tr>
 <td>7.5</td>
-<td>liquid</td>
+<td>液态</td>
 <td>16 750 ± 80</td>
 <td>1366 ± 2</td>
 <td>27.04</td>
@@ -2258,7 +2251,7 @@ E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures e
 </tr>
 <tr>
 <td>8.0</td>
-<td>liquid</td>
+<td>液态</td>
 <td>31 830 ± 90</td>
 <td>1828 ± 8</td>
 <td>30.46</td>
@@ -2266,7 +2259,7 @@ E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures e
 </tr>
 <tr>
 <td>8.5</td>
-<td>liquid</td>
+<td>液态</td>
 <td>50 830 ± 80</td>
 <td>2419 ± 5</td>
 <td>34.25</td>
@@ -2274,143 +2267,82 @@ E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures e
 </tr>
 </tbody>
 </table>
-<p>Two cautions go with these numbers. The state at 8.5 g/cm³ lies between runs whose closest atoms
-overlap by up to 0.44 and 0.50, beyond the 0.38 to which this pseudopotential was
-<a href="#pseudopotentials">measured</a>. And U<sub>s</sub> at u<sub>p</sub> = 17.07 km/s, the first liquid state
-that can be compared, is 2.0 % above the measurements, about 2.5 of their errors, for a cause that is
-not known.</p>
-<p><img alt="The Hugoniot of diamond: pressure against density, shock velocity against particle velocity, temperature against pressure" src="../../../dft/images/warm-dense-matter.png" /></p>
-<p><em>Diamond shocked from 3.515 g/cm³: MDAPY (PBE), the measurements of
-<a href="../../reference/references/#gregor2017">Gregor et al. (2017)</a> along ⟨110⟩, and the state between two points of the tables of
-<a href="../../reference/references/#militzer2021">Militzer et al. (2021)</a> (FPEOS). The errors of MDAPY are those of the length of the runs alone;
-<a href="../verification/#the-hugoniot-of-a-shock">the others</a> are larger.</em></p>
-<p><strong>Where it melts.</strong> At 6.46 g/cm³ neither phase has a state on the Hugoniot: at 10 000 K the solid, superheated,
-is still below it, at 11 000 K it melts, and the liquid is above it at 8000 K already. The matter there is
-a mixture of both, whose fractions a cell of one phase does not give. Give <code>phases</code>, look at both, and check with the
-<a href="../../analysis/msd/">mean squared displacement</a> that each run stayed what it was called.</p>
-<h2 id="free-energy-and-internal-energy">Free energy and internal energy<a class="headerlink" href="#free-energy-and-internal-energy" title="Permanent link">&para;</a></h2>
-<p><code>compute</code> gives the free energy of the electrons, F = E − TS, whose derivatives the forces
-and the virial are, and with it <code>entropy_term</code>, −TS in eV. The energy of the conservation
-laws, in the Hugoniot and in a heat capacity, is the internal energy, <code>energy</code> less
-<code>entropy_term</code>:</p>
+<p>这些数值要注意两点。8.5 g/cm³ 的状态位于两次模拟之间，其中最近原子对的重叠分别达 0.44 和 0.50，超出了对这一模守恒赝势<a href="#pseudopotentials">实测检验过</a>的重叠范围（0.38）。另外，u<sub>p</sub> = 17.07 km/s 处的 U<sub>s</sub>（即第一个可供比较的液态状态）比实验测量值高 2.0 %，约为实验误差的 2.5 倍，原因尚不清楚。</p>
+<p><img alt="金刚石的 Hugoniot 线：压强与密度、冲击波速度与粒子速度、温度与压强" src="../../../dft/images/warm-dense-matter.png" /></p>
+<p><em>从 3.515 g/cm³ 冲击的金刚石：MDAPY（PBE）、<a href="../../reference/references/#gregor2017">Gregor 等 (2017)</a> 沿 ⟨110⟩ 的实验测量，以及 <a href="../../reference/references/#militzer2021">Militzer 等 (2021)</a>（FPEOS）数值表中两点之间的状态。MDAPY 的误差棒只来自模拟时长，<a href="../verification/#the-hugoniot-of-a-shock">其他误差</a>更大。</em></p>
+<p><strong>熔化位置。</strong> 在 6.46 g/cm³ 时，两个相都没有位于 Hugoniot 线上的状态：10 000 K 时过热的固体仍在其下方，11 000 K 时它熔化，而液体在 8000 K 时就已在其上方。那里的物质是两者的混合物，单一相的晶胞给不出其比例。请给出 <code>phases</code>，两个相都看一看，并用<a href="../../analysis/msd/">均方位移</a>检查每次模拟是否保持了所称的相。</p>
+<h2 id="free-energy-and-internal-energy">自由能与内能<a class="headerlink" href="#free-energy-and-internal-energy" title="Permanent link">&para;</a></h2>
+<p><code>compute</code> 给出电子的自由能 F = E − TS（力和维里是它的导数），同时给出 <code>entropy_term</code>，即以 eV 为单位的 −TS。守恒律中的能量（Hugoniot 关系和热容中用的）是内能，即 <code>energy</code> 减去 <code>entropy_term</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Where</th>
-<th>Name</th>
-<th>Meaning</th>
+<th>位置</th>
+<th>名称</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>the result of <code>compute</code>, and the <code>info</code> of a label</td>
+<td><code>compute</code> 的结果，以及标注的 <code>info</code></td>
 <td><code>entropy_term</code></td>
-<td>−TS of the electrons (eV), part of <code>energy</code>; <code>None</code> without <code>electron_temperature</code>, as the entropy of a <code>smearing</code> is numerical</td>
+<td>电子的 −TS（eV），是 <code>energy</code> 的一部分；没有 <code>electron_temperature</code> 时为 <code>None</code>，因为 <code>smearing</code> 的熵只是数值上的</td>
 </tr>
 <tr>
-<td><code>thermo</code> of molecular dynamics</td>
+<td>分子动力学的 <code>thermo</code></td>
 <td><code>internal_energy</code></td>
-<td>the internal energy with the kinetic energy of the atoms (eV): <code>total_energy</code> less <code>entropy_term</code></td>
+<td>内能加上原子动能（eV）：<code>total_energy</code> 减去 <code>entropy_term</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>potential_energy</code> and <code>total_energy</code> hold the free energy: <code>total_energy</code> is what a run of
-<code>"nve"</code> keeps, <code>internal_energy</code> changes in it as the electrons, held at their temperature,
-take up and give heat. Of carbon at 8 g/cm³ −TS is −1.3 eV per atom at 20 000 K and −4.0 eV at
-35 000 K: with the free energy in place of the internal one, the state at 35 000 K would still lie below the
-Hugoniot, which is at 31 800 K.</p>
-<p>PBE and LDA are energies of cold electrons. With <code>functional="kdt16"</code> or <code>"lda_gdsmfb"</code> exchange and
-correlation are a <a href="../functionals/#free-energies-for-hot-electrons">free energy too</a>, whose
-entropy is part of <code>entropy_term</code>.</p>
-<h2 id="the-state-before-the-shock">The state before the shock<a class="headerlink" href="#the-state-before-the-shock" title="Permanent link">&para;</a></h2>
-<p>E₀ is the internal energy of the crystal at rest from the same calculation: the same
-pseudopotentials, cutoff and functional, and k-points as converged for its cell. The volume V₀ is that of
-the experiment, P₀ zero or the pressure of the experiment.</p>
-<p>Its atoms vibrate as quantum oscillators, with a zero-point energy that is not small in light
-and stiff crystals, while the hot atoms of the runs are classical. Both belong in the equation: a crystal
-well above its Debye temperature has the classical energy 3k<sub>B</sub>T per atom
-<em>including</em> the zero-point energy, so E₀ needs it too. The <a href="../dfpt/">phonons</a> give it:</p>
+<p><code>potential_energy</code> 和 <code>total_energy</code> 含的是自由能：<code>total_energy</code> 是 <code>"nve"</code> 模拟所守恒的量，而 <code>internal_energy</code> 在其中随保持在定温的电子吸收和放出热量而变化。8 g/cm³ 的碳，−TS 在 20 000 K 时为 −1.3 eV/原子，35 000 K 时为 −4.0 eV：若用自由能代替内能，35 000 K 的状态仍会位于 Hugoniot 线下方，而该线在 31 800 K 处。</p>
+<p>PBE 和 LDA 是冷电子的能量。使用 <code>functional="kdt16"</code> 或 <code>"lda_gdsmfb"</code> 时，交换和关联<a href="../functionals/#free-energies-for-hot-electrons">也是自由能</a>，其熵包含在 <code>entropy_term</code> 中。</p>
+<h2 id="the-state-before-the-shock">冲击前的状态<a class="headerlink" href="#the-state-before-the-shock" title="Permanent link">&para;</a></h2>
+<p>E₀ 是用同样计算方法得到的静止晶体的内能：相同的赝势、截断能和泛函，k 点按该晶胞收敛。体积 V₀ 取实验值，P₀ 取零或实验压强。</p>
+<p>其原子作为量子振子振动，具有零点能，在轻而硬的晶体中它并不小；而模拟中高温的原子是经典的。方程中两者都要算入：远高于 Debye 温度的晶体，其经典能量 3k<sub>B</sub>T/原子<em>包含</em>零点能，因此 E₀ 也需要它。<a href="../dfpt/">声子</a>给出它：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">primitive</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="n">lattice</span><span class="p">(</span><span class="mf">3.515</span><span class="p">),</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">))</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">cold</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">static</span> <span class="o">=</span> <span class="n">cold</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">primitive</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># eV per atom, at V0</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">static</span> <span class="o">=</span> <span class="n">cold</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">primitive</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># eV/原子，V0 处</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">vibrations</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">primitive</span><span class="p">,</span> <span class="n">cold</span><span class="p">)</span><span class="o">.</span><span class="n">phonons</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">e0</span> <span class="o">=</span> <span class="n">static</span> <span class="o">+</span> <span class="n">vibrations</span><span class="o">.</span><span class="n">thermal</span><span class="p">([</span><span class="mf">300.0</span><span class="p">])</span><span class="o">.</span><span class="n">energy</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 </code></pre></div>
-<p>For diamond at 3.515 g/cm³ this is 0.186 eV per atom at 300 K, of which 0.180 eV is there at 0 K:
-the classical energy at 300 K, 0.078 eV, would leave out more than half of it. Without any
-vibrations in E₀ the state at 8 g/cm³ above would come out 1500 K colder.</p>
-<h2 id="classical-atoms">Classical atoms<a class="headerlink" href="#classical-atoms" title="Permanent link">&para;</a></h2>
-<p>The atoms of the runs are classical. What this leaves out at a temperature T is the energy
-of the quantum oscillators less 3k<sub>B</sub>T, about 3k<sub>B</sub>Θ²/(20 T) per atom of a
-Debye temperature Θ, from the phonons at the density of the run: 23 meV per atom for
-diamond at 6.46 g/cm³ and 6000 K, 14 meV at 10 000 K, against a 3k<sub>B</sub>T of 1.55 and
-2.59 eV. These are sums over its phonons; the formula gives the same with Θ = 3270 K.
-At lower temperatures <a href="../../simulation/pimd/">path integrals</a>, <code>beads=</code>, make the atoms quantum,
-at the cost of a DFT for each bead.</p>
-<h2 id="pseudopotentials">Pseudopotentials<a class="headerlink" href="#pseudopotentials" title="Permanent link">&para;</a></h2>
-<p><strong>Overlapping cores.</strong> A pseudopotential is that of the atom only beyond its core radius. In
-compressed matter, and between the fast atoms of a hot liquid, two atoms come closer than the
-sum of their radii. <code>last["core_overlap"]</code> tells how deep, 1 − d/(r₁ + r₂) of the closest
-pair, with the radii where the projectors in the files end, and the calculator warns once above
-0.35.</p>
-<p>Measured on carbon, eight atoms off their sites at 4.2 to 8.5 g/cm³ and 10 000 K, against a
-pseudopotential with all six electrons and a core radius of 0.7 bohr
-(<a href="../verification/#the-hugoniot-of-a-shock">the numbers</a>): the forces of the norm-conserving file of PseudoDojo
-(1.31 bohr) and of a PAW file (1.58 bohr) are within 1.1 % up to an overlap of 0.35, and
-2.5 to 2.8 % off at 0.44 to 0.48 (PAW). The threshold is a sign to check, not a limit of the error: it was measured on carbon alone.</p>
-<p>Prefer the file with the smallest radii, listed at the top of most files, and check the pressure and
-the forces at the highest density with a harder one, or one with more electrons in the valence.</p>
-<p><strong>Frozen cores.</strong> The levels in the core stay filled. A level of energy ε is emptied as
-exp(−(μ − ε)/k<sub>B</sub>T): it has to lie 12 k<sub>B</sub>T or more below the chemical potential
-μ, where about 1e-5 of it is empty. At normal density the 1s level of carbon is 284 eV
-deep and the 2p of aluminium 73 eV
-(<a href="https://xdb.lbl.gov/Section1/Table_1-1a.htm">X-ray Data Booklet</a>), good to about
-270 000 K and 70 000 K; compression moves both. Transition metals need their semicore
-levels in the valence.</p>
-<h2 id="bands-cutoff-and-cell">Bands, cutoff and cell<a class="headerlink" href="#bands-cutoff-and-cell" title="Permanent link">&para;</a></h2>
+<p>对 3.515 g/cm³ 的金刚石，300 K 时它为 0.186 eV/原子，其中 0.180 eV 在 0 K 时就已存在：300 K 的经典能量 0.078 eV 会漏掉一半以上。若 E₀ 中不含任何振动，上述 8 g/cm³ 的状态得出的温度会低 1500 K。</p>
+<h2 id="classical-atoms">经典原子<a class="headerlink" href="#classical-atoms" title="Permanent link">&para;</a></h2>
+<p>模拟中的原子是经典的。在温度 T 下它遗漏的是量子振子能量减去 3k<sub>B</sub>T，对 Debye 温度 Θ 约为每原子 3k<sub>B</sub>Θ²/(20 T)，由该模拟密度下的声子得到：金刚石在 6.46 g/cm³、6000 K 时为 23 meV/原子，10 000 K 时为 14 meV，而 3k<sub>B</sub>T 分别为 1.55 和 2.59 eV。这些是对其声子求和的结果；该公式取 Θ = 3270 K 时给出同样的值。更低温度下，<a href="../../simulation/pimd/">路径积分</a>（<code>beads=</code>）使原子量子化，代价是每个珠子都要做一次 DFT。</p>
+<h2 id="pseudopotentials">赝势<a class="headerlink" href="#pseudopotentials" title="Permanent link">&para;</a></h2>
+<p><strong>芯区重叠。</strong> 赝势只在其芯半径之外才代表原子。在压缩物质中，以及高温液体中快速原子之间，两个原子会靠近到小于两者半径之和。<code>last["core_overlap"]</code> 给出有多深，即最近原子对的 1 − d/(r₁ + r₂)，其中半径取文件中投影子终止处；超过 0.35 时计算器警告一次。</p>
+<p>在碳上的实测：8 个偏离格点的原子，4.2 到 8.5 g/cm³、10 000 K，对照含全部六个电子、芯半径 0.7 bohr 的赝势（<a href="../verification/#the-hugoniot-of-a-shock">具体数值</a>）：PseudoDojo 模守恒文件（1.31 bohr）和某 PAW 文件（1.58 bohr）在重叠不超过 0.35 时力的误差在 1.1 % 以内，重叠 0.44 到 0.48 时（PAW）偏差 2.5 到 2.8 %。该阈值只是提示检查的信号，并非误差界限：它只在碳上测过。</p>
+<p>优先选半径最小的文件（多数文件在开头列出半径），并在最高密度下用更硬的、或价电子更多的赝势检查压强和力。</p>
+<p><strong>冻结芯。</strong> 芯中能级保持填满。能量为 ε 的能级按 exp(−(μ − ε)/k<sub>B</sub>T) 被腾空：它必须位于化学势 μ 以下 12 k<sub>B</sub>T 或更深，此时约 1e-5 为空。常密度下碳的 1s 能级深 284 eV，铝的 2p 深 73 eV（<a href="https://xdb.lbl.gov/Section1/Table_1-1a.htm">X-ray Data Booklet</a>），分别可用到约 270 000 K 和 70 000 K；压缩会使两者移动。过渡金属需要把半芯能级放入价电子。</p>
+<h2 id="bands-cutoff-and-cell">能带、截断能与晶胞<a class="headerlink" href="#bands-cutoff-and-cell" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Bands.</strong> Leave <code>bands</code> out: the calculator takes those the temperature needs and
-  adds some where the highest still holds electrons
-  (<a href="../hot-electrons/#the-calculator-with-hot-electrons">hot electrons</a>). 64 atoms of
-  carbon at 6.46 g/cm³, 128 filled bands when cold, take 158 at 6000 K, 186 at 10 000 K and 240 at 20 000 K.
-  From 3 eV on the electrons above them count as a <a href="../hot-electrons/#electrons-above-the-bands">free gas</a>.</li>
-<li><strong>Cutoff.</strong> A warning tells when the bands reach half of <code>encut</code>. The pressure of a fixed cutoff
-  lacks the Pulay stress; compare the pressure of one configuration at a higher <code>encut</code>.</li>
+<li><strong>能带。</strong> 不给 <code>bands</code>：计算器取温度所需的能带数，并在最高能带仍含电子时再加一些（<a href="../hot-electrons/#the-calculator-with-hot-electrons">热电子</a>）。6.46 g/cm³ 的 64 个碳原子，冷态时有 128 条满带，6000 K 时取 158 条，10 000 K 时 186 条，20 000 K 时 240 条。从 3 eV 起，其上的电子按<a href="../hot-electrons/#electrons-above-the-bands">自由气体</a>计入。</li>
+<li><strong>截断能。</strong> 能带达到 <code>encut</code> 的一半时会有警告。固定截断能下的压强缺少 Pulay 应力；请在更高 <code>encut</code> 下比较一个构型的压强。</li>
 <li>
-<p><strong>k-points.</strong> Γ alone is not enough for 64 atoms: of one configuration of liquid carbon at
-  6.46 g/cm³ and 10 000 K, 3 × 3 × 3 k-points lower the internal energy by 0.15 eV per atom and
-  the pressure by 4 GPa, and 2 × 2 × 2 are within 5 meV and 0.2 GPa of them. Run with
-  2 × 2 × 2, or run with Γ and correct the means: compute some twenty frames of the run far
-  apart in time with both, and add the mean difference to the columns of <code>thermo</code>. This is how the states above
-  were made:</p>
+<p><strong>k 点。</strong> 对 64 个原子只取 Γ 点不够：6.46 g/cm³、10 000 K 液态碳的一个构型，用 3 × 3 × 3 个 k 点使内能降低 0.15 eV/原子、压强降低 4 GPa，而 2 × 2 × 2 与 3 × 3 × 3 的结果相差在 5 meV 和 0.2 GPa 以内。可以用 2 × 2 × 2 跑，也可以用 Γ 跑并修正平均值：从该轨迹中取时间上相隔很远的约二十帧，两种方式都计算，把平均差加到 <code>thermo</code> 的各列上。上面的状态就是这样得到的：</p>
 <p><!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">low</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">electron_temperature</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">high</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">electron_temperature</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">change</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>  <span class="c1"># t and frames: the temperature and some configurations of a run</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>  <span class="c1"># t 和 frames：某次模拟的温度和若干构型</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span> <span class="k">for</span> <span class="n">dft</span> <span class="ow">in</span> <span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">))</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">change</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">b</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="n">b</span><span class="o">.</span><span class="n">entropy_term</span> <span class="o">-</span> <span class="n">a</span><span class="o">.</span><span class="n">energy</span> <span class="o">+</span> <span class="n">a</span><span class="o">.</span><span class="n">entropy_term</span><span class="p">,</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>                   <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">stress</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">stress</span><span class="p">))</span> <span class="o">/</span> <span class="mi">3</span><span class="p">))</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">energy</span><span class="p">,</span> <span class="n">pressure</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">change</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># eV and GPa</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">energy</span><span class="p">,</span> <span class="n">pressure</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">change</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># eV 和 GPa</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">run</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">"internal_energy"</span><span class="p">]</span> <span class="o">+</span> <span class="n">energy</span><span class="p">,</span> <span class="n">run</span><span class="p">[</span><span class="s2">"pressure"</span><span class="p">]</span> <span class="o">+</span> <span class="n">pressure</span><span class="p">)</span>
 </code></pre></div></p>
-<p>Of 64 atoms it was −0.11 to −0.20 eV per atom and −5 to −9 GPa.
-- <strong>Size and time.</strong> Pressures and energies converge fast with the size of the cell; the
-  melting line does not: a small periodic crystal superheats by thousands of kelvin.</p>
+<p>对 64 个原子，该平均差为 −0.11 到 −0.20 eV/原子和 −5 到 −9 GPa。
+- <strong>尺寸与时间。</strong> 压强和能量随晶胞尺寸收敛很快；熔化线不然：小的周期性晶体会过热数千开尔文。</p>
 </li>
 </ul>
-<h2 id="with-the-hugoniostat">With the Hugoniostat<a class="headerlink" href="#with-the-hugoniostat" title="Permanent link">&para;</a></h2>
-<p><a href="../../simulation/hugoniostat/"><code>ensemble="nphug"</code></a> on a <code>DFT</code> with an <code>electron_temperature</code> drives
-the internal energy to the Hugoniot, but the temperature of the electrons stays the one given while that of
-the atoms is found by the run. The state is on the Hugoniot only where the two agree: run
-again with the mean temperature of the last run until they do. It gives one state at a
-pressure, where runs at constant volume are points of the equation of state that serve any reference.</p>
+<h2 id="with-the-hugoniostat">配合 Hugoniostat<a class="headerlink" href="#with-the-hugoniostat" title="Permanent link">&para;</a></h2>
+<p>在带 <code>electron_temperature</code> 的 <code>DFT</code> 上使用 <a href="../../simulation/hugoniostat/"><code>ensemble="nphug"</code></a>，把内能驱向 Hugoniot 线，但电子温度保持给定值，而原子温度由模拟给出。只有两者一致时状态才在 Hugoniot 线上：用上一次模拟的平均温度重新运行，直到两者一致。它给出某一压强下的一个状态，而定容模拟得到的是物态方程上的点，可用于任何参考态。</p>
+<!-- translated from 22d85068d1f4 -->
 
 
 

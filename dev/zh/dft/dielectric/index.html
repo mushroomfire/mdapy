@@ -1348,19 +1348,19 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Definition">
+    <nav class="md-nav" aria-label="定义">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#ultrasoft-pseudopotentials-and-paw" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ultrasoft pseudopotentials and PAW
+        超软赝势与 PAW
       
     </span>
   </a>
@@ -2115,19 +2115,19 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Definition">
+    <nav class="md-nav" aria-label="定义">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#ultrasoft-pseudopotentials-and-paw" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ultrasoft pseudopotentials and PAW
+        超软赝势与 PAW
       
     </span>
   </a>
@@ -2159,15 +2159,9 @@
   
 
 
-<h1 id="dielectric-response">Dielectric response<a class="headerlink" href="#dielectric-response" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p><code>dielectric</code> gives the high-frequency dielectric tensor of an
-insulator, ε∞, that of the electrons with the ions held fixed, and the Born effective
-charge of each atom, the force on it per unit of a homogeneous electric field, by
-density-functional perturbation theory: the response of the bands of the
-self-consistent field to the field, which changes the density, which changes the
-potential, until the two agree. It is a method of an <code>ElectronicStructure</code>, the result
-of <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a>; <code>structure</code> below is one.</p>
+<h1 id="dielectric-response">介电响应<a class="headerlink" href="#dielectric-response" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p><code>dielectric</code> 用密度泛函微扰理论给出绝缘体的高频介电张量 ε∞（即离子固定不动时电子的介电张量），以及每个原子的 Born 有效电荷，即单位均匀电场对该原子的作用力：自洽场的能带对电场作出响应，响应改变密度，密度又改变势，直到两者自洽。它是 <code>ElectronicStructure</code> 的一个方法，后者是 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> 的结果；下面的 <code>structure</code> 就是这样一个对象。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
@@ -2179,90 +2173,51 @@ of <a href="../electronic-structure/"><code>electronic_structure(system, dft)</c
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon_carbide</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># 10 × 10 × 10 wave vectors through Γ</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">response</span><span class="o">.</span><span class="n">epsilon</span>  <span class="c1"># 6.964 on the diagonal</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">response</span><span class="o">.</span><span class="n">born_charges</span>  <span class="c1"># +2.696 for Si and −2.703 for C on the diagonals</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># 过 Γ 点的 10 × 10 × 10 个波矢</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">response</span><span class="o">.</span><span class="n">epsilon</span>  <span class="c1"># 对角元为 6.964</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">response</span><span class="o">.</span><span class="n">born_charges</span>  <span class="c1"># 对角元：Si 为 +2.696，C 为 −2.703</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>epsilon</code></td>
 <td>(3, 3) float64</td>
-<td>ε∞, the polarization along the rows and the field along the columns</td>
+<td>ε∞，行对应极化方向，列对应电场方向</td>
 </tr>
 <tr>
 <td><code>born_charges</code></td>
 <td>(N, 3, 3) float64</td>
-<td>the Born effective charge of each atom in e, the field along the rows and the force along the columns</td>
+<td>每个原子的 Born 有效电荷，单位 e，行对应电场方向，列对应力的方向</td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
 <td>(3,) int32</td>
-<td>the wave vectors of the mesh along each reciprocal lattice vector</td>
+<td>网格沿各倒格矢方向的波矢数</td>
 </tr>
 </tbody>
 </table>
-<p><code>silicon_carbide.with_columns(response)</code> adds the column <code>born_charges</code>.</p>
-<p>The density of the self-consistent field, which <code>dielectric</code> first converges to 1e-12 eV
-as <a href="../dfpt/"><code>phonons</code></a> does, stays fixed for the bands, which are solved on
-every wave vector of the mesh (those of −k from those of k); <code>mesh</code> is one count or
-three, by default the same count along the three vectors, the fewest with at most
-0.25 1/Å between neighbours: 9 × 9 × 9 for silicon, and 12 × 12 × 12 for the cell of
-3C-SiC above, whose reduced vectors make 60°, 90° and 120° and the longest of whose
-reciprocal vectors sets the count.
-The same count along three vectors of a primitive cell makes the mesh of the reciprocal
-lattice divided by it, whatever basis the cell takes, which the symmetry of the crystal maps
-onto itself: the tensors keep that symmetry. Counts that differ break it, by 0.02 in ε∞ of
-3C-SiC on 12 × 10 × 10 of the cell above.
-Both tensors converge slowly with the mesh, as sums over the occupied bands of every wave
-vector. The charges of the atoms add up to zero only as the mesh and the cutoff grow
-(−0.007 above). The charges want a higher <code>encut</code> than the energy, as each wave vector
-has its own plane waves: with PAW datasets that of carbon in 3C-SiC is off by 0.002 at
-760 eV and by less than 1e-4 from 1200 eV.</p>
-<p>With collinear spins each spin's bands must be full or empty, as in a magnetic insulator,
-and a small smearing finds the moment. One spin may hold no electron, as in hydrogen atoms
-apart from one another. The response takes norm-conserving and ultrasoft
-pseudopotentials and PAW datasets, together in one cell too, with LDA or GGA functionals.
-It refuses for now, by name and before anything is computed, spinors (noncollinear <code>magmoms</code>,
-<code>spin_orbit</code> or <code>spin_spiral</code>), r2SCAN, HSE06, the
-<a href="../functionals/#free-energies-for-hot-electrons">functionals of hot electrons</a>, DFT+U
-(<code>hubbard</code>), <code>constrain_moments</code>, <code>total_magnetization</code>, <code>excitation</code>, <code>charge</code> and
-<code>dipole_correction</code>.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The dielectric response follows
-<a href="../../reference/references/#baroni2001">Baroni et al. (2001)</a> and
-<a href="../../reference/references/#gonze1997">Gonze and Lee (1997)</a>, in hartree atomic units,
-the sums over the bands also over the spins with <span class="arithmatex">\(f\)</span> the occupation of a full band, 2
-without spin and 1 with. The position operator <span class="arithmatex">\(r_a\)</span> of a crystal enters through its commutator with
-the Hamiltonian, <span class="arithmatex">\([H, r_a] = -i\, \partial H_k / \partial k_a\)</span>, the derivative of the
-kinetic energy and of the projectors of the pseudopotentials by the wave vector: for each
-occupied band <span class="arithmatex">\(\psi_v\)</span> of energy <span class="arithmatex">\(\varepsilon_v\)</span>,</p>
+<p><code>silicon_carbide.with_columns(response)</code> 添加列 <code>born_charges</code>。</p>
+<p>自洽场的密度（<code>dielectric</code> 与 <a href="../dfpt/"><code>phonons</code></a> 一样，先把它收敛到 1e-12 eV）在求解能带时保持固定，能带在网格的每一个波矢上求解（−k 处的能带由 k 处的得到）；<code>mesh</code> 为一个或三个整数，默认沿三个矢量取相同的数目，且是使相邻波矢间距不超过 0.25 1/Å 的最小数目：硅为 9 × 9 × 9，上面的 3C-SiC 晶胞为 12 × 12 × 12，其约化矢量之间夹角为 60°、90° 和 120°，其中最长的倒格矢决定了数目。沿原胞的三个矢量取相同的数目，无论原胞采用哪组基矢，所得网格都是倒格子除以该数目构成的网格，晶体的对称操作把这个网格映射到它自身：张量保持该对称性。取不同的数目则破坏对称性，对上述晶胞取 12 × 10 × 10 时，3C-SiC 的 ε∞ 相差 0.02。两个张量作为对每个波矢的占据带的求和，都随网格收敛得很慢。原子电荷之和只有随网格和截断能增大才趋于零（上例为 −0.007）。电荷需要比能量更高的 <code>encut</code>，因为每个波矢有自己的一套平面波：用 PAW 数据集时，3C-SiC 中碳的电荷在 760 eV 下偏差 0.002，从 1200 eV 起偏差小于 1e-4。</p>
+<p>采用共线自旋时，每个自旋的能带必须全满或全空，如磁性绝缘体，这时小的展宽即可找到磁矩。某一自旋可以不含任何电子，如彼此分开的氢原子。响应计算接受模守恒与超软赝势以及 PAW 数据集（也可在同一晶胞中混用），泛函为 LDA 或 GGA。目前它会在任何计算开始之前指名拒绝：旋量（非共线的 <code>magmoms</code>、<code>spin_orbit</code> 或 <code>spin_spiral</code>）、r2SCAN、HSE06、<a href="../functionals/#free-energies-for-hot-electrons">热电子泛函</a>、DFT+U（<code>hubbard</code>）、<code>constrain_moments</code>、<code>total_magnetization</code>、<code>excitation</code>、<code>charge</code> 和 <code>dipole_correction</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>介电响应按照 <a href="../../reference/references/#baroni2001">Baroni 等 (2001)</a> 和 <a href="../../reference/references/#gonze1997">Gonze 与 Lee (1997)</a>，采用 hartree 原子单位，对能带的求和也包括自旋，<span class="arithmatex">\(f\)</span> 为满带的占据数，无自旋时为 2，有自旋时为 1。晶体中的位置算符 <span class="arithmatex">\(r_a\)</span> 通过它与哈密顿量的对易子 <span class="arithmatex">\([H, r_a] = -i\, \partial H_k / \partial k_a\)</span> 引入，即动能和赝势投影子对波矢的导数：对能量为 <span class="arithmatex">\(\varepsilon_v\)</span> 的每条占据带 <span class="arithmatex">\(\psi_v\)</span>，</p>
 <div class="arithmatex">\[
 (H - \varepsilon_v + \alpha P_v)\, x^a_v = P_c\, [H, r_a]\, \psi_v,
 \]</div>
-<p>with <span class="arithmatex">\(P_v\)</span> and <span class="arithmatex">\(P_c = 1 - P_v\)</span> the projectors on the occupied and the empty bands and
-<span class="arithmatex">\(\alpha\)</span> twice the width of the occupied bands, gives <span class="arithmatex">\(x^a_v = P_c\, r_a \psi_v\)</span>. A field
-<span class="arithmatex">\(E_b\)</span> adds <span class="arithmatex">\(E_b r_b\)</span> to the potential of the electrons, whose bands change by</p>
+<p>其中 <span class="arithmatex">\(P_v\)</span> 和 <span class="arithmatex">\(P_c = 1 - P_v\)</span> 分别是到占据带和空带上的投影算符，<span class="arithmatex">\(\alpha\)</span> 为占据带宽度的两倍，解得 <span class="arithmatex">\(x^a_v = P_c\, r_a \psi_v\)</span>。电场 <span class="arithmatex">\(E_b\)</span> 给电子的势增加 <span class="arithmatex">\(E_b r_b\)</span>，其能带的变化满足</p>
 <div class="arithmatex">\[
 (H - \varepsilon_v + \alpha P_v)\, \Delta\psi^b_v = -\left(x^b_v + P_c\, \Delta V^b \psi_v\right),
 \qquad
 \Delta n^b = 2 \sum_k w_k \sum_v f\, \mathrm{Re}\left(\psi_v^* \Delta\psi^b_v\right),
 \]</div>
-<p><span class="arithmatex">\(\Delta V^b\)</span> the change of the Hartree potential, without its average, and of the
-exchange-correlation potential of each spin by <span class="arithmatex">\(\Delta n^b\)</span>, the derivative of that
-potential along it: the change of the derivatives of the energy density at each point by
-the changes of its densities (the core charge included) and of their gradients, a central
-difference of its own inputs with a step of 1e-4 of their size there, then the same
-gradients and divergence as the potential. They are solved by preconditioned conjugate
-gradients and mixed by Anderson's method until <span class="arithmatex">\(\Delta V^b\)</span> changes by less than 1e-10
-hartree, the root mean square on the grid. Then, <span class="arithmatex">\(\Omega\)</span> the volume of the cell,</p>
+<p><span class="arithmatex">\(\Delta V^b\)</span> 是由 <span class="arithmatex">\(\Delta n^b\)</span> 引起的 Hartree 势（去掉其平均值）和各自旋交换关联势的变化，后者即交换关联势沿该密度变化方向的导数：每一点上能量密度的各导数随其密度（含芯电荷）及密度梯度的变化而变化，用对其自身输入的中心差分计算，步长为该点输入大小的 1e-4，然后像势那样做同样的梯度和散度运算。这些方程用预条件共轭梯度法求解，并用 Anderson 方法混合，直到 <span class="arithmatex">\(\Delta V^b\)</span> 的变化（网格上的均方根）小于 1e-10 hartree。于是，设 <span class="arithmatex">\(\Omega\)</span> 为晶胞体积，</p>
 <div class="arithmatex">\[
 \varepsilon^\infty_{ab} = \delta_{ab} - \frac{8\pi}{\Omega} \sum_k w_k \sum_v f\,
 \mathrm{Re} \langle x^a_v | \Delta\psi^b_v \rangle,
@@ -2271,15 +2226,9 @@ Z^*_{I,ab} = Z_I\, \delta_{ab} - \int \Delta n^a \frac{\partial V_\mathrm{loc}}{
 - 2 \sum_k w_k \sum_v f\, \mathrm{Re}\langle \Delta\psi^a_v | \frac{\partial V_\mathrm{nl}}{\partial u_{Ib}} | \psi_v \rangle
 - \int \Delta V^a_\mathrm{xc} \frac{\partial n_\mathrm{core}}{\partial u_{Ib}},
 \]</div>
-<p><span class="arithmatex">\(Z_I\)</span> the charge of the ion of atom <span class="arithmatex">\(I\)</span> and <span class="arithmatex">\(u_{Ib}\)</span> its displacement: the derivative of
-the force on it by the field.</p>
-<h3 id="ultrasoft-pseudopotentials-and-paw">Ultrasoft pseudopotentials and PAW<a class="headerlink" href="#ultrasoft-pseudopotentials-and-paw" title="Permanent link">&para;</a></h3>
-<p>The bands of these are orthonormal in the overlap
-<span class="arithmatex">\(S = 1 + \sum_{ij} |\beta_i\rangle q_{ij} \langle\beta_j|\)</span>, and each pair of projectors
-of an atom at <span class="arithmatex">\(\tau\)</span> carries the augmentation charge <span class="arithmatex">\(Q_{ij}(r)\)</span>, whose integral is
-<span class="arithmatex">\(q_{ij}\)</span> and whose dipole about the atom is
-<span class="arithmatex">\(d^a_{ij} = \int (r - \tau)_a\, Q_{ij}(r)\, dr\)</span>. The position between the bands then
-follows <a href="../../reference/references/#tobik2004">Tóbik and Dal Corso (2004)</a>:</p>
+<p><span class="arithmatex">\(Z_I\)</span> 为原子 <span class="arithmatex">\(I\)</span> 的离子电荷，<span class="arithmatex">\(u_{Ib}\)</span> 为其位移：即它所受的力对电场的导数。</p>
+<h3 id="ultrasoft-pseudopotentials-and-paw">超软赝势与 PAW<a class="headerlink" href="#ultrasoft-pseudopotentials-and-paw" title="Permanent link">&para;</a></h3>
+<p>它们的能带在交叠算符 <span class="arithmatex">\(S = 1 + \sum_{ij} |\beta_i\rangle q_{ij} \langle\beta_j|\)</span> 下正交归一，位于 <span class="arithmatex">\(\tau\)</span> 的原子的每一对投影子带有缀加电荷 <span class="arithmatex">\(Q_{ij}(r)\)</span>，其积分为 <span class="arithmatex">\(q_{ij}\)</span>，关于该原子的偶极矩为 <span class="arithmatex">\(d^a_{ij} = \int (r - \tau)_a\, Q_{ij}(r)\, dr\)</span>。于是能带之间的位置算符按照 <a href="../../reference/references/#tobik2004">Tóbik 与 Dal Corso (2004)</a> 处理：</p>
 <div class="arithmatex">\[
 (H - \varepsilon_v S + \alpha S P_v S)\, x^a_v = -i\, P_c^\dagger
 \left(\frac{\partial H_k}{\partial k_a} - \varepsilon_v \frac{\partial S_k}{\partial k_a}\right) \psi_v,
@@ -2290,18 +2239,8 @@ b^a_v = P_c^\dagger \left(S x^a_v + C_a \psi_v\right),
 C_a = \sum_{ij} |\beta_i\rangle \left( i\, q_{ij} \left\langle \frac{\partial \beta_j}{\partial k_a} \right|
 + d^a_{ij} \langle\beta_j| \right),
 \]</div>
-<p><span class="arithmatex">\(P_c^\dagger = 1 - S P_v\)</span>, the derivatives of the projectors at a fixed phase of their
-atom. <span class="arithmatex">\(b^a_v\)</span> takes the place of <span class="arithmatex">\(x^a_v\)</span> in the equation of <span class="arithmatex">\(\Delta\psi_v\)</span>, whose left side
-is that of <span class="arithmatex">\(x^a_v\)</span>, and in ε∞. The change of the density gains the augmentation charges of
-the change of the occupations of the projectors, <span class="arithmatex">\(\Delta\rho_{ij}\)</span>, and the change of the
-potential the strengths <span class="arithmatex">\(\Delta D_{ij} = \int \Delta V Q_{ij}\)</span>, with PAW also the change of
-the one-center strengths <span class="arithmatex">\(\Delta D^1_{ij}\)</span>, by a central difference along <span class="arithmatex">\(\Delta\rho\)</span>;
-these converge to 1e-10 hartree too (root mean square), or to 1e-7 of their own root mean
-square where that is more, as with heavy elements. The
-field does not enter <span class="arithmatex">\(S\)</span>, so the changes of the bands stay in the empty ones.</p>
-<p>The charges are the derivative of the polarization by the displacement. With
-<span class="arithmatex">\(\partial_b\)</span> the derivative by <span class="arithmatex">\(u_{Ib}\)</span>, which moves the projectors of the atom, their
-derivatives and its charges, and <span class="arithmatex">\(n_\mathrm{aug}\)</span> the augmentation charge,</p>
+<p>其中 <span class="arithmatex">\(P_c^\dagger = 1 - S P_v\)</span>，投影子的导数是在其原子相位固定时取的。在 <span class="arithmatex">\(\Delta\psi_v\)</span> 的方程（其左端与 <span class="arithmatex">\(x^a_v\)</span> 的方程相同）和 ε∞ 中，<span class="arithmatex">\(b^a_v\)</span> 取代 <span class="arithmatex">\(x^a_v\)</span>。密度的变化还要加上投影子占据数变化 <span class="arithmatex">\(\Delta\rho_{ij}\)</span> 带来的缀加电荷，势的变化还要加上强度 <span class="arithmatex">\(\Delta D_{ij} = \int \Delta V Q_{ij}\)</span>，PAW 还要加上单中心强度的变化 <span class="arithmatex">\(\Delta D^1_{ij}\)</span>（沿 <span class="arithmatex">\(\Delta\rho\)</span> 做中心差分）；这些量也收敛到 1e-10 hartree（均方根），或当这一值更大时（如重元素）收敛到其自身均方根的 1e-7。电场不进入 <span class="arithmatex">\(S\)</span>，所以能带的变化保持在空带之中。</p>
+<p>电荷是极化对位移的导数。以 <span class="arithmatex">\(\partial_b\)</span> 记对 <span class="arithmatex">\(u_{Ib}\)</span> 的导数（位移带动该原子的投影子、投影子的导数和电荷一起移动），<span class="arithmatex">\(n_\mathrm{aug}\)</span> 为缀加电荷，</p>
 <div class="arithmatex">\[
 \begin{aligned}
 Z^*_{I,ab} = Z_I\, \delta_{ab}
@@ -2312,8 +2251,8 @@ Z^*_{I,ab} = Z_I\, \delta_{ab}
 - \int \Delta V^a_\mathrm{xc}\, \partial_b n_\mathrm{core},
 \end{aligned}
 \]</div>
-<p><span class="arithmatex">\(w\)</span> over the occupied bands, <span class="arithmatex">\(\partial_b H\)</span> at a fixed potential of the electrons and
-the last three terms at fixed bands. Without an overlap this is the expression above.</p>
+<p>其中 <span class="arithmatex">\(w\)</span> 遍历占据带，<span class="arithmatex">\(\partial_b H\)</span> 在电子的势固定时取，最后三项在能带固定时取。没有交叠算符时，它就是上面的表达式。</p>
+<!-- translated from f47eec866157 -->
 
 
 

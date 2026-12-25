@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#reading-and-writing-files" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1373,19 +1373,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#what-they-show" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What they show
+        结果说明
       
     </span>
   </a>
@@ -1396,12 +1396,12 @@
   <a href="#times-and-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Times and memory
+        时间和内存
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Times and memory">
+    <nav class="md-nav" aria-label="时间和内存">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1440,7 +1440,7 @@
   <a href="#cases" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cases
+        案例
       
     </span>
   </a>
@@ -1451,7 +1451,7 @@
   <a href="#how-it-is-measured" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it is measured
+        测量方法
       
     </span>
   </a>
@@ -1462,7 +1462,7 @@
   <a href="#running-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running it
+        运行
       
     </span>
   </a>
@@ -1785,19 +1785,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#what-they-show" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What they show
+        结果说明
       
     </span>
   </a>
@@ -1808,12 +1808,12 @@
   <a href="#times-and-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Times and memory
+        时间和内存
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Times and memory">
+    <nav class="md-nav" aria-label="时间和内存">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1852,7 +1852,7 @@
   <a href="#cases" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cases
+        案例
       
     </span>
   </a>
@@ -1863,7 +1863,7 @@
   <a href="#how-it-is-measured" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it is measured
+        测量方法
       
     </span>
   </a>
@@ -1874,7 +1874,7 @@
   <a href="#running-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running it
+        运行
       
     </span>
   </a>
@@ -1901,48 +1901,27 @@
   
 
 
-<h1 id="reading-and-writing-files">Reading and writing files<a class="headerlink" href="#reading-and-writing-files" title="Permanent link">&para;</a></h1>
-<p>MDAPY, <a href="https://www.ovito.org">OVITO</a> and <a href="https://wiki.fysik.dtu.dk/ase/">ASE</a>
-read and write LAMMPS dumps, LAMMPS data files and extended XYZ of the same
-systems, plain and gzipped, from 4 000 to nearly 10 million atoms. A program is timed only where it
-reads the positions that MDAPY wrote, or writes a file that MDAPY reads back
-as the system.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A node of the Triton cluster of Aalto University, alone for the run: two
-Intel Xeon Gold 6148 (40 cores, two NUMA nodes), 191 GB, Linux. Python 3.13,
-MDAPY 2.0.0 built with GCC 12.3, OVITO 3.17.1 and ASE 3.29.0
-from pip. The <a href="../comparison/">analyses</a> ran on another node, with Intel Xeon Gold
-6248, so their times do not compare with these.</p>
-<p><img alt="Time of OVITO and of ASE over the time of MDAPY for each case and size" src="../../../performance/images/files.png" /></p>
-<p><em>How many times faster MDAPY is: a row for each case, the largest gain on
-top, and a point for each size, larger and darker for more atoms; the number
-on the right is the speed-up at the largest size.</em></p>
-<h3 id="what-they-show">What they show<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
+<h1 id="_1">读写文件<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>MDAPY、<a href="https://www.ovito.org">OVITO</a> 和 <a href="https://wiki.fysik.dtu.dk/ase/">ASE</a> 读写相同体系的 LAMMPS dump、LAMMPS data 文件和扩展 XYZ，包括纯文本和 gzip 压缩，从 4 000 到近 1000 万个原子。只有当某个程序读出 MDAPY 写入的原子位置，或写出 MDAPY 能读回为原体系的文件时，才对它计时。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>Aalto 大学 Triton 集群的一个节点，运行时独占：两颗 Intel Xeon Gold 6148（40 核，两个 NUMA 节点），191 GB，Linux。Python 3.13，用 GCC 12.3 构建的 MDAPY 2.0.0，pip 安装的 OVITO 3.17.1 和 ASE 3.29.0。<a href="../comparison/">分析</a>在另一个节点上运行，该节点为 Intel Xeon Gold 6248，因此它们的时间不能与本页比较。</p>
+<p><img alt="各案例和规模下 OVITO 与 ASE 的时间与 MDAPY 时间之比" src="../../../performance/images/files.png" /></p>
+<p><em>MDAPY 快多少倍：每个案例一行，增益最大的在上方；每个规模一个点，原子数越多点越大、颜色越深；右侧数字是最大规模下的加速比。</em></p>
+<h3 id="what-they-show">结果说明<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>OVITO</strong>: from 32 000 atoms on, MDAPY reads the three formats 4.7 to
-  24 times faster and writes them 8.2 to 24 times faster. At 4 000 atoms
-  MDAPY reads 1.0 to 1.3 times faster and writes 2.0 to 3.6 times faster.</li>
-<li><strong>ASE</strong>: from 32 000 atoms on, MDAPY reads 27 to 308 times faster and writes
-  43 to 130 times faster; at 4 000 atoms, 4.9 to 12 and 9.4 to 13 times. ASE
-  reads a data file of nearly 10 million atoms in 45 s and 18 GB of memory.</li>
-<li><strong>Gzip</strong>: MDAPY compresses on all threads. From 256 000 atoms on it writes
-  gzipped files 14 to 35 times faster than OVITO and 48 to 185 times faster
-  than ASE. It reads them 1.1 to 2.0 times faster than OVITO and 3.8 to 14 times
-  faster than ASE: most of that time is decompressing.</li>
-<li><strong>Nearly 10 million atoms</strong> take MDAPY 0.12 to 0.15 s to read in each format,
-  and 0.26 to 0.35 s to write with every digit; gzipped, 3.2 to 3.7 s to read and
-  1.8 to 2.0 s to write.</li>
+<li><strong>OVITO</strong>：从 32 000 原子起，MDAPY 读取三种格式快 4.7 到 24 倍，写出快 8.2 到 24 倍。4 000 原子时读取快 1.0 到 1.3 倍，写出快 2.0 到 3.6 倍。</li>
+<li><strong>ASE</strong>：从 32 000 原子起，MDAPY 读取快 27 到 308 倍，写出快 43 到 130 倍；4 000 原子时为 4.9 到 12 倍和 9.4 到 13 倍。ASE 读取近 1000 万原子的 data 文件需 45 s 和 18 GB 内存。</li>
+<li><strong>Gzip</strong>：MDAPY 用全部线程压缩。从 256 000 原子起，写 gzip 文件比 OVITO 快 14 到 35 倍，比 ASE 快 48 到 185 倍。读取比 OVITO 快 1.1 到 2.0 倍，比 ASE 快 3.8 到 14 倍：这部分时间大多用于解压。</li>
+<li><strong>近 1000 万原子</strong>时，MDAPY 读取每种格式需 0.12 到 0.15 s，以全部位数写出需 0.26 到 0.35 s；gzip 时读取 3.2 到 3.7 s，写出 1.8 到 2.0 s。</li>
 </ul>
-<h3 id="times-and-memory">Times and memory<a class="headerlink" href="#times-and-memory" title="Permanent link">&para;</a></h3>
-<p>Every case at every size: the shortest of three times, and the memory each
-call took beyond the system, the peak resident memory of the process minus
-its peak before the timings.</p>
+<h3 id="times-and-memory">时间和内存<a class="headerlink" href="#times-and-memory" title="Permanent link">&para;</a></h3>
+<p>每个规模下的每个案例：三次中最短的时间，以及每次调用在体系之外占用的内存，即进程的峰值常驻内存减去计时之前的峰值。</p>
 <h4 id="ovito">OVITO<a class="headerlink" href="#ovito" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
 <tr>
-<th>Case</th>
-<th style="text-align: right;">Atoms</th>
+<th>案例</th>
+<th style="text-align: right;">原子数</th>
 <th style="text-align: right;">MDAPY 2.0.0 (s)</th>
 <th style="text-align: right;">OVITO 3.17.1 (s)</th>
 <th style="text-align: right;">OVITO / MDAPY</th>
@@ -1952,7 +1931,7 @@ its peak before the timings.</p>
 </thead>
 <tbody>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0011</td>
 <td style="text-align: right;">0.0013</td>
@@ -1961,7 +1940,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0015</td>
 <td style="text-align: right;">0.0082</td>
@@ -1970,7 +1949,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">5</td>
 </tr>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.0049</td>
 <td style="text-align: right;">0.057</td>
@@ -1979,7 +1958,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.028</td>
 <td style="text-align: right;">0.482</td>
@@ -1988,7 +1967,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">110</td>
 </tr>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.122</td>
 <td style="text-align: right;">2.327</td>
@@ -1997,7 +1976,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">573</td>
 </tr>
 <tr>
-<td>Write a LAMMPS dump</td>
+<td>写出 LAMMPS dump</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0007</td>
 <td style="text-align: right;">0.0027</td>
@@ -2006,7 +1985,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a LAMMPS dump</td>
+<td>写出 LAMMPS dump</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0015</td>
 <td style="text-align: right;">0.019</td>
@@ -2015,7 +1994,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a LAMMPS dump</td>
+<td>写出 LAMMPS dump</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.010</td>
 <td style="text-align: right;">0.151</td>
@@ -2024,7 +2003,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a LAMMPS dump</td>
+<td>写出 LAMMPS dump</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.073</td>
 <td style="text-align: right;">1.195</td>
@@ -2033,7 +2012,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a LAMMPS dump</td>
+<td>写出 LAMMPS dump</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.334</td>
 <td style="text-align: right;">5.772</td>
@@ -2042,7 +2021,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0012</td>
 <td style="text-align: right;">0.0015</td>
@@ -2051,7 +2030,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0018</td>
 <td style="text-align: right;">0.011</td>
@@ -2060,7 +2039,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">5</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.0047</td>
 <td style="text-align: right;">0.083</td>
@@ -2069,7 +2048,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.036</td>
 <td style="text-align: right;">0.687</td>
@@ -2078,7 +2057,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">47</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.145</td>
 <td style="text-align: right;">3.459</td>
@@ -2087,7 +2066,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">125</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0011</td>
 <td style="text-align: right;">0.0027</td>
@@ -2096,7 +2075,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0022</td>
 <td style="text-align: right;">0.020</td>
@@ -2105,7 +2084,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.013</td>
 <td style="text-align: right;">0.154</td>
@@ -2114,7 +2093,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.087</td>
 <td style="text-align: right;">1.254</td>
@@ -2123,7 +2102,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.347</td>
 <td style="text-align: right;">5.907</td>
@@ -2132,7 +2111,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0010</td>
 <td style="text-align: right;">0.0011</td>
@@ -2141,7 +2120,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0016</td>
 <td style="text-align: right;">0.0074</td>
@@ -2150,7 +2129,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">3</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.0056</td>
 <td style="text-align: right;">0.059</td>
@@ -2159,7 +2138,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.031</td>
 <td style="text-align: right;">0.484</td>
@@ -2168,7 +2147,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.145</td>
 <td style="text-align: right;">2.339</td>
@@ -2177,7 +2156,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">11</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0015</td>
 <td style="text-align: right;">0.0031</td>
@@ -2186,7 +2165,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0025</td>
 <td style="text-align: right;">0.021</td>
@@ -2195,7 +2174,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.0096</td>
 <td style="text-align: right;">0.162</td>
@@ -2204,7 +2183,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.057</td>
 <td style="text-align: right;">1.292</td>
@@ -2213,7 +2192,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.262</td>
 <td style="text-align: right;">6.226</td>
@@ -2222,7 +2201,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0023</td>
 <td style="text-align: right;">0.0030</td>
@@ -2231,7 +2210,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.012</td>
 <td style="text-align: right;">0.019</td>
@@ -2240,7 +2219,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.086</td>
 <td style="text-align: right;">0.147</td>
@@ -2249,7 +2228,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.718</td>
 <td style="text-align: right;">1.210</td>
@@ -2258,7 +2237,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">32</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">3.663</td>
 <td style="text-align: right;">5.854</td>
@@ -2267,7 +2246,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS dump</td>
+<td>写出 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.019</td>
 <td style="text-align: right;">0.026</td>
@@ -2276,7 +2255,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS dump</td>
+<td>写出 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.084</td>
 <td style="text-align: right;">0.214</td>
@@ -2285,7 +2264,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS dump</td>
+<td>写出 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.131</td>
 <td style="text-align: right;">1.794</td>
@@ -2294,7 +2273,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS dump</td>
+<td>写出 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.508</td>
 <td style="text-align: right;">14.797</td>
@@ -2303,7 +2282,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS dump</td>
+<td>写出 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">2.008</td>
 <td style="text-align: right;">69.989</td>
@@ -2312,7 +2291,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0023</td>
 <td style="text-align: right;">0.0033</td>
@@ -2321,7 +2300,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.011</td>
 <td style="text-align: right;">0.022</td>
@@ -2330,7 +2309,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">3</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.082</td>
 <td style="text-align: right;">0.168</td>
@@ -2339,7 +2318,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.707</td>
 <td style="text-align: right;">1.380</td>
@@ -2348,7 +2327,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">13</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">3.525</td>
 <td style="text-align: right;">6.684</td>
@@ -2357,7 +2336,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">48</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.019</td>
 <td style="text-align: right;">0.026</td>
@@ -2366,7 +2345,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.080</td>
 <td style="text-align: right;">0.216</td>
@@ -2375,7 +2354,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.129</td>
 <td style="text-align: right;">1.787</td>
@@ -2384,7 +2363,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.497</td>
 <td style="text-align: right;">14.858</td>
@@ -2393,7 +2372,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">2.023</td>
 <td style="text-align: right;">69.931</td>
@@ -2402,7 +2381,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0021</td>
 <td style="text-align: right;">0.0024</td>
@@ -2411,7 +2390,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.011</td>
 <td style="text-align: right;">0.017</td>
@@ -2420,7 +2399,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.077</td>
 <td style="text-align: right;">0.134</td>
@@ -2429,7 +2408,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.659</td>
 <td style="text-align: right;">1.089</td>
@@ -2438,7 +2417,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">39</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">3.188</td>
 <td style="text-align: right;">5.236</td>
@@ -2447,7 +2426,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.019</td>
 <td style="text-align: right;">0.025</td>
@@ -2456,7 +2435,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.083</td>
 <td style="text-align: right;">0.198</td>
@@ -2465,7 +2444,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.120</td>
 <td style="text-align: right;">1.626</td>
@@ -2474,7 +2453,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.457</td>
 <td style="text-align: right;">13.309</td>
@@ -2483,7 +2462,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">1.843</td>
 <td style="text-align: right;">63.886</td>
@@ -2497,8 +2476,8 @@ its peak before the timings.</p>
 <table>
 <thead>
 <tr>
-<th>Case</th>
-<th style="text-align: right;">Atoms</th>
+<th>案例</th>
+<th style="text-align: right;">原子数</th>
 <th style="text-align: right;">MDAPY 2.0.0 (s)</th>
 <th style="text-align: right;">ASE 3.29.0 (s)</th>
 <th style="text-align: right;">ASE / MDAPY</th>
@@ -2508,7 +2487,7 @@ its peak before the timings.</p>
 </thead>
 <tbody>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0011</td>
 <td style="text-align: right;">0.0054</td>
@@ -2517,7 +2496,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0015</td>
 <td style="text-align: right;">0.041</td>
@@ -2526,7 +2505,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">5</td>
 </tr>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.0049</td>
 <td style="text-align: right;">0.345</td>
@@ -2535,7 +2514,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">34</td>
 </tr>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.028</td>
 <td style="text-align: right;">2.863</td>
@@ -2544,7 +2523,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">412</td>
 </tr>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.122</td>
 <td style="text-align: right;">14.035</td>
@@ -2553,7 +2532,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">2208</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0012</td>
 <td style="text-align: right;">0.014</td>
@@ -2562,7 +2541,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">7</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0018</td>
 <td style="text-align: right;">0.124</td>
@@ -2571,7 +2550,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">59</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.0047</td>
 <td style="text-align: right;">1.012</td>
@@ -2580,7 +2559,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">510</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.036</td>
 <td style="text-align: right;">8.181</td>
@@ -2589,7 +2568,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">4009</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.145</td>
 <td style="text-align: right;">44.730</td>
@@ -2598,7 +2577,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">18392</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0011</td>
 <td style="text-align: right;">0.014</td>
@@ -2607,7 +2586,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0022</td>
 <td style="text-align: right;">0.104</td>
@@ -2616,7 +2595,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.013</td>
 <td style="text-align: right;">0.861</td>
@@ -2625,7 +2604,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">32</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.087</td>
 <td style="text-align: right;">7.123</td>
@@ -2634,7 +2613,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">234</td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.347</td>
 <td style="text-align: right;">34.116</td>
@@ -2643,7 +2622,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">120</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0010</td>
 <td style="text-align: right;">0.0089</td>
@@ -2652,7 +2631,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0016</td>
 <td style="text-align: right;">0.070</td>
@@ -2661,7 +2640,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">8</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.0056</td>
 <td style="text-align: right;">0.602</td>
@@ -2670,7 +2649,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">52</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.031</td>
 <td style="text-align: right;">4.943</td>
@@ -2679,7 +2658,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">531</td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.145</td>
 <td style="text-align: right;">23.354</td>
@@ -2688,7 +2667,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">2667</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0015</td>
 <td style="text-align: right;">0.014</td>
@@ -2697,7 +2676,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.0025</td>
 <td style="text-align: right;">0.108</td>
@@ -2706,7 +2685,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.0096</td>
 <td style="text-align: right;">0.957</td>
@@ -2715,7 +2694,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">7</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.057</td>
 <td style="text-align: right;">7.232</td>
@@ -2724,7 +2703,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">16</td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">0.262</td>
 <td style="text-align: right;">34.089</td>
@@ -2733,7 +2712,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">150</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0023</td>
 <td style="text-align: right;">0.0088</td>
@@ -2742,7 +2721,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.012</td>
 <td style="text-align: right;">0.069</td>
@@ -2751,7 +2730,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">4</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.086</td>
 <td style="text-align: right;">0.562</td>
@@ -2760,7 +2739,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">28</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.718</td>
 <td style="text-align: right;">4.653</td>
@@ -2769,7 +2748,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">411</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS dump</td>
+<td>读取 gzip 压缩的 LAMMPS dump</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">3.663</td>
 <td style="text-align: right;">22.356</td>
@@ -2778,7 +2757,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">2259</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0023</td>
 <td style="text-align: right;">0.016</td>
@@ -2787,7 +2766,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">7</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.011</td>
 <td style="text-align: right;">0.139</td>
@@ -2796,7 +2775,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">58</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.082</td>
 <td style="text-align: right;">1.176</td>
@@ -2805,7 +2784,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">465</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.707</td>
 <td style="text-align: right;">10.221</td>
@@ -2814,7 +2793,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">4006</td>
 </tr>
 <tr>
-<td>Read a gzipped LAMMPS data file</td>
+<td>读取 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">3.525</td>
 <td style="text-align: right;">48.558</td>
@@ -2823,7 +2802,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">18460</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.019</td>
 <td style="text-align: right;">0.140</td>
@@ -2832,7 +2811,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.080</td>
 <td style="text-align: right;">1.057</td>
@@ -2841,7 +2820,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.129</td>
 <td style="text-align: right;">9.782</td>
@@ -2850,7 +2829,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">33</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.497</td>
 <td style="text-align: right;">78.245</td>
@@ -2859,7 +2838,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">242</td>
 </tr>
 <tr>
-<td>Write a gzipped LAMMPS data file</td>
+<td>写出 gzip 压缩的 LAMMPS data 文件</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">2.023</td>
 <td style="text-align: right;">373.525</td>
@@ -2868,7 +2847,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">120</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.0021</td>
 <td style="text-align: right;">0.012</td>
@@ -2877,7 +2856,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.011</td>
 <td style="text-align: right;">0.101</td>
@@ -2886,7 +2865,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">7</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.077</td>
 <td style="text-align: right;">0.791</td>
@@ -2895,7 +2874,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">38</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.659</td>
 <td style="text-align: right;">6.576</td>
@@ -2904,7 +2883,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">550</td>
 </tr>
 <tr>
-<td>Read gzipped extended XYZ</td>
+<td>读取 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">3.188</td>
 <td style="text-align: right;">31.244</td>
@@ -2913,7 +2892,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">2742</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">4,000</td>
 <td style="text-align: right;">0.019</td>
 <td style="text-align: right;">0.094</td>
@@ -2922,7 +2901,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">32,000</td>
 <td style="text-align: right;">0.083</td>
 <td style="text-align: right;">0.699</td>
@@ -2931,7 +2910,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">256,000</td>
 <td style="text-align: right;">0.120</td>
 <td style="text-align: right;">5.750</td>
@@ -2940,7 +2919,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">7</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">2,048,000</td>
 <td style="text-align: right;">0.457</td>
 <td style="text-align: right;">46.186</td>
@@ -2949,7 +2928,7 @@ its peak before the timings.</p>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td>Write gzipped extended XYZ</td>
+<td>写出 gzip 压缩的扩展 XYZ</td>
 <td style="text-align: right;">9,841,500</td>
 <td style="text-align: right;">1.843</td>
 <td style="text-align: right;">222.012</td>
@@ -2959,11 +2938,11 @@ its peak before the timings.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="cases">Cases<a class="headerlink" href="#cases" title="Permanent link">&para;</a></h2>
+<h2 id="cases">案例<a class="headerlink" href="#cases" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Case</th>
+<th>案例</th>
 <th>MDAPY</th>
 <th>OVITO</th>
 <th>ASE</th>
@@ -2971,85 +2950,64 @@ its peak before the timings.</p>
 </thead>
 <tbody>
 <tr>
-<td>Read a LAMMPS dump</td>
+<td>读取 LAMMPS dump</td>
 <td><code>mdapy.io.read(path)</code></td>
 <td><code>import_file(path).compute()</code></td>
 <td><code>ase.io.read(path, format="lammps-dump-text")</code></td>
 </tr>
 <tr>
-<td>Write a LAMMPS dump</td>
+<td>写出 LAMMPS dump</td>
 <td><code>mdapy.io.write(path, system)</code></td>
 <td><code>export_file(data, path, "lammps/dump", columns=[...], precision=17)</code></td>
-<td>ASE writes no dumps</td>
+<td>ASE 不写 dump</td>
 </tr>
 <tr>
-<td>Read a LAMMPS data file</td>
+<td>读取 LAMMPS data 文件</td>
 <td><code>mdapy.io.read(path)</code></td>
 <td><code>import_file(path, atom_style="atomic").compute()</code></td>
 <td><code>ase.io.read(path, format="lammps-data", atom_style="atomic", units="metal")</code></td>
 </tr>
 <tr>
-<td>Write a LAMMPS data file</td>
+<td>写出 LAMMPS data 文件</td>
 <td><code>mdapy.io.write(path, system)</code></td>
 <td><code>export_file(data, path, "lammps/data", atom_style="atomic", precision=17)</code></td>
 <td><code>ase.io.write(path, atoms, format="lammps-data", atom_style="atomic", masses=True)</code></td>
 </tr>
 <tr>
-<td>Read extended XYZ</td>
+<td>读取扩展 XYZ</td>
 <td><code>mdapy.io.read(path)</code></td>
 <td><code>import_file(path).compute()</code></td>
 <td><code>ase.io.read(path, format="extxyz")</code></td>
 </tr>
 <tr>
-<td>Write extended XYZ</td>
+<td>写出扩展 XYZ</td>
 <td><code>mdapy.io.write(path, system)</code></td>
 <td><code>export_file(data, path, "xyz", columns=[...], precision=17)</code></td>
 <td><code>ase.io.write(path, atoms, format="extxyz")</code></td>
 </tr>
 </tbody>
 </table>
-<p>The gzipped cases are the same calls with a path that ends in <code>.gz</code>.</p>
-<p>The system is fcc copper with its atoms displaced at random by 0.1 Å along
-each axis. The dump holds the columns <code>id type x y z</code>; the data file the
-atom style atomic, with the mass of copper; extended XYZ the species and the
-positions.</p>
-<p>MDAPY writes every number with as many digits as it takes to read it back
-exactly, at most 17. OVITO is asked for 17 significant digits. ASE writes
-the positions of a data file in full and those of extended XYZ with 8
-decimals, so its extended XYZ is about a third smaller.</p>
-<h2 id="how-it-is-measured">How it is measured<a class="headerlink" href="#how-it-is-measured" title="Permanent link">&para;</a></h2>
+<p>gzip 案例是同样的调用，路径以 <code>.gz</code> 结尾。</p>
+<p>体系是 fcc 铜，原子沿每个轴随机位移 0.1 Å。dump 包含列 <code>id type x y z</code>；data 文件为 atomic 原子样式，含铜的质量；扩展 XYZ 含元素种类和位置。</p>
+<p>MDAPY 写每个数时使用精确读回所需的位数，至多 17 位。要求 OVITO 写 17 位有效数字。ASE 完整写出 data 文件的位置，扩展 XYZ 的位置写 8 位小数，因此其扩展 XYZ 文件约小三分之一。</p>
+<h2 id="how-it-is-measured">测量方法<a class="headerlink" href="#how-it-is-measured" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Each program runs in a process of its own. MDAPY and OVITO have 40
-  threads (<code>MDAPY_NUM_THREADS</code>, <code>OVITO_THREAD_COUNT</code>); ASE reads and writes
-  in Python on one.</li>
-<li>Before the timings, a separate process checks each program. Reading: the
-  positions it reads are those MDAPY reads within 1e-12 Å, and the types and
-  elements are the same. Writing: MDAPY reads back the file the program
-  wrote, and finds the positions within 1e-12 Å (1e-8 Å for the extended
-  XYZ of ASE) and the same types and elements. A program that differs is
-  not timed.</li>
-<li>The file to read is written by MDAPY before the timings, so it is in the
-  file cache of the operating system: the times are those of reading and
-  parsing, not of the disk. Writing goes to the local disk of the node as
-  the operating system takes it.</li>
-<li>The times of MDAPY for LAMMPS data files were measured last, on another
-  node of the same kind.</li>
-<li>Each process first reads or writes a system of 500 atoms, so that loading
-  libraries and starting threads are not timed, then three times the
-  system; the shortest time counts.</li>
-<li>Making the system, and converting it into OVITO's data collection or
-  ASE's atoms for writing, are not timed.</li>
+<li>每个程序在各自的进程中运行。MDAPY 和 OVITO 用 40 个线程（<code>MDAPY_NUM_THREADS</code>、<code>OVITO_THREAD_COUNT</code>）；ASE 用 Python 单线程读写。</li>
+<li>计时之前，由一个单独的进程检查各程序。读取：它读出的位置与 MDAPY 读出的相差在 1e-12 Å 内，类型和元素相同。写出：MDAPY 读回该程序写的文件，位置在 1e-12 Å 内（ASE 的扩展 XYZ 为 1e-8 Å），类型和元素相同。结果不同的程序不予计时。</li>
+<li>待读文件在计时前由 MDAPY 写出，因此位于操作系统的文件缓存中：时间是读取和解析的时间，不含磁盘。写出是写到节点本地磁盘，以操作系统接收数据为准。</li>
+<li>MDAPY 读写 LAMMPS data 文件的时间是最后在另一个同类节点上测得的。</li>
+<li>每个进程先读写一个 500 原子的体系，使库的加载和线程启动不计入时间，然后对目标体系读写三次，取最短时间。</li>
+<li>构建体系，以及为写出而把它转换为 OVITO 的数据集合或 ASE 的 atoms，均不计时。</li>
 </ul>
-<h2 id="running-it">Running it<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
-<p>The comparison is <code>benchmarks/comparison.py</code> in the source repository, the
-group <code>files</code> of its cases. It needs OVITO (<code>pip install ovito</code>) and ASE
-(<code>pip install ase</code>).</p>
+<h2 id="running-it">运行<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
+<p>比较脚本是源码仓库中的 <code>benchmarks/comparison.py</code>，即其案例中的 <code>files</code> 组。它需要 OVITO（<code>pip install ovito</code>）和 ASE（<code>pip install ase</code>）。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>benchmarks/comparison.py<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>files<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>--sizes<span class="w"> </span><span class="m">4000</span><span class="w"> </span><span class="m">32000</span><span class="w"> </span><span class="m">256000</span><span class="w"> </span><span class="m">2048000</span><span class="w"> </span><span class="m">9841500</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--threads<span class="w"> </span><span class="m">40</span><span class="w"> </span>--memory<span class="w"> </span><span class="m">170</span><span class="w"> </span>--timeout<span class="w"> </span><span class="m">1800</span><span class="w"> </span>--output<span class="w"> </span>files.json<span class="w">   </span><span class="c1"># as above</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>python<span class="w"> </span>benchmarks/comparison.py<span class="w"> </span>table<span class="w"> </span>files.json
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>python<span class="w"> </span>benchmarks/comparison.py<span class="w"> </span>plot<span class="w"> </span>files.json<span class="w"> </span>files.png
 </code></pre></div>
+<!-- translated from f29b921cdab9 -->
 
 
 

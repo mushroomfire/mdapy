@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#time-averages" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1682,7 +1682,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1693,7 +1693,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1704,7 +1704,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2398,7 +2398,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2447,18 +2447,14 @@
   
 
 
-<h1 id="time-averages">Time averages<a class="headerlink" href="#time-averages" title="Permanent link">&para;</a></h1>
-<p><code>TimeAverage</code> gives the mean of a quantity over the frames of a trajectory:
-a column of the atoms, such as their positions, the box, or anything a
-function computes from a frame, such as a radial distribution function, as
-OVITO's time averaging does. Averaged positions take the thermal vibrations
-out of a crystal, so that its structure shows clearly.</p>
+<h1 id="_1">时间平均<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>TimeAverage</code> 给出某个量对轨迹各帧的平均：原子的某一列（如位置）、盒子，或任何由函数从一帧计算出的量（如径向分布函数），与 OVITO 的时间平均相同。平均后的位置去掉了晶体中的热振动，使其结构清晰显现。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RadialDistributionFunction</span><span class="p">,</span> <span class="n">TimeAverage</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># copper whose atoms vibrate about their sites, 0.18 Å along each axis</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 原子在格点附近振动的铜，每个轴上幅度 0.18 Å</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">copper</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -2472,9 +2468,9 @@ out of a crystal, so that its structure shows clearly.</p>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">positions</span> <span class="o">=</span> <span class="n">TimeAverage</span><span class="p">(</span><span class="s2">"positions"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>  <span class="c1"># (N, 3)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">averaged</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">positions</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">rdf</span> <span class="o">=</span> <span class="n">TimeAverage</span><span class="p">(</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="n">RadialDistributionFunction</span><span class="p">(</span><span class="mf">6.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="n">g</span><span class="p">)</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">mean_g</span> <span class="o">=</span> <span class="n">rdf</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="o">.</span><span class="n">value</span>  <span class="c1"># the mean g(r) over the frames</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">mean_g</span> <span class="o">=</span> <span class="n">rdf</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="o">.</span><span class="n">value</span>  <span class="c1"># 各帧 g(r) 的平均</span>
 </code></pre></div>
-<p>The common neighbor analysis of one frame and of the averaged positions:</p>
+<p>单帧和平均位置的共近邻分析：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span>
@@ -2490,20 +2486,18 @@ out of a crystal, so that its structure shows clearly.</p>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="p">),</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Common neighbor analysis of one frame and of the averaged positions" src="../../../analysis/images/time-average.png" /></p>
-<p><em>Left: one frame, in which the vibrations leave half of the atoms
-unrecognized (white) among the fcc atoms (blue). Right: the positions
-averaged over 20 frames, all fcc.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="单帧和平均位置的共近邻分析" src="../../../analysis/images/time-average.png" /></p>
+<p><em>左：单帧，其中振动使半数原子无法识别（白色），与 fcc 原子（蓝色）混在一起。右：对 20 帧平均的位置，全部为 fcc。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>TimeAverage(quantity, *, unwrap=True)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2512,59 +2506,49 @@ averaged over 20 frames, all fcc.</em></p>
 <td>str or callable</td>
 <td></td>
 <td></td>
-<td>a column of numbers of the atoms, such as <code>"positions"</code> or <code>"csp"</code>; <code>"box"</code> for the lattice vectors; or a function of a frame that gives a number, or an array of the same shape in every frame</td>
+<td>原子的某个数值列，如 <code>"positions"</code> 或 <code>"csp"</code>；<code>"box"</code> 表示晶格矢量；或一帧的函数，返回一个数，或每帧形状相同的数组</td>
 </tr>
 <tr>
 <td><code>unwrap</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>for positions: follow the atoms through the periodic boundaries, or average the positions as they are</td>
+<td>对位置：跨周期边界追踪原子，否则按原样平均位置</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(frames)</code> takes an iterable of systems, such as a
-<a href="../../structures/trajectory/"><code>Trajectory</code></a> or a slice of one, read one
-at a time. For a column the atoms are matched by their ids, as for the
-<a href="../msd/#parameters">mean squared displacement</a>, and positions are unwrapped
-in the same way: by the image flags, or else through the nearest periodic
-image of each step. OVITO's time averaging instead takes the atoms in the
-order they come and needs the positions unwrapped beforehand.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>TimeAverageResult</code>:</p>
+<p><code>compute(frames)</code> 接收体系的可迭代对象，如 <a href="../../structures/trajectory/"><code>Trajectory</code></a> 或其切片，逐帧读取。对于某一列，原子像<a href="../msd/#parameters">均方位移</a>那样按 id 匹配，位置以同样方式展开：依据镜像标志，否则依据每一步的最近周期镜像。OVITO 的时间平均则按原子出现的顺序取原子，并要求位置事先展开。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>TimeAverageResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>value</code></td>
 <td>float64</td>
-<td>the mean: of each atom in the order of the first frame for a column, (3, 3) for the box, of the shape of the function otherwise</td>
+<td>平均值：对某一列，是按第一帧顺序的每个原子的值；对盒子为 (3, 3)；否则形状同函数返回值</td>
 </tr>
 <tr>
 <td><code>num_frames</code></td>
 <td>int32</td>
-<td>the number of frames</td>
+<td>帧数</td>
 </tr>
 <tr>
 <td><code>name</code></td>
 <td>str or <code>None</code></td>
-<td>the column; <code>system.with_columns(result)</code> adds <code>name_average</code>, a component such as <code>positions.z</code> written <code>positions_z_average</code></td>
+<td>该列；<code>system.with_columns(result)</code> 添加 <code>name_average</code>，分量如 <code>positions.z</code> 写作 <code>positions_z_average</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>compute</code> raises <code>InvalidParameter</code> when there are no frames, as the
-<a href="../msd/#errors">mean squared displacement</a> does for frames of other atoms,
-for a column that is not numbers, and when a function gives another shape
-in a later frame; <code>MissingProperty</code> for a column a frame lacks.
-<code>TimeAverage</code> raises <code>InvalidParameter</code> for a quantity that is neither a
-name nor a function.</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>没有帧时 <code>compute</code> 抛出 <code>InvalidParameter</code>；各帧原子不同（同<a href="../msd/#errors">均方位移</a>）、列不是数值，或函数在后面的帧中返回不同形状时也抛出该异常；某帧缺少该列时抛出 <code>MissingProperty</code>。给定的量既不是名称也不是函数时，<code>TimeAverage</code> 抛出 <code>InvalidParameter</code>。</p>
+<!-- translated from 5940f295c402 -->
 
 
 

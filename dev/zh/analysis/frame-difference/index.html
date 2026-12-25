@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#difference-between-frames" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1738,7 +1738,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1749,7 +1749,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1760,7 +1760,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1771,7 +1771,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2469,16 +2469,13 @@
   
 
 
-<h1 id="difference-between-frames">Difference between frames<a class="headerlink" href="#difference-between-frames" title="Permanent link">&para;</a></h1>
-<p><code>FrameDifference</code> gives the change of a column of each atom from a
-reference frame, such as the first of a trajectory, the atoms matched by
-their ids, as OVITO's difference between frames. It adds the column
-<code>&lt;name&gt;_change</code> to a system.</p>
+<h1 id="_1">帧间差值<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>FrameDifference</code> 给出每个原子某一列相对参考帧（如轨迹的第一帧）的变化，原子按 id 匹配，与 OVITO 的帧间差值相同。它向体系添加列 <code>&lt;name&gt;_change</code>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordinationNumber</span><span class="p">,</span> <span class="n">FrameDifference</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># copper with ids, then the same atoms shaken by 0.4 Å and in another order</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 带 id 的铜，然后是同样的原子扰动 0.4 Å 并打乱顺序</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">copper</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
@@ -2491,9 +2488,9 @@ their ids, as OVITO's difference between frames. It adds the column
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">before</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">coordination</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">copper</span><span class="p">))</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">after</span> <span class="o">=</span> <span class="n">hot</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">coordination</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">hot</span><span class="p">))</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">change</span> <span class="o">=</span> <span class="n">FrameDifference</span><span class="p">(</span><span class="s2">"coordination"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">after</span><span class="p">,</span> <span class="n">before</span><span class="p">)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">after</span> <span class="o">=</span> <span class="n">after</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">change</span><span class="p">)</span>  <span class="c1"># the column coordination_change</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">after</span> <span class="o">=</span> <span class="n">after</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">change</span><span class="p">)</span>  <span class="c1"># 列 coordination_change</span>
 </code></pre></div>
-<p>The atoms colored by the change of their number of neighbors:</p>
+<p>原子按近邻数的变化着色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">write_png</span><span class="p">(</span>
@@ -2510,66 +2507,59 @@ their ids, as OVITO's difference between frames. It adds the column
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="p">),</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="The change of the coordination of each atom" src="../../../analysis/images/frame-difference.png" /></p>
-<p><em>Each atom of the crystal had 12 neighbors within 3 Å; shaken, most have
-fewer (blue) and a few more (orange).</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="每个原子配位的变化" src="../../../analysis/images/frame-difference.png" /></p>
+<p><em>晶体中每个原子在 3 Å 内有 12 个近邻；扰动后，大多数原子的近邻变少（蓝色），少数变多（橙色）。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>FrameDifference(column)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>column</code></td>
 <td>str</td>
-<td>a column of numbers, a component such as <code>"velocities.z"</code> or an expression over the columns</td>
+<td>数值列、某个分量（如 <code>"velocities.z"</code>），或对各列的表达式</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, reference)</code> takes the frame and the reference frame. Their
-atoms are matched by the <code>id</code> column where both have one, else taken in the
-same order. Positions change through the periodic boundaries as they are
-given; the <a href="../displacement/">atomic displacement</a> follows them.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>FrameDifferenceResult</code>:</p>
+<p><code>compute(system, reference)</code> 接收待比较的帧和参考帧。两者都有 <code>id</code> 列时按该列匹配原子，否则按相同顺序取用。位置按给定值直接相减，因此跨过周期边界的原子会相差整个盒子；<a href="../displacement/">原子位移</a>会考虑这种跨越。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>FrameDifferenceResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>difference</code></td>
 <td>(N,) or (N, k) float64</td>
-<td>the value of each atom of the system minus its value in the reference</td>
+<td>体系中每个原子的值减去它在参考帧中的值</td>
 </tr>
 <tr>
 <td><code>name</code></td>
 <td>str</td>
-<td>the column</td>
+<td>该列</td>
 </tr>
 </tbody>
 </table>
-<p><code>System.with_columns(result)</code> adds <code>difference</code> as the column, its dots as
-underscores, followed by <code>_change</code>, such as <code>velocities_z_change</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a column that is not a name;
-<code>compute</code> raises it for a column of text, repeated ids in the reference, or
-without ids a reference of another number of atoms, and <code>MissingProperty</code>
-for an atom that is not in the reference.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><code>System.with_columns(result)</code> 把 <code>difference</code> 添加为一列，列名是原列名（点号换成下划线）后接 <code>_change</code>，如 <code>velocities_z_change</code>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>列名不是名称时，构造函数抛出 <code>InvalidParameter</code>；遇到文本列、参考帧中 id 重复，或在没有 id 时参考帧原子数不同，<code>compute</code> 抛出该异常；某原子不在参考帧中时抛出 <code>MissingProperty</code>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../freeze/">Frozen values</a>: the value of the reference itself.</li>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/difference_between_frames.html">Difference between frames</a>.</li>
+<li><a href="../freeze/">冻结值</a>：参考帧本身的值。</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/difference_between_frames.html">Difference between frames</a>。</li>
 </ul>
+<!-- translated from baa818d88f21 -->
 
 
 

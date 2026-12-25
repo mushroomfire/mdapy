@@ -1722,7 +1722,7 @@
   <a href="#diffusion-in-a-liquid" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diffusion in a liquid
+        液体中的扩散
       
     </span>
   </a>
@@ -1733,7 +1733,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1744,7 +1744,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1755,7 +1755,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1766,7 +1766,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1777,7 +1777,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#diffusion-in-a-liquid" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diffusion in a liquid
+        液体中的扩散
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2453,7 +2453,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2464,7 +2464,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2475,7 +2475,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2486,7 +2486,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2513,12 +2513,9 @@
   
 
 
-<h1 id="velocity-autocorrelation-and-vibrational-density-of-states">Velocity autocorrelation and vibrational density of states<a class="headerlink" href="#velocity-autocorrelation-and-vibrational-density-of-states" title="Permanent link">&para;</a></h1>
-<p><code>VelocityAutocorrelation</code> follows how the velocities of the atoms of a trajectory lose
-their memory. From it come the vibrational density of states at the temperature of the
-run, of all the atoms and of each element, and the diffusion coefficient.</p>
-<p>Aluminium at 300 K, in four independent runs, beside the
-<a href="../../properties/phonons/">phonons</a> of the crystal at rest:</p>
+<h1 id="velocity-autocorrelation-and-vibrational-density-of-states">速度自相关与振动态密度<a class="headerlink" href="#velocity-autocorrelation-and-vibrational-density-of-states" title="Permanent link">&para;</a></h1>
+<p><code>VelocityAutocorrelation</code> 追踪轨迹中原子速度如何失去记忆。由它得到运行温度下的振动态密度（全部原子的和各元素的）以及扩散系数。</p>
+<p>300 K 的铝，四次独立运行，与静止晶体的<a href="../../properties/phonons/">声子</a>对照：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">VelocityAutocorrelation</span>
@@ -2528,7 +2525,7 @@ run, of all the atoms and of each element, and the diffusion coefficient.</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Al"</span><span class="p">])</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.07</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># 2048 atoms</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.07</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># 2048 个原子</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">runs</span> <span class="o">=</span> <span class="p">[]</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
@@ -2541,15 +2538,15 @@ run, of all the atoms and of each element, and the diffusion coefficient.</p>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>            <span class="n">thermostat</span><span class="o">=</span><span class="s2">"langevin"</span><span class="p">,</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>            <span class="n">keep_momentum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>            <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="p">)</span>  <span class="c1"># a thermostat sets the temperature, then none disturbs the motion</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="n">runs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">2500</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">10</span><span class="p">)))</span>  <span class="c1"># 5 ps, every 0.02 ps</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="p">)</span>  <span class="c1"># 恒温器设定温度，之后不再干扰运动</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="n">runs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">2500</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">10</span><span class="p">)))</span>  <span class="c1"># 5 ps，每 0.02 ps 一帧</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">result</span> <span class="o">=</span> <span class="n">VelocityAutocorrelation</span><span class="p">(</span><span class="n">resolution</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="o">*</span><span class="n">runs</span><span class="p">)</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">result</span><span class="o">.</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">dos</span>  <span class="c1"># THz, 1/THz per atom</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">result</span><span class="o">.</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">dos</span>  <span class="c1"># THz，1/THz 每原子</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">result</span><span class="o">.</span><span class="n">temperature</span>  <span class="c1"># K</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.07</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">width</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>  <span class="c1"># the same broadening</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">width</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>  <span class="c1"># 相同的展宽</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">rest</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">frequencies</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="n">width</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2566,13 +2563,10 @@ run, of all the atoms and of each element, and the diffusion coefficient.</p>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/velocity-autocorrelation"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The velocity autocorrelation of aluminium at 300 K, and its vibrational density of states beside that of its phonons" src="../../../analysis/images/velocity-autocorrelation.png" /></p>
-<p><em>a: The velocities turn back within 0.1 ps, as atoms in a crystal do; after 0.6 ps a
-twentieth of the correlation is left. b: The density of states of the moving atoms has the two
-peaks of the phonons at rest, lower and wider, as the vibrations at 300 K have a finite life.</em></p>
-<h2 id="diffusion-in-a-liquid">Diffusion in a liquid<a class="headerlink" href="#diffusion-in-a-liquid" title="Permanent link">&para;</a></h2>
-<p>A third of the integral of the correlation tends to the diffusion coefficient. Liquid
-argon, with the <a href="../msd/">mean squared displacement</a> of the same frames:</p>
+<p><img alt="300 K 铝的速度自相关，以及它的振动态密度与其声子态密度的对照" src="../../../analysis/images/velocity-autocorrelation.png" /></p>
+<p><em>a：速度在 0.1 ps 内反向，如晶体中的原子那样；0.6 ps 后还剩二十分之一的关联。b：运动原子的态密度有静止声子的两个峰，但更低更宽，因为 300 K 下的振动寿命有限。</em></p>
+<h2 id="diffusion-in-a-liquid">液体中的扩散<a class="headerlink" href="#diffusion-in-a-liquid" title="Permanent link">&para;</a></h2>
+<p>关联积分的三分之一趋于扩散系数。液态氩，与同一批帧的<a href="../msd/">均方位移</a>对照：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeanSquaredDisplacement</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LennardJones</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
@@ -2585,10 +2579,10 @@ argon, with the <a href="../msd/">mean squared displacement</a> of the same fram
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">temperature</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">thermostat</span><span class="o">=</span><span class="s2">"langevin"</span><span class="p">,</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">keep_momentum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># the liquid must not drift</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">keep_momentum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># 液体不能漂移</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="p">)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">12000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">8</span><span class="p">))</span>  <span class="c1"># 60 ps, every 0.04 ps</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">12000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">8</span><span class="p">))</span>  <span class="c1"># 60 ps，每 0.04 ps 一帧</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">flow</span> <span class="o">=</span> <span class="n">VelocityAutocorrelation</span><span class="p">(</span><span class="n">resolution</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">msd</span> <span class="o">=</span> <span class="n">MeanSquaredDisplacement</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
@@ -2611,19 +2605,17 @@ argon, with the <a href="../msd/">mean squared displacement</a> of the same fram
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/velocity-diffusion"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The integral of the velocity autocorrelation of liquid argon, which levels off at the diffusion coefficient of the mean squared displacement" src="../../../analysis/images/velocity-diffusion.png" /></p>
-<p><em>Take the value where the curve is level: before it the integral still grows, and long
-after it adds only noise. Here it gives 0.272 ± 0.005 Å²/ps at 3 ps, and the mean squared
-displacement 0.276. The band is the standard error.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="液态氩速度自相关的积分，在均方位移的扩散系数处趋于平稳" src="../../../analysis/images/velocity-diffusion.png" /></p>
+<p><em>取曲线平稳处的值：在此之前积分仍在增长，很久之后只增加噪声。这里在 3 ps 处给出 0.272 ± 0.005 Å²/ps，均方位移给出 0.276。色带为标准误差。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2632,87 +2624,77 @@ displacement 0.276. The band is the standard error.</em></p>
 <td>float64</td>
 <td><code>0.2</code></td>
 <td>THz</td>
-<td>the full width at half maximum of the Gaussian that broadens the density of states; the correlation reaches lags of 1.5 / <code>resolution</code>, 7.5 ps for 0.2 THz</td>
+<td>使态密度展宽的高斯的半高全宽；关联函数的间隔最大到 1.5 / <code>resolution</code>，0.2 THz 时为 7.5 ps</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(*runs, atoms=None, interval=None, progress=None, cancel=None)</code>:</p>
+<p><code>compute(*runs, atoms=None, interval=None, progress=None, cancel=None)</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>*runs</code></td>
-<td>iterables of <code>System</code></td>
+<td><code>System</code> 的可迭代对象</td>
 <td></td>
 <td></td>
-<td>the frames of a run: a list, a <a href="../../structures/trajectory/"><code>Trajectory</code></a>, or <a href="../../simulation/records/"><code>iterate</code></a> of a run as it goes; or several independent runs of the same atoms. Each frame has <code>velocities</code>, and an <code>element</code> or a <code>mass</code></td>
+<td>一段运行的帧：列表、<a href="../../structures/trajectory/"><code>Trajectory</code></a>，或运行进行中的 <a href="../../simulation/records/"><code>iterate</code></a>；或同一批原子的多段独立运行。每一帧有 <code>velocities</code>，以及 <code>element</code> 或 <code>mass</code></td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>(N,) bool or (M,) int64</td>
-<td>all</td>
+<td>全部</td>
 <td></td>
-<td>the atoms to take, a mask or indices of the first frame of each run</td>
+<td>要取的原子，是每段运行第一帧的掩码或索引</td>
 </tr>
 <tr>
 <td><code>interval</code></td>
 <td>float64</td>
 <td></td>
 <td>ps</td>
-<td>the time between frames; by default that of <code>info["time"]</code>, which MDAPY's dynamics writes. A LAMMPS dump has none: give it</td>
+<td>帧间时间；默认取 <code>info["time"]</code> 的间隔，MDAPY 的动力学会写它。LAMMPS dump 没有，需给出</td>
 </tr>
 <tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td></td>
 <td></td>
-<td>called as <code>progress(done, total)</code> with the frames read, total 0 when unknown</td>
+<td>按 <code>progress(done, total)</code> 调用，传入已读帧数，总数未知时 total 为 0</td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><code>CancelToken</code></td>
 <td></td>
 <td></td>
-<td>stops the calculation</td>
+<td>停止计算</td>
 </tr>
 </tbody>
 </table>
-<p>The atoms are matched by the <code>id</code> column where the first frame has one. The box may change.</p>
+<p>当第一帧有 <code>id</code> 列时按它匹配原子。盒子可以变化。</p>
 <ul>
-<li><strong>Time between frames.</strong> The highest frequency is half the number of frames in a ps, and
-  a faster motion shows at a false, lower one. Take at least four frames in the shortest
-  period: 0.02 ps for metals, 0.002 ps for bonds with hydrogen.</li>
-<li><strong>Length of a run.</strong> It must be longer than 1.5 / <code>resolution</code>; ten times that gives errors
-  worth having.</li>
-<li><strong>Size of the box.</strong> A small crystal has few frequencies, which show as separate peaks
-  that a longer run does not remove: with 500 atoms of aluminium at a resolution of 0.3 THz.
-  Take a larger box or a wider resolution.</li>
-<li><strong>Ensemble.</strong> Record at constant energy. A Langevin thermostat damps the velocities:
-  it adds 1 / (2π × its damping time) to the width of every line and changes the diffusion.</li>
-<li><strong>Drift.</strong> A Langevin thermostat leaves the whole system a small velocity V, which adds
-  V²t / 3 to the diffusion at a lag t, several percent for 500 atoms. Equilibrate with
-  <code>keep_momentum=True</code>, as above, or with the default thermostat.</li>
-<li><strong>Several runs.</strong> In a cold crystal the vibrations hardly exchange energy: each keeps what it
-  had at the start, one run gives the lines in their places but with heights that are
-  not those of the temperature, and its errors do not show it. Give several runs with other seeds.</li>
+<li><strong>帧间时间。</strong> 最高频率是每 ps 帧数的一半，更快的运动会以虚假的较低频率出现。在最短周期内至少取四帧：金属取 0.02 ps，含氢键的取 0.002 ps。</li>
+<li><strong>运行长度。</strong> 必须长于 1.5 / <code>resolution</code>；长十倍才能得到有参考价值的误差。</li>
+<li><strong>盒子大小。</strong> 小晶体的频率少，表现为分立的峰，延长运行并不能消除：如 500 个铝原子、分辨率 0.3 THz。换大盒子或更宽的分辨率。</li>
+<li><strong>系综。</strong> 在恒定能量下记录。Langevin 恒温器使速度受阻尼：它给每条谱线的宽度增加 1 / (2π × 其阻尼时间)，并改变扩散。</li>
+<li><strong>漂移。</strong> Langevin 恒温器使整个体系带有一个小速度 V，它在间隔 t 处给扩散增加 V²t / 3，对 500 个原子有百分之几。像上面那样用 <code>keep_momentum=True</code> 平衡，或用默认恒温器。</li>
+<li><strong>多次运行。</strong> 冷晶体中各振动之间几乎不交换能量：每个都保持起始时的能量，一次运行给出位置正确的谱线，但高度并非该温度下的高度，而其误差也看不出这一点。请给出多次不同种子的运行。</li>
 </ul>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>VelocityAutocorrelationResult</code>, with L lags after the first:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>VelocityAutocorrelationResult</code>，第一个间隔之后还有 L 个间隔：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2720,106 +2702,96 @@ displacement 0.276. The band is the standard error.</em></p>
 <td><code>times</code></td>
 <td>(L + 1,) float64</td>
 <td>ps</td>
-<td>the lags</td>
+<td>间隔</td>
 </tr>
 <tr>
 <td><code>correlation</code></td>
 <td>(L + 1,) float64</td>
 <td>Å²/ps²</td>
-<td>the mean of <strong>v</strong>(t) · <strong>v</strong>(0)</td>
+<td><strong>v</strong>(t) · <strong>v</strong>(0) 的平均值</td>
 </tr>
 <tr>
 <td><code>frequencies</code>, <code>energies</code></td>
 <td>(L + 1,) float64</td>
 <td>THz, meV</td>
-<td>ν, not 2πν, and hν</td>
+<td>ν（不是 2πν）和 hν</td>
 </tr>
 <tr>
 <td><code>dos</code></td>
 <td>(L + 1,) float64</td>
 <td>1/THz</td>
-<td>the vibrational density of states per atom; it integrates to 3, as that of <a href="../../properties/phonons/">phonons</a></td>
+<td>每原子的振动态密度；积分为 3，同<a href="../../properties/phonons/">声子</a>的</td>
 </tr>
 <tr>
 <td><code>diffusion</code></td>
 <td>(L + 1,) float64</td>
 <td>Å²/ps</td>
-<td>a third of the integral of the correlation up to each lag; 1 Å²/ps is 10⁻⁸ m²/s</td>
+<td>关联函数积分到各间隔为止的三分之一；1 Å²/ps 为 10⁻⁸ m²/s</td>
 </tr>
 <tr>
 <td><code>correlation_error</code>, <code>dos_error</code>, <code>diffusion_error</code></td>
 <td>(L + 1,) float64 or None</td>
 <td></td>
-<td>their standard errors</td>
+<td>它们的标准误差</td>
 </tr>
 <tr>
 <td><code>partial_correlation</code>, <code>partial_dos</code>, <code>partial_diffusion</code></td>
 <td>dict</td>
 <td></td>
-<td>those of each element, per atom of it</td>
+<td>各元素的对应量，按该元素每原子计</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>float64</td>
 <td>K</td>
-<td>that of the kinetic energy</td>
+<td>由动能得到的温度</td>
 </tr>
 <tr>
 <td><code>num_frames</code>, <code>num_blocks</code></td>
 <td>int32</td>
 <td></td>
-<td>the frames read, and the blocks behind the errors</td>
+<td>读取的帧数，以及计算误差所用的分块数</td>
 </tr>
 </tbody>
 </table>
-<p>The errors come from the scatter of 16 to 32 blocks of the time, or with four runs or more
-from that of the runs; they are <code>None</code> below four blocks. They are standard errors of
-correlated data, themselves known to 15 to 20 %, and somewhat small at ν = 0, whose
-fluctuations are the slowest.</p>
-<p>The memory is that of the velocities of twice as many frames as lags, whatever the number of
-frames: 0.36 GB for 10,000 atoms and 750 lags. For more atoms take some of them, drawn
-at random, with <code>atoms</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>误差来自时间上 16 到 32 个分块的离散，运行不少于四次时则来自各次运行的离散；分块不足四个时为 <code>None</code>。它们是相关数据的标准误差，自身的不确定度约为 15 到 20 %，在 ν = 0 处（其涨落最慢）偏小。</p>
+<p>占用的内存相当于帧数为间隔数两倍的速度数据，与总帧数无关：10,000 个原子、750 个间隔为 0.36 GB。原子更多时用 <code>atoms</code> 随机抽取一部分。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Raised</th>
-<th>When</th>
+<th>抛出</th>
+<th>条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>MissingProperty</code></td>
-<td>the frames have no <code>velocities</code>, or neither <code>element</code> nor <code>mass</code></td>
+<td>帧没有 <code>velocities</code>，或既没有 <code>element</code> 也没有 <code>mass</code></td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>resolution</code> or <code>interval</code> is not positive; there are no frames or atoms; the frames have no time and no <code>interval</code> is given, or are not equally apart; a run is shorter than the longest lag; the runs have other atoms; the atoms do not move</td>
+<td><code>resolution</code> 或 <code>interval</code> 不为正；没有帧或原子；帧没有时间且未给 <code>interval</code>，或帧间隔不相等；运行短于最长间隔；各段运行的原子不同；原子不运动</td>
 </tr>
 <tr>
 <td><code>Cancelled</code></td>
-<td>the calculation was cancelled</td>
+<td>计算被取消</td>
 </tr>
 </tbody>
 </table>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With every frame as a time origin, the density of states per atom is</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>以每一帧为时间起点，每原子态密度为</p>
 <div class="arithmatex">\[
 g(\nu) = \frac{12}{C(0)} \int_0^\infty C(t) \cos(2\pi\nu t)\, w(t)\, dt , \qquad
 C(t) = \Big\langle \sum_j m_j\, \mathbf v_j(t_0 + t) \cdot \mathbf v_j(t_0) \Big\rangle ,
 \]</div>
-<p><span class="arithmatex">\(w(t) = \exp(-(\pi\, \Delta\nu\, t)^2 / 4 \ln 2)\)</span> broadens it by a Gaussian of full width
-<span class="arithmatex">\(\Delta\nu\)</span>, the <code>resolution</code>. The correlation is given without <span class="arithmatex">\(w\)</span>. In a harmonic crystal
-<span class="arithmatex">\(g\)</span> is the phonon density of states
-<a href="../../reference/references/#dickey1969">(Dickey and Paskin 1969)</a>. In a liquid it does not
-vanish at zero: <span class="arithmatex">\(g(0) = 12\, m D / k_B T\)</span>
-<a href="../../reference/references/#lin2003">(Lin et al. 2003)</a>. The motion is classical.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><span class="arithmatex">\(w(t) = \exp(-(\pi\, \Delta\nu\, t)^2 / 4 \ln 2)\)</span> 用半高全宽为 <span class="arithmatex">\(\Delta\nu\)</span>（即 <code>resolution</code>）的高斯对其展宽。给出的关联函数不含 <span class="arithmatex">\(w\)</span>。在简谐晶体中，<span class="arithmatex">\(g\)</span> 就是声子态密度 <a href="../../reference/references/#dickey1969">(Dickey and Paskin 1969)</a>。在液体中它在零频处不为零：<span class="arithmatex">\(g(0) = 12\, m D / k_B T\)</span> <a href="../../reference/references/#lin2003">(Lin et al. 2003)</a>。运动是经典的。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../dynamic-structure-factor/">Dynamic structure factor</a>: the same at each wave vector.</li>
-<li><a href="../../properties/thermal-phonons/">Phonons at finite temperature</a>: force constants from
-  a run, with every branch.</li>
+<li><a href="../dynamic-structure-factor/">动态结构因子</a>：每个波矢处的同一量。</li>
+<li><a href="../../properties/thermal-phonons/">有限温度下的声子</a>：由运行得到力常数，含全部声子支。</li>
 </ul>
+<!-- translated from 650758c502bc -->
 
 
 

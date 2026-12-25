@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#sharing-neighbor-lists" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1622,7 +1622,7 @@
   <a href="#one-list-for-a-metal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One list for a metal
+        金属用一个列表
       
     </span>
   </a>
@@ -1633,7 +1633,7 @@
   <a href="#voronoi-neighbors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Voronoi neighbors
+        Voronoi 近邻
       
     </span>
   </a>
@@ -1644,7 +1644,7 @@
   <a href="#one-list-the-same-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One list, the same atoms
+        一个列表对应同一批原子
       
     </span>
   </a>
@@ -1655,7 +1655,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2003,7 +2003,7 @@
   <a href="#one-list-for-a-metal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One list for a metal
+        金属用一个列表
       
     </span>
   </a>
@@ -2014,7 +2014,7 @@
   <a href="#voronoi-neighbors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Voronoi neighbors
+        Voronoi 近邻
       
     </span>
   </a>
@@ -2025,7 +2025,7 @@
   <a href="#one-list-the-same-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One list, the same atoms
+        一个列表对应同一批原子
       
     </span>
   </a>
@@ -2036,7 +2036,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2063,13 +2063,9 @@
   
 
 
-<h1 id="sharing-neighbor-lists">Sharing neighbor lists<a class="headerlink" href="#sharing-neighbor-lists" title="Permanent link">&para;</a></h1>
-<p>Every analysis finds the neighbors it needs by itself. When several
-analyses of one system need the same neighbors, a <a href="../../structures/neighbor/">neighbor
-list</a> built once and given to each with <code>neighbors=</code> saves
-the searches. This page shows when that pays, and when it does not.</p>
-<p>The system is a crystal of 108 000 copper atoms, displaced at random as at
-room temperature:</p>
+<h1 id="_1">共享近邻列表<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>每个分析都会自行找出它需要的近邻。当同一体系的多个分析需要相同的近邻时，只构建一次<a href="../../structures/neighbor/">近邻列表</a>并用 <code>neighbors=</code> 传给每个分析，就能省去重复搜索。本页说明什么时候这样做划算，什么时候不划算。</p>
+<p>体系是含 108 000 个铜原子的晶体，原子做随机位移，幅度相当于室温下的情形：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2088,13 +2084,8 @@ room temperature:</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">work</span><span class="p">()</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="mi">1000</span> <span class="o">*</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="one-list-for-a-metal">One list for a metal<a class="headerlink" href="#one-list-for-a-metal" title="Permanent link">&para;</a></h2>
-<p>The analyses of the structure of a metal look at its neighbors within some
-5 Å: the nearest 12 to 18 of each atom, or those within a cutoff. One list
-within 5 Å serves them all. An analysis of the nearest neighbors puts the
-nearest pairs of each atom first in the list, once, and reads them there;
-one within a cutoff reads the pairs closer than its own. Neither copies the
-list, and every result is the one the analysis gives alone.</p>
+<h2 id="one-list-for-a-metal">金属用一个列表<a class="headerlink" href="#one-list-for-a-metal" title="Permanent link">&para;</a></h2>
+<p>金属结构的各种分析考察的是约 5 Å 以内的近邻：每个原子最近的 12 到 18 个近邻，或某一截断半径以内的近邻。一个 5 Å 以内的列表就能满足全部分析。按最近邻做的分析会先把每个原子最近的原子对排到列表前面（只排一次），再从那里读取；按截断半径做的分析读取比其截断半径近的原子对。两类分析都不复制列表，每个结果与单独做该分析时相同。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">BondAngleDistribution</span><span class="p">,</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">CoordinationNumber</span><span class="p">,</span>
@@ -2109,12 +2100,12 @@ list, and every result is the one the analysis gives alone.</p>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">)</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">metal</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">CommonNeighborAnalysis</span><span class="p">(),</span>  <span class="c1"># the 14 nearest</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">AcklandJonesAnalysis</span><span class="p">(),</span>  <span class="c1"># the 14 nearest</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">PolyhedralTemplateMatching</span><span class="p">(),</span>  <span class="c1"># the 18 nearest</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">CommonNeighborAnalysis</span><span class="p">(),</span>  <span class="c1"># 最近的 14 个</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">AcklandJonesAnalysis</span><span class="p">(),</span>  <span class="c1"># 最近的 14 个</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">PolyhedralTemplateMatching</span><span class="p">(),</span>  <span class="c1"># 最近的 18 个</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">CentroSymmetryParameter</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">SteinhardtParameters</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">num_neighbors</span><span class="o">=</span><span class="mi">12</span><span class="p">),</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">CommonNeighborAnalysis</span><span class="p">(</span><span class="mf">3.086</span><span class="p">),</span>  <span class="c1"># within cutoffs</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">CommonNeighborAnalysis</span><span class="p">(</span><span class="mf">3.086</span><span class="p">),</span>  <span class="c1"># 截断半径以内</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">CoordinationNumber</span><span class="p">(</span><span class="mf">3.086</span><span class="p">),</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">BondAngleDistribution</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.086</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">180</span><span class="p">),</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">RadialDistributionFunction</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">200</span><span class="p">),</span>
@@ -2131,22 +2122,13 @@ list, and every result is the one the analysis gives alone.</p>
 <a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="k">for</span> <span class="n">one</span><span class="p">,</span> <span class="n">other</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">alone</span><span class="p">,</span> <span class="n">shared</span><span class="p">):</span>
 <a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">one</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
 <a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>            <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">vars</span><span class="p">(</span><span class="n">other</span><span class="p">)[</span><span class="n">name</span><span class="p">])</span>  <span class="c1"># the same results</span>
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>            <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">vars</span><span class="p">(</span><span class="n">other</span><span class="p">)[</span><span class="n">name</span><span class="p">])</span>  <span class="c1"># 结果相同</span>
 <a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">before</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ms alone, </span><span class="si">{</span><span class="n">after</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ms with one list"</span><span class="p">)</span>
 </code></pre></div>
-<p>Without a list, each analysis finds the neighbors it needs as it goes,
-without storing the pairs; with one, the search is done once and the
-analyses only read it. The list must hold the neighbors each analysis
-needs: an analysis of the 18 nearest refuses a list in which an atom has
-fewer pairs.</p>
-<p>Building the list costs about as much as the search of one analysis, as it
-stores every pair, and putting the nearest first a third of that. One list
-pays for many analyses, as here; for two or three, finding the neighbors as
-they go is about as fast.</p>
-<h2 id="voronoi-neighbors">Voronoi neighbors<a class="headerlink" href="#voronoi-neighbors" title="Permanent link">&para;</a></h2>
-<p>A Voronoi tessellation costs far more than a search within a cutoff, so
-analyses of Voronoi neighbors gain most from sharing one list. Here three
-kinds of Steinhardt parameters over the faces of the cells:</p>
+<p>不用列表时，每个分析边计算边寻找所需近邻，不存储原子对；用列表时，搜索只做一次，各分析只需读取。列表必须包含每个分析所需的近邻：如果某个原子在列表中的原子对不足，按最近 18 个近邻做的分析会拒绝该列表。</p>
+<p>构建列表的代价大约相当于一个分析的搜索，因为它要存储每一个原子对；把最近邻排到前面的代价是它的三分之一。像这里这样，一个列表供许多分析使用是划算的；如果只有两三个分析，边计算边找近邻差不多一样快。</p>
+<h2 id="voronoi-neighbors">Voronoi 近邻<a class="headerlink" href="#voronoi-neighbors" title="Permanent link">&para;</a></h2>
+<p>Voronoi 剖分的代价远高于截断半径内的搜索，因此基于 Voronoi 近邻的分析从共享列表中获益最大。这里对晶胞各个面计算三种 Steinhardt 参数：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">voronoi</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">SteinhardtParameters</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">voronoi</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">SteinhardtParameters</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">voronoi</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">weighted</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
@@ -2163,61 +2145,52 @@ kinds of Steinhardt parameters over the faces of the cells:</p>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">_</span><span class="p">,</span> <span class="n">after</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="n">shared_voronoi</span><span class="p">)</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">before</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ms alone, </span><span class="si">{</span><span class="n">after</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ms with one list"</span><span class="p">)</span>
 </code></pre></div>
-<p>On a node of two Intel Xeon Gold 6248 (40 cores) with 40 threads, each list
-built and sorted inside the timing, the best of three:</p>
+<p>在两颗 Intel Xeon Gold 6248（共 40 核）的节点上用 40 线程运行，计时包含每个列表的构建和排序，取三次中最好的一次：</p>
 <table>
 <thead>
 <tr>
-<th>Analyses</th>
-<th style="text-align: right;">Atoms</th>
-<th style="text-align: right;">Each alone</th>
-<th style="text-align: right;">One list for all</th>
+<th>分析</th>
+<th style="text-align: right;">原子数</th>
+<th style="text-align: right;">各自单独</th>
+<th style="text-align: right;">全部共用一个列表</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>nine of a metal, one list within 5 Å</td>
+<td>金属的九个分析，一个 5 Å 以内的列表</td>
 <td style="text-align: right;">108 000</td>
 <td style="text-align: right;">231 ms</td>
 <td style="text-align: right;">142 ms</td>
 </tr>
 <tr>
-<td>the same</td>
+<td>同上</td>
 <td style="text-align: right;">2 048 000</td>
 <td style="text-align: right;">3.67 s</td>
 <td style="text-align: right;">2.31 s</td>
 </tr>
 <tr>
-<td>the same without polyhedral template matching</td>
+<td>同上，但不含多面体模板匹配</td>
 <td style="text-align: right;">4 000 000</td>
 <td style="text-align: right;">4.16 s</td>
 <td style="text-align: right;">2.16 s</td>
 </tr>
 <tr>
-<td>three on Voronoi neighbors</td>
+<td>基于 Voronoi 近邻的三个分析</td>
 <td style="text-align: right;">108 000</td>
 <td style="text-align: right;">501 ms</td>
 <td style="text-align: right;">182 ms</td>
 </tr>
 </tbody>
 </table>
-<p>At 4 000 000 atoms, building the list takes 0.47 s and putting the 14
-nearest of each atom first 0.15 s; then the centro-symmetry parameter takes
-0.08 s instead of 0.51 s alone, and the radial distribution function 0.06 s
-instead of 0.34 s. Polyhedral template matching spends most of its time
-matching templates, which a list does not shorten.</p>
-<p>A list within a cutoff is also the way to your own sums over pairs, with
-NumPy, as in <a href="../../structures/neighbor/#methods">Neighbor lists</a>.</p>
-<h2 id="one-list-the-same-atoms">One list, the same atoms<a class="headerlink" href="#one-list-the-same-atoms" title="Permanent link">&para;</a></h2>
-<p>A list serves every system with the positions and the box it was built for:
-the system itself, one with more columns, or one read again from the same
-file. Moved atoms or another box need a new list; analyses refuse the old
-one. <code>nl.fits(system)</code> tells which.</p>
+<p>4 000 000 个原子时，构建列表需 0.47 s，把每个原子最近的 14 个近邻排到前面需 0.15 s；之后中心对称参数只需 0.08 s，单独计算需 0.51 s；径向分布函数只需 0.06 s，单独计算需 0.34 s。多面体模板匹配的大部分时间花在匹配模板上，列表缩短不了这部分。</p>
+<p>带截断半径的列表也是用 NumPy 自行对原子对求和的途径，见<a href="../../structures/neighbor/#methods">近邻列表</a>。</p>
+<h2 id="one-list-the-same-atoms">一个列表对应同一批原子<a class="headerlink" href="#one-list-the-same-atoms" title="Permanent link">&para;</a></h2>
+<p>一个列表可用于任何具有其构建时所用位置和盒子的体系：该体系本身、增加了数据列的体系，或从同一文件重新读入的体系。原子移动了或盒子变了就需要新的列表；分析会拒绝旧列表。<code>nl.fits(system)</code> 可判断是否适用。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidParameter</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">nl</span> <span class="o">=</span> <span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">)</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">neighbors</span><span class="o">=</span><span class="n">nl</span><span class="p">)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">labelled</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">cna</span><span class="p">)</span>  <span class="c1"># the same atoms, one more column</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">labelled</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">cna</span><span class="p">)</span>  <span class="c1"># 同一批原子，多了一列</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">csp</span> <span class="o">=</span> <span class="n">CentroSymmetryParameter</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">labelled</span><span class="p">,</span> <span class="n">neighbors</span><span class="o">=</span><span class="n">nl</span><span class="p">)</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">nl</span><span class="o">.</span><span class="n">fits</span><span class="p">(</span><span class="n">labelled</span><span class="p">)</span>  <span class="c1"># True</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
@@ -2226,21 +2199,17 @@ one. <code>nl.fits(system)</code> tells which.</p>
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">shifted</span><span class="p">,</span> <span class="n">neighbors</span><span class="o">=</span><span class="n">nl</span><span class="p">)</span>
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">except</span> <span class="n">InvalidParameter</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># the neighbor list was built for other positions or another box</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># 近邻列表是针对其他位置或其他盒子构建的</span>
 </code></pre></div>
-<p><a href="../../simulation/minimize/">Energy minimization</a> keeps its own list
-between steps, with a margin beyond the cutoff of the calculator, and
-searches again only when an atom has moved far enough to need it.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><a href="../../simulation/minimize/">能量最小化</a>在各步之间保留自己的列表，在计算器的截断半径之外留有余量，只有当某个原子移动得足够远、需要重新搜索时才重新搜索。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/neighbor/">Neighbor lists</a> and
-  <a href="../../simulation/minimize/">Energy minimization</a>.</li>
-<li><a href="../../analysis/cna/">Common neighbor analysis</a>,
-  <a href="../../analysis/rdf/">Radial distribution function</a> and
-  <a href="../../analysis/coordination/">Coordination number</a>.</li>
-<li><a href="../../analysis/steinhardt/">Steinhardt parameters</a>.</li>
+<li><a href="../../structures/neighbor/">近邻列表</a>和<a href="../../simulation/minimize/">能量最小化</a>。</li>
+<li><a href="../../analysis/cna/">共近邻分析</a>、<a href="../../analysis/rdf/">径向分布函数</a>和<a href="../../analysis/coordination/">配位数</a>。</li>
+<li><a href="../../analysis/steinhardt/">Steinhardt 参数</a>。</li>
 </ul>
-<p>Next: <a href="../mpi/">LAMMPS on many processes with MPI</a>.</p>
+<p>下一篇：<a href="../mpi/">用 MPI 在多个进程上运行 LAMMPS</a>。</p>
+<!-- translated from e815d931facc -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#logs-labels-and-restarts" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1202,7 +1202,7 @@
   <a href="#the-log-and-the-parameters-of-each-computation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The log and the parameters of each computation
+        每次计算的日志和参数
       
     </span>
   </a>
@@ -1213,7 +1213,7 @@
   <a href="#what-each-label-keeps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What each label keeps
+        每个标签保存什么
       
     </span>
   </a>
@@ -1224,7 +1224,7 @@
   <a href="#the-ground-state-in-a-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ground state in a file
+        基态文件
       
     </span>
   </a>
@@ -1235,7 +1235,7 @@
   <a href="#bands-densities-of-states-and-fields-in-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bands, densities of states and fields in files
+        能带、态密度和场的文件
       
     </span>
   </a>
@@ -1246,7 +1246,7 @@
   <a href="#in-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In molecular dynamics
+        在分子动力学中
       
     </span>
   </a>
@@ -2170,7 +2170,7 @@
   <a href="#the-log-and-the-parameters-of-each-computation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The log and the parameters of each computation
+        每次计算的日志和参数
       
     </span>
   </a>
@@ -2181,7 +2181,7 @@
   <a href="#what-each-label-keeps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What each label keeps
+        每个标签保存什么
       
     </span>
   </a>
@@ -2192,7 +2192,7 @@
   <a href="#the-ground-state-in-a-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ground state in a file
+        基态文件
       
     </span>
   </a>
@@ -2203,7 +2203,7 @@
   <a href="#bands-densities-of-states-and-fields-in-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bands, densities of states and fields in files
+        能带、态密度和场的文件
       
     </span>
   </a>
@@ -2214,7 +2214,7 @@
   <a href="#in-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In molecular dynamics
+        在分子动力学中
       
     </span>
   </a>
@@ -2241,10 +2241,10 @@
   
 
 
-<h1 id="logs-labels-and-restarts">Logs, labels and restarts<a class="headerlink" href="#logs-labels-and-restarts" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>Each computation of the <a href="../dft/">DFT</a> can write its steps to a log, keeps every parameter it took with its result, and can save its ground state for the next one to start from. Labels of a training set carry all of it into their files.</p>
-<h2 id="the-log-and-the-parameters-of-each-computation">The log and the parameters of each computation<a class="headerlink" href="#the-log-and-the-parameters-of-each-computation" title="Permanent link">&para;</a></h2>
+<h1 id="_1">日志、标签与续算<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p><a href="../dft/">DFT</a> 的每次计算可以把各步写入日志，把所用的每个参数与结果一起保存，并可保存基态供下一次计算作为起点。训练集的标签把这些全部带进文件。</p>
+<h2 id="the-log-and-the-parameters-of-each-computation">每次计算的日志和参数<a class="headerlink" href="#the-log-and-the-parameters-of-each-computation" title="Permanent link">&para;</a></h2>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
@@ -2267,97 +2267,79 @@
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>            1     5       -249.97899131  -2.10e-07   2.63e-08         0.0000    0.0000     8.0696        36      0.29
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a># calculation 1: converged in 5 steps, 0.86 s; energy -249.978991 eV, largest force 0.184590 eV/Å, pressure -4.4583 GPa
 </code></pre></div>
-<p><code>log</code> takes a path, or a stream such as <code>sys.stdout</code>. The first computation of a
-calculator writes the file anew, and the next ones add to it. The heading names MDAPY,
-the GPU and the machine. Each computation then writes:</p>
+<p><code>log</code> 接受路径，或 <code>sys.stdout</code> 之类的流。一个计算器的第一次计算会重写该文件，之后的计算在其后追加。文件头写明 MDAPY、GPU 和机器。此后每次计算写入：</p>
 <ul>
-<li>a line with its atoms, the mesh and its irreducible k-points, the operations of the
-  symmetry, the bands and the FFT grid;</li>
-<li>its parameters as one line of JSON, when they differ from the last ones written;</li>
-<li>a row for every step of the self-consistent field, the steps in single precision of
-  <code>precision="mixed"</code> marked where they begin and end, and with spin the steps whose
-  magnetization stays that of <code>magmoms</code>;</li>
-<li>with <a href="../scf/#rescuing-a-field"><code>rescue</code></a>, where a field did not converge, the attempt that
-  follows, of how many, and what it changes;</li>
-<li>its end: the steps, the seconds, the energy, the largest force and, with the virial,
-  the pressure; or, if it stopped, where and why.</li>
+<li>一行给出原子、网格及其不可约 k 点、对称操作数、能带数和 FFT 网格；</li>
+<li>一行 JSON 形式的参数，当它与上次写入的不同时；</li>
+<li>自洽场每一步的一行，<code>precision="mixed"</code> 中单精度步的起止处有标记，带自旋时标出磁化强度保持为 <code>magmoms</code> 的那些步；</li>
+<li>使用 <a href="../scf/#rescuing-a-field"><code>rescue</code></a> 时，若自洽场未收敛，写明接下来是第几次尝试、共几次以及改了什么；</li>
+<li>结尾：步数、秒数、能量、最大力，有维里时还有压强；若中途停止，写明停在何处和原因。</li>
 </ul>
-<p>Lines that are not rows start with <code>#</code>, so that <code>numpy.loadtxt("dft.log")</code> reads the rows
-of every computation as one table; its first column tells them apart.</p>
+<p>不是数据行的行以 <code>#</code> 开头，因此 <code>numpy.loadtxt("dft.log")</code> 能把所有计算的数据行读成一张表；第一列区分它们。</p>
 <table>
 <thead>
 <tr>
-<th>Column</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>列</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>calculation</code></td>
 <td></td>
-<td>the number of the computation among those of the calculator, <code>last["calculation"]</code></td>
+<td>该计算器的计算序号，即 <code>last["calculation"]</code></td>
 </tr>
 <tr>
 <td><code>step</code></td>
 <td></td>
-<td>the step of the self-consistent field, from 1</td>
+<td>自洽场步序号，从 1 起</td>
 </tr>
 <tr>
 <td><code>free_energy</code></td>
 <td>eV</td>
-<td>the free energy of the step, of its input density (Harris–Foulkes); that of the last step is the label</td>
+<td>该步由输入密度得到的自由能（Harris–Foulkes）；最后一步的值就是标签</td>
 </tr>
 <tr>
 <td><code>change</code></td>
 <td>eV</td>
-<td>from the step before, <code>nan</code> for the first</td>
+<td>相对上一步的变化，第一步为 <code>nan</code></td>
 </tr>
 <tr>
 <td><code>residual</code></td>
 <td>eV</td>
-<td>the Hartree energy of the change of the density, which <code>tolerance</code> bounds</td>
+<td>密度变化的 Hartree 能，即 <code>tolerance</code> 限定的量</td>
 </tr>
 <tr>
 <td><code>magnetization</code></td>
-<td>Bohr magneton</td>
-<td>the moment of the cell, 0 without spin</td>
+<td>Bohr 磁子</td>
+<td>晶胞磁矩，无自旋时为 0</td>
 </tr>
 <tr>
 <td><code>absolute</code></td>
-<td>Bohr magneton</td>
-<td>the integral of the absolute magnetization over the cell, which also counts moments that cancel; 0 without spin</td>
+<td>Bohr 磁子</td>
+<td>绝对磁化强度在晶胞上的积分，相互抵消的磁矩也计入；无自旋时为 0</td>
 </tr>
 <tr>
 <td><code>fermi</code></td>
 <td>eV</td>
-<td>the Fermi level</td>
+<td>费米能级</td>
 </tr>
 <tr>
 <td><code>davidson</code></td>
 <td></td>
-<td>the iterations of the eigensolver, summed over the k-points and spins</td>
+<td>本征求解器的迭代次数，对各 k 点和自旋求和</td>
 </tr>
 <tr>
 <td><code>wall</code></td>
 <td>s</td>
-<td>the seconds since the self-consistent field began</td>
+<td>自洽场开始以来的秒数</td>
 </tr>
 </tbody>
 </table>
-<p>The log costs the run nothing it does not already have. The numbers of a step are those
-the self-consistent field keeps of each step, already on the processor, so
-nothing more comes from the GPU. Without a log, no step is reported. Under MPI the first
-process writes; threads that share a GPU give each calculator its own file.</p>
-<h2 id="what-each-label-keeps">What each label keeps<a class="headerlink" href="#what-each-label-keeps" title="Permanent link">&para;</a></h2>
-<p>Each computation keeps every parameter it took in <code>last["parameters"]</code>, its defaults and
-<code>"auto"</code> resolved: the mixing, <code>ecutrho</code>, the mesh, the bands, the symmetry, the precision
-and the kernels, as they ran. Its result keeps them in <code>info["dft"]</code>, which <code>attach</code> puts
-into the frame and <code>write</code> into each frame of an extended XYZ file. A label so says how it
-was computed, with or without a log. With spin the result also keeps <code>magnetization</code> and
-<code>absolute_magnetization</code> in its <code>info</code>, so that the magnetic states of the labels of a set
-can be compared from the file. A later version of MDAPY, whose defaults may change,
-computes a label again from its record:</p>
+<p>日志不给计算增加任何本来没有的开销。一步的数值是自洽场本来就为每步保存、已在 CPU 上的数值，因此不需要再从 GPU 传回任何东西。没有日志时不报告任何步。在 MPI 下由第一个进程写；共用一块 GPU 的多个线程应给每个计算器各自的文件。</p>
+<h2 id="what-each-label-keeps">每个标签保存什么<a class="headerlink" href="#what-each-label-keeps" title="Permanent link">&para;</a></h2>
+<p>每次计算在 <code>last["parameters"]</code> 中保存所用的每个参数（默认值和 <code>"auto"</code> 已解析）：混合参数、<code>ecutrho</code>、网格、能带数、对称性、精度和计算内核，即实际运行的值。其结果把它们保存在 <code>info["dft"]</code> 中，<code>attach</code> 将其放入构型，<code>write</code> 写入扩展 XYZ 文件的每个构型。因此无论有无日志，标签都说明它是如何算出来的。带自旋时，结果还在 <code>info</code> 中保存 <code>magnetization</code> 和 <code>absolute_magnetization</code>，使一批标签的磁态可直接从文件比较。MDAPY 的后续版本默认值可能改变，可按记录重新计算某个标签：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
@@ -2370,89 +2352,83 @@ computes a label again from its record:</p>
 <table>
 <thead>
 <tr>
-<th>Key</th>
-<th>Meaning</th>
+<th>键</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>mdapy</code></td>
-<td>the version of MDAPY</td>
+<td>MDAPY 版本</td>
 </tr>
 <tr>
 <td><code>arguments</code></td>
-<td>the arguments of <code>DFT</code> that give the same computation: those of the <a href="../dft/#parameters">parameters of <code>DFT</code></a> but <code>pseudopotentials</code>, <code>gpu</code>, <code>comm</code>, <code>log</code> and <code>start</code>; <code>kpoints</code> is the mesh itself, also where <code>kspacing</code> chose it, beside <code>smearing</code> and <code>sigma</code></td>
+<td>给出相同计算的 <code>DFT</code> 参数：即<a href="../dft/#parameters"><code>DFT</code> 的参数</a>中除 <code>pseudopotentials</code>、<code>gpu</code>、<code>comm</code>、<code>log</code> 和 <code>start</code> 之外的那些；<code>kpoints</code> 是网格本身（即使由 <code>kspacing</code> 选定），并附 <code>smearing</code> 和 <code>sigma</code></td>
 </tr>
 <tr>
 <td><code>pseudopotentials</code></td>
-<td>of each element, the name of its file and its SHA-256: another file of the same name is another pseudopotential</td>
+<td>每种元素的文件名及其 SHA-256：同名的另一个文件是另一个赝势</td>
 </tr>
 <tr>
 <td><code>internal</code></td>
-<td>the settings of the self-consistent field that <code>DFT</code> does not take, such as the steps of the history of Pulay's mixing, by their names inside, in eV and Å as the rest</td>
+<td><code>DFT</code> 不接受的自洽场设置，如 Pulay 混合的历史步数，按内部名称给出，单位与其他一致为 eV 和 Å</td>
 </tr>
 <tr>
 <td><code>environment</code></td>
-<td>the variables <code>MDAPY_DFT_*</code> that were set</td>
+<td>设置过的 <code>MDAPY_DFT_*</code> 环境变量</td>
 </tr>
 <tr>
-<td><code>constraint_radii</code>, <code>constraint_inner_radii</code></td>
-<td>with <code>constrain_moments</code>, the outer and the inner radius in Å of the spheres of each element, between which their edge falls smoothly to zero; the moments depend on them</td>
+<td><code>constraint_radii</code>、<code>constraint_inner_radii</code></td>
+<td>使用 <code>constrain_moments</code> 时，每种元素球的外半径和内半径（Å），两者之间球的边缘平滑降到零；磁矩取决于它们</td>
 </tr>
 <tr>
-<td><code>gpu</code>, <code>processes</code></td>
-<td>the GPU, and the processes of <code>comm</code></td>
+<td><code>gpu</code>、<code>processes</code></td>
+<td>GPU，以及 <code>comm</code> 的进程数</td>
 </tr>
 <tr>
 <td><code>commit</code></td>
-<td>the commit of the sources of MDAPY (<code>"mdapy"</code>) and of its GPU part (<code>"gpu"</code>), with <code>-dirty</code> when they had changes not committed, <code>"unknown"</code> when built outside a git checkout</td>
+<td>MDAPY 源码（<code>"mdapy"</code>）及其 GPU 部分（<code>"gpu"</code>）的提交，若有未提交的改动带 <code>-dirty</code>，在 git 检出之外构建时为 <code>"unknown"</code></td>
 </tr>
 <tr>
 <td><code>noncollinear_gga</code></td>
-<td>with noncollinear spins and PBE, PBEsol or HSE06, the form of the gradient correction (<a href="../noncollinear/">noncollinear spins</a>): <code>"multicollinear"</code> with the window of <code>|m|/n</code> between <code>below</code> and <code>above</code> and the <code>pairs</code> of directions, or with spin-orbit coupling and moments that start parallel <code>"axis"</code> with the <code>axis</code></td>
+<td>非共线自旋且 PBE、PBEsol 或 HSE06 时梯度修正的形式（<a href="../noncollinear/">非共线自旋</a>）：<code>"multicollinear"</code>，附 <code>|m|/n</code> 位于 <code>below</code> 和 <code>above</code> 之间的窗口和方向对数 <code>pairs</code>；或带自旋轨道耦合且初始磁矩平行时为 <code>"axis"</code>，附 <code>axis</code></td>
 </tr>
 </tbody>
 </table>
-<p>The result of a computation adds to <code>last["parameters"]</code>, in its <code>info["dft"]</code>:</p>
+<p>计算结果的 <code>info["dft"]</code> 在 <code>last["parameters"]</code> 之外还增加：</p>
 <table>
 <thead>
 <tr>
-<th>Key</th>
-<th>Meaning</th>
+<th>键</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>iterations</code></td>
-<td>the steps of the self-consistent field</td>
+<td>自洽场步数</td>
 </tr>
 <tr>
 <td><code>accuracy</code></td>
-<td>the Hartree energy of the change of the density at the last step in eV, at most <code>tolerance</code></td>
+<td>最后一步密度变化的 Hartree 能（eV），不超过 <code>tolerance</code></td>
 </tr>
 <tr>
 <td><code>moments</code></td>
-<td>with spin, <code>magmoms</code>: <code>"sphere"</code> when the moments are those within the spheres of <code>sphere_radius</code> (Å), <code>"constraint"</code> when they are those of the spheres of the constraint</td>
+<td>带自旋时，说明磁矩含义的字典：<code>magmoms</code> 为 <code>"sphere"</code> 表示磁矩是半径 <code>sphere_radius</code>（Å）的球内磁矩，为 <code>"constraint"</code> 表示是约束所用球内的磁矩（使用 <code>constrain_moments</code> 或 <code>hessian</code> 时）；<code>sphere_radius</code> 为该半径</td>
 </tr>
 <tr>
 <td><code>rescue</code></td>
-<td>after a <a href="../scf/#rescuing-a-field">rescue</a>, its remedy, steps and settings, and what became of the moments; <code>arguments</code> are then those of the first attempt</td>
+<td>经过<a href="../scf/#rescuing-a-field">补救</a>后的补救办法、步数和设置，以及磁矩的结局；此时 <code>arguments</code> 是第一次尝试的参数</td>
 </tr>
 <tr>
 <td><code>energy_less_constraint</code></td>
-<td>with <code>constrain_moments</code>, whether <code>energy</code> is that of the result less <code>constraint_energy</code>, as with <code>"penalty"</code></td>
+<td>使用 <code>constrain_moments</code> 时，<code>energy</code> 是否为结果能量减去 <code>constraint_energy</code>：<code>"penalty"</code> 时为真，精确约束时为假</td>
 </tr>
 </tbody>
 </table>
-<p>The record gives the same computation, not the same digits: another GPU, or other
-kernels, add in another order, and the results agree to the tolerance.</p>
-<h2 id="the-ground-state-in-a-file">The ground state in a file<a class="headerlink" href="#the-ground-state-in-a-file" title="Permanent link">&para;</a></h2>
-<p><code>save</code> writes the ground state of the last computation, and <code>start</code> takes it up again:
-the first computation then starts from its density, and from the occupations of the
-projectors of PAW or DFT+U, in place of those of the free atoms, as to compute the same
-structure with another tolerance or more steps of the self-consistent field. Its first
-step solves the bands tightly in that potential, and it converges in a few steps: 4 atoms
-of aluminium in 3 instead of 7, PAW silicon in 4 instead of 10.</p>
+<p>记录给出相同的计算，而非相同的数字：另一块 GPU 或另一套计算内核的累加顺序不同，结果在容差范围内一致。</p>
+<h2 id="the-ground-state-in-a-file">基态文件<a class="headerlink" href="#the-ground-state-in-a-file" title="Permanent link">&para;</a></h2>
+<p><code>save</code> 写出最后一次计算的基态，<code>start</code> 再读入它：第一次计算就从它的密度（以及 PAW 或 DFT+U 投影子的占据数）出发，取代自由原子的值，例如用另一个容差或更多自洽场步数计算同一结构。它的第一步在该势场中精确求解能带，几步即收敛：4 个原子的铝 3 步而非 7 步，PAW 硅 4 步而非 10 步。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
@@ -2463,120 +2439,104 @@ of aluminium in 3 instead of 7, PAW silicon in 4 instead of 10.</p>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">dft</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"al32.npz"</span><span class="p">)</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">tighter</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"al32.npz"</span><span class="p">)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">tighter</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># in a few steps</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">tighter</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># 只需几步</span>
 </code></pre></div>
-<p>The file is NumPy's <code>.npz</code>, which <code>numpy.load(path)</code> reads without pickles. The file
-is written whole or not at all, by the first process under MPI. It holds:</p>
+<p>该文件是 NumPy 的 <code>.npz</code>，<code>numpy.load(path)</code> 不用 pickle 即可读取。文件要么完整写出，要么完全不写，MPI 下由第一个进程写。它包含：</p>
 <table>
 <thead>
 <tr>
-<th>Array</th>
-<th>Shape</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>数组</th>
+<th>形状</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>format</code>, <code>version</code></td>
+<td><code>format</code>、<code>version</code></td>
 <td></td>
 <td></td>
-<td><code>"MDAPY DFT ground state"</code> and 1, the version of the file</td>
+<td><code>"MDAPY DFT ground state"</code> 和文件版本 1</td>
 </tr>
 <tr>
 <td><code>parameters</code></td>
 <td></td>
 <td></td>
-<td>the record of the computation, as <code>last["parameters"]</code>, as JSON</td>
+<td>计算记录（同 <code>last["parameters"]</code>），JSON 格式</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>(N,) str</td>
 <td></td>
-<td>the atoms</td>
+<td>原子</td>
 </tr>
 <tr>
-<td><code>cell</code>, <code>positions</code></td>
-<td>(3, 3), (N, 3) float64</td>
+<td><code>cell</code>、<code>positions</code></td>
+<td>(3, 3)、(N, 3) float64</td>
 <td>Å</td>
-<td>the rows of the cell, and the atoms as given</td>
+<td>晶胞矢量（按行），以及原样给出的原子</td>
 </tr>
 <tr>
-<td><code>energy</code>, <code>fermi</code></td>
+<td><code>energy</code>、<code>fermi</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>the free energy and the Fermi level</td>
+<td>自由能和费米能级</td>
 </tr>
 <tr>
 <td><code>forces</code></td>
 <td>(N, 3) float64</td>
 <td>eV/Å</td>
-<td>the forces</td>
+<td>力</td>
 </tr>
 <tr>
 <td><code>density</code></td>
 <td>(spins, n1, n2, n3) float64</td>
-<td>electrons/Å³</td>
-<td>on the FFT grid of the density, with the augmentation charges; with spin, up then down</td>
+<td>电子数/Å³</td>
+<td>密度 FFT 网格上的值，含缀加电荷；带自旋时先向上后向下</td>
 </tr>
 <tr>
-<td><code>kpoints</code>, <code>weights</code></td>
-<td>(K, 3), (K,) float64</td>
+<td><code>kpoints</code>、<code>weights</code></td>
+<td>(K, 3)、(K,) float64</td>
 <td></td>
-<td>the irreducible k-points in fractions of the reciprocal vectors, and their weights, adding to 1</td>
+<td>以倒格矢分数表示的不可约 k 点及其权重（和为 1）</td>
 </tr>
 <tr>
 <td><code>eigenvalues</code></td>
 <td>(spins, K, bands) float64</td>
 <td>eV</td>
-<td>the bands</td>
+<td>能带</td>
 </tr>
 <tr>
 <td><code>occupations</code></td>
 <td>(spins, K, bands) float64</td>
 <td></td>
-<td>of each band, from 0 to 1 (Methfessel–Paxton and Marzari–Vanderbilt a little beyond); a band holds 2 electrons without spin, 1 with</td>
+<td>每条能带的占据数，0 到 1（Methfessel–Paxton 和 Marzari–Vanderbilt 略超出）；无自旋时一条能带容纳 2 个电子，带自旋时 1 个</td>
 </tr>
 <tr>
 <td><code>becsum</code></td>
 <td>(spins, pairs) float64</td>
 <td></td>
-<td>with PAW or DFT+U, the occupations of the projectors</td>
+<td>PAW 或 DFT+U 时投影子的占据数</td>
 </tr>
 <tr>
 <td><code>magnetic_moments</code></td>
-<td>(N,) float64; noncollinear (N, 3) float64</td>
-<td>Bohr magneton</td>
-<td>with spin, as <code>last["magnetic_moments"]</code></td>
+<td>(N,) float64；非共线 (N, 3) float64</td>
+<td>Bohr 磁子</td>
+<td>带自旋时，同 <code>last["magnetic_moments"]</code></td>
 </tr>
 <tr>
 <td><code>fermi_levels</code></td>
 <td>(2,) float64</td>
 <td>eV</td>
-<td>with <code>total_magnetization</code>, the Fermi levels of spin up and down</td>
+<td>使用 <code>total_magnetization</code> 时，自旋向上和向下的费米能级</td>
 </tr>
 </tbody>
 </table>
-<p>The eigenvalues are those of the last step of the field, which solves the bands that hold
-electrons tightly and the empty ones loosely, as they do not enter the density: in a sheet of
-aluminium the first agreed with bands solved to the end within 1e-6 eV, the empty ones within
-4e-3 eV; the lowest empty one of silicon within 3e-4 eV. A gap read from the file has the
-error of its empty band. The <a href="../electronic-structure/">electronic structure</a> solves every
-band to the end, but does not take constrained moments yet.</p>
-<p><code>spins</code> is 1 without spin and 2 with; of spinors (<a href="../noncollinear/">noncollinear magnetism</a>)
-the density and <code>becsum</code> have four parts, that of the electrons and those of the magnetization
-along x, y and z, and the bands one. The wave functions are not kept: the density
-takes a computation back to its ground state in a few steps.</p>
-<p>A computation started from a file must be of its elements, in the same order, its cell
-and atoms to 1e-6 Å (an atom moved by a vector of the cell is the same), its
-pseudopotentials by their SHA-256, and its charge; and, as the density is on its
-grid, of its cutoffs, symmetry and spin. <code>InvalidParameter</code> says which differs. <code>save</code> before a computation
-raises <code>InvalidParameter</code>, as does a file that is not a ground state or one of a later
-version.</p>
-<h2 id="bands-densities-of-states-and-fields-in-files">Bands, densities of states and fields in files<a class="headerlink" href="#bands-densities-of-states-and-fields-in-files" title="Permanent link">&para;</a></h2>
-<p><code>write_electronic</code> writes one result of the <a href="../electronic-structure/">electronic structure</a> to
-a file and <code>read_electronic</code> gives it back, to compute it on a cluster and to draw it on
-another machine, which needs no GPU:</p>
+<p>本征值是自洽场最后一步的值，它对含电子的能带求解得精确，对空带求解得粗略，因为空带不进入密度：在一个铝薄层中，前者与求解到底的能带相差在 1e-6 eV 以内，空带相差在 4e-3 eV 以内；硅的最低空带在 3e-4 eV 以内。从文件读出的带隙带有其空带的误差。<a href="../electronic-structure/">电子结构</a>把每条能带求解到底，但尚不支持约束磁矩。</p>
+<p><code>spins</code> 无自旋时为 1，带自旋时为 2；对旋量（<a href="../noncollinear/">非共线磁性</a>），密度和 <code>becsum</code> 有四部分，即电子的以及沿 x、y、z 磁化强度的，能带只有一组。波函数不保存：密度几步就能让计算回到基态。</p>
+<p>从文件启动的计算必须具有与之相同的元素（顺序相同）、晶胞和原子位置（在 1e-6 Å 以内，原子按晶胞矢量平移视为相同）、按 SHA-256 相同的赝势和相同的电荷；由于密度在其网格上，还须有相同的截断能、对称性和自旋。<code>InvalidParameter</code> 说明哪一项不同。在任何计算之前调用 <code>save</code> 抛出 <code>InvalidParameter</code>；读入的文件不是基态文件或版本更新时也是如此。</p>
+<h2 id="bands-densities-of-states-and-fields-in-files">能带、态密度和场的文件<a class="headerlink" href="#bands-densities-of-states-and-fields-in-files" title="Permanent link">&para;</a></h2>
+<p><code>write_electronic</code> 把<a href="../electronic-structure/">电子结构</a>的一个结果写入文件，<code>read_electronic</code> 读回，以便在集群上计算、在另一台无需 GPU 的机器上绘图：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">electronic_structure</span><span class="p">,</span>
@@ -2589,18 +2549,12 @@ another machine, which needs no GPU:</p>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">write_electronic</span><span class="p">(</span><span class="s2">"dos.npz"</span><span class="p">,</span> <span class="n">structure</span><span class="o">.</span><span class="n">projected_dos</span><span class="p">())</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">write_electronic</span><span class="p">(</span><span class="s2">"potential.npz"</span><span class="p">,</span> <span class="n">structure</span><span class="o">.</span><span class="n">electrostatic_potential</span><span class="p">())</span>
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">read_electronic</span><span class="p">(</span><span class="s2">"potential.npz"</span><span class="p">)</span>  <span class="c1"># a VolumetricField</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">read_electronic</span><span class="p">(</span><span class="s2">"potential.npz"</span><span class="p">)</span>  <span class="c1"># 一个 VolumetricField</span>
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">z</span><span class="p">,</span> <span class="n">mean</span> <span class="o">=</span> <span class="n">potential</span><span class="o">.</span><span class="n">planar_average</span><span class="p">(</span><span class="s2">"z"</span><span class="p">)</span>
 </code></pre></div>
-<p>They take an <code>ElectronicBandStructure</code>, <code>UnfoldedBandStructure</code>, <code>ElectronicDOS</code>,
-<code>ProjectedDOS</code> or <code>VolumetricField</code>. The file is NumPy's <code>.npz</code>, which <code>numpy.load</code> reads
-without pickles: <code>format</code>, <code>"MDAPY electronic structure"</code>; <code>version</code>, 1; <code>kind</code>, the name of the
-class; and an array for each attribute of the class, <code>labels</code> and <code>channels</code> as JSON, and
-the box of a field as <code>cell</code> and <code>origin</code>. <code>InvalidParameter</code> is raised for
-another result, and for a file that is not one of these, is damaged or is of a later version.
-<a href="../fields/#cube-and-vasp-files">Cube files</a> take a field to other programs.</p>
-<h2 id="in-molecular-dynamics">In molecular dynamics<a class="headerlink" href="#in-molecular-dynamics" title="Permanent link">&para;</a></h2>
-<p>The DFT's log and that of the dynamics go to two files:</p>
+<p>它们接受 <code>ElectronicBandStructure</code>、<code>UnfoldedBandStructure</code>、<code>ElectronicDOS</code>、<code>ProjectedDOS</code> 或 <code>VolumetricField</code>。文件是 NumPy 的 <code>.npz</code>，<code>numpy.load</code> 不用 pickle 即可读取：<code>format</code> 为 <code>"MDAPY electronic structure"</code>；<code>version</code> 为 1；<code>kind</code> 为类名；类的每个属性对应一个数组，<code>labels</code> 和 <code>channels</code> 以 JSON 保存，场的盒子保存为 <code>cell</code> 和 <code>origin</code>。对其他结果，以及不属于此类、已损坏或版本更新的文件，抛出 <code>InvalidParameter</code>。<a href="../fields/#cube-and-vasp-files">Cube 文件</a>可把场交给其他程序。</p>
+<h2 id="in-molecular-dynamics">在分子动力学中<a class="headerlink" href="#in-molecular-dynamics" title="Permanent link">&para;</a></h2>
+<p>DFT 的日志和动力学的日志写入两个文件：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
@@ -2611,10 +2565,8 @@ another result, and for a file that is not one of these, is damaged or is of a l
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
-<p><code>md.log</code> holds a row every 10 steps of the dynamics; <code>dft.log</code> holds every step of the
-self-consistent field of each of them. The same file for both raises
-<code>InvalidParameter</code>. A thousand steps of about ten steps of the self-consistent field each
-make some 10 000 rows, about 1.5 MB.</p>
+<p><code>md.log</code> 每 10 个动力学步记一行；<code>dft.log</code> 记录每个动力学步中自洽场的所有步。两者用同一文件会抛出 <code>InvalidParameter</code>。一千步动力学、每步约十个自洽场步，产生约 10 000 行，约 1.5 MB。</p>
+<!-- translated from 18b35e9c001f -->
 
 
 

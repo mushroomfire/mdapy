@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#connected-clusters" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1420,7 +1420,7 @@
   <a href="#is-a-network-more-than-chance" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Is a network more than chance?
+        网络是否超出偶然？
       
     </span>
   </a>
@@ -1431,7 +1431,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1442,7 +1442,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1453,7 +1453,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1464,7 +1464,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1475,7 +1475,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2375,7 +2375,7 @@
   <a href="#is-a-network-more-than-chance" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Is a network more than chance?
+        网络是否超出偶然？
       
     </span>
   </a>
@@ -2386,7 +2386,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2397,7 +2397,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2408,7 +2408,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2419,7 +2419,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2430,7 +2430,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2457,22 +2457,16 @@
   
 
 
-<h1 id="connected-clusters">Connected clusters<a class="headerlink" href="#connected-clusters" title="Permanent link">&para;</a></h1>
-<p><code>VoronoiConnections</code> finds how the clusters around chosen atoms, such as the
-icosahedra of a metallic glass, are connected: by a vertex, an edge or a face
-that they share, or by interpenetrating; and the networks that the connections
-make. For the Voronoi cells themselves use <a href="../voronoi/">Voronoi analysis</a>, for
-atoms joined by the distance between them <a href="../clusters/">cluster analysis</a>.</p>
-<p>The potential,
-<a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley"><code>EAM.zhou</code></a>,
-is not fitted to this alloy and stands here for the use of the functions.</p>
+<h1 id="_1">团簇连接<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>VoronoiConnections</code> 找出选定原子周围的团簇（如金属玻璃中的二十面体）如何连接：通过共享的顶点、棱或面，或相互穿插；以及这些连接构成的网络。Voronoi 胞本身用 <a href="../voronoi/">Voronoi 分析</a>，按原子间距离连接的原子用<a href="../clusters/">团簇分析</a>。</p>
+<p>这里的势函数 <a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley"><code>EAM.zhou</code></a> 并未针对这种合金拟合，只是用来演示这些函数的用法。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">VoronoiConnections</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># a small glass of Cu64Zr36: melted at 2000 K, cooled to 300 K in 8 ps</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 一小块 Cu64Zr36 玻璃：在 2000 K 熔化，8 ps 内冷却到 300 K</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.64</span><span class="p">,</span> <span class="s2">"Zr"</span><span class="p">:</span> <span class="mf">0.36</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Zr"</span><span class="p">]),</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
@@ -2481,16 +2475,15 @@ is not fitted to this alloy and stands here for the use of the functions.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">glass</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">connections</span> <span class="o">=</span> <span class="n">VoronoiConnections</span><span class="p">()</span>  <span class="c1"># of the icosahedra, &lt;0, 0, 12, 0&gt;</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">connections</span> <span class="o">=</span> <span class="n">VoronoiConnections</span><span class="p">()</span>  <span class="c1"># 二十面体 &lt;0, 0, 12, 0&gt;</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">result</span> <span class="o">=</span> <span class="n">connections</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">glass</span><span class="p">)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span><span class="o">.</span><span class="n">centers</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># about 40 icosahedra among 1024 atoms</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span><span class="o">.</span><span class="n">centers</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 1024 个原子中约 40 个二十面体</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">result</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># {'vertex': ..., 'edge': ..., ..., 'interpenetrating': ...}</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">result</span><span class="o">.</span><span class="n">sizes</span>  <span class="c1"># icosahedra in each network, largest first</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">result</span><span class="o">.</span><span class="n">spanning</span>  <span class="c1"># whether a network goes through the whole box</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">result</span><span class="o">.</span><span class="n">members</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>  <span class="c1"># the fraction of the atoms in icosahedra, shells included</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">result</span><span class="o">.</span><span class="n">sizes</span>  <span class="c1"># 每个网络中的二十面体数，从大到小</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">result</span><span class="o">.</span><span class="n">spanning</span>  <span class="c1"># 网络是否贯穿整个盒子</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">result</span><span class="o">.</span><span class="n">members</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>  <span class="c1"># 处于二十面体中的原子比例，含壳层</span>
 </code></pre></div>
-<p>The icosahedra that interpenetrate, those of one network in one color, with a rod
-between each two centers:</p>
+<p>相互穿插的二十面体，一个网络中的用一种颜色，每两个中心之间画一根细杆：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordinationPolyhedra</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">colormap</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2519,199 +2512,177 @@ between each two centers:</p>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">700</span><span class="p">,</span>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Networks of interpenetrating icosahedra in a glass" src="../../../analysis/images/voronoi-connections.png" /></p>
-<p><em>The icosahedra of a glass of 1024 atoms that interpenetrate with another, colored by
-network: their centers, joined by rods, and their shells, which reach out of the
-periodic box. The other atoms are not shown.</em></p>
-<h2 id="is-a-network-more-than-chance">Is a network more than chance?<a class="headerlink" href="#is-a-network-more-than-chance" title="Permanent link">&para;</a></h2>
-<p>Clusters of a dozen atoms that fill a good part of a glass touch one another
-wherever they are, so a large network, even one through the whole box, is no sign
-of order by itself. Compare it with as many atoms drawn at random, which
-<code>centers</code> takes in place of the index:</p>
+<p><img alt="玻璃中相互穿插二十面体构成的网络" src="../../../analysis/images/voronoi-connections.png" /></p>
+<p><em>1024 个原子的玻璃中与另一个二十面体相互穿插的二十面体，按网络着色：中心之间以细杆相连，其壳层伸出周期盒子之外。其他原子不显示。</em></p>
+<h2 id="is-a-network-more-than-chance">网络是否超出偶然？<a class="headerlink" href="#is-a-network-more-than-chance" title="Permanent link">&para;</a></h2>
+<p>由十来个原子构成、合起来占玻璃相当大部分的团簇，无论分布在哪里都会相互接触，因此一个大网络（即使贯穿整个盒子）本身并不说明有序。应与同样数目、随机抽取的原子比较，用 <code>centers</code> 代替指数来指定中心：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">drawn</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">glass</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">drawn</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">glass</span><span class="p">),</span> <span class="n">result</span><span class="o">.</span><span class="n">centers</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">True</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">chance</span> <span class="o">=</span> <span class="n">connections</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">glass</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">drawn</span><span class="p">)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">chance</span><span class="o">.</span><span class="n">counts</span><span class="p">,</span> <span class="n">chance</span><span class="o">.</span><span class="n">sizes</span>  <span class="c1"># to compare with those of the icosahedra</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">chance</span><span class="o">.</span><span class="n">counts</span><span class="p">,</span> <span class="n">chance</span><span class="o">.</span><span class="n">sizes</span>  <span class="c1"># 与二十面体的结果比较</span>
 </code></pre></div>
-<p><a href="../../reference/references/#leocmach2012">Leocmach and Tanaka (2012)</a> found this
-for hard spheres: their network of imperfect icosahedra percolates as particles
-picked at random do.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><a href="../../reference/references/#leocmach2012">Leocmach and Tanaka (2012)</a> 在硬球体系中发现：它们的不完美二十面体网络像随机挑选的粒子一样发生渗流。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>VoronoiConnections(index=(0, 0, 12, 0), *, network=("vertex", "edge", "face",
 "four", "interpenetrating"), face_threshold=0.0, relative_face_threshold=0.0,
 edge_threshold=0.0)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>index</code></td>
-<td>sequence of int32</td>
+<td>int32 序列</td>
 <td><code>(0, 0, 12, 0)</code></td>
 <td></td>
-<td>the Voronoi index of the centers: the number of faces with 3, 4, 5, ... edges; the numbers left out are zero</td>
+<td>中心的 Voronoi 指数：具有 3、4、5、… 条棱的面数；省略的数为零</td>
 </tr>
 <tr>
 <td><code>network</code></td>
-<td>sequence of str</td>
-<td>all five kinds</td>
+<td>str 序列</td>
+<td>全部五种</td>
 <td></td>
-<td>the kinds of connections that join centers into a network; every kind is found and counted whatever it says</td>
+<td>把中心连成网络的连接类型；无论它取什么，每种类型都会被找出并计数</td>
 </tr>
 <tr>
 <td><code>face_threshold</code>, <code>relative_face_threshold</code>, <code>edge_threshold</code></td>
 <td>float64</td>
 <td>0</td>
 <td>Å², , Å</td>
-<td>the faces and edges that do not count, as in <a href="../voronoi/#parameters">Voronoi analysis</a></td>
+<td>不计的面和棱，同 <a href="../voronoi/#parameters">Voronoi 分析</a></td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, centers=None, progress=None, cancel=None)</code> takes the
-<code>progress</code> and <code>cancel</code> of <a href="../#parameters">every analysis</a>, and no neighbor
-list. <code>centers</code>, (N,) bool, names the centers instead of the index: atoms of one
-element, of several indices, or drawn at random.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>VoronoiConnectionsResult</code>:</p>
+<p><code>compute(system, *, centers=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的 <code>progress</code> 和 <code>cancel</code>，不接收近邻列表。<code>centers</code>（(N,) bool）代替指数来指定中心：某种元素的原子、几种指数的原子或随机抽取的原子。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>VoronoiConnectionsResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>centers</code></td>
 <td>(N,) bool</td>
-<td>whether an atom is a center</td>
+<td>原子是否为中心</td>
 </tr>
 <tr>
 <td><code>pairs</code></td>
 <td>(P, 2) int64</td>
-<td>the two centers of each connection, the smaller index first; each connection is listed once</td>
+<td>每个连接的两个中心，索引小者在前；每个连接只列一次</td>
 </tr>
 <tr>
 <td><code>shifts</code></td>
 <td>(P, 3) int64</td>
-<td>the periodic image of the second center: the vector between the two is <code>x[j] - x[i] + shifts @ box.matrix</code></td>
+<td>第二个中心的周期镜像：两者之间的矢量为 <code>x[j] - x[i] + shifts @ box.matrix</code></td>
 </tr>
 <tr>
 <td><code>shared</code></td>
 <td>(P,) int64</td>
-<td>the number of atoms in both shells</td>
+<td>同时处于两个壳层中的原子数</td>
 </tr>
 <tr>
 <td><code>kind</code></td>
 <td>(P,) int8</td>
-<td>the kind of each connection, an index into <code>kinds</code></td>
+<td>每个连接的类型，是 <code>kinds</code> 中的索引</td>
 </tr>
 <tr>
 <td><code>kinds</code></td>
-<td>tuple of str</td>
-<td><code>("vertex", "edge", "face", "four", "interpenetrating")</code>; <code>np.array(result.kinds)[result.kind]</code> names the kind of each connection</td>
+<td>str 元组</td>
+<td><code>("vertex", "edge", "face", "four", "interpenetrating")</code>；<code>np.array(result.kinds)[result.kind]</code> 给出每个连接的类型名</td>
 </tr>
 <tr>
 <td><code>counts</code></td>
 <td>dict of str to int64</td>
-<td>the number of connections of each kind, each counted once: a center has 2 × <code>counts</code> / <code>centers.sum()</code> of them on average</td>
+<td>每种类型的连接数，每个计一次：一个中心平均有 2 × <code>counts</code> / <code>centers.sum()</code> 个连接</td>
 </tr>
 <tr>
 <td><code>cluster</code></td>
 <td>(N,) int64</td>
-<td>the network of each center, numbered from 0 by decreasing size, a center without connections being one of its own; −1 for the other atoms; its column <code>cluster</code></td>
+<td>每个中心所在的网络，按大小从大到小从 0 编号，没有连接的中心自成一个网络；其他原子为 −1；对应的列为 <code>cluster</code></td>
 </tr>
 <tr>
 <td><code>sizes</code></td>
 <td>(clusters,) int64</td>
-<td>the number of centers in each network</td>
+<td>每个网络中的中心数</td>
 </tr>
 <tr>
 <td><code>spanning</code></td>
 <td>(clusters,) bool</td>
-<td>whether the network joins a periodic image of itself, going through the whole box</td>
+<td>网络是否与自身的周期镜像相连，即贯穿整个盒子</td>
 </tr>
 <tr>
 <td><code>members</code></td>
 <td>(N,) bool</td>
-<td>whether an atom is a center or in the shell of one</td>
+<td>原子是否为中心或在某个中心的壳层中</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for an index with a negative number or
-without any face, an unknown kind in <code>network</code> and the thresholds that
-<a href="../voronoi/#errors">Voronoi analysis</a> refuses; <code>compute</code> raises it for <code>centers</code> that
-are not a boolean mask of the atoms, and for two atoms at the same position.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The shell of a center is the atoms across the faces of its
-<a href="../voronoi/#definition">Voronoi cell</a> that count. Two centers are connected when
-their shells share atoms or when one is in the shell of the other:</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>指数含负数或没有任何面、<code>network</code> 中类型未知，以及 <a href="../voronoi/#errors">Voronoi 分析</a>拒绝的阈值，构造函数抛出 <code>InvalidParameter</code>；<code>centers</code> 不是原子的布尔掩码，或两个原子位置相同时，<code>compute</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>中心的壳层是其 <a href="../voronoi/#definition">Voronoi 胞</a>中计入的各面对面的原子。当两个中心的壳层共享原子，或一个位于另一个的壳层中时，两者相连：</p>
 <table>
 <thead>
 <tr>
-<th>Kind</th>
-<th>The centers</th>
-<th>Atoms shared</th>
+<th>类型</th>
+<th>两个中心</th>
+<th>共享的原子数</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>interpenetrating</code></td>
-<td>are neighbors: a face between them counts, for one of them at least</td>
-<td>any number; 5 for two icosahedra</td>
+<td>互为近邻：两者之间的面至少对其中一个计入</td>
+<td>任意；两个二十面体为 5</td>
 </tr>
 <tr>
 <td><code>vertex</code></td>
-<td>are not neighbors</td>
+<td>不是近邻</td>
 <td>1</td>
 </tr>
 <tr>
 <td><code>edge</code></td>
-<td>are not neighbors</td>
+<td>不是近邻</td>
 <td>2</td>
 </tr>
 <tr>
 <td><code>face</code></td>
-<td>are not neighbors</td>
+<td>不是近邻</td>
 <td>3</td>
 </tr>
 <tr>
 <td><code>four</code></td>
-<td>are not neighbors</td>
-<td>4 or more; rare between icosahedra</td>
+<td>不是近邻</td>
+<td>4 个或更多；二十面体之间少见</td>
 </tr>
 </tbody>
 </table>
-<p>The periodic images of an atom are different atoms. The kinds are those of
-<a href="../../reference/references/#soklaski2013">Soklaski et al. (2013)</a>; <a href="../../reference/references/#ding2015">Ding et al.
-(2015)</a> sort the second neighbors of a glass by
-the atoms shared alone, one to four.</p>
-<p>In the cubic Laves phase C15, such as Cu<sub>2</sub>Mg, every atom of the smaller
-kind is the center of an icosahedron with 6 interpenetrating neighbors, and is
-connected to 18 others by a vertex, 6 by an edge and 12 by a face.</p>
-<p>In glasses cooled at 1 K/ps as by Soklaski et al., with the same potential, and counted at 300 K,
-29 ± 1 % of the atoms of Cu<sub>50</sub>Zr<sub>50</sub> and 57 ± 1 % of those of
-Cu<sub>64</sub>Zr<sub>36</sub> are in icosahedra (8 samples of 2000 atoms each, standard errors);
-they give roughly 28 % and 53 %, from 3 samples.</p>
+<p>原子的不同周期镜像视为不同原子。这些类型取自 <a href="../../reference/references/#soklaski2013">Soklaski et al. (2013)</a>；<a href="../../reference/references/#ding2015">Ding et al. (2015)</a> 仅按共享原子数（一到四个）对玻璃中的第二近邻分类。</p>
+<p>在立方 Laves 相 C15（如 Cu<sub>2</sub>Mg）中，较小一类原子中的每一个都是二十面体的中心，有 6 个相互穿插的近邻，并以顶点连接 18 个、以棱连接 6 个、以面连接 12 个其他二十面体。</p>
+<p>在像 Soklaski 等人那样以 1 K/ps 冷却、用同一势函数、在 300 K 下统计的玻璃中，Cu<sub>50</sub>Zr<sub>50</sub> 有 29 ± 1 % 的原子处于二十面体中，Cu<sub>64</sub>Zr<sub>36</sub> 有 57 ± 1 %（各 8 个 2000 原子样本，标准误差）；他们由 3 个样本给出约 28 % 和 53 %。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#soklaski2013">Soklaski et al. (2013)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#soklaski2013">Soklaski et al. (2013)</a>。</p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../voronoi/">Voronoi analysis</a>, the cells, their faces and their indices.</li>
-<li><a href="../clusters/">Cluster analysis</a>, atoms joined by a distance.</li>
+<li><a href="../voronoi/">Voronoi 分析</a>：胞、胞的面和指数。</li>
+<li><a href="../clusters/">团簇分析</a>：按距离连接的原子。</li>
 </ul>
+<!-- translated from 65e690036b8a -->
 
 
 

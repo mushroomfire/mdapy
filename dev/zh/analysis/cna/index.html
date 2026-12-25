@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#common-neighbor-analysis" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1212,7 +1212,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1223,7 +1223,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1234,7 +1234,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1245,7 +1245,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1256,7 +1256,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2448,7 +2448,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2459,7 +2459,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2470,7 +2470,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2481,7 +2481,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2492,7 +2492,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2519,25 +2519,24 @@
   
 
 
-<h1 id="common-neighbor-analysis">Common neighbor analysis<a class="headerlink" href="#common-neighbor-analysis" title="Permanent link">&para;</a></h1>
-<p><code>CommonNeighborAnalysis</code> gives each atom the crystal structure of its
-neighborhood: fcc, hcp, bcc, icosahedral or other.</p>
+<h1 id="_1">共近邻分析<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>CommonNeighborAnalysis</code> 给出每个原子周围的晶体结构：fcc、hcp、bcc、二十面体或 other。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># fcc copper of 4 x 4 x 4 cubic cells</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 由 4 x 4 x 4 个立方晶胞构成的 fcc 铜</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">3.615</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">system</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># adaptive</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># 自适应</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># {'other': 0, 'fcc': 256, 'hcp': 0, 'bcc': 0, 'ico': 0}</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column cna_structure</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 cna_structure</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">fixed</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">0.854</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># conventional</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">fixed</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">0.854</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># 传统方法</span>
 </code></pre></div>
-<p>In a polycrystal the atoms that are not fcc mark the grain boundaries:</p>
+<p>在多晶中，不是 fcc 的原子标出晶界：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2551,19 +2550,17 @@ neighborhood: fcc, hcp, bcc, icosahedral or other.</p>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">)</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/cna.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">whole</span><span class="p">,</span> <span class="n">boundaries</span><span class="p">]))</span>
 </code></pre></div>
-<p><img alt="Common neighbor analysis of a polycrystal" src="../../../analysis/images/cna.png" /></p>
-<p><em>A copper polycrystal of six grains as built, colored by structure: fcc blue,
-other white. Right: the same without the fcc atoms, which leaves the network
-of grain boundaries.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="多晶的共近邻分析" src="../../../analysis/images/cna.png" /></p>
+<p><em>刚构建好的六晶粒铜多晶，按结构着色：fcc 蓝色，other 白色。右：去掉 fcc 原子后的同一体系，剩下晶界网络。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2572,94 +2569,73 @@ of grain boundaries.</em></p>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>cutoff of the neighbors and of the bonds between them; without it, each atom has its own cutoff (adaptive analysis)</td>
+<td>近邻以及近邻之间化学键的截断半径；不给时每个原子有自己的截断半径（自适应分析）</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>. A given neighbor list
-must reach the cutoff or, without a cutoff, hold the 14 nearest neighbors of
-every atom.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <a href="../#results"><code>StructureResult</code></a> with the types</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。给定的近邻列表必须达到截断半径；不给截断半径时，必须包含每个原子的 14 个最近邻。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <a href="../#results"><code>StructureResult</code></a>，类型为</p>
 <table>
 <thead>
 <tr>
-<th>Index</th>
-<th>Name</th>
-<th>Default color</th>
+<th>索引</th>
+<th>名称</th>
+<th>默认颜色</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>0</td>
 <td><code>other</code></td>
-<td>white</td>
+<td>白色</td>
 </tr>
 <tr>
 <td>1</td>
 <td><code>fcc</code></td>
-<td>light blue</td>
+<td>浅蓝</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>hcp</code></td>
-<td>red</td>
+<td>红色</td>
 </tr>
 <tr>
 <td>3</td>
 <td><code>bcc</code></td>
-<td>amber</td>
+<td>琥珀色</td>
 </tr>
 <tr>
 <td>4</td>
 <td><code>ico</code></td>
-<td>green</td>
+<td>绿色</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a cutoff that is not positive;
-<code>compute</code> raises it for a neighbor list that does not fit.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Each bond from an atom to one of its neighbors gets a signature of three
-numbers: the number of neighbors the two atoms have in common, the number of
-bonds among those common neighbors, and the number of bonds in the largest
-connected group those bonds form. An atom with 12 neighbors is fcc when all 12
-signatures are (4, 2, 1), hcp when six are (4, 2, 1) and six (4, 2, 2), and
-icosahedral when all are (5, 5, 5). An atom with 14 neighbors is bcc when
-eight signatures are (6, 6, 6) and six (4, 4, 4). Any other atom is <code>other</code>.</p>
-<p>Without <code>cutoff</code>, the analysis is adaptive: each atom has its own cutoff from
-its nearest neighbors, so strained or hot crystals of any lattice constant
-need no parameter. For fcc, hcp and icosahedral order it takes the 12
-nearest neighbors <span class="arithmatex">\(r_1 \le \dots \le r_{12}\)</span> and the cutoff</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>截断半径不为正时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>从原子到其某个近邻的每根键得到一个由三个数组成的标记：两个原子的公共近邻数、这些公共近邻之间的键数，以及这些键构成的最大连通组中的键数。有 12 个近邻的原子，当 12 个标记都是 (4, 2, 1) 时为 fcc，六个 (4, 2, 1) 和六个 (4, 2, 2) 时为 hcp，全部是 (5, 5, 5) 时为二十面体。有 14 个近邻的原子，当八个标记是 (6, 6, 6)、六个是 (4, 4, 4) 时为 bcc。任何其他原子为 <code>other</code>。</p>
+<p>不给 <code>cutoff</code> 时，分析是自适应的：每个原子由其最近邻确定自己的截断半径，因此受应变或高温的任意晶格常数的晶体都无需参数。判断 fcc、hcp 和二十面体有序时，取 12 个最近邻 <span class="arithmatex">\(r_1 \le \dots \le r_{12}\)</span> 和截断半径</p>
 <div class="arithmatex">\[
 r_c = \frac{1 + \sqrt 2}{2}\, \frac{1}{12} \sum_{j=1}^{12} r_j ,
 \]</div>
-<p>halfway between the first and second shells of fcc; neighbors and bonds
-between them count when they are no longer than <span class="arithmatex">\(r_c\)</span>. When that does not
-give fcc, hcp or icosahedral, it takes the 14 nearest neighbors for bcc and</p>
+<p>即 fcc 第一、第二壳层的中间处；不长于 <span class="arithmatex">\(r_c\)</span> 的近邻以及它们之间的键才计入。当这样得不到 fcc、hcp 或二十面体时，对 bcc 取 14 个最近邻和</p>
 <div class="arithmatex">\[
 r_c = \frac{1 + \sqrt 2}{2}\, \frac{1}{14}
 \Big(\frac{2}{\sqrt 3} \sum_{j=1}^{8} r_j + \sum_{j=9}^{14} r_j\Big).
 \]</div>
-<p>With <code>cutoff</code>, the conventional analysis, the neighbors of an atom are those
-closer than the cutoff, and an atom must have exactly 12 or 14 of them; the
-same cutoff decides the bonds between neighbors. For a lattice constant <span class="arithmatex">\(a\)</span>,
-a cutoff between the first and second shells of fcc is <span class="arithmatex">\(0.854\,a\)</span>; for bcc,
-whose 14 neighbors are its first two shells, a cutoff between the second and
-third is <span class="arithmatex">\(1.207\,a\)</span>.</p>
-<p>In a system without periodic directions and fewer than 15 atoms, the
-neighbors of each atom are all the others.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>给 <code>cutoff</code> 时为传统分析，原子的近邻是距离小于截断半径的原子，且原子必须恰好有 12 或 14 个近邻；近邻之间的键由同一截断半径判定。对晶格常数 <span class="arithmatex">\(a\)</span>，位于 fcc 第一、第二壳层之间的截断半径为 <span class="arithmatex">\(0.854\,a\)</span>；bcc 的 14 个近邻是其前两个壳层，位于第二、第三壳层之间的截断半径为 <span class="arithmatex">\(1.207\,a\)</span>。</p>
+<p>在没有周期方向且原子数少于 15 的体系中，每个原子的近邻是所有其他原子。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>LAMMPS <a href="https://docs.lammps.org/compute_cna_atom.html"><code>compute cna/atom</code></a>,
-  the conventional analysis.</li>
+<li>LAMMPS <a href="https://docs.lammps.org/compute_cna_atom.html"><code>compute cna/atom</code></a>，传统分析。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#honeycutt1987">Honeycutt and Andersen (1987)</a> and <a href="../../reference/references/#faken1994">Faken and Jónsson (1994)</a>; for the adaptive analysis, also <a href="../../reference/references/#stukowski2012">Stukowski (2012)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#honeycutt1987">Honeycutt and Andersen (1987)</a> 和 <a href="../../reference/references/#faken1994">Faken and Jónsson (1994)</a>；自适应分析另引 <a href="../../reference/references/#stukowski2012">Stukowski (2012)</a>。</p>
 </div>
+<!-- translated from eb8919d4a3a5 -->
 
 
 

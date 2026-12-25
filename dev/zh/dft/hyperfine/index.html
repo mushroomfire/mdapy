@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#hyperfine-tensors" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1468,7 +1468,7 @@
   <a href="#isotopes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Isotopes
+        同位素
       
     </span>
   </a>
@@ -1479,7 +1479,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1490,7 +1490,7 @@
   <a href="#what-it-takes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it takes
+        适用条件
       
     </span>
   </a>
@@ -1501,7 +1501,7 @@
   <a href="#how-good-it-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How good it is
+        精度如何
       
     </span>
   </a>
@@ -1512,7 +1512,7 @@
   <a href="#the-core" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The core
+        芯
       
     </span>
   </a>
@@ -1523,7 +1523,7 @@
   <a href="#the-box" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The box
+        盒子
       
     </span>
   </a>
@@ -1534,7 +1534,7 @@
   <a href="#what-it-leaves-out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it leaves out
+        未计入的内容
       
     </span>
   </a>
@@ -1545,7 +1545,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1556,7 +1556,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2186,7 +2186,7 @@
   <a href="#isotopes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Isotopes
+        同位素
       
     </span>
   </a>
@@ -2197,7 +2197,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2208,7 +2208,7 @@
   <a href="#what-it-takes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it takes
+        适用条件
       
     </span>
   </a>
@@ -2219,7 +2219,7 @@
   <a href="#how-good-it-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How good it is
+        精度如何
       
     </span>
   </a>
@@ -2230,7 +2230,7 @@
   <a href="#the-core" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The core
+        芯
       
     </span>
   </a>
@@ -2241,7 +2241,7 @@
   <a href="#the-box" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The box
+        盒子
       
     </span>
   </a>
@@ -2252,7 +2252,7 @@
   <a href="#what-it-leaves-out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it leaves out
+        未计入的内容
       
     </span>
   </a>
@@ -2263,7 +2263,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2274,7 +2274,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2301,18 +2301,10 @@
   
 
 
-<h1 id="hyperfine-tensors">Hyperfine tensors<a class="headerlink" href="#hyperfine-tensors" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#hyperfine-tensors">How it was checked</a></p>
-<p>The spin of the unpaired electrons of a defect or a radical acts on the magnetic moments
-of the nuclei around it and splits the lines of its magnetic resonance spectrum. Each
-nucleus has a tensor <strong>A</strong> of its own, in the spin Hamiltonian
-<span class="arithmatex">\(\mathbf S\cdot\mathbf A\cdot\mathbf I\)</span>, and their pattern tells which atoms carry the
-spin: it is how a defect is recognized. <code>hyperfine</code> computes the tensors of all nuclei
-from the spin density of a self-consistent field with PAW datasets. It is a method of an
-<code>ElectronicStructure</code>, the result of
-<a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a>.</p>
-<p>The negative nitrogen-vacancy centre of diamond, a triplet, in the cubic cell of 216
-sites:</p>
+<h1 id="_1">超精细张量<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/#hyperfine-tensors">验证方法</a></p>
+<p>缺陷或自由基中未配对电子的自旋作用于周围原子核的磁矩，使其磁共振谱线分裂。每个原子核都有自己的张量 <strong>A</strong>（自旋 Hamilton 量 <span class="arithmatex">\(\mathbf S\cdot\mathbf A\cdot\mathbf I\)</span> 中），它们的分布说明哪些原子携带自旋：缺陷就是靠它来识别的。<code>hyperfine</code> 用 PAW 数据集从自洽场的自旋密度计算全部原子核的张量。它是 <code>ElectronicStructure</code> 的方法，后者是 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> 的结果。</p>
+<p>含 216 个位点的立方胞中金刚石带负电的氮-空位色心（三重态）：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2323,17 +2315,17 @@ sites:</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">diamond</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>  <span class="c1"># 216 atoms</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">diamond</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># from one atom</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">diamond</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 215 atoms around a vacancy</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">near</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">distance</span><span class="p">[</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1.6</span><span class="p">)</span>  <span class="c1"># its four neighbors</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">diamond</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>  <span class="c1"># 216 个原子</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">diamond</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 到某一个原子的距离</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">diamond</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 空位周围的 215 个原子</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">near</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">distance</span><span class="p">[</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1.6</span><span class="p">)</span>  <span class="c1"># 它的四个近邻</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">elements</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"C"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">215</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">elements</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="s2">"N"</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">center</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">cell</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">cell</span><span class="o">.</span><span class="n">box</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">elements</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">moments</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">215</span><span class="p">)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">moments</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span> <span class="o">=</span> <span class="mf">0.7</span>  <span class="c1"># on the dangling bonds of the three carbon atoms</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">moments</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span> <span class="o">=</span> <span class="mf">0.7</span>  <span class="c1"># 在三个碳原子的悬挂键上</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">files</span> <span class="o">=</span> <span class="p">{</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="s2">"C"</span><span class="p">:</span> <span class="s2">"C.pbe-n-kjpaw_psl.1.0.0.UPF"</span><span class="p">,</span>  <span class="c1"># PAW, of pslibrary</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="s2">"C"</span><span class="p">:</span> <span class="s2">"C.pbe-n-kjpaw_psl.1.0.0.UPF"</span><span class="p">,</span>  <span class="c1"># PAW，来自 pslibrary</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="s2">"N"</span><span class="p">:</span> <span class="s2">"N.pbe-n-kjpaw_psl.1.0.0.UPF"</span><span class="p">,</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="p">}</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span>
@@ -2342,12 +2334,12 @@ sites:</p>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">a</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">relaxed</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">hyperfine</span><span class="p">()</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">a</span><span class="o">.</span><span class="n">principal</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>  <span class="c1"># 14N: −2.18, −2.18, −1.83 MHz</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">a</span><span class="o">.</span><span class="n">principal</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>  <span class="c1"># 13C beside the vacancy: 87.1, 86.8, 166.8 MHz</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">a</span><span class="o">.</span><span class="n">isotropic</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">a</span><span class="o">.</span><span class="n">core</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>  <span class="c1"># 113.6 MHz, of which the core −29.3</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">a</span><span class="o">.</span><span class="n">principal</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>  <span class="c1"># 14N：−2.18, −2.18, −1.83 MHz</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">a</span><span class="o">.</span><span class="n">principal</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>  <span class="c1"># 空位旁的 13C：87.1, 86.8, 166.8 MHz</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">a</span><span class="o">.</span><span class="n">isotropic</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">a</span><span class="o">.</span><span class="n">core</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>  <span class="c1"># 113.6 MHz，其中芯部分 −29.3</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">size</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">isotropic</span><span class="p">)</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">render</span><span class="p">(</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">relaxed</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mf">1.0</span><span class="p">),</span>  <span class="c1"># the 52 nuclei above 1 MHz</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">relaxed</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mf">1.0</span><span class="p">),</span>  <span class="c1"># 超过 1 MHz 的 52 个原子核</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="s2">"images/hyperfine-nv.png"</span><span class="p">,</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="n">radius</span><span class="o">=</span><span class="mf">0.45</span><span class="p">,</span>
 <a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>    <span class="n">bonds</span><span class="o">=</span><span class="mf">1.8</span><span class="p">,</span>
@@ -2355,36 +2347,26 @@ sites:</p>
 <a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="n">view</span><span class="o">=</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">),</span>
 <a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Isotropic hyperfine couplings of the carbon atoms around the nitrogen-vacancy centre" src="../../../dft/images/hyperfine-nv.png" width="60%" /></p>
-<p><em>The 52 nuclei with an isotropic coupling above 1 MHz, colored by its size on a
-logarithmic scale from 1 MHz (dark) to 113.6 MHz (yellow), the three carbon atoms beside the
-vacancy.</em></p>
-<p>Measured are −2.14 and −2.70 MHz for ¹⁴N along and across the axis of the centre, and
-199.7 and 120.3 MHz for ¹³C (<a href="../../reference/references/#felton2009">Felton et al. 2009</a>).
-PBE spreads the spin over too many atoms and gives too little on the nearest ones;
-<a href="../functionals/#the-hse06-hybrid">HSE06</a> holds it closer. The tensors change with the size
-of the cell and with the structure: in 63 atoms the carbon beside the vacancy has
-149 and 68 MHz. Compare cells of growing size, each relaxed.</p>
-<h2 id="isotopes">Isotopes<a class="headerlink" href="#isotopes" title="Permanent link">&para;</a></h2>
-<p>A tensor is that of the most abundant isotope with a spin of each element, <code>a.isotopes</code>:
-¹H, ¹³C, ¹⁴N, ¹⁷O, ²⁹Si, ³¹P. Another one, or a g factor, by element:</p>
+<p><img alt="氮-空位色心周围碳原子的各向同性超精细耦合" src="../../../dft/images/hyperfine-nv.png" width="60%" /></p>
+<p><em>各向同性耦合超过 1 MHz 的 52 个原子核，按其大小在对数标度上着色，从 1 MHz（深色）到 113.6 MHz（黄色，即空位旁的三个碳原子）。</em></p>
+<p>实验值为：¹⁴N 沿色心轴方向和垂直于轴的方向分别为 −2.14 和 −2.70 MHz，¹³C 为 199.7 和 120.3 MHz（<a href="../../reference/references/#felton2009">Felton et al. 2009</a>）。PBE 把自旋弥散到过多原子上，最近邻原子上分得的偏少；<a href="../functionals/#the-hse06-hybrid">HSE06</a> 使自旋更集中。张量随晶胞尺寸和结构变化：63 个原子时空位旁的碳为 149 和 68 MHz。应比较尺寸递增、各自弛豫的晶胞。</p>
+<h2 id="isotopes">同位素<a class="headerlink" href="#isotopes" title="Permanent link">&para;</a></h2>
+<p>张量对应每种元素丰度最高且有自旋的同位素 <code>a.isotopes</code>：¹H、¹³C、¹⁴N、¹⁷O、²⁹Si、³¹P。其他同位素或 g 因子按元素给出：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">s</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">relaxed</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">s</span><span class="o">.</span><span class="n">hyperfine</span><span class="p">({</span><span class="s2">"N"</span><span class="p">:</span> <span class="s2">"15N"</span><span class="p">})</span><span class="o">.</span><span class="n">principal</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>  <span class="c1"># 3.06, 3.06, 2.56 MHz</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">s</span><span class="o">.</span><span class="n">hyperfine</span><span class="p">({</span><span class="s2">"C"</span><span class="p">:</span> <span class="mf">1.4048</span><span class="p">})</span>  <span class="c1"># the g factor μ / (μ_N I) of the nucleus</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">s</span><span class="o">.</span><span class="n">hyperfine</span><span class="p">({</span><span class="s2">"C"</span><span class="p">:</span> <span class="mf">1.4048</span><span class="p">})</span>  <span class="c1"># 原子核的 g 因子 μ / (μ_N I)</span>
 </code></pre></div>
-<p>The moments are those recommended by <a href="../../reference/references/#stone2025">Stone (2025)</a>,
-up to bismuth; tables differ by up to 0.7 % for heavy nuclei. The tensors of all isotopes
-of an element are in the ratio of their g factors.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>hyperfine(isotopes=None)</code> returns a <code>HyperfineTensors</code>:</p>
+<p>磁矩取 <a href="../../reference/references/#stone2025">Stone (2025)</a> 的推荐值，直到铋；不同表格对重核的差别最大为 0.7 %。同一元素各同位素的张量之比等于其 g 因子之比。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>hyperfine(isotopes=None)</code> 返回一个 <code>HyperfineTensors</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2392,142 +2374,95 @@ of an element are in the ratio of their g factors.</p>
 <td><code>tensor</code></td>
 <td>(N, 3, 3) float64</td>
 <td>MHz</td>
-<td><strong>A</strong> of each nucleus in Cartesian coordinates, symmetric</td>
+<td>每个原子核在 Cartesian 坐标下的 <strong>A</strong>，对称</td>
 </tr>
 <tr>
 <td><code>isotropic</code></td>
 <td>(N,) float64</td>
 <td>MHz</td>
-<td>the Fermi contact, a third of the trace, that of the core included</td>
+<td>Fermi 接触项，迹的三分之一，含芯的贡献</td>
 </tr>
 <tr>
 <td><code>core</code></td>
 <td>(N,) float64</td>
 <td>MHz</td>
-<td>the part of <code>isotropic</code> that comes from the polarized core electrons</td>
+<td><code>isotropic</code> 中来自极化芯电子的部分</td>
 </tr>
 <tr>
 <td><code>dipolar</code></td>
 <td>(N, 3, 3) float64</td>
 <td>MHz</td>
-<td>the rest of the tensor, of trace zero</td>
+<td>张量的其余部分，无迹</td>
 </tr>
 <tr>
 <td><code>principal</code></td>
 <td>(N, 3) float64</td>
 <td>MHz</td>
-<td>the principal values along x, y, z; z is the farthest from <code>isotropic</code>, x the nearest</td>
+<td>沿 x、y、z 的主值；z 离 <code>isotropic</code> 最远，x 最近</td>
 </tr>
 <tr>
 <td><code>axes</code></td>
 <td>(N, 3, 3) float64</td>
 <td></td>
-<td>the principal axes x, y, z in rows, right-handed sets of unit vectors</td>
+<td>主轴 x、y、z（按行），右手系单位矢量组</td>
 </tr>
 <tr>
 <td><code>g_factors</code></td>
 <td>(N,) float64</td>
 <td></td>
-<td>the g factors of the nuclei</td>
+<td>原子核的 g 因子</td>
 </tr>
 <tr>
 <td><code>isotopes</code></td>
-<td>tuple of str</td>
+<td>str 的元组</td>
 <td></td>
-<td>the isotopes, <code>"13C"</code></td>
+<td>同位素，如 <code>"13C"</code></td>
 </tr>
 <tr>
 <td><code>spin</code></td>
 <td>float64</td>
 <td></td>
-<td>S, half the difference of the electrons of the two spins</td>
+<td>S，两种自旋电子数之差的一半</td>
 </tr>
 </tbody>
 </table>
-<p><code>columns()</code> gives <code>hyperfine_iso</code>, <code>hyperfine_x</code>, <code>hyperfine_y</code> and <code>hyperfine_z</code> for the
-atoms of a <code>System</code>. For an axial tensor, A∥ is the z value and A⊥ the other two. A
-coupling in MHz divided by 28.025 is in mT, for g = 2.0023.</p>
-<h2 id="what-it-takes">What it takes<a class="headerlink" href="#what-it-takes" title="Permanent link">&para;</a></h2>
+<p><code>columns()</code> 为 <code>System</code> 的原子给出 <code>hyperfine_iso</code>、<code>hyperfine_x</code>、<code>hyperfine_y</code> 和 <code>hyperfine_z</code>。对轴对称张量，A∥ 是 z 值，A⊥ 是另外两个值。以 MHz 为单位的耦合除以 28.025 即以 mT 为单位（g = 2.0023）。</p>
+<h2 id="what-it-takes">适用条件<a class="headerlink" href="#what-it-takes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Collinear spins with half an unpaired electron or more. For a molecule or a defect,
-  <a href="../fixed-moment/"><code>total_magnetization</code></a> with <code>smearing="fixed"</code> holds the spin.</li>
-<li>PAW datasets for every element. The contact is the spin density at the nucleus itself,
-  where a pseudo-orbital has nothing of the true one; the datasets hold both.
-  Norm-conserving and ultrasoft files do not, and are refused.</li>
-<li>LDA, PBE, PBEsol or HSE06, DFT+U, any k-points. The time is small beside that of the
-  field: 10 to 20 s for 215 and 511 atoms.</li>
-<li>Datasets with the valence of light atoms converge at 500 to 600 eV, to 1 MHz for ¹³C.</li>
+<li>未配对电子数为半个或以上的共线自旋。对分子或缺陷，<a href="../fixed-moment/"><code>total_magnetization</code></a> 加 <code>smearing="fixed"</code> 可固定自旋。</li>
+<li>每种元素都用 PAW 数据集。接触项是原子核处的自旋密度，赝轨道在那里完全不反映真实轨道；PAW 数据集两者兼有。模守恒和超软文件则没有，会被拒绝。</li>
+<li>LDA、PBE、PBEsol 或 HSE06，DFT+U，任意 k 点。耗时相对自洽场很小：215 和 511 个原子时为 10 到 20 s。</li>
+<li>含轻原子价电子的数据集在 500 到 600 eV 收敛，对 ¹³C 收敛到 1 MHz。</li>
 </ul>
-<h2 id="how-good-it-is">How good it is<a class="headerlink" href="#how-good-it-is" title="Permanent link">&para;</a></h2>
-<p>Against all-electron calculations with the same functional on small radicals (<a href="../verification/#hyperfine-tensors">the
-numbers</a>), the dipolar part agrees to 1 to 3 %, and the
-contact to 1 MHz for ¹H, 3 MHz for ¹⁴N, 0.4 to 8 MHz for ¹³C (the last of 505) and 6 MHz
-for ¹⁷O. What remains is of the PAW datasets: their two s orbitals do not span how the
-polarization changes the true orbital near the nucleus. It weighs most where the contact
-is all polarization and the parts cancel, as in the free nitrogen atom (−9 for −1 MHz).
-With HSE06 the difference is larger, up to 10 MHz for ¹³C, as the datasets are made with
-PBE.</p>
-<p>The functional matters more. PBE and hybrids differ by 4 to 20 % in the contact of a
-carbon atom. And a value measured is one of moving atoms: in CH₃, whose planar carbon has
-a contact by polarization alone, the vibrations add 44 % to it (<a href="../../reference/references/#adam2015">Adam et al.
-2015</a>).</p>
-<h2 id="the-core">The core<a class="headerlink" href="#the-core" title="Permanent link">&para;</a></h2>
-<p>The core orbitals of a dataset are frozen without spin. In the field of the unpaired
-electrons those of spin up and down differ slightly, and at the nucleus, where the density
-of the 1s shell is large, this counts: −97 MHz of ¹³C in CH₃, against +163 of the valence.
-<code>hyperfine</code> solves the core orbitals of each spin about each nucleus, in the spherical
-part of the spin density of the valence, and adds them. Some published values with PBE
-leave this part out, which cancels a part of the error of the functional (<a href="../../reference/references/#korner2021">Körner et al.
-2021</a>, after Szász et al. 2013); <code>isotropic - core</code>
-is that value. With HSE06 the core has a quarter of the exact exchange.</p>
-<h2 id="the-box">The box<a class="headerlink" href="#the-box" title="Permanent link">&para;</a></h2>
-<p>The dipolar part is that of the periodic crystal: every nucleus also sees the spins of the
-other cells. A spin 1/2 at a distance of 10 Å gives ¹H 0.16 MHz along the line to it
-and ¹³C 0.04 MHz. In a cubic box these fields cancel for an atom near the spin and
-matter for far atoms, near the border of the cell, whose own tensors are as small. Take
-the tensors of far nuclei from a larger cell, or from point dipoles.</p>
-<h2 id="what-it-leaves-out">What it leaves out<a class="headerlink" href="#what-it-leaves-out" title="Permanent link">&para;</a></h2>
+<h2 id="how-good-it-is">精度如何<a class="headerlink" href="#how-good-it-is" title="Permanent link">&para;</a></h2>
+<p>与小自由基上同一泛函的全电子计算相比（<a href="../verification/#hyperfine-tensors">数值</a>），偶极部分符合到 1 到 3 %，接触项对 ¹H 符合到 1 MHz，¹⁴N 到 3 MHz，¹³C 到 0.4 至 8 MHz（8 MHz 出现在大小为 505 MHz 的接触项上），¹⁷O 到 6 MHz。余下的差别来自 PAW 数据集：其两个 s 轨道不足以描述极化如何改变原子核附近的真实轨道。当接触项全部来自极化且各部分相互抵消时，这一点影响最大，例如自由氮原子（应为 −1 MHz，得到 −9 MHz）。使用 HSE06 时差别更大，¹³C 可达 10 MHz，因为数据集是用 PBE 生成的。</p>
+<p>泛函的影响更大。PBE 和杂化泛函给出的碳原子接触项相差 4 到 20 %。而且实测值是运动原子的值：在 CH₃ 中，其平面碳的接触项完全来自极化，振动使它增加 44 %（<a href="../../reference/references/#adam2015">Adam et al. 2015</a>）。</p>
+<h2 id="the-core">芯<a class="headerlink" href="#the-core" title="Permanent link">&para;</a></h2>
+<p>数据集的芯轨道是冻结且不带自旋的。在未配对电子的场中，自旋向上和向下的芯轨道略有不同；在原子核处 1s 壳层密度很大，因此这一点很重要：CH₃ 中 ¹³C 的芯贡献为 −97 MHz，而价电子贡献为 +163。<code>hyperfine</code> 在价电子自旋密度的球对称部分中，对每个原子核求解每种自旋的芯轨道，并加上其贡献。一些已发表的 PBE 值略去了这部分，略去后抵消了泛函误差的一部分（<a href="../../reference/references/#korner2021">Körner et al. 2021</a>，依据 Szász et al. 2013）；<code>isotropic - core</code> 就是那个值。使用 HSE06 时，芯带有四分之一的精确交换。</p>
+<h2 id="the-box">盒子<a class="headerlink" href="#the-box" title="Permanent link">&para;</a></h2>
+<p>偶极部分是周期晶体的：每个原子核也感受到其他晶胞中的自旋。距离 10 Å 处的自旋 1/2，沿连线方向给 ¹H 0.16 MHz、给 ¹³C 0.04 MHz。在立方盒子中，这些场对靠近自旋的原子相互抵消，对远离自旋、靠近晶胞边界的原子则重要，而这些原子自身的张量同样很小。远处原子核的张量应取自更大的晶胞或点偶极子。</p>
+<h2 id="what-it-leaves-out">未计入的内容<a class="headerlink" href="#what-it-leaves-out" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The orbital part, by spin-orbit coupling: small for light atoms, not for transition
-  metals or heavier ones.</li>
-<li>The change of the dipolar part by relativity. The contact is scalar-relativistic, with
-  the nucleus a point.</li>
-<li>The non-spherical polarization of the core, and what the polarized core does to the
-  valence (below 1 % of the contact in nitrogen).</li>
-<li>The motion of the atoms.</li>
+<li>自旋轨道耦合带来的轨道部分：对轻原子很小，对过渡金属或更重的元素则不然。</li>
+<li>相对论对偶极部分的改变。接触项是标量相对论的，原子核视为点。</li>
+<li>芯的非球对称极化，以及极化芯对价电子的作用（在氮中低于接触项的 1 %）。</li>
+<li>原子运动。</li>
 </ul>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(m=n_\uparrow-n_\downarrow\)</span> about a nucleus at the origin and
-<span class="arithmatex">\(2S=N_\uparrow-N_\downarrow\)</span>,</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>取原子核位于原点，<span class="arithmatex">\(m=n_\uparrow-n_\downarrow\)</span>，<span class="arithmatex">\(2S=N_\uparrow-N_\downarrow\)</span>：</p>
 <div class="arithmatex">\[
 A_{ab}=\frac{\mu_0}{4\pi h}\,\frac{g_e\mu_B\,g_N\mu_N}{2S}\int m(\mathbf r)\left[
 \frac{8\pi}3\delta_{ab}\,\delta_T(\mathbf r)+\frac{3r_ar_b-\delta_{ab}r^2}{r^5}\right]
 \mathrm d\mathbf r .
 \]</div>
-<p>The density of a relativistic s electron diverges at a point nucleus, and <span class="arithmatex">\(\delta_T\)</span> is
-the δ function spread by relativity (<a href="../../reference/references/#blugel1987">Blügel et al.
-1987</a>),</p>
+<p>相对论 s 电子的密度在点状原子核处发散，<span class="arithmatex">\(\delta_T\)</span> 是经相对论展宽的 δ 函数（<a href="../../reference/references/#blugel1987">Blügel et al. 1987</a>），</p>
 <div class="arithmatex">\[
 \delta_T(r)=\frac1{4\pi r^2}\,\frac{r_T/2}{(r+r_T/2)^2},\qquad r_T=\frac{Z}{c^2}
 \]</div>
-<p>in hartree units, 0.0003 bohr for carbon; for a dataset made without relativity it is the
-value at the nucleus. The integral is that of the smooth spin density on the plane waves,
-with the compensation charges, −4π (G<sub>a</sub>G<sub>b</sub>/G² − δ<sub>ab</sub>/3)
-m(<strong>G</strong>), plus inside each sphere the all-electron less the pseudo density of the partial
-waves with their occupations (<a href="../../reference/references/#blochl2000">Blöchl 2000</a>). To
-this comes the spin density of the core, of the scalar-relativistic equation of <a href="../../reference/references/#koelling1977">Koelling
-and Harmon (1977)</a> for each spin, solved until it
-stands still in the exchange-correlation potential of the valence and of itself. That the
-core counts was shown for pseudopotentials by <a href="../../reference/references/#yazyev2005">Yazyev et al.
-(2005)</a> and <a href="../../reference/references/#bahramy2007">Bahramy et al.
-(2007)</a>, to first order.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>hyperfine</code> raises <code>InvalidParameter</code> for a field without spin, with noncollinear spins or
-spin-orbit coupling, with less than half an unpaired electron, with a pseudopotential that
-is not a PAW dataset, for <code>isotopes</code> of an element the system does not have or of an
-isotope it does not know, for a g factor that is not finite, and for an element without a
-nuclear spin in its table (argon, cerium) whose g factor is not given. It raises
-<code>CalculationFailed</code> when the spin density of the core of an element does not converge.</p>
+<p>以 hartree 单位制表示，对碳为 0.0003 bohr；对生成时未考虑相对论的数据集，取原子核处的值。该积分是光滑自旋密度在平面波上的积分（含补偿电荷），即 −4π (G<sub>a</sub>G<sub>b</sub>/G² − δ<sub>ab</sub>/3) m(<strong>G</strong>)，再加上每个球内分波按其占据数算出的全电子密度减赝密度（<a href="../../reference/references/#blochl2000">Blöchl 2000</a>）。此外还要加上芯的自旋密度：由 <a href="../../reference/references/#koelling1977">Koelling and Harmon (1977)</a> 的标量相对论方程对每种自旋求解，在价电子及芯自身的交换关联势中迭代至稳定。<a href="../../reference/references/#yazyev2005">Yazyev et al. (2005)</a> 和 <a href="../../reference/references/#bahramy2007">Bahramy et al. (2007)</a> 已在赝势计算中以一阶近似表明，芯的贡献不可忽略。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>遇到以下情况 <code>hyperfine</code> 抛出 <code>InvalidParameter</code>：没有自旋的自洽场、非共线自旋或自旋轨道耦合、未配对电子少于半个、赝势不是 PAW 数据集、<code>isotopes</code> 中给出体系没有的元素或它不认识的同位素、g 因子非有限值，以及表中没有核自旋的元素（氩、铈）未给出 g 因子。当某元素芯的自旋密度不收敛时抛出 <code>CalculationFailed</code>。</p>
+<!-- translated from 105157316659 -->
 
 
 

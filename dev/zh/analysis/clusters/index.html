@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cluster-analysis" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1538,7 +1538,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1549,7 +1549,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1560,7 +1560,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1571,7 +1571,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1582,7 +1582,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2280,7 +2280,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2291,7 +2291,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2302,7 +2302,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2313,7 +2313,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2324,7 +2324,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2351,31 +2351,29 @@
   
 
 
-<h1 id="cluster-analysis">Cluster analysis<a class="headerlink" href="#cluster-analysis" title="Permanent link">&para;</a></h1>
-<p><code>ClusterAnalysis</code> finds the groups of atoms joined by bonds, also across
-periodic boundaries, and, when asked for, the positions that keep each
-group unbroken by the boundaries and the centers of mass and gyration.</p>
+<h1 id="_1">团簇分析<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>ClusterAnalysis</code> 找出由化学键连接的原子组（包括跨周期边界的连接），需要时还给出使每个团簇不被边界截断的原子位置，以及质心和回转半径。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClusterAnalysis</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># two groups of atoms far apart in a 30 Å box</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 30 Å 盒子中相距很远的两组原子</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">20</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">15</span><span class="p">])</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">system</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">30.0</span><span class="p">),</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">ClusterAnalysis</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">sizes</span>  <span class="c1"># atoms in each cluster, largest first</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column 'cluster'</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">sizes</span>  <span class="c1"># 每个团簇的原子数，从大到小</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 'cluster'</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">clusters</span> <span class="o">=</span> <span class="n">ClusterAnalysis</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">unwrap</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">center_of_mass</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gyration</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span> <span class="o">=</span> <span class="n">clusters</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">result</span><span class="o">.</span><span class="n">center_of_mass</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">radius_of_gyration</span>  <span class="c1"># Å, of each cluster</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">result</span><span class="o">.</span><span class="n">center_of_mass</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">radius_of_gyration</span>  <span class="c1"># Å，每个团簇的值</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">whole</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">positions</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">unwrapped</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">)</span>  <span class="c1"># no cluster cut by the boundaries</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">)</span>  <span class="c1"># 没有团簇被边界截断</span>
 </code></pre></div>
-<p>Copper particles, some of them touching, each cluster in its own color:</p>
+<p>若干铜颗粒，有些相互接触，每个团簇用不同颜色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2386,22 +2384,21 @@ group unbroken by the boundaries and the centers of mass and gyration.</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">particles</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">distance</span> <span class="o">&lt;</span> <span class="n">radii</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">found</span> <span class="o">=</span> <span class="n">ClusterAnalysis</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">particles</span><span class="p">)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">found</span><span class="o">.</span><span class="n">sizes</span>  <span class="c1"># [396, 364, 322, 220, 79, 60, 48]: nine spheres, seven clusters</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">found</span><span class="o">.</span><span class="n">sizes</span>  <span class="c1"># [396, 364, 322, 220, 79, 60, 48]：九个球，七个团簇</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">render</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="s2">"images/clusters.png"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">found</span><span class="o">.</span><span class="n">cluster</span><span class="p">,</span> <span class="n">colormap</span><span class="o">=</span><span class="s2">"labels"</span><span class="p">,</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>       <span class="n">box</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"cluster"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Clusters" src="../../../analysis/images/clusters.png" /></p>
-<p><em>Nine spheres cut from a crystal make seven clusters: the spheres that
-overlap or touch within the cutoff of 3 Å join into one.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="团簇" src="../../../analysis/images/clusters.png" /></p>
+<p><em>从晶体中切出的九个球构成七个团簇：在 3 Å 截断半径内重叠或接触的球合为一个。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2410,123 +2407,109 @@ overlap or touch within the cutoff of 3 Å join into one.</em></p>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>atoms closer than it are bonded</td>
+<td>距离小于它的原子成键</td>
 </tr>
 <tr>
 <td><code>cutoffs</code></td>
 <td>dict of (str, str) to float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>instead of <code>cutoff</code>, a bond length for each pair of elements <code>(a, b)</code>, in either order; pairs not given are never bonded</td>
+<td>代替 <code>cutoff</code>：每对元素 <code>(a, b)</code> 一个键长上限，顺序任意；未给出的元素对不成键</td>
 </tr>
 <tr>
 <td><code>unwrap</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>also give the positions with no cluster cut by the periodic boundaries</td>
+<td>同时给出没有团簇被周期边界截断的原子位置</td>
 </tr>
 <tr>
 <td><code>center_of_mass</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>also compute the mass and the center of mass of each cluster</td>
+<td>同时计算每个团簇的质量和质心</td>
 </tr>
 <tr>
 <td><code>gyration</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>also compute the gyration tensor and the radius of gyration of each cluster</td>
+<td>同时计算每个团簇的回转张量和回转半径</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>. A given neighbor list
-must reach the largest cutoff; without one, the bonds are found and used at
-once, never stored. <code>cutoffs</code> need an <code>element</code> column. The masses are the
-<code>mass</code> column, else those of the elements, else 1 for every atom.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>ClusterResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。给定的近邻列表必须达到最大的截断半径；不给时，化学键在找到的同时即被使用，不保存。<code>cutoffs</code> 需要 <code>element</code> 列。质量取 <code>mass</code> 列，否则取元素的质量，再否则每个原子记为 1。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>ClusterResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>cluster</code></td>
 <td>(N,) int64</td>
-<td>the cluster of each atom, numbered from 0 by decreasing size, equal sizes in the order of their first atom; its column <code>cluster</code></td>
+<td>每个原子所属的团簇，按原子数从大到小从 0 编号，原子数相同时按各团簇第一个原子的顺序；对应的列为 <code>cluster</code></td>
 </tr>
 <tr>
 <td><code>sizes</code></td>
 <td>(clusters,) int64</td>
-<td>the number of atoms of each cluster</td>
+<td>每个团簇的原子数</td>
 </tr>
 <tr>
 <td><code>spanning</code></td>
 <td>(clusters,) bool</td>
-<td>whether the cluster joins a periodic image of itself, spanning the box</td>
+<td>团簇是否与自身的周期镜像相连，即贯穿盒子</td>
 </tr>
 <tr>
 <td><code>unwrapped</code></td>
 <td>(N, 3) float64</td>
-<td>positions in Å with no cluster cut by the periodic boundaries, the first atom of each cluster at its own position; with <code>unwrap</code>, else <code>None</code></td>
+<td>没有团簇被周期边界截断的位置（Å），每个团簇的第一个原子保持原位；给 <code>unwrap</code> 时有，否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>masses</code></td>
 <td>(clusters,) float64</td>
-<td>the mass of each cluster in amu, or its number of atoms without masses; with <code>center_of_mass</code>, else <code>None</code></td>
+<td>每个团簇的质量（amu），没有质量时为其原子数；给 <code>center_of_mass</code> 时有，否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>center_of_mass</code></td>
 <td>(clusters, 3) float64</td>
-<td>the center of mass of each cluster in Å; with <code>center_of_mass</code>, else <code>None</code></td>
+<td>每个团簇的质心（Å）；给 <code>center_of_mass</code> 时有，否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>radius_of_gyration</code></td>
 <td>(clusters,) float64</td>
-<td>the radius of gyration <span class="arithmatex">\(R_g\)</span> of each cluster in Å; with <code>gyration</code>, else <code>None</code></td>
+<td>每个团簇的回转半径 <span class="arithmatex">\(R_g\)</span>（Å）；给 <code>gyration</code> 时有，否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>gyration_tensor</code></td>
 <td>(clusters, 3, 3) float64</td>
-<td>the gyration tensor <span class="arithmatex">\(G\)</span> of each cluster in Å²; with <code>gyration</code>, else <code>None</code></td>
+<td>每个团簇的回转张量 <span class="arithmatex">\(G\)</span>（Å²）；给 <code>gyration</code> 时有，否则为 <code>None</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> without exactly one of <code>cutoff</code>
-and <code>cutoffs</code>, for a cutoff that is not positive or an unknown element;
-<code>compute</code> raises it for a neighbor list that does not fit, and
-<code>MissingProperty</code> for <code>cutoffs</code> without an <code>element</code> column.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Two atoms are bonded when closer than the cutoff of their pair of elements;
-a cluster is a largest set of atoms connected by bonds. An atom without
-bonds is a cluster of its own.</p>
-<p>The unwrapped positions keep the first atom of each cluster where it is and
-place every other atom at the periodic image next to the atoms it is bonded
-to. With these positions <span class="arithmatex">\(\mathbf u_i\)</span> and the masses <span class="arithmatex">\(m_i\)</span> of the atoms of a
-cluster of mass <span class="arithmatex">\(M\)</span>,</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>cutoff</code> 和 <code>cutoffs</code> 没有恰好给出一个、截断半径不为正或元素未知时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，给 <code>cutoffs</code> 而没有 <code>element</code> 列时抛出 <code>MissingProperty</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>两个原子的距离小于其元素对的截断半径时成键；团簇是由化学键连通的极大原子集合。没有键的原子自成一个团簇。</p>
+<p>展开后的位置保持每个团簇第一个原子不动，其他原子放在与其成键原子相邻的周期镜像处。记 <span class="arithmatex">\(\mathbf u_i\)</span> 为这些位置，<span class="arithmatex">\(m_i\)</span> 为质量为 <span class="arithmatex">\(M\)</span> 的团簇中各原子的质量，则</p>
 <div class="arithmatex">\[
 \mathbf c = \frac{1}{M} \sum_i m_i \mathbf u_i , \qquad
 G = \frac{1}{M} \sum_i m_i (\mathbf u_i - \mathbf c)(\mathbf u_i - \mathbf c)^T , \qquad
 R_g = \sqrt{\operatorname{tr} G} .
 \]</div>
-<p>A cluster that joins a periodic image of itself, such as a percolating
-network or a layer through the box, has no unbroken position: its unwrapped
-positions, center of mass and gyration depend on the order in which its
-bonds are taken, and <code>spanning</code> marks it.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>与自身周期镜像相连的团簇，例如贯通的网络或穿过盒子的层，没有不被截断的位置：它展开后的位置、质心和回转量取决于遍历化学键的顺序，<code>spanning</code> 会标记它。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/cluster_analysis.html">Cluster analysis</a>.</li>
-<li>LAMMPS <a href="https://docs.lammps.org/compute_cluster_atom.html"><code>compute cluster/atom</code></a>.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/cluster_analysis.html">Cluster analysis</a>。</li>
+<li>LAMMPS <a href="https://docs.lammps.org/compute_cluster_atom.html"><code>compute cluster/atom</code></a>。</li>
 </ul>
+<!-- translated from 100d0896bcae -->
 
 
 

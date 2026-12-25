@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#isotopes-of-lithium-hydride" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1464,7 +1464,7 @@
   <a href="#one-composition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One composition
+        一种组成
       
     </span>
   </a>
@@ -1475,7 +1475,7 @@
   <a href="#the-isotope-effect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The isotope effect
+        同位素效应
       
     </span>
   </a>
@@ -1486,7 +1486,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2104,7 +2104,7 @@
   <a href="#one-composition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One composition
+        一种组成
       
     </span>
   </a>
@@ -2115,7 +2115,7 @@
   <a href="#the-isotope-effect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The isotope effect
+        同位素效应
       
     </span>
   </a>
@@ -2126,7 +2126,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2153,36 +2153,15 @@
   
 
 
-<h1 id="isotopes-of-lithium-hydride">Isotopes of lithium hydride<a class="headerlink" href="#isotopes-of-lithium-hydride" title="Permanent link">&para;</a></h1>
-<p>Light nuclei are quantum particles: even at absolute zero they move about their sites,
-and this zero-point motion pushes the atoms of a crystal apart. The lighter the
-isotope, the more it moves, and the larger the crystal. In lithium hydride, of the
-lightest atoms, the lattice parameter measured at room temperature over five isotopic
-compositions follows a = A μ^−1/2 + B, μ the reduced mass of the lithium and hydrogen
-atoms in atomic mass units, with A ≈ 0.054 Å
-(<a href="../../reference/references/#anderson1970">Anderson et al. 1970</a>): 0.02 Å from ⁶LiH to
-⁷LiT. Classical molecular
-dynamics, whose atoms are points, cannot see it: the masses of the atoms do not enter
-the equilibrium of a classical crystal. <a href="../../simulation/pimd/">Path integrals</a>
-can.</p>
-<p>This page repeats the study of <a href="../../reference/references/#ying2025">Ying et al. (2025)</a>
-in MDAPY: the five compositions ⁶LiH, ⁷LiH, ⁶LiD, ⁷LiD and ⁷LiT at 298.15 K and zero
-pressure, with 40 beads, and classically.</p>
+<h1 id="_1">氢化锂的同位素<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>轻原子核是量子粒子：即使在绝对零度，它们也在格点附近运动，这种零点运动把晶体中的原子推开。同位素越轻，运动越剧烈，晶体就越大。由最轻原子组成的氢化锂，在室温下对五种同位素组成测得的晶格常数服从 a = A μ^−1/2 + B，其中 μ 是锂原子和氢原子以原子质量单位表示的约化质量，A ≈ 0.054 Å（<a href="../../reference/references/#anderson1970">Anderson et al. 1970</a>）：从 ⁶LiH 到 ⁷LiT 相差 0.02 Å。经典分子动力学中原子是点，看不到这一效应：原子质量不进入经典晶体的平衡态。<a href="../../simulation/pimd/">路径积分</a>则可以。</p>
+<p>本页在 MDAPY 中重复 <a href="../../reference/references/#ying2025">Ying et al. (2025)</a> 的研究：五种组成 ⁶LiH、⁷LiH、⁶LiD、⁷LiD 和 ⁷LiT，298.15 K、零压强，分别用 40 个珠子和经典方法计算。</p>
 <div class="admonition note">
-<p class="admonition-title">The model</p>
-<p>A NEP model of LiH trained by <a href="https://github.com/mushroomfire/torchnep">torchnep</a>
-(<a href="../../reference/references/#wu2026torchnep">Wu et al. 2026</a>) on the training set of
-Ying et al., labelled by DFT with the LDA, from the
-<a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP models</a>; the page
-downloads it. The LDA makes the lattice of LiH about 1.5 % smaller than measured,
-which leaves its isotope effect alone.</p>
+<p class="admonition-title">模型</p>
+<p>一个 LiH 的 NEP 模型，由 <a href="https://github.com/mushroomfire/torchnep">torchnep</a>（<a href="../../reference/references/#wu2026torchnep">Wu et al. 2026</a>）在 Ying et al. 的训练集上训练，该训练集由 LDA 泛函的 DFT 标注；模型取自 <a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP 模型库</a>，本页会下载它。LDA 使 LiH 的晶格比实测值小约 1.5 %，但不影响它的同位素效应。</p>
 </div>
-<h2 id="one-composition">One composition<a class="headerlink" href="#one-composition" title="Permanent link">&para;</a></h2>
-<p>The rock-salt crystal of 6 × 6 × 6 cubic cells, 1728 atoms, gets the masses of its
-isotopes in a <code>mass</code> column; <code>beads=40</code> makes each atom a ring polymer of 40 beads.
-Langevin thermostats on the normal modes of the rings (PILE) and the isotropic barostat
-of Bussi, Zykova-Timan and Parrinello on their centroids hold 298.15 K and zero
-pressure for 50 ps, of which the last 25 give the lattice parameter:</p>
+<h2 id="one-composition">一种组成<a class="headerlink" href="#one-composition" title="Permanent link">&para;</a></h2>
+<p>取 6 × 6 × 6 个立方晶胞、1728 个原子的岩盐结构晶体，其同位素质量放在 <code>mass</code> 列中；<code>beads=40</code> 使每个原子成为 40 个珠子的环聚合物。环的简正模式上施加 Langevin 恒温器（PILE），质心上施加 Bussi、Zykova-Timan 和 Parrinello 的各向同性恒压器，保持 298.15 K 和零压强运行 50 ps，其中后 25 ps 用于求晶格常数：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2220,8 +2199,8 @@ pressure for 50 ps, of which the last 25 give the lattice parameter:</p>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">lattice</span><span class="p">(</span><span class="s2">"7Li"</span><span class="p">,</span> <span class="s2">"1H"</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
 </code></pre></div>
-<p>A run of 40 beads takes about four hours on a V100 GPU, a classical one four minutes.</p>
-<h2 id="the-isotope-effect">The isotope effect<a class="headerlink" href="#the-isotope-effect" title="Permanent link">&para;</a></h2>
+<p>40 个珠子的一次运行在 V100 GPU 上约需四小时，经典运行只需四分钟。</p>
+<h2 id="the-isotope-effect">同位素效应<a class="headerlink" href="#the-isotope-effect" title="Permanent link">&para;</a></h2>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2252,16 +2231,15 @@ pressure for 50 ps, of which the last 25 give the lattice parameter:</p>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/lih-isotopes"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p>The lattice parameter, the mean over the last 25 ps and its standard error, and the
-kinetic energy of the nuclei by the centroid-virial estimator:</p>
+<p>晶格常数（后 25 ps 的平均值及其标准误差），以及由质心维里估计量得到的原子核动能：</p>
 <table>
 <thead>
 <tr>
-<th>Composition</th>
+<th>组成</th>
 <th style="text-align: right;">μ (u)</th>
-<th style="text-align: right;">a, 40 beads (Å)</th>
-<th style="text-align: right;">a, classical (Å)</th>
-<th style="text-align: right;">Kinetic energy per atom, 40 beads (meV)</th>
+<th style="text-align: right;">a，40 个珠子 (Å)</th>
+<th style="text-align: right;">a，经典 (Å)</th>
+<th style="text-align: right;">每原子动能，40 个珠子 (meV)</th>
 </tr>
 </thead>
 <tbody>
@@ -2302,33 +2280,24 @@ kinetic energy of the nuclei by the centroid-virial estimator:</p>
 </tr>
 </tbody>
 </table>
-<p><img alt="The lattice parameter of the five compositions of LiH against the inverse root of their reduced mass, with path integrals and classically" src="../../../examples/images/lih-isotopes.png" /></p>
-<p><em>The lattice parameter of the five compositions at 298.15 K and zero pressure. Classical
-nuclei give 3.9835 Å for all five; with path integrals, the lighter the nuclei the
-larger the crystal, on a straight line in μ^−1/2.</em></p>
+<p><img alt="五种组成 LiH 的晶格常数随约化质量平方根倒数的变化，路径积分与经典结果" src="../../../examples/images/lih-isotopes.png" /></p>
+<p><em>五种组成在 298.15 K、零压强下的晶格常数。经典原子核对五者都给出 3.9835 Å；用路径积分时，原子核越轻晶体越大，与 μ^−1/2 呈直线关系。</em></p>
 <ul>
-<li><strong>The slope</strong> A = 0.0495 ± 0.0004 Å, against 0.051 of Ying et al., with 8000 atoms and
-  their own NEP of the same data, and 0.054 measured by Anderson et al.</li>
-<li><strong>The zero-point expansion</strong>, the difference from the classical crystal, is 0.019 Å
-  for ⁷LiT and 0.039 Å for ⁶LiH, 0.5 to 1 %. The kinetic energy of the nuclei, 52 to
-  66 meV per atom, is 1.4 to 1.7 times the classical 3/2 k_B T = 38.5 meV.</li>
-<li><strong>The lattice parameter</strong> itself, 4.021 Å for ⁷LiH, is 1.5 % below the measured
-  4.08 Å: the LDA of the training set, as Ying et al. note; the slope agrees with the
-  measured one all the same.</li>
+<li><strong>斜率</strong> A = 0.0495 ± 0.0004 Å；Ying et al. 用 8000 个原子和他们在同一数据上训练的 NEP 得到 0.051，Anderson et al. 的实测值为 0.054。</li>
+<li><strong>零点膨胀</strong>，即与经典晶体的差，⁷LiT 为 0.019 Å，⁶LiH 为 0.039 Å，相当于 0.5 到 1 %。原子核动能为每原子 52 到 66 meV，是经典值 3/2 k_B T = 38.5 meV 的 1.4 到 1.7 倍。</li>
+<li><strong>晶格常数</strong>本身，⁷LiH 为 4.021 Å，比实测值 4.08 Å 低 1.5 %：这来自训练集所用的 LDA，正如 Ying et al. 指出的；斜率仍与实测值一致。</li>
 </ul>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../simulation/pimd/">Path integrals</a>, their thermostats, barostat and
-  estimators.</li>
-<li><a href="../../simulation/gpu/">Molecular dynamics on the GPU</a>.</li>
+<li><a href="../../simulation/pimd/">路径积分</a>及其恒温器、恒压器和估计量。</li>
+<li><a href="../../simulation/gpu/">GPU 上的分子动力学</a>。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p>The study and its training set: <a href="../../reference/references/#ying2025">Ying et al. (2025)</a>;
-the model: <a href="../../reference/references/#wu2026torchnep">Wu et al. (2026)</a>; the
-measurements: <a href="../../reference/references/#anderson1970">Anderson et al. (1970)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p>本研究及其训练集：<a href="../../reference/references/#ying2025">Ying et al. (2025)</a>；模型：<a href="../../reference/references/#wu2026torchnep">Wu et al. (2026)</a>；实测数据：<a href="../../reference/references/#anderson1970">Anderson et al. (1970)</a>。</p>
 </div>
-<p>Next: <a href="../shock/">Shock and spall in copper</a>.</p>
+<p>下一篇：<a href="../shock/">铜中的冲击与层裂</a>。</p>
+<!-- translated from be7dfc753e3e -->
 
 
 

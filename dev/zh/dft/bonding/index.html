@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#bonds-cohp-and-coop" class="md-skip">
+        <a href="#cohp-coop" class="md-skip">
           跳转至
         </a>
       
@@ -1312,7 +1312,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1323,7 +1323,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1334,7 +1334,7 @@
   <a href="#bands-and-pseudo-orbitals" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bands and pseudo-orbitals
+        能带与赝轨道
       
     </span>
   </a>
@@ -1345,7 +1345,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1356,7 +1356,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2198,7 +2198,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2209,7 +2209,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2220,7 +2220,7 @@
   <a href="#bands-and-pseudo-orbitals" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bands and pseudo-orbitals
+        能带与赝轨道
       
     </span>
   </a>
@@ -2231,7 +2231,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2242,7 +2242,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2269,18 +2269,9 @@
   
 
 
-<h1 id="bonds-cohp-and-coop">Bonds: COHP and COOP<a class="headerlink" href="#bonds-cohp-and-coop" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>The crystal orbital Hamilton population (COHP) of a pair of atoms shares the energy of
-each state out to the bonds: negative where the state bonds the two atoms, positive where
-it is antibonding. Its integral up to the Fermi level, ICOHP, measures the strength of
-the bond; the crystal orbital overlap population (COOP) does the same with the overlap,
-in electrons, positive where the state bonds. <code>cohp</code> gives both for every pair of atoms
-closer than a cutoff, as LOBSTER's projected COHP gives them, on the pseudo-orbitals of
-the pseudopotentials made orthonormal as Löwdin did, those of the
-<a href="../projections/">projected densities of states</a>. It is a method of an
-<code>ElectronicStructure</code>, the result of <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a>,
-which runs the self-consistent field once; <code>structure</code> below is one.</p>
+<h1 id="cohp-coop">化学键：COHP 与 COOP<a class="headerlink" href="#cohp-coop" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p>原子对的晶体轨道 Hamilton 布居（COHP）把每个态的能量分配到各化学键上：该态使两个原子成键处为负，反键处为正。它积分到费米能级得到 ICOHP，衡量键的强度；晶体轨道重叠布居（COOP）用重叠做同样的事，以电子数为单位，成键态处为正。<code>cohp</code> 对距离小于截断值的每一对原子给出二者，做法同 LOBSTER 的投影 COHP，基于赝势的赝轨道并按 Löwdin 方法正交归一化，即<a href="../projections/">投影态密度</a>所用的轨道。它是 <code>ElectronicStructure</code> 的方法，后者是 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> 的结果，该函数运行一次自洽场；下面的 <code>structure</code> 就是这样一个对象。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2292,12 +2283,12 @@ which runs the self-consistent field once; <code>structure</code> below is one.<
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">))</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># the pairs up to the second neighbours</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># 直到第二近邻的原子对</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">bonds</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">cohp</span><span class="p">(</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">energies</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">13.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mi">1901</span><span class="p">))</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">bonds</span><span class="o">.</span><span class="n">distances</span>  <span class="c1"># Å: 2.352 four times, then 3.840 twelve times</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">bonds</span><span class="o">.</span><span class="n">icohp</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># eV: -5.52 for each bond, -0.004 for the second neighbours</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">bonds</span><span class="o">.</span><span class="n">icoop</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># electrons: 0.379 and -0.059</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">bonds</span><span class="o">.</span><span class="n">spilling</span><span class="p">,</span> <span class="n">bonds</span><span class="o">.</span><span class="n">completeness</span>  <span class="c1"># 0.009 and 0.98</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">bonds</span><span class="o">.</span><span class="n">distances</span>  <span class="c1"># Å：2.352 出现四次，然后 3.840 出现十二次</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">bonds</span><span class="o">.</span><span class="n">icohp</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># eV：每个键 -5.52，第二近邻 -0.004</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">bonds</span><span class="o">.</span><span class="n">icoop</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 电子数：0.379 和 -0.059</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">bonds</span><span class="o">.</span><span class="n">spilling</span><span class="p">,</span> <span class="n">bonds</span><span class="o">.</span><span class="n">completeness</span>  <span class="c1"># 0.009 和 0.98</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">bonds</span><span class="o">.</span><span class="n">distances</span> <span class="o">&lt;</span> <span class="mf">3.0</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2310,19 +2301,17 @@ which runs the self-consistent field once; <code>structure</code> below is one.<
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/electronic-cohp"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="COHP of silicon" src="../../../dft/images/electronic-cohp.png" /></p>
-<p><em>−COHP of the bonds of silicon, bonding to the right: the valence bands below the Fermi
-level, at 0, bond the nearest neighbours and the conduction bands above the gap are
-antibonding; the second neighbours, 3.84 Å apart, hardly bond.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="硅的 COHP" src="../../../dft/images/electronic-cohp.png" /></p>
+<p><em>硅中化学键的 −COHP，向右为成键：费米能级（位于 0）以下的价带使最近邻成键，带隙以上的导带是反键的；相距 3.84 Å 的第二近邻几乎不成键。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>cohp(cutoff, mesh=None, *, energies=None, sigma=None, bands=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2330,169 +2319,128 @@ antibonding; the second neighbours, 3.84 Å apart, hardly bond.</em></p>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td></td>
-<td>the pairs of atoms closer than this, in Å, each once; an atom and its own images too</td>
+<td>距离小于此值（Å）的原子对，每对一次；也包括原子与它自身的镜像</td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
-<td>int32 or three</td>
-<td>the fewest that leave at most 0.15 1/Å between neighbours along each reciprocal vector and make a supercell thicker than four times <code>cutoff</code></td>
-<td>the wave vectors along each reciprocal lattice vector, a mesh through Γ; their supercell must be thicker than twice <code>cutoff</code></td>
+<td>int32 或三个整数</td>
+<td>使每个倒格矢方向上相邻点间距不超过 0.15 1/Å、且超胞厚度超过 <code>cutoff</code> 四倍的最少个数</td>
+<td>沿每个倒格矢的波矢数，过 Γ 点的网格；对应超胞的厚度必须超过 <code>cutoff</code> 的两倍</td>
 </tr>
 <tr>
 <td><code>energies</code></td>
-<td>array of float64</td>
-<td>as <code>dos</code></td>
-<td>the energies in eV relative to the Fermi level at which to give the curves</td>
+<td>float64 数组</td>
+<td>同 <code>dos</code></td>
+<td>给出曲线的能量点（eV），相对费米能级</td>
 </tr>
 <tr>
 <td><code>sigma</code></td>
 <td>float64</td>
 <td><code>None</code></td>
-<td>the width in eV of a Gaussian for each state of the curves; by default the linear tetrahedron method. The integrals take the tetrahedra always</td>
+<td>曲线中每个态的 Gauss 展宽宽度（eV）；默认用线性四面体方法。积分量始终用四面体</td>
 </tr>
 <tr>
 <td><code>bands</code></td>
 <td>int32</td>
-<td>four times the pseudo-orbital functions</td>
-<td>the bands solved at each wave vector, more than the functions of the pseudo-orbitals of the cell</td>
+<td>赝轨道函数数目的四倍</td>
+<td>每个波矢处求解的能带数，应多于晶胞赝轨道函数数</td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>CrystalOrbitalPopulations</code>, with S = 2 with collinear spin, up then down, else 1:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>CrystalOrbitalPopulations</code>，其中 S 在共线自旋时为 2（先向上后向下），否则为 1：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>pairs</code></td>
 <td>(P, 5) int32</td>
-<td>of each pair the first atom, the second atom and the cell of the image of the second atom, three integers along the box vectors; in the order of the first atom, then of the distance</td>
+<td>每对原子的第一个原子、第二个原子，以及第二个原子镜像所在的晶胞（沿盒子矢量的三个整数）；按第一个原子排序，再按距离排序</td>
 </tr>
 <tr>
 <td><code>distances</code></td>
 <td>(P,) float64</td>
-<td>the distance of each pair, Å</td>
+<td>每对原子的距离，Å</td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(F,) float64</td>
-<td>the energies of the curves, eV relative to the Fermi level</td>
+<td>曲线的能量点，eV，相对费米能级</td>
 </tr>
 <tr>
 <td><code>cohp</code></td>
 <td>(S, P, F) float64</td>
-<td>the COHP of each pair, eV per eV, negative where the states bond</td>
+<td>每对原子的 COHP，eV 每 eV，态成键处为负</td>
 </tr>
 <tr>
 <td><code>coop</code></td>
 <td>(S, P, F) float64</td>
-<td>the COOP of each pair, electrons per eV, positive where the states bond</td>
+<td>每对原子的 COOP，电子数每 eV，态成键处为正</td>
 </tr>
 <tr>
 <td><code>icohp</code></td>
 <td>(S, P) float64</td>
-<td>the COHP integrated up to the Fermi level, eV</td>
+<td>积分到费米能级的 COHP，eV</td>
 </tr>
 <tr>
 <td><code>icoop</code></td>
 <td>(S, P) float64</td>
-<td>the COOP integrated up to the Fermi level, electrons</td>
+<td>积分到费米能级的 COOP，电子数</td>
 </tr>
 <tr>
 <td><code>spilling</code></td>
 <td>float64</td>
-<td>the part of the occupied states outside the pseudo-orbitals</td>
+<td>占据态落在赝轨道之外的部分</td>
 </tr>
 <tr>
 <td><code>completeness</code></td>
 <td>float64</td>
-<td>the least part, over the wave vectors, of a combination of the pseudo-orbitals that the bands hold</td>
+<td>赝轨道的任一组合能被能带容纳的最小比例（对各波矢取最小）</td>
 </tr>
 <tr>
 <td><code>fermi</code></td>
 <td>float64</td>
-<td>the Fermi level of the self-consistent field, eV</td>
+<td>自洽场的费米能级，eV</td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
 <td>(3,) int32</td>
-<td>the wave vectors along each reciprocal lattice vector</td>
+<td>沿每个倒格矢的波矢数</td>
 </tr>
 </tbody>
 </table>
-<p>Without spin the populations hold both spins. The pairs of an atom with its own images
-are listed once, from the image whose first nonzero cell index is positive, as are the
-pairs of two atoms; the bonds of an atom with all its neighbours are the pairs it is in,
-either first or second.</p>
-<h2 id="bands-and-pseudo-orbitals">Bands and pseudo-orbitals<a class="headerlink" href="#bands-and-pseudo-orbitals" title="Permanent link">&para;</a></h2>
-<p>ICOHP depends on the local basis: the pseudo-orbitals are those that the pseudopotential
-files hold, the states of the atom that made them, whereas LOBSTER fits its own functions
-to free atoms. Compare the numbers within one set of pseudopotentials, and their signs
-and curves with other programs. The spilling says how much of the occupied states the
-pseudo-orbitals miss: above about 5 % the populations are not to be trusted, as when a
-pseudopotential holds only the occupied orbitals of its atom (the 3s of magnesium
-without its 3p).</p>
-<p>The pseudo-orbitals reach the bands far above the Fermi level, so that the Hamiltonian
-between them takes many bands: four times as many as the functions of the pseudo-orbitals
-of the cell by default, of which the states below the lowest energy of the last band
-over the mesh, the same at every wave vector. The completeness, near 1, says that the
-bands are enough. The nearest bond of silicon above, −5.52 eV with 32 bands, is −5.17 eV
-with 16 (completeness 0.79) and −5.54 eV with 64. A molecule or a slab in a box needs many more:
-the states of the vacuum crowd the bands above the Fermi level. Raise <code>bands</code> until the
-completeness is near 1 and the integrals stop changing.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>cohp</code> raises <code>InvalidParameter</code> for bands of spinors, a cutoff or <code>sigma</code> that is not
-positive, <code>bands</code> not more than the functions of the pseudo-orbitals, no pair closer than
-the cutoff, and a mesh that is not one or three positive integers or whose supercell is
-not thicker than twice the cutoff; <code>CalculationFailed</code> when a band does not converge or
-the bands do not hold every pseudo-orbital (take more <code>bands</code>).</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>At each wave vector <strong>k</strong> the B bands ψ<sub>n</sub> of energies ε<sub>n</sub> project
-on the F pseudo-orbitals φ<sub>μ</sub> of the atoms, with the overlap S of ultrasoft and
-PAW pseudopotentials, and their overlap O<sub>μν</sub> = ⟨φ<sub>μ</sub>|S|φ<sub>ν</sub>⟩
-makes them orthonormal as <a href="../../reference/references/#lowdin1950">Löwdin (1950)</a> did:</p>
+<p>无自旋时布居包含两种自旋。原子与自身镜像构成的原子对只列出一次，取第一个非零晶胞指标为正的镜像；两个不同原子构成的原子对也只列一次。一个原子与其所有近邻的键，就是它作为第一个或第二个原子参与的那些原子对。</p>
+<h2 id="bands-and-pseudo-orbitals">能带与赝轨道<a class="headerlink" href="#bands-and-pseudo-orbitals" title="Permanent link">&para;</a></h2>
+<p>ICOHP 依赖于局域基组：这里的赝轨道是赝势文件中带有的、生成赝势时原子的态，而 LOBSTER 对自由原子拟合自己的函数。数值应在同一套赝势内比较，与其他程序比较时看符号和曲线形状。spilling 说明赝轨道漏掉了多少占据态：超过约 5% 时布居不可信，例如赝势只含原子占据轨道时（镁只有 3s 而没有 3p）。</p>
+<p>赝轨道的成分延伸到远高于费米能级的能带，因此它们之间的 Hamilton 量需要很多能带：默认是晶胞赝轨道函数数目的四倍；其中只取能量低于最后一条能带在整个网格上最低能量的态，这一能量上限对每个波矢都相同。completeness 接近 1 说明能带够用。上面硅的最近邻键在 32 条能带时为 −5.52 eV，16 条时为 −5.17 eV（completeness 0.79），64 条时为 −5.54 eV。盒子中的分子或平板模型需要多得多的能带：真空中的态挤占了费米能级以上的能带。应增大 <code>bands</code>，直到 completeness 接近 1 且积分值不再变化。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>遇到以下情况 <code>cohp</code> 抛出 <code>InvalidParameter</code>：旋量的能带、激发态、非正的 cutoff 或 <code>sigma</code>、<code>bands</code> 不多于赝轨道函数数、没有距离小于 cutoff 的原子对、网格不是一个或三个正整数或其超胞厚度不超过 cutoff 的两倍；当某条能带不收敛或能带无法容纳每个赝轨道时抛出 <code>CalculationFailed</code>（应增加 <code>bands</code>）。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>在每个波矢 <strong>k</strong> 处，能量为 ε<sub>n</sub> 的 B 条能带 ψ<sub>n</sub> 投影到原子的 F 个赝轨道 φ<sub>μ</sub> 上，使用超软和 PAW 赝势的重叠算符 S，赝轨道的重叠矩阵 O<sub>μν</sub> = ⟨φ<sub>μ</sub>|S|φ<sub>ν</sub>⟩ 按 <a href="../../reference/references/#lowdin1950">Löwdin (1950)</a> 的方法使它们正交归一化：</p>
 <div class="arithmatex">\[
 \tilde C = O^{-1/2} \langle \phi | S | \psi \rangle, \qquad
 U = (\tilde C \tilde C^\dagger)^{-1/2}\, \tilde C, \qquad
 \tilde H(\mathbf k) = U \operatorname{diag}(\varepsilon)\, U^\dagger,
 \]</div>
-<p>U the coefficients of the bands on the orthonormal functions, made orthonormal over them
-(<a href="../../reference/references/#sanchezportal1995">Sánchez-Portal et al. 1995</a>,
-<a href="../../reference/references/#maintz2013">Maintz et al. 2013</a>). The Hamiltonian between a
-function μ of the home cell and a function ν of the cell <strong>R</strong> is
-<span class="arithmatex">\(H_{\mu\nu}(\mathbf R) = \frac{1}{K} \sum_{\mathbf k} e^{-2\pi i \mathbf k \cdot \mathbf R}
-\tilde H_{\mu\nu}(\mathbf k)\)</span> over the K wave vectors of the mesh, and the COHP of the
-pair of atom A in the home cell and atom B in the cell <strong>R</strong> is</p>
+<p>U 是能带在正交归一函数上的系数，并对能带正交归一化（<a href="../../reference/references/#sanchezportal1995">Sánchez-Portal et al. 1995</a>，<a href="../../reference/references/#maintz2013">Maintz et al. 2013</a>）。原胞中函数 μ 与晶胞 <strong>R</strong> 中函数 ν 之间的 Hamilton 量为 <span class="arithmatex">\(H_{\mu\nu}(\mathbf R) = \frac{1}{K} \sum_{\mathbf k} e^{-2\pi i \mathbf k \cdot \mathbf R}
+\tilde H_{\mu\nu}(\mathbf k)\)</span>（对网格的 K 个波矢求和），原胞中原子 A 与晶胞 <strong>R</strong> 中原子 B 这一对的 COHP 为</p>
 <div class="arithmatex">\[
 \mathrm{COHP}_{AB}(E) = \frac{1}{K} \sum_{\mathbf k, n} \operatorname{Re}\Big[
 e^{2\pi i \mathbf k \cdot \mathbf R} \sum_{\mu \in A,\, \nu \in B}
 U^*_{\mu n} U_{\nu n} H_{\mu\nu}(\mathbf R) \Big]\, \delta(E - \varepsilon_n),
 \]</div>
-<p>twice without spin, for both spins
-(<a href="../../reference/references/#dronskowski1993">Dronskowski and Blöchl 1993</a>). The pair
-seen from its other end, B in the home cell and A in the cell −<strong>R</strong>, has the same
-populations, and is not listed again. The COOP
-takes the coefficients of the pseudo-orbitals themselves, <span class="arithmatex">\(O^{-1/2} U\)</span>, and their overlap
-<span class="arithmatex">\(O(\mathbf R)\)</span> in place of <span class="arithmatex">\(H(\mathbf R)\)</span>
-(<a href="../../reference/references/#hughbanks1983">Hughbanks and Hoffmann 1983</a>). The bands are
-solved on the whole mesh, those of −<strong>k</strong> the complex conjugates of those of <strong>k</strong>; the
-states of a degenerate set share their populations equally, and the curves take the
-linear tetrahedron method or Gaussians as the density of states does. With the symmetry
-of the field, the pairs that its operations carry onto each other share their mean,
-which the tetrahedra of a metal, cut along one diagonal, would set a little apart.</p>
+<p>无自旋时乘以 2（两种自旋）（<a href="../../reference/references/#dronskowski1993">Dronskowski and Blöchl 1993</a>）。从另一端看这一对原子（B 在原胞、A 在晶胞 −<strong>R</strong> 中）布居相同，不再重复列出。COOP 则取赝轨道本身的系数 <span class="arithmatex">\(O^{-1/2} U\)</span>，并用它们的重叠 <span class="arithmatex">\(O(\mathbf R)\)</span> 代替 <span class="arithmatex">\(H(\mathbf R)\)</span>（<a href="../../reference/references/#hughbanks1983">Hughbanks and Hoffmann 1983</a>）。能带在整个网格上求解，−<strong>k</strong> 处的取 <strong>k</strong> 处的复共轭；简并组中的各态均分布居，曲线像态密度一样用线性四面体方法或 Gauss 展宽。利用自洽场的对称性时，由对称操作互相转换的原子对取平均值，否则金属的四面体（沿某一条对角线切分）会使它们略有差别。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#dronskowski1993">Dronskowski and Blöchl (1993)</a>; for the
-COOP, <a href="../../reference/references/#hughbanks1983">Hughbanks and Hoffmann (1983)</a>; for
-the projection of plane waves, <a href="../../reference/references/#deringer2011">Deringer et al. (2011)</a>
-and <a href="../../reference/references/#maintz2013">Maintz et al. (2013)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#dronskowski1993">Dronskowski and Blöchl (1993)</a>；COOP 请引用 <a href="../../reference/references/#hughbanks1983">Hughbanks and Hoffmann (1983)</a>；平面波投影请引用 <a href="../../reference/references/#deringer2011">Deringer et al. (2011)</a> 和 <a href="../../reference/references/#maintz2013">Maintz et al. (2013)</a>。</p>
 </div>
+<!-- translated from 3c6d919448ab -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#magnetic-states-and-first-moments" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1160,7 +1160,7 @@
   <a href="#the-first-moments-and-the-magnetic-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The first moments and the magnetic state
+        初始磁矩与磁态
       
     </span>
   </a>
@@ -2182,7 +2182,7 @@
   <a href="#the-first-moments-and-the-magnetic-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The first moments and the magnetic state
+        初始磁矩与磁态
       
     </span>
   </a>
@@ -2209,102 +2209,78 @@
   
 
 
-<h1 id="magnetic-states-and-first-moments">Magnetic states and first moments<a class="headerlink" href="#magnetic-states-and-first-moments" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>The DFT computes magnets with spin, from the moments the atoms start with. This chapter
-has eight pages:</p>
+<h1 id="_1">磁态与初始磁矩<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p>DFT 从原子的初始磁矩出发，用自旋计算磁性体系。本章共八页：</p>
 <table>
 <thead>
 <tr>
-<th>To</th>
-<th>Give</th>
-<th>Page</th>
+<th>目的</th>
+<th>给出</th>
+<th>页面</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>find the magnetic state of a cell, with moments up or down</td>
-<td><code>magmoms</code> of numbers</td>
-<td>this page</td>
+<td>找出晶胞的磁态，磁矩向上或向下</td>
+<td>数值形式的 <code>magmoms</code></td>
+<td>本页</td>
 </tr>
 <tr>
-<td>hold each moment at a size, or a direction, and get the energy of that state</td>
+<td>把每个磁矩固定在某个大小或方向，并得到该状态的能量</td>
 <td><code>constrain_moments</code></td>
-<td><a href="../constraints/">Constrained moments</a></td>
+<td><a href="../constraints/">约束磁矩</a></td>
 </tr>
 <tr>
-<td>hold the moment of the whole cell, with a Fermi level for each spin</td>
+<td>固定整个晶胞的总磁矩，两种自旋各有费米能级</td>
 <td><code>total_magnetization</code></td>
-<td><a href="../fixed-moment/">Fixed total moment</a></td>
+<td><a href="../fixed-moment/">固定总磁矩</a></td>
 </tr>
 <tr>
-<td>let the moments turn: spirals, canted and triangular orders, spin-orbit coupling</td>
-<td><code>magmoms</code> of vectors, <code>spin_orbit</code></td>
-<td><a href="../noncollinear/">Noncollinear magnetism and spin-orbit coupling</a></td>
+<td>让磁矩转向：螺旋、倾斜和三角序、自旋轨道耦合</td>
+<td>矢量形式的 <code>magmoms</code>、<code>spin_orbit</code></td>
+<td><a href="../noncollinear/">非共线磁性与自旋轨道耦合</a></td>
 </tr>
 <tr>
-<td>turn the moments from cell to cell by a wave vector</td>
+<td>让磁矩按波矢逐胞旋转</td>
 <td><code>spin_spiral</code></td>
-<td><a href="../spin-spirals/">Spin spirals</a></td>
+<td><a href="../spin-spirals/">自旋螺旋</a></td>
 </tr>
 <tr>
-<td>get the exchange interactions of a ferromagnet, its spin waves and Curie temperature</td>
+<td>得到铁磁体的交换相互作用、自旋波和居里温度</td>
 <td><code>exchange</code></td>
-<td><a href="../exchange/">Exchange interactions</a></td>
+<td><a href="../exchange/">交换相互作用</a></td>
 </tr>
 <tr>
-<td>get the Dzyaloshinskii–Moriya interaction of a crystal without inversion</td>
+<td>得到无反演对称性晶体的 Dzyaloshinskii–Moriya 相互作用</td>
 <td><code>spiralization</code></td>
-<td><a href="../dmi/">Dzyaloshinskii–Moriya interaction</a></td>
+<td><a href="../dmi/">Dzyaloshinskii–Moriya 相互作用</a></td>
 </tr>
 <tr>
-<td>find the easy axis and the energy of turning the magnetization</td>
+<td>找出易轴以及转动磁化方向的能量</td>
 <td><code>structure.magnetic_anisotropy</code></td>
-<td><a href="../magnetic-anisotropy/">Magnetic anisotropy</a></td>
+<td><a href="../magnetic-anisotropy/">磁各向异性</a></td>
 </tr>
 </tbody>
 </table>
-<p>For iron, take a PAW pseudopotential: the norm-conserving one of PseudoDojo gives it too
-large a moment (<a href="../functionals/#iron-with-moments">Iron with moments</a>).</p>
-<h2 id="the-first-moments-and-the-magnetic-state">The first moments and the magnetic state<a class="headerlink" href="#the-first-moments-and-the-magnetic-state" title="Permanent link">&para;</a></h2>
-<p>A magnet has more than one self-consistent state: moments of other sizes and signs, and
-always the state without moments. <code>magmoms</code> chooses among them, by the signs and the sizes
-of the moments the atoms start with. Give each atom about the moment it is expected to
-carry, with its sign:</p>
+<p>对铁应选用 PAW 赝势：PseudoDojo 的模守恒赝势给出的磁矩偏大（<a href="../functionals/#iron-with-moments">带磁矩的铁</a>）。</p>
+<h2 id="the-first-moments-and-the-magnetic-state">初始磁矩与磁态<a class="headerlink" href="#the-first-moments-and-the-magnetic-state" title="Permanent link">&para;</a></h2>
+<p>磁性体系的自洽态不止一个：磁矩的大小和符号各异的态，以及总是存在的无磁矩态。<code>magmoms</code> 通过原子初始磁矩的符号和大小在它们之间做选择。给每个原子大致赋以预期携带的磁矩，并带上符号：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># cell: a System of Co2CrNi, periodic along a, b and c</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># cell: Co2CrNi 的 System，沿 a、b、c 周期</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">})</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"absolute_magnetization"</span><span class="p">])</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">],</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"held_steps"</span><span class="p">])</span>
 </code></pre></div>
-<p>For the first steps the magnetization stays that of <code>magmoms</code>, and the total density alone
-is mixed: until the Hartree energy of the residual of the total density is below 0.27 eV
-per atom, 12 steps at most. <code>last["held_steps"]</code> counts these steps, and the log marks
-where they begin and end. In the potential of superposed free atoms, which the first
-step has, the bands do not carry the moments they are given, however tightly they are
-solved. In a cell of Co2CrNi started as above, with 3.6 Bohr magnetons on its Co and Ni together
-(1.5 on each Co, 0.6 on Ni) and −1 on Cr, the first step returns 0.6 and −0.5, the second 2.2 and −0.1, and the steps after,
-as the density settles, 2.0 and −1.2: near the 2.1 and −2.2 of the ferrimagnet the cell
-converges to. A magnetization mixed from the first steps has lost its start before the
-density is right, and the run ends where those steps left it, in a state of smaller
-moments or none, tens of meV per atom too high. A computation from a ground state
-(<code>restart</code>, <code>start</code>) holds nothing: its magnetization is that of its state.</p>
-<p>What tells a wrong state:</p>
+<p>在最初几步，磁化强度保持为 <code>magmoms</code> 给定的值，只混合总密度：直到总密度残差的 Hartree 能低于 0.27 eV/原子为止，最多 12 步。<code>last["held_steps"]</code> 记录这些步数，日志标出它们的起止。第一步使用的是叠加自由原子的势场，在此势场中无论解得多严格，能带都承载不了所赋予的磁矩。在按上述方式启动的 Co2CrNi 晶胞中（Co 和 Ni 合计 3.6 Bohr 磁子，即每个 Co 1.5、Ni 0.6；Cr 为 −1），第一步返回 0.6 和 −0.5，第二步 2.2 和 −0.1，之后随着密度稳定下来为 2.0 和 −1.2：已接近该晶胞最终收敛到的亚铁磁态的 2.1 和 −2.2。从第一步就混合磁化强度，在密度还没算对时就丢掉了初始磁性，计算最后停在那几步留下的地方，处于磁矩更小或为零的态，能量偏高数十 meV/原子。从基态出发的计算（<code>restart</code>、<code>start</code>）不固定任何量：它的磁化强度就是该基态的磁化强度。</p>
+<p>判断状态错误的依据：</p>
 <ul>
-<li>A computation whose moments are gone at its end warns, and <code>last["moments_lost"]</code> is
-  <code>True</code>: the absolute magnetization is below 0.05 Bohr magnetons for each atom that
-  started with a moment. That is the state without spin, the ground state of a cell that
-  is not magnetic and otherwise a stationary state above it.</li>
-<li><code>last["magnetic_moments"]</code> gives the moment of each atom, and the log the magnetization
-  and the absolute magnetization of every step. With each label, <code>info["magnetization"]</code>
-  and <code>info["absolute_magnetization"]</code> go into the file: compare them across the labels of
-  a set, and start the cells of a set alike.</li>
-<li>Two patterns of signs are two states, whatever the sizes. Where the order is not known,
-  as for atoms of chromium, manganese or fcc iron that neighbour each other, compute the
-  patterns and keep the lowest:</li>
+<li>计算结束时磁矩消失的会发出警告，<code>last["moments_lost"]</code> 为 <code>True</code>：绝对磁化强度低于 0.05 Bohr 磁子乘以初始带磁矩的原子数。这就是无自旋态，对非磁性晶胞它是基态，否则是能量在基态之上的一个驻态。</li>
+<li><code>last["magnetic_moments"]</code> 给出每个原子的磁矩，日志给出每一步的磁化强度和绝对磁化强度。每个标签中，<code>info["magnetization"]</code> 和 <code>info["absolute_magnetization"]</code> 会写入文件：在同一数据集的标签间比较它们，并让数据集中的晶胞以相同方式启动。</li>
+<li>两种符号排列是两个不同的态，与磁矩大小无关。当磁序未知时（例如相邻的铬、锰或 fcc 铁原子），应计算各种排列并保留能量最低者：</li>
 </ul>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
@@ -2319,6 +2295,7 @@ moments or none, tens of meV per atom too high. A computation from a ground stat
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">states</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">])</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">states</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
+<!-- translated from 23e3d92bd525 -->
 
 
 

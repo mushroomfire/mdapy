@@ -3446,7 +3446,7 @@
   frames from its runs, at random. No other program is needed; with <code>mirap=</code> the program mirap
   trains, and its extrapolation grade can choose the frames. In one process, or as jobs of a cluster with <code>mdapy.mlip.Slurm</code>; the same script goes
   on where it was stopped.</li>
-<li>New: <code>mdapy.mlip.train_mirap</code> <a href="../../mlip/training/">trains MIRAP models</a> of the sizes S, M and L on an NVIDIA GPU
+<li>New: <code>mdapy.mlip.train_mirap</code> <a href="../../mlip/training/">trains MIRAP models</a> of the sizes S, M, L and XL on an NVIDIA GPU
   without PyTorch, with the recipe of mirap, and returns a <code>MIRAPTraining</code>; the same call
   goes on where it was stopped. Checked against mirap: gradients, optimizer steps and a
   whole training from the same first parameters.</li>
@@ -3570,6 +3570,11 @@
   and a tighter <code>tolerance</code> did not help; energies were right. The correction for a field that is not
   fully converged took the potential of the empty spin, which nothing converges; each atom's
   density now takes the polarization of the field around it. Since 2.3.0.</li>
+<li>Fixed: phonons by perturbation theory of hot electrons, with <code>electron_temperature</code> or a wide
+  <code>smearing="fermi-dirac"</code>, left out the bands whose occupations are under 7e-5, though the tail
+  of these occupations is long: force constants of aluminium were off by 0.15 % at 40 000 K, by
+  0.02 % at 20 000 K and by 0.01 % or less at a <code>sigma</code> of 0.3 eV and below. Bands count down to 1e-8 now, as
+  far as they are there; more <code>bands</code> reach further. Other smearings were not affected.</li>
 <li>Fixed: phonons by perturbation theory stopped with "the derivative of the projectors failed:
   invalid configuration argument" when one spin held no electron. Since 2.4.0a1, the first
   version that takes two spins.</li>

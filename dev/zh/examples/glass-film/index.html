@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#a-metallic-glass-film" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1520,7 +1520,7 @@
   <a href="#the-potential" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The potential
+        势函数
       
     </span>
   </a>
@@ -1531,7 +1531,7 @@
   <a href="#growing-the-film" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Growing the film
+        生长薄膜
       
     </span>
   </a>
@@ -1542,7 +1542,7 @@
   <a href="#the-same-alloy-quenched" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The same alloy quenched
+        同一合金的淬火样品
       
     </span>
   </a>
@@ -1553,7 +1553,7 @@
   <a href="#is-it-a-glass" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Is it a glass?
+        是玻璃吗？
       
     </span>
   </a>
@@ -1564,7 +1564,7 @@
   <a href="#in-your-own-film" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In your own film
+        用于你自己的薄膜
       
     </span>
   </a>
@@ -2126,7 +2126,7 @@
   <a href="#the-potential" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The potential
+        势函数
       
     </span>
   </a>
@@ -2137,7 +2137,7 @@
   <a href="#growing-the-film" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Growing the film
+        生长薄膜
       
     </span>
   </a>
@@ -2148,7 +2148,7 @@
   <a href="#the-same-alloy-quenched" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The same alloy quenched
+        同一合金的淬火样品
       
     </span>
   </a>
@@ -2159,7 +2159,7 @@
   <a href="#is-it-a-glass" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Is it a glass?
+        是玻璃吗？
       
     </span>
   </a>
@@ -2170,7 +2170,7 @@
   <a href="#in-your-own-film" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In your own film
+        用于你自己的薄膜
       
     </span>
   </a>
@@ -2197,23 +2197,13 @@
   
 
 
-<h1 id="a-metallic-glass-film">A metallic glass film<a class="headerlink" href="#a-metallic-glass-film" title="Permanent link">&para;</a></h1>
-<p>Metallic glass films are made by letting the vapour of an alloy settle on a cold surface.
-This page grows one of Zr<sub>47</sub>Cu<sub>46</sub>Al<sub>7</sub> on copper with
-<a href="../../simulation/deposition/"><code>Deposit</code></a>, checks that it is a glass, and compares it with
-the same alloy quenched from the melt.</p>
-<h2 id="the-potential">The potential<a class="headerlink" href="#the-potential" title="Permanent link">&para;</a></h2>
-<p>The potential of <a href="../../reference/references/#cheng2009">Cheng et al. (2009)</a> is fitted to
-this alloy. Download <code>ZrCuAl.lammps.eam</code> from
-<a href="https://sites.google.com/site/eampotentials/table/zrcual">its authors' page</a>. It suits
-atoms from a vapour, but not energetic ones: two atoms closer than about 1.9 Å may attract
-each other.</p>
-<p><a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley"><code>EAM.zhou</code></a> has these
-elements too, but is not fitted to their alloys: with it the aluminium does not stay in
-the film but floats on its surface.</p>
-<h2 id="growing-the-film">Growing the film<a class="headerlink" href="#growing-the-film" title="Permanent link">&para;</a></h2>
-<p>8000 atoms evaporated at 1400 K land one by one on a copper crystal, whose lower
-layers are kept at 300 K. The film is then left to cool through the copper:</p>
+<h1 id="_1">金属玻璃薄膜<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>金属玻璃薄膜是让合金蒸气在冷表面上沉积制成的。本页用 <a href="../../simulation/deposition/"><code>Deposit</code></a> 在铜上生长一层 Zr<sub>47</sub>Cu<sub>46</sub>Al<sub>7</sub> 薄膜，检查它是否是玻璃，并与同一合金的熔体淬火样品比较。</p>
+<h2 id="the-potential">势函数<a class="headerlink" href="#the-potential" title="Permanent link">&para;</a></h2>
+<p><a href="../../reference/references/#cheng2009">Cheng et al. (2009)</a> 的势函数是针对这一合金拟合的。从<a href="https://sites.google.com/site/eampotentials/table/zrcual">作者的页面</a>下载 <code>ZrCuAl.lammps.eam</code>。它适用于来自蒸气的原子，但不适用于高能原子：相距小于约 1.9 Å 的两个原子可能相互吸引。</p>
+<p><a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley"><code>EAM.zhou</code></a> 也包含这些元素，但没有针对它们的合金拟合：用它时，铝不留在薄膜内，而是浮到表面。</p>
+<h2 id="growing-the-film">生长薄膜<a class="headerlink" href="#growing-the-film" title="Permanent link">&para;</a></h2>
+<p>以 1400 K 蒸发的 8000 个原子逐个落到铜晶体上，铜晶体下部几层保持在 300 K。之后薄膜通过铜基底冷却：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2225,9 +2215,9 @@ layers are kept at 300 K. The film is then left to cool through the copper:</p>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">Deposit</span><span class="p">,</span> <span class="n">Hold</span><span class="p">,</span> <span class="n">Langevin</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="p">(</span><span class="s2">"ZrCuAl.lammps.eam"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.639</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>  <span class="c1"># 3072 atoms</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.639</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>  <span class="c1"># 3072 个原子</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">matrix</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">80.0</span>  <span class="c1"># Å, atoms arrive at the upper face</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">80.0</span>  <span class="c1"># Å，原子从上表面到达</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">)))</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">z</span> <span class="o">=</span> <span class="n">copper</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
@@ -2240,7 +2230,7 @@ layers are kept at 300 K. The film is then left to cool through the copper:</p>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">vapour</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">gamma</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">units</span><span class="o">.</span><span class="n">BOLTZMANN</span> <span class="o">*</span> <span class="mf">1400.0</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">)</span>  <span class="c1"># eV, evaporated at 1400 K</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">vapour</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">gamma</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">units</span><span class="o">.</span><span class="n">BOLTZMANN</span> <span class="o">*</span> <span class="mf">1400.0</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">)</span>  <span class="c1"># eV，1400 K 蒸发</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">arrivals</span> <span class="o">=</span> <span class="n">Deposit</span><span class="p">(</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="p">{</span><span class="s2">"Zr"</span><span class="p">:</span> <span class="mf">0.47</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.46</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">:</span> <span class="mf">0.07</span><span class="p">},</span> <span class="n">every</span><span class="o">=</span><span class="mi">165</span><span class="p">,</span> <span class="n">energy</span><span class="o">=</span><span class="n">vapour</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"film"</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="p">)</span>
@@ -2249,16 +2239,13 @@ layers are kept at 300 K. The film is then left to cool through the copper:</p>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">layers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">copper</span><span class="p">)))</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">8000</span> <span class="o">*</span> <span class="mi">165</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="o">*</span><span class="n">layers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">copper</span><span class="p">)),</span> <span class="n">arrivals</span><span class="p">])</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">200_000</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">layers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">system</span><span class="p">)))</span>  <span class="c1"># 400 ps to cool</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">200_000</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">layers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">system</span><span class="p">)))</span>  <span class="c1"># 冷却 400 ps</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="n">film</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="n">mdapy</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"film.xyz"</span><span class="p">,</span> <span class="n">film</span><span class="p">)</span>
 </code></pre></div>
-<p>This takes 11 minutes on an NVIDIA V100; leave out <code>device="cuda"</code> to run it on the
-processor. The film grows by 1.6 m/s, far faster than in any experiment. With a much smaller
-<code>every</code> the run stops with <code>CalculationFailed</code>: slow atoms still close to the plane leave
-no place for the next one.</p>
-<h2 id="the-same-alloy-quenched">The same alloy quenched<a class="headerlink" href="#the-same-alloy-quenched" title="Permanent link">&para;</a></h2>
-<p>19 minutes on the same GPU:</p>
+<p>在 NVIDIA V100 上需要 11 分钟；去掉 <code>device="cuda"</code> 则在 CPU 上运行。薄膜生长速率为 1.6 m/s，远快于任何实验。<code>every</code> 小得多时，运行会以 <code>CalculationFailed</code> 停止：仍停留在投放平面附近的慢原子，使下一个原子没有位置可放。</p>
+<h2 id="the-same-alloy-quenched">同一合金的淬火样品<a class="headerlink" href="#the-same-alloy-quenched" title="Permanent link">&para;</a></h2>
+<p>在同一 GPU 上需 19 分钟：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_alloy</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2272,11 +2259,8 @@ no place for the next one.</p>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">50_000</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="o">**</span><span class="n">npt</span><span class="p">)</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">mdapy</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"quenched.xyz"</span><span class="p">,</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="is-it-a-glass">Is it a glass?<a class="headerlink" href="#is-it-a-glass" title="Permanent link">&para;</a></h2>
-<p>The film is examined between the zone mixed with copper and the surface. In a glass,
-<a href="../../analysis/ptm/">polyhedral template matching</a> finds no crystal, and
-<a href="../../analysis/voronoi/">Voronoi cells</a> find copper atoms in icosahedra, index
-⟨0, 0, 12, 0⟩:</p>
+<h2 id="is-it-a-glass">是玻璃吗？<a class="headerlink" href="#is-it-a-glass" title="Permanent link">&para;</a></h2>
+<p>考察薄膜中介于与铜混合区和表面之间的部分。玻璃中，<a href="../../analysis/ptm/">多面体模板匹配</a>找不到晶体，<a href="../../analysis/voronoi/">Voronoi 胞</a>显示铜原子处于二十面体中，指数为 ⟨0, 0, 12, 0⟩：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">VoronoiAnalysis</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolyhedralTemplateMatching</span>
@@ -2289,7 +2273,7 @@ no place for the next one.</p>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">cells</span> <span class="o">=</span> <span class="n">VoronoiAnalysis</span><span class="p">(</span><span class="n">faces</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">icosahedra</span> <span class="o">=</span> <span class="p">(</span><span class="n">cells</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="n">part</span><span class="p">]</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">elements</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">system</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])[</span><span class="n">part</span><span class="p">]</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="nb">print</span><span class="p">((</span><span class="n">structure</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>  <span class="c1"># atoms in a crystal</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="nb">print</span><span class="p">((</span><span class="n">structure</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>  <span class="c1"># 处于晶体中的原子</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">icosahedra</span><span class="p">[</span><span class="n">elements</span> <span class="o">==</span> <span class="s2">"Cu"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">cells</span><span class="o">.</span><span class="n">volume</span><span class="p">[</span><span class="n">part</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>  <span class="c1"># Å³</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="nb">print</span><span class="p">((</span><span class="n">elements</span> <span class="o">==</span> <span class="s2">"Al"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
@@ -2298,34 +2282,34 @@ no place for the next one.</p>
 <thead>
 <tr>
 <th></th>
-<th>Film</th>
-<th>Quenched</th>
+<th>薄膜</th>
+<th>淬火样品</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Atoms in a crystal</td>
+<td>处于晶体中的原子</td>
 <td>0 %</td>
 <td>0.01 %</td>
 </tr>
 <tr>
-<td>Copper atoms in icosahedra</td>
+<td>处于二十面体中的铜原子</td>
 <td>7.4 %</td>
 <td>7.3 %</td>
 </tr>
 <tr>
-<td>Volume of an atom</td>
+<td>原子体积</td>
 <td>17.53 Å³</td>
 <td>17.49 Å³</td>
 </tr>
 <tr>
-<td>Aluminium</td>
+<td>铝</td>
 <td>7.0 %</td>
 <td>7.0 %</td>
 </tr>
 </tbody>
 </table>
-<p>The film is a glass, and by these numbers the same as the quenched one.</p>
+<p>薄膜是玻璃，并且按这些指标与淬火样品相同。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">element_colors</span><span class="p">,</span> <span class="n">plot</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -2345,19 +2329,16 @@ no place for the next one.</p>
 <a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">right</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"center right"</span><span class="p">)</span>
 <a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/glass-film"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The film on its copper crystal, and its composition along the height" src="../../../examples/images/glass-film.png" /></p>
-<p><em>Left: the film, zirconium in teal, copper in orange, aluminium in light blue-gray, on the copper crystal.
-Right: the elements in slabs of 3 Å.</em></p>
-<p>Copper and film mix over a few layers; above them the film has the composition of the
-vapour.</p>
-<h2 id="in-your-own-film">In your own film<a class="headerlink" href="#in-your-own-film" title="Permanent link">&para;</a></h2>
+<p><img alt="铜晶体上的薄膜及其沿高度的成分" src="../../../examples/images/glass-film.png" /></p>
+<p><em>左：铜晶体上的薄膜，锆为青色，铜为橙色，铝为浅蓝灰色。右：以 3 Å 为一层统计的各元素。</em></p>
+<p>铜与薄膜在几层原子范围内互混；在此之上，薄膜的成分与蒸气一致。</p>
+<h2 id="in-your-own-film">用于你自己的薄膜<a class="headerlink" href="#in-your-own-film" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Before using a potential for an alloy, compare the formation energies of some of its
-  compounds with published ones.</li>
-<li>Compare films and quenched glasses at the same temperature: while it grows, the film is
-  hotter than the bath.</li>
-<li>A few icosahedra more may be a crystal: <a href="../crystal-in-glass/">A crystal hidden in a glass</a>.</li>
+<li>将某个势函数用于合金之前，先把其若干化合物的形成能与已发表的数值进行比较。</li>
+<li>薄膜与淬火玻璃应在同一温度下比较：薄膜在生长时比热浴更热。</li>
+<li>二十面体略多一些，可能是晶体：见<a href="../crystal-in-glass/">藏在玻璃中的晶体</a>。</li>
 </ul>
+<!-- translated from d2c99874ec91 -->
 
 
 

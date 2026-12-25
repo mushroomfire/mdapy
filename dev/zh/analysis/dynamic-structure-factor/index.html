@@ -1750,7 +1750,7 @@
   <a href="#liquids-and-glasses" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Liquids and glasses
+        液体和玻璃
       
     </span>
   </a>
@@ -1761,7 +1761,7 @@
   <a href="#wave-vectors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Wave vectors
+        波矢
       
     </span>
   </a>
@@ -1772,7 +1772,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1783,7 +1783,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1794,7 +1794,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1805,7 +1805,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1816,7 +1816,7 @@
   <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checks
+        验证
       
     </span>
   </a>
@@ -1827,7 +1827,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2453,7 +2453,7 @@
   <a href="#liquids-and-glasses" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Liquids and glasses
+        液体和玻璃
       
     </span>
   </a>
@@ -2464,7 +2464,7 @@
   <a href="#wave-vectors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Wave vectors
+        波矢
       
     </span>
   </a>
@@ -2475,7 +2475,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2486,7 +2486,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2497,7 +2497,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2508,7 +2508,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2519,7 +2519,7 @@
   <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checks
+        验证
       
     </span>
   </a>
@@ -2530,7 +2530,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2557,13 +2557,9 @@
   
 
 
-<h1 id="dynamic-structure-factor">Dynamic structure factor<a class="headerlink" href="#dynamic-structure-factor" title="Permanent link">&para;</a></h1>
-<p><code>DynamicStructureFactor</code> gives how the density of the atoms of a trajectory moves at the
-wave vectors of its box: the intermediate scattering functions in time and the dynamic
-structure factor S(q, ν) in frequency, which neutrons and X-rays measure, with the spectra
-of the longitudinal and transverse currents. In a crystal they show the phonons at the
-temperature of the run, with their widths; in a liquid or a glass, sound and relaxation.</p>
-<p>Aluminium at 300 K along the path of its band structure:</p>
+<h1 id="dynamic-structure-factor">动态结构因子<a class="headerlink" href="#dynamic-structure-factor" title="Permanent link">&para;</a></h1>
+<p><code>DynamicStructureFactor</code> 给出轨迹中原子密度在盒子各波矢处如何随时间运动：时间域的中间散射函数和频率域的动态结构因子 S(q, ν)（中子和 X 射线测量的量），以及纵向和横向流的谱。在晶体中它们显示运行温度下的声子及其宽度；在液体或玻璃中则显示声波和弛豫。</p>
+<p>300 K 的铝沿其能带结构路径：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DynamicStructureFactor</span><span class="p">,</span> <span class="n">WaveVectors</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2571,10 +2567,10 @@ temperature of the run, with their widths; in a liquid or a glass, sound and rel
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Al"</span><span class="p">])</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.07</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># 2048 atoms</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.07</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># 2048 个原子</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.07</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">waves</span> <span class="o">=</span> <span class="n">WaveVectors</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="s2">"fcc"</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># those that fit the box</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">waves</span> <span class="o">=</span> <span class="n">WaveVectors</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="s2">"fcc"</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># 与盒子相容的波矢</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">analysis</span> <span class="o">=</span> <span class="n">DynamicStructureFactor</span><span class="p">(</span><span class="n">waves</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">currents</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
@@ -2587,10 +2583,10 @@ temperature of the run, with their widths; in a liquid or a glass, sound and rel
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>        <span class="n">keep_momentum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="p">)</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">8000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># as the run goes</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">8000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># 随运行进行</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">result</span><span class="o">.</span><span class="n">s</span>  <span class="c1"># (wave vectors, frequencies) in 1/THz</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">result</span><span class="o">.</span><span class="n">longitudinal</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">transverse</span>  <span class="c1"># Å²/ps² per THz</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">result</span><span class="o">.</span><span class="n">s</span>  <span class="c1"># （波矢, 频率），单位 1/THz</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">result</span><span class="o">.</span><span class="n">longitudinal</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">transverse</span>  <span class="c1"># Å²/ps² 每 THz</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2604,17 +2600,11 @@ temperature of the run, with their widths; in a liquid or a glass, sound and rel
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/dynamic-structure-factor"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Maps of the longitudinal and transverse current spectra of aluminium at 300 K along the path of its band structure, with the phonons at rest as lines" src="../../../analysis/images/dynamic-structure-factor.png" /></p>
-<p><em>The spectra of the currents along (a) and across (b) the wave vector, with the phonons of the
-crystal at rest as lines. Each shows the branches that move the atoms its way, and off
-the symmetry lines both do. The box holds few points of the path: each column is one of them,
-as wide as half the way to its neighbors.</em></p>
-<p><code>s</code> itself shows the longitudinal part only in the first zone, divided by the square of
-the frequency: for phonons look at the currents. Transverse modes appear in <code>s</code> in other
-zones, at wave vectors beyond the first.</p>
-<h2 id="liquids-and-glasses">Liquids and glasses<a class="headerlink" href="#liquids-and-glasses" title="Permanent link">&para;</a></h2>
-<p><code>WaveVectors.shells</code> takes the wave vectors by their length alone. Liquid argon, with the
-part of each atom with itself, <code>incoherent</code>, near the first peak of S(q):</p>
+<p><img alt="300 K 铝沿其能带结构路径的纵向和横向流谱图，静止时的声子画为线" src="../../../analysis/images/dynamic-structure-factor.png" /></p>
+<p><em>沿波矢 (a) 和垂直于波矢 (b) 的流的谱，静止晶体的声子画为线。每张图显示使原子沿相应方向运动的支，离开对称线时两张图都有。盒子在路径上只有少数几个点：每一列是其中一个，向两侧各延伸到与相邻点距离的一半处。</em></p>
+<p>在第一区，<code>s</code> 本身只显示纵向部分，而且除以了频率的平方：要看声子请看流。横向模在其他区（超出第一区的波矢处）会出现在 <code>s</code> 中。</p>
+<h2 id="liquids-and-glasses">液体和玻璃<a class="headerlink" href="#liquids-and-glasses" title="Permanent link">&para;</a></h2>
+<p><code>WaveVectors.shells</code> 只按长度选取波矢。液态氩，在 S(q) 第一峰附近取每个原子与自身的部分 <code>incoherent</code>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LennardJones</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">liquid</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">5.70</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
@@ -2629,10 +2619,10 @@ part of each atom with itself, <code>incoherent</code>, near the first peak of S
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">temperature</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">thermostat</span><span class="o">=</span><span class="s2">"langevin"</span><span class="p">,</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">keep_momentum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># the liquid must not drift</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">keep_momentum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># 液体不能漂移</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="p">)</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">12000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># 60 ps, every 0.05 ps</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">12000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># 60 ps，每 0.05 ps 一帧</span>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="n">sound</span> <span class="o">=</span> <span class="n">DynamicStructureFactor</span><span class="p">(</span><span class="n">shells</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
 <a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">own</span> <span class="o">=</span> <span class="n">DynamicStructureFactor</span><span class="p">(</span><span class="n">peak</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">incoherent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
@@ -2649,51 +2639,40 @@ part of each atom with itself, <code>incoherent</code>, near the first peak of S
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/dynamic-structure-factor-liquid"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="S(q, ν) of liquid argon, and its coherent and incoherent intermediate scattering functions at the first peak" src="../../../analysis/images/dynamic-structure-factor-liquid.png" /></p>
-<p><em>a: S(q, ν) of liquid argon at 120 K. The broad line at zero is that of atoms which
-diffuse, narrowest at the first peak of S(q). b: At the peak, the structure relaxes
-more slowly than the single atoms leave their places in the first ps. Beyond 5 ps the
-coherent function is noise about zero: it has ten wave vectors to average over, the
-incoherent one every atom.</em></p>
-<p>The lags are equally spaced, from the time between frames to 1.5 / <code>resolution</code>, and
-the memory of <code>incoherent</code> grows with their number L: the positions of 2L frames, 48 N L bytes.
-Ten thousand atoms and L = 4000 take 1.9 GB and reach 3.6 decades of time, such as 0.1 to
-400 ps with <code>resolution=0.00375</code>. The slow relaxation of a glass over more decades takes
-runs analysed twice, with frames close together for the short times and far apart for the
-long ones: <code>run[::100]</code> of a list or a <a href="../../structures/trajectory/"><code>Trajectory</code></a>.</p>
-<h2 id="wave-vectors">Wave vectors<a class="headerlink" href="#wave-vectors" title="Permanent link">&para;</a></h2>
-<p>A periodic box has only the wave vectors that fit it, and only at those are these functions
-defined: a path has as many points as the box is long. <code>WaveVectors</code> holds them in groups,
-over which the results are averaged.</p>
+<p><img alt="液态氩的 S(q, ν)，以及第一峰处的相干和非相干中间散射函数" src="../../../analysis/images/dynamic-structure-factor-liquid.png" /></p>
+<p><em>a：120 K 液态氩的 S(q, ν)。零频处的宽线来自扩散原子，在 S(q) 第一峰处最窄。b：在峰处，最初几 ps 内结构的弛豫比单个原子离开原位要慢。5 ps 以后相干函数只是零附近的噪声：它只有十个波矢可供平均，非相干函数则有每个原子。</em></p>
+<p>间隔是等间距的，从帧间时间到 1.5 / <code>resolution</code>，<code>incoherent</code> 的内存随其个数 L 增长：需要 2L 帧的位置，即 48 N L 字节。一万个原子、L = 4000 占 1.9 GB，覆盖 3.6 个数量级的时间，如用 <code>resolution=0.00375</code> 覆盖 0.1 到 400 ps。玻璃中跨更多数量级的缓慢弛豫，需要对运行分析两次：短时间用间隔小的帧，长时间用间隔大的帧，例如对列表或 <a href="../../structures/trajectory/"><code>Trajectory</code></a> 取 <code>run[::100]</code>。</p>
+<h2 id="wave-vectors">波矢<a class="headerlink" href="#wave-vectors" title="Permanent link">&para;</a></h2>
+<p>周期盒子只有与之相容的波矢，这些函数也只在这些波矢处有定义：盒子有多长，路径上就有多少个点。<code>WaveVectors</code> 把它们分组保存，结果在组内取平均。</p>
 <table>
 <thead>
 <tr>
-<th>Make with</th>
-<th>Gives</th>
+<th>构造方式</th>
+<th>给出</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>WaveVectors.path(system, cell, path="auto", *, symmetry=False)</code></td>
-<td>those of the box of <code>system</code> that lie on a path through the zone of <code>cell</code>, of which the box is a supercell. <code>path</code> as in <a href="../../properties/phonons/"><code>band_structure</code></a>: <code>"auto"</code>, <code>"sc"</code>, <code>"fcc"</code>, <code>"bcc"</code>, <code>"hexagonal"</code>, or sections of labeled points. <code>symmetry</code> averages each over those the symmetry of the cell relates to it, 3 to 24 times the statistics</td>
+<td><code>system</code> 盒子的波矢中落在 <code>cell</code> 布里渊区路径上的那些，盒子须是该晶胞的超胞。<code>path</code> 同 <a href="../../properties/phonons/"><code>band_structure</code></a>：<code>"auto"</code>、<code>"sc"</code>、<code>"fcc"</code>、<code>"bcc"</code>、<code>"hexagonal"</code>，或带标记点的分段。<code>symmetry</code> 把每个波矢与晶胞对称性关联的波矢一起平均，统计量提高到 3 到 24 倍</td>
 </tr>
 <tr>
 <td><code>WaveVectors.shells(system, q_max, bins=50, *, q_min=0.0, most=50, seed=1)</code></td>
-<td>those from <code>q_min</code> to <code>q_max</code> (1/Å) in bins of their length, at most <code>most</code> in a bin, drawn at random; <code>most=None</code>, all</td>
+<td>长度从 <code>q_min</code> 到 <code>q_max</code>（1/Å）的波矢，按长度分箱，每箱至多 <code>most</code> 个，随机抽取；<code>most=None</code> 时全部</td>
 </tr>
 <tr>
 <td><code>WaveVectors.points(system, q, *, cell=None)</code></td>
-<td>(Q, 3) given ones in 1/Å, or in units of the reciprocal lattice vectors of <code>cell</code></td>
+<td>(Q, 3) 给定的波矢，单位 1/Å 或 <code>cell</code> 的倒易点阵矢量</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2701,44 +2680,44 @@ over which the results are averaged.</p>
 <td><code>length</code></td>
 <td>(Q,) float64</td>
 <td>1/Å</td>
-<td>the length of each group, the mean in a shell</td>
+<td>每组的长度，球壳中为平均值</td>
 </tr>
 <tr>
 <td><code>q</code></td>
 <td>(Q, 3) float64 or None</td>
 <td>1/Å</td>
-<td>the wave vectors; None for shells</td>
+<td>波矢；球壳时为 None</td>
 </tr>
 <tr>
 <td><code>reduced</code></td>
 <td>(Q, 3) float64 or None</td>
 <td></td>
-<td>the same in units of the reciprocal lattice vectors of the cell, as <code>Phonons.frequencies</code> takes them</td>
+<td>同上，以晶胞的倒易点阵矢量为单位，即 <code>Phonons.frequencies</code> 所用的单位</td>
 </tr>
 <tr>
 <td><code>distances</code>, <code>labels</code></td>
-<td>(Q,) float64, tuple, or None</td>
+<td>(Q,) float64、元组，或 None</td>
 <td>1/Å</td>
-<td>the place of each along the path and the special points, as in a <code>BandStructure</code></td>
+<td>每组在路径上的位置和特殊点，同 <code>BandStructure</code></td>
 </tr>
 <tr>
 <td><code>indices</code>, <code>group</code>, <code>counts</code></td>
 <td>(W, 3), (W,), (Q,) int64</td>
 <td></td>
-<td>every wave vector in units of those of the box, its group, and the size of each group</td>
+<td>以盒子波矢为单位的每个波矢、它所属的组、每组的大小</td>
 </tr>
 </tbody>
 </table>
-<p>A box at the density of the temperature may differ from the supercell of <code>cell</code> by a strain of up to 5 %.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>取该温度下密度的盒子，与 <code>cell</code> 的超胞之间可以相差至多 5 % 的应变。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2747,45 +2726,41 @@ over which the results are averaged.</p>
 <td><code>WaveVectors</code></td>
 <td></td>
 <td></td>
-<td>the wave vectors</td>
+<td>波矢</td>
 </tr>
 <tr>
 <td><code>resolution</code></td>
 <td>float64</td>
 <td><code>0.2</code></td>
 <td>THz</td>
-<td>the full width at half maximum of the Gaussian that broadens the spectra; the lags reach 1.5 / <code>resolution</code></td>
+<td>使谱展宽的高斯的半高全宽；间隔达到 1.5 / <code>resolution</code></td>
 </tr>
 <tr>
 <td><code>currents</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>the longitudinal and transverse currents too, from the velocities</td>
+<td>同时由速度给出纵向和横向流</td>
 </tr>
 <tr>
 <td><code>incoherent</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>the part of each atom with itself too: for a few wave vectors, as each costs a Fourier transform per atom</td>
+<td>同时给出每个原子与自身的部分：只用于少量波矢，因为每个原子要做一次傅里叶变换</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(*runs, interval=None, progress=None, cancel=None)</code> takes the frames of a run or of several
-as <a href="../velocity-autocorrelation/#parameters"><code>VelocityAutocorrelation</code></a> does, and what that
-page says of the time between frames, the length and the number of runs, the ensemble and the
-drift holds here. The box must be that of <code>waves</code> and stay as it is: after a run at constant pressure,
-record in the mean box. Positions may be wrapped or not.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>DynamicStructureFactorResult</code>, for Q groups of wave vectors and L + 1 lags and frequencies:</p>
+<p><code>compute(*runs, interval=None, progress=None, cancel=None)</code> 像 <a href="../velocity-autocorrelation/#parameters"><code>VelocityAutocorrelation</code></a> 那样接收一段或多段运行的帧，该页关于帧间时间、长度和运行数、系综和漂移的说明在此同样适用。盒子必须是 <code>waves</code> 的盒子且保持不变：恒压运行后，在平均盒子下记录。位置可以卷回盒内，也可以不卷回。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>DynamicStructureFactorResult</code>，对 Q 组波矢和 L + 1 个间隔及频率：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2793,141 +2768,124 @@ record in the mean box. Positions may be wrapped or not.</p>
 <td><code>waves</code></td>
 <td><code>WaveVectors</code></td>
 <td></td>
-<td>the wave vectors</td>
+<td>波矢</td>
 </tr>
 <tr>
 <td><code>times</code></td>
 <td>(L + 1,) float64</td>
 <td>ps</td>
-<td>the lags</td>
+<td>间隔</td>
 </tr>
 <tr>
 <td><code>frequencies</code>, <code>energies</code></td>
 <td>(L + 1,) float64</td>
 <td>THz, meV</td>
-<td>ν, not 2πν, and hν</td>
+<td>ν（不是 2πν）和 hν</td>
 </tr>
 <tr>
 <td><code>f</code></td>
 <td>(Q, L + 1) float64</td>
 <td></td>
-<td>F(q, t), not broadened; <code>f[:, 0]</code> is the <a href="../structure-factor/">static structure factor</a></td>
+<td>F(q, t)，不展宽；<code>f[:, 0]</code> 是<a href="../structure-factor/">静态结构因子</a></td>
 </tr>
 <tr>
 <td><code>s</code></td>
 <td>(Q, L + 1) float64</td>
 <td>1/THz</td>
-<td>S(q, ν), the same at −ν: twice its integral is <code>f[:, 0]</code></td>
+<td>S(q, ν)，在 −ν 处相同：其积分的两倍为 <code>f[:, 0]</code></td>
 </tr>
 <tr>
 <td><code>partial_f</code>, <code>partial_s</code></td>
 <td>dict</td>
 <td></td>
-<td>the parts of each pair of elements; the whole is the sum of (a, a) and twice (a, b)</td>
+<td>每对元素的部分；整体是 (a, a) 之和加上 (a, b) 的两倍</td>
 </tr>
 <tr>
 <td><code>longitudinal</code>, <code>transverse</code></td>
 <td>(Q, L + 1) float64 or None</td>
-<td>Å²/ps² per THz</td>
-<td>the spectra of the currents along <strong>q</strong> and, for each direction, across it; NaN at q = 0</td>
+<td>Å²/ps² 每 THz</td>
+<td>沿 <strong>q</strong> 的流谱，以及垂直于它的流谱（按每个方向）；q = 0 处为 NaN</td>
 </tr>
 <tr>
 <td><code>longitudinal_f</code>, <code>transverse_f</code></td>
 <td>(Q, L + 1) float64 or None</td>
 <td>Å²/ps²</td>
-<td>their correlations in time</td>
+<td>它们的时间关联</td>
 </tr>
 <tr>
 <td><code>incoherent</code>, <code>incoherent_f</code></td>
 <td>(Q, L + 1) float64 or None</td>
 <td>1/THz,</td>
-<td>the incoherent S(q, ν), and the self intermediate scattering function, 1 at t = 0</td>
+<td>非相干 S(q, ν) 和自中间散射函数（t = 0 时为 1）</td>
 </tr>
 <tr>
 <td><code>partial_incoherent</code>, <code>partial_incoherent_f</code></td>
 <td>dict</td>
 <td></td>
-<td>those of each element, per atom of it</td>
+<td>各元素的对应量，按该元素每原子计</td>
 </tr>
 <tr>
 <td><code>f_error</code>, <code>s_error</code>, <code>longitudinal_error</code>, <code>transverse_error</code>, <code>incoherent_error</code></td>
 <td>(Q, L + 1) float64 or None</td>
 <td></td>
-<td>standard errors, as for the <a href="../velocity-autocorrelation/#results">velocities</a>, somewhat small at ν = 0; <code>incoherent_error</code> is that of <code>incoherent_f</code></td>
+<td>标准误差，同<a href="../velocity-autocorrelation/#results">速度</a>的做法，在 ν = 0 处偏小；<code>incoherent_error</code> 是 <code>incoherent_f</code> 的误差</td>
 </tr>
 <tr>
 <td><code>fractions</code>, <code>num_frames</code>, <code>num_blocks</code></td>
 <td>dict, int32, int32</td>
 <td></td>
-<td>the fraction of each element, the frames read, the blocks behind the errors</td>
+<td>各元素的比例、读取的帧数、计算误差所用的分块数</td>
 </tr>
 </tbody>
 </table>
-<p><code>result.weighted("neutron")</code> gives S(q, ν) as neutrons see it, in fm² per THz and atom, each pair of elements
-times their coherent scattering lengths, and <code>result.weighted("xray")</code> as X-rays do, in electrons²
-per THz and atom, with the form factors at each length; <code>weights={"H": 6.6681}</code> replaces some, as for
-<a href="../total-scattering/">total scattering</a>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>result.weighted("neutron")</code> 给出中子所见的 S(q, ν)（fm² 每 THz 每原子），每对元素乘以它们的相干散射长度；<code>result.weighted("xray")</code> 给出 X 射线所见的（electrons² 每 THz 每原子），采用每个长度处的形状因子；<code>weights={"H": 6.6681}</code> 可替换其中某些值，同<a href="../total-scattering/">全散射</a>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Raised</th>
-<th>When</th>
+<th>抛出</th>
+<th>条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td>a wave vector does not fit the box, whose nearest one the message gives; the box is no supercell of the cell, not periodic, changes, or is not that of <code>waves</code>; no wave vector lies on the path or in the range; and as for <a href="../velocity-autocorrelation/#errors"><code>VelocityAutocorrelation</code></a></td>
+<td>某个波矢与盒子不相容（消息会给出最接近的一个）；盒子不是晶胞的超胞、不是周期的、发生变化或不是 <code>waves</code> 的盒子；路径或范围内没有波矢；以及同 <a href="../velocity-autocorrelation/#errors"><code>VelocityAutocorrelation</code></a> 的情况</td>
 </tr>
 <tr>
 <td><code>MissingProperty</code></td>
-<td><code>currents</code> without <code>velocities</code>, or <code>weighted</code> without elements</td>
+<td>给了 <code>currents</code> 但没有 <code>velocities</code>，或 <code>weighted</code> 时没有元素</td>
 </tr>
 <tr>
 <td><code>Cancelled</code></td>
-<td>the calculation was cancelled</td>
+<td>计算被取消</td>
 </tr>
 </tbody>
 </table>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(\rho_a(\mathbf q, t) = \sum_{j \in a} e^{-i \mathbf q \cdot \mathbf r_j(t)}\)</span> and
-<span class="arithmatex">\(\mathbf j(\mathbf q, t) = \sum_j \mathbf v_j\, e^{-i \mathbf q \cdot \mathbf r_j(t)}\)</span>, every
-frame a time origin <a href="../../reference/references/#vanhove1954">(Van Hove 1954)</a>,</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(\rho_a(\mathbf q, t) = \sum_{j \in a} e^{-i \mathbf q \cdot \mathbf r_j(t)}\)</span> 和 <span class="arithmatex">\(\mathbf j(\mathbf q, t) = \sum_j \mathbf v_j\, e^{-i \mathbf q \cdot \mathbf r_j(t)}\)</span>，每一帧都是一个时间起点 <a href="../../reference/references/#vanhove1954">(Van Hove 1954)</a>，</p>
 <div class="arithmatex">\[
 F_{ab}(\mathbf q, t) = \frac 1N \operatorname{Re} \langle \rho_a(\mathbf q, t_0 + t)\,
 \rho_b^*(\mathbf q, t_0) \rangle , \qquad
 S_{ab}(\mathbf q, \nu) = \int_{-\infty}^{\infty} F_{ab}(\mathbf q, t)\, w(t) \cos(2\pi\nu t)\, dt ,
 \]</div>
-<p>with the Gaussian <span class="arithmatex">\(w\)</span> of the resolution of the <a href="../velocity-autocorrelation/#definition">velocities</a>.
-The currents are correlated in the same way, along <span class="arithmatex">\(\hat{\mathbf q}\)</span> and, halved, across it;
-at <span class="arithmatex">\(t = 0\)</span> both are <span class="arithmatex">\(k_B T / m\)</span> for one element, and
-<span class="arithmatex">\(C_L(\mathbf q, \nu) = (2\pi\nu / q)^2 S(\mathbf q, \nu)\)</span>. The incoherent part is
-<span class="arithmatex">\(F_s = \frac 1N \sum_j \langle e^{-i \mathbf q \cdot (\mathbf r_j(t_0 + t) - \mathbf r_j(t_0))} \rangle\)</span>.</p>
-<p>The motion is classical: S(q, ν) is even in ν. With <span class="arithmatex">\(x = h\nu / k_B T\)</span>, the mean square
-displacement of a quantum harmonic mode is <span class="arithmatex">\(\frac x2 \coth \frac x2\)</span> times the classical one, and
-its scattering divides between loss and gain of the energy hν as <span class="arithmatex">\(e^x\)</span> to 1. The classical
-spectrum times <span class="arithmatex">\(x / (1 - e^{-x})\)</span> is then what neutrons that lose hν see of one phonon; it
-is not exact beyond harmonic modes, and MDAPY does not apply it.</p>
-<h2 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
+<p>其中高斯 <span class="arithmatex">\(w\)</span> 即<a href="../velocity-autocorrelation/#definition">速度</a>的分辨率窗。流以同样的方式做关联，沿 <span class="arithmatex">\(\hat{\mathbf q}\)</span> 以及垂直于它（减半）；<span class="arithmatex">\(t = 0\)</span> 时对单一元素两者都是 <span class="arithmatex">\(k_B T / m\)</span>，且 <span class="arithmatex">\(C_L(\mathbf q, \nu) = (2\pi\nu / q)^2 S(\mathbf q, \nu)\)</span>。非相干部分为 <span class="arithmatex">\(F_s = \frac 1N \sum_j \langle e^{-i \mathbf q \cdot (\mathbf r_j(t_0 + t) - \mathbf r_j(t_0))} \rangle\)</span>。</p>
+<p>运动是经典的：S(q, ν) 关于 ν 是偶函数。记 <span class="arithmatex">\(x = h\nu / k_B T\)</span>，量子简谐模的均方位移是经典值的 <span class="arithmatex">\(\frac x2 \coth \frac x2\)</span> 倍，它的散射按 <span class="arithmatex">\(e^x\)</span> 比 1 分配给能量 hν 的损失和获得。于是经典谱乘以 <span class="arithmatex">\(x / (1 - e^{-x})\)</span> 就是损失 hν 的中子所见到的单声子谱；超出简谐模时并不精确，MDAPY 不做这一修正。</p>
+<h2 id="checks">验证<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Against the frequencies and the density of states of <a href="../../properties/phonons/">phonons</a>: in
-  a harmonic crystal of two elements moved by its own phonons, the longitudinal lines lie
-  within 0.01 THz at every wave vector tested, and the density of states differs by less
-  than 1 % of its integral.</li>
-<li>F(q, 0) is the direct <a href="../structure-factor/"><code>StructureFactor</code></a> of the same frames to 10⁻¹¹.</li>
-<li>An ideal gas gives <span class="arithmatex">\(e^{-q^2 k_B T t^2 / 2m}\)</span>, and Langevin particles <span class="arithmatex">\(e^{-t/\tau}\)</span>, within the errors.</li>
-<li><a href="https://dynasor.materialsmodeling.org">dynasor</a>
-  <a href="../../reference/references/#berger2025">(Berger et al. 2025)</a> gives the same functions to
-  10⁻⁹ from the same frames. It counts both orders in a pair of elements and gives 2πν.</li>
+<li>与<a href="../../properties/phonons/">声子</a>的频率和态密度比较：在由自身声子驱动的两种元素的简谐晶体中，每个测试波矢处纵向谱线相差在 0.01 THz 以内，态密度相差小于其积分的 1 %。</li>
+<li>F(q, 0) 与同一批帧的直接法 <a href="../structure-factor/"><code>StructureFactor</code></a> 一致到 10⁻¹¹。</li>
+<li>理想气体给出 <span class="arithmatex">\(e^{-q^2 k_B T t^2 / 2m}\)</span>，Langevin 粒子给出 <span class="arithmatex">\(e^{-t/\tau}\)</span>，均在误差范围内。</li>
+<li><a href="https://dynasor.materialsmodeling.org">dynasor</a> <a href="../../reference/references/#berger2025">(Berger et al. 2025)</a> 由同样的帧给出相同的函数，一致到 10⁻⁹。它对一对元素的两种顺序都计数，并给出 2πν。</li>
 </ul>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../spin-structure-factor/">Spin structure factor</a>: the same of magnetic moments.</li>
-<li><a href="../structure-factor/">Structure factor</a> and <a href="../total-scattering/">total scattering</a>: without the time.</li>
-<li><a href="../velocity-autocorrelation/">Velocity autocorrelation</a>: the sum over every wave vector.</li>
-<li><a href="../../properties/thermal-phonons/">Phonons at finite temperature</a>: force constants from a run.</li>
+<li><a href="../spin-structure-factor/">自旋结构因子</a>：磁矩的同类量。</li>
+<li><a href="../structure-factor/">结构因子</a>和<a href="../total-scattering/">全散射</a>：不含时间。</li>
+<li><a href="../velocity-autocorrelation/">速度自相关</a>：对所有波矢求和。</li>
+<li><a href="../../properties/thermal-phonons/">有限温度下的声子</a>：由运行得到力常数。</li>
 </ul>
+<!-- translated from 352f35686435 -->
 
 
 

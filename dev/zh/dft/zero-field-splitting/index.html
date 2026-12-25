@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#zero-field-splitting" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1440,7 +1440,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1451,7 +1451,7 @@
   <a href="#what-it-takes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it takes
+        适用条件
       
     </span>
   </a>
@@ -1462,7 +1462,7 @@
   <a href="#the-box" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The box
+        盒子
       
     </span>
   </a>
@@ -1473,7 +1473,7 @@
   <a href="#the-unpaired-electrons-and-the-others" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The unpaired electrons and the others
+        未配对电子与其他电子
       
     </span>
   </a>
@@ -1484,7 +1484,7 @@
   <a href="#what-it-leaves-out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it leaves out
+        未计入的内容
       
     </span>
   </a>
@@ -1495,7 +1495,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1506,7 +1506,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2164,7 +2164,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2175,7 +2175,7 @@
   <a href="#what-it-takes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it takes
+        适用条件
       
     </span>
   </a>
@@ -2186,7 +2186,7 @@
   <a href="#the-box" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The box
+        盒子
       
     </span>
   </a>
@@ -2197,7 +2197,7 @@
   <a href="#the-unpaired-electrons-and-the-others" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The unpaired electrons and the others
+        未配对电子与其他电子
       
     </span>
   </a>
@@ -2208,7 +2208,7 @@
   <a href="#what-it-leaves-out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it leaves out
+        未计入的内容
       
     </span>
   </a>
@@ -2219,7 +2219,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2230,7 +2230,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2257,18 +2257,10 @@
   
 
 
-<h1 id="zero-field-splitting">Zero-field splitting<a class="headerlink" href="#zero-field-splitting" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#zero-field-splitting">How it was checked</a></p>
-<p>The levels of a spin of 1 or more split without any magnetic field: the triplet of the
-negative nitrogen-vacancy centre of diamond by 2.87 GHz, the frequency its use as a
-magnetometer and a qubit rests on. <code>zero_field_splitting</code> computes the splitting that
-comes from the magnetic dipoles of the unpaired electrons acting on each other, from the
-occupied orbitals of a self-consistent field: the tensor <strong>D</strong> of the spin Hamiltonian
-<span class="arithmatex">\(\mathbf S\cdot\mathbf D\cdot\mathbf S\)</span>, its D and E in MHz and its principal axes. It is
-a method of an <code>ElectronicStructure</code>, the result of
-<a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a>.</p>
-<p>The centre in the cubic cell of 64 sites, a nitrogen atom beside a vacancy, with one
-electron more than the neutral cell and a moment of 2 Bohr magnetons, the triplet:</p>
+<h1 id="_1">零场分裂<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/#zero-field-splitting">验证方法</a></p>
+<p>自旋为 1 及以上体系的能级在没有任何磁场时就发生分裂：金刚石带负电氮-空位色心的三重态分裂 2.87 GHz，这一频率正是它用作磁力计和量子比特的基础。<code>zero_field_splitting</code> 根据自洽场的占据轨道计算来自未配对电子磁偶极相互作用的那部分分裂：自旋 Hamilton 量 <span class="arithmatex">\(\mathbf S\cdot\mathbf D\cdot\mathbf S\)</span> 中的张量 <strong>D</strong>、其 D 和 E（MHz）以及主轴。它是 <code>ElectronicStructure</code> 的方法，后者是 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> 的结果。</p>
+<p>含 64 个位点的立方胞中的该色心：一个氮原子挨着一个空位，比中性晶胞多一个电子，磁矩 2 Bohr 磁子，即三重态：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2279,15 +2271,15 @@ electron more than the neutral cell and a moment of 2 Bohr magnetons, the triple
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">diamond</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>  <span class="c1"># 64 atoms</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">diamond</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># from the middle atom</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">diamond</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 63 atoms around a vacancy</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">near</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">distance</span><span class="p">[</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1.6</span><span class="p">)</span>  <span class="c1"># its four neighbors</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">diamond</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>  <span class="c1"># 64 个原子</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">diamond</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">3.567</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 到中间原子的距离</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">diamond</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 空位周围的 63 个原子</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">near</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">distance</span><span class="p">[</span><span class="n">distance</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1.6</span><span class="p">)</span>  <span class="c1"># 它的四个近邻</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">elements</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"C"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">63</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">elements</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="s2">"N"</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">center</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">cell</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">cell</span><span class="o">.</span><span class="n">box</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">elements</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">moments</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">63</span><span class="p">)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">moments</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span> <span class="o">=</span> <span class="mf">0.7</span>  <span class="c1"># on the dangling bonds of the three carbon atoms</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">moments</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span> <span class="o">=</span> <span class="mf">0.7</span>  <span class="c1"># 在三个碳原子的悬挂键上</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">charge</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">total_magnetization</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="n">moments</span><span class="p">,</span>
@@ -2295,8 +2287,8 @@ electron more than the neutral cell and a moment of 2 Bohr magnetons, the triple
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">result</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">relaxed</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">zfs</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">zero_field_splitting</span><span class="p">()</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">zfs</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="n">zfs</span><span class="o">.</span><span class="n">E</span>  <span class="c1"># 3097 and 0.00 MHz</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">zfs</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>  <span class="c1"># along [1, -1, -1], from the vacancy to the nitrogen atom, or against it</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">zfs</span><span class="o">.</span><span class="n">D</span><span class="p">,</span> <span class="n">zfs</span><span class="o">.</span><span class="n">E</span>  <span class="c1"># 3097 和 0.00 MHz</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">zfs</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>  <span class="c1"># 沿 [1, -1, -1]，从空位指向氮原子，或反向</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">zfs</span><span class="o">.</span><span class="n">spin</span><span class="p">,</span> <span class="n">zfs</span><span class="o">.</span><span class="n">spin_squared</span>  <span class="c1"># 1.0, 2.010</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">m</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">magnetization</span><span class="p">()</span>  <span class="c1"># μB/Å³</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">render</span><span class="p">(</span>
@@ -2307,27 +2299,18 @@ electron more than the neutral cell and a moment of 2 Bohr magnetons, the triple
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="n">mesh_color</span><span class="o">=</span><span class="s2">"#d32b48"</span><span class="p">,</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Spin density of the negative nitrogen-vacancy centre of diamond" src="../../../dft/images/zero-field-nv.png" width="60%" /></p>
-<p><em>Where the magnetization of the centre is 0.06 μB/Å³: the two unpaired electrons share the
-dangling bonds of the three carbon atoms around the vacancy, and the nitrogen atom (blue) has
-next to none.</em></p>
-<p>E is zero by the threefold axis. The measured D is 2872 MHz
-(<a href="../../reference/references/#felton2009">Felton et al. 2009</a>); 3097 MHz is above it because
-the spin polarization counts too much in a single determinant
-(<a href="#the-unpaired-electrons-and-the-others">below</a>). The cell of 63 atoms is an example, not a converged
-one: in 215 atoms D is 4 % smaller and that of the unpaired electrons 1.6 % larger. Compare cells
-of growing size before comparing with an experiment. The cutoff matters less: 1100 eV adds
-0.2 %.</p>
-<p>The orbitals are solved once more, all occupied bands at Γ, which takes about as long as the
-field itself, and up to twice as long in a cell of hundreds of atoms.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><img alt="金刚石带负电氮-空位色心的自旋密度" src="../../../dft/images/zero-field-nv.png" width="60%" /></p>
+<p><em>色心磁化强度为 0.06 μB/Å³ 的位置：两个未配对电子分布在空位周围三个碳原子的悬挂键上，氮原子（蓝色）上几乎没有。</em></p>
+<p>由于三重轴，E 为零。实验测得 D 为 2872 MHz（<a href="../../reference/references/#felton2009">Felton et al. 2009</a>）；3097 MHz 偏高，因为单行列式中自旋极化的贡献过大（<a href="#the-unpaired-electrons-and-the-others">见下文</a>）。63 个原子的晶胞是示例，并未收敛：215 个原子时 D 小 4 %，而仅由未配对电子得到的 D 大 1.6 %。与实验比较之前应比较尺寸递增的晶胞。截断能的影响较小：1100 eV 使结果增加 0.2 %。</p>
+<p>轨道还要再求解一次（Γ 点的全部占据带），耗时与自洽场本身相当，在数百个原子的晶胞中最多为两倍。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2335,138 +2318,96 @@ field itself, and up to twice as long in a cell of hundreds of atoms.</p>
 <td><code>tensor</code></td>
 <td>(3, 3) float64</td>
 <td>MHz</td>
-<td><strong>D</strong> in Cartesian coordinates, symmetric and of trace zero</td>
+<td>Cartesian 坐标下的 <strong>D</strong>，对称且无迹</td>
 </tr>
 <tr>
 <td><code>D</code></td>
 <td>float64</td>
 <td>MHz</td>
-<td>3/2 of the principal value of the largest size, that along z</td>
+<td>绝对值最大的主值（即沿 z 的主值）的 3/2</td>
 </tr>
 <tr>
 <td><code>E</code></td>
 <td>float64</td>
 <td>MHz</td>
-<td>half the difference of the principal values along x and y, of the sign of <code>D</code>, at most a third of it; zero with an axis of threefold or higher symmetry</td>
+<td>沿 x 和 y 的主值之差的一半，与 <code>D</code> 同号，至多为其三分之一；存在三重或更高对称轴时为零</td>
 </tr>
 <tr>
 <td><code>axes</code></td>
 <td>(3, 3) float64</td>
 <td></td>
-<td>the principal axes x, y, z in rows, a right-handed set of unit vectors</td>
+<td>主轴 x、y、z（按行），右手系单位矢量组</td>
 </tr>
 <tr>
 <td><code>unpaired</code></td>
 <td>(3, 3) float64</td>
 <td>MHz</td>
-<td>the tensor of the unpaired electrons alone (<a href="#the-unpaired-electrons-and-the-others">below</a>)</td>
+<td>仅未配对电子的张量（<a href="#the-unpaired-electrons-and-the-others">见下文</a>）</td>
 </tr>
 <tr>
 <td><code>spin</code></td>
 <td>float64</td>
 <td></td>
-<td>S, half the difference of the electrons of the two spins</td>
+<td>S，两种自旋电子数之差的一半</td>
 </tr>
 <tr>
 <td><code>spin_squared</code></td>
 <td>float64</td>
 <td></td>
-<td>the expectation value of S² of the occupied orbitals</td>
+<td>占据轨道的 S² 期望值</td>
 </tr>
 </tbody>
 </table>
-<p>1 cm⁻¹ is 29 979 MHz. The levels of a triplet are at D/3 + E, D/3 − E and −2D/3.</p>
-<h2 id="what-it-takes">What it takes<a class="headerlink" href="#what-it-takes" title="Permanent link">&para;</a></h2>
+<p>1 cm⁻¹ 等于 29 979 MHz。三重态的能级位于 D/3 + E、D/3 − E 和 −2D/3。</p>
+<h2 id="what-it-takes">适用条件<a class="headerlink" href="#what-it-takes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Γ alone, <code>kpoints=(1, 1, 1)</code>: a defect in a large cell or a molecule in a box.</li>
-<li>Collinear spins with N↑ − N↓ of 2 or more, and bands that are full or empty:
-  <a href="../fixed-moment/"><code>total_magnetization</code></a> with <code>smearing="fixed"</code> holds both. A
-  <a href="../charged-cells/">charge</a> of the cell changes the orbitals only; the background that
-  makes it neutral has no spin.</li>
-<li>Norm-conserving pseudopotentials. The smooth orbitals of ultrasoft and PAW ones lack a
-  part of the charge near the atoms, just where two electrons of one atom act on each other
-  most: for the 2p electrons of carbon they give 24 % too little, and are refused.</li>
+<li>仅 Γ 点，<code>kpoints=(1, 1, 1)</code>：大晶胞中的缺陷或盒子中的分子。</li>
+<li>共线自旋且 N↑ − N↓ 为 2 或以上，能带全满或全空：<a href="../fixed-moment/"><code>total_magnetization</code></a> 加 <code>smearing="fixed"</code> 可同时保证两点。晶胞的<a href="../charged-cells/">电荷</a>只改变轨道；使晶胞呈电中性的背景不带自旋。</li>
+<li>模守恒赝势。超软和 PAW 赝势的光滑轨道在原子附近缺一部分电荷，而那里正是同一原子上两个电子相互作用最强之处：对碳的 2p 电子，结果偏低 24 %，故被拒绝。</li>
 </ul>
-<h2 id="the-box">The box<a class="headerlink" href="#the-box" title="Permanent link">&para;</a></h2>
-<p>Each electron acts on those within half the least thickness of the box; what lies beyond,
-the images of the defect among it, does not count. The result is then that of the
-defect alone, as soon as the spin density spans less than half the box, and the error of
-a smaller box falls faster than any power of its size. Other programs sum over all the
-images without the term of G = 0
-(<a href="../../reference/references/#rayson2008">Rayson and Briddon 2008</a>), which leaves the field
-of the other cells in the result, a term that falls as 1/L³ in general and as 1/L⁵ in
-cubes. In both, the orbitals themselves still change with the size of the cell.</p>
-<h2 id="the-unpaired-electrons-and-the-others">The unpaired electrons and the others<a class="headerlink" href="#the-unpaired-electrons-and-the-others" title="Permanent link">&para;</a></h2>
-<p><code>tensor</code> is the expectation value in the determinant of all occupied orbitals, the value
-that calculations with Kohn-Sham orbitals usually quote. It has two parts. One is that of
-the N↑ − N↓ unpaired electrons, <code>unpaired</code>. The other comes from the paired electrons: the
-unpaired ones pull the orbitals up and down of each pair slightly apart, and the spin
-density this leaves on them acts on the unpaired electrons too.</p>
-<p>The second part is overestimated. A determinant whose orbitals up and down differ is not
-a state of one spin but holds some of the spin S + 1 (<code>spin_squared</code> is above S (S + 1)),
-and to first order in the polarization this <em>spin contamination</em> adds the dipolar
-interaction of an electron with the polarization it caused itself, which a spin 1/2 does
-not have (<a href="../../reference/references/#jost2013">Jost and van Wüllen 2013</a>). Where the
-unpaired electrons polarize the others alike, (2S − 1)/(2S) of the second part is
-real: half for a triplet. Where they sit far apart, as in a biradical, none of it is. So
-the splitting lies between the two values as a rule, near the middle for the triplet of a compact defect or
-molecule:</p>
+<h2 id="the-box">盒子<a class="headerlink" href="#the-box" title="Permanent link">&para;</a></h2>
+<p>每个电子只与距离在盒子最小厚度一半以内的电子作用；此范围以外的部分（包括缺陷的镜像）不计入。于是只要自旋密度的跨度小于盒子的一半，结果就是缺陷单独的结果，较小盒子带来的误差比其尺寸的任何幂次衰减得都快。其他程序对全部镜像求和但不含 G = 0 项（<a href="../../reference/references/#rayson2008">Rayson and Briddon 2008</a>），从而使其他晶胞的场留在结果中，这一项一般按 1/L³ 衰减，立方胞中按 1/L⁵ 衰减。两种做法中，轨道本身仍随晶胞尺寸变化。</p>
+<h2 id="the-unpaired-electrons-and-the-others">未配对电子与其他电子<a class="headerlink" href="#the-unpaired-electrons-and-the-others" title="Permanent link">&para;</a></h2>
+<p><code>tensor</code> 是全部占据轨道行列式中的期望值，即用 Kohn-Sham 轨道计算时通常引用的值。它由两部分组成。一部分来自 N↑ − N↓ 个未配对电子，即 <code>unpaired</code>。另一部分来自配对电子：未配对电子使每对电子的向上和向下轨道略微分开，由此在它们上面留下的自旋密度也作用于未配对电子。</p>
+<p>第二部分被高估了。向上和向下轨道不同的行列式并非单一自旋态，其中混有一些自旋 S + 1 的成分（<code>spin_squared</code> 大于 S (S + 1)），在极化的一阶上，这种<em>自旋污染</em>添加了一个电子与它自己引起的极化之间的偶极相互作用，而自旋 1/2 是没有这一项的（<a href="../../reference/references/#jost2013">Jost and van Wüllen 2013</a>）。当未配对电子以相同方式极化其他电子时，第二部分中有 (2S − 1)/(2S) 是真实的：三重态为一半。当它们相距很远时（如双自由基），则全是虚假的。因此分裂通常介于两个值之间，对紧凑缺陷或分子的三重态接近中点：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">principal</span><span class="p">(</span><span class="n">tensor</span><span class="p">):</span>  <span class="c1"># D of a tensor</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">principal</span><span class="p">(</span><span class="n">tensor</span><span class="p">):</span>  <span class="c1"># 张量的 D</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">tensor</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="k">return</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">values</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">values</span><span class="p">))]</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">principal</span><span class="p">(</span><span class="n">zfs</span><span class="o">.</span><span class="n">unpaired</span><span class="p">)</span>  <span class="c1"># 2098 MHz</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">principal</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">zfs</span><span class="o">.</span><span class="n">tensor</span> <span class="o">+</span> <span class="n">zfs</span><span class="o">.</span><span class="n">unpaired</span><span class="p">))</span>  <span class="c1"># 2597 MHz, the middle</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">principal</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">zfs</span><span class="o">.</span><span class="n">tensor</span> <span class="o">+</span> <span class="n">zfs</span><span class="o">.</span><span class="n">unpaired</span><span class="p">))</span>  <span class="c1"># 2597 MHz，中点</span>
 </code></pre></div>
-<p><a href="../../reference/references/#sinnecker2006">Sinnecker and Neese (2006)</a> take the unpaired
-natural orbitals, as <code>unpaired</code> does;
-<a href="../../reference/references/#biktagirov2020">Biktagirov et al. (2020)</a> remove the spurious
-part with further fields of M = S − 1, to the same first order.</p>
-<h2 id="what-it-leaves-out">What it leaves out<a class="headerlink" href="#what-it-leaves-out" title="Permanent link">&para;</a></h2>
+<p><a href="../../reference/references/#sinnecker2006">Sinnecker and Neese (2006)</a> 取未配对自然轨道，<code>unpaired</code> 也是如此；<a href="../../reference/references/#biktagirov2020">Biktagirov et al. (2020)</a> 用 M = S − 1 的额外自洽场去除虚假部分，精度同样到一阶。</p>
+<h2 id="what-it-leaves-out">未计入的内容<a class="headerlink" href="#what-it-leaves-out" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Spin-orbit coupling, which splits the levels in second order. It is small for the light
-  atoms of a carbon defect; in O₂ it is the larger part, 2.5 of the 3.96 cm⁻¹ measured,
-  and with heavier atoms it dominates.</li>
-<li>The atomic cores. Pseudo-orbitals are smooth where the true ones peak. The interaction
-  of two 2p electrons of one atom is 3 % too small for carbon and 13 % for oxygen with the
-  PseudoDojo pseudopotentials.</li>
-<li>The motion of the atoms: the value is that of the structure given, at 0 K without
-  zero-point motion.</li>
+<li>自旋轨道耦合，它在二阶上使能级分裂。对碳缺陷的轻原子它很小；在 O₂ 中它是较大的部分，占实测 3.96 cm⁻¹ 中的 2.5，对更重的原子则占主导。</li>
+<li>原子芯。赝轨道在真实轨道出现峰值处是光滑的。用 PseudoDojo 赝势时，同一原子两个 2p 电子的相互作用对碳偏小 3 %、对氧偏小 13 %。</li>
+<li>原子运动：所得值是给定结构在 0 K、不含零点运动的值。</li>
 </ul>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The dipolar interaction of the electrons,</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>电子的偶极相互作用</p>
 <div class="arithmatex">\[
 \hat H = C\sum_{i&lt;j}\hat s_{ia}\,K_{ab}(\mathbf r_i-\mathbf r_j)\,\hat s_{jb},\qquad
 K_{ab}(\mathbf r)=\frac{\delta_{ab}r^2-3r_ar_b}{r^5},\qquad
 C=\frac{\mu_0}{4\pi}(g_e\mu_B)^2,
 \]</div>
-<p>has in the determinant of the occupied orbitals <span class="arithmatex">\(\phi_n\)</span>, of spins <span class="arithmatex">\(\sigma_n=\pm1\)</span>, the
-expectation value of <span class="arithmatex">\(\mathbf S\cdot\mathbf D\cdot\mathbf S\)</span> with</p>
+<p>在自旋为 <span class="arithmatex">\(\sigma_n=\pm1\)</span> 的占据轨道 <span class="arithmatex">\(\phi_n\)</span> 的行列式中的期望值即 <span class="arithmatex">\(\mathbf S\cdot\mathbf D\cdot\mathbf S\)</span> 的期望值，其中</p>
 <div class="arithmatex">\[
 D_{ab}=\frac{C}{2S(2S-1)}\sum_{n&lt;m}\sigma_n\sigma_m\iint K_{ab}(\mathbf r-\mathbf r')
 \left[|\phi_n(\mathbf r)|^2|\phi_m(\mathbf r')|^2
 -\phi_n^*(\mathbf r)\phi_m(\mathbf r)\phi_m^*(\mathbf r')\phi_n(\mathbf r')\right],
 \]</div>
-<p>the direct and the exchange part. Pairs of opposite spin enter both with a minus sign, the
-exchange part through the spin flips <span class="arithmatex">\(s_xs_x+s_ys_y\)</span> and the trace of <span class="arithmatex">\(K\)</span>, which is zero. The
-sum depends on the difference of the density matrices of the two spins alone and is taken over its
-eigenvectors, the natural orbitals: the unpaired ones with the weight 1, and two for each
-pair with the weights <span class="arithmatex">\(\pm\sin\theta\)</span>, <span class="arithmatex">\(\cos\theta\)</span> the overlap of its orbitals up and down,
-<span class="arithmatex">\(S^2=S(S+1)+\sum\sin^2\theta\)</span>. The integrals are sums over the reciprocal lattice of the
-transform</p>
+<p>包括直接项和交换项。异号自旋对两项都带负号，其中交换项经自旋翻转 <span class="arithmatex">\(s_xs_x+s_ys_y\)</span> 和 <span class="arithmatex">\(K\)</span> 的迹（为零）得到。该和仅依赖两种自旋的密度矩阵之差，并在其本征矢（自然轨道）上求取：未配对轨道权重为 1，每对电子给出两个轨道，权重为 <span class="arithmatex">\(\pm\sin\theta\)</span>，<span class="arithmatex">\(\cos\theta\)</span> 为其向上和向下轨道的重叠，<span class="arithmatex">\(S^2=S(S+1)+\sum\sin^2\theta\)</span>。积分是以下变换在倒格子上的求和：</p>
 <div class="arithmatex">\[
 K_{ab}(\mathbf G)=4\pi\left(\frac{G_aG_b}{G^2}-\frac{\delta_{ab}}3\right)
 \left[1-\frac{3j_1(GR)}{GR}\right],
 \]</div>
-<p><span class="arithmatex">\(R\)</span> half the least thickness of the box and <span class="arithmatex">\(j_1\)</span> the spherical Bessel function: the kernel
-without its part beyond <span class="arithmatex">\(R\)</span>, which vanishes at G = 0.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>zero_field_splitting</code> raises <code>InvalidParameter</code> for a field without collinear spin, on
-other k-points than Γ, with ultrasoft or PAW pseudopotentials, with a band that is neither
-full nor empty (an occupation more than 1e-3 from 0 and 1), or with a spin below 1, which
-has no splitting; and <code>CalculationFailed</code> when a band does not converge.</p>
+<p>其中 <span class="arithmatex">\(R\)</span> 为盒子最小厚度的一半，<span class="arithmatex">\(j_1\)</span> 为球 Bessel 函数：即去掉 <span class="arithmatex">\(R\)</span> 以外部分的核，它在 G = 0 处为零。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>遇到以下情况 <code>zero_field_splitting</code> 抛出 <code>InvalidParameter</code>：没有共线自旋的自洽场、Γ 以外的 k 点、超软或 PAW 赝势、既非全满也非全空的能带（占据数与 0 和 1 相差超过 1e-3），或自旋小于 1（没有分裂）；当某条能带不收敛时抛出 <code>CalculationFailed</code>。</p>
+<!-- translated from 2c9a4f8d7a1f -->
 
 
 

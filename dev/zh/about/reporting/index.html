@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#reporting-a-problem" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1578,7 +1578,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1589,7 +1589,7 @@
   <a href="#what-it-tells" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it tells
+        它给出什么
       
     </span>
   </a>
@@ -1600,7 +1600,7 @@
   <a href="#which-form" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Which form
+        选哪种表单
       
     </span>
   </a>
@@ -1611,7 +1611,7 @@
   <a href="#what-to-write" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to write
+        写什么
       
     </span>
   </a>
@@ -1692,7 +1692,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1703,7 +1703,7 @@
   <a href="#what-it-tells" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it tells
+        它给出什么
       
     </span>
   </a>
@@ -1714,7 +1714,7 @@
   <a href="#which-form" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Which form
+        选哪种表单
       
     </span>
   </a>
@@ -1725,7 +1725,7 @@
   <a href="#what-to-write" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to write
+        写什么
       
     </span>
   </a>
@@ -1752,11 +1752,8 @@
   
 
 
-<h1 id="reporting-a-problem">Reporting a problem<a class="headerlink" href="#reporting-a-problem" title="Permanent link">&para;</a></h1>
-<p>Problems and questions go to the
-<a href="https://github.com/mushroomfire/mdapy/issues">issue tracker</a>. <code>show_versions</code>
-prints what a report needs to say about the installation and the machine: paste
-its output into the issue.</p>
+<h1 id="_1">报告问题<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>问题和疑问请发到 <a href="https://github.com/mushroomfire/mdapy/issues">issue 跟踪器</a>。<code>show_versions</code> 打印报告中需要说明的安装和机器信息：把它的输出粘贴到 issue 中。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">mp</span><span class="o">.</span><span class="n">show_versions</span><span class="p">()</span>
@@ -1791,22 +1788,22 @@ its output into the issue.</p>
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>ovito                3.18.0
 <a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>pymatgen-core        2026.10.16
 </code></pre></div>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>file</code></td>
 <td>text stream</td>
-<td>the standard output</td>
-<td>Where to print the report.</td>
+<td>标准输出</td>
+<td>报告打印到哪里。</td>
 </tr>
 </tbody>
 </table>
@@ -1815,117 +1812,109 @@ its output into the issue.</p>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"report.txt"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">mp</span><span class="o">.</span><span class="n">show_versions</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">report</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="what-it-tells">What it tells<a class="headerlink" href="#what-it-tells" title="Permanent link">&para;</a></h2>
+<h2 id="what-it-tells">它给出什么<a class="headerlink" href="#what-it-tells" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Line</th>
-<th>Meaning</th>
+<th>行</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Atom indices</td>
-<td>32 bits, or 64 in a build for more atoms (<a href="../../getting-started/installation/#64-bit-atom-indices">64-bit atom indices</a>).</td>
+<td>32 位，或为更多原子构建时的 64 位（<a href="../../getting-started/installation/#64-bit-atom-indices">64 位原子索引</a>）。</td>
 </tr>
 <tr>
 <td>glibc</td>
-<td>The C library in use, on Linux only (<a href="../../getting-started/installation/#an-old-linux">An old Linux</a>).</td>
+<td>所用的 C 库，仅 Linux（<a href="../../getting-started/installation/#an-old-linux">旧版 Linux</a>）。</td>
 </tr>
 <tr>
 <td>Logical CPUs</td>
-<td>Those of the machine, and how many of them this process may use: fewer in a job of a cluster or under <code>taskset</code>.</td>
+<td>机器的逻辑 CPU 数，以及本进程可用的数目：在集群作业中或 <code>taskset</code> 下更少。</td>
 </tr>
 <tr>
 <td>MDAPY threads</td>
-<td>How many threads MDAPY is using now (<a href="../../structures/parallelism/">Parallelism</a>).</td>
+<td>MDAPY 当前使用的线程数（<a href="../../structures/parallelism/">并行</a>）。</td>
 </tr>
 <tr>
 <td>GPU</td>
-<td>The one that traces pictures and how, or <code>none found</code> (<a href="../../getting-started/installation/#pictures-on-the-gpu">Pictures on the GPU</a>).</td>
+<td>追踪图片的 GPU 及方式，或 <code>none found</code>（<a href="../../getting-started/installation/#pictures-on-the-gpu">GPU 上的图片</a>）。</td>
 </tr>
 <tr>
 <td>FFmpeg</td>
-<td>Whether <a href="../../analysis/visualization/movies/">movies</a> can be written.</td>
+<td>是否可以写出<a href="../../analysis/visualization/movies/">影片</a>。</td>
 </tr>
 <tr>
 <td>numpy</td>
-<td>Its version and, in brackets, the linear algebra library as numpy names it. On conda-forge that is only <code>blas</code>, whichever library conda installed.</td>
+<td>版本号，括号中是 numpy 所称的线性代数库。在 conda-forge 上它只显示 <code>blas</code>，无论 conda 安装的是哪个库。</td>
 </tr>
 <tr>
-<td>numpy to seekpath</td>
-<td>What MDAPY requires.</td>
+<td>numpy 至 seekpath</td>
+<td>MDAPY 依赖的包。</td>
 </tr>
 <tr>
-<td>The packages below them</td>
-<td>What the code of MDAPY uses when they are installed, each for a feature of its own.</td>
+<td>其下的包</td>
+<td>安装时 MDAPY 代码会用到的包，各用于一项功能。</td>
 </tr>
 </tbody>
 </table>
-<p>The versions of the packages are read from their installed files, so nothing is
-imported, and the report takes less than a second.</p>
-<h2 id="which-form">Which form<a class="headerlink" href="#which-form" title="Permanent link">&para;</a></h2>
-<p>A <a href="https://github.com/mushroomfire/mdapy/issues/new/choose">new issue</a> starts from one of
-five forms; each puts its label on the issue. Choose by what you have:</p>
+<p>这些包的版本从其已安装文件中读取，因此不导入任何东西，报告耗时不到一秒。</p>
+<h2 id="which-form">选哪种表单<a class="headerlink" href="#which-form" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/mushroomfire/mdapy/issues/new/choose">新建 issue</a> 从五种表单之一开始；每种表单给 issue 打上自己的标签。按你的情况选择：</p>
 <table>
 <thead>
 <tr>
-<th>Form</th>
-<th>Label</th>
-<th>When</th>
-<th>For example</th>
+<th>表单</th>
+<th>标签</th>
+<th>何时</th>
+<th>例如</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Bug report</td>
 <td><code>bug</code></td>
-<td>MDAPY gives a wrong result, raises an error it should not, or crashes</td>
-<td>a structure type that differs from OVITO's; a file that reads with other programs but not with <code>mdapy.io.read</code>; a segmentation fault</td>
+<td>MDAPY 给出错误结果、引发不应有的错误，或崩溃</td>
+<td>某结构类型与 OVITO 的不同；一个其他程序能读而 <code>mdapy.io.read</code> 读不了的文件；段错误</td>
 </tr>
 <tr>
 <td>Feature request</td>
 <td><code>feature request</code></td>
-<td>something MDAPY does not do yet, or an option of something it does</td>
-<td>an analysis of OVITO that MDAPY lacks; a file format; a column more in a result</td>
+<td>MDAPY 尚不能做的事，或它已能做的事的某个选项</td>
+<td>OVITO 有而 MDAPY 缺的分析；一种文件格式；结果中多一列</td>
 </tr>
 <tr>
 <td>Performance</td>
 <td><code>performance</code></td>
-<td>it works, but takes too long or too much memory</td>
-<td>an analysis that takes minutes for a million atoms; a run out of memory</td>
+<td>能用，但耗时太长或内存太多</td>
+<td>百万原子需数分钟的分析；内存耗尽的运行</td>
 </tr>
 <tr>
 <td>Documentation</td>
 <td><code>documentation</code></td>
-<td>a page is wrong, missing or unclear, or an example does not run</td>
-<td>a parameter with no explanation; a picture whose code is not on its page</td>
+<td>页面有错、缺失或不清楚，或示例不能运行</td>
+<td>一个没有解释的参数；页面上没有其生成代码的图片</td>
 </tr>
 <tr>
 <td>Question</td>
 <td><code>question</code></td>
-<td>how to do something, or anything you are not sure where to put</td>
-<td>how to compute a property per grain; which analysis suits a liquid</td>
+<td>如何做某事，或任何不确定归到哪里的问题</td>
+<td>如何按晶粒计算某性质；哪种分析适合液体</td>
 </tr>
 </tbody>
 </table>
-<p>When unsure between a bug and a question, ask a question: a question that turns out to be a
-bug gets the label of one. Search the <a href="https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue">issues</a>
-first, closed ones too: the answer may be there. One problem per issue.</p>
-<h2 id="what-to-write">What to write<a class="headerlink" href="#what-to-write" title="Permanent link">&para;</a></h2>
-<p>The form for a bug asks for what lets a problem be reproduced:</p>
+<p>拿不准是 bug 还是提问时，就提问：后来证明是 bug 的提问会打上 bug 标签。先搜索 <a href="https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue">issues</a>，包括已关闭的：答案可能已经在那里。一个 issue 只写一个问题。</p>
+<h2 id="what-to-write">写什么<a class="headerlink" href="#what-to-write" title="Permanent link">&para;</a></h2>
+<p>bug 表单要求提供可复现问题的信息：</p>
 <ul>
-<li>what happened, and what you expected;</li>
-<li>the shortest script that shows the problem and runs as it is, with a structure
-  from <a href="../../reference/api/build/#mdapy.build.build_crystal"><code>build_crystal</code></a> if the problem
-  allows it, or else the smallest file that shows it;</li>
-<li>the full message of the error, all of the traceback;</li>
-<li>the output of <code>show_versions</code>.</li>
+<li>发生了什么，你期望什么；</li>
+<li>能展示问题、照原样即可运行的最短脚本，若问题允许，用 <a href="../../reference/api/build/#mdapy.build.build_crystal"><code>build_crystal</code></a> 生成结构，否则附能展示问题的最小文件；</li>
+<li>完整的错误信息，即全部 traceback；</li>
+<li><code>show_versions</code> 的输出。</li>
 </ul>
-<p>A feature request asks what it is for, how you would call it, and how its results can be
-checked: MDAPY takes a feature when an analytic result, mature software or the paper
-that defines the method confirms it. A report on performance asks for the time or memory
-measured, for how many atoms and threads, and a script that measures it.</p>
+<p>功能请求要说明它用来做什么、你会如何调用它、其结果如何检验：当解析结果、成熟软件或定义该方法的论文能够证实时，MDAPY 才接受该功能。性能报告要给出测得的时间或内存、原子数和线程数，以及测量它的脚本。</p>
+<!-- translated from a0187a861032 -->
 
 
 

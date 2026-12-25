@@ -1743,7 +1743,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1754,7 +1754,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1765,7 +1765,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1947,7 +1947,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1958,7 +1958,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1969,7 +1969,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1997,81 +1997,63 @@
 
 
 <h1 id="vasp-outcar">VASP OUTCAR<a class="headerlink" href="#vasp-outcar" title="Permanent link">&para;</a></h1>
-<p>The format <code>outcar</code> reads the OUTCAR files of VASP, one frame per ionic
-step of a single point, a relaxation or molecular dynamics, with the
-forces, the energy and the virial of each. Files named <code>OUTCAR*</code>, or with
-extension <code>.outcar</code>, are recognized. MDAPY reads OUTCAR files but does not
-write them.</p>
+<p><code>outcar</code> 格式读取 VASP 的 OUTCAR 文件：单点计算、结构弛豫或分子动力学中每个离子步一帧，带有各自的力、能量和维里。文件名为 <code>OUTCAR*</code> 或扩展名为 <code>.outcar</code> 的文件会被识别。MDAPY 读取 OUTCAR 文件但不写出。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">steps</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"OUTCAR"</span><span class="p">)</span>  <span class="c1"># one frame per ionic step</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">steps</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"OUTCAR"</span><span class="p">)</span>  <span class="c1"># 每个离子步一帧</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">last</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"OUTCAR"</span><span class="p">,</span> <span class="n">frame</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">last</span><span class="p">[</span><span class="s2">"forces"</span><span class="p">]</span>  <span class="c1"># (N, 3) eV/Å</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">last</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span>  <span class="c1"># eV, the free energy TOTEN</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">last</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span>  <span class="c1"># eV，自由能 TOTEN</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">last</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"virial"</span><span class="p">]</span>  <span class="c1"># (3, 3) eV</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">last</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"converged"</span><span class="p">]</span>  <span class="c1"># whether the electronic loop reached EDIFF</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">last</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"converged"</span><span class="p">]</span>  <span class="c1"># 电子自洽循环是否达到 EDIFF</span>
 </code></pre></div>
-<h2 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
+<h2 id="reading">读取<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>In the OUTCAR</th>
-<th>In MDAPY</th>
+<th>OUTCAR 中</th>
+<th>MDAPY 中</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>POTCAR:</code> lines, each written twice, and <code>ions per type</code></td>
-<td><code>element</code>; a type of no ions is allowed</td>
+<td><code>POTCAR:</code> 行（每行写两次）和 <code>ions per type</code></td>
+<td><code>element</code>；允许某类型没有离子</td>
 </tr>
 <tr>
-<td><code>direct lattice vectors</code>, the last before the positions of a step</td>
-<td><code>box.matrix</code>; periodic in all directions</td>
+<td><code>direct lattice vectors</code>，取每步原子位置之前的最后一个</td>
+<td><code>box.matrix</code>；各方向周期性</td>
 </tr>
 <tr>
 <td><code>POSITION ... TOTAL-FORCE (eV/Angst)</code></td>
-<td><code>positions</code> (Å) and <code>forces</code> (eV/Å)</td>
+<td><code>positions</code> (Å) 和 <code>forces</code> (eV/Å)</td>
 </tr>
 <tr>
-<td><code>Total</code> of <code>FORCE on cell =-STRESS</code> (eV), when VASP computed the stress (ISIF ≥ 1)</td>
-<td><code>info["virial"]</code>, (3, 3)</td>
+<td><code>FORCE on cell =-STRESS</code> 的 <code>Total</code>（eV），当 VASP 计算应力时（ISIF ≥ 1）</td>
+<td><code>info["virial"]</code>，(3, 3)</td>
 </tr>
 <tr>
 <td><code>free  energy   TOTEN</code></td>
-<td><code>info["energy"]</code> (eV), the free energy, of which the forces are the slope</td>
+<td><code>info["energy"]</code> (eV)，自由能，力是它的斜率</td>
 </tr>
 <tr>
-<td><code>aborting loop because EDIFF is reached</code> in the step</td>
+<td>该步中的 <code>aborting loop because EDIFF is reached</code></td>
 <td><code>info["converged"]</code></td>
 </tr>
 </tbody>
 </table>
-<p>Every ionic step is read, whether its electronic loop converged or not,
-so that a single point that did not converge still gives its atoms;
-<code>info["converged"]</code> tells which steps reached EDIFF, and a training set
-keeps those (see <a href="../../../mlip/vasp/">Training sets from VASP</a>).</p>
-<p>A step ends at its line <code>FREE ENERGIE OF THE ION-ELECTRON SYSTEM</code>; the
-lines of the machine-learned force field of VASP 6, which start with <code>ML</code>,
-are not steps. A step cut short at the end of the file is left out.
-Numbers that VASP writes without a space between them, as
-<code>-10293.69148-10013.02274</code>, are read apart.</p>
-<p>The stress in GPa is <code>-virial / volume</code> (see
-<a href="../../units/">Units and conventions</a>), the same as that of ASE, which takes
-it from the line in kB. ASE's <code>get_potential_energy()</code> gives the energy
-extrapolated to zero smearing, and <code>get_potential_energy(force_consistent=True)</code>
-the free energy TOTEN that MDAPY reads.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> at the line of
-the fault for: no line of ions per type before the first step, one that
-cannot be read, POTCAR lines that do not match the ions per type, an
-unknown element, a step without lattice vectors, positions and forces or
-free energy, and a line with fewer numbers than it should have.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>每个离子步都读取，无论其电子自洽循环是否收敛，因此未收敛的单点计算仍给出其原子；<code>info["converged"]</code> 指出哪些步达到了 EDIFF，训练集保留这些步（见<a href="../../../mlip/vasp/">由 VASP 得到训练集</a>）。</p>
+<p>一个离子步在其 <code>FREE ENERGIE OF THE ION-ELECTRON SYSTEM</code> 行处结束；VASP 6 机器学习力场的行（以 <code>ML</code> 开头）不算离子步。文件末尾被截断的步舍去。VASP 不加空格相连写出的数字（如 <code>-10293.69148-10013.02274</code>）会被分开读取。</p>
+<p>以 GPa 表示的应力为 <code>-virial / volume</code>（见<a href="../../units/">单位与约定</a>），与 ASE 的相同，ASE 从以 kB 表示的行中取值。ASE 的 <code>get_potential_energy()</code> 给出外推到零展宽的能量，<code>get_potential_energy(force_consistent=True)</code> 给出 MDAPY 读取的自由能 TOTEN。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>以下情况在出错行引发 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>：第一步之前没有 ions per type 行、该行无法读取、POTCAR 行与 ions per type 不匹配、未知元素、某步缺少晶格矢量、原子位置与力，或自由能，以及某行的数字少于应有的个数。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../mlip/vasp/">Training sets from VASP</a></li>
-<li><a href="../../../structures/interop/vasp/">VASP</a> and the <a href="../../../simulation/potentials/vasp/">VASP calculator</a></li>
+<li><a href="../../../mlip/vasp/">由 VASP 得到训练集</a></li>
+<li><a href="../../../structures/interop/vasp/">VASP</a> 和 <a href="../../../simulation/potentials/vasp/">VASP 计算器</a></li>
 </ul>
+<!-- translated from a180844661e3 -->
 
 
 

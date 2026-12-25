@@ -1808,7 +1808,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1819,7 +1819,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1830,7 +1830,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2370,7 +2370,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2381,7 +2381,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2392,7 +2392,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2419,12 +2419,8 @@
   
 
 
-<h1 id="coordination-polyhedra">Coordination polyhedra<a class="headerlink" href="#coordination-polyhedra" title="Permanent link">&para;</a></h1>
-<p><code>CoordinationPolyhedra</code> builds the convex hull of the neighbors of some
-atoms, as OVITO's coordination polyhedra do: the octahedra of oxygen about
-the titanium of a perovskite, the tetrahedra of a silicate. The polyhedra
-come as one triangle mesh for <a href="../rendering/"><code>render</code></a>, with the volume of
-each.</p>
+<h1 id="coordination-polyhedra">配位多面体<a class="headerlink" href="#coordination-polyhedra" title="Permanent link">&para;</a></h1>
+<p><code>CoordinationPolyhedra</code> 构建某些原子的近邻的凸包，与 OVITO 的配位多面体相同：钙钛矿中钛周围氧的八面体、硅酸盐中的四面体。这些多面体作为一个供 <a href="../rendering/"><code>render</code></a> 使用的三角形网格给出，并带每个的体积。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordinationPolyhedra</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2435,9 +2431,9 @@ each.</p>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">titanium</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">srtio3</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span> <span class="o">==</span> <span class="s2">"Ti"</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">octahedra</span> <span class="o">=</span> <span class="n">CoordinationPolyhedra</span><span class="p">(</span><span class="mf">2.2</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">srtio3</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">titanium</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">octahedra</span><span class="o">.</span><span class="n">volumes</span>  <span class="c1"># 27 octahedra of 4/3 (a/2)³ = 9.92 Å³</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">octahedra</span><span class="o">.</span><span class="n">volumes</span>  <span class="c1"># 27 个八面体，4/3 (a/2)³ = 9.92 Å³</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># the octahedra in blue, strontium and oxygen as small atoms</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 八面体为蓝色，锶和氧画成小原子</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">strontium</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">srtio3</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span> <span class="o">==</span> <span class="s2">"Sr"</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">srtio3</span><span class="p">,</span>
@@ -2453,22 +2449,18 @@ each.</p>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Octahedra of a perovskite" src="../../../../analysis/visualization/images/polyhedra.png" /></p>
-<p><em>SrTiO₃ repeated 3 × 3 × 3 times: the TiO₆ octahedra (blue), the oxygen
-(red) at their corners and the strontium (green) between them. The
-octahedra about the atoms on the faces of the box reach out of it, whole.
-<code>mesh_color</code> also takes one color per triangle, such as that of the atom
-of each, <code>colors[octahedra.atoms[octahedra.owners]]</code>.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="钙钛矿的八面体" src="../../../../analysis/visualization/images/polyhedra.png" /></p>
+<p><em>SrTiO₃ 重复 3 × 3 × 3 次：TiO₆ 八面体（蓝色）、其顶角的氧（红色）以及它们之间的锶（绿色）。位于盒子面上原子周围的八面体完整地伸出盒外。<code>mesh_color</code> 也接受每个三角形一种颜色，如各自所属原子的颜色，<code>colors[octahedra.atoms[octahedra.owners]]</code>。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>CoordinationPolyhedra(cutoff=None, *, num_neighbors=None, bonds=False)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2477,69 +2469,61 @@ of each, <code>colors[octahedra.atoms[octahedra.owners]]</code>.</em></p>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>the neighbors closer than this</td>
+<td>比它近的近邻</td>
 </tr>
 <tr>
 <td><code>num_neighbors</code></td>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>the nearest neighbors, this many</td>
+<td>这么多个最近邻</td>
 </tr>
 <tr>
 <td><code>bonds</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>the atoms bonded to each, by the bonds of the <a href="../../../structures/topology/">topology</a>, as OVITO does</td>
+<td>与每个原子成键的原子，按<a href="../../../structures/topology/">拓扑</a>中的键，与 OVITO 相同</td>
 </tr>
 </tbody>
 </table>
-<p>Give exactly one of them. <code>compute(system, *, atoms=None)</code> builds the
-polyhedra about the atoms of a boolean mask or of indices, all by default.
-Neighbors are found through the periodic boundaries with the
-<a href="../../../structures/neighbor/">neighbor lists</a> of MDAPY; each polyhedron
-is built about its atom, whole, even where it reaches out of the box.
-Neighbors in one plane make one face, cut into triangles.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>CoordinationPolyhedraResult</code>:</p>
+<p>三者恰好给一个。<code>compute(system, *, atoms=None)</code> 在布尔掩码或索引指定的原子周围构建多面体，默认全部原子。近邻通过 MDAPY 的<a href="../../../structures/neighbor/">近邻列表</a>跨周期边界查找；每个多面体都围绕其原子完整构建，即使伸出盒外。处于同一平面的近邻构成一个面，再分割成三角形。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>CoordinationPolyhedraResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>mesh</code></td>
 <td><code>TriangleMesh</code></td>
-<td>the triangles of every polyhedron, counterclockwise seen from outside; their vertices are the neighbors next to the atom</td>
+<td>每个多面体的三角形，从外部看为逆时针；其顶点是紧邻该原子的近邻</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>(M,) int64</td>
-<td>the atom in the middle of each polyhedron</td>
+<td>每个多面体中心的原子</td>
 </tr>
 <tr>
 <td><code>owners</code></td>
 <td>(F,) int64</td>
-<td>the polyhedron of each triangle, an index of <code>atoms</code></td>
+<td>每个三角形所属的多面体，是 <code>atoms</code> 中的索引</td>
 </tr>
 <tr>
 <td><code>volumes</code></td>
 <td>(M,) float64</td>
-<td>the volume of each polyhedron in Å³; 0 for fewer than four neighbors or neighbors in a plane</td>
+<td>每个多面体的体积（Å³）；近邻少于四个或共面时为 0</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>CoordinationPolyhedra</code> raises <code>InvalidParameter</code> unless exactly one of
-<code>cutoff</code>, <code>num_neighbors</code> and <code>bonds</code> is given; <code>compute</code> raises
-<code>InvalidParameter</code> for atoms that are not a mask or indices of the system
-and as <a href="../../../structures/neighbor/#building"><code>NeighborList.build</code></a> does,
-and <code>MissingProperty</code> with <code>bonds</code> for a system without bonds.</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>cutoff</code>、<code>num_neighbors</code> 和 <code>bonds</code> 没有恰好给一个时，<code>CoordinationPolyhedra</code> 抛出 <code>InvalidParameter</code>；原子不是体系的掩码或索引时，以及 <a href="../../../structures/neighbor/#building"><code>NeighborList.build</code></a> 拒绝的情况下，<code>compute</code> 抛出 <code>InvalidParameter</code>；给 <code>bonds</code> 但体系没有键时抛出 <code>MissingProperty</code>。</p>
+<!-- translated from 6b884cba123e -->
 
 
 

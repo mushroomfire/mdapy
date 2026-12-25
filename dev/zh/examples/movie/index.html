@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#a-movie-that-flies-through-a-crystal" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1652,7 +1652,7 @@
   <a href="#the-crystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The crystal
+        晶体
       
     </span>
   </a>
@@ -1663,7 +1663,7 @@
   <a href="#the-channel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The channel
+        通道
       
     </span>
   </a>
@@ -1674,7 +1674,7 @@
   <a href="#the-path-of-the-camera" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The path of the camera
+        相机的路径
       
     </span>
   </a>
@@ -1685,7 +1685,7 @@
   <a href="#one-frame" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One frame
+        单帧
       
     </span>
   </a>
@@ -1696,7 +1696,7 @@
   <a href="#the-whole-movie" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The whole movie
+        完整视频
       
     </span>
   </a>
@@ -1707,7 +1707,7 @@
   <a href="#other-movies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Other movies
+        其他视频
       
     </span>
   </a>
@@ -1718,7 +1718,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2008,7 +2008,7 @@
   <a href="#the-crystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The crystal
+        晶体
       
     </span>
   </a>
@@ -2019,7 +2019,7 @@
   <a href="#the-channel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The channel
+        通道
       
     </span>
   </a>
@@ -2030,7 +2030,7 @@
   <a href="#the-path-of-the-camera" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The path of the camera
+        相机的路径
       
     </span>
   </a>
@@ -2041,7 +2041,7 @@
   <a href="#one-frame" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One frame
+        单帧
       
     </span>
   </a>
@@ -2052,7 +2052,7 @@
   <a href="#the-whole-movie" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The whole movie
+        完整视频
       
     </span>
   </a>
@@ -2063,7 +2063,7 @@
   <a href="#other-movies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Other movies
+        其他视频
       
     </span>
   </a>
@@ -2074,7 +2074,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2101,22 +2101,15 @@
   
 
 
-<h1 id="a-movie-that-flies-through-a-crystal">A movie that flies through a crystal<a class="headerlink" href="#a-movie-that-flies-through-a-crystal" title="Permanent link">&para;</a></h1>
-<p>A picture from <a href="../../analysis/visualization/rendering/"><code>render</code></a> is a NumPy array, and
-everything about it may change from one picture to the next. A movie is therefore a
-loop. This one tells a polycrystal of nanotwinned copper in order: the plain metal, its
-grains, a slice through them, the structure of each atom. Then a plane sweeps the fcc
-atoms away, the camera flies in and along the channel between two twin planes, comes
-out at the side, and turns around what is left while the crystal comes back.</p>
+<h1 id="_1">穿越晶体的视频<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><a href="../../analysis/visualization/rendering/"><code>render</code></a> 得到的图片是 NumPy 数组，图片中的一切都可以逐张改变。因此视频就是一个循环。本例依次讲述一个纳米孪晶铜多晶：纯金属、它的晶粒、穿过晶粒的切片、每个原子的结构。然后一个平面扫过并移除 fcc 原子，相机飞进去、沿两个孪晶面之间的通道飞行、从侧面飞出，并在晶体恢复的同时绕剩下的部分旋转。</p>
 <video controls loop muted playsinline preload="metadata" style="width: 100%">
   <source src="../images/movie.mp4" type="video/mp4">
 </video>
 
-<p><em>From the middle on: fcc atoms in blue, twin planes (hcp) in red and grain boundaries
-in white, from <a href="../../analysis/cna/">common neighbor analysis</a>.</em></p>
-<h2 id="the-crystal">The crystal<a class="headerlink" href="#the-crystal" title="Permanent link">&para;</a></h2>
-<p>Six grains of twin lamellae, six planes thick, in a box of 100 Å, and the structure
-of each atom:</p>
+<p><em>从中段起：fcc 原子为蓝色，孪晶面（hcp）为红色，晶界为白色，由<a href="../../analysis/cna/">共近邻分析</a>得到。</em></p>
+<h2 id="the-crystal">晶体<a class="headerlink" href="#the-crystal" title="Permanent link">&para;</a></h2>
+<p>100 Å 的盒子中六个晶粒，晶粒内是厚六个原子面的孪晶片层；并求出每个原子的结构：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span><span class="p">,</span> <span class="n">twin_lamellae</span>
@@ -2131,16 +2124,9 @@ of each atom:</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>82140
 </code></pre></div>
-<p>Keep the system small for the size of the movie, so that each atom covers many
-pixels: here about 15, seen from outside. Atoms of a few pixels are not only blurred.
-Through a perspective camera the rows of atoms at different depths interfere with
-each other, and large rings of light and dark sweep over the crystal as the camera
-turns.</p>
-<h2 id="the-channel">The channel<a class="headerlink" href="#the-channel" title="Permanent link">&para;</a></h2>
-<p>The camera flies between two twin planes. The twin atom nearest the middle of the box
-tells the grain and the plane: of the atoms around it the direction of least spread
-is the normal, and of the atoms of the plane the direction of most spread is the way
-with the longest flight. The next plane is six atomic planes further.</p>
+<p>体系相对视频尺寸要保持小，使每个原子覆盖许多像素：这里从外面看约 15 个像素。只有几个像素的原子不只是模糊。透过透视相机，不同深度的原子行会相互干涉，相机转动时大片明暗环纹扫过晶体。</p>
+<h2 id="the-channel">通道<a class="headerlink" href="#the-channel" title="Permanent link">&para;</a></h2>
+<p>相机在两个孪晶面之间飞行。离盒子中心最近的孪晶原子确定了晶粒和平面：它周围原子中分布展开最小的方向是法向，该平面上原子中分布展开最大的方向是飞行距离最长的方向。下一个孪晶面在六个原子面之外。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">positions</span> <span class="o">=</span> <span class="n">grains</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">structures</span><span class="o">.</span><span class="n">structure</span> <span class="o">==</span> <span class="mi">1</span>
@@ -2156,23 +2142,18 @@ with the longest flight. The next plane is six atomic planes further.</p>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">plane</span> <span class="o">=</span> <span class="n">grain</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">((</span><span class="n">positions</span> <span class="o">-</span> <span class="n">center</span><span class="p">)</span> <span class="o">@</span> <span class="n">normal</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">)</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">plane_center</span> <span class="o">=</span> <span class="n">positions</span><span class="p">[</span><span class="n">plane</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">ahead</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="n">plane</span><span class="p">]</span> <span class="o">-</span> <span class="n">plane_center</span><span class="p">)[</span><span class="mi">2</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">normal</span> <span class="o">=</span> <span class="n">normal</span> <span class="k">if</span> <span class="n">normal</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">normal</span>  <span class="c1"># up in the picture</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">ahead</span> <span class="o">=</span> <span class="n">ahead</span> <span class="k">if</span> <span class="n">ahead</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">ahead</span>  <span class="c1"># in from above</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">normal</span> <span class="o">=</span> <span class="n">normal</span> <span class="k">if</span> <span class="n">normal</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">normal</span>  <span class="c1"># 画面中朝上</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">ahead</span> <span class="o">=</span> <span class="n">ahead</span> <span class="k">if</span> <span class="n">ahead</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">ahead</span>  <span class="c1"># 从上方进入</span>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">gap</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="mf">3.615</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="n">next_plane</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">((</span><span class="n">positions</span><span class="p">[</span><span class="n">grain</span><span class="p">]</span> <span class="o">-</span> <span class="n">center</span><span class="p">)</span> <span class="o">@</span> <span class="n">normal</span> <span class="o">-</span> <span class="n">gap</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0</span>
 <a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">channel</span> <span class="o">=</span> <span class="n">plane_center</span> <span class="o">+</span> <span class="n">normal</span> <span class="o">*</span> <span class="n">gap</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">next_plane</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="n">reach</span> <span class="o">=</span> <span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="n">plane</span><span class="p">]</span> <span class="o">-</span> <span class="n">plane_center</span><span class="p">)</span> <span class="o">@</span> <span class="n">ahead</span>
 </code></pre></div>
-<h2 id="the-path-of-the-camera">The path of the camera<a class="headerlink" href="#the-path-of-the-camera" title="Permanent link">&para;</a></h2>
-<p>The camera is a table: at each time where it is, what it looks at, which way is up
-and how wide it sees. It widens on the way in, to 78°, and narrows on the way out.
-<code>spline</code> draws a smooth curve through the table. In the first seconds the camera
-circles slowly until it faces the channel, so that the way in is nearly straight.
-After the flight it goes nearly all the way around, back to where the movie started,
-so that the movie loops without a seam.</p>
+<h2 id="the-path-of-the-camera">相机的路径<a class="headerlink" href="#the-path-of-the-camera" title="Permanent link">&para;</a></h2>
+<p>相机由一张表描述：每个时刻它在哪里、看向哪里、哪个方向朝上、视角多宽。飞入时视角变宽到 78°，飞出时收窄。<code>spline</code> 通过表中各点画一条光滑曲线。最初几秒相机缓慢绕行，直到正对通道，使进入路线几乎是直的。飞行之后它几乎绕一整圈，回到视频开始处，使视频循环时没有接缝。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">SECONDS</span> <span class="o">=</span> <span class="mf">21.5</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">ORBIT</span> <span class="o">=</span> <span class="mf">16.5</span>  <span class="c1"># the seconds when the last turn starts</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">ORBIT</span> <span class="o">=</span> <span class="mf">16.5</span>  <span class="c1"># 最后一圈开始的秒数</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">UP</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
@@ -2207,7 +2188,7 @@ so that the movie loops without a seam.</p>
 <a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>
 <a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>
 <a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a><span class="n">side</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">normal</span><span class="p">,</span> <span class="n">ahead</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">normal</span><span class="p">,</span> <span class="n">ahead</span><span class="p">))</span>
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a><span class="n">side</span> <span class="o">=</span> <span class="n">side</span> <span class="k">if</span> <span class="n">side</span> <span class="o">@</span> <span class="p">(</span><span class="n">middle</span> <span class="o">-</span> <span class="n">channel</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">side</span>  <span class="c1"># away from the middle</span>
+<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a><span class="n">side</span> <span class="o">=</span> <span class="n">side</span> <span class="k">if</span> <span class="n">side</span> <span class="o">@</span> <span class="p">(</span><span class="n">middle</span> <span class="o">-</span> <span class="n">channel</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">side</span>  <span class="c1"># 远离中心的一侧</span>
 <a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a><span class="n">stop</span> <span class="o">=</span> <span class="n">channel</span> <span class="o">+</span> <span class="n">ahead</span> <span class="o">*</span> <span class="n">reach</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">*</span> <span class="mf">0.45</span>
 <a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a><span class="n">leave</span> <span class="o">=</span> <span class="n">stop</span> <span class="o">+</span> <span class="n">side</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">+</span> <span class="n">UP</span> <span class="o">*</span> <span class="mi">12</span>
 <a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a><span class="n">outside</span> <span class="o">=</span> <span class="n">middle</span> <span class="o">+</span> <span class="p">(</span><span class="n">leave</span> <span class="o">-</span> <span class="n">middle</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">leave</span> <span class="o">-</span> <span class="n">middle</span><span class="p">)</span> <span class="o">*</span> <span class="mi">210</span>
@@ -2217,7 +2198,7 @@ so that the movie loops without a seam.</p>
 <a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>
 <a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a><span class="n">before</span> <span class="o">=</span> <span class="n">channel</span> <span class="o">-</span> <span class="n">ahead</span> <span class="o">*</span> <span class="mi">150</span>
 <a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a><span class="n">facing</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">middle</span> <span class="o">-</span> <span class="n">before</span><span class="p">)[</span><span class="mi">1</span><span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a><span class="n">turning</span> <span class="o">=</span> <span class="p">(</span><span class="n">facing</span> <span class="o">-</span> <span class="n">first</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span> <span class="o">%</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>  <span class="c1"># the short way round</span>
+<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a><span class="n">turning</span> <span class="o">=</span> <span class="p">(</span><span class="n">facing</span> <span class="o">-</span> <span class="n">first</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span> <span class="o">%</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>  <span class="c1"># 走较短的方向</span>
 <a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a>
 <a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a>
 <a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a><span class="k">def</span><span class="w"> </span><span class="nf">early</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mf">345.0</span><span class="p">):</span>
@@ -2225,7 +2206,7 @@ so that the movie loops without a seam.</p>
 <a id="__codelineno-3-52" name="__codelineno-3-52" href="#__codelineno-3-52"></a>    <span class="k">return</span> <span class="n">on_circle</span><span class="p">(</span><span class="n">first</span> <span class="o">+</span> <span class="n">turning</span> <span class="o">*</span> <span class="n">part</span><span class="p">,</span> <span class="n">distance</span><span class="p">)</span>
 <a id="__codelineno-3-53" name="__codelineno-3-53" href="#__codelineno-3-53"></a>
 <a id="__codelineno-3-54" name="__codelineno-3-54" href="#__codelineno-3-54"></a>
-<a id="__codelineno-3-55" name="__codelineno-3-55" href="#__codelineno-3-55"></a><span class="c1"># seconds, the eye, what it looks at, up, the vertical angle of view in degrees</span>
+<a id="__codelineno-3-55" name="__codelineno-3-55" href="#__codelineno-3-55"></a><span class="c1"># 秒数、眼睛位置、注视点、朝上方向、竖直视角（度）</span>
 <a id="__codelineno-3-56" name="__codelineno-3-56" href="#__codelineno-3-56"></a><span class="n">TABLE</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-3-57" name="__codelineno-3-57" href="#__codelineno-3-57"></a>    <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">early</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span> <span class="n">middle</span><span class="p">,</span> <span class="n">UP</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
 <a id="__codelineno-3-58" name="__codelineno-3-58" href="#__codelineno-3-58"></a>    <span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">early</span><span class="p">(</span><span class="mf">0.2</span><span class="p">),</span> <span class="n">middle</span><span class="p">,</span> <span class="n">UP</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
@@ -2256,30 +2237,17 @@ so that the movie loops without a seam.</p>
 <a id="__codelineno-3-83" name="__codelineno-3-83" href="#__codelineno-3-83"></a>    <span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">TABLE</span><span class="p">]</span>
 <a id="__codelineno-3-84" name="__codelineno-3-84" href="#__codelineno-3-84"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">spline</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">TABLE</span><span class="p">],</span> <span class="n">seconds</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]</span>
 </code></pre></div>
-<h2 id="one-frame">One frame<a class="headerlink" href="#one-frame" title="Permanent link">&para;</a></h2>
-<p>Everything that changes goes into a function of the number of the frame:</p>
+<h2 id="one-frame">单帧<a class="headerlink" href="#one-frame" title="Permanent link">&para;</a></h2>
+<p>所有变化的内容都放进一个以帧号为参数的函数：</p>
 <ul>
-<li><code>colors</code> go from those of the elements to one color for each grain, then to those of
-  the structures, and back to the elements at the end. Colors are plain arrays from
-  <a href="../../analysis/visualization/colors/"><code>atom_colors</code></a>, so that one fades into the other;</li>
-<li><code>sliced</code> holds the atoms in front of a plane that comes in and goes back. Its normal is
-  55° from the camera, not toward it: seen from the side, with the box still around
-  them, the atoms are plainly cut, while a cut facing the camera only looks like another
-  face of the crystal;</li>
-<li><code>gone</code> holds the fcc atoms behind a plane that sweeps through and later back;</li>
-<li>atoms the camera comes near shrink with <code>radius</code> until they vanish, so that none
-  fills the picture and then is suddenly gone;</li>
-<li><code>focus</code> and <code>span</code> place the eye, as far back from the focus as shows the span there
-  at this angle of view, here 20 Å;</li>
-<li>the edges of the box go while the camera is near them, where they would be thick
-  bars.</li>
+<li><code>colors</code> 从元素颜色变为每个晶粒一种颜色，再变为结构颜色，最后回到元素颜色。颜色是来自 <a href="../../analysis/visualization/colors/"><code>atom_colors</code></a> 的普通数组，因此可以从一种渐变到另一种；</li>
+<li><code>sliced</code> 是进来又退回的平面前方的原子。该平面的法向与相机方向成 55°，而不是正对相机：从侧面看，盒子仍框在周围，原子明显是被切开的，而正对相机的切面看起来只像晶体的另一个面；</li>
+<li><code>gone</code> 是扫过又折回的平面后方的 fcc 原子；</li>
+<li>相机靠近的原子通过 <code>radius</code> 缩小半径直到消失，这样不会有原子占满画面后又突然消失；</li>
+<li><code>focus</code> 和 <code>span</code> 确定眼睛位置：离焦点的距离使在该视角下焦点处恰好显示所需的跨度，这里为 20 Å；</li>
+<li>相机靠近盒子边时去掉盒子边线，否则它们在那里会是粗大的条。</li>
 </ul>
-<p>Inside, the light is the hard part. The <code>bright</code> style shades an atom by how much of the sky it
-sees, and from a channel between planes it sees none: with <code>ao_distance</code> at its default,
-without limit, everything inside is black. Near the atoms the shading therefore shrinks
-to the atoms next to each one, and the shadows go. Do this slowly, here over 5 seconds on
-either side of the flight, with the distance on a logarithmic scale, as it acts unevenly:
-in less than a second the crystal visibly lights up on the way in.</p>
+<p>内部的光照是难点。<code>bright</code> 样式按原子能看到多少天空给它着色深浅，而在两个面之间的通道里看不到天空：<code>ao_distance</code> 取默认值（无限）时，内部一切都是黑的。因此当相机靠近原子时，把遮蔽的作用范围缩小到每个原子旁边的原子，阴影也随之去掉。这要缓慢进行，这里在飞行前后两侧各用 5 秒，距离按对数标度变化，因为它的效果并不均匀：飞入途中，晶体会在不到一秒内明显变亮。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">atom_colors</span><span class="p">,</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">atom_radii</span><span class="p">,</span>
@@ -2344,44 +2312,33 @@ in less than a second the crystal visibly lights up on the way in.</p>
 <a id="__codelineno-4-62" name="__codelineno-4-62" href="#__codelineno-4-62"></a><span class="n">pictures</span> <span class="o">=</span> <span class="p">[</span><span class="n">frame</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">75</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">345</span><span class="p">,</span> <span class="mi">500</span><span class="p">)]</span>
 <a id="__codelineno-4-63" name="__codelineno-4-63" href="#__codelineno-4-63"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/movie_frames.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
-<p><img alt="Four frames of the movie" src="../../../examples/images/movie_frames.png" /></p>
-<p><em>The grains, the slice, the channel and the last turn: the frames 75, 120, 345 and 500. Try
-a few frames like this, small, before the whole movie, and look at them in order. Every
-twentieth frame takes seconds.</em></p>
-<h2 id="the-whole-movie">The whole movie<a class="headerlink" href="#the-whole-movie" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/visualization/movies/"><code>write_movie</code></a> takes the pictures one by one from a
-generator and gives them to <a href="https://ffmpeg.org">FFmpeg</a>, which must be installed:</p>
+<p><img alt="视频中的四帧" src="../../../examples/images/movie_frames.png" /></p>
+<p><em>晶粒、切片、通道和最后一圈：第 75、120、345 和 500 帧。做完整视频之前，先这样用小尺寸试几帧，按顺序查看。每隔二十帧看一帧只需几秒。</em></p>
+<h2 id="the-whole-movie">完整视频<a class="headerlink" href="#the-whole-movie" title="Permanent link">&para;</a></h2>
+<p><a href="../../analysis/visualization/movies/"><code>write_movie</code></a> 从生成器中逐张取图并交给 <a href="https://ffmpeg.org">FFmpeg</a>，需要先安装它：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_movie</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">pictures</span> <span class="o">=</span> <span class="p">(</span><span class="n">frame</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1080</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">1080</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">FRAMES</span><span class="p">))</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">write_movie</span><span class="p">(</span><span class="s2">"movie.mp4"</span><span class="p">,</span> <span class="n">pictures</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 </code></pre></div>
-<p><code>device="auto"</code> draws them on the GPU when there is one, which matters here: the 645
-frames take about 3 minutes on an NVIDIA RTX A2000, and about 34 minutes on the
-processor, an Intel Core i5-12600K.</p>
-<p>To work on the story, draw <code>style="fast"</code> instead and leave out the two settings of
-the shading: the whole movie then takes about a minute.</p>
-<h2 id="other-movies">Other movies<a class="headerlink" href="#other-movies" title="Permanent link">&para;</a></h2>
-<p>The same loop makes other movies with a line or two:</p>
+<p><code>device="auto"</code> 在有 GPU 时用 GPU 绘制，这里这一点很重要：645 帧在 NVIDIA RTX A2000 上约需 3 分钟，在 CPU（Intel Core i5-12600K）上约需 34 分钟。</p>
+<p>构思情节时，改用 <code>style="fast"</code> 绘制，并去掉两个遮蔽设置：整个视频约需一分钟。</p>
+<h2 id="other-movies">其他视频<a class="headerlink" href="#other-movies" title="Permanent link">&para;</a></h2>
+<p>同一个循环改一两行就能做其他视频：</p>
 <ul>
-<li>a trajectory: read <code>frames = mdapy.io.read_trajectory("run.dump")</code> and draw <code>frames[k]</code>
-  in each picture, so that the camera moves while the atoms do;</li>
-<li>another look: a <a href="../../analysis/visualization/rendering/">style or its settings</a>, such as
-  <code>style="shiny"</code> or <code>fog</code> for depth;</li>
-<li>another subject: any <code>color</code> and <code>atoms</code>, such as the
-  <a href="../../analysis/dislocations/">dislocations</a> of a system with <code>dislocations=</code>.</li>
+<li>轨迹：读入 <code>frames = mdapy.io.read_trajectory("run.dump")</code>，每张图画 <code>frames[k]</code>，使相机移动的同时原子也在运动；</li>
+<li>另一种外观：<a href="../../analysis/visualization/rendering/">某个样式或其设置</a>，例如 <code>style="shiny"</code> 或用 <code>fog</code> 表现纵深；</li>
+<li>另一个主题：任意的 <code>color</code> 和 <code>atoms</code>，例如用 <code>dislocations=</code> 显示体系中的<a href="../../analysis/dislocations/">位错</a>。</li>
 </ul>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../analysis/visualization/movies/">Movies</a>,
-  <a href="../../analysis/visualization/rendering/">Rendering</a> and
-  <a href="../../analysis/visualization/colors/">Coloring atoms</a>.</li>
-<li><a href="../../analysis/cna/">Common neighbor analysis</a> and
-  <a href="../../analysis/dislocations/">Dislocation analysis</a>.</li>
-<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a>.</li>
+<li><a href="../../analysis/visualization/movies/">视频</a>、<a href="../../analysis/visualization/rendering/">渲染</a>和<a href="../../analysis/visualization/colors/">原子着色</a>。</li>
+<li><a href="../../analysis/cna/">共近邻分析</a>和<a href="../../analysis/dislocations/">位错分析</a>。</li>
+<li><a href="../../structures/build/polycrystals/">多晶与孪晶</a>。</li>
 </ul>
-<p>Next: <a href="../plotting/">Figures with MDAPY</a>.</p>
+<p>下一篇：<a href="../plotting/">用 MDAPY 绘制图表</a>。</p>
+<!-- translated from 128c5dffcfb2 -->
 
 
 

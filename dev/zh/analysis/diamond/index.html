@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#diamond-structure" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1352,7 +1352,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1363,7 +1363,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1374,7 +1374,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1385,7 +1385,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2437,7 +2437,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2448,7 +2448,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2459,7 +2459,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2470,7 +2470,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2497,21 +2497,19 @@
   
 
 
-<h1 id="diamond-structure">Diamond structure<a class="headerlink" href="#diamond-structure" title="Permanent link">&para;</a></h1>
-<p><code>DiamondStructure</code> tells cubic diamond from hexagonal diamond (lonsdaleite)
-in silicon, germanium, carbon and other tetrahedrally bonded crystals, where
-common neighbor analysis of the four nearest neighbors says nothing.</p>
+<h1 id="_1">金刚石结构<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>DiamondStructure</code> 在硅、锗、碳及其他四面体成键的晶体中区分立方金刚石与六方金刚石（lonsdaleite），在这类晶体中对四个最近邻做共近邻分析得不出任何信息。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiamondStructure</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># cubic diamond silicon of 3 x 3 x 3 cells</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 由 3 x 3 x 3 个晶胞构成的立方金刚石硅</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">system</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">DiamondStructure</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">result</span><span class="o">.</span><span class="n">counts</span><span class="p">()[</span><span class="s2">"cubic_diamond"</span><span class="p">]</span>  <span class="c1"># 216</span>
 </code></pre></div>
-<p>In a polycrystal of silicon:</p>
+<p>用于一个硅多晶：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2523,87 +2521,68 @@ common neighbor analysis of the four nearest neighbors says nothing.</p>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">grains</span><span class="p">,</span> <span class="s2">"images/diamond.png"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">structures</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1100</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">640</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">True</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Diamond structure analysis of a silicon polycrystal" src="../../../analysis/images/diamond.png" /></p>
-<p><em>Six grains of silicon as built: cubic diamond in teal, its first and
-second neighbors in two lighter tones. An atom is cubic diamond only if its
-second neighbors are in order too; the atoms of the boundaries next to the
-grains are their neighbors, the others white.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>DiamondStructure()</code> has no parameters.
-<code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>. A given neighbor list
-must hold the 4 nearest neighbors of every atom.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <a href="../#results"><code>StructureResult</code></a> with the types</p>
+<p><img alt="硅多晶的金刚石结构分析" src="../../../analysis/images/diamond.png" /></p>
+<p><em>刚构建好的六个硅晶粒：立方金刚石为青绿色，其第一和第二近邻为两种更浅的色调。只有当第二近邻也有序时原子才是立方金刚石；晶界上紧邻晶粒的原子是晶粒的近邻，其余为白色。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>DiamondStructure()</code> 没有参数。<code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。给定的近邻列表必须包含每个原子的 4 个最近邻。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <a href="../#results"><code>StructureResult</code></a>，类型为</p>
 <table>
 <thead>
 <tr>
-<th>Index</th>
-<th>Name</th>
-<th>Default color</th>
+<th>索引</th>
+<th>名称</th>
+<th>默认颜色</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>0</td>
 <td><code>other</code></td>
-<td>white</td>
+<td>白色</td>
 </tr>
 <tr>
 <td>1</td>
 <td><code>cubic_diamond</code></td>
-<td>teal</td>
+<td>青绿</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>cubic_diamond_first_neighbor</code></td>
-<td>light teal</td>
+<td>浅青绿</td>
 </tr>
 <tr>
 <td>3</td>
 <td><code>cubic_diamond_second_neighbor</code></td>
-<td>pale teal</td>
+<td>淡青绿</td>
 </tr>
 <tr>
 <td>4</td>
 <td><code>hexagonal_diamond</code></td>
-<td>orange</td>
+<td>橙色</td>
 </tr>
 <tr>
 <td>5</td>
 <td><code>hexagonal_diamond_first_neighbor</code></td>
-<td>light orange</td>
+<td>浅橙</td>
 </tr>
 <tr>
 <td>6</td>
 <td><code>hexagonal_diamond_second_neighbor</code></td>
-<td>pale orange</td>
+<td>淡橙</td>
 </tr>
 </tbody>
 </table>
-<p>The types and their numbers are those of OVITO.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>compute</code> raises <code>InvalidParameter</code> for a neighbor list that does not hold
-the 4 nearest neighbors, or a system without periodic directions of fewer
-than 5 atoms.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The first neighbors of an atom are its 4 nearest. Each of them has 4 nearest
-neighbors of its own, one of which must be the atom itself; otherwise the
-atom is <code>other</code>. The other three of each give the 12 second neighbors of the
-atom, which form an fcc shell in cubic diamond and an hcp shell in hexagonal
-diamond. Common neighbor analysis of these 12, with the cutoff
-<span class="arithmatex">\(\frac{1+\sqrt 2}{2}\)</span> times their mean distance, decides: fcc is
-<code>cubic_diamond</code> and hcp <code>hexagonal_diamond</code>. Then, atom by atom in the
-order of the system, an atom that is still <code>other</code> and among the 4 nearest
-of a diamond atom becomes its first neighbor (of cubic or hexagonal
-diamond, as that atom); after all first neighbors, an atom that is still
-<code>other</code> and among the 4 nearest of a first neighbor becomes a second
-neighbor of the same kind. The first atom in order to reach an atom
-decides its kind.</p>
+<p>类型及其编号与 OVITO 相同。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当近邻列表不包含 4 个最近邻，或没有周期方向的体系原子数少于 5 时，<code>compute</code> 抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>原子的第一近邻是其 4 个最近邻。其中每一个又有自己的 4 个最近邻，其中之一必须是该原子本身；否则该原子为 <code>other</code>。每个第一近邻的另外三个最近邻合起来给出该原子的 12 个第二近邻，它们在立方金刚石中构成 fcc 壳层，在六方金刚石中构成 hcp 壳层。以它们平均距离的 <span class="arithmatex">\(\frac{1+\sqrt 2}{2}\)</span> 倍为截断半径，对这 12 个原子做共近邻分析来判定：fcc 为 <code>cubic_diamond</code>，hcp 为 <code>hexagonal_diamond</code>。然后按体系中的顺序逐个原子处理：仍为 <code>other</code> 且位于某个金刚石原子 4 个最近邻之列的原子成为其第一近邻（按该原子是立方还是六方金刚石）；处理完所有第一近邻后，仍为 <code>other</code> 且位于某个第一近邻 4 个最近邻之列的原子成为同一类型的第二近邻。按顺序最先到达某原子的那个决定其类型。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#maras2016">Maras et al. (2016)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#maras2016">Maras et al. (2016)</a>。</p>
 </div>
+<!-- translated from 2ab2cf171114 -->
 
 
 

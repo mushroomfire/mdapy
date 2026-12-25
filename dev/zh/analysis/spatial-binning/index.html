@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#spatial-binning" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1850,7 +1850,7 @@
   <a href="#moving-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Moving atoms
+        运动的原子
       
     </span>
   </a>
@@ -1861,7 +1861,7 @@
   <a href="#fixed-bins" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fixed bins
+        固定分箱
       
     </span>
   </a>
@@ -1872,7 +1872,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1883,7 +1883,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1894,7 +1894,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1905,7 +1905,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1916,7 +1916,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#moving-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Moving atoms
+        运动的原子
       
     </span>
   </a>
@@ -2453,7 +2453,7 @@
   <a href="#fixed-bins" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fixed bins
+        固定分箱
       
     </span>
   </a>
@@ -2464,7 +2464,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2475,7 +2475,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2486,7 +2486,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2497,7 +2497,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2508,7 +2508,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2535,16 +2535,13 @@
   
 
 
-<h1 id="spatial-binning">Spatial binning<a class="headerlink" href="#spatial-binning" title="Permanent link">&para;</a></h1>
-<p><code>SpatialBinning</code> divides the box into bins of equal size along one, two or
-three of its vectors and reduces a property of the atoms in each: its mean,
-sum, sum per volume, minimum or maximum. Profiles across interfaces and
-surfaces, and maps over a plane, are made this way.</p>
+<h1 id="_1">空间分箱<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>SpatialBinning</code> 沿盒子的一个、两个或三个矢量把盒子分成大小相等的分箱，并在每个分箱中对原子的某个性质做归约：均值、总和、单位体积的总和、最小值或最大值。穿过界面和表面的分布曲线以及平面上的分布图都由此得到。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialBinning</span><span class="p">,</span> <span class="n">SteinhardtParameters</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># copper whose upper half is disordered like a liquid</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 上半部分像液体一样无序的铜</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">melt</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">shaking</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">melt</span><span class="p">[</span><span class="s2">"positions.z"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">22.0</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
@@ -2553,17 +2550,17 @@ surfaces, and maps over a plane, are made this way.</p>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">melt</span> <span class="o">=</span> <span class="n">melt</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">SteinhardtParameters</span><span class="p">(</span><span class="n">solid</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">melt</span><span class="p">))</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># the fraction of solid-like atoms in 24 slabs along z</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># 沿 z 的 24 个薄层中类固体原子的比例</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">profile</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"solid"</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="s2">"z"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">melt</span><span class="p">)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">profile</span><span class="o">.</span><span class="n">centers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># Å along c, the middle of each slab</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">profile</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># 1 in the crystal, near 0 above 22 Å</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">profile</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># atoms in each slab</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">profile</span><span class="o">.</span><span class="n">centers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 沿 c 的位置（Å），每个薄层的中央</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">profile</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># 晶体中为 1，22 Å 以上接近 0</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">profile</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># 每个薄层中的原子数</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># a map over x and z of the mean number of solid-like bonds</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># x 和 z 上类固体键平均数的分布图</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">bonds</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"solid_bonds"</span><span class="p">,</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span> <span class="n">axes</span><span class="o">=</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">))</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">melt</span><span class="p">)</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">bonds</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span>  <span class="c1"># (16, 24)</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c1"># the solid-like atoms per Å³ in each slab</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c1"># 每个薄层中单位 Å³ 的类固体原子数</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">density</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"solid"</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"density"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">melt</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2586,18 +2583,10 @@ surfaces, and maps over a plane, are made this way.</p>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Solid-like bonds"</span><span class="p">)</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/spatial-binning"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="A profile and a map of solid-like atoms" src="../../../analysis/images/spatial-binning.png" /></p>
-<p><em>Left: the fraction of solid-like atoms falls from 1 to 0 across the
-interface at 22 Å, and rises again at the top, where the crystal below
-the periodic boundary orders the first layer. Right: the mean number of
-solid-like bonds over x and z.</em></p>
-<h2 id="moving-atoms">Moving atoms<a class="headerlink" href="#moving-atoms" title="Permanent link">&para;</a></h2>
-<p>The atoms of a shock, a flyer or a flow move with their slab as a whole, and the
-temperature of their velocities as they are counts that motion as heat. The reduction
-<code>"temperature"</code> of a column of velocities takes the velocity of the center of mass of
-each bin off first, <code>"stress"</code> of a column of the virials of each atom does the same for
-its kinetic part, and <code>"mass_mean"</code> gives that velocity itself. Copper at 300 K whose
-upper half moves down at 1 km/s:</p>
+<p><img alt="类固体原子的分布曲线和分布图" src="../../../analysis/images/spatial-binning.png" /></p>
+<p><em>左：类固体原子的比例在 22 Å 处的界面两侧从 1 降到 0，在顶部又回升，因为跨过周期边界、位于其下方的晶体使第一层变得有序。右：x 和 z 上类固体键的平均数。</em></p>
+<h2 id="moving-atoms">运动的原子<a class="headerlink" href="#moving-atoms" title="Permanent link">&para;</a></h2>
+<p>冲击波、飞片或流动中的原子随所在薄层整体运动，直接用其速度算出的温度会把这种运动当作热。对速度列的归约 <code>"temperature"</code> 先扣除每个分箱的质心速度；对每个原子维里列的归约 <code>"stress"</code> 对其动能部分做同样处理；<code>"mass_mean"</code> 给出质心速度本身。下面是 300 K 的铜，其上半部分以 1 km/s 向下运动：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialBinning</span>
@@ -2606,11 +2595,11 @@ upper half moves down at 1 km/s:</p>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">24</span><span class="p">))</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># velocities of 300 K, and the upper half moving down at 10 Å/ps, 1 km/s</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># 300 K 的速度，上半部分以 10 Å/ps（1 km/s）向下运动</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">mass</span> <span class="o">=</span> <span class="mf">63.546</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">AMU_A2_PER_PS2_TO_EV</span>  <span class="c1"># eV ps²/Å²</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">BOLTZMANN</span> <span class="o">*</span> <span class="mf">300.0</span> <span class="o">/</span> <span class="n">mass</span><span class="p">)</span>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions.z"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="mf">0.5</span>  <span class="c1"># 12 slabs of 24</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions.z"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="mf">0.5</span>  <span class="c1"># 24 个薄层中的 12 个</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">v</span><span class="p">[</span><span class="n">upper</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">-=</span> <span class="mf">10.0</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">moving</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">velocities</span><span class="o">=</span><span class="n">v</span><span class="p">)</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">moving</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moving</span><span class="p">,</span> <span class="p">(</span><span class="s2">"atomic_virials"</span><span class="p">,))</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">moving</span><span class="p">)</span>
@@ -2618,11 +2607,11 @@ upper half moves down at 1 km/s:</p>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">velocity</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"velocities"</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"mass_mean"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moving</span><span class="p">)</span>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">temperature</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"velocities"</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"temperature"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moving</span><span class="p">)</span>
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="n">stress</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"atomic_virials"</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"stress"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moving</span><span class="p">)</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># the kinetic energy of each slab with the motion, as a temperature</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># 把运动也计入的每层动能，换算成温度</span>
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">moving</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">kinetic</span><span class="o">=</span><span class="n">mass</span> <span class="o">*</span> <span class="p">(</span><span class="n">v</span> <span class="o">*</span> <span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">BOLTZMANN</span><span class="p">))</span>
 <a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="n">naive</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"kinetic"</span><span class="p">,</span> <span class="mi">24</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">hot</span><span class="p">)</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="n">temperature</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># about 300 K in every slab</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="n">stress</span><span class="o">.</span><span class="n">values</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># GPa, about -0.35 in both halves: the motion is no stress</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="n">temperature</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># 每个薄层约 300 K</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="n">stress</span><span class="o">.</span><span class="n">values</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># GPa，两半都约为 -0.35：整体运动不是应力</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -2645,38 +2634,26 @@ upper half moves down at 1 km/s:</p>
 <a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/spatial-binning-moving"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The velocity and the temperature of the slabs of copper whose upper half moves" src="../../../analysis/images/spatial-binning-moving.png" /></p>
-<p><em>a: the velocity of the center of mass of each slab, zero below and 10 Å/ps down
-above. b: the kinetic energy of the slabs as it is gives the moving half some 2900 K;
-about the center of mass of each slab both halves are at 300 K.</em></p>
-<p>The virials of each atom come from a calculator, <code>potential.compute(system,
-("atomic_virials",)).attach(system)</code>, and the velocities from the system; a slab of
-atoms of several velocities, such as one across a shock front, keeps their spread in
-its temperature.</p>
-<h2 id="fixed-bins">Fixed bins<a class="headerlink" href="#fixed-bins" title="Permanent link">&para;</a></h2>
-<p>The bins divide the box, so they change with it: along a direction that is not
-periodic, the box of <a href="../../simulation/running/#parameters">molecular dynamics</a>
-grows with the atoms that leave it, as when a shock reaches a free surface and the
-crystal releases or spalls, and the bins of each frame differ. <code>bounds</code> fixes the range
-of each axis instead, in Å from (0, 0, 0) along its
-box vector, the coordinate itself for a box vector along x, y or z, so that the bins of
-every frame are the same, wherever the box is; atoms outside the range are left out.
-Slabs of 4 Å from z = −20 to 120 Å, beyond the copper above, which is 87 Å high:</p>
+<p><img alt="上半部分运动的铜各薄层的速度和温度" src="../../../analysis/images/spatial-binning-moving.png" /></p>
+<p><em>a：每个薄层的质心速度，下半部分为零，上半部分向下 10 Å/ps。b：直接用薄层动能时，运动的那一半约有 2900 K；相对每个薄层的质心，两半都是 300 K。</em></p>
+<p>每个原子的维里来自计算器，<code>potential.compute(system, ("atomic_virials",)).attach(system)</code>，速度来自体系；包含多种速度的原子薄层（如跨越冲击波前的薄层），其温度中保留这些速度的离散。</p>
+<h2 id="fixed-bins">固定分箱<a class="headerlink" href="#fixed-bins" title="Permanent link">&para;</a></h2>
+<p>分箱划分盒子，因此随盒子变化：沿非周期方向，<a href="../../simulation/running/#parameters">分子动力学</a>的盒子会随离开它的原子而增大，例如冲击波到达自由表面、晶体卸载或层裂时，于是各帧的分箱不同。<code>bounds</code> 改为固定每个轴的范围，以从 (0, 0, 0) 起沿其盒子矢量的 Å 计（盒子矢量沿 x、y 或 z 时即坐标本身），使得无论盒子在哪里，每帧的分箱都相同；范围之外的原子被排除。下面从 z = −20 到 120 Å 按 4 Å 分层，范围超出了上面高 87 Å 的铜：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">fixed</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="s2">"velocities"</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"temperature"</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">[(</span><span class="o">-</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">120.0</span><span class="p">)]</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moving</span><span class="p">)</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">fixed</span><span class="o">.</span><span class="n">centers</span><span class="p">[</span><span class="mi">0</span><span class="p">][:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># -18, -14, -10 Å</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">fixed</span><span class="o">.</span><span class="n">counts</span><span class="p">[:</span><span class="mi">5</span><span class="p">]</span>  <span class="c1"># no atoms below the copper</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">fixed</span><span class="o">.</span><span class="n">counts</span><span class="p">[:</span><span class="mi">5</span><span class="p">]</span>  <span class="c1"># 铜下方没有原子</span>
 </code></pre></div>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2685,105 +2662,84 @@ Slabs of 4 Å from z = −20 to 120 Å, beyond the copper above, which is 87 Å 
 <td>str</td>
 <td></td>
 <td></td>
-<td>a column, a component such as <code>positions.z</code>, or an expression over the columns, as <code>system[...]</code> takes</td>
+<td>一列、某个分量（如 <code>positions.z</code>），或对各列的表达式，与 <code>system[...]</code> 接收的相同</td>
 </tr>
 <tr>
 <td><code>bins</code></td>
-<td>int32 or sequence of int32</td>
+<td>int32 或 int32 序列</td>
 <td></td>
 <td></td>
-<td>the number of bins along each axis, or one number for all</td>
+<td>每个轴上的分箱数，或对所有轴用一个数</td>
 </tr>
 <tr>
 <td><code>axes</code></td>
-<td>int32, str or a sequence of them</td>
+<td>int32、str 或它们的序列</td>
 <td><code>"z"</code></td>
 <td></td>
-<td>the box vectors binned along, one to three of 0, 1, 2 or x, y, z</td>
+<td>分箱所沿的盒子矢量，取 0、1、2 或 x、y、z 中的一到三个</td>
 </tr>
 <tr>
 <td><code>reduction</code></td>
 <td>str</td>
 <td><code>"mean"</code></td>
 <td></td>
-<td>one of <code>REDUCTIONS</code>: <code>"mean"</code>, <code>"sum"</code>, <code>"density"</code> (the sum per Å³), <code>"min"</code>, <code>"max"</code>, <code>"mass_mean"</code> (weighted by the masses), <code>"temperature"</code> (of the velocities, about the center of mass of each bin) or <code>"stress"</code> (of the virials of each atom with the velocities about the center of mass, in GPa, positive under tension)</td>
+<td><code>REDUCTIONS</code> 之一：<code>"mean"</code>、<code>"sum"</code>、<code>"density"</code>（每 Å³ 的总和）、<code>"min"</code>、<code>"max"</code>、<code>"mass_mean"</code>（按质量加权）、<code>"temperature"</code>（速度的温度，相对每个分箱的质心）或 <code>"stress"</code>（每个原子的维里与相对质心的速度给出的应力，GPa，拉伸为正）</td>
 </tr>
 <tr>
 <td><code>bounds</code></td>
-<td>sequence of (float64, float64) or <code>None</code></td>
+<td>(float64, float64) 序列或 <code>None</code></td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>for each axis, the range binned, (lo, hi) along its box vector from (0, 0, 0), or <code>None</code> for the box: see <a href="#fixed-bins">Fixed bins</a></td>
+<td>每个轴分箱的范围，沿其盒子矢量从 (0, 0, 0) 起的 (lo, hi)，或用 <code>None</code> 表示盒子本身：见<a href="#fixed-bins">固定分箱</a></td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system)</code> takes the system. Along periodic vectors the atoms are
-wrapped into the box first; along the others, those outside the box are
-left out. With <code>bounds</code>, the atoms outside the range of an axis are left out, and the
-volume of a bin, for <code>"density"</code> and <code>"stress"</code>, is that of the box over the bins times
-the part of each box vector its range covers.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>SpatialBinningResult</code>:</p>
+<p><code>compute(system)</code> 接收体系。沿周期矢量方向原子先卷回盒内；沿其他方向，盒外原子被排除。给 <code>bounds</code> 时，超出某个轴范围的原子被排除，用于 <code>"density"</code> 和 <code>"stress"</code> 的分箱体积为盒子体积除以分箱数再乘以各盒子矢量被范围覆盖的部分。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>SpatialBinningResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>values</code></td>
 <td>(n1[, n2[, n3]]) float64</td>
-<td>the reduced property in each bin, with a last axis for its components when it has several, and two, (3, 3), of a stress; NaN for the mean, minimum or maximum of an empty bin, and for the temperature of a bin of fewer than two atoms</td>
+<td>每个分箱中归约后的性质，性质有多个分量时最后一轴为分量，应力则有两轴 (3, 3)；空分箱的均值、最小值、最大值为 NaN，原子少于两个的分箱的温度为 NaN</td>
 </tr>
 <tr>
 <td><code>counts</code></td>
 <td>(n1[, n2[, n3]]) int64</td>
-<td>the number of atoms in each bin</td>
+<td>每个分箱的原子数</td>
 </tr>
 <tr>
 <td><code>centers</code></td>
-<td>tuple of (n,) float64</td>
-<td>for each axis, the centers of its bins in Å along its box vector, from the origin of the box, or with <code>bounds</code> from (0, 0, 0)</td>
+<td>(n,) float64 元组</td>
+<td>每个轴上各分箱中心沿其盒子矢量的位置（Å），从盒子原点起，给 <code>bounds</code> 时从 (0, 0, 0) 起</td>
 </tr>
 </tbody>
 </table>
-<p>The bins are numbered as the axes are given: <code>values[i, j]</code> for the bin <code>i</code>
-along the first axis and <code>j</code> along the second.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for no axis or more than three,
-an unknown or repeated axis, a number of bins that is not a positive
-integer or not one per axis, an unknown reduction, and <code>bounds</code> that are not one
-pair of finite numbers, lo below hi, or <code>None</code> for each axis; <code>compute</code> raises it
-for a property the system does not have, a temperature of a column that is not (N, 3)
-and a stress of one that is not (N, 3, 3), and <code>MissingProperty</code> for the moving
-reductions of a system without masses, a <code>mass</code> or an <code>element</code> column, and a stress
-without velocities.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The bin of an atom along a box vector is <span class="arithmatex">\(\lfloor n s \rfloor\)</span>, with <span class="arithmatex">\(s\)</span>
-its fractional coordinate along that vector, from 0 to below 1, and <span class="arithmatex">\(n\)</span>
-the number of bins along it. The density is the sum divided by the volume of
-a bin, <span class="arithmatex">\(V / (n_1 n_2 n_3)\)</span>, with <span class="arithmatex">\(V\)</span> the volume of the box and <span class="arithmatex">\(n_1\)</span>, <span class="arithmatex">\(n_2\)</span> and
-<span class="arithmatex">\(n_3\)</span> the numbers of bins along its three vectors, 1 along a vector not
-binned.</p>
-<p>About the center of mass of a bin of <span class="arithmatex">\(N\)</span> atoms of masses <span class="arithmatex">\(m_i\)</span> and velocities
-<span class="arithmatex">\(\mathbf v_i\)</span>, whose velocity is <span class="arithmatex">\(\bar{\mathbf v} = \sum_i m_i \mathbf v_i / \sum_i m_i\)</span>,</p>
+<p>分箱按给定轴的顺序编号：<code>values[i, j]</code> 是沿第一个轴第 <code>i</code> 个、沿第二个轴第 <code>j</code> 个分箱。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>没有轴或超过三个、轴未知或重复、分箱数不是正整数或个数与轴数不符、归约方式未知，以及 <code>bounds</code> 不是每个轴一对有限数（lo 小于 hi）或 <code>None</code> 时，构造函数抛出 <code>InvalidParameter</code>；体系没有该性质、对非 (N, 3) 列求温度、对非 (N, 3, 3) 列求应力时，<code>compute</code> 抛出该异常；对没有质量（<code>mass</code> 或 <code>element</code> 列）的体系做依赖运动的归约，以及没有速度的应力归约，抛出 <code>MissingProperty</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>原子沿某盒子矢量所在的分箱为 <span class="arithmatex">\(\lfloor n s \rfloor\)</span>，其中 <span class="arithmatex">\(s\)</span> 是其沿该矢量的分数坐标（从 0 到小于 1），<span class="arithmatex">\(n\)</span> 是沿该矢量的分箱数。密度为总和除以分箱体积 <span class="arithmatex">\(V / (n_1 n_2 n_3)\)</span>，其中 <span class="arithmatex">\(V\)</span> 为盒子体积，<span class="arithmatex">\(n_1\)</span>、<span class="arithmatex">\(n_2\)</span>、<span class="arithmatex">\(n_3\)</span> 是沿三个矢量的分箱数，未分箱的矢量取 1。</p>
+<p>对含 <span class="arithmatex">\(N\)</span> 个原子、质量为 <span class="arithmatex">\(m_i\)</span>、速度为 <span class="arithmatex">\(\mathbf v_i\)</span> 的分箱，记其质心速度为 <span class="arithmatex">\(\bar{\mathbf v} = \sum_i m_i \mathbf v_i / \sum_i m_i\)</span>，相对质心有</p>
 <div class="arithmatex">\[
 T = \frac{\sum_i m_i |\mathbf v_i - \bar{\mathbf v}|^2}{3 (N - 1) k_B}, \qquad
 \boldsymbol\sigma = -\frac{1}{V_\mathrm{bin}} \sum_i \left[ \mathsf W_i + m_i
 (\mathbf v_i - \bar{\mathbf v}) \otimes (\mathbf v_i - \bar{\mathbf v}) \right],
 \]</div>
-<p>with <span class="arithmatex">\(k_B\)</span> the Boltzmann constant, <span class="arithmatex">\(\mathsf W_i\)</span> the virial of atom <span class="arithmatex">\(i\)</span>, positive under
-compression, and <span class="arithmatex">\(V_\mathrm{bin}\)</span> the volume of the bin; <span class="arithmatex">\(N - 1\)</span>, as the velocity of the
-center of mass takes three of the <span class="arithmatex">\(3N\)</span> directions.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>其中 <span class="arithmatex">\(k_B\)</span> 为玻尔兹曼常数，<span class="arithmatex">\(\mathsf W_i\)</span> 是原子 <span class="arithmatex">\(i\)</span> 的维里（压缩时为正），<span class="arithmatex">\(V_\mathrm{bin}\)</span> 是分箱体积；分母取 <span class="arithmatex">\(N - 1\)</span>，是因为质心速度占用了 <span class="arithmatex">\(3N\)</span> 个方向中的三个。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/spatial_binning.html">Spatial binning</a>,
-  which gives 0 for the mean, minimum and maximum of an empty bin, where
-  <code>SpatialBinning</code> gives NaN, as an empty bin has no value.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/spatial_binning.html">Spatial binning</a>，它对空分箱的均值、最小值和最大值给出 0，而 <code>SpatialBinning</code> 给出 NaN，因为空分箱没有值。</li>
 </ul>
+<!-- translated from a3907858ecc8 -->
 
 
 

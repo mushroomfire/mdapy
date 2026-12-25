@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#atomic-displacement" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1560,7 +1560,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1571,7 +1571,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1582,7 +1582,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1593,7 +1593,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1604,7 +1604,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2336,7 +2336,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2347,7 +2347,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2358,7 +2358,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2369,7 +2369,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2380,7 +2380,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2407,10 +2407,8 @@
   
 
 
-<h1 id="atomic-displacement">Atomic displacement<a class="headerlink" href="#atomic-displacement" title="Permanent link">&para;</a></h1>
-<p><code>AtomicDisplacement</code> gives the displacement of each atom from its position
-in a reference configuration, the atoms matched by their ids, across the
-periodic boundaries by the nearest image.</p>
+<h1 id="_1">原子位移<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>AtomicDisplacement</code> 给出每个原子相对参考构型中位置的位移，原子按 id 匹配，跨周期边界时取最近镜像。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">AtomicDisplacement</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2418,7 +2416,7 @@ periodic boundaries by the nearest image.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">reference</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">))</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">reference</span> <span class="o">=</span> <span class="n">reference</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># the crystal twisted about z: each layer turned by an angle that grows with z</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 绕 z 扭转的晶体：每一层转过一个随 z 增大的角度</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">center</span> <span class="o">=</span> <span class="n">reference</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">x</span> <span class="o">=</span> <span class="n">reference</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">angle</span> <span class="o">=</span> <span class="mf">0.2</span> <span class="o">*</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="n">reference</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
@@ -2430,7 +2428,7 @@ periodic boundaries by the nearest image.</p>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span> <span class="o">=</span> <span class="n">AtomicDisplacement</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">twisted</span><span class="p">)</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">result</span><span class="o">.</span><span class="n">displacement</span>  <span class="c1"># (N, 3) Å</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">result</span><span class="o">.</span><span class="n">magnitude</span>  <span class="c1"># Å, largest at the top, far from the axis</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">result</span><span class="o">.</span><span class="n">magnitude</span>  <span class="c1"># Å，顶部远离轴处最大</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">twisted</span> <span class="o">=</span> <span class="n">twisted</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># displacement, displacement_magnitude</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
@@ -2446,18 +2444,17 @@ periodic boundaries by the nearest image.</p>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">legend</span><span class="o">=</span><span class="s2">"displacement (Å)"</span><span class="p">,</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Displacements of a twisted crystal" src="../../../analysis/images/displacement.png" /></p>
-<p><em>The crystal colored by the length of the displacements: zero at the
-bottom, growing with the height and the distance from the axis.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="扭转晶体的位移" src="../../../analysis/images/displacement.png" /></p>
+<p><em>按位移长度着色的晶体：底部为零，随高度和到轴距离增大。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>AtomicDisplacement(reference, *, minimum_image=True, affine=False)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2465,67 +2462,56 @@ bottom, growing with the height and the distance from the axis.</em></p>
 <td><code>reference</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the reference configuration</td>
+<td>参考构型</td>
 </tr>
 <tr>
 <td><code>minimum_image</code></td>
 <td>bool</td>
 <td><code>True</code></td>
-<td>along each periodic direction, the periodic image of the reference position nearest the atom</td>
+<td>沿每个周期方向取参考位置离原子最近的周期镜像</td>
 </tr>
 <tr>
 <td><code>affine</code></td>
 <td>bool</td>
 <td><code>False</code></td>
-<td>measure in the reference box: the current positions mapped into it first, which removes the homogeneous deformation of the box</td>
+<td>在参考盒子中度量：先把当前位置映射到其中，从而去掉盒子的均匀变形</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system)</code> takes the current configuration. The atoms are matched
-by the column <code>id</code> when both systems have it, in any order; without ids,
-the two must have the same atoms in the same order.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>An <code>AtomicDisplacementResult</code>:</p>
+<p><code>compute(system)</code> 接收当前构型。两个体系都有 <code>id</code> 列时按该列匹配原子，顺序任意；没有 id 时，两者的原子必须相同且顺序相同。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>AtomicDisplacementResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>displacement</code></td>
 <td>(N, 3) float64</td>
-<td>the displacement of each atom in Å, in the order of the system; its column <code>displacement</code></td>
+<td>每个原子的位移（Å），按体系中的顺序；对应的列为 <code>displacement</code></td>
 </tr>
 <tr>
 <td><code>magnitude</code></td>
 <td>(N,) float64</td>
-<td>its length in Å; its column <code>displacement_magnitude</code></td>
+<td>其长度（Å）；对应的列为 <code>displacement_magnitude</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>compute</code> raises <code>InvalidParameter</code> for an atom whose id is not in the
-reference, and, without ids, for systems of different numbers of atoms.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The displacement of an atom is <span class="arithmatex">\(\mathbf u = \mathbf x - \mathbf x_0\)</span>, with
-<span class="arithmatex">\(\mathbf x_0\)</span> its position in the reference. With <code>affine</code>, <span class="arithmatex">\(\mathbf x\)</span> is
-first mapped into the reference box: <span class="arithmatex">\(\mathbf x \to (\mathbf x - \mathbf o)
-H^{-1} H_0 + \mathbf o_0\)</span>, with <span class="arithmatex">\(H\)</span>, <span class="arithmatex">\(H_0\)</span> the matrices of the box vectors as
-rows and <span class="arithmatex">\(\mathbf o\)</span>, <span class="arithmatex">\(\mathbf o_0\)</span> the origins. With <code>minimum_image</code>, the
-fractional coordinates of <span class="arithmatex">\(\mathbf u\)</span> along the periodic vectors are
-rounded to the nearest integers and those taken away.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当某原子的 id 不在参考构型中，或在没有 id 时两个体系的原子数不同，<code>compute</code> 抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>原子的位移为 <span class="arithmatex">\(\mathbf u = \mathbf x - \mathbf x_0\)</span>，其中 <span class="arithmatex">\(\mathbf x_0\)</span> 是它在参考构型中的位置。给 <code>affine</code> 时，先把 <span class="arithmatex">\(\mathbf x\)</span> 映射到参考盒子中：<span class="arithmatex">\(\mathbf x \to (\mathbf x - \mathbf o) H^{-1} H_0 + \mathbf o_0\)</span>，其中 <span class="arithmatex">\(H\)</span>、<span class="arithmatex">\(H_0\)</span> 是以盒子矢量为行的矩阵，<span class="arithmatex">\(\mathbf o\)</span>、<span class="arithmatex">\(\mathbf o_0\)</span> 是原点。给 <code>minimum_image</code> 时，把 <span class="arithmatex">\(\mathbf u\)</span> 沿周期矢量的分数坐标舍入到最近整数，再减去这些整数。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html">Displacement vectors</a>,
-  with and without the minimum image and the affine mapping to the
-  reference.</li>
-<li><a href="../msd/">Mean squared displacement</a> over a trajectory, and
-  <a href="../atomic-strain/">Atomic strain</a> against a reference.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html">Displacement vectors</a>，可带或不带最小镜像以及到参考构型的仿射映射。</li>
+<li>轨迹上的<a href="../msd/">均方位移</a>，以及相对参考构型的<a href="../atomic-strain/">原子应变</a>。</li>
 </ul>
+<!-- translated from a3f30e5332e6 -->
 
 
 

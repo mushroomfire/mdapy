@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#atomic-temperature" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1806,7 +1806,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1817,7 +1817,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1828,7 +1828,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1839,7 +1839,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2409,7 +2409,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2420,7 +2420,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2431,7 +2431,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2442,7 +2442,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2469,17 +2469,14 @@
   
 
 
-<h1 id="atomic-temperature">Atomic temperature<a class="headerlink" href="#atomic-temperature" title="Permanent link">&para;</a></h1>
-<p><code>AtomicTemperature</code> gives each atom the temperature of the group formed by
-the atom and its neighbors, from their velocities relative to the group's
-center of mass; it shows hot spots, for example around a collision cascade
-or a moving crack.</p>
+<h1 id="_1">原子温度<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>AtomicTemperature</code> 给出每个原子与其近邻所构成原子组的温度，由它们相对该组质心的速度得到；它显示热点，例如级联碰撞周围或运动裂纹周围。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">AtomicTemperature</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># an fcc Cu crystal of 6 x 6 x 6 cubic cells with velocities at 300 K</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 由 6 x 6 x 6 个立方晶胞构成、速度对应 300 K 的 fcc Cu 晶体</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">3.615</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">system</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">mass</span> <span class="o">=</span> <span class="mf">63.546</span>  <span class="c1"># amu</span>
@@ -2488,11 +2485,10 @@ or a moving crack.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">velocities</span><span class="o">=</span><span class="n">velocities</span><span class="p">)</span>  <span class="c1"># Å/ps</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">result</span> <span class="o">=</span> <span class="n">AtomicTemperature</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span><span class="o">.</span><span class="n">temperature</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>  <span class="c1"># about 300 K</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># the column 'temperature'</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span><span class="o">.</span><span class="n">temperature</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>  <span class="c1"># 约 300 K</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 列 'temperature'</span>
 </code></pre></div>
-<p>A thermal spike: atoms near the middle of a larger crystal move as if at
-2300 K, the others at 300 K:</p>
+<p>热尖峰：较大晶体中部附近的原子运动如同处于 2300 K，其他原子为 300 K：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2507,18 +2503,17 @@ or a moving crack.</p>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">render</span><span class="p">(</span><span class="n">spike</span><span class="p">,</span> <span class="s2">"images/temperature.png"</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">local</span><span class="p">,</span> <span class="n">colormap</span><span class="o">=</span><span class="s2">"coolwarm"</span><span class="p">,</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>       <span class="n">value_range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2400</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">700</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"temperature (K)"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Atomic temperature of a thermal spike" src="../../../analysis/images/temperature.png" /></p>
-<p><em>The crystal cut through the middle: the temperature averaged over the
-neighbors within 5 Å, from 300 K (blue) to about 2000 K in the core (red).</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="热尖峰的原子温度" src="../../../analysis/images/temperature.png" /></p>
+<p><em>从中间切开的晶体：对 5 Å 内近邻平均的温度，从 300 K（蓝色）到芯部约 2000 K（红色）。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2527,52 +2522,41 @@ neighbors within 5 Å, from 300 K (blue) to about 2000 K in the core (red).</em>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>the neighbors closer than it form the group of an atom</td>
+<td>距离小于它的近邻构成原子的组</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the
-arguments of <a href="../#parameters">every analysis</a>. A given neighbor list
-must reach <code>cutoff</code>; without one, the neighbors are found and used at once,
-never stored. The system needs the <code>velocities</code> in Å/ps and the <code>mass</code>
-column in amu, else an <code>element</code> column for the standard atomic weights.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>TemperatureResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。给定的近邻列表必须达到 <code>cutoff</code>；不给时，近邻在找到的同时即被使用，不保存。体系需要单位为 Å/ps 的 <code>velocities</code>，以及单位为 amu 的 <code>mass</code> 列，否则需要 <code>element</code> 列以取标准原子量。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>TemperatureResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>temperature</code></td>
 <td>(N,) float64</td>
-<td>the temperature in K of each atom and its neighbors; NaN for an atom without neighbors; its column <code>temperature</code></td>
+<td>每个原子及其近邻的温度（K）；没有近邻的原子为 NaN；对应的列为 <code>temperature</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for a cutoff that is not positive;
-<code>compute</code> raises it for a neighbor list that does not fit, and
-<code>MissingProperty</code> without <code>velocities</code> or without both <code>mass</code> and <code>element</code>.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>For the group <span class="arithmatex">\(G_i\)</span> of atom <span class="arithmatex">\(i\)</span> and its neighbors closer than the cutoff,
-<span class="arithmatex">\(n_i\)</span> atoms with masses <span class="arithmatex">\(m_j\)</span> and velocities <span class="arithmatex">\(\mathbf v_j\)</span>, the temperature of atom <span class="arithmatex">\(i\)</span>
-is <span class="arithmatex">\(T_i\)</span>, with <span class="arithmatex">\(k_B\)</span> the Boltzmann constant and <span class="arithmatex">\(\bar{\mathbf v}_i\)</span> the velocity of the
-center of mass of the group,</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>截断半径不为正时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，没有 <code>velocities</code>，或 <code>mass</code> 和 <code>element</code> 都没有时抛出 <code>MissingProperty</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>原子 <span class="arithmatex">\(i\)</span> 及其截断半径内近邻组成 <span class="arithmatex">\(G_i\)</span>，共 <span class="arithmatex">\(n_i\)</span> 个原子，质量为 <span class="arithmatex">\(m_j\)</span>、速度为 <span class="arithmatex">\(\mathbf v_j\)</span>；记 <span class="arithmatex">\(k_B\)</span> 为玻尔兹曼常数，<span class="arithmatex">\(\bar{\mathbf v}_i\)</span> 为该组质心速度，则原子 <span class="arithmatex">\(i\)</span> 的温度 <span class="arithmatex">\(T_i\)</span> 为</p>
 <div class="arithmatex">\[
 T_i = \frac{1}{3(n_i - 1)\, k_B} \sum_{j \in G_i} m_j
 \lvert \mathbf v_j - \bar{\mathbf v}_i \rvert^2 ,
 \qquad
 \bar{\mathbf v}_i = \frac{\sum_{j \in G_i} m_j \mathbf v_j}{\sum_{j \in G_i} m_j} .
 \]</div>
-<p>Removing the motion of the center of mass takes three of the <span class="arithmatex">\(3 n_i\)</span>
-degrees of freedom, so that a group in equilibrium at a temperature <span class="arithmatex">\(T\)</span> has
-<span class="arithmatex">\(T_i = T\)</span> on average and a uniform drift of the atoms changes nothing.
-Periodic images of the atom itself are not counted.</p>
+<p>去掉质心运动占用了 <span class="arithmatex">\(3 n_i\)</span> 个自由度中的三个，因此处于温度 <span class="arithmatex">\(T\)</span> 平衡的一组原子平均有 <span class="arithmatex">\(T_i = T\)</span>，原子的整体匀速漂移不改变任何结果。原子自身的周期镜像不计入。</p>
+<!-- translated from 50af33518439 -->
 
 
 

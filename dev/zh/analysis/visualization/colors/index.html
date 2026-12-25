@@ -1780,7 +1780,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1791,7 +1791,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1802,7 +1802,7 @@
   <a href="#the-colors-and-radii-of-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The colors and radii of atoms
+        原子的颜色和半径
       
     </span>
   </a>
@@ -1813,7 +1813,7 @@
   <a href="#the-colors-of-elements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The colors of elements
+        元素的颜色
       
     </span>
   </a>
@@ -1824,7 +1824,7 @@
   <a href="#the-colors-of-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The colors of structures
+        结构的颜色
       
     </span>
   </a>
@@ -1835,7 +1835,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1846,7 +1846,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2414,7 +2414,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2425,7 +2425,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2436,7 +2436,7 @@
   <a href="#the-colors-and-radii-of-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The colors and radii of atoms
+        原子的颜色和半径
       
     </span>
   </a>
@@ -2447,7 +2447,7 @@
   <a href="#the-colors-of-elements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The colors of elements
+        元素的颜色
       
     </span>
   </a>
@@ -2458,7 +2458,7 @@
   <a href="#the-colors-of-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The colors of structures
+        结构的颜色
       
     </span>
   </a>
@@ -2469,7 +2469,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2480,7 +2480,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2507,39 +2507,35 @@
   
 
 
-<h1 id="coloring-atoms">Coloring atoms<a class="headerlink" href="#coloring-atoms" title="Permanent link">&para;</a></h1>
-<p>Three functions color the atoms of a system and keep the colors in its
-<code>color</code> column, which <a href="../rendering/"><code>render</code></a> draws by default and the next
-coloring starts from:</p>
+<h1 id="coloring-atoms">原子着色<a class="headerlink" href="#coloring-atoms" title="Permanent link">&para;</a></h1>
+<p>三个函数给体系的原子着色，并把颜色保存在它的 <code>color</code> 列中，<a href="../rendering/"><code>render</code></a> 默认绘制该列，下一次着色也从它开始：</p>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>Colors</th>
-<th>As OVITO's</th>
+<th>函数</th>
+<th>着色方式</th>
+<th>对应 OVITO 的</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>color_coding(system, column, *, colormap="rainbow", value_range=None, atoms=None)</code></td>
-<td>by the values of a column through a colormap</td>
+<td>按某列的值经色图着色</td>
 <td>color coding</td>
 </tr>
 <tr>
 <td><code>color_by_type(system, column, *, atoms=None)</code></td>
-<td>one color for each value of a column</td>
+<td>某列的每个值一种颜色</td>
 <td>color by type</td>
 </tr>
 <tr>
 <td><code>assign_color(system, color, *, atoms=None)</code></td>
-<td>in one color</td>
+<td>一种颜色</td>
 <td>assign color</td>
 </tr>
 </tbody>
 </table>
-<p>Each colors all atoms, or those given as <code>atoms</code>, a mask such as
-<a href="../../../structures/selecting/#masks"><code>System.where</code></a> gives, or indices;
-the others keep the colors they had.</p>
+<p>每个函数给全部原子着色，或只给 <code>atoms</code> 指定的原子着色（掩码，如 <a href="../../../structures/selecting/#masks"><code>System.where</code></a> 给出的，或索引）；其他原子保留原有颜色。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -2555,14 +2551,12 @@ the others keep the colors they had.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">alloy</span><span class="p">)))</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">by_height</span> <span class="o">=</span> <span class="n">color_coding</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="s2">"positions.z"</span><span class="p">)</span>  <span class="c1"># rainbow from bottom to top</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">by_height</span> <span class="o">=</span> <span class="n">color_coding</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="s2">"positions.z"</span><span class="p">)</span>  <span class="c1"># 从下到上为彩虹色</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">by_element</span> <span class="o">=</span> <span class="n">color_by_type</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="s2">"element"</span><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">layer</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="s2">"positions.z &gt; 12 and positions.z &lt; 16"</span><span class="p">)</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">marked</span> <span class="o">=</span> <span class="n">assign_color</span><span class="p">(</span><span class="n">by_element</span><span class="p">,</span> <span class="s2">"#222222"</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">layer</span><span class="p">)</span>
 </code></pre></div>
-<p>The three systems drawn, each with a legend. A color column holds colors only,
-so the legend is told what they mean: a bar needs the values and the colormap,
-and colors of types a mapping of names to colors:</p>
+<p>画出这三个体系，每个带一个图例。颜色列只保存颜色，所以图例需要说明它们的含义：色条需要数值和色图，类型的颜色需要名称到颜色的映射：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_png</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">element</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">alloy</span><span class="p">[</span><span class="s2">"element"</span><span class="p">])</span>
@@ -2585,18 +2579,16 @@ and colors of types a mapping of names to colors:</p>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="p">),</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Atoms colored by height, by element, and a layer in one color" src="../../../../analysis/visualization/images/colors.png" /></p>
-<p><em>Left: rainbow from the lowest to the highest z, drawn from the values with the
-same colormap. Middle: one color for each of Al, Cu and Ni. Right: a layer in dark
-gray over the colors by element.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="按高度、按元素着色的原子，以及用一种颜色标出的一层" src="../../../../analysis/visualization/images/colors.png" /></p>
+<p><em>左：从最低到最高的 z 呈彩虹色，用同一色图由数值绘出。中：Al、Cu、Ni 各一种颜色。右：在按元素着色之上，一层为深灰色。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2604,60 +2596,43 @@ gray over the colors by element.</em></p>
 <td><code>column</code></td>
 <td>str</td>
 <td></td>
-<td>for <code>color_coding</code>, a column of numbers, a component such as <code>"velocities.z"</code> or an expression; for <code>color_by_type</code>, a column of one component, such as <code>"element"</code>, <code>"type"</code> or <code>"cluster"</code>, or an expression</td>
+<td>对 <code>color_coding</code>，是数值列、某个分量（如 <code>"velocities.z"</code>）或表达式；对 <code>color_by_type</code>，是单分量的列（如 <code>"element"</code>、<code>"type"</code> 或 <code>"cluster"</code>）或表达式</td>
 </tr>
 <tr>
 <td><code>colormap</code></td>
 <td>str</td>
 <td><code>"rainbow"</code></td>
-<td>one of <a href="../rendering/#colormaps"><code>COLORMAPS</code></a></td>
+<td><a href="../rendering/#colormaps"><code>COLORMAPS</code></a> 之一</td>
 </tr>
 <tr>
 <td><code>value_range</code></td>
 <td>(float64, float64)</td>
-<td>finite range</td>
-<td>the values at the ends of the colormap; by default the lowest and highest finite value of the atoms colored; values beyond take the color of their end</td>
+<td>有限值范围</td>
+<td>色图两端对应的值；默认为被着色原子中最小和最大的有限值；超出的值取所在端的颜色</td>
 </tr>
 <tr>
 <td><code>color</code></td>
 <td>color</td>
 <td></td>
-<td><code>"#rrggbb"</code>, a name such as <code>"red"</code>, or three numbers from 0 to 1</td>
+<td><code>"#rrggbb"</code>、名称（如 <code>"red"</code>）或三个 0 到 1 的数</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>mask or indices</td>
-<td>all</td>
-<td>the atoms colored</td>
+<td>全部</td>
+<td>被着色的原子</td>
 </tr>
 </tbody>
 </table>
-<p><code>color_by_type</code> gives the values, in increasing order, the colors of
-<code>LABEL_COLORS</code> in turn: twelve distinct colors, the thirteenth value taking
-the first again.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>Each returns the system with the (N, 3) colors from 0 to 1 in its <code>color</code>
-column; its other columns as they are.</p>
-<h2 id="the-colors-and-radii-of-atoms">The colors and radii of atoms<a class="headerlink" href="#the-colors-and-radii-of-atoms" title="Permanent link">&para;</a></h2>
+<p><code>color_by_type</code> 把各个值按递增顺序依次赋以 <code>LABEL_COLORS</code> 的颜色：十二种互不相同的颜色，第十三个值又取第一种。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>每个函数都返回体系，其 <code>color</code> 列为 (N, 3) 的 0 到 1 颜色；其他列保持原样。</p>
+<h2 id="the-colors-and-radii-of-atoms">原子的颜色和半径<a class="headerlink" href="#the-colors-and-radii-of-atoms" title="Permanent link">&para;</a></h2>
 <p><code>atom_colors(system, color=None, *, colormap="viridis",
-value_range=None, elements=None)</code> gives the (N, 3) colors <code>render</code> draws:
-those of <code>color</code> as <a href="../rendering/#parameters"><code>render</code></a> takes it, by default
-the <code>color</code> column, or without one the colors of the elements, those given
-in <code>elements</code>, such as <code>{"Cu": "#d4875a"}</code>, in place of their own.
-<code>atom_radii(system, kind="display", *, elements=None, scale=1.0)</code> gives
-the (N,) radii in Å: the <code>radius</code> column, or without one those of the
-elements of that kind (<code>"display"</code>, <code>"covalent"</code> or <code>"vdw"</code>), those given in <code>elements</code>
-in place of their own; each times <code>scale</code>.</p>
-<p>A system with a <code>type</code> column and no <code>element</code> column, as a LAMMPS dump of
-<code>id type x y z</code>, has its atom types in place of the elements, named <code>Type 1</code>,
-<code>Type 2</code> and so on: each in a color of its own, type k taking
-<code>TYPE_COLORS[(k - 1) % 9]</code>, and all of one radius, as types say nothing of
-their sizes. <code>elements</code> takes those names, such as <code>{"Type 2": "#222222"}</code>;
-<code>atom_names(system)</code> gives the name of each atom, atoms of the element X
-named after their type too.</p>
-<p>To give the types their elements, read the file with
-<a href="../../../reference/formats/lammps-dump/"><code>elements=</code></a>: the colors and radii are
-then those of the elements, and files written from it hold them.</p>
+value_range=None, elements=None)</code> 给出 <code>render</code> 绘制时的 (N, 3) 颜色：即 <a href="../rendering/#parameters"><code>render</code></a> 所接受的 <code>color</code> 的颜色，默认为 <code>color</code> 列，没有该列时为元素的颜色；<code>elements</code>（如 <code>{"Cu": "#d4875a"}</code>）中给出的颜色替代元素自身的颜色。
+<code>atom_radii(system, kind="display", *, elements=None, scale=1.0)</code> 给出 (N,) 半径（Å）：即 <code>radius</code> 列，没有该列时为该类元素半径（<code>"display"</code>、<code>"covalent"</code> 或 <code>"vdw"</code>），<code>elements</code> 中给出的替代元素自身的；各自再乘以 <code>scale</code>。</p>
+<p>只有 <code>type</code> 列而没有 <code>element</code> 列的体系（如 <code>id type x y z</code> 的 LAMMPS dump），以原子类型代替元素，命名为 <code>Type 1</code>、<code>Type 2</code> 等：每种有自己的颜色，类型 k 取 <code>TYPE_COLORS[(k - 1) % 9]</code>，半径全部相同，因为类型不说明大小。<code>elements</code> 接受这些名称，如 <code>{"Type 2": "#222222"}</code>；<code>atom_names(system)</code> 给出每个原子的名称，元素 X 的原子也按类型命名。</p>
+<p>要给类型指定元素，读文件时用 <a href="../../../reference/formats/lammps-dump/"><code>elements=</code></a>：颜色和半径就按这些元素取，由它写出的文件也带有元素。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">atom_names</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
@@ -2670,17 +2645,17 @@ then those of the elements, and files written from it hold them.</p>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">radii</span> <span class="o">=</span> <span class="n">atom_radii</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span> <span class="n">scale</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">picture</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="n">radii</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="the-colors-of-elements">The colors of elements<a class="headerlink" href="#the-colors-of-elements" title="Permanent link">&para;</a></h2>
-<p>Each element has a color of its own, of the same tones as those of the structures:</p>
+<h2 id="the-colors-of-elements">元素的颜色<a class="headerlink" href="#the-colors-of-elements" title="Permanent link">&para;</a></h2>
+<p>每种元素有自己的颜色，色调与结构类型的颜色一致：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.elements</span><span class="w"> </span><span class="kn">import</span> <span class="n">SYMBOLS</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">element_colors</span><span class="p">,</span> <span class="n">plot</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">place</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>  <span class="c1"># the column and the row in the periodic table</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">place</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>  <span class="c1"># 元素周期表中的列和行</span>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">if</span> <span class="mi">57</span> <span class="o">&lt;=</span> <span class="n">z</span> <span class="o">&lt;=</span> <span class="mi">70</span> <span class="ow">or</span> <span class="mi">89</span> <span class="o">&lt;=</span> <span class="n">z</span> <span class="o">&lt;=</span> <span class="mi">102</span><span class="p">:</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="k">return</span> <span class="mi">3</span> <span class="o">+</span> <span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="mi">57</span><span class="p">)</span> <span class="o">%</span> <span class="mi">32</span><span class="p">,</span> <span class="mf">8.4</span> <span class="o">+</span> <span class="p">(</span><span class="n">z</span> <span class="o">&gt;</span> <span class="mi">70</span><span class="p">)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">36</span><span class="p">,</span> <span class="mi">54</span><span class="p">,</span> <span class="mi">86</span><span class="p">,</span> <span class="mi">118</span><span class="p">])</span>  <span class="c1"># the noble gases</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">36</span><span class="p">,</span> <span class="mi">54</span><span class="p">,</span> <span class="mi">86</span><span class="p">,</span> <span class="mi">118</span><span class="p">])</span>  <span class="c1"># 稀有气体</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">row</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">last</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">first</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">z</span> <span class="o">-</span> <span class="n">last</span><span class="p">[</span><span class="n">row</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">z</span> <span class="o">-</span> <span class="n">last</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">first</span> <span class="k">if</span> <span class="n">first</span> <span class="o">&lt;=</span> <span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">row</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="mi">2</span><span class="p">)</span> <span class="k">else</span> <span class="mi">18</span> <span class="o">+</span> <span class="n">k</span><span class="p">),</span> <span class="n">row</span>
@@ -2698,78 +2673,68 @@ then those of the elements, and files written from it hold them.</p>
 <a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
 <a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/element-colors"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The colors of the elements in the periodic table" src="../../../../analysis/visualization/images/element-colors.png" /></p>
-<p>An element has the hue it usually has where there is one: oxygen red, nitrogen blue,
-carbon dark gray, sulfur yellow, copper, gold and rust for iron. Elements that meet in
-alloys and compounds, such as Al, Zr and Cu, Cr, Co and Ni, or W, Mo, Ta, Nb and V, are
-told apart by readers with red-green color blindness too. With 103 elements some that
-seldom meet look alike; those from Rf on share a gray. <code>elements=</code> gives an element
-another color.</p>
-<h2 id="the-colors-of-structures">The colors of structures<a class="headerlink" href="#the-colors-of-structures" title="Permanent link">&para;</a></h2>
-<p>A structure has the same color in every analysis that finds it:</p>
+<p><img alt="元素周期表中各元素的颜色" src="../../../../analysis/visualization/images/element-colors.png" /></p>
+<p>元素在有惯用色调时就取该色调：氧为红色，氮为蓝色，碳为深灰色，硫为黄色，铜为铜色，金为金色，铁为铁锈色。在合金和化合物中一起出现的元素，如 Al、Zr 和 Cu，Cr、Co 和 Ni，或 W、Mo、Ta、Nb 和 V，红绿色盲读者也能分辨。103 种元素中一些很少一起出现的元素看起来相似；从 Rf 起的元素共用一种灰色。<code>elements=</code> 可给某元素另一种颜色。</p>
+<h2 id="the-colors-of-structures">结构的颜色<a class="headerlink" href="#the-colors-of-structures" title="Permanent link">&para;</a></h2>
+<p>同一结构在找出它的每一种分析中颜色相同：</p>
 <table>
 <thead>
 <tr>
-<th>Structure</th>
-<th>Color</th>
+<th>结构</th>
+<th>颜色</th>
 <th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>other</code></td>
-<td>white</td>
+<td>白色</td>
 <td><code>#f1ede4</code></td>
 </tr>
 <tr>
 <td><code>fcc</code></td>
-<td>light blue</td>
+<td>浅蓝</td>
 <td><code>#7bb4f5</code></td>
 </tr>
 <tr>
 <td><code>hcp</code></td>
-<td>red</td>
+<td>红色</td>
 <td><code>#d32b48</code></td>
 </tr>
 <tr>
 <td><code>bcc</code></td>
-<td>amber</td>
+<td>琥珀色</td>
 <td><code>#f3aa02</code></td>
 </tr>
 <tr>
 <td><code>ico</code></td>
-<td>green</td>
+<td>绿色</td>
 <td><code>#50c697</code></td>
 </tr>
 <tr>
 <td><code>sc</code></td>
-<td>violet</td>
+<td>紫色</td>
 <td><code>#9a7cf0</code></td>
 </tr>
 <tr>
 <td><code>cubic_diamond</code></td>
-<td>teal</td>
+<td>青色</td>
 <td><code>#1b9db1</code></td>
 </tr>
 <tr>
 <td><code>hexagonal_diamond</code></td>
-<td>orange</td>
+<td>橙色</td>
 <td><code>#ed733f</code></td>
 </tr>
 <tr>
 <td><code>graphene</code></td>
-<td>slate</td>
+<td>石板灰</td>
 <td><code>#5c6b82</code></td>
 </tr>
 </tbody>
 </table>
-<p>They are told apart by readers with red-green color blindness too. The
-<a href="../../diamond/#results">neighbors of diamond</a>, the <a href="../../chill-plus/#definition">ices</a>,
-the <a href="../../ptm/">orderings</a>, the <a href="../../planar-faults/">planar faults</a> and the
-<a href="../../dislocations/">dislocation lines</a> take these colors, or lighter and darker tones
-of them.</p>
-<p>Each analysis holds its colors as <code>COLORS</code>, in the order of its <code>NAMES</code>, and its result as
-<code>colors</code>. To draw with others, give the color of each atom and the legend:</p>
+<p>红绿色盲读者也能分辨它们。<a href="../../diamond/#results">金刚石的近邻</a>、<a href="../../chill-plus/#definition">各种冰</a>、<a href="../../ptm/">化学有序</a>、<a href="../../planar-faults/">面缺陷</a>和<a href="../../dislocations/">位错线</a>取这些颜色，或它们更浅、更深的色调。</p>
+<p>每个分析把自己的颜色保存为 <code>COLORS</code>（按其 <code>NAMES</code> 的顺序），结果中为 <code>colors</code>。要用其他颜色绘制，请给出每个原子的颜色和图例：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">found</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span>
@@ -2783,15 +2748,13 @@ of them.</p>
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="p">)</span>
 </code></pre></div>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for an unknown colormap or color, a column of text for
-<code>color_coding</code>, a column of several components, or a wrong mask.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>色图或颜色未知、<code>color_coding</code> 给了文本列、列有多个分量，或掩码错误时，抛出 <code>InvalidParameter</code>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/color_coding.html">Color coding</a>,
-  <a href="https://docs.ovito.org/reference/pipelines/modifiers/color_by_type.html">Color by type</a>
-  and <a href="https://docs.ovito.org/reference/pipelines/modifiers/assign_color.html">Assign color</a>.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/color_coding.html">Color coding</a>、<a href="https://docs.ovito.org/reference/pipelines/modifiers/color_by_type.html">Color by type</a> 和 <a href="https://docs.ovito.org/reference/pipelines/modifiers/assign_color.html">Assign color</a>。</li>
 </ul>
+<!-- translated from 8697917aaf04 -->
 
 
 

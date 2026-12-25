@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#lattice-dynamics-of-solid-argon" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1586,7 +1586,7 @@
   <a href="#the-crystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The crystal
+        晶体
       
     </span>
   </a>
@@ -1597,7 +1597,7 @@
   <a href="#phonons" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phonons
+        声子
       
     </span>
   </a>
@@ -1608,7 +1608,7 @@
   <a href="#how-the-atoms-move" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How the atoms move
+        原子如何运动
       
     </span>
   </a>
@@ -1619,7 +1619,7 @@
   <a href="#springs-along-the-bonds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Springs along the bonds
+        沿键的弹簧
       
     </span>
   </a>
@@ -1630,7 +1630,7 @@
   <a href="#thermal-conductivity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Thermal conductivity
+        热导率
       
     </span>
   </a>
@@ -1641,7 +1641,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2109,7 +2109,7 @@
   <a href="#the-crystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The crystal
+        晶体
       
     </span>
   </a>
@@ -2120,7 +2120,7 @@
   <a href="#phonons" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phonons
+        声子
       
     </span>
   </a>
@@ -2131,7 +2131,7 @@
   <a href="#how-the-atoms-move" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How the atoms move
+        原子如何运动
       
     </span>
   </a>
@@ -2142,7 +2142,7 @@
   <a href="#springs-along-the-bonds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Springs along the bonds
+        沿键的弹簧
       
     </span>
   </a>
@@ -2153,7 +2153,7 @@
   <a href="#thermal-conductivity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Thermal conductivity
+        热导率
       
     </span>
   </a>
@@ -2164,7 +2164,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2193,24 +2193,10 @@
 
 <!-- needs: lammps -->
 
-<h1 id="lattice-dynamics-of-solid-argon">Lattice dynamics of solid argon<a class="headerlink" href="#lattice-dynamics-of-solid-argon" title="Permanent link">&para;</a></h1>
-<p>Solid argon is the crystal of the textbooks of lattice dynamics: atoms of one kind on an
-fcc lattice, held together by the Lennard-Jones potential, light and soft enough that
-their vibrations are large and strongly anharmonic. This page follows it from the forces
-on a few displaced atoms to its thermal conductivity, with every tool of MDAPY for force
-constants: the harmonic force constants and the phonons, the files of phonopy, the
-thermal displacements and the Grüneisen parameters, springs along the bonds, the third
-order force constants and the thermal conductivity of the phonons, and the conductivity
-of molecular dynamics by the Green–Kubo relation. See
-<a href="../../properties/force-constants/">Force constants</a>,
-<a href="../../properties/phonons/">Phonons</a>,
-<a href="../../properties/bond-stiffness/">Bond stiffness</a>,
-<a href="../../properties/thermal-conductivity/">Thermal conductivity</a> and
-<a href="../../properties/green-kubo/">Green–Kubo conductivity</a> for the functions
-themselves.</p>
-<h2 id="the-crystal">The crystal<a class="headerlink" href="#the-crystal" title="Permanent link">&para;</a></h2>
-<p>The Lennard-Jones potential of argon, ε = 10.4 meV and σ = 3.405 Å, cut at 8.5 Å, in
-LAMMPS; the cubic cell relaxed at zero pressure, and its primitive cell of one atom:</p>
+<h1 id="_1">固态氩的晶格动力学<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>固态氩是晶格动力学教科书里的晶体：同一种原子处于 fcc 点阵上，由 Lennard-Jones 势结合在一起，又轻又软，振动幅度大且强非谐。本页从几个位移原子上的力一直讲到它的热导率，用到 MDAPY 处理力常数的全部工具：谐性力常数和声子、phonopy 的文件、热位移和 Grüneisen 参数、沿键的弹簧、三阶力常数和声子热导率，以及用 Green–Kubo 关系由分子动力学得到的热导率。函数本身见<a href="../../properties/force-constants/">力常数</a>、<a href="../../properties/phonons/">声子</a>、<a href="../../properties/bond-stiffness/">键刚度</a>、<a href="../../properties/thermal-conductivity/">热导率</a>和 <a href="../../properties/green-kubo/">Green–Kubo 热导率</a>。</p>
+<h2 id="the-crystal">晶体<a class="headerlink" href="#the-crystal" title="Permanent link">&para;</a></h2>
+<p>在 LAMMPS 中用氩的 Lennard-Jones 势（ε = 10.4 meV，σ = 3.405 Å，截断半径 8.5 Å）；在零压强下弛豫立方晶胞，并取其单原子原胞：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAMMPS</span>
@@ -2238,18 +2224,16 @@ LAMMPS; the cubic cell relaxed at zero pressure, and its primitive cell of one a
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span><span class="sd">"""The frames with the forces of the potential."""</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">forces</span><span class="o">=</span><span class="n">argon</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>
 </code></pre></div>
-<h2 id="phonons">Phonons<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h2>
-<p>The force constants of the harmonic crystal come from the forces on one atom displaced
-in a supercell of 5 × 5 × 5 primitive cells, wider than twice the cutoff: with the
-symmetry of fcc, one supercell holds every free force constant.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>  <span class="c1"># one supercell</span>
+<h2 id="phonons">声子<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h2>
+<p>谐性晶体的力常数由 5 × 5 × 5 原胞超胞（宽度超过两倍截断半径）中一个原子位移后的力得到：利用 fcc 的对称性，一个超胞就包含全部独立的力常数。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>  <span class="c1"># 一个超胞</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">harmonic</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">with_forces</span><span class="p">(</span><span class="n">moved</span><span class="p">))</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">harmonic</span><span class="o">.</span><span class="n">parameters</span>  <span class="c1"># 26 free force constants</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">harmonic</span><span class="o">.</span><span class="n">parameters</span>  <span class="c1"># 26 个独立力常数</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">phonons</span> <span class="o">=</span> <span class="n">harmonic</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">phonons</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">phonons</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">harmonic</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># for phonopy, its unit cell the primitive cell</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">harmonic</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># 供 phonopy 使用，其单胞取原胞</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -2261,18 +2245,15 @@ symmetry of fcc, one supercell holds every free force constant.</p>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">phonon_dos</span><span class="p">(</span><span class="n">dos</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">)</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/argon-phonons"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Phonons of argon" src="../../../examples/images/argon-phonons.png" /></p>
-<p><em>The phonons of solid argon of the Lennard-Jones potential, up to 2 THz.</em></p>
-<h2 id="how-the-atoms-move">How the atoms move<a class="headerlink" href="#how-the-atoms-move" title="Permanent link">&para;</a></h2>
-<p>The atoms of argon move far even at rest, by their zero point motion, and their mean
-square displacement grows with the temperature; the Debye–Waller factor is
-B = 8π² ⟨u²⟩:</p>
+<p><img alt="氩的声子" src="../../../examples/images/argon-phonons.png" /></p>
+<p><em>Lennard-Jones 势固态氩的声子，频率最高到 2 THz。</em></p>
+<h2 id="how-the-atoms-move">原子如何运动<a class="headerlink" href="#how-the-atoms-move" title="Permanent link">&para;</a></h2>
+<p>即使在 0 K，氩原子也因零点运动而有很大的位移，其均方位移随温度增大；Debye–Waller 因子为 B = 8π² ⟨u²⟩：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">u</span> <span class="o">=</span> <span class="n">phonons</span><span class="o">.</span><span class="n">thermal_displacements</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">],</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">displacement</span> <span class="o">=</span> <span class="n">u</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 0.0109, 0.0139, 0.0216, 0.0395 Å²</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">debye_waller</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">displacement</span>  <span class="c1"># 0.86, 1.10, 1.70, 3.12 Å²</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">displacement</span> <span class="o">=</span> <span class="n">u</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 0.0109、0.0139、0.0216、0.0395 Å²</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">debye_waller</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">displacement</span>  <span class="c1"># 0.86、1.10、1.70、3.12 Å²</span>
 </code></pre></div>
-<p>The mode Grüneisen parameters, from the phonons at volumes 1 % smaller and larger, tell
-how much the vibrations soften as the crystal expands:</p>
+<p>由体积缩小和增大 1 % 时的声子得到的模式 Grüneisen 参数，说明晶体膨胀时振动软化了多少：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">scaled</span><span class="p">(</span><span class="n">volume</span><span class="p">):</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="sd">"""The cell scaled to a fraction of its volume."""</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
@@ -2292,15 +2273,9 @@ how much the vibrations soften as the crystal expands:</p>
 <a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">above</span> <span class="o">=</span> <span class="n">frequencies</span> <span class="o">&gt;</span> <span class="mf">0.2</span>
 <a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">gamma</span><span class="p">[</span><span class="n">above</span><span class="p">])</span>  <span class="c1"># 3.0</span>
 </code></pre></div>
-<p>The parameters lie between 2.7 and 3.4 for the modes above 0.2 THz. The acoustic modes
-nearest Γ, of the lowest frequencies, change little in absolute terms, and the
-differences of the force constants of supercells of one size at three volumes are too
-coarse for them; they are left out here.</p>
-<h2 id="springs-along-the-bonds">Springs along the bonds<a class="headerlink" href="#springs-along-the-bonds" title="Permanent link">&para;</a></h2>
-<p>A pair potential is a set of springs: along a bond of length r its stiffness is the
-second derivative φ″(r), across it the first over the length, φ′(r)/r. Fitting springs
-to the forces of the crystal at three sizes, one polynomial for each of the five shells
-of neighbors within the cutoff, gives them back:</p>
+<p>高于 0.2 THz 的模式，其参数介于 2.7 和 3.4 之间。最靠近 Γ 点的声学模频率最低，绝对变化很小，而三个体积下同一大小超胞的力常数之差对它们来说过于粗糙，这里将它们略去。</p>
+<h2 id="springs-along-the-bonds">沿键的弹簧<a class="headerlink" href="#springs-along-the-bonds" title="Permanent link">&para;</a></h2>
+<p>对势就是一组弹簧：长度为 r 的键，沿键方向的刚度是二阶导数 φ″(r)，垂直方向的刚度是一阶导数除以键长，即 φ′(r)/r。用弹簧拟合三种体积下晶体的力（截断半径内的五个近邻壳层各用一个多项式），即可得到它们：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">data</span> <span class="o">=</span> <span class="p">[]</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">for</span> <span class="n">volume</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.97</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.03</span><span class="p">):</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
@@ -2309,7 +2284,7 @@ of neighbors within the cutoff, gives them back:</p>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">data</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">scaled</span><span class="p">(</span><span class="n">volume</span><span class="p">),</span> <span class="n">with_forces</span><span class="p">(</span><span class="n">moved</span><span class="p">)))</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">springs</span> <span class="o">=</span> <span class="n">bond_stiffness</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="p">(</span><span class="mf">4.5</span><span class="p">,</span> <span class="mf">5.8</span><span class="p">,</span> <span class="mf">6.9</span><span class="p">,</span> <span class="mf">7.9</span><span class="p">,</span> <span class="mf">8.6</span><span class="p">),</span> <span class="n">degree</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">*</span><span class="n">springs</span><span class="o">.</span><span class="n">lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">50</span><span class="p">)</span>  <span class="c1"># the nearest neighbors fitted</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">*</span><span class="n">springs</span><span class="o">.</span><span class="n">lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">50</span><span class="p">)</span>  <span class="c1"># 拟合的最近邻</span>
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">along</span><span class="p">,</span> <span class="n">across</span> <span class="o">=</span> <span class="n">springs</span><span class="o">.</span><span class="n">stiffness</span><span class="p">(</span><span class="s2">"Ar"</span><span class="p">,</span> <span class="s2">"Ar"</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span>
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">x</span> <span class="o">=</span> <span class="n">SIGMA</span> <span class="o">/</span> <span class="n">r</span>
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="n">second</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">EPSILON</span> <span class="o">*</span> <span class="p">(</span><span class="mi">156</span> <span class="o">*</span> <span class="n">x</span><span class="o">**</span><span class="mi">12</span> <span class="o">-</span> <span class="mi">42</span> <span class="o">*</span> <span class="n">x</span><span class="o">**</span><span class="mi">6</span><span class="p">)</span> <span class="o">/</span> <span class="n">r</span><span class="o">**</span><span class="mi">2</span>
@@ -2326,27 +2301,21 @@ of neighbors within the cutoff, gives them back:</p>
 <a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>    <span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/argon-springs"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Springs of argon" src="../../../examples/images/argon-springs.png" /></p>
-<p><em>The springs between nearest neighbors fitted to the forces, over the bond lengths of
-the three sizes, on the derivatives of the Lennard-Jones potential: they agree to a few
-parts in a thousand, the error of the anharmonic forces and of a parabola over the
-lengths.</em></p>
-<h2 id="thermal-conductivity">Thermal conductivity<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
-<p>Three-phonon scattering limits how far the phonons carry heat. Random displacements of
-every atom by 0.03 Å, a pattern and its opposite, give the third order force constants
-with the second; within 6.5 Å they cover the first three shells of neighbors:</p>
+<p><img alt="氩的弹簧" src="../../../examples/images/argon-springs.png" /></p>
+<p><em>由力拟合出的最近邻之间的弹簧（键长范围取三种体积中出现的值）叠加在 Lennard-Jones 势的导数上：两者相差仅千分之几，即非谐力以及在该键长范围内用抛物线拟合带来的误差。</em></p>
+<h2 id="thermal-conductivity">热导率<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
+<p>三声子散射限制了声子输运热量的距离。对每个原子做 0.03 Å 的随机位移（一组位移及其反向），可同时得到二阶和三阶力常数；6.5 Å 以内覆盖前三个近邻壳层：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="p">)</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">anharmonic</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">with_forces</span><span class="p">(</span><span class="n">moved</span><span class="p">),</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="mf">6.5</span><span class="p">)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">anharmonic</span><span class="o">.</span><span class="n">parameters_third</span><span class="p">,</span> <span class="n">anharmonic</span><span class="o">.</span><span class="n">error</span>  <span class="c1"># 85, 0.24 % of the forces left</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">anharmonic</span><span class="o">.</span><span class="n">parameters_third</span><span class="p">,</span> <span class="n">anharmonic</span><span class="o">.</span><span class="n">error</span>  <span class="c1"># 85，力中剩余 0.24 %</span>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">])</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">rta</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">anharmonic</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">rta</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 1.47, 1.04, 0.82, 0.57, 0.43 W/(m K)</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">rta</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 1.47、1.04、0.82、0.57、0.43 W/(m K)</span>
 </code></pre></div>
-<p>Molecular dynamics holds every order of anharmonicity, in a box of 256 atoms of the
-same size, 400 ps at constant energy at each temperature:</p>
+<p>分子动力学包含所有阶的非谐性，使用晶格常数相同的 256 原子盒子，在每个温度下做 400 ps 等能运行：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">md</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">green_kubo</span><span class="p">(</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>        <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span>
@@ -2377,23 +2346,15 @@ same size, 400 ps at constant energy at each temperature:</p>
 <a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/argon-conductivity"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Thermal conductivity of argon" src="../../../examples/images/argon-conductivity.png" /></p>
-<p><em>The thermal conductivity of solid argon from the phonons with three-phonon scattering
-and from molecular dynamics: both fall as 1/T. The phonons carry somewhat more: they
-leave out the scattering of four phonons and more, which grows with the temperature;
-their occupations are those of quantum oscillators, where the atoms of molecular
-dynamics are classical; and a box of 256 atoms has no phonons longer than itself.</em></p>
-<p>The two calculations answer different questions and check each other: the phonons give
-the conductivity mode by mode, its frequencies, velocities and lifetimes, and need only
-a few static forces, which DFT can give; molecular dynamics holds the whole
-anharmonicity of the potential at the price of long runs and of statistics, as the
-error bars show.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><img alt="氩的热导率" src="../../../examples/images/argon-conductivity.png" /></p>
+<p><em>固态氩的热导率：含三声子散射的声子计算和分子动力学结果，两者都按 1/T 下降。声子计算的值略高：它忽略了四声子及更高阶的散射（这部分随温度增大）；它的占据数是量子振子的，而分子动力学中的原子是经典的；并且 256 原子的盒子中没有波长超过盒子本身的声子。</em></p>
+<p>两种计算回答不同的问题，并相互检验：声子方法逐个模式给出热导率，以及各模式的频率、速度和寿命，只需少量静态构型的力，DFT 即可给出；分子动力学包含势函数的全部非谐性，代价是长时间运行和统计误差，误差棒即说明这一点。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://phonopy.github.io/phonopy/">phonopy</a> reads the <code>FORCE_CONSTANTS</code> written above,
-  with the primitive cell as its unit cell.</li>
+<li><a href="https://phonopy.github.io/phonopy/">phonopy</a> 读取上面写出的 <code>FORCE_CONSTANTS</code>，以原胞作为它的单胞。</li>
 </ul>
-<p>Next: <a href="../graphene-elastic/">Elastic constants of graphene</a>.</p>
+<p>下一篇：<a href="../graphene-elastic/">石墨烯的弹性常数</a>。</p>
+<!-- translated from 6c8febed5d0d -->
 
 
 

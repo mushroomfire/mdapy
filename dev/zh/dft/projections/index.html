@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#projected-densities-of-states" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -2114,14 +2114,9 @@
   
 
 
-<h1 id="projected-densities-of-states">Projected densities of states<a class="headerlink" href="#projected-densities-of-states" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>The states project on the pseudo-orbitals of the atoms
-that the pseudopotentials hold (3s, 4s, 3p and 3d of iron, for one), made orthonormal
-as Löwdin did, with the overlap of ultrasoft and PAW pseudopotentials, as Quantum
-ESPRESSO's <code>projwfc.x</code> makes them. <code>projected_dos</code> gives the density of states of each
-atom and pseudo-orbital, its m together, as <code>dos</code> gives the whole, and <code>populations</code>
-the electrons of each in the self-consistent field, and with spin its moment. Both are methods of an <code>ElectronicStructure</code>, the result of <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a>, which runs the self-consistent field once; <code>structure</code> below is one.</p>
+<h1 id="_1">投影态密度<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p>各电子态投影到赝势所带的原子赝轨道上（例如铁的 3s、4s、3p 和 3d），这些赝轨道按 Löwdin 方法正交归一化（超软和 PAW 赝势在其重叠算符下进行），做法同 Quantum ESPRESSO 的 <code>projwfc.x</code>。<code>projected_dos</code> 给出每个原子、每个赝轨道的态密度（其各 m 分量合在一起），形式同 <code>dos</code> 给出的总态密度；<code>populations</code> 给出自洽场中每个赝轨道的电子数，有自旋时还给出其磁矩。二者都是 <code>ElectronicStructure</code> 的方法，它是 <a href="../electronic-structure/"><code>electronic_structure(system, dft)</code></a> 的结果，该函数运行一次自洽场；下面的 <code>structure</code> 就是这样一个对象。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2136,88 +2131,75 @@ the electrons of each in the self-consistent field, and with spin its moment. Bo
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">populations</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">populations</span><span class="p">()</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">populations</span><span class="o">.</span><span class="n">channels</span>  <span class="c1"># ((0, '3S', 0), (0, '3P', 1), (0, '3D', 2), (0, '4S', 0))</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">populations</span><span class="o">.</span><span class="n">populations</span>  <span class="c1"># electrons: 1.98, 6.00, 6.84, 0.96</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">populations</span><span class="o">.</span><span class="n">moments</span>  <span class="c1"># μB: 0.00, 0.00, 2.41, -0.06</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">populations</span><span class="o">.</span><span class="n">populations</span>  <span class="c1"># 电子数：1.98, 6.00, 6.84, 0.96</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">populations</span><span class="o">.</span><span class="n">moments</span>  <span class="c1"># μB：0.00, 0.00, 2.41, -0.06</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">pdos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">projected_dos</span><span class="p">(</span><span class="n">energies</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mi">1401</span><span class="p">),</span> <span class="n">bands</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">d</span> <span class="o">=</span> <span class="n">pdos</span><span class="o">.</span><span class="n">channels</span><span class="o">.</span><span class="n">index</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"3D"</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">sign</span><span class="p">,</span> <span class="n">style</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">)):</span>  <span class="c1"># up, then down below</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">sign</span><span class="p">,</span> <span class="n">style</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">)):</span>  <span class="c1"># 自旋向上，再向下画在下方</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">pdos</span><span class="o">.</span><span class="n">energies</span><span class="p">,</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">pdos</span><span class="o">.</span><span class="n">dos</span><span class="p">[</span><span class="n">s</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.6"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="n">style</span><span class="p">)</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">pdos</span><span class="o">.</span><span class="n">energies</span><span class="p">,</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">pdos</span><span class="o">.</span><span class="n">projected</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="n">d</span><span class="p">],</span> <span class="n">ls</span><span class="o">=</span><span class="n">style</span><span class="p">)</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/electronic-projected"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Projected density of states of iron" src="../../../dft/images/electronic-projected.png" /></p>
-<p><em>The density of states of ferromagnetic iron, up above and down below, gray, and that of
-its 3d pseudo-orbital, which holds nearly all of it within 5 eV of the Fermi level: its
-up states filled, its down states half empty, the 2.4 μB of the 3d.</em></p>
-<p>Spinors project on each pseudo-orbital with spin up and with spin down, and on the
-states <span class="arithmatex">\(|l\,j\,m_j\rangle\)</span> of the orbitals of fully relativistic pseudopotentials, as
-<code>projwfc.x</code> does: their channels carry j in the label, <code>(0, "5D5/2", 2)</code> and
-<code>(0, "5D3/2", 2)</code> of gold. The moments of magnetized spinors on scalar-relativistic
-pseudo-orbitals are vectors, (C, 3); with fully relativistic ones there are none.</p>
+<p><img alt="铁的投影态密度" src="../../../dft/images/electronic-projected.png" /></p>
+<p><em>铁磁铁的态密度（灰色），自旋向上在上方、向下在下方，以及其 3d 赝轨道的态密度；该赝轨道几乎包含了费米能级 5 eV 以内的全部态密度：向上自旋态填满，向下自旋态半空，即 3d 的 2.4 μB。</em></p>
+<p>旋量按自旋向上和自旋向下投影到每个赝轨道上，全相对论赝势的轨道还投影到态 <span class="arithmatex">\(|l\,j\,m_j\rangle\)</span> 上，做法同 <code>projwfc.x</code>：它们的通道在标签中带有 j，如金的 <code>(0, "5D5/2", 2)</code> 和 <code>(0, "5D3/2", 2)</code>。磁化旋量在标量相对论赝轨道上的磁矩是矢量，(C, 3)；在全相对论赝轨道上则不给出磁矩。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>channels</code></td>
-<td>tuple of (int32, str, int32)</td>
-<td>the atom, the label of its pseudo-orbital (of a fully relativistic one with its j, <code>"5D5/2"</code>) and its l of each channel</td>
+<td>(int32, str, int32) 的元组</td>
+<td>每个通道的原子、赝轨道标签（全相对论赝轨道带 j，如 <code>"5D5/2"</code>）及其 l</td>
 </tr>
 <tr>
 <td><code>projected</code></td>
 <td>(S, C, F) float64</td>
-<td>of <code>ProjectedDOS</code>: the density of each channel, per eV</td>
+<td><code>ProjectedDOS</code> 的属性：每个通道的态密度，单位 1/eV</td>
 </tr>
 <tr>
-<td><code>dos</code>, <code>energies</code>, <code>fermi</code>, <code>mesh</code></td>
+<td><code>dos</code>、<code>energies</code>、<code>fermi</code>、<code>mesh</code></td>
 <td></td>
-<td>of <code>ProjectedDOS</code>: as <code>ElectronicDOS</code></td>
+<td><code>ProjectedDOS</code> 的属性：同 <code>ElectronicDOS</code></td>
 </tr>
 <tr>
 <td><code>populations</code></td>
 <td>(C,) float64</td>
-<td>of <code>OrbitalPopulations</code>: the electrons of each channel, both spins</td>
+<td><code>OrbitalPopulations</code> 的属性：每个通道的电子数，两种自旋合计</td>
 </tr>
 <tr>
 <td><code>moments</code></td>
-<td>(C,) or (C, 3) float64 or <code>None</code></td>
-<td>of <code>OrbitalPopulations</code>: with collinear spin the electrons up less down of each channel; of magnetized spinors on scalar-relativistic pseudo-orbitals the vector of each; μB</td>
+<td>(C,) 或 (C, 3) float64 或 <code>None</code></td>
+<td><code>OrbitalPopulations</code> 的属性：共线自旋时为每个通道的向上电子数减向下电子数；磁化旋量在标量相对论赝轨道上时为每个通道的矢量；μB</td>
 </tr>
 <tr>
 <td><code>of_atoms()</code></td>
 <td>(N,) float64</td>
-<td>of <code>OrbitalPopulations</code>: the electrons of each atom</td>
+<td><code>OrbitalPopulations</code> 的方法：每个原子的电子数</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>int32</td>
-<td>of <code>OrbitalPopulations</code>: the number of atoms N</td>
+<td><code>OrbitalPopulations</code> 的属性：原子数 N</td>
 </tr>
 <tr>
 <td><code>spilling</code></td>
 <td>float64</td>
-<td>the mean of the part of each state outside the pseudo-orbitals: of the bands asked for in <code>ProjectedDOS</code>, of the occupied states in <code>OrbitalPopulations</code></td>
+<td>各态落在赝轨道之外部分的平均值：<code>ProjectedDOS</code> 中对所要求的能带求平均，<code>OrbitalPopulations</code> 中对占据态求平均</td>
 </tr>
 </tbody>
 </table>
-<p><code>iron.with_columns(populations)</code> adds the electrons of each atom as the column
-<code>lowdin_electrons</code> and, with spin, its moment as <code>lowdin_moment</code>.</p>
-<p>The pseudo-orbitals span the states near the atoms; the states far above the Fermi
-level, and those between the atoms, spill out of them, so that the channels add up to
-the whole density less the spilling. The density of each channel with the tetrahedron
-method weighs each tetrahedron by the mean of the weights at its corners; the states of
-a degenerate set share their projections equally, which the eigensolver would split at
-random. With the symmetry of the field, one wave vector of each star is solved and the
-operations carry its projections to the atoms they move; the projections of spinors, whose
-spin turns with the operations, are solved at every wave vector.</p>
+<p><code>iron.with_columns(populations)</code> 把每个原子的电子数添加为列 <code>lowdin_electrons</code>，有自旋时还把磁矩添加为 <code>lowdin_moment</code>。</p>
+<p>赝轨道张成原子附近的态；远高于费米能级的态以及原子之间的态会漏出它们之外，因此各通道之和等于总密度减去漏出部分。用四面体方法时，每个通道的态密度按四面体各顶点权重的平均值对每个四面体加权；简并组中的各态均分投影值，否则本征求解器会随机划分它们。利用自洽场的对称性时，每个星中只解一个波矢，再由对称操作把其投影转到被移动的原子上；旋量的自旋会随操作转动，因此旋量的投影在每个波矢处都要求解。</p>
+<!-- translated from bb2e29ec249a -->
 
 
 

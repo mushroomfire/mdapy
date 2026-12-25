@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#peierls-stress-of-a-screw-dislocation-in-iron" class="md-skip">
+        <a href="#peierls" class="md-skip">
           跳转至
         </a>
       
@@ -1530,7 +1530,7 @@
   <a href="#the-dislocation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The dislocation
+        位错
       
     </span>
   </a>
@@ -1541,7 +1541,7 @@
   <a href="#the-stress" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The stress
+        应力
       
     </span>
   </a>
@@ -1552,7 +1552,7 @@
   <a href="#how-sure-the-number-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How sure the number is
+        这个数值有多可靠
       
     </span>
   </a>
@@ -1563,7 +1563,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2087,7 +2087,7 @@
   <a href="#the-dislocation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The dislocation
+        位错
       
     </span>
   </a>
@@ -2098,7 +2098,7 @@
   <a href="#the-stress" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The stress
+        应力
       
     </span>
   </a>
@@ -2109,7 +2109,7 @@
   <a href="#how-sure-the-number-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How sure the number is
+        这个数值有多可靠
       
     </span>
   </a>
@@ -2120,7 +2120,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2147,16 +2147,10 @@
   
 
 
-<h1 id="peierls-stress-of-a-screw-dislocation-in-iron">Peierls stress of a screw dislocation in iron<a class="headerlink" href="#peierls-stress-of-a-screw-dislocation-in-iron" title="Permanent link">&para;</a></h1>
-<p>The stress that moves a dislocation at 0 K, from atoms: a cylinder with a 1/2⟨111⟩ screw
-dislocation is sheared in small steps, relaxed after each, until its core leaves its place.
-Nothing but the potential enters, unlike the
-<a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a>, which does not hold for this core:
-it does not spread in one plane.</p>
-<h2 id="the-dislocation">The dislocation<a class="headerlink" href="#the-dislocation" title="Permanent link">&para;</a></h2>
-<p>The model of <a href="../../structures/build/dislocations/">Dislocations</a>, with a shell of atoms held
-at its elastic field, relaxed with the EAM potential of Zhou et al. The atoms are moved a
-little at random before, or a core of high symmetry would stay as built:</p>
+<h1 id="peierls">铁中螺位错的 Peierls 应力<a class="headerlink" href="#peierls" title="Permanent link">&para;</a></h1>
+<p>从原子出发计算 0 K 下使位错运动的应力：对含有一条 1/2⟨111⟩ 螺位错的圆柱以小步长施加剪切，每步之后弛豫，直到位错芯离开原位置。除势函数外不需要任何其他输入，这与 <a href="../../properties/peierls-nabarro/">Peierls–Nabarro 模型</a>不同，该模型对这种位错芯不成立：它并不在单一平面内扩展。</p>
+<h2 id="the-dislocation">位错<a class="headerlink" href="#the-dislocation" title="Permanent link">&para;</a></h2>
+<p>采用<a href="../../structures/build/dislocations/">位错</a>一页的模型，外壳原子固定在位错的弹性场位置上，用 Zhou 等人的 EAM 势弛豫。弛豫前先让原子做少量随机位移，否则高对称性的位错芯会保持构建时的样子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DifferentialDisplacement</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">DISLOCATIONS</span><span class="p">,</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">dislocation_cylinder</span>
@@ -2172,8 +2166,7 @@ little at random before, or a core of high symmetry would stay as built:</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">core</span> <span class="o">=</span> <span class="n">core</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">core</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="n">kick</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">core</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">iron</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 </code></pre></div>
-<p>Its core is where three columns of atoms are a third of the Burgers vector apart, the
-largest <a href="../../analysis/dislocation-cores/">differential displacements</a>:</p>
+<p>位错芯位于彼此相差三分之一个 Burgers 矢量的三列原子处，即<a href="../../analysis/dislocation-cores/">微分位移</a>最大的位置：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">burgers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">]</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">displacements</span> <span class="o">=</span> <span class="n">DifferentialDisplacement</span><span class="p">(</span><span class="n">perfect</span><span class="p">,</span> <span class="n">burgers</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">1.2</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2184,18 +2177,15 @@ largest <a href="../../analysis/dislocation-cores/">differential displacements</
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">largest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">pairs</span><span class="o">.</span><span class="n">screw</span><span class="p">))[:</span><span class="mi">3</span><span class="p">]</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="k">return</span> <span class="p">((</span><span class="n">pairs</span><span class="o">.</span><span class="n">start</span> <span class="o">+</span> <span class="n">pairs</span><span class="o">.</span><span class="n">end</span><span class="p">)[</span><span class="n">largest</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="the-stress">The stress<a class="headerlink" href="#the-stress" title="Permanent link">&para;</a></h2>
-<p>A shear stress <span class="arithmatex">\(\sigma_{yz}\)</span> pushes the screw dislocation along x. The strain it takes comes from the
-elastic constants in the axes of the model; a crystal turned like this one couples it to
-other shears, which are strained too, so that the stress is this one alone. Every atom, those of
-the shell as well, is displaced by it, and the movable ones relax:</p>
+<h2 id="the-stress">应力<a class="headerlink" href="#the-stress" title="Permanent link">&para;</a></h2>
+<p>剪应力 <span class="arithmatex">\(\sigma_{yz}\)</span> 推动螺位错沿 x 方向运动。所需的应变由模型坐标轴下的弹性常数得到；这样取向的晶体会将该应力与其他剪切耦合，这些剪切分量也要一并施加应变，使应力只有这一个分量。所有原子（包括外壳原子）都按该应变移动，可动原子随后弛豫：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">axes</span> <span class="o">=</span> <span class="n">DISLOCATIONS</span><span class="p">[</span><span class="s2">"bcc screw"</span><span class="p">]</span><span class="o">.</span><span class="n">orientation</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">iron</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>  <span class="c1"># GPa, xx yy zz yz xz xy</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">iron</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>  <span class="c1"># GPa，顺序为 xx yy zz yz xz xy</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">step</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># GPa</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span><span class="p">,</span> <span class="n">zz</span><span class="p">,</span> <span class="n">yz</span><span class="p">,</span> <span class="n">xz</span><span class="p">,</span> <span class="n">xy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">gradient</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">xx</span><span class="p">,</span> <span class="n">xy</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">yy</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">xz</span><span class="p">,</span> <span class="n">yz</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>  <span class="c1"># the line keeps its period</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">gradient</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">xx</span><span class="p">,</span> <span class="n">xy</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">yy</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">xz</span><span class="p">,</span> <span class="n">yz</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>  <span class="c1"># 位错线保持其周期</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">strain</span> <span class="o">=</span> <span class="p">(</span><span class="n">perfect</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">perfect</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">@</span> <span class="n">gradient</span><span class="o">.</span><span class="n">T</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">start</span><span class="p">,</span> <span class="n">sheared</span><span class="p">,</span> <span class="n">stresses</span><span class="p">,</span> <span class="n">moved</span> <span class="o">=</span> <span class="n">center</span><span class="p">(</span><span class="n">core</span><span class="p">),</span> <span class="n">core</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span>
@@ -2206,7 +2196,7 @@ the shell as well, is displaced by it, and the movable ones relax:</p>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">moved</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">center</span><span class="p">(</span><span class="n">sheared</span><span class="p">)</span> <span class="o">-</span> <span class="n">start</span><span class="p">))</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">held</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">stresses</span><span class="p">,</span> <span class="n">moved</span><span class="p">)</span> <span class="k">if</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">)</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">held</span>  <span class="c1"># GPa, 0.9: at 1.0 the core has left its place</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">held</span>  <span class="c1"># GPa，0.9：在 1.0 时位错芯已离开原位置</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -2218,34 +2208,24 @@ the shell as well, is displaced by it, and the movable ones relax:</p>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="n">start</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">9</span><span class="p">,</span> <span class="n">start</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">9</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="n">start</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">7</span><span class="p">,</span> <span class="n">start</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">7</span><span class="p">))</span>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/peierls-stress"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="A screw dislocation of iron under stress" src="../../../examples/images/peierls-stress.png" /></p>
-<p><em>Left: the distance of the core from its place against the stress. Right: the
-differential displacements of the core without stress.</em></p>
-<p>The core does not move at all up to 0.9 GPa, and leaves its place at 1.0 GPa: the Peierls stress of
-this potential for this direction of shear, to the step of 0.1 GPa. It stops part of the way
-to the next place and goes on at 1.2 GPa, farther with each increase, as the shell pulls it back
-the more. It does not go along x, where the stress pushes hardest, but aslant.</p>
-<h2 id="how-sure-the-number-is">How sure the number is<a class="headerlink" href="#how-sure-the-number-is" title="Permanent link">&para;</a></h2>
+<p><img alt="铁中受应力作用的螺位错" src="../../../examples/images/peierls-stress.png" /></p>
+<p><em>左：位错芯偏离原位置的距离随应力的变化。右：无应力时位错芯的微分位移。</em></p>
+<p>直到 0.9 GPa，位错芯完全不动，在 1.0 GPa 时离开原位置：这就是该势函数在此剪切方向下的 Peierls 应力，精度为步长 0.1 GPa。位错芯在通往下一个位置的途中停下，到 1.2 GPa 时继续前进，此后应力每增加一次就走得更远一些；走得越远，外壳对它的回拉越强。它并不沿应力推动最强的 x 方向运动，而是斜向运动。</p>
+<h2 id="how-sure-the-number-is">这个数值有多可靠<a class="headerlink" href="#how-sure-the-number-is" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>The step.</strong> The stress lies between the last at which the core stays and the first at which it
-  does not; smaller steps narrow it.</li>
-<li><strong>The size.</strong> The shell is held at the field of a dislocation at the center, and pulls a core that
-  moves back. At a radius of 50 Å the core left its place at the same stress.</li>
-<li><strong>The direction.</strong> Screw dislocations of bcc metals do not follow the resolved shear stress alone:
-  another plane of shear, or stresses that do no work on the dislocation, can change it.</li>
-<li><strong>The potential.</strong> The core and its Peierls stress differ much from one potential to another; compare
-  the core with that of density functional theory first.</li>
+<li><strong>步长。</strong>应力值介于位错芯仍然不动的最后一个应力与开始移动的第一个应力之间；步长越小，范围越窄。</li>
+<li><strong>尺寸。</strong>外壳固定在位于中心的位错的弹性场上，当位错芯移动时会把它拉回。半径取 50 Å 时，位错芯在同样的应力下离开原位置。</li>
+<li><strong>方向。</strong>bcc 金属中的螺位错并不只取决于分切应力：另一个剪切面，或对位错不做功的应力，都可能改变它。</li>
+<li><strong>势函数。</strong>不同势函数给出的位错芯及其 Peierls 应力相差很大；应先将位错芯与密度泛函理论的结果进行比较。</li>
 </ul>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../analysis/dislocation-cores/">Dislocation cores</a> and
-  <a href="../../structures/build/dislocations/">Dislocations</a>.</li>
-<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a>, for cores that spread in their
-  glide plane.</li>
-<li><a href="../../simulation/minimize/">Energy minimization</a> and
-  <a href="../../properties/elastic-constants/">Elastic constants</a>.</li>
+<li><a href="../../analysis/dislocation-cores/">位错芯</a>和<a href="../../structures/build/dislocations/">位错</a>。</li>
+<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro 模型</a>，适用于在滑移面内扩展的位错芯。</li>
+<li><a href="../../simulation/minimize/">能量最小化</a>和<a href="../../properties/elastic-constants/">弹性常数</a>。</li>
 </ul>
-<p>Next: <a href="../elastic-anisotropy/">Elastic anisotropy of copper and titanium</a>.</p>
+<p>下一篇：<a href="../elastic-anisotropy/">铜和钛的弹性各向异性</a>。</p>
+<!-- translated from cb4ddcc45ca3 -->
 
 
 

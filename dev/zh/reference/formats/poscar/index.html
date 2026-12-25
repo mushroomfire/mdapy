@@ -1771,7 +1771,7 @@
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
+        选项
       
     </span>
   </a>
@@ -1782,7 +1782,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1793,7 +1793,7 @@
   <a href="#writing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Writing
+        写出
       
     </span>
   </a>
@@ -1804,7 +1804,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1958,7 +1958,7 @@
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
+        选项
       
     </span>
   </a>
@@ -1969,7 +1969,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1980,7 +1980,7 @@
   <a href="#writing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Writing
+        写出
       
     </span>
   </a>
@@ -1991,7 +1991,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2019,9 +2019,7 @@
 
 
 <h1 id="vasp-poscar">VASP POSCAR<a class="headerlink" href="#vasp-poscar" title="Permanent link">&para;</a></h1>
-<p>The format <code>poscar</code> reads and writes the POSCAR and CONTCAR files of VASP,
-one structure per file. Files named <code>POSCAR*</code> or <code>CONTCAR*</code>, or with
-extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
+<p><code>poscar</code> 格式读写 VASP 的 POSCAR 和 CONTCAR 文件，每个文件一个结构。文件名为 <code>POSCAR*</code> 或 <code>CONTCAR*</code>，或扩展名为 <code>.vasp</code> 或 <code>.poscar</code> 的文件会被识别。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2033,7 +2031,7 @@ extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">write</span><span class="p">(</span><span class="s2">"POSCAR"</span><span class="p">,</span> <span class="n">si</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">same</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"POSCAR"</span><span class="p">)</span>
 </code></pre></div>
-<p>writes</p>
+<p>写出的内容为</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>written by MDAPY
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>1.0
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>0.0 2.715 2.715
@@ -2046,14 +2044,14 @@ extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>0 0 0 F F F
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>0.24999999999999997 0.25 0.25 T T T
 </code></pre></div>
-<h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
+<h2 id="options">选项<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2061,94 +2059,78 @@ extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
 <td><code>elements</code></td>
 <td>list of str</td>
 <td></td>
-<td>Reading only: the elements of the species, for files without a line of element symbols (VASP 4).</td>
+<td>仅读取：各种类的元素，用于没有元素符号行的文件（VASP 4）。</td>
 </tr>
 <tr>
 <td><code>direct</code></td>
 <td>bool</td>
 <td><code>True</code></td>
-<td>Writing only: write fractional (Direct) coordinates; <code>False</code> writes Cartesian coordinates.</td>
+<td>仅写出：写分数（Direct）坐标；<code>False</code> 则写笛卡尔坐标。</td>
 </tr>
 </tbody>
 </table>
-<h2 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
+<h2 id="reading">读取<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Line</th>
-<th>Meaning</th>
-<th>In MDAPY</th>
+<th>行</th>
+<th>含义</th>
+<th>MDAPY 中</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>comment</td>
+<td>注释</td>
 <td><code>info["comment"]</code></td>
 </tr>
 <tr>
 <td>2</td>
-<td>scaling factor: one number, a negative number giving the cell volume in Å<sup>3</sup>, or three numbers scaling x, y and z</td>
-<td>applied to the box and Cartesian coordinates</td>
+<td>缩放因子：一个数；负数表示以 Å<sup>3</sup> 为单位的晶胞体积；或分别缩放 x、y、z 的三个数</td>
+<td>作用于盒子和笛卡尔坐标</td>
 </tr>
 <tr>
 <td>3–5</td>
-<td>lattice vectors</td>
-<td><code>box.matrix</code>; the box is periodic in all directions</td>
+<td>晶格矢量</td>
+<td><code>box.matrix</code>；盒子在所有方向周期性</td>
 </tr>
 <tr>
 <td>6</td>
-<td>element symbols; POTCAR labels such as <code>Na_pv</code> or <code>Na_pv/6a2f546d</code> name the element before <code>_</code></td>
+<td>元素符号；<code>Na_pv</code> 或 <code>Na_pv/6a2f546d</code> 之类的 POTCAR 标签以 <code>_</code> 之前部分指明元素</td>
 <td><code>element</code></td>
 </tr>
 <tr>
 <td>7</td>
-<td>number of atoms of each element</td>
+<td>各元素的原子数</td>
 <td></td>
 </tr>
 <tr>
 <td>8</td>
-<td>optional <code>Selective dynamics</code> (first letter S)</td>
+<td>可选的 <code>Selective dynamics</code>（首字母 S）</td>
 <td></td>
 </tr>
 <tr>
-<td>next</td>
-<td><code>Direct</code>, or <code>Cartesian</code> (first letter C or K)</td>
+<td>下一行</td>
+<td><code>Direct</code>，或 <code>Cartesian</code>（首字母 C 或 K）</td>
 <td></td>
 </tr>
 <tr>
-<td>N lines</td>
-<td>coordinates, and with selective dynamics three flags <code>T</code> (may move) or <code>F</code></td>
+<td>N 行</td>
+<td>坐标，在选择性动力学时另有三个标志 <code>T</code>（可移动）或 <code>F</code></td>
 <td><code>positions</code>, <code>movable</code></td>
 </tr>
 </tbody>
 </table>
-<p>Words after the coordinates and flags, such as site labels, and text after
-<code>!</code> are ignored. A VASP 4 file, which has no line of element symbols, needs
-<code>elements=</code>.</p>
-<p>A CONTCAR may continue with velocities: the line after the coordinates gives
-their coordinates (<code>Direct</code> if it starts with D, Cartesian otherwise; VASP
-leaves it blank and ASE writes <code>Cartesian</code>), followed by one line per atom in
-Å/fs, which become <code>velocities</code> in Å/ps. The lattice velocities and vectors
-of a variable-cell run (a line starting with L) and the predictor-corrector
-block of molecular dynamics are skipped.</p>
-<h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
-<p>VASP needs the atoms of each element together. Atoms are grouped by element
-in the order of first appearance, keeping their order within an element, so
-a system whose elements are already grouped keeps its order. A POSCAR has no
-box origin: coordinates are written relative to the origin of the box, and
-the box read back has its origin at zero. Fractional coordinates are
-computed from the Cartesian positions, so they can differ from round numbers
-in the last digit, as in the example above. The comment line is
-<code>info["comment"]</code> or "written by MDAPY". The scaling factor is 1. With a
-<code>movable</code> column (three booleans per atom) the file has selective dynamics,
-and with <code>velocities</code> a velocity block in Å/fs after a blank line, as VASP
-writes it.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>坐标和标志之后的单词（如位点标签）以及 <code>!</code> 之后的文本被忽略。没有元素符号行的 VASP 4 文件需要 <code>elements=</code>。</p>
+<p>CONTCAR 可以继续带有速度：坐标之后的一行给出其坐标类型（以 D 开头为 <code>Direct</code>，否则为笛卡尔；VASP 留空，ASE 写 <code>Cartesian</code>），之后每个原子一行，单位 Å/fs，成为以 Å/ps 表示的 <code>velocities</code>。变胞运行的晶格速度和矢量（以 L 开头的一行）以及分子动力学的预测-校正块被跳过。</p>
+<h2 id="writing">写出<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
+<p>VASP 要求同一元素的原子排在一起。原子按元素首次出现的顺序分组，元素内部保持原顺序，因此元素本已分组的体系保持原有顺序。POSCAR 没有盒子原点：坐标相对盒子原点写出，读回的盒子原点为零。分数坐标由笛卡尔位置计算，因此末位可能与整齐的数值略有出入，如上例所示。注释行为 <code>info["comment"]</code> 或 "written by MDAPY"。缩放因子为 1。有 <code>movable</code> 列（每个原子三个布尔值）时文件带选择性动力学；有 <code>velocities</code> 时在一个空行后写出以 Å/fs 表示的速度块，与 VASP 的写法相同。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>POSCAR in the VASP wiki: <a href="https://www.vasp.at/wiki/index.php/POSCAR">https://www.vasp.at/wiki/index.php/POSCAR</a></li>
-<li>CONTCAR in the VASP wiki: <a href="https://www.vasp.at/wiki/index.php/CONTCAR">https://www.vasp.at/wiki/index.php/CONTCAR</a></li>
+<li>VASP wiki 中的 POSCAR：<a href="https://www.vasp.at/wiki/index.php/POSCAR">https://www.vasp.at/wiki/index.php/POSCAR</a></li>
+<li>VASP wiki 中的 CONTCAR：<a href="https://www.vasp.at/wiki/index.php/CONTCAR">https://www.vasp.at/wiki/index.php/CONTCAR</a></li>
 </ul>
+<!-- translated from 9a9874440869 -->
 
 
 

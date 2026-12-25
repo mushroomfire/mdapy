@@ -1466,7 +1466,7 @@
   <a href="#powder-patterns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Powder patterns
+        粉末衍射图
       
     </span>
   </a>
@@ -1477,7 +1477,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1488,7 +1488,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1499,7 +1499,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1510,7 +1510,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1521,7 +1521,7 @@
   <a href="#computation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Computation
+        计算方法
       
     </span>
   </a>
@@ -2319,7 +2319,7 @@
   <a href="#powder-patterns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Powder patterns
+        粉末衍射图
       
     </span>
   </a>
@@ -2330,7 +2330,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2341,7 +2341,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2352,7 +2352,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2363,7 +2363,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2374,7 +2374,7 @@
   <a href="#computation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Computation
+        计算方法
       
     </span>
   </a>
@@ -2401,21 +2401,11 @@
   
 
 
-<h1 id="diffuse-scattering">Diffuse scattering<a class="headerlink" href="#diffuse-scattering" title="Permanent link">&para;</a></h1>
+<h1 id="diffuse-scattering">漫散射<a class="headerlink" href="#diffuse-scattering" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.analysis.DiffuseScattering(a, radiation=None, *, weights=None,
 center=(0, 0, 0), half_width=0.5, subtract_mean=True, laue=False,
-symmetrize=None, tolerance=1e-6, anomalous=None, partials=False)</code> gives the intensity that a crystal scatters
-in a cube of reciprocal space around a point, between and around its Bragg
-peaks: the diffuse scattering of chemical short-range order, of antiphase
-domains and of the displacements of the atoms from their sites. Its points
-are the wave vectors of the periodic box, in reciprocal lattice units of the
-cubic cells it holds. The atoms are weighted by their X-ray form factors, their
-neutron scattering lengths, or weights given for the elements, as +1 and −1
-for the two kinds of atoms of an order; the <a href="../total-scattering/">total scattering</a>
-of the same atoms averages over the directions of q instead.</p>
-<p>An equiatomic NbMoTaW crystal in B2 domains of both variants, Mo and W
-against Nb and Ta, scatters around H = (1 0 0), where the B2 order puts its
-superstructure peak:</p>
+symmetrize=None, tolerance=1e-6, anomalous=None, partials=False)</code> 给出晶体在倒易空间中某点周围立方体内（Bragg 峰之间及其周围）散射的强度：化学短程有序、反相畴以及原子偏离格点所产生的漫散射。立方体中的各点是周期盒子的波矢，以盒子所含立方晶胞的倒易点阵单位表示。原子按其 X 射线形状因子、中子散射长度或为元素给定的权重加权，例如对一种有序的两类原子分别取 +1 和 −1；同一批原子的<a href="../total-scattering/">全散射</a>则是对 q 的方向取平均。</p>
+<p>一个等原子比的 NbMoTaW 晶体，由两种变体的 B2 畴组成（Mo、W 与 Nb、Ta 分占两个亚晶格），在 H = (1 0 0) 周围发生散射，B2 有序的超结构峰就在此处：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiffuseScattering</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2424,7 +2414,7 @@ superstructure peak:</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># each atom takes the variant of the nearest of 80 random centers</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># 每个原子取 80 个随机中心中最近者的变体</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">centers</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">80</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">step</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">centers</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">step</span> <span class="o">-=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">step</span> <span class="o">/</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span><span class="p">)</span> <span class="o">*</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>
@@ -2437,19 +2427,19 @@ superstructure peak:</p>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">)</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">element</span><span class="p">)</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># the B2 order, Mo and W +1, Nb and Ta -1, in a cube of half width 0.5 around H</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># B2 有序：Mo 和 W 为 +1，Nb 和 Ta 为 -1，取 H 周围半宽 0.5 的立方体</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">spin</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Mo"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Nb"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Ta"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">}</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">analysis</span> <span class="o">=</span> <span class="n">DiffuseScattering</span><span class="p">(</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">a</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">spin</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">laue</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">symmetrize</span><span class="o">=</span><span class="s2">"cubic"</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">)</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">order</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">order</span><span class="o">.</span><span class="n">method</span>  <span class="c1"># "fft": the atoms are on their sites</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">order</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># 1.1: the domains cancel at H</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">distance</span><span class="p">,</span> <span class="n">shell</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">radial</span><span class="p">()</span>  <span class="c1"># the mean on spherical shells around H</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">order</span><span class="o">.</span><span class="n">method</span>  <span class="c1"># "fft"：原子位于格点上</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">order</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># 1.1：各畴在 H 处相互抵消</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">distance</span><span class="p">,</span> <span class="n">shell</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">radial</span><span class="p">()</span>  <span class="c1"># H 周围各球壳上的平均值</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">_</span><span class="p">,</span> <span class="n">along_100</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">directional</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">_</span><span class="p">,</span> <span class="n">along_111</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">directional</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="c1"># the atoms moved off their sites at random, 0.1 Å along each axis</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="c1"># 原子随机偏离格点，沿每个轴 0.1 Å</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">x</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">displaced</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moved</span><span class="p">)</span>
 <a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="n">displaced</span><span class="o">.</span><span class="n">method</span>  <span class="c1"># "nufft"</span>
@@ -2477,46 +2467,23 @@ superstructure peak:</p>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">right</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/diffuse-scattering"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The diffuse scattering of B2 domains around H" src="../../../analysis/images/diffuse-scattering.png" /></p>
-<p><em>Left: the (h k 0) plane through H. Right: the mean intensity on shells
-around H, and along ⟨100⟩ and ⟨111⟩, within 15° of the directions. At H the
-intensity is N η², η the order of the whole crystal, which the domains of
-both variants cancel; around H their antiphase boundaries spread it over
-about a / d = 0.18 r.l.u., d = 18 Å the size of a domain, the cube root of
-the box over 80. Moved at random, the atoms scatter less near
-H by the Debye–Waller factor exp(−|H|² σ²) = 0.963, |H| = 2π/a and σ = 0.1 Å,
-and farther out add the scattering of their displacements.</em></p>
-<p>X-rays hardly see this order: Mo and W have one electron more than Nb and Ta,
-their neighbors in the periodic table, and <code>DiffuseScattering(a, "xray", ...)</code>
-finds about 1 Laue unit, the scattering of Mo against W and Nb against Ta,
-which the domains leave at random, with a trace of the domains near H.</p>
-<h2 id="powder-patterns">Powder patterns<a class="headerlink" href="#powder-patterns" title="Permanent link">&para;</a></h2>
-<p>A cube around the origin holds every wave vector of the box up to its half
-width, the Bragg peaks with the rest: <code>powder()</code> averages it over the
-directions, as a powder does, into the mean intensity on spherical shells
-between the Bragg peaks and the sum over each family of Bragg peaks, and
-<code>pattern()</code> turns that into the powder pattern of a wavelength in the units of
-<a href="../powder-diffraction/"><code>PowderDiffraction</code></a>. The pattern needs the full
-intensity, computed with <code>subtract_mean=False</code> and without <code>laue</code>; the shells
-of the intensity without the mean are a profile of the short-range order
-alone. With <code>partials=True</code> the cube keeps the amplitudes of each element, and
-<code>weighted()</code> gives the profile of another radiation, the full intensity,
-without computing the cube again. The amplitudes take one complex128 cube per
-element, 16 B times the points of the cube times the elements, besides the
-intensity, 8 B per point: 0.65 GB and 0.08 GB for the 217³ points and four
-elements below.</p>
+<p><img alt="B2 畴在 H 周围的漫散射" src="../../../analysis/images/diffuse-scattering.png" /></p>
+<p><em>左：过 H 的 (h k 0) 平面。右：H 周围各球壳上的平均强度，以及沿 ⟨100⟩ 和 ⟨111⟩（距这些方向 15° 以内）的强度。在 H 处强度为 N η²，η 为整个晶体的有序度，两种变体的畴使其相互抵消；在 H 周围，反相畴界把它展宽到约 a / d = 0.18 r.l.u. 的范围，其中 d = 18 Å 为畴的尺寸，即盒子体积除以 80 再开立方。原子随机移动后，在 H 附近的散射按 Debye–Waller 因子 exp(−|H|² σ²) = 0.963 减弱，其中 |H| = 2π/a，σ = 0.1 Å，在更远处则叠加上位移引起的散射。</em></p>
+<p>X 射线几乎看不到这种有序：Mo 和 W 比它们在元素周期表中的邻居 Nb 和 Ta 多一个电子，<code>DiffuseScattering(a, "xray", ...)</code> 得到约 1 个 Laue 单位，即 Mo 对 W、Nb 对 Ta 的散射（畴内它们是随机的），在 H 附近带有畴的一点痕迹。</p>
+<h2 id="powder-patterns">粉末衍射图<a class="headerlink" href="#powder-patterns" title="Permanent link">&para;</a></h2>
+<p>以原点为中心的立方体包含盒子中半宽以内的全部波矢，Bragg 峰与其余部分都在其中：<code>powder()</code> 像粉末那样对方向取平均，得到 Bragg 峰之间各球壳上的平均强度和每一族 Bragg 峰的总和，<code>pattern()</code> 再把它转换为某一波长下的粉末衍射图，单位与<a href="../powder-diffraction/"><code>PowderDiffraction</code></a>相同。衍射图需要全强度，即用 <code>subtract_mean=False</code> 且不带 <code>laue</code> 计算；扣除平均权重后强度的球壳平均只反映短程有序。给 <code>partials=True</code> 时立方体保留每种元素的振幅，<code>weighted()</code> 给出另一种辐射的谱（全强度），而无需重新计算立方体。振幅为每种元素一个 complex128 立方体，在强度（每点 8 B）之外，占 16 B 乘以立方体点数乘以元素数：对下面的 217³ 个点和四种元素为 0.65 GB 和 0.08 GB。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">PowderDiffraction</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># every wave vector up to |h| = 4.5 r.l.u., the Bragg peaks with the rest,</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># and the amplitudes of each element</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># |h| = 4.5 r.l.u. 以内的全部波矢，Bragg 峰与其余部分一起，</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># 以及每种元素的振幅</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">cube</span> <span class="o">=</span> <span class="n">DiffuseScattering</span><span class="p">(</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">a</span><span class="p">,</span> <span class="s2">"xray"</span><span class="p">,</span> <span class="n">half_width</span><span class="o">=</span><span class="mf">4.5</span><span class="p">,</span> <span class="n">subtract_mean</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">partials</span><span class="o">=</span><span class="kc">True</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moved</span><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">profile</span> <span class="o">=</span> <span class="n">cube</span><span class="o">.</span><span class="n">powder</span><span class="p">()</span>  <span class="c1"># shells of 1/24 r.l.u., families of Bragg peaks</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">profile</span> <span class="o">=</span> <span class="n">cube</span><span class="o">.</span><span class="n">powder</span><span class="p">()</span>  <span class="c1"># 1/24 r.l.u. 的球壳，Bragg 峰族</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">lab</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">pattern</span><span class="p">(</span><span class="mf">1.5406</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="mi">5000</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># 30 keV synchrotron X-rays, with f' and f'' of Henke et al. (1993), and</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># neutrons, from the same partial profiles</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># 30 keV 同步辐射 X 射线（f' 和 f'' 取自 Henke et al. (1993)）</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># 和中子，由同样的偏谱得到</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">synchrotron</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">weighted</span><span class="p">(</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="s2">"xray"</span><span class="p">,</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">anomalous</span><span class="o">=</span><span class="p">{</span><span class="s2">"Nb"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">1.75</span><span class="p">),</span> <span class="s2">"Mo"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.04</span><span class="p">,</span> <span class="mf">1.89</span><span class="p">),</span>
@@ -2541,112 +2508,91 @@ elements below.</p>
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower right"</span><span class="p">)</span>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/diffuse-powder"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The powder pattern of the moved B2 domains" src="../../../analysis/images/diffuse-powder.png" /></p>
-<p><em>The domains with their atoms moved, Cu Kα1 X-rays: the pattern of the
-profile and that of <code>PowderDiffraction</code>, which sums over each wave vector of
-the box. Their totals agree to 1e-5. Between the peaks <code>PowderDiffraction</code>
-counts the wave vectors that fall in each bin, which scatters around the mean;
-the profile takes the mean intensity of each shell times the number of wave
-vectors the shell holds on average, the pattern of a large crystal. The Bragg
-peaks are Gaussians at their exact angles, and the part between them is
-broadened as by <code>PowderDiffraction</code>. 217³ points and four elements:
-the cube 6 s on 4 threads, at most 2.0 GB, the profile 0.8 s, each pattern a
-few milliseconds.</em></p>
-<p><code>PowderDiffraction</code> gives the same pattern from any box, without the
-amplitudes; the profile serves many wavelengths, radiations and lattice
-constants at once, and shows the diffuse part of the pattern apart from the
-peaks. The B2 superstructure peaks (100), whose family sum is 7e-7 of that of
-(110) for X-rays here, fall under the diffuse scattering of the domains.</p>
-<p><code>powder(width=None)</code> returns a <code>PowderProfile</code>:</p>
+<p><img alt="原子移动后的 B2 畴的粉末衍射图" src="../../../analysis/images/diffuse-powder.png" /></p>
+<p><em>原子移动后的畴，Cu Kα1 X 射线：由谱得到的衍射图，以及对盒子中每个波矢求和的 <code>PowderDiffraction</code> 的衍射图。两者总和相差不超过 1e-5。在峰之间，<code>PowderDiffraction</code> 统计落入每个分箱的波矢，因而在平均值附近起伏；谱则取每个球壳的平均强度乘以该球壳平均包含的波矢数，即大晶体的衍射图。Bragg 峰是位于其精确角度处的高斯，峰之间的部分按 <code>PowderDiffraction</code> 的方式展宽。217³ 个点、四种元素：立方体在 4 个线程上需 6 s，内存至多 2.0 GB；谱需 0.8 s；每张衍射图几毫秒。</em></p>
+<p><code>PowderDiffraction</code> 能对任意盒子给出同样的衍射图，且无需振幅；谱则可同时用于多种波长、辐射和晶格常数，并把衍射图中的漫散射部分与峰分开显示。B2 超结构峰 (100)（这里对 X 射线其族总和为 (110) 的 7e-7）淹没在畴的漫散射之下。</p>
+<p><code>powder(width=None)</code> 返回 <code>PowderProfile</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>h</code></td>
 <td>(bins,) float64</td>
-<td>the middles of the shells, <code>width</code> apart from 0 to the half width of the cube (default one step), in r.l.u.</td>
+<td>球壳中点，间距为 <code>width</code>（默认一个步长），从 0 到立方体半宽，单位 r.l.u.</td>
 </tr>
 <tr>
 <td><code>diffuse</code></td>
 <td>(bins,) float64</td>
-<td>the mean intensity per atom of the points of each shell that are not Bragg peaks, NaN in shells without them</td>
+<td>每个球壳中非 Bragg 峰的点的每原子平均强度，没有这类点的球壳为 NaN</td>
 </tr>
 <tr>
 <td><code>counts</code></td>
 <td>(bins,) int64</td>
-<td>the number of those points</td>
+<td>这些点的个数</td>
 </tr>
 <tr>
 <td><code>families</code></td>
 <td>(F,) int64</td>
-<td>h² + k² + l² of each family of Bragg peaks, h, k and l whole numbers, up to the outer edge of the last shell</td>
+<td>每族 Bragg 峰的 h² + k² + l²（h、k、l 为整数），直到最后一个球壳的外缘</td>
 </tr>
 <tr>
 <td><code>multiplicity</code></td>
 <td>(F,) int64</td>
-<td>the number of Bragg peaks of each family</td>
+<td>每族中 Bragg 峰的个数</td>
 </tr>
 <tr>
 <td><code>bragg</code></td>
 <td>(F,) float64</td>
-<td>the sum of the intensity per atom over the peaks of each family</td>
+<td>每族各峰上每原子强度之和</td>
 </tr>
 <tr>
 <td><code>cells</code>, <code>a</code></td>
 <td>(3,) int64, (3,) float64</td>
-<td>the cells and lattice constants of the box</td>
+<td>盒子的晶胞数和晶格常数</td>
 </tr>
 <tr>
 <td><code>radiation</code></td>
 <td>str or None</td>
-<td><code>"xray"</code>, <code>"neutron"</code>, or <code>None</code> for weights given for every element</td>
+<td><code>"xray"</code>、<code>"neutron"</code>，或在为每种元素给定权重时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>subtract_mean</code>, <code>laue</code></td>
 <td>bool</td>
-<td>whether the intensity is without the mean weight and in Laue units, as the cube was computed; <code>False</code> from <code>weighted</code></td>
+<td>强度是否扣除了平均权重、是否以 Laue 单位表示，与立方体计算时相同；由 <code>weighted</code> 得到时为 <code>False</code></td>
 </tr>
 <tr>
 <td><code>partial_diffuse</code>, <code>partial_bragg</code></td>
 <td>dict or None</td>
-<td><code>diffuse</code> and <code>bragg</code> of the partial intensity of each pair of elements <code>(s, t)</code>, <code>s</code> not after <code>t</code> by atomic number, from the amplitudes; <code>None</code> without them</td>
+<td>由振幅得到的每对元素 <code>(s, t)</code>（按原子序数 <code>s</code> 不在 <code>t</code> 之后）偏强度的 <code>diffuse</code> 和 <code>bragg</code>；没有振幅时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>weighted(radiation=None, *, weights=None, anomalous=None)</code></td>
 <td><code>PowderProfile</code></td>
-<td>the profile of another radiation from the partial profiles, the full intensity, the weights at the middle of each shell and of each family</td>
+<td>由偏谱得到另一种辐射的谱（全强度），权重取每个球壳中点和每一族处的值</td>
 </tr>
 <tr>
 <td><code>pattern(wavelength=1.5406, two_theta=(10, 90), bins=1600, *, lattice_constant=None, lorentz=True, polarization="unpolarized", broadening=None)</code></td>
 <td><code>PowderDiffractionResult</code></td>
-<td>the powder pattern of the full intensity, with its parts <code>diffuse</code> and <code>bragg</code>, in the units of <code>PowderDiffraction</code>, <a href="#definition">as below</a></td>
+<td>全强度的粉末衍射图，带其 <code>diffuse</code> 和 <code>bragg</code> 两部分，单位与 <code>PowderDiffraction</code> 相同，<a href="#definition">见下文</a></td>
 </tr>
 </tbody>
 </table>
-<p><code>pattern</code> takes the angles from <code>lattice_constant</code> when given, as a measured
-one, |q| = 2π |h| / a, and from the mean lattice constant of the box
-otherwise; the profile and its weights stay those of the box. Its <code>broadening</code>
-is the full width at half maximum in degrees of a Gaussian that each family of
-Bragg peaks takes at its exact angle, and over which the part between the
-peaks is spread bin by bin as by <code>PowderDiffraction</code>: the two describe the
-same instrument. Normalizing to a peak, subtracting a reference and the like
-are left to the user. The shells and families take one lattice constant, so
-<code>powder</code> needs cubic cells; <code>PowderDiffraction</code> takes boxes of any shape.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>给了 <code>lattice_constant</code>（如实测值）时，<code>pattern</code> 由它得到角度，|q| = 2π |h| / a，否则由盒子的平均晶格常数得到；谱及其权重仍是盒子的。它的 <code>broadening</code> 是一个高斯的半高全宽（度）：每族 Bragg 峰在其精确角度处取这一高斯，峰之间的部分按 <code>PowderDiffraction</code> 的方式逐分箱展宽：两者描述同一台仪器。归一到某个峰、扣除参比等操作由用户自行完成。球壳和峰族采用同一个晶格常数，因此 <code>powder</code> 要求立方晶胞；<code>PowderDiffraction</code> 接受任意形状的盒子。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2655,336 +2601,216 @@ are left to the user. The shells and families take one lattice constant, so
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>lattice constant, approximate: the box holds the whole number of cubic cells nearest its length over <code>a</code> along each axis</td>
+<td>晶格常数（近似值）：沿每个轴，盒子容纳最接近其长度除以 <code>a</code> 的整数个立方晶胞</td>
 </tr>
 <tr>
 <td><code>radiation</code></td>
 <td>str</td>
 <td><code>None</code></td>
 <td></td>
-<td><code>"xray"</code>, the form factors of neutral atoms at |q|, or <code>"neutron"</code>, the coherent scattering lengths of the natural elements; <code>None</code>, every element weighted by <code>weights</code></td>
+<td><code>"xray"</code>，取 |q| 处中性原子的形状因子；或 <code>"neutron"</code>，天然元素的相干散射长度；<code>None</code> 时每种元素按 <code>weights</code> 加权</td>
 </tr>
 <tr>
 <td><code>weights</code></td>
 <td>dict of str to float64</td>
 <td><code>None</code></td>
 <td></td>
-<td>weights that replace those of the radiation for some elements, or of all without a radiation</td>
+<td>替换某些元素（没有辐射时为所有元素）由辐射给出的权重</td>
 </tr>
 <tr>
 <td><code>center</code></td>
 <td>(3,) float64</td>
 <td>(0, 0, 0)</td>
 <td>r.l.u.</td>
-<td>the point at the center of the cube; times the cells along each axis a whole number</td>
+<td>立方体中心的点；乘以各轴晶胞数后为整数</td>
 </tr>
 <tr>
 <td><code>half_width</code></td>
 <td>float64</td>
 <td>0.5</td>
 <td>r.l.u.</td>
-<td>half the edge of the cube, rounded to whole steps along each axis</td>
+<td>立方体棱长的一半，沿各轴取整到整数个步长</td>
 </tr>
 <tr>
 <td><code>subtract_mean</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>whether the mean weight is subtracted from each atom's, <a href="#definition">as below</a></td>
+<td>是否从每个原子的权重中扣除平均权重，<a href="#definition">见下文</a></td>
 </tr>
 <tr>
 <td><code>laue</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>whether the intensity is in Laue units, over the variance of the weights</td>
+<td>强度是否以 Laue 单位表示（除以权重的方差）</td>
 </tr>
 <tr>
 <td><code>symmetrize</code></td>
 <td>str</td>
 <td><code>None</code></td>
 <td></td>
-<td><code>"cubic"</code>, the mean over the 48 rotations and reflections of the cube; the box holds the same number of cells along each axis. The images hold q and −q, so the mean leaves no difference between them, which anomalous terms make</td>
+<td><code>"cubic"</code>，对立方体的 48 个旋转和反射取平均；盒子沿每个轴的晶胞数须相同。这些像同时含有 q 和 −q，因此平均后两者没有差别，而反常散射项会造成这种差别</td>
 </tr>
 <tr>
 <td><code>tolerance</code></td>
 <td>float64</td>
 <td>1e-6</td>
 <td></td>
-<td>relative tolerance of the non-uniform transform, from 1e-14 to 0.1</td>
+<td>非均匀变换的相对容差，从 1e-14 到 0.1</td>
 </tr>
 <tr>
 <td><code>anomalous</code></td>
-<td>dict of str to tuple of float64</td>
+<td>str 到 float64 元组的 dict</td>
 <td><code>None</code></td>
 <td>electrons</td>
-<td>the anomalous terms f′ and f″ of some elements, which their X-ray form factors take as f(q) + f′ + i f″; X-rays only, for elements without a weight. Tables such as those of <a href="../../reference/references/#henke1993">Henke, Gullikson and Davis (1993)</a> give them by energy, their f₁ being Z + f′</td>
+<td>某些元素的反常散射项 f′ 和 f″，其 X 射线形状因子取为 f(q) + f′ + i f″；仅用于 X 射线，且用于没有给定权重的元素。<a href="../../reference/references/#henke1993">Henke, Gullikson and Davis (1993)</a> 之类的表格按能量给出它们，其 f₁ 为 Z + f′</td>
 </tr>
 <tr>
 <td><code>partials</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>whether the result keeps the amplitudes of each element, for the partial intensities of pairs and for <code>PowderProfile.weighted</code>; not with <code>symmetrize</code></td>
+<td>结果是否保留每种元素的振幅，用于原子对的偏强度和 <code>PowderProfile.weighted</code>；不能与 <code>symmetrize</code> 同用</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, progress=None, cancel=None)</code> takes the arguments of
-<a href="../#parameters">every analysis</a>; the system needs an <code>element</code>
-column and a box periodic along x, y and z with its edges along them, the
-cubic axes.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>DiffuseScatteringResult</code>:</p>
+<p><code>compute(system, *, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数；体系需要 <code>element</code> 列，且盒子在 x、y、z 方向周期、棱沿这些方向（即立方轴）。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>DiffuseScatteringResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>h</code>, <code>k</code>, <code>l</code></td>
 <td>(2m + 1,) float64</td>
-<td>the coordinates of the points of the cube along each axis in r.l.u., m the steps of the half width</td>
+<td>立方体各点沿每个轴的坐标（r.l.u.），m 为半宽所含的步数</td>
 </tr>
 <tr>
 <td><code>intensity</code></td>
 <td>(len(h), len(k), len(l)) float64</td>
-<td>the intensity per atom at each point, in the squared units of the weights or in Laue units</td>
+<td>每个点处每原子的强度，单位为权重单位的平方或 Laue 单位</td>
 </tr>
 <tr>
 <td><code>center</code></td>
 <td>(3,) float64</td>
-<td>the center in r.l.u.</td>
+<td>中心（r.l.u.）</td>
 </tr>
 <tr>
 <td><code>cells</code></td>
 <td>(3,) int64</td>
-<td>the cubic cells of the box along x, y and z; the points are one over them apart</td>
+<td>盒子沿 x、y、z 的立方晶胞数；各点间距为其倒数</td>
 </tr>
 <tr>
 <td><code>a</code></td>
 <td>(3,) float64</td>
-<td>the lattice constant along each axis, the length of the box over its cells, in Å</td>
+<td>沿每个轴的晶格常数，即盒子长度除以晶胞数（Å）</td>
 </tr>
 <tr>
 <td><code>method</code></td>
 <td>str</td>
-<td><code>"fft"</code> for atoms on their sites, <code>"nufft"</code> otherwise, <a href="#computation">as below</a></td>
+<td>原子位于格点上时为 <code>"fft"</code>，否则为 <code>"nufft"</code>，<a href="#computation">见下文</a></td>
 </tr>
 <tr>
 <td><code>radiation</code></td>
 <td>str or None</td>
-<td><code>"xray"</code>, <code>"neutron"</code>, or <code>None</code> for weights given for every element</td>
+<td><code>"xray"</code>、<code>"neutron"</code>，或在为每种元素给定权重时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>amplitudes</code></td>
 <td>dict of str to 3D complex128, or None</td>
-<td>with <code>partials</code>, the sum of <span class="arithmatex">\(e^{i\mathbf q\cdot\mathbf r_j}\)</span> over the atoms of each element at each point, over <span class="arithmatex">\(\sqrt N\)</span>; <code>None</code> otherwise</td>
+<td>给 <code>partials</code> 时，每个点处每种元素原子的 <span class="arithmatex">\(e^{i\mathbf q\cdot\mathbf r_j}\)</span> 之和除以 <span class="arithmatex">\(\sqrt N\)</span>；否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>subtract_mean</code>, <code>laue</code></td>
 <td>bool</td>
-<td>as the intensity was computed</td>
+<td>强度计算时的设置</td>
 </tr>
 <tr>
 <td><code>at(h, k, l)</code></td>
 <td>float64</td>
-<td>the intensity at a point of the cube</td>
+<td>立方体中某点的强度</td>
 </tr>
 <tr>
 <td><code>section(axis, value)</code></td>
 <td>2D float64</td>
-<td>the plane of the cube normal to <code>"h"</code>, <code>"k"</code> or <code>"l"</code> at a value, over the other two axes in order</td>
+<td>立方体中垂直于 <code>"h"</code>、<code>"k"</code> 或 <code>"l"</code> 且取给定值的平面，按另外两轴的顺序排列</td>
 </tr>
 <tr>
 <td><code>radial(width=None)</code></td>
 <td>two (bins,) float64</td>
-<td>the middles of spherical shells around the center, <code>width</code> apart from 0 to the half width (default one step), and the mean intensity in each, NaN in empty ones</td>
+<td>中心周围球壳的中点（间距为 <code>width</code>，默认一个步长，从 0 到半宽）和每个球壳中的平均强度，空球壳为 NaN</td>
 </tr>
 <tr>
 <td><code>directional(directions, within=15.0, width=None)</code></td>
 <td>two (bins,) float64</td>
-<td>the same, of the points within <code>within</code> degrees of one of the directions or its opposite</td>
+<td>同上，但只取与某个方向或其反方向夹角在 <code>within</code> 度以内的点</td>
 </tr>
 <tr>
 <td><code>partial(s, t)</code></td>
 <td>3D float64</td>
-<td>the partial intensity of elements <code>s</code> and <code>t</code>, Re(A<sub>s</sub> A<sub>t</sub>*) of their amplitudes, <a href="#definition">as below</a></td>
+<td>元素 <code>s</code> 和 <code>t</code> 的偏强度，即它们振幅的 Re(A<sub>s</sub> A<sub>t</sub>*)，<a href="#definition">见下文</a></td>
 </tr>
 <tr>
 <td><code>powder(width=None)</code></td>
 <td><code>PowderProfile</code></td>
-<td>the powder average of a cube around the origin, <a href="#powder-patterns">above</a></td>
+<td>以原点为中心的立方体的粉末平均，<a href="#powder-patterns">见上文</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>DiffuseScattering</code> raises <code>InvalidParameter</code> for an <code>a</code>, <code>half_width</code>,
-<code>tolerance</code> or weight that is not a finite number in its range, an unknown
-<code>radiation</code> or <code>symmetrize</code>, a <code>center</code> that is not three finite numbers,
-anomalous terms that are not two finite numbers, are not of X-rays or are of
-an element with a weight, and <code>partials</code> with <code>symmetrize</code>.
-<code>compute</code> raises <code>MissingProperty</code> without an <code>element</code> column, and
-<code>InvalidParameter</code> for no atoms, an element without a weight, a box that is
-not periodic or not along x, y and z or holds no cubic cell, a center not on
-the grid of the box, cubic symmetry with different numbers of cells along the
-axes, Laue units of weights that are all the same, and X-rays beyond the
-75.40 1/Å of their form factors. The methods of the result raise
-<code>InvalidParameter</code> for points and planes off the grid of the cube, shells
-wider than its half width, zero directions, <code>partial</code> without amplitudes or of
-an element not in the system, and <code>powder</code> of a cube not around the origin
-or of cells whose lattice constants differ by more than 1e-3 of their mean,
-for which <code>PowderDiffraction</code> takes the box. <code>PowderProfile.weighted</code> raises
-<code>InvalidParameter</code> without partial profiles and for weights as
-<code>DiffuseScattering</code>; <code>pattern</code>, for a profile of the intensity without the
-mean weight or in Laue units, which needs the cube computed with
-<code>subtract_mean=False, laue=False</code>, for a wavelength, number of bins, lattice
-constant or broadening that is not positive, a range of 2θ outside 0 to 180 or
-not increasing, an unknown polarization, and angles beyond the shells of the
-profile.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>A box of lengths <span class="arithmatex">\(L_x, L_y, L_z\)</span> holds <span class="arithmatex">\(n_e = \mathrm{round}(L_e / a)\)</span> cubic
-cells along each axis, of lattice constants <span class="arithmatex">\(a_e = L_e / n_e\)</span>. Its wave
-vectors are</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>a</code>、<code>half_width</code>、<code>tolerance</code> 或某个权重不是其范围内的有限数，<code>radiation</code> 或 <code>symmetrize</code> 未知，<code>center</code> 不是三个有限数，反常散射项不是两个有限数、不是 X 射线的或属于给定了权重的元素，以及 <code>partials</code> 与 <code>symmetrize</code> 同用时，<code>DiffuseScattering</code> 抛出 <code>InvalidParameter</code>。没有 <code>element</code> 列时 <code>compute</code> 抛出 <code>MissingProperty</code>；没有原子、某元素没有权重、盒子不周期或不沿 x、y、z 或容不下一个立方晶胞、中心不在盒子的网格上、各轴晶胞数不同时要求立方对称、权重全部相同时要求 Laue 单位，以及 X 射线超出其形状因子的 75.40 1/Å 范围时，抛出 <code>InvalidParameter</code>。结果的方法在以下情况抛出 <code>InvalidParameter</code>：点和平面不在立方体网格上、球壳宽于半宽、方向为零、没有振幅或元素不在体系中时调用 <code>partial</code>，以及对不以原点为中心的立方体或晶格常数之间相差超过其平均值 1e-3 的晶胞调用 <code>powder</code>（这种盒子用 <code>PowderDiffraction</code>）。没有偏谱，或权重不符合 <code>DiffuseScattering</code> 的要求时，<code>PowderProfile.weighted</code> 抛出 <code>InvalidParameter</code>；<code>pattern</code> 在以下情况抛出该异常：谱是扣除了平均权重或以 Laue 单位表示的强度（它需要用 <code>subtract_mean=False, laue=False</code> 计算的立方体），波长、分箱数、晶格常数或展宽不为正，2θ 范围超出 0 到 180 或不递增，偏振方式未知，以及角度超出谱的球壳范围。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>长度为 <span class="arithmatex">\(L_x, L_y, L_z\)</span> 的盒子沿每个轴容纳 <span class="arithmatex">\(n_e = \mathrm{round}(L_e / a)\)</span> 个立方晶胞，晶格常数为 <span class="arithmatex">\(a_e = L_e / n_e\)</span>。其波矢为</p>
 <div class="arithmatex">\[
 \mathbf q = 2\pi \left( \frac{h}{a_x}, \frac{k}{a_y}, \frac{l}{a_z} \right),
 \qquad h n_x,\; k n_y,\; l n_z \text{ whole numbers},
 \]</div>
-<p>(h, k, l) in reciprocal lattice units (r.l.u.), one over the cells apart.
-With <span class="arithmatex">\(w_j(q)\)</span> the weight of atom <span class="arithmatex">\(j\)</span> at <span class="arithmatex">\(q = |\mathbf q|\)</span>, a form factor
-<span class="arithmatex">\(f(q)\)</span> of <a href="../../reference/references/#waasmaier1995">Waasmaier and Kirfel (1995)</a>,
-a scattering length <span class="arithmatex">\(b\)</span> of <a href="../../reference/references/#rauch2003">Rauch and Waschkowski (2003)</a>
-or a weight given, <span class="arithmatex">\(x_a\)</span> the fraction of element <span class="arithmatex">\(a\)</span> and
-<span class="arithmatex">\(\langle w \rangle = \sum_a x_a w_a\)</span>, the intensity per atom of <span class="arithmatex">\(N\)</span> atoms at
-<span class="arithmatex">\(\mathbf r_j\)</span> is</p>
+<p>(h, k, l) 以倒易点阵单位（r.l.u.）表示，间距为晶胞数的倒数。记 <span class="arithmatex">\(w_j(q)\)</span> 为原子 <span class="arithmatex">\(j\)</span> 在 <span class="arithmatex">\(q = |\mathbf q|\)</span> 处的权重，它是 <a href="../../reference/references/#waasmaier1995">Waasmaier and Kirfel (1995)</a> 的形状因子 <span class="arithmatex">\(f(q)\)</span>、<a href="../../reference/references/#rauch2003">Rauch and Waschkowski (2003)</a> 的散射长度 <span class="arithmatex">\(b\)</span> 或给定的权重；<span class="arithmatex">\(x_a\)</span> 为元素 <span class="arithmatex">\(a\)</span> 的比例，<span class="arithmatex">\(\langle w \rangle = \sum_a x_a w_a\)</span>，则位于 <span class="arithmatex">\(\mathbf r_j\)</span> 的 <span class="arithmatex">\(N\)</span> 个原子的每原子强度为</p>
 <div class="arithmatex">\[
 I(\mathbf q) = \frac{1}{N} \Big| \sum_{j=1}^{N} \big[ w_j(q) - \langle w \rangle(q) \big]\,
 e^{i \mathbf q \cdot \mathbf r_j} \Big|^2
 \]</div>
-<p>with <code>subtract_mean</code>, and with <span class="arithmatex">\(w_j\)</span> alone in the sum without. Real weights
-scatter alike at <span class="arithmatex">\(\mathbf q\)</span> and <span class="arithmatex">\(-\mathbf q\)</span>; with anomalous terms,
-<span class="arithmatex">\(w = f(q) + f' + i f''\)</span>, a crystal without a center of symmetry scatters them
-differently, and the sign of the exponent is that of crystallography. In Laue
-units, with <code>laue</code>, it is divided by
-<span class="arithmatex">\(\sigma^2(q) = \sum_a x_a \big|w_a(q) - \langle w \rangle(q)\big|^2\)</span>, so that
-atoms of random kinds on the sites of a lattice scatter 1 on average. For
-atoms on a grid of spacing <span class="arithmatex">\(a_e / 2\)</span>, at most one on each point, and weights
-that do not depend on q, the mean of <span class="arithmatex">\(I / \sigma^2\)</span> over a period of the
-grid, h, k and l each over a range of 2, is exactly 1 with <code>subtract_mean</code>,
-whatever the order of the atoms.</p>
-<p>The sum without the mean is that of the average atom and that of the
-differences, <span class="arithmatex">\(\langle w \rangle S_0 + S_1\)</span>, with
-<span class="arithmatex">\(S_0 = \sum_j e^{-i\mathbf q\cdot\mathbf r_j}\)</span> and
-<span class="arithmatex">\(S_1 = \sum_j (w_j - \langle w \rangle) e^{-i\mathbf q\cdot\mathbf r_j}\)</span>:</p>
+<p>这是给 <code>subtract_mean</code> 时的情形，不给时求和中只用 <span class="arithmatex">\(w_j\)</span>。实权重在 <span class="arithmatex">\(\mathbf q\)</span> 和 <span class="arithmatex">\(-\mathbf q\)</span> 处的散射相同；带反常散射项时 <span class="arithmatex">\(w = f(q) + f' + i f''\)</span>，没有对称中心的晶体在两处散射不同，指数的符号取晶体学的约定。给 <code>laue</code> 时以 Laue 单位表示，即除以 <span class="arithmatex">\(\sigma^2(q) = \sum_a x_a \big|w_a(q) - \langle w \rangle(q)\big|^2\)</span>，使得格点上种类随机的原子平均散射为 1。对间距为 <span class="arithmatex">\(a_e / 2\)</span> 的网格上的原子（每个点上至多一个）和不依赖于 q 的权重，在给 <code>subtract_mean</code> 时，<span class="arithmatex">\(I / \sigma^2\)</span> 在网格的一个周期（h、k、l 各跨 2 的范围）上的平均值恰为 1，与原子的排列无关。</p>
+<p>不扣除平均值时的求和是平均原子的求和与差异部分的求和之和，即 <span class="arithmatex">\(\langle w \rangle S_0 + S_1\)</span>，其中 <span class="arithmatex">\(S_0 = \sum_j e^{-i\mathbf q\cdot\mathbf r_j}\)</span>，<span class="arithmatex">\(S_1 = \sum_j (w_j - \langle w \rangle) e^{-i\mathbf q\cdot\mathbf r_j}\)</span>：</p>
 <div class="arithmatex">\[
 N I = \langle w \rangle^2 |S_0|^2 + |S_1|^2
 + 2 \langle w \rangle\, \mathrm{Re}\big(S_0^* S_1\big).
 \]</div>
-<p>The first term holds the Bragg peaks of the average lattice, weakened by the
-displacements of the atoms, and around them the Huang and thermal diffuse
-scattering of those displacements; the second, the chemical order, the
-scattering of the differences between the atoms at their positions; the
-third, the size effect of displacements that depend on the kinds of atoms,
-which makes the diffuse peaks asymmetric
-(<a href="../../reference/references/#warren1951">Warren, Averbach and Roberts 1951</a>).
-<code>subtract_mean=True</code> keeps the second term alone, <code>False</code> all three, as an
-experiment measures them. On the sites of a full lattice <span class="arithmatex">\(S_0\)</span> is zero at
-every wave vector of the box but the Bragg peaks, and the two agree there.</p>
-<p>With <code>symmetrize="cubic"</code> the intensity at each point is the mean over its
-images by the 48 rotations and reflections of the cube, the permutations of
-(h, k, l) with any signs:</p>
+<p>第一项包含平均晶格的 Bragg 峰（因原子位移而减弱），以及峰周围由这些位移引起的 Huang 漫散射和热漫散射；第二项即化学有序，是各位置上原子之间差异的散射；第三项是依赖于原子种类的位移所产生的尺寸效应，它使漫散射峰不对称（<a href="../../reference/references/#warren1951">Warren, Averbach and Roberts 1951</a>）。<code>subtract_mean=True</code> 只保留第二项，<code>False</code> 保留全部三项，与实验测量一致。在填满的晶格格点上，除 Bragg 峰外，<span class="arithmatex">\(S_0\)</span> 在盒子的每个波矢处都为零，两者在那里一致。</p>
+<p>给 <code>symmetrize="cubic"</code> 时，每个点的强度是其在立方体 48 个旋转和反射下各个像的平均值，即 (h, k, l) 的带任意符号的全部排列：</p>
 <div class="arithmatex">\[
 I_\text{sym}(\mathbf q) = \frac{1}{48} \sum_{g} I(g\,\mathbf q).
 \]</div>
-<p>The images of the center are computed once each up to sign, the sums of
-each element at <span class="arithmatex">\(\mathbf q\)</span> giving those at <span class="arithmatex">\(-\mathbf q\)</span>: three cubes for
-H = (1 0 0).</p>
-<p>With <code>partials</code> the amplitudes of each element are
-<span class="arithmatex">\(A_s(\mathbf q) = \sum_{j \in s} e^{i\mathbf q\cdot\mathbf r_j} / \sqrt N\)</span>,
-and the partial intensities <span class="arithmatex">\(P_{st} = \mathrm{Re}(A_s A_t^*)\)</span>. Without the
-mean, the intensity of weights <span class="arithmatex">\(w_s\)</span> is</p>
+<p>中心的各个像（不计正负号）各计算一次，每种元素在 <span class="arithmatex">\(\mathbf q\)</span> 处的求和给出 <span class="arithmatex">\(-\mathbf q\)</span> 处的值：对 H = (1 0 0) 为三个立方体。</p>
+<p>给 <code>partials</code> 时每种元素的振幅为 <span class="arithmatex">\(A_s(\mathbf q) = \sum_{j \in s} e^{i\mathbf q\cdot\mathbf r_j} / \sqrt N\)</span>，偏强度为 <span class="arithmatex">\(P_{st} = \mathrm{Re}(A_s A_t^*)\)</span>。不扣除平均值时，权重 <span class="arithmatex">\(w_s\)</span> 的强度为</p>
 <div class="arithmatex">\[
 \frac{I(\mathbf q) + I(-\mathbf q)}{2} = \sum_{s,t} \mathrm{Re}(w_s w_t^*)\, P_{st}(\mathbf q),
 \]</div>
-<p><span class="arithmatex">\(I(\mathbf q)\)</span> itself for real weights. Complex ones add
-<span class="arithmatex">\(-\sum_{s,t} \mathrm{Im}(w_s w_t^*)\, \mathrm{Im}(A_s A_t^*)\)</span> to <span class="arithmatex">\(I(\mathbf q)\)</span>,
-which changes sign from <span class="arithmatex">\(\mathbf q\)</span> to <span class="arithmatex">\(-\mathbf q\)</span> and cancels in a powder,
-whose shells and families hold both.</p>
-<p><code>powder</code> puts the points of a cube around the origin that are not Bragg
-peaks, h, k and l not all whole numbers, in shells <span class="arithmatex">\(i w \le |\mathbf h| &lt;
-(i + 1) w\)</span>, and the Bragg peaks in families of the same
-<span class="arithmatex">\(m = h^2 + k^2 + l^2 &gt; 0\)</span> with <span class="arithmatex">\(\sqrt m\)</span> up to the outer edge of the last
-shell, which no h, k or l of the family passes; <code>weighted</code> sums the partial
-profiles as above, the weights at the middle <span class="arithmatex">\(|\mathbf h|\)</span> of each shell and
-at <span class="arithmatex">\(\sqrt m\)</span>, at
-<span class="arithmatex">\(q = 2\pi |\mathbf h| / a\)</span>, a the mean lattice constant. <code>pattern</code> gives
-each bin of 2θ, of width <span class="arithmatex">\(\Delta\)</span> and middle <span class="arithmatex">\(2\theta\)</span> with
-<span class="arithmatex">\(|\mathbf h| = 2a \sin\theta / \lambda\)</span>, the mean <span class="arithmatex">\(\bar I\)</span> of the shells
-there, interpolated linearly in 2θ between the middles of the shells, times
-the points of the box in it on average,</p>
+<p>实权重时它就是 <span class="arithmatex">\(I(\mathbf q)\)</span> 本身。复权重会在 <span class="arithmatex">\(I(\mathbf q)\)</span> 中加上 <span class="arithmatex">\(-\sum_{s,t} \mathrm{Im}(w_s w_t^*)\, \mathrm{Im}(A_s A_t^*)\)</span>，该项从 <span class="arithmatex">\(\mathbf q\)</span> 到 <span class="arithmatex">\(-\mathbf q\)</span> 变号，在粉末中抵消，因为其球壳和峰族同时包含两者。</p>
+<p><code>powder</code> 把以原点为中心的立方体中非 Bragg 峰的点（h、k、l 不全为整数）分入球壳 <span class="arithmatex">\(i w \le |\mathbf h| &lt; (i + 1) w\)</span>，把 Bragg 峰按相同的 <span class="arithmatex">\(m = h^2 + k^2 + l^2 &gt; 0\)</span> 分族，其中 <span class="arithmatex">\(\sqrt m\)</span> 不超过最后一个球壳的外缘，该族中没有任何 h、k、l 超出此范围；<code>weighted</code> 按上式对偏谱求和，权重取各球壳中点的 <span class="arithmatex">\(|\mathbf h|\)</span> 处和 <span class="arithmatex">\(\sqrt m\)</span> 处的值，即 <span class="arithmatex">\(q = 2\pi |\mathbf h| / a\)</span> 处，a 为平均晶格常数。<code>pattern</code> 给每个 2θ 分箱（宽度 <span class="arithmatex">\(\Delta\)</span>，中点 <span class="arithmatex">\(2\theta\)</span>，<span class="arithmatex">\(|\mathbf h| = 2a \sin\theta / \lambda\)</span>）赋以该处球壳的平均值 <span class="arithmatex">\(\bar I\)</span>（在各球壳中点之间按 2θ 线性插值）乘以该分箱平均包含的盒子点数，</p>
 <div class="arithmatex">\[
 I_\text{bin} = \bar I(|\mathbf h|)\, n_x n_y n_z\, 4\pi |\mathbf h|^2 \frac{d|\mathbf h|}{d(2\theta)}\, \Delta\, L(\theta) P(\theta),
 \]</div>
-<p><span class="arithmatex">\(n_x n_y n_z\)</span> the points per r.l.u.³, convolved with the Gaussian of the
-broadening as <code>PowderDiffraction</code> does, and each family its sum <span class="arithmatex">\(I_m\)</span> times
-<span class="arithmatex">\(L P\)</span> at its angle, in its bin or as that Gaussian of area <span class="arithmatex">\(I_m L P\)</span>, with
-<span class="arithmatex">\(L = 1/(\sin^2\theta\cos\theta)\)</span> and <span class="arithmatex">\(P = 1 + \cos^2 2\theta\)</span> as
-<code>PowderDiffraction</code> takes them: the sum over the bins is that of
-<code>PowderDiffraction</code> but for the count of points in each shell, which a large
-box averages away.
-The shells of <code>radial</code> hold the points at <span class="arithmatex">\(i w \le |\mathbf q - \mathbf q_c|
-&lt; (i + 1) w\)</span> in r.l.u., <span class="arithmatex">\(\mathbf q_c\)</span> the center, for <span class="arithmatex">\(i\)</span> from 0 while
-<span class="arithmatex">\((i + 1) w\)</span> is within the half width of the cube; <code>directional</code> keeps those
-whose angle from <span class="arithmatex">\(\pm\mathbf d\)</span>, one of the directions, is below <code>within</code>.</p>
-<h2 id="computation">Computation<a class="headerlink" href="#computation" title="Permanent link">&para;</a></h2>
-<p>With the atoms within <span class="arithmatex">\(10^{-9}\)</span> steps of the grid of spacing <span class="arithmatex">\(a_e / 2\)</span>, as
-on the sites of a bcc, fcc or simple cubic crystal, the sums are the
-discrete Fourier transform of the weights on that grid, of
-<span class="arithmatex">\(2n_x \times 2n_y \times 2n_z\)</span> points, by <code>numpy.fft</code>: exact up to rounding,
-at any wave vector of the box. Otherwise they are a type-1 non-uniform fast
-Fourier transform of the fractional coordinates <span class="arithmatex">\(\mathbf s_j\)</span> of the atoms,
-at the offsets <span class="arithmatex">\(\mathbf m\)</span> from the center <span class="arithmatex">\(\mathbf k_0 = (h n_x, k n_y,
-l n_z)\)</span> of the cube,
-<span class="arithmatex">\(F(\mathbf m) = \sum_j c_j e^{-2\pi i \mathbf k_0\cdot\mathbf s_j}\,
-e^{-2\pi i \mathbf m\cdot\mathbf s_j}\)</span>, as finufft computes it
-(<a href="../../reference/references/#barnett2019">Barnett, Magland and af Klinteberg 2019</a>).
-Each strength, times its phase, is spread onto a periodic grid of at least
-twice the points of the cube along each axis by the kernel</p>
+<p>其中 <span class="arithmatex">\(n_x n_y n_z\)</span> 是每 r.l.u.³ 的点数；然后像 <code>PowderDiffraction</code> 那样与展宽高斯做卷积。每一族则以其总和 <span class="arithmatex">\(I_m\)</span> 乘以其角度处的 <span class="arithmatex">\(L P\)</span>，放入所在分箱，或作为面积为 <span class="arithmatex">\(I_m L P\)</span> 的上述高斯；其中 <span class="arithmatex">\(L = 1/(\sin^2\theta\cos\theta)\)</span>，<span class="arithmatex">\(P = 1 + \cos^2 2\theta\)</span>，取法与 <code>PowderDiffraction</code> 相同：各分箱之和即 <code>PowderDiffraction</code> 的总和，差别只在每个球壳中的点数，大盒子会把它平均掉。<code>radial</code> 的球壳包含满足 <span class="arithmatex">\(i w \le |\mathbf q - \mathbf q_c| &lt; (i + 1) w\)</span>（r.l.u.，<span class="arithmatex">\(\mathbf q_c\)</span> 为中心）的点，<span class="arithmatex">\(i\)</span> 从 0 起，只要 <span class="arithmatex">\((i + 1) w\)</span> 不超过立方体半宽；<code>directional</code> 只保留与 <span class="arithmatex">\(\pm\mathbf d\)</span>（给定方向之一）夹角小于 <code>within</code> 的点。</p>
+<h2 id="computation">计算方法<a class="headerlink" href="#computation" title="Permanent link">&para;</a></h2>
+<p>当原子距间距为 <span class="arithmatex">\(a_e / 2\)</span> 的网格在 <span class="arithmatex">\(10^{-9}\)</span> 个步长以内时（如 bcc、fcc 或简单立方晶体的格点上），求和即为该网格（<span class="arithmatex">\(2n_x \times 2n_y \times 2n_z\)</span> 个点）上权重的离散傅里叶变换，由 <code>numpy.fft</code> 完成：在舍入误差内精确，对盒子的任意波矢都成立。否则求和是原子分数坐标 <span class="arithmatex">\(\mathbf s_j\)</span> 的第一类非均匀快速傅里叶变换，在相对立方体中心 <span class="arithmatex">\(\mathbf k_0 = (h n_x, k n_y, l n_z)\)</span> 的偏移 <span class="arithmatex">\(\mathbf m\)</span> 处，<span class="arithmatex">\(F(\mathbf m) = \sum_j c_j e^{-2\pi i \mathbf k_0\cdot\mathbf s_j}\, e^{-2\pi i \mathbf m\cdot\mathbf s_j}\)</span>，按 finufft 的算法计算（<a href="../../reference/references/#barnett2019">Barnett, Magland and af Klinteberg 2019</a>）。每个强度乘以其相位后，用下面的核函数扩散到一个周期网格上，网格沿每个轴的点数至少是立方体的两倍</p>
 <div class="arithmatex">\[
 \phi(z) = e^{\beta \left(\sqrt{1 - z^2} - 1\right)}, \qquad |z| \le 1,
 \]</div>
-<p>over <span class="arithmatex">\(w = \max\big(2, \lceil \log_{10}(10 / \text{tolerance}) \rceil\big)\)</span>
-points along each axis, <span class="arithmatex">\(z\)</span> the distance over half of them and
-<span class="arithmatex">\(\beta = 2.30\, w\)</span> (2.20, 2.26 and 2.38 for w = 2, 3 and 4). The grid is
-Fourier transformed by <code>numpy.fft</code> and divided at each mode by the transform
-of the kernel along each axis, which Gauss–Legendre quadrature gives. The
-amplitudes are then within about <code>tolerance</code> of the sums, relative to the
-largest. A cube of more than 191 points along an axis is computed in tiles
-of at most 191 points along each, each tile its own transform around its
-middle, so that the grid of a tile takes at most 0.9 GB. Both transforms sum
-<span class="arithmatex">\(e^{-i\mathbf q\cdot\mathbf r_j}\)</span>, the conjugate of the sums of the
-definition, which they are of the weights' conjugates. The spreading runs in parallel over slabs of the grid along x, those
-two apart at once, each its atoms in a fixed order, so that the result is the
-same for any number of threads.</p>
-<p>X-rays weigh each element by its form factor at each <span class="arithmatex">\(|\mathbf q|\)</span>, so their
-sums are one transform per element, as with <code>partials</code>; weights that do not
-depend on q, of neutrons or given, take one transform for the whole system. For 9.8 million
-atoms of four elements, a cube of half width 0.5 r.l.u. of 171³ points around
-H and cubic symmetry, on 10 threads: on the sites 1.4 s, at displaced
-positions 3.4 s (three transforms), X-rays at displaced positions 14 s, with
-at most 3.3 GB of memory.</p>
+<p>沿每个轴覆盖 <span class="arithmatex">\(w = \max\big(2, \lceil \log_{10}(10 / \text{tolerance}) \rceil\big)\)</span> 个点，<span class="arithmatex">\(z\)</span> 为距离除以这些点数的一半，<span class="arithmatex">\(\beta = 2.30\, w\)</span>（w = 2、3、4 时分别为 2.20、2.26 和 2.38）。网格由 <code>numpy.fft</code> 做傅里叶变换，每个模式再沿每个轴除以核函数的变换（由 Gauss–Legendre 求积给出）。这样得到的振幅与精确求和之差约在 <code>tolerance</code> 以内（相对于最大值）。沿某轴超过 191 个点的立方体分块计算，每块沿每个轴至多 191 个点，各自围绕其中点做变换，使每块的网格至多占 0.9 GB。两种变换求的都是 <span class="arithmatex">\(e^{-i\mathbf q\cdot\mathbf r_j}\)</span> 的和，而定义中是 <span class="arithmatex">\(e^{i\mathbf q\cdot\mathbf r_j}\)</span>；权重取共轭后，得到的是定义中各求和的共轭，其模的平方相同。把原子铺到网格上的步骤沿 x 方向按网格分片并行，先同时处理相间的各片，再处理其余各片，每片内原子顺序固定，因此任意线程数下结果相同。</p>
+<p>X 射线按每个 <span class="arithmatex">\(|\mathbf q|\)</span> 处的形状因子给每种元素加权，因此其求和是每种元素一次变换，与 <code>partials</code> 相同；不依赖于 q 的权重（中子的或给定的）对整个体系只需一次变换。对四种元素的 980 万个原子，取 H 周围半宽 0.5 r.l.u.、171³ 个点的立方体并做立方对称化，在 10 个线程上：原子在格点上时 1.4 s，位置偏移时 3.4 s（三次变换），位置偏移的 X 射线 14 s，内存至多 3.3 GB。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#barnett2019">Barnett, Magland and af Klinteberg (2019)</a>
-for the non-uniform transform, and for the weights
-<a href="../../reference/references/#waasmaier1995">Waasmaier and Kirfel (1995)</a> or
-<a href="../../reference/references/#rauch2003">Rauch and Waschkowski (2003)</a>, and
-the tables of the anomalous terms used, as
-<a href="../../reference/references/#henke1993">Henke, Gullikson and Davis (1993)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p>非均匀变换引 <a href="../../reference/references/#barnett2019">Barnett, Magland and af Klinteberg (2019)</a>，权重引 <a href="../../reference/references/#waasmaier1995">Waasmaier and Kirfel (1995)</a> 或 <a href="../../reference/references/#rauch2003">Rauch and Waschkowski (2003)</a>，并引所用的反常散射项表格，如 <a href="../../reference/references/#henke1993">Henke, Gullikson and Davis (1993)</a>。</p>
 </div>
+<!-- translated from 273779507918 -->
 
 
 

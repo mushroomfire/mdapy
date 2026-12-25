@@ -2480,9 +2480,9 @@ atoms of the faults and the cores, which are not fcc, have none (white).</em></p
 </tbody>
 </table>
 <p><code>compute(system, *, progress=None, cancel=None)</code> finds the atoms of the
-crystal as the <a href="../dislocations/">dislocation analysis</a> does, with the
-stacking faults of fcc and hcp in each other's structure and those of the
-two diamonds in each other's, and their neighbors: the 12 nearest of fcc
+crystal as the <a href="../dislocations/">dislocation analysis</a> does, those of its
+stacking faults included, which have the structure of hcp in an fcc crystal
+and of fcc in an hcp one, and likewise for the two diamonds, and their neighbors: the 12 nearest of fcc
 and hcp, the 14 nearest of bcc, and of the diamonds the 4 nearest and
 their 3 nearest each.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>

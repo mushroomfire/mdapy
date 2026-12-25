@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#extended-xyz" class="md-skip">
+        <a href="#xyz" class="md-skip">
           跳转至
         </a>
       
@@ -1631,7 +1631,7 @@
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
+        选项
       
     </span>
   </a>
@@ -1642,7 +1642,7 @@
   <a href="#per-atom-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Per-atom columns
+        逐原子列
       
     </span>
   </a>
@@ -1653,7 +1653,7 @@
   <a href="#the-comment-line" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The comment line
+        注释行
       
     </span>
   </a>
@@ -1664,7 +1664,7 @@
   <a href="#other-programs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Other programs
+        其他程序
       
     </span>
   </a>
@@ -1675,7 +1675,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1969,7 +1969,7 @@
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
+        选项
       
     </span>
   </a>
@@ -1980,7 +1980,7 @@
   <a href="#per-atom-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Per-atom columns
+        逐原子列
       
     </span>
   </a>
@@ -1991,7 +1991,7 @@
   <a href="#the-comment-line" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The comment line
+        注释行
       
     </span>
   </a>
@@ -2002,7 +2002,7 @@
   <a href="#other-programs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Other programs
+        其他程序
       
     </span>
   </a>
@@ -2013,7 +2013,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2040,12 +2040,8 @@
   
 
 
-<h1 id="extended-xyz">Extended XYZ<a class="headerlink" href="#extended-xyz" title="Permanent link">&para;</a></h1>
-<p>The format <code>extxyz</code> (extensions <code>.xyz</code> and <code>.extxyz</code>) stores one or more
-frames, each with per-atom columns, a lattice and global values such as the
-energy. MDAPY reads and writes the conventions of ASE
-(<a href="../../references/#larsen2017">Larsen et al. (2017)</a>) and GPUMD
-(<a href="../../references/#fan2022">Fan et al. (2022)</a>).</p>
+<h1 id="xyz">扩展 XYZ<a class="headerlink" href="#xyz" title="Permanent link">&para;</a></h1>
+<p><code>extxyz</code> 格式（扩展名 <code>.xyz</code> 和 <code>.extxyz</code>）存储一帧或多帧，每帧带有逐原子的列、晶格和能量等全局值。MDAPY 读写 ASE（<a href="../../references/#larsen2017">Larsen et al. (2017)</a>）和 GPUMD（<a href="../../references/#fan2022">Fan et al. (2022)</a>）的约定。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
@@ -2060,58 +2056,53 @@ energy. MDAPY reads and writes the conventions of ASE
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">write</span><span class="p">(</span><span class="s2">"cu.xyz"</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"cu.xyz"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
 </code></pre></div>
-<p>writes</p>
+<p>写出的内容为</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>2
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Lattice="3.6 0.0 0.0 0.0 3.6 0.0 0.0 0.0 3.6" Properties=species:S:1:pos:R:3:forces:R:3 pbc="T T T" energy=-7.0 config_type=fcc
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Cu 0 0 0 0 0 0
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Cu 1.8 1.8 0 0 0 0
 </code></pre></div>
-<p>Each frame is a line with the number of atoms, a comment line of
-<code>key=value</code> pairs, and one line per atom whose columns are described by the
-<code>Properties</code> key. Frames follow each other directly; blank lines may only end
-the file.</p>
-<h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
-<p>Reading has no options. Writing has one:</p>
+<p>每一帧由一行原子数、一行 <code>key=value</code> 对组成的注释行，以及每个原子一行组成，各列由 <code>Properties</code> 键描述。帧与帧直接相接；空行只能出现在文件末尾。</p>
+<h2 id="options">选项<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
+<p>读取没有选项。写出有一个：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>columns</code></td>
 <td>list of str</td>
-<td>all columns</td>
-<td>Per-atom columns to write. <code>element</code> and <code>positions</code> are always written, first.</td>
+<td>所有列</td>
+<td>要写出的逐原子列。<code>element</code> 和 <code>positions</code> 总是写出，且排在最前。</td>
 </tr>
 </tbody>
 </table>
-<h2 id="per-atom-columns">Per-atom columns<a class="headerlink" href="#per-atom-columns" title="Permanent link">&para;</a></h2>
-<p><code>Properties</code> lists each column as <code>name:type:width</code>, with type <code>R</code> (real),
-<code>I</code> (integer), <code>L</code> (logical, <code>T</code> or <code>F</code>) or <code>S</code> (string). Some names become
-MDAPY columns:</p>
+<h2 id="per-atom-columns">逐原子列<a class="headerlink" href="#per-atom-columns" title="Permanent link">&para;</a></h2>
+<p><code>Properties</code> 把每一列列为 <code>name:type:width</code>，type 为 <code>R</code>（实数）、<code>I</code>（整数）、<code>L</code>（逻辑值，<code>T</code> 或 <code>F</code>）或 <code>S</code>（字符串）。某些名称成为 MDAPY 的列：</p>
 <table>
 <thead>
 <tr>
-<th>Property</th>
-<th>MDAPY column</th>
-<th>Conversion</th>
+<th>属性</th>
+<th>MDAPY 列</th>
+<th>换算</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>species:S:1</code></td>
 <td><code>element</code></td>
-<td>Symbols are capitalized, so <code>CU</code> becomes <code>Cu</code>.</td>
+<td>符号首字母大写，故 <code>CU</code> 变为 <code>Cu</code>。</td>
 </tr>
 <tr>
 <td><code>Z:I:1</code></td>
 <td><code>element</code></td>
-<td>Atomic numbers; used when there is no <code>species</code>.</td>
+<td>原子序数；在没有 <code>species</code> 时使用。</td>
 </tr>
 <tr>
 <td><code>pos:R:3</code></td>
@@ -2121,12 +2112,12 @@ MDAPY columns:</p>
 <tr>
 <td><code>vel:R:3</code></td>
 <td><code>velocities</code></td>
-<td>Å/fs (GPUMD) to Å/ps.</td>
+<td>Å/fs（GPUMD）到 Å/ps。</td>
 </tr>
 <tr>
 <td><code>momenta:R:3</code></td>
 <td><code>velocities</code></td>
-<td>ASE momenta divided by the masses (from <code>mass</code>, or the standard atomic weights), from amu·Å per ASE time unit, Å·(amu/eV)<sup>1/2</sup> ≈ 10.18 fs, to Å/ps.</td>
+<td>ASE 动量除以质量（取自 <code>mass</code>，否则用标准原子量），从 amu·Å 每 ASE 时间单位（Å·(amu/eV)<sup>1/2</sup> ≈ 10.18 fs）换算到 Å/ps。</td>
 </tr>
 <tr>
 <td><code>force:R:3</code>, <code>forces:R:3</code></td>
@@ -2151,125 +2142,89 @@ MDAPY columns:</p>
 <tr>
 <td><code>atomic_virials:R:9</code></td>
 <td><code>atomic_virials</code></td>
-<td>3×3, row by row.</td>
+<td>3×3，逐行。</td>
 </tr>
 <tr>
 <td><code>born_charges:R:9</code></td>
 <td><code>born_charges</code></td>
-<td>3×3, row by row.</td>
+<td>3×3，逐行。</td>
 </tr>
 <tr>
 <td><code>magmoms:R:1</code>, <code>magmoms:R:3</code></td>
 <td><code>magmoms</code></td>
-<td>Magnetic moments in Bohr magnetons: numbers along z, or vectors.</td>
+<td>以 Bohr 磁子为单位的磁矩：沿 z 的数值，或矢量。</td>
 </tr>
 <tr>
 <td><code>mforces:R:1</code>, <code>mforces:R:3</code></td>
 <td><code>mforces</code></td>
-<td>The force on each moment, −∂E/∂<strong>m</strong>, in eV per Bohr magneton.</td>
+<td>每个磁矩所受的力 −∂E/∂<strong>m</strong>，单位 eV 每 Bohr 磁子。</td>
 </tr>
 </tbody>
 </table>
-<p>When several properties give the same column, a property named as the column
-gives it, such as <code>forces</code> beside <code>force</code>; otherwise the first one does, such as
-<code>vel</code> before <code>momenta</code>; the others keep their own names. Any other
-property becomes a column of the same name: a <code>float64</code>, <code>int64</code>, boolean or
-string column, or for a width above 1 an array column. Without <code>Properties</code>,
-a frame has <code>species:S:1:pos:R:3</code>, as plain XYZ files do.</p>
-<p>When writing, <code>element</code> is written as <code>species</code>, <code>positions</code> as <code>pos</code>,
-<code>velocities</code> as <code>vel</code> in Å/fs, and <code>atomic_energies</code> as <code>energies</code>. Other
-columns keep their names; nested array columns are flattened row by row.
-The file holds numbers and text without their widths, so integer columns of
-any width come back as <code>int64</code>, <code>float32</code> as <code>float64</code>, and nested arrays
-other than <code>atomic_virials</code> and <code>born_charges</code> as their flat components; the
-<a href="../mdapy/">MDAPY format</a> keeps every type and shape.
-Columns of other types, missing values, and strings that are empty or
-contain blanks cannot be written.</p>
-<h2 id="the-comment-line">The comment line<a class="headerlink" href="#the-comment-line" title="Permanent link">&para;</a></h2>
+<p>当多个属性给出同一列时，与列同名的属性优先，如 <code>forces</code> 优于 <code>force</code>；否则第一个给出该列，如 <code>vel</code> 在 <code>momenta</code> 之前；其余保留各自名称。任何其他属性成为同名的列：<code>float64</code>、<code>int64</code>、布尔或字符串列，宽度大于 1 时为数组列。没有 <code>Properties</code> 时，一帧为 <code>species:S:1:pos:R:3</code>，与普通 XYZ 文件相同。</p>
+<p>写出时，<code>element</code> 写为 <code>species</code>，<code>positions</code> 写为 <code>pos</code>，<code>velocities</code> 写为以 Å/fs 表示的 <code>vel</code>，<code>atomic_energies</code> 写为 <code>energies</code>。其他列保留名称；嵌套数组列逐行展平。文件只保存数字和文本而不保存位宽，因此任意位宽的整数列读回为 <code>int64</code>，<code>float32</code> 为 <code>float64</code>，除 <code>atomic_virials</code> 和 <code>born_charges</code> 以外的嵌套数组读回为展平的分量；<a href="../mdapy/">MDAPY 格式</a>保留每种类型和形状。其他类型的列、缺失值，以及空字符串或含空格的字符串无法写出。</p>
+<h2 id="the-comment-line">注释行<a class="headerlink" href="#the-comment-line" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Key</th>
-<th>Meaning</th>
-<th>In MDAPY</th>
+<th>键</th>
+<th>含义</th>
+<th>在 MDAPY 中</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Lattice</code></td>
-<td>9 numbers: the lattice vectors <strong>a</strong>, <strong>b</strong>, <strong>c</strong>, one after the other</td>
+<td>9 个数：依次为晶格矢量 <strong>a</strong>、<strong>b</strong>、<strong>c</strong></td>
 <td><code>box.matrix</code></td>
 </tr>
 <tr>
 <td><code>pbc</code></td>
-<td><code>T</code> or <code>F</code> for each direction; with a <code>Lattice</code>, the default is <code>T T T</code></td>
+<td>每个方向的 <code>T</code> 或 <code>F</code>；有 <code>Lattice</code> 时默认为 <code>T T T</code></td>
 <td><code>box.pbc</code></td>
 </tr>
 <tr>
 <td><code>Origin</code></td>
-<td>3 numbers: the corner of the box; written only when not zero</td>
+<td>3 个数：盒子的角点；仅在非零时写出</td>
 <td><code>box.origin</code></td>
 </tr>
 <tr>
 <td><code>Properties</code></td>
-<td>the per-atom columns, see above</td>
+<td>逐原子列，见上文</td>
 <td></td>
 </tr>
 <tr>
 <td><code>energy</code></td>
-<td>total energy, eV</td>
+<td>总能量，eV</td>
 <td><code>info["energy"]</code></td>
 </tr>
 <tr>
 <td><code>virial</code></td>
-<td>9 numbers in Fortran order, or 6 in Voigt order (xx yy zz yz xz xy), eV</td>
-<td><code>info["virial"]</code>, 3×3</td>
+<td>按 Fortran 顺序的 9 个数，或按 Voigt 顺序（xx yy zz yz xz xy）的 6 个数，eV</td>
+<td><code>info["virial"]</code>，3×3</td>
 </tr>
 <tr>
 <td><code>stress</code></td>
-<td>the same layout, eV/Å<sup>3</sup>, positive under tension</td>
-<td><code>info["stress"]</code>, 3×3, GPa</td>
+<td>同样的排列，eV/Å<sup>3</sup>，拉伸为正</td>
+<td><code>info["stress"]</code>，3×3，GPa</td>
 </tr>
 </tbody>
 </table>
-<p>These keys are recognized in any letter case, as GPUMD writes them in lower
-case. A frame without <code>Lattice</code> gets a non-periodic box around its atoms
-(see <a href="../../../structures/box/">Simulation box</a>), and may then not have <code>pbc</code> true or
-an <code>Origin</code>. A <code>Lattice</code> of zeros with <code>pbc</code> false counts as no <code>Lattice</code>.</p>
-<p>Every other key becomes an entry of <code>info</code>, keeping its case. Its value is
-read as an <code>int64</code>, a <code>float64</code>, a boolean (<code>T</code>, <code>F</code>, <code>True</code>, <code>False</code>, <code>true</code>,
-<code>false</code>, <code>TRUE</code>, <code>FALSE</code>), an array of one of these (separated by blanks or
-commas), JSON after the prefix <code>_JSON</code>, or else text. A key without a value
-is <code>True</code>. Values with blanks are quoted with <code>""</code>, <code>''</code>, <code>{}</code> or <code>[]</code>, and a
-backslash makes the next character literal.</p>
-<p>A comment line without <code>=</code> holds no <code>key=value</code> pair: it is the free comment of a
-plain XYZ file, such as <code>water, relaxed with PBE</code>, kept whole as <code>info["comment"]</code>,
-and its words are not keys. Writing puts it back as <code>comment="..."</code>.</p>
-<p>When writing, numbers, booleans, text and 1-dimensional arrays are written
-as such. Other values (arrays of other shapes, mappings, <code>None</code>, and text that
-would read back as a number) are written as <code>_JSON</code> so that they read back
-unchanged. <code>info</code> cannot use the keys <code>Lattice</code>, <code>pbc</code>, <code>Origin</code> and
-<code>Properties</code>, in any case.</p>
-<h2 id="other-programs">Other programs<a class="headerlink" href="#other-programs" title="Permanent link">&para;</a></h2>
+<p>这些键不区分大小写，因为 GPUMD 用小写书写。没有 <code>Lattice</code> 的帧得到一个包围其原子的非周期盒子（见<a href="../../../structures/box/">模拟盒子</a>），此时不能有为真的 <code>pbc</code> 或 <code>Origin</code>。全零的 <code>Lattice</code> 配假的 <code>pbc</code> 视为没有 <code>Lattice</code>。</p>
+<p>其他每个键成为 <code>info</code> 的一个条目，保留其大小写。其值读为 <code>int64</code>、<code>float64</code>、布尔值（<code>T</code>、<code>F</code>、<code>True</code>、<code>False</code>、<code>true</code>、<code>false</code>、<code>TRUE</code>、<code>FALSE</code>）、上述类型之一的数组（以空格或逗号分隔）、<code>_JSON</code> 前缀之后的 JSON，否则为文本。没有值的键为 <code>True</code>。含空格的值用 <code>""</code>、<code>''</code>、<code>{}</code> 或 <code>[]</code> 引起，反斜杠使下一个字符按字面处理。</p>
+<p>不含 <code>=</code> 的注释行没有 <code>key=value</code> 对：它是普通 XYZ 文件的自由注释，如 <code>water, relaxed with PBE</code>，整体保存为 <code>info["comment"]</code>，其中的单词不作为键。写出时按 <code>comment="..."</code> 写回。</p>
+<p>写出时，数字、布尔值、文本和一维数组按原样写出。其他值（其他形状的数组、映射、<code>None</code>，以及读回时会变成数字的文本）写为 <code>_JSON</code>，以便原样读回。<code>info</code> 不能使用键 <code>Lattice</code>、<code>pbc</code>、<code>Origin</code> 和 <code>Properties</code>（大小写不论）。</p>
+<h2 id="other-programs">其他程序<a class="headerlink" href="#other-programs" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>ASE</strong> stores momenta rather than velocities; MDAPY reads them and writes
-  <code>vel</code>, which ASE keeps as an array named <code>vel</code>. ASE reads a <code>charge</code>
-  property as charges computed by a calculator.</li>
-<li><strong>OVITO</strong> writes velocities as <code>velo</code>, in the units it was given them, and
-  reads MDAPY's <code>vel</code> as a property of that name. MDAPY keeps <code>velo</code> as a
-  column of that name, since its units are not in the file; for velocities
-  that came from LAMMPS in metal units, <code>system.with_columns(velocities=system["velo"])</code>
-  takes them in Å/ps.</li>
-<li><strong>GPUMD</strong> training files (<code>train.xyz</code>) give <code>energy</code>, <code>virial</code> in eV or
-  <code>stress</code> in eV/Å<sup>3</sup> with the sign above, and <code>force</code> per atom.
-  GPUMD's <code>dump_exyz</code> writes its pressure tensor under the key <code>stress</code>; it is
-  positive under compression, the opposite sign. MDAPY reads the value as
-  written, so check the sign of <code>stress</code> from such files.</li>
+<li><strong>ASE</strong> 存储动量而非速度；MDAPY 读取它们并写出 <code>vel</code>，ASE 将其保存为名为 <code>vel</code> 的数组。ASE 把 <code>charge</code> 属性读作由计算器计算的电荷。</li>
+<li><strong>OVITO</strong> 把速度写为 <code>velo</code>，单位为给它时的单位，并把 MDAPY 的 <code>vel</code> 读作同名属性。MDAPY 把 <code>velo</code> 保存为同名列，因为其单位不在文件中；对于来自 metal 单位 LAMMPS 的速度，<code>system.with_columns(velocities=system["velo"])</code> 即按 Å/ps 采用。</li>
+<li><strong>GPUMD</strong> 训练文件（<code>train.xyz</code>）给出 <code>energy</code>、eV 单位的 <code>virial</code> 或符号如上的 eV/Å<sup>3</sup> 单位 <code>stress</code>，以及逐原子的 <code>force</code>。GPUMD 的 <code>dump_exyz</code> 把其压强张量写在键 <code>stress</code> 下；它压缩为正，符号相反。MDAPY 按原样读取该值，因此请检查这类文件中 <code>stress</code> 的符号。</li>
 </ul>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Extended XYZ specification, libAtoms: <a href="https://github.com/libAtoms/extxyz">https://github.com/libAtoms/extxyz</a></li>
+<li>扩展 XYZ 规范，libAtoms：<a href="https://github.com/libAtoms/extxyz">https://github.com/libAtoms/extxyz</a></li>
 </ul>
+<!-- translated from 34be131c22fb -->
 
 
 

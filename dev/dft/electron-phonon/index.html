@@ -2595,8 +2595,8 @@ meshes, whose densities differ by the error of the k-points, and the restoring f
 hold that difference. In aluminium it is small; copper at an eighth of a reciprocal
 lattice vector has imaginary frequencies with 12<sup>3</sup> and 18<sup>3</sup> k-points (down to −4.1 and
 −2.3 THz) and the right ones, 2.0 and 3.3 THz, with 16<sup>3</sup>. <code>electron_phonon</code> warns of it.</p>
-<p><code>mode_couplings</code> are zero at Γ, whose cell of the mesh is missing from λ, a part that
-falls with the square of the number of cells along a side.</p>
+<p><code>mode_couplings</code> are zero at Γ, whose cell of the mesh is missing from λ. The missing part
+goes as 1/N² with the number N of cells along a side.</p>
 <h2 id="the-coupling-and-the-density-of-states">The coupling and the density of states<a class="headerlink" href="#the-coupling-and-the-density-of-states" title="Permanent link">&para;</a></h2>
 <p><a href="../hot-electrons/#the-coupling"><code>hot_electrons</code></a> makes G from the density of states and
 one number, <code>coupling_moment</code>, with one matrix element for all states. <code>electron_phonon</code>

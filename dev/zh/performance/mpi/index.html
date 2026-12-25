@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#molecular-dynamics-on-many-processes" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1457,19 +1457,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#what-they-show" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What they show
+        结果说明
       
     </span>
   </a>
@@ -1480,7 +1480,7 @@
   <a href="#times" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Times
+        时间
       
     </span>
   </a>
@@ -1724,19 +1724,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#what-they-show" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What they show
+        结果说明
       
     </span>
   </a>
@@ -1747,7 +1747,7 @@
   <a href="#times" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Times
+        时间
       
     </span>
   </a>
@@ -1779,74 +1779,36 @@
   
 
 
-<h1 id="molecular-dynamics-on-many-processes">Molecular dynamics on many processes<a class="headerlink" href="#molecular-dynamics-on-many-processes" title="Permanent link">&para;</a></h1>
-<p>MDAPY and LAMMPS run the same molecular dynamics at constant energy, split among 4 to 40
-processes of one thread each with MPI, with six potentials of the <a href="../gpu/">GPU
-benchmarks</a>: copper with the EAM of Zhou et al. and with a Morse potential at 600
-K, nickel with ADP at 600 K, argon with Lennard-Jones at 60 K, and silicon with
-Stillinger–Weber and Tersoff at 1000 K, each at about 250 000 and 2 million atoms,
-Lennard-Jones at half as many: MDAPY's own dynamics <a href="../../simulation/processes/">on many processes</a>, and LAMMPS through MDAPY's
-<a href="../../simulation/potentials/lammps/">LAMMPS calculator</a>. Both read the same files: the
-<code>eam/alloy</code> file written by <code>EAM.zhou(["Cu"]).write(path)</code>, and the <code>Ni.adp</code>, <code>Si.sw</code> and
-<code>Si.tersoff</code> of LAMMPS. MDAPY runs the first 50 steps, of 2 fs for copper and nickel, 5 fs
-for argon and 1 fs for silicon; both codes start from its atoms and velocities, so that
-both build the neighbor list of moving atoms, not of the perfect crystal, and are timed
-over the next 100; <code>benchmarks/processes.py</code> runs them.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A node of the Triton cluster of Aalto University with two Intel Xeon Gold 6230, 40 cores,
-OpenMPI 4.1.6 and GCC 12.3.0, the processes started by <code>srun --mpi=pmix</code>, on 24 December
-2026. MDAPY 2.4 in development, built with <code>pip install .</code>, with its skin of 1 Å; LAMMPS
-stable_30Sep2026 with MPI and the MANYBODY package, <code>newton on</code>, once with the same skin of
-1 Å and once with its default of 2 Å. Each time is the best of three runs, taken in three
-rounds over all the rows on that one node.</p>
-<p>The times are those of the steps alone. Both codes set up a run before its first step,
-MDAPY with the forces, LAMMPS with its neighbor list and the forces; a run of no steps is
-timed on its own and taken off, 1 to 2 % of the 100 steps of MDAPY and 2 to 6 % of those of
-LAMMPS. The ratios below are those of the faster of the two times of LAMMPS.</p>
-<p><img alt="The speed of MDAPY over that of LAMMPS on 4 to 40 processes, for six potentials" src="../../../performance/images/mpi.png" /></p>
-<p><em>The speed of MDAPY over that of LAMMPS, the shorter time of a step of LAMMPS over that
-of MDAPY: above 1 MDAPY is the faster. Lennard-Jones has half as many atoms.</em></p>
-<h3 id="what-they-show">What they show<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
+<h1 id="_1">多进程分子动力学<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>MDAPY 与 LAMMPS 运行同样的等能分子动力学，用 MPI 划分到 4 至 40 个单线程进程上，使用 <a href="../gpu/">GPU 基准测试</a>中的六种势函数：Zhou 等人的 EAM 和 Morse 势下 600 K 的铜，600 K 下 ADP 的镍，60 K 下 Lennard-Jones 的氩，以及 1000 K 下 Stillinger–Weber 和 Tersoff 的硅，每种约 250 000 和 200 万个原子，Lennard-Jones 为其一半：MDAPY 自身的<a href="../../simulation/processes/">多进程</a>动力学，以及通过 MDAPY 的 <a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>运行的 LAMMPS。两者读取相同的文件：由 <code>EAM.zhou(["Cu"]).write(path)</code> 写出的 <code>eam/alloy</code> 文件，以及 LAMMPS 的 <code>Ni.adp</code>、<code>Si.sw</code> 和 <code>Si.tersoff</code>。MDAPY 先运行前 50 步（铜和镍步长 2 fs，氩 5 fs，硅 1 fs）；两个程序都从其原子位置和速度开始，使两者都为运动中的原子（而不是完美晶体）建立近邻列表，并对其后的 100 步计时；脚本 <code>benchmarks/processes.py</code> 运行它们。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>Aalto 大学 Triton 集群的一个节点，两颗 Intel Xeon Gold 6230，40 核，OpenMPI 4.1.6 和 GCC 12.3.0，进程由 <code>srun --mpi=pmix</code> 启动，测于 2026 年 12 月 24 日。开发中的 MDAPY 2.4，用 <code>pip install .</code> 构建，skin 为 1 Å；带 MPI 和 MANYBODY 包的 LAMMPS stable_30Sep2026，<code>newton on</code>，分别用同样的 1 Å skin 和默认的 2 Å 运行一次。每个时间是三次运行中最好的一次，在同一节点上对所有行分三轮测得。</p>
+<p>这些时间只包括时间步本身。两个程序在第一步之前都要做准备：MDAPY 计算力，LAMMPS 建立近邻列表并计算力；零步的运行单独计时并扣除，占 MDAPY 100 步的 1 到 2 %、LAMMPS 的 2 到 6 %。下面的比值取 LAMMPS 两个时间中较快者。</p>
+<p><img alt="六种势函数在 4 到 40 个进程上 MDAPY 与 LAMMPS 的速度之比" src="../../../performance/images/mpi.png" /></p>
+<p><em>MDAPY 与 LAMMPS 的速度之比，即 LAMMPS 较短的每步时间除以 MDAPY 的每步时间：大于 1 时 MDAPY 更快。Lennard-Jones 的原子数为一半。</em></p>
+<h3 id="what-they-show">结果说明<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
 <ul>
-<li>MDAPY is the faster with five of the six potentials in every row: 1.19 to 1.35 times the
-  speed of LAMMPS with EAM, 1.20 to 1.33 with Morse, 1.16 to 1.25 with ADP, 1.05 to 1.17
-  with Tersoff and 1.03 to 1.14 with Stillinger–Weber.</li>
-<li>With Lennard-Jones LAMMPS is the faster where a process has few atoms: with 131 072 atoms
-  MDAPY runs at 0.97 of its speed on 16 processes and at 0.91 on 40. With 1 048 576 atoms
-  the two are equal on 40 processes, and in the other rows MDAPY is 1.05 to 1.07 times as
-  fast.</li>
-<li>The OPT package of LAMMPS, not in the table, is faster than MDAPY for Lennard-Jones in every
-  row: on a node with two Xeon Gold 6248, MDAPY runs at 0.73 to 0.85 of its speed.</li>
-<li>The loop time LAMMPS prints itself, compared for the smaller systems of two potentials with
-  the skin of 1 Å, is up to 9 % shorter than the time here. Against it MDAPY runs at 1.17 to
-  1.29 times the speed with EAM, and at 1.02, 0.88 and 0.90 with Lennard-Jones on 4, 16 and
-  40 processes.</li>
-<li>On nodes with two Xeon Gold 6248, the two codes on different nodes and the setup of MDAPY
-  left in its times, the ratios are 1.13 to 1.30 with EAM, 1.15 to 1.31 with Morse, 1.13 to
-  1.23 with ADP, 1.02 to 1.11 with Tersoff, 0.99 to 1.12 with Stillinger–Weber and 0.77 to
-  1.10 with Lennard-Jones, the lowest of each on 40 processes.</li>
-<li>Lennard-Jones gains the most from the smaller skin in LAMMPS; ADP is faster there with
-  2 Å.</li>
-<li>Earlier versions of this page showed MDAPY at 0.66 to 1.12 times the speed of LAMMPS, before
-  its pair potentials, EAM and ADP were made faster: see the <a href="../../about/release-notes/">release
-  notes</a>.</li>
-<li>Each process of one thread computes each pair of atoms and each term of three bodies
-  once, as LAMMPS does with <code>newton on</code>, the pairs across the faces of its brick shared
-  half and half with the processes beside it.</li>
+<li>六种势函数中有五种，MDAPY 在每一行都更快：EAM 为 LAMMPS 速度的 1.19 到 1.35 倍，Morse 1.20 到 1.33 倍，ADP 1.16 到 1.25 倍，Tersoff 1.05 到 1.17 倍，Stillinger–Weber 1.03 到 1.14 倍。</li>
+<li>Lennard-Jones 在每个进程原子数少时是 LAMMPS 更快：131 072 个原子时，MDAPY 在 16 个进程上为其速度的 0.97，40 个进程上为 0.91。1 048 576 个原子时两者在 40 个进程上相当，其他行 MDAPY 为 1.05 到 1.07 倍。</li>
+<li>LAMMPS 的 OPT 包（未列入表中）在 Lennard-Jones 的每一行都比 MDAPY 快：在两颗 Xeon Gold 6248 的节点上，MDAPY 为其速度的 0.73 到 0.85。</li>
+<li>LAMMPS 自己打印的 loop time（用两种势函数的较小体系、1 Å skin 比较）比这里的时间最多短 9 %。以它为准，EAM 下 MDAPY 为 1.17 到 1.29 倍，Lennard-Jones 在 4、16 和 40 个进程上为 1.02、0.88 和 0.90。</li>
+<li>在两颗 Xeon Gold 6248 的节点上（两个程序在不同节点上，且 MDAPY 的准备时间保留在其时间中），比值为：EAM 1.13 到 1.30，Morse 1.15 到 1.31，ADP 1.13 到 1.23，Tersoff 1.02 到 1.11，Stillinger–Weber 0.99 到 1.12，Lennard-Jones 0.77 到 1.10，每种的最低值都出现在 40 个进程上。</li>
+<li>Lennard-Jones 在 LAMMPS 中从较小的 skin 获益最大；ADP 在 LAMMPS 中用 2 Å 更快。</li>
+<li>本页的早期版本显示 MDAPY 为 LAMMPS 速度的 0.66 到 1.12 倍，那是在其对势、EAM 和 ADP 加速之前：见<a href="../../about/release-notes/">版本说明</a>。</li>
+<li>每个单线程进程对每对原子和每个三体项只计算一次，与 LAMMPS 的 <code>newton on</code> 相同，跨越其区块边界面的原子对与相邻进程各分一半。</li>
 </ul>
-<h3 id="times">Times<a class="headerlink" href="#times" title="Permanent link">&para;</a></h3>
-<p>The time of a step in ms, without the setup of the run, the best of three runs; * where
-the three differ by more than 5 %.</p>
+<h3 id="times">时间<a class="headerlink" href="#times" title="Permanent link">&para;</a></h3>
+<p>每步时间（ms），不含运行的准备时间，取三次运行中最好的一次；三次相差超过 5 % 的标 *。</p>
 <table>
 <thead>
 <tr>
-<th>Potential</th>
-<th style="text-align: right;">Atoms</th>
-<th style="text-align: right;">Processes</th>
+<th>势函数</th>
+<th style="text-align: right;">原子数</th>
+<th style="text-align: right;">进程数</th>
 <th style="text-align: right;">MDAPY, 1 Å</th>
 <th style="text-align: right;">LAMMPS, 1 Å</th>
 <th style="text-align: right;">LAMMPS, 2 Å</th>
-<th style="text-align: right;">faster LAMMPS / MDAPY</th>
+<th style="text-align: right;">较快的 LAMMPS / MDAPY</th>
 </tr>
 </thead>
 <tbody>
@@ -2176,6 +2138,7 @@ the three differ by more than 5 %.</p>
 </tr>
 </tbody>
 </table>
+<!-- translated from acba51dbb0a2 -->
 
 
 

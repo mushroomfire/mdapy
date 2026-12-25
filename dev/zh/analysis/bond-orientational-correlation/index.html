@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#bond-orientational-correlation" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1430,7 +1430,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1441,7 +1441,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1452,7 +1452,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1463,7 +1463,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1474,7 +1474,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2336,7 +2336,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2347,7 +2347,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2358,7 +2358,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2369,7 +2369,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2380,7 +2380,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2407,20 +2407,14 @@
   
 
 
-<h1 id="bond-orientational-correlation">Bond-orientational correlation<a class="headerlink" href="#bond-orientational-correlation" title="Permanent link">&para;</a></h1>
-<p><code>BondOrientationalCorrelation</code> gives how the environments of two atoms are turned
-against each other, by the distance between the atoms: 1 for environments alike and
-turned alike, as in one crystal, 0 where they know nothing of each other. It shows how far
-crystalline order reaches in a polycrystal, or whether there is any in a glass or a
-liquid, which the <a href="../steinhardt/">Steinhardt parameters</a> of single atoms do not tell.
-For the correlation of a property that is a number, use the
-<a href="../spatial-correlation/">spatial correlation function</a>.</p>
+<h1 id="_1">键取向关联<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>BondOrientationalCorrelation</code> 按两个原子之间的距离给出它们的局部环境彼此转过多少：环境相同且取向一致时（如在同一晶体中）为 1，彼此毫无关系时为 0。它显示多晶中晶体有序能延伸多远，或者玻璃、液体中是否存在这种有序，这是单个原子的 <a href="../steinhardt/">Steinhardt 参数</a>无法告诉你的。对于数值型性质的关联，用<a href="../spatial-correlation/">空间关联函数</a>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">BondOrientationalCorrelation</span><span class="p">,</span> <span class="n">SteinhardtParameters</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># copper in grains of two sizes, its atoms displaced by about 0.1 Å</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 两种晶粒尺寸的铜，原子位移约 0.1 Å</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">order</span> <span class="o">=</span> <span class="n">BondOrientationalCorrelation</span><span class="p">(</span>
@@ -2434,9 +2428,9 @@ For the correlation of a property that is a number, use the
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">results</span><span class="p">[</span><span class="n">grains</span><span class="p">]</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">solid</span><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">result</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="mi">8</span><span class="p">]</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">result</span><span class="o">.</span><span class="n">r</span>  <span class="c1"># Å, the centers of the bins</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">result</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>  <span class="c1"># the correlation of degree 6; also result.correlation[0]</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">result</span><span class="o">.</span><span class="n">pairs</span>  <span class="c1"># the pairs of atoms in each bin</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">result</span><span class="o">.</span><span class="n">r</span>  <span class="c1"># Å，各区间的中心</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">result</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>  <span class="c1"># 6 阶的关联；也可用 result.correlation[0]</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">result</span><span class="o">.</span><span class="n">pairs</span>  <span class="c1"># 每个区间内的原子对数</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
@@ -2448,126 +2442,106 @@ For the correlation of a property that is a number, use the
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/bond-orientational-correlation"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Correlation of the bond orientations in polycrystals" src="../../../analysis/images/bond-orientational-correlation.png" /></p>
-<p><em>Copper in a box of 70 Å, in 8 grains and in 64, some 35 and 18 Å wide. The correlation
-falls as two atoms are less often in one grain: with 64 grains to nothing at about 20 Å,
-with 8 beyond 30 Å. The dips are bins between the shells of neighbors of the crystal, which
-hold mostly pairs with an atom at a grain boundary.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="多晶中键取向的关联" src="../../../analysis/images/bond-orientational-correlation.png" /></p>
+<p><em>边长 70 Å 盒子中的铜，分为 8 个晶粒和 64 个晶粒，晶粒宽约 35 Å 和 18 Å。随着两个原子越来越少处于同一晶粒，关联下降：64 个晶粒时在约 20 Å 处降到零，8 个晶粒时要到 30 Å 以外。曲线上的凹坑是位于晶体近邻壳层之间的区间，其中的原子对大多有一个原子在晶界上。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>BondOrientationalCorrelation(parameters=None, *, cutoff=15.0, bins=75)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>parameters</code></td>
 <td><code>SteinhardtParameters</code></td>
-<td>degree 6, <code>voronoi=True, weighted=True</code></td>
+<td>6 阶，<code>voronoi=True, weighted=True</code></td>
 <td></td>
-<td>the degrees, and which neighbors of an atom make its environment: see <a href="../steinhardt/#parameters">Steinhardt parameters</a>; without <code>average</code> and <code>solid</code></td>
+<td>阶数，以及原子的哪些近邻构成它的环境：见 <a href="../steinhardt/#parameters">Steinhardt 参数</a>；不带 <code>average</code> 和 <code>solid</code></td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td>15</td>
 <td>Å</td>
-<td>the largest distance between two atoms; it may exceed the box</td>
+<td>两个原子间的最大距离；可以超过盒子</td>
 </tr>
 <tr>
 <td><code>bins</code></td>
 <td>int32</td>
 <td>75</td>
 <td></td>
-<td>the number of bins of equal width</td>
+<td>等宽区间的个数</td>
 </tr>
 </tbody>
 </table>
-<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> takes the arguments
-of <a href="../#parameters">every analysis</a>. <code>neighbors</code> are those of the environments, as
-<code>SteinhardtParameters</code> takes them; the pairs up to <code>cutoff</code> are found and summed at once,
-never stored.</p>
-<p>The neighbors by Voronoi faces suit a glass or a liquid, where no distance or number tells
-neighbors from others; for a close-packed crystal the 12 nearest are as good, and faster.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>BondOrientationalCorrelationResult</code>:</p>
+<p><code>compute(system, *, neighbors=None, progress=None, cancel=None)</code> 接收<a href="../#parameters">所有分析</a>都有的参数。<code>neighbors</code> 是构成环境所用的近邻，与 <code>SteinhardtParameters</code> 接收的相同；<code>cutoff</code> 以内的原子对在找到的同时即求和，不保存。</p>
+<p>以 Voronoi 面确定近邻适合玻璃或液体，那里没有某个距离或数目能区分近邻与非近邻；对于密排晶体，取 12 个最近邻同样好，而且更快。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>返回 <code>BondOrientationalCorrelationResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>r</code></td>
 <td>(bins,) float64</td>
-<td>the centers of the bins in Å</td>
+<td>区间中心（Å）</td>
 </tr>
 <tr>
 <td><code>edges</code></td>
 <td>(bins + 1,) float64</td>
-<td>their edges in Å</td>
+<td>区间边界（Å）</td>
 </tr>
 <tr>
 <td><code>correlation</code></td>
 <td>(degrees, bins) float64</td>
-<td>the correlation <span class="arithmatex">\(G_l(r)\)</span> of each degree; NaN in a bin without pairs, and for a degree that vanishes for every atom, as odd ones in fcc</td>
+<td>每个阶数的关联 <span class="arithmatex">\(G_l(r)\)</span>；没有原子对的区间为 NaN，对所有原子都为零的阶数（如 fcc 中的奇数阶）也为 NaN</td>
 </tr>
 <tr>
 <td><code>pairs</code></td>
 <td>(bins,) int64</td>
-<td>the number of pairs of atoms in each bin, each counted once</td>
+<td>每个区间内的原子对数，每对只计一次</td>
 </tr>
 <tr>
 <td><code>degrees</code></td>
-<td>tuple of int32</td>
-<td>the degree of each row; <code>result[6]</code> is the row of degree 6</td>
+<td>int32 元组</td>
+<td>每一行对应的阶数；<code>result[6]</code> 是 6 阶那一行</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Noise.</strong> Between environments turned at random, <span class="arithmatex">\(G_l\)</span> scatters about 0 by about
-<span class="arithmatex">\(1/\sqrt{(2l+1)\,n}\)</span> with <span class="arithmatex">\(n\)</span> pairs in a bin, more where neighboring atoms move together.</p>
-<p><strong>No length is given.</strong> A correlation length would depend on where the fit starts and on what
-curve is fitted, in a glass by a factor of two or more; quote one only with both.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The constructor raises <code>InvalidParameter</code> for <code>parameters</code> that are not
-<code>SteinhardtParameters</code> or that have <code>average</code> or <code>solid</code>, and for a <code>cutoff</code> or <code>bins</code>
-that is not positive; <code>compute</code> raises it for a neighbor list that does not fit, and
-<code>result[l]</code> raises <code>KeyError</code> for a degree that was not computed.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(q_{lm}(i)\)</span> the spherical harmonics of the bonds of atom <span class="arithmatex">\(i\)</span>, averaged over its
-neighbors as for the <a href="../steinhardt/#definition">Steinhardt parameters</a>,</p>
+<p><strong>噪声。</strong> 对于取向随机的环境，当一个区间内有 <span class="arithmatex">\(n\)</span> 个原子对时，<span class="arithmatex">\(G_l\)</span> 在 0 附近的涨落约为 <span class="arithmatex">\(1/\sqrt{(2l+1)\,n}\)</span>；相邻原子协同运动时涨落更大。</p>
+<p><strong>不给出关联长度。</strong> 关联长度取决于拟合从哪里开始、拟合什么曲线，在玻璃中可相差两倍或更多；引用它时须同时给出这两项。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>parameters</code> 不是 <code>SteinhardtParameters</code>、或带有 <code>average</code> 或 <code>solid</code>，以及 <code>cutoff</code> 或 <code>bins</code> 不为正时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常；访问未计算的阶数时 <code>result[l]</code> 抛出 <code>KeyError</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(q_{lm}(i)\)</span> 为原子 <span class="arithmatex">\(i\)</span> 各键的球谐函数对其近邻取平均的值，与 <a href="../steinhardt/#definition">Steinhardt 参数</a>相同，则</p>
 <div class="arithmatex">\[
 G_l(r) = \frac{\left\langle \sum_{m=-l}^{l} q_{lm}(i)\, q_{lm}(j)^* \right\rangle_{r_{ij} \in \text{bin}}}
 {\left\langle \sum_{m=-l}^{l} \lvert q_{lm}(i) \rvert^2 \right\rangle_i} ,
 \]</div>
-<p>the mean above over the pairs of atoms, periodic images included, whose distance falls in the
-bin, and the mean below over all the atoms. The sum over <span class="arithmatex">\(m\)</span> does not change when the whole
-system is turned. <span class="arithmatex">\(G_l\)</span> can exceed 1 at a distance that only atoms of large <span class="arithmatex">\(q_l\)</span> have, and is
-negative where the environments are turned against each other.</p>
-<p>This is the function of <a href="../../reference/references/#leocmach2012">Leocmach and Tanaka
-(2012)</a>, normalized by its value at <span class="arithmatex">\(r = 0\)</span>; they
-average the harmonics of each atom with those of its neighbors first, and note that the
-plain ones, used here, give similar results.</p>
+<p>分子是对距离落在该区间内的原子对（含周期镜像）取平均，分母是对所有原子取平均。对 <span class="arithmatex">\(m\)</span> 的求和在整个体系旋转时不变。在只有 <span class="arithmatex">\(q_l\)</span> 大的原子才有的距离处，<span class="arithmatex">\(G_l\)</span> 可以大于 1；在各环境彼此转开之处，它为负。</p>
+<p>这就是 <a href="../../reference/references/#leocmach2012">Leocmach and Tanaka (2012)</a> 的函数，以其在 <span class="arithmatex">\(r = 0\)</span> 处的值归一化；他们先把每个原子的球谐函数与其近邻的取平均，并指出不做这一步平均的原始值（此处所用）给出相近的结果。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#steinhardt1983">Steinhardt et al. (1983)</a> and
-<a href="../../reference/references/#leocmach2012">Leocmach and Tanaka (2012)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#steinhardt1983">Steinhardt et al. (1983)</a> 和 <a href="../../reference/references/#leocmach2012">Leocmach and Tanaka (2012)</a>。</p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../steinhardt/">Steinhardt parameters</a>, with the solid-like bonds between neighbors.</li>
-<li>freud <a href="https://freud.readthedocs.io/en/latest/modules/density.html#freud.density.CorrelationFunction"><code>CorrelationFunction</code></a>,
-  one component at a time.</li>
+<li><a href="../steinhardt/">Steinhardt 参数</a>，含近邻之间的类固体键。</li>
+<li>freud <a href="https://freud.readthedocs.io/en/latest/modules/density.html#freud.density.CorrelationFunction"><code>CorrelationFunction</code></a>，一次处理一个分量。</li>
 </ul>
+<!-- translated from 87f173733ef7 -->
 
 
 

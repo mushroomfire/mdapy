@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#history" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1619,58 +1619,48 @@
   
 
 
-<h1 id="history">History<a class="headerlink" href="#history" title="Permanent link">&para;</a></h1>
-<p>The name MDAPY first stood for <em>Molecular Dynamics Analysis in Python</em>, the analysis
-library it began as; it has since grown into a toolkit for the whole of an atomistic
-simulation. It has been written three times.</p>
+<h1 id="_1">历史<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>MDAPY 这个名称最初代表 <em>Molecular Dynamics Analysis in Python</em>（用 Python 做分子动力学分析），即它起步时的分析库；此后它发展成覆盖整个原子模拟流程的工具包。它被写过三次。</p>
 <table>
 <thead>
 <tr>
-<th>Series</th>
-<th>Years</th>
-<th>How it was built</th>
-<th>Code</th>
+<th>系列</th>
+<th>年份</th>
+<th>构建方式</th>
+<th>代码</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>0.x</td>
 <td>2022–2025</td>
-<td>Python, with <a href="https://github.com/taichi-dev/taichi">Taichi</a> for the kernels</td>
-<td>Branch <a href="https://github.com/mushroomfire/mdapy/tree/mdapy_old"><code>mdapy_old</code></a>, last release 0.11.5</td>
+<td>Python，内核用 <a href="https://github.com/taichi-dev/taichi">Taichi</a></td>
+<td>分支 <a href="https://github.com/mushroomfire/mdapy/tree/mdapy_old"><code>mdapy_old</code></a>，最后版本 0.11.5</td>
 </tr>
 <tr>
 <td>1.x</td>
 <td>2025–2026</td>
-<td>Rewritten with every kernel in C++, and with NumPy and polars as its only requirements</td>
-<td>Branch <a href="https://github.com/mushroomfire/mdapy/tree/1.x"><code>1.x</code></a>, last release 1.0.10, <a href="https://mdapy.readthedocs.io">documentation</a></td>
+<td>所有内核用 C++ 重写，仅依赖 NumPy 和 polars</td>
+<td>分支 <a href="https://github.com/mushroomfire/mdapy/tree/1.x"><code>1.x</code></a>，最后版本 1.0.10，<a href="https://mdapy.readthedocs.io">文档</a></td>
 </tr>
 <tr>
 <td>2.x</td>
 <td>2026–</td>
-<td>Rewritten again from scratch, for the reasons below</td>
-<td>Branch <a href="https://github.com/mushroomfire/mdapy"><code>master</code></a></td>
+<td>从头再次重写，原因见下</td>
+<td>分支 <a href="https://github.com/mushroomfire/mdapy"><code>master</code></a></td>
 </tr>
 </tbody>
 </table>
-<p>Taichi was no longer updated, which also limited the versions of Python that 0.x could run
-on. 1.x was rewritten to be easy to update and maintain, and it needs only NumPy and polars,
-no longer SciPy and Taichi.</p>
-<p>2.x goes further: it is easier to maintain, more stable and more consistent, lighter without
-external code, with many more features and a clearer organization. In particular:</p>
+<p>Taichi 不再更新，这也限制了 0.x 可运行的 Python 版本。1.x 的重写是为了易于更新和维护，它只需要 NumPy 和 polars，不再需要 SciPy 和 Taichi。</p>
+<p>2.x 更进一步：更易维护、更稳定、更一致，没有外部代码而更轻量，功能多得多，组织更清晰。具体而言：</p>
 <ul>
-<li><strong>OpenMP.</strong> The <a href="https://www.openmp.org">OpenMP</a> runtime of 1.x could clash with those of
-  other packages. 2.x runs a thread pool of its own, so it shares a process with
-  <a href="https://pytorch.org">PyTorch</a> and <a href="https://www.lammps.org">LAMMPS</a>.</li>
-<li><strong>Third-party code.</strong> 1.x carried ten third-party codes to build and keep working. 2.x
-  carries none.</li>
-<li><strong>The API.</strong> In 1.x an analysis was a method that changed the system. In 2.x a <code>System</code>
-  never changes and every analysis is a class with one form.</li>
-<li><strong>Tests.</strong> Tests cover more than 99 % of the code and compare each feature with analytic
-  results and with mature software, which makes 2.x more stable.</li>
-<li><strong>Many small calculations.</strong> The threads can be limited for each process, so thousands of
-  small calculations side by side do not fight for cores.</li>
+<li><strong>OpenMP。</strong>1.x 的 <a href="https://www.openmp.org">OpenMP</a> 运行时可能与其他包的运行时冲突。2.x 运行自己的线程池，因此能与 <a href="https://pytorch.org">PyTorch</a> 和 <a href="https://www.lammps.org">LAMMPS</a> 共处一个进程。</li>
+<li><strong>第三方代码。</strong>1.x 携带十份第三方代码，需要构建并维持其可用。2.x 一份也没有。</li>
+<li><strong>API。</strong>1.x 中分析是改变体系的方法。2.x 中 <code>System</code> 从不改变，每个分析都是形式统一的类。</li>
+<li><strong>测试。</strong>测试覆盖超过 99 % 的代码，并将每项功能与解析结果和成熟软件比较，使 2.x 更稳定。</li>
+<li><strong>大量小计算。</strong>可以为每个进程限制线程数，因此并排运行的数千个小计算不会争抢核心。</li>
 </ul>
+<!-- translated from e72c2b9cfe6c -->
 
 
 

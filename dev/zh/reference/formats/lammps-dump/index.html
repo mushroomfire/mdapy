@@ -1687,7 +1687,7 @@
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
+        选项
       
     </span>
   </a>
@@ -1698,7 +1698,7 @@
   <a href="#frames" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Frames
+        帧
       
     </span>
   </a>
@@ -1709,7 +1709,7 @@
   <a href="#columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Columns
+        列
       
     </span>
   </a>
@@ -1720,7 +1720,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1958,7 +1958,7 @@
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Options
+        选项
       
     </span>
   </a>
@@ -1969,7 +1969,7 @@
   <a href="#frames" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Frames
+        帧
       
     </span>
   </a>
@@ -1980,7 +1980,7 @@
   <a href="#columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Columns
+        列
       
     </span>
   </a>
@@ -1991,7 +1991,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2019,10 +2019,7 @@
 
 
 <h1 id="lammps-dump">LAMMPS dump<a class="headerlink" href="#lammps-dump" title="Permanent link">&para;</a></h1>
-<p>The format <code>lammps-dump</code> reads and writes the text dump files of the LAMMPS
-<code>dump atom</code> and <code>dump custom</code> commands, following LAMMPS stable_30Sep2026,
-with any number of frames. Files with extension <code>.dump</code> or <code>.lammpstrj</code>, or
-names starting with <code>dump.</code>, are recognized.</p>
+<p><code>lammps-dump</code> 格式读写 LAMMPS 的 <code>dump atom</code> 和 <code>dump custom</code> 命令生成的文本 dump 文件，遵循 LAMMPS stable_30Sep2026，帧数不限。扩展名为 <code>.dump</code> 或 <code>.lammpstrj</code>，或文件名以 <code>dump.</code> 开头的文件会被识别。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
@@ -2043,101 +2040,94 @@ names starting with <code>dump.</code>, are recognized.</p>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">last</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"run.dump"</span><span class="p">,</span> <span class="n">frame</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">last</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"timestep"</span><span class="p">]</span>  <span class="c1"># 200</span>
 </code></pre></div>
-<h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
+<h2 id="options">选项<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>units</code></td>
 <td>str</td>
-<td>from the file, else <code>"metal"</code></td>
-<td><code>"metal"</code> or <code>"real"</code>. Reading: overrides <code>ITEM: UNITS</code>. Writing: the units of the file.</td>
+<td>来自文件，否则 <code>"metal"</code></td>
+<td><code>"metal"</code> 或 <code>"real"</code>。读取时覆盖 <code>ITEM: UNITS</code>；写出时为文件的单位制。</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>list of str</td>
 <td></td>
-<td>Reading: the element of each atom type, in type order, for dumps without an <code>element</code> column. Writing: the order of the elements as atom types, for a system without a <code>type</code> column; without it, the order in which the elements first appear over the frames, so that an element keeps its type in every frame.</td>
+<td>读取时：按类型顺序给出每个原子类型的元素，用于没有 <code>element</code> 列的 dump。写出时：对没有 <code>type</code> 列的体系，指定元素作为原子类型的顺序；不给出时按元素在各帧中首次出现的顺序，使一个元素在每一帧保持同一类型。</td>
 </tr>
 <tr>
 <td><code>triclinic</code></td>
 <td>str</td>
 <td><code>"auto"</code></td>
-<td>Writing only: <code>"auto"</code>, <code>"general"</code> or <code>"restricted"</code>, as for <a href="../lammps-data/#box">LAMMPS data</a>.</td>
+<td>仅写出：<code>"auto"</code>、<code>"general"</code> 或 <code>"restricted"</code>，与 <a href="../lammps-data/#box">LAMMPS data</a> 相同。</td>
 </tr>
 <tr>
 <td><code>columns</code></td>
 <td>list of str</td>
-<td>all columns</td>
-<td>Writing only: the columns to write besides <code>id</code>, <code>type</code>, <code>element</code>, <code>type_label</code> and the positions.</td>
+<td>所有列</td>
+<td>仅写出：除 <code>id</code>、<code>type</code>、<code>element</code>、<code>type_label</code> 和原子位置外要写出的列。</td>
 </tr>
 </tbody>
 </table>
-<h2 id="frames">Frames<a class="headerlink" href="#frames" title="Permanent link">&para;</a></h2>
-<p>Each frame has these items, as LAMMPS writes them:</p>
+<h2 id="frames">帧<a class="headerlink" href="#frames" title="Permanent link">&para;</a></h2>
+<p>每一帧包含 LAMMPS 所写的以下条目：</p>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Meaning</th>
-<th>In MDAPY</th>
+<th>条目</th>
+<th>含义</th>
+<th>在 MDAPY 中</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>ITEM: UNITS</code></td>
-<td>unit system; LAMMPS writes it only in the first frame, and it applies to all</td>
+<td>单位制；LAMMPS 只在第一帧写出，适用于所有帧</td>
 <td></td>
 </tr>
 <tr>
 <td><code>ITEM: TIME</code></td>
-<td>elapsed time, in ps (metal) or fs (real)</td>
-<td><code>info["time"]</code>, ps</td>
+<td>经过的时间，ps（metal）或 fs（real）</td>
+<td><code>info["time"]</code>，ps</td>
 </tr>
 <tr>
 <td><code>ITEM: TIMESTEP</code></td>
-<td>timestep</td>
+<td>时间步</td>
 <td><code>info["timestep"]</code></td>
 </tr>
 <tr>
 <td><code>ITEM: NUMBER OF ATOMS</code></td>
 <td></td>
-<td>number of rows</td>
+<td>行数</td>
 </tr>
 <tr>
 <td><code>ITEM: BOX BOUNDS</code></td>
-<td>the box and its boundary flags</td>
+<td>盒子及其边界标志</td>
 <td><code>box</code></td>
 </tr>
 <tr>
 <td><code>ITEM: ATOMS</code></td>
-<td>the names of the columns</td>
-<td>the columns</td>
+<td>各列的名称</td>
+<td>各列</td>
 </tr>
 </tbody>
 </table>
-<p>A boundary flag <code>pp</code> makes a direction periodic; <code>f</code>, <code>s</code> and <code>m</code> flags do
-not. A triclinic box (<code>xy xz yz</code>) is written by LAMMPS as its bounding box,
-from which the box is recovered as described in the LAMMPS documentation of
-triclinic boxes; a general triclinic box (<code>abc origin</code>) keeps its edge
-vectors and origin. The same forms are written. Dumps of other styles (local,
-cfg, yaml, xyz) and binary dumps raise
-<a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>;
-xyz dumps can be read as <a href="../extxyz/">extended XYZ</a>.</p>
-<h2 id="columns">Columns<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h2>
+<p>边界标志 <code>pp</code> 表示该方向是周期性的；<code>f</code>、<code>s</code> 和 <code>m</code> 标志则不是。三斜盒子（<code>xy xz yz</code>）在 LAMMPS 中写为其包围盒，按 LAMMPS 关于三斜盒子的文档从中还原盒子；一般三斜盒子（<code>abc origin</code>）保持其边矢量和原点。写出时使用同样的形式。其他样式的 dump（local、cfg、yaml、xyz）和二进制 dump 引发 <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>；xyz dump 可作为<a href="../extxyz/">扩展 XYZ</a> 读取。</p>
+<h2 id="columns">列<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Dump columns</th>
-<th>MDAPY column</th>
-<th>Conversion</th>
+<th>dump 列</th>
+<th>MDAPY 列</th>
+<th>换算</th>
 </tr>
 </thead>
 <tbody>
@@ -2177,9 +2167,9 @@ xyz dumps can be read as <a href="../extxyz/">extended XYZ</a>.</p>
 <td></td>
 </tr>
 <tr>
-<td><code>x y z</code>, else <code>xs ys zs</code>, else <code>xu yu zu</code>, else <code>xsu ysu zsu</code></td>
+<td><code>x y z</code>，否则 <code>xs ys zs</code>，否则 <code>xu yu zu</code>，否则 <code>xsu ysu zsu</code></td>
 <td><code>positions</code></td>
-<td>scaled coordinates become Cartesian</td>
+<td>分数（缩放）坐标转为笛卡尔坐标</td>
 </tr>
 <tr>
 <td><code>ix iy iz</code></td>
@@ -2189,42 +2179,31 @@ xyz dumps can be read as <a href="../extxyz/">extended XYZ</a>.</p>
 <tr>
 <td><code>vx vy vz</code></td>
 <td><code>velocities</code></td>
-<td>real: Å/fs to Å/ps, in decimal</td>
+<td>real：Å/fs 到 Å/ps，按十进制换算</td>
 </tr>
 <tr>
 <td><code>fx fy fz</code></td>
 <td><code>forces</code></td>
-<td>real: kcal/mol/Å to eV/Å</td>
+<td>real：kcal/mol/Å 到 eV/Å</td>
 </tr>
 <tr>
 <td><code>name[1]</code> ... <code>name[k]</code></td>
-<td><code>name</code>, an array column</td>
+<td><code>name</code>，数组列</td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<p>Vectors need all three components. Other columns, including the coordinate
-sets not used for the positions, keep their names and values; they are read
-as <code>int64</code> when their name starts with <code>i_</code> and as <code>float64</code> otherwise. Rows
-keep the order of the file.</p>
-<p>When writing, <code>id</code> (or 1 to N), <code>type</code> (from the <code>type</code> column, or from the
-elements as for <a href="../lammps-data/#types-masses-and-elements">LAMMPS data</a>),
-<code>element</code> and <code>typelabel</code> if present, and <code>x y z</code> come first, followed by
-<code>mol</code>, <code>q</code>, <code>mass</code>, <code>ix iy iz</code>, <code>vx vy vz</code> and <code>fx fy fz</code> for the columns
-that exist, and then every other numeric column under its own name, array
-columns as <code>name[1]</code> to <code>name[k]</code>. Booleans are written as 0 and 1, and
-columns other than those of LAMMPS's own integers come back as <code>float64</code>, as
-a dump holds no types; the <a href="../mdapy/">MDAPY format</a> keeps them. The
-first frame starts with <code>ITEM: UNITS</code>; <code>ITEM: TIME</code> is written when <code>info</code>
-has <code>time</code>. Other <code>info</code> values are not written.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>矢量需要三个分量齐全。其他列，包括未用于原子位置的坐标组，保持其名称和值；名称以 <code>i_</code> 开头的读为 <code>int64</code>，其余读为 <code>float64</code>。行保持文件中的顺序。</p>
+<p>写出时，首先是 <code>id</code>（或 1 到 N）、<code>type</code>（来自 <code>type</code> 列，或按 <a href="../lammps-data/#types-masses-and-elements">LAMMPS data</a> 的规则由元素得到）、如有的 <code>element</code> 和 <code>typelabel</code>，以及 <code>x y z</code>，接着是存在的 <code>mol</code>、<code>q</code>、<code>mass</code>、<code>ix iy iz</code>、<code>vx vy vz</code> 和 <code>fx fy fz</code>，然后是其余每个数值列（用自身名称），数组列写为 <code>name[1]</code> 到 <code>name[k]</code>。布尔值写为 0 和 1；除 LAMMPS 自身整数列以外的列读回时为 <code>float64</code>，因为 dump 不保存类型；<a href="../mdapy/">MDAPY 格式</a>可保留类型。第一帧以 <code>ITEM: UNITS</code> 开头；当 <code>info</code> 有 <code>time</code> 时写出 <code>ITEM: TIME</code>。<code>info</code> 的其他值不写出。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>LAMMPS documentation of <code>dump</code>, <code>dump_modify</code> and <code>read_dump</code>:
-  <a href="https://docs.lammps.org/dump.html">https://docs.lammps.org/dump.html</a>,
-  <a href="https://docs.lammps.org/dump_modify.html">https://docs.lammps.org/dump_modify.html</a>,
+<li>LAMMPS 关于 <code>dump</code>、<code>dump_modify</code> 和 <code>read_dump</code> 的文档：
+  <a href="https://docs.lammps.org/dump.html">https://docs.lammps.org/dump.html</a>、
+  <a href="https://docs.lammps.org/dump_modify.html">https://docs.lammps.org/dump_modify.html</a>、
   <a href="https://docs.lammps.org/read_dump.html">https://docs.lammps.org/read_dump.html</a></li>
-<li>Triclinic boxes in LAMMPS: <a href="https://docs.lammps.org/Howto_triclinic.html">https://docs.lammps.org/Howto_triclinic.html</a></li>
+<li>LAMMPS 中的三斜盒子：<a href="https://docs.lammps.org/Howto_triclinic.html">https://docs.lammps.org/Howto_triclinic.html</a></li>
 </ul>
+<!-- translated from 03f80715e8c3 -->
 
 
 

@@ -1230,19 +1230,19 @@
   <a href="#many-gpus" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Many GPUs
+        多 GPU
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Many GPUs">
+    <nav class="md-nav" aria-label="多 GPU">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#many-configurations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Many configurations
+        多个构型
       
     </span>
   </a>
@@ -1253,7 +1253,7 @@
   <a href="#one-configuration-on-several-gpus" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One configuration on several GPUs
+        一个构型跑在多块 GPU 上
       
     </span>
   </a>
@@ -1269,7 +1269,7 @@
   <a href="#precision-and-kernels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Precision and kernels
+        精度与计算核
       
     </span>
   </a>
@@ -1280,19 +1280,19 @@
   <a href="#memory-of-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Memory of the GPU
+        GPU 显存
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Memory of the GPU">
+    <nav class="md-nav" aria-label="GPU 显存">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#bands-on-the-host" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bands on the host
+        能带放在主机上
       
     </span>
   </a>
@@ -1308,7 +1308,7 @@
   <a href="#the-electronic-structure-on-several-gpus" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The electronic structure on several GPUs
+        多 GPU 上的电子结构
       
     </span>
   </a>
@@ -2204,19 +2204,19 @@
   <a href="#many-gpus" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Many GPUs
+        多 GPU
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Many GPUs">
+    <nav class="md-nav" aria-label="多 GPU">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#many-configurations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Many configurations
+        多个构型
       
     </span>
   </a>
@@ -2227,7 +2227,7 @@
   <a href="#one-configuration-on-several-gpus" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One configuration on several GPUs
+        一个构型跑在多块 GPU 上
       
     </span>
   </a>
@@ -2243,7 +2243,7 @@
   <a href="#precision-and-kernels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Precision and kernels
+        精度与计算核
       
     </span>
   </a>
@@ -2254,19 +2254,19 @@
   <a href="#memory-of-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Memory of the GPU
+        GPU 显存
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Memory of the GPU">
+    <nav class="md-nav" aria-label="GPU 显存">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#bands-on-the-host" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bands on the host
+        能带放在主机上
       
     </span>
   </a>
@@ -2282,7 +2282,7 @@
   <a href="#the-electronic-structure-on-several-gpus" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The electronic structure on several GPUs
+        多 GPU 上的电子结构
       
     </span>
   </a>
@@ -2309,17 +2309,13 @@
   
 
 
-<h1 id="gpus-memory-and-precision">GPUs, memory and precision<a class="headerlink" href="#gpus-memory-and-precision" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>This page says how several GPUs share one configuration or many, and how much memory of the GPU a cell takes; the parameters <code>precision</code> and <code>kernels</code> of the <a href="../dft/">DFT</a> choose the arithmetic and whose kernels run.</p>
-<h2 id="many-gpus">Many GPUs<a class="headerlink" href="#many-gpus" title="Permanent link">&para;</a></h2>
-<p>GPUs serve the DFT in two ways. Many configurations, as the labels of a training set,
-run side by side, each on one GPU, or several on one GPU. One configuration too large
-or too slow for one GPU runs on several through <code>comm</code>:
-<a href="#one-configuration-on-several-gpus">one configuration on several GPUs</a>.</p>
-<h3 id="many-configurations">Many configurations<a class="headerlink" href="#many-configurations" title="Permanent link">&para;</a></h3>
-<p>Many configurations share the GPUs of a machine as processes of their own, one GPU
-each, started by <code>mpirun</code>:</p>
+<h1 id="gpus-memory-and-precision">GPU、内存与精度<a class="headerlink" href="#gpus-memory-and-precision" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p>本页说明多块 GPU 如何分担一个或多个构型，以及一个晶胞占用多少 GPU 显存；<a href="../dft/">DFT</a> 的参数 <code>precision</code> 和 <code>kernels</code> 选择运算精度和使用哪一套计算核。</p>
+<h2 id="many-gpus">多 GPU<a class="headerlink" href="#many-gpus" title="Permanent link">&para;</a></h2>
+<p>GPU 以两种方式为 DFT 服务。多个构型（如训练集的标注）并行运行，每个构型用一块 GPU，或几个构型共用一块。一个对单块 GPU 太大或太慢的构型，通过 <code>comm</code> 在多块 GPU 上运行：<a href="#one-configuration-on-several-gpus">一个构型跑在多块 GPU 上</a>。</p>
+<h3 id="many-configurations">多个构型<a class="headerlink" href="#many-configurations" title="Permanent link">&para;</a></h3>
+<p>多个构型以各自独立进程的方式分享一台机器上的 GPU，每进程一块，由 <code>mpirun</code> 启动：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2327,14 +2323,12 @@ each, started by <code>mpirun</code>:</p>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">rank</span><span class="p">,</span> <span class="n">size</span> <span class="o">=</span> <span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="o">.</span><span class="n">Get_rank</span><span class="p">(),</span> <span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="o">.</span><span class="n">Get_size</span><span class="p">()</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="n">rank</span> <span class="o">%</span> <span class="mi">4</span><span class="p">)</span>  <span class="c1"># 4 GPUs on each machine</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="n">rank</span> <span class="o">%</span> <span class="mi">4</span><span class="p">)</span>  <span class="c1"># 每台机器 4 块 GPU</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">mine</span> <span class="o">=</span> <span class="p">[</span><span class="n">read</span><span class="p">(</span><span class="sa">f</span><span class="s2">"structures/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">.xyz"</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rank</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">size</span><span class="p">)]</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">labelled</span> <span class="o">=</span> <span class="p">[</span><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">mine</span><span class="p">]</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"train-</span><span class="si">{</span><span class="n">rank</span><span class="si">}</span><span class="s2">.xyz"</span><span class="p">,</span> <span class="n">labelled</span><span class="p">)</span>
 </code></pre></div>
-<p>A small cell leaves most of a GPU idle. Its k-points are solved side by side on threads
-of the processor by themselves, and several configurations share one GPU from threads of
-one process, each with a calculator of its own:</p>
+<p>小晶胞会让 GPU 大部分空闲。它的 k 点会自行在 CPU 线程上并行求解，多个构型则可由一个进程的多个线程共享一块 GPU，每个线程各有自己的计算器：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2353,16 +2347,10 @@ one process, each with a calculator of its own:</p>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">parts</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="p">[</span><span class="n">structures</span><span class="p">[</span><span class="n">i</span><span class="p">::</span><span class="mi">4</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]))</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="n">write</span><span class="p">(</span><span class="s2">"train.xyz"</span><span class="p">,</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">part</span><span class="p">])</span>
 </code></pre></div>
-<p>For magnetic cells give the calculator <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a>, so that a
-field that does not converge is tried with other settings before it raises.</p>
-<p>Four to eight threads fill a GPU with cells of a few dozen atoms; a cell of hundreds of
-atoms fills it alone. Configurations side by side hold the sum of their
-<a href="#memory-of-the-gpu">memory</a>.</p>
-<h3 id="one-configuration-on-several-gpus">One configuration on several GPUs<a class="headerlink" href="#one-configuration-on-several-gpus" title="Permanent link">&para;</a></h3>
-<p>One configuration of many k-points or of two spins can run on several GPUs:
-with <code>comm</code>, the processes share its pairs of spin and k-point, each GPU holding
-the bands of its own, and every process gets the whole result. This pays when a
-configuration has at least as many such pairs as GPUs.</p>
+<p>对磁性晶胞，请给计算器 <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a>，使不收敛的自洽场在报错前换用其他设置再试。</p>
+<p>对几十个原子的晶胞，四到八个线程即可占满一块 GPU；几百个原子的晶胞单独就能占满。并行运行的构型占用它们各自<a href="#memory-of-the-gpu">显存</a>之和。</p>
+<h3 id="one-configuration-on-several-gpus">一个构型跑在多块 GPU 上<a class="headerlink" href="#one-configuration-on-several-gpus" title="Permanent link">&para;</a></h3>
+<p>k 点很多或带两个自旋的一个构型可以跑在多块 GPU 上：给了 <code>comm</code> 后，各进程分担自旋与 k 点的组合对，每块 GPU 保存自己那些组合的能带，每个进程都得到完整结果。当构型的这类组合对数至少与 GPU 数相同时才划算。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -2374,115 +2362,85 @@ configuration has at least as many such pairs as GPUs.</p>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">if</span> <span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="o">.</span><span class="n">Get_rank</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">energy</span><span class="p">)</span>
 </code></pre></div>
-<p>Where the processes are more than the pairs, as for a large cell at Γ, the processes of
-each pool form a band group: they share the plane waves of its bands, each holding its
-part of every band and of the projectors of the atoms, and solve them together step by
-step. A group spreads the memory of a cell over its GPUs, so that a cell too large for
-one GPU runs on several, and it pays for cells of hundreds of atoms; a cell of a few
-dozen runs slower on several GPUs than on one. The GPUs of a group on one machine pass
-their data to each other directly; a group across machines passes it through the
-processors and gains little. The pools come first: of 8 processes and 2 pairs, 2 pools
-of 4. The bands of noncollinear spins and of spin-orbit coupling, spinors, form band
-groups alike, each process holding its rows of both components. The
-<a href="../electronic-structure/#results">electronic structure</a> of a <code>DFT</code> with
-<code>comm</code> shares its wave vectors among the processes too: its band structures, densities
-of states and dielectric response.</p>
-<p>Where one process fails while the others wait for it, as one whose GPU has too little
-memory left, it prints its error after 30 s and ends the job.</p>
+<p>当进程数多于组合对数时（如只取 Γ 点的大晶胞），每个池中的进程组成一个能带组：它们分担能带的平面波，各自持有每条能带和原子投影子的一部分，逐步协同求解。能带组把晶胞的显存分散到各 GPU 上，使单块 GPU 放不下的晶胞可以跑在多块上，对几百个原子的晶胞是划算的；几十个原子的晶胞在多块 GPU 上比在一块上慢。同一台机器上一个组的 GPU 直接互传数据；跨机器的组经由 CPU 传输，收益很小。池优先：8 个进程、2 个组合对时，是 2 个池、每池 4 个进程。非共线自旋和自旋轨道耦合的能带（旋量）同样组成能带组，各进程持有两个分量的自己那部分行。带 <code>comm</code> 的 <code>DFT</code> 的<a href="../electronic-structure/#results">电子结构</a>也在进程间分担波矢：能带结构、态密度和介电响应。</p>
+<p>当某个进程失败而其他进程在等它时（如某进程的 GPU 剩余显存太少），它在 30 s 后打印错误并终止整个作业。</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># mpirun -np 2 python silicon.py, on a machine of two GPUs</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># mpirun -np 2 python silicon.py，在装有两块 GPU 的机器上</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">si</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>  <span class="c1"># 1000 atoms</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">si</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>  <span class="c1"># 1000 个原子</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">300.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">comm</span><span class="o">=</span><span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="p">)</span>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">si</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">))</span>
 </code></pre></div>
-<p>With NVIDIA's collective library NCCL installed, a package of its own as mpi4py is,</p>
+<p>安装 NVIDIA 的集合通信库 NCCL（与 mpi4py 一样是独立的包）后，</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span>nvidia-nccl-cu12
 </code></pre></div>
-<p>the GPUs of a band group pass their data through it, and the transposes of the bands
-around their Fourier transforms overlap with the transforms. It is found when the group
-forms; without it, or where processes of a group share a GPU, MDAPY passes the data
-itself, with the same results. Silicon of 512 atoms at Γ on four V100 joined through
-the processors takes 109.6 s on one GPU, 43.8 s on four without NCCL and 38.2 s with it
-(2.9 times one GPU).</p>
-<h2 id="precision-and-kernels">Precision and kernels<a class="headerlink" href="#precision-and-kernels" title="Permanent link">&para;</a></h2>
-<p><code>precision</code> chooses the arithmetic of the self-consistent field:</p>
+<p>能带组的 GPU 通过它传输数据，能带傅里叶变换前后的转置与变换重叠进行。组建立时会查找它；没有它，或组内进程共用一块 GPU 时，MDAPY 自己传输数据，结果相同。Γ 点 512 个硅原子，四块经 CPU 相连的 V100：单 GPU 109.6 s，四块无 NCCL 43.8 s，有 NCCL 38.2 s（为单 GPU 的 2.9 倍速）。</p>
+<h2 id="precision-and-kernels">精度与计算核<a class="headerlink" href="#precision-and-kernels" title="Permanent link">&para;</a></h2>
+<p><code>precision</code> 选择自洽场的运算精度：</p>
 <table>
 <thead>
 <tr>
 <th><code>precision</code></th>
-<th>What runs</th>
+<th>运行内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>"double"</code> (default)</td>
-<td>every step in double precision</td>
+<td><code>"double"</code>（默认）</td>
+<td>每一步都用双精度</td>
 </tr>
 <tr>
 <td><code>"mixed"</code></td>
-<td>the first steps in single precision, the last in double, for GPUs of little double precision (most cards for games and workstations); the label is that of double precision, and <code>last["single_steps"]</code> counts the steps in single</td>
+<td>前几步用单精度，最后用双精度，适合双精度能力弱的 GPU（多数游戏和工作站显卡）；标注即双精度结果，<code>last["single_steps"]</code> 统计单精度步数</td>
 </tr>
 <tr>
 <td><code>"auto"</code></td>
-<td>mixed on GPUs of little double precision, double on V100, A100, H100 and GH200</td>
+<td>双精度能力弱的 GPU 用混合精度，V100、A100、H100 和 GH200 用双精度</td>
 </tr>
 </tbody>
 </table>
-<p>Mixed precision holds 5 to 10 % more of the GPU's memory at its peak: a cell that only just
-fits in double runs with <code>"double"</code>.</p>
-<p><code>kernels</code> chooses whose kernels run on the GPU:</p>
+<p>混合精度在峰值时多占 5 到 10 % 的 GPU 显存：刚好只能以双精度放下的晶胞请用 <code>"double"</code>。</p>
+<p><code>kernels</code> 选择在 GPU 上运行谁的计算核：</p>
 <table>
 <thead>
 <tr>
 <th><code>kernels</code></th>
-<th>What runs</th>
+<th>运行内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>"mdapy"</code> (default)</td>
-<td>MDAPY's own: the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load. Only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. The same computation on the same GPU gives the same numbers to the last bit at each run</td>
+<td><code>"mdapy"</code>（默认）</td>
+<td>MDAPY 自己的：快速傅里叶变换、稠密线性代数（矩阵乘积和三角求解）、Hermitian 本征求解器和 Cholesky 分解，DFT 原本要从厂商库取用的只有这些，因此它不加载厂商库。只有给定网格的尺寸不是 2、3、5、7 之积时，才交给厂商的 FFT。同一 GPU 上的同一计算每次运行给出逐位相同的数值</td>
 </tr>
 <tr>
 <td><code>"vendor"</code></td>
-<td>the GPU libraries of the vendor throughout: cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra <code>cuda12-vendor</code>; hipFFT, hipBLAS and hipSOLVER on AMD GPUs. They do not promise the same bits at each run when the k-points are solved side by side</td>
+<td>全部用厂商的 GPU 库：NVIDIA GPU 上为 cuFFT、cuBLAS 和 cuSOLVER，属于额外依赖 <code>cuda12-vendor</code>；AMD GPU 上为 hipFFT、hipBLAS 和 hipSOLVER。当 k 点并行求解时，它们不保证每次运行逐位相同</td>
 </tr>
 </tbody>
 </table>
-<p>The results of the two agree to rounding, and <code>last["provenance"]</code> keeps which one ran.
-Their speeds are in <a href="../../performance/dft/">Performance</a>.</p>
-<h2 id="memory-of-the-gpu">Memory of the GPU<a class="headerlink" href="#memory-of-the-gpu" title="Permanent link">&para;</a></h2>
-<p>A configuration holds on the GPU the bands of each of its k-points and spins, n plane
-waves by the bands in complex numbers of 16 bytes, with n about <span class="arithmatex">\(\Omega\,(2E)^{3/2}/6\pi^2\)</span>
-for a cell of Ω bohr³ and <code>encut</code> E in hartree (half of that at Γ alone, where the bands
-are real); they take most of its memory when it has many k-points. Besides them it
-holds the projectors of the atoms, the basis of the eigensolver (twice the bands), the
-boxes of the Fourier transforms (256 MiB at most) and the densities and potentials on
-the grid. The CUDA context takes 0.3 to 0.6 GiB more, and the libraries of the vendor
-(<code>kernels="vendor"</code>) about 0.4 GiB for each host thread that solves k-points on an H100
-or GH200 (0.05 GiB on a V100): small cells of many k-points run eight. Measured on a
-GH200 with the libraries of the vendor in double precision, for cells perturbed as those
-of a training set, so that time reversal alone reduces their k-points:</p>
+<p>两者结果在舍入范围内一致，<code>last["provenance"]</code> 记录用的是哪一个。它们的速度见<a href="../../performance/dft/">性能</a>。</p>
+<h2 id="memory-of-the-gpu">GPU 显存<a class="headerlink" href="#memory-of-the-gpu" title="Permanent link">&para;</a></h2>
+<p>一个构型在 GPU 上保存每个 k 点和自旋的能带：n 个平面波乘以能带数个复数，每个 16 字节，对体积 Ω bohr³、<code>encut</code> 为 E hartree 的晶胞，n 约为 <span class="arithmatex">\(\Omega\,(2E)^{3/2}/6\pi^2\)</span>（只取 Γ 点时为其一半，因为能带是实的）；k 点很多时它们占了大部分显存。此外还有原子的投影子、本征求解器的基（两倍能带数）、傅里叶变换的工作盒子（最多 256 MiB）以及网格上的密度和势。CUDA 上下文再占 0.3 到 0.6 GiB，厂商库（<code>kernels="vendor"</code>）在 H100 或 GH200 上每个求解 k 点的主机线程约占 0.4 GiB（V100 上 0.05 GiB）：k 点很多的小晶胞跑八个线程。以下在 GH200 上用厂商库、双精度实测，晶胞按训练集那样做了扰动，因此只有时间反演能约化 k 点：</p>
 <table>
 <thead>
 <tr>
-<th>Cell</th>
-<th>Cutoff, kspacing</th>
-<th>k-points × spins</th>
-<th style="text-align: right;">Bands</th>
-<th style="text-align: right;">In use (GiB)</th>
-<th style="text-align: right;">On the GPU (GiB)</th>
+<th>晶胞</th>
+<th>截断能、kspacing</th>
+<th>k 点 × 自旋</th>
+<th style="text-align: right;">能带数</th>
+<th style="text-align: right;">使用中 (GiB)</th>
+<th style="text-align: right;">GPU 上 (GiB)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Al4, fcc</td>
-<td>600 eV, 0.15 1/Å</td>
+<td>Al4，fcc</td>
+<td>600 eV，0.15 1/Å</td>
 <td>666 × 1</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">0.4</td>
@@ -2490,7 +2448,7 @@ of a training set, so that time reversal alone reduces their k-points:</p>
 </tr>
 <tr>
 <td>Al32</td>
-<td>600 eV, 0.15 1/Å</td>
+<td>600 eV，0.15 1/Å</td>
 <td>112 × 1</td>
 <td style="text-align: right;">58</td>
 <td style="text-align: right;">2.4</td>
@@ -2498,7 +2456,7 @@ of a training set, so that time reversal alone reduces their k-points:</p>
 </tr>
 <tr>
 <td>Al108</td>
-<td>600 eV, Γ</td>
+<td>600 eV，Γ</td>
 <td>1 × 1</td>
 <td style="text-align: right;">195</td>
 <td style="text-align: right;">2.6</td>
@@ -2506,23 +2464,23 @@ of a training set, so that time reversal alone reduces their k-points:</p>
 </tr>
 <tr>
 <td>Al108</td>
-<td>600 eV, 0.15 1/Å</td>
+<td>600 eV，0.15 1/Å</td>
 <td>36 × 1</td>
 <td style="text-align: right;">195</td>
 <td style="text-align: right;">10.3</td>
 <td style="text-align: right;">11.4</td>
 </tr>
 <tr>
-<td>Fe16, bcc, 3 μB</td>
-<td>900 eV, 0.2 1/Å</td>
+<td>Fe16，bcc，3 μB</td>
+<td>900 eV，0.2 1/Å</td>
 <td>112 × 2</td>
 <td style="text-align: right;">154</td>
 <td style="text-align: right;">6.4</td>
 <td style="text-align: right;">7.8</td>
 </tr>
 <tr>
-<td>Fe54, bcc, 3 μB</td>
-<td>900 eV, 0.2 1/Å</td>
+<td>Fe54，bcc，3 μB</td>
+<td>900 eV，0.2 1/Å</td>
 <td>36 × 2</td>
 <td style="text-align: right;">519</td>
 <td style="text-align: right;">25.0</td>
@@ -2530,54 +2488,20 @@ of a training set, so that time reversal alone reduces their k-points:</p>
 </tr>
 </tbody>
 </table>
-<p>"In use" is the peak of the arrays of the DFT, "on the GPU" that of the device, with the
-context and the libraries. Mixed precision holds 5 to 10 % more. Configurations side by
-side hold the sum of theirs: eight Al32 at once hold 19.2 GiB and fit a V100 of 32 GB,
-sixteen do not. A run keeps what it uses in a memory pool and gives back to the device,
-at its end, what the pool holds beyond the use of its steps: a process holds the memory
-of its last runs, not the most it ever took. The pool of HIP gives freed memory back
-sooner, as soon as it holds more of it than is in use. <code>last["gpu_memory"]</code> holds the largest at
-the end of the steps, in MiB: <code>in_use</code> by the arrays of the DFT and <code>reserved</code> by its
-pool, of the whole process, the configurations of its threads together, and <code>device</code>
-in use on the GPU, by the CUDA context, the libraries and other processes too. See
-<a href="../../performance/dft/#memory">the measurements</a>.</p>
-<h3 id="bands-on-the-host">Bands on the host<a class="headerlink" href="#bands-on-the-host" title="Permanent link">&para;</a></h3>
-<p>Small cells of many k-points hold most of their memory in the bands, all the more with
-spinors, whose bands are twice as long and twice as many. With <code>bands_on_host=True</code> the
-bands of every k-point and spin stay in the memory of the host, in pages pinned for the
-copies, and those of each are copied to the GPU while they are solved, added to the
-density or used for the forces and the stress, and back once solved: the GPU holds the
-bands of one k-point at a time (of each host thread that solves k-points), the host all of
-them.</p>
+<p>“使用中”是 DFT 数组的峰值，“GPU 上”是设备上的峰值，含上下文和库。混合精度多占 5 到 10 %。并行运行的构型占用各自之和：八个 Al32 同时运行占 19.2 GiB，可放入 32 GB 的 V100，十六个则放不下。一次运行把用到的内存保存在内存池中，结束时把超出其各步用量的部分归还给设备：进程持有的是最近几次运行的内存，而不是它曾经用过的最大值。HIP 的内存池归还释放内存更早，只要它持有的空闲多于使用中的部分。<code>last["gpu_memory"]</code> 给出各步结束时的最大值，单位 MiB：DFT 数组的 <code>in_use</code> 和其内存池的 <code>reserved</code>（整个进程，含各线程的构型），以及 <code>device</code>，即 GPU 上使用中的量，也含 CUDA 上下文、库和其他进程。见<a href="../../performance/dft/#memory">实测数据</a>。</p>
+<h3 id="bands-on-the-host">能带放在主机上<a class="headerlink" href="#bands-on-the-host" title="Permanent link">&para;</a></h3>
+<p>k 点很多的小晶胞，显存大部分被能带占用，旋量尤甚：其能带长一倍、数目多一倍。给 <code>bands_on_host=True</code> 时，每个 k 点和自旋的能带保存在主机内存中（为传输锁页），在求解、累加密度或计算力和应力时复制到 GPU，算完再传回：GPU 一次只保存一个 k 点的能带（每个求解 k 点的主机线程各一个），主机保存全部。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mi">816</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">]],</span> <span class="n">spin_orbit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>          <span class="n">symmetry</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"lda_pw"</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pd-fr"</span><span class="p">,</span> <span class="n">bands_on_host</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p>The results are those of the bands on the GPU to the last bit. Iron with spin-orbit
-coupling at 30 Ha on a mesh of 10 x 10 x 10 k-points without symmetry holds 459 MiB of
-bands: the GPU held 490 MiB at most with the bands on it, 32 MiB with the bands on the
-host, and the steps took 2 % longer (1 % on 6 x 6 x 6 k-points) on a V100 joined to its
-host by PCIe 3. The bands of a run stay on the host for the next run that starts from them
-(<code>restart</code>). A hybrid (<code>"hse"</code>) and band groups (more processes than k-points and spins)
-need every band on the GPU and do not take it; the responses (<code>dielectric</code>, phonons by
-perturbation theory) solve their own field with the bands on the GPU.</p>
-<h2 id="the-electronic-structure-on-several-gpus">The electronic structure on several GPUs<a class="headerlink" href="#the-electronic-structure-on-several-gpus" title="Permanent link">&para;</a></h2>
-<p>With a <code>DFT</code> of a communicator of several processes, started by
-<code>mpirun</code>, the self-consistent field runs on all of them as the
-<a href="#many-gpus">DFT</a> does, and so does what follows: the bands at other
-wave vectors (<code>energies</code>, <code>band_structure</code>, <code>dos</code>, <code>projected_dos</code>, <code>populations</code>,
-<code>unfold</code>, <code>thermal</code>) are shared among the processes, one GPU each, each solving a block of
-the wave vectors, and <code>dielectric</code> shares the wave vectors of its mesh (and the spins) as
-the pools of the field do; <code>phonons</code> and <code>electron_phonon</code> share the wave vectors of the phonons that the
-symmetry does not relate, each process finding the dynamical matrices of its turn on its
-GPU, so that more processes than those wave vectors gain nothing; every process gets the
-whole result. The fields of the density
-(<code>density</code>, <code>magnetization</code>, <code>kinetic_energy_density</code>, <code>elf</code>, <code>electrostatic_potential</code>,
-<code>bader</code>, <code>work_function</code>) are computed on every process.</p>
+<p>结果与能带放在 GPU 上逐位相同。带自旋轨道耦合的铁，30 Ha、10 x 10 x 10 的 k 点网格且无对称性，能带占 459 MiB：在以 PCIe 3 与主机相连的 V100 上，能带在 GPU 上时 GPU 最多占 490 MiB，能带在主机上时为 32 MiB，各步耗时多 2 %（6 x 6 x 6 个 k 点时多 1 %）。一次运行留在主机上的能带供下一次从它们起步的运行使用（<code>restart</code>）。杂化泛函（<code>"hse"</code>）和能带组（进程多于 k 点与自旋的组合）需要每条能带都在 GPU 上，不接受该选项；响应计算（<code>dielectric</code>、微扰理论声子）求解自身的自洽场时，能带放在 GPU 上。</p>
+<h2 id="the-electronic-structure-on-several-gpus">多 GPU 上的电子结构<a class="headerlink" href="#the-electronic-structure-on-several-gpus" title="Permanent link">&para;</a></h2>
+<p>对由 <code>mpirun</code> 启动的多进程通信器上的 <code>DFT</code>，自洽场像 <a href="#many-gpus">DFT</a> 那样在所有进程上运行，其后的计算也一样：其他波矢上的能带（<code>energies</code>、<code>band_structure</code>、<code>dos</code>、<code>projected_dos</code>、<code>populations</code>、<code>unfold</code>、<code>thermal</code>）在进程间分担，每进程一块 GPU、各解一组波矢；<code>dielectric</code> 像自洽场的池那样分担其网格的波矢（和自旋）；<code>phonons</code> 和 <code>electron_phonon</code> 分担对称性无法相互联系的声子波矢，每个进程在其 GPU 上求出轮到自己的动力学矩阵，因此进程多于这些波矢时没有收益；每个进程都得到完整结果。密度的各种场（<code>density</code>、<code>magnetization</code>、<code>kinetic_energy_density</code>、<code>elf</code>、<code>electrostatic_potential</code>、<code>bader</code>、<code>work_function</code>）在每个进程上都计算。</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># mpirun -np 4 python sic.py, on a machine of four GPUs</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># mpirun -np 4 python sic.py，在装有四块 GPU 的机器上</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2591,8 +2515,9 @@ whole result. The fields of the density
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="n">comm</span><span class="o">=</span><span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="p">)</span>
 <a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon_carbide</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
 <a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">response</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># the same on every process</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># 每个进程上都相同</span>
 </code></pre></div>
+<!-- translated from 20a9e7041191 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#a-potential-from-mdapys-dft" class="md-skip">
+        <a href="#mdapy-dft" class="md-skip">
           跳转至
         </a>
       
@@ -1590,7 +1590,7 @@
   <a href="#the-labels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The labels
+        标签
       
     </span>
   </a>
@@ -1601,7 +1601,7 @@
   <a href="#the-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The model
+        模型
       
     </span>
   </a>
@@ -1612,7 +1612,7 @@
   <a href="#properties" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Properties
+        性质
       
     </span>
   </a>
@@ -1623,7 +1623,7 @@
   <a href="#far-from-the-crystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Far from the crystal
+        远离晶体
       
     </span>
   </a>
@@ -1634,7 +1634,7 @@
   <a href="#elastic-constants-and-k-points" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Elastic constants and k-points
+        弹性常数与 k 点
       
     </span>
   </a>
@@ -1645,7 +1645,7 @@
   <a href="#running-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running it
+        运行
       
     </span>
   </a>
@@ -1656,7 +1656,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2036,7 +2036,7 @@
   <a href="#the-labels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The labels
+        标签
       
     </span>
   </a>
@@ -2047,7 +2047,7 @@
   <a href="#the-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The model
+        模型
       
     </span>
   </a>
@@ -2058,7 +2058,7 @@
   <a href="#properties" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Properties
+        性质
       
     </span>
   </a>
@@ -2069,7 +2069,7 @@
   <a href="#far-from-the-crystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Far from the crystal
+        远离晶体
       
     </span>
   </a>
@@ -2080,7 +2080,7 @@
   <a href="#elastic-constants-and-k-points" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Elastic constants and k-points
+        弹性常数与 k 点
       
     </span>
   </a>
@@ -2091,7 +2091,7 @@
   <a href="#running-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running it
+        运行
       
     </span>
   </a>
@@ -2102,7 +2102,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2129,35 +2129,17 @@
   
 
 
-<h1 id="a-potential-from-mdapys-dft">A potential from MDAPY's DFT<a class="headerlink" href="#a-potential-from-mdapys-dft" title="Permanent link">&para;</a></h1>
-<p>A machine-learned potential is as good as its labels. This page makes the whole chain
-in MDAPY: structures of aluminium generated as in
-<a href="../aluminium-training/">Generated training sets for aluminium</a>, labelled by MDAPY's
-<a href="../../dft/dft/">plane-wave DFT</a> on the GPU, a <a href="../../simulation/potentials/mirap/">MIRAP</a>
-model trained on them with <a href="https://github.com/mushroomfire/mirap">mirap</a>, and the model's properties
-against those of the DFT itself: the equation of state, the elastic constants, the
-vacancy, a surface and the phonons near the crystal; the stacking fault and the
-compression to 70 % of the volume far from it, and the Hugoniot against experiment. The
-elastic constants of aluminium need far more k-points than labels do; the last section
-shows how many.</p>
+<h1 id="mdapy-dft">用 MDAPY 的 DFT 得到势函数<a class="headerlink" href="#mdapy-dft" title="Permanent link">&para;</a></h1>
+<p>机器学习势的质量取决于它的标签。本页在 MDAPY 中走完整个流程：按<a href="../aluminium-training/">用生成结构构建铝的训练集</a>中的方法生成铝的结构，用 MDAPY 的<a href="../../dft/dft/">平面波 DFT</a> 在 GPU 上标注，用 <a href="https://github.com/mushroomfire/mirap">mirap</a> 在其上训练一个 <a href="../../simulation/potentials/mirap/">MIRAP</a> 模型，再把模型的性质与 DFT 本身的性质比较：在晶体附近比较状态方程、弹性常数、空位、一个表面和声子；在远离晶体处比较层错和压缩到 70 % 体积，并与实验比较 Hugoniot 曲线。铝的弹性常数需要的 k 点远多于标签；最后一节说明需要多少。</p>
 <!-- needs: mirap -->
 
-<h2 id="the-labels">The labels<a class="headerlink" href="#the-labels" title="Permanent link">&para;</a></h2>
-<p>The "generated + crystals" set of that page: two thirds of the atoms from
-<code>generate_structures</code>, one third perturbed fcc, bcc and hcp crystals, 520 cells of 2 to
-54 atoms and 4820 atoms in all. The generated cells lie far from the crystal, and the
-perturbed crystals span volumes from 85 to 115 % with strains of 5 %; the equilibrium
-itself, where the equation of state, the vacancy and the phonons are measured, takes
-48 more cells of fcc near it: cells of 4 and of 32 atoms in turn, volumes from 90 to
-110 %, strains up to 2 % and atoms displaced by 0.03 Å, 864 atoms; and 24 cells of hcp
-alike, of 2 and of 16 atoms, 216 atoms, for the difference of the two packings that a
-stacking fault is made of. For the test, 91 cells of 1201 atoms from another generation
-and other crystals:</p>
+<h2 id="the-labels">标签<a class="headerlink" href="#the-labels" title="Permanent link">&para;</a></h2>
+<p>那一页的“生成结构 + 晶体”数据集：原子数的三分之二来自 <code>generate_structures</code>，三分之一来自扰动的 fcc、bcc 和 hcp 晶体，共 520 个晶胞、每个 2 到 54 个原子、总计 4820 个原子。生成的晶胞离晶体很远，扰动晶体覆盖 85 到 115 % 的体积和 5 % 的应变；而平衡结构本身（状态方程、空位和声子就在此测量）另取 48 个靠近它的 fcc 晶胞：4 原子和 32 原子晶胞交替，体积 90 到 110 %，应变最大 2 %，原子位移 0.03 Å，共 864 个原子；以及 24 个同样方式的 hcp 晶胞（2 原子和 16 原子，共 216 个原子），用于得到两种堆积之差，层错正是由这一差别决定的。测试集是另一次生成以及其他晶体中的 91 个晶胞、1201 个原子：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_structures</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># crystals and mixed: as on the page of generated training sets; near: below</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># crystals 和 mixed：同生成训练集那一页；near：见下</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">generated</span> <span class="o">=</span> <span class="n">generate_structures</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="p">(</span><span class="mf">8.3</span><span class="p">,</span> <span class="mf">33.2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">structures</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">write</span><span class="p">(</span><span class="s2">"train.xyz"</span><span class="p">,</span> <span class="n">mixed</span><span class="p">([</span><span class="n">generated</span><span class="p">,</span> <span class="n">crystals</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">4800</span><span class="p">)],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">4800</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">write</span><span class="p">(</span><span class="s2">"near.xyz"</span><span class="p">,</span> <span class="n">near</span><span class="p">(</span><span class="mi">51</span><span class="p">,</span> <span class="mi">48</span><span class="p">))</span>
@@ -2165,9 +2147,7 @@ and other crystals:</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">other</span> <span class="o">=</span> <span class="n">generate_structures</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="p">(</span><span class="mf">8.3</span><span class="p">,</span> <span class="mf">33.2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">structures</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">write</span><span class="p">(</span><span class="s2">"test.xyz"</span><span class="p">,</span> <span class="n">mixed</span><span class="p">([</span><span class="n">other</span><span class="p">,</span> <span class="n">crystals</span><span class="p">(</span><span class="mi">57</span><span class="p">,</span> <span class="mi">1200</span><span class="p">)],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">1200</span><span class="p">))</span>
 </code></pre></div>
-<p><code>crystals</code>, <code>mixed</code> and <code>scaled</code> are those of the page of
-<a href="../aluminium-training/">generated training sets</a>, here with the number of atoms to take
-as an argument, and <code>near</code> is</p>
+<p><code>crystals</code>、<code>mixed</code> 和 <code>scaled</code> 取自<a href="../aluminium-training/">生成训练集</a>那一页，这里把要取的原子数作为参数，<code>near</code> 为</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2175,7 +2155,7 @@ as an argument, and <code>near</code> is</p>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">perturb</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># scaled: as on the page of generated training sets</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># scaled：同生成训练集那一页</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">near</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"fcc"</span><span class="p">):</span>
@@ -2194,11 +2174,7 @@ as an argument, and <code>near</code> is</p>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="p">)</span>
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="k">return</span> <span class="n">frames</span>
 </code></pre></div>
-<p>and the whole script is <a href="../../../examples/dft-potential/dft_training.py"><code>dft_training.py</code></a>.
-The DFT takes the PBE pseudopotential of aluminium of
-<a href="http://www.pseudo-dojo.org">PseudoDojo</a> 0.4
-(<a href="../../reference/references/#vansetten2018">van Setten et al. 2018</a>), 600 eV, a mesh of
-at most 0.15 1/Å between k-points and the smearing of Marzari and Vanderbilt of 0.25 eV:</p>
+<p>完整脚本是 <a href="../../../examples/dft-potential/dft_training.py"><code>dft_training.py</code></a>。DFT 使用 <a href="http://www.pseudo-dojo.org">PseudoDojo</a> 0.4（<a href="../../reference/references/#vansetten2018">van Setten et al. 2018</a>）的铝 PBE 赝势，600 eV，k 点间距最大 0.15 1/Å 的网格，以及 0.25 eV 的 Marzari–Vanderbilt 展宽：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span><span class="p">,</span> <span class="n">write</span>
@@ -2210,16 +2186,9 @@ at most 0.15 1/Å between k-points and the smearing of Marzari and Vanderbilt of
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>              <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.xyz"</span><span class="p">)]</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">-dft.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
 </code></pre></div>
-<p>Each cell starts cold. The 611 cells took 6.3 GPU-hours on two A100 and two H100 GPUs,
-37 s each on average: the small cells of many k-points take as long as the large ones of
-few. Every one converged, in 5 to 35 steps of the self-consistent field, 7 in the median.
-The 48 cells of fcc near the crystal took 41 minutes on two V100 GPUs, in 5 to 8 steps;
-the 24 of hcp 1.8 hours on an RTX A2000, in 5 to 8 steps.</p>
-<h2 id="the-model">The model<a class="headerlink" href="#the-model" title="Permanent link">&para;</a></h2>
-<p>The energy of a plane-wave DFT counts the valence electrons against the cores of the
-pseudopotential: −63.06 eV per atom in the crystal here, a number that belongs to the
-pseudopotential, not to aluminium. The model learns the energies counted from that of
-one isolated atom by the same DFT, with spin, in a box of 12 Å and at Γ alone:</p>
+<p>每个晶胞都冷启动（从零开始计算）。611 个晶胞在两块 A100 和两块 H100 GPU 上共用 6.3 个 GPU 小时，平均每个 37 s：k 点多的小晶胞和 k 点少的大晶胞耗时一样长。每个都收敛，自洽场步数为 5 到 35 步，中位数为 7。晶体附近的 48 个 fcc 晶胞在两块 V100 GPU 上用 41 分钟，5 到 8 步；24 个 hcp 晶胞在一块 RTX A2000 上用 1.8 小时，5 到 8 步。</p>
+<h2 id="the-model">模型<a class="headerlink" href="#the-model" title="Permanent link">&para;</a></h2>
+<p>平面波 DFT 的能量是把价电子相对赝势的芯计算的：这里晶体中每原子为 −63.06 eV，这个数属于赝势而不属于铝。模型学习的能量以同一 DFT 计算的孤立原子能量为基准，该原子带自旋、放在 12 Å 的盒子中、只用 Γ 点：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -2229,25 +2198,16 @@ one isolated atom by the same DFT, with spin, in a box of 12 Å and at Γ alone:
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">e_atom</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"Al.upf"</span><span class="p">},</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>             <span class="n">smearing</span><span class="o">=</span><span class="s2">"marzari-vanderbilt"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">})</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">atom</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p>−59.64 eV. Counted from it the crystal has −3.43 eV per atom, its binding energy (the
-cohesive energy of experiment is 3.39 eV), and the training cells lie between −3.43 and
-7.08 eV per atom, numbers of the size a network starts from. Differences of energy, and
-so every property below, are the same either way.</p>
-<p>Of the 592 training cells, 196 lie within 2 eV per atom of the lowest: the crystals and
-the generated cells close to them. The others are dimers and small clusters in vacuum,
-near the free atom and 3 to 5 eV per atom above the crystal, and compressions to half
-its volume, 5 to 10 eV above. The solid in molecular dynamics stays far below them: even
-on the Hugoniot at 50 GPa it is 0.7 eV per atom above its minimum. Weighted, the cells
-within 2 eV per atom lead the fit and the others stay in. Models of seed 0 trained with
-weights from 1 to 50, against the DFT (the properties below):</p>
+<p>结果为 −59.64 eV。以它为基准，晶体每原子为 −3.43 eV，即其结合能（实验内聚能为 3.39 eV），训练晶胞的能量介于每原子 −3.43 和 7.08 eV 之间，正是网络起步时的量级。能量差以及下面的所有性质，两种基准下都一样。</p>
+<p>592 个训练晶胞中，有 196 个在最低能量之上每原子 2 eV 以内：晶体以及靠近它们的生成晶胞。其余是真空中的二聚体和小团簇（接近自由原子，比晶体每原子高 3 到 5 eV），以及压缩到一半体积的结构（高 5 到 10 eV）。分子动力学中的固体远低于这些值：即使在 50 GPa 的 Hugoniot 上，也只比其最小值每原子高 0.7 eV。通过加权，2 eV 以内的晶胞主导拟合，其余晶胞仍保留。用 1 到 50 的权重、种子 0 训练的模型与 DFT 比较（性质见下）：</p>
 <table>
 <thead>
 <tr>
-<th>Weight</th>
+<th>权重</th>
 <th style="text-align: right;">B0 (GPa)</th>
-<th style="text-align: right;">(100) surface (J/m²)</th>
-<th style="text-align: right;">Intrinsic fault (mJ/m²)</th>
-<th style="text-align: right;">Maximum of the slip (mJ/m²)</th>
+<th style="text-align: right;">(100) 表面 (J/m²)</th>
+<th style="text-align: right;">内禀层错 (mJ/m²)</th>
+<th style="text-align: right;">滑移最大值 (mJ/m²)</th>
 </tr>
 </thead>
 <tbody>
@@ -2288,11 +2248,7 @@ weights from 1 to 50, against the DFT (the properties below):</p>
 </tr>
 </tbody>
 </table>
-<p>Without a weight the model already gets the intrinsic stacking fault, which the energy of
-hcp against fcc sets. The weight brings the bulk modulus and the surface to
-the DFT, up to about 20; it also raises the maximum of the slip, the cell least like the
-crystal, by a sixth. The models here take 20. A tenth of the training cells is held out to
-follow the training, and the test cells are not seen:</p>
+<p>不加权重时，模型已经能得到内禀层错，它由 hcp 相对 fcc 的能量决定。权重把体积模量和表面能拉向 DFT，直到约 20 为止；它也使滑移最大值（与晶体最不相似的晶胞）增大六分之一。这里的模型取 20。训练晶胞的十分之一留出用于跟踪训练过程，测试晶胞不参与训练：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
@@ -2324,27 +2280,25 @@ follow the training, and the test cells are not seen:</p>
 <a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>          <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"mirap"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="n">write</span><span class="p">(</span><span class="s2">"mirap/train.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="n">epochs</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mi">6000</span> <span class="o">*</span> <span class="mi">16</span> <span class="o">/</span> <span class="p">(</span><span class="mf">0.9</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)))</span>  <span class="c1"># 6000 steps of 16 cells</span>
+<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="n">epochs</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mi">6000</span> <span class="o">*</span> <span class="mi">16</span> <span class="o">/</span> <span class="p">(</span><span class="mf">0.9</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)))</span>  <span class="c1"># 16 个晶胞的步共 6000 步</span>
 <a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"mirap/input.toml"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">INPUT</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">epochs</span><span class="o">=</span><span class="n">epochs</span><span class="p">))</span>
 <a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"mirap"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="s2">"input.toml"</span><span class="p">],</span> <span class="n">cwd</span><span class="o">=</span><span class="s2">"mirap"</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<p>Two models, of the seeds 0 and 1, trained in 275 and 280 s on an RTX A2000, 181 epochs of
-36 steps each. Their errors on the 91 test cells and on the 25 of them within 2 eV per
-atom of the lowest:</p>
+<p>两个模型，种子为 0 和 1，在一块 RTX A2000 上分别训练 275 和 280 s，各 181 轮、每轮 36 步。它们在 91 个测试晶胞以及其中 25 个（距最低能量每原子 2 eV 以内）上的误差：</p>
 <table>
 <thead>
 <tr>
-<th>Model</th>
-<th style="text-align: right;">Energy (meV/atom)</th>
-<th style="text-align: right;">Forces (eV/Å)</th>
-<th style="text-align: right;">Virial (meV/atom)</th>
-<th style="text-align: right;">Energy, the 25</th>
-<th style="text-align: right;">Forces, the 25</th>
+<th>模型</th>
+<th style="text-align: right;">能量 (meV/atom)</th>
+<th style="text-align: right;">力 (eV/Å)</th>
+<th style="text-align: right;">维里 (meV/atom)</th>
+<th style="text-align: right;">能量，25 个</th>
+<th style="text-align: right;">力，25 个</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>seed 0</td>
+<td>种子 0</td>
 <td style="text-align: right;">56</td>
 <td style="text-align: right;">0.173</td>
 <td style="text-align: right;">99</td>
@@ -2352,7 +2306,7 @@ atom of the lowest:</p>
 <td style="text-align: right;">0.027</td>
 </tr>
 <tr>
-<td>seed 1</td>
+<td>种子 1</td>
 <td style="text-align: right;">65</td>
 <td style="text-align: right;">0.205</td>
 <td style="text-align: right;">116</td>
@@ -2361,9 +2315,8 @@ atom of the lowest:</p>
 </tr>
 </tbody>
 </table>
-<p>The test cells are generated ones, as the training cells: their energies lie 3.4 eV per
-atom above the lowest in the median, up to 7.2, and their forces reach 24 eV/Å.</p>
-<p>mirap draws the training from the files it writes:</p>
+<p>测试晶胞和训练晶胞一样，由生成结构和扰动晶体按原子数 2 比 1 混合而成：它们的能量中位数在最低能量之上每原子 3.4 eV，最高 7.2 eV，力达 24 eV/Å。</p>
+<p>mirap 根据它写出的文件绘制训练过程：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mirap</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
@@ -2371,17 +2324,12 @@ atom above the lowest in the median, up to 7.2, and their forces reach 24 eV/Å.
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">predicted</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"mirap/predict/train.npz"</span><span class="p">,</span> <span class="s2">"mirap/predict/valid.npz"</span><span class="p">]</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">plot</span><span class="o">.</span><span class="n">parity</span><span class="p">(</span><span class="n">predicted</span><span class="p">)</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"parity.png"</span><span class="p">)</span>
 </code></pre></div>
-<p><img alt="The training of the model of seed 0: its loss and its errors against the epoch" src="../../../examples/images/dft-potential-training.png" /></p>
-<p><em>The model of seed 0: the loss and the mean absolute errors of the energy, the forces and
-the stress against the epoch, of the training cells and of the tenth held out. The second
-stage of the training starts at epoch 121, where the loss jumps.</em></p>
-<p><img alt="The energies, forces and stresses of the model of seed 0 against the DFT" src="../../../examples/images/dft-potential-parity.png" /></p>
-<p><em>The energies, forces and stresses of the training cells and of the tenth held out, of the
-model of seed 0 against the DFT.</em></p>
-<h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
-<p>The same functions of <code>mdapy.properties</code>, the
-<a href="../../properties/defect-energies/">defect energies</a> and the
-<a href="../../properties/phonons/">phonons</a>, take the DFT and the model alike:</p>
+<p><img alt="种子 0 模型的训练：损失和误差随训练轮数的变化" src="../../../examples/images/dft-potential-training.png" /></p>
+<p><em>种子 0 的模型：训练晶胞和留出的十分之一的损失以及能量、力和应力的平均绝对误差随训练轮数的变化。训练的第二阶段从第 121 轮开始，损失在此处跳变。</em></p>
+<p><img alt="种子 0 模型的能量、力和应力与 DFT 的比较" src="../../../examples/images/dft-potential-parity.png" /></p>
+<p><em>训练晶胞和留出的十分之一的能量、力和应力，种子 0 模型与 DFT 比较。</em></p>
+<h2 id="properties">性质<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
+<p><code>mdapy.properties</code> 中同样的函数（<a href="../../properties/defect-energies/">缺陷能量</a>和<a href="../../properties/phonons/">声子</a>）对 DFT 和模型一视同仁：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
@@ -2390,25 +2338,24 @@ model of seed 0 against the DFT.</em></p>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">for</span> <span class="n">calculator</span> <span class="ow">in</span> <span class="p">(</span><span class="n">dft</span><span class="p">,</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap/mirap.txt"</span><span class="p">)):</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="c1"># a0: the lattice parameter of the Birch-Murnaghan fit of seven volumes from</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="c1"># 94 to 106 %; then at a0:</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="n">vacancy</span> <span class="o">=</span> <span class="n">vacancy_formation_energy</span><span class="p">(</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>        <span class="n">replicate</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="p">)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="n">surface</span> <span class="o">=</span> <span class="n">surface_energy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>    <span class="n">bands</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>        <span class="s2">"fcc"</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    <span class="p">)</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="c1"># a0：由 94 到 106 % 的七个体积做 Birch-Murnaghan 拟合得到的晶格常数；之后都取 a0：</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">)</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">vacancy</span> <span class="o">=</span> <span class="n">vacancy_formation_energy</span><span class="p">(</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>        <span class="n">replicate</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="p">)</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="n">surface</span> <span class="o">=</span> <span class="n">surface_energy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="n">bands</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>        <span class="s2">"fcc"</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>    <span class="p">)</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
 <th></th>
 <th style="text-align: right;">DFT</th>
-<th style="text-align: right;">DFT, k-points twice as dense</th>
-<th style="text-align: right;">MIRAP, seed 0</th>
-<th style="text-align: right;">MIRAP, seed 1</th>
+<th style="text-align: right;">DFT，k 点加密一倍</th>
+<th style="text-align: right;">MIRAP，种子 0</th>
+<th style="text-align: right;">MIRAP，种子 1</th>
 </tr>
 </thead>
 <tbody>
@@ -2427,28 +2374,28 @@ model of seed 0 against the DFT.</em></p>
 <td style="text-align: right;">78.2</td>
 </tr>
 <tr>
-<td>vacancy (eV)</td>
+<td>空位 (eV)</td>
 <td style="text-align: right;">0.669</td>
 <td style="text-align: right;">0.656</td>
 <td style="text-align: right;">0.668</td>
 <td style="text-align: right;">0.556</td>
 </tr>
 <tr>
-<td>(100) surface (J/m²)</td>
+<td>(100) 表面 (J/m²)</td>
 <td style="text-align: right;">1.006</td>
 <td style="text-align: right;">1.008</td>
 <td style="text-align: right;">0.997</td>
 <td style="text-align: right;">0.916</td>
 </tr>
 <tr>
-<td>X, TA and LA (THz)</td>
+<td>X，TA 和 LA (THz)</td>
 <td style="text-align: right;">5.81, 9.61</td>
 <td style="text-align: right;">5.84, 9.66</td>
 <td style="text-align: right;">5.92, 9.57</td>
 <td style="text-align: right;">5.88, 9.55</td>
 </tr>
 <tr>
-<td>L, TA and LA (THz)</td>
+<td>L，TA 和 LA (THz)</td>
 <td style="text-align: right;">4.16, 9.61</td>
 <td style="text-align: right;">4.18, 9.65</td>
 <td style="text-align: right;">4.25, 9.53</td>
@@ -2456,8 +2403,7 @@ model of seed 0 against the DFT.</em></p>
 </tr>
 </tbody>
 </table>
-<p>The figure, from the values these functions return (kept by
-<a href="../../../examples/dft-potential/dft_training.py"><code>dft_training.py</code></a> in <code>properties-WHO.json</code>):</p>
+<p>下图由这些函数返回的值绘制（<a href="../../../examples/dft-potential/dft_training.py"><code>dft_training.py</code></a> 把它们保存在 <code>properties-WHO.json</code> 中）：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
@@ -2480,7 +2426,7 @@ model of seed 0 against the DFT.</em></p>
 <a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">eos</span><span class="p">,</span> <span class="n">bands</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">2.6</span><span class="p">))</span>
 <a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">props</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
 <a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>    <span class="n">color</span><span class="p">,</span> <span class="n">line</span> <span class="o">=</span> <span class="n">style</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>    <span class="n">v</span><span class="p">,</span> <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"volumes"</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"energies"</span><span class="p">])</span>  <span class="c1"># Å³ and eV per atom</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>    <span class="n">v</span><span class="p">,</span> <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"volumes"</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"energies"</span><span class="p">])</span>  <span class="c1"># 每原子 Å³ 和 eV</span>
 <a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>    <span class="n">eos</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mf">1e3</span> <span class="o">*</span> <span class="p">(</span><span class="n">e</span> <span class="o">-</span> <span class="n">e</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="n">line</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">who</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
 <a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"phonon_distances"</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"phonon_frequencies_THz"</span><span class="p">])</span>
 <a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>    <span class="k">for</span> <span class="n">branch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
@@ -2489,41 +2435,27 @@ model of seed 0 against the DFT.</em></p>
 <a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>        <span class="p">)</span>
 <a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="n">eos</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"volume per atom (Å³)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"energy above the minimum (meV/atom)"</span><span class="p">)</span>
 <a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="n">eos</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="n">ticks</span> <span class="o">=</span> <span class="n">props</span><span class="p">[</span><span class="s2">"dft"</span><span class="p">][</span><span class="s2">"phonon_labels"</span><span class="p">]</span>  <span class="c1"># (distance, name) of the high-symmetry points</span>
+<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="n">ticks</span> <span class="o">=</span> <span class="n">props</span><span class="p">[</span><span class="s2">"dft"</span><span class="p">][</span><span class="s2">"phonon_labels"</span><span class="p">]</span>  <span class="c1"># 高对称点的 (距离, 名称)</span>
 <a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="n">bands</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">ticks</span><span class="p">],</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ticks</span><span class="p">])</span>
 <a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a><span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">ticks</span><span class="p">:</span>
 <a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>    <span class="n">bands</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">"0.85"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a><span class="n">bands</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">ticks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"frequency (THz)"</span><span class="p">)</span>
 <a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a><span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"properties.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
 </code></pre></div>
-<p><img alt="The equations of state and the phonons of the DFT and of the two models" src="../../../examples/images/dft-potential.png" /></p>
-<p><em>a: the equation of state, the energy per atom against the volume per atom from 94 to
-106 %. b: the phonons along the high-symmetry path of fcc.</em></p>
+<p><img alt="DFT 和两个模型的状态方程与声子" src="../../../examples/images/dft-potential.png" /></p>
+<p><em>a：状态方程，94 到 106 % 范围内每原子能量随每原子体积的变化。b：沿 fcc 高对称路径的声子。</em></p>
 <ul>
-<li><strong>The equation of state</strong> of the models lies within 0.001 Å of the DFT in a0 and
-  0.3 GPa in B0; the DFT with k-points twice as dense moves a0 by 0.002 Å and B0 by
-  0.9 GPa: the labels are converged enough for it.</li>
-<li><strong>The vacancy</strong> of the model of seed 0 comes out within 0.001 eV and that of seed 1
-  0.11 eV low; <strong>the (100) surface</strong> 0.01 and 0.09 J/m² low. The two seeds differ there as
-  much as the second differs from the DFT: the spread of models trained on the same cells
-  is a measure of their uncertainty.</li>
-<li><strong>The phonons</strong> agree along the path within 0.10 THz in the root mean square, where the
-  DFT with k-points twice as dense moves them by 0.06; the largest differences, about
-  0.4 THz, are the longitudinal branch halfway from Γ to X and the lowest branch between
-  K and Γ, low in both models.</li>
+<li><strong>状态方程</strong>：模型的 a0 与 DFT 相差不超过 0.001 Å，B0 相差不超过 0.3 GPa；k 点加密一倍的 DFT 使 a0 变化 0.002 Å、B0 变化 0.9 GPa：标签对此已足够收敛。</li>
+<li><strong>空位</strong>：种子 0 模型的结果与 DFT 相差不超过 0.001 eV，种子 1 的偏低 0.11 eV；<strong>(100) 表面</strong>分别偏低 0.01 和 0.09 J/m²。两个种子在此处的差别与第二个模型偏离 DFT 一样大：同一批晶胞上训练的模型之间的离散度是其不确定度的一种度量。</li>
+<li><strong>声子</strong>沿路径的均方根偏差在 0.10 THz 以内，而 k 点加密一倍的 DFT 使声子变化 0.06；最大差别约 0.4 THz，出现在 Γ 到 X 中点处的纵向支以及 K 与 Γ 之间的最低支，两个模型在这里都偏低。</li>
 </ul>
-<h2 id="far-from-the-crystal">Far from the crystal<a class="headerlink" href="#far-from-the-crystal" title="Permanent link">&para;</a></h2>
-<p>The generalized stacking fault, (111) planes slipped along [11̄2] in a slab of 12 layers,
-each point relaxed normal to the planes; the cold crystal compressed to 70 % of its
-volume; and the Hugoniot, the states a shock reaches from the crystal at 300 K, by
-molecular dynamics of 2048 atoms with the <a href="../../simulation/hugoniostat/">Hugoniostat</a>
-(<a href="../../reference/references/#ravelo2004">Ravelo et al. 2004</a>), its barostat alike along
-every axis, 20 ps at each pressure and the last 10 averaged:</p>
+<h2 id="far-from-the-crystal">远离晶体<a class="headerlink" href="#far-from-the-crystal" title="Permanent link">&para;</a></h2>
+<p>广义层错能：12 层平板模型中沿 [11̄2] 滑移的 (111) 面，每个点都沿面法线方向弛豫；冷晶体压缩到其体积的 70 %；以及 Hugoniot 曲线，即从 300 K 晶体出发经冲击能达到的状态，用 <a href="../../simulation/hugoniostat/">Hugoniostat</a>（<a href="../../reference/references/#ravelo2004">Ravelo et al. 2004</a>）对 2048 个原子做分子动力学得到，其恒压器各轴一致，每个压强运行 20 ps，取最后 10 ps 平均：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.defects</span><span class="w"> </span><span class="kn">import</span> <span class="n">stacking_fault_energy</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># a0: the lattice parameter of the equation of state above</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># a0：上面状态方程给出的晶格常数</span>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">layers</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span>
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>                       <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>  <span class="c1"># fmt: skip</span>
@@ -2545,39 +2477,17 @@ every axis, 20 ps at each pressure and the last 10 averaged:</p>
 <a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>               <span class="n">hugoniot</span><span class="o">=</span><span class="n">reference</span><span class="p">,</span> <span class="n">thermostat_damping</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">barostat_damping</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>        <span class="n">late</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">10.0</span><span class="p">)</span>
 </code></pre></div>
-<p><img alt="The stacking fault, the compression and the Hugoniot of the DFT, of the two models and of experiment" src="../../../examples/images/dft-potential-far.png" /></p>
-<p><em>a: the generalized stacking fault on (111) along [11̄2]. b: the pressure against the
-volume, of the cold crystal and on the Hugoniot, with the measured Hugoniot of aluminium
-1100 (<a href="../../reference/references/#marsh1980">Marsh 1980</a>). c: the shock velocity
-against the particle velocity, the measured ones with the linear fit of their table.</em></p>
+<p><img alt="DFT、两个模型与实验的层错、压缩和 Hugoniot 曲线" src="../../../examples/images/dft-potential-far.png" /></p>
+<p><em>a：(111) 面上沿 [11̄2] 的广义层错能。b：冷晶体和 Hugoniot 曲线上压强随体积的变化，附 1100 铝合金的实测 Hugoniot 曲线（<a href="../../reference/references/#marsh1980">Marsh 1980</a>）。c：冲击波速度随粒子速度的变化，实测值附其数据表的线性拟合。</em></p>
 <ul>
-<li><strong>The stacking fault</strong> of the DFT has its unstable maximum at 175 mJ/m² and the
-  intrinsic fault at 143; the models have 172 and 169, and 145 and 146. No cell of
-  training holds a fault: the intrinsic fault, two planes stacked as in hcp, follows from
-  the energy of hcp against fcc, 29.6 meV per atom in the DFT, which the cells of hcp near
-  the crystal carry. The maximum of the slip, 502 mJ/m² in the DFT, the models put 16 and
-  19 % higher, at 583 and 598.</li>
-<li><strong>The cold compression</strong> to 70 % of the volume takes 60.7 GPa in the DFT and 63.3 and
-  61.7 in the models; at 80 %, 28.5 against 29.1 and 28.5.</li>
-<li><strong>The Hugoniot</strong> of the models follows the measured one of aluminium 1100: from 10 to
-  50 GPa their shock velocities lie between 1.7 % below and 0.8 % above the linear fit
-  of the measurements, and the shocked crystal reaches 1300 K at 50 GPa. The
-  measurements go up to 1.8 km/s of particle velocity, about 33 GPa; at 40 and 50 GPa the
-  models are compared with the fit continued. At 300 K the crystal of the models is 1.6 %
-  less dense than the alloy (2.671 and 2.669 g/cm³ against 2.713).</li>
+<li><strong>层错</strong>：DFT 的不稳定最大值为 175 mJ/m²，内禀层错为 143；两个模型分别为 172 和 169，以及 145 和 146。训练晶胞中没有一个含层错：内禀层错是两层按 hcp 方式堆垛的原子面，由 hcp 相对 fcc 的能量决定（DFT 中每原子 29.6 meV），这由晶体附近的 hcp 晶胞提供。滑移最大值在 DFT 中为 502 mJ/m²，模型给出的值高 16 % 和 19 %，即 583 和 598。</li>
+<li><strong>冷压缩</strong>到 70 % 体积在 DFT 中需 60.7 GPa，两个模型为 63.3 和 61.7；80 % 时为 28.5，对比模型的 29.1 和 28.5。</li>
+<li><strong>Hugoniot 曲线</strong>：模型的曲线与 1100 铝合金的实测曲线一致：10 到 50 GPa 的冲击波速度介于实测线性拟合之下 1.7 % 和之上 0.8 % 之间，50 GPa 时受冲击晶体达到 1300 K。实测数据到粒子速度 1.8 km/s（约 33 GPa）；40 和 50 GPa 处模型与拟合的外推值比较。300 K 时模型的晶体密度比该合金低 1.6 %（2.671 和 2.669 g/cm³ 对 2.713）。</li>
 </ul>
-<h2 id="elastic-constants-and-k-points">Elastic constants and k-points<a class="headerlink" href="#elastic-constants-and-k-points" title="Permanent link">&para;</a></h2>
-<p>The elastic constants are the curvature of the energy under small strains, and in a
-metal the Fermi surface changes under them: they need a dense mesh, much denser than
-the energies and the forces of the labels. With the labels' mesh, 11 × 11 × 11 on the
-cubic cell, the DFT gives C11, C12 and C44 of 79, 78 and 28 GPa; with the mesh twice as
-dense 103, 66 and 31. On meshes from 8 to 32 k-points along each axis of the cubic cell
-of four atoms (<a href="../../../examples/dft-potential/kconv.py"><code>kconv.py</code></a>):</p>
-<p><img alt="C11, C12 and C44 of the DFT against the mesh of k-points, with two smearings" src="../../../examples/images/dft-potential-kpoints.png" width="60%" /></p>
-<p><em>The elastic constants of the DFT jump with the mesh up to about 20 k-points along each
-axis and settle from 24, at 114, 58 and 33 GPa with 32, the two smearings alike. Stars:
-the DFT on the mesh of the labels, 11 k-points along each axis, and on one twice as
-dense; diamonds, at the right: the two models.</em></p>
+<h2 id="elastic-constants-and-k-points">弹性常数与 k 点<a class="headerlink" href="#elastic-constants-and-k-points" title="Permanent link">&para;</a></h2>
+<p>弹性常数是能量在小应变下的曲率，而金属中费米面在应变下会改变：它们需要很密的网格，远密于标签的能量和力所需。用标签的网格（立方晶胞上 11 × 11 × 11），DFT 给出 C11、C12 和 C44 为 79、78 和 28 GPa；网格加密一倍时为 103、66 和 31。在四原子立方晶胞每个轴 8 到 32 个 k 点的网格上（<a href="../../../examples/dft-potential/kconv.py"><code>kconv.py</code></a>）：</p>
+<p><img alt="DFT 的 C11、C12 和 C44 随 k 点网格的变化，两种展宽" src="../../../examples/images/dft-potential-kpoints.png" width="60%" /></p>
+<p><em>DFT 弹性常数在每个轴约 20 个 k 点以内随网格跳变，从 24 起稳定，32 时为 114、58 和 33 GPa，两种展宽一致。星号：标签网格（每轴 11 个 k 点）和加密一倍网格上的 DFT；右侧的菱形：两个模型。</em></p>
 <table>
 <thead>
 <tr>
@@ -2589,111 +2499,74 @@ dense; diamonds, at the right: the two models.</em></p>
 </thead>
 <tbody>
 <tr>
-<td>DFT, the labels' mesh (11³ on the cubic cell)</td>
+<td>DFT，标签网格（立方晶胞上 11³）</td>
 <td style="text-align: right;">79</td>
 <td style="text-align: right;">78</td>
 <td style="text-align: right;">28</td>
 </tr>
 <tr>
-<td>DFT, k-points twice as dense (22³)</td>
+<td>DFT，k 点加密一倍（22³）</td>
 <td style="text-align: right;">103</td>
 <td style="text-align: right;">66</td>
 <td style="text-align: right;">31</td>
 </tr>
 <tr>
-<td>DFT, 24³</td>
+<td>DFT，24³</td>
 <td style="text-align: right;">117</td>
 <td style="text-align: right;">57</td>
 <td style="text-align: right;">32</td>
 </tr>
 <tr>
-<td>DFT, 32³</td>
+<td>DFT，32³</td>
 <td style="text-align: right;">114</td>
 <td style="text-align: right;">58</td>
 <td style="text-align: right;">33</td>
 </tr>
 <tr>
-<td>MIRAP, seed 0</td>
+<td>MIRAP，种子 0</td>
 <td style="text-align: right;">118</td>
 <td style="text-align: right;">60</td>
 <td style="text-align: right;">35</td>
 </tr>
 <tr>
-<td>MIRAP, seed 1</td>
+<td>MIRAP，种子 1</td>
 <td style="text-align: right;">117</td>
 <td style="text-align: right;">59</td>
 <td style="text-align: right;">35</td>
 </tr>
 </tbody>
 </table>
-<p><em>The DFT with the smearing of Marzari and Vanderbilt of 0.25 eV, as the labels.</em></p>
-<p>The phonons depend on the mesh far less: with k-points twice as dense they move by
-0.5 % (the table above), where C11 moves by a quarter. A strain of 1 % shifts the energy
-of the cell by a few meV, and as it moves bands across the Fermi level a coarse mesh
-counts them in steps of the same size; a phonon comes from the forces of atoms
-displaced by 0.01 Å in a supercell of 4 × 4 × 4 primitive cells, derivatives that vary
-smoothly, on a mesh that the supercell makes denser. What does need dense meshes among
-phonons are the Kohn anomalies of a metal, fine features of the dispersion where a
-phonon spans the Fermi surface.</p>
-<p>The smearing trades a bias of the energy against the mesh. A width σ spreads the
-occupations of the bands over σ about the Fermi level, so that fewer k-points sample
-the Fermi surface smoothly and the self-consistent field converges more easily; the
-energy computed is then the free energy E − TS of an electronic temperature. With the
-smearing of Marzari and Vanderbilt ("cold") or of Methfessel and Paxton the bias is of
-high order in σ, and metals take 0.2 to 0.3 eV (VASP's advice for metals is ISMEAR = 1,
-SIGMA = 0.2); a Gaussian biases at second order and takes 0.05 to 0.1 eV, Fermi–Dirac
-is the physical electronic temperature. For labels the same σ throughout the set
-matters most, and σ and the mesh are converged together: with a Gaussian or
-Fermi–Dirac, −TS of about 1 meV per atom or less, or an extrapolation to σ → 0; with
-cold smearing the bias is small even where −TS is not. Here MV of 0.25 eV gives the
-same elastic constants as a Gaussian of 0.1 eV on the dense meshes.</p>
-<p>The models give the elastic constants of the converged DFT, though the DFT of their
-labels gives others. They do not learn its finite differences: on the labels' mesh the
-energy of each cell carries an error of the k-points that jumps from cell to cell as
-bands cross the Fermi level, steps as large as the elastic energy of a strain of 1 %.
-The model is a smooth function of the atoms fitted to hundreds of cells strained by up to
-5 %; it cannot follow those steps and averages them out, keeping the smooth curvature
-under them. What the fit averages out is the scatter of the labels, not their bias: an error the same in
-every cell, of the pseudopotential, the functional or the smearing, the model learns as
-it is. Quantum
-ESPRESSO on the same cell, pseudopotential, mesh and Gaussian smearing gives C11 of
-156.8 and 123.4 GPa with 16 and 24 k-points along each axis, where MDAPY gives 157.0 and
-123.7: the jumps are aluminium's, not the code's.</p>
-<h2 id="running-it">Running it<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
+<p><em>DFT 与标签一样采用 0.25 eV 的 Marzari–Vanderbilt 展宽。</em></p>
+<p>声子对网格的依赖弱得多：k 点加密一倍时声子变化 0.5 %（上表），而 C11 变化四分之一。1 % 的应变使晶胞能量改变几个 meV，而应变使能带越过费米能级时，粗网格计入能带的方式会产生同样大小的能量台阶；声子则来自 4 × 4 × 4 原胞超胞中位移 0.01 Å 的原子上的力，这是变化平滑的导数，而超胞使网格更密。声子中真正需要密网格的是金属的 Kohn 反常，即声子跨越费米面处色散的精细特征。</p>
+<p>展宽是用能量偏差换取网格。宽度 σ 把能带占据在费米能级附近 σ 范围内展开，使较少的 k 点就能平滑地对费米面取样，自洽场也更容易收敛；此时计算的能量是某电子温度下的自由能 E − TS。用 Marzari–Vanderbilt（“冷”）或 Methfessel–Paxton 展宽时，偏差为 σ 的高阶量，金属取 0.2 到 0.3 eV（VASP 对金属的建议是 ISMEAR = 1、SIGMA = 0.2）；高斯展宽的偏差是二阶的，取 0.05 到 0.1 eV；Fermi–Dirac 是物理的电子温度。对标签而言，最重要的是整个数据集用同一个 σ，且 σ 与网格一起收敛：用高斯或 Fermi–Dirac 时，−TS 约为每原子 1 meV 或更小，或外推到 σ → 0；用冷展宽时，即使 −TS 不小，偏差也很小。这里 0.25 eV 的 MV 展宽在密网格上给出的弹性常数与 0.1 eV 的高斯展宽相同。</p>
+<p>模型给出的是收敛的 DFT 的弹性常数，尽管它们的标签所用 DFT 给出的是另一组。模型并没有学到 DFT 有限差分得出的结果：在标签网格上，每个晶胞的能量带有一个 k 点误差，随能带越过费米能级在晶胞间跳变，台阶与 1 % 应变的弹性能一样大。模型是原子位置的光滑函数，拟合了几百个应变最大达 5 % 的晶胞；它无法跟随这些台阶，而是把它们平均掉，保留其下的光滑曲率。拟合平均掉的是标签的散布，而不是它们的偏差：每个晶胞中相同的误差（赝势、泛函或展宽带来的），模型会原样学到。Quantum ESPRESSO 在相同晶胞、赝势、网格和高斯展宽下，每轴 16 和 24 个 k 点时给出 C11 为 156.8 和 123.4 GPa，MDAPY 给出 157.0 和 123.7：跳变是铝本身的性质，而不是程序的问题。</p>
+<h2 id="running-it">运行<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>sets
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>atom
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>label<span class="w"> </span>train<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">4</span><span class="w">  </span><span class="c1"># and 1 4, 2 4, 3 4: on four GPUs; then near, near-hcp and test</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>train<span class="w"> </span><span class="m">0</span><span class="w">        </span><span class="c1"># and 1</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>label<span class="w"> </span>train<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">4</span><span class="w">  </span><span class="c1"># 以及 1 4、2 4、3 4：在四块 GPU 上；然后是 near、near-hcp 和 test</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>train<span class="w"> </span><span class="m">0</span><span class="w">        </span><span class="c1"># 以及 1</span>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>errors
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>properties<span class="w"> </span>dft<span class="w">  </span><span class="c1"># and dft-fine, mirap_0, mirap_1</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>hugoniot<span class="w"> </span><span class="m">0</span><span class="w">     </span><span class="c1"># and 1</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>python<span class="w"> </span>kconv.py<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">12</span><span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">28</span><span class="w"> </span><span class="m">32</span><span class="w">  </span><span class="c1"># Gaussian 0.1 eV</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>properties<span class="w"> </span>dft<span class="w">  </span><span class="c1"># 以及 dft-fine、mirap_0、mirap_1</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>python<span class="w"> </span>dft_training.py<span class="w"> </span>hugoniot<span class="w"> </span><span class="m">0</span><span class="w">     </span><span class="c1"># 以及 1</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>python<span class="w"> </span>kconv.py<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">12</span><span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">28</span><span class="w"> </span><span class="m">32</span><span class="w">  </span><span class="c1"># 高斯展宽 0.1 eV</span>
 <a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nv">SMEARING</span><span class="o">=</span>marzari-vanderbilt<span class="w"> </span><span class="nv">SIGMA</span><span class="o">=</span><span class="m">0</span>.25<span class="w"> </span>python<span class="w"> </span>kconv.py<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">12</span><span class="w"> </span><span class="m">14</span><span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">32</span>
 <a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>python<span class="w"> </span>figures.py<span class="w"> </span>.<span class="w"> </span>images
 </code></pre></div>
-<p>The scripts: <a href="../../../examples/dft-potential/dft_training.py"><code>dft_training.py</code></a>,
-<a href="../../../examples/dft-potential/kconv.py"><code>kconv.py</code></a> and <a href="../../../examples/dft-potential/figures.py"><code>figures.py</code></a>.</p>
-<p>The properties of the DFT took 34 minutes on an H100 with the labels' mesh and two hours
-on an A100 with the mesh twice as dense, the vacancy of 107 atoms most of them, and its
-stacking fault 4.4 hours on a V100; those of a model, a second, and its Hugoniot of five
-points 4 to 6 minutes on the GPU of the RTX A2000.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>脚本：<a href="../../../examples/dft-potential/dft_training.py"><code>dft_training.py</code></a>、<a href="../../../examples/dft-potential/kconv.py"><code>kconv.py</code></a> 和 <a href="../../../examples/dft-potential/figures.py"><code>figures.py</code></a>。</p>
+<p>DFT 的性质计算在 H100 上用标签网格需 34 分钟，在 A100 上用加密一倍的网格需两小时，其中大部分时间用于 107 个原子的空位，它的层错在 V100 上需 4.4 小时；一个模型的性质计算只需一秒，其五个点的 Hugoniot 曲线在 RTX A2000 的 GPU 上需 4 到 6 分钟。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../dft/dft/">The DFT calculator</a>, its
-  <a href="../../dft/verification/">verification</a> and its
-  <a href="../../performance/dft/">speed</a>.</li>
-<li><a href="../aluminium-training/">Generated training sets for aluminium</a>, the same structures
-  labelled by a universal MIRAP model.</li>
-<li><a href="../../simulation/potentials/mirap/">MIRAP</a>.</li>
+<li><a href="../../dft/dft/">DFT 计算器</a>、它的<a href="../../dft/verification/">验证</a>和它的<a href="../../performance/dft/">速度</a>。</li>
+<li><a href="../aluminium-training/">用生成结构构建铝的训练集</a>，同样的结构由通用 MIRAP 模型标注。</li>
+<li><a href="../../simulation/potentials/mirap/">MIRAP</a>。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p>The pseudopotentials: <a href="../../reference/references/#vansetten2018">van Setten et al. (2018)</a>;
-the model: MIRAP, as <a href="https://github.com/mushroomfire/mirap#citation">mirap's README</a>
-asks.</p>
+<p class="admonition-title">请引用</p>
+<p>赝势：<a href="../../reference/references/#vansetten2018">van Setten et al. (2018)</a>；模型：MIRAP，按 <a href="https://github.com/mushroomfire/mirap#citation">mirap 的 README</a> 的要求。</p>
 </div>
-<p>Next, in Many calculations: <a href="../high-throughput/">Screening alloys in many processes</a>.</p>
+<p>下一篇（大批量计算部分）：<a href="../high-throughput/">多进程筛选合金</a>。</p>
+<!-- translated from 301392e5c436 -->
 
 
 

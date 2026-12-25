@@ -1603,7 +1603,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1614,7 +1614,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1625,7 +1625,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1947,7 +1947,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1958,7 +1958,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1969,7 +1969,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1997,15 +1997,12 @@
 
 
 <h1 id="cif">CIF<a class="headerlink" href="#cif" title="Permanent link">&para;</a></h1>
-<p>The format <code>cif</code> reads Crystallographic Information Files, the crystal of
-each data block: the atom sites of the asymmetric unit expanded by the
-symmetry operations into the whole cell. Files with extension <code>.cif</code> are
-recognized. MDAPY reads CIF files but does not write them.</p>
+<p><code>cif</code> 格式读取晶体学信息文件（Crystallographic Information File），即每个数据块的晶体：不对称单元中的原子位点经对称操作扩展到整个晶胞。扩展名为 <code>.cif</code> 的文件会被识别。MDAPY 读取 CIF 文件但不写出。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># rutile, TiO2: two sites and the sixteen operations of P4_2/mnm</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 金红石 TiO2：两个位点和 P4_2/mnm 的十六个操作</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"""data_rutile</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s2">_cell_length_a 4.5937(2)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s2">_cell_length_b 4.5937(2)</span>
@@ -2032,7 +2029,7 @@ recognized. MDAPY reads CIF files but does not write them.</p>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"rutile.cif"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">rutile</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"rutile.cif"</span><span class="p">)</span>  <span class="c1"># 2 Ti and 4 O</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">rutile</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"rutile.cif"</span><span class="p">)</span>  <span class="c1"># 2 个 Ti 和 4 个 O</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">replicate</span><span class="p">(</span><span class="n">rutile</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)),</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="s2">"images/rutile.png"</span><span class="p">,</span>
@@ -2044,65 +2041,49 @@ recognized. MDAPY reads CIF files but does not write them.</p>
 <a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>    <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Rutile" src="../../../../reference/formats/images/rutile.png" /></p>
-<p><em>Rutile read from the CIF above and repeated 3 × 3 × 4 times: titanium
-(blue-gray) in octahedra of oxygen (red).</em></p>
-<h2 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
+<p><img alt="金红石" src="../../../../reference/formats/images/rutile.png" /></p>
+<p><em>由上面的 CIF 读入并重复 3 × 3 × 4 次的金红石：钛（蓝灰色）位于氧（红色）八面体中。</em></p>
+<h2 id="reading">读取<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>In MDAPY</th>
+<th>条目</th>
+<th>在 MDAPY 中</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>data_name</code></td>
-<td>one frame per data block; <code>info["name"]</code></td>
+<td>每个数据块一帧；<code>info["name"]</code></td>
 </tr>
 <tr>
 <td><code>_cell_length_a</code>, <code>_b</code>, <code>_c</code>, <code>_cell_angle_alpha</code>, <code>_beta</code>, <code>_gamma</code></td>
-<td><code>box.matrix</code>: a along x, b in the xy plane; periodic in all directions; angles 90° if absent</td>
+<td><code>box.matrix</code>：a 沿 x，b 在 xy 平面内；各方向周期性；缺省角度为 90°</td>
 </tr>
 <tr>
-<td><code>_atom_site_fract_x</code>, <code>_y</code>, <code>_z</code>, or <code>_atom_site_Cartn_x</code>, <code>_y</code>, <code>_z</code></td>
-<td><code>positions</code> of the sites</td>
+<td><code>_atom_site_fract_x</code>, <code>_y</code>, <code>_z</code>，或 <code>_atom_site_Cartn_x</code>, <code>_y</code>, <code>_z</code></td>
+<td>位点的 <code>positions</code></td>
 </tr>
 <tr>
-<td><code>_atom_site_type_symbol</code>, or else <code>_atom_site_label</code></td>
-<td><code>element</code>: the letters before charges and numbers, such as <code>Fe</code> of <code>Fe2+</code> or <code>O</code> of <code>OW1</code></td>
+<td><code>_atom_site_type_symbol</code>，否则 <code>_atom_site_label</code></td>
+<td><code>element</code>：电荷和数字之前的字母，如 <code>Fe2+</code> 的 <code>Fe</code> 或 <code>OW1</code> 的 <code>O</code></td>
 </tr>
 <tr>
-<td><code>_space_group_symop_operation_xyz</code> or <code>_symmetry_equiv_pos_as_xyz</code></td>
-<td>the operations, such as <code>-x+1/2,y,z+1/2</code></td>
+<td><code>_space_group_symop_operation_xyz</code> 或 <code>_symmetry_equiv_pos_as_xyz</code></td>
+<td>对称操作，如 <code>-x+1/2,y,z+1/2</code></td>
 </tr>
 </tbody>
 </table>
-<p>Each site is moved by every operation into the cell, fractional coordinates
-in [0, 1); an image closer than 0.01 Å to one before it is the same atom.
-The atoms follow the sites, and those of a site the operations. Without
-operations the sites are taken as they are, unless the file names a space
-group other than P1.</p>
-<p>Numbers may carry standard uncertainties, as <code>4.5937(2)</code>. Names of tags are
-compared without regard to case, and CIF 2 names with a dot, such as
-<code>_cell.length_a</code>, are read as those with <code>_</code>. Values may be quoted with <code>'</code>
-or <code>"</code>, or span lines between lines starting with <code>;</code>; <code>#</code> starts a
-comment. Other items are read and left out. Occupancies are not kept:
-sites partly occupied by different atoms give atoms on top of each other,
-and reading warns of them.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> at the line of
-the fault for: a quote or text field not closed, a loop whose values do not
-fill its rows, a tag without a value, a word out of place, a file without a
-data block, a block without cell lengths, a cell without volume, a number
-that cannot be read, no atom sites or elements, an unknown element, a space
-group named without its operations, and an operation that is not three
-expressions in x, y and z.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>每个位点经每个操作映射到晶胞内，分数坐标在 [0, 1)；与之前某个像相距小于 0.01 Å 的像视为同一原子。原子按位点的顺序排列，同一位点的原子按操作的顺序排列。没有对称操作时按原样采用位点，除非文件指明了 P1 以外的空间群。</p>
+<p>数字可带标准不确定度，如 <code>4.5937(2)</code>。标签名比较时不区分大小写，带点的 CIF 2 名称（如 <code>_cell.length_a</code>）按带 <code>_</code> 的名称读取。值可用 <code>'</code> 或 <code>"</code> 引起，或在以 <code>;</code> 开头的两行之间跨行；<code>#</code> 开始注释。其他条目读入后丢弃。占有率不保留：由不同原子部分占据的位点给出重叠的原子，读取时会发出警告。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>以下情况在出错行引发 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>：引号或文本字段未闭合、循环的值填不满其行、标签没有值、单词位置错误、文件没有数据块、数据块没有晶胞长度、晶胞体积为零、无法读取的数字、没有原子位点或元素、未知元素、只给出空间群名称而没有其操作，以及不是 x、y、z 三个表达式的对称操作。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../structures/io/">Reading and writing files</a></li>
-<li>The <a href="https://www.iucr.org/resources/cif">CIF dictionaries</a> of the IUCr.</li>
+<li><a href="../../../structures/io/">读写文件</a></li>
+<li>IUCr 的 <a href="https://www.iucr.org/resources/cif">CIF 字典</a>。</li>
 </ul>
+<!-- translated from 7bc09bc6e460 -->
 
 
 

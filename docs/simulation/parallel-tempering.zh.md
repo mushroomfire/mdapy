@@ -84,7 +84,7 @@ with plot.style():
 
 ![十三个氩原子的热容](images/parallel-tempering.png)
 
-*一次十个温度运行得到的 Ar<sub>13</sub> 热容：共一千万步，在一个 Apple M5 核上每步 0.29 ms，即 `MolecularDynamics` 一步的时间。*
+*由一次含十个温度的运行得到的 Ar<sub>13</sub> 热容：共一千万步，在一个 Apple M5 核上每步 0.29 ms，即 `MolecularDynamics` 一步的时间。*
 
 35 K 附近的峰是团簇熔化：在几开尔文范围内它时而是二十面体、时而是液滴。该运行中每个副本从最低温到最高温再返回 17 到 29 次，54 到 76 % 的交换被接受。换种子的第二次运行给出的热容相差至多 0.3 $k_\mathrm{B}$。最后一个温度处的上升是原子离开液滴所致，取决于球半径。
 
@@ -97,9 +97,9 @@ with plot.style():
 
 ## 选择温度 { #choosing-the-temperatures }
 
-最高温必须是体系在运行的一小部分内忘记其状态的温度。最低温是关心的温度。两者之间的：
+最高温必须是体系在运行的一小部分内忘记其状态的温度。最低温是关心的温度。两者之间的温度这样选取。
 
-`temperature_ladder(temperatures, enthalpies, *, lowest, highest, acceptance=0.4)` 取几个短运行的平均能量，给出相邻温度至少以该概率交换（每对相同）的最少温度数：
+`temperature_ladder(temperatures, enthalpies, *, lowest, highest, acceptance=0.4)` 取几个短运行的平均能量，给出数目最少的一组温度，使每对相邻温度都以相同且不低于该值的概率交换：
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -153,11 +153,11 @@ comm=None)`：
 | `temperatures` | (M,) float64 | 单位 K |
 | `step` | int32 | 已运行步数 |
 
-`save(path)`、`ParallelTempering.load(path, potential)` 和 `resume()` 与[分子动力学](restart.md)的用法相同，也可在另一进程数上。从文件继续的运行与未中断的运行在舍入内一致，但不逐位一致，因为近邻列表会重建。
+`save(path)`、`ParallelTempering.load(path, potential)` 和 `resume()` 与[分子动力学](restart.md)的用法相同，进程数也可以与保存时不同。从文件继续的运行与未中断的运行在舍入内一致，但不逐位一致，因为近邻列表会重建。
 
 ## 配合原子交换 { #with-swaps-of-atoms }
 
-`controls` 中的 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 在每个副本所在温度下交换其元素；`thermo` 中其计数属于该温度。在冷处很难接受的交换在热处完成并向下传递：
+`controls` 中的 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 在每个副本所在温度下交换其元素；`thermo` 中其计数属于该温度。低温下很难被接受的交换在高温下完成，再传到低温：
 
 <!-- skip-test -->
 ```python
@@ -208,7 +208,7 @@ MDAPY_NUM_THREADS=2 mpirun -np 10 python tempering.py
 
 ## 错误 { #errors }
 
-对不递增的温度、不是相同原子的体系、由 `movable` 列固定而各副本不在同一位置的原子、`"npt"` 下有固定原子、运行无法使彼此一致的盒子、进程多于温度、磁矩、`"nvt"` 和 `"npt"` 以外的系综，以及上述以外的控制项，抛出 `InvalidParameter`；能量或力不再有限时抛出 `CalculationFailed`；取消时抛出 `Cancelled`。这里没有 LAMMPS 引擎：`LAMMPS` 计算器把力交给 MDAPY 动力学。LAMMPS 自有 `temper`。
+对不递增的温度、不是相同原子的体系、由 `movable` 列固定而各副本不在同一位置的原子、`"npt"` 下有固定原子、彼此的差别无法由运行消除的盒子、进程多于温度、磁矩、`"nvt"` 和 `"npt"` 以外的系综，以及上述以外的控制项，抛出 `InvalidParameter`；能量或力不再有限时抛出 `CalculationFailed`；取消时抛出 `Cancelled`。这里没有 LAMMPS 引擎：`LAMMPS` 计算器把力交给 MDAPY 动力学。LAMMPS 自有 `temper`。
 
 ## 方法 { #the-method }
 
@@ -221,11 +221,11 @@ $$
 
 交换，即交换后与交换前两状态概率之比。交换的是温度这个数；原子留在原处，在各自的处理器或 GPU 上。
 
-**速度**乘以温度比的平方根，动能于是从规则中消去。恒温器和恒压器也有动能：其速率保持、质量随温度变化，对它们起同样作用 ([Mori and Okamoto 2010](../reference/references.md#mori2010))。`Indenter` 中的能量属于 $U$。
+**速度**乘以温度比的平方根，动能于是从规则中消去。恒温器和恒压器也有动能：其速率保持不变、质量与温度成正比，对它们起同样作用 ([Mori and Okamoto 2010](../reference/references.md#mori2010))。`Indenter` 中的能量属于 $U$。
 
 **哪些相邻对尝试。** 对 0–1、2–3、… 和 1–2、3–4、… 轮流。刚被接受的副本继续沿同一方向移动，比随机抽对更快穿越温度 ([Syed et al. 2022](../reference/references.md#syed2022))。
 
-**与以下对比**：四个不移动副本的全部 24 种分配的精确概率；弹簧上原子的精确能量、涨落和接受率；恒压下理想气体的精确体积；无交换处与 `MolecularDynamics` 运行在舍入内一致；以及 LAMMPS 的 `temper`，108 个氩原子在 40、44、48.5 和 53.5 K 下 80 000 步：平均能量在 8.1 eV 中相差至多 2.9 meV（其统计误差的 1.6 倍），接受率这里为 0.41、0.40、0.43，那里为 0.41、0.44、0.39 ± 0.01。13 个 Lennard-Jones 原子的热容（四次 16 温度运行）峰位于 $k_\mathrm{B}T/\varepsilon$ = 0.2867 ± 0.0003，每原子 9.00 ± 0.05 $k_\mathrm{B}$；[Frantz (1995)](../reference/references.md#frantz1995) 用蒙特卡洛得到 0.2875 ± 0.0007 和 9.06 ± 0.01。峰以上的数值取决于约束原子的球，这里固定、那里随质心。
+**与以下对比**：四个不移动副本的全部 24 种分配的精确概率；弹簧上原子的精确能量、涨落和接受率；恒压下理想气体的精确体积；不发生任何交换时，与 `MolecularDynamics` 的运行在舍入误差内一致；以及 LAMMPS 的 `temper`，108 个氩原子在 40、44、48.5 和 53.5 K 下 80 000 步：平均能量在 8.1 eV 中相差至多 2.9 meV（其统计误差的 1.6 倍），接受率这里为 0.41、0.40、0.43，那里为 0.41、0.44、0.39 ± 0.01。13 个 Lennard-Jones 原子的热容（四次 16 温度运行）峰位于 $k_\mathrm{B}T/\varepsilon$ = 0.2867 ± 0.0003，每原子 9.00 ± 0.05 $k_\mathrm{B}$；[Frantz (1995)](../reference/references.md#frantz1995) 用蒙特卡洛得到 0.2875 ± 0.0007 和 9.06 ± 0.01。峰以上的数值取决于约束原子的球：这里的球固定不动，该文中的球以质心为中心。
 
 !!! quote "请引用"
     [Hukushima and Nemoto (1996)](../reference/references.md#hukushima1996)；恒压时还引用 [Mori and Okamoto (2010)](../reference/references.md#mori2010)。

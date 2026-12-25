@@ -91,7 +91,7 @@ with plot.style():
 
 ![弹簧上氢的动能随珠子数变化，以及珠子围绕格点的分布](images/pimd.png)
 
-*a：质心维里给出的每原子动能随珠子数变化，落在有限环聚合物的精确能量上；珠子越多越接近 $\frac{3}{4}\hbar\omega \coth(\beta\hbar\omega/2)$ 的量子值 0.150 eV，约为经典值 $\frac{3}{2} k_B T$（0.039 eV）的四倍。b：16 个珠子围绕格点的分布与量子谐振子一致，是 300 K 经典振子的两倍宽：零点运动。*
+*a：质心维里给出的每原子动能随珠子数变化，落在有限环聚合物的精确能量上；珠子越多越接近 $\frac{3}{4}\hbar\omega \coth(\beta\hbar\omega/2)$ 的量子值 0.150 eV，将近经典值 $\frac{3}{2} k_B T$（0.039 eV）的四倍。b：16 个珠子围绕格点的分布与量子谐振子一致，是 300 K 经典振子的两倍宽，这就是零点运动。*
 
 ## 参数 { #parameters }
 
@@ -112,7 +112,7 @@ with plot.style():
 
 ## 在压强下 { #at-a-pressure }
 
-用 `ensemble="npt"` 时盒子跟随量子核的压强，它因零点运动而升高：20 K、零压的氖，其晶格 4.46 Å、8 个珠子，对比 LAMMPS 的 `fix pimd/langevin`（`ensemble npt barostat BZP iso 0.0
+用 `ensemble="npt"` 时盒子跟随量子核的压强，它因零点运动而升高：20 K、零压的氖（晶格常数 4.46 Å 的晶体），8 个珠子，对比 LAMMPS 的 `fix pimd/langevin`（`ensemble npt barostat BZP iso 0.0
 taup 1.0`）：
 
 <!-- skip-test -->

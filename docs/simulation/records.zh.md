@@ -71,7 +71,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002, log="md.log") as md:
 
 ## 写入文件的帧 { #frames-in-files }
 
-`save_every` 保存的帧随 `MolecularDynamics` 或其 `frames` 的存在而留在内存中，每帧每个原子约 60 字节：一百帧、一百万个原子需要 6 GB。`iterate` 同 `run` 一样运行，但在运行到达时给出每一帧而不保存，因此 [`mdapy.io.write`](../structures/io.md) 可以在运行进行时把它们逐个写入文件，[`read_trajectory`](../structures/trajectory.md) 再逐个读回：
+`save_every` 保存的帧随 `MolecularDynamics` 或其 `frames` 的存在而留在内存中，每帧每个原子约 60 字节：一百帧、一百万个原子需要 6 GB。`iterate` 同 `run` 一样运行，但运行到哪一帧就给出哪一帧，一帧也不保留，因此 [`mdapy.io.write`](../structures/io.md) 可以在运行进行时把它们逐个写入文件，[`read_trajectory`](../structures/trajectory.md) 再逐个读回：
 
 <!-- skip-test -->
 ```python
@@ -100,7 +100,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
         print(frame.info["time"], cna.compute(frame).counts()["fcc"])
 ```
 
-每一帧是一个 `system` 所给出形式的 `System`：原子按 `system` 中的顺序排列，带全精度的速度、镜像和其他列、盒子，以及 `info` 中的步数和时间，LAMMPS 和 MDAPY 中都一样。运行随帧的读取而推进（从第一帧起），读取停止处运行就停止，例如用 `break` 跳出循环时，已运行的步数保留；读取帧期间，该动力学不接受其他 `run`、`iterate`、`velocities` 或 `command`。和 `save_every` 一样，若上一次运行没有给出开始时的原子，它会给出开始时的原子，使相继运行的帧首尾相接、各出现一次。
+每一帧都是一个 `System`，形式与 `system` 给出的相同：原子按 `system` 中的顺序排列，带全精度的速度、镜像和其他列、盒子，以及 `info` 中的步数和时间，LAMMPS 和 MDAPY 中都一样。运行随帧的读取而推进（从第一帧起），读取停止处运行就停止，例如用 `break` 跳出循环时，已运行的步数保留；读取帧期间，该动力学不接受其他 `run`、`iterate`、`velocities` 或 `command`。和 `save_every` 一样，若上一次运行没有给出开始时的原子，它会给出开始时的原子，使相继运行的帧首尾相接、各出现一次。
 
 [在 LAMMPS 中](in-lammps.md#frames-from-a-dump)，LAMMPS 的 `dump` 也能写出帧。
 

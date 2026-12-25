@@ -48,7 +48,7 @@ md.close()
 
 带全部列的原子、盒子、时间步长、步数和时间；迄今记录的热力学状态；恒温器和恒压器、[MSST](msst.md) 和 [Hugoniostat](hugoniostat.md) 的变量；每个[控制项](controls.md)、变形、壁面、压头、热浴和自适应时间步长的状态；中断时那次运行的设置及其已运行步数。Langevin 动力学的随机力照原样继续：每个原子的噪声由种子、其索引和已抽取次数决定，CPU 和 GPU 上相同，文件记录每个给过的种子用到了哪里，使之后用它的运行[沿其序列继续](ensembles.md#seeds-over-several-runs)。
 
-它不包含势函数（由 `load` 重新接受），也不包含帧：`save_every` 保存的帧留在内存中；[`iterate`](records.md#frames-in-files) 在运行时把帧写入文件，崩溃时写到哪里就留到哪里。和 LAMMPS 自己的文件一样，续算文件只能由写出它的 MDAPY 版本读取；`load` 只读取 MDAPY 对象、NumPy 数组和 polars 表，包含其他内容的文件会被拒绝。
+它不包含势函数（调用 `load` 时要再次给出），也不包含帧：`save_every` 保存的帧留在内存中；[`iterate`](records.md#frames-in-files) 在运行时把帧写入文件，崩溃时写到哪里就留到哪里。和 LAMMPS 自己的文件一样，续算文件只能由写出它的 MDAPY 版本读取；`load` 只读取 MDAPY 对象、NumPy 数组和 polars 表，包含其他内容的文件会被拒绝。
 
 ## 错误 { #errors }
 

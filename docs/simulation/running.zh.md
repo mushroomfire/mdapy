@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
 
-`mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)` 运行一个体系的分子动力学，并给出热力学状态、途中的原子和结束时的体系。使用 MDAPY 的任意计算器（例如 [EAM](potentials/eam.md)、[MIRAP](potentials/mirap.md) 或 [ASE 计算器](potentials/ase-calculators.md)）时，它在 MDAPY 内部运行，在 CPU 上，或对 `device="cuda"` 的势函数在 NVIDIA [GPU](gpu.md) 上；使用 [LAMMPS 计算器](potentials/lammps.md)时则[在 LAMMPS 中](in-lammps.md)运行。两者接受同样的调用，逐步给出同样的运行。只有 MDAPY 动力学才有的功能，LAMMPS 计算器可通过 `engine="mdapy"` 获得：见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。[铜团簇熔化](../examples/cluster-melting.md)示例从头到尾运行了一次。
+`mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)` 运行一个体系的分子动力学，并给出热力学状态、途中的原子和结束时的体系。使用 MDAPY 的任意计算器（例如 [EAM](potentials/eam.md)、[MIRAP](potentials/mirap.md) 或 [ASE 计算器](potentials/ase-calculators.md)）时，它在 MDAPY 内部运行，在 CPU 上，或对 `device="cuda"` 的势函数在 NVIDIA [GPU](gpu.md) 上；使用 [LAMMPS 计算器](potentials/lammps.md)时则[在 LAMMPS 中](in-lammps.md)运行。两者接受同样的调用，逐步给出同样的运行。只有 MDAPY 动力学才有的功能，LAMMPS 计算器可通过 `engine="mdapy"` 获得：见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。[铜团簇熔化](../examples/cluster-melting.md)示例完整演示了它从头到尾的一次运行。
 
 ```python
 from mdapy.build import build_crystal
@@ -66,7 +66,7 @@ with MolecularDynamics(small, model, timestep=0.002) as md:
 
 ## 开放边界 { #open-boundaries }
 
-沿非周期的盒子矢量，原子可以离开盒子，例如膨胀的自由表面或蒸发的团簇；动力学会保留它们。运行在 `system` 和帧中给出的盒子会增大以容纳它们，但永远不小于 `system` 的盒子，并留有矢量长度 1e-4 的余量，与 LAMMPS 的 `m` 边界增大方式相同；`thermo` 的 `volume` 和 `pressure` 是该盒子的值。无论盒子如何，位置固定的分箱是 [`SpatialBinning`](../analysis/spatial-binning.md#fixed-bins) 的 `bounds`。
+沿非周期的盒子矢量，原子可以离开盒子，例如膨胀的自由表面或蒸发的团簇；动力学会保留它们。运行在 `system` 和帧中给出的盒子会增大以容纳它们，但永远不小于 `system` 的盒子，并留有矢量长度 1e-4 的余量，与 LAMMPS 的 `m` 边界增大方式相同；`thermo` 的 `volume` 和 `pressure` 是该盒子的值。若要让分箱位置固定、不随盒子改变，请使用 [`SpatialBinning`](../analysis/spatial-binning.md#fixed-bins) 的 `bounds`。
 
 ## 参数 { #parameters }
 
@@ -86,7 +86,7 @@ with MolecularDynamics(small, model, timestep=0.002) as md:
 |---|---|
 | `velocities(temperature, *, seed)` | 温度（K）下的随机速度，高斯分布，总动量为零；相同的种子和原子得到相同结果，与原子位置无关 |
 | `run(steps, ...)` | 运行 `steps` 步，参数见下 |
-| `iterate(steps, *, save_every, ...)` | 同 `run` 一样运行，参数相同，每 `save_every` 步在运行到达时给出原子而不保存：见[写入文件的帧](records.md#frames-in-files) |
+| `iterate(steps, *, save_every, ...)` | 同 `run` 一样运行，参数相同，每隔 `save_every` 步，运行一到就给出原子，而不保留：见[写入文件的帧](records.md#frames-in-files) |
 | `command(commands)` | 运行任意 LAMMPS 命令，一行或多行（仅 LAMMPS）：见[在 LAMMPS 中](in-lammps.md#lammps-commands) |
 | `lammps` | LAMMPS 实例本身（仅 LAMMPS） |
 | `close()` | 关闭实例；离开 `with` 块时也会关闭 |

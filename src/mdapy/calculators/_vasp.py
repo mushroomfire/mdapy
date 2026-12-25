@@ -21,6 +21,39 @@ from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 _SINGLE_POINT = {"NSW": 0, "IBRION": -1, "ISIF": 2}
 
 
+# INCAR tags with values for each atom, in the order of the POSCAR, and how many
+# https://www.vasp.at/wiki/index.php/Category:INCAR_tag
+_PER_ATOM = {
+    "MAGMOM": (1, 3),
+    "M_CONSTR": (3,),
+    "EFOR": (3,),
+    "PHON_BORN_CHARGES": (9,),
+}
+
+
+def _in_order(tag: str, value: Any, order: np.ndarray) -> Any:
+    """The values of a tag of each atom in the order of the POSCAR: numbers,
+    or text with 2*1.0 for 1.0 1.0."""
+    values: list[str] = []
+    for word in _incar_value(value).split():
+        times, star, number = word.rpartition("*")
+        try:
+            float(number)
+            values += [number] * (int(times) if star else 1)
+        except ValueError:
+            raise InvalidParameter(
+                f"{tag} of each atom must be numbers, to follow the atoms into the "
+                f"POSCAR, which holds those of each element together, not {value!r}"
+            ) from None
+    if len(values) not in [k * len(order) for k in _PER_ATOM[tag]]:
+        raise InvalidParameter(
+            f"{tag} has {len(values)} values for {len(order)} atoms: it needs "
+            + " or ".join(str(k) for k in _PER_ATOM[tag])
+            + " for each"
+        )
+    return np.reshape(values, (len(order), -1))[order]
+
+
 def _incar_value(value: Any) -> str:
     if isinstance(value, bool):
         return ".TRUE." if value else ".FALSE."
@@ -39,7 +72,9 @@ class VASP(Calculator):
     incar : mapping, optional
         INCAR tags, such as ``{"ENCUT": 520, "EDIFF": 1e-6, "ISMEAR": 1,
         "SIGMA": 0.1}``. NSW, IBRION and ISIF are set for a single point
-        with the stress and may not be given.
+        with the stress and may not be given. Tags with values for each atom,
+        MAGMOM, M_CONSTR, EFOR and PHON_BORN_CHARGES, take them in the order
+        of the atoms of the system.
     kpoints : sequence of int32, optional
         A Gamma-centered mesh of k-points, three numbers. Default none: VASP
         then takes KSPACING from the INCAR.
@@ -155,7 +190,7 @@ class VASP(Calculator):
         here = self.directory
         here.mkdir(parents=True, exist_ok=True)
         write(here / "POSCAR", system.gather(order), format="poscar")
-        self.__write_incar(here / "INCAR")
+        self.__write_incar(here / "INCAR", order)
         if self.kpoints is not None:
             mesh = " ".join(str(k) for k in self.kpoints)
             (here / "KPOINTS").write_text(f"MDAPY\n0\nGamma\n{mesh}\n0 0 0\n")
@@ -191,8 +226,11 @@ class VASP(Calculator):
             volume=system.box.volume,
         )
 
-    def __write_incar(self, path: Path) -> None:
+    def __write_incar(self, path: Path, order: np.ndarray) -> None:
         tags = {**self.incar, **_SINGLE_POINT}
+        if (np.diff(order) < 0).any():  # the POSCAR has the atoms in another order
+            for tag in _PER_ATOM.keys() & tags.keys():
+                tags[tag] = _in_order(tag, tags[tag], order)
         path.write_text(
             "".join(f"{tag} = {_incar_value(value)}\n" for tag, value in tags.items())
         )

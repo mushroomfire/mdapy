@@ -246,7 +246,8 @@ says which results change and how to tell.
   the `mass` column. They were refused.
 - Fixed: **results that change: POSCAR files with selective dynamics along some directions.**
   VASP takes the flags along the lattice vectors, and `movable` is along x, y and z; reading and
-  writing now convert them, and warn where they cannot. This concerns atoms with both `T` and `F`
+  writing now convert them, `to_pymatgen` and `from_pymatgen` as well, and warn where they
+  cannot. This concerns atoms with both `T` and `F`
   in boxes whose lattice vectors are not along x, y and z in this order.
 - Fixed: Direct velocities of a POSCAR were read as lattice vectors per fs, which is right for
   `POTIM = 1` only. The time step is not in the file, so they are left out, with a warning. A

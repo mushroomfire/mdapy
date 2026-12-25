@@ -333,8 +333,9 @@ def add_vacuum(system: System, thickness: float, *, axis: int | str = 2) -> Syst
     Returns
     -------
     System
-        The same atoms, unwrapped across the boundary of that axis so that
-        none is cut off, in the longer box; the periodicity is kept.
+        The same atoms in the longer box, the periodicity kept. Along a
+        periodic axis they are first wrapped into the box, an ``image``
+        column with them; along another they stay where they are.
     """
     k = _axis(axis)
     if not thickness >= 0:
@@ -343,8 +344,17 @@ def add_vacuum(system: System, thickness: float, *, axis: int | str = 2) -> Syst
     vector = box.matrix[k]
     matrix = box.matrix.copy()
     matrix[k] = vector * (1 + thickness / np.linalg.norm(vector))
-    # every atom with its fractional coordinate along axis in [0, 1)
-    fractional = box.to_fractional(system["positions"])
-    positions = system["positions"] - np.floor(fractional[:, k])[:, None] * vector
     longer = system.with_box(Box(matrix, origin=box.origin, pbc=box.pbc))
-    return longer.with_columns(positions=positions)
+    if not box.pbc[k]:
+        return longer
+    # every atom with its fractional coordinate along axis in [0, 1), one a
+    # rounding error below a boundary taken as on it: it would go to the other
+    # surface, away from its plane
+    fractional = box.to_fractional(system["positions"])[:, k]
+    boxes = np.floor(fractional + 1e-9)
+    columns = {"positions": system["positions"] - boxes[:, None] * vector}
+    if "image" in system.table.columns:
+        image = system["image"].copy()
+        image[:, k] += boxes.astype(image.dtype)
+        columns["image"] = image
+    return longer.with_columns(**columns)

@@ -157,6 +157,46 @@ def test_vacuum():
         add_vacuum(crystal, -1.0)
 
 
+def test_vacuum_along_a_direction_that_is_not_periodic():
+    """No atom has an image across that boundary: none moves."""
+    x = [[1.0, 1.0, -1.0], [1.0, 1.0, 1.0], [1.0, -1.0, 11.0]]
+    for pbc in ((True, True, False), (False, False, False)):
+        box = mdapy.Box([5.0, 5.0, 10.0], pbc=pbc)
+        slab = add_vacuum(mdapy.System(x, box, elements="Cu"), 10.0)
+        np.testing.assert_array_equal(slab["positions"], x)
+        assert slab.box.matrix[2, 2] == 20.0 and slab.box.pbc.tolist() == list(pbc)
+
+
+def test_vacuum_keeps_planes_whole_and_images():
+    """Atoms a rounding error below a boundary stay in their plane, at the
+    bottom, and the image flags count the boxes the others go through."""
+    a = 3.6
+    crystal = build_crystal("fcc", a, elements="Cu", repeat=(2, 2, 3))
+    x = crystal["positions"].copy()
+    bottom = np.flatnonzero(np.abs(x[:, 2]) < 1e-9)
+    x[bottom[0], 2] = -1e-16
+    x[bottom[1], 2] = np.nextafter(3 * a, 0)  # the same place, from above
+    slab = add_vacuum(crystal.with_columns(positions=x), 10.0)
+    np.testing.assert_allclose(slab["positions"][bottom, 2], 0, atol=1e-12)
+    assert slab["positions"][:, 2].max() < 2.51 * a
+    # atoms given outside the box, with their images: the unwrapped positions
+    # are the same in the box before
+    rng = np.random.default_rng(0)
+    tilted = mdapy.Box([[8.0, 0, 0], [1.0, 9.0, 0], [2.0, 1.0, 10.0]])
+    image = rng.integers(-2, 3, (50, 3))
+    system = mdapy.System(rng.uniform(-15, 25, (50, 3)), tilted, elements="Cu")
+    system = system.with_columns(image=image)
+    for k in range(3):
+        slab = add_vacuum(system, 5.0, axis=k)
+        inside = tilted.to_fractional(slab["positions"])[:, k]
+        assert inside.min() > -2e-9 and inside.max() < 1
+        np.testing.assert_allclose(
+            slab["positions"] + slab["image"] @ tilted.matrix,
+            system["positions"] + image @ tilted.matrix,
+            atol=1e-10,
+        )
+
+
 def test_interstitials_among_atoms_far_outside_the_box():
     rng = np.random.default_rng(1)
     system = mdapy.System(rng.random((20, 3)) * 1e6, mdapy.Box(20.0), elements="Cu")

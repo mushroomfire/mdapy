@@ -11,6 +11,10 @@
   now raises `InvalidParameter`.
 - Fixed: `combine` of a system with a `movable` column and one without held the atoms of the
   latter in place in minimizations and dynamics. They now move.
+- Fixed: `add_vacuum` along a direction that is not periodic moved atoms outside the box to its
+  other side, which cut the crystal; they now stay. Along a periodic one an atom a rounding
+  error below the boundary went to the other surface, and now stays in its plane; an `image`
+  column goes with the atoms.
 
 ## 2.4.0rc1
 

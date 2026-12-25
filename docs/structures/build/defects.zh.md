@@ -91,7 +91,7 @@ write_png("images/defects.png", np.hstack(pictures))
 - `substitute` 保留每个原子；没有元素的体系得到 `"X"`。
 - `add_interstitials` 把新原子放在其他原子之后；它们的其他列取自第一个原子，但 `id` 从最大值接着编号。
 - `slip` 移动原子；若该轴是周期的，盒子矢量随原子一起移动，使盒子中只有一个滑移面，而不会在盒子重复处出现第二个。
-- `add_vacuum` 按整个盒子矢量平移原子，使得没有原子被该轴的边界切开，并保持周期性：轴为周期时，平板有两个面向厚度为 `thickness` 的真空的表面。
+- `add_vacuum` 保持周期性。轴为周期时，它按整个盒子矢量把原子移入盒内，`image` 列随之更新，得到的平板有两个面向厚度为 `thickness` 的真空的表面；轴非周期时，原子都不移动。
 
 ## 错误 { #errors }
 
@@ -101,4 +101,4 @@ write_png("images/defects.png", np.hstack(pictures))
 
 - [表面与滑移系](slip-systems.md)：常见表面和滑移系的取向、它们的能量，以及金刚石的 shuffle 面和 glide 面。
 
-<!-- translated from 9cbb50017589 -->
+<!-- translated from 49773172098b -->

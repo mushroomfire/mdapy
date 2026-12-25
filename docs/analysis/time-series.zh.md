@@ -71,7 +71,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-给定的量既不是列名也不是函数，或操作未知时，构造函数抛出 `InvalidParameter`；没有帧、函数返回值形状发生变化时 `compute` 抛出它，`reduce` 抛出它的情形同样适用。
+给定的量既不是列名也不是函数，或操作未知时，构造函数抛出 `InvalidParameter`；没有帧、函数返回值形状发生变化时 `compute` 抛出该异常，`reduce` 抛出该异常的情形同样适用。
 
 ## 另见 { #see-also }
 

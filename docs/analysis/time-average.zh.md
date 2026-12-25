@@ -71,6 +71,6 @@ write_png(
 
 ## 错误 { #errors }
 
-没有帧时 `compute` 抛出 `InvalidParameter`；各帧原子不同（同[均方位移](msd.md#errors)）、列不是数值，或函数在后面的帧中返回不同形状时也抛出它；某帧缺少该列时抛出 `MissingProperty`。给定的量既不是名称也不是函数时，`TimeAverage` 抛出 `InvalidParameter`。
+没有帧时 `compute` 抛出 `InvalidParameter`；各帧原子不同（同[均方位移](msd.md#errors)）、列不是数值，或函数在后面的帧中返回不同形状时也抛出该异常；某帧缺少该列时抛出 `MissingProperty`。给定的量既不是名称也不是函数时，`TimeAverage` 抛出 `InvalidParameter`。
 
 <!-- translated from 5940f295c402 -->

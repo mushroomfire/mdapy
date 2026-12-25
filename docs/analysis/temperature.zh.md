@@ -61,7 +61,7 @@ render(spike, "images/temperature.png", atoms=x[:, 1] < 0, color=local, colormap
 
 ## 错误 { #errors }
 
-截断半径不为正时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出它，没有 `velocities`，或 `mass` 和 `element` 都没有时抛出 `MissingProperty`。
+截断半径不为正时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常，没有 `velocities`，或 `mass` 和 `element` 都没有时抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 

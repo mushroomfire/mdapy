@@ -121,7 +121,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-`plus` 或 `minus` 没有元素、含未知元素或两者有共同元素、`a` 或 `radius` 不是正的有限数、晶格不在 `LATTICES` 中、原点不是三个有限数，以及阈值不在 0 到小于 1 之间时，构造函数抛出 `InvalidParameter`。体系没有原子或没有 plus、minus 元素的原子，盒子在 x、y、z 方向不是周期的、棱不沿这些方向或短于半个立方晶胞，原子离其格点超过半个晶格常数的 0.45 倍、不在 bcc 晶格的格点上或位于另一原子的格点上时，`compute` 抛出它；没有 `element` 列时抛出 `MissingProperty`。
+`plus` 或 `minus` 没有元素、含未知元素或两者有共同元素、`a` 或 `radius` 不是正的有限数、晶格不在 `LATTICES` 中、原点不是三个有限数，以及阈值不在 0 到小于 1 之间时，构造函数抛出 `InvalidParameter`。体系没有原子或没有 plus、minus 元素的原子，盒子在 x、y、z 方向不是周期的、棱不沿这些方向或短于半个立方晶胞，原子离其格点超过半个晶格常数的 0.45 倍、不在 bcc 晶格的格点上或位于另一原子的格点上时，`compute` 抛出该异常；没有 `element` 列时抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 

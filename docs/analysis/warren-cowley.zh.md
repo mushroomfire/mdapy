@@ -97,7 +97,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-`cutoff` 和 `num_neighbors` 没有恰好给出一个、其值不为正、截断半径不递增或近邻数不是整数时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出它，没有 `element` 列时抛出 `MissingProperty`；元素不在体系中时 `result[a, b]` 抛出 `InvalidParameter`，对单个壳层的参数调用 `result[a, b, shell]` 也抛出它。
+`cutoff` 和 `num_neighbors` 没有恰好给出一个、其值不为正、截断半径不递增或近邻数不是整数时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常，没有 `element` 列时抛出 `MissingProperty`；元素不在体系中时 `result[a, b]` 抛出 `InvalidParameter`，对单个壳层的参数调用 `result[a, b, shell]` 也抛出该异常。
 
 ## 定义 { #definition }
 

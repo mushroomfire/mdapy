@@ -56,7 +56,7 @@ render(alloy, "images/voxels.png", atoms=[], mesh=faces,
 
 ## 错误 { #errors }
 
-当场值不是由有限数值构成的三维网格时，两者都抛出 `InvalidParameter`；给定的数值不是有限值时 `isosurface` 也抛出它。
+当场值不是由有限数值构成的三维网格时，两者都抛出 `InvalidParameter`；给定的数值不是有限值时 `isosurface` 也抛出该异常。
 
 ## 定义 { #definition }
 

@@ -59,6 +59,6 @@ render(
 
 ## 错误 { #errors }
 
-`trajectory_lines` 在[均方位移](msd.md#errors)抛出 `InvalidParameter` 的情形下，以及给出的原子不是第一帧的掩码或索引时抛出它。
+`trajectory_lines` 在[均方位移](msd.md#errors)抛出 `InvalidParameter` 的情形下，以及给出的原子不是第一帧的掩码或索引时抛出该异常。
 
 <!-- translated from 19937d97cab4 -->

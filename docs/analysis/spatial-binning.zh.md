@@ -155,7 +155,7 @@ fixed.counts[:5]  # 铜下方没有原子
 
 ## 错误 { #errors }
 
-没有轴或超过三个、轴未知或重复、分箱数不是正整数或个数与轴数不符、归约方式未知，以及 `bounds` 不是每个轴一对有限数（lo 小于 hi）或 `None` 时，构造函数抛出 `InvalidParameter`；体系没有该性质、对非 (N, 3) 列求温度、对非 (N, 3, 3) 列求应力时，`compute` 抛出它；对没有质量（`mass` 或 `element` 列）的体系做依赖运动的归约，以及没有速度的应力归约，抛出 `MissingProperty`。
+没有轴或超过三个、轴未知或重复、分箱数不是正整数或个数与轴数不符、归约方式未知，以及 `bounds` 不是每个轴一对有限数（lo 小于 hi）或 `None` 时，构造函数抛出 `InvalidParameter`；体系没有该性质、对非 (N, 3) 列求温度、对非 (N, 3, 3) 列求应力时，`compute` 抛出该异常；对没有质量（`mass` 或 `element` 列）的体系做依赖运动的归约，以及没有速度的应力归约，抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 

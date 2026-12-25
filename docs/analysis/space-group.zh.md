@@ -153,7 +153,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-容差不为正时，构造函数抛出 `InvalidParameter`；盒子不是周期的、体系没有原子或超过 2000 个原子时，`compute` 抛出它。
+容差不为正时，构造函数抛出 `InvalidParameter`；盒子不是周期的、体系没有原子或超过 2000 个原子时，`compute` 抛出该异常。
 
 ## 定义 { #definition }
 

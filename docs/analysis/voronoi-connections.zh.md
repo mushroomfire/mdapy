@@ -113,7 +113,7 @@ edge_threshold=0.0)`
 
 ## 错误 { #errors }
 
-指数含负数或没有任何面、`network` 中类型未知，以及 [Voronoi 分析](voronoi.md#errors)拒绝的阈值，构造函数抛出 `InvalidParameter`；`centers` 不是原子的布尔掩码，或两个原子位置相同时，`compute` 抛出它。
+指数含负数或没有任何面、`network` 中类型未知，以及 [Voronoi 分析](voronoi.md#errors)拒绝的阈值，构造函数抛出 `InvalidParameter`；`centers` 不是原子的布尔掩码，或两个原子位置相同时，`compute` 抛出该异常。
 
 ## 定义 { #definition }
 

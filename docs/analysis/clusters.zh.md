@@ -75,7 +75,7 @@ render(particles, "images/clusters.png", color=found.cluster, colormap="labels",
 
 ## 错误 { #errors }
 
-`cutoff` 和 `cutoffs` 没有恰好给出一个、截断半径不为正或元素未知时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出它，给 `cutoffs` 而没有 `element` 列时抛出 `MissingProperty`。
+`cutoff` 和 `cutoffs` 没有恰好给出一个、截断半径不为正或元素未知时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常，给 `cutoffs` 而没有 `element` 列时抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 

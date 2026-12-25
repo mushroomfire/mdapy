@@ -143,7 +143,7 @@ pieces, triangle = mesh.pieces()  # 在盒子内，用于在别处绘制
 
 ## 错误 { #errors }
 
-`radius` 不为正、`smoothing` 不是不小于 0 的整数时，构造函数抛出 `InvalidParameter`；周期盒子太短，以致原子在剖分的一个单元中遇到自身周期镜像时，`compute` 抛出它（请先复制体系）。数组形状错误、顶点不是有限值、面引用不存在的顶点，以及给出周期镜像而没有盒子时，`TriangleMesh` 抛出它。
+`radius` 不为正、`smoothing` 不是不小于 0 的整数时，构造函数抛出 `InvalidParameter`；周期盒子太短，以致原子在剖分的一个单元中遇到自身周期镜像时，`compute` 抛出该异常（请先复制体系）。数组形状错误、顶点不是有限值、面引用不存在的顶点，以及给出周期镜像而没有盒子时，`TriangleMesh` 抛出该异常。
 
 ## 定义 { #definition }
 

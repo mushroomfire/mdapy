@@ -117,7 +117,7 @@ render(
 
 ## 错误 { #errors }
 
-阶数不在 0 到 20 之间、`num_neighbors`、`cutoff` 和 `voronoi` 中给出多于一个、这两个数值之一不为正、给 `weighted` 而不给 `voronoi`、`solid_degree` 不是 0 到 20 的整数、`bond_threshold` 在 −1 到 1 之外，或 `min_solid_bonds` 不是不小于 0 的整数时，构造函数抛出 `InvalidParameter`；近邻列表不适用，或给 `voronoi` 时两个原子位置相同时，`compute` 抛出它；访问未计算的阶数时 `result[l]` 抛出它。
+阶数不在 0 到 20 之间、`num_neighbors`、`cutoff` 和 `voronoi` 中给出多于一个、这两个数值之一不为正、给 `weighted` 而不给 `voronoi`、`solid_degree` 不是 0 到 20 的整数、`bond_threshold` 在 −1 到 1 之外，或 `min_solid_bonds` 不是不小于 0 的整数时，构造函数抛出 `InvalidParameter`；近邻列表不适用，或给 `voronoi` 时两个原子位置相同时，`compute` 抛出该异常；访问未计算的阶数时 `result[l]` 抛出该异常。
 
 ## 定义 { #definition }
 

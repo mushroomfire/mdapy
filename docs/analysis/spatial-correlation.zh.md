@@ -84,7 +84,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-网格间距或截断半径不为正、分箱数不是正整数时，`SpatialCorrelation` 抛出 `InvalidParameter`；性质不是每个原子一个数、体系没有原子，或网格间距大于盒子相对面之间最短距离的四分之一时，`compute` 抛出它。
+网格间距或截断半径不为正、分箱数不是正整数时，`SpatialCorrelation` 抛出 `InvalidParameter`；性质不是每个原子一个数、体系没有原子，或网格间距大于盒子相对面之间最短距离的四分之一时，`compute` 抛出该异常。
 
 ## 定义 { #definition }
 

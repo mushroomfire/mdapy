@@ -68,7 +68,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-`compute` 在[均方位移](msd.md#errors)抛出 `InvalidParameter` 的情形下以及原子少于两个时抛出它，取消时抛出 `Cancelled`。
+`compute` 在[均方位移](msd.md#errors)抛出 `InvalidParameter` 的情形下以及原子少于两个时抛出该异常，取消时抛出 `Cancelled`。
 
 ## 定义 { #definition }
 

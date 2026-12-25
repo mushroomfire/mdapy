@@ -143,7 +143,7 @@ polygon = shapes.vertices[loop]  # 按顺序排列的顶点
 
 ## 错误 { #errors }
 
-阈值为负或 `relative_face_threshold` 为 1 或更大时，构造函数抛出 `InvalidParameter`；两个原子位置相同时 `compute` 抛出它，`largest` 小于 3 时 `index` 抛出它。
+阈值为负或 `relative_face_threshold` 为 1 或更大时，构造函数抛出 `InvalidParameter`；两个原子位置相同时 `compute` 抛出该异常，`largest` 小于 3 时 `index` 抛出该异常。
 
 ## 定义 { #definition }
 

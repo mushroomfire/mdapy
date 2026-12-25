@@ -85,7 +85,7 @@ render(twisted, "images/atomic-strain.png", atoms=p[:, 1] < 0, color=shear, colo
 
 ## 错误 { #errors }
 
-截断半径不为正时，构造函数抛出 `InvalidParameter`；体系的原子数或周期方向与参考构型不同，或 id 重复时，`compute` 抛出它；某个原子的 id 在参考构型中不存在时抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。
+截断半径不为正时，构造函数抛出 `InvalidParameter`；体系的原子数或周期方向与参考构型不同，或 id 重复时，`compute` 抛出该异常；某个原子的 id 在参考构型中不存在时抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。
 
 ## 定义 { #definition }
 

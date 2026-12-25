@@ -60,7 +60,7 @@ render(dipole, "images/elastic-strain.png", color=strain.volumetric, colormap="c
 
 ## 错误 { #errors }
 
-晶体类型未知、晶格常数不为正，或对立方晶体给出 `c` 时，构造函数抛出 `InvalidParameter`；盒子沿某个周期方向太短，以致原子在其近邻中遇到自身的周期镜像时，`compute` 抛出它，沿该方向复制体系即可解决。
+晶体类型未知、晶格常数不为正，或对立方晶体给出 `c` 时，构造函数抛出 `InvalidParameter`；盒子沿某个周期方向太短，以致原子在其近邻中遇到自身的周期镜像时，`compute` 抛出该异常，沿该方向复制体系即可解决。
 
 ## 定义 { #definition }
 

@@ -81,7 +81,7 @@ render(
 
 ## 错误 { #errors }
 
-要寻找的结构不含 fcc 和 hcp，或 RMSD 阈值为负时，构造函数抛出 `InvalidParameter`；`PTMResult` 来自另一个体系或不含按模板顺序排列的近邻时，`compute` 抛出它。
+要寻找的结构不含 fcc 和 hcp，或 RMSD 阈值为负时，构造函数抛出 `InvalidParameter`；`PTMResult` 来自另一个体系或不含按模板顺序排列的近邻时，`compute` 抛出该异常。
 
 ## 定义 { #definition }
 

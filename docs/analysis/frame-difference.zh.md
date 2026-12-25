@@ -70,7 +70,7 @@ write_png(
 
 ## 错误 { #errors }
 
-列名不是名称时，构造函数抛出 `InvalidParameter`；遇到文本列、参考帧中 id 重复，或在没有 id 时参考帧原子数不同，`compute` 抛出它；某原子不在参考帧中时抛出 `MissingProperty`。
+列名不是名称时，构造函数抛出 `InvalidParameter`；遇到文本列、参考帧中 id 重复，或在没有 id 时参考帧原子数不同，`compute` 抛出该异常；某原子不在参考帧中时抛出 `MissingProperty`。
 
 ## 另见 { #see-also }
 

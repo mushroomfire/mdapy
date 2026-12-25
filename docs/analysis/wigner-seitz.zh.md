@@ -84,7 +84,7 @@ render(
 
 ## 错误 { #errors }
 
-参考体系没有原子时，构造函数抛出 `InvalidParameter`；体系的周期方向与参考体系不同时，`compute` 抛出它。
+参考体系没有原子时，构造函数抛出 `InvalidParameter`；体系的周期方向与参考体系不同时，`compute` 抛出该异常。
 
 ## 定义 { #definition }
 

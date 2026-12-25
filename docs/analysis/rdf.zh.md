@@ -63,7 +63,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-`cutoff` 不为正或区间少于一个时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出它，元素对没有对应函数时 `pair` 抛出它。
+`cutoff` 不为正或区间少于一个时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常，元素对没有对应函数时 `pair` 抛出该异常。
 
 ## 定义 { #definition }
 

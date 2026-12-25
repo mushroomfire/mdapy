@@ -73,7 +73,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-`cutoff` 和 `cutoffs` 没有恰好给出一个、截断半径不为正、元素未知或区间少于一个时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出它，给 `cutoffs` 而没有 `element` 列时抛出 `MissingProperty`；三元组没有计数时 `triplet` 抛出 `InvalidParameter`。
+`cutoff` 和 `cutoffs` 没有恰好给出一个、截断半径不为正、元素未知或区间少于一个时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常，给 `cutoffs` 而没有 `element` 列时抛出 `MissingProperty`；三元组没有计数时 `triplet` 抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 

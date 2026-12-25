@@ -62,7 +62,7 @@ write_png(
 
 ## 错误 { #errors }
 
-`num_neighbors` 为奇数或小于 2 时，构造函数抛出 `InvalidParameter`；近邻列表不包含 `num_neighbors` 个最近邻，或没有周期方向的体系的原子数不超过 `num_neighbors` 时，`compute` 抛出它。
+`num_neighbors` 为奇数或小于 2 时，构造函数抛出 `InvalidParameter`；近邻列表不包含 `num_neighbors` 个最近邻，或没有周期方向的体系的原子数不超过 `num_neighbors` 时，`compute` 抛出该异常。
 
 ## 定义 { #definition }
 

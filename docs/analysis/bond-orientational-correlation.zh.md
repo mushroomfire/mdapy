@@ -73,7 +73,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-当 `parameters` 不是 `SteinhardtParameters`、或带有 `average` 或 `solid`，以及 `cutoff` 或 `bins` 不为正时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出它；访问未计算的阶数时 `result[l]` 抛出 `KeyError`。
+当 `parameters` 不是 `SteinhardtParameters`、或带有 `average` 或 `solid`，以及 `cutoff` 或 `bins` 不为正时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常；访问未计算的阶数时 `result[l]` 抛出 `KeyError`。
 
 ## 定义 { #definition }
 

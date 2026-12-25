@@ -69,7 +69,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-区间少于一个或范围不递增时，构造函数抛出 `InvalidParameter`；遇到文本列、多分量列（请给出其中一个分量）或错误的掩码时，`compute` 抛出它。
+区间少于一个或范围不递增时，构造函数抛出 `InvalidParameter`；遇到文本列、多分量列（请给出其中一个分量）或错误的掩码时，`compute` 抛出该异常。
 
 ## 另见 { #see-also }
 

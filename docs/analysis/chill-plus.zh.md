@@ -53,7 +53,7 @@ render(
 
 ## 错误 { #errors }
 
-截断半径不为正时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出它。
+截断半径不为正时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常。
 
 ## 定义 { #definition }
 

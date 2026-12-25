@@ -1,14 +1,14 @@
 # 3. From numbers to figures
 
-Some analyses give one value per atom, as in the last lesson. Others describe
-the whole system. Their results are plain NumPy arrays, ready for a figure. This
-lesson shows how heat looks in the radial distribution function of copper.
+The analyses of the last lesson gave one value for each atom. Others describe the whole
+system, for example with a curve. In this lesson you compute such a curve, the radial
+distribution function of copper, and draw it for a crystal whose atoms are displaced as if
+it were hot.
 
 ## A crystal and a shaken crystal
 
-Atoms at a finite temperature move about their sites. Random displacements give
-a rough picture of that. Remember that `with_columns` also replaces columns,
-the positions too:
+In a hot crystal the atoms move around their sites. Random displacements are a rough
+picture of that. `with_columns` can replace the positions like any other column:
 
 ```python
 import numpy as np
@@ -21,10 +21,11 @@ shaken = crystal.with_columns(
 )
 ```
 
-## A result of the whole system
+## A result for the whole system
 
-The pattern is the one you know: parameters, then `compute`. There is no column
-to add, as there is one curve for all the atoms:
+The steps are the same as before: first the parameters, then `compute`. This time there is
+no column to add, because the result is one curve for all atoms. `r` contains the
+distances and `g` the values:
 
 ```python
 from mdapy.analysis import RadialDistributionFunction
@@ -41,13 +42,14 @@ print(f"first peak at {hot.r[hot.g.argmax()]:.2f} Å")
 first peak at 2.58 Å
 ```
 
-The first peak sits close to the nearest-neighbor distance of fcc, a/√2 = 2.556 Å.
+The first peak is close to the distance between nearest neighbors in fcc, a/√2 = 2.556 Å.
 
 ## A figure
 
-`hot.r` and `hot.g` are NumPy arrays, so any plotting library will do.
-`mdapy.visualization.plot` sets matplotlib up for journals, and `plot.save`
-writes the file:
+`hot.r` and `hot.g` are NumPy arrays, so you can draw them with any plotting library.
+`mdapy.visualization.plot` prepares matplotlib for figures in journals.
+`plot.figure("single")` makes a figure as wide as one column of a journal, and `plot.save`
+saves it:
 
 ```python
 from mdapy.visualization import plot
@@ -63,12 +65,13 @@ with plot.style():
 
 ![The radial distribution function of shaken copper](images/rdf.png)
 
-*Peaks at the distances between sites of fcc, broadened by the displacements.*
+*The radial distribution function of the shaken crystal. Its peaks are at the distances
+between the sites of fcc, and the displacements make them broad.*
 
-## The ready-made plots
+## Ready-made plots
 
-Common results have a plot of their own, with the labels set. A figure can have
-several panels:
+For common results there is a function that draws the plot with its labels. A figure can
+also have several panels:
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -86,12 +89,13 @@ with plot.style():
 
 ![The radial distribution function and the counts of structures](images/panels.png)
 
-*a: g(r) of the shaken crystal. b: its atoms by structure.*
+*a: the radial distribution function of the shaken crystal. b: the number of its atoms in
+each structure.*
 
-## Values of the atoms
+## The distribution of a column
 
-`Histogram` gives the distribution of a column. Here, the distance of each atom
-from its site, computed with the arrays of the two systems:
+`Histogram` counts how often each value of a column occurs. This example computes how far
+each atom was moved, from the positions of the two systems, and draws the distribution:
 
 ```python
 from mdapy.analysis import Histogram
@@ -111,12 +115,13 @@ with plot.style():
 
 ![The distances the atoms moved](images/moved.png)
 
-*The distribution of the length of a three-dimensional Gaussian step.*
+*The number of atoms against the distance moved. It is the distribution of the length of a
+random step in three dimensions, whose components are Gaussian.*
 
 ## Try it
 
-1. Shake the crystal by 0.3 Å and draw both curves in one figure. What happens
-   to the height of the first peak?
+1. Shake the crystal by 0.3 Å and draw both curves in one figure. What happens to the
+   height of the first peak?
 2. Save the curve to a text file with `np.savetxt("rdf.txt", np.c_[hot.r, hot.g])`.
 
 ??? note "An answer"
@@ -134,11 +139,10 @@ with plot.style():
         plot.save(fig, "images/two", formats=("png",))
     ```
 
-    The peak drops to about half and widens by about twice: its area, the
-    number of neighbors, stays.
+    The first peak drops to about half its height and becomes about twice as wide. Its
+    area stays the same, because it is the number of neighbors.
 
 Next: [your own files](your-files.md). [Figures with MDAPY](../../examples/plotting.md)
 shows how to change the size of the text, the lines and the colors. See also
-[Plots](../../analysis/visualization/plots.md),
-[Radial distribution function](../../analysis/rdf.md) and
-[Histograms](../../analysis/histogram.md).
+[Plots](../../analysis/visualization/plots.md), [Radial distribution
+function](../../analysis/rdf.md) and [Histograms](../../analysis/histogram.md).

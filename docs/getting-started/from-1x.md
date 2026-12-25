@@ -1,36 +1,37 @@
 # From MDAPY 1.x
 
-MDAPY 2.0 is written anew, and code written for 1.x does not run with it unchanged. This
-page gives the 2.0 way of each common 1.x call. MDAPY 1.x stays on PyPI for code that
-needs it, `pip install "mdapy<2"` (see [Compatibility](../about/compatibility.md)).
+MDAPY 2.0 is written anew, and scripts for 1.x do not run with it unchanged. This page
+shows how to write each common call of 1.x now. If you have scripts that still need the
+old version, `pip install "mdapy<2"` installs it (see
+[Compatibility](../about/compatibility.md)).
 
 ## What changed
 
-- **A system never changes.** Each change returns a new system, such as
-  `system.with_columns(...)` or `system.with_box(...)`. The 1.x `system.cal_*` methods,
-  which wrote columns into `system.data`, are now analysis classes:
-  `result = Analysis(parameters).compute(system)`, then
-  `system = system.with_columns(result)` adds the result's columns.
-- **Positions are one column**, `positions`, of (N, 3) float64, and so are `velocities`
-  and `forces`; 1.x had `x`, `y`, `z`, `vx`, ... `system.table` is the polars DataFrame
-  of the atoms (1.x `system.data`).
-- **Everything has a module**: `mdapy.io`, `mdapy.build`, `mdapy.transform`,
+- **A system never changes.** Every change returns a new system, for example
+  `system.with_columns(...)` or `system.with_box(...)`. The methods `system.cal_*` of 1.x
+  wrote their results into `system.data`. They are now classes, used as
+  `result = Analysis(parameters).compute(system)`. To add the columns of the result to the
+  system, write `system = system.with_columns(result)`.
+- **Positions are one column.** `positions` is an (N, 3) float64 column, and so are
+  `velocities` and `forces`. In 1.x there were `x`, `y`, `z`, `vx` and so on. The polars
+  DataFrame of the atoms, `system.data` in 1.x, is now `system.table`.
+- **Everything has a module.** These are `mdapy.io`, `mdapy.build`, `mdapy.transform`,
   `mdapy.identify` (structure analyses), `mdapy.analysis`, `mdapy.calculators`,
-  `mdapy.simulation`, `mdapy.properties`, `mdapy.mlip`, `mdapy.visualization`
-  and `mdapy.interop`. The top level holds only the foundations: `System`, `Box`,
-  `Topology`, `NeighborList` and the threads.
-- **Neighbor lists are objects**, built once and given to the analyses that share them,
-  `compute(system, neighbors=nl)`, not a state of the system.
-- **Potentials are given to what uses them**, as `minimize(system, potential)`, not
-  attached as `system.calc`.
-- **Results have named attributes**, and figures are drawn by
-  [`mdapy.visualization.plot`](../analysis/visualization/plots.md), not by `plot()`
-  methods of the results.
+  `mdapy.simulation`, `mdapy.properties`, `mdapy.mlip`, `mdapy.visualization` and
+  `mdapy.interop`. `mdapy` itself contains only the foundations: `System`, `Box`,
+  `Topology`, `NeighborList` and the number of threads.
+- **A neighbor list is an object**, no longer a state of the system. You build it once and
+  give it to all analyses that share it: `compute(system, neighbors=nl)`.
+- **A potential is an argument**, as in `minimize(system, potential)`. It is no longer
+  attached to the system as `system.calc`.
+- **Results have named attributes.** The `plot()` methods of the results are gone, and
+  [`mdapy.visualization.plot`](../analysis/visualization/plots.md) draws the figures
+  instead.
 
-The units are LAMMPS's metal units, Å, eV and ps, as in 1.x; stress and pressure are in GPa
-(see [Units](../reference/units.md)).
+The units are still Å, eV and ps, the metal units of LAMMPS. Stress and pressure are in
+GPa (see [Units](../reference/units.md)).
 
-## One script in both
+## The same script in both versions { #one-script-in-both }
 
 In MDAPY 1.x:
 
@@ -71,15 +72,15 @@ write("copper.dump", system)
 
 | MDAPY 1.x | MDAPY 2.0 |
 |---|---|
-| `mp.System("file.dump")` | `read("file.dump")`, from `mdapy.io`; the format from the name, or given: `read(path, "lammps-dump")` |
+| `mp.System("file.dump")` | `read("file.dump")`, from `mdapy.io`; the name tells the format, or you give it: `read(path, "lammps-dump")` |
 | `mp.System(pos=pos, box=10)` | `mp.System(pos, mp.Box(10.0))` |
-| `mp.System(data=df, box=box)` | `mp.System(table=df, box=box)`, the table with a `positions` column: `df.with_columns(positions=pl.concat_arr("x", "y", "z"))` |
+| `mp.System(data=df, box=box)` | `mp.System(table=df, box=box)`, where the table needs a `positions` column: `df.with_columns(positions=pl.concat_arr("x", "y", "z"))` |
 | `mp.System(ase_atom=atoms)`, `mp.System(ovito_atom=data)` | `from_ase(atoms)`, `from_ovito(data)`, from `mdapy.interop` |
 | `system.to_ase()`, `system.to_ovito()` | `to_ase(system)`, `to_ovito(system)` |
-| `system.write_dump("a.dump")`, `write_data`, `write_xyz`, `write_poscar`, `write_mp` | `write("a.dump", system)`, the format from the name: `a.data`, `a.xyz`, `POSCAR`, `a.mdapy` |
+| `system.write_dump("a.dump")`, `write_data`, `write_xyz`, `write_poscar`, `write_mp` | `write("a.dump", system)`; the name tells the format: `a.data`, `a.xyz`, `POSCAR`, `a.mdapy` |
 | `compress=True`, `mp.compress_file` | a name that ends in `.gz`, such as `write("a.dump.gz", system)` |
 | `write_data(..., element_list=["Cu", "Ni"])` | `write("a.data", system, elements=["Cu", "Ni"])` |
-| `XYZTrajectory(file)`, `Trajectory(file)` | `read_trajectory(file)`, frames read when used, by index or slice |
+| `XYZTrajectory(file)`, `Trajectory(file)` | `read_trajectory(file)`, which reads a frame when you use it, by index or slice |
 | `trajectory.save(file)` | `write(file, frames)` |
 | `system.data` | `system.table` |
 | `system.N` | `len(system)` |
@@ -91,7 +92,7 @@ write("copper.dump", system)
 | `system.update_box(box, scale_pos=True)` | `system.with_box(box, scale_positions=True)` |
 | `system.wrap_pos()` | `wrap(system)`, from `mdapy.transform` |
 | `system.replicate(nx, ny, nz)` | `replicate(system, (nx, ny, nz))` |
-| `mp.unwrap_trajectory(trajectory)` | `unwrap(frame)` of each frame, by its `image` column; analyses of trajectories follow the atoms themselves (`unwrap=True`) |
+| `mp.unwrap_trajectory(trajectory)` | `unwrap(frame)` for each frame, which needs the column `image`; the analyses of trajectories follow the atoms by themselves (`unwrap=True`) |
 | `system.delete_overlap(rc)` | `system.filter(~find_overlapping(system, rc))`, from `mdapy.neighbor` |
 
 See [Systems](../structures/system.md), [Changing a system](../structures/changing.md) and
@@ -104,13 +105,14 @@ See [Systems](../structures/system.md), [Changing a system](../structures/changi
 | `system.build_neighbor(rc, max_neigh)` | `nl = mp.NeighborList.build(system, rc)`, then `compute(system, neighbors=nl)`; [no `max_neigh`](#what-20-does-otherwise) |
 | `system.build_nearest_neighbor(k)` | `mp.NeighborList.build(system, num_neighbors=k)` |
 | `system.build_voronoi_neighbor()` | `mp.NeighborList.build(system, voronoi=True)` |
-| `system.create_bonds(rc)` | `create_bonds(system, rc)`, from `mdapy.transform`: the bonds in the topology |
+| `system.create_bonds(rc)` | `create_bonds(system, rc)`, from `mdapy.transform`; the bonds are then in the topology |
 
 See [Neighbor lists](../structures/neighbor.md).
 
 ## Structure analyses
 
-From `mdapy.identify`; `system.with_columns(result)` adds the columns.
+These classes are in `mdapy.identify`. `system.with_columns(result)` adds the columns
+named in the table.
 
 | MDAPY 1.x | MDAPY 2.0 | Column |
 |---|---|---|
@@ -123,14 +125,14 @@ From `mdapy.identify`; `system.with_columns(result)` adds the columns.
 | `cal_chill_plus(cutoff)` | `ChillPlus(cutoff)` | `chill_plus_structure` |
 | `identify_fcc_planar_faults=True` | `PlanarFaults()` | `planar_fault` |
 
-The structures keep the numbers of 1.x, which are those of OVITO: 0 other, 1 fcc, 2 hcp,
-3 bcc, 4 ico for the common neighbor analysis, Ackland-Jones and the first five of
-polyhedral template matching. `result.names` gives the names, `result.counts()` the
-number of atoms of each.
+The numbers of the structures are the same as in 1.x and in OVITO: 0 other, 1 fcc, 2 hcp,
+3 bcc and 4 ico. They hold for the common neighbor analysis, Ackland-Jones and the first
+five structures of polyhedral template matching. `result.names` contains the names, and
+`result.counts()` returns the number of atoms of each structure.
 
 ## Other analyses
 
-From `mdapy.analysis`.
+These classes are in `mdapy.analysis`.
 
 | MDAPY 1.x | MDAPY 2.0 |
 |---|---|
@@ -156,7 +158,7 @@ See [the analyses](../analysis/index.md).
 
 ## Building structures
 
-From `mdapy.build`.
+These functions are in `mdapy.build`.
 
 | MDAPY 1.x | MDAPY 2.0 |
 |---|---|
@@ -187,14 +189,14 @@ From `mdapy.build`.
 | `outcar2xyz(...)` | `write("train.xyz", read_trajectory("OUTCAR", "outcar"))` |
 
 See [Calculators](../simulation/potentials/calculators.md),
-[Minimization](../simulation/minimize.md) and
-[Molecular dynamics](../simulation/running.md).
+[Minimization](../simulation/minimize.md) and [Molecular
+dynamics](../simulation/running.md).
 
 ## Pictures and figures
 
 | MDAPY 1.x | MDAPY 2.0 |
 |---|---|
-| `TachyonRender(...).render_system(system, output_figure="a.png")` | `render(system, "a.png")`, from `mdapy.visualization`; `device="gpu"` on the graphics card |
+| `TachyonRender(...).render_system(system, output_figure="a.png")` | `render(system, "a.png")`, from `mdapy.visualization`; `device="gpu"` traces it on the GPU |
 | `colors=..., radii=...` | `color=` (a column, colors or a structure result), `radius=` |
 | `View(system)` in a notebook | `show_image(render(system))` |
 | `mp.set_figure()`, `mp.save_figure(fig, name)` | `with plot.style(): fig, ax = plot.figure()`, `plot.save(fig, name)` |
@@ -203,15 +205,16 @@ See [Calculators](../simulation/potentials/calculators.md),
 See [Rendering](../analysis/visualization/rendering.md) and
 [Plots](../analysis/visualization/plots.md).
 
-## What 2.0 does otherwise
+## Calls without a direct replacement { #what-20-does-otherwise }
 
-**No `max_neigh`.** A neighbor list holds any number of neighbors for each atom, as one
-list of pairs. Nothing has to be guessed before the search, no atom loses neighbors to a
-limit set too low, a dense region and a gas share one list, and the memory follows the
-pairs there are. The same holds for every analysis, which takes no such limit either.
+**`max_neigh`** is gone. A neighbor list now stores all pairs in one list, so each atom
+can have any number of neighbors. You no longer have to guess a limit before the search,
+and no atom loses neighbors because the limit was too low. The memory depends only on the
+number of pairs, also when a dense region and a gas are in the same system. The analyses
+have no such limit either.
 
-**`split_xyz`**: a trajectory is read frame by frame, and each frame written to a file of
-its own:
+**`split_xyz`** is a short loop now. It reads a trajectory frame by frame and writes each
+frame to its own file:
 
 ```python
 from mdapy.io import read_trajectory
@@ -222,8 +225,8 @@ with read_trajectory("frames.xyz") as trajectory:
         write(f"frame_{k}.xyz", frame)
 ```
 
-**`average_by_neighbor`**: a neighbor list gives it in a few lines of NumPy, here the
-mean of `csp` over each atom and its neighbors:
+**`average_by_neighbor`** takes a few lines of NumPy with a neighbor list. This example
+averages `csp` over each atom and its neighbors:
 
 ```python
 import numpy as np
@@ -235,23 +238,27 @@ total = csp + np.bincount(nl.i, weights=csp[nl.j], minlength=len(system))
 system = system.with_columns(csp_average=total / (nl.counts + 1))
 ```
 
-**The notebook viewer `View`** is left out to keep MDAPY lean: `render` makes the
-picture and `show_image(render(system))` shows it in a notebook. A graphical
-application with fuller features is developed separately.
+**The notebook viewer `View`** was left out to keep MDAPY lean. In a notebook,
+`show_image(render(system))` shows a picture of the system. A graphical application with
+fuller features is developed separately.
 
-**Since 2.1**: `orthogonal_cell` is `mdapy.transform.orthogonal_cell` (see
-[Orthogonal cells](../structures/build/orthogonal-cell.md)), `Spline` is
-`mdapy.fitting.Spline` (see [Interpolation](../analysis/fitting/interpolation.md)),
-and `BondStiffness(system, calculator, ...)` is `mdapy.properties.phonons.bond_stiffness`,
-which takes the cells and frames of any number of crystals, from any calculator or from
-DFT, and returns a `BondStiffness` that gives the force constants of any structure (see
-[Bond stiffness](../properties/bond-stiffness.md)).
+**`orthogonal_cell`** is `mdapy.transform.orthogonal_cell` since 2.1 (see [Orthogonal
+cells](../structures/build/orthogonal-cell.md)).
+
+**`Spline`** is `mdapy.fitting.Spline` since 2.1 (see
+[Interpolation](../analysis/fitting/interpolation.md)).
+
+**`BondStiffness(system, calculator, ...)`** is the function
+`mdapy.properties.phonons.bond_stiffness` since 2.1. It accepts the cells and frames of
+any number of crystals, computed with any calculator or with DFT. It returns a
+`BondStiffness`, which gives the force constants of any structure (see [Bond
+stiffness](../properties/bond-stiffness.md)).
 
 **`System.set_pka(energy, direction, index, element, factor)`** is
 `mdapy.simulation.set_pka(system, energy, direction, index=..., element=...)`, which
-returns a new system; the velocities are in Å/ps, so `factor` is gone (see
-[A knock-on atom](../simulation/running.md#a-knock-on-atom)).
+returns a new system. The velocities are in Å/ps, so `factor` is no longer needed (see [A
+knock-on atom](../simulation/running.md#a-knock-on-atom)).
 
-**Threads**: `MDAPY_NUM_THREADS` sets the number of threads as in 1.x, and
-`mp.set_num_threads(n)` changes it while running (see
+**Threads:** the environment variable `MDAPY_NUM_THREADS` sets the number of threads, as
+in 1.x. `mp.set_num_threads(n)` changes it while a script runs (see
 [Parallelism](../structures/parallelism.md)).

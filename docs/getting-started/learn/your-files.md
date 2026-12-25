@@ -1,9 +1,9 @@
 # 4. Your own files
 
-Now use what you learned on your own simulations. The usual job is: a folder of
-LAMMPS dumps, an analysis of every frame, and the result in a file for OVITO or
-a figure. This page makes a few dumps first, so that it runs anywhere; replace
-them with yours.
+Now you can analyze your own simulations. A typical task starts with a folder of LAMMPS
+dumps. You analyze every frame, and you save the result as a file for OVITO or as a table.
+So that this page runs anywhere, it first makes four small dumps. Skip this block if you
+have your own:
 
 ```python
 import numpy as np
@@ -23,8 +23,8 @@ for step in (0, 1000, 2000, 10000):
 
 ## One frame
 
-`mdapy.io.read` finds the format from the name of the file. Print what you got, and
-you know the columns you have:
+`read` loads a file and finds its format from the name. Print the frame to see which
+columns it has:
 
 ```python
 from mdapy.io import read
@@ -40,14 +40,16 @@ System: 4000 atoms (Cu4000)
   info:     timestep = 1000
 ```
 
-If a dump names no elements, its atoms have types. Name them with
-`with_columns`, or read a [data file for the topology](../../structures/trajectory.md#a-topology-for-the-frames).
+Some dumps contain only the types of the atoms, not their elements. You can then add the
+elements with `with_columns`, or read them from a [data
+file](../../structures/trajectory.md#a-topology-for-the-frames).
 
 ## All the frames
 
-A pattern with `*` takes the files in the order of the numbers in their names,
-so `dump.10000` comes after `dump.2000`. Write the analysis of one frame as a
-function, and `map` runs it on each frame when that frame is used:
+`read_trajectory` opens many files as one trajectory. With a pattern such as
+`dump.*.lammpstrj` it takes the files in the order of the numbers in their names, so
+`dump.10000` comes after `dump.2000`. To analyze all frames, write the analysis of one
+frame as a function and give it to `map`:
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -73,13 +75,15 @@ with read_trajectory("dump.*.lammpstrj") as trajectory:
 10000 0.0
 ```
 
-The column `cna_structure` holds an index into the names of the analysis, and 1 is
-fcc. Only one frame is in memory at a time, however long the trajectory.
+The column `cna_structure` contains a number for each structure, and 1 means fcc. The
+program prints the share of fcc atoms, which falls as the atoms are displaced further.
+`map` runs your function only when a frame is used, so there is one frame in memory at a
+time, however long the trajectory is.
 
 ## Write the result
 
-The same function, with `mdapy.io.write`. OVITO opens the file with the column
-`cna_structure` in it:
+`write` accepts the analyzed trajectory as well. OVITO can open the file and shows the
+column `cna_structure`:
 
 ```python
 with read_trajectory("dump.*.lammpstrj") as trajectory:
@@ -88,8 +92,8 @@ with read_trajectory("dump.*.lammpstrj") as trajectory:
 
 ## A table of the results
 
-To collect a number from each frame, build a list and make a polars table, which
-writes CSV or anything else:
+If you need only a few numbers from each frame, collect them in a list. polars makes a
+table of the list and writes it as CSV or in another format:
 
 ```python
 import polars as pl
@@ -127,18 +131,19 @@ shape: (4, 3)
 
 Three things help with millions of atoms:
 
-- `mdapy.set_num_threads(8)` chooses the number of threads. MDAPY uses all of them
-  by default, which is rarely what you want on a shared machine.
-- Analyses that need the same neighbors can share one list, which saves most of
-  the search: [Sharing neighbor lists](../../examples/neighbor-lists.md).
-- `render(..., device="gpu")` draws on the graphics card, usually ten times
-  faster: [Rendering](../../analysis/visualization/rendering.md).
+- **Choose the number of threads.** MDAPY uses all of them by default, which is rarely
+  right on a shared machine. `mdapy.set_num_threads(8)` limits it to 8.
+- **Share the neighbor list.** Analyses that need the same neighbors can use one list,
+  which saves most of the time spent on the search. See [Sharing neighbor
+  lists](../../examples/neighbor-lists.md).
+- **Draw on the GPU.** `render(..., device="gpu")` is usually ten times faster. See
+  [Rendering](../../analysis/visualization/rendering.md).
 
 ## Try it
 
-1. Write only the atoms that are not fcc, frame by frame, into `defects.xyz`.
-   `frame.filter("...")` keeps the atoms of a condition over the columns.
-2. Count the fcc atoms of every second dump only.
+1. Write only the atoms that are not fcc into `defects.xyz`, frame by frame.
+   `frame.filter("...")` keeps the atoms that meet a condition.
+2. Count the fcc atoms in every second dump only.
 
 ??? note "An answer"
 
@@ -159,6 +164,6 @@ Three things help with millions of atoms:
 
 ## Next
 
-The lessons so far analyzed structures. The next four compute with them:
-[energies and relaxation](energy.md), [a property of a material](property.md),
-[a nanoparticle melts](trajectories.md) and [a crystal under load](load.md).
+So far you have analyzed structures. The next four lessons compute with them: [energies
+and relaxation](energy.md), [a property of a material](property.md), [a nanoparticle
+melts](trajectories.md) and [a crystal under load](load.md).

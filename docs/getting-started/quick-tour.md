@@ -1,13 +1,15 @@
 # Quick tour
 
-This page builds a small copper crystal, writes and reads it, finds its
-neighbors, computes its energy with a potential, relaxes it, runs molecular dynamics
-with it, and draws a polycrystal. Every block runs as shown, in order. To learn step by step instead,
-start with [the lessons](learn/table.md).
+This page shows the main parts of MDAPY on one small copper crystal: you build it, compute
+its energy, relax it, heat it, and finally draw a polycrystal. Each block uses the
+variables of the blocks before it, so run them in order, for example in a notebook. All of
+them run on the CPU, except the one with the DFT, which needs a GPU. If you prefer to
+learn step by step, start with [the lessons](learn/table.md).
 
 ## A system
 
-A `System` holds the atoms, as a table of columns, and the simulation box.
+Everything in MDAPY works on a `System`. It contains the simulation box and a table of the
+atoms, with one row for each atom and one column for each quantity:
 
 ```python
 import numpy as np
@@ -19,9 +21,12 @@ system = build_crystal("fcc", a, elements="Cu", repeat=(3, 3, 3))
 len(system), system.box.volume  # 108 atoms, Å^3
 ```
 
-See [Systems](../structures/system.md), [Topology](../structures/topology.md) and [Simulation box](../structures/box.md).
+See [Systems](../structures/system.md), [Topology](../structures/topology.md) and
+[Simulation box](../structures/box.md).
 
 ## Files
+
+`write` saves a system and `read` loads it again. The name of the file tells the format:
 
 ```python
 from mdapy.io import read, write
@@ -31,10 +36,13 @@ back = read("copper.xyz")
 np.abs(back["positions"] - system["positions"]).max()  # 0.0
 ```
 
-See [Reading and writing files](../structures/io.md) and, for a whole trajectory,
-[Trajectories](../structures/trajectory.md).
+See [Reading and writing files](../structures/io.md), and
+[Trajectories](../structures/trajectory.md) for files with many frames.
 
 ## Neighbors
+
+A neighbor list contains all pairs of atoms closer than a cutoff, here 3 Å. Most analyses
+build one by themselves, but you can also use it directly:
 
 ```python
 nl = mp.NeighborList.build(system, 3.0)
@@ -46,6 +54,9 @@ See [Neighbor lists](../structures/neighbor.md).
 
 ## Energy and forces
 
+A calculator computes the energy of a system and the forces on its atoms. Here it is an
+embedded-atom potential for copper that comes with MDAPY:
+
 ```python
 from mdapy.calculators import EAM
 
@@ -55,12 +66,13 @@ result.energy / len(system)  # eV per atom
 result.stress  # (3, 3) GPa
 ```
 
-See [Calculators](../simulation/potentials/calculators.md) and [EAM](../simulation/potentials/eam.md).
+See [Calculators](../simulation/potentials/calculators.md) and
+[EAM](../simulation/potentials/eam.md).
 
 ## Relaxation
 
-The atoms are displaced at random, then the positions and the box relax to
-the nearest minimum of the energy.
+`minimize` moves the atoms to the nearest minimum of the energy. To give it something to
+do, the atoms are first displaced at random. With `cell="full"` the box relaxes too:
 
 ```python
 from mdapy.simulation import minimize
@@ -78,8 +90,8 @@ See [Energy minimization](../simulation/minimize.md).
 
 ## A property
 
-Properties take a structure and a calculator, one call each. The elastic constants of
-copper:
+Most properties are one function that takes a structure and a calculator. These are the
+elastic constants of copper:
 
 ```python
 from mdapy.properties.elastic import elastic_constants
@@ -89,13 +101,14 @@ constants.constants[:4, :4]  # GPa: C11 169, C12 122, C44 75
 constants.bulk_modulus()  # GPa
 ```
 
-See [Properties](../properties/index.md) and
-[Elastic constants](../properties/elastic-constants.md).
+See [Properties](../properties/index.md) and [Elastic
+constants](../properties/elastic-constants.md).
 
 ## Molecular dynamics
 
-MDAPY's own engine heats the relaxed crystal to 300 K at zero pressure; with
-`EAM.zhou(["Cu"], device="cuda")` the same run goes on an NVIDIA GPU.
+Next, MDAPY's own engine heats the relaxed crystal to 300 K at zero pressure. The same
+script runs on a GPU if you create the potential with `EAM.zhou(["Cu"], device="cuda")`
+and have [the GPU part of MDAPY](installation.md#on-a-gpu):
 
 ```python
 from mdapy.simulation import MolecularDynamics
@@ -111,8 +124,12 @@ See [Molecular dynamics](../simulation/index.md).
 
 ## Electrons
 
-On a GPU, the plane-wave DFT computes the same crystal from its electrons, here in its
-primitive cell; as a calculator it goes wherever the potential above went.
+The plane-wave DFT computes the same crystal from its electrons. It is a calculator like
+the potential above, so you can also give it to `minimize` or `elastic_constants`. This
+block needs two things that the others do not: [the GPU part of
+MDAPY](installation.md#on-a-gpu), and a pseudopotential for copper in the folder that
+`MDAPY_PSEUDO_DIR` names. [A first calculation](../dft/first.md) explains where to get it.
+To save time, the crystal is first reduced to its primitive cell:
 
 <!-- skip-test -->
 ```python
@@ -126,12 +143,11 @@ dft.compute(cell, ("energy", "forces", "virial")).energy  # eV
 bands = electronic_structure(cell, dft).band_structure("fcc")
 ```
 
-See [A first calculation](../dft/first.md).
-
 ## Analysis and pictures
 
-A polycrystal, its grain boundaries found by common neighbor analysis and
-drawn by the ray tracer:
+The last block builds a polycrystal, finds its grain boundaries by common neighbor
+analysis, and draws it with the ray tracer. The picture goes into the folder `images`, so
+make this folder first, where you run Python (`mkdir images`):
 
 ```python
 from mdapy.build import build_polycrystal
@@ -156,19 +172,20 @@ render(
 
 ![A polycrystal cut in half](images/quick-tour.png)
 
-*Six grains of copper cut in half: fcc atoms blue, grain boundaries white.*
+*Six grains of copper, cut in half. Atoms in the fcc structure are blue, and those of the
+grain boundaries are white.*
 
 See [Building structures](../structures/build/polycrystals.md), [Common neighbor
 analysis](../analysis/cna.md) and [Rendering](../analysis/visualization/rendering.md).
 
 ## Where next
 
-- **Learn step by step:** the eight [lessons](learn/table.md), from a first crystal to a
-  crystal under load.
-- **Analyze your trajectories** from LAMMPS, VASP or elsewhere:
-  [Analysis](../analysis/index.md).
-- **Run simulations** under load, in shocks or cascades:
-  [Simulation](../simulation/index.md).
-- **Compute properties** of a material: [Properties](../properties/index.md).
+- **Learn step by step:** the eight [lessons](learn/table.md) lead from a first crystal to
+  a crystal under load.
 - **Compute electrons** on a GPU: [Density functional theory](../dft/index.md).
-- **Build training sets** for machine-learned potentials: [MLIP](../mlip/index.md).
+- **Build training sets** and train machine-learned potentials: [MLIP](../mlip/index.md).
+- **Run simulations** under load, in shocks or in collision cascades:
+  [Simulation](../simulation/index.md).
+- **Compute the properties** of a material: [Properties](../properties/index.md).
+- **Analyze your trajectories** from LAMMPS, VASP or other programs:
+  [Analysis](../analysis/index.md).

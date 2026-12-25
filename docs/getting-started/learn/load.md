@@ -1,16 +1,19 @@
 # 8. A crystal under load
 
-Lesson 6 held a crystal at rest, lesson 7 heated a particle. Simulations of materials
-more often load it: stretch, compress, shear, indent or shock it, and look at what gives
-way. This lesson stretches copper until it yields, then finds the defects that let it;
-half a minute on a laptop.
+In lesson 6 the crystal was at rest, and in lesson 7 you heated a particle. Most
+simulations of materials put a load on them: they stretch, compress, shear, indent or
+shock a crystal, and look at what breaks first. In this lesson you stretch copper until it
+yields, and then find the defects behind it. The simulation takes half a minute on a
+laptop.
 
 ## Pull it
 
-`orientation` turns the crystal so that x runs along its [111] direction. The crystal
-settles at 300 K with no stress. Then `Deform` stretches the box along x by 2 % of its
-length every ps, while the barostat keeps y and z free of stress, as the sides of a bar
-in a tensile test:
+The simulation is a tensile test:
+
+1. `orientation` turns the crystal, so that its [111] direction is along x.
+2. The crystal settles at 300 K without stress.
+3. `Deform` stretches the box along x by 2 % of its length every ps. Meanwhile the
+   barostat keeps y and z free of stress, like the sides of a bar in a real test.
 
 ```python
 import numpy as np
@@ -55,10 +58,10 @@ print(
 largest stress 8.3 GPa at a strain of 0.084
 ```
 
-A rate of 2 % per ps, 2 × 10¹⁰ per second, is some thirteen orders of magnitude faster
-than a tensile test in a laboratory: molecular dynamics reaches nanoseconds at most.
-And a perfect crystal holds far more stress than a real one, whose defects give way
-first.
+The stretching rate of 2 % per ps is 2 × 10¹⁰ per second, some thirteen orders of
+magnitude faster than in a laboratory, because molecular dynamics reaches nanoseconds at
+most. The stress is also far higher than a real crystal can bear. A real crystal has
+defects, and they give way first.
 
 ## The curve
 
@@ -75,17 +78,19 @@ with plot.style():
 
 ![Stress against strain of copper stretched along x](images/tension.png)
 
-*The stress rises with the strain, more slowly as the crystal softens, until at 8.4 %
-it falls from 8.3 to under 3 GPa within 2 % more: the crystal yields.*
+*The stress along x against the strain. The curve becomes flatter as the crystal softens.
+At a strain of 8.4 % the crystal yields, and the stress falls from 8.3 to under 3 GPa
+within 2 % more strain.*
 
-The first slope, about 130 GPa, is below the 191 GPa that the elastic constants of
-[lesson 6](property.md) give along [111]. Those hold at 0 K and for small strains; this
+At the start the slope of the curve is about 130 GPa. The elastic constants of [lesson
+6](property.md) give 191 GPa along [111], but they hold at 0 K and for small strains. This
 crystal is at 300 K, and it softens as it stretches.
 
 ## What gave way
 
-Common neighbor analysis tells the atoms still in an fcc crystal from those in an hcp
-stacking, the planes a partial dislocation leaves behind as it glides:
+When a crystal yields, dislocations glide through it. In fcc copper they are partial
+dislocations, and each one leaves a stacking fault behind, where the atoms have the hcp
+structure. Common neighbor analysis finds these atoms:
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -115,27 +120,30 @@ after {'other': 725, 'fcc': 952, 'hcp': 802, 'bcc': 41}
 
 ![The atoms of copper that are not fcc after it yields](images/tension-faults.png)
 
-*With the fcc atoms hidden: planes of hcp atoms, stacking faults, cross the crystal on
-{111} planes inclined to the pull, edged by atoms that fit no crystal: the cores of the
-partial dislocations that left the faults behind, and the disorder where faults cross.*
+*The atoms that are not fcc at the end of the run. The planes of hcp atoms are stacking
+faults. They lie on {111} planes at an angle to the pulling direction. The other atoms
+belong to no crystal structure. They are the cores of the partial dislocations at the
+edges of the faults, and the disorder where faults cross.*
 
 ## Try it
 
-1. Pull at 1 % per ps, with 6000 steps to reach the same strain. Does the crystal
-   yield at a smaller stress?
-2. Find the dislocations themselves with
-   [`DislocationAnalysis`](../../analysis/dislocations.md) on the last frame.
-3. Pull the crystal at 10 K: `md.velocities(20, seed=1)` and `temperature=10` in both
-   runs. Does it hold more? Is its first slope nearer the 191 GPa of lesson 6?
+1. Pull at 1 % per ps, with 6000 steps to reach the same strain. Does the crystal yield at
+   a smaller stress?
+2. Find the dislocations in the last frame with
+   [`DislocationAnalysis`](../../analysis/dislocations.md).
+3. Pull the crystal at 10 K, with `md.velocities(20, seed=1)` and `temperature=10` in both
+   runs. Does it bear more stress? Is the slope at the start nearer to the 191 GPa of
+   lesson 6?
 
 ??? note "An answer"
 
-    1. Yes, a little: over three seeds each, 7.7 to 7.9 GPa at 1 % per ps against 8.3
-       to 8.5 GPa at 2 %. Given more time, the thermal motion of the atoms starts the
-       first dislocation at a lower stress. One run of each would not tell, as the seeds
-       alone differ by 0.2 GPa.
-    2. Shockley partials, 1/6⟨112⟩, edge the faults; stair-rod dislocations, 1/6⟨110⟩
-       and a few 1/6⟨310⟩, lie where two faults on different {111} planes meet:
+    1. Yes, a little. Runs with three seeds each give 7.7 to 7.9 GPa at 1 % per ps, and
+       8.3 to 8.5 GPa at 2 %. With more time, the thermal motion of the atoms starts the
+       first dislocation at a lower stress. One run at each rate is not enough to see
+       this, because the seeds alone change the result by 0.2 GPa.
+    2. Shockley partials, 1/6⟨112⟩, are at the edges of the faults. Stair-rod
+       dislocations, 1/6⟨110⟩ and a few 1/6⟨310⟩, are where two faults on different
+       {111} planes meet:
 
         ```python
         from mdapy.analysis import DislocationAnalysis
@@ -148,21 +156,22 @@ partial dislocations that left the faults behind, and the disorder where faults 
         {'1/6<112>': 311, '1/6<110>': 209, '1/6<310>': 18}
         ```
 
-    3. It holds 11.8 GPa, until about 10 % strain, and its first slope is 159 GPa. The
-       rest of the way to 191 GPa is the softening as it stretches.
+    3. It bears 11.8 GPa and yields at a strain of about 10 %. The slope at the start is
+       159 GPa. It does not reach 191 GPa, because the crystal softens as it stretches.
 
 ## Where next
 
-You have now seen the shape of MDAPY. The [cheat sheet](cheat-sheet.md) sums it up.
-Each tab of this site is a part of the book, and each part opens with a page that maps
-it:
+You now know the main ideas of MDAPY, and the [cheat sheet](cheat-sheet.md) sums them up.
+Each part of this documentation begins with an overview:
 
-- [Structures](../../structures/index.md): systems, files, builders and other programs.
-- [Simulation](../../simulation/index.md): minimization, molecular dynamics and paths.
-- [DFT](../../dft/index.md): the electrons, on a GPU.
-- [Properties](../../properties/index.md): elastic constants, phonons, heat and
-  free energies.
-- [Analysis](../../analysis/index.md): which analysis answers which question.
+- [Structures](../../structures/index.md): systems, files, building structures, and
+  exchange with other programs.
+- [DFT](../../dft/index.md): calculations from the electrons, on a GPU.
 - [MLIP](../../mlip/index.md): training sets and the models trained on them.
+- [Simulation](../../simulation/index.md): minimization, molecular dynamics and energy
+  barriers.
+- [Properties](../../properties/index.md): elastic constants, phonons, heat and free
+  energies.
+- [Analysis](../../analysis/index.md): which analysis answers which question.
 
-The [examples](../../examples/index.md) work through whole studies.
+The [examples](../../examples/index.md) are complete studies, worked through step by step.

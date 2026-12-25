@@ -171,9 +171,8 @@ The periodicity comes from the dump because a LAMMPS data file cannot record the
 boundaries of the simulation. A slab that is read with its dumps therefore stays a slab.
 OVITO instead keeps the periodicity of the topology.
 
-If the frames have no ids, their atoms must be in the order of the topology system. They
-must then be as many, and the ids of the topology system, if it has any, must be 1 to N in
-order.
+If the frames have no ids, each frame must have the same number of atoms as the topology
+system, in the same order. If the topology system has ids, they must be 1 to N in order.
 
 Reading a frame raises
 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter) when

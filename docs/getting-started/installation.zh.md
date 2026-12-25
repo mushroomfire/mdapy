@@ -45,7 +45,7 @@ pip install "mdapy[cuda12]"
 python -c "import mdapy; mdapy.show_versions()"  # “GPU part” 一行给出它的名称和 GPU
 ```
 
-它用 CUDA 12 构建，适用于 x86-64 的 Windows，以及 x86-64 和 ARM（aarch64，如 GH200）的 Linux。它可在 V100 及之后的 NVIDIA GPU 上运行（计算能力 7.0：V100、T4、A100、RTX 20、30、40 和 50 系列、L40、H100、GH200、B200），需要支持 CUDA 12 的驱动。CUDA 运行时已链接在其中，因此机器上不需要安装 CUDA 工具包。DFT 使用 MDAPY 自己的计算核心进行计算；NVIDIA 的库仅在与之对比时才需要，见[下文](#nvidias-libraries-for-the-dft)。
+它用 CUDA 12 构建，适用于 x86-64 的 Windows，以及 x86-64 和 ARM（aarch64，如 GH200）的 Linux。它可在 V100 及之后的 NVIDIA GPU 上运行（计算能力 7.0：V100、T4、A100、RTX 20、30、40 和 50 系列、L40、H100、GH200、B200），需要支持 CUDA 12 的驱动。CUDA 运行时已链接在其中，因此机器上不需要安装 CUDA 工具包。DFT 使用 MDAPY 自己的计算内核进行计算；NVIDIA 的库仅在与之对比时才需要，见[下文](#nvidias-libraries-for-the-dft)。
 
 在没有这种软件包的地方（例如 Jetson 开发板），MDAPY 需要借助 CUDA 工具包从源码构建（已用 CUDA 12.6、12.9 和 13.5 测试），这样 GPU 部分会作为模块 `mdapy._cuda` 放在 MDAPY 内部：
 
@@ -57,7 +57,7 @@ pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_CUDA=ON
 
 ### DFT 使用的 NVIDIA 库 { #nvidias-libraries-for-the-dft }
 
-GPU 部分（即 `mdapy-cuda12` 包）中的[平面波 DFT](../dft/dft.md) 使用 MDAPY 自己的计算核心进行计算。设置 `DFT(kernels="vendor")` 后则改用 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER，这些 CUDA 12 的库不包含在该软件包中；可用于两者对比，或用于尺寸不是 2、3、5、7 乘积的给定网格的 FFT。可选依赖 `cuda12-vendor` 会将它们与 GPU 部分一起安装：
+GPU 部分（即 `mdapy-cuda12` 包）中的[平面波 DFT](../dft/dft.md) 使用 MDAPY 自己的计算内核进行计算。设置 `DFT(kernels="vendor")` 后则改用 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER，这些 CUDA 12 的库不包含在该软件包中；可用于两者对比，或用于尺寸不是 2、3、5、7 乘积的给定网格的 FFT。可选依赖 `cuda12-vendor` 会将它们与 GPU 部分一起安装：
 
 | 可选依赖 | 安装内容 | 适用于 |
 |---|---|---|
@@ -67,11 +67,11 @@ GPU 部分（即 `mdapy-cuda12` 包）中的[平面波 DFT](../dft/dft.md) 使�
 pip install "mdapy[cuda12-vendor]"
 ```
 
-这些是 NVIDIA 在 PyPI 上发布的官方包，即 NVIDIA 发布的 CUDA 库，为 CUDA 12 构建的 PyTorch 也会安装它们：在已装有这类 PyTorch 的环境中，DFT 不需要再安装任何东西。它们体积很大，下载约 1.6 GB，安装后约 2.3 GB。只有 `DFT(kernels="vendor")` 需要它们；默认使用 MDAPY 计算核心的 DFT，以及 GPU 上的势函数和分子动力学，没有它们也能运行。GPU 部分在首次需要时加载它们，优先从 pip 安装它们的环境目录 `nvidia` 中查找，否则按系统的查找方式（`LD_LIBRARY_PATH`、系统目录）查找。如果找不到，`DFT(kernels="vendor")` 会抛出错误，错误信息中给出上面的命令。
+这些是 NVIDIA 在 PyPI 上发布的官方包，即 NVIDIA 发布的 CUDA 库，为 CUDA 12 构建的 PyTorch 也会安装它们：在已装有这类 PyTorch 的环境中，DFT 不需要再安装任何东西。它们体积很大，下载约 1.6 GB，安装后约 2.3 GB。只有 `DFT(kernels="vendor")` 需要它们；默认使用 MDAPY 计算内核的 DFT，以及 GPU 上的势函数和分子动力学，没有它们也能运行。GPU 部分在首次需要时加载它们，优先从 pip 安装它们的环境目录 `nvidia` 中查找，否则按系统的查找方式（`LD_LIBRARY_PATH`、系统目录）查找。如果找不到，`DFT(kernels="vendor")` 会抛出错误，错误信息中给出上面的命令。
 
 ### AMD GPU 上的势函数、动力学和 DFT { #potentials-dynamics-and-dft-on-an-amd-gpu }
 
-在 AMD GPU 上，同样的计算核心通过 [ROCm](https://rocm.docs.amd.com) 6 的 HIP 运行，位于 `mdapy-rocm6` 包中，pip 会随相应版本的 MDAPY 一起安装：
+在 AMD GPU 上，同样的计算内核通过 [ROCm](https://rocm.docs.amd.com) 6 的 HIP 运行，位于 `mdapy-rocm6` 包中，pip 会随相应版本的 MDAPY 一起安装：
 
 ```bash
 pip install "mdapy[rocm6]"

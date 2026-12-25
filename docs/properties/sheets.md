@@ -209,7 +209,7 @@ with MolecularDynamics(sheet, potential) as md:
     md.run(20000, ensemble="npt", temperature=300.0, pressure=0.0, barostat="xy")
 ```
 
-LAMMPS divides the forces by the volume of the box, with its vacuum. A tension of
+LAMMPS computes the pressure with the volume of the whole box, vacuum included. A tension of
 $\sigma$ in N/m is therefore the pressure $-10\, \sigma / h$ GPa, with the height of the
 box $h$ in Å; at zero pressure the height does not matter.
 

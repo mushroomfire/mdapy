@@ -92,7 +92,7 @@ crystal has: 12 in fcc and hcp, 14 in bcc, 4 in diamond.
 | `max_runs` | int32 | 8 | | the largest number of runs |
 | `barostat_damping` | float64 | 1000 time steps | ps | the damping time of the barostat |
 | `seed` | int32 | 1 | | the seed of the random numbers |
-| `progress` | callable | `None` | | called as `progress(done, total)` with the steps run, of a total that takes every run to be the last |
+| `progress` | callable | `None` | | called as `progress(done, total)` with the steps run so far and their total, counted as if all `max_runs` runs were needed |
 | `cancel` | `CancelToken` | `None` | | stops the calculation, which raises `Cancelled` |
 
 The size and the time matter. In a small box the temperature and the interface fluctuate

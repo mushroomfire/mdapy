@@ -55,7 +55,7 @@ arbitrary angle does not.
 
 A `System` in a box of lengths along x, y and z with the origin of the
 original box: the copies of the atoms at the points of the lattice inside it,
-every column copied; the box itself when it is already orthogonal.
+every column copied; the crystal itself when its box is already orthogonal.
 
 - Ids, and molecules above 0, of each copy are offset by the largest of the
   original, as in [`replicate`](transform.md).

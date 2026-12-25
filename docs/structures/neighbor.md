@@ -199,5 +199,5 @@ render(
 ![Neighbors of one atom](images/neighbor.png)
 
 *Atom 5 (red) and its 12 nearest neighbors (orange) among the 200 atoms of
-the triclinic box; a neighbor near the opposite face is one of its periodic
-images.*
+the triclinic box. An orange atom near the opposite face is a neighbor through
+the periodic boundary: its image, not drawn, lies next to atom 5.*

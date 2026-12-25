@@ -89,8 +89,8 @@ millielectronvolt per atom is 11 K here.*
 
 These are the free energies of exactly these atoms in their periodic box, so they depend
 a little on the number of atoms, and so does where the phases meet: the same copper gives
-1331 K with 2048 atoms and 1326 K with 16384, as does the
-[two-phase method](melting-point.md) with 16000.
+1331 K with 2048 atoms and 1326 K with 16384, and the
+[two-phase method](melting-point.md) with 16000 atoms agrees with the latter.
 
 !!! warning "A smooth potential"
     The potential must be continuous at its cutoff, as those fitted for metals

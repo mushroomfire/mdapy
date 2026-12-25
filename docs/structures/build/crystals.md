@@ -129,8 +129,8 @@ box periodic in every direction.
 ## Errors
 
 `build_crystal` raises `InvalidParameter` for an unknown structure, a
-lattice constant that is not positive, a `c` for a cubic structure or a
-hexagonal structure without one, a number of elements that the structure
+lattice constant that is not positive, a `c` for a cubic structure,
+graphite or graphene without a `c`, a number of elements that the structure
 does not take or an unknown element, directions that are not three
 directions of integers, zero, not orthogonal in a cubic or linearly
 dependent in a hexagonal crystal, or with $h + k + i \ne 0$, and a `repeat`

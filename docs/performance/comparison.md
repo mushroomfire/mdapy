@@ -1,68 +1,69 @@
 # MDAPY, OVITO and freud
 
-The analyses that MDAPY shares with [OVITO](https://www.ovito.org) and
-[freud](https://freud.readthedocs.io), computed on the same systems with
-the same parameters, from 4 000 to 2 million atoms. A program is timed only
-where it gives the result of MDAPY, atom by atom.
+This page compares the analyses that MDAPY shares with [OVITO](https://www.ovito.org) and
+[freud](https://freud.readthedocs.io). All programs compute them for the same systems with the
+same parameters, from 4 000 to 2 million atoms. A program is timed only if its result agrees
+with that of MDAPY atom by atom.
 
 ## Results
 
-A node of the Triton cluster of Aalto University, alone for the run: two
-Intel Xeon Gold 6248 (40 cores, two NUMA nodes), 191 GB, Linux. Python
-3.13, MDAPY 2.1.0rc1 built with GCC 12.3, OVITO 3.17.1
-and freud 3.6.1 from pip, each with 40 threads. [Reading and writing
-files](files.md) and [building structures](builders.md) ran on another
-node, with Intel Xeon Gold 6148, so their times do not compare with these.
+The programs ran on a node of the Triton cluster of Aalto University with no other job on it:
+two Intel Xeon Gold 6248 (40 cores, two NUMA nodes), 191 GB of memory, Linux. The versions are
+Python 3.13, MDAPY 2.1.0rc1 built with GCC 12.3, and OVITO 3.17.1 and freud 3.6.1 from pip.
+Each program used 40 threads. [Reading and writing files](files.md) and [building
+structures](builders.md) ran on another kind of node, with Intel Xeon Gold 6148, so do not
+compare their times with these.
 
 ![Time of OVITO and of freud over the time of MDAPY for each case and size](images/comparison.png)
 
-*How many times faster MDAPY is: a row for each case, the largest gain on
-top, and a point for each size, larger and darker for more atoms; the number
-on the right is the speed-up at the largest size. Left of 1×, the other program
-is faster.*
+*How many times faster MDAPY is. Each row is a case, with the largest gain on top. Each point
+is a size, larger and darker for more atoms. The number on the right is the speed-up at the
+largest size. Left of 1×, the other program is faster.*
 
 ### What they show
 
-- **OVITO**: at 2 million atoms MDAPY is faster in every analysis they
-  share. It builds neighbor lists 7.5 times faster in a quarter of the
-  memory, Voronoi cells 22 to 24 times faster, computes Steinhardt
-  parameters over Voronoi faces 502 times faster (1.3 s against 11
-  minutes) and finds clusters 5.7 times faster; the other analyses take 1.2
-  to 3.7 times less time. From 32 000 atoms on, only atomic strain is not
-  faster: OVITO is faster below some 100 000 atoms (3 times at 4 000 and
-  1.3 times at 32 000), and MDAPY is 1.1 times faster at 256 000 and 1.2
-  times at 2 million.
-- **freud**: from 256 000 atoms on, MDAPY is faster in every analysis:
-  neighbor lists 23 to 26 times, in a seventh of the memory; the 12 nearest
-  neighbors 6 to 9 times; Voronoi cells 32 to 39 times; Steinhardt
-  parameters over Voronoi faces 39 to 42 times; Steinhardt parameters and
-  the radial distribution function 2.9 to 4.7 times; cluster analysis 2.2
-  to 2.5 times. At 32 000 atoms the two are on par in cluster analysis.
-- **One neighbor search for several analyses**: the six analyses of copper
-  from one list take 0.80 s at 2 million atoms, against 1.54 s for the six
-  cases timed apart (0.11 s against 0.21 s at 256 000; the radial
-  distribution function apart reaches 6 Å instead of 5 Å). OVITO's pipeline
-  of the six takes about the sum of its cases (2.97 s against 3.11 s).
-- **Voronoi faces on demand**: the volumes and coordination of 2 million
-  cells take MDAPY 0.99 s and 205 MB; with every face, its neighbor, area
-  and edges, 1.17 s and 1.7 GB.
-- **Polyhedral template matching** finds the neighbors of each atom as it
-  needs them: 174 MB beyond the system at 2 million atoms, against 248 MB
-  for OVITO.
-- **A trajectory**: the mean squared displacement of 20 frames read from a
-  dump, most of the time spent reading, takes 1.6 to 1.7 times less time
-  than with OVITO from 32 000 atoms on.
-- **4 000 atoms** take a few milliseconds; MDAPY is faster there in every
-  analysis but cluster analysis, Wigner–Seitz occupancies and atomic
-  strain against OVITO, with the mean squared displacement on par, and
-  cluster analysis against freud (0.0056 s against 0.0009 s), with the 12
-  nearest neighbors on par.
+- **OVITO at 2 million atoms**: MDAPY is faster in every shared analysis.
+    - Neighbor lists are built 7.5 times faster and need a quarter of the memory.
+    - Voronoi cells are 22 to 24 times faster.
+    - Steinhardt parameters over Voronoi faces are 502 times faster (1.3 s against 11 minutes).
+    - Clusters are found 5.7 times faster.
+    - All other analyses are 1.2 to 3.7 times faster.
+- **OVITO at smaller sizes**: from 32 000 atoms on, atomic strain is the only analysis in
+  which MDAPY is not always faster. OVITO is 3 times faster there at 4 000 atoms and 1.3 times
+  at 32 000. The two are equally fast near 100 000 atoms, and MDAPY is 1.1 times faster at
+  256 000 and 1.2 times at 2 million.
+- **freud**: from 256 000 atoms on, MDAPY is faster in every analysis. At 32 000 atoms the two
+  are equally fast in cluster analysis. The gains from 256 000 atoms on are:
+    - neighbor lists: 23 to 26 times, with a seventh of the memory at 2 million atoms;
+    - the 12 nearest neighbors: 6 to 9 times;
+    - Voronoi cells: 32 to 39 times;
+    - Steinhardt parameters over Voronoi faces: 39 to 42 times;
+    - Steinhardt parameters of the 12 nearest neighbors, and the radial distribution
+      function: 2.9 to 4.7 times;
+    - cluster analysis: 2.2 to 2.5 times.
+- **One neighbor search for several analyses**: when six analyses of copper share one neighbor
+  list, MDAPY needs 0.80 s at 2 million atoms, against 1.54 s for the six cases timed one by
+  one. At 256 000 atoms it is 0.11 s against 0.21 s. (The radial distribution function reaches
+  5 Å with the shared list and 6 Å on its own.) A pipeline of OVITO with the six analyses takes
+  about as long as its six cases together, 2.97 s against 3.11 s.
+- **Voronoi faces on demand**: without the faces, MDAPY needs 0.99 s and 205 MB for the volumes
+  and coordination of 2 million cells. With every face, its neighbor, area and edges, it needs
+  1.17 s and 1.7 GB.
+- **Polyhedral template matching** finds the neighbors of each atom only when it needs them.
+  At 2 million atoms it uses 174 MB beyond the system, and OVITO 248 MB.
+- **A trajectory**: the mean squared displacement of 20 frames from a dump is 1.6 to 1.7 times
+  faster than with OVITO from 32 000 atoms on. Most of the time is spent on reading.
+- **4 000 atoms** take MDAPY 1 to 15 ms in the analyses of a single frame. MDAPY is faster in
+  most analyses here too. The exceptions are:
+    - against OVITO: cluster analysis, Wigner–Seitz occupancies and atomic strain, where OVITO
+      is faster, and the mean squared displacement, where the two are equally fast;
+    - against freud: cluster analysis, where freud is faster (0.0009 s against 0.0056 s), and
+      the 12 nearest neighbors, where the two are about equally fast.
 
 ### Times and memory
 
-Every case at every size: the shortest of three times, and the memory each
-computation took beyond the system, the peak resident memory of the
-process minus its peak before the timings.
+Each time is the shortest of three. The memory is what the computation needed beyond the
+system: the peak resident memory of the process minus its peak before the timings.
 
 #### OVITO
 
@@ -215,59 +216,65 @@ process minus its peak before the timings.
 | Six analyses of copper, one neighbor search | fcc Cu | `NeighborList.build(system, 5.0)` given to the analyses of adaptive common neighbors, Ackland–Jones, centro-symmetry, Steinhardt (12 neighbors), the radial distribution function within 5 Å and bond angles within 3 Å | one pipeline of the six modifiers | |
 | Steinhardt q2–q6 and the RDF, one neighbor search | fcc Cu | `NeighborList.build(system, 5.0)` given to both | one pipeline of the two modifiers | one `AABBQuery` for both |
 
-The fcc copper has its atoms displaced at random by 0.1 Å along each axis,
-as at room temperature; the silicon by 0.05 Å. The random points have the
-density of copper and, with a cutoff of 2 Å, are close to percolation, so
-that clusters of every size form; points with a neighbor within 1e-4 Å of
-2 Å are left out, so that single precision gives the same bonds. OVITO's
-coordination analysis also counts the neighbors of each atom along with the
+The atoms of the fcc copper are displaced at random by 0.1 Å along each axis, as at room
+temperature, and those of the silicon by 0.05 Å. The random points have the density of copper.
+With a cutoff of 2 Å they are close to percolation, so clusters of every size form. Points that
+have a neighbor within 1e-4 Å of the cutoff are left out, so that single precision gives the
+same bonds. OVITO's coordination analysis also counts the neighbors of each atom along with the
 radial distribution function.
 
 ## How it is measured
 
-- Each program runs in a process of its own, with the same number of
-  threads (`MDAPY_NUM_THREADS`, `OVITO_THREAD_COUNT` and
-  `freud.parallel.set_num_threads`).
-- Before the timings, a separate process computes the case with MDAPY and
-  with the other program and compares the results. With OVITO, which
-  computes in double precision as MDAPY does: the same structure types,
-  cluster sizes, occupancies and bins, floating-point values within 1e-10
-  (1e-8 for Steinhardt parameters weighted by Voronoi faces, whose areas
-  come from two tessellations), for neighbor lists the same number of
-  neighbors of each atom and the same sum of their distances, and for
-  Voronoi cells the same volumes and numbers of faces, and with the faces
-  as many of OVITO's bonds at each atom, but for faces of no area that one
-  tessellation of millions of atoms finds and the other not (at most one
-  atom in 100 000, two with the faces). freud computes in single precision, which
-  rounds positions in a box of 600 Å by some 3e-5 Å: values agree within
-  1e-4; the numbers of neighbors and the bins of the radial distribution
-  function within the pairs closer than 1e-4 Å to a cutoff or the edge of a
-  bin; Steinhardt parameters of the 12 nearest agree with those MDAPY
-  computes from the positions freud has, within 3e-4, for the atoms whose
-  12th and 13th neighbors are farther apart than 1e-4 Å, nearly all (freud's
-  harmonics in single precision differ by 2e-5 for all but a few atoms in a
-  million, by up to 2e-4 for those); every Voronoi face of freud above
-  0.01 Å² is one of MDAPY, and the faces freud leaves out, of distant
-  neighbors, are all below 0.02 Å², so its Steinhardt parameters over Voronoi faces agree within 1e-3.
-  The mean squared displacements agree within 1e-10. A program that
-  differs is not timed.
-- Each process first computes the case for 500 atoms, so that loading
-  libraries and starting threads are not timed, then three times for the
-  system; the shortest time counts.
-- The time runs from the call to the result, with every neighbor search.
-  Making the system and converting it into OVITO's data collection or
-  freud's box and points are not timed. OVITO computes a new pipeline each
-  time, so nothing is cached.
-- A process that grows beyond 170 GB or runs for more than 15 minutes is
-  stopped (80 minutes for Steinhardt parameters over Voronoi faces at 2
-  million atoms, which take OVITO 11 minutes each time), and a size is
-  skipped where the previous one predicts more memory.
+- Each program runs in a process of its own, with the same number of threads
+  (`MDAPY_NUM_THREADS`, `OVITO_THREAD_COUNT` and `freud.parallel.set_num_threads`).
+- Before the timings, a separate process computes the case with MDAPY and with the other
+  program and compares the results, as described [below](#how-the-results-are-compared). A
+  program whose result differs is not timed.
+- Each process first computes the case for 500 atoms, so that loading libraries and starting
+  threads is not timed. It then computes the case three times for the system, and the shortest
+  time counts.
+- The time runs from the call to the result and includes every neighbor search. It does not
+  include making the system or converting it into OVITO's data collection or freud's box and
+  points. OVITO computes a new pipeline each time, so nothing is cached.
+- A process that uses more than 170 GB or runs for more than 15 minutes is stopped. For
+  Steinhardt parameters over Voronoi faces at 2 million atoms the limit is 80 minutes, because
+  OVITO needs 11 minutes for each computation. A size is skipped when the previous one predicts
+  too much memory.
+
+### How the results are compared
+
+**OVITO** computes in double precision, as MDAPY does. The following must agree:
+
+- structure types, cluster sizes, occupancies and bins must be the same;
+- floating-point values must agree within 1e-10. This includes the mean squared displacements.
+  For Steinhardt parameters weighted by Voronoi faces the tolerance is 1e-8, because the areas
+  come from two tessellations;
+- in neighbor lists, each atom must have the same number of neighbors and the same sum of their
+  distances;
+- Voronoi cells must have the same volumes and numbers of faces. When the faces are computed,
+  each atom must also have as many bonds in OVITO as faces in MDAPY. Among millions of atoms,
+  one tessellation sometimes finds a face of zero area that the other does not; this is allowed
+  for at most one atom in 100 000, or two with the faces.
+
+**freud** computes in single precision, which rounds positions in a box of 600 Å by about
+3e-5 Å. The tolerances are therefore larger:
+
+- values must agree within 1e-4;
+- the numbers of neighbors and the bins of the radial distribution function may differ only by
+  the pairs that are closer than 1e-4 Å to a cutoff or to the edge of a bin;
+- Steinhardt parameters of the 12 nearest neighbors are compared with those that MDAPY computes
+  from the rounded positions of freud, and must agree within 3e-4. Only atoms whose 12th and
+  13th neighbors differ in distance by more than 1e-4 Å are compared, which is nearly all.
+  The harmonics of freud in single precision cause differences of up to 2e-5, and of up to 2e-4
+  for a few atoms in a million;
+- every Voronoi face of freud above 0.01 Å² must be a face of MDAPY. freud leaves out some faces
+  of distant neighbors, all below 0.02 Å², so its Steinhardt parameters over Voronoi faces
+  agree within 1e-3.
 
 ## Running it
 
-The comparison is `benchmarks/comparison.py` in the source repository. It
-needs OVITO (`pip install ovito`), freud (`pip install freud-analysis`)
-and, for the figure, matplotlib.
+The script is `benchmarks/comparison.py` in the source repository. It needs OVITO
+(`pip install ovito`), freud (`pip install freud-analysis`) and, for the figure, matplotlib.
 
 ```bash
 python benchmarks/comparison.py run                     # every case
@@ -278,8 +285,8 @@ python benchmarks/comparison.py table results.json      # Markdown tables
 python benchmarks/comparison.py plot results.json ratio.png
 ```
 
-`run` appends one line of JSON per case and size to `results.json` (the
-option `--output`): the machine, the versions, the agreement of each
-program, and the times and peak memory of each. A new case is a `Case` in
-`_cases()`: how to make its system, the MDAPY call, and for each other
-program its call and how to compare its result with that of MDAPY.
+The command `run` appends one line of JSON for each case and size to `results.json`, or to the
+file that `--output` names. The line contains the machine, the versions, how well each program
+agrees, and its times and peak memory. To add a case, add a `Case` to `_cases()`. It says how to
+make the system and how to call MDAPY and, for each other program, how to call it and how to
+compare its result with that of MDAPY.

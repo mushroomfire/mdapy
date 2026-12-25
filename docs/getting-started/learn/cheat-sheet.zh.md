@@ -116,7 +116,7 @@ system = system.with_columns(result)  # 逐原子的值，作为列
 
 分子动力学可以用任意计算器运行。MDAPY 在 CPU 上运行它，势函数在 GPU 上时则在 GPU 上运行。使用 `LAMMPS` 计算器时，由 LAMMPS 运行它。大多数用到分子动力学的性质计算也是如此。
 
-有些控制项和方法只能在 MDAPY 中运行，它们的页面顶部的“运行位置”一行有说明。`green_kubo` 和 `hnemd` 的热流需要 EAM、对势、至多一个消息层的 MIRAP、NEP、Stillinger–Weber 或 Tersoff。使用 `LAMMPS` 计算器时，`green_kubo` 也可以在 LAMMPS 中运行，`hnemd` 则不行。
+有些控制项和方法只能在 MDAPY 中运行，它们的页面顶部的“运行环境”一行有说明。`green_kubo` 和 `hnemd` 的热流需要 EAM、对势、至多一个消息层的 MIRAP、NEP、Stillinger–Weber 或 Tersoff。使用 `LAMMPS` 计算器时，`green_kubo` 也可以在 LAMMPS 中运行，`hnemd` 则不行。
 
 参见[分子动力学](../../simulation/running.md)、[控制项](../../simulation/controls.md)、[变形](../../simulation/deformation.md)、[缺陷能量](../../properties/defect-energies.md)、[熔点](../../properties/melting-point.md)和[自由能](../../properties/free-energy.md)。
 

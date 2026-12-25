@@ -2317,7 +2317,10 @@ energy may change as the atoms move: the quartet of V⁻ turns into the doublet 
 relaxation of a small cell. Near such a crossing the field has more than one solution for
 the same atoms. A relaxation with <code>restart=True</code> follows the state it is in until that is
 a solution no more; the field that then does not converge starts again from the free
-atoms (a line of the log says so), and energy and forces jump to the other state. To stay on
+atoms (a line of the log says so), and energy and forces jump to the other state. It may also
+converge, after many steps, to a solution above the lowest, with the same total moment and no
+warning: 0.026 eV above in one cell of diamond with a vacancy. Compute the last structure
+once more without <code>restart</code> and compare the energies. To stay on
 one spin state, which is what a barrier or a relaxation of that state means, hold its
 moment: <code>DFT(..., total_magnetization=3)</code> (<a href="../fixed-moment/">Fixed total moment</a>), which
 has no crossing and converges on every step. For a nudged elastic band with <code>restart=True</code>

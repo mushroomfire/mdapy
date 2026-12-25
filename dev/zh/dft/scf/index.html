@@ -2342,7 +2342,7 @@
 <td>改用展宽，如 <code>"marzari-vanderbilt"</code>，并给出 <code>sigma</code></td>
 </tr>
 <tr>
-<td><code>last["top_occupation"]</code> 大于约 1e-3</td>
+<td>给定 <code>bands</code> 或使用 HSE06 时，出现能带数可能太少的警告（<code>last["electrons_above"]</code>）</td>
 <td>增加 <code>bands</code></td>
 </tr>
 <tr>
@@ -2575,7 +2575,7 @@
 <p>对可疑构型换用别的初始磁矩重新计算，保留能量较低的态，或将其剔除。</p>
 <h3 id="in-molecular-dynamics-and-relaxations">在分子动力学和弛豫中<a class="headerlink" href="#in-molecular-dynamics-and-relaxations" title="Permanent link">&para;</a></h3>
 <p>设置 <code>restart=True</code> 或 <code>"second_order"</code> 时，计算从前一步的密度出发。对它的补救会再次从那里开始；若前一步失败，则从自由原子和 <code>magmoms</code> 开始，可能收敛到另一个磁态：此时能量在相邻两步之间发生跳变。在必须保持同一态的分子动力学中应关闭 <code>rescue</code>，或在每一步之后查看 <code>last["rescue"]</code>。</p>
-<!-- translated from 7f691a390ad9 -->
+<!-- translated from 681222739bd6 -->
 
 
 

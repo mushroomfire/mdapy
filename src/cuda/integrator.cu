@@ -816,7 +816,7 @@ void Atoms::drive(const double* field) {
 void Atoms::push(const double* field, double* total) {
     Impl& a = *impl_;
     const std::int64_t m = a.active();
-    if (!a.has_virials || a.virials.size() != static_cast<std::size_t>(9 * a.n)) {
+    if (!a.has_atomic_virials || a.virials.size() != static_cast<std::size_t>(9 * a.n)) {
         throw std::logic_error("the field needs the virials of each atom");
     }
     a.scratch.resize(static_cast<std::size_t>(6 * a.n));
@@ -837,7 +837,7 @@ void Atoms::pushed(const double* mean) {
 void Atoms::heat_flux(double* flux) const {
     Impl& a = *impl_;
     const std::int64_t m = a.active();
-    if (!a.has_virials || a.virials.size() != static_cast<std::size_t>(9 * a.n)) {
+    if (!a.has_atomic_virials || a.virials.size() != static_cast<std::size_t>(9 * a.n)) {
         throw std::logic_error("the heat flux needs the virials of each atom");
     }
     a.scratch.resize(static_cast<std::size_t>(6 * a.n));

@@ -841,6 +841,7 @@ public:
                      a.energies.data(), a.virials.data());
         a.has_energies = energy;
         a.has_virials = virial;
+        a.has_atomic_virials = virial && atomic;
     }
 
 private:

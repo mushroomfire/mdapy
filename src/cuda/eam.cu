@@ -192,7 +192,7 @@ public:
             forces(atoms, neighbors, box, energy || heat, virial || heat, heat);
         }
     }
-    std::vector<Move> moves(int stage, bool /*virial*/) override {
+    std::vector<Move> moves(int stage, bool /*atomic*/) override {
         if (stage != 0) return {};
         return {Move{false, std::is_same_v<Real, float>, {Part{fp_.data(), 1, 1, 1}}}};
     }
@@ -267,7 +267,7 @@ private:
             MDAPY_LAUNCHED();
         }
         a.has_energies = energy;
-        a.has_virials = virial;
+        a.has_virials = a.has_atomic_virials = virial;
     }
 
     double cutoff_;

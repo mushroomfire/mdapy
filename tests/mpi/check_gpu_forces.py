@@ -125,9 +125,11 @@ def split(system, potential):
     m, held = atoms._local, atoms._atoms
     forces = atoms.forces
     rows = [np.zeros(len(x)), np.zeros((len(x), 3, 3))]
-    for out, values in zip(rows, (held.energies(), held.virials())):
-        out[atoms._ids] = values[:m]
-        comm.Allreduce(MPI.IN_PLACE, out)
+    if isinstance(potential, MIRAP):  # the virials of the atoms, not their sum alone
+        atoms._evaluate(atoms._potential, atoms._sub_box, True, True, True)
+        for out, values in zip(rows, (held.energies(), held.virials())):
+            out[atoms._ids] = values[:m]
+            comm.Allreduce(MPI.IN_PLACE, out)
     return energy, virial, forces, *rows, (m, held.size - m)
 
 

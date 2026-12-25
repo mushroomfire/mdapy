@@ -497,7 +497,7 @@ public:
         }
         MDAPY_LAUNCHED();
         a.has_energies = energy;
-        a.has_virials = virial;
+        a.has_virials = a.has_atomic_virials = virial;
     }
 
     void set_order(const Atoms& atoms, const Neighbors& neighbors, const std::int64_t* order,

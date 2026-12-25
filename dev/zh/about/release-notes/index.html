@@ -3548,6 +3548,10 @@
   <code>md.velocities</code>; <code>with_columns</code> warns of a result without values per atom; <code>System</code> of a
   file name says that <code>mdapy.io.read</code> reads it; and the messages about the GPU part name
   <code>mdapy[rocm6]</code> for AMD beside <code>mdapy[cuda12]</code> for NVIDIA. No result changes.</li>
+<li><code>MIRAP</code> with one message layer, mirap's size XL, on the GPU leaves out what only the virials
+  of the atoms need where their sum alone is asked for, as in molecular dynamics at constant
+  pressure, where a step takes a quarter less time: 190 ms in place of 258 ms for 256,000 atoms on a
+  V100 (PCIe), and 66 ms in place of 88 ms on four. The virial is the same up to rounding.</li>
 <li>Fixed: <strong>the sign of the dislocation of <code>insert_dislocation</code> for three of the six choices of
   axes.</strong> With (<code>line</code>, <code>normal</code>) = (x, y), (y, z) or (z, x) the Burgers vector along +<code>line</code>
   was the opposite of <code>burgers</code>. It is now <code>burgers</code> for every choice, as documented. The

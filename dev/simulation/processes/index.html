@@ -2598,7 +2598,8 @@ cutoff and the skin, as KOKKOS does. EAM sends the slopes of the embedding funct
 of the atoms to their ghosts at each step, between its densities and its forces. The
 message layers of MIRAP, one in mirap's size XL, send the features of the atoms to
 their ghosts, and on the way back the derivatives of the energy by the features of the
-ghosts to their atoms.
+ghosts to their atoms, under a heat field with three more numbers for each feature, for the
+virials of the atoms.
 The terms of Stillinger-Weber and Tersoff, and the energies of NEP and MIRAP, are those
 of the atoms of the process, and the forces they leave on the ghosts go back to their
 atoms, with their virials under a heat field, and with NEP and MIRAP whenever virials

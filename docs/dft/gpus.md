@@ -201,7 +201,7 @@ soon as more of it is free than in use.
 `in_use` is what the arrays of the DFT take, and `reserved` is the size of the pool. Both
 count the whole process, with the configurations of all its threads. `device` is
 everything in use on the GPU, including the context, the libraries and other processes.
-[The measurements](../performance/dft.md#memory) has more numbers.
+See [the measurements](../performance/dft.md#memory) for more numbers.
 
 ### Bands on the host
 

@@ -116,8 +116,8 @@ between the grid points. The forces contain this error too. It is largest for li
 with hard pseudopotentials at a low `encut`, and for charged molecules and ions, whose
 outer electrons spread into the vacuum.
 
-The mean force on the atoms shows how large the error is, because without it the mean
-would be zero. MDAPY subtracts this mean from the forces and stores it in
+The mean force on the atoms shows how large the error is, because it would be zero in an
+exact calculation. MDAPY subtracts this mean from the forces and stores it in
 `last["net_force"]` (eV/Å). The error that remains in single forces can be somewhat
 larger. If the net force is not small compared with the accuracy you need, raise `encut`,
 or make the grid denser by setting `ecutrho` above its default of four times `encut`.

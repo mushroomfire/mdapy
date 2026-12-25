@@ -60,7 +60,7 @@ because it already has the magnetization of that state.
 
 ### Recognizing a wrong state
 
-What tells a wrong state:
+Three things tell you that a calculation may have ended in the wrong state:
 
 - **The moments are gone.** MDAPY warns if the moments have vanished at the end, and
   `last["moments_lost"]` is `True`. This means that the absolute magnetization is below

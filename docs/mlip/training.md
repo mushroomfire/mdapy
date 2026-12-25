@@ -3,7 +3,7 @@
 
 If you have structures with known energies and forces, usually from DFT, `train_mirap`
 turns them into a [MIRAP](../simulation/potentials/mirap.md) potential. You need one
-[GPU](../getting-started/installation.md#on-a-gpu), but not PyTorch.
+NVIDIA or AMD [GPU](../getting-started/installation.md#on-a-gpu), but not PyTorch.
 
 You may not have to start from nothing:
 
@@ -80,7 +80,8 @@ of a frame are
   file the stress is in eV/Å³, and MDAPY converts it.
 
 A frame does not need all of them: a missing label is left out of the loss. To give a frame
-more or less influence, set its info `weight`, up to 100 (1 by default).
+more or less influence, set its info `weight` to a number above 0 and up to 100 (1 by
+default).
 
 You can use the total energies of a DFT code as they are, however large. MDAPY fits a
 reference energy for each element and subtracts it. It repeats the fit after each epoch, and
@@ -88,8 +89,9 @@ at the end on all training frames. Wrong labels do more harm, so
 [check the frames](checks.md) before you train.
 
 If `valid` is a number, MDAPY sets aside this share of `train` to measure the errors. It
-takes the same share from every combination of elements and size, but leaves all frames of
-at most 4 atoms, and all groups of fewer than 20 frames, in the training. If less than
+takes the same share from every combination of elements and size, where the sizes are up to 4
+atoms, 5 to 15, and more. All frames of at most 4 atoms, and all groups of fewer than 20
+frames, stay in the training. If less than
 half of the share could be set aside in this way, the frames are drawn at random from all
 of them.
 
@@ -113,10 +115,10 @@ of them.
 | `lr` | float64 | 4e-3, or 3e-4 with `start` | | the learning rate after the first epoch |
 | `lr_min` | float64 | 2e-6 | | the learning rate at the end |
 | `start` | path | `None` | | a trained model to [start from](#starting-from-another-model), instead of random parameters |
-| `max_hours` | float64 | `None` | h | the time after which to [stop](#going-on-after-a-stop), counted from the call |
+| `max_hours` | float64 | `None` | h | the time limit, counted from the call. The training [stops](#going-on-after-a-stop) before an epoch that would not fit |
 | `seed` | int32 | 0 | | seed of the random numbers: they decide which frames are set aside, the first parameters and the order of the frames |
 | `settings` | path or dict | `None` | | an [input file of `mirap train`](#an-input-file-of-mirap), or its tables |
-| `log` | bool | `True` | | whether to print a line for each epoch |
+| `log` | bool | `True` | | whether to print the log, which has a line for each epoch. `train.log` is written in any case |
 | `progress` | callable | `None` | | a function called as `progress(done, total)` with the number of steps |
 | `cancel` | `CancelToken` | `None` | | stops the training; the same call continues from the last checkpoint |
 
@@ -153,8 +155,8 @@ explained in [mirap's documentation](https://mushroomfire.github.io/mirap/).
 |---|---|---|---|
 | `model` | str | | the path of the model file, for [`MIRAP`](../simulation/potentials/mirap.md) and `pair_style mirap/kk` of LAMMPS |
 | `finished` | bool | | `False` when `max_hours` stopped the training; the same call continues it |
-| `errors` | dict | eV per atom, eV/Å, GPa | the errors of the final model for each of `"train"`, `"valid"` and `"test"`: `energy_rmse`, `energy_mae`, `forces_rmse`, `forces_mae`, `stress_rmse`, `stress_mae` |
-| `table` | polars.DataFrame | as `errors` | a row for each epoch, with `epoch`, `lr`, `loss` and the errors, named like `train_energy_rmse` or `valid_forces_mae` |
+| `errors` | dict | eV per atom, eV/Å, GPa | the errors of the final model for each of `"train"`, `"valid"` and `"test"`: `energy_rmse`, `energy_mae`, `forces_rmse`, `forces_mae`, `stress_rmse`, `stress_mae`. With more than 50 000 training frames, those of `"train"` are computed on 50 000 of them, drawn at random |
+| `table` | polars.DataFrame | as `errors` | a row for each epoch, or with the setting `eval_every` for every so many epochs, with `epoch`, `lr`, `loss` and the errors, named like `train_energy_rmse` or `valid_forces_mae` |
 | `elements` | tuple of str | | the elements of the model |
 | `frames` | dict | | the number of frames of each set |
 
@@ -166,8 +168,8 @@ To see the errors of single frames, use [`predict`](errors.md).
 |---|---|
 | `mirap.txt` | the model of the last checkpoint, and at the end the final one |
 | `training.npz` | the last checkpoint: everything needed to continue, or to start another training from this model |
-| `loss.out` | the errors of each epoch in the units of mirap: meV per atom, meV/Å, GPa |
-| `train.log` | the lines printed |
+| `loss.out` | the rows of `table` in the units of mirap: meV per atom, meV/Å, GPa |
+| `train.log` | the log, also with `log=False` |
 | `input.toml` | all settings, as an input file of `mirap train` |
 | `result.json` | how the training ended, and the errors of the final model |
 
@@ -199,9 +201,9 @@ you trained a model with mirap itself, convert it with mirap 1.2.0 or newer:
 mirap export model.pt --training model.npz
 ```
 
-Two kinds of models have to be fine-tuned with mirap for now: MIRAP-X, and models in which
-the ZBL repulsion takes over at short distances (`zbl_takeover`), such as the released
-models of MPtrj and SPICE.
+Some models have to be fine-tuned with mirap for now, because MDAPY [cannot train
+them](#what-is-not-there-yet). Among them are MIRAP-X and the released models of MPtrj and
+SPICE, in which the ZBL repulsion takes over at short distances (`zbl_takeover`).
 
 A few points decide whether fine-tuning works:
 
@@ -226,7 +228,8 @@ A few points decide whether fine-tuning works:
   changed. You can keep more with `elements`, and get a warning. `training.npz` always has
   all the elements of `start`, for later trainings.
 
-Use `start` only to begin a training. To continue one that stopped, repeat its call.
+To continue a fine-tuning that stopped, repeat the same call, `start` included. To train the
+result further on other frames, use another folder, as in the second call above.
 
 ## Going on after a stop
 
@@ -235,8 +238,8 @@ again from zero. Repeat the same call, or submit the same job again: it continue
 last checkpoint, which is written after every epoch. If the training had already ended, the
 call returns the result at once.
 
-On a cluster, set `max_hours` so that the training stops by itself between two epochs. It
-counts from the call, including the time to read the frames, and at least one epoch is
+On a cluster, set `max_hours` so that the training stops by itself before the epoch that
+would no longer fit. It counts from the call, including the time to read the frames, and at least one epoch is
 always run. The last fit of the reference energies and the final errors come after this
 time and take about as long as an epoch, so make `max_hours` at least two epochs shorter
 than the limit of the job.
@@ -273,7 +276,8 @@ neighbors need about 0.8 GB.
 yet:
 
 - training on several GPUs;
-- other models: the size X, several message layers, magnetic models and models with charges;
+- other models: the size X, several message layers, magnetic models, models with
+  charges, and models with `zbl_takeover`;
 - extrapolation grades, one of the ways in which [active
   learning](active-learning.md#training-with-mirap) can choose frames.
 

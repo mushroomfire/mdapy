@@ -142,8 +142,9 @@ When no potential describes your material, or you need its electrons, MDAPY has 
 [plane-wave DFT](dft/index.md), which needs a GPU. It is a calculator like any potential, so
 you can relax a cell with it, run MD, compute phonons or label a training
 set. With the same calculator you can also compute bands and other parts of the [electronic
-structure](dft/electronic-structure.md). Feature by feature, its results are those of an
-established plane-wave code on the same input ([Verification](dft/verification.md)).
+structure](dft/electronic-structure.md). Where an established plane-wave code computes the
+same thing, the results agree on the same input; the other features are checked in other
+ways ([Verification](dft/verification.md)).
 
 <!-- skip-test -->
 ```python
@@ -178,8 +179,8 @@ learning](mlip/active-learning.md) can then extend the training set by itself, a
 [validation](mlip/validation.md) checks the model against its reference.
 
 The model works like any other potential in MD and in the calculation of
-[properties](properties/index.md). You can also use it for [Monte Carlo (MC) swaps of
-atoms](simulation/swap-monte-carlo.md), which find the chemical order of an alloy, and
+[properties](properties/index.md). Models of the sizes S, M and L also run [Monte Carlo (MC)
+swaps of atoms](simulation/swap-monte-carlo.md), which find the chemical order of an alloy, and
 magnetic models run [spin-lattice MD](simulation/spin-lattice.md).
 
 <!-- skip-test -->
@@ -261,9 +262,9 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
   calculator](simulation/potentials/ase-calculators.md) or
   [LAMMPS](simulation/potentials/lammps.md) interaction.
 - **Predictable.** Names say what the code does, and each concept has one name
-  ([Glossary](reference/glossary.md)). A `System` never changes in place, every analysis is
-  called as `compute(system)`, and [one set of units](reference/units.md) is used
-  everywhere.
+  ([Glossary](reference/glossary.md)). A `System` never changes in place, nearly every
+  analysis is called as `compute(system)`, and [one set of units](reference/units.md) is
+  used everywhere.
 - **Stable.** A script written for one 2.x release keeps working in the later ones. At most
   an import has to change, after a warning, and a result changes only when it was wrong
   ([Compatibility](about/compatibility.md)).

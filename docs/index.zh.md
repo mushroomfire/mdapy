@@ -109,7 +109,7 @@ MDAPY 是做**原子尺度模拟**的 Python 程序包，搭建结构、模拟�
 
 ## 密度泛函理论 { #density-functional-theory }
 
-如果没有合适的势函数，或者你关心的是电子，可以用 MDAPY 自带的[平面波 DFT](dft/index.md)，它需要 GPU。DFT 和势函数一样是计算器，所以可以直接用来弛豫晶胞、做 MD、计算声子或标注训练集。用同一个计算器还能计算能带等[电子结构](dft/electronic-structure.md)。输入相同时，它各项功能的结果都与一个成熟的平面波程序一致，见[验证](dft/verification.md)。
+如果没有合适的势函数，或者你关心的是电子，可以用 MDAPY 自带的[平面波 DFT](dft/index.md)，它需要 GPU。DFT 和势函数一样是计算器，所以可以直接用来弛豫晶胞、做 MD、计算声子或标注训练集。用同一个计算器还能计算能带等[电子结构](dft/electronic-structure.md)。凡是成熟的平面波程序也能计算的，输入相同时结果一致；其他功能用别的方法检验，见[验证](dft/verification.md)。
 
 <!-- skip-test -->
 ```python
@@ -136,7 +136,7 @@ MDAPY 主要使用的 MLIP 是 [MIRAP](simulation/potentials/mirap.md)，训练�
 
 微调和从头训练都调用 `train_mirap`，用 NVIDIA 或 AMD 的 GPU 都可以，耗时见[性能测试](performance/mirap-training.md)。之后可以用[主动学习](mlip/active-learning.md)自动扩充训练集，用[验证](mlip/validation.md)把模型和参考值逐项对照。
 
-在 MD 和[性质](properties/index.md)计算里，MIRAP 模型的用法和其他势函数一样。还可以用它做[蒙特卡洛（MC）交换原子](simulation/swap-monte-carlo.md)，找出合金的化学有序；磁性模型可以做[自旋-晶格（spin-lattice）MD 模拟](simulation/spin-lattice.md)。
+在 MD 和[性质](properties/index.md)计算里，MIRAP 模型的用法和其他势函数一样。S、M、L 三种大小的模型还可以做[蒙特卡洛（MC）交换原子](simulation/swap-monte-carlo.md)，找出合金的化学有序；磁性模型可以做[自旋-晶格（spin-lattice）MD 模拟](simulation/spin-lattice.md)。
 
 <!-- skip-test -->
 ```python
@@ -190,7 +190,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 - **经过仔细测试。** 测试覆盖 99 % 以上的代码，在 Linux、macOS 和 Windows 上把每项功能与解析结果和成熟软件对比，并检查改变线程数不会影响结果。
 - **速度快。** 计算量大的部分用 C++ 编写，通过 MDAPY 自己的[并行引擎](structures/parallelism.md)用上 CPU 的所有核。实际能有多快，见[性能测试](performance/index.md)。
 - **容易与其他软件配合。** 结构可以和 [ASE](structures/interop/ase.md)、[OVITO](structures/interop/ovito.md)、[pymatgen](structures/interop/pymatgen.md)、[freud](structures/interop/freud.md) 互相转换。MDAPY 能读写 LAMMPS、VASP 和 GPUMD 的文件，也能用任意 [ASE 计算器](simulation/potentials/ase-calculators.md)或 [LAMMPS](simulation/potentials/lammps.md) 相互作用来计算力。
-- **用法统一。** 看名称就知道代码做什么，每个概念只有一个名称，见[术语表](reference/glossary.md)。`System` 不会被原地修改，所有分析都写成 `compute(system)`，各处使用[同一套单位](reference/units.md)。
+- **用法统一。** 看名称就知道代码做什么，每个概念只有一个名称，见[术语表](reference/glossary.md)。`System` 不会被原地修改，几乎所有分析都写成 `compute(system)`，各处使用[同一套单位](reference/units.md)。
 - **接口稳定。** 为某个 2.x 版本写的脚本，在之后的 2.x 版本里仍能运行，最多需要改一处 import，而且会先给出警告。计算结果只有在原来算错时才会改变，见[兼容性](about/compatibility.md)。
 
 ## 安装 { #install }
@@ -221,4 +221,4 @@ pip install "mdapy[rocm6]"
 
 其他功能需要引用哪些论文，见该功能自己的页面。[引用 MDAPY 的论文](about/citations.md)列出了目前用到它的工作，每个版本的新内容见[发布说明](about/release-notes.md)。
 
-<!-- translated from 5cf6a0428231 -->
+<!-- translated from cd652a96310c -->

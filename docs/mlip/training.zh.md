@@ -1,7 +1,15 @@
 <!-- needs: gpu -->
 # 训练模型
 
-如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 `train_mirap` 训练出 [MIRAP](../simulation/potentials/mirap.md) 势函数。训练需要一块 NVIDIA GPU，不需要 PyTorch。训练方案与 [mirap](https://github.com/mushroomfire/mirap) 相同，也能读取 mirap 的输入文件，不过 [mirap 的少数功能](#what-is-not-there-yet)这里还没有。如果还不知道该计算哪些结构，可以让[主动学习](active-learning.md)替你挑选。
+如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 `train_mirap` 训练出 [MIRAP](../simulation/potentials/mirap.md) 势函数。训练需要一块 NVIDIA 或 AMD 的 [GPU](../getting-started/installation.md#on-a-gpu)，不需要 PyTorch。
+
+不一定要从零开始：
+
+- **现成的模型是不是够用？** [通用 MIRAP 模型](../simulation/potentials/mirap.md)覆盖 89 种元素，可以先在你的材料上试一试。
+- **只有少量构型，或者已经有类似材料的模型？** 可以用自己的构型[接着训练那个模型](#starting-from-another-model)。
+- **其他情况就从头训练**，像下面的例子那样。如果还不知道该计算哪些结构，可以让[主动学习](active-learning.md)替你挑选。
+
+训练方案与 [mirap](https://github.com/mushroomfire/mirap) 相同，也能读取 mirap 的输入文件，不过 [mirap 的少数功能](#what-is-not-there-yet)这里还没有。两次大规模训练的耗时见[性能测试](../performance/mirap-training.md)。
 
 下面的例子训练一个铝的小模型。能量、力和维里通常由 DFT 计算，这里为了节省时间，改用一个 EAM 势函数来计算：
 
@@ -59,11 +67,11 @@ with plot.style():
 - `forces` 列，(N, 3)，单位 eV/Å；
 - info 中的 `virial`，(3, 3)，单位 eV；也可以改用 `stress`，(3, 3)，单位 GPa。扩展 XYZ 文件里的应力单位是 eV/Å³，MDAPY 会自动换算。
 
-标签不必齐全，缺少的标签不计入损失函数。想让某个构型的影响更大或更小，可以设置 info 中的 `weight`，最大为 100，默认为 1。
+标签不必齐全，缺少的标签不计入损失函数。想让某个构型的影响更大或更小，可以设置 info 中的 `weight`，它必须大于 0，最大为 100，默认为 1。
 
 DFT 程序给出的总能量可以直接使用，数值再大也没关系。MDAPY 会给每种元素拟合一个参考能量并减去它，每个 epoch 之后重新拟合一次，最后再用全部训练构型拟合一次。错误的标签危害更大，所以训练之前要先[检查构型](checks.md)。
 
-如果 `valid` 是一个数，MDAPY 会从 `train` 中按这个比例留出一部分构型，用来计算误差。构型按元素组合和大小分组，每组留出的比例相同；不超过 4 个原子的构型，以及不足 20 个构型的组，全部留在训练集里。如果这样留出的构型不到应有数量的一半，就改为从全部构型中随机抽取。
+如果 `valid` 是一个数，MDAPY 会从 `train` 中按这个比例留出一部分构型，用来计算误差。构型按元素组合和大小分组，大小分为不超过 4 个原子、5 到 15 个原子和更多原子三类，每组留出的比例相同；不超过 4 个原子的构型，以及不足 20 个构型的组，全部留在训练集里。如果这样留出的构型不到应有数量的一半，就改为从全部构型中随机抽取。
 
 ## 参数 { #parameters }
 
@@ -85,10 +93,10 @@ DFT 程序给出的总能量可以直接使用，数值再大也没关系。MDAP
 | `lr` | float64 | 4e-3，给出 `start` 时为 3e-4 | | 第一个 epoch 之后的学习率 |
 | `lr_min` | float64 | 2e-6 | | 训练结束时的学习率 |
 | `start` | 路径 | `None` | | 从一个训练好的模型[开始训练](#starting-from-another-model)，而不是从随机参数开始 |
-| `max_hours` | float64 | `None` | h | 训练的[时间上限](#going-on-after-a-stop)，从调用时算起 |
+| `max_hours` | float64 | `None` | h | 时间上限，从调用时算起。如果剩下的时间放不下下一个 epoch，训练就在它之前[停下](#going-on-after-a-stop) |
 | `seed` | int32 | 0 | | 随机数种子，决定留出哪些构型、初始参数以及构型的使用顺序 |
 | `settings` | 路径或 dict | `None` | | [`mirap train` 的输入文件](#an-input-file-of-mirap)，或者其中的表 |
-| `log` | bool | `True` | | 是否每个 epoch 打印一行 |
+| `log` | bool | `True` | | 是否打印日志，日志中每个 epoch 一行。无论是否打印，都会写 `train.log` |
 | `progress` | callable | `None` | | 用来显示进度的函数，以 `progress(done, total)` 的形式调用，参数是训练步数 |
 | `cancel` | `CancelToken` | `None` | | 用来中途停止训练；重复同样的调用，会从最后一个检查点继续 |
 
@@ -110,7 +118,7 @@ train_mirap(
 )
 ```
 
-有些键只影响 mirap 怎样运行，例如 `compile` 和 `device`，MDAPY 会忽略它们。如果某个键的取值 MDAPY 做不到，就会报错，并指出是哪个键。所有键的解释见 [mirap 的文档](https://mushroomfire.github.io/mirap/)。
+有些键只影响 mirap 怎样运行，例如 `compile` 和 `device`，MDAPY 会忽略它们。如果 MDAPY 不支持某个键的取值，就会报错，并指出是哪个键。所有键的解释见 [mirap 的文档](https://mushroomfire.github.io/mirap/)。
 
 ## 结果 { #results }
 
@@ -120,8 +128,8 @@ train_mirap(
 |---|---|---|---|
 | `model` | str | | 模型文件的路径，可以用于 [`MIRAP`](../simulation/potentials/mirap.md) 和 LAMMPS 的 `pair_style mirap/kk` |
 | `finished` | bool | | 如果训练因为 `max_hours` 而停下，就是 `False`；重复同样的调用会继续训练 |
-| `errors` | dict | 每原子 eV、eV/Å、GPa | 最终模型在 `"train"`、`"valid"` 和 `"test"` 上各自的误差：`energy_rmse`、`energy_mae`、`forces_rmse`、`forces_mae`、`stress_rmse`、`stress_mae` |
-| `table` | polars.DataFrame | 同 `errors` | 每个 epoch 一行，包括 `epoch`、`lr`、`loss` 和各项误差，误差的列名形如 `train_energy_rmse`、`valid_forces_mae` |
+| `errors` | dict | 每原子 eV、eV/Å、GPa | 最终模型在 `"train"`、`"valid"` 和 `"test"` 上各自的误差：`energy_rmse`、`energy_mae`、`forces_rmse`、`forces_mae`、`stress_rmse`、`stress_mae`。训练构型超过 50 000 个时，`"train"` 的误差只用随机抽取的 50 000 个构型计算 |
+| `table` | polars.DataFrame | 同 `errors` | 每个 epoch 一行；如果设置了 `eval_every`，就每隔这么多个 epoch 一行。包括 `epoch`、`lr`、`loss` 和各项误差，误差的列名形如 `train_energy_rmse`、`valid_forces_mae` |
 | `elements` | str 元组 | | 模型包含的元素 |
 | `frames` | dict | | 每个数据集有多少个构型 |
 
@@ -133,8 +141,8 @@ train_mirap(
 |---|---|
 | `mirap.txt` | 最后一个检查点的模型，训练结束后是最终模型 |
 | `training.npz` | 最后一个检查点，包含继续训练所需的一切，也可以作为另一次训练的起点 |
-| `loss.out` | 每个 epoch 的误差，单位与 mirap 相同：每原子 meV、meV/Å、GPa |
-| `train.log` | 打印过的内容 |
+| `loss.out` | `table` 的各行，单位与 mirap 相同：每原子 meV、meV/Å、GPa |
+| `train.log` | 日志，设了 `log=False` 时也会写 |
 | `input.toml` | 全部设置，可以作为 `mirap train` 的输入文件 |
 | `result.json` | 训练是怎样结束的，以及最终模型的误差 |
 
@@ -157,7 +165,7 @@ train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
 mirap export model.pt --training model.npz
 ```
 
-目前有两类模型只能用 mirap 微调：一类是 MIRAP-X，另一类是在短距离处改用 ZBL 排斥势的模型（`zbl_takeover`），例如已发布的 MPtrj 和 SPICE 模型。
+有些模型 MDAPY [还不能训练](#what-is-not-there-yet)，目前只能用 mirap 微调，例如 MIRAP-X，以及已发布的 MPtrj 和 SPICE 模型，后两者在短距离处改用 ZBL 排斥势（`zbl_takeover`）。
 
 微调能不能成功，关键在下面几点：
 
@@ -167,13 +175,13 @@ mirap export model.pt --training model.npz
 - **检查参考能量。** DFT 设置不同时，标签的差别主要是每种元素相差一个常数能量，所以 MDAPY 会在第一步之前按你的构型拟合参考能量，并在日志里列出变化。如果某种元素只出现在不到 10 个构型里，日志会给出警告；如果这些构型无法把各元素的参考能量区分开，例如成分全都相同，日志也会说明。
 - **保留合适的元素。** `mirap.txt` 只包含你的构型里有的元素，遇到其他元素，[`MIRAP`](../simulation/potentials/mirap.md) 会拒绝计算。这是为了避免出错，因为其他元素的能量仍然对应旧标签，而模型的其余部分已经变了。用 `elements` 可以多保留一些元素，这时会给出警告。`training.npz` 始终包含 `start` 的全部元素，供以后训练使用。
 
-`start` 只用来开始一次新的训练。如果训练中途停了，重复原来的调用就能继续。
+如果微调中途停了，重复同样的调用就能继续，包括 `start` 在内。想用别的构型接着训练得到的模型，请换一个文件夹，像上面的第二个调用那样。
 
 ## 停止后继续训练 { #going-on-after-a-stop }
 
 训练中途停下，例如到了集群的时间限制，不必从头再来。重复同样的调用，或者重新提交同一个作业，就会从最后一个检查点继续，每个 epoch 结束时都会写一次检查点。如果训练已经完成，调用会立即返回结果。
 
-在集群上最好设置 `max_hours`，让训练在两个 epoch 之间自己停下。时间从调用时算起，包括读取构型的时间，而且至少会训练一个 epoch。最后一次拟合参考能量和计算最终误差是在这之后进行的，大约要花一个 epoch 的时间，所以 `max_hours` 至少要比作业的时间限制少两个 epoch 的时间。
+在集群上最好设置 `max_hours`，让训练在放不下下一个 epoch 时自己停下。时间从调用时算起，包括读取构型的时间，而且至少会训练一个 epoch。最后一次拟合参考能量和计算最终误差是在这之后进行的，大约要花一个 epoch 的时间，所以 `max_hours` 至少要比作业的时间限制少两个 epoch 的时间。
 
 一个文件夹只对应一次训练。如果换了构型、`start` 或任何设置，包括 epoch 数，调用就会报错，只有 `max_hours` 和 `log` 可以改。
 
@@ -199,8 +207,7 @@ mirap export model.pt --training model.npz
 下面这些功能 [mirap](https://mushroomfire.github.io/mirap/) 都有，MDAPY 还没有：
 
 - 用多块 GPU 训练；
-- 用 AMD GPU 训练，MDAPY 还没有测试过；
-- 训练其他模型，包括 X 档模型、有多个消息层的模型、磁性模型和带电荷的模型；
+- 训练其他模型，包括大小为 X 的模型、有多个消息层的模型、磁性模型、带电荷的模型，以及用 `zbl_takeover` 的模型；
 - 外推等级，它是[主动学习](active-learning.md#training-with-mirap)挑选构型的方法之一。
 
 ## 错误 { #errors }
@@ -219,4 +226,4 @@ mirap export model.pt --training model.npz
 !!! quote "请引用"
     MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 7f7afaf7c404 -->
+<!-- translated from 1fd2cf4883d3 -->

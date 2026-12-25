@@ -82,7 +82,8 @@ CPUs**. MDAPY requires only NumPy, polars, matplotlib, spglib and seekpath.
   [freud](https://freud.readthedocs.io); any ASE calculator or
   [LAMMPS](https://www.lammps.org) interaction is a calculator.
 - **Predictable and stable.** Names say what the code does, a `System` never changes in
-  place, one unit system runs through everything, and nothing is taken away before 3.0
+  place, and one unit system runs through everything. A script written for one 2.x release
+  keeps working in the later ones; at most an import has to change, after a warning
   ([Compatibility](https://mushroomfire.github.io/mdapy/about/compatibility/)).
 
 ## 🧭 How it fits together
@@ -97,7 +98,7 @@ comes back as a calculator.
 <tr><td><b>Build</b></td><td>💎&nbsp;<a href="https://mushroomfire.github.io/mdapy/structures/"><b>Structures</b></a></td><td>Crystals, alloys, special quasirandom structures, defects, dislocations and polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and freud</td></tr>
 <tr><td rowspan="3"><b>Energies and forces</b></td><td>⚙️&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/potentials/calculators/"><b>Potentials</b></a></td><td>The machine-learned MIRAP and NEP; EAM, MEAM, ADP, Tersoff, Stillinger–Weber, pair potentials, DFT-D3; LAMMPS, <a href="https://www.vasp.at">VASP</a> and ASE calculators</td></tr>
 <tr><td>⚛️&nbsp;<a href="https://mushroomfire.github.io/mdapy/dft/"><b>DFT</b></a></td><td>Plane waves on NVIDIA and AMD GPUs: norm-conserving, ultrasoft and PAW pseudopotentials, collinear and noncollinear magnetism, spin–orbit coupling, DFT+U, r²SCAN and HSE06; bands, densities of states, charges, work functions, magnetic anisotropy and phonons</td></tr>
-<tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/mlip/"><b>MLIP</b></a></td><td>MIRAP trained on your own data on an NVIDIA GPU, or a universal model; training sets: structures made, labelled by the DFT, checked and chosen; active learning; the errors, the uncertainty and the validation of a model</td></tr>
+<tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/mlip/"><b>MLIP</b></a></td><td>MIRAP trained on your own data on an NVIDIA or AMD GPU, or a universal model; training sets: structures made, labelled by the DFT, checked and chosen; active learning; the errors, the uncertainty and the validation of a model</td></tr>
 <tr><td><b>Simulate</b></td><td>🚀&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/"><b>Simulation</b></a></td><td>Energy minimization; its own molecular dynamics on the processor, on NVIDIA and AMD GPUs and over many processes; deformation, indentation, shock, radiation damage and path integrals; minimum energy paths</td></tr>
 <tr><td rowspan="2"><b>Results</b></td><td>📐&nbsp;<a href="https://mushroomfire.github.io/mdapy/properties/"><b>Properties</b></a></td><td>Defect energies, elastic constants, phonons, thermal conductivity, free energies, melting points and phase diagrams, nearly all with any calculator</td></tr>
 <tr><td>🔬&nbsp;<a href="https://mushroomfire.github.io/mdapy/analysis/"><b>Analysis</b></a></td><td>More than 50 analyses of structure, local order, scattering, defects and dynamics, of any file too; ray-traced pictures on the processor or the GPU, movies and plots</td></tr>
@@ -106,7 +107,8 @@ comes back as a calculator.
 ## 🚀 Molecular dynamics
 
 MDAPY runs molecular dynamics with its own engine, on the processor, entirely on an NVIDIA
-or AMD GPU, or over many processes with MPI; the same calls run in LAMMPS too. It is made
+or AMD GPU, or over many processes with MPI. With a LAMMPS potential, most of the same
+calls can also run in LAMMPS. The engine is made
 for materials and machine-learned potentials, and its features serve mechanical and
 thermal simulations: NVE, NVT, NPT and NPH ensembles, groups of atoms held, moved or
 pushed, deformation, indentation and shock, thermal conductivity by Green–Kubo, HNEMD and
@@ -135,16 +137,16 @@ machine-learned potential, and MDAPY supports it natively, from the training to 
 simulation, without PyTorch and without another program:
 
 - **Training.** [`train_mirap`](https://mushroomfire.github.io/mdapy/mlip/training/)
-  trains a model on your own frames, entirely on an NVIDIA GPU, with the recipe of
-  [mirap](https://github.com/mushroomfire/mirap)
+  trains a model on your own frames, entirely on an NVIDIA or AMD GPU, with the
+  recipe of [mirap](https://github.com/mushroomfire/mirap)
   ([times](https://mushroomfire.github.io/mdapy/performance/mirap-training/)).
 - **Molecular dynamics.** A model runs on the processor or the GPU, on [several
-  GPUs](https://mushroomfire.github.io/mdapy/simulation/processes/) too, and drives the
-  [Monte Carlo of
+  GPUs](https://mushroomfire.github.io/mdapy/simulation/processes/) too (a MIRAP-X model on
+  GPUs only), and computes [properties](https://mushroomfire.github.io/mdapy/properties/).
+  Models of the sizes S, M and L also run the [Monte Carlo of
   swaps](https://mushroomfire.github.io/mdapy/simulation/swap-monte-carlo/) that orders an
-  alloy, the [spin-lattice
-  dynamics](https://mushroomfire.github.io/mdapy/simulation/spin-lattice/) of a magnet and
-  the calculations of [properties](https://mushroomfire.github.io/mdapy/properties/).
+  alloy, and magnetic models the [spin-lattice
+  dynamics](https://mushroomfire.github.io/mdapy/simulation/spin-lattice/) of a magnet.
 - **Around them.** The [MLIP](https://mushroomfire.github.io/mdapy/mlip/) part makes,
   labels and chooses the training sets, runs the whole loop by itself ([active
   learning](https://mushroomfire.github.io/mdapy/mlip/active-learning/)) and checks a
@@ -176,8 +178,9 @@ with MolecularDynamics(crystal, mirap, timestep=0.002) as md:
 
 MDAPY's plane-wave DFT runs on a GPU and is a calculator like any other: it labels training
 sets, relaxes cells, runs molecular dynamics and computes phonons, and its self-consistent
-field gives the electronic structure. Its results are those of
-[Quantum ESPRESSO](https://www.quantum-espresso.org) on the same input, feature by feature ([Verification](https://mushroomfire.github.io/mdapy/dft/verification/)).
+field gives the electronic structure. Where
+[Quantum ESPRESSO](https://www.quantum-espresso.org) computes the same thing, the results
+agree on the same input; the other features are checked in other ways ([Verification](https://mushroomfire.github.io/mdapy/dft/verification/)).
 
 ```python
 from mdapy.build import build_crystal

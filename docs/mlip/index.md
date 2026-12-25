@@ -60,7 +60,7 @@ through all the steps for aluminium.
   model on your own frames, when you have only a few, or when a universal model is not
   accurate enough for your material. `train_mirap(..., start=...)`
 - **[Train one from scratch](training.md)** Train a MIRAP model on your own frames alone, on
-  one [GPU](../getting-started/installation.md#on-a-gpu). `train_mirap`
+  one NVIDIA or AMD [GPU](../getting-started/installation.md#on-a-gpu). `train_mirap`
 
 </div>
 

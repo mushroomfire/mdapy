@@ -131,12 +131,14 @@ A computation without `restart` is no sure reference either: from one set of fir
 may end above the lowest state too. In a cell of diamond with 7 atoms and V⁻, along the path
 from the quartet to the doublet, such computations from equal moments of the four neighbors
 ended up to 0.06 eV above the lowest state found. Following the doublet back with `restart`
-gave energies up to 0.17 eV higher still. So compute the last structure without `restart` from several first moments, those given
-and those with the moment of one neighbor reversed, and keep the lowest. Of these five starts
-one found the lowest state at each point of that path:
+gave energies up to 0.17 eV higher still. So compute the last structure without `restart`
+from several first moments, those given and those with the moment of one neighbor reversed,
+and keep the lowest. Of these five starts one found the lowest state at each point of that
+path:
 
 <!-- skip-test -->
 ```python
+# relaxed: the last structure of the relaxation
 trials = {}
 for turned in (None, 3, 4, 5, 6):  # the four neighbors of the vacancy
     moments = [0.0] * 3 + [1.0] * 4
@@ -148,7 +150,7 @@ lowest = min(trials, key=lambda turned: trials[turned][0])
 print(lowest, trials[lowest])
 ```
 
-Here `relaxed` is the last structure, its atoms 3 to 6 the neighbors of the vacancy. To stay on
+Atoms 3 to 6 are the neighbors of the vacancy. To stay on
 one spin state, which is what a barrier or a relaxation of that state means, hold its
 moment: `DFT(..., total_magnetization=3)` ([Fixed total moment](fixed-moment.md)), which
 has no crossing and converges on every step. For a nudged elastic band with `restart=True`

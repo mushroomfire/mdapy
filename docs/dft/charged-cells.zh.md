@@ -71,6 +71,7 @@ render(
 
 <!-- skip-test -->
 ```python
+# relaxed：弛豫的最后一个结构
 trials = {}
 for turned in (None, 3, 4, 5, 6):  # 空位的四个近邻
     moments = [0.0] * 3 + [1.0] * 4
@@ -82,7 +83,7 @@ lowest = min(trials, key=lambda turned: trials[turned][0])
 print(lowest, trials[lowest])
 ```
 
-其中 `relaxed` 是最后的结构，它的原子 3 到 6 是空位的近邻。要停留在某个自旋态上（该态的势垒或弛豫正是指这个），就固定其磁矩：`DFT(..., total_magnetization=3)`（[固定总磁矩](fixed-moment.md)），此时没有交叉，每一步都收敛。用 `restart=True` 做微动弹性带时，给每个像点各配一个计算器，因为在像点间轮换的单个计算器会发现原子离上一次太远而冷启动。
+原子 3 到 6 是空位的近邻。要停留在某个自旋态上（该态的势垒或弛豫正是指这个），就固定其磁矩：`DFT(..., total_magnetization=3)`（[固定总磁矩](fixed-moment.md)），此时没有交叉，每一步都收敛。用 `restart=True` 做微动弹性带时，给每个像点各配一个计算器，因为在像点间轮换的单个计算器会发现原子离上一次太远而冷启动。
 
 ## 哪些会被拒绝 { #what-is-refused }
 
@@ -96,4 +97,4 @@ print(lowest, trials[lowest])
 
 自洽场在其他所有设置下都支持带电：PBE、LDA、r2SCAN 和 HSE06（屏蔽交换在 G = 0 处没有发散，因此其中没有任何项依赖电荷）；无自旋、共线和非共线自旋、自旋轨道耦合和自旋螺旋；模守恒、超软和 PAW 赝势；对称性；DFT+U；约束磁矩；电子温度；混合精度；多 GPU。`smearing="fixed"` 且无自旋时，奇数个电子填不满整条能带：应给出 `magmoms` 或展宽。
 
-<!-- translated from aab9cfd7bdec -->
+<!-- translated from 00090eef77ef -->

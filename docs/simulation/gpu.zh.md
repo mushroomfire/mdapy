@@ -24,7 +24,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 结果还是从 `thermo`、`frames`、`iterate` 和 `system` 读取，与[在 CPU 上运行](running.md#results)时一样。模拟过程中原子一直留在显存里，只有保存某一帧或者你读取体系时才复制回来。
 
-GPU 默认用混合精度计算，比双精度快。想知道这会不会影响模拟，可以在 NVE 系综下用两种精度各跑一次铜，比较总能量守恒得怎么样：
+GPU 默认用混合精度计算，比双精度快。想知道这会不会影响模拟，可以在 NVE 系综下用两种精度各模拟一次铜，比较总能量守恒得好不好：
 
 ```python
 import numpy as np
@@ -81,7 +81,7 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 | `device` | str | `"cpu"` | `"cpu"` 在 CPU 上计算，`"cuda"` 在 GPU 上计算 |
 | `precision` | str | 在 GPU 上为 `"mixed"` | `"mixed"` 是混合精度：每对原子的距离和各项，以及 NEP 和 MIRAP 的网络用单精度，位置、速度和所有求和用双精度，与 LAMMPS 的 GPU 包的混合精度类似。`"double"` 全部用双精度，CPU 上总是如此 |
 
-其他计算器在哪里计算由它们自己决定：[`DFT`](../dft/dft.md) 总在 GPU 上，[PyTorch 模型](potentials/torch.md)看它自己的 `device`，`VASP`、`LAMMPS` 和 ASE 计算器看各自的设置。
+其他计算器的情况各不相同：[`DFT`](../dft/dft.md) 总在 GPU 上计算，[PyTorch 模型](potentials/torch.md)由它自己的 `device` 决定，`VASP`、`LAMMPS` 和 ASE 计算器由各自的设置决定。
 
 不做模拟，也可以直接调用 GPU 上势函数的 `compute`。它把原子复制到显存，自己建立[近邻列表](../structures/neighbor.md)，算完再把结果复制回来；通过 `neighbors` 传入的列表会被忽略。建立近邻列表时，会在截断半径之外多留 1 Å 的 skin，所以下一个体系如果原子数相同、原子移动又不大，就可以接着用这个列表。
 
@@ -112,7 +112,7 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 
 其他能用 GPU 的计算器，例如[平面波 DFT](../dft/dft.md) 和 PyTorch 模型，只在 GPU 上计算力，原子由 CPU 来移动。与计算这些力相比，移动原子几乎不花时间。
 
-有一条限制比 CPU 上更严：在每个周期方向上，盒子都必须比势函数的截断半径加 1 Å 的 skin 更厚，而且每一步都要满足，恒压器改变盒子时也不例外。盒子太薄时，请改在 CPU 上运行，或者先[复制盒子](../structures/build/transform.md)。盒子厚度不到这个长度的两倍没有关系，这时一个原子会与同一个近邻的多个镜像相互作用，和 CPU 上一样。
+有一条限制比 CPU 上更严：在每个周期方向上，盒子的厚度都必须大于势函数的截断半径加上 1 Å 的 skin。模拟的每一步都要满足这个条件，恒压器改变盒子时也不例外。盒子太薄时，请改在 CPU 上运行，或者先[复制盒子](../structures/build/transform.md)。盒子厚度满足这个条件但不到它的两倍，没有关系，这时一个原子会与同一个近邻的多个镜像相互作用，和 CPU 上一样。
 
 ## 错误 { #errors }
 

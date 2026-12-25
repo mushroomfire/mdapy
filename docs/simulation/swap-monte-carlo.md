@@ -290,8 +290,8 @@ Xeon Gold 6248 with 20 threads, in swaps attempted a second:
 | 442 368 | 120 000 | 8 300 | 41 000 | 2 300 | 17 000 | 570 |
 
 A round costs, besides its swaps, as much as 4 to 7 steps. One million atoms take 2.5 GB of
-the GPU's memory with S, 4.6 GB with M and 6.1 GB with L in `swap_monte_carlo`; in mixed
-molecular dynamics the swaps add 2.0 GB with S to 8.9 GB. The first swaps of a potential
+the GPU's memory with S, 4.6 GB with M and 6.1 GB with L in `swap_monte_carlo`; mixed
+molecular dynamics takes 8.9 GB with S, and the swaps add 2.0 GB to it. The first swaps of a potential
 read the model again, which takes 0.6 s with S and 2.4 s with L.
 
 ## Parameters

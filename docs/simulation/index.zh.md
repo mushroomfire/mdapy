@@ -186,7 +186,7 @@ hide:
 <div class="features" markdown>
 
 - **[原子交换蒙特卡洛](swap-monte-carlo.md)** 用 EAM、NEP 或 MIRAP 势函数得到合金的有序度，单独进行或在分子动力学过程中进行。`swap_monte_carlo`、`SwapAtoms` · *CPU · GPU*
-- **[副本交换（并行退火）](parallel-tempering.md)** 状态之间有势垒的小体系，同时在多个温度下模拟。`ParallelTempering` · *CPU · GPU*
+- **[副本交换（并行回火）](parallel-tempering.md)** 状态之间有势垒的小体系，同时在多个温度下模拟。`ParallelTempering` · *CPU · GPU*
 
 </div>
 

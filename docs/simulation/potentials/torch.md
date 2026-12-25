@@ -233,9 +233,9 @@ at each step.
 ## On several processes
 
 On [several processes](../processes.md), each computes the atoms of its brick and
-the ghosts around it whole, as [MIRAP](mirap.md) does: ghosts within twice the
-reach, and the neighbors of those within the reach and the reach less the cutoff
-further. The run is that of one process, to the rounding of the forces. A model
+the ghosts around it whole, as [MIRAP](mirap.md) does: it takes the
+ghosts within twice the `reach`, and the neighbors of those within twice the `reach`
+less the cutoff. The run is that of one process, to the rounding of the forces. A model
 with message layers must give its `reach`: with only its cutoff, the processes
 miss the atoms its messages come from.
 

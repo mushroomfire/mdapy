@@ -206,7 +206,7 @@ plugins:
             Path integrals: 路径积分
             Sampling equilibrium: 平衡态采样
             Monte Carlo of swaps: 原子交换蒙特卡洛
-            Parallel tempering: 副本交换（并行退火）
+            Parallel tempering: 副本交换（并行回火）
             DFT: DFT
             A first calculation: 第一个计算
             The calculator: 计算器

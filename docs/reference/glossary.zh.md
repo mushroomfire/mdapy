@@ -118,7 +118,7 @@
 | NEB | 微动弹性带：两个状态之间的一串像点，被势函数的力沿垂直于带的方向下拉、被弹簧沿带方向保持间距，弛豫到最小能量路径；`neb` |
 | 最小能量路径（minimum energy path） | 能量两个极小值之间的路径，沿途力没有垂直于路径的分量；其最高点是鞍点 |
 | 鞍点（saddle point） | 能量的驻点，沿一个方向为极大值、沿其他方向为极小值；势垒是它相对初态的能量 |
-| 副本交换（并行退火，parallel tempering） | 同一组原子同时处于多个温度，相邻温度之间按保持各自平衡的规则不时交换温度：高温时找到的状态传到低温；也称 replica exchange；`ParallelTempering` |
+| 副本交换（并行回火，parallel tempering） | 同一组原子同时处于多个温度，相邻温度之间按保持各自平衡的规则不时交换温度：高温时找到的状态传到低温；也称 replica exchange；`ParallelTempering` |
 | 副本（replica，副本交换中） | 副本交换中原子的一个拷贝，温度改变时保留自己的原子；`replica` 按各自起始温度从 0 编号 |
 | 往返（round trip） | 副本交换中一个副本从最低温度到最高温度再返回的过程；`round_trips` |
 | 接受率（交换的 acceptance） | 副本交换中相邻温度交换尝试成功的比例；`exchanges` |

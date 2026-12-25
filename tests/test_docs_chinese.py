@@ -116,7 +116,14 @@ def pieces(text: str) -> dict[str, Counter]:
             + re.findall(r"(?:href|src|srcset)=\"([^\"]+)\"", prose)
         ),
         "code": Counter(" ".join(c.split()) for c in code),
-        "formulas": Counter(re.findall(r"\$\$.+?\$\$|\$[^$\n]+\$", prose, re.S)),
+        "formulas": Counter(
+            " ".join(formula.split())  # a line may break within one
+            for formula in re.findall(
+                r"\$\$.+?\$\$|\$(?:[^$\n]|\n(?!\n))+\$",
+                re.sub(r"`[^`\n]+`", "", prose),
+                re.S,
+            )
+        ),
         "directives": Counter(re.findall(r"<!--.*?-->|^:::.*$", prose, re.S | re.M)),
     }
 

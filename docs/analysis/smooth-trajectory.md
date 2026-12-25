@@ -1,10 +1,13 @@
 # Smoothed trajectories
 
-`smooth_trajectory` averages the positions of each frame over a window of
-frames about it, the atoms followed through the periodic boundaries, as
-OVITO's smooth trajectory. The thermal vibrations average out and the slow
-motion stays; velocities, forces and other columns of real numbers are
-averaged too.
+In a movie of a hot system the atoms vibrate so fast that slower motion is hard to see.
+`smooth_trajectory` averages the positions of each frame over a window of neighboring
+frames. The thermal vibrations cancel, and the slow motion remains. The function follows
+the atoms through the periodic boundaries. It also averages velocities, forces and other
+columns of real numbers.
+
+The example smooths the path of one atom that vibrates and drifts slowly through a
+periodic box:
 
 ```python
 import numpy as np
@@ -26,7 +29,7 @@ smoothed = smooth_trajectory(frames, 9)  # the frames, each computed when used
 smoothed[50]["positions"]  # the mean of frames 46 to 54 about the atom
 ```
 
-The path of the atom unwrapped, frame by frame and smoothed:
+The next code draws the unwrapped path, frame by frame and smoothed:
 
 ```python
 from mdapy.analysis import trajectory_lines
@@ -46,8 +49,9 @@ with plot.style():
 
 ![A path smoothed over nine frames](images/smooth-trajectory.png)
 
-*The atom crosses the box about once every 80 frames; the smoothed path
-follows the drift through the boundary without the jumps.*
+*The unwrapped x coordinate of the atom in each frame, and smoothed over 9 frames. The
+atom crosses the box about once every 80 frames. The smoothed path follows the drift
+through the boundary, without the vibration.*
 
 ## Parameters
 
@@ -55,23 +59,27 @@ follows the drift through the boundary without the jumps.*
 
 | Name | Type | Meaning |
 |---|---|---|
-| `frames` | sequence of `System` | the same atoms in every frame, such as a [`Trajectory`](../structures/trajectory.md), matched by the `id` column where the frames have one, else in the same order; without an `image` column, atoms must move less than half the box between frames |
-| `window` | int32 | the number of frames averaged: the frame, `(window - 1) // 2` frames before it and `window // 2` after it, the first and last frames repeated beyond the ends; 1 leaves the positions as they are |
+| `frames` | sequence of `System` | the frames, such as a [`Trajectory`](../structures/trajectory.md), with the same atoms in each. The atoms are matched by the `id` column if the frames have one; otherwise they must be in the same order. Without an `image` column, atoms must move less than half the box between frames |
+| `window` | int32 | the number of frames in the average: the frame itself, `(window - 1) // 2` frames before it and `window // 2` after it. Beyond the ends, the first or the last frame is repeated. 1 leaves the positions as they are |
 
 ## Results
 
-A sequence of systems, one per frame, each computed when it is used: the
-mean positions placed about the atoms where they are in that frame, the
-mean of every other column of real numbers matched by atom, and the columns
-of integers or text, such as ids and elements, as they are.
+`smooth_trajectory` returns a sequence of systems, one for each frame. Each is computed
+when you use it. It contains
+
+- the mean positions, placed near the positions that the atoms have in that frame;
+- the mean of every other column of real numbers, matched by atom;
+- the columns of integers or text, such as ids and elements, without a change.
 
 ## Errors
 
-`InvalidParameter` for a window that is not a positive integer, no frames,
-or frames that do not hold the same atoms; `IndexError` for a frame beyond
+`smooth_trajectory` raises `InvalidParameter` when the window is not a positive integer,
+or when there are no frames. When you use a frame, `InvalidParameter` is raised if the
+frames of its window do not have the same atoms, and `IndexError` if the index is beyond
 the end.
 
 ## See also
 
-- [Time averages](time-average.md): the mean over all frames.
-- OVITO [Smooth trajectory](https://docs.ovito.org/reference/pipelines/modifiers/smooth_trajectory.html).
+- [Time averages](time-average.md) computes the mean over all frames.
+- OVITO has the same function as [Smooth
+  trajectory](https://docs.ovito.org/reference/pipelines/modifiers/smooth_trajectory.html).

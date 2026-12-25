@@ -1,10 +1,12 @@
 # Center-of-mass drift
 
-`remove_drift` moves each frame of a trajectory so that the center of mass
-of its atoms stays where it is in a reference frame, as OVITO's center of
-mass correction does. It takes away the drift of the whole system, from a
-thermostat that does not keep the momentum or a cluster that flies off,
-before positions are averaged or paths drawn.
+Sometimes a whole system moves during a simulation, for example because the thermostat
+does not conserve the momentum, or because a cluster flies away. This drift disturbs
+averages of the positions and pictures of the paths. `remove_drift` removes it: it moves
+each frame so that the center of mass of the atoms stays where it is in a reference frame.
+
+The example draws the paths of ten atoms that drift together through a periodic box, with
+and without the drift:
 
 ```python
 import numpy as np
@@ -41,10 +43,10 @@ for name, these in (("drift", frames), ("steady", steady)):
 ![Paths with the drift](images/drift.png){ width="49%" }
 ![Paths without the drift](images/steady.png){ width="49%" }
 
-*The unwrapped paths of ten atoms over 200 frames, seen along the z axis, each
-in the color of its atom, and the atoms where they end: with the drift of the whole system toward the
-upper right (left), and with the center of mass kept where it is in the
-first frame (right).*
+*The unwrapped paths of ten atoms over 200 frames, seen along the z axis. Each path has
+the color of its atom, which is drawn at the end of the path. Left: the whole system
+drifts toward the upper right. Right: the center of mass stays where it is in the first
+frame.*
 
 ## Parameters
 
@@ -52,37 +54,47 @@ first frame (right).*
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `frames` | sequence of `System` | | the frames, such as a [`Trajectory`](../structures/trajectory.md), a slice of one or a list |
-| `reference` | int32 | `0` | the frame whose center of mass is kept; negative counts from the end |
-| `atoms` | mask or indices | all | the atoms of the first frame whose center of mass is kept, as OVITO's only selected |
-| `unwrap` | bool | `True` | follow the atoms through the periodic boundaries to find the center of mass, or take the positions as they are |
+| `frames` | sequence of `System` | | the frames: a [`Trajectory`](../structures/trajectory.md), a slice of one, or a list |
+| `reference` | int32 | `0` | the index of the frame whose center of mass is kept; a negative index counts from the end |
+| `atoms` | mask or indices | all | the atoms whose center of mass is kept, chosen in the first frame |
+| `unwrap` | bool | `True` | `True`: follow the atoms through the periodic boundaries to find the center of mass; `False`: take the positions as they are |
 
-The masses are the `mass` column of the first frame, else the masses of
-its elements, else all equal, which gives the geometric center. The atoms
-are matched by their ids and followed through the periodic boundaries as
-for the [mean squared displacement](msd.md#parameters): by the image flags,
-or else through the nearest periodic image of each step. OVITO takes the
-positions as they are, the same as `unwrap=False`; of wrapped positions,
-whose center of mass jumps when an atom crosses a boundary, it gives the
-right drift only after its unwrap trajectories modifier, the same as
-`unwrap=True`.
+**Masses.** They come from the `mass` column of the first frame, or else from its
+elements. If the frame has neither, all masses are equal, and the center of mass is the
+geometric center.
+
+**Matching and unwrapping.** The atoms are matched and unwrapped as for the [mean squared
+displacement](msd.md#parameters). The center of mass of wrapped positions jumps when an
+atom crosses a periodic boundary. Use `unwrap=False` only when the positions are already
+unwrapped.
 
 ## Results
 
-A sequence of the frames, as long as `frames`, read when they are used
-like a [`Trajectory`](../structures/trajectory.md): indexing with an
-integer gives one frame, with a slice the frames it selects, and iterating
-goes through them in turn. Each frame has all its atoms moved by one
-translation, its other columns and its box unchanged; atoms may stand
-outside the box after the move, and [`wrap`](../structures/build/transform.md) puts
-them back. Its `shifts` are the (T, 3) translations in Å, the drift of
-the center of mass with the sign turned. The centers of mass are found in
-one pass over the frames when `remove_drift` is called.
+`remove_drift` returns a sequence with as many frames as `frames`. As with a
+[`Trajectory`](../structures/trajectory.md), each frame is read when it is used, an
+integer index selects one frame, and a slice selects several.
+
+In each frame, all atoms are moved by the same translation. The other columns and the box
+do not change. After the move some atoms may be outside the box, and
+[`wrap`](../structures/build/transform.md) puts them back.
+
+The attribute `shifts` contains the (T, 3) translations in Å, which are the drift of the
+center of mass with the opposite sign. MDAPY computes the centers of mass in one pass over
+the frames when you call `remove_drift`.
 
 ## Errors
 
-`remove_drift` raises `InvalidParameter` for no frames, a reference that is
-not one of the frames, atoms that are not a mask or indices of the first
-frame, chosen atoms whose masses add up to zero, and frames that do not
-hold the same atoms, as the
-[mean squared displacement](msd.md#errors) does.
+`remove_drift` raises `InvalidParameter`
+
+- when there are no frames;
+- when `reference` is not one of the frames;
+- when `atoms` is not a mask or indices of the first frame;
+- when the masses of the chosen atoms add up to zero;
+- when the frames do not have the same atoms, as for the [mean squared
+  displacement](msd.md#errors).
+
+## See also
+
+- OVITO has the same function as its center of mass correction. It takes the positions as
+  they are, which corresponds to `unwrap=False`. For wrapped positions, apply its unwrap
+  trajectories modifier first.

@@ -1,10 +1,12 @@
 # Time averages
 
-`TimeAverage` gives the mean of a quantity over the frames of a trajectory:
-a column of the atoms, such as their positions, the box, or anything a
-function computes from a frame, such as a radial distribution function, as
-OVITO's time averaging does. Averaged positions take the thermal vibrations
-out of a crystal, so that its structure shows clearly.
+In a hot crystal the thermal vibrations hide the structure. The average of the positions
+over many frames removes them. `TimeAverage` computes such means over the frames of a
+trajectory: of a column of the atoms, such as their positions, of the box, or of anything
+that a function computes from a frame, such as a radial distribution function.
+
+The example averages the positions and the radial distribution function of vibrating
+copper atoms over 20 frames:
 
 ```python
 import numpy as np
@@ -29,7 +31,8 @@ rdf = TimeAverage(lambda f: RadialDistributionFunction(6.0).compute(f).g)
 mean_g = rdf.compute(frames).value  # the mean g(r) over the frames
 ```
 
-The common neighbor analysis of one frame and of the averaged positions:
+The next example compares the common neighbor analysis of one frame with that of the
+averaged positions:
 
 ```python
 from mdapy.visualization import render, write_png
@@ -50,9 +53,9 @@ write_png(
 
 ![Common neighbor analysis of one frame and of the averaged positions](images/time-average.png)
 
-*Left: one frame, in which the vibrations leave half of the atoms
-unrecognized (white) among the fcc atoms (blue). Right: the positions
-averaged over 20 frames, all fcc.*
+*Common neighbor analysis of vibrating copper. Left: in one frame the analysis does not
+recognize half of the atoms (white), and finds the others to be fcc (blue). Right: in the
+positions averaged over 20 frames all atoms are fcc.*
 
 ## Parameters
 
@@ -60,32 +63,42 @@ averaged over 20 frames, all fcc.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `quantity` | str or callable | | | a column of numbers of the atoms, such as `"positions"` or `"csp"`; `"box"` for the lattice vectors; or a function of a frame that gives a number, or an array of the same shape in every frame |
-| `unwrap` | bool | `True` | | for positions: follow the atoms through the periodic boundaries, or average the positions as they are |
+| `quantity` | str or callable | | | the quantity to average: a column of numbers of the atoms, such as `"positions"` or `"csp"`; `"box"` for the lattice vectors; or a function that takes a frame and returns a number, or an array with the same shape in every frame |
+| `unwrap` | bool | `True` | | only for positions. `True`: follow the atoms through the periodic boundaries; `False`: average the positions as they are |
 
 `compute(frames)` takes an iterable of systems, such as a
-[`Trajectory`](../structures/trajectory.md) or a slice of one, read one
-at a time. For a column the atoms are matched by their ids, as for the
-[mean squared displacement](msd.md#parameters), and positions are unwrapped
-in the same way: by the image flags, or else through the nearest periodic
-image of each step. OVITO's time averaging instead takes the atoms in the
-order they come and needs the positions unwrapped beforehand.
+[`Trajectory`](../structures/trajectory.md) or a slice of one, and reads one frame at a
+time. For a column, the atoms are matched, and the positions unwrapped, as for the [mean
+squared displacement](msd.md#parameters).
 
 ## Results
 
-A `TimeAverageResult`:
+`compute` returns a `TimeAverageResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `value` | float64 | the mean: of each atom in the order of the first frame for a column, (3, 3) for the box, of the shape of the function otherwise |
+| `value` | float64 | the mean: for a column, that of each atom in the order of the first frame; for the box, (3, 3); for a function, with the shape of its result |
 | `num_frames` | int32 | the number of frames |
-| `name` | str or `None` | the column; `system.with_columns(result)` adds `name_average`, a component such as `positions.z` written `positions_z_average` |
+| `name` | str or `None` | the name of the column, or `None` for the box and for a function |
+
+For a column, `system.with_columns(result)` adds the mean under the name of the column
+followed by `_average`. Dots become underscores, so `positions.z` becomes
+`positions_z_average`.
 
 ## Errors
 
-`compute` raises `InvalidParameter` when there are no frames, as the
-[mean squared displacement](msd.md#errors) does for frames of other atoms,
-for a column that is not numbers, and when a function gives another shape
-in a later frame; `MissingProperty` for a column a frame lacks.
-`TimeAverage` raises `InvalidParameter` for a quantity that is neither a
-name nor a function.
+The constructor raises `InvalidParameter` when `quantity` is neither a name nor a
+function. `compute` raises `MissingProperty` when a frame does not have the column. It
+raises `InvalidParameter`
+
+- when there are no frames;
+- when the frames do not have the same atoms, as for the [mean squared
+  displacement](msd.md#errors);
+- when the column does not contain numbers;
+- when the result of the function changes its shape in a later frame.
+
+## See also
+
+- [Time series](time-series.md) computes a quantity in every frame.
+- OVITO has the same analysis as its time averaging modifier. It takes the atoms in the
+  order in which they come, and needs positions that are already unwrapped.

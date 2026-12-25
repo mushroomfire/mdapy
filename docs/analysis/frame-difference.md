@@ -1,9 +1,11 @@
 # Difference between frames
 
-`FrameDifference` gives the change of a column of each atom from a
-reference frame, such as the first of a trajectory, the atoms matched by
-their ids, as OVITO's difference between frames. It adds the column
-`<name>_change` to a system.
+`FrameDifference` computes how much a column of each atom has changed since a reference
+frame, such as the first frame of a trajectory. For example, it shows which atoms have
+gained or lost neighbors. It matches the atoms by their ids, so the frames may list them
+in another order.
+
+The example shakes a copper crystal and computes the change of the coordination number:
 
 ```python
 import numpy as np
@@ -26,8 +28,6 @@ change = FrameDifference("coordination").compute(after, before)
 after = after.with_columns(change)  # the column coordination_change
 ```
 
-The atoms colored by the change of their number of neighbors:
-
 ```python
 from mdapy.visualization import render, write_png
 
@@ -48,8 +48,8 @@ write_png(
 
 ![The change of the coordination of each atom](images/frame-difference.png)
 
-*Each atom of the crystal had 12 neighbors within 3 Å; shaken, most have
-fewer (blue) and a few more (orange).*
+*The atoms of shaken copper, colored by the change of their coordination. Each atom had 12
+neighbors within 3 Å before. Most now have fewer (blue), and a few have more (orange).*
 
 ## Parameters
 
@@ -57,34 +57,38 @@ fewer (blue) and a few more (orange).*
 
 | Name | Type | Meaning |
 |---|---|---|
-| `column` | str | a column of numbers, a component such as `"velocities.z"` or an expression over the columns |
+| `column` | str | a column of numbers, a component such as `"velocities.z"`, or an expression over the columns |
 
-`compute(system, reference)` takes the frame and the reference frame. Their
-atoms are matched by the `id` column where both have one, else taken in the
-same order. Positions are subtracted as they are given, so an atom that crosses a
-periodic boundary changes by a whole box; the
-[atomic displacement](displacement.md) takes the crossing into account.
+`compute(system, reference)` takes the frame and the reference frame. If both have an `id`
+column, their atoms are matched by the ids. Otherwise the atoms must be in the same order.
+
+Positions are subtracted as they are, so the position of an atom that crosses a periodic
+boundary changes by a whole box. To take the crossing into account, use the [atomic
+displacement](displacement.md).
 
 ## Results
 
-A `FrameDifferenceResult`:
+`compute` returns a `FrameDifferenceResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `difference` | (N,) or (N, k) float64 | the value of each atom of the system minus its value in the reference |
-| `name` | str | the column |
+| `name` | str | the name of the column |
 
-`System.with_columns(result)` adds `difference` as the column, its dots as
-underscores, followed by `_change`, such as `velocities_z_change`.
+`System.with_columns(result)` adds `difference` under the name of the column followed by
+`_change`. Dots become underscores, as in `velocities_z_change`.
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a column that is not a name;
-`compute` raises it for a column of text, repeated ids in the reference, or
-without ids a reference of another number of atoms, and `MissingProperty`
-for an atom that is not in the reference.
+The constructor raises `InvalidParameter` when the column is not a name. `compute` raises
+`MissingProperty` when an atom is not in the reference. It raises `InvalidParameter`
+
+- when the column contains text;
+- when the reference has repeated ids;
+- when there are no ids and the reference has another number of atoms.
 
 ## See also
 
-- [Frozen values](freeze.md): the value of the reference itself.
-- OVITO [Difference between frames](https://docs.ovito.org/reference/pipelines/modifiers/difference_between_frames.html).
+- [Frozen values](freeze.md) keeps the value of the reference itself.
+- OVITO has the same analysis as [Difference between
+  frames](https://docs.ovito.org/reference/pipelines/modifiers/difference_between_frames.html).

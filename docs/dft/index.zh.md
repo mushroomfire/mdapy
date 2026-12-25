@@ -125,7 +125,7 @@ hide:
 
 - **[热电子](hot-electrons.md)** 电子温度远高于原子温度：热容、压强、与原子的耦合。`electron_temperature`、`hot_electrons`
 - **[冲击与温稠密物质](warm-dense-matter.md)** 强冲击波后方或行星深处的物质。`electron_temperature`、[`shock_hugoniot`](../properties/shock-hugoniot.md)
-- **[由 TDDFT 计算电子阻止](electronic-stopping.md)** 实时计算快原子传给电子的能量损失；实验性功能。`electronic_stopping`
+- **[由 TDDFT 计算电子阻止](electronic-stopping.md)** 实时计算快原子损失给电子的能量；实验性功能。`electronic_stopping`
 
 </div>
 

@@ -71,7 +71,7 @@ MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以�
 <tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/mlip/"><b>MLIP</b></a></td><td>用你自己的数据在 NVIDIA GPU 上训练 MIRAP，或使用通用模型；训练集：结构的生成、DFT 标注、检查和挑选；主动学习；模型的误差、不确定度和验证</td></tr>
 <tr><td><b>模拟</b></td><td>🚀&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/simulation/"><b>模拟</b></a></td><td>能量最小化；自带的分子动力学，可在处理器、NVIDIA 和 AMD GPU 以及多个进程上运行；变形、压痕、冲击、辐照损伤和路径积分；最小能量路径</td></tr>
 <tr><td rowspan="2"><b>结果</b></td><td>📐&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/properties/"><b>性质</b></a></td><td>缺陷能量、弹性常数、声子、热导率、自由能、熔点和相图，几乎全部支持任意计算器</td></tr>
-<tr><td>🔬&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/analysis/"><b>分析</b></a></td><td>超过 50 种分析：结构、局域有序、散射、缺陷和动力学，也适用于任意文件；在处理器或 GPU 上光线追踪绘制图片、视频和图表</td></tr>
+<tr><td>🔬&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/analysis/"><b>分析</b></a></td><td>超过 50 种分析：结构、局域有序、散射、缺陷和动力学，也适用于任意文件；在处理器或 GPU 上光线追踪绘制的图片，以及视频和图表</td></tr>
 </table>
 
 ## 🚀 分子动力学

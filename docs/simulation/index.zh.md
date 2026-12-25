@@ -219,7 +219,7 @@ flowchart TB
 
 `MolecularDynamics` 持有原子、计算器和时间步长。计算器决定时间步在哪里推进：[LAMMPS 计算器](potentials/lammps.md)时[在 LAMMPS 中](in-lammps.md)，用 `device="cuda"` 放到 GPU 上的势函数则在 [GPU](gpu.md) 上，否则在处理器上，[`mpirun`](processes.md) 可把它分布到多个进程。每次 `run` 在某个[系综](ensembles.md)中积分若干步；[控制项](controls.md)在运行期间作用于原子组、盒子、时间步长或势函数；运行给出的结果会被[记录](records.md)下来。一项研究就是在同一个对象上进行的一系列运行。
 
-下面把铜晶体加热到 300 K、零压，然后沿 x 方向拉伸：
+下面使铜晶体达到 300 K、零压，然后沿 x 方向拉伸：
 
 ```python
 from mdapy.build import build_crystal

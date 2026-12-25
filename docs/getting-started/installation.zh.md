@@ -5,7 +5,7 @@ MDAPY 需要 Python 3.11 或更新版本，在 macOS 上还需要 macOS 14 或�
 | 层级 | 内容 | 安装方式 |
 |---|---|---|
 | 核心 | NumPy、polars、matplotlib、spglib 和 seekpath：处理器上的全部功能 | `pip install mdapy` |
-| 在 GPU 上 | MDAPY 的 GPU 部分（含 DFT）；NVIDIA 的库仅在与 DFT 做对比时需要 | `pip install "mdapy[cuda12]"`、`pip install "mdapy[cuda12-vendor]"`，AMD GPU 上为 `pip install "mdapy[rocm6]"` |
+| 在 GPU 上 | MDAPY 的 GPU 部分（含 DFT）；NVIDIA 的库仅在将 DFT 与它们做对比时需要 | `pip install "mdapy[cuda12]"`、`pip install "mdapy[cuda12-vendor]"`，AMD GPU 上为 `pip install "mdapy[rocm6]"` |
 | 与其他程序交换数据 | ASE、OVITO、freud、pymatgen、LAMMPS（使用这些程序的用户本身就已安装） | 按需安装 |
 | 专用工具 | 制作视频用的 FFmpeg，多进程用的 mpi4py | 按需安装 |
 | 编译 | C++ 编译器和 CMake；GPU 部分还需要 CUDA 工具包或 ROCm | 仅从源码编译时需要 |

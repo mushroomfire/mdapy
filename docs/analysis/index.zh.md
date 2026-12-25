@@ -35,7 +35,7 @@ hide:
 
     X 射线、中子或电子会看到什么？
 
--   [![不全位错及其层错旁的一个层错四面体](images/dislocations.png)](#defects-and-deformation)
+-   [![不全位错与其层错，以及一个层错四面体](images/dislocations.png)](#defects-and-deformation)
 
     **[缺陷与变形](#defects-and-deformation)**
 
@@ -45,7 +45,7 @@ hide:
 
     **[团簇、表面与分子](#clusters-surfaces-and-molecules)**
 
-    哪些原子属于一体？表面在哪里，里面有哪些分子？
+    哪些原子属于一体？表面在哪里，体系中有哪些分子？
 
 -   [![铝的动态结构因子，沿声子谱带明亮](images/dynamic-structure-factor.png)](#dynamics)
 

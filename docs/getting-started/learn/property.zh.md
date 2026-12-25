@@ -43,7 +43,7 @@ bulk modulus 137.3 GPa
 
 ## 声子 { #phonons }
 
-`phonons` 让超胞中的每个原子发生微小位移并读取力，得到力常数，由它可得任意波矢处的振动。由单原子的原胞给出它最省计算：
+`phonons` 让超胞中的每个原子发生微小位移并读取力，得到力常数，由它可得任意波矢处的振动。把单原子的原胞交给它最省计算：
 
 ```python
 from mdapy.properties.phonons import phonons, primitive_cell

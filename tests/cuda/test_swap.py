@@ -168,7 +168,7 @@ def test_what_the_kernel_refuses(potentials):
         chain.size = 0
     with pytest.raises(ValueError, match="temperature"):
         chain.run(1, 0, 0.0)
-    for pairs in ([], [(0, 0)], [(0, 9)]):
+    for pairs in ([(0, 0)], [(0, 9)]):
         with pytest.raises(ValueError, match="species"):
             gpu._swap_chain_on_device(pairs, 0)
     with pytest.raises(ValueError, match="cutoff"):

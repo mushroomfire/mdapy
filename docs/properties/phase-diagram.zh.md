@@ -87,7 +87,7 @@ with plot.style():
 
 只有一个成分的相是该成分的化合物。有多个成分的相是其最低与最高成分之间的固溶体（或溶液）：在每个温度下，自由能减去理想混合的自由能是成分的多项式，在其次数允许范围内尽量通过给定点。超出其温度范围的自由能沿直线延伸；那里的相通常是已经被另一相取代的相，例如超过晶体保持晶态的温度之后的晶体。
 
-自由能必须包含混合熵：[`free_energy`](free-energy.md) 对液体自动给出，对随机固溶体用 `mixing=True`。固溶体中的短程有序（动力学无法达到）不计入。所有自由能必须处于同一压强。
+自由能必须包含混合熵：[`free_energy`](free-energy.md) 对液体自动给出，对随机固溶体用 `mixing=True`。固溶体中的短程有序（动力学无法达到）不计入；由带原子交换的运行得到的[化学势差](chemical-potential.md)则包含它。所有自由能必须处于同一压强。
 
 对任意元素数目、由形成能得到的 0 K 相图，见 [pymatgen](https://pymatgen.org) 的 `PhaseDiagram`，某一温度下的自由能可作为条目的能量给它。
 
@@ -123,4 +123,4 @@ $$
 
 当没有相、某相没有自由能、成分超出范围、没有覆盖成分 0 或 1 的相、自由能的数值个数与温度个数不同，或温度、`points`、`degree`、`elements` 无效时，`binary_phase_diagram` 抛出 `InvalidParameter`。成分超出范围时，`phases_at` 抛出该异常。
 
-<!-- translated from c9a3acc3ddb1 -->
+<!-- translated from 38627455bfe8 -->

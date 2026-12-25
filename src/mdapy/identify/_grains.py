@@ -189,7 +189,7 @@ class GrainSegmentation:
         Parameters
         ----------
         system : System
-            The atoms, in a box at least twice as wide as their bonds along
+            The atoms, in a box more than twice as wide as their bonds along
             its periodic directions.
         ptm : PTMResult, optional
             Polyhedral template matching of system already done, with
@@ -215,7 +215,7 @@ class GrainSegmentation:
             ptm = self.__ptm.compute(
                 system, neighbors=neighbors, progress=progress, cancel=cancel
             )
-        elif ptm.neighbors is None or len(ptm.structure) != n:
+        elif ptm.neighbors is None or not ptm._is_of(system):
             raise InvalidParameter(
                 "ptm must be of this system, from PolyhedralTemplateMatching("
                 "template_neighbors=True)"

@@ -134,8 +134,9 @@ The constructor raises `InvalidParameter`
 
 `compute` raises `InvalidParameter`
 
-- when the `PTMResult` has another number of atoms than the system or was computed without
-  `template_neighbors=True`;
+- when the `PTMResult` belongs to another system, that is, one with another number of
+  atoms, other positions or another box;
+- when the `PTMResult` was computed without `template_neighbors=True`;
 - when the neighbor list does not belong to the system or does not contain the 18 nearest
   neighbors of every atom;
 - when the box is too small for the bonds along a periodic direction. Replicate it first.

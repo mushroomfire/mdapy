@@ -34,6 +34,7 @@ class Atoms:
             raise ValueError("a number of atoms not negative")
         self.size = n
         self.species = self.x = self.v = self.masses = self.result = None
+        self.each = False  # whether the virials are those of each atom
         self.m = n  # the atoms of the process, the first
         self.index = np.arange(n, dtype=np.int64)
         self.image = np.zeros((n, 3), dtype=np.int32)  # the boxes wrap moved them by
@@ -96,6 +97,7 @@ class Atoms:
         self.movable = self.prescribed = self.added = self.groups = None
         self.sites = self.constants = None
         self.result = (np.zeros(n), forces, np.zeros((n, 3, 3)))
+        self.each = False
 
     def _keep(self, rows):
         forces = self.forces()[rows]
@@ -186,7 +188,14 @@ class Atoms:
         return self.result[0]
 
     def virials(self):
+        self.__of_each("no virials of the atoms were computed")
         return self.result[2]
+
+    def __of_each(self, message):
+        """As the device, for every potential: after the total alone was asked
+        for, nobody may read the virials of the atoms."""
+        if not self.each:
+            raise RuntimeError(message)
 
     def total_energy(self):
         return float(self.result[0][: self.m].sum())
@@ -356,6 +365,7 @@ class Atoms:
         return float(energies[: self.m].sum())
 
     def push(self, field):
+        self.__of_each("the field needs the virials of each atom")
         self.pushes = np.einsum("a,iab->ib", field, self.result[2][: self.m])
         return self.pushes.sum(axis=0)
 
@@ -369,6 +379,7 @@ class Atoms:
         self.pushed(self.push(field) / self.m)
 
     def heat_flux(self):
+        self.__of_each("the heat flux needs the virials of each atom")
         m = self.m
         return np.einsum("iab,ib->a", self.result[2][:m], self.v[:m])
 
@@ -783,7 +794,7 @@ class Potential:
     def embedding(self, embedding):
         self.__here.embedding = embedding
 
-    def moves(self, stage, virial):
+    def moves(self, stage, atomic):
         if self.stages == 1 or stage != 0:
             return []
         # none before the first stage: what the moves are is asked then
@@ -823,6 +834,7 @@ class Potential:
                     out[: len(values)] = values
                 return out
 
+            atoms.each = heat
             atoms.result = (rows(parts[0], ()), rows(parts[1], (3,)),
                             rows(parts[2], (3, 3)))  # fmt: skip
 
@@ -831,6 +843,7 @@ class Potential:
         """centers: the first atoms alone the centres of the terms, as under
         MPI."""
         self.asked.append((energy, virial, atomic))
+        atoms.each = atomic  # with heat too
         system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
         nl = NeighborList.build(system, neighbors.cutoff)
         # the kernels of three-body terms take heat, the others need none
@@ -904,6 +917,7 @@ class OwnPairs(Potential):
 
     def compute(self, atoms, neighbors, h, lo, pbc, energy, virial, atomic, heat=False):
         self.asked.append((energy, virial, atomic))
+        atoms.each = atomic  # with heat too
         system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
         nl = NeighborList.build(system, self.reach)
         atoms.result = self.compute_native(
@@ -932,7 +946,7 @@ class SpinModel:
         self.cutoff = cutoff
         self.order = self.built = None
 
-    def moves(self, stage, virial):
+    def moves(self, stage, atomic):
         return []
 
     def __system(self, atoms, h, lo, pbc):
@@ -946,6 +960,7 @@ class SpinModel:
         # the totals with the first atom: the processor does not share them out
         energies, virials = np.zeros(atoms.size), np.zeros((atoms.size, 3, 3))
         energies[0], virials[0] = out.energy, out.virial
+        atoms.each = atomic
         atoms.result = (energies, out.forces, virials)
 
     def compute_heat(self, atoms, neighbors, h, lo, pbc):
@@ -1071,7 +1086,7 @@ class Overlay:
     def __init__(self, parts):
         self.parts = list(parts)
 
-    def moves(self, stage, virial):
+    def moves(self, stage, atomic):
         return []
 
     def __run(self, atoms, compute):

@@ -138,7 +138,7 @@ len(seeds), len(graded)  # 103 个晶粒，122207 个原子
 
 晶粒可能很大，以至于和自己的周期镜像相接。镜像相对它平移了一个盒子矢量，而这个矢量一般不是旋转后晶体的晶格矢量，所以那里也有一个晶界。
 
-`twin_lamellae` 返回两个片层，共 2 × `layers` 个原子面，盒子的 x 和 y 矢量与 `cell` 相同。相邻的两个片层以它们之间的平面为镜面，互为镜像。在 fcc 里，这个平面就是共格孪晶界。周期盒子让片层沿 z 不断重复。`cell` 的各列中，只保留位置和元素。
+`twin_lamellae` 返回两个片层，共 2 × `layers` 个原子面，盒子的 x 和 y 矢量与 `cell` 相同。相邻的两个片层以它们之间的平面为镜面，互为镜像。在 fcc 里，这个平面就是共格孪晶界。周期盒子让片层沿 z 不断重复。原子保留 `cell` 的各列，例如质量、类型和电荷，但不保留速度、id、分子编号、镜像标志和计算器给出的结果。
 
 ## 错误 { #errors }
 
@@ -156,7 +156,8 @@ len(seeds), len(graded)  # 103 个晶粒，122207 个原子
 
 - 晶胞不是周期的，第三个矢量不沿 z，或者前两个矢量不在 xy 平面内；
 - 原子不在等间距的平面上；
-- `layers` 小于二，或者不是数。
+- 晶胞带有拓扑；
+- `layers` 不是至少为二的整数。
 
 ## 另见 { #see-also }
 
@@ -165,4 +166,4 @@ len(seeds), len(graded)  # 103 个晶粒，122207 个原子
 - 示例中搭建了[梯度多晶](../../examples/gradient-polycrystals.md)、[石墨烯多晶](../../examples/graphene-polycrystal.md)和[分子多晶](../../examples/molecular-polycrystal.md)。
 - atomsk 的 [`--polycrystal`](https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html) 也搭建 Voronoi 多晶，但默认保留靠得太近的原子。
 
-<!-- translated from a2930b69bf65 -->
+<!-- translated from de5b06e78a61 -->

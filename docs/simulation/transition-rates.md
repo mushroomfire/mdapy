@@ -88,7 +88,8 @@ neighbors; their rates add up.
 ## Errors
 
 `vineyard_rate` raises `InvalidParameter` if a state is not periodic in every direction,
-the two states differ in their atoms or their box, there are fewer than two atoms, the
+the two states differ in the number, elements, types or masses of their atoms (their order
+does not matter) or in their box, an atom has neither an element nor a mass, there are fewer than two atoms, the
 displacement is not positive, the calculator does not compute the energy and the forces,
 the initial state has a mode of negative curvature, or the saddle point has not exactly
 one. `rate` raises `InvalidParameter` for a temperature that is not positive.

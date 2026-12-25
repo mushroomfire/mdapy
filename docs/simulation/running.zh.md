@@ -76,7 +76,7 @@ MDAPY 和 LAMMPS 的结果逐步一致，只有 Langevin 动力学的随机力�
 
 ## 固定原子 { #atoms-held-still }
 
-想让一些原子在整个模拟中不动，就给体系加一列 `movable`。它是 (N, 3) 的 bool 数组，和 VASP 的选择性动力学一样：某个方向的值为 False，原子就不沿这个方向运动。这时计算温度，也只计入原子能运动的方向。只有 MDAPY 自带的分子动力学支持这一列，所以使用 LAMMPS 计算器时要加上 `engine="mdapy"`。
+想让一些原子在整个模拟中不动，就给体系加一列 `movable`。它是 (N, 3) 的 bool 数组，和 VASP 的选择性动力学一样：某个方向的值为 False，原子就不沿这个方向运动。这时计算温度，也只计入原子能运动的方向。恒压器使这些原子随盒子移动，相对盒子的位置不变。只有 MDAPY 自带的分子动力学支持这一列，所以使用 LAMMPS 计算器时要加上 `engine="mdapy"`。
 
 ## 开放边界 { #open-boundaries }
 
@@ -245,4 +245,4 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 !!! quote "请引用"
     使用 MDAPY 自带分子动力学的恒温器和恒压器时，引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)。使用 Langevin 动力学时，引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from af3c45a6082d -->
+<!-- translated from 577127a69bb6 -->

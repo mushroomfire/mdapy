@@ -78,7 +78,7 @@ render(defect, "images/rings.png", radius=0.35, bonds=1.7, mesh=mesh,
 - `min_size` 或 `max_size` 不是整数，或者不满足 3 ≤ `min_size` ≤ `max_size` ≤ 36；
 - `cutoff` 和 `cutoffs` 两个都给出了；
 - 某个截断半径不为正；
-- `cutoffs` 中有未知的元素。
+- `cutoffs` 为空，或者其中有未知的元素。
 
 如果没有给出截断半径，而体系的拓扑中又没有键，`compute` 会抛出 `MissingProperty`。如果使用了 `cutoffs`，而体系没有 `element` 列，它也抛出该异常。
 
@@ -106,4 +106,4 @@ $$
 !!! quote "请引用"
     [Franzblau (1991)](../reference/references.md#franzblau1991)。
 
-<!-- translated from e3c52f8f32ef -->
+<!-- translated from 6640d8e73c93 -->

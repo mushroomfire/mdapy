@@ -88,7 +88,7 @@ It returns a `DimerResult`:
 | `converged` | bool | whether no force on an atom exceeds `max_force` and the curvature is negative |
 | `steps` | int32 | number of steps taken |
 | `max_force` | float64 | largest force on an atom, in eV/Å |
-| `computations` | int32 | number of energies and forces computed, of the middle and the far image of the dimer |
+| `computations` | int32 | number of energies and forces computed: of the middle and the far image of the dimer, and at the saddle point of both images |
 
 ## The dimer
 

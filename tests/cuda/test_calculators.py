@@ -823,7 +823,8 @@ def test_mirap_messages_between_processes(monkeypatch, precision, name, size, ap
     """The atoms split among threads that stand in for processes, on one GPU,
     ghosts within the cutoff: the features of the message layers go to the
     ghosts and dE / dh back, and the energies, the forces and the virials of
-    every atom are those of the atoms whole, with the virials and without.
+    every atom are those of the atoms whole, with the virials and without, and
+    the virial alone, for which the ghosts send less, is theirs too.
     apart: two crystals, so that two of four processes hold ghosts alone.
     Before each, another system computed with the same buffers."""
     from simulation import processes
@@ -864,10 +865,15 @@ def test_mirap_messages_between_processes(monkeypatch, precision, name, size, ap
                 np.zeros((count, 3)), np.ones(count), 1.0, None, None, each.box,
             )  # fmt: skip
             assert atoms._bricks.reach == pytest.approx(potential.cutoff + 1.0)
-            energy, _ = atoms.compute(each.table, each.box, True, virial)
+            energy, total = atoms.compute(each.table, each.box, True, virial)
             m, held = atoms._local, atoms._atoms
-            out.append((energy, atoms._ids, held.energies()[:m], held.forces()[:m],
-                        held.virials()[:m] if virial else None))  # fmt: skip
+            parts = held.energies()[:m].copy(), held.forces()[:m].copy()
+            own = None
+            if virial:  # those of the atoms, with the heat flux alone
+                atoms._evaluate(atoms._potential, atoms._sub_box, True, True, True)
+                own = held.virials()[:m].copy()
+                np.testing.assert_allclose(held.forces()[:m], parts[1], atol=1e-4)
+            out.append((energy, atoms._ids, *parts, own, total))
         return out[1], out[3]
 
     parts = processes.run(size, split, monkeypatch)
@@ -883,6 +889,9 @@ def test_mirap_messages_between_processes(monkeypatch, precision, name, size, ap
                 got.reshape(values[ids].shape), values[ids], rtol=0, atol=bound
             )
         assert parts[0][k][0] == pytest.approx(whole.energy, abs=bound * len(system))
+    np.testing.assert_allclose(
+        parts[0][0][5], whole.virial, rtol=0, atol=bound * len(system)
+    )
     # and the processor's in double precision, for what both ways on the GPU share
     exact, ids = (
         MIRAP(path).compute(system, ALL),
@@ -895,6 +904,143 @@ def test_mirap_messages_between_processes(monkeypatch, precision, name, size, ap
         np.testing.assert_allclose(
             got.reshape(values[ids].shape), values[ids], rtol=0, atol=bound
         )
+
+
+def strained_boxes():
+    """Of a model with message layers: a slanted box, one thinner than the
+    cutoff, whose atoms meet others through several images, and a slab."""
+    elements = ("Cr", "Co", "Ni")
+    return {
+        "slanted": shaken(3.56, elements, (3, 3, 4), tilt=0.3),
+        "thin": shaken(3.56, elements, (1, 1, 4), tilt=0.2),
+        "slab": shaken(3.56, elements, (3, 3, 2), pbc=(True, True, False)),
+    }
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("name", ["one_message", "two_messages"])
+@pytest.mark.parametrize("kind", ["slanted", "thin", "slab"])
+def test_mirap_virial_with_those_of_the_atoms_and_without(precision, name, kind):
+    """The virial alone, for which a message layer leaves out what moves
+    shares between atoms, is the sum of the virials of the atoms, and the
+    processor's; the energy and the forces are the same bits as without a
+    virial, and those with the virials of the atoms the same to rounding."""
+    path, system = MIRAP_FILES / f"{name}.txt", strained_boxes()[kind]
+    potential = MIRAP(path, device="cuda", precision=precision)
+    alone = potential.compute(system, ("energy", "forces", "virial"))
+    bare = potential.compute(system, ("energy", "forces"))
+    assert alone.energy == bare.energy and np.array_equal(alone.forces, bare.forces)
+    each = potential.compute(system, ALL)
+    assert alone.energy == each.energy
+    scale = TOLERANCE[precision] * np.abs(each.forces).max()
+    np.testing.assert_allclose(alone.forces, each.forces, rtol=0, atol=scale)
+    exact = MIRAP(path).compute(system, ("virial",)).virial
+    scale = VIRIAL[precision] * np.abs(each.atomic_virials).sum(axis=0).max()
+    for other in (each.virial, each.atomic_virials.sum(axis=0), exact):
+        np.testing.assert_allclose(alone.virial, other, rtol=0, atol=scale)
+
+
+@pytest.mark.parametrize("name", ["one_message", "two_messages"])
+@pytest.mark.parametrize("kind", ["slanted", "thin", "slab"])
+def test_mirap_virial_is_the_slope_of_the_energy(name, kind):
+    """The virial alone against differences of the energy under strain, in
+    double precision, of all nine components."""
+    system = strained_boxes()[kind]
+    potential = MIRAP(MIRAP_FILES / f"{name}.txt", device="cuda", precision="double")
+    box, x = system.box, np.asarray(system["positions"])
+    step, slopes = 1e-4, np.zeros((3, 3))
+
+    def energy(a, b, by):
+        strain = np.eye(3)
+        strain[a, b] += by
+        moved = mdapy.System(
+            x @ strain, mdapy.Box(box.matrix @ strain, box.origin @ strain, box.pbc)
+        ).with_columns(element=system["element"])
+        return potential.compute(moved, ("energy",)).energy
+
+    for a in range(3):
+        for b in range(3):
+            near = energy(a, b, step) - energy(a, b, -step)
+            far = energy(a, b, 2 * step) - energy(a, b, -2 * step)
+            slopes[a, b] = -(8 * near - far) / (12 * step)
+    virial = potential.compute(system, ("virial",)).virial
+    assert np.abs(virial).max() > 1.0
+    # what is left are the pairs that cross the cutoff between the strains
+    np.testing.assert_allclose(virial, slopes, rtol=0, atol=2e-6)
+
+
+def potential_and_its_shares(folder, name):
+    """A potential of the device with a system and its species, and whether it
+    gives the virials of the atoms with the virial alone."""
+    on = {"device": "cuda", "precision": "double"}
+    if name in ("plain", "one_message", "two_messages"):
+        potential = cuda.make_mirap(str(MIRAP_FILES / f"{name}.txt"), [], [], "double")
+        return potential, *mirap_system(), name != "one_message"
+    if name == "EAM":
+        elements, always = ("Cu",), True
+        calculator, system = EAM.zhou(["Cu"], **on), shaken(3.6, elements, 5)
+    elif name == "Tersoff":
+        elements, always = ("Si", "C"), False
+        path = write_tersoff(folder / "SiC.tersoff", elements)
+        calculator, system = Tersoff(path, **on), diamond(elements, a=4.4, repeat=4)
+    else:
+        elements, always = ("Si", "Ge"), False
+        path = write_sw(folder / "SiGe.sw", elements)
+        calculator, system = StillingerWeber(path, **on), diamond(elements, repeat=4)
+        if name == "an overlay of both kinds":
+            calculator = Overlay([ZBL(elements, 1.0, 3.0, **on), calculator])
+    names = list(calculator.elements)
+    species = np.array([names.index(e) for e in system["element"]], dtype=np.int32)
+    return calculator._on_device.potential, system, species, always
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "EAM",
+        "plain",
+        "one_message",
+        "two_messages",
+        "Stillinger-Weber",
+        "Tersoff",
+        "an overlay of both kinds",
+    ],
+)
+def test_virials_of_the_atoms_only_where_computed(tmp_path, name):
+    """After the virial alone, nobody reads as the virials of the atoms what
+    only sums to it: neither they, nor the field of HNEMD, nor the heat flux.
+    After the virials of the atoms the virial alone is the same bits as
+    before them."""
+    potential, system, species, always = potential_and_its_shares(tmp_path, name)
+    atoms = cuda.Atoms(len(system))
+    atoms.set_species(species)
+    atoms.set_positions(np.ascontiguousarray(system["positions"]))
+    atoms.set_velocities(np.ones((len(system), 3)))
+    h, lo = np.ascontiguousarray(system.box.matrix), np.zeros(3)
+    rest = (h, lo, (True,) * 3)
+    neighbors = cuda.Neighbors(7.0, 1.0)
+    neighbors.update(atoms, *rest)
+    field, totals = np.array([0.1, 0.0, 0.0]), []
+    for _ in range(2):
+        potential.compute(atoms, neighbors, *rest, True, True, False)
+        totals.append(np.array(atoms.total_virial()))
+        if not always:
+            for read, words in (
+                (atoms.virials, "no virials of the atoms"),
+                (lambda: atoms.push(field), "virials of each atom"),
+                (lambda: atoms.drive(field), "virials of each atom"),
+                (atoms.heat_flux, "virials of each atom"),
+            ):
+                with pytest.raises(RuntimeError, match=words):
+                    read()
+        potential.compute(atoms, neighbors, *rest, True, True, True)
+        each = atoms.virials().reshape(-1, 3, 3).copy()
+        size = 1e-12 * np.abs(each).sum(axis=0).max()
+        np.testing.assert_allclose(each.sum(axis=0), totals[-1], rtol=0, atol=size)
+        potential.compute_heat(atoms, neighbors, *rest)
+        atoms.heat_flux()
+        atoms.push(field)
+    assert np.array_equal(*totals)
 
 
 @pytest.mark.parametrize("precision", ["double", "mixed"])

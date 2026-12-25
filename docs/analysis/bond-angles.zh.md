@@ -79,7 +79,7 @@ with plot.style():
 
 - `cutoff` 和 `cutoffs` 都没有给出，或者两个都给出了；
 - 某个截断半径不为正；
-- `cutoffs` 中有未知的元素；
+- `cutoffs` 为空，或者其中有未知的元素；
 - `bins` 小于 1。
 
 如果近邻列表不合适，`compute` 会抛出 `InvalidParameter`。如果使用了 `cutoffs`，而体系没有 `element` 列，则抛出 `MissingProperty`。如果结果中没有这三种元素的计数，`triplet` 会抛出 `InvalidParameter`。
@@ -96,4 +96,4 @@ with plot.style():
 - OVITO 中同样的分析是 [Bond angle distribution](https://docs.ovito.org/reference/pipelines/modifiers/bond_angle_distribution.html)。
 - LAMMPS 中是 [`compute adf`](https://docs.lammps.org/compute_adf.html)。
 
-<!-- translated from 93c40c5cfd63 -->
+<!-- translated from c5efe3dc5858 -->

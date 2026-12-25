@@ -184,7 +184,8 @@ boundary there too.
 `twin_lamellae` returns two lamellae, which are 2 × `layers` planes, in a box with the x
 and y vectors of `cell`. Each lamella is the mirror image of the next across the plane
 between them. In fcc this plane is a coherent twin boundary. The periodic box repeats the
-lamellae along z. Of the columns of `cell`, only the positions and elements are kept.
+lamellae along z. The atoms keep the columns of `cell`, such as masses, types and charges,
+except velocities, ids, molecules, image flags and the results of a calculator.
 
 ## Errors
 
@@ -204,7 +205,8 @@ lamellae along z. Of the columns of `cell`, only the positions and elements are 
 - the cell is not periodic, its third vector is not along z, or its first two are not in
   the xy plane;
 - the atoms are not on equally spaced planes;
-- `layers` is below two or not a number.
+- the cell has a topology;
+- `layers` is not a whole number of at least two.
 
 ## See also
 

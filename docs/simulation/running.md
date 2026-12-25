@@ -98,7 +98,8 @@ deform the box, or indent and shock the crystal during a run.
 To keep some atoms from moving for the whole simulation, give the system a `movable`
 column. It is an (N, 3) bool array, like the selective dynamics of VASP: an atom does not
 move along the directions where its value is False. The temperature then counts only the
-directions in which atoms can move. This works in MDAPY's dynamics only, so a LAMMPS
+directions in which atoms can move. A barostat moves these atoms with the box, so that
+they keep their places relative to it. This works in MDAPY's dynamics only, so a LAMMPS
 calculator needs `engine="mdapy"`.
 
 ## Open boundaries

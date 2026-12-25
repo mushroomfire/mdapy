@@ -78,7 +78,7 @@ with plot.style():
 | `converged` | bool | 是否原子上的力都不超过 `max_force` 且曲率为负 |
 | `steps` | int32 | 已走步数 |
 | `max_force` | float64 | 原子上的最大力（eV/Å） |
-| `computations` | int32 | 二聚体中心和远端像点的能量和力的计算次数 |
+| `computations` | int32 | 能量和力的计算次数：二聚体中心和远端像点的，以及在鞍点处两个像点的 |
 
 ## 二聚体 { #the-dimer }
 
@@ -110,4 +110,4 @@ for seed in range(4):
 !!! quote "请引用"
     [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999)，转动引用 [Heyden et al. (2005)](../reference/references.md#heyden2005)。
 
-<!-- translated from cb071df71889 -->
+<!-- translated from a15d80095f49 -->

@@ -62,6 +62,14 @@ SCF_WITHOUT_UNITS = frozenset({
 # moment, below which the moments of a computation count as lost
 _LOST_MOMENT = 0.05
 
+# the settings that may differ between two computations of one state: how the
+# field is solved, and what follows from the cell or is measured in it
+_SAME_STATE = frozenset({
+    "bands", "moment_radius", "tolerance", "max_iterations", "mixing", "magnetic_mixing",
+    "kerker", "preconditioner", "seed", "restart", "symmetry", "hirshfeld", "bader", "hessian",
+    "basis_correction", "rescue", "precision", "kernels", "bands_on_host",
+})  # fmt: skip
+
 # the entries of last of the whole cell that go into the info of a result,
 # each where it was computed
 _OF_THE_CELL = (
@@ -559,7 +567,9 @@ class DFT(Calculator):
         Payne and Joannopoulos), which saves iterations along a smooth path
         such as molecular dynamics. A computation starts cold when an atom
         is more than 0.25 Å from where it was in the last one, and starts
-        again cold when it does not converge from it. Default False: each
+        again cold when it does not converge from it. With spin it follows
+        the state it is in, which need not be the lowest; a warning tells,
+        once, where it went to another. Default False: each
         computation starts cold, as the labels of a training set should.
     symmetry : bool, optional
         Use the symmetry of the crystal, found by spglib, to keep the
@@ -1153,6 +1163,8 @@ class DFT(Calculator):
         self.__gas_told = False  # and of electrons above the bands left out
         self.__state = None
         self.__state_charge = self.charge  # that of the fields the state holds
+        self.__followed: Any = None  # settings and moments of the last computation
+        self.__state_told = False  # whether it has warned of another spin state
         # what a pass at the density of the last computation needs (_fixed_density)
         self.__fixed: dict[str, Any] | None = None
         self.__kinetic = False  # the kinetic energy density of the next computation
@@ -1620,6 +1632,45 @@ class DFT(Calculator):
             self.__state.steps = 3 if self.restart == "second_order" else 1
         return self.__state
 
+    def __other_state(
+        self, r: dict[str, Any], elements: list[str], record: dict[str, Any],
+        followed: bool, retried: bool,
+    ) -> str | None:  # fmt: skip
+        """What tells that a converged field with spin that restart began from
+        the last one (followed) is another state: it converged only from the
+        free atoms again (retried), or its total moment jumped at the same
+        electrons and settings. Keeps those of this field for the next."""
+        from mdapy.calculators._dft import moments as moments_of
+
+        if int(r["spins"]) == 1:
+            self.__followed = None
+            return None
+        settings = {
+            k: v for k, v in record["arguments"].items() if k not in _SAME_STATE
+        }
+        moment = np.array(r["magnetization"], dtype=float)
+        last, self.__followed = self.__followed, (
+            (list(elements), record["pseudopotentials"], settings),
+            moment, float(r["absolute_magnetization"]),
+        )  # fmt: skip
+        if not followed:
+            return None
+        told = None
+        if last is not None and last[0] == self.__followed[0]:
+            before, after = (float(np.linalg.norm(m)) for m in (last[1], moment))
+            if moments_of.jumped(last[1], moment, last[2]):
+                told = (
+                    f"the total moment went from {before:.2f} to {after:.2f} Bohr magnetons "
+                    "between two computations that restart joins, as between two spin states"
+                )
+        if retried:
+            return (
+                "the field with spin did not converge from the last ground state that "
+                "restart keeps, only from the free atoms again, which may be another "
+                "spin state" + ("" if told is None else f": {told}")
+            )
+        return told
+
     def __select_device(self) -> None:
         # with MPI the ranks share the GPUs of their node in turn
         if self.gpu is None:
@@ -1974,7 +2025,9 @@ class DFT(Calculator):
                 cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **options,
                 on_start=on_start, on_step=on_step if writer.on else None,
             )  # fmt: skip
-            if not r["converged"] and r["restarted"]:
+            followed = bool(r["restarted"])
+            retried = followed and not r["converged"]
+            if retried:
                 # the state that the atoms were followed in may be none here,
                 # as past the crossing of two spin states: from the free atoms
                 writer.note(
@@ -2190,7 +2243,13 @@ class DFT(Calculator):
                 and float(r["absolute_magnetization"]) < _LOST_MOMENT * magnetic
                 and not (fixed_moment is not None and self.magmoms is None)
             )
+        # a rescued field warns of itself
+        other_state = self.__other_state(
+            r, elements, record, followed and rescued is None, retried
+        )
         if writer.on:
+            if other_state is not None:
+                writer.note(other_state)
             largest = float(np.linalg.norm(forces, axis=1).max())
             summary = (
                 f"converged in {int(r['iterations'])} steps, {elapsed:.2f} s"
@@ -2249,6 +2308,20 @@ class DFT(Calculator):
                 f"by {100 * overlap:.0f} %, where forces and pressures may be wrong; "
                 "pseudopotentials with smaller core radii hold closer atoms. This "
                 "calculator tells it once, last['core_overlap'] each time",
+                stacklevel=2,
+            )
+        if other_state is not None and not self.__state_told:
+            self.__state_told = True
+            warnings.warn(
+                f"{other_state}. The energy and the forces may not go on from those before, "
+                "and neither state need be the lowest: compute the last atoms again without "
+                "restart from several first moments and compare the energies"
+                + (
+                    ""
+                    if fixed_moment is not None
+                    else ", or hold the moment with total_magnetization"
+                )
+                + ". This calculator tells it once, its log each time",
                 stacklevel=2,
             )
         self.last = {
@@ -2800,7 +2873,7 @@ class DFT(Calculator):
         DFT
             The copy, with nothing computed.
         """
-        self.__one_level("the properties of hot electrons take the electrons")
+        self._one_level("the properties of hot electrons take the electrons")
         other = self.__anew()
         other.restart = True
         other._reheat(temperature)
@@ -2825,6 +2898,7 @@ class DFT(Calculator):
         """A copy of these settings with nothing computed."""
         other = copy.copy(self)
         other.__state = other.__fixed = other.__ground = other.__start = None
+        other.__followed = None
         other.__hot_bands = {}
         other.start = None
         other.hessian = False
@@ -2965,9 +3039,19 @@ class DFT(Calculator):
                 "the electronic structure, phonons and the dielectric response of a spin spiral are not computed"
             )
 
-    def __one_level(self, what: str) -> None:
-        """InvalidParameter for what takes one Fermi level, with a fixed
-        total moment, which has one of each spin."""
+    def _one_level(self, what: str) -> None:
+        """The check of what takes one Fermi level for both spins.
+
+        Parameters
+        ----------
+        what : str
+            What takes it, the start of the message.
+
+        Raises
+        ------
+        InvalidParameter
+            With a fixed total moment, which has a Fermi level of each spin.
+        """
         if self.total_magnetization is not None:
             raise InvalidParameter(
                 f"{what} with one Fermi level, and total_magnetization holds one of "
@@ -3359,7 +3443,7 @@ class DFT(Calculator):
             If a band does not converge.
         """
         self.__no_spiral()
-        self.__one_level("the error of the mesh takes the band free energy")
+        self._one_level("the error of the mesh takes the band free energy")
         if self.excitation is not None:
             raise InvalidParameter("the error of the mesh takes no excitation")
         self.__check_bands(ground, "the error of the mesh")
@@ -4152,7 +4236,7 @@ class DFT(Calculator):
             If a band does not converge.
         """
         self.__no_spiral()
-        self.__one_level("the force theorem fills the bands of spinors")
+        self._one_level("the force theorem fills the bands of spinors")
         from mdapy.calculators._dft import scf
 
         if ground["spins"] != 2:

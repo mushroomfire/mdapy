@@ -62,7 +62,7 @@ with plot.style():
 | `cutoff` | float64 | 5.0 | Å | 直接求和的范围 |
 | `bins` | int32 | 50 | | 直接求和的区间数 |
 
-`compute(system)` 接受盒子中的原子。沿周期的盒子矢量，盒子外的原子折回盒子内，计入它落在的单元。沿其他盒子矢量，盒子外的原子不计入。
+`compute(system)` 接受盒子中的原子。沿周期的盒子矢量，盒子外的原子折回盒子内，计入它落在的单元，因此无论给出原子的哪个周期镜像，这些函数都相同。沿其他盒子矢量，盒子外的原子不计入。在 OVITO 中，盒子外的原子可能与它在盒子内的镜像计入不同的单元。比较两者之前，请先用 [`mdapy.transform.wrap`](../structures/build/transform.md) 把原子移回盒子内。
 
 ## 结果 { #results }
 
@@ -131,4 +131,4 @@ $$
 - [键取向关联](bond-orientational-correlation.md)比较两个原子周围环境的取向。
 - OVITO 中同样的分析是 [Spatial correlation function](https://docs.ovito.org/reference/pipelines/modifiers/correlation_function.html)。
 
-<!-- translated from 57ade1908fa6 -->
+<!-- translated from ad7ef3e5e35b -->

@@ -91,7 +91,7 @@ The constructor raises `InvalidParameter`
 
 - when you give neither `cutoff` nor `cutoffs`, or both;
 - when a cutoff is not positive;
-- when `cutoffs` contains an unknown element;
+- when `cutoffs` is empty or contains an unknown element;
 - when `bins` is smaller than 1.
 
 `compute` raises `InvalidParameter` when the neighbor list does not fit, and

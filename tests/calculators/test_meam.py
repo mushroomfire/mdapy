@@ -142,9 +142,9 @@ def test_library_errors(tmp_path, replace, message):
     path.write_text(write_library(path, ["Cu"]).read_text().replace(*replace))
     with pytest.raises(InvalidParameter, match=message):
         MEAM(path, ["Cu"])
-    with pytest.raises(InvalidParameter, match="cannot read"):
+    with pytest.raises(InvalidParameter, match="No such file"):
         MEAM(tmp_path / "missing", ["Cu"])
-    with pytest.raises(InvalidParameter, match="cannot read"):
+    with pytest.raises(InvalidParameter, match="No such file"):
         MEAM(write_library(tmp_path / "ok.meam", ["Cu"]), ["Cu"], tmp_path / "missing")
 
 

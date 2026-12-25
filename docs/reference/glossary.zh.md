@@ -128,6 +128,8 @@
 | 置信度（事件搜索的 confidence） | `find_events` 的置信度：按每个相关事件被搜索找到的频率加权后，相关事件被找到的期望比例，由找到的事件数和找到它们的搜索次数得到；并非全部找到的概率 |
 | 窗口（事件的 window） | `find_events` 中：势垒在最低势垒的 `window` kT 以内的事件，即相关事件 |
 | 原子交换蒙特卡洛（Monte Carlo of swaps） | 不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；`swap_monte_carlo`，分子动力学过程中用 `SwapAtoms` |
+| 虚拟换元（virtual change） | 在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；`chemical_potential_difference` |
+| 过剩化学势差（excess） | 一种元素的化学势减去另一种的，不含理想混合项 k<sub>B</sub>T ln(x / (1 − x))，在纯晶体中也有限：`ChemicalPotentialDifference.excess` |
 | 沉积（deposition） | 分子动力学运行中到达表面的原子，以及被移除的离开表面的原子：从蒸气生长的薄膜、溅射、离子注入；`Deposit` |
 | `departed` | `MolecularDynamics` 中：`Deposit` 控制项移除的原子，一张含 `id`、`element`、`step`、`positions` 和 `velocities` 的表；见[沉积](../simulation/deposition.md#results) |
 | 溅射产额（sputter yield） | 每个入射原子使离开表面的原子数 |
@@ -201,6 +203,7 @@
 | 标量相对论平均（scalar-relativistic average） | 全相对论赝势中每个 l 的 j = l + 1/2 和 l − 1/2 投影函数按权重 2j + 1 合并为一个，与 Quantum ESPRESSO 的 `average_pp` 相同：`DFT` 不带 `spin_orbit` 时对这类文件的处理 |
 | 自旋螺旋、广义 Bloch 定理（spin spiral, generalized Bloch theorem） | 从原点晶胞到晶胞 **R** 处绕 z 转过 2π **q** · **R** 的磁矩，平面或锥形；不带自旋轨道耦合时，其旋量取自旋向上于平面波 **k** − **q**/2 + **G**、自旋向下于 **k** + **q**/2 + **G**，因此任意 **q** 的螺旋都可在其原子的晶胞中计算，密度和场取在随之旋转的坐标系中；`DFT(spin_spiral=q)`。见[自旋螺旋](../dft/spin-spirals.md) |
 | 交换相互作用、Heisenberg 模型（exchange interactions, Heisenberg model） | H = −Σ<sub>i≠j</sub> J<sub>ij</sub> **e**<sub>i</sub> · **e**<sub>j</sub> 中的 J（磁矩单位矢量上，每对计两次，J > 0 为铁磁）；铁磁体的 J 由网格上平面自旋螺旋的能量经 Fourier 求和得到，并给出自旋波刚度以及平均场和无规相近似下的居里温度；`mdapy.properties.magnetism.exchange`。见[交换相互作用](../dft/exchange.md) |
+| 星（star） | 晶体的对称操作相互变换的一组矢量。一个波矢星中的波矢（也可借助时间反演）能量和频率相同，因此每个星只计算一个；一个近邻星中的近邻距离相同、J 也相同，同一距离的近邻壳层可以含有几个星；[`exchange`](../dft/exchange.md) 的 `shells` |
 | Dzyaloshinskii–Moriya 相互作用、螺旋化（Dzyaloshinskii–Moriya interaction, spiralization） | 无反演对称晶体中偏好磁矩某一旋转方向的自旋轨道耦合能量；对缓变磁矩，是小 **q** 平面螺旋（磁矩绕 **n** 转动）每晶胞能量 **n** · D **q** 的张量 D，单位 meV Å，或按体积用 mJ/m²；`mdapy.properties.magnetism.spiralization`。见[Dzyaloshinskii–Moriya 相互作用](../dft/dmi.md) |
 | 自旋波刚度（spin-wave stiffness） | 小 **q** 自旋波能量 ħω = **q** · D **q** 中的 D，单位 meV Å²；`Exchange.stiffness`。见[交换相互作用](../dft/exchange.md) |
 | 小分量（small components） | 全相对论 PAW 数据集全电子分波的小分量（`PP_AEWFC_REL`）：带 `spin_orbit` 时其密度加到单中心电荷上并转动其磁化强度，与 Quantum ESPRESSO 相同。见[非共线磁性](../dft/noncollinear.md#spin-orbit-coupling) |
@@ -582,4 +585,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from c008f55d11f1 -->
+<!-- translated from 72f405639456 -->

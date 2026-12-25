@@ -133,7 +133,7 @@ for start in (random, ordered):
         md.thermo["swaps_accepted"]  # 每条记录处已接受的次数
 ```
 
-不做交换时，4 ps 动力学使两者保持原样。
+不做交换时，4 ps 动力学使两者保持原样。这种运行的构型还能给出两种元素的[化学势差](../properties/chemical-potential.md)，进而得到合金的自由能。
 
 `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None,
 seed=None, name=None)`：
@@ -268,4 +268,4 @@ MIRAP 也从约一千原子起划算。随机 CrCoNi 中，V100 对比 20 线程
 !!! quote "请引用"
     [Metropolis et al. (1953)](../reference/references.md#metropolis1953)；分子动力学中的交换还引用 [Sadigh et al. (2012)](../reference/references.md#sadigh2012)。
 
-<!-- translated from d3bfa3f573c8 -->
+<!-- translated from 750c81e24642 -->

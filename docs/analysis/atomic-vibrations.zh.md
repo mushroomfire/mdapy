@@ -168,4 +168,4 @@ $$
 - [原子应变](atomic-strain.md)计算每个原子的非仿射位移。
 - [团簇连接](voronoi-connections.md)找出玻璃中的二十面体。
 
-<!-- translated from a54ef1283adb -->
+<!-- translated from 4fcf14c94ee7 -->

@@ -262,7 +262,8 @@ class AdaptiveTimestep:
     max_distance : float64
         The largest distance an atom moves in a step, in Å, positive.
     min_timestep : float64, optional
-        The smallest time step in ps, positive. Default None, no bound.
+        The smallest time step in ps, positive, less than the largest.
+        Default None, no bound.
     max_timestep : float64, optional
         The largest time step in ps, positive. Default None, the time step
         of ``MolecularDynamics``.

@@ -95,7 +95,7 @@ The constructor raises `InvalidParameter`
   `max_size` ≤ 36;
 - when you give both `cutoff` and `cutoffs`;
 - when a cutoff is not positive;
-- when `cutoffs` contains an unknown element.
+- when `cutoffs` is empty or contains an unknown element.
 
 `compute` raises `MissingProperty` when you give no cutoff and the topology of the system
 has no bonds, and when you use `cutoffs` and the system has no `element` column.

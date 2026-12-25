@@ -50,6 +50,10 @@ class _Bonds:
         self.cutoff = None if cutoff is None else float(cutoff)
         self.cutoffs = None
         if cutoffs is not None:
+            if not len(cutoffs):
+                raise InvalidParameter(
+                    "cutoffs is empty: give the cutoff of a pair of elements at least"
+                )
             self.cutoffs = {}
             for (a, b), value in cutoffs.items():
                 for element in (a, b):

@@ -72,7 +72,32 @@ std::int64_t batch_size(std::int64_t movable, std::int64_t pairs, std::int64_t n
 // Two atoms that trade places.
 using Pair = std::pair<std::int64_t, std::int64_t>;
 
-// What a swap changes, kept from the energy change until the decision: of some
+// Atoms that change their species: a becomes one of to_a and b one of to_b, or
+// a alone for b = -1. For a swap to_a is the species of b, and to_b that of a.
+struct Move {
+    std::int64_t a, b;
+    int to_a, to_b;
+    int sides() const { return b < 0 ? 1 : 2; }
+    std::int64_t atom(int side) const { return side == 0 ? a : b; }
+    int to(int side) const { return side == 0 ? to_a : to_b; }
+    bool holds(std::int64_t i) const { return i == a || i == b; }
+    // The species of atom i after it.
+    int after(const std::int32_t* species, std::int64_t i) const {
+        return i == a ? to_a : i == b ? to_b : species[i];
+    }
+};
+
+// A number of each atom that a thread works with and leaves at rest, for moves
+// whose rows share atoms: those of the thread, else those of all.
+template <class T>
+T* own_or(std::vector<T>& all, bool apart, T rest) {
+    if (apart) return all.data();
+    thread_local std::vector<T> own;
+    if (own.size() < all.size()) own.assign(all.size(), rest);
+    return own.data();
+}
+
+// What a move changes, kept from the energy change until the decision: of some
 // of the atoms it claimed, what the potential keeps of them.
 struct Trial {
     std::vector<std::int64_t> atoms;
@@ -88,16 +113,16 @@ public:
     virtual ~SwapEnergy() = default;
     // The energy in eV, everything kept computed again from the species.
     virtual double refresh(const std::int32_t* species, const Control& control) = 0;
-    // The changes of the energy when the two atoms of each of count pairs, of
-    // different species, trade places, into the trials. It reads and writes
-    // what is kept of the atoms of the rows of the two only, so that swaps whose
-    // rows share no atom may run at once; and the change of one is the same
-    // number whatever others come with it.
-    virtual void changes(const std::int32_t* species, const Pair* pairs, std::int64_t count,
-                         Trial* trials) = 0;
-    // The swap of the trial is made: before the species change.
+    // The changes of the energy by each of count moves, into the trials. apart:
+    // whether the rows of the moves at hand, also in other threads, share no
+    // atom, as those of the swaps of a batch; else each thread works in room of
+    // its own. The change of one move is the same number whatever others come
+    // with it.
+    virtual void changes(const std::int32_t* species, const Move* moves, std::int64_t count,
+                         Trial* trials, bool apart) = 0;
+    // The move of the trial is made: before the species change.
     virtual void accept(const Trial& trial) = 0;
-    // The swaps that a thread takes at a time: worth waking it for. 0: one swap
+    // The moves that a thread takes at a time: worth waking it for. 0: one move
     // takes so long that the threads share the work of each, inside changes().
     virtual std::int64_t grain() const = 0;
 };
@@ -107,17 +132,18 @@ class EamSwaps final : public SwapEnergy {
 public:
     EamSwaps(const calculators::EamPotential& potential, const Rows& rows);
     double refresh(const std::int32_t* species, const Control& control) override;
-    void changes(const std::int32_t* species, const Pair* pairs, std::int64_t count,
-                 Trial* trials) override {
+    void changes(const std::int32_t* species, const Move* moves, std::int64_t count,
+                 Trial* trials, bool apart) override {
+        double* added = own_or(added_, apart, 0.0);
         for (std::int64_t k = 0; k < count; ++k) {
-            trials[k].energy = change(species, pairs[k].first, pairs[k].second, trials[k]);
+            trials[k].energy = change(species, moves[k], trials[k], added);
         }
     }
     void accept(const Trial& trial) override;
     std::int64_t grain() const override { return 8; }
 
 private:
-    double change(const std::int32_t* species, std::int64_t a, std::int64_t b, Trial& trial);
+    double change(const std::int32_t* species, const Move& move, Trial& trial, double* added);
     double embedding(int species, double rho) const;
 
     const calculators::EamPotential& potential_;
@@ -125,6 +151,17 @@ private:
     std::vector<double> rho_;
     std::vector<double> added_;  // the change of the density in a trial, else 0
 };
+
+// The energy of a potential on the rows within its cutoff, which it may keep.
+using MakeEnergy = std::function<std::unique_ptr<SwapEnergy>(const Rows&)>;
+
+// The energy changes in eV when each of count atoms alone becomes one of the
+// species to, and nothing else changes, into out: the list as of SwapChain.
+void single_changes(double cutoff, const MakeEnergy& make, std::int64_t n,
+                    const std::int32_t* species, const double* positions, const double* matrix,
+                    const std::int64_t* offsets, const index_t* neighbors,
+                    const std::int8_t* shifts, std::int64_t count, const std::int64_t* atoms,
+                    const std::int32_t* to, double* out, const Control& control = {});
 
 struct SwapCounts {
     std::int64_t drawn = 0;
@@ -145,7 +182,7 @@ public:
     // max_distance, at most the cutoff of the potential: only atoms closer
     // than this trade places, each such pair of places drawn as often as any
     // other; 0 for any distance.
-    using Make = std::function<std::unique_ptr<SwapEnergy>(const Rows&)>;
+    using Make = MakeEnergy;
     SwapChain(int elements, double cutoff, const Make& make, std::int64_t n,
               const std::int32_t* species, const double* positions, const double* matrix,
               const std::int64_t* offsets, const index_t* neighbors, const std::int8_t* shifts,
@@ -180,6 +217,9 @@ private:
         double change;
         bool kept, attempted, accepted;
     };
+    Move move_of(const Swap& swap) const {
+        return Move{swap.a, swap.b, species_[swap.b], species_[swap.a]};
+    }
     template <class Body>
     void each_claimed(const Swap& swap, Body&& body) const;
     void draw(std::int64_t index, std::int64_t batch);
@@ -205,7 +245,7 @@ private:
     std::vector<Swap> swaps_;
     // of decide_together: the swaps attempted, their atoms and their trials
     std::vector<std::int64_t> attempts_;
-    std::vector<Pair> partners_;
+    std::vector<Move> moves_;
     std::vector<Trial> trials_;
     // The lowest claim on each atom: the batches count down in the upper half,
     // so that a claim of a later batch wins and none is ever cleared.

@@ -83,6 +83,7 @@ the nearest image is considered. For longer paths, use unwrapped positions and
 `compute` raises `InvalidParameter`
 
 - when the id of an atom is not in the reference;
+- when an id repeats in one of the two systems;
 - when the two systems have different numbers of atoms and are not matched by ids.
 
 ## Definition

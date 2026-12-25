@@ -111,7 +111,8 @@ with plot.style():
 
 遇到下面的情况，`compute` 会抛出 `InvalidParameter`：
 
-- `PTMResult` 的原子数与体系不同，或者计算它时没有设 `template_neighbors=True`；
+- `PTMResult` 属于另一个体系，即原子数、位置或盒子不同；
+- 计算 `PTMResult` 时没有设 `template_neighbors=True`；
 - 近邻列表不属于这个体系，或者没有包含每个原子的 18 个最近邻；
 - 盒子沿某个周期方向太小，容不下这些键。这时应该先复制体系。
 
@@ -135,4 +136,4 @@ MDAPY 使用单精度的原子取向，因为 OVITO 就是这样保存的。
 !!! quote "请引用"
     多面体模板匹配请引用 [Larsen et al. (2016)](../reference/references.md#larsen2016)，节点对采样请引用 [Bonald et al. (2018)](../reference/references.md#bonald2018)。
 
-<!-- translated from b70a8ce47e12 -->
+<!-- translated from 33a12ac08b62 -->

@@ -1017,7 +1017,7 @@ private:
         if (n == 0) {  // a process of MPI with neither atoms nor ghosts
             if (virial) a.virials.resize(0);
             a.has_energies = true;
-            a.has_virials = virial;
+            a.has_virials = a.has_atomic_virials = virial;
             return;
         }
         const std::int64_t centers = centred ? a.active() : n;
@@ -1067,7 +1067,7 @@ private:
         const int most = std::max(model_.n_radial, model_.k_radial) + 1;
         run(launch, most);
         a.has_energies = true;
-        a.has_virials = virial;
+        a.has_virials = a.has_atomic_virials = virial;
     }
 
     // The pairs of NEP, made again after a build of the list; those by species

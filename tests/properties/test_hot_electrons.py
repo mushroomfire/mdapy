@@ -17,15 +17,22 @@ the heat capacity and of the coupling of aluminium, copper and nickel.
 Through the DFT in tests/dft/test_hot_electrons.py."""
 
 import math
+import types
 
 import numpy as np
 import pytest
 
 from mdapy import units
-from mdapy.calculators._dft import calculator
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.calculators._dft import calculator, loader
 from mdapy.errors import InvalidParameter
 from mdapy.properties import _electronic, _hot_electrons
-from mdapy.properties.electronic import HotElectrons
+from mdapy.properties.electronic import (
+    HotElectrons,
+    electronic_structure,
+    hot_electrons,
+)
 from mdapy.simulation.controls import TwoTemperature
 
 from dft import public
@@ -338,3 +345,30 @@ def test_the_tables_of_lin_zhigilei_and_celli(metal, lattice, per_cell, highest)
     # their energies 10 meV apart
     np.testing.assert_allclose(volume * 1e30, np.median(volume) * 1e30, rtol=1.5e-2)
     assert np.median(volume) * 1e30 == pytest.approx(lattice**3 / per_cell, rel=5e-3)
+
+
+def test_a_fixed_total_moment_is_refused(monkeypatch):
+    """total_magnetization gives each spin a Fermi level of its own, and these
+    take one of both: refused, by hot_electrons before any field."""
+    monkeypatch.setattr(loader, "module", lambda: types.SimpleNamespace())
+    crystal = build_crystal("bcc", 2.87, elements="Fe")
+    fields = []
+
+    def field(self, system):
+        fields.append(system)
+        return {"fermi": 0.0, "spins": 2, "bands": 8, "moments": None}
+
+    monkeypatch.setattr(DFT, "_fixed_density", field)
+    dft = DFT(
+        300.0,
+        pseudopotentials={"Fe": __file__},
+        magmoms={"Fe": 2.0},
+        total_magnetization=4.0,
+    )
+    for method in ("fixed-dos", "self-consistent"):
+        with pytest.raises(InvalidParameter, match="hot electrons .* one Fermi level"):
+            hot_electrons(crystal, dft, 5000.0, method=method)
+    assert not fields
+    with pytest.raises(InvalidParameter, match="thermal .* one Fermi level"):
+        electronic_structure(crystal, dft).thermal([300.0])
+    assert len(fields) == 1

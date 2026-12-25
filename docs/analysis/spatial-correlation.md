@@ -75,8 +75,11 @@ resolves.*
 | `bins` | int32 | 50 | | the number of bins of the direct sum |
 
 `compute(system)` takes the atoms in their box. Along a periodic box vector, an atom
-outside the box counts in the cell into which it folds back. Along the other box vectors,
-atoms outside the box are left out.
+outside the box counts in the cell into which it folds back, so the functions are the
+same for every periodic image of an atom. Along the other box vectors, atoms outside the
+box are left out. In OVITO an atom outside the box can count in another cell than its
+image inside. Before you compare the two, wrap the atoms with
+[`mdapy.transform.wrap`](../structures/build/transform.md).
 
 ## Results
 

@@ -159,8 +159,9 @@ void wave_densities(const double* positions, std::int64_t n, const double* matri
     const double* m = matrix;
     double b[3][3];
     const double det = reciprocal_rows(m, b);
-    // the vectors of a half sphere, 12 bytes each, and the indices that reach
-    // them: at most 1e8, 1.2 GB, which already cost hours of sums over atoms
+    // the vectors of a half sphere, and the indices that reach them: at most 1e8,
+    // which with their lengths and densities take several GB and hours of sums
+    // over atoms
     constexpr double kMostVectors = 1e8;
     const char* const too_many =
         "q_max gives too many wave vectors in this box: use a smaller q_max or the method debye";

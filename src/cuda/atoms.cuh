@@ -37,7 +37,10 @@ struct Atoms::Impl {
     Buffer<double> energies;  // (n,)
     Buffer<double> virials;   // 9 columns of n, xx xy xz yx yy yz zx zy zz
     bool has_energies = false;
-    bool has_virials = false;
+    bool has_virials = false;  // their sum is the virial
+    // Whether each is the virial of its atom, as the processor shares them out
+    // or as the heat flux takes them, not only their sum the total.
+    bool has_atomic_virials = false;
     Buffer<double> velocities;  // (n, 3)
     Buffer<double> masses;      // (n,)
     Buffer<double> scratch;     // 6 columns of n, for the kinetic tensor

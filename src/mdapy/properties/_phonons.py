@@ -218,7 +218,9 @@ def _masses(system: System) -> np.ndarray:
         return system["mass"].astype(float)
     if "element" in system.table.columns:
         return atomic_masses(system.table["element"].cast(pl.String).to_list())
-    raise InvalidParameter("phonons need the mass of every atom: an element or a mass")
+    raise InvalidParameter(
+        "the frequencies need the mass of every atom: an element or a mass column"
+    )
 
 
 def _kinds(system: System) -> np.ndarray:

@@ -81,6 +81,6 @@ with plot.style():
 
 ## 错误 { #errors }
 
-当 `max_distance`、`min_timestep` 或 `max_timestep` 不为正、`min_timestep` 不小于 `max_timestep`，或 `every` 不是正整数时，`AdaptiveTimestep` 抛出 `InvalidParameter`。一次运行中有两个 `AdaptiveTimestep`，以及与 [`Deform`](deformation.md) 或 `Move` 移动原子并用时，`run` 和 `iterate` 抛出该异常。
+当 `max_distance`、`min_timestep` 或 `max_timestep` 不为正、`min_timestep` 不小于 `max_timestep`，或 `every` 不是正整数时，`AdaptiveTimestep` 抛出 `InvalidParameter`。没有给出 `max_timestep` 而 `min_timestep` 不小于动力学的时间步长、一次运行中有两个 `AdaptiveTimestep`，以及与 [`Deform`](deformation.md) 或 `Move` 移动原子并用时，`run` 和 `iterate` 抛出该异常。
 
-<!-- translated from 17d7d3bd7d06 -->
+<!-- translated from 0fabc7348d41 -->

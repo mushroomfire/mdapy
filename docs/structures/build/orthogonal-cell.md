@@ -66,8 +66,9 @@ crystal, or its primitive cell with `minimal`.
   to each other, as for [`replicate`](transform.md#replicate).
 - **Topology.** Each bond, angle, dihedral and improper joins atoms that lie next to each
   other. Without an `image` column, each atom of a term is taken at the periodic image
-  nearest to its first atom. With `minimal`, terms that join atoms outside the primitive
-  cell are lost, so create the bonds again with [`create_bonds`](bonds.md).
+  nearest to its first atom. The primitive cell of `minimal` cannot hold terms that join atoms of
+  different primitive cells, and the function then raises an error. Without `minimal` they
+  are kept.
 - **Global values.** `info` is kept, except for `energy`, `virial` and `entropy_term`,
   which describe the original system as a whole.
 
@@ -78,7 +79,9 @@ crystal, or its primitive cell with `minimal`.
 
 - the box is not periodic in every direction;
 - no combination of lattice vectors within `max_search` lies along one of the axes;
-- `max_search` is not a positive integer, or `tolerance` is not positive.
+- `max_search` is not a positive integer, or `tolerance` is not positive;
+- `minimal` is used and a bond or another term of the topology joins atoms of different
+  primitive cells.
 
 ## See also
 

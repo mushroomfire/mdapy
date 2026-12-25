@@ -1063,7 +1063,8 @@ create_box {len(potential.elements)} box
                 self.__fixes.append(name)
         if barostat and constrained:
             raise InvalidParameter(
-                "a barostat with held or moved atoms is not supported"
+                "a barostat with held or moved atoms is not supported in LAMMPS; "
+                f"{_ENGINE_MDAPY} takes one with Hold"
             )
         self.__moves = tuple(moves)
         self.__baths = tuple(baths)
@@ -1104,6 +1105,19 @@ def _planned(
 ) -> dict[str, Any]:
     """The checked options of a run of count atoms in a box periodic as pbc."""
     checked = _controls.checked(controls, count)
+    for control in checked:
+        # the control itself has compared the bounds it was given
+        if (
+            isinstance(control, _controls.AdaptiveTimestep)
+            and control.min_timestep is not None
+            and control.max_timestep is None
+            and control.min_timestep >= timestep
+        ):
+            raise InvalidParameter(
+                f"min_timestep={control.min_timestep!r} of an AdaptiveTimestep must be "
+                f"less than its longest time step, that of the dynamics, {timestep!r} ps, "
+                "unless max_timestep is given"
+            )
     electrons = next(
         (c for c in checked if isinstance(c, _controls.TwoTemperature)), None
     )
@@ -1898,10 +1912,10 @@ class MolecularDynamics:
             time step set by the fastest atom, atoms of different elements
             that trade places by Monte Carlo. Held and
             moved atoms take no part in the thermostat, and the temperature
-            counts the directions that move freely; held or moved atoms not
-            with a barostat or a deformation, baths not with the thermostat
-            of "nvt" or "npt", a TwoTemperature with "nve" only. Default
-            none.
+            counts the directions that move freely; moved atoms not with a
+            barostat, nor held ones in LAMMPS, neither with a deformation,
+            baths not with the thermostat of "nvt" or "npt", a TwoTemperature
+            with "nve" only. Default none.
         progress : callable, optional
             Called as ``progress(done, total)`` with the steps run.
         cancel : CancelToken, optional
@@ -2052,10 +2066,10 @@ class MolecularDynamics:
             time step set by the fastest atom, atoms of different elements
             that trade places by Monte Carlo. Held and
             moved atoms take no part in the thermostat, and the temperature
-            counts the directions that move freely; held or moved atoms not
-            with a barostat or a deformation, baths not with the thermostat
-            of "nvt" or "npt", a TwoTemperature with "nve" only. Default
-            none.
+            counts the directions that move freely; moved atoms not with a
+            barostat, nor held ones in LAMMPS, neither with a deformation,
+            baths not with the thermostat of "nvt" or "npt", a TwoTemperature
+            with "nve" only. Default none.
         progress : callable, optional
             Called as ``progress(done, total)`` with the steps run.
         cancel : CancelToken, optional

@@ -61,6 +61,8 @@ struct SwapView {
     double* uniform;
     // of all the batches of a run, by the index of the swap in its batch, so
     // that no sum depends on which swap ends first
+    // For changes of single atoms: first the place of each, second the species it
+    // becomes and changes the energies, each written once.
     std::int64_t* kept;
     std::int64_t* attempted;
     std::int64_t* accepted;
@@ -149,6 +151,14 @@ __device__ inline std::int32_t next_of(const std::int32_t* atoms, int e, int cou
     return -1;
 }
 
+// Whether no pair before pair e has its atom.
+__device__ inline bool first_of(const std::int32_t* atoms, int e) {
+    for (int f = 0; f < e; ++f) {
+        if (atoms[f] == atoms[e]) return false;
+    }
+    return true;
+}
+
 // The place in a list of each thread of a block whose flag is set, in their
 // order, after the count there; the count with them. For all threads at once;
 // masks a word of shared memory for each group of lanes.
@@ -209,6 +219,9 @@ public:
     // lists.
     virtual void decide(const SwapView& v, unsigned swaps, double beta, std::uint64_t round,
                         bool claimed) = 0;
+    // The energy changes when each of count atoms alone changes its species, all
+    // at once whatever atoms they share: nothing kept is written.
+    virtual void single(const SwapView& v, unsigned count) = 0;
 };
 
 std::unique_ptr<DeviceSwapEnergy> make_eam_swaps(const calculators::EamPotential& potential);

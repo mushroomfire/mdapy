@@ -4,7 +4,7 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """Thermodynamics: free energies, in the quasi-harmonic approximation or by
-thermodynamic integration, melting points, phase diagrams and the Hugoniot of
+thermodynamic integration, melting points, chemical potentials, phase diagrams and the Hugoniot of
 shocks.
 
 >>> from mdapy.properties.thermodynamics import quasi_harmonic
@@ -34,9 +34,14 @@ from mdapy.properties._quasi_harmonic import (
     quasi_harmonic,
 )
 from mdapy.properties._shock import ShockHugoniot, shock_hugoniot
+from mdapy.properties._virtual_change import (
+    ChemicalPotentialDifference,
+    chemical_potential_difference,
+)
 
 __all__ = [
     "BinaryPhaseDiagram",
+    "ChemicalPotentialDifference",
     "FreeEnergyResult",
     "MeltingAttempt",
     "MeltingPointResult",
@@ -48,6 +53,7 @@ __all__ = [
     "ShockHugoniot",
     "TieLine",
     "binary_phase_diagram",
+    "chemical_potential_difference",
     "free_energy",
     "melting_point",
     "pressure_temperature_diagram",

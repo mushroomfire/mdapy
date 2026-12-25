@@ -538,6 +538,7 @@ private:
         if (heat) heat_virials<Real>(n, x, b, pairs_, derivative_.data(), a.virials.data());
         a.has_energies = energy;
         a.has_virials = virial || heat;
+        a.has_atomic_virials = (virial && atomic) || heat;
     }
 
     double cutoff_;

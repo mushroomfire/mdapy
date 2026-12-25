@@ -50,7 +50,7 @@ write_png("images/orthogonal-cell.png", np.hstack(pictures))
 
 - **id 和分子。**每个副本的 `id` 和大于 0 的 `molecule` 编号，都按原体系中的最大值依次错开，和 [`replicate`](transform.md#results) 一样。
 - **镜像标志。**有 `image` 列时，原子按未卷回的位置放置，并得到新盒子的镜像标志。这些标志必须让成键的原子彼此相邻，和 [`replicate`](transform.md#replicate) 的要求一样。
-- **拓扑。**每个键、键角、二面角和反常二面角连接的都是彼此相邻的原子。没有 `image` 列时，一项中的每个原子都取离该项第一个原子最近的周期镜像。使用 `minimal` 时，如果某一项含有原胞以外的原子，这一项就会丢失，所以要用 [`create_bonds`](bonds.md) 重新创建化学键。
+- **拓扑。**每个键、键角、二面角和反常二面角连接的都是彼此相邻的原子。没有 `image` 列时，一项中的每个原子都取离该项第一个原子最近的周期镜像。`minimal` 的原胞容纳不下连接不同原胞中原子的项，遇到这样的项，函数会抛出异常。不用 `minimal` 时，这些项会保留。
 - **全局值。**`info` 会保留，但 `energy`、`virial` 和 `entropy_term` 除外，因为它们描述的是整个原体系。
 
 ## 错误 { #errors }
@@ -59,11 +59,12 @@ write_png("images/orthogonal-cell.png", np.hstack(pictures))
 
 - 盒子不是在每个方向都是周期的；
 - 在 `max_search` 以内，至少有一个轴找不到沿着它的晶格矢量组合；
-- `max_search` 不是正整数，或者 `tolerance` 不是正数。
+- `max_search` 不是正整数，或者 `tolerance` 不是正数；
+- 使用了 `minimal`，而某个键或拓扑中的其他项连接了不同原胞中的原子。
 
 ## 另见 { #see-also }
 
 - [周期复制与镜像](transform.md)沿盒子自己的矢量重复盒子。
 - atomsk 也有同样的 [orthogonal cell](https://atomsk.univ-lille.fr/doc/en/option_orthocell.html)。
 
-<!-- translated from 9bc281e41207 -->
+<!-- translated from cae7febdd55e -->

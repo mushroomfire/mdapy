@@ -2764,14 +2764,13 @@ class _Native:
         prescribed = np.zeros((n, 3))
         added = np.zeros((n, 3))
         moves, watched, baths, bathed = [], [], [], []
-        constrained = adds = False
+        moved = adds = False
         for control in controls:
             mask = getattr(control, "mask", None)
             if mask is not None:
                 mask = self.__spread(mask)
             if isinstance(control, _controls.Hold):
                 free[mask] &= ~control.axes
-                constrained = constrained or bool(control.mask.any())
             elif isinstance(control, _controls.Langevin):
                 damping = (
                     control.damping
@@ -2800,15 +2799,15 @@ class _Native:
             elif isinstance(control, _controls.Move):
                 free[mask] = False
                 prescribed[mask] = control.velocity
-                constrained = constrained or bool(control.mask.any())
+                moved = moved or bool(control.mask.any())
                 moves.append(control.name)
                 watched.append(mask)
             else:
                 added[mask] += control.force
                 adds = True
-        if barostat and constrained:
+        if barostat and moved:
             raise InvalidParameter(
-                "a barostat with held or moved atoms is not supported"
+                "a barostat with atoms moved by a Move is not supported"
             )
         self.__free = None if free.all() else free
         self.__dof = self.__freedoms()
@@ -3215,7 +3214,7 @@ class _Native:
         if self.__b.style == "tri":
             self.__atoms.shear(0.5 * self.__dt, w)
         self.__atoms.scale(factor)
-        if self.__movable is not None:
+        if self.__free is not None:
             self.__atoms.restrict()
 
     def __remap(self) -> None:

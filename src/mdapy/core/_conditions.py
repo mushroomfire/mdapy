@@ -10,8 +10,9 @@ import ast
 import io
 import operator
 import tokenize
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from functools import reduce
+from typing import Any
 
 import polars as pl
 
@@ -68,6 +69,39 @@ _COMPARISONS = {
 # the Python source for what Python cannot read
 _QUOTED = "__quoted_{}__"
 _INDEX = "_"
+
+
+def compare(
+    compared: Callable, left: Any, right: Any, schema: Mapping[str, pl.DataType]
+) -> Any:
+    """The comparison of two values, false where one is NaN, but true for !=,
+    as in Python and NumPy; polars takes NaN as equal to itself and larger
+    than every number."""
+    found = compared(left, right)
+    for side in (left, right):
+        if isinstance(side, pl.Expr) and _is_float(side, schema):
+            if compared is operator.ne:
+                found = found | side.is_nan()
+            else:
+                found = found & side.is_not_nan()
+    return found
+
+
+def _is_float(expr: pl.Expr, schema: Mapping[str, pl.DataType]) -> bool:
+    try:
+        found = pl.LazyFrame(schema=schema).select(expr).collect_schema()
+    except pl.exceptions.PolarsError:
+        return False  # refused as the condition is evaluated
+    return found.dtypes()[0].is_float()
+
+
+def equal(name: str, value: Any, schema: Mapping[str, pl.DataType]) -> pl.Expr:
+    """Whether a column equals a value, as ``name == value`` in a condition."""
+    if name == "element" and isinstance(value, str) and value not in SYMBOLS:
+        raise InvalidParameter(
+            f"unknown chemical symbol {value!r} (symbols are written as 'Cu')"
+        )
+    return compare(operator.eq, column(name, None, schema), value, schema)
 
 
 def components(dtype: pl.DataType) -> dict[str, int]:
@@ -251,14 +285,14 @@ class _Translation(ast.NodeVisitor):
                 values = [self.visit(item) for item in comparator.elts]
                 if not isinstance(left, pl.Expr):
                     self.__refuse("'in' needs a column on its left")
-                found = left.is_in(values)
+                found = compare(pl.Expr.is_in, left, values, self.__schema)
                 parts.append(~found if isinstance(op, ast.NotIn) else found)
                 continue
-            compare = _COMPARISONS.get(type(op))
-            if compare is None:
+            compared = _COMPARISONS.get(type(op))
+            if compared is None:
                 self.__refuse(f"the comparison {type(op).__name__} is not supported")
             right = self.visit(comparator)
-            parts.append(compare(left, right))
+            parts.append(compare(compared, left, right, self.__schema))
             left = right
         return reduce(operator.and_, parts)
 

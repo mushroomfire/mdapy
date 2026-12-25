@@ -383,7 +383,6 @@ the top of the page finds any name.
 | style of a picture | Its lights, shadows, occlusion and outlines together: fast (as the viewports of OVITO), matte (as its Tachyon renderer), shiny (after its OSPRay renderer) or flat (outlined, as ASE draws atoms). |
 | highlight | The light of a lamp mirrored by a surface toward the viewer: a bright spot on a sphere. |
 | metalness | From 0 to 1, how much a surface behaves as a metal: it reflects less light diffusely and its highlights take its color. |
-| depth of field | In a picture through a lens, the range of depths that looks sharp around the plane in focus; nearer and farther things blur. |
 | soft shadow | A shadow cast by a light of some size: dark where all of the light is hidden, fading where part of it is. |
 
 ## MLIP

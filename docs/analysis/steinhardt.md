@@ -24,7 +24,7 @@ The class has these options:
 
 - The neighbors are chosen by number, by distance or by Voronoi cell. Voronoi neighbors
   can be weighted by the areas of the faces.
-- `average` averages over the neighbors of each atom, which separates the crystal
+- `average` averages over each atom and its neighbors, which separates the crystal
   structures better when the atoms vibrate.
 - `solid` tells solid-like atoms from liquid-like ones, by comparing the surroundings of
   bonded atoms.

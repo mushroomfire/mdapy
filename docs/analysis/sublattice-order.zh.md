@@ -47,7 +47,7 @@ alloy = crystal.with_columns(element=element)
 result = SublatticeOrder(("Mo", "W"), ("Nb", "Ta"), a, radius=5.0).compute(alloy)
 result.order  # 两种变体部分抵消
 result.fractions  # 原子处于畴 +1、-1 和两者之间的比例
-result.compositions  # 行为 +1、-1 和之间；列为 result.elements
+result.compositions  # 各行依次为 +1、-1 和两者之间，各列为 result.elements
 
 marked = alloy.with_columns(result)  # sublattice, sublattice_spin, ...
 render(
@@ -115,10 +115,10 @@ with plot.style():
 | `elements` | str 元组 | 各种元素，按原子序数排列 |
 | `cells` | (3,) int64 | 沿 x、y 和 z 的立方晶胞数 |
 | `sublattice` | (N,) int8 | 原子在立方晶胞的顶角时为 +1，在体心时为 −1 |
-| `spin` | (N,) int8 | plus 元素的原子为 `sublattice`，minus 元素的原子为 −`sublattice`，其他原子为 0 |
-| `order` | float64 | plus 和 minus 元素的原子的平均自旋 |
+| `spin` | (N,) int8 | plus 组的元素的原子为 `sublattice`，minus 组的元素的原子为 −`sublattice`，其他原子为 0 |
+| `order` | float64 | plus 组和 minus 组的元素的原子的平均自旋 |
 | `excess` | (elements,) float64 | 每种元素在顶角的原子数减去在体心的原子数，再除以这种元素的原子总数 |
-| `local_order` | (N,) float64 或 `None` | 每个原子的格点周围的立方体内，plus 和 minus 元素的原子的平均自旋，立方体内没有这样的原子时为 0；使用 `radius` 时才有 |
+| `local_order` | (N,) float64 或 `None` | 每个原子的格点周围的立方体内，plus 组和 minus 组的元素的原子的平均自旋，立方体内没有这样的原子时为 0；使用 `radius` 时才有 |
 | `domain` | (N,) int8 或 `None` | 局部有序度高于阈值时为 +1，低于阈值的相反数时为 −1，介于两者之间时为 0；使用 `radius` 时才有 |
 | `fractions` | (3,) float64 或 `None` | 在 +1、−1 和 0 的畴中的原子各占多少比例；使用 `radius` 时才有 |
 | `compositions` | (3, elements) float64 或 `None` | 在 +1、−1 和 0 的畴的原子中，每种元素所占的比例，没有原子的畴一行全为零；使用 `radius` 时才有 |
@@ -139,7 +139,7 @@ with plot.style():
 
 如果体系没有 `element` 列，`compute` 会抛出 `MissingProperty`。遇到下面的情况，它会抛出 `InvalidParameter`：
 
-- 体系没有原子，或者没有 plus 或 minus 元素的原子；
+- 体系没有原子，或者没有 plus 组或 minus 组的元素的原子；
 - 盒子沿 x、y 和 z 不都是周期性的，或者它的各边不沿这些轴；
 - 盒子沿某个轴太短，它的长度除以 `a` 后四舍五入得到零；
 - 某个原子沿某个轴到最近格点的距离超过半个晶格常数的 0.45 倍；
@@ -155,7 +155,7 @@ $$
 
 在顶角处，三个指标都是偶数；在体心处，三个都是奇数。
 
-**有序度。** 设 $p_i$ 在顶角处为 $+1$，在体心处为 $-1$。设 $\sigma_i$ 对 plus 元素为 $+1$，对 minus 元素为 $-1$，对其他元素为 0。原子 $i$ 的自旋是 $s_i = \sigma_i p_i$。有序度 $\eta$ 和元素 $X$ 的过剩量 $d_X$ 为
+**有序度。** 设 $p_i$ 在顶角处为 $+1$，在体心处为 $-1$。设 $\sigma_i$ 对 plus 组的元素为 $+1$，对 minus 组的元素为 $-1$，对其他元素为 0。原子 $i$ 的自旋是 $s_i = \sigma_i p_i$。有序度 $\eta$ 和元素 $X$ 在顶角的过剩量 $d_X$ 为
 
 $$
 \eta = \frac{\sum_i s_i}{\sum_i |s_i|},
@@ -163,9 +163,9 @@ $$
 d_X = \frac{N_X^{c} - N_X^{b}}{N_X},
 $$
 
-这里 $N_X$ 是元素 $X$ 的原子数，其中 $N_X^c$ 个在顶角，$N_X^b$ 个在体心。对于等原子比的合金 AB，取 A 为 plus、B 为 minus 时，$\eta$ 就是 Bragg 和 Williams 的长程有序参数。
+这里 $N_X$ 是元素 $X$ 的原子数，其中 $N_X^c$ 个在顶角，$N_X^b$ 个在体心。对于等原子比的合金 AB，取 A 为 plus、B 为 minus 时，$\eta$ 就是 Bragg 和 Williams 的长程序参量。
 
-**局部有序度。** 原子 $i$ 的局部有序度，是只对格点在立方体 $|g_{je} - g_{ie}| \le m_e$（沿每个轴）内的原子 $j$ 计算的 $\eta$。这里 $m_e = \operatorname{round}(R / h_e)$，$R$ 是半径。如果立方体比盒子大，一个原子在立方体内有几个周期镜像，就计入几次。立方体内没有 plus 或 minus 元素的原子时，局部有序度为 0。
+**局部有序度。** 原子 $i$ 的局部有序度，是只对格点在立方体 $|g_{je} - g_{ie}| \le m_e$（沿每个轴）内的原子 $j$ 计算的 $\eta$。这里 $m_e = \operatorname{round}(R / h_e)$，$R$ 是半径。如果立方体比盒子大，一个原子在立方体内有几个周期镜像，就计入几次。立方体内没有 plus 组或 minus 组的元素的原子时，局部有序度为 0。
 
 !!! quote "请引用"
     [Bragg and Williams (1934)](../reference/references.md#bragg1934)。

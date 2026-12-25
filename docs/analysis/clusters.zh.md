@@ -60,7 +60,7 @@ render(particles, "images/clusters.png", color=found.cluster, colormap="labels",
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` 的参数是[所有分析共有的](index.md#parameters)。如果传入近邻列表，它的截断半径不能小于分析中最大的截断半径。`cutoffs` 需要 `element` 列。
 
-计算质心和回转半径时，质量取自 `mass` 列。没有这一列时，使用元素的质量；连元素也没有时，每个原子的质量都取 1。
+计算质心、回转张量和回转半径时，质量取自 `mass` 列。没有这一列时，使用元素的质量；连元素也没有时，每个原子的质量都取 1。
 
 ## 结果 { #results }
 
@@ -99,7 +99,7 @@ G = \frac{1}{M} \sum_i m_i (\mathbf u_i - \mathbf c)(\mathbf u_i - \mathbf c)^T 
 R_g = \sqrt{\operatorname{tr} G} .
 $$
 
-**贯穿盒子的团簇。** 贯通整个盒子的网络或层，与自己的周期镜像成键。这样的团簇，无论怎样放置都会被截断。它展开后的位置、质心和回转半径取决于沿键遍历的顺序，没有物理意义。这些团簇的 `spanning` 为 `True`。
+**贯穿盒子的团簇。** 贯通整个盒子的网络或层，与自己的周期镜像成键。这样的团簇，无论怎样放置都会被截断。它展开后的位置、质心、回转张量和回转半径取决于沿键遍历的顺序，没有物理意义。这些团簇的 `spanning` 为 `True`。
 
 ## 另见 { #see-also }
 

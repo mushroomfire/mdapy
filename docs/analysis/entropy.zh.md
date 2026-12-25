@@ -38,7 +38,7 @@ render(grains, "images/entropy.png", atoms=grains["positions"][:, 0] < 25,
 
 ![多晶的熵指纹](images/entropy.png)
 
-*剖成两半的铜多晶中取平均后的熵指纹，以玻尔兹曼常数为单位。它在晶粒内部最低（深色），约为 −8.6；在晶界和晶界相交处最高（绿色和黄色），最高达到 −2.9。*
+*剖成两半的铜多晶中取平均后的熵指纹，以玻尔兹曼常数为单位。它在晶粒内部最低（深色），约为 −8.6；在晶界上以及几条晶界相交的地方最高（绿色和黄色），最高达到 −2.9。*
 
 ## 参数 { #parameters }
 
@@ -47,7 +47,7 @@ render(grains, "images/entropy.png", atoms=grains["positions"][:, 0] < 25,
 | `cutoff` | float64 | | Å | 距离小于它的原子是近邻 |
 | `sigma` | float64 | 0.2 | Å | 每个近邻的高斯函数的宽度，要小于 `cutoff` |
 | `local_density` | bool | `False` | | 使用每个原子周围 `cutoff` 以内近邻的数密度，而不是体系的数密度 |
-| `average_cutoff` | float64 | `None` | Å | 把每个原子的值与距离小于它的近邻的值一起取平均 |
+| `average_cutoff` | float64 | `None` | Å | 把每个原子的值与这个距离以内的近邻的值一起取平均 |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` 的参数是[所有分析共有的](index.md#parameters)。如果传入近邻列表，它的截断半径不能小于 `cutoff` 和 `average_cutoff` 中较大的那个。
 

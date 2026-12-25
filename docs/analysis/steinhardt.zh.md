@@ -20,7 +20,7 @@ system = system.with_columns(result)  # 列 q4 和 q6
 这个类有下面的选项：
 
 - 近邻可以按个数、按距离或按 Voronoi 胞来选。Voronoi 近邻还可以按面的面积加权。
-- `average` 对每个原子的近邻取平均，原子有振动时，这样能更好地区分各种晶体结构。
+- `average` 对每个原子和它的近邻取平均，原子有振动时，这样能更好地区分各种晶体结构。
 - `solid` 比较成键原子周围的环境，从而区分类固体原子和类液体原子。
 
 在下面的例子中，三种晶体的原子都沿每个轴随机偏移 0.15 Å（标准差）。取平均后的参数仍然能区分这些结构：
@@ -96,7 +96,7 @@ render(
 | `degrees` | int32 序列 | (4, 6) | | 阶数 $l$，从 0 到 20 |
 | `num_neighbors` | int32 | `None` | | 取多少个最近邻；它、`cutoff` 和 `voronoi` 都没有给出时取 12 |
 | `cutoff` | float64 | `None` | Å | 改为以距离小于它的原子为近邻 |
-| `voronoi` | bool | `False` | | 改为以共有 [Voronoi 胞](voronoi.md)的面的原子为近邻 |
+| `voronoi` | bool | `False` | | 改为把 [Voronoi 胞](voronoi.md)与它有公共面的原子当作近邻 |
 | `weighted` | bool | `False` | | 与 `voronoi` 一起使用，按面的面积给每个近邻加权 |
 | `average` | bool | `False` | | 把 $q_{lm}$ 对原子和它的近邻取平均 |
 | `solid` | bool | `False` | | 同时计算每个原子有多少个类固体键，并判断哪些是类固体原子 |
@@ -156,7 +156,7 @@ q_{lm}(i) = \frac{1}{N_b(i)} \sum_{j} Y_{lm}(\hat{\mathbf r}_{ij}), \qquad
 q_l(i) = \sqrt{\frac{4\pi}{2l + 1} \sum_{m=-l}^{l} \lvert q_{lm}(i) \rvert^2 } .
 $$
 
-**加权。** 使用 `weighted` 时，每个近邻的权重是它与原子 $i$ 共有的面的面积 $A_{ij}$。原子只要移动一点点，就可能出现或消失一个小的面。加权之后，这样的面对结果的影响很小：
+**加权。** 使用 `weighted` 时，每个近邻的权重是它与原子 $i$ 共有的面的面积 $A_{ij}$。原子只要移动一点点，就可能多出或少掉一个很小的面。加权之后，这样的面对结果的影响很小：
 
 $$
 q_{lm}(i) = \frac{1}{\sum_j A_{ij}} \sum_{j} A_{ij}\, Y_{lm}(\hat{\mathbf r}_{ij}) .
@@ -201,4 +201,4 @@ $$
 !!! quote "请引用"
     [Steinhardt et al. (1983)](../reference/references.md#steinhardt1983)；使用 `average` 时，还要引用 [Lechner and Dellago (2008)](../reference/references.md#lechner2008)；使用 `weighted` 时，还要引用 [Mickel et al. (2013)](../reference/references.md#mickel2013)；使用 `solid` 时，还要引用 [ten Wolde et al. (1996)](../reference/references.md#tenwolde1996)。
 
-<!-- translated from f2d00666ba19 -->
+<!-- translated from 46757f74d08e -->

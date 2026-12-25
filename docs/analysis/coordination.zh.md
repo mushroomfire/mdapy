@@ -54,7 +54,7 @@ render(particle, "images/coordination.png", color=coordination, colormap="labels
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | `coordination` | (N,) int64 | 每个原子的近邻数；它的列是 `coordination` |
-| `partial` | dict，从 str 到 (N,) int64 | 每种元素的近邻各有多少个，按元素给出；列是 `coordination_<element>` |
+| `partial` | dict，从 str 到 (N,) int64 | 每种元素的近邻各有多少个；列是 `coordination_<element>` |
 
 ## 错误 { #errors }
 
@@ -68,7 +68,7 @@ render(particle, "images/coordination.png", color=coordination, colormap="labels
 
 ## 定义 { #definition }
 
-原子的近邻，是距离小于截断半径的其他原子，以及所有原子的周期镜像。使用 `cutoffs` 时，截断半径取这两种元素的值。
+原子的近邻，是距离小于截断半径的其他原子和周期镜像，包括这个原子自己的镜像。使用 `cutoffs` 时，截断半径取这两种元素的值。
 
 ## 另见 { #see-also }
 

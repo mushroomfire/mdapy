@@ -79,7 +79,7 @@ chance = connections.compute(glass, centers=drawn)
 chance.counts, chance.sizes  # 用来与二十面体的结果比较
 ```
 
-[Leocmach and Tanaka (2012)](../reference/references.md#leocmach2012) 对硬球做过这种比较。他们的不完美二十面体构成的网络，与随机挑选的粒子以同样的方式发生逾渗。
+[Leocmach and Tanaka (2012)](../reference/references.md#leocmach2012) 对硬球做过这种比较。他们发现，不完美二十面体构成的网络，与随机挑选的粒子构成的网络以同样的方式逾渗。
 
 ## 参数 { #parameters }
 

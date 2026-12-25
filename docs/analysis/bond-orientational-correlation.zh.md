@@ -96,9 +96,9 @@ $$
 
 分子对距离 $r_{ij}$ 落在这个区间中的原子对取平均，包括周期镜像。分母对所有原子取平均。
 
-整个体系旋转时，对 $m$ 的求和不变。如果在某个距离处，只有 $q_l$ 较大的原子才有近邻，$G_l$ 就可能大于 1。如果两个原子周围环境的取向彼此错开，它就是负的。
+整个体系旋转时，对 $m$ 的求和不变。如果在某个距离处，只有 $q_l$ 较大的原子才有近邻，$G_l$ 就可能大于 1。如果两个原子周围的键在方向上彼此错开，它就是负的。
 
-这就是 [Leocmach and Tanaka (2012)](../reference/references.md#leocmach2012) 的函数，用它在 $r = 0$ 处的值归一化。他们先把每个原子的球谐函数与它的近邻的取平均。MDAPY 使用没有这样平均的球谐函数，据他们说，结果相近。
+这就是 [Leocmach and Tanaka (2012)](../reference/references.md#leocmach2012) 的函数，用它在 $r = 0$ 处的值归一化。他们先把每个原子的球谐函数与各近邻的球谐函数一起取平均。MDAPY 使用没有这样平均的球谐函数，据他们说，结果相近。
 
 !!! quote "请引用"
     [Steinhardt et al. (1983)](../reference/references.md#steinhardt1983) 和 [Leocmach and Tanaka (2012)](../reference/references.md#leocmach2012)。

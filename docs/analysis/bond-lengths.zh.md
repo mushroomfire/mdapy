@@ -1,8 +1,8 @@
 # 键长分布
 
-键长分布表示体系中的键有多长，以及长度的变化有多大。它使用体系的[拓扑](../structures/topology.md)中的键。这些键来自文件，例如 LAMMPS 的 data 文件，或者来自 [`create_bonds`](../structures/build/bonds.md)。如果要统计所有原子之间的距离，不论是否成键，请使用[径向分布函数](rdf.md)。
+键长分布表示体系中的键有多长，以及键长相差多大。它使用体系的[拓扑](../structures/topology.md)中的键。这些键来自文件，例如 LAMMPS 的 data 文件，或者来自 [`create_bonds`](../structures/build/bonds.md)。如果要统计所有原子之间的距离，不论是否成键，请使用[径向分布函数](rdf.md)。
 
-在 MDAPY 中它是 `BondLengthDistribution` 类。它统计键的总数，以及每对元素的键数：
+在 MDAPY 中它是 `BondLengthDistribution` 类。它给出所有键的键长分布，也分别给出每对元素的分布：
 
 ```python
 import numpy as np
@@ -21,7 +21,7 @@ bonded = create_bonds(alloy, 2.8)
 
 lengths = BondLengthDistribution(cutoff=2.8, bins=60).compute(bonded)
 lengths.length, lengths.counts  # 区间中心（Å），每个区间内的键数
-lengths.bond_lengths  # 每根键的长度
+lengths.bond_lengths  # 每个键的长度
 lengths.pair("Si", "Ge")  # Si-Ge 键
 ```
 

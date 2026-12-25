@@ -25,7 +25,7 @@ result = SpatialCorrelation("copper", direct=True, cutoff=10.0, bins=40).compute
 result.r, result.correlation  # 网格结果，到盒子的一半
 result.neighbor_r, result.neighbor_correlation  # 距离小于 10 Å 的原子对
 
-# 按 OVITO 的绘图提供的方式归一化：除以对分布函数，减去
+# 按 OVITO 的绘图提供的方式归一化：除以径向分布函数，减去
 # 均值的平方，再除以方差
 mean = result.means[0]
 variance = result.mean_squares[0] - mean**2

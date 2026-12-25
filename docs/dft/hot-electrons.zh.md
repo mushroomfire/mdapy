@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#hot-electrons)</p>
 
-飞秒激光脉冲或快离子会把金属的电子加热到数万开尔文，而原子仍是冷的。`DFT(electron_temperature=T)` 计算电子处于自身温度时的晶体，`hot_electrons` 则由这类自洽场得到[双温模型](../simulation/two-temperature.md)所需的量：电子热容及电子与原子的耦合系数（作为电子温度的数值表），以及它们的自由能、熵、化学势和压强：
+飞秒激光脉冲或快离子会把金属的电子加热到数万开尔文，而原子仍是冷的。`DFT(electron_temperature=T)` 计算电子处于自身温度时的晶体，`hot_electrons` 则由这类自洽场得到[双温模型](../simulation/two-temperature.md)所需的量：电子热容及电子与原子的耦合系数（作为电子温度的数值表），同时给出电子的自由能、熵、化学势和压强：
 
 <!-- skip-test -->
 ```python
@@ -61,7 +61,7 @@ with plot.style():
 |---|---|---|---|---|
 | `electron_temperature` | float64 | `None` | K | 电子温度，为正，最高 348 136 K（30 eV）；`None` 表示用 `smearing` 和 `sigma` 的展宽 |
 
-给出 `electron_temperature` 后，占据数就是该温度下的 Fermi-Dirac 分布，即 `smearing="fermi-dirac"`、`sigma` 取 k<sub>B</sub>T，此时不给 `smearing` 和 `sigma`。`compute` 给出的能量是该温度下电子的自由能 E − TS（[Mermin 1965](../reference/references.md#mermin1965)），力和位力是它的导数（[Weinert 与 Davenport 1992](../reference/references.md#weinert1992)）：在[分子动力学](../simulation/index.md)或弛豫中按这些力运动的原子，守恒的是自由能与动能之和，而不是能量之和（[Wentzcovitch 等 1992](../reference/references.md#wentzcovitch1992)），因为保持在某一温度的电子与维持其温度的环境交换热量。结果还以 `entropy_term` 给出 −TS，`thermo` 给出[内能](warm-dense-matter.md#free-energy-and-internal-energy)。计算器在某个 `sigma` 下能计算的一切，在 `electron_temperature` 下同样能计算。
+给出 `electron_temperature` 后，占据数就是该温度下的 Fermi-Dirac 分布，即 `smearing="fermi-dirac"`、`sigma` 取 k<sub>B</sub>T，此时不给 `smearing` 和 `sigma`。`compute` 给出的能量是该温度下电子的自由能 E − TS（[Mermin 1965](../reference/references.md#mermin1965)），力和维里是它的导数（[Weinert 与 Davenport 1992](../reference/references.md#weinert1992)）：在[分子动力学](../simulation/index.md)或弛豫中按这些力运动的原子，守恒的是自由能与动能之和，而不是能量之和（[Wentzcovitch 等 1992](../reference/references.md#wentzcovitch1992)），因为保持在某一温度的电子与维持其温度的环境交换热量。结果还以 `entropy_term` 给出 −TS，`thermo` 给出[内能](warm-dense-matter.md#free-energy-and-internal-energy)。计算器在某个 `sigma` 下能计算的一切，在 `electron_temperature` 下同样能计算。
 
 热电子占据到远高于费米能级的能带。不给 `bands` 时，计算器取的能带数要使最高能带的占据不超过满带的 1e-5，起点是按自由电子估算的晶胞内能量低于占据数降到该值处的态数；若自洽场显示最高能带的占据更多，就增加能带并重新开始，最多六次，每次在日志中写一行。从 10 eV（116 045 K）到 20 eV，1e-5 逐渐放宽到 1e-4，并保持此值；对 PAW 数据集仍保持 1e-5。同一批原子的后续计算直接采用上一次的能带数。`last` 包含：
 
@@ -79,9 +79,9 @@ LDA、PBE 和其他泛函在任何 `electron_temperature` 下都是冷电子的�
 
 ### 能带之上的电子 { #electrons-above-the-bands }
 
-从 34 814 K（3 eV）起，本应占据最高能带之上的电子，按同一体积中自由电子气的形式加到能量、熵和压强上：即全部态的气体减去只占最低若干态（数目等于能带数）的气体。气体中的电子是指按这样截断后，在自洽场化学势下给出的那些电子，束缚在原子上的除外；密度和力仍是能带的。
+从 34 814 K（3 eV）起，本应占据最高能带之上的电子，按同一体积中自由电子气的形式加到能量、熵和压强上：即全部态的气体减去只占最低若干态（数目等于能带数）的气体。气体的电子数按如下条件确定：这样截断后的气体恰好具有自洽场的化学势（从自由态的底部算起）。束缚在原子上的电子不在其中，因此它不等于自洽场的电子数；密度和力仍是能带的。
 
-缺失能带仍遗漏多少，是以占据数降到 1e-7 的能带结果为基准衡量的：下表是 3.515 和 8.5 g/cm³ 的碳、2.7 和 5.4 g/cm³ 的铝以及 8.96 g/cm³ 的铜，含四个或八个偏离格点原子的晶胞、仅取 Γ 点的最大值：
+加上自由气体后，缺失能带仍遗留的误差以占据数降到 1e-7 的能带结果为基准衡量：下表是 3.515 和 8.5 g/cm³ 的碳、2.7 和 5.4 g/cm³ 的铝以及 8.96 g/cm³ 的铜，含四个或八个偏离格点原子的晶胞、仅取 Γ 点的最大值：
 
 | k<sub>B</sub>T (eV) | 能量（meV/原子） | 压强 | 不加自由气体 |
 |---|---|---|---|
@@ -92,9 +92,9 @@ LDA、PBE 和其他泛函在任何 `electron_temperature` 下都是冷电子的�
 | 25 | 30 | 0.024 % | 203, 0.22 % |
 | 30 | 27 | 0.019 % | 308, 0.20 % |
 
-以上是模守恒赝势的结果；超软赝势的铝剩下的量相当。对一种 PAW 碳，20 eV 时最多会剩 59 meV/原子和 0.07 %：它的高能带不是自由电子的。因此 PAW 数据集取更多能带，使剩余最多 3 meV/原子和 0.005 %。
+以上是模守恒赝势的结果；超软赝势的铝剩下的量相当。对某个碳的 PAW 数据集，20 eV 时最多会剩 59 meV/原子和 0.07 %：它的高能带不是自由电子的。因此 PAW 数据集取更多能带，使剩余最多 3 meV/原子和 0.005 %。
 
-力是仅由能带给出的自由能的导数。在 20 eV 下对整个自由能做差分，得到的力与之相差在 0.002 eV/Å 以内（力最大达 64），压强相差在 0.014 % 以内；8.5 g/cm³ 的 32 个碳原子做 25 fs 动力学时，自由气体部分变化了 0.06 meV/原子，而 0.1 fs 的时间步长使守恒能量变化了 2.5。
+力是仅由能带给出的自由能的导数。在 20 eV 下对整个自由能做差分，得到的力与之相差在 0.002 eV/Å 以内（力最大达 64 eV/Å），压强相差在 0.014 % 以内；8.5 g/cm³ 的 32 个碳原子做 25 fs 动力学时，自由气体部分变化了 0.06 meV/原子，而 0.1 fs 的时间步长使守恒能量变化了 2.5。
 
 对 `functional="hse"` 或 `"r2scan"`、`hubbard`、`charge`、`excitation`、`constrain_moments`、`dipole_correction`、自旋螺旋、自旋轨道耦合或非共线磁矩，该修正尚未经过检验。这时计算器给出警告、不加修正，并在任何温度下取能带直到 1e-5。
 
@@ -131,7 +131,7 @@ hot_electrons(system, dft, temperatures, *, method="self-consistent",
 | `electronic_pressure` | (T,) float64 | GPa | `pressure` 减去基态压强；`"fixed-dos"` 时为 `None` |
 | `coupling` | (T,) float64 | W/(m³ K) | 电声耦合系数；没有 `coupling_moment` 时为 `None` |
 | `consistency` | (T,) float64 | | 由能量得到的热容与由熵得到的热容的相对差；`"fixed-dos"` 时为 `None` |
-| `magnetization` | (T,) float64 | Bohr 磁子 | 晶胞的磁化，有自旋时；否则 `None` |
+| `magnetization` | (T,) float64 | Bohr 磁子 | 晶胞的磁化强度，有自旋时；否则 `None` |
 | `bands` | (T,) int32 | | 各自洽场的能带数；`"fixed-dos"` 时为 `None` |
 | `fixed_dos` | `HotElectrons` | | `"self-consistent"` 时，用基态态密度得到的同样结果 |
 
@@ -154,7 +154,7 @@ $$
 
 按晶胞单位体积计。低温时它就是 [Allen (1987)](../reference/references.md#allen1987) 的常数 π ħ k<sub>B</sub> λ⟨ω²⟩ g(ε<sub>F</sub>)，并随着电子到达能带中态数更多或更少的部分而变化（[Wang 等 1994](../reference/references.md#wang1994)）：铝中变化很小，铜和金在触及 d 带后增大数倍，镍和铂则减小。`"self-consistent"` 时态密度取各温度下自洽场的，ε<sub>F</sub> 取零温下能容纳其电子的能级。
 
-`coupling_moment` 是 λ⟨ω²⟩，即电声谱函数的二阶矩，以能量平方表示。[`electron_phonon`](electron-phonon.md) 对它所支持的金属从第一性原理计算它；否则它来自电子弛豫的测量，或来自超导体的 λ 与声子均方频率。它整体缩放 G；Lin 等为铝发布的表对应于 185.9 meV²，每原子 16.6 Å³。该表达式对所有态（不论属于哪条能带）用同一个矩阵元，这是它在 s 电子与 d 电子耦合不同时的已知弱点：铜在 10 000 K 时偏高 2.8 倍。[`electron_phonon`](electron-phonon.md) 的 `coupling` 带有每个能量处的矩阵元。
+`coupling_moment` 是 λ⟨ω²⟩，即电声谱函数的二阶矩，以能量平方表示。[`electron_phonon`](electron-phonon.md) 对它所支持的金属从第一性原理计算它；否则它来自电子弛豫的测量，或来自超导体的 λ 与声子均方频率。它整体缩放 G；Lin 等为铝发布的表对应于 185.9 meV²，每原子 16.6 Å³。该表达式对所有态（不论属于哪条能带）用同一个矩阵元，这是它在 s 电子与 d 电子耦合不同时的已知弱点：铜在 10 000 K 时给出的值高达正确值的 2.8 倍。[`electron_phonon`](electron-phonon.md) 的 `coupling` 带有每个能量处的矩阵元。
 
 ## 错误 { #errors }
 

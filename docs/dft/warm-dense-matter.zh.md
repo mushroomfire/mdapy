@@ -54,7 +54,7 @@ shock = shock_hugoniot(crystal, (e0, crystal.box.volume, 0.0), temperatures, run
 | 8.0 | 液态 | 31 830 ± 90 | 1828 ± 8 | 30.46 | 17.07 |
 | 8.5 | 液态 | 50 830 ± 80 | 2419 ± 5 | 34.25 | 20.09 |
 
-这些数值要注意两点。8.5 g/cm³ 的状态位于两次模拟之间，其中最近原子对的重叠分别达 0.44 和 0.50，超出这一赝势[测量过](#pseudopotentials)的 0.38。另外，u<sub>p</sub> = 17.07 km/s 处的 U<sub>s</sub>（即第一个可供比较的液态状态）比实验测量值高 2.0 %，约为其误差的 2.5 倍，原因尚不清楚。
+这些数值要注意两点。8.5 g/cm³ 的状态位于两次模拟之间，其中最近原子对的重叠分别达 0.44 和 0.50，超出了对这一赝势[实测检验过](#pseudopotentials)的重叠范围（0.38）。另外，u<sub>p</sub> = 17.07 km/s 处的 U<sub>s</sub>（即第一个可供比较的液态状态）比实验测量值高 2.0 %，约为实验误差的 2.5 倍，原因尚不清楚。
 
 ![金刚石的 Hugoniot 线：压强与密度、冲击波速度与粒子速度、温度与压强](images/warm-dense-matter.png)
 
@@ -64,7 +64,7 @@ shock = shock_hugoniot(crystal, (e0, crystal.box.volume, 0.0), temperatures, run
 
 ## 自由能与内能 { #free-energy-and-internal-energy }
 
-`compute` 给出电子的自由能 F = E − TS（力和位力是它的导数），同时给出 `entropy_term`，即以 eV 为单位的 −TS。守恒律中的能量（Hugoniot 关系和热容中用的）是内能，即 `energy` 减去 `entropy_term`：
+`compute` 给出电子的自由能 F = E − TS（力和维里是它的导数），同时给出 `entropy_term`，即以 eV 为单位的 −TS。守恒律中的能量（Hugoniot 关系和热容中用的）是内能，即 `energy` 减去 `entropy_term`：
 
 | 位置 | 名称 | 含义 |
 |---|---|---|
@@ -113,7 +113,7 @@ e0 = static + vibrations.thermal([300.0]).energy[0]
 
 - **能带。** 不给 `bands`：计算器取温度所需的能带数，并在最高能带仍含电子时再加一些（[热电子](hot-electrons.md#the-calculator-with-hot-electrons)）。6.46 g/cm³ 的 64 个碳原子，冷态时有 128 条满带，6000 K 时取 158 条，10 000 K 时 186 条，20 000 K 时 240 条。从 3 eV 起，其上的电子按[自由气体](hot-electrons.md#electrons-above-the-bands)计入。
 - **截断能。** 能带达到 `encut` 的一半时会有警告。固定截断能下的压强缺少 Pulay 应力；请在更高 `encut` 下比较一个构型的压强。
-- **k 点。** 对 64 个原子只取 Γ 点不够：6.46 g/cm³、10 000 K 液态碳的一个构型，用 3 × 3 × 3 个 k 点使内能降低 0.15 eV/原子、压强降低 4 GPa，而 2 × 2 × 2 与其相差在 5 meV 和 0.2 GPa 以内。可以用 2 × 2 × 2 跑，也可以用 Γ 跑并修正平均值：从该轨迹中取时间上相隔很远的约二十帧，两种方式都计算，把平均差加到 `thermo` 的各列上。上面的状态就是这样得到的：
+- **k 点。** 对 64 个原子只取 Γ 点不够：6.46 g/cm³、10 000 K 液态碳的一个构型，用 3 × 3 × 3 个 k 点使内能降低 0.15 eV/原子、压强降低 4 GPa，而 2 × 2 × 2 与 3 × 3 × 3 的结果相差在 5 meV 和 0.2 GPa 以内。可以用 2 × 2 × 2 跑，也可以用 Γ 跑并修正平均值：从该轨迹中取时间上相隔很远的约二十帧，两种方式都计算，把平均差加到 `thermo` 的各列上。上面的状态就是这样得到的：
 
     <!-- skip-test -->
     ```python
@@ -130,7 +130,7 @@ e0 = static + vibrations.thermal([300.0]).energy[0]
     run = run.with_columns(run["internal_energy"] + energy, run["pressure"] + pressure)
     ```
 
-    对 64 个原子，它为 −0.11 到 −0.20 eV/原子和 −5 到 −9 GPa。
+    对 64 个原子，该平均差为 −0.11 到 −0.20 eV/原子和 −5 到 −9 GPa。
 - **尺寸与时间。** 压强和能量随晶胞尺寸收敛很快；熔化线不然：小的周期性晶体会过热数千开尔文。
 
 ## 配合 Hugoniostat { #with-the-hugoniostat }

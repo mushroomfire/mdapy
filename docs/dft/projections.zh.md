@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
 
-各电子态投影到赝势所带的原子赝轨道上（例如铁的 3s、4s、3p 和 3d），这些赝轨道按 Löwdin 方法正交归一化，超软和 PAW 赝势还带有重叠算符，做法同 Quantum ESPRESSO 的 `projwfc.x`。`projected_dos` 给出每个原子、每个赝轨道的态密度（其各 m 分量合在一起），形式同 `dos` 给出的总态密度；`populations` 给出自洽场中每个赝轨道的电子数，有自旋时还给出其磁矩。二者都是 `ElectronicStructure` 的方法，它是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果，该函数运行一次自洽场；下面的 `structure` 就是这样一个对象。
+各电子态投影到赝势所带的原子赝轨道上（例如铁的 3s、4s、3p 和 3d），这些赝轨道按 Löwdin 方法正交归一化（超软和 PAW 赝势在其重叠算符下进行），做法同 Quantum ESPRESSO 的 `projwfc.x`。`projected_dos` 给出每个原子、每个赝轨道的态密度（其各 m 分量合在一起），形式同 `dos` 给出的总态密度；`populations` 给出自洽场中每个赝轨道的电子数，有自旋时还给出其磁矩。二者都是 `ElectronicStructure` 的方法，它是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果，该函数运行一次自洽场；下面的 `structure` 就是这样一个对象。
 
 <!-- skip-test -->
 ```python
@@ -36,7 +36,7 @@ with plot.style():
 
 *铁磁铁的态密度（灰色），自旋向上在上方、向下在下方，以及其 3d 赝轨道的态密度；该赝轨道几乎包含了费米能级 5 eV 以内的全部态密度：向上自旋态填满，向下自旋态半空，即 3d 的 2.4 μB。*
 
-旋量按自旋向上和自旋向下投影到每个赝轨道上，全相对论赝势的轨道还投影到态 $|l\,j\,m_j\rangle$ 上，做法同 `projwfc.x`：它们的通道在标签中带有 j，如金的 `(0, "5D5/2", 2)` 和 `(0, "5D3/2", 2)`。磁化旋量在标量相对论赝轨道上的磁矩是矢量，(C, 3)；全相对论赝轨道则没有磁矩。
+旋量按自旋向上和自旋向下投影到每个赝轨道上，全相对论赝势的轨道还投影到态 $|l\,j\,m_j\rangle$ 上，做法同 `projwfc.x`：它们的通道在标签中带有 j，如金的 `(0, "5D5/2", 2)` 和 `(0, "5D3/2", 2)`。磁化旋量在标量相对论赝轨道上的磁矩是矢量，(C, 3)；在全相对论赝轨道上则不给出磁矩。
 
 | 属性 | 类型 | 含义 |
 |---|---|---|

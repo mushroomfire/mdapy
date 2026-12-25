@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · 与 Quantum ESPRESSO 力定理（`lforcet`）的比较见[下文](#how-the-results-compare-with-quantum-espresso)</p>
 
-`ElectronicStructure.magnetic_anisotropy(directions)` 用力定理给出磁各向异性能：当磁化方向通过自旋轨道耦合从晶体的一个方向转到另一个方向时，磁体能量如何变化。[电子结构](electronic-structure.md)先做一次自洽场，采用共线自旋、不含自旋轨道耦合；对每个方向，把各点的磁化强度转到沿该方向，加入自旋轨道耦合，再在该势场中做一遍能带计算得到带能。带能之差就是各向异性能，代价是每个方向只做一遍能带计算，而不是为每个方向做带自旋轨道耦合的自洽场。
+`ElectronicStructure.magnetic_anisotropy(directions)` 用力定理给出磁各向异性能：当磁体的磁化从晶体的一个方向转到另一个方向时，其能量经由自旋轨道耦合如何变化。[电子结构](electronic-structure.md)先做一次自洽场，采用共线自旋、不含自旋轨道耦合；对每个方向，把各点的磁化强度转到沿该方向，加入自旋轨道耦合，再在该势场中做一遍能带计算得到带能。带能之差就是各向异性能，代价是每个方向只做一遍能带计算，而不是为每个方向做带自旋轨道耦合的自洽场。
 
 <!-- skip-test -->
 ```python
@@ -68,7 +68,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-遇到以下情况 `magnetic_anisotropy` 抛出 `InvalidParameter`：方向形状不是 (D, 3) 或 (3,)、非有限值或长度为零，网格不是一个或三个正整数；自洽场没有共线自旋（无自旋、非共线自旋或带自旋轨道耦合）、没有全相对论赝势、超软和 PAW 赝势（Quantum ESPRESSO 的力定理同样不支持；应改为比较各方向上带 `spin_orbit=True` 的自洽场及磁化方向）、DFT+U、HSE06 和 r2SCAN。当某条能带不收敛时抛出 `CalculationFailed`。
+遇到以下情况 `magnetic_anisotropy` 抛出 `InvalidParameter`：方向形状不是 (D, 3) 或 (3,)、非有限值或长度为零，网格不是一个或三个正整数；自洽场没有共线自旋（无自旋、非共线自旋或带自旋轨道耦合）、没有全相对论赝势、超软和 PAW 赝势（Quantum ESPRESSO 的力定理同样不支持；应改为对每个方向分别做带 `spin_orbit=True`、磁化沿该方向的自洽场，再作比较）、DFT+U、HSE06 和 r2SCAN。当某条能带不收敛时抛出 `CalculationFailed`。
 
 ## 定义 { #definition }
 

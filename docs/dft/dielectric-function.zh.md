@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
 
-`dielectric_function` 给出晶体在光频各频率上的介电张量 ε(ω)，并由它得到折射率、反射率、吸收系数、光电导率和能量损失函数。它把自洽场能带之间独立电子的跃迁加起来，对金属还加上自由载流子的响应。它是 `ElectronicStructure` 的一个方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果。电子彼此响应时的静态张量以及 Born 有效电荷则由 [`dielectric`](dielectric.md) 给出。
+`dielectric_function` 给出晶体在光学频率范围内各频率处的介电张量 ε(ω)，并由它得到折射率、反射率、吸收系数、光电导率和能量损失函数。它把自洽场能带之间独立电子的跃迁加起来，对金属还加上自由载流子的响应。它是 `ElectronicStructure` 的一个方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果。电子彼此响应时的静态张量以及 Born 有效电荷则由 [`dielectric`](dielectric.md) 给出。
 
 <!-- skip-test -->
 ```python
@@ -119,7 +119,7 @@ Im ε 是跃迁部分的值，不含自由载流子。默认网格把等离子�
 - **局域场。** 电子不对彼此产生的场作响应：静态极限比包含局域场的 [`dielectric`](dielectric.md) 高几个百分点。
 - LDA 和 GGA 泛函的**带隙**偏小，因此吸收起始能量过低，静态极限过大。`scissors` 把空带整体上移一个常数，能带之间的位置矩阵元不变，正如 [Levine 与 Allan (1989)](../reference/references.md#levine1989) 所论证的：谱原样上移，静态极限下降。
 - **声子。** 只有同一波矢处的跃迁：硅和金刚石直到直接带隙都是透明的。
-- **真空。** 薄片模型的张量是整个晶胞的张量，包括真空。
+- **真空。** 平板模型的张量是整个晶胞的张量，包括真空。
 
 ## 错误 { #errors }
 

@@ -64,6 +64,6 @@ dft.compute(iron)  # 沿 z 磁化；沿 x 给出另一个能量
 
 投影子通过总角动量 j 的态起作用（[Theurich and Hill 2001](../reference/references.md#theurich2001)），超软和 PAW 赝势的投影子连同其缀加电荷（[Dal Corso and Mosca Conte 2005](../reference/references.md#dalcorso2005)，[Dal Corso 2010](../reference/references.md#dalcorso2010)）。
 
-对 PBE 且初始全部平行的磁矩，梯度修正取 **m** 沿其方向的符号，当自旋轨道耦合使 **m** 越过该方向时符号跳变：这时 `pw.x` 的自洽场无法稳定。MDAPY 在那里取光滑的符号，因此带 PAW 的铁约 20 步收敛；其磁各向异性能与 `pw.x` 相差在 1 % 以内，磁矩小 0.01 到 0.04 μB。
+对 PBE 且初始全部平行的磁矩，梯度修正按 **m** 在该方向上投影的正负取号；当自旋轨道耦合使 **m** 与该方向的夹角越过 90° 时，符号发生跳变：这时 `pw.x` 的自洽场无法稳定。MDAPY 在那里取光滑的符号，因此带 PAW 的铁约 20 步收敛；其磁各向异性能与 `pw.x` 相差在 1 % 以内，磁矩小 0.01 到 0.04 μB。
 
 <!-- translated from b5ca14c43488 -->

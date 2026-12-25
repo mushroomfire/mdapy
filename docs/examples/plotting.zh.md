@@ -102,7 +102,7 @@ with plot.style(
 
 ![刻度朝内、带网格和图例边框的图](images/plotting-settings.png)
 
-*`settings` 的优先级高于 `style` 的其他选项。*
+*这些设置的优先级高于 `style` 的其他选项。*
 
 常改的设置：
 

@@ -127,8 +127,9 @@ conjugates.
 
 ## Molecules and surfaces
 
-In a cell with vacuum, a low `ecutrho` can spoil the response: the partial core charge of
-an atom such as oxygen then makes the density cross zero where there is little of it
+In a cell with vacuum, the default `ecutrho` of four times `encut` can be too low for the
+response. At a low `encut`, it cuts off the compact partial core charge of an atom such as
+oxygen, and the density then oscillates around zero where there should be only vacuum
 ([Forces and the grid of the density](convergence.md#forces-and-the-grid-of-the-density)).
 The second derivatives of exchange and correlation grow as $|n|^{-2/3}$ there, and no
 longer describe a displacement of any size.

@@ -94,9 +94,10 @@ which determine J of the nearest neighbors and the Curie temperatures, were not 
 `exchange` first computes the ferromagnet, as spinors with the moment in the plane normal
 to z. The spirals turn the moments in the same plane, each starting with the size given in
 `magmoms`. The ferromagnet and the spirals therefore have the same kind of bands and the
-same exchange and correlation. All of them use one density cutoff, the one that the
-longest wave vector needs, no symmetry, and a start from free atoms. The other settings
-are those of your calculator, which `exchange` leaves unchanged.
+same exchange and correlation. All of them use no symmetry, a start from free atoms and
+one density cutoff, which is the `ecutrho` you set or else the one that the longest wave
+vector needs. The other settings are those of your calculator, which `exchange` leaves
+unchanged.
 
 Only spirals that the operations of the crystal do not relate are computed. For bcc, these
 are 29 of the 512 of an 8 × 8 × 8 mesh, and one of the 29 is the ferromagnet at Γ.
@@ -158,7 +159,8 @@ equally among its images and has `inside` False.
 In metals J falls off slowly and changes sign, so the J of the farther stars depend on the
 mesh. Compare two meshes, such as 6 and 8, before you use the third star or beyond.
 
-Folding does not change the sum of all J, which is the mean of the energies of the mesh
+Folding keeps the sum of all J, except for those between an atom and its own images in the
+supercells, which drop out. The sum that remains is the mean of the energies of the mesh
 and gives the Curie temperature of the mean field. That temperature therefore changes
 little with the mesh: iron has 1588 K on 4 × 4 × 4 and 1583 K on 8 × 8 × 8 spirals. The
 stiffness comes from its own spirals and not from the sum of J R², which does not converge
@@ -168,11 +170,12 @@ in metals.
 
 The size of the moments is not held in a spiral, and it changes. In iron with PBE, the
 moment in the sphere falls from 2.3 Bohr magnetons in the ferromagnet to 1.8 at N and 1.3
-at H. The J of `exchange` describe the energies of such spirals with relaxed moments, as
-those of [Rosengaard and Johansson (1997)](../reference/references.md#rosengaard1997) do.
-They are not the J for small rotations of the moments of the ferromagnet, which the Green
-function method of [Pajda et al. (2001)](../reference/references.md#pajda2001) gives.
-`moment_change` tells how large the change is, and `exchange` warns above 10 %.
+at H. The J of `exchange` describe the energies of flat spirals whose moments relax in
+size. [Rosengaard and Johansson (1997)](../reference/references.md#rosengaard1997) also
+took theirs from spirals computed with DFT. The J of `exchange` are not the ones for small
+rotations of the moments of the ferromagnet, which the Green function method of [Pajda et
+al. (2001)](../reference/references.md#pajda2001) gives. `moment_change` tells how large
+the change is, and `exchange` warns above 10 %.
 
 ## Energies of single spirals
 

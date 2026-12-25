@@ -113,8 +113,9 @@ frame.info["dft"]["constraint_radii"]  # {"Fe": 1.2}, in Å
   that it reaches. The `energy` of the frame is then the energy of the result minus
   `constraint_energy`.
 - [`rescue=True`](scf.md#rescuing-a-field) keeps the constraint in all its attempts.
-- Without `constrain_moments`, a calculation with spin only gives `magmoms`. These are the
-  moments in spheres of `moment_radius` with a sharp edge.
+- Without `constrain_moments`, a calculation with spin writes the column `magmoms` but no
+  `mforces` (with `hessian=True` they are written as zero). The moments are
+  integrated in spheres of `moment_radius` with a sharp edge.
 
 **Use one `moment_radius` for every label of a set.** The moments depend on the radius of
 the spheres, and the default radius depends on the distances in each cell.

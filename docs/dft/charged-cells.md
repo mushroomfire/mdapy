@@ -144,8 +144,9 @@ solution. Two things can then happen:
 
 A barrier, or the relaxation of a particular spin state, needs one spin state from
 beginning to end. Hold its moment for that, with `DFT(..., total_magnetization=3)` ([Fixed
-total moment](fixed-moment.md)). The state then has no crossing with a state of another
-moment, and each step converges.
+total moment](fixed-moment.md)). The calculation can then no longer change to a state of
+another moment, which removes this cause of jumps and of failed convergence. States with
+the same moment but other occupied orbitals can still cross.
 
 For a nudged elastic band with `restart=True`, give each image its own calculator. A
 single calculator that goes from image to image finds the atoms too far from their last

@@ -19,7 +19,7 @@ Scheffler 1992](../reference/references.md#neugebauer1992), [Bengtsson
 ```python
 from mdapy.calculators import DFT
 
-# slab: a System periodic along x and y, with vacuum along z
+# slab: a System periodic along all three vectors, with vacuum along z
 
 dft = DFT(500.0, kpoints=(8, 8, 1), dipole_correction="z")
 result = dft.compute(slab, ("energy", "forces", "virial"))

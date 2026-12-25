@@ -74,7 +74,9 @@ state.*
 
 With an `electron_temperature`, the bands are occupied by the Fermi–Dirac distribution at
 that temperature. This is `smearing="fermi-dirac"` with a `sigma` of k<sub>B</sub>T, so
-leave `smearing` and `sigma` out.
+leave `smearing` and `sigma` out. Whatever works with a smearing also works with an
+`electron_temperature`, except [`hot_electrons`](#heat-capacity-pressure-and-coupling),
+which starts from the ground state, and [electronic stopping](electronic-stopping.md).
 
 The energy that `compute` returns is then the free energy of the electrons, E − TS
 ([Mermin 1965](../reference/references.md#mermin1965)), and the forces and the virial are

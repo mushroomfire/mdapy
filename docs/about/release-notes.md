@@ -2,7 +2,7 @@
 
 ## 2.3.4
 
-Eleven fixes and nothing else, for results that were wrong without an error. Results to look at
+Twelve fixes and nothing else, for results that were wrong without an error. Results to look at
 again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
 `DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
 HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
@@ -87,6 +87,9 @@ change and how to tell.
   the labels left it out, so that a `DFT` made again from the `arguments` of a computation with
   spin–orbit coupling was one without it: add `spin_orbit=True` to those of earlier versions.
   The computations themselves were right.
+- Fixed: **`build_crystal("graphite", ...)` with two elements** put one element in each layer. Both
+  are now in every layer, as in boron nitride, with unlike atoms above each other. Graphite itself
+  was and is right.
 
 ## 2.3.3
 

@@ -1045,6 +1045,19 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 a.species_changed();
             },
             nb::arg("atoms"))
+        .def(
+            "changes",
+            [](SwapChain& c, Ids atoms, Species to) {
+                if (atoms.shape(0) != to.shape(0)) {
+                    throw std::invalid_argument("a species for each atom");
+                }
+                double* data;
+                nb::object out = new_array({atoms.shape(0)}, data);
+                nb::gil_scoped_release release;
+                c.changes(static_cast<std::int64_t>(atoms.shape(0)), atoms.data(), to.data(), data);
+                return out;
+            },
+            nb::arg("atoms"), nb::arg("to"))
         .def("energy",
              [](SwapChain& c) {
                  nb::gil_scoped_release release;

@@ -748,7 +748,11 @@ class EAM(Calculator):
         list that holds every pair within the cutoff."""
         species = self._species(system)
         to = _exchanged(species, _indices_of(elements, self.elements), atoms)
-        return _single_changes(self.__potential, system, species, neighbors, atoms, to)
+        if self.__gpu is None:
+            given = {"model": self.__potential}
+        else:
+            given = {"chain": self._swap_chain_on_device([], 0)}
+        return _single_changes(system, species, neighbors, atoms, to, **given)
 
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the tables, (N,) int32."""

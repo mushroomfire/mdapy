@@ -331,27 +331,28 @@ def _exchanged(
 
 
 def _single_changes(
-    model: Any,
     system: System,
     species: np.ndarray,
     neighbors: Any,
     atoms: np.ndarray,
     to: np.ndarray,
+    model: Any = None,
+    chain: Any = None,
 ) -> np.ndarray:
-    """The changes of the energy of a model of the native code when each of the
-    atoms alone becomes of the species to."""
+    """The changes of the energy, (C,) float64, when each of the atoms alone
+    becomes of the species to: of a model of the native code, or of a chain of
+    swaps on the GPU without its atoms yet."""
+    place = (
+        species,
+        np.ascontiguousarray(system["positions"]),
+        np.ascontiguousarray(system.box.matrix),
+    )
     with neighbors._reading():
-        return _native.single_changes(
-            model,
-            species,
-            np.ascontiguousarray(system["positions"]),
-            np.ascontiguousarray(system.box.matrix),
-            neighbors.offsets,
-            neighbors.j,
-            neighbors.shifts,
-            atoms,
-            to,
-        )
+        rows = (neighbors.offsets, neighbors.j, neighbors.shifts)
+        if chain is None:
+            return _native.single_changes(model, *place, *rows, atoms, to)
+        chain.place(*place, *rows, None)
+        return chain.changes(atoms, to)
 
 
 def for_small_strains(calculator: Calculator, system: System) -> Calculator:

@@ -148,26 +148,27 @@ class MIRAP(Calculator):
         self.__held: list = []
         # the model of the last swaps on the GPU, of (keep, amount)
         self.__swapped: tuple[tuple, Any] | None = None
+        # the model of the last virtual changes of element on the processor, of
+        # the elements kept
+        self.__exchanged: tuple[tuple, Any] | None = None
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
             _gpu.cuda()  # the GPU part is installed
             # built for the elements and the composition of the first system
             self.__gpu = _gpu.OnDevice(None, self.cutoff)
 
-    def __prepared(
-        self, system: System, also: tuple[int, ...] = ()
-    ) -> tuple[np.ndarray, Any]:
+    def __prepared(self, system: System) -> tuple[np.ndarray, Any]:
         """The species of the atoms in the model of their elements alone, in
         the order of the file, (N,) int32, and that model, its experts
         merged for the composition of the system, or of the whole system
-        that it is a part of. also: more elements that the model shall have."""
+        that it is a part of."""
         indices = _element_indices(system, self.elements, "MIRAP")
         counts = (
             np.bincount(indices, minlength=len(self.elements))
             if self.__whole is None
             else self.__whole
         )
-        present = np.union1d(np.flatnonzero(counts), also).astype(np.int64)
+        present = np.flatnonzero(counts)
         if len(present) in (0, len(self.elements)):
             present = np.arange(len(self.elements))
         keep = () if len(present) == len(self.elements) else tuple(present.tolist())
@@ -283,10 +284,26 @@ class MIRAP(Calculator):
     ) -> np.ndarray:
         """The changes of the energy by virtual changes of element, as of EAM."""
         pair = _indices_of(elements, self.elements)
-        species, model = self.__prepared(system, pair)
-        kept = np.union1d(_element_indices(system, self.elements, "MIRAP"), pair)
+        # the elements of the system and the two: with a model of their own, as
+        # the dynamics may hold that of the system alone, whose indices differ
+        indices = _element_indices(system, self.elements, "MIRAP")
+        kept = np.union1d(indices, pair)
+        species = np.searchsorted(kept, indices).astype(np.int32)
         to = _exchanged(species, tuple(np.searchsorted(kept, pair)), atoms)
-        return _single_changes(model, system, species, neighbors, atoms, to)
+        keep = () if len(kept) == len(self.elements) else tuple(kept.tolist())
+        if self.__gpu is not None:
+            given = {"chain": self._swap_chain_on_device(keep, (), [], 0)}
+        else:
+            with self.__lock:
+                if self.__exchanged is None or self.__exchanged[0] != keep:
+                    model = (
+                        _native.select_mirap_types(self.__full, list(keep))
+                        if keep
+                        else self.__full
+                    )
+                    self.__exchanged = (keep, model)
+                given = {"model": self.__exchanged[1]}
+        return _single_changes(system, species, neighbors, atoms, to, **given)
 
     def _swap_chain(
         self,

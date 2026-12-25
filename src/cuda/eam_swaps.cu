@@ -154,6 +154,46 @@ __global__ void eam_decide(SwapView v, EamView e, double beta, std::uint64_t rou
     settle(v, index, accept, energy);
 }
 
+// DeviceSwapEnergy::single: each block of threads takes one atom and shares its
+// neighbors.
+__global__ void eam_single(SwapView v, EamView e) {
+    __shared__ double parts[kThreads];
+    const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
+    const std::int32_t i = v.first[index];
+    const int from = v.species[i], to = v.second[index];
+    const SwapRow row = row_of(v, i);
+    double energy = 0.0, rho = 0.0;
+    for (std::int64_t p = row.begin + t; p < row.end; p += kThreads) {
+        std::int32_t j, k;
+        double r, distance;
+        if (!pair_at(v, row, p, j, r)) continue;
+        const bool inside = j == i;  // an image of itself: twice in the row
+        const int before = v.species[j], after = inside ? to : before;
+        rho += density_of(e, after, to, r);
+        energy += (inside ? 0.5 : 1.0) *
+                  (pair_of(e, to, after, r) - pair_of(e, from, before, r)) / r;
+        if (inside) continue;
+        // an atom near through several images gathers its change at the first
+        double added = 0.0;
+        bool owns = true;
+        for (std::int64_t q = row.begin; q < row.end; ++q) {
+            if (!pair_at(v, row, q, k, distance) || k != j) continue;
+            if (q < p) {
+                owns = false;
+                break;
+            }
+            added += density_of(e, to, before, distance) - density_of(e, from, before, distance);
+        }
+        if (owns) {
+            energy += embedding(e, before, e.rho[j] + added) - embedding(e, before, e.rho[j]);
+        }
+    }
+    rho = block_sum<kThreads>(parts, rho);
+    if (t == 0) energy += embedding(e, to, rho) - embedding(e, from, e.rho[i]);
+    energy = block_sum<kThreads>(parts, energy);
+    if (t == 0) v.changes[index] = energy;
+}
+
 class EamSwaps final : public DeviceSwapEnergy {
 public:
     explicit EamSwaps(const calculators::EamPotential& p)
@@ -194,6 +234,11 @@ public:
     void decide(const SwapView& v, unsigned swaps, double beta, std::uint64_t round,
                 bool claimed) override {
         eam_decide<<<swaps, kThreads>>>(v, view(), beta, round, claimed);
+    }
+
+    void single(const SwapView& v, unsigned count) override {
+        eam_single<<<count, kThreads>>>(v, view());
+        MDAPY_LAUNCHED();
     }
 
 private:

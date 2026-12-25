@@ -5,8 +5,9 @@
 
 """Chemical potential differences from virtual changes of element: each energy
 change against two whole energies, for every potential; the averages against
-all the arrangements of a ring of atoms, the ideal mixture and Gaussian changes
-of known answer; and the signs of an average that is not converged."""
+all the arrangements of a ring of atoms, the ideal mixture, Gaussian changes
+of known answer and the free energies of two pure crystals; and the signs of an
+average that is not converged."""
 
 import itertools
 import math
@@ -18,15 +19,16 @@ import pytest
 from simulation.test_swap import alloy, ring
 from simulation.test_swap_mirap import alloy as ternary
 
-from mdapy.build import build_crystal
+from mdapy.build import build_crystal, random_alloy
 from mdapy.calculators import EAM, MIRAP, NEP, LennardJones
 from mdapy.core.system import System
 from mdapy.core.threads import num_threads
 from mdapy.elements import atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 from mdapy.properties import _virtual_change as module
-from mdapy.properties.thermodynamics import chemical_potential_difference
-from mdapy.simulation import swap_monte_carlo
+from mdapy.properties.thermodynamics import chemical_potential_difference, free_energy
+from mdapy.simulation import MolecularDynamics, minimize, swap_monte_carlo
+from mdapy.simulation.controls import SwapAtoms
 from mdapy.units import BOLTZMANN
 
 from calculators import eam_files
@@ -315,8 +317,8 @@ def outcome(**changed):
         forward_error=1e-3,
         backward_error=1e-3,
         effective=(1e4, 1e4),
-        forward_changes=np.zeros((1, 1)),
-        backward_changes=np.zeros((1, 1)),
+        forward_changes=np.zeros((1, 700)),
+        backward_changes=np.zeros((1, 300)),
     )
     return module.ChemicalPotentialDifference(**(values | changed))
 
@@ -330,6 +332,15 @@ def test_the_warnings():
         module._warn(outcome(backward=None, backward_error=None, effective=(1e4, 0.0)))
     with pytest.warns(UserWarning, match="differ by 5.0 meV, their errors are 1.4"):
         module._warn(outcome(backward=0.105))
+    with warnings.catch_warnings():  # of so few atoms the ways need not agree
+        warnings.simplefilter("error")
+        module._warn(
+            outcome(
+                backward=0.105,
+                forward_changes=np.zeros((1, 10)),
+                backward_changes=np.zeros((1, 10)),
+            )
+        )
     with pytest.warns(UserWarning, match="about 12 of the changes of Zn into Cu"):
         module._warn(outcome(effective=(1e4, 12.0)))
 
@@ -379,3 +390,49 @@ def test_what_is_refused(potentials):
         300.0,
         error=CalculationFailed,
     )
+
+
+@pytest.mark.long_dynamics
+@pytest.mark.filterwarnings("ignore:the chemical potential difference may not")
+def test_from_one_pure_crystal_to_the_other(tmp_path):
+    """The excess integrated over the fraction from 0 to 1 is the difference of
+    the free energies of the two pure crystals, from another method."""
+    write_setfl(tmp_path / "alloy")
+    potential = EAM(tmp_path / "alloy")
+    temperature, lengths, energies = 800.0, {}, {}
+    for element, a in (("Cu", 3.6), ("Ni", 3.5)):
+        crystal = minimize(
+            build_crystal("fcc", a, elements=element, repeat=(3, 3, 3)),
+            potential,
+            cell="full",
+            max_stress=1e-3,
+        ).system
+        lengths[element] = crystal.box.matrix[0, 0] / 3
+        energies[element] = free_energy(
+            crystal, potential, temperature, timestep=0.002, equilibration=2.0,
+            switching=5.0, repeats=2, seed=3,
+        ).free_energy[0]  # fmt: skip
+    fractions, excess = [], []
+    for x in (0.0, 0.25, 0.5, 0.75, 1.0):
+        a = lengths["Cu"] * (1 - x) + lengths["Ni"] * x
+        system = build_crystal(
+            "fcc", a, elements="Ni" if x == 1 else "Cu", repeat=(3, 3, 3)
+        )
+        options = dict(ensemble="npt", temperature=temperature, pressure=0.0)
+        if 0 < x < 1:
+            system = random_alloy(system, {"Cu": 1 - x, "Ni": x}, seed=1)
+            options["controls"] = SwapAtoms(every=20, swaps=108, seed=4)
+        md = MolecularDynamics(system, potential, timestep=0.002)
+        md.velocities(temperature, seed=2)
+        md.run(1000, **options)
+        result = chemical_potential_difference(
+            md.iterate(4000, save_every=200, **options),
+            potential,
+            ("Cu", "Ni"),
+            temperature,
+        )
+        fractions.append(result.fraction)
+        excess.append(result.excess)
+    fit = np.polynomial.Polynomial.fit(fractions, excess, 3)
+    whole = fit.integ(lbnd=0.0)(1.0)
+    assert whole == pytest.approx(energies["Ni"] - energies["Cu"], abs=0.005)

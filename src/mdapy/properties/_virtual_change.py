@@ -33,9 +33,11 @@ from mdapy.simulation._kmc import _count, _positive
 
 # fewer effective samples of a direction than this, and it is not converged
 _FEW = 100
-# the directions disagree when they differ by more of their errors than this,
-# and by more than this energy in eV
-_ERRORS, _APART = 3.0, 1e-3
+# the ways disagree when they differ by more of their errors than this, by more
+# than this energy in eV, and by more than so many kT over the number of atoms: the
+# ways are those of one more and one fewer B atom, and differ by the slope of the
+# excess over the fraction divided by that number even when both are exact
+_ERRORS, _APART, _SLOPE = 3.0, 1e-3, 10.0
 
 
 @dataclass(frozen=True)
@@ -335,7 +337,9 @@ def _warn(result: ChemicalPotentialDifference) -> None:
     if result.forward is not None and result.backward is not None:
         apart = abs(result.forward - result.backward)
         error = math.hypot(result.forward_error, result.backward_error)
-        if apart > _APART and apart > _ERRORS * error:
+        atoms = result.forward_changes.shape[1] + result.backward_changes.shape[1]
+        finite = _SLOPE * units.BOLTZMANN * result.temperature / atoms
+        if apart > max(_APART, finite, _ERRORS * error):
             signs.append(
                 f"the two ways differ by {1e3 * apart:.1f} meV, their errors "
                 f"are {1e3 * error:.1f} meV"

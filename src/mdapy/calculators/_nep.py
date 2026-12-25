@@ -351,7 +351,11 @@ class NEP(Calculator):
         species = self._species(system)
         pair = _indices_of(elements, self.elements)
         to = _exchanged(species, pair, atoms)
-        return _single_changes(self.__model, system, species, neighbors, atoms, to)
+        if self.__gpu is None:
+            given = {"model": self.__model}
+        else:
+            given = {"chain": self._swap_chain_on_device([], 0)}
+        return _single_changes(system, species, neighbors, atoms, to, **given)
 
     def _swap_chain(
         self,

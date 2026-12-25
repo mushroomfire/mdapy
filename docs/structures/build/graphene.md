@@ -1,10 +1,8 @@
 # Graphene on grain boundaries
 
-`mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0,
-clearance=3.0, bond=1.42, spacing=3.35, seed=None)` puts graphene on the
-grain boundaries of a polycrystal from
-[`build_polycrystal`](polycrystals.md): one or more layers on each face
-between two grains, or on a fraction of them.
+`add_graphene` puts graphene on the grain boundaries of a polycrystal made by
+[`build_polycrystal`](polycrystals.md). It covers the faces between the grains with one or
+more layers, on all faces or on a part of them.
 
 ```python
 from mdapy.build import add_graphene, build_crystal, build_polycrystal
@@ -14,9 +12,10 @@ composite = add_graphene(copper, layers=2, coverage=0.6, seed=2)
 composite.table["element"].value_counts()  # Cu and C
 ```
 
-One layer on every boundary, two layers, and one layer on half the area of
-the boundaries, each seen through a slice 10 Å thick, the atoms colored by
-[polyhedral template matching](../../analysis/ptm.md), which knows graphene:
+The next example compares three cases: one layer on every boundary, two layers on every
+boundary, and one layer on half the area of the boundaries. It draws a slice 10 Å thick
+and colors the atoms by [polyhedral template matching](../../analysis/ptm.md), which also
+recognizes graphene:
 
 ```python
 import numpy as np
@@ -45,42 +44,52 @@ write_png("images/graphene.png", np.hstack(pictures))
 
 ![Graphene on the boundaries of a copper polycrystal](images/graphene.png)
 
-*A copper polycrystal of six grains with graphene: one layer on every
-boundary (left), two layers (middle), and one layer on half the area of
-the boundaries (right). The copper inside the grains is fcc, the carbon
-graphene; the copper next to the carbon is other, as some of its
-neighbors were removed to make room, until a relaxation closes the gap.*
+*Slices through a copper polycrystal of six grains with graphene on its boundaries: one
+layer on every boundary (left), two layers (middle), and one layer on half the area of the
+boundaries (right). The copper inside the grains is fcc and the carbon is graphene. The
+copper next to the carbon is shown as other, because some of its neighbors were removed to
+make room. A relaxation closes this gap.*
+
+## Parameters
+
+`mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0, clearance=3.0, bond=1.42, spacing=3.35, seed=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `polycrystal` | `System` | | | a polycrystal from `build_polycrystal`, with `info["seeds"]` and a `grain` column |
-| `layers` | int32 | 1 | | the number of graphene layers on each face, AB stacked and centered on it |
-| `coverage` | float64 | 1 | | the fraction of the area of the boundaries covered, from 0 to 1 |
-| `clearance` | float64 | 3.0 | Å | atoms of the polycrystal closer than this to a carbon atom are removed, about the distance of graphene from copper |
-| `bond` | float64 | 1.42 | Å | the carbon–carbon bond of graphene |
+| `layers` | int32 | 1 | | the number of graphene layers on each face; they are AB stacked and centered on the face |
+| `coverage` | float64 | 1 | | the fraction of the boundary area to cover, from 0 to 1 |
+| `clearance` | float64 | 3.0 | Å | atoms of the polycrystal closer than this to a carbon atom are removed; the default is about the distance between graphene and copper |
+| `bond` | float64 | 1.42 | Å | the length of the carbon–carbon bond |
 | `spacing` | float64 | 3.35 | Å | the distance between graphene layers |
-| `seed` | int64 or `numpy.random.Generator` | | | seed of the faces chosen and of the orientations of the graphene |
+| `seed` | int64 or `numpy.random.Generator` | | | random seed for the choice of the faces and for the orientations of the graphene |
 
-Each face between two grains, the face of their Voronoi cells, is covered
-once by a flat piece of graphene, rotated at random about the normal of
-the face, shifted at random within it, and cut to the face; where two
-faces meet, a layer off the middle ends where the planes halfway between
-them cross, so that the layers of the two faces meet there. With
-`coverage` below 1, whole faces are covered in a random order until that
-fraction of the boundary area is. Where faces meet, the carbon atoms of a
-later face closer than 0.85 bond lengths to those of an earlier one are
-left out: the pieces join with their edges, without bonds made across.
+A face is the common face of the Voronoi cells of two grains. It gets one flat piece of
+graphene, which has a random orientation in the plane and a random shift, and is cut to
+the shape of the face.
+
+- **Coverage.** Whole faces are covered in random order until the fraction `coverage` is
+  reached. The covered area can therefore be somewhat larger than requested.
+- **Several layers at an edge.** Where two faces meet, a layer that lies off the middle of
+  its face ends at the plane halfway between the two faces. The layers of the two faces
+  meet there and do not pass through each other.
+- **Joints.** Where faces meet, the pieces are not bonded to each other. If two carbon
+  atoms of different faces are closer than 0.85 bond lengths, one of them is left out.
 
 ## Results
 
-The atoms of the polycrystal left, then the carbon atoms, whose `grain` is
-−1; the box and `info` of the polycrystal. The carbon atoms get the other
-columns of the polycrystal as [`combine`](combine.md) fills them:
-the mass of carbon, a type of their own, ids numbered on, zeros elsewhere. With
-no face covered, the polycrystal itself.
+The result contains the remaining atoms of the polycrystal, followed by the carbon atoms,
+whose `grain` is −1. The box, the topology and `info` are those of the polycrystal.
+
+The carbon atoms get the other columns of the polycrystal in the way
+[`combine`](combine.md) fills them: the mass of carbon, a type of their own, ids that
+continue from the largest one, and zeros elsewhere.
+
+If no face is covered, `add_graphene` returns the polycrystal itself. This happens for
+`coverage=0` and for a polycrystal of one grain.
 
 ## Errors
 
-`add_graphene` raises `MissingProperty` for a system without
-`info["seeds"]` or a `grain` column, and `InvalidParameter` for fewer than
-one layer, a coverage outside 0 to 1, and lengths that are not positive.
+- `MissingProperty`: the system has no `info["seeds"]` or no `grain` column.
+- `InvalidParameter`: `layers` is below one, `coverage` is outside 0 to 1, or a length is
+  not positive.

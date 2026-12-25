@@ -1,8 +1,9 @@
 <!-- needs: freud -->
 # freud
 
-`mdapy.interop.to_freud` gives the box and the points that the analyses of
-freud take, and `from_freud` makes a `System` of them.
+`to_freud` turns a `System` into the box and the points that the analyses of freud take,
+and `from_freud` turns a box and points of freud into a `System`. Both are in
+`mdapy.interop`.
 
 ```python
 import freud
@@ -18,7 +19,7 @@ q6.particle_order[0]  # 0.575, the q6 of fcc
 back = from_freud(box, points)
 ```
 
-Both need freud (`pip install freud-analysis`).
+Both functions need freud, which `pip install freud-analysis` installs.
 
 ## Parameters
 
@@ -29,34 +30,38 @@ Both need freud (`pip install freud-analysis`).
 
 ## Results
 
-freud keeps a box with its first vector along x and its second in the xy
-plane, centered on the origin, and points in single precision.
-`to_freud` gives that box, of the same shape as the box of the system, and
-the atoms in it: their fractional coordinates are the same, moved into the
-box. The box and the atoms of a system in another orientation are turned
-together, so distances and angles do not change.
+freud centers its boxes on the origin, puts the first box vector along x and the second in
+the xy plane, and stores points in single precision.
 
-`from_freud` gives a box with freud's vectors, its origin at the corner of
-the box centered on the origin, and the periodicity of the freud box.
+`to_freud` returns a box in this orientation with the same shape as the box of the system.
+The atoms are moved into the box and keep their fractional coordinates. If the box of the
+system has another orientation, box and atoms are turned together, so distances and angles
+do not change.
+
+`from_freud` returns a system with the box vectors and the periodicity of the freud box.
+The origin of its box is the corner of the freud box, so the points keep their
+coordinates. The system contains positions only, because freud does not know the elements
+or other columns.
 
 !!! warning "freud with OVITO or LAMMPS in one process"
-    freud, OVITO and the VORONOI package of LAMMPS each hold the Voronoi
-    library voro++. With freud 3.6.1 and OVITO 3.18.0 in one process, the
-    Voronoi tessellation of whichever was imported second crashes or never
-    ends; with freud and LAMMPS, `compute voronoi/atom` of LAMMPS crashes. Run
-    them in separate processes, or, of freud and OVITO, import the one whose
-    Voronoi tessellation you need first.
+    freud, OVITO and the VORONOI package of LAMMPS each contain their own copy of the
+    Voronoi library voro++, and the copies disturb each other within one process. With
+    freud 3.6.1 and OVITO 3.18.0, the Voronoi tessellation of the package imported second
+    crashes or never ends. With freud and LAMMPS, `compute voronoi/atom` of LAMMPS
+    crashes. Run them in separate processes. With freud and OVITO, it also helps to import
+    first the package whose Voronoi tessellation you need.
 
 ## Errors
 
-`to_freud` raises
-[`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)
-for a box not periodic in every direction, as freud finds neighbors only in
-such boxes, and for a left-handed box; `from_freud` raises it for a
-two-dimensional box.
+Both functions raise
+[`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter):
+
+- `to_freud` for a box that is not periodic in every direction, because freud finds
+  neighbors only in periodic boxes, and for a left-handed box;
+- `from_freud` for a two-dimensional box.
 
 ## See also
 
 - freud [boxes](https://freud.readthedocs.io/en/latest/modules/box.html).
-- [MDAPY, OVITO and freud](../../performance/comparison.md): timings of the
-  analyses they share.
+- [MDAPY, OVITO and freud](../../performance/comparison.md) compares the speed of the
+  analyses that they share.

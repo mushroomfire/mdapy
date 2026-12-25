@@ -1,9 +1,10 @@
 <!-- needs: pymatgen.core -->
 # pymatgen
 
-`mdapy.interop.to_pymatgen` and `from_pymatgen` convert a `System` to a
-pymatgen `Structure` and back, for the symmetry analysis, structure
-matching and materials databases of pymatgen.
+`to_pymatgen` turns a `System` into a pymatgen `Structure`, and `from_pymatgen` turns a
+`Structure` or a `Molecule` into a `System`. Both are in `mdapy.interop`. They give you
+access to the symmetry analysis, the structure matching and the materials databases of
+pymatgen.
 
 ```python
 from pymatgen.core import Lattice, Structure
@@ -17,8 +18,8 @@ structure = to_pymatgen(system)
 structure.get_space_group_info()  # ('Fm-3m', 225)
 ```
 
-Both need pymatgen (`pip install pymatgen`, or `pymatgen-core` for the
-structures alone).
+Both functions need pymatgen, which `pip install pymatgen` installs. The smaller package
+`pymatgen-core` is enough for the structures alone.
 
 ## Parameters
 
@@ -27,30 +28,36 @@ structures alone).
 | `to_pymatgen(system)` | a `System` with an `element` column | a new `Structure` |
 | `from_pymatgen(structure)` | a `Structure` or a `Molecule` | a new `System` |
 
+The result is a new object, and changing it does not change the original.
+
 ## Results
 
 | System | pymatgen |
 |---|---|
 | `box.matrix`, `box.pbc` | lattice and its periodicity |
 | `positions` | Cartesian coordinates, from the origin of the box |
-| `element` | species |
+| `element` | species; `from_pymatgen` keeps the element and drops the oxidation state |
 | `velocities` (Å/ps) | site property `velocities` (Å/fs, as in POSCAR files) |
 | `movable` | site property `selective_dynamics` |
 | other numeric columns | site properties of the same name |
 | `info` | properties |
 
-pymatgen has no origin of the lattice: `to_pymatgen` moves the atoms by
-minus the origin, and `from_pymatgen` gives a box at the origin. A
-`Molecule` gets a box that encloses it, not periodic. Columns of strings
-and the topology are not converted.
+**Origin.** A lattice of pymatgen has no origin. `to_pymatgen` therefore shifts the atoms
+so that the origin of the box moves to zero, and `from_pymatgen` returns a box with its
+origin at zero.
+
+**Molecules.** A `Molecule` gets a box that encloses it and is not periodic.
+
+Columns of strings and the topology are not converted.
 
 ## Errors
 
 `to_pymatgen` raises
-[`MissingProperty`](../../reference/api/utilities.md#mdapy.errors.MissingProperty)
-without an `element` column; `from_pymatgen` raises
-[`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)
-for a disordered site, with more than one element.
+[`MissingProperty`](../../reference/api/utilities.md#mdapy.errors.MissingProperty) if the
+system has no `element` column. `from_pymatgen` raises
+[`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter) if
+the structure is disordered, which means that a site is shared by several elements or is
+only partly occupied.
 
 ## See also
 

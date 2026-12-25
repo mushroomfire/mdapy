@@ -1,9 +1,9 @@
 <!-- needs: ovito -->
 # OVITO
 
-`mdapy.interop.to_ovito` and `from_ovito` convert a `System` to an OVITO
-data collection and back, so that a system goes through the modifiers of an
-OVITO pipeline and their results come back as columns.
+`to_ovito` turns a `System` into a data collection of OVITO, and `from_ovito` turns a data
+collection into a `System`. Both are in `mdapy.interop`. With them you can send a system
+through the modifiers of an OVITO pipeline and get the results back as columns.
 
 ```python
 from ovito.modifiers import CommonNeighborAnalysisModifier
@@ -19,7 +19,7 @@ analyzed.table["structure"]  # 1, fcc, for every atom
 analyzed.info["CommonNeighborAnalysis.counts.FCC"]  # 500
 ```
 
-Any file OVITO reads becomes a System the same way:
+In the same way, MDAPY can use any file that OVITO reads:
 
 <!-- skip-test -->
 ```python
@@ -28,7 +28,7 @@ from ovito.io import import_file
 system = from_ovito(import_file("run.dump").compute(10))  # frame 10
 ```
 
-Both need OVITO (`pip install ovito`).
+Both functions need OVITO, which `pip install ovito` installs.
 
 ## Parameters
 
@@ -37,31 +37,41 @@ Both need OVITO (`pip install ovito`).
 | `to_ovito(system)` | a `System` | a new `ovito.data.DataCollection` |
 | `from_ovito(data)` | an `ovito.data.DataCollection`, such as `pipeline.compute()` | a new `System` |
 
+The result is a new object, and changing it does not change the original.
+
 ## Results
 
 | System | OVITO |
 |---|---|
-| `box` | simulation cell, its vectors as columns and the origin as the fourth |
+| `box` | simulation cell, with the box vectors as columns and the origin as the fourth column |
 | `box.pbc` | periodic boundary conditions of the cell |
 | `positions` | `Position` |
-| `type`, `element`, `type_label` | `Particle Type`: the `type` column, or types numbered from 1 by first appearance of the elements; elements, or type labels, are the names of the types |
+| `type`, `element`, `type_label` | `Particle Type`. The types are those of the `type` column. Without this column, the elements are numbered from 1 in the order in which they appear. The names of the types are the elements or the type labels |
 | `velocities`, `forces`, `mass`, `charge` | `Velocity`, `Force`, `Mass`, `Charge` |
 | `id`, `molecule`, `image` | `Particle Identifier`, `Molecule Identifier`, `Periodic Image` |
 | `atomic_energies` | `Potential Energy` |
-| the one column of structure types, such as `cna_structure`; several keep their names | `Structure Type` |
+| a column of structure types, such as `cna_structure` | `Structure Type`, if the system has only one such column. Several keep their own names |
 | `csp`, `coordination`, `cluster` | `Centrosymmetry`, `Coordination`, `Cluster` |
 | `ptm_rmsd`, `ptm_interatomic_distance`, `ptm_orientation` | `RMSD`, `Interatomic Distance`, `Orientation` |
 | `shear_strain`, `volumetric_strain`, `d2min` | `Shear Strain`, `Volumetric Strain`, `Nonaffine Squared Displacement` |
 | `voronoi_volume` | `Atomic Volume` |
-| other numeric columns | properties of the same name; `movable` as 0 and 1 |
-| topology | bonds, angles, dihedrals and impropers, with their types and type labels; each bond with the periodic image of its second atom that is nearest to the first |
+| other numeric columns | properties of the same name; `True` and `False`, as in `movable`, become 1 and 0 |
+| topology | bonds, angles, dihedrals and impropers, with their types and type labels. Each bond stores which periodic image of its second atom is nearest to the first |
 | `info` | global attributes |
 
-`from_ovito` always gives a `type` column, with `element` where the type
-names are chemical symbols and `type_label` where they are other names.
-Other properties become columns of their names in lowercase with
-underscores, such as `selection` for `Selection`; properties of strings are
-left out. Values keep MDAPY's units both ways; OVITO itself assumes none.
+`from_ovito` reads this table from right to left, with these additions:
+
+- **Types.** Particle types become the `type` column. If the name of every type is a
+  chemical symbol, they also give the `element` column. If the types have other names, the
+  names become `type_label`.
+- **Structure types.** `Structure Type` always becomes the column `structure`, whatever
+  the column was called before.
+- **Other properties.** They become columns named in lowercase with underscores, such as
+  `selection` for `Selection`. Properties made of strings are left out.
+- **No cell.** Particles without a simulation cell get a box that encloses them and is not
+  periodic.
+
+OVITO does not assume any units, so all values stay in the units of MDAPY.
 
 ## See also
 

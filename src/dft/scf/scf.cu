@@ -2936,7 +2936,12 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // as every further end costs it another exchange: 46 of them instead of
         // 38 changed the energy of hydrogen above aluminium by 1e-8 hartree
         if (done) {
-            if (!outputs) result.steps.back().output_energy = energy_of_output();
+            if (!outputs) {
+                result.steps.back().output_energy = energy_of_output();
+                // given back, as the forces and the stress take no more than the steps
+                hxc_output.resize(0);
+                vtau_output.resize(0);
+            }
             const double apart = result.steps.back().output_energy - energy;
             const double rounding = 1e-14 * (std::abs(band) + std::abs(e.hxc_density) + std::abs(e.hartree) +
                                              std::abs(e.xc) + std::abs(input.ewald));

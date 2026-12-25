@@ -103,7 +103,7 @@ is the same, only without the parallel speed-up.
 
 Every process starts as many threads as there are CPUs. When many processes compute at
 once, give each of them one thread. In our measurement, ten processes without a limit were
-four to six times slower than ten with one thread each ([Screening alloys in many
+4.5 to 6 times slower than ten with one thread each ([Screening alloys in many
 processes](../examples/high-throughput.md#one-thread-in-each-process)).
 
 Start the processes with `spawn`, as in `multiprocessing.get_context("spawn")`, never with

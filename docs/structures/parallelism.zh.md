@@ -75,10 +75,10 @@ MDAPY 的线程一次只处理一个计算。如果这时另一个 Python 线程
 
 ## 多个进程 { #many-processes }
 
-每个进程都会启动和 CPU 数一样多的线程。许多进程同时计算时，应当让每个进程只用一个线程。我们实测，十个不加限制的进程，比十个各用一个线程的进程慢四到六倍（见[多进程筛选合金](../examples/high-throughput.md#one-thread-in-each-process)）。
+每个进程都会启动和 CPU 数一样多的线程。许多进程同时计算时，应当让每个进程只用一个线程。我们实测，十个不加限制的进程所用的时间，是十个各用一个线程的进程的 4.5 到 6 倍（见[多进程筛选合金](../examples/high-throughput.md#one-thread-in-each-process)）。
 
 启动进程要用 `spawn`，例如 `multiprocessing.get_context("spawn")`，绝不要用 `fork`。原因在 polars：MDAPY 的函数会用到 polars 的线程，父进程一旦用过它们，之后 fork 出来的子进程只要需要这些线程，就会一直卡住，没有任何提示。MDAPY 自己的线程在 `fork` 之后可以正常工作。
 
 在 Python 3.14 之前，Linux 默认使用 `fork`，所以要明确指定 `spawn`。在 fork 出来的进程里，MDAPY 会发出 `RuntimeWarning`。
 
-<!-- translated from 0cddc60109e8 -->
+<!-- translated from d90efbfdeafe -->

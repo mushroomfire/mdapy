@@ -2,14 +2,15 @@
 
 ## 2.3.4
 
-Nine fixes and nothing else, for results that were wrong without an error. Results to look at
+Ten fixes and nothing else, for results that were wrong without an error. Results to look at
 again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
 `DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
 HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
 pseudopotentials and PAW datasets, datasets written by atompaw, elastic constants with
 `kspacing`, and computations with `restart` after an atom moved far; and `free_energy` and
-Langevin dynamics with `keep_momentum=True` of atoms of unequal masses. Each entry says which
-results change and how to tell.
+Langevin dynamics with `keep_momentum=True` of atoms of unequal masses; and analyses of a list
+that `NeighborList.within` made from a list of nearest neighbors. Each entry says which results
+change and how to tell.
 
 - Fixed: **wrong forces in molecular dynamics on several GPUs with atoms exactly on a face of a
   slanted box**, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong forces
@@ -77,6 +78,11 @@ results change and how to tell.
   starts cold when an atom is more than 0.25 Å from where it was, and a computation that
   does not converge from the last ground state starts again from the free atoms.
   `last["restarted"]` of HSE06 was True on a cold start too.
+- Fixed: **`NeighborList.within` of a list of nearest neighbors with pairs missing.** Where an
+  atom has more neighbors within the cutoff than the list holds, the shorter list lacked them,
+  and analyses within a cutoff, such as `CoordinationNumber`, took it for a complete one. It now
+  raises `InvalidParameter` beyond the smallest distance of an atom to its last neighbor, up to
+  which the list is complete. Lists built with a cutoff were and are right.
 
 ## 2.3.3
 

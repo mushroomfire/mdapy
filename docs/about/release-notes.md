@@ -86,6 +86,50 @@
   well, so that scripts that catch this one go on.
 - Fixed: empty `cutoffs` of `CoordinationNumber`, `ClusterAnalysis`, `BondAngleDistribution` and
   `RingStatistics` raise `InvalidParameter`.
+- Fixed: **results that change: LAMMPS dumps with `xu yu zu` (or `xsu ysu zsu`) and
+  `ix iy iz`.** The positions held the images already, and the `image` column counted them a
+  second time in `unwrap`, `MeanSquaredDisplacement` and every other analysis that follows the
+  atoms. The flags now stay plain columns `ix`, `iy` and `iz`. Look at earlier diffusion
+  coefficients, mean squared displacements and unwrapped positions from such dumps again; those
+  of dumps with `x y z ix iy iz`, or with `xu yu zu` alone, do not change.
+- Fixed: **results that change: `read_trajectory` with a `topology`** gave each frame the
+  velocities, forces, energies, virials, moments and the information (energy, stress, time and so
+  on) of the topology where the frame had none. They are now left out. Look again at
+  temperatures, velocity correlations and energies from frames without their own, such as a dump
+  without `vx vy vz` read with a data file, which `write_data` of LAMMPS gives velocities.
+- Fixed: **LAMMPS dumps written with `triclinic="restricted"`** from a box in another
+  orientation kept `magmoms`, `mforces`, `atomic_virials`, `born_charges` and other vectors and
+  tensors in the old orientation. Those that MDAPY knows are now turned, and a warning names the
+  other columns of 3, 6 or 9 values. Write such dumps again if you use these columns.
+- Fixed: **results that change: CIF files with special positions of two or three digits**, such
+  as 0.333, 0.667, gave several atoms a few hundredths of an Å apart, mostly in large cells.
+  They are now one atom, at the mean of its images. A site of any number of digits on a special
+  position lies on it exactly, which moves it by the error of its digits. Atoms that remain
+  closer than 0.5 Å give a warning. Look at the numbers of atoms of earlier structures from CIF
+  files.
+- Fixed: CIF files without `_atom_site_type_symbol` warn of labels that may name two elements,
+  such as `CA1`. The element read is the same as before.
+- Fixed: **results that change: PDB files.** Without the element columns, hydrogen names of four
+  characters such as `HG11` and `HE21` were mercury and helium. Atoms with alternate locations
+  were all read, on top of each other; the first is now kept, with a warning. Serials that
+  repeat gave equal ids, and a `CONECT` bond to one of them went to the last such atom; the
+  atoms are now numbered from 1 and such bonds left out, with a warning. Look at the elements
+  and the number of atoms of proteins read before.
+- New: CIF and PDB files with deuterium or tritium (`D`, `T`) are read: hydrogen with its mass in
+  the `mass` column. They were refused.
+- Fixed: **results that change: POSCAR files with selective dynamics along some directions.**
+  VASP takes the flags along the lattice vectors, and `movable` is along x, y and z; reading and
+  writing now convert them, and warn where they cannot. This concerns atoms with both `T` and `F`
+  in boxes whose lattice vectors are not along x, y and z in this order.
+- Fixed: Direct velocities of a POSCAR were read as lattice vectors per fs, which is right for
+  `POTIM = 1` only. The time step is not in the file, so they are left out, with a warning. A
+  line other than a blank one or one that starts with C or K means Direct, as in VASP. The
+  velocities that VASP and ASE write were right.
+- Fixed: a left-handed box was written to POSCAR as it is, at which VASP stops. **b** and **c** are
+  now swapped, and with them the `kpoints` of the `VASP` calculator.
+- Fixed: text with a line break in `info` made an extended XYZ file that could not be read. It is
+  now escaped; a key with a line break raises `InvalidParameter`, as does a carriage return in
+  the comment of a POSCAR.
 
 ## 2.4.0rc1
 

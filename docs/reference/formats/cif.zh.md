@@ -69,11 +69,11 @@ render(
 
 ## 错误 { #errors }
 
-以下情况在出错行引发 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)：引号或文本字段未闭合、循环的值填不满其行、标签没有值、单词位置错误、文件没有数据块、数据块没有晶胞长度、晶胞体积为零、无法读取的数字、没有原子位点或元素、未知元素、只给出空间群名称而没有其操作，以及不是 x、y、z 三个表达式的对称操作。
+以下情况在出错行引发 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)：引号或文本字段未闭合、循环的值填不满其行、标签没有值、单词位置错误、文件没有数据块、数据块没有晶胞长度、晶胞体积为零、无法读取的数字、没有原子位点或元素、未知元素、只给出空间群名称（包括只有 Hall 符号）而没有其操作，以及不是 x、y、z 三个表达式的对称操作。
 
 ## 另见 { #see-also }
 
 - [读写文件](../../structures/io.md)
 - IUCr 的 [CIF 字典](https://www.iucr.org/resources/cif)。
 
-<!-- translated from f7ea7f77e1c9 -->
+<!-- translated from c7f618f56022 -->

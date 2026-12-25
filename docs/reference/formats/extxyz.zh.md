@@ -79,7 +79,7 @@ Cu 1.8 1.8 0 0 0 0
 
 不含 `=` 的注释行没有 `key=value` 对：它是普通 XYZ 文件的自由注释，如 `water, relaxed with PBE`，整体保存为 `info["comment"]`，其中的单词不作为键。写出时按 `comment="..."` 写回。
 
-写出时，数字、布尔值、文本和一维数组按原样写出。其他值（其他形状的数组、映射、`None`、含换行的文本，以及读回时会变成数字的文本）写为 `_JSON`，以便原样读回。`info` 不能使用键 `Lattice`、`pbc`、`Origin` 和 `Properties`（大小写不论），键中也不能有换行。
+写出时，数字、布尔值、文本和一维数组按原样写出。其他值（其他形状的数组、映射、`None`、超出 `int64` 的整数、含换行的文本，以及读回时会变成数字的文本）写为 `_JSON`，以便原样读回。`info` 不能使用键 `Lattice`、`pbc`、`Origin` 和 `Properties`（大小写不论），键中也不能有换行。
 
 ## 其他程序 { #other-programs }
 
@@ -91,4 +91,4 @@ Cu 1.8 1.8 0 0 0 0
 
 - 扩展 XYZ 规范，libAtoms：<https://github.com/libAtoms/extxyz>
 
-<!-- translated from 01472b8fb5ad -->
+<!-- translated from 9a91fb24f7a7 -->

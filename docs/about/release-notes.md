@@ -101,6 +101,11 @@
   orientation kept `magmoms`, `mforces`, `atomic_virials`, `born_charges` and other vectors and
   tensors in the old orientation. Those that MDAPY knows are now turned, and a warning names the
   other columns of 3, 6 or 9 values. Write such dumps again if you use these columns.
+- Fixed: **results that change: OUTCAR files with `ISIF = 1`.** VASP computes only the trace of the
+  stress then, and its components are not reliable, but they were read as `info["virial"]`. They
+  are now left out, with a warning. Look at training sets made from such files again: their
+  virials are not to be trusted, nor the pressures of a potential trained on them. Files with `ISIF` from 2 on
+  were right, and those with 0, the default of molecular dynamics, hold no stress.
 - Fixed: **results that change: CIF files with special positions of two or three digits**, such
   as 0.333, 0.667, gave several atoms a few hundredths of an Å apart, mostly in large cells.
   They are now one atom, at the mean of its images. A site of any number of digits on a special
@@ -128,6 +133,11 @@
   velocities that VASP and ASE write were right.
 - Fixed: a left-handed box was written to POSCAR as it is, at which VASP stops. **b** and **c** are
   now swapped, and with them the `kpoints` of the `VASP` calculator.
+- Fixed: a CIF file with the Hall symbol of its space group alone, without the operations, was
+  read as P1, with too few atoms. It is now refused, as with the other names of the group.
+- Fixed: extended XYZ files with an integer beyond `int64` or a list of uneven lists in `info`
+  raised bare errors of NumPy. They are now read and written, and an MDAPY file with such an
+  integer raises `InvalidParameter`.
 - Fixed: text with a line break in `info` made an extended XYZ file that could not be read. It is
   now escaped; a key with a line break raises `InvalidParameter`, as does a carriage return in
   the comment of a POSCAR.

@@ -95,7 +95,7 @@ the fault for: a quote or text field not closed, a loop whose values do not
 fill its rows, a tag without a value, a word out of place, a file without a
 data block, a block without cell lengths, a cell without volume, a number
 that cannot be read, no atom sites or elements, an unknown element, a space
-group named without its operations, and an operation that is not three
+group named, also by its Hall symbol alone, without its operations, and an operation that is not three
 expressions in x, y and z.
 
 ## See also

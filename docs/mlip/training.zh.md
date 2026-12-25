@@ -1,0 +1,172 @@
+<!-- needs: gpu -->
+# 训练模型
+
+`train_mirap` 在一块 NVIDIA GPU 上、无需 PyTorch，用带能量、力和维里的构型训练 [MIRAP](../simulation/potentials/mirap.md) 势函数。它沿用 [mirap](https://github.com/mushroomfire/mirap) 的训练方案，并读取 mirap 的输入文件。[尚未支持](#what-is-not-there-yet)的功能请用 mirap 本身；要让一个循环来挑选构型，请看[主动学习](active-learning.md)。
+
+下面是一个铝的小模型，用 EAM 势函数代替 DFT：
+
+```python
+import numpy as np
+from mdapy.build import build_crystal
+from mdapy.calculators import EAM, MIRAP
+from mdapy.mlip import perturb, train_mirap
+from mdapy.visualization import plot
+
+teacher = EAM.zhou(["Al"])
+frames = []
+for k, a in enumerate(np.linspace(3.85, 4.25, 9)):
+    crystal = build_crystal("fcc", a, elements="Al", repeat=2)  # 32 个原子
+    for frame in perturb(crystal, 40, displacement=0.15, strain=0.03, seed=k):
+        label = teacher.compute(frame, ("energy", "forces", "virial"))
+        frames.append(
+            frame.with_columns(forces=label.forces).with_info(
+                energy=label.energy, virial=label.virial
+            )
+        )
+
+training = train_mirap(
+    "al",  # 训练的文件夹
+    frames,
+    valid=0.1,  # 留出十分之一用于计算误差
+    preset="S",
+    epochs=40,
+    settings={"model": {"mole_experts": False}},  # 单一元素不需要专家混合
+)
+print(training.errors["valid"])
+potential = MIRAP(training.model, device="cuda")
+
+with plot.style():
+    fig, ax = plot.figure("single")
+    for part in ("train", "valid"):
+        ax.semilogy(
+            training.table["epoch"], training.table[f"{part}_forces_mae"], label=part
+        )
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Mean absolute force error (eV/Å)")
+    ax.legend()
+    plot.save(fig, "images/training", formats=("png",))
+```
+
+![训练构型与验证构型的力误差随 epoch 的变化](images/training.png)
+
+*每个 epoch 之后，训练所用构型和留出构型的力的平均绝对误差。*
+
+## 构型 { #the-frames }
+
+`train`、`valid` 和 `test` 是 `System` 列表或扩展 XYZ 文件的路径。标签包括
+
+- info 中的 `energy`，单位为 eV；
+- `forces` 列，(N, 3)，单位为 eV/Å；
+- info 中的 `virial`，(3, 3)，单位为 eV；否则为 `stress`，(3, 3)，单位为 GPa；在扩展 XYZ 文件中应力单位为 eV/Å³，会自动换算。
+
+构型可以缺少其中任意一项，缺少的项就不计入损失函数的相应部分。info 中的 `weight`（最大 100）是该构型在损失函数中的权重。能量远离零点没有问题：每种元素的参考能量在第一步之前拟合一次，每个 epoch 之后再拟合一次，最后在训练的全部构型上拟合。[检查构型](checks.md)可以找出会损害模型的标签。
+
+当 `valid` 是一个数时，从 `train` 中按该比例留出构型，在各元素组合和各种大小中均匀抽取。至多 4 个原子的构型，以及构型少于 20 个的类别，全部保留在训练中。
+
+## 参数 { #parameters }
+
+`train_mirap(folder, train, valid, *, ...)`：
+
+| 名称 | 类型 | 默认值 | 单位 | 含义 |
+|---|---|---|---|---|
+| `folder` | str 或路径 | | | 训练的文件夹，不存在时会创建 |
+| `train` | `System` 列表或路径 | | | 用于训练的构型 |
+| `valid` | `System` 列表、路径或 float64 | 0.1 | | 每个 epoch 之后用于计算误差的构型，或从 `train` 中为此留出的比例 |
+| `test` | `System` 列表或路径 | `None` | | 用于计算最终模型误差的构型 |
+| `preset` | str | `"M"` | | 模型大小，`"S"`、`"M"` 或 `"L"`：从最快到最准确 |
+| `elements` | str 序列 | `None` | | 模型的元素；默认为构型中出现的元素 |
+| `cutoff_radial` | float64 | 6 | Å | 距离的截断半径 |
+| `cutoff_angular` | float64 | 5 | Å | 角度的截断半径 |
+| `epochs` | int32 | 100 | | 每个构型使用的次数 |
+| `batch_size` | int32 | 8 | | 一步中的构型数 |
+| `batch_atoms` | int32 | `None` | | 一步中大约包含的原子数，代替 `batch_size` |
+| `lr` | float64 | 4e-3 | | 第一个 epoch 之后的学习率 |
+| `lr_min` | float64 | 2e-6 | | 结束时的学习率 |
+| `max_hours` | float64 | `None` | h | 在从调用起算的这段时间内容纳不下下一个 epoch 时提前结束，[见下文](#going-on-after-a-stop) |
+| `seed` | int32 | 0 | | 留出部分、初始参数和构型顺序的随机种子 |
+| `settings` | 路径或 dict | `None` | | `mirap train` 的输入文件或其中的表，[见下文](#an-input-file-of-mirap) |
+| `log` | bool | `True` | | 每个 epoch 打印一行 |
+| `progress` | callable | `None` | | 按步数以 `progress(done, total)` 调用 |
+| `cancel` | `CancelToken` | `None` | | 停止训练；同样的调用会从最后一个检查点继续 |
+
+作为训练起点的模型 `start` 目前会被拒绝。
+
+### mirap 的输入文件 { #an-input-file-of-mirap }
+
+`settings` 接受 `mirap train` 的 TOML 文件，或由它的 `"model"` 和 `"train"` 两个表组成的 dict，用于上面没有对应参数的键。每个键只给一次，或在此处给出，或作为参数给出：
+
+<!-- skip-test -->
+```python
+train_mirap("run", settings="input.toml")  # 构型也在该文件中
+train_mirap(
+    "run-2",
+    frames,
+    preset="M",  # 有 "model" 表时必须给出
+    settings={
+        "model": {"mole_experts": False},
+        "train": {"lambda_e": 20.0, "stage2_start": 0.67, "eval_every": 5},
+    },
+)
+```
+
+只说明 mirap 如何运行的键（例如 `compile` 或 `device`）会被忽略。MDAPY 无法照其值执行的键会报错，错误信息指出该键。各键的含义见 [mirap 的文档](https://mushroomfire.github.io/mirap/)。
+
+## 结果 { #results }
+
+`train_mirap` 返回一个 `MIRAPTraining`：
+
+| 名称 | 类型 | 单位 | 含义 |
+|---|---|---|---|
+| `model` | str | | 模型文件的路径，供 [`MIRAP`](../simulation/potentials/mirap.md) 和 LAMMPS 的 `pair_style mirap/kk` 使用 |
+| `finished` | bool | | 因 `max_hours` 而结束时为 `False`：同样的调用会继续训练 |
+| `errors` | dict | 每原子 eV、eV/Å、GPa | 最终模型在 `"train"`、`"valid"` 和 `"test"` 上的误差：`energy_rmse`、`energy_mae`、`forces_rmse`、`forces_mae`、`stress_rmse`、`stress_mae` |
+| `table` | polars.DataFrame | 同 `errors` | 每个 epoch 一行：`epoch`、`lr`、`loss`，以及形如 `train_energy_rmse` 或 `valid_forces_mae` 的误差 |
+| `elements` | str 元组 | | 模型的元素 |
+| `frames` | dict | | 各数据集的构型数 |
+
+[`predict`](errors.md) 给出逐构型的误差。
+
+### 文件夹 { #the-folder }
+
+| 文件 | 内容 |
+|---|---|
+| `mirap.txt` | 最后一个检查点的模型，结束时为最终模型 |
+| `training.npz` | 最后一个检查点：参数以及继续训练所需的一切 |
+| `loss.out` | 每个 epoch 的误差，格式同 mirap 的输出：每原子 meV、meV/Å、GPa |
+| `train.log` | 打印过的各行 |
+| `input.toml` | 全部设置，可作为 `mirap train` 的输入 |
+| `result.json` | 训练如何结束，以及最终模型的误差 |
+
+## 停止后继续训练 { #going-on-after-a-stop }
+
+同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续时执行的步与没有停止过时完全相同。因此，达到时间限制的集群作业原样重新提交即可。设置 `max_hours` 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算在该时间之后，耗时约一个 epoch：请把 `max_hours` 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。
+
+一个文件夹只属于一次训练：换用其他构型或设置（epoch 数也在其中）会报错。`max_hours` 和 `log` 可以更改。
+
+## 内存 { #memory }
+
+GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增长。一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 模型约需 0.6 GiB，M 约 1.2 GiB，L 约 2.3 GiB。如果一步放不下，请减小 `batch_size` 或 `batch_atoms`。
+
+构型保存在计算机内存中，连同其所有原子到 `cutoff_radial` 内各近邻的矢量：每个矢量 16 字节，因此一百万个原子、50 个近邻约需 0.8 GB。
+
+## 尚未支持的功能 { #what-is-not-there-yet }
+
+- **微调**：每次训练都从新的参数开始。
+- **多块 GPU**：一次训练只在一块上运行。
+- **AMD GPU**：训练尚未在其上测试过。
+- **mirap 的其他模型**：更大的尺寸、磁性模型和带电荷的模型。
+- **主动学习**目前仍用 mirap 训练。
+
+[mirap](https://mushroomfire.github.io/mirap/) 支持以上全部功能。
+
+## 错误 { #errors }
+
+- `InvalidParameter`：没有 GPU，或没有 MDAPY 的 GPU 部分（`pip install "mdapy[cuda12]"`）；某项设置无效，或只有 mirap 支持；没有任何构型带标签；文件夹中保存的是其他构型或设置的训练。
+- `CalculationFailed`：损失函数不再是有限值。请检查标签，或减小 `lr`。
+- `Cancelled`：`cancel` 被置位。
+- `MemoryError`：一步放不进 GPU 显存。
+
+!!! quote "请引用"
+    MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
+
+<!-- translated from c1e42de39ff4 -->

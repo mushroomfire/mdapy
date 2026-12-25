@@ -100,7 +100,7 @@ $$
 \lvert \mathbf r_i(k + m) - \mathbf r_i(k) \rvert^2 ,
 $$
 
-MDAPY 用快速傅里叶变换计算它，方法见 [Calandrini et al. (2011)](../reference/references.md#calandrini2011)。使用 `window=False` 时，只从第一帧算起：
+MDAPY 用快速傅里叶变换计算它，方法见 [Calandrini 等 (2011)](../reference/references.md#calandrini2011)。使用 `window=False` 时，只从第一帧算起：
 
 $$
 \text{MSD}(m) = \frac{1}{N} \sum_i \lvert \mathbf r_i(m) - \mathbf r_i(0) \rvert^2 .
@@ -111,7 +111,7 @@ $$
 如果原子以扩散系数 $D$ 扩散，那么时间 $t$ 很长时，均方位移趋于 $6 D t$，它的三个分量各趋于 $2 D t$。
 
 !!! quote "请引用"
-    使用 `window=True` 时，引用 [Calandrini et al. (2011)](../reference/references.md#calandrini2011)。
+    使用 `window=True` 时，引用 [Calandrini 等 (2011)](../reference/references.md#calandrini2011)。
 
 ## 另见 { #see-also }
 

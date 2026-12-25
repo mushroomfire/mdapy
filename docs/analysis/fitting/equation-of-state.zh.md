@@ -104,7 +104,7 @@ $$
 三阶 Birch–Murnaghan 能量是 $V^{-2/3}$ 的三次多项式，所以它的拟合是线性问题。对于其他形式，`fit_curve` 从这个拟合的参数出发。
 
 !!! quote "请引用"
-    Birch–Murnaghan 形式引用 [Birch (1947)](../../reference/references.md#birch1947)，Vinet 形式引用 [Vinet et al. (1987)](../../reference/references.md#vinet1987)，Murnaghan 形式引用 [Murnaghan (1944)](../../reference/references.md#murnaghan1944)。
+    Birch–Murnaghan 形式引用 [Birch (1947)](../../reference/references.md#birch1947)，Vinet 形式引用 [Vinet 等 (1987)](../../reference/references.md#vinet1987)，Murnaghan 形式引用 [Murnaghan (1944)](../../reference/references.md#murnaghan1944)。
 
 ## 另见 { #see-also }
 

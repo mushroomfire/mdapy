@@ -124,16 +124,16 @@ with plot.style():
 
 **合并。** 开始时，每个原子自成一个团簇。然后，团簇沿取向差小于 4° 的键合并。每次合并时，先把其中一个团簇的取向转到最近的等价取向，再把两个团簇的取向相加。两种方法的区别在于合并的顺序和合并的距离：
 
-- `"graph"` 把键看作一张图的边。边的权重是 $\exp(-\theta^2/3)$，其中 $\theta$ 是键的取向差，以度为单位。节点对采样（[Bonald et al. 2018](../reference/references.md#bonald2018)）每次合并距离 $w_a w_b / w_{ab}$ 最小的一对团簇 $a$ 和 $b$。这里 $w_a$ 和 $w_b$ 是两个团簇的权重，$w_{ab}$ 是它们之间的边的权重。
-- `"spanning_tree"` 与构造最小生成树一样，按取向差从小到大处理各根键。合并的距离就是这根键的取向差（[Panzarino and Rupert 2014](../reference/references.md#panzarino2014)）。
+- `"graph"` 把键看作一张图的边。边的权重是 $\exp(-\theta^2/3)$，其中 $\theta$ 是键的取向差，以度为单位。节点对采样（[Bonald 等 (2018)](../reference/references.md#bonald2018)）每次合并距离 $w_a w_b / w_{ab}$ 最小的一对团簇 $a$ 和 $b$。这里 $w_a$ 和 $w_b$ 是两个团簇的权重，$w_{ab}$ 是它们之间的边的权重。
+- `"spanning_tree"` 与构造最小生成树一样，按取向差从小到大处理各根键。合并的距离就是这根键的取向差（[Panzarino 和 Rupert (2014)](../reference/references.md#panzarino2014)）。
 
 **自动选取阈值。** 对于 `"graph"`，MDAPY 用最小绝对偏差法给各次合并拟合一条直线：合并距离的对数随合并大小的对数的变化。合并大小是两个团簇大小的调和平均。有些合并高出直线不到 1.5 倍中位偏差，阈值就是这些合并中最大的距离。
 
-**晶粒。** 阈值以内的合并保留下来。至少有 `min_grain_size` 个原子的团簇就是晶粒，从最大的开始编号。设 `adopt_orphans=True` 时，其余的原子称为孤儿原子（[Hoffrogge and Barrales-Mora 2017](../reference/references.md#hoffrogge2017)）。对于每个孤儿原子，沿键找到离它最近的晶粒原子，它就归入那个晶粒。
+**晶粒。** 阈值以内的合并保留下来。至少有 `min_grain_size` 个原子的团簇就是晶粒，从最大的开始编号。设 `adopt_orphans=True` 时，其余的原子称为孤儿原子（[Hoffrogge 和 Barrales-Mora (2017)](../reference/references.md#hoffrogge2017)）。对于每个孤儿原子，沿键找到离它最近的晶粒原子，它就归入那个晶粒。
 
 MDAPY 使用单精度的原子取向，因为 OVITO 就是这样保存的。
 
 !!! quote "请引用"
-    多面体模板匹配请引用 [Larsen et al. (2016)](../reference/references.md#larsen2016)，节点对采样请引用 [Bonald et al. (2018)](../reference/references.md#bonald2018)。
+    多面体模板匹配请引用 [Larsen 等 (2016)](../reference/references.md#larsen2016)，节点对采样请引用 [Bonald 等 (2018)](../reference/references.md#bonald2018)。
 
 <!-- translated from 33a12ac08b62 -->

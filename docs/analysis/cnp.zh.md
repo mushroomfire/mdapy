@@ -72,6 +72,6 @@ $$
 - [中心对称参数](csp.md)需要的是近邻的数目，而不是截断半径。
 
 !!! quote "请引用"
-    [Tsuzuki et al. (2007)](../reference/references.md#tsuzuki2007)。
+    [Tsuzuki 等 (2007)](../reference/references.md#tsuzuki2007)。
 
 <!-- translated from f5fe520d3e90 -->

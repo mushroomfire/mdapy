@@ -94,6 +94,6 @@ $$
 - [原子应变](atomic-strain.md)计算相对参考构型的应变。
 
 !!! quote "请引用"
-    [Stukowski and Arsenlis (2012)](../reference/references.md#stukowski2012elastic)。
+    [Stukowski 和 Arsenlis (2012)](../reference/references.md#stukowski2012elastic)。
 
 <!-- translated from 221985ccbb9d -->

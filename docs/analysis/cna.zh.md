@@ -112,6 +112,6 @@ $$
 - LAMMPS 的 [`compute cna/atom`](https://docs.lammps.org/compute_cna_atom.html) 做的是传统分析。
 
 !!! quote "请引用"
-    [Honeycutt and Andersen (1987)](../reference/references.md#honeycutt1987) 和 [Faken and Jónsson (1994)](../reference/references.md#faken1994)。使用自适应分析时，还要引用 [Stukowski (2012)](../reference/references.md#stukowski2012)。
+    [Honeycutt 和 Andersen (1987)](../reference/references.md#honeycutt1987)，以及 [Faken 和 Jónsson (1994)](../reference/references.md#faken1994)。使用自适应分析时，还要引用 [Stukowski (2012)](../reference/references.md#stukowski2012)。
 
 <!-- translated from 26c269d3de32 -->

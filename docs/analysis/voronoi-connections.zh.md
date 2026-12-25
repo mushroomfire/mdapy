@@ -79,7 +79,7 @@ chance = connections.compute(glass, centers=drawn)
 chance.counts, chance.sizes  # 用来与二十面体的结果比较
 ```
 
-[Leocmach and Tanaka (2012)](../reference/references.md#leocmach2012) 对硬球做过这种比较。他们发现，不完美二十面体构成的网络，与随机挑选的粒子构成的网络以同样的方式逾渗。
+[Leocmach 和 Tanaka (2012)](../reference/references.md#leocmach2012) 对硬球做过这种比较。他们发现，不完美二十面体构成的网络，与随机挑选的粒子构成的网络以同样的方式逾渗。
 
 ## 参数 { #parameters }
 
@@ -135,14 +135,14 @@ edge_threshold=0.0)`
 | `face` | 不是近邻 | 3 |
 | `four` | 不是近邻 | 4 或更多；在二十面体之间很少见 |
 
-这里，一个原子的两个周期镜像算作不同的原子。这些类型就是 [Soklaski et al. (2013)](../reference/references.md#soklaski2013) 的类型。[Ding et al. (2015)](../reference/references.md#ding2015) 对玻璃中的第二近邻只按共用的原子数分类，从一个到四个。
+这里，一个原子的两个周期镜像算作不同的原子。这些类型就是 [Soklaski 等 (2013)](../reference/references.md#soklaski2013) 的类型。[Ding 等 (2015)](../reference/references.md#ding2015) 对玻璃中的第二近邻只按共用的原子数分类，从一个到四个。
 
 **一个数目已知的例子。** 在立方 Laves 相 C15（例如 Cu<sub>2</sub>Mg）中，较小的那种元素的每个原子都是二十面体的中心。它与另外 6 个二十面体互相穿插，与 18 个共用一个顶点，与 6 个共用一条棱，与 12 个共用一个面。
 
 **与已发表的玻璃比较。** 我们用 Soklaski 等人的势函数，以 1 K/ps 的速率冷却他们研究过的成分的玻璃，并在 300 K 下统计二十面体。每种成分取 8 个 2000 原子的样品，在 Cu<sub>50</sub>Zr<sub>50</sub> 中有 29 ± 1 % 的原子属于二十面体，在 Cu<sub>64</sub>Zr<sub>36</sub> 中有 57 ± 1 %（平均值和标准误差）。Soklaski 等人由 3 个样品给出约 28 % 和 53 %。
 
 !!! quote "请引用"
-    [Soklaski et al. (2013)](../reference/references.md#soklaski2013)。
+    [Soklaski 等 (2013)](../reference/references.md#soklaski2013)。
 
 ## 另见 { #see-also }
 

@@ -81,6 +81,6 @@ LAMMPS 的 `compute centro/atom` 用的是同样的定义。按这个定义，�
 - [共近邻参数](cnp.md)需要的是截断半径，而不是近邻的数目。
 
 !!! quote "请引用"
-    [Kelchner et al. (1998)](../reference/references.md#kelchner1998)。
+    [Kelchner 等 (1998)](../reference/references.md#kelchner1998)。
 
 <!-- translated from 095258a34502 -->

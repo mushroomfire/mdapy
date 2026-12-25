@@ -76,6 +76,6 @@ render(
 两遍都按体系中的顺序处理原子。如果一个原子既与立方金刚石相邻，又与六方金刚石相邻，就由最先处理到它的那个原子决定。
 
 !!! quote "请引用"
-    [Maras et al. (2016)](../reference/references.md#maras2016)。
+    [Maras 等 (2016)](../reference/references.md#maras2016)。
 
 <!-- translated from ca879ea0e2da -->

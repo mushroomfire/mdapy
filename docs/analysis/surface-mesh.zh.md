@@ -184,7 +184,7 @@ $$
 **完美晶体。** 完美晶体的剖分不是唯一的。例如，四个原子构成的正方形可以沿任一条对角线分成两个三角形。因此 MDAPY 先把原子随机移动至多 $10^{-4}$ Å，每次运行用的都是同样的位移，由它们决定所有这样的情形。无论怎样选择，面积和体积都相同。在 OVITO 作了另一种选择的地方，平滑后的网格可能与它的不同。
 
 !!! quote "请引用"
-    [Edelsbrunner and Mücke (1994)](../reference/references.md#edelsbrunner1994) 以及 [Stukowski (2014)](../reference/references.md#stukowski2014)；使用平滑时还有 [Taubin (1995)](../reference/references.md#taubin1995)。
+    [Edelsbrunner 和 Mücke (1994)](../reference/references.md#edelsbrunner1994) 以及 [Stukowski (2014)](../reference/references.md#stukowski2014)；使用平滑时还有 [Taubin (1995)](../reference/references.md#taubin1995)。
 
 ## 另见 { #see-also }
 

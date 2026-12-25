@@ -200,6 +200,6 @@ with plot.style():
 - OVITO 中同样的分析是 [Structure factor](https://docs.ovito.org/reference/pipelines/modifiers/structure_factor.html)。
 
 !!! quote "请引用"
-    使用偏结构因子时，引用 [Faber and Ziman (1965)](../reference/references.md#faber1965)。
+    使用偏结构因子时，引用 [Faber 和 Ziman (1965)](../reference/references.md#faber1965)。
 
 <!-- translated from 34e825cc6220 -->

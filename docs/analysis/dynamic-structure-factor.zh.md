@@ -169,7 +169,7 @@ with plot.style():
 
 ## 定义 { #definition }
 
-设 $\rho_a(\mathbf q, t) = \sum_{j \in a} e^{-i \mathbf q \cdot \mathbf r_j(t)}$ 是元素 $a$ 的密度，$\mathbf j(\mathbf q, t) = \sum_j \mathbf v_j\, e^{-i \mathbf q \cdot \mathbf r_j(t)}$ 是流。每一帧都是一个时间起点[（Van Hove 1954）](../reference/references.md#vanhove1954)，并且
+设 $\rho_a(\mathbf q, t) = \sum_{j \in a} e^{-i \mathbf q \cdot \mathbf r_j(t)}$ 是元素 $a$ 的密度，$\mathbf j(\mathbf q, t) = \sum_j \mathbf v_j\, e^{-i \mathbf q \cdot \mathbf r_j(t)}$ 是流。每一帧都是一个时间起点（[Van Hove (1954)](../reference/references.md#vanhove1954)），并且
 
 $$
 F_{ab}(\mathbf q, t) = \frac 1N \operatorname{Re} \langle \rho_a(\mathbf q, t_0 + t)\,
@@ -190,7 +190,7 @@ $$
 - **声子。** 我们使一个有两种元素的简谐晶体按它自己的[声子](../properties/phonons.md)运动，再比较频率和态密度。在检验过的每个波矢处，纵向谱线的偏差都在 0.01 THz 以内。态密度的偏差小于其积分的 1 %。
 - **静态结构因子。** 对于相同的帧，F(q, 0) 与直接计算的 [`StructureFactor`](structure-factor.md) 一致，偏差为 10⁻¹¹。
 - **已知的解。** 理想气体得到 $e^{-q^2 k_B T t^2 / 2m}$，Langevin 粒子得到 $e^{-t/\tau}$，都在误差范围内。
-- **另一个程序。** 对于相同的帧，[dynasor](https://dynasor.materialsmodeling.org) [（Berger et al. 2025）](../reference/references.md#berger2025)计算的同样的函数与这里一致，偏差为 10⁻⁹。它把一对元素按两种顺序都计入，并使用 2πν。
+- **另一个程序。** 对于相同的帧，[dynasor](https://dynasor.materialsmodeling.org)（[Berger 等 (2025)](../reference/references.md#berger2025)）计算的同样的函数与这里一致，偏差为 10⁻⁹。它把一对元素按两种顺序都计入，并使用 2πν。
 
 ## 另见 { #see-also }
 

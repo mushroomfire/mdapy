@@ -101,7 +101,7 @@ cube = DiffuseScattering(
 profile = cube.powder()  # 1/24 r.l.u. 的球壳，Bragg 峰族
 lab = profile.pattern(1.5406, (20, 120), 5000, broadening=0.05)
 
-# 30 keV 同步辐射 X 射线（f' 和 f'' 取自 Henke et al. (1993)）
+# 30 keV 同步辐射 X 射线（f' 和 f'' 取自 Henke 等 (1993)）
 # 和中子，由同样的偏强度分布得到
 synchrotron = profile.weighted(
     "xray",
@@ -177,7 +177,7 @@ MDAPY 不把衍射图归一到某个峰，也不扣除背景。`powder` 需要�
 | `laue` | bool | `False` | | 以 Laue 单位给出强度，即除以权重的方差 |
 | `symmetrize` | str | `None` | | `"cubic"` 对立方体的 48 个旋转和反射取平均；这时盒子沿每个轴的晶胞数必须相同。平均同时包括 q 和 −q，因此会消除反常散射项在两者之间造成的差别 |
 | `tolerance` | float64 | 1e-6 | | 非均匀变换的相对容差，从 1e-14 到 0.1 |
-| `anomalous` | str 到 float64 元组的字典 | `None` | 电子数 | 某些元素的反常散射项 f′ 和 f″，它们的形状因子变为 f(q) + f′ + i f″；只用于 X 射线，并且只用于没有给出权重的元素。[Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993) 这样的表按能量列出它们，其中 f₁ 为 Z + f′ |
+| `anomalous` | str 到 float64 元组的字典 | `None` | 电子数 | 某些元素的反常散射项 f′ 和 f″，它们的形状因子变为 f(q) + f′ + i f″；只用于 X 射线，并且只用于没有给出权重的元素。[Henke、Gullikson 和 Davis (1993)](../reference/references.md#henke1993) 这样的表按能量列出它们，其中 f₁ 为 Z + f′ |
 | `partials` | bool | `False` | | 同时保存每种元素的振幅，用于元素对的偏强度和 `PowderProfile.weighted`；不能与 `symmetrize` 一起使用 |
 
 `compute(system, *, progress=None, cancel=None)` 的 `progress` 和 `cancel` 与[其他分析](index.md#parameters)相同。体系需要 `element` 列。盒子必须沿 x、y 和 z 都是周期性的，棱沿这些轴，它们也是晶体的立方轴。
@@ -249,7 +249,7 @@ $$
 
 其中 (h, k, l) 以倒易点阵单位表示。沿一个轴相邻点的间距是 1 除以晶胞数。
 
-**强度。** 设 $w_j(q)$ 是原子 $j$ 在 $q = |\mathbf q|$ 处的权重。它是 [Waasmaier and Kirfel (1995)](../reference/references.md#waasmaier1995) 的形状因子 $f(q)$、[Rauch and Waschkowski (2003)](../reference/references.md#rauch2003) 的散射长度 $b$，或者你给出的权重。元素 $a$ 的比例为 $x_a$ 时，平均权重是 $\langle w \rangle = \sum_a x_a w_a$。用 `subtract_mean` 时，位于 $\mathbf r_j$ 的 $N$ 个原子中每个原子的强度是
+**强度。** 设 $w_j(q)$ 是原子 $j$ 在 $q = |\mathbf q|$ 处的权重。它是 [Waasmaier 和 Kirfel (1995)](../reference/references.md#waasmaier1995) 的形状因子 $f(q)$、[Rauch 和 Waschkowski (2003)](../reference/references.md#rauch2003) 的散射长度 $b$，或者你给出的权重。元素 $a$ 的比例为 $x_a$ 时，平均权重是 $\langle w \rangle = \sum_a x_a w_a$。用 `subtract_mean` 时，位于 $\mathbf r_j$ 的 $N$ 个原子中每个原子的强度是
 
 $$
 I(\mathbf q) = \frac{1}{N} \Big| \sum_{j=1}^{N} \big[ w_j(q) - \langle w \rangle(q) \big]\,
@@ -271,7 +271,7 @@ $$
 
 - 第一项包含平均晶格的 Bragg 峰，它们因原子的位移而减弱。在峰的周围，它包含这些位移引起的 Huang 漫散射和热漫散射。
 - 第二项是化学有序：各原子在其位置上的差异所产生的散射。
-- 第三项是尺寸效应，位移与原子种类有关时就会出现。它使漫散射峰不对称（[Warren, Averbach and Roberts 1951](../reference/references.md#warren1951)）。
+- 第三项是尺寸效应，位移与原子种类有关时就会出现。它使漫散射峰不对称（[Warren、Averbach 和 Roberts (1951)](../reference/references.md#warren1951)）。
 
 `subtract_mean=True` 只保留第二项。`subtract_mean=False` 保留全部三项，与实验所测的一样。原子填满晶格的格点时，在盒子的所有波矢处，除 Bragg 峰外 $S_0$ 都为零，两种选择在其他各处一致。
 
@@ -313,7 +313,7 @@ MDAPY 在两种方法之间选择。
 
 **原子在格点上。** 当所有原子到间距为 $a_e / 2$ 的网格的距离都在 $10^{-9}$ 步以内时，例如在 bcc、fcc 或简单立方晶体的格点上，这些和就是权重在这个 $2n_x \times 2n_y \times 2n_z$ 点的网格上的离散傅里叶变换。它由 `numpy.fft` 计算，在盒子的任意波矢处都精确到舍入误差。
 
-**原子有位移。** 否则 MDAPY 使用第一类非均匀快速傅里叶变换，与 finufft 相同（[Barnett, Magland and af Klinteberg 2019](../reference/references.md#barnett2019)）。它用原子的分数坐标 $\mathbf s_j$，在相对于立方体中心 $\mathbf k_0 = (h n_x, k n_y, l n_z)$ 的偏移 $\mathbf m$ 处计算这些和，$F(\mathbf m) = \sum_j c_j e^{-2\pi i \mathbf k_0\cdot\mathbf s_j}\, e^{-2\pi i \mathbf m\cdot\mathbf s_j}$。
+**原子有位移。** 否则 MDAPY 使用第一类非均匀快速傅里叶变换，与 finufft 相同（[Barnett、Magland 和 af Klinteberg (2019)](../reference/references.md#barnett2019)）。它用原子的分数坐标 $\mathbf s_j$，在相对于立方体中心 $\mathbf k_0 = (h n_x, k n_y, l n_z)$ 的偏移 $\mathbf m$ 处计算这些和，$F(\mathbf m) = \sum_j c_j e^{-2\pi i \mathbf k_0\cdot\mathbf s_j}\, e^{-2\pi i \mathbf m\cdot\mathbf s_j}$。
 
 每个强度乘以其相位后，先分布到一个周期网格上，网格沿每个轴的点数至少是立方体的两倍。核函数是
 
@@ -340,7 +340,7 @@ $$
 内存最多用了 3.3 GB。
 
 !!! quote "请引用"
-    非均匀变换请引用 [Barnett, Magland and af Klinteberg (2019)](../reference/references.md#barnett2019)，权重请引用 [Waasmaier and Kirfel (1995)](../reference/references.md#waasmaier1995) 或 [Rauch and Waschkowski (2003)](../reference/references.md#rauch2003)。使用反常散射项时，还请引用它们所来自的表，例如 [Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993)。
+    非均匀变换请引用 [Barnett、Magland 和 af Klinteberg (2019)](../reference/references.md#barnett2019)，权重请引用 [Waasmaier 和 Kirfel (1995)](../reference/references.md#waasmaier1995) 或 [Rauch 和 Waschkowski (2003)](../reference/references.md#rauch2003)。使用反常散射项时，还请引用它们所来自的表，例如 [Henke、Gullikson 和 Davis (1993)](../reference/references.md#henke1993)。
 
 ## 另见 { #see-also }
 

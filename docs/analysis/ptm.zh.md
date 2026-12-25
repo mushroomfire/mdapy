@@ -312,6 +312,6 @@ RMSD 大于截断值的原子是 `other`，但其他结果仍是最佳模板的�
 - OVITO 中同样的分析是 [Polyhedral template matching](https://docs.ovito.org/reference/pipelines/modifiers/polyhedral_template_matching.html)。
 
 !!! quote "请引用"
-    [Larsen, Schmidt and Schiøtz (2016)](../reference/references.md#larsen2016)。
+    [Larsen、Schmidt 和 Schiøtz (2016)](../reference/references.md#larsen2016)。
 
 <!-- translated from f596d61ed7af -->

@@ -127,7 +127,7 @@ python benchmarks/gpu.py plot gpu.json gpu.png
 - **4 块 GPU**：MDAPY 的速度与 KOKKOS 之比，EAM 为 1.18 到 1.27，Morse 为 1.00，Lennard-Jones 为 0.97，Stillinger–Weber 为 0.95，Tersoff 为 0.92。
 - **2 块 GPU**：EAM 为 1.25 到 1.31，Morse 为 1.06，Lennard-Jones 为 1.06，Stillinger–Weber 为 0.95，Tersoff 为 0.94。
 - **MPI 不支持 CUDA 时**，数据要经过主机内存，因此更慢。设置 `MDAPY_GPU_AWARE_MPI=0` 会强制这样做。这时，对于 2 048 000 个原子的 EAM，4 块 GPU 每步需要 5.32 ms，Lennard-Jones 需要 1.83 ms，Tersoff 需要 3.64 ms。
-- **NEP** 只在 MDAPY 中测量，使用 [Song et al. (2024)](../reference/references.md#song2024) 的 UNEP-v1 模型，混合精度，体系是 600 K 的 fcc 铜。在 1、2 和 4 块 GPU 上，864 000 个原子每步需要 26.1、15.1 和 8.9 ms，256 000 个原子需要 8.1、5.0 和 3.0 ms。
+- **NEP** 只在 MDAPY 中测量，使用 [Song 等 (2024)](../reference/references.md#song2024) 的 UNEP-v1 模型，混合精度，体系是 600 K 的 fcc 铜。在 1、2 和 4 块 GPU 上，864 000 个原子每步需要 26.1、15.1 和 8.9 ms，256 000 个原子需要 8.1、5.0 和 3.0 ms。
 
 ### MIRAP { #mirap }
 

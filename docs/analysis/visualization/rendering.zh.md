@@ -101,7 +101,7 @@ lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legen
 | `space_filling` | van der Waals 半径 | 无 |
 | `licorice` | 与键一样粗 | 共价键，半径 0.2 Å |
 
-**半径。** 显示半径与 OVITO 相同，OVITO 没有包含的元素用共价半径。共价半径取自 [Cordero et al. (2008)](../../reference/references.md#cordero2008)，其中没有的元素用 1.5 Å。van der Waals 半径取自 [Alvarez (2013)](../../reference/references.md#alvarez2013)，其中没有的元素用 2 Å。
+**半径。** 显示半径与 OVITO 相同，OVITO 没有包含的元素用共价半径。共价半径取自 [Cordero 等 (2008)](../../reference/references.md#cordero2008)，其中没有的元素用 1.5 Å。van der Waals 半径取自 [Alvarez (2013)](../../reference/references.md#alvarez2013)，其中没有的元素用 2 Å。
 
 **键。** 距离小于共价半径之和加 0.45 Å 的两个原子之间有共价键，与 Jmol 相同。函数 `covalent_bonds(system)` 返回这些键。键的每一半用它那一端的原子的颜色。连到周期镜像的键只画出靠近各原子的那一半，因此没有东西伸出盒子。
 

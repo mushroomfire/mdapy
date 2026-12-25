@@ -110,7 +110,7 @@ with plot.style():
 
 ## 定义 { #definition }
 
-设 $\mathbf s(\mathbf q, t) = \sum_j \mathbf m_j(t)\, e^{-i \mathbf q \cdot \mathbf r_j(t)}$。每一帧都是一个时间起点[（Van Hove 1954b）](../reference/references.md#vanhove1954b)。对于分量 a 和 b，
+设 $\mathbf s(\mathbf q, t) = \sum_j \mathbf m_j(t)\, e^{-i \mathbf q \cdot \mathbf r_j(t)}$。每一帧都是一个时间起点（[Van Hove (1954b)](../reference/references.md#vanhove1954b)）。对于分量 a 和 b，
 
 $$
 S_{ab}(\mathbf q, \nu) = \frac 1N \int_{-\infty}^{\infty} \operatorname{Re} \langle s_a(\mathbf q, t_0 + t)\,

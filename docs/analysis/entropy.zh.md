@@ -92,6 +92,6 @@ $$
 - LAMMPS 中同样的指纹是 [`compute entropy/atom`](https://docs.lammps.org/compute_entropy_atom.html)。
 
 !!! quote "请引用"
-    [Piaggi and Parrinello (2017)](../reference/references.md#piaggi2017)。
+    [Piaggi 和 Parrinello (2017)](../reference/references.md#piaggi2017)。
 
 <!-- translated from b540e85c2215 -->

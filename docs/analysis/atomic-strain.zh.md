@@ -120,6 +120,6 @@ $$
 - OVITO 中同样的分析是 [Atomic strain](https://docs.ovito.org/reference/pipelines/modifiers/atomic_strain.html)。
 
 !!! quote "请引用"
-    [Shimizu et al. (2007)](../reference/references.md#shimizu2007)；使用 $D^2_\text{min}$ 时，引用 [Falk and Langer (1998)](../reference/references.md#falk1998)。
+    [Shimizu 等 (2007)](../reference/references.md#shimizu2007)；使用 $D^2_\text{min}$ 时，引用 [Falk 和 Langer (1998)](../reference/references.md#falk1998)。
 
 <!-- translated from 1075d4e71d13 -->

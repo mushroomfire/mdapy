@@ -54,7 +54,7 @@ with plot.style():
 
 ![扰动晶体的平均 Steinhardt 参数](images/steinhardt.png)
 
-*扰动后的晶体取平均后的参数，每个点代表一个原子。fcc、hcp 和 bcc 的原子落在三片分开的点云中，与 [Lechner and Dellago (2008)](../reference/references.md#lechner2008) 一致。*
+*扰动后的晶体取平均后的参数，每个点代表一个原子。fcc、hcp 和 bcc 的原子落在三片分开的点云中，与 [Lechner 和 Dellago (2008)](../reference/references.md#lechner2008) 一致。*
 
 使用 `solid` 时，MDAPY 计算每个原子有多少个类固体键。如果一个键的两个原子周围环境的取向几乎相同，这个键就是类固体键；取向用 6 阶球谐函数衡量。至少有 7 个这种键的原子是类固体原子。在下面的例子中，铜晶体的上半部分像液体一样无序，下半部分的原子像在高温下一样偏移：
 
@@ -187,9 +187,9 @@ d_l(i, j) = \frac{\operatorname{Re} \sum_{m=-l}^{l} q_{lm}(i)\, q_{lm}(j)^*}
 > d_c ,
 $$
 
-这里 $d_c$ 是 `bond_threshold`。$q_{lm}$ 按上面选定的近邻和权重计算，总是用没有取平均的值。一个原子至少有 `min_solid_bonds` 个这样的键，就是类固体原子（[ten Wolde et al. 1996](../reference/references.md#tenwolde1996)）。
+这里 $d_c$ 是 `bond_threshold`。$q_{lm}$ 按上面选定的近邻和权重计算，总是用没有取平均的值。一个原子至少有 `min_solid_bonds` 个这样的键，就是类固体原子（[ten Wolde 等 (1996)](../reference/references.md#tenwolde1996)）。
 
-在完美的 fcc 或 hcp 晶体中，每个键的 $d_6 = 1$；在 bcc 中，使用 `num_neighbors=14` 时也是如此。取 $l = 6$ 和 $d_c = 0.7$ 时，下限取 6 到 8 个键适合 fcc 和 bcc 晶体（[Filion et al. 2010](../reference/references.md#filion2010)）。没有近邻的原子没有键。
+在完美的 fcc 或 hcp 晶体中，每个键的 $d_6 = 1$；在 bcc 中，使用 `num_neighbors=14` 时也是如此。取 $l = 6$ 和 $d_c = 0.7$ 时，下限取 6 到 8 个键适合 fcc 和 bcc 晶体（[Filion 等 (2010)](../reference/references.md#filion2010)）。没有近邻的原子没有键。
 
 ## 另见 { #see-also }
 
@@ -199,6 +199,6 @@ $$
 - freud 用 [`SolidLiquid`](https://freud.readthedocs.io/en/latest/modules/order.html#freud.order.SolidLiquid) 找到同样的类固体键和类固体原子。
 
 !!! quote "请引用"
-    [Steinhardt et al. (1983)](../reference/references.md#steinhardt1983)；使用 `average` 时，还要引用 [Lechner and Dellago (2008)](../reference/references.md#lechner2008)；使用 `weighted` 时，还要引用 [Mickel et al. (2013)](../reference/references.md#mickel2013)；使用 `solid` 时，还要引用 [ten Wolde et al. (1996)](../reference/references.md#tenwolde1996)。
+    [Steinhardt 等 (1983)](../reference/references.md#steinhardt1983)；使用 `average` 时，还要引用 [Lechner 和 Dellago (2008)](../reference/references.md#lechner2008)；使用 `weighted` 时，还要引用 [Mickel 等 (2013)](../reference/references.md#mickel2013)；使用 `solid` 时，还要引用 [ten Wolde 等 (1996)](../reference/references.md#tenwolde1996)。
 
 <!-- translated from 46757f74d08e -->

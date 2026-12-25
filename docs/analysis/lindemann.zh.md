@@ -87,6 +87,6 @@ $$
 $\delta$ 是各 $\delta_i$ 的平均值。所有原子一起作刚体运动时，距离不变，所以指数为 0。
 
 !!! quote "请引用"
-    [Lindemann (1910)](../reference/references.md#lindemann1910)；这种由距离计算的指数，引用 [Zhou et al. (2002)](../reference/references.md#zhou2002)。
+    [Lindemann (1910)](../reference/references.md#lindemann1910)；这种由距离计算的指数，引用 [Zhou 等 (2002)](../reference/references.md#zhou2002)。
 
 <!-- translated from bf4da4476e54 -->

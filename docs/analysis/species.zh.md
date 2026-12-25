@@ -116,6 +116,6 @@ render(gas, "images/species.png", color=np.array([palette[k] for k in kind]),
 
 ## 定义 { #definition }
 
-分子是由键连接的原子组成的[团簇](clusters.md)，连接也可以跨过周期边界。共价半径取自 [Cordero et al. (2008)](../reference/references.md#cordero2008)，范德华半径取自 [Alvarez (2013)](../reference/references.md#alvarez2013)。两者都在 [`mdapy.elements`](../reference/elements.md) 中。
+分子是由键连接的原子组成的[团簇](clusters.md)，连接也可以跨过周期边界。共价半径取自 [Cordero 等 (2008)](../reference/references.md#cordero2008)，范德华半径取自 [Alvarez (2013)](../reference/references.md#alvarez2013)。两者都在 [`mdapy.elements`](../reference/elements.md) 中。
 
 <!-- translated from 6c60fd368d7c -->

@@ -166,7 +166,7 @@ $$
 \tan\frac{\theta}{2} = \frac{n}{m}\,|\mathbf u|
 $$
 
-其中整数 $m$ 和 $n$ 没有公因子。两个晶粒共有的格点构成重合位置点阵。它的晶胞与晶体的晶胞之比是 $\Sigma$，即 $m^2 + n^2 |\mathbf u|^2$ 的奇数部分（[Ranganathan 1966](../../reference/references.md#ranganathan1966)）。
+其中整数 $m$ 和 $n$ 没有公因子。两个晶粒共有的格点构成重合位置点阵。它的晶胞与晶体的晶胞之比是 $\Sigma$，即 $m^2 + n^2 |\mathbf u|^2$ 的奇数部分（[Ranganathan (1966)](../../reference/references.md#ranganathan1966)）。
 
 在六方晶体中，第二个晶粒由第一个晶粒绕晶面法向旋转 180° 得到。因为晶体有反演中心，转过的晶粒就是第一个晶粒关于这个面的镜像。因此，不论 c/a 是多少，面内的每个晶格矢量都同时属于两个晶粒。
 

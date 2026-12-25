@@ -49,7 +49,7 @@ with plot.style():
 
 ![螺位错的微分位移](images/differential-displacements.png)
 
-*1/2⟨111⟩ 螺位错的芯，沿位错线观察，使用 Zhou 等人的势函数。每个箭头表示相邻的两列原子沿位错线彼此错动了多少。这个位移等于 Burgers 矢量的三分之一时，箭头正好从一列到达另一列。沿任一闭合路径，箭头之和为 0；如果路径包围位错线，则等于 Burgers 矢量。左：铁的紧凑芯，在六个方向上看起来相同。右：这个势函数给出的钨的简并芯，向三个方向伸展，与 [Cereceda et al. (2013)](../reference/references.md#cereceda2013) 的结果一致。他们用密度泛函理论所做的参考计算给出的是紧凑芯。*
+*1/2⟨111⟩ 螺位错的芯，沿位错线观察，使用 Zhou 等人的势函数。每个箭头表示相邻的两列原子沿位错线彼此错动了多少。这个位移等于 Burgers 矢量的三分之一时，箭头正好从一列到达另一列。沿任一闭合路径，箭头之和为 0；如果路径包围位错线，则等于 Burgers 矢量。左：铁的紧凑芯，在六个方向上看起来相同。右：这个势函数给出的钨的简并芯，向三个方向伸展，与 [Cereceda 等 (2013)](../reference/references.md#cereceda2013) 的结果一致。他们用密度泛函理论所做的参考计算给出的是紧凑芯。*
 
 第二个例子计算镍中一个刃位错的 Nye 张量和错排量，这个位错分解为两个不全位错：
 
@@ -243,6 +243,6 @@ $$
 - [atomman](https://www.ctcms.nist.gov/potentials/atomman/) 也计算 Nye 张量。它的张量是这里的张量转置后取负号，因为它的 Burgers 矢量符号相反，并且以位错线作为第一个指标。
 
 !!! quote "请引用"
-    微分位移引用 [Vitek, Perrin and Bowen (1970)](../reference/references.md#vitek1970)，由原子计算的 Nye 张量引用 [Hartley and Mishin (2005)](../reference/references.md#hartley2005)。
+    微分位移引用 [Vitek、Perrin 和 Bowen (1970)](../reference/references.md#vitek1970)，由原子计算的 Nye 张量引用 [Hartley 和 Mishin (2005)](../reference/references.md#hartley2005)。
 
 <!-- translated from 4dd4b341eea1 -->

@@ -273,7 +273,7 @@ $$
 其中 $L_x$ 和 $L_y$ 是盒子沿 x 和 y 的长度，$\hat{\mathbf z}$ 是沿位错线的单位矢量，$\mathbf d_s$ 是切割面的每一段，$\mathbf b_s$ 是这一段之前各位错线的 Burgers 矢量之和的相反数。$\Delta_k$ 是这两个位错的塑性应变，在线弹性理论中，它使平均应力为零。刃位错的位错芯会留下一定的应力，它随盒子面积的增大而减小。
 
 !!! quote "请引用"
-    [Hirth and Lothe (1982)](../../reference/references.md#hirth1982)；使用弹性常数时，引用 [Stroh (1958)](../../reference/references.md#stroh1958)；使用四极子时，引用 [Bulatov and Cai (2006)](../../reference/references.md#bulatov2006)。
+    [Hirth 和 Lothe (1982)](../../reference/references.md#hirth1982)；使用弹性常数时，引用 [Stroh (1958)](../../reference/references.md#stroh1958)；使用四极子时，引用 [Bulatov 和 Cai (2006)](../../reference/references.md#bulatov2006)。
 
 ## 另见 { #see-also }
 

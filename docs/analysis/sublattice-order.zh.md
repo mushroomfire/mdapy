@@ -168,7 +168,7 @@ $$
 **局部有序度。** 原子 $i$ 的局部有序度，是只对格点在立方体 $|g_{je} - g_{ie}| \le m_e$（沿每个轴）内的原子 $j$ 计算的 $\eta$。这里 $m_e = \operatorname{round}(R / h_e)$，$R$ 是半径。如果立方体比盒子大，一个原子在立方体内有几个周期镜像，就计入几次。立方体内没有 plus 组或 minus 组的元素的原子时，局部有序度为 0。
 
 !!! quote "请引用"
-    [Bragg and Williams (1934)](../reference/references.md#bragg1934)。
+    [Bragg 和 Williams (1934)](../reference/references.md#bragg1934)。
 
 ## 另见 { #see-also }
 

@@ -96,7 +96,7 @@ write_png(
 
 可见，振动能预测很多体积和元素预测不了的情况。但它不能说明，在束缚得松的原子中哪一个最先移动，因为这还取决于加载的方向。这些数字只适用于这个模型中的首次重排，不适用于以后的重排。
 
-有些非常稳定的玻璃只有用交换蒙特卡洛才能制备。在这些玻璃中，基于振动的指标效果较差，而残余塑性强度仍然有用。它是使一个原子周围的区域屈服还需要增加的应力（[Richard et al. (2020)](../reference/references.md#richard2020)，针对二维模型）。MDAPY 不计算它。
+有些非常稳定的玻璃只有用交换蒙特卡洛才能制备。在这些玻璃中，基于振动的指标效果较差，而残余塑性强度仍然有用。它是使一个原子周围的区域屈服还需要增加的应力（[Richard 等 (2020)](../reference/references.md#richard2020)，针对二维模型）。MDAPY 不计算它。
 
 !!! warning "从稳定的极小值出发"
     快速冷却的玻璃只做一次能量最小化时，可能停在一个很浅的极小值，加上极小的载荷就会离开它。这样，应变的第一步只是完成弛豫。在以 500 K/ps 冷却的 20 块 2000 个原子的玻璃中，有 7 块出现这种情况，它们在六个方向上都在应变 0.0005 处就发生重排。为避免这种情况，请对 10 K 模拟的最后一帧也做能量最小化。如果有原子移到了别处，就从新的极小值继续，并重新测量它的振动。表中的玻璃最多需要 4 次这样的模拟。不这样做时，每种冷却速率另取的 20 块玻璃，C 在 500 K/ps 时为 0.67 ± 0.07，在 20 K/ps 时为 0.79 ± 0.05。
@@ -156,12 +156,12 @@ $$
 \frac{\lvert \mathbf e_{k,i} \rvert^2}{\omega_k^2} ,
 $$
 
-其中求和遍及频率 $\omega_k > 0$ 的模式，$\mathbf e_k$ 是动力学矩阵的本征矢量。质量都相等时，这个求和就是 [Tong and Xu (2014)](../reference/references.md#tong2014) 的序参量，后来称为 vibrality。
+其中求和遍及频率 $\omega_k > 0$ 的模式，$\mathbf e_k$ 是动力学矩阵的本征矢量。质量都相等时，这个求和就是 [Tong 和 Xu (2014)](../reference/references.md#tong2014) 的序参量，后来称为 vibrality。
 
 对于小体系，[`Phonons.thermal_displacements`](../properties/phonons.md) 不需要模拟就能计算它，并且包括量子力学的零点运动，而经典原子的模拟中没有零点运动。温度远高于各频率对应的温度时，两者一致。
 
 !!! quote "请引用"
-    用振动衡量软的程度，引用 [Tong and Xu (2014)](../reference/references.md#tong2014)；各种指标的比较，引用 [Richard et al. (2020)](../reference/references.md#richard2020)。
+    用振动衡量软的程度，引用 [Tong 和 Xu (2014)](../reference/references.md#tong2014)；各种指标的比较，引用 [Richard 等 (2020)](../reference/references.md#richard2020)。
 
 ## 另见 { #see-also }
 

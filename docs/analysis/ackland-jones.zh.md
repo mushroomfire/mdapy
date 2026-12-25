@@ -95,6 +95,6 @@ $$
 - LAMMPS 中同样的分析是 [`compute ackland/atom`](https://docs.lammps.org/compute_ackland_atom.html)。
 
 !!! quote "请引用"
-    [Ackland and Jones (2006)](../reference/references.md#ackland2006)。
+    [Ackland 和 Jones (2006)](../reference/references.md#ackland2006)。
 
 <!-- translated from 832ddbcaf2e2 -->

@@ -99,6 +99,6 @@ render(
 - OVITO 中相同的分析是 [Wigner–Seitz defect analysis](https://docs.ovito.org/reference/pipelines/modifiers/wigner_seitz_analysis.html)。
 
 !!! quote "请引用"
-    [Nordlund et al. (1998)](../reference/references.md#nordlund1998)。
+    [Nordlund 等 (1998)](../reference/references.md#nordlund1998)。
 
 <!-- translated from 445ec77f8d17 -->

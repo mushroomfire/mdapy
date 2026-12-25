@@ -77,6 +77,6 @@ $$
 | 0 | `other` | 白色 | 任何其他分子 |
 
 !!! quote "请引用"
-    [Nguyen and Molinero (2015)](../reference/references.md#nguyen2015)。
+    [Nguyen 和 Molinero (2015)](../reference/references.md#nguyen2015)。
 
 <!-- translated from ebc41c694b10 -->

@@ -122,6 +122,6 @@ $$
 搜索从一个随机合金开始。每一步随机选两个原子，如果它们的元素不同，就尝试交换。设一次交换使 $D$ 改变 $\Delta D$：如果 $D$ 没有增大，就接受这次交换，否则以概率 $e^{-\Delta D / T}$ 接受。温度 $T$ 的初值是 `temperature` 乘以一次交换引起的 $D$ 的典型变化，然后在 `steps` 步内线性降到零。最后返回 $D$ 最小的那个排列。
 
 !!! quote "请引用"
-    [Zunger et al. (1990)](../../reference/references.md#zunger1990)。
+    [Zunger 等 (1990)](../../reference/references.md#zunger1990)。
 
 <!-- translated from 12ffed83c89b -->

@@ -422,7 +422,7 @@ $\mathbf b \neq 0$ 的回路包围着位错。MDAPY 从最短的回路开始寻�
 **Burgers 矢量的正负号。** 线的方向和 Burgers 矢量的正负号与 OVITO 一致。[`insert_dislocation`](../structures/build/dislocations.md) 和构建结构时使用的位错模型也采用这个约定，所以位错线方向取 +z 时，分析找到的就是放入的那个 Burgers 矢量。按 Hirth 和 Lothe 的约定（FS/RH），正负号相反。
 
 !!! quote "请引用"
-    [Stukowski and Albe (2010)](../reference/references.md#stukowski2010) 和 [Stukowski, Bulatov and Arsenlis (2012)](../reference/references.md#stukowski2012dxa)。
+    [Stukowski 和 Albe (2010)](../reference/references.md#stukowski2010)，以及 [Stukowski、Bulatov 和 Arsenlis (2012)](../reference/references.md#stukowski2012dxa)。
 
 ## 另见 { #see-also }
 

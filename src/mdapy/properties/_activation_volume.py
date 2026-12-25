@@ -17,6 +17,7 @@ from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
 from mdapy.properties._elastic import ElasticResult
 from mdapy.properties._elastic_dipole import _compliance, _relaxation_volume
+from mdapy.properties._vineyard import _same_elements
 
 
 @dataclass(frozen=True)
@@ -57,8 +58,8 @@ def activation_volume(
     initial : System
         The initial state, a minimum of the energy, periodic.
     saddle : System
-        The saddle point, the same atoms in the same box, such as the image of
-        highest energy of ``neb`` with the climbing image.
+        The saddle point, the same atoms, in any order, in the same box, such
+        as the image of highest energy of ``neb`` with the climbing image.
     calculator : Calculator
         Computes the energy and the virial.
     elastic : ElasticResult or array_like, optional
@@ -75,17 +76,14 @@ def activation_volume(
     Raises
     ------
     InvalidParameter
-        If a state is not periodic in every direction, the two differ in
-        their atoms or their box, the calculator does not compute the energy
+        If a state is not periodic in every direction, the two differ in the
+        number or the elements of their atoms or in their box, the calculator does not compute the energy
         and the virial, or the elastic constants are not (6, 6) or cannot be
         inverted.
     """
     if not (initial.box.pbc.all() and saddle.box.pbc.all()):
         raise InvalidParameter("both states must be periodic in every direction")
-    if len(initial) != len(saddle):
-        raise InvalidParameter(
-            f"the states have {len(initial)} and {len(saddle)} atoms"
-        )
+    _same_elements(initial, saddle)
     box = initial.box.matrix
     if not np.allclose(saddle.box.matrix, box, rtol=0.0, atol=1e-8 * np.abs(box).max()):
         raise InvalidParameter("the two states must be in the same box")

@@ -130,8 +130,9 @@ results change and how to tell.
 - Fixed: `build_polycrystal` kept the `atomic_energies` and `atomic_virials` that a calculator had
   computed for the unit, which are not those of the atoms in the grains. They are now left out,
   as the forces were.
-- Fixed: `vineyard_rate` took two states of other elements or masses, whose rate means nothing. It
-  now raises `InvalidParameter`.
+- Fixed: `vineyard_rate` and `activation_volume` took two states of other elements, and
+  `vineyard_rate` of other masses, whose results mean nothing. They now raise
+  `InvalidParameter`.
 - Fixed: `AtomicDisplacement` with ids that repeat measured atoms from the place of another one. It
   now raises `InvalidParameter`.
 - Fixed: `GrainSegmentation` took the `PTMResult` of another system of as many atoms. It now raises

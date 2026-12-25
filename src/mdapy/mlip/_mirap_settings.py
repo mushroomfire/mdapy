@@ -22,6 +22,8 @@ from mdapy.mlip._trainer import _BASIS, _COUPLING, _EMBEDDING, _MODES, _TIERS, _
 
 # the largest degree and the most hidden layers of the kernels
 _L_MAX, _LAYERS = 6, 4
+# the most radial functions of the kernels, and what no width is above
+_RADIAL_MAX, _MANY = 16, 1 << 16
 # ZBL of the tiers: its largest radius in Å, and the share of the covalent radii
 _ZBL, _ZBL_FACTOR = 2.5, 0.7
 # the entries of a tier by mirap's keys
@@ -33,6 +35,29 @@ _TIER_KEYS = {
     "diag_triples": "diagonal_triples",
     "neurons": "neurons",
     "mole_experts": "experts",
+}
+# the readout of the message layer by the keys of [model.mp]
+_MESSAGE_KEYS = {
+    "widths": "widths",
+    "probe_ranks": "ranks",
+    "gram_degrees": "gram",
+    "diag_degrees": "diagonal",
+    "diag_triples": "diagonal_triples",
+}
+# [model.mp] of mirap with its defaults, in its order
+_MP: dict[str, Any] = {
+    "channels": 32,
+    "l_max": 0,
+    "widths": None,
+    "n_basis": 8,
+    "cutoff": None,
+    "hidden": 64,
+    "probe_ranks": None,
+    "gram_degrees": None,
+    "diag_degrees": None,
+    "triples": None,
+    "couplings": None,
+    "diag_triples": [],
 }
 # keys of [model] that have one value here
 _MODEL_FIXED: dict[str, Any] = {
@@ -46,7 +71,6 @@ _MODEL_FIXED: dict[str, Any] = {
     "zbl_takeover": None,
     "zbl_takeover_pairs": None,
     "zbl_takeover_cap": None,
-    "mp": None,
     "xnet": None,
 }
 # [train] of mirap with its defaults, in its order
@@ -215,46 +239,58 @@ def _whole_list(key: str, value: Any, least: int, most: int) -> tuple[int, ...]:
     return tuple(int(v) for v in value)
 
 
+def _check_readout(of: dict[str, Any], table: str = "") -> None:
+    """Checks the widths of the moments and the invariants of a tier or of its
+    message layer, whose keys are in ``table``, and makes them tuples."""
+
+    def whole(key: str, value: Any, most: int) -> tuple[int, ...]:
+        return _whole_list(table + key, value, 1, most)
+
+    of["widths"] = widths = whole("widths", of["widths"], _MANY)
+    l_max = len(widths) - 1
+    if not 2 <= l_max <= _L_MAX or max(widths[1:]) > widths[1]:
+        raise InvalidParameter(
+            f"{table}widths must hold 3 to {_L_MAX + 1} numbers, none after the second "
+            f"above it, not {list(widths)}"
+        )
+    of["ranks"] = ranks = whole("probe_ranks", of["ranks"], _MANY)
+    if len(ranks) != l_max or any(k > w for k, w in zip(ranks, widths[1:])):
+        raise InvalidParameter(
+            f"{table}probe_ranks must hold a number for each of widths after the first, "
+            f"none above it, not {list(ranks)}"
+        )
+    of["gram"] = whole("gram_degrees", of["gram"], l_max)
+    of["diagonal"] = whole("diag_degrees", of["diagonal"], l_max)
+    degrees = of["gram"] + of["diagonal"]
+    if len(set(degrees)) < len(degrees):
+        raise InvalidParameter(
+            f"a degree is twice in {table}gram_degrees and {table}diag_degrees"
+        )
+    triples = of["diagonal_triples"]
+    if not isinstance(triples, (list, tuple)):
+        raise InvalidParameter(f"{table}diag_triples must be a list, not {triples!r}")
+    triples = tuple(whole("diag_triples", t, l_max) for t in triples)
+    for t in triples:
+        if len(t) != 3 or tuple(sorted(t)) not in _triples(l_max):
+            raise InvalidParameter(f"{table}diag_triples: {list(t)} does not couple")
+    of["diagonal_triples"] = triples
+
+
 def _tier(model: dict[str, Any]) -> dict[str, Any]:
     """What the kernels take of [model], as _TIERS holds it."""
     preset = model.get("preset")
-    if preset is not None and preset not in _TIERS:
+    if preset is not None and preset not in ("S", "M", "L", "XL"):
         raise InvalidParameter(
-            f'preset must be "S", "M" or "L", not {preset!r}: mirap trains the others'
+            f'preset must be "S", "M", "L" or "XL", not {preset!r}: mirap trains the '
+            "others"
         )
     given = {name: model[key] for key, name in _TIER_KEYS.items() if key in model}
     if preset is None and len(given) < len(_TIER_KEYS):
         missing = [key for key in _TIER_KEYS if key not in model]
         raise InvalidParameter(f"the model needs a preset, or {', '.join(missing)}")
     tier = {**(_TIERS[preset] if preset else {}), **given}
-    many = 1 << 16
-    tier["widths"] = widths = _whole_list("widths", tier["widths"], 1, many)
-    l_max = len(widths) - 1
-    if not 2 <= l_max <= _L_MAX or max(widths[1:]) > widths[1]:
-        raise InvalidParameter(
-            f"widths must hold 3 to {_L_MAX + 1} numbers, none after the second above it, "
-            f"not {list(widths)}"
-        )
-    tier["ranks"] = ranks = _whole_list("probe_ranks", tier["ranks"], 1, many)
-    if len(ranks) != l_max or any(k > w for k, w in zip(ranks, widths[1:])):
-        raise InvalidParameter(
-            f"probe_ranks must hold a number for each of widths after the first, none "
-            f"above it, not {list(ranks)}"
-        )
-    tier["gram"] = _whole_list("gram_degrees", tier["gram"], 1, l_max)
-    tier["diagonal"] = _whole_list("diag_degrees", tier["diagonal"], 1, l_max)
-    degrees = tier["gram"] + tier["diagonal"]
-    if len(set(degrees)) < len(degrees):
-        raise InvalidParameter("a degree is twice in gram_degrees and diag_degrees")
-    triples = tier["diagonal_triples"]
-    if not isinstance(triples, (list, tuple)):
-        raise InvalidParameter(f"diag_triples must be a list, not {triples!r}")
-    triples = tuple(_whole_list("diag_triples", t, 1, l_max) for t in triples)
-    for t in triples:
-        if len(t) != 3 or tuple(sorted(t)) not in _triples(l_max):
-            raise InvalidParameter(f"diag_triples: {list(t)} does not couple")
-    tier["diagonal_triples"] = triples
-    tier["neurons"] = _whole_list("neurons", tier["neurons"], 1, many)
+    _check_readout(tier)
+    tier["neurons"] = _whole_list("neurons", tier["neurons"], 1, _MANY)
     if not 1 <= len(tier["neurons"]) <= _LAYERS:
         raise InvalidParameter(f"neurons must hold 1 to {_LAYERS} numbers")
     experts = tier["experts"]
@@ -266,6 +302,82 @@ def _tier(model: dict[str, Any]) -> dict[str, Any]:
         )
     tier["experts"] = int(experts)
     return tier
+
+
+def _messages(
+    model: dict[str, Any], of: dict[str, Any] | None, angular: float
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """The message layer by mirap's keys, and as the kernels take it; None without.
+    ``of`` is that of the preset."""
+    given = model.get("mp", None if of is None else {})
+    if given is None or given is False:
+        return None, None
+    if not isinstance(given, dict):
+        raise InvalidParameter(f"mp must be a table of its keys, not {given!r}")
+    if "layers" in given:
+        raise _only_mirap("mp.layers", given["layers"])
+    unknown = sorted(set(given) - set(_MP))
+    if unknown:
+        raise InvalidParameter(f"mp has no keys {unknown}")
+    preset = {}
+    if of is not None:
+        preset = {key: of[name] for key, name in _MESSAGE_KEYS.items()}
+        preset |= {"channels": of["widths"][0], "l_max": len(of["widths"]) - 1}
+        preset |= {"n_basis": of["basis"], "hidden": of["hidden"]}
+    table = {**_MP, **preset, **given}
+    for key, least in (("channels", 1), ("l_max", 0), ("n_basis", 1), ("hidden", 0)):
+        value = table[key]
+        if not _is_whole(value) or not least <= value <= _MANY:
+            raise InvalidParameter(
+                f"mp.{key} must be an integer from {least}, not {value!r}"
+            )
+        table[key] = int(value)
+    channels, l_max = table["channels"], table["l_max"]
+    # what mirap has and the kernels do not: messages without angles, a linear map
+    # before them, more radial functions
+    for key, there in (
+        ("l_max", 2 <= l_max <= _L_MAX),
+        ("hidden", table["hidden"] > 0),
+        ("n_basis", table["n_basis"] <= _RADIAL_MAX),
+    ):
+        if not there:
+            raise _only_mirap(f"mp.{key}", table[key])
+    if table["widths"] is None:
+        table["widths"] = [max(1, channels >> k) for k in range(l_max + 1)]
+    widths = _whole_list("mp.widths", table["widths"], 1, _MANY)
+    if len(widths) != l_max + 1 or max(widths) > channels:
+        raise InvalidParameter(
+            f"mp.widths must hold a number for each degree to mp.l_max, none above "
+            f"mp.channels, not {list(widths)}"
+        )
+    if widths[0] != channels:
+        raise _only_mirap("mp.widths", list(widths))
+    gram = [1, 2] if table["gram_degrees"] is None else table["gram_degrees"]
+    if not isinstance(gram, (list, tuple)):
+        raise InvalidParameter(f"mp.gram_degrees must be a list, not {gram!r}")
+    defaults = {
+        "probe_ranks": [min(w, 2 if k else 4) for k, w in enumerate(widths[1:])],
+        "gram_degrees": gram,
+        "diag_degrees": [k for k in range(3, l_max + 1) if k not in gram],
+    }
+    for key, value in defaults.items():
+        if table[key] is None:
+            table[key] = value
+    kernels = {name: table[key] for key, name in _MESSAGE_KEYS.items()}
+    _check_readout(kernels, "mp.")
+    triples = [list(t) for t in _triples(l_max)]
+    for key, value in (("triples", triples), ("couplings", [list(_COUPLING)])):
+        if table[key] not in (None, value):
+            raise _only_mirap(f"mp.{key}", table[key])
+        table[key] = value
+    cutoff = angular if table["cutoff"] is None else table["cutoff"]
+    if cutoff != angular:
+        raise _only_mirap("mp.cutoff", cutoff)
+    table["cutoff"] = angular
+    for key, name in _MESSAGE_KEYS.items():
+        table[key] = [list(v) if isinstance(v, tuple) else v for v in kernels[name]]
+    kernels |= {"basis": table["n_basis"], "hidden": table["hidden"]}
+    return table, kernels
 
 
 def _zbl(model: dict[str, Any]) -> dict[str, Any]:
@@ -349,6 +461,7 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """[model] with every key at its value, but for the elements, and the tier."""
     known = {"type_names", "cutoff_radial", "cutoff_angular", "preset", "triples"}
     known |= {*_TIER_KEYS, *_MODEL_FIXED, "zbl", "zbl_typewise_factor", "zbl_pairs"}
+    known |= {"mp"}
     unknown = sorted(set(model) - known - {"spin", "charge"})
     if unknown:
         raise InvalidParameter(f"[model] has no keys {unknown}")
@@ -370,6 +483,7 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         raise InvalidParameter(
             f"cutoff_angular must be at most cutoff_radial, not {angular:g} and {radial:g}"
         )
+    mp, tier["messages"] = _messages(model, tier.get("messages"), angular)
     values = {
         key: list(map(list, tier[name])) if name == "diagonal_triples" else tier[name]
         for key, name in _TIER_KEYS.items()
@@ -381,6 +495,7 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         "cutoff_angular": angular,
         "preset": None,
         **fixed,
+        "mp": mp,
         **values,
         **_zbl(model),
     }

@@ -34,17 +34,31 @@ template <class T>
 using TrainingArray = nb::ndarray<const T, nb::c_contig, nb::device::cpu>;
 
 // the architecture as mlip/_trainer.py gives it
+template <class T>
+void training_read(const nb::dict& d, const char* name, T& to) {
+    to = nb::cast<T>(d[name]);
+}
+
+inline void training_invariants(const nb::dict& d, training::Invariants& a) {
+    training_read(d, "widths", a.widths);
+    training_read(d, "ranks", a.ranks);
+    training_read(d, "features", a.features);
+    training_read(d, "inter_size", a.inter_size);
+    training_read(d, "quad", a.quad);
+    training_read(d, "cubic", a.cubic);
+    training_read(d, "inter", a.inter);
+    training_read(d, "square", a.square);
+    training_read(d, "quad_c", a.quad_c);
+    training_read(d, "cubic_c", a.cubic_c);
+    training_read(d, "inter_c", a.inter_c);
+}
+
 inline training::Architecture training_architecture(const nb::dict& d) {
     training::Architecture a;
-    const auto read = [&](const char* name, auto& to) {
-        to = nb::cast<std::decay_t<decltype(to)>>(d[name]);
-    };
+    const auto read = [&](const char* name, auto& to) { training_read(d, name, to); };
     read("types", a.types);
     read("basis", a.basis);
     read("modes", a.modes);
-    read("l_max", a.l_max);
-    read("widths", a.widths);
-    read("ranks", a.ranks);
     read("embedding", a.embedding);
     read("neurons", a.neurons);
     read("experts", a.experts);
@@ -52,16 +66,14 @@ inline training::Architecture training_architecture(const nb::dict& d) {
     read("gate_hidden", a.gate_hidden);
     read("rc_radial", a.rc_radial);
     read("rc_angular", a.rc_angular);
-    read("features", a.features);
-    read("inter_size", a.inter_size);
-    read("quad", a.quad);
-    read("cubic", a.cubic);
-    read("inter", a.inter);
-    read("square", a.square);
-    read("quad_c", a.quad_c);
-    read("cubic_c", a.cubic_c);
-    read("inter_c", a.inter_c);
     read("zbl", a.zbl);
+    training_invariants(nb::cast<nb::dict>(d["local"]), a.local);
+    if (!d["messages"].is_none()) {
+        const auto messages = nb::cast<nb::dict>(d["messages"]);
+        training_read(messages, "basis", a.message_basis);
+        training_read(messages, "hidden", a.message_hidden);
+        training_invariants(messages, a.messages);
+    }
     a.complete();
     return a;
 }
@@ -100,7 +112,7 @@ class TrainingSession {
 public:
     TrainingSession(const training::Architecture& a, bool single, std::unique_ptr<training::Session> session)
         : types_(static_cast<std::size_t>(a.types)),
-          features_(static_cast<std::size_t>(a.features)),
+          features_(static_cast<std::size_t>(a.net_features())),
           parameters_(static_cast<std::size_t>(training::Layout(a).size)),
           single_(single),
           session_(std::move(session)) {}

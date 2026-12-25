@@ -9,6 +9,7 @@
 #include <mutex>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "cuda/device.cuh"
@@ -17,18 +18,11 @@ namespace mdapy::cuda {
 
 namespace {
 
-std::string mebibytes(std::size_t bytes) {
-    char text[32];
-    std::snprintf(text, sizeof(text), "%.1f", static_cast<double>(bytes) / (1 << 20));
-    return text;
-}
-
-// What the message of a device with too little memory ends with; nothing where
-// it cannot tell.
-std::string room(std::size_t* free) {
-    std::size_t total = 0;
-    if (cudaMemGetInfo(free, &total) != cudaSuccess) return "";
-    return ", and " + mebibytes(*free) + " of its " + mebibytes(total) + " MiB are free";
+// The free and the total memory of the device; zeros where it cannot tell.
+std::pair<std::size_t, std::size_t> memory() {
+    std::size_t free = 0, total = 0;
+    if (cudaMemGetInfo(&free, &total) != cudaSuccess) return {0, 0};
+    return {free, total};
 }
 
 // The 16 bytes that identify a device: on NVIDIA GPUs a UUID, on AMD GPUs the
@@ -55,9 +49,9 @@ void check(cudaError_t error, const char* call) {
     // a failed call leaves its error behind, and the next launch would report it
     if (error != cudaSuccess) static_cast<void>(cudaGetLastError());
     if (error == cudaErrorMemoryAllocation) {  // what the call itself needs on the device
-        std::size_t free = 0;
+        const auto [free, total] = memory();
         throw OutOfMemory(std::string("the GPU ran out of memory in a call (") + call + ")" +
-                          room(&free));
+                          memory_left(free, total));
     }
     if (error != cudaSuccess) {
         throw std::runtime_error(std::string(MDAPY_GPU_API ": ") + cudaGetErrorString(error) +
@@ -69,13 +63,9 @@ void* allocate(std::size_t bytes) {
     void* data = nullptr;
     const cudaError_t error = cudaMalloc(&data, bytes);
     if (error == cudaErrorMemoryAllocation) {
-        // the facts alone: what takes less depends on who asked
         static_cast<void>(cudaGetLastError());  // as in check()
-        std::size_t free = 0;
-        std::string message =
-            "the GPU ran out of memory: " + mebibytes(bytes) + " MiB were asked for" + room(&free);
-        if (free >= bytes) message += ", but not in one piece, or not when it was asked";
-        throw OutOfMemory(message);
+        const auto [free, total] = memory();
+        throw OutOfMemory(out_of_memory(bytes, free, total));
     }
     check(error, "cudaMalloc");
     return data;

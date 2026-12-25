@@ -3,7 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The training of local MIRAP models on the GPU, with the recipe of mirap."""
+"""The training of MIRAP models on the GPU, with the recipe of mirap."""
 
 import functools
 import json
@@ -46,6 +46,8 @@ from mdapy.mlip._mirap_settings import Default
 _AHEAD = 2
 # the training errors of a larger set are those of so many frames
 _SAMPLE = 50_000
+# the scaling of the messages is that over so many atoms, or a few more
+_MESSAGE_ATOMS = 300_000
 _ERRORS = tuple(
     f"{name}_{kind}"
     for name in ("energy", "forces", "stress")
@@ -101,6 +103,13 @@ def _backend() -> tuple[Any, bool, str]:
     return _trainer.module(), True, part.device_name()
 
 
+# parameters whose spread is one by the root of their first dimension
+_BY_INPUTS = (
+    *("w_rad", "w_ang", "v_rad", "v_ang", "mole_w1", "mole_w2"),
+    *("mp.w_h1", "mp.w_h2", "mp.w_mp"),
+)
+
+
 def _start_values(shapes: Any, seed: int) -> np.ndarray:
     """The parameters before the training, drawn as mirap draws them but from
     numpy's generator."""
@@ -111,14 +120,16 @@ def _start_values(shapes: Any, seed: int) -> np.ndarray:
         value = np.zeros(shape)
         if name.startswith("w_hidden"):  # the experts start equal
             value[...] = random.normal(size=shape[-2:]) / math.sqrt(shape[-2])
-        elif name.startswith("readout.probe"):
+        elif "readout.probe" in name:
             q, r = np.linalg.qr(random.normal(size=shape))
             value = q * np.sign(np.diag(r))
         elif name in ("type_emb", "mole_emb"):
             value = random.normal(size=shape)
         elif name.startswith("u_"):
             value = 0.1 * random.normal(size=shape)
-        elif name in ("w_rad", "w_ang", "v_rad", "v_ang", "mole_w1", "mole_w2"):
+        elif name == "mp.type_emb_h":
+            value = 0.5 * random.normal(size=shape)
+        elif name in _BY_INPUTS:
             value = random.normal(size=shape) / math.sqrt(shape[0])
         values.append(value.ravel())
     return np.concatenate(values)
@@ -350,22 +361,38 @@ class _Training:
 
     def __calibrate(self) -> None:
         """The mean of each feature over the atoms of the training, and the inverse
-        of its range."""
+        of its range; then those of the messages, which the scaled features make,
+        over the first of the batches."""
         frames = self.sets["train"]
-        self.q_mean = np.zeros(self.architecture["features"])
-        self.q_inv_std = np.ones_like(self.q_mean)
+        size = self.architecture["features"]
+        self.q_mean, self.q_inv_std = np.zeros(size), np.ones(size)
+        # in an order at random, for the first to be a sample
+        random = np.random.default_rng(self.train["seed"] + 1)
+        lists = self.__lists(frames, random.permutation(np.arange(frames.count)))
+        messages = self.architecture["messages"]
+        local = size - (messages["features"] if messages else 0)
+        self.__scale(slice(0, local), lists)
+        if messages:
+            atoms = np.cumsum([frames.sizes[chosen].sum() for chosen in lists])
+            first = np.searchsorted(atoms, _MESSAGE_ATOMS) + 1
+            self.__scale(slice(local, size), lists[:first])
+
+    def __scale(self, part: slice, lists: list[np.ndarray]) -> None:
+        """Sets the mean and the inverse of the range of some features to those over
+        the frames of the lists."""
         self.session.set_model(self.parameters, self.e_ref, self.q_mean, self.q_inv_std)
-        total, least, most = np.zeros_like(self.q_mean), np.inf, -np.inf
-        lists = self.__lists(frames, np.arange(frames.count))
-        with closing(self.__prepared(frames, lists, lambda _: [1.0] * 3)) as batches:
-            for _, batch, prepared in batches:
-                self.session.load(prepared)
-                mean, low, high = self.session.feature_ranges()
-                total += len(batch["species"]) * mean
+        total, least, most, atoms = 0.0, np.inf, -np.inf, 0
+        prepared = self.__prepared(self.sets["train"], lists, lambda _: [1.0] * 3)
+        with closing(prepared) as batches:
+            for _, batch, one in batches:
+                self.session.load(one)
+                mean, low, high = (x[part] for x in self.session.feature_ranges())
+                total = total + len(batch["species"]) * mean
+                atoms += len(batch["species"])
                 least, most = np.minimum(least, low), np.maximum(most, high)
         scale = most - least
         scale[scale <= 1e-8 * max(scale.max(), 1e-30)] = 1.0
-        self.q_mean, self.q_inv_std = total / frames.frames[-1], 1.0 / scale
+        self.q_mean[part], self.q_inv_std[part] = total / atoms, 1.0 / scale
 
     def __begin(self, state: dict[str, Any] | None) -> None:
         """The session, from the start or from a checkpoint."""
@@ -512,7 +539,9 @@ class _Training:
             f"model   {' '.join(names)} · rc {model['cutoff_radial']:g} / "
             f"{model['cutoff_angular']:g} Å · widths {model['widths']}"
         )
-        experts = model["mole_experts"]
+        experts, mp = model["mole_experts"], model["mp"]
+        if mp:
+            log(f"        a message layer · widths {mp['widths']}")
         log(
             f"        fitting net {model['neurons']}"
             f"{f' · MoLE {experts} experts' if experts else ''}"
@@ -736,7 +765,8 @@ def train_mirap(
     test : sequence of System, str or os.PathLike, optional
         Frames for the errors of the final model. Default none.
     preset : str, optional
-        The size of the model, ``"S"``, ``"M"`` or ``"L"``. Default ``"M"``.
+        The size of the model, ``"S"``, ``"M"``, ``"L"`` or ``"XL"``, the last with a
+        message layer. Default ``"M"``.
     elements : sequence of str, optional
         The elements of the model, by default those of the frames by atomic number.
     cutoff_radial, cutoff_angular : float64, optional
@@ -786,6 +816,8 @@ def train_mirap(
         If the loss is not finite.
     Cancelled
         If ``cancel`` was set.
+    MemoryError
+        If a step does not fit in the memory of the GPU.
     """
     begin = time.monotonic()
     backend = _backend()
@@ -831,6 +863,14 @@ def train_mirap(
     present = set().union(*(of.elements for of in sets.values()))
     model["type_names"] = _settings.elements_of(model["type_names"], present)
     folder.mkdir(parents=True, exist_ok=True)
-    return _Training(
+    training = _Training(
         folder, model, table, tier, sets, backend, bool(log), progress, cancel, begin
-    ).run()
+    )
+    try:
+        return training.run()
+    except MemoryError as error:
+        if not str(error).startswith("the GPU ran out of memory"):
+            raise  # of the host
+        raise MemoryError(
+            f"{error}. Steps of fewer atoms take less: a smaller batch_size or batch_atoms"
+        ) from None

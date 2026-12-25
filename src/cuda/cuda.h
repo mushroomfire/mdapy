@@ -13,7 +13,6 @@
 #include <array>
 #include <cstdint>
 #include <memory>
-#include <new>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -28,6 +27,7 @@
 #include "calculators/pair.h"
 #include "calculators/stillinger_weber.h"
 #include "calculators/tersoff.h"
+#include "cuda/out_of_memory.h"
 #include "monte_carlo/swap.h"
 
 namespace mdapy::cuda {
@@ -36,16 +36,6 @@ namespace mdapy::cuda {
 class NotFinite : public std::runtime_error {
 public:
     using std::runtime_error::runtime_error;
-};
-
-// Thrown when the device has too little memory: MemoryError in Python.
-class OutOfMemory : public std::bad_alloc {
-public:
-    explicit OutOfMemory(std::string message) : message_(std::move(message)) {}
-    const char* what() const noexcept override { return message_.c_str(); }
-
-private:
-    std::string message_;
 };
 
 // The name of the device in use; throws std::runtime_error without one.

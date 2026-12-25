@@ -507,7 +507,7 @@ class _Training:
             return [factor * of["lambda_e"], of["lambda_f"], of["lambda_v"]]
 
         shift, total, rate, every = EnergyShift(frames), 0.0, 0.0, of["log_every"]
-        begin, atoms, recent = time.monotonic(), 0, 0.0
+        begin, atoms, recent = time.perf_counter(), 0, 0.0
         with closing(self.__prepared(frames, lists, weights)) as batches:
             for chosen, _, prepared in batches:
                 rate = _trainer.learning_rate(
@@ -528,7 +528,7 @@ class _Training:
                 step += 1
                 atoms, recent = atoms + int(frames.sizes[chosen].sum()), recent + loss
                 if every and step % every == 0:
-                    done, spent = step - first, time.monotonic() - begin
+                    done, spent = step - first, time.perf_counter() - begin
                     self.log(
                         f"  epoch {self.epoch + 1}/{epochs} · step {done:,}/{len(lists):,}"
                         f" · loss {recent / min(done, every):.4g}"

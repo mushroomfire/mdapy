@@ -137,7 +137,7 @@ dislocation cores and time correlations. The documentation is now also in
   [response in a vacuum](../dft/dfpt.md#molecules-and-surfaces).
 - The virial of `DFT` at the default `tolerance` is now within about 0.01 GPa of that of the
   converged field: as the forces before, it is corrected for the change of the potential in
-  the last step. It was off by up to 0.7 GPa in iron without moments with the ultrasoft
+  the last step. It was off by up to 0.2 GPa in iron without moments with the ultrasoft
   pseudopotential of GBRV, and by some 0.02 to 0.1 GPa in magnetic iron, copper and its
   alloy with aluminium. Energies and forces stay the same, and so does the virial of a
   tightly converged field.

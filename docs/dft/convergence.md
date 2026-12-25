@@ -170,10 +170,12 @@ the Pulay stress of the incomplete basis
 and $E_\text{cut}$ `encut`; it vanishes as the cutoff converges, and the energy falls
 with the cutoff, so a virial without it is too low, and cells relaxed with it too
 small. With `basis_correction=True` each computation with the virial runs two more
-fields, at cutoffs of the plane waves and the density lower by $e^{-0.05}$ and
-$e^{-0.1}$ from its density on the same grids, takes the derivative of the three
-energies and adds $-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ to the
-diagonal of the virial. It depends little on the structure: for a set of labels,
+fields from its density, at cutoffs of the plane waves and the density higher and lower
+by a factor of $e^{0.025}$, both on the grids that the higher one needs, takes the
+derivative from the difference of their energies and adds
+$-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ to the diagonal of the virial.
+They take fewer steps than the first, and the computation two and a half to three
+times as long. The derivative depends little on the structure: for a set of labels,
 estimate it once and give it as a number, in eV per atom, which costs nothing more:
 
 <!-- skip-test -->
@@ -192,7 +194,12 @@ labels = DFT(250.0, basis_correction=derivative)  # the same correction, no more
 well below the cutoff its PseudoDojo pseudopotential wants, has a Pulay stress of
 0.7 GPa: the pressure of its energies at that cutoff over nine volumes, which equal
 those of Quantum ESPRESSO to 1e-6 eV, is 2.07 GPa; the virial gives 1.34 GPa without
-the correction and 2.15 GPa with it. Forces need no correction: the plane
+the correction and 2.03 GPa with it. In silicon, aluminium, copper, diamond
+and iron the pressure so corrected is within some 0.1 GPa of that of the energies, in
+tungsten at 600 eV, with a Pulay stress of 16 GPa, within 0.3 GPa; it is less certain in
+a small cell with few k-points, where single plane waves that come and go
+show in the energy. These hold for a converged field, `tolerance=1e-8`: at the default 1e-6
+the virial itself was off by up to 0.2 GPa in nonmagnetic iron. Forces need no correction: the plane
 waves do not move with the atoms.
 
 ## The error of the mesh

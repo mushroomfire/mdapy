@@ -238,6 +238,12 @@
 - Fixed: `DFT` with noncollinear spins and PAW left the one-center exchange-correlation
   energy of the local density out at points without a magnetization (below 1e-12 e/bohr³),
   though not their potential.
+- Fixed: the virial of `DFT(basis_correction=True)`, whose
+  [Pulay stress](../dft/convergence.md#the-pulay-stress) was off where the energy curves with
+  the cutoff, as it was taken from two lower cutoffs; now from one higher and one lower. The
+  pressure changes by −0.12 GPa in silicon at 250 eV, +0.4 GPa in iron at 816 eV, and up to
+  +0.8 GPa in copper at 1200 eV. Energies, forces, and virials without it or with a number
+  for it stay the same.
 - The response of `DFT` (phonons, dielectric constants, electron-phonon coupling) takes the
   exact second derivatives of the functional, where it took differences of the potential.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its

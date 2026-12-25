@@ -160,6 +160,10 @@ _CORE_OVERLAP = 0.35
 _HOT_TRIES = 6
 _HOT_WARN = 5.0
 _HOT_MOST = 30.0
+# the step in ln(encut) of the central difference for the Pulay stress: at half
+# of it the few plane waves that come and go in a small cell show, at twice it
+# the curvature of the energy with the cutoff
+_BASIS_STEP = 0.025
 # the states of free electrons of one spin below an energy E above the bottom
 # of their band in a volume V: _FREE_STATES V E^(3/2), in 1/(Å³ eV^(3/2))
 _FREE_STATES = (2.0 / (HARTREE * BOHR**2)) ** 1.5 / (6.0 * math.pi**2)
@@ -581,9 +585,10 @@ class DFT(Calculator):
         Add to the virial the Pulay stress of the incomplete basis, -2/3 of
         dE/dln(encut) on its diagonal, so that it is that of energies at a
         fixed cutoff: True estimates the derivative at each computation from
-        two more fields at cutoffs lower by e^-0.05 and e^-0.1; a number
-        gives it in eV per atom, such as ``last["basis_derivative"]`` of an
-        earlier computation. Default False.
+        two more fields, at cutoffs higher and lower by a factor of e^0.025;
+        a number gives it in eV per atom, such as
+        ``last["basis_derivative"]`` of an earlier computation. Default
+        False.
     constrain_moments : bool or str, optional
         With ``magmoms``, hold the moment M of each atom, that of a sphere
         around it, at its value m in ``magmoms`` (``moment_radius`` the outer
@@ -1164,7 +1169,7 @@ class DFT(Calculator):
             raise InvalidParameter(str(error)) from None
         if self.basis_correction is True:
             raise InvalidParameter(
-                "excitation takes no basis_correction=True, whose fields at lower "
+                "excitation takes no basis_correction=True, whose fields at other "
                 "cutoffs do not follow its orbitals: give the derivative of the ground "
                 "state, last['basis_derivative'], as basis_correction"
             )
@@ -2507,31 +2512,38 @@ class DFT(Calculator):
         )
 
     def __basis_derivative(self, r, cell, fractional, kinds, pseudos, options) -> float:
-        """dE/dln(encut) in eV of the field r: from its free energy and those
-        of two more fields at cutoffs of the plane waves and of the density
-        lower by e^-0.05 and e^-0.1, on the same FFT grids, from its density;
-        the second-order difference at its cutoff."""
+        """dE/dln(encut) in eV of the field r: the central difference of the
+        free energies of two more fields, at cutoffs of the plane waves and of
+        the density higher and lower by e^(+-_BASIS_STEP), from its density.
+        Both are on the FFT grids that hold the higher one, so that nothing
+        but the plane waves differs between them."""
         from mdapy.calculators._dft import scf
 
         more = dict(options)
         more.update(
-            stress=False, state=None, grid=tuple(r["grid"]),
-            smooth_grid=tuple(r["smooth_grid"]), start_density=r["density"],
-            start_becsum=r.get("becsum"),
+            stress=False, state=None, grid=None, smooth_grid=None,
+            start_density=r["density"], start_becsum=r.get("becsum"),
         )  # fmt: skip
-        energies = [float(r["energy"])]
-        for step in (0.05, 0.10):
-            factor = math.exp(-step)
+        energies = []
+        for step in (_BASIS_STEP, -_BASIS_STEP):
+            factor = math.exp(step)
             more["density_cutoff"] = options["density_cutoff"] * factor
-            lower = scf.run(
+            other = scf.run(
                 cell / BOHR, fractional, kinds, pseudos, self.encut * factor / HARTREE, **more
             )  # fmt: skip
-            if not lower["converged"]:
+            if not other["converged"]:
                 raise CalculationFailed(
-                    "the field at a lower cutoff for the basis correction did not converge"
+                    "the field at another cutoff for the basis correction did not converge"
                 )
-            energies.append(float(lower["energy"]))
-        return (3 * energies[0] - 4 * energies[1] + energies[2]) / (2 * 0.05) * HARTREE
+            energies.append(float(other["energy"]))
+            more["grid"], more["smooth_grid"] = (
+                tuple(other["grid"]),
+                tuple(other["smooth_grid"]),
+            )
+            more["start_density"] = scf.resampled(
+                np.asarray(r["density"]), more["grid"]
+            )
+        return (energies[0] - energies[1]) / (2 * _BASIS_STEP) * HARTREE
 
     def __check_hessian(self, options, pseudos, moments, cell, fractional) -> None:
         """Refuses, before the field, what ``hessian`` does not take."""

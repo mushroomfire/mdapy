@@ -29,6 +29,7 @@ from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.io._files import open_output
 from mdapy.mlip import _mirap_files as _files
 from mdapy.mlip import _mirap_settings as _settings
+from mdapy.mlip import _mirap_takeover as _takeover
 from mdapy.mlip import _trainer
 from mdapy.mlip._ahead import made_ahead
 from mdapy.mlip._mirap_data import (
@@ -48,6 +49,8 @@ _SAMPLE = 50_000
 _MESSAGE_ATOMS = 300_000
 # the learning rate from another model, where none is given
 _START_LR = 3e-4
+# the log has the takeover windows of so many pairs of elements
+_LISTED = 15
 # an element in fewer frames has a reference that may fit only these
 _FEW = 10
 _ERRORS = tuple(
@@ -177,12 +180,18 @@ class _Training:
         # the learning rate is the default with start
         self.start, self.lowered = start, lowered
         self.kept = self.elements if kept is None else tuple(kept)
+        # whether the takeover windows come from the frames, once these have their
+        # neighbors
+        self.auto = model["zbl_takeover"] == _takeover.AUTO
+        if self.auto:
+            model["zbl_takeover_cap"] = _takeover.cap_of(model)
         self.architecture = _trainer.architecture(
             tier,
             len(self.elements),
             model["cutoff_radial"],
             model["cutoff_angular"],
             _settings.zbl_table(model),
+            None if self.auto else _takeover.table(model),
         )
         self.backend, self.screen = backend, screen
         self.begin = begin  # of the call, from which max_hours counts
@@ -224,6 +233,12 @@ class _Training:
         found.update(json.loads(str(found.pop("state"))))
         now = json.loads(json.dumps(self.__identity))
         was = {"start": {}, **found["identity"]}
+        if self.auto and was["model"]["zbl_takeover"] == list(_takeover.DEFAULT):
+            # the windows of the frames are compared when they are known
+            windows = was["model"]["zbl_takeover_pairs"] or {}
+            now["model"]["zbl_takeover"] = was["model"]["zbl_takeover"]
+            if (now["model"]["zbl_takeover_pairs"] or {}).items() <= windows.items():
+                now["model"]["zbl_takeover_pairs"] = windows or None
         for table in ("start", "model", "train"):
             for key in {**was[table], **now[table]}:
                 a, b = was[table].get(key), now[table].get(key)
@@ -397,6 +412,7 @@ class _Training:
         self.random = np.random.default_rng(self.train["seed"])
         for name in ("train", "valid"):  # those of the test at the end
             self.__find_neighbors(self.sets[name])
+        self.__takeover_lines()
         if state is None and self.start is not None:
             messages = self.architecture["messages"]
             layer = messages["features"] if messages else 0
@@ -533,6 +549,8 @@ class _Training:
                         print(f"the training in {self.folder} has ended", flush=True)
                     return self.__result(errors)
         begin = time.monotonic()
+        if self.auto:
+            self.__find_windows(state)
         ended.unlink(missing_ok=True)
         self.log = _files.Log(self.folder / "train.log", self.screen)
         _files.write_input(
@@ -554,6 +572,56 @@ class _Training:
             self.__epochs(0 if state is None else state["step"])
             self.__saved()
         return self.__end(time.monotonic() - self.begin)
+
+    def __find_windows(self, state: dict[str, Any] | None) -> None:
+        """Puts the takeover windows of the training frames in the place of "auto";
+        they must be those of the checkpoint."""
+        frames = self.sets["train"]
+        self.__find_neighbors(frames)
+        found = _takeover.resolve(self.model, frames)
+        if state is not None:
+            was = state["identity"]["model"]["zbl_takeover_pairs"] or {}
+            now = found["zbl_takeover_pairs"] or {}
+            others = [key for key in {**was, **now} if was.get(key) != now.get(key)]
+            if others:
+                key = others[0]
+                raise InvalidParameter(
+                    f'zbl_takeover = "auto" gives other windows for {others} than the '
+                    f"training in {self.folder} has, for {key} {now.get(key)}, not "
+                    f"{was.get(key)}: train in another folder, or give the windows of its "
+                    "input.toml"
+                )
+        # also in the identity, which holds this dict
+        self.model.update(found)
+        self.architecture["takeover"] = _takeover.table(self.model).ravel().tolist()
+
+    def __takeover_lines(self) -> None:
+        """What the log tells of the takeover windows and of the pairs in them."""
+        windows = _takeover.table(self.model)
+        if windows is None:
+            return
+        counts = _takeover.inside(self.model, self.sets["train"])
+        names = {(a, b): f"{self.elements[a]}-{self.elements[b]}" for a, b in counts}
+        self.log(
+            f"        ZBL takes over below the distances r_out of {len(counts)} pairs of "
+            f"elements · {sum(counts.values()):,} training pairs are closer"
+        )
+        if len(counts) <= _LISTED:
+            for (a, b), count in counts.items():
+                inner, outer = windows[a, b]
+                self.log(
+                    f"        {names[a, b]:5} {inner:.4f} to {outer:.4f} Å · {count:,} pairs"
+                )
+        else:
+            self.log("        their windows: zbl_takeover and its pairs in input.toml")
+        many = [pair for pair in counts if counts[pair] >= _takeover.ENOUGH]
+        if many and not self.auto:
+            most = max(many, key=counts.get)
+            self.log(
+                f"warning {len(many)} pairs of elements have {_takeover.ENOUGH} or more "
+                f"training pairs closer than r_out, {names[most]} the most "
+                f"({counts[most]:,}): the network cannot correct ZBL there"
+            )
 
     def __head(self) -> None:
         """The first lines of the log."""

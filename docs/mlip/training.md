@@ -126,6 +126,32 @@ Keys that only tell how mirap runs, such as `compile` or `device`, are ignored. 
 value MDAPY cannot follow is an error that names it. The meaning of the keys is in
 [mirap's documentation](https://mushroomfire.github.io/mirap/).
 
+### Short distances
+
+At distances shorter than those of its training frames a network extrapolates, also with the
+repulsion of ZBL added to it. With `zbl_takeover` each pair of elements has a window of distances,
+below which the network sees the same distance for every pair of atoms, so that only ZBL changes there.
+It is off by default. Where a model is wrong at short distances, first add frames that have such
+distances; the takeover is for data that cannot be extended.
+
+<!-- skip-test -->
+```python
+train_mirap("run", frames, preset="M", settings={"model": {"zbl_takeover": "auto"}})
+```
+
+| Key of `"model"` | Value |
+|---|---|
+| `zbl_takeover` | `"auto"`: the windows come from the training frames, and each ends where fewer than 10 pairs of its elements are closer, or at 0.3 of the sum of the covalent radii. `[x_in, x_out]`: this window for all elements, in units of the sum of the covalent radii. `False`: none. It needs `zbl`, which the presets have |
+| `zbl_takeover_pairs` | windows in Å for some pairs of elements in place of these, such as `{"H-O": [0.6, 0.7]}` |
+| `zbl_takeover_cap` | with `"auto"`, the largest end of a window between bonded elements, in units of the sum of the covalent radii; by default 1.0 for up to 20 elements and 0.6 for more |
+
+The log and `input.toml` have the windows, and the log the number of training pairs that are closer than
+the ends of their windows. For windows that you give, it warns when a pair of elements has 10 or more
+of them. The network cannot correct ZBL for these pairs, and what ZBL misses of their labels disturbs
+its other terms: move the window to shorter distances then, or take `"auto"`.
+
+MIRAP-X cannot be trained with a takeover yet: `zbl_takeover` with `preset="X"` is an error.
+
 ## Results
 
 `train_mirap` returns a `MIRAPTraining`:
@@ -176,10 +202,10 @@ A model that you trained with mirap itself is converted by mirap 1.2.0 or newer:
 mirap export model.pt --training model.npz
 ```
 
-Two kinds of mirap's models cannot be started from yet: MIRAP-X, and models in which the repulsion of
-ZBL takes over at short distances (`zbl_takeover`), such as the released ones of MPtrj and SPICE. Train
-them further with mirap. A MIRAP-X that `train_mirap` trained can be started from, by its
-`training.npz`.
+A model with a [ZBL takeover](#short-distances), such as the released ones of MPtrj and SPICE, needs a mirap
+newer than 1.2.0 for this. It keeps its windows, which cannot be changed, and no model can be given
+some here. A MIRAP-X of mirap cannot be started from yet: train it further with mirap. One that
+`train_mirap` trained can be, by its `training.npz`.
 
 - **Energies.** The reference energy of each element is fitted to the frames before the first
   step, since labels of other DFT settings differ mostly by an energy for each element. The log

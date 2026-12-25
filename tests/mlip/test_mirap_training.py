@@ -281,6 +281,8 @@ def test_energy_references(frames):
         (0, 0.6, {"mp": MESSAGES}),
         (60, 0.0, {"mp": MESSAGES}),
         (0, 0.6, {"xnet": EQUIVARIANT}),
+        (0, 0.0, {"mp": MESSAGES, "zbl_takeover": "auto"}),
+        (0, 0.0, {"zbl_takeover": [1.0, 1.3]}),
     ],
 )
 def test_training_as_mirap(

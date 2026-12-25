@@ -67,6 +67,7 @@ inline training::Architecture training_architecture(const nb::dict& d) {
     read("rc_radial", a.rc_radial);
     read("rc_angular", a.rc_angular);
     read("zbl", a.zbl);
+    read("takeover", a.takeover);
     training_invariants(nb::cast<nb::dict>(d["local"]), a.local);
     if (!d["messages"].is_none()) {
         const auto messages = nb::cast<nb::dict>(d["messages"]);

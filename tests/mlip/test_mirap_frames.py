@@ -22,8 +22,8 @@ from mlip.test_frames import Alone
 from mlip.test_trainer import Model, gpu
 
 FILES = Path(__file__).parent.parent / "calculators" / "mirap_files"
-SMALL = ("plain", "experts", "one_message", "tier_s")
-REFUSED = ("two_messages", "per_type_cutoffs", "zbl_takeover")
+SMALL = ("plain", "experts", "one_message", "tier_s", "zbl_takeover")
+REFUSED = ("two_messages", "per_type_cutoffs")
 ELEMENTS = ("Cr", "Co", "Ni")
 
 
@@ -139,6 +139,20 @@ def test_what_no_session_computes(monkeypatch, frames, name):
     path = FILES / f"{name}.txt"
     model, alone = on_the_gpu(monkeypatch, path)
     assert _core.training.session_model(model._file_model, [0, 1, 2]) is None
+    same(predict(frames, model), predict(frames, Alone(MIRAP(path))), 1e-10)
+    assert len(alone) == len(frames)
+
+
+def test_windows_of_the_center(monkeypatch, frames, tmp_path):
+    """Takeover windows of a-b other than those of b-a, which mirap never writes."""
+    lines = (FILES / "zbl_takeover.txt").read_text().splitlines()
+    k = next(k for k, line in enumerate(lines) if line.startswith("takeover "))
+    words = lines[k].split()
+    words[4] = repr(float(words[4]) + 0.1)  # r_out of the first element with the second
+    lines[k] = " ".join(words)
+    path = tmp_path / "mirap.txt"
+    path.write_text("\n".join(lines) + "\n")
+    model, alone = on_the_gpu(monkeypatch, path)
     same(predict(frames, model), predict(frames, Alone(MIRAP(path))), 1e-10)
     assert len(alone) == len(frames)
 

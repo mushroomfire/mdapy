@@ -29,7 +29,8 @@ struct SessionModel {
 //   the element, with the biases as its weights.
 // Nothing for a model that a session does not compute: with magnetic moments,
 // equivariant layers, more than one message layer, cutoffs or tables that depend on
-// the central atom, a ZBL takeover, or a net or readout of another form.
+// the central atom, also those of a ZBL takeover, or a net or readout of another
+// form.
 std::optional<SessionModel> session_model(const MirapModel& model, const std::vector<int>& keep);
 
 }  // namespace mdapy::calculators::training

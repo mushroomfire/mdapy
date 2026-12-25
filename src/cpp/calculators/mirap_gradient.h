@@ -143,6 +143,9 @@ struct Architecture {
     int gate_embedding = 0, gate_hidden = 0;
     double rc_radial = 0, rc_angular = 0;
     std::vector<double> zbl;  // (types^2, 4), or empty: zbl_energy
+    // the windows of the ZBL takeover, (types^2, 2), those of a-b and of b-a the
+    // same, or empty: effective
+    std::vector<double> takeover;
     // The message layer over the pairs within the angular cutoff, of
     // messages.widths[0] channels; none where message_basis is 0.
     int message_basis = 0, message_hidden = 0;
@@ -187,6 +190,21 @@ struct Architecture {
         }
         if (!zbl.empty() && zbl.size() != 4u * types * types) {
             throw std::invalid_argument("the ZBL table");
+        }
+        if (!takeover.empty() && takeover.size() != 2u * types * types) {
+            throw std::invalid_argument("the table of the ZBL takeover");
+        }
+        if (!takeover.empty() && x.channels > 0) {  // whose layers see the true distances
+            throw std::invalid_argument("a ZBL takeover of MIRAP-X");
+        }
+        for (std::size_t pair = 0; 2 * pair < takeover.size(); ++pair) {
+            const double* window = &takeover[2 * pair];
+            const std::size_t back = pair % types * types + pair / types;
+            // the messages in reverse take a pair from its other end
+            if (!(window[0] >= 0 && window[0] < window[1]) || takeover[2 * back] != window[0] ||
+                takeover[2 * back + 1] != window[1]) {
+                throw std::invalid_argument("a window of the ZBL takeover");
+            }
         }
     }
 };
@@ -812,7 +830,7 @@ struct Work {
     int features, net_features, embedding, inputs;  // of the local part, of the net without and with the embedding
     Readout<Real> local;
     Real rc_radial, rc_angular;
-    const Real* zbl;
+    const Real *zbl, *takeover;        // or null
     const Real *c_radial, *c_angular;  // (types, basis, width)
     const Real *emb, *w_out, *linear, *q_mean, *q_inv_std;
     const double* e_ref;
@@ -866,6 +884,21 @@ MDAPY_HD inline void pair_vector(const Work<Real>& w, std::int64_t i, std::int64
     }
 }
 
+// The distance that the radial functions of pair p of atom i at r see.
+template <class Num, class Real>
+MDAPY_HD inline Num seen(const Work<Real>& w, std::int64_t i, std::int64_t p, const Num& r) {
+    if (w.takeover == nullptr) return r;
+    return effective(r, w.takeover + 2 * (w.species[i] * w.types + w.species[w.neighbors[p]]));
+}
+
+// The envelope of the angular terms of a pair within their cutoff that sees x,
+// which a takeover may put beyond it.
+template <class Num, class Real>
+MDAPY_HD inline Num angular_envelope(const Work<Real>& w, const Num& x) {
+    if (w.takeover != nullptr && value_of(x) >= w.rc_angular) return Num(Real(0));
+    return envelope(x, w.rc_angular);
+}
+
 // The sums over the neighbors of an atom. A thread takes a pair and writes its
 // functions to the scratch, then takes sums and adds the pairs of each.
 template <class Num, class Real>
@@ -904,10 +937,10 @@ struct PairSums {
             team.barrier();
             for (int p = team.rank; p < count; p += team.size) {
                 pair_vector(w, i, first[0] + start + p, e);
-                const Num r = root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+                const Num x = seen(w, i, first[0] + start + p, root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]));
                 Num chi(Real(0));
-                if (value_of(r) < w.rc_radial) chi = envelope(r, w.rc_radial);
-                radial_functions(r, w.rc_radial, w.basis, f);
+                if (value_of(x) < w.rc_radial) chi = envelope(x, w.rc_radial);
+                radial_functions(x, w.rc_radial, w.basis, f);
                 for (int k = 0; k < w.basis; ++k) put<Num>(of, k * w.most_radial + p, chi * f[k]);
                 put<Num>(of, w.basis * w.most_radial + p, chi * chi);
             }
@@ -935,8 +968,8 @@ struct PairSums {
                     Num y[(kMaxL + 1) * (kMaxL + 1)];
                     pair_vector(w, i, first[b] + start + p, e);
                     const Num r = root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]), one = inverse(r);
-                    const Num chi = envelope(r, w.rc_angular);
-                    radial_functions(r, w.rc_angular, w.basis, f);
+                    const Num x = seen(w, i, first[b] + start + p, r), chi = angular_envelope(w, x);
+                    radial_functions(x, w.rc_angular, w.basis, f);
                     harmonics(e[0] * one, e[1] * one, e[2] * one, w.l_max, y);
                     for (int k = 0; k < w.basis; ++k) put<Num>(of, k * w.most_angular + p, chi * f[k]);
                     for (int lm = 0; lm < harmonics_count; ++lm) {
@@ -1100,17 +1133,18 @@ struct PairForces {
             Radial r(root(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]));
             r.d[0] = 1;
             const Real one = inverse(r.v);
+            const Radial x = seen(w, i, p, r);
             Real along = 0, slope[3] = {0, 0, 0};  // dE/dr, and dE/d(r / |r|)
-            if (r.v < w.rc_radial) {
-                const Radial chi = envelope(r, w.rc_radial);
-                radial_functions(r, w.rc_radial, w.basis, f);
+            if (x.v < w.rc_radial) {
+                const Radial chi = envelope(x, w.rc_radial);
+                radial_functions(x, w.rc_radial, w.basis, f);
                 Radial sum = chi * w.count_r_bar[i];
                 for (int k = 0; k < w.basis; ++k) sum = sum + f[k] * w.r_bar[(b * w.n + i) * w.basis + k];
                 along += (chi * sum).d[0];
             }
             if (r.v < w.rc_angular) {
-                const Radial chi = envelope(r, w.rc_angular);
-                radial_functions(r, w.rc_angular, w.basis, f);
+                const Radial chi = angular_envelope(w, x);
+                radial_functions(x, w.rc_angular, w.basis, f);
                 along += (chi * chi * w.count_a_bar[i]).d[0];
                 Vector e[3];
                 for (int a = 0; a < 3; ++a) {
@@ -1197,10 +1231,11 @@ MDAPY_HD inline void message_functions(const Work<Real>& w, const Messages<Real>
                                        int count, bool back, const Team<Real>& team, const Pair<Real>& of) {
     Num e[3], f[kMaxBasis], y[(kMaxL + 1) * (kMaxL + 1)];
     for (int p = team.rank; p < count; p += team.size) {
-        pair_vector(w, i, near_pair(w, i, start + p), e);
+        const std::int64_t pair = near_pair(w, i, start + p);
+        pair_vector(w, i, pair, e);
         const Num r = root(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]), one = inverse(r);
-        const Num chi = envelope(r, w.rc_angular);
-        radial_functions(r, w.rc_angular, m.basis, f);
+        const Num x = seen(w, i, pair, r), chi = angular_envelope(w, x);
+        radial_functions(x, w.rc_angular, m.basis, f);
         harmonics(e[0] * one, e[1] * one, e[2] * one, m.readout.l_max, y);
         for (int k = 0; k < m.basis; ++k) put<Num>(of, k * m.most + p, chi * f[k]);
         for (int lm = 1; lm <= m.harmonics_count(); ++lm) {
@@ -1406,8 +1441,8 @@ struct MessageForces {
             Radial r(root(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]));
             r.d[0] = 1;
             const Real one = inverse(r.v);
-            const Radial chi = envelope(r, w.rc_angular);
-            radial_functions(r, w.rc_angular, m.basis, f);
+            const Radial x = seen(w, i, p, r), chi = angular_envelope(w, x);
+            radial_functions(x, w.rc_angular, m.basis, f);
             // the energy sum_lm g_lm(r) Y_lm(d / r)
             for (int lm = 0; lm <= m.harmonics_count(); ++lm) g[lm] = Radial(Real(0));
             for (int c = 0; c < m.channels; ++c) {
@@ -2115,6 +2150,9 @@ private:
         w_.rc_angular = static_cast<Real>(a_.rc_angular);
         if (!a_.zbl.empty()) {
             w_.zbl = numbers(fixed_, a_.zbl.data(), static_cast<std::int64_t>(a_.zbl.size()));
+        }
+        if (!a_.takeover.empty()) {
+            w_.takeover = numbers(fixed_, a_.takeover.data(), static_cast<std::int64_t>(a_.takeover.size()));
         }
         parameters_ = fixed_.template take<Real>(at_.size);
         gradient_ = fixed_.template take<Real>(at_.size);

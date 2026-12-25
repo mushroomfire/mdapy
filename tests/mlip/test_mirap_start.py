@@ -422,7 +422,6 @@ def test_rejects_files(first, tmp_path, monkeypatch):
     by_names(first / "plain", path)
     model = starts.read_start(path).model
     for change in (
-        {"zbl_takeover": 1.0},
         {"spin": {"l_max": 1}},
         {"charge": {"channels": 8}},
         {"xnet": {"products": False}},
@@ -430,6 +429,8 @@ def test_rejects_files(first, tmp_path, monkeypatch):
     ):
         by_names(first / "plain", path, model={**model, **change})
         refused("train with mirap for it")
+    by_names(first / "plain", path, model={**model, "zbl": 2.0, "zbl_takeover": "auto"})
+    refused('zbl_takeover is "auto", not the windows')
     with pytest.raises(FileNotFoundError):
         starts.read_start(tmp_path / "none.npz")
 

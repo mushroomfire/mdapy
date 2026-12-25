@@ -154,6 +154,28 @@ MDAPY_HD inline Num envelope(const Num& r, real_of<Num> rc) {
     return cosine(r * (R(kPi) / rc)) * R(0.5) + R(0.5);
 }
 
+// a function of x by its value and its slope
+MDAPY_HD inline double chained(double value, double, double) { return value; }
+MDAPY_HD inline float chained(float value, float, float) { return value; }
+template <class R, int N>
+MDAPY_HD inline Jet<R, N> chained(R value, R slope, const Jet<R, N>& x) {
+    return chain(value, slope, x);
+}
+
+// The ZBL takeover: the distance that the radial functions of a pair see, r from
+// r_out of its window (r_in, r_out) on, and below it r_out - w q(t), q = t - t^3 +
+// t^4 / 2, t = min((r_out - r) / w, 1), w = (r_out - r_in) / 2. It is never below r.
+template <class Num>
+MDAPY_HD inline Num effective(const Num& r, const real_of<Num>* window) {
+    using R = real_of<Num>;
+    const R x = value_of(r), high = window[1];
+    if (x >= high) return r;
+    const R w = R(0.5) * (high - window[0]), t = (high - x) / w;
+    if (t >= R(1)) return Num(high - R(0.5) * w);
+    const R t2 = t * t;
+    return chained(high - w * (t - t2 * (t - R(0.5) * t2)), R(1) - t2 * (R(3) - R(2) * t), r);
+}
+
 // f_k = (T_k(2 (r / rc - 1)^2 - 1) + 1) / 2, k < count
 template <class Num>
 MDAPY_HD inline void radial_functions(const Num& r, real_of<Num> rc, int count, Num* f) {

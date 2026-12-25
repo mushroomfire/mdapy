@@ -70,9 +70,6 @@ _MODEL_FIXED: dict[str, Any] = {
     "couplings": [list(_COUPLING)],
     "type_embedding_dim": _EMBEDDING,
     "readout_linear": True,
-    "zbl_takeover": None,
-    "zbl_takeover_pairs": None,
-    "zbl_takeover_cap": None,
 }
 # the equivariant layers, [model.xnet] of mirap with its defaults, in its order
 _XNET: dict[str, Any] = {
@@ -476,6 +473,67 @@ def _zbl(model: dict[str, Any]) -> dict[str, Any]:
     return {"zbl": zbl, "zbl_typewise_factor": factor, "zbl_pairs": pairs}
 
 
+def _takeover(model: dict[str, Any], zbl: float | None) -> dict[str, Any]:
+    """The keys of the ZBL takeover, checked but for the elements."""
+    keys = ("zbl_takeover", "zbl_takeover_pairs", "zbl_takeover_cap")
+    given = [None if model.get(key) is False else model.get(key) for key in keys]
+    takeover, pairs, cap = given
+    if takeover is None:
+        for key, value in zip(keys[1:], given[1:]):
+            if value is not None:
+                raise InvalidParameter(f"{key} needs zbl_takeover")
+        return dict(zip(keys, given))
+    if zbl is None:
+        raise InvalidParameter(
+            "zbl_takeover needs zbl, which alone repels the atoms below its windows"
+        )
+    if takeover != "auto" and not _is_window(takeover):
+        raise InvalidParameter(
+            'zbl_takeover must be "auto", false, or an inner and a larger outer end in '
+            f"units of the sum of the covalent radii, not {takeover!r}"
+        )
+    if pairs is not None and not isinstance(pairs, dict):
+        raise InvalidParameter(
+            f'zbl_takeover_pairs must be like {{"H-O": [0.6, 0.7]}}, not {pairs!r}'
+        )
+    if cap is not None and not (_is_real(cap) and 0 < cap <= 1.5):
+        raise InvalidParameter(
+            f"zbl_takeover_cap must be above 0 and at most 1.5, not {cap!r}"
+        )
+    return dict(zip(keys, given))
+
+
+def _is_window(value: Any) -> bool:
+    """Whether a value is an inner and a larger outer radius."""
+    pair = isinstance(value, (list, tuple)) and len(value) == 2
+    return pair and all(map(_is_real, value)) and 0 <= value[0] < value[1]
+
+
+def pair_windows(
+    key: str, pairs: dict[str, Any] | None, elements: Sequence[str]
+) -> dict[tuple[int, int], tuple[float, float]]:
+    """The inner and the outer radius of the pairs of elements a <= b that a setting
+    lists, checked."""
+    found = {}
+    for pair, window in (pairs or {}).items():
+        names = pair.split("-")
+        if len(names) != 2 or not set(names) <= set(elements):
+            raise InvalidParameter(
+                f"{key}: {pair!r} is not two elements of the model, such as "
+                f'"{elements[0]}-{elements[-1]}"'
+            )
+        a, b = sorted(elements.index(name) for name in names)
+        if not _is_window(window):
+            raise InvalidParameter(
+                f"{key}: {pair!r} must have an inner and a larger outer radius, not "
+                f"{window!r}"
+            )
+        if (a, b) in found:
+            raise InvalidParameter(f"{key}: the pair {pair!r} is given twice")
+        found[a, b] = tuple(window)
+    return found
+
+
 def zbl_table(model: dict[str, Any]) -> np.ndarray | None:
     """The constants of the ZBL term of each pair of elements, as
     ``_trainer.architecture`` takes them; None without ZBL."""
@@ -498,28 +556,7 @@ def zbl_table(model: dict[str, Any]) -> np.ndarray | None:
         outer = np.full((len(z), len(z)), 1.0 if largest is None else float(largest))
         inner = np.zeros_like(outer) if largest is None else outer / 2
     on = np.full(outer.shape, largest is not None)
-    seen = set()
-    for key, window in (pairs or {}).items():
-        names = key.split("-")
-        if len(names) != 2 or not set(names) <= set(elements):
-            raise InvalidParameter(
-                f"zbl_pairs: {key!r} is not two elements of the model, such as "
-                f'"{elements[0]}-{elements[-1]}"'
-            )
-        a, b = sorted(elements.index(name) for name in names)
-        valid = isinstance(window, (list, tuple)) and len(window) == 2
-        if (
-            not valid
-            or not all(map(_is_real, window))
-            or not 0 <= window[0] < window[1]
-        ):
-            raise InvalidParameter(
-                f"zbl_pairs: {key!r} must have an inner and a larger outer radius, not "
-                f"{window!r}"
-            )
-        if (a, b) in seen:
-            raise InvalidParameter(f"zbl_pairs: the pair {key!r} is given twice")
-        seen.add((a, b))
+    for (a, b), window in pair_windows("zbl_pairs", pairs, elements).items():
         for pair in ((a, b), (b, a)):
             inner[pair], outer[pair], on[pair] = *window, True
     if (outer[on] > model["cutoff_angular"] + 1e-12).any():
@@ -535,7 +572,7 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """[model] with every key at its value, but for the elements, and the tier."""
     known = {"type_names", "cutoff_radial", "cutoff_angular", "preset", "triples"}
     known |= {*_TIER_KEYS, *_MODEL_FIXED, "zbl", "zbl_typewise_factor", "zbl_pairs"}
-    known |= {"mp", "xnet"}
+    known |= {"mp", "xnet", "zbl_takeover", "zbl_takeover_pairs", "zbl_takeover_cap"}
     unknown = sorted(set(model) - known - {"spin", "charge"})
     if unknown:
         raise InvalidParameter(f"[model] has no keys {unknown}")
@@ -566,6 +603,13 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         for key, name in _TIER_KEYS.items()
     }
     values = {k: list(v) if isinstance(v, tuple) else v for k, v in values.items()}
+    zbl = _zbl(model)
+    windows = _takeover(model, zbl["zbl"])
+    if xnet and windows["zbl_takeover"] is not None:
+        raise InvalidParameter(
+            "zbl_takeover with xnet, the equivariant layers of MIRAP-X, is not "
+            "supported yet: leave zbl_takeover out"
+        )
     full = {
         "type_names": model.get("type_names"),
         "cutoff_radial": radial,
@@ -575,7 +619,8 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         "mp": mp,
         "xnet": xnet,
         **values,
-        **_zbl(model),
+        **zbl,
+        **windows,
     }
     order = (
         *("type_names", "cutoff_radial", "cutoff_angular", "preset"),
@@ -591,6 +636,10 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
 def model_of(table: dict[str, Any]) -> dict[str, Any]:
     """[model] of a trained model with every key at its value, checked."""
     model = _plain(_model(table)[0])
+    if model["zbl_takeover"] == "auto":
+        raise InvalidParameter(
+            'its zbl_takeover is "auto", not the windows of the model'
+        )
     model["type_names"] = elements_of(model["type_names"], set())
     return model
 
@@ -602,6 +651,10 @@ def _as_start(
     an error where another setting was given."""
     cutoffs = ("cutoff_radial", "cutoff_angular")
     of = {key: start[key] for key in cutoffs} if given["preset"] else start
+    takeover = [key for key in start if key.startswith("zbl_takeover")]
+    # no preset has a takeover: that of start stays, unless it is to be left out
+    off = given.get("zbl_takeover", start["zbl_takeover"]) in (None, False)
+    of = {**of, **{key: None if off else start[key] for key in takeover}}
     full, tier = _model({**of, **given, "type_names": given.get("type_names")})
     for key, value in _plain(full).items():
         if key != "type_names" and value != start[key]:

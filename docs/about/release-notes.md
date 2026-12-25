@@ -110,6 +110,9 @@
   `Predictions.rmse` and the log of `train_mirap`, no longer over nine; and it raises
   `InvalidParameter` where `atom_energies` lack an element of the test frames, which counted
   as zero.
+- Fixed: `plot.phase_diagram` did not draw a boundary that moves by more than 0.1 in the
+  fraction from one temperature to the next, nor those of two gaps between the same phases at
+  one temperature. It now follows each of them.
 - Fixed: `farthest_point_sampling` returned points twice where fewer differ than were asked
   for, and now raises `InvalidParameter`.
 - Fixed: `SurfaceMesh(regions=True)` counted flat pieces, of atoms in one plane, as solid

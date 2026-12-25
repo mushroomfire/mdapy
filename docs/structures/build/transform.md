@@ -70,7 +70,10 @@ $n_a\mathbf a$, $n_b\mathbf b$ and $n_c\mathbf c$ and the same origin:
 - Its `id`s are those of the original plus $k$ times the largest `id`.
   `molecule` numbers above 0 are offset the same way; 0, no molecule, stays 0.
 - Bonds, angles, dihedrals and impropers of copy $k$ join the atoms of copy
-  $k$.
+  $k$ when image flags keep the molecules whole. Without an `image` column, or where the flags
+  make a bond longer than the nearest image of its atoms, such as flags of zero after a wrap
+  or a chain without ends, each term joins the images nearest its first atom, which may lie in
+  the next copy.
 - With an `image` column, each atom is placed at its unwrapped position
   moved by $i\mathbf a + j\mathbf b + l\mathbf c$ and wrapped into the new
   box, which gives its new image flags, so a molecule whole in unwrapped

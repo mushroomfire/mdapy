@@ -8,7 +8,7 @@ import pytest
 
 import mdapy
 from mdapy.errors import InvalidParameter, MissingProperty
-from mdapy.transform import replicate, unwrap, wrap
+from mdapy.transform import orthogonal_cell, replicate, unwrap, wrap
 
 MATRIX = np.array([[6.0, 0, 0], [1.5, 5.5, 0], [-0.8, 1.1, 6.2]])
 
@@ -152,6 +152,76 @@ def test_bonds_without_image_flags_in_a_tilted_box():
             copies.box.minimum_image(x[bonds[:, 1]] - x[bonds[:, 0]]), axis=1
         )
         assert len(bonds) and lengths.max() < cutoff
+
+
+def bond_lengths(system):
+    """The length of each bond between the nearest images."""
+    bonds = system.topology.bonds["atoms"].to_numpy()
+    x = system["positions"]
+    apart = system.box.minimum_image(x[bonds[:, 1]] - x[bonds[:, 0]])
+    return np.linalg.norm(apart, axis=1)
+
+
+def test_flags_that_do_not_follow_the_bonds():
+    """Flags of zero with a bond across the boundary, as of wrapped atoms whose
+    flags were lost, and a chain without ends, which no flags can follow: the
+    copies are bonded as without flags."""
+    pair = mdapy.System(
+        [[0.2, 2.5, 2.5], [4.3, 2.5, 2.5]],
+        mdapy.Box([5.0, 5.0, 5.0]),
+        elements=["O", "H"],
+        topology=mdapy.Topology(bonds=[[0, 1]]),
+    )
+    chain = mdapy.System(
+        [[1.25 * i, 2.5, 2.5] for i in range(4)],
+        mdapy.Box([5.0, 5.0, 5.0]),
+        elements=["C"] * 4,
+        topology=mdapy.Topology(
+            bonds=[[i, (i + 1) % 4] for i in range(4)],
+            angles=[[i, (i + 1) % 4, (i + 2) % 4] for i in range(4)],
+        ),
+    )
+    for system, lengths in ((pair, [0.9]), (chain, [1.25] * 4)):
+        flagged = system.with_columns(image=np.zeros((len(system), 3), dtype=np.int32))
+        copies = replicate(flagged, (3, 1, 1))
+        np.testing.assert_allclose(bond_lengths(copies), lengths * 3, atol=1e-12)
+        plain = replicate(system, (3, 1, 1)).topology
+        for kind, table in copies.topology.tables().items():
+            assert table.equals(plain.tables()[kind])
+
+
+def test_long_molecules_follow_their_flags():
+    """A molecule longer than half the box: its dihedral joins atoms that are
+    not the nearest images of each other, by the flags."""
+    x = np.column_stack([1.3 * np.arange(6), np.full(6, 2.0), np.full(6, 2.0)])
+    box = mdapy.Box([7.0, 7.0, 7.0])
+    positions, image = box.wrap(x + [3.0, 0.0, 0.0])
+    system = mdapy.System(
+        positions,
+        box,
+        elements=["C"] * 6,
+        topology=mdapy.Topology(
+            bonds=[[i, i + 1] for i in range(5)], dihedrals=[[0, 1, 4, 5]]
+        ),
+    ).with_columns(image=image)
+    copies = replicate(system, (3, 1, 1))
+    for kind, table in copies.topology.tables().items():
+        atoms = table["atoms"].to_numpy()
+        terms = system.topology.tables()[kind]["atoms"].to_numpy()
+        expected = [terms + 6 * copy for copy in range(3)]
+        np.testing.assert_array_equal(atoms, np.concatenate(expected).reshape(atoms.shape))  # fmt: skip
+
+
+@pytest.mark.parametrize("flags", ["right", "zero"])
+def test_orthogonal_cells_of_bonds_across_the_boundary(flags):
+    box = mdapy.Box([[5.0, 0, 0], [2.5, 2.5 * 3**0.5, 0], [0, 0, 5.0]])
+    positions, image = box.wrap(np.array([[2.0, 0.3, 2.5], [2.0, -0.6, 2.5]]))
+    system = mdapy.System(
+        positions, box, elements=["O", "H"], topology=mdapy.Topology(bonds=[[0, 1]])
+    ).with_columns(image=image if flags == "right" else np.zeros_like(image))
+    cell = orthogonal_cell(system)
+    assert len(cell) == 4
+    np.testing.assert_allclose(bond_lengths(cell), [0.9, 0.9], atol=1e-12)
 
 
 def test_single_copies_empty_systems_and_errors():

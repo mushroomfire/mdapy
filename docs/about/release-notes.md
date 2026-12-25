@@ -2,25 +2,40 @@
 
 ## 2.3.4
 
-Forty-five fixes and nothing else, for results that were wrong without an error. Results to look at
-again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
-`DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
-HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
-pseudopotentials and PAW datasets, datasets written by atompaw, elastic constants with
-`kspacing`, and computations with `restart` after an atom moved far; `free_energy` and
-Langevin dynamics with `keep_momentum=True` of atoms of unequal masses; analyses of a list
-that `NeighborList.within` made from a list of nearest neighbors; `SpatialCorrelation` of atoms
-outside the box; `AtomicDisplacement` with repeated ids; `TimeAverage` of components of the
-positions; `AtomicTemperature` in small boxes; `Predictions` of a potential that may give no
-finite number; `binary_phase_diagram` with two phases at one composition; `free_energy` of
-isotopes, and LAMMPS runs with a `mass` column; and systems made by
-`build_crystal("graphite")` with two elements, `insert_dislocation`, `twin_lamellae`, `combine`
-where one part has a `movable` column, `add_vacuum` with atoms outside the box, `replicate` with
-bonds in a tilted box and `orthogonal_cell(minimal=True)` with bonds; `VASP` with a `MAGMOM` of each
-atom; training data made by `from_ase` from atoms changed after their calculation; mean squared
-displacements over molecular dynamics joined from several `MolecularDynamics`; LAMMPS data files of
-systems that `combine` made from two with types; and selections by columns with NaN. Each entry
-says which results change and how to tell.
+Fifty-nine fixes and nothing else, most of them for results that were wrong without an error.
+Results to look at again, the most serious first; the entries below say which change and how to
+tell:
+
+- Forces, energies and virials: molecular dynamics on several GPUs in slanted boxes with atoms
+  held on a face; computations of `DFT` for ferromagnets with the default number of bands, with
+  `restart` after an atom moved far, with HSE06 and `smearing="methfessel-paxton"` or with
+  datasets written by atompaw; `VASP` with a `MAGMOM`, `M_CONSTR` or `EFOR` of each atom where the
+  elements are not grouped; virials of `DFT` at the default `tolerance`, and its elastic constants
+  with `kspacing`; `kinetic_energy_density` and `elf` with ultrasoft pseudopotentials and PAW
+  datasets.
+- Training data: virials from OUTCAR files with `ISIF = 1`; energies, forces and stresses that
+  `from_ase` took from atoms changed after their calculation; `Predictions` of a potential that
+  may give no finite number.
+- Structures: `build_crystal("graphite")` with two elements; `insert_dislocation` where the sign
+  matters; CIF files with coordinates of two or three digits; PDB files without element columns,
+  with alternate locations or with repeated serials; POSCAR files with selective dynamics along
+  some directions or with Direct velocities; `combine` of systems with types, for LAMMPS data
+  files, or where one part has a `movable` column; `add_vacuum` with atoms outside the box;
+  `twin_lamellae` of cells with masses or charges; `replicate` with bonds in a tilted box, and
+  `orthogonal_cell(minimal=True)` with bonds.
+- Trajectories: mean squared displacements, diffusion coefficients and unwrapped positions from
+  LAMMPS dumps with both `xu yu zu` and `ix iy iz`, or over several runs of molecular dynamics
+  joined; velocities, forces and energies of frames read with a `topology`; vectors and tensors in
+  dumps written with `triclinic="restricted"`.
+- Dynamics and thermodynamics: `free_energy` and Langevin dynamics with `keep_momentum=True` of
+  atoms of unequal masses; `free_energy` of isotopes, and LAMMPS runs with a `mass` column;
+  `binary_phase_diagram` with two phases at one composition.
+- Analyses: those of a list that `NeighborList.within` made from a list of nearest neighbors;
+  `TimeAverage` of components of the positions; `AtomicTemperature` in small boxes;
+  `AtomicDisplacement` with repeated ids; `SpatialCorrelation` of atoms outside the box;
+  selections by columns with NaN.
+
+### Fixes
 
 - Fixed: **wrong forces in molecular dynamics on several GPUs with atoms exactly on a face of a
   slanted box**, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong forces
@@ -175,37 +190,35 @@ says which results change and how to tell.
 - Fixed: an `AdaptiveTimestep` whose `min_timestep` is not below the time step of the dynamics,
   without a `max_timestep`, ran at that time step without a word. The run now raises
   `InvalidParameter`.
-- Fixed: **`from_ase` took results of a calculator that were not those of the atoms**: those from before the atoms moved, or of other atoms that a shared calculator computed
-  last. It now takes them only where they belong to the atoms as they are, as ASE judges. Look again
-  at training data made with `from_ase` from atoms changed after their calculation. And where the
-  calculator gives forces and a `free_energy`, this is now the energy, from which the forces derive,
-  as the OUTCAR reader takes it; with a smearing it differs from the `energy` of ASE's DFT
-  calculators.
+- Fixed: **`from_ase` took results of a calculator that were not those of the atoms**: those from
+  before the atoms moved, or of other atoms that a shared calculator computed last. It now takes
+  them only where they belong to the atoms as they are, as ASE judges. And where the calculator
+  gives forces and a `free_energy`, this is now the energy, from which the forces derive, as the
+  OUTCAR reader takes it; with a smearing it differs from the `energy` of ASE's DFT calculators.
 - Fixed: **a `MAGMOM` of each atom in `VASP` went to other atoms** where the
   elements of the system are not grouped: the POSCAR holds the atoms of each element together, and
   the INCAR kept the order of the system. The values now follow their atoms, as do those of
   `M_CONSTR`, `EFOR` and `PHON_BORN_CHARGES`, given as sequences or as text such as `"2*5 2*0"`.
-  Look at earlier magnetic computations of such systems again: they began from other moments.
-- Fixed: **the image flags of a run began at 0**, not at those of the starting
-  system, in MDAPY and in LAMMPS. The unwrapped positions of runs joined, each from the `system` of
-  the last, jumped, and with them mean squared displacements and diffusion coefficients; look at
-  those again. The flags now go on from run to run and over restarts. In LAMMPS, atoms that began
-  outside the box, or by rounding beside a face, jumped by a box vector in the first step.
+  Earlier magnetic computations of such systems began from other moments.
+- Fixed: **the image flags of a run began at 0**, not at those of the starting system, in MDAPY
+  and in LAMMPS. The unwrapped positions of runs joined, each from the `system` of the last,
+  jumped, and with them mean squared displacements and diffusion coefficients. The flags now go on
+  from run to run and over restarts. In LAMMPS, atoms that began outside the box, or by rounding
+  beside a face, jumped by a box vector in the first step.
 - Fixed: **`from_ase_calculator` gave zero forces for atoms that a `movable`
   column holds**, and gives the full ones now, as MDAPY's own calculators do. Dynamics and
   minimizations, which hold the atoms themselves, are the same.
 - Fixed: the calculator of `to_ase_calculator` did not notice another array of the atoms and
   gave the energy and forces of the one before. This concerns calculators of your own that read
   such a column; those of MDAPY read none.
-- Fixed: **`combine` of two systems with types** left one number for two
-  elements, such as copper and aluminum both of type 1, and a LAMMPS data file then made them one.
-  The added atoms now get the type of their element or a new one, and writing a data file with a
-  type of two elements raises `InvalidParameter`. Look at data files written so again. The `image`
-  flags of the added atoms, which count the vectors of their own box, are 0 along those the two
-  boxes do not share.
+- Fixed: **`combine` of two systems with types** left one number for two elements, such as copper
+  and aluminum both of type 1, and a LAMMPS data file then made them one. The added atoms now get
+  the type of their element or a new one, and writing a data file with a type of two elements
+  raises `InvalidParameter`. The `image` flags of the added atoms, which count the vectors of
+  their own box, are 0 along those the two boxes do not share.
 - Fixed: **a comparison with NaN in a condition** counted NaN as larger than
   every number, so that `where("v > 2")` and `filter` selected its atoms. It is now false, as in
-  NumPy, but for `!=`; `not v < 2` selects them. Look at selections by columns with NaN again.
+  NumPy, but for `!=`; `not v < 2` selects them.
 - Fixed: `to_ovito` gave some bonds in strongly tilted boxes an image of their second atom that is
   not the nearest, so that OVITO drew them too long.
 - Fixed: a run took options that nothing in it reads without a word, such as
@@ -213,53 +226,49 @@ says which results change and how to tell.
   naming them.
 - Fixed: `where(element="Cuu")` selected nothing, and now raises `InvalidParameter`, as the
   condition `"element == 'Cuu'"` does.
-- Fixed: **results that change: LAMMPS dumps with `xu yu zu` (or `xsu ysu zsu`) and
-  `ix iy iz`.** The positions held the images already, and the `image` column counted them a
-  second time in `unwrap`, `MeanSquaredDisplacement` and every other analysis that follows the
-  atoms. The flags now stay plain columns `ix`, `iy` and `iz`. Look at earlier diffusion
-  coefficients, mean squared displacements and unwrapped positions from such dumps again; those
-  of dumps with `x y z ix iy iz`, or with `xu yu zu` alone, do not change.
-- Fixed: **results that change: `read_trajectory` with a `topology`** gave each frame the
-  velocities, forces, energies, virials, moments and the information (energy, stress, time and so
-  on) of the topology where the frame had none. They are now left out. Look again at
-  temperatures, velocity correlations and energies from frames without their own, such as a dump
-  without `vx vy vz` read with a data file, which `write_data` of LAMMPS gives velocities.
+- Fixed: **LAMMPS dumps with `xu yu zu` (or `xsu ysu zsu`) and `ix iy iz`.** The positions held
+  the images already, and the `image` column counted them a second time in `unwrap`,
+  `MeanSquaredDisplacement` and every other analysis that follows the atoms. The flags now stay
+  plain columns `ix`, `iy` and `iz`. Results of dumps with `x y z ix iy iz`, or with `xu yu zu`
+  alone, do not change.
+- Fixed: **`read_trajectory` with a `topology`** gave each frame the velocities, forces,
+  energies, virials, moments and the information (energy, stress, time and so on) of the topology
+  where the frame had none. They are now left out. So a dump without `vx vy vz`, read with a data
+  file that `write_data` of LAMMPS wrote with velocities, gave temperatures and velocity
+  correlations that mean nothing.
 - Fixed: **LAMMPS dumps written with `triclinic="restricted"`** from a box in another
   orientation kept `magmoms`, `mforces`, `atomic_virials`, `born_charges` and other vectors and
   tensors in the old orientation. Those that MDAPY knows are now turned, and a warning names the
   other columns of 3, 6 or 9 values. Write such dumps again if you use these columns.
-- Fixed: **results that change: OUTCAR files with `ISIF = 1`.** VASP computes only the trace of the
-  stress then, and its components are not reliable, but they were read as `info["virial"]`. They
-  are now left out, with a warning. Look at training sets made from such files again: their
-  virials are not to be trusted, nor the pressures of a potential trained on them. Files with `ISIF` from 2 on
-  were right, and those with 0, the default of molecular dynamics, hold no stress.
-- Fixed: **results that change: CIF files with special positions of two or three digits**, such
-  as 0.333, 0.667, gave several atoms a few hundredths of an Å apart, mostly in large cells.
-  They are now one atom, at the mean of its images. A site of any number of digits on a special
-  position lies on it exactly, which moves it by the error of its digits. Atoms that remain
-  closer than 0.5 Å give a warning. Look at the numbers of atoms of earlier structures from CIF
-  files.
+- Fixed: **OUTCAR files with `ISIF = 1`.** VASP computes only the trace of the stress then, and
+  its components are not reliable, but they were read as `info["virial"]`. They are now left out,
+  with a warning. The virials of training sets made from such files are not to be trusted, nor the
+  pressures of a potential trained on them. Files with `ISIF` from 2 on were right, and those with
+  0, the default of molecular dynamics, hold no stress.
+- Fixed: **CIF files with special positions of two or three digits**, such as 0.333, 0.667, gave
+  several atoms a few hundredths of an Å apart, mostly in large cells. They are now one atom, at
+  the mean of its images. A site of any number of digits on a special position lies on it exactly,
+  which moves it by the error of its digits. Atoms that remain closer than 0.5 Å give a warning.
 - Fixed: CIF files without `_atom_site_type_symbol` warn of labels that may name two elements,
   such as `CA1`. The element read is the same as before.
-- Fixed: **results that change: PDB files.** Without the element columns, hydrogen names of four
-  characters such as `HG11` and `HE21` were mercury and helium. Atoms with alternate locations
-  were all read, on top of each other; the first is now kept, with a warning. Serials that
-  repeat gave equal ids, and a `CONECT` bond to one of them went to the last such atom; the
-  atoms are now numbered from 1 and such bonds left out, with a warning. Look at the elements
-  and the number of atoms of proteins read before.
-- New: CIF and PDB files with deuterium or tritium (`D`, `T`) are read: hydrogen with its mass in
-  the `mass` column. They were refused.
-- Fixed: **results that change: POSCAR files with selective dynamics along some directions.**
-  VASP takes the flags along the lattice vectors, and `movable` is along x, y and z; reading and
-  writing now convert them, `to_pymatgen` and `from_pymatgen` as well, and warn where they
-  cannot. This concerns atoms with both `T` and `F`
-  in boxes whose lattice vectors are not along x, y and z in this order.
+- Fixed: **PDB files.** Without the element columns, hydrogen names of four characters such as
+  `HG11` and `HE21` were mercury and helium. Atoms with alternate locations were all read, on top
+  of each other; the first is now kept, with a warning. Serials that repeat gave equal ids, and a
+  `CONECT` bond to one of them went to the last such atom; the atoms are now numbered from 1 and
+  such bonds left out, with a warning.
+- Fixed: CIF and PDB files with deuterium or tritium (`D`, `T`) were refused. They are now read,
+  as hydrogen with its mass in the `mass` column.
+- Fixed: **POSCAR files with selective dynamics along some directions.** VASP takes the flags
+  along the lattice vectors, and `movable` is along x, y and z; reading and writing now convert
+  them, `to_pymatgen` and `from_pymatgen` as well, and warn where they cannot. This concerns atoms
+  with both `T` and `F` in boxes whose lattice vectors are not along x, y and z in this order.
 - Fixed: Direct velocities of a POSCAR were read as lattice vectors per fs, which is right for
   `POTIM = 1` only. The time step is not in the file, so they are left out, with a warning. A
   line other than a blank one or one that starts with C or K means Direct, as in VASP. The
   velocities that VASP and ASE write were right.
-- Fixed: a left-handed box was written to POSCAR as it is, at which VASP stops. **b** and **c** are
-  now swapped, and with them the `kpoints` of the `VASP` calculator.
+- Fixed: a left-handed box was written to POSCAR as it is, at which VASP stops. **b** and **c**
+  are now swapped, and with them the `kpoints` of the `VASP` calculator and the INCAR tags that go
+  by the lattice vectors, such as `IDIPOL` and `NGZ`.
 - Fixed: a CIF file with the Hall symbol of its space group alone, without the operations, was
   read as P1, with too few atoms. It is now refused, as with the other names of the group.
 - Fixed: extended XYZ files with an integer beyond `int64` or a list of uneven lists in `info`

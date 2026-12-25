@@ -153,9 +153,11 @@ def add_interstitials(
     Returns
     -------
     System
-        The atoms of the system followed by the added ones; columns other
-        than the positions and the elements are those of the system, the
-        added atoms taking the values of the first atom.
+        The atoms of the system followed by the added ones, with the columns
+        of the system. In them the added atoms have the ids after the largest
+        one, the mass of the element, the type of its atoms (the column goes
+        where they have none or several), True as ``movable``, 0 or False
+        in other columns, and the values of the first atom in columns of text.
     """
     if element not in SYMBOLS[1:]:
         raise InvalidParameter(f"unknown element {element!r}")

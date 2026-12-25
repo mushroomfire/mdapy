@@ -7,6 +7,8 @@
   `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a
   file name says that `mdapy.io.read` reads it; and the messages about the GPU part name
   `mdapy[rocm6]` for AMD beside `mdapy[cuda12]` for NVIDIA. No result changes.
+- Fixed: `twin_lamellae` with a number of `layers` that is not whole, such as 2.5, took 2; it
+  now raises `InvalidParameter`.
 
 ## 2.4.0rc1
 

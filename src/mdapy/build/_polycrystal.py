@@ -458,10 +458,10 @@ def twin_lamellae(cell: System, layers: int) -> System:
         raise InvalidParameter("the first two vectors of cell must lie in the xy plane")
     try:
         count = int(layers)
-    except (TypeError, ValueError):
-        raise InvalidParameter(
-            f"layers must be a whole number, not {layers!r}"
-        ) from None
+    except (TypeError, ValueError, OverflowError):
+        count = None
+    if count is None or count != layers:
+        raise InvalidParameter(f"layers must be a whole number, not {layers!r}")
     if count < 2:
         raise InvalidParameter(f"layers must be at least 2, not {layers!r}")
     layers = count

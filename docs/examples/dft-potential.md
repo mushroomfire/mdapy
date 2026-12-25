@@ -1,30 +1,42 @@
 # A potential from MDAPY's DFT
 
-A machine-learned potential is as good as its labels. This page makes the whole chain
-in MDAPY: structures of aluminum generated as in
-[Generated training sets for aluminum](aluminium-training.md), labeled by MDAPY's
-[plane-wave DFT](../dft/dft.md) on the GPU, a [MIRAP](../simulation/potentials/mirap.md)
-model trained on them with [mirap](https://github.com/mushroomfire/mirap), and the model's properties
-against those of the DFT itself: the equation of state, the elastic constants, the
-vacancy, a surface and the phonons near the crystal; the stacking fault and the
-compression to 70 % of the volume far from it, and the Hugoniot against experiment. The
-elastic constants of aluminum need far more k-points than labels do; the last section
-shows how many.
+A machine-learned potential can only be as good as its labels, the energies, forces and
+virials it is trained on. This page goes through the whole chain in MDAPY for aluminum:
+
+1. Generate structures as in [Generated training sets for
+   aluminum](aluminium-training.md).
+2. Label them with MDAPY's [plane-wave DFT](../dft/dft.md) on the GPU.
+3. Train a [MIRAP](../simulation/potentials/mirap.md) model on them with
+   [mirap](https://github.com/mushroomfire/mirap).
+4. Compare the properties of the model with those of the DFT itself.
+
+The comparison covers properties near the perfect crystal (the equation of state, the
+elastic constants, the vacancy, a surface and the phonons) and states far from it (the
+stacking fault and the compression to 70 % of the volume). The Hugoniot is compared with
+experiment. The elastic constants of aluminum need far more k-points than the labels do,
+and the last section shows how many.
 
 <!-- needs: mirap -->
 
 ## The labels
 
-The "generated + crystals" set of that page: two thirds of the atoms from
-`generate_structures`, one third perturbed fcc, bcc and hcp crystals, 520 cells of 2 to
-54 atoms and 4820 atoms in all. The generated cells lie far from the crystal, and the
-perturbed crystals span volumes from 85 to 115 % with strains of 5 %; the equilibrium
-itself, where the equation of state, the vacancy and the phonons are measured, takes
-48 more cells of fcc near it: cells of 4 and of 32 atoms in turn, volumes from 90 to
-110 %, strains up to 2 % and atoms displaced by 0.03 Å, 864 atoms; and 24 cells of hcp
-alike, of 2 and of 16 atoms, 216 atoms, for the difference of the two packings that a
-stacking fault is made of. For the test, 91 cells of 1201 atoms from another generation
-and other crystals:
+The training set has two parts. The first is the "generated + crystals" set of the page on
+[generated training sets](aluminium-training.md). Two thirds of its atoms come from
+`generate_structures`, and one third are perturbed fcc, bcc and hcp crystals. It has 520
+cells of 2 to 54 atoms, with 4820 atoms in all.
+
+The generated cells lie far from the crystal, and the perturbed crystals cover volumes
+from 85 to 115 % with strains of 5 %. The equation of state, the vacancy and the phonons,
+however, probe the crystal at equilibrium. The second part therefore adds 72 cells near
+equilibrium, with volumes from 90 to 110 %, strains up to 2 % and atoms displaced by 0.03
+Å:
+
+- 48 fcc cells, alternately of 4 and 32 atoms, with 864 atoms in all;
+- 24 hcp cells, alternately of 2 and 16 atoms, with 216 atoms in all. They teach the model
+  the energy difference between the two packings, which determines the stacking fault.
+
+The test set has 91 cells with 1201 atoms, made from another generation and other
+crystals:
 
 <!-- skip-test -->
 ```python
@@ -40,9 +52,8 @@ other = generate_structures("Al", volume=(8.3, 33.2), seed=7).structures
 write("test.xyz", mixed([other, crystals(57, 1200)], [2, 1], 1200))
 ```
 
-`crystals`, `mixed` and `scaled` are those of the page of
-[generated training sets](aluminium-training.md), here with the number of atoms to take
-as an argument, and `near` is
+`crystals`, `mixed` and `scaled` are the functions of the page on [generated training
+sets](aluminium-training.md), here with the number of atoms as an argument. `near` is
 
 <!-- skip-test -->
 ```python
@@ -72,11 +83,13 @@ def near(seed, cells, kind="fcc"):
     return frames
 ```
 
-and the whole script is [`dft_training.py`](dft-potential/dft_training.py).
-The DFT takes the PBE pseudopotential of aluminum of
-[PseudoDojo](http://www.pseudo-dojo.org) 0.4
-([van Setten et al. 2018](../reference/references.md#vansetten2018)), 600 eV, a mesh of
-at most 0.15 1/Å between k-points and the smearing of Marzari and Vanderbilt of 0.25 eV:
+The whole script is [`dft_training.py`](dft-potential/dft_training.py).
+
+The DFT uses the PBE pseudopotential of aluminum from
+[PseudoDojo](http://www.pseudo-dojo.org) 0.4 ([van Setten et al.
+2018](../reference/references.md#vansetten2018)) and a cutoff of 600 eV. The spacing of
+the k-points is at most 0.15 1/Å, and the smearing is that of Marzari and Vanderbilt with
+0.25 eV:
 
 <!-- skip-test -->
 ```python
@@ -91,18 +104,22 @@ for name in ("train", "near", "near-hcp", "test"):
     write(f"{name}-dft.xyz", frames)
 ```
 
-Each cell starts cold. The 611 cells took 6.3 GPU-hours on two A100 and two H100 GPUs,
-37 s each on average: the small cells of many k-points take as long as the large ones of
-few. Every one converged, in 5 to 35 steps of the self-consistent field, 7 in the median.
-The 48 cells of fcc near the crystal took 41 minutes on two V100 GPUs, in 5 to 8 steps;
-the 24 of hcp 1.8 hours on an RTX A2000, in 5 to 8 steps.
+Each calculation starts from scratch, without the density of another cell. The 611 cells
+of the training set and the test set took 6.3 GPU-hours on two A100 and two H100 GPUs, 37
+s per cell on average. Small cells take as long as large ones because they need more
+k-points. Every calculation converged, in 5 to 35 steps of the self-consistent iteration,
+with a median of 7.
+
+The cells near equilibrium needed 5 to 8 steps. The 48 fcc cells took 41 minutes on two
+V100 GPUs, and the 24 hcp cells took 1.8 hours on an RTX A2000.
 
 ## The model
 
-The energy of a plane-wave DFT counts the valence electrons against the cores of the
-pseudopotential: −63.06 eV per atom in the crystal here, a number that belongs to the
-pseudopotential, not to aluminum. The model learns the energies counted from that of
-one isolated atom by the same DFT, with spin, in a box of 12 Å and at Γ alone:
+A plane-wave DFT counts the energy of the valence electrons relative to the ionic cores of
+the pseudopotential. Here the crystal has −63.06 eV per atom, a number that depends on the
+pseudopotential and says nothing about aluminum itself. The model therefore learns
+energies relative to one isolated atom. The same DFT computes this atom with spin, in a
+box of 12 Å and with the Γ point only:
 
 <!-- skip-test -->
 ```python
@@ -115,18 +132,24 @@ e_atom = DFT(600.0, pseudopotentials={"Al": "Al.upf"}, kpoints=(1, 1, 1),
              smearing="marzari-vanderbilt", sigma=0.25, magmoms={"Al": 1.0}).compute(atom).energy  # fmt: skip
 ```
 
-−59.64 eV. Counted from it the crystal has −3.43 eV per atom, its binding energy (the
-cohesive energy of experiment is 3.39 eV), and the training cells lie between −3.43 and
-7.08 eV per atom, numbers of the size a network starts from. Differences of energy, and
-so every property below, are the same either way.
+The atom has −59.64 eV. Relative to it, the crystal has −3.43 eV per atom, which is its
+binding energy (the cohesive energy from experiment is 3.39 eV). The training cells lie
+between −3.43 and 7.08 eV per atom, and a network can easily start from numbers of this
+size. The choice does not affect energy differences, so every property below is the same
+either way.
 
-Of the 592 training cells, 196 lie within 2 eV per atom of the lowest: the crystals and
-the generated cells close to them. The others are dimers and small clusters in vacuum,
-near the free atom and 3 to 5 eV per atom above the crystal, and compressions to half
-its volume, 5 to 10 eV above. The solid in molecular dynamics stays far below them: even
-on the Hugoniot at 50 GPa it is 0.7 eV per atom above its minimum. Weighted, the cells
-within 2 eV per atom lead the fit and the others stay in. Models of seed 0 trained with
-weights from 1 to 50, against the DFT (the properties below):
+Of the 592 training cells, 196 lie within 2 eV per atom of the lowest energy. These are
+the crystals and the generated cells close to them. The others are of two kinds:
+
+- dimers and small clusters in vacuum, whose energies are near that of the free atom, 3 to
+  5 eV per atom above the crystal;
+- cells compressed to as little as half the volume, 5 to 10 eV per atom above the crystal.
+
+In MD, the solid stays far below these energies. Even on the Hugoniot at 50 GPa, it is
+only 0.7 eV per atom above its minimum. The cells within 2 eV per atom therefore get a
+larger weight in the training, and the others stay in the set. The table compares models
+of seed 0, trained with weights from 1 to 50, with the DFT for some of the properties
+below:
 
 | Weight | B0 (GPa) | (100) surface (J/m²) | Intrinsic fault (mJ/m²) | Maximum of the slip (mJ/m²) |
 |---|---:|---:|---:|---:|
@@ -136,11 +159,15 @@ weights from 1 to 50, against the DFT (the properties below):
 | 50 | 78.4 | 1.054 | 145 | 579 |
 | DFT | 78.4 | 1.006 | 143 | 502 |
 
-Without a weight the model already gets the intrinsic stacking fault, which the energy of
-hcp against fcc sets. The weight brings the bulk modulus and the surface to
-the DFT, up to about 20; it also raises the maximum of the slip, the cell least like the
-crystal, by a sixth. The models here take 20. A tenth of the training cells is held out to
-follow the training, and the test cells are not seen:
+Even without a weight, the model reproduces the intrinsic stacking fault, because this
+depends on the energy of hcp relative to fcc. A larger weight brings the bulk modulus and
+the surface energy closer to the DFT, up to a weight of about 20. It also raises the
+maximum of the slip by about a sixth, away from the DFT. The cell at this maximum is the
+least like the crystal. The models on this page use a weight of 20.
+
+`valid_ratio = 0.1` asks mirap to hold out a tenth of the cells, whose errors show the
+progress of the training. mirap keeps all cells of up to 4 atoms in the training, so it
+holds out 31 of the 592 cells here. The test cells are not used in the training at all:
 
 <!-- skip-test -->
 ```python
@@ -179,19 +206,20 @@ Path("mirap/input.toml").write_text(INPUT.format(epochs=epochs))
 subprocess.run(["mirap", "train", "input.toml"], cwd="mirap", check=True)
 ```
 
-Two models, of the seeds 0 and 1, trained in 275 and 280 s on an RTX A2000, 181 epochs of
-36 steps each. Their errors on the 91 test cells and on the 25 of them within 2 eV per
-atom of the lowest:
+Two models, with the seeds 0 and 1, were trained in 275 and 280 s on an RTX A2000. Each
+training had 181 epochs of 36 steps. The table lists their root mean square errors on the
+91 test cells, and on the 25 of them that lie within 2 eV per atom of the lowest energy:
 
 | Model | Energy (meV/atom) | Forces (eV/Å) | Virial (meV/atom) | Energy, the 25 | Forces, the 25 |
 |---|---:|---:|---:|---:|---:|
 | seed 0 | 56 | 0.173 | 99 | 12.5 | 0.027 |
 | seed 1 | 65 | 0.205 | 116 | 10.2 | 0.031 |
 
-The test cells are generated structures and perturbed crystals, 2 to 1 by atoms, as the training cells: their energies lie 3.4 eV per
-atom above the lowest in the median, up to 7.2, and their forces reach 24 eV/Å.
+Like the training cells, the test cells are generated structures and perturbed crystals,
+with two atoms of the first kind for each atom of the second. Their energies are high: 3.4
+eV per atom above the lowest in the median, and up to 7.2. Their forces reach 24 eV/Å.
 
-mirap draws the training from the files it writes:
+mirap draws the progress and the result of the training from the files it writes:
 
 <!-- skip-test -->
 ```python
@@ -204,20 +232,21 @@ plot.parity(predicted).savefig("parity.png")
 
 ![The training of the model of seed 0: its loss and its errors against the epoch](images/dft-potential-training.png)
 
-*The model of seed 0: the loss and the mean absolute errors of the energy, the forces and
-the stress against the epoch, of the training cells and of the tenth held out. The second
-stage of the training starts at epoch 121, where the loss jumps.*
+*The training of the model of seed 0. The panels show the loss and the mean absolute
+errors of the energy, the forces and the stress against the epoch, for the training cells
+and for the cells held out. The second stage of the training starts at epoch 121, where
+the loss jumps.*
 
 ![The energies, forces and stresses of the model of seed 0 against the DFT](images/dft-potential-parity.png)
 
-*The energies, forces and stresses of the training cells and of the tenth held out, of the
-model of seed 0 against the DFT.*
+*The energies, forces and stresses of the model of seed 0 against those of the DFT, for
+the training cells and for the cells held out.*
 
 ## Properties
 
-The same functions of `mdapy.properties`, the
-[defect energies](../properties/defect-energies.md) and the
-[phonons](../properties/phonons.md), take the DFT and the model alike:
+The functions of `mdapy.properties` for [defect
+energies](../properties/defect-energies.md) and [phonons](../properties/phonons.md) accept
+the DFT and the model in the same way:
 
 <!-- skip-test -->
 ```python
@@ -249,8 +278,9 @@ for calculator in (dft, MIRAP("mirap/mirap.txt")):
 | X, TA and LA (THz) | 5.81, 9.61 | 5.84, 9.66 | 5.92, 9.57 | 5.88, 9.55 |
 | L, TA and LA (THz) | 4.16, 9.61 | 4.18, 9.65 | 4.25, 9.53 | 4.29, 9.62 |
 
-The figure, from the values these functions return (kept by
-[`dft_training.py`](dft-potential/dft_training.py) in `properties-WHO.json`):
+[`dft_training.py`](dft-potential/dft_training.py) stores the results of these functions
+in `properties-WHO.json`, where `WHO` is the DFT or a model. The following code draws
+them:
 
 <!-- skip-test -->
 ```python
@@ -294,29 +324,36 @@ fig.savefig("properties.png", dpi=300)
 
 ![The equations of state and the phonons of the DFT and of the two models](images/dft-potential.png)
 
-*a: the equation of state, the energy per atom against the volume per atom from 94 to
-106 %. b: the phonons along the high-symmetry path of fcc.*
+*a: the equation of state, as the energy per atom against the volume per atom, from 94 to
+106 % of the volume. b: the phonons along the high-symmetry path of fcc.*
 
-- **The equation of state** of the models lies within 0.001 Å of the DFT in a0 and
-  0.3 GPa in B0; the DFT with k-points twice as dense moves a0 by 0.002 Å and B0 by
-  0.9 GPa: the labels are converged enough for it.
-- **The vacancy** of the model of seed 0 comes out within 0.001 eV and that of seed 1
-  0.11 eV low; **the (100) surface** 0.01 and 0.09 J/m² low. The two seeds differ there as
-  much as the second differs from the DFT: the spread of models trained on the same cells
-  is a measure of their uncertainty.
-- **The phonons** agree along the path within 0.10 THz in the root mean square, where the
-  DFT with k-points twice as dense moves them by 0.06; the largest differences, about
-  0.4 THz, are the longitudinal branch halfway from Γ to X and the lowest branch between
-  K and Γ, low in both models.
+- **The equation of state.** The models agree with the DFT within 0.001 Å in a0 and within
+  0.3 GPa in B0. With k-points twice as dense, the DFT itself changes by 0.002 Å and 0.9
+  GPa, so the labels are converged well enough for this property.
+- **The vacancy and the (100) surface.** For the vacancy, the model of seed 0 agrees
+  within 0.001 eV, and that of seed 1 is 0.11 eV too low. For the surface, they are 0.01
+  and 0.09 J/m² too low. The two seeds differ from each other about as much as the second
+  differs from the DFT. The spread of models trained on the same cells is therefore a
+  measure of their uncertainty.
+- **The phonons.** Along the path, the root mean square difference between the models and
+  the DFT is within 0.10 THz. With k-points twice as dense, the DFT itself changes by 0.06
+  THz. The largest differences, about 0.4 THz, are in the longitudinal branch halfway from
+  Γ to X and in the lowest branch between K and Γ. Both models are too low there.
 
 ## Far from the crystal
 
-The generalized stacking fault, (111) planes slipped along [11̄2] in a slab of 12 layers,
-each point relaxed normal to the planes; the cold crystal compressed to 70 % of its
-volume; and the Hugoniot, the states a shock reaches from the crystal at 300 K, by
-molecular dynamics of 2048 atoms with the [Hugoniostat](../simulation/hugoniostat.md)
-([Ravelo et al. 2004](../reference/references.md#ravelo2004)), its barostat alike along
-every axis, 20 ps at each pressure and the last 10 averaged:
+The next three tests go further away from the training cells:
+
+- the generalized stacking fault, for which (111) planes slip along [11̄2] in a slab of 12
+  layers, with each point relaxed normal to the planes;
+- the cold crystal compressed to 70 % of its volume;
+- the Hugoniot, which consists of the states that a shock can reach from the crystal at
+  300 K.
+
+The Hugoniot comes from MD of 2048 atoms with the
+[Hugoniostat](../simulation/hugoniostat.md) ([Ravelo et al.
+2004](../reference/references.md#ravelo2004)) and the same barostat along every axis. Each
+pressure runs for 20 ps, and the averages are taken over the last 10 ps:
 
 <!-- skip-test -->
 ```python
@@ -349,40 +386,48 @@ for pressure in (10.0, 20.0, 30.0, 40.0, 50.0):
 ![The stacking fault, the compression and the Hugoniot of the DFT, of the two models and of experiment](images/dft-potential-far.png)
 
 *a: the generalized stacking fault on (111) along [11̄2]. b: the pressure against the
-volume, of the cold crystal and on the Hugoniot, with the measured Hugoniot of aluminum
-1100 ([Marsh 1980](../reference/references.md#marsh1980)). c: the shock velocity
-against the particle velocity, the measured ones with the linear fit of their table.*
+volume, for the cold crystal and on the Hugoniot, with the measured Hugoniot of aluminum
+1100 ([Marsh 1980](../reference/references.md#marsh1980)). c: the shock velocity against
+the particle velocity, with the measured points and the linear fit from the same table.*
 
-- **The stacking fault** of the DFT has its unstable maximum at 175 mJ/m² and the
-  intrinsic fault at 143; the models have 172 and 169, and 145 and 146. No cell of
-  training holds a fault: the intrinsic fault, two planes stacked as in hcp, follows from
-  the energy of hcp against fcc, 29.6 meV per atom in the DFT, which the cells of hcp near
-  the crystal carry. The maximum of the slip, 502 mJ/m² in the DFT, the models put 16 and
-  19 % higher, at 583 and 598.
-- **The cold compression** to 70 % of the volume takes 60.7 GPa in the DFT and 63.3 and
-  61.7 in the models; at 80 %, 28.5 against 29.1 and 28.5.
-- **The Hugoniot** of the models follows the measured one of aluminum 1100: from 10 to
-  50 GPa their shock velocities lie between 1.7 % below and 0.8 % above the linear fit
-  of the measurements, and the shocked crystal reaches 1300 K at 50 GPa. The
-  measurements go up to 1.8 km/s of particle velocity, about 33 GPa; at 40 and 50 GPa the
-  models are compared with the fit continued. At 300 K the crystal of the models is 1.6 %
-  less dense than the alloy (2.671 and 2.669 g/cm³ against 2.713).
+- **The stacking fault.** In the DFT, the unstable maximum is 175 mJ/m² and the intrinsic
+  fault is 143 mJ/m². The models give 172 and 169 mJ/m² for the first, and 145 and 146
+  mJ/m² for the second. No training cell contains a fault. An intrinsic fault consists of
+  two planes stacked as in hcp, so its energy follows from the energy of hcp relative to
+  fcc. This is 29.6 meV per atom in the DFT, and the model learns it from the hcp cells
+  near equilibrium. At the maximum of the slip, the DFT gives 502 mJ/m², and the models
+  are 16 and 19 % too high, with 583 and 598 mJ/m².
+- **The cold compression.** At 70 % of the volume, the pressure is 60.7 GPa in the DFT,
+  and 63.3 and 61.7 GPa in the models. At 80 %, it is 28.5 GPa in the DFT, and 29.1 and
+  28.5 GPa in the models.
+- **The Hugoniot.** The models follow the measured Hugoniot of aluminum 1100. From 10 to
+  50 GPa, their shock velocities lie between 1.7 % below and 0.8 % above the linear fit of
+  the measurements. At 50 GPa, the shocked crystal reaches 1300 K. The measurements end at
+  a particle velocity of 1.8 km/s, about 38 GPa, so at 40 and 50 GPa the models are
+  compared with the extrapolated fit. At 300 K, the crystal of the models is 1.6 % less
+  dense than the alloy (2.671 and 2.669 g/cm³ against 2.713).
 
 ## Elastic constants and k-points
 
-The elastic constants are the curvature of the energy under small strains, and in a
-metal the Fermi surface changes under them: they need a dense mesh, much denser than
-the energies and the forces of the labels. With the labels' mesh, 11 × 11 × 11 on the
-cubic cell, the DFT gives C11, C12 and C44 of 79, 78 and 28 GPa; with the mesh twice as
-dense 103, 66 and 31. On meshes from 8 to 32 k-points along each axis of the cubic cell
-of four atoms ([`kconv.py`](dft-potential/kconv.py)):
+The elastic constants are the curvature of the energy under small strains. In a metal, a
+strain changes the Fermi surface, so the elastic constants need a much denser mesh of
+k-points than the energies and forces of the labels.
+
+On the mesh of the labels, 11 × 11 × 11 for the cubic cell, the DFT gives 79, 78 and 28
+GPa for C11, C12 and C44. With a mesh twice as dense, it gives 103, 66 and 31 GPa. The
+figure shows meshes with 8 to 32 k-points along each axis of the cubic cell of four atoms
+([`kconv.py`](dft-potential/kconv.py)):
 
 ![C11, C12 and C44 of the DFT against the mesh of k-points, with two smearings](images/dft-potential-kpoints.png){ width="60%" }
 
-*The elastic constants of the DFT jump with the mesh up to about 20 k-points along each
-axis and settle from 24, at 114, 58 and 33 GPa with 32, the two smearings alike. Stars:
-the DFT on the mesh of the labels, 11 k-points along each axis, and on one twice as
-dense; diamonds, at the right: the two models.*
+*The elastic constants of the DFT against the number of k-points along each axis, with two
+smearings. Stars mark the DFT on the mesh of the labels, 11 k-points along each axis, and
+on the mesh twice as dense. Diamonds at the right mark the two models.*
+
+Up to about 20 k-points along each axis, the constants jump from mesh to mesh. With the
+smearing of the labels, they change little from 24 on, and reach 114, 58 and 33 GPa with
+32. With the Gaussian smearing of 0.1 eV, C11 and C44 still vary by about 12 GPa between
+24 and 32 k-points. With 32, the two smearings agree within 2 GPa.
 
 | | C11 (GPa) | C12 (GPa) | C44 (GPa) |
 |---|---:|---:|---:|
@@ -393,42 +438,58 @@ dense; diamonds, at the right: the two models.*
 | MIRAP, seed 0 | 118 | 60 | 35 |
 | MIRAP, seed 1 | 117 | 59 | 35 |
 
-*The DFT with the smearing of Marzari and Vanderbilt of 0.25 eV, as the labels.*
+*The elastic constants of the DFT and of the models. The DFT uses the smearing of the
+labels, Marzari and Vanderbilt with 0.25 eV.*
 
-The phonons depend on the mesh far less: with k-points twice as dense they move by
-0.5 % (the table above), where C11 moves by a quarter. A strain of 1 % shifts the energy
-of the cell by a few meV, and as it moves bands across the Fermi level a coarse mesh
-counts them in steps of the same size; a phonon comes from the forces of atoms
-displaced by 0.01 Å in a supercell of 4 × 4 × 4 primitive cells, derivatives that vary
-smoothly, on a mesh that the supercell makes denser. What does need dense meshes among
-phonons are the Kohn anomalies of a metal, fine features of the dispersion where a
-phonon spans the Fermi surface.
+### Why the phonons need fewer k-points
 
-The smearing trades a bias of the energy against the mesh. A width σ spreads the
-occupations of the bands over σ about the Fermi level, so that fewer k-points sample
-the Fermi surface smoothly and the self-consistent field converges more easily; the
-energy computed is then the free energy E − TS of an electronic temperature. With the
-smearing of Marzari and Vanderbilt ("cold") or of Methfessel and Paxton the bias is of
-high order in σ, and metals take 0.2 to 0.3 eV (VASP's advice for metals is ISMEAR = 1,
-SIGMA = 0.2); a Gaussian biases at second order and takes 0.05 to 0.1 eV, Fermi–Dirac
-is the physical electronic temperature. For labels the same σ throughout the set
-matters most, and σ and the mesh are converged together: with a Gaussian or
-Fermi–Dirac, −TS of about 1 meV per atom or less, or an extrapolation to σ → 0; with
-cold smearing the bias is small even where −TS is not. Here MV of 0.25 eV gives the
-same elastic constants as a Gaussian of 0.1 eV on the dense meshes.
+The phonons depend far less on the mesh. With k-points twice as dense, their frequencies
+at X and L change by 0.5 % (see the table under [Properties](#properties)), while C11
+changes by 30 %. A strain of 1 % changes the energy of the cell by only a few meV. It also
+moves bands across the Fermi level, and on a coarse mesh each crossing changes the energy
+by a step of about the same size.
 
-The models give the elastic constants of the converged DFT, though the DFT of their
-labels gives others. They do not learn its finite differences: on the labels' mesh the
-energy of each cell carries an error of the k-points that jumps from cell to cell as
-bands cross the Fermi level, steps as large as the elastic energy of a strain of 1 %.
-The model is a smooth function of the atoms fitted to hundreds of cells strained by up to
-5 %; it cannot follow those steps and averages them out, keeping the smooth curvature
-under them. What the fit averages out is the scatter of the labels, not their bias: an error the same in
-every cell, of the pseudopotential, the functional or the smearing, the model learns as
-it is. Quantum
-ESPRESSO on the same cell, pseudopotential, mesh and Gaussian smearing gives C11 of
-156.8 and 123.4 GPa with 16 and 24 k-points along each axis, where MDAPY gives 157.0 and
-123.7: the jumps are aluminum's, not the code's.
+A phonon comes from the forces on atoms displaced by 0.01 Å in a supercell of 4 × 4 × 4
+primitive cells. These forces vary smoothly, and the supercell makes the mesh denser. The
+exception is a Kohn anomaly, a fine feature in the dispersion of a metal where a phonon
+spans the Fermi surface. Such features do need dense meshes.
+
+### Smearing
+
+Smearing reduces the number of k-points at the cost of a bias in the energy. A width σ
+spreads the occupations of the bands over about σ around the Fermi level. Fewer k-points
+then sample the Fermi surface smoothly, and the self-consistent iteration converges more
+easily. The computed energy becomes the free energy E − TS at an electronic temperature.
+How large σ may be depends on the kind of smearing:
+
+- With the smearing of Marzari and Vanderbilt ("cold") or of Methfessel and Paxton, the
+  bias is of high order in σ. Metals use 0.2 to 0.3 eV. VASP, for example, recommends
+  ISMEAR = 1 and SIGMA = 0.2 for metals.
+- With a Gaussian, the bias is of second order, and 0.05 to 0.1 eV is usual.
+- Fermi–Dirac smearing corresponds to a physical electronic temperature.
+
+For labels, it matters most that σ is the same in the whole set. Converge σ and the mesh
+together. With a Gaussian or Fermi–Dirac smearing, choose σ so that −TS is about 1 meV per
+atom or less, or extrapolate to σ → 0. With cold smearing, the bias is small even where
+−TS is not. Here, cold smearing with 0.25 eV and a Gaussian with 0.1 eV give the same
+elastic constants on the densest mesh, within 2 GPa.
+
+### Why the models are better than their labels
+
+The models reproduce the elastic constants of the converged DFT, although the DFT on the
+mesh of their labels gives other values. On that mesh, the energy of each cell has an
+error that jumps from cell to cell, because bands cross the Fermi level. These jumps are
+as large as the elastic energy of a strain of 1 %.
+
+The model does not learn the finite differences of the DFT. It is a smooth function of the
+atomic positions, fitted to hundreds of cells with strains of up to 5 %. It cannot follow
+the jumps, so it averages them out and keeps the smooth curvature below them. This works
+only for the scatter of the labels. If an error is the same in every cell, for example
+that of the pseudopotential, the functional or the smearing, the model learns it as it is.
+
+The jumps are a property of aluminum and not of the code. With the same cell,
+pseudopotential, mesh and Gaussian smearing, Quantum ESPRESSO gives 156.8 and 123.4 GPa
+for C11 with 16 and 24 k-points along each axis, and MDAPY gives 157.0 and 123.7 GPa.
 
 ## Running it
 
@@ -446,26 +507,26 @@ SMEARING=marzari-vanderbilt SIGMA=0.25 python kconv.py 8 10 12 14 16 20 24 32
 python figures.py . images
 ```
 
-The scripts: [`dft_training.py`](dft-potential/dft_training.py),
+The scripts are [`dft_training.py`](dft-potential/dft_training.py),
 [`kconv.py`](dft-potential/kconv.py) and [`figures.py`](dft-potential/figures.py).
 
-The properties of the DFT took 34 minutes on an H100 with the labels' mesh and two hours
-on an A100 with the mesh twice as dense, the vacancy of 107 atoms most of them, and its
-stacking fault 4.4 hours on a V100; those of a model, a second, and its Hugoniot of five
-points 4 to 6 minutes on the GPU of the RTX A2000.
+With the DFT, the properties took 34 minutes on an H100 with the mesh of the labels, and
+two hours on an A100 with the mesh twice as dense. Most of this time goes into the vacancy
+with its 107 atoms. The stacking fault took another 4.4 hours on a V100. With a model, the
+properties take a second and the Hugoniot of five points takes 4 to 6 minutes on an RTX
+A2000.
 
 ## See also
 
-- [The DFT calculator](../dft/dft.md), its
-  [verification](../dft/verification.md) and its
+- [The DFT calculator](../dft/dft.md), its [verification](../dft/verification.md) and its
   [speed](../performance/dft.md).
-- [Generated training sets for aluminum](aluminium-training.md), the same structures
+- [Generated training sets for aluminum](aluminium-training.md), with the same structures
   labeled by a universal MIRAP model.
 - [MIRAP](../simulation/potentials/mirap.md).
 
 !!! quote "Please cite"
-    The pseudopotentials: [van Setten et al. (2018)](../reference/references.md#vansetten2018);
-    the model: MIRAP, as [mirap's README](https://github.com/mushroomfire/mirap#citation)
-    asks.
+    For the pseudopotentials, cite [van Setten et al.
+    (2018)](../reference/references.md#vansetten2018). For the model, cite MIRAP, as
+    [mirap's README](https://github.com/mushroomfire/mirap#citation) asks.
 
 Next, in Many calculations: [Screening alloys in many processes](high-throughput.md).

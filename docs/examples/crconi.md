@@ -1,46 +1,50 @@
 # A machine-learned potential for CrCoNi
 
-A machine-learned potential is checked against the first-principles
-calculations it learned from, and against measurements. This page takes a
-[MIRAP](../simulation/potentials/mirap.md) model for CrCoNi alloys, trained by
-[mirap](https://github.com/mushroomfire/mirap) on the DFT training set of
-[Wu et al. (2026)](../reference/references.md#wu2026), and computes the
-phonon dispersions of bcc Cr, hcp Co and fcc Ni, drawn over the DFT
-dispersions (VASP and phonopy) of the same paper, and the elastic constants
-of the CrCoNi alloy from 0 to 1000 K, against measured ones. See
-[Phonons](../properties/phonons.md),
-[Quasi-harmonic approximation](../properties/quasi-harmonic.md) and
-[Elastic constants at finite temperature](../properties/thermal-elastic.md)
-for the functions themselves.
+Before you use a machine-learned potential, compare it with the first-principles
+calculations it was trained on, and with measurements. This page does so for a
+[MIRAP](../simulation/potentials/mirap.md) model of CrCoNi alloys. The model was trained
+by [mirap](https://github.com/mushroomfire/mirap) on the DFT training set of [Wu et al.
+(2026)](../reference/references.md#wu2026).
+
+The page computes two properties:
+
+- the phonon dispersions of bcc Cr, hcp Co and fcc Ni, compared with the DFT dispersions
+  (VASP and phonopy) of the same paper;
+- the elastic constants of the CrCoNi alloy from 0 to 1000 K, compared with measurements.
+
+The functions themselves are described in [Phonons](../properties/phonons.md),
+[Quasi-harmonic approximation](../properties/quasi-harmonic.md) and [Elastic constants at
+finite temperature](../properties/thermal-elastic.md).
 
 !!! note "Cite the model and the data"
 
-    The training set and the DFT dispersions come from
-    [Wu et al. (2026)](../reference/references.md#wu2026); the model was trained
-    on that set by mirap's tutorial, `mirap train examples/crconi/input.toml`.
-    Cite that paper and that of MIRAP,
-    [Wu et al. (2026)](../reference/references.md#wu2026mirap), when you use them.
+    The training set and the DFT dispersions come from [Wu et al.
+    (2026)](../reference/references.md#wu2026). The model was trained on that set with the
+    tutorial of mirap, `mirap train examples/crconi/input.toml`. When you use them, cite
+    that paper and the paper of MIRAP, [Wu et al.
+    (2026)](../reference/references.md#wu2026mirap).
 
 <!-- files: crconi -->
 
-Download the model [`mirap.txt.xz`](crconi/mirap.txt.xz) (its training data are in
-the [NEP-CrCoNi repository](https://github.com/mushroomfire/NEP-CrCoNi)) and the DFT
-dispersions
-[`Cr.band.dat`](crconi/Cr.band.dat), [`Co.band.dat`](crconi/Co.band.dat) and
-[`Ni.band.dat`](crconi/Ni.band.dat), and [`SQS.xyz`](crconi/SQS.xyz), a
-special quasirandom structure of equiatomic CrCoNi with 108 atoms, into the
-working directory.
+Download these files into the working directory:
 
-The page runs on one GPU. It took 5 hours on an NVIDIA GH200 and 32 cores: 21 minutes
-for the quasi-harmonic approximation, 85 for molecular dynamics under strains and 3.2
-hours for the fluctuations of the stress.
+- the model [`mirap.txt.xz`](crconi/mirap.txt.xz), whose training data are in the
+  [NEP-CrCoNi repository](https://github.com/mushroomfire/NEP-CrCoNi);
+- the DFT dispersions [`Cr.band.dat`](crconi/Cr.band.dat),
+  [`Co.band.dat`](crconi/Co.band.dat) and [`Ni.band.dat`](crconi/Ni.band.dat);
+- [`SQS.xyz`](crconi/SQS.xyz), a special quasirandom structure (SQS) of equiatomic CrCoNi
+  with 108 atoms.
+
+The page needs one GPU. On an NVIDIA GH200 with 32 cores, it took 5 hours: 21 minutes for
+the quasi-harmonic approximation, 85 minutes for the MD under strains and 3.2 hours for
+the fluctuations of the stress.
 
 ## Phonons of Cr, Co and Ni
 
 ### The crystals
 
-Relax the conventional cell of each metal at zero pressure with the model,
-and reduce it to its primitive cell:
+First, relax the conventional cell of each metal at zero pressure with the model, and
+reduce it to its primitive cell:
 
 ```python
 import numpy as np
@@ -76,9 +80,9 @@ Ni [3.5165 3.5165 3.5165]
 
 ### Phonons
 
-The force constants come from displacements of the atoms in a supercell,
-by default the most nearly cubic one at least twice the cutoff of the
-model across:
+`phonons` computes the force constants from displacements of the atoms in a supercell. By
+default, it takes the most nearly cubic supercell that is at least twice as wide as the
+cutoff of the model:
 
 ```python
 results = {element: phonons(cell, mirap) for element, cell in primitive.items()}
@@ -94,11 +98,11 @@ Ni Phonons(1 atom, supercell of 256 cells)
 
 ### Along the paths of the DFT calculations
 
-The DFT dispersions follow the paths below. Their special points are given
-in units of the reciprocal vectors of the conventional cells; a matrix takes
-them to those of the primitive cells. The DFT path of Ni goes from U to K,
-two equivalent points of the Brillouin zone, as a line of its own; here the
-path breaks at U and starts again at K.
+The following paths are those of the DFT dispersions. Their special points are given in
+units of the reciprocal vectors of the conventional cells, and a matrix converts them to
+those of the primitive cells. The DFT path of Ni contains a separate line from U to K,
+although these two points of the Brillouin zone are equivalent. Here the path stops at U
+and starts again at K.
 
 ```python
 paths = {
@@ -121,10 +125,10 @@ for element, path in paths.items():
 
 ### Against DFT
 
-`read_band_structure` reads the band.dat files of phonopy. Each line
-between two special points has 101 wave vectors in both, so the
-frequencies compare point by point; the DFT lines are stretched onto the
-lines of the model, whose lattice constants differ a little.
+`read_band_structure` reads the `band.dat` files of phonopy. In both data sets, each line
+between two special points has 101 wave vectors, so the frequencies can be compared point
+by point. The lattice constants of the model differ a little from those of DFT, so the
+code stretches the DFT lines to the length of the model's lines.
 
 ```python
 from mdapy.properties.phonons import read_band_structure
@@ -178,11 +182,14 @@ with plot.style():
 
 ![Phonon dispersions of bcc Cr, hcp Co and fcc Ni: the MIRAP model against DFT](images/crconi-phonons.png)
 
+*The phonon dispersions of the three metals from the MIRAP model (solid) and from DFT
+(dashed).*
+
 ### Converged with the supercell?
 
-Force constants beyond the supercell are left out. Check the dispersion of
-Ni in a supercell of 6 × 6 × 6 conventional cells, given as a matrix of
-primitive cells:
+The calculation leaves out the force constants that reach beyond the supercell. To see how
+much this matters, compute the dispersion of Ni again in a supercell of 6 × 6 × 6
+conventional cells, given as a matrix of primitive cells:
 
 ```python
 matrix = 6 * conventional["Ni"].box.matrix @ np.linalg.inv(primitive["Ni"].box.matrix)
@@ -196,17 +203,18 @@ print(larger, f"{change:.3f} THz")
 Phonons(1 atom, supercell of 864 cells) 0.024 THz
 ```
 
-The default supercell is converged to some hundredths of a THz, well below
-the differences from DFT, which are the model's own.
+With the default supercell, the frequencies are converged to a few hundredths of a THz.
+This is well below the differences from DFT, so those differences come from the model
+itself.
 
 ## Elastic constants of CrCoNi
 
 ### At 0 K
 
-Relax the special quasirandom structure at zero pressure, and compute its
-elastic constants from the stress under small strains, the atoms relaxed
-under each. The cell is cubic on average; average the constants over the
-three equivalent directions:
+Relax the special quasirandom structure at zero pressure and compute its elastic constants
+from the stress under small strains, with the atoms relaxed under each strain. The alloy
+is cubic on average, so take the mean of each constant over the three equivalent
+directions:
 
 ```python
 from mdapy.io import read
@@ -237,22 +245,23 @@ C11 286.7, C12 173.7, C44 144.5 GPa
 
 ### From 0 to 1000 K
 
-The [quasi-harmonic approximation](../properties/quasi-harmonic.md)
-gives the volume of the crystal at each temperature from the free energy
-of its vibrations, and
-[`thermal_elastic_constants`](../properties/thermal-elastic.md) the
-elastic constants there, from the second derivatives of the static energy
-and of the free energy of the vibrations under strain. The structure, 10.6 Å
-across, is taken as its own supercell to keep this affordable. The sixth
-neighbors of the crystal lie at the cutoff of the model, 6 Å, and pairs of
-them cross it between the volumes; the functions of MIRAP vanish there with
-their first derivatives but not their second, so the free energy jumps a
-little where a pair crosses. Over the default volumes, 0.97 to 1.09 of the
-cell, the jump is 3 % of the change of the free energy over an eighth of their
-range, more than the 2 % that `quasi_harmonic` accepts
-([Crossing the cutoff](../properties/quasi-harmonic.md#crossing-the-cutoff));
-over volumes from 0.96 to 1.11 it is within it. Volumes from 0.95 to 1.13
-give the same thermal expansion to 0.01 %.
+The [quasi-harmonic approximation](../properties/quasi-harmonic.md) finds the volume of
+the crystal at each temperature from the free energy of its vibrations.
+[`thermal_elastic_constants`](../properties/thermal-elastic.md) then computes the elastic
+constants at that volume. They are the second derivatives of the static energy and of the
+free energy of the vibrations with respect to strain. The structure is 10.6 Å wide, and it
+serves as its own supercell to keep the calculation affordable.
+
+The range of volumes needs some care here. The sixth neighbors in the crystal lie near the
+cutoff of the model, 6 Å, and some pairs of them cross it from one volume to another. At
+the cutoff, the functions of MIRAP and their first derivatives vanish, but their second
+derivatives do not. The free energy therefore jumps a little where a pair crosses.
+
+[`quasi_harmonic` compares this jump](../properties/quasi-harmonic.md#crossing-the-cutoff)
+with the change of the static energy (its second difference) over an eighth of the range
+of volumes, and accepts up to 2 %. With the default volumes, 0.97 to 1.09 times that of
+the cell, the jump is 3 %. With 0.96 to 1.11, it is within the limit, so the code uses
+this range. Volumes from 0.95 to 1.13 give the same thermal expansion to 0.01 %.
 
 <!-- skip-test -->
 ```python
@@ -274,18 +283,19 @@ print(
 0.55% larger than the static cell
 ```
 
-At 0 K the two methods differ by 1.4 to 2.7 % on the same structure: the
-vibrations of the atoms at zero point expand the crystal by 0.55 %, which
-softens it, while the strains of `elastic_constants` act on the static
-crystal.
+The results at 0 K are 1.4 to 2.7 % lower than those of `elastic_constants` for the same
+structure. The reason is the zero-point vibration of the atoms. It expands the volume by
+0.55 % and softens the crystal, while `elastic_constants` strains the static crystal.
 
 ### From molecular dynamics
 
-The quasi-harmonic approximation takes the anharmonic vibrations in only through the
-volume. [`md_elastic_constants`](../properties/md-elastic.md) takes them all,
-from the mean stress of molecular dynamics under small strains. Here MDAPY runs it with
-the model on a [GPU](../simulation/gpu.md), in 4 × 4 × 4 copies of the structure, 6912
-atoms, for 120 ps under each of the 12 strains; each temperature takes
+In the quasi-harmonic approximation, the frequencies depend on the volume and the shape of
+the cell, but in a given cell the vibrations are harmonic. Molecular dynamics includes all
+of the anharmonicity. [`md_elastic_constants`](../properties/md-elastic.md) computes the
+elastic constants from the mean stress of MD runs under small strains.
+
+Here MDAPY runs the model on a [GPU](../simulation/gpu.md) with 4 × 4 × 4 copies of the
+structure, 6912 atoms, for 120 ps under each of the 12 strains. Each temperature takes
 about 11 minutes on a GH200 (22 on a V100):
 
 <!-- skip-test -->
@@ -312,11 +322,11 @@ for t, result in zip(hot[::3], md[::3]):
 900 K: C11 215.5, C12 144.2, C44 107.6 GPa
 ```
 
-With `method="fluctuation"`, the crystal runs once more at each temperature, at
-its mean box, and the constants come from the
-[fluctuations of the stress](../properties/md-elastic.md#from-the-fluctuations-of-the-stress):
-1 ns at zero pressure for the mean box, then 1 ns at that box, about
-24 minutes on a GH200 at each temperature:
+With `method="fluctuation"`, the constants come from the [fluctuations of the
+stress](../properties/md-elastic.md#from-the-fluctuations-of-the-stress) instead, and no
+strains are needed. At each temperature, the crystal first runs for 1 ns at zero pressure
+to find its mean box and then for 1 ns in that box. This takes about 24 minutes per
+temperature on a GH200:
 
 <!-- skip-test -->
 ```python
@@ -337,10 +347,10 @@ for t, result in zip(hot[::3], fluctuating[::3]):
 900 K: C11 215.6, C12 143.9, C44 107.7 GPa
 ```
 
-At 300, 600 and 900 K the two methods differ by at most 0.3 GPa: the strains and
-the fluctuations of the same crystal give the same constants.
+At 300, 600 and 900 K, the two methods agree within 0.3 GPa.
 
-Against the isothermal constants of the quasi-harmonic approximation:
+The next figure compares both with the isothermal constants of the quasi-harmonic
+approximation:
 
 <!-- skip-test -->
 ```python
@@ -369,30 +379,32 @@ with plot.style():
 
 ![Isothermal elastic constants of CrCoNi: quasi-harmonic against molecular dynamics](images/crconi-md.png)
 
-*The isothermal constants of CrCoNi with the MIRAP model: lines from the quasi-harmonic
-approximation, points from molecular dynamics, by strains (filled, with their standard
-errors, smaller than the points) and by fluctuations (open squares). At 300 K
-molecular dynamics lies above the quasi-harmonic approximation by 2.5 GPa in C11 and
-1 GPa in C12 and C44. Above, the constants of molecular dynamics soften more slowly: at
-600 K C11 is 239.2 against 235.3 GPa, C12 154.2 against 151.1 GPa and C44 120.5 against
-119.3 GPa: the quasi-harmonic approximation, which takes the anharmonic vibrations in
-only through the volume, softens the crystal faster.*
+*The isothermal elastic constants of CrCoNi with the MIRAP model. Lines are from the
+quasi-harmonic approximation, filled points from MD under strains (their standard errors
+are smaller than the points), and open squares from the fluctuations in MD.*
 
-Molecular dynamics treats the atoms as classical, the quasi-harmonic approximation
-quantum mechanically, with their zero-point vibrations; from 300 K on the difference is
-small for the constants, and below it the quasi-harmonic constants are the ones to use.
+At 300 K, the values from MD are higher than those of the quasi-harmonic approximation, by
+2.5 GPa for C11 and by 1 GPa for C12 and C44. When the temperature rises, C11 and C12
+decrease more slowly in MD, so the difference grows. At 600 K, C11 is 239.2 GPa in MD
+against 235.3 GPa, and C12 is 154.2 against 151.1 GPa. C44 stays close, at 120.5 against
+119.3 GPa.
+
+MD treats the atoms as classical particles. The quasi-harmonic approximation is quantum
+mechanical and includes the zero-point vibrations. From 300 K on, this difference has
+little effect on the constants. Below 300 K, use the quasi-harmonic constants.
 
 ### Against measurements
 
-Measurements of the elastic moduli by resonant ultrasound are adiabatic,
-too fast for heat to flow; take the adiabatic constants and their
-Voigt–Reuss–Hill averages, and compare them with the fits of
-[Laplanche et al. (2018)](../reference/references.md#laplanche2018) to
-their measurements of CrCoNi. Molecular dynamics gives isothermal constants;
-the adiabatic ones differ by the heat that a strain releases, taken here from
-the quasi-harmonic approximation at the same temperature. In a cubic crystal
-the difference is the same in C11 and C12 and none in C44, so it leaves the
-shear modulus as it is and raises the bulk modulus alone:
+[Laplanche et al. (2018)](../reference/references.md#laplanche2018) measured the elastic
+moduli of CrCoNi by resonant ultrasound and fitted them as functions of temperature.
+Ultrasound is too fast for heat to flow, so these moduli are adiabatic. The model must
+therefore be compared through its adiabatic constants, averaged over the orientations of a
+polycrystal by the Voigt–Reuss–Hill method.
+
+MD gives isothermal constants. The adiabatic ones differ by the effect of the heat that a
+strain releases, which the code takes from the quasi-harmonic approximation at the same
+temperature. In a cubic crystal, this correction is the same for C11 and C12 and zero for
+C44. It therefore raises the bulk modulus and leaves the shear modulus unchanged:
 
 <!-- skip-test -->
 ```python
@@ -457,20 +469,21 @@ shear modulus (GPa): quasi-harmonic, MD by strains, by fluctuations, measured
 
 ![Young's and shear moduli of CrCoNi against temperature: the MIRAP model in the quasi-harmonic approximation and in molecular dynamics, by strains and by fluctuations, against measurements](images/crconi-moduli.png)
 
-The quasi-harmonic approximation and molecular dynamics give nearly the same
-moduli, within 2.6 GPa at 300, 600 and 900 K, and the strains and the
-fluctuations within 0.5 GPa. The shear modulus follows the measurements to
-0.9 GPa; Young's modulus departs from them as the temperature rises, by 2 to
-2.5 % at 900 K.
+*Young's modulus and the shear modulus of polycrystalline CrCoNi against temperature, from
+the MIRAP model by the three methods and from the fits to the measurements (crosses).*
+
+At 300, 600 and 900 K, the quasi-harmonic approximation and MD agree within 3.0 GPa, and
+the two MD methods within 0.5 GPa. The shear modulus agrees with the measurements within
+0.9 GPa. Young's modulus deviates more as the temperature rises, and is 2 to 2.5 % too
+high at 900 K.
 
 ## See also
 
-- [Elastic constants](../properties/elastic-constants.md),
-  [Elastic constants from molecular dynamics](../properties/md-elastic.md) and
-  [Elastic constants at finite temperature](../properties/thermal-elastic.md).
-- [Phonons](../properties/phonons.md) and
-  [Quasi-harmonic approximation](../properties/quasi-harmonic.md).
-- [MIRAP](../simulation/potentials/mirap.md) and
-  [On the GPU](../simulation/gpu.md).
+- [Elastic constants](../properties/elastic-constants.md), [Elastic constants from
+  molecular dynamics](../properties/md-elastic.md) and [Elastic constants at finite
+  temperature](../properties/thermal-elastic.md).
+- [Phonons](../properties/phonons.md) and [Quasi-harmonic
+  approximation](../properties/quasi-harmonic.md).
+- [MIRAP](../simulation/potentials/mirap.md) and [On the GPU](../simulation/gpu.md).
 
 Next: [Generated training sets for aluminum](aluminium-training.md).

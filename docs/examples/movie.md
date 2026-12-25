@@ -1,23 +1,27 @@
 # A movie that flies through a crystal
 
 A picture from [`render`](../analysis/visualization/rendering.md) is a NumPy array, and
-everything about it may change from one picture to the next. A movie is therefore a
-loop. This one tells a polycrystal of nanotwinned copper in order: the plain metal, its
-grains, a slice through them, the structure of each atom. Then a plane sweeps the fcc
-atoms away, the camera flies in and along the channel between two twin planes, comes
-out at the side, and turns around what is left while the crystal comes back.
+everything in it may change from one picture to the next. You can therefore make a movie
+with a loop.
+
+The movie on this page shows a polycrystal of nanotwinned copper step by step. It starts
+with the plain metal and then shows its grains, a slice through them and the structure of
+each atom. Next, a plane sweeps the fcc atoms away. The camera flies in, along the channel
+between two twin planes, and out at the side. At the end, it turns around the remaining
+atoms while the crystal comes back.
 
 <video controls loop muted playsinline preload="metadata" style="width: 100%">
   <source src="../images/movie.mp4" type="video/mp4">
 </video>
 
-*From the middle on: fcc atoms in blue, twin planes (hcp) in red and grain boundaries
-in white, from [common neighbor analysis](../analysis/cna.md).*
+*The whole movie. From about 6 seconds on, the colors show the structure found by [common
+neighbor analysis](../analysis/cna.md): fcc atoms are blue, twin planes (hcp) are red and
+grain boundaries are white. In the last second the atoms take the color of copper again.*
 
 ## The crystal
 
-Six grains of twin lamellae, six planes thick, in a box of 100 Å, and the structure
-of each atom:
+The crystal has six grains in a box of 100 Å. Each grain consists of twin lamellae that
+are six atomic planes thick. The code builds it and finds the structure of each atom:
 
 ```python
 import numpy as np
@@ -37,18 +41,19 @@ print(len(grains))
 82140
 ```
 
-Keep the system small for the size of the movie, so that each atom covers many
-pixels: here about 15, seen from outside. Atoms of a few pixels are not only blurred.
-Through a perspective camera the rows of atoms at different depths interfere with
-each other, and large rings of light and dark sweep over the crystal as the camera
-turns.
+Keep the system small for the size of the movie, so that each atom covers many pixels.
+Here an atom is about 15 pixels wide when seen from outside. Atoms of only a few pixels
+look blurred, and they cause a second problem. With a perspective camera, the rows of
+atoms at different depths interfere with each other, and large rings of light and dark
+sweep over the crystal as the camera turns.
 
 ## The channel
 
-The camera flies between two twin planes. The twin atom nearest the middle of the box
-tells the grain and the plane: of the atoms around it the direction of least spread
-is the normal, and of the atoms of the plane the direction of most spread is the way
-with the longest flight. The next plane is six atomic planes further.
+The camera flies between two twin planes. The code starts from the twin atom nearest to
+the middle of the box, which determines the grain and the plane. The normal of the plane
+is the direction in which the atoms around this one spread the least. The flight goes
+along the direction in which the atoms of the plane spread the most, because this is the
+longest way. The next twin plane lies six atomic planes away.
 
 ```python
 positions = grains["positions"]
@@ -77,12 +82,14 @@ reach = (positions[plane] - plane_center) @ ahead
 
 ## The path of the camera
 
-The camera is a table: at each time where it is, what it looks at, which way is up
-and how wide it sees. It widens on the way in, to 78°, and narrows on the way out.
-`spline` draws a smooth curve through the table. In the first seconds the camera
-circles slowly until it faces the channel, so that the way in is nearly straight.
-After the flight it goes nearly all the way around, back to where the movie started,
-so that the movie loops without a seam.
+The camera follows a table. Each row gives a time, the position of the camera, the point
+it looks at, the direction that is up in the picture, and the angle of view. The angle
+widens to 78° on the way in and narrows on the way out. `spline` draws a smooth curve
+through the table.
+
+In the first seconds, the camera circles slowly until it faces the channel, so that the
+way in is nearly straight. After the flight, it goes nearly all the way around, back to
+where the movie started, so the movie loops without a visible jump.
 
 ```python
 SECONDS = 21.5
@@ -173,29 +180,34 @@ def camera(seconds):
 
 ## One frame
 
-Everything that changes goes into a function of the number of the frame:
+A function of the frame number contains everything that changes:
 
-- `colors` go from those of the elements to one color for each grain, then to those of
-  the structures, and back to the elements at the end. Colors are plain arrays from
-  [`atom_colors`](../analysis/visualization/colors.md), so that one fades into the other;
-- `sliced` holds the atoms in front of a plane that comes in and goes back. Its normal is
-  55° from the camera, not toward it: seen from the side, with the box still around
-  them, the atoms are plainly cut, while a cut facing the camera only looks like another
-  face of the crystal;
-- `gone` holds the fcc atoms behind a plane that sweeps through and later back;
-- atoms the camera comes near shrink with `radius` until they vanish, so that none
-  fills the picture and then is suddenly gone;
-- `focus` and `span` place the eye, as far back from the focus as shows the span there
-  at this angle of view, here 20 Å;
-- the edges of the box go while the camera is near them, where they would be thick
-  bars.
+- `colors` starts with the colors of the elements, changes to one color for each grain,
+  then to the colors of the structures, and back to the elements at the end. Colors are
+  plain arrays from [`atom_colors`](../analysis/visualization/colors.md), so one can fade
+  into the other.
+- `sliced` marks the atoms in front of a plane that comes in and goes back. The normal of
+  this plane points 55° away from the camera. Seen from the side, with the box still
+  around them, the atoms are clearly cut. A cut that faces the camera would look like
+  another face of the crystal.
+- `gone` marks the fcc atoms behind a plane that sweeps through the crystal and later
+  back.
+- `radius` shrinks the atoms that come near the camera until they vanish. Otherwise, an
+  atom would fill the picture and then suddenly disappear.
+- `focus` and `span` set the position of the camera. The camera stands as far back from
+  the focus as it must to show the span at this angle of view, here 20 Å.
+- `box` hides the edges of the box while the camera is near them, because they would look
+  like thick bars.
 
-Inside, the light is the hard part. The `bright` style shades an atom by how much of the sky it
-sees, and from a channel between planes it sees none: with `ao_distance` at its default,
-without limit, everything inside is black. Near the atoms the shading therefore shrinks
-to the atoms next to each one, and the shadows go. Do this slowly, here over 5 seconds on
-either side of the flight, with the distance on a logarithmic scale, as it acts unevenly:
-in less than a second the crystal visibly lights up on the way in.
+Inside the crystal, the light is the difficult part. The `bright` style shades an atom by
+how much of the sky it sees, and an atom in a channel between two planes sees none. By
+default, `ao_distance` has no limit, so everything inside would be black. While the camera
+is near the atoms, the code therefore reduces `ao_distance`, so that only the closest
+atoms shade each other, and turns off the shadows.
+
+Make this change slowly. Here it takes 5 seconds on either side of the flight. The
+distance changes on a logarithmic scale, because its effect is uneven. If the change takes
+less than a second, you can see the crystal light up on the way in.
 
 ```python
 from mdapy.visualization import (
@@ -265,14 +277,16 @@ write_png("images/movie_frames.png", np.hstack(pictures))
 
 ![Four frames of the movie](images/movie_frames.png)
 
-*The grains, the slice, the channel and the last turn: the frames 75, 120, 345 and 500. Try
-a few frames like this, small, before the whole movie, and look at them in order. Every
-twentieth frame takes seconds.*
+*The frames 75, 120, 345 and 500 show the grains, the slice, the channel and the last
+turn.*
+
+Before you make the whole movie, draw some small frames like these and look at them in
+order. Drawing every twentieth frame takes seconds.
 
 ## The whole movie
 
 [`write_movie`](../analysis/visualization/movies.md) takes the pictures one by one from a
-generator and gives them to [FFmpeg](https://ffmpeg.org), which must be installed:
+generator and passes them to [FFmpeg](https://ffmpeg.org), which must be installed:
 
 <!-- skip-test -->
 ```python
@@ -282,31 +296,33 @@ pictures = (frame(k, width=1080, height=1080) for k in range(FRAMES))
 write_movie("movie.mp4", pictures, fps=30)
 ```
 
-`device="auto"` draws them on the GPU when there is one, which matters here: the 645
-frames take about 3 minutes on an NVIDIA RTX A2000, and about 34 minutes on the
-processor, an Intel Core i5-12600K.
+With `device="auto"`, MDAPY draws the pictures on the GPU when there is one. This matters
+here, because the 645 frames take about 3 minutes on an NVIDIA RTX A2000 and about 34
+minutes on the CPU, an Intel Core i5-12600K.
 
-To work on the story, draw `style="fast"` instead and leave out the two settings of
-the shading: the whole movie then takes about a minute.
+While you work on the story, draw with `style="fast"` instead and leave out the two
+shading settings, `ao_distance` and `shadow_strength`. The whole movie then takes about a
+minute.
 
 ## Other movies
 
-The same loop makes other movies with a line or two:
+With a few changed lines, the same loop makes other movies:
 
-- a trajectory: read `frames = mdapy.io.read_trajectory("run.dump")` and draw `frames[k]`
-  in each picture, so that the camera moves while the atoms do;
-- another look: a [style or its settings](../analysis/visualization/rendering.md), such as
-  `style="shiny"` or `fog` for depth;
-- another subject: any `color` and `atoms`, such as the
+- **A trajectory.** Read it with `frames = mdapy.io.read_trajectory("run.dump")` and draw
+  `frames[k]` in each picture, so that the camera moves while the atoms do.
+- **Another look.** Use another [style or its
+  settings](../analysis/visualization/rendering.md), such as `style="shiny"`, or `fog` to
+  show depth.
+- **Another subject.** Give any `color` and `atoms`, or draw the
   [dislocations](../analysis/dislocations.md) of a system with `dislocations=`.
 
 ## See also
 
 - [Movies](../analysis/visualization/movies.md),
-  [Rendering](../analysis/visualization/rendering.md) and
-  [Coloring atoms](../analysis/visualization/colors.md).
-- [Common neighbor analysis](../analysis/cna.md) and
-  [Dislocation analysis](../analysis/dislocations.md).
+  [Rendering](../analysis/visualization/rendering.md) and [Coloring
+  atoms](../analysis/visualization/colors.md).
+- [Common neighbor analysis](../analysis/cna.md) and [Dislocation
+  analysis](../analysis/dislocations.md).
 - [Polycrystals and twins](../structures/build/polycrystals.md).
 
 Next: [Figures with MDAPY](plotting.md).

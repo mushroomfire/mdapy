@@ -1103,6 +1103,6 @@ def test_a_type_of_two_elements_is_refused(tmp_path):
         mdapy.io.write(path, system, format="lammps-data")
     mdapy.io.write(path, system.drop("type").gather([0, 1]), format="lammps-data")
     assert mdapy.io.read(path)["element"].tolist() == ["Cu", "Al"]
-    known = system.gather([0, 2])  # one element, and an atom of none
+    known = system.gather([0, 2])  # one element, and an atom of none: no mass
     mdapy.io.write(path, known, format="lammps-data")
-    assert mdapy.io.read(path)["element"].tolist() == ["Cu", "Cu"]
+    assert mdapy.io.read(path)["type"].tolist() == [1, 1]

@@ -44,7 +44,7 @@ MDAPY 能读的格式都可以这样打开。如果格式只能存一帧，得�
 
 ## 读取帧 { #reading-frames }
 
-MDAPY 只在用到某一帧时，才在文件里往后找到这一帧。所以即使文件有很多 GB，循环也能立即开始。`len`、负数编号和切片需要知道总帧数，第一次用到它们时，会把整个文件过一遍，但不会把原子留在内存里。
+MDAPY 只在用到某一帧时，才在文件里往后找到这一帧。所以即使文件有很多 GB，循环也能立即开始。`len`、负数索引和切片需要知道总帧数，第一次用到它们时，会把整个文件过一遍，但不会把原子留在内存里。
 
 压缩文件在打开时就解压到内存里，没有压缩的文件则不会装进内存。文件会一直开着，直到调用 `close()`、`with` 代码块结束，或者不再有轨迹使用它。
 
@@ -54,7 +54,7 @@ MDAPY 只在用到某一帧时，才在文件里往后找到这一帧。所以�
 
 有时要对每一帧做同样的处理，例如做几种分析，再把结果加成列。这时可以写一个函数，接受一帧，返回新的一帧。`trajectory.map(function)` 会返回处理后的各帧，每一帧也是用到时才计算。
 
-它的结果用起来和轨迹一样，可以用编号、切片、`len` 和循环，还可以再次调用 `map`，加上另一个函数。凡是接受轨迹的地方也都接受它，例如 [`TimeAverage`](../analysis/time-average.md)、[`TimeSeries`](../analysis/time-series.md)、[`remove_drift`](../analysis/drift.md) 和 [`smooth_trajectory`](../analysis/smooth-trajectory.md)。
+它的结果用起来和轨迹一样，可以用索引、切片、`len` 和循环，还可以再次调用 `map`，加上另一个函数。凡是接受轨迹的地方也都接受它，例如 [`TimeAverage`](../analysis/time-average.md)、[`TimeSeries`](../analysis/time-series.md)、[`remove_drift`](../analysis/drift.md) 和 [`smooth_trajectory`](../analysis/smooth-trajectory.md)。
 
 ```python
 from mdapy.analysis import TimeSeries
@@ -87,7 +87,7 @@ MDAPY 根据每个文件的文件名判断它的格式，所以不同的格式�
 
 ## 为各帧提供拓扑 { #a-topology-for-the-frames }
 
-LAMMPS dump 里往往只有原子位置，而键、键角、电荷和分子都在 data 文件里。可以先把 data 文件读成一个体系，再作为 `topology` 传入，这样每一帧就都有了这个体系的化学键和各列：
+LAMMPS dump 里除了原子位置，往往没有多少别的数据，而键、键角、电荷和分子都在 data 文件里。可以先把 data 文件读成一个体系，再作为 `topology` 传入，这样每一帧就都有了这个体系的化学键和各列：
 
 ```python
 from mdapy.io import read
@@ -127,7 +127,7 @@ for frame in read_trajectory("water.*.dump", topology=data):
 - **盒子。**盒子用这一帧的。LAMMPS dump、扩展 XYZ 和 MDAPY 文件记录了盒子沿哪些方向是周期的，就按文件的记录。POSCAR 等其他格式只是按惯例当作周期的，所以周期性取自拓扑体系。
 - **全局值。**两者的全局值都保留。如果有同名的条目，用这一帧的。
 
-周期性之所以取自 dump，是因为 LAMMPS data 文件无法记录模拟的边界条件。这样，平板模型的 data 文件和它的 dump 一起读入后，仍然是平板。OVITO 则保留拓扑的周期性。
+周期性之所以取自 dump，是因为 LAMMPS data 文件无法记录模拟的边界条件。这样，平板模型的 data 文件和它的 dump 一起读入后，仍然是平板模型。OVITO 则保留拓扑的周期性。
 
 如果各帧没有 id，每一帧的原子数就必须和拓扑体系相同，顺序也要一致。这时如果拓扑体系有 id，它们必须依次是 1 到 N。
 

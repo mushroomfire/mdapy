@@ -17,7 +17,7 @@ hide:
 
     原子、盒子和化学键都放在一个对象里，可以选出其中一部分原子来修改。
 
--   [![300、900 和 1500 K 下半个铜团簇，按结构着色](../examples/images/cluster-melting-atoms.png)](#files-and-trajectories)
+-   [![300、900 和 1500 K 下的半个铜团簇，按结构着色](../examples/images/cluster-melting-atoms.png)](#files-and-trajectories)
 
     **[文件与轨迹](#files-and-trajectories)**
 
@@ -29,7 +29,7 @@ hide:
 
     搭建晶体、合金、缺陷、位错、多晶和晶界。
 
--   [![铜平板上方的金团簇，两个体系合并在一个盒子中](build/images/combine.png)](#transforming)
+-   [![铜平板模型上方的金团簇，两个体系合并在一个盒子中](build/images/combine.png)](#transforming)
 
     **[变换](#transforming)**
 
@@ -106,7 +106,7 @@ hide:
 <div class="features" markdown>
 
 - **[近邻列表](neighbor.md)** 寻找截断半径以内的近邻、最近的 k 个近邻，或者 Voronoi 胞共面的近邻。`NeighborList`
-- **[并行](parallelism.md)** 设定线程数，查看计算进度，中途停止计算。`set_num_threads`
+- **[并行](parallelism.md)** 设定线程数，查看计算进度，取消计算。`set_num_threads`
 
 </div>
 
@@ -130,7 +130,7 @@ hide:
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
 flowchart LR
     F["<b>文件</b><br/>LAMMPS · VASP · XYZ · CIF · PDB"] -- read --> S
-    B["<b>构建器</b><br/>晶体 · 合金 · 缺陷<br/>位错 · 多晶"] --> S
+    B["<b>结构构建函数</b><br/>晶体 · 合金 · 缺陷<br/>位错 · 多晶"] --> S
     O["<b>其他程序</b><br/>ASE · OVITO · pymatgen · freud"] -- from_… --> S
     S["<b>System</b><br/>原子表、盒子、info"]
     S -- "filter · slice · replicate<br/>affine · combine" --> S

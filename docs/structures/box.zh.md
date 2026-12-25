@@ -32,7 +32,7 @@ box.minimum_image([[9.0, 0.0, 0.0]])  # [[-1, 0, 0]]
 | `Box.from_lammps(lo, hi, tilt=(0, 0, 0), pbc)` | 由 LAMMPS 的边界 `(xlo, ylo, zlo)`、`(xhi, yhi, zhi)` 和倾斜因子 `(xy, xz, yz)` 创建。 |
 | `Box.enclosing(positions, padding=1.0)` | 包住一组原子的非周期正交盒子，用于分子和团簇。 |
 
-如果晶格矢量有非有限值、形状不对或线性相关，或者 `origin`、`pbc` 无效，`Box` 会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
+如果晶格矢量中有的数值不是有限数、形状不对或线性相关，或者 `origin`、`pbc` 无效，`Box` 会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
 
 ## 属性 { #properties }
 

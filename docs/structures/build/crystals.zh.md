@@ -90,7 +90,7 @@ write_png(
 | `"hcp"` | 六方 | 2 | 两层 |
 | `"wurtzite"` | 六方 | 4 | (Zn, O) |
 | `"lonsdaleite"` | 六方 | 4 | |
-| `"graphite"` | 六方 | 4 | 每层的两个位置：给两种元素时类似六方 BN，上下相对的是不同元素的原子 |
+| `"graphite"` | 六方 | 4 | 每层的两个位置：给两种元素时类似六方 BN，层间正对的原子是不同元素 |
 | `"graphene"` | 六方 | 2 | 两个位置：给两种元素时为六方 BN |
 
 立方晶胞的晶格矢量是 $a\,\mathbf x$、$a\,\mathbf y$ 和 $a\,\mathbf z$。六方晶胞的晶格矢量是 $\mathbf a_1 = a\,\mathbf x$、$\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)$ 和 $\mathbf c = c\,\mathbf z$，所以它的盒子不是正交的。

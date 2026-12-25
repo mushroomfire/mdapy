@@ -55,7 +55,7 @@ render(
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `system` | `System` | | | 原子和盒子 |
-| `atoms` | (N,) bool 或编号 | | | 从哪些原子开始 |
+| `atoms` | (N,) bool 或索引 | | | 从哪些原子开始 |
 | `cutoff` | float64 | | Å | 加入离某个所选原子比这更近的原子 |
 | `num_neighbors` | int32 | | | 每个所选原子加入这么多个最近邻 |
 | `bonds` | bool | `False` | | 加入通过[拓扑](topology.md)中的键与所选原子相连的原子 |
@@ -75,7 +75,7 @@ render(
 
 - `cutoff`、`num_neighbors` 和 `bonds` 不是正好给了一个；
 - `iterations` 为负，或者不是整数；
-- `atoms` 不是这个体系的掩码或原子编号；
+- `atoms` 不是这个体系的掩码或原子索引；
 - [`NeighborList.build`](neighbor.md#building) 不接受给定的截断半径或近邻数。
 
 如果设置了 `bonds` 而体系没有化学键，会抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。

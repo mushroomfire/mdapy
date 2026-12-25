@@ -1,6 +1,6 @@
 # 合并原子体系
 
-`combine` 把一个体系的原子加到另一个体系里，和 OVITO 的 combine datasets 修改器一样。可以用它在溶质周围加上溶剂，在平板上加上吸附物，或者在靶的上方加上入射粒子。
+`combine` 把一个体系的原子加到另一个体系里，和 OVITO 的 combine datasets 修改器一样。可以用它在溶质周围加上溶剂，在平板模型上加上吸附物，或者在靶的上方加上入射粒子。
 
 ```python
 import numpy as np
@@ -8,14 +8,14 @@ from mdapy.build import add_vacuum, build_crystal
 from mdapy.transform import combine
 from mdapy.visualization import render
 
-# 一块铜平板和其上方的一个小金团簇
+# 铜平板模型和其上方的一个小金团簇
 slab = add_vacuum(build_crystal("fcc", 3.615, elements="Cu", repeat=(8, 8, 4)), 20.0)
 gold = build_crystal("fcc", 4.078, elements="Au", repeat=(2, 2, 2))
 center = slab.box.matrix.sum(axis=0) / 2
 above = gold.with_columns(
     positions=gold["positions"] - gold["positions"].mean(axis=0) + center + [0, 0, 10]
 )
-both = combine(slab, above)  # 平板的盒子，金原子排在铜原子之后
+both = combine(slab, above)  # 平板模型的盒子，金原子排在铜原子之后
 render(
     both,
     "images/combine.png",
@@ -26,9 +26,9 @@ render(
 )
 ```
 
-![铜平板上方的金团簇](images/combine.png)
+![铜平板模型上方的金团簇](images/combine.png)
 
-*一个由 32 个原子组成的 fcc 金立方体，加在铜平板上方，用的是平板的盒子。*
+*一个由 32 个原子组成的 fcc 金立方体，加在铜平板模型上方，用的是平板模型的盒子。*
 
 ## 参数 { #parameters }
 

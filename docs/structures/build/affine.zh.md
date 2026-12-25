@@ -48,7 +48,7 @@ write_png("images/affine.png", np.hstack(pictures))
 | `translation` | (3,) float64 | 零 | Å | 平移 $\mathbf t$ |
 | `box` | bool | `True` | | 盒子是否一起变换 |
 | `vectors` | str 序列 | `velocities`, `forces`, `displacement` | | 要用 $M$ 变换的矢量列。体系里没有的列会跳过 |
-| `atoms` | (N,) bool 或编号 | 所有原子 | | 要移动的原子，它们的矢量也一起变换 |
+| `atoms` | (N,) bool 或索引 | 所有原子 | | 要移动的原子，它们的矢量也一起变换 |
 
 ## 结果 { #results }
 
@@ -65,9 +65,9 @@ write_png("images/affine.png", np.hstack(pictures))
 
 遇到下面的情况，`affine` 会抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)：
 
-- `matrix` 不是 (3, 3)，或者有非有限值；盒子要一起变换，而矩阵是奇异的；
+- `matrix` 不是 (3, 3)，或者有的数值不是有限数；盒子要一起变换，而矩阵是奇异的；
 - `translation` 不是三个有限的数；
-- `atoms` 不是这个体系的掩码或原子编号；
+- `atoms` 不是这个体系的掩码或原子索引；
 - `vectors` 中的某一列不是每个原子三个数。
 
 ## 另见 { #see-also }

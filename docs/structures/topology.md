@@ -32,7 +32,7 @@ then have type 1. To set the types, give a polars DataFrame with these columns:
 
 You can add further columns, and MDAPY keeps them. The order of the atoms follows LAMMPS:
 the second atom of an angle is the central one, the atoms of a dihedral follow the chain,
-and the order in an improper depends on the improper style.
+and the order in an improper depends on the improper style of LAMMPS.
 
 ```python
 labelled = mp.Topology(
@@ -65,8 +65,8 @@ reordered = water.gather([2, 1, 0])
 reordered.topology.bonds["atoms"].to_list()  # [[2, 1], [2, 0]]
 ```
 
-Like a system, a topology never changes. `remap` and the methods of a system return a new
-one.
+Like a system, a topology never changes. `remap` returns a new
+topology, and the methods of a system return a new system.
 
 ## Errors
 

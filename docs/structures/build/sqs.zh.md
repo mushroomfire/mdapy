@@ -100,7 +100,7 @@ MDAPY 根据位置之间的距离划分壳层，由近到远。所以晶格必�
 - `steps` 为负或不是整数，或者 `temperature` 为负；
 - `fractions` 是空的，有不认识的元素，或者某个比例不是正数。
 
-中止计算时，它会抛出 `Cancelled`。
+取消计算时，它会抛出 `Cancelled`。
 
 ## 定义 { #definition }
 

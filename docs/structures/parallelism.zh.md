@@ -1,6 +1,6 @@
 # 并行
 
-MDAPY 的编译代码用多个线程运行，默认的线程数就是本进程可以使用的逻辑 CPU 数。本页介绍怎样选择线程数，怎样查看长时间计算的进度、怎样中止它，以及同时运行 PyTorch、LAMMPS 或许多进程时要注意什么。
+MDAPY 的编译代码用多个线程运行，默认的线程数就是本进程可以使用的逻辑 CPU 数。本页介绍怎样选择线程数，怎样查看长时间计算的进度、怎样取消它，以及同时运行 PyTorch、LAMMPS 或许多进程时要注意什么。
 
 ```python
 import mdapy as mp
@@ -25,18 +25,18 @@ with mp.num_threads(2):  # 只在此代码块内
 
 这个设置对整个进程有效，不只是对调用函数的那个 Python 线程。
 
-## 进度和中止 { #progress-and-cancellation }
+## 进度和取消 { #progress-and-cancellation }
 
 有些计算可能要花很长时间，例如 [`NeighborList.build`](neighbor.md)。它们接受两个只能用关键字传入的参数：
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
 | `progress` | callable 或 `None` | `None` | 以 `progress(done, total)` 的形式调用，两个参数是已完成的工作项数和总项数。 |
-| `cancel` | [`CancelToken`](../reference/api/utilities.md#mdapy.CancelToken) 或 `None` | `None` | 调用 `token.cancel()` 之后，计算就会中止。 |
+| `cancel` | [`CancelToken`](../reference/api/utilities.md#mdapy.CancelToken) 或 `None` | `None` | 调用 `token.cancel()` 之后，计算就会取消。 |
 
 MDAPY 最多每 50 ms 调用一次 `progress`，结束时再以 `done == total` 调用一次。`done` 不会变小。调用来自发起计算的那个线程，它自己也承担一部分工作，中间抽空调用 `progress`。如果 `progress` 抛出异常，计算就会停止，并把这个异常传出来。
 
-计算被中止时，会抛出 [`Cancelled`](../reference/api/utilities.md#mdapy.errors.Cancelled)。可以在任何线程里取消，在 `progress` 里也可以。调用 `token.reset()` 之后可以再次使用。
+计算被取消时，会抛出 [`Cancelled`](../reference/api/utilities.md#mdapy.errors.Cancelled)。可以在任何线程里取消，在 `progress` 里也可以。调用 `token.reset()` 之后可以再次使用。
 
 <!-- skip-test -->
 ```python
@@ -49,7 +49,7 @@ except mp.errors.Cancelled:
     ...
 ```
 
-按 Ctrl-C 也会停止正在运行的计算，并照常抛出 `KeyboardInterrupt`。
+按 Ctrl-C 也会取消正在运行的计算，并照常抛出 `KeyboardInterrupt`。
 
 ## 可复现的结果 { #reproducible-results }
 
@@ -79,6 +79,6 @@ MDAPY 的线程一次只处理一个计算。如果这时另一个 Python 线程
 
 启动进程要用 `spawn`，例如 `multiprocessing.get_context("spawn")`，绝不要用 `fork`。原因在 polars：MDAPY 的函数会用到 polars 的线程，父进程一旦用过它们，之后 fork 出来的子进程只要需要这些线程，就会一直卡住，没有任何提示。MDAPY 自己的线程在 `fork` 之后可以正常工作。
 
-在 Python 3.14 之前，Linux 默认使用 `fork`，所以要明确指定 `spawn`。在 fork 出来的进程里，MDAPY 会给出 `RuntimeWarning`。
+在 Python 3.14 之前，Linux 默认使用 `fork`，所以要明确指定 `spawn`。在 fork 出来的进程里，MDAPY 会发出 `RuntimeWarning`。
 
 <!-- translated from 0cddc60109e8 -->

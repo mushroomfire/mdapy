@@ -159,7 +159,7 @@ or sorts it.
 | `counts` | (N,) int64, the number of pairs of each atom |
 | `i` | (P,) `mdapy.index_dtype` the first atom of each pair, a new array on each access |
 | `vectors` | (P, 3) float64, the vectors $\mathbf{r}_{ij}$ in Å, a new array on each access |
-| `within(cutoff)` | the pairs of this list that are closer than a smaller cutoff, in the same order and without a new search. A list within a cutoff returns itself for its own cutoff. A list of nearest neighbors can be cut only up to the smallest distance of an atom to its last neighbor, and the result is a list within a cutoff. Beyond that distance pairs would be missing, so it raises `InvalidParameter`. A list of Voronoi neighbors always raises it. |
+| `within(cutoff)` | the pairs of this list that are closer than a smaller cutoff, in the same order and without a new search. A list within a cutoff returns itself for its own cutoff and raises `InvalidParameter` for a larger one. A list of nearest neighbors can be cut only up to the smallest distance of an atom to its last neighbor, and the result is a list within a cutoff. Beyond that distance pairs would be missing, so it raises the same error. A list of Voronoi neighbors always raises it. |
 | `sorted()` | a list of the same pairs in which those of each atom are sorted as in a list of nearest neighbors. A list of Voronoi neighbors keeps its areas |
 | `fits(system)` | whether the list fits a system, that is, whether the system has the same positions in the same box |
 | `len(nl)` | the number of pairs P |

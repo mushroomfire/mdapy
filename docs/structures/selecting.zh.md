@@ -5,7 +5,7 @@
 | 方法 | 保留 | 顺序 |
 |---|---|---|
 | `filter(*conditions, **equal)` | 满足所有条件的原子 | 保持原来的顺序 |
-| `gather(atoms)` | 给定编号的原子 | 按给定的顺序 |
+| `gather(atoms)` | 给定索引的原子 | 按给定的顺序 |
 | `sort(*by, descending=False)` | 全部原子 | 按列的值 |
 
 `filter`、`gather` 和 `sort` 的名称和含义都与 polars 相同。还有第四个方法 `where`，它接受的条件和 `filter` 一样，但返回的不是新体系，而是这些原子的[掩码](#masks)。
@@ -50,7 +50,7 @@ same = crystal.filter("positions.z > 10 and element == 'Ni'")
 assert len(upper_nickel) == len(same)
 ```
 
-不给条件时，`filter` 保留所有原子。缺失值（例如从文件读入的列中的空值）不满足任何条件，所以有缺失值的原子不会保留。
+不给条件时，`filter` 保留所有原子。缺失值（例如从文件读入的列中的空值（null））不满足任何条件，所以有缺失值的原子不会保留。
 
 ### 文本形式的条件 { #conditions-as-text }
 
@@ -62,7 +62,7 @@ assert len(upper_nickel) == len(same)
 
 这种情况很少见。MDAPY 自己的列都是合法的 Python 名称，来自 OVITO 的列会改成带下划线的小写名称，LAMMPS 的 `c_stress[1]` … `c_stress[6]` 这样的列会合并成一个数组列 `c_stress`。只有条件里才需要反引号，`system["Shear Strain"]` 和 `sort("Shear Strain")` 直接写原名。
 
-数组列的**分量**写成 `column.component`，可以用分量的名称，也可以用从 0 开始的编号：
+数组列的**分量**写成 `column.component`，可以用分量的名称，也可以用从 0 开始的索引：
 
 | 分量数 | 名称 | 示例 |
 |---|---|---|
@@ -71,7 +71,7 @@ assert len(upper_nickel) == len(same)
 | 9 | `xx`, `xy`, `xz`, `yx`, `yy`, `yz`, `zx`, `zy`, `zz`，按行排列的 3 × 3 张量 | `atomic_virials.xy` |
 | 任意个数 | `0`, `1`, … | `positions.2`, `group.1` |
 
-有 6 个分量的列只有编号，没有名称，因为分量的顺序取决于数据来源。LAMMPS 写出的逐原子应力按 xx、yy、zz、xy、xz、yz 排列，而 Voigt 顺序是 xx、yy、zz、yz、xz、xy。MDAPY 自己用 9 个分量保存逐原子张量。
+有 6 个分量的列只有索引，没有名称，因为分量的顺序取决于数据来源。LAMMPS 写出的逐原子应力按 xx、yy、zz、xy、xz、yz 排列，而 Voigt 顺序是 xx、yy、zz、yz、xz、xy。MDAPY 自己用 9 个分量保存逐原子张量。
 
 **值**可以是数值、`True` 和 `False`，也可以是引号里的文本，例如 `'Cu'` 或 `"Cu"`。元素用化学符号来比较。
 
@@ -148,7 +148,7 @@ assert (crystal.filter(both)["positions"] == crystal["positions"][both]).all()
 
 ## gather { #gather }
 
-`gather` 按给定的顺序返回给定编号的原子。编号从 0 开始，负数从末尾往前数。每个原子只能出现一次。
+`gather` 按给定的顺序返回给定索引的原子。索引是原子在表中的行号，从 0 开始，负数从末尾往前数。它和 `id` 列无关。每个原子只能出现一次。
 
 ```python
 last = crystal.gather([-1])
@@ -166,8 +166,8 @@ assert back.table.equals(crystal.table)
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `*by` | 列名、`column.component` 或 polars 表达式 | | 排序的依据。第一个键相等的原子按第二个键排序，依此类推 |
-| `descending` | bool，或每个键一个 bool | `False` | 是否从大到小排序 |
+| `*by` | 列名、`column.component` 或 polars 表达式 | | 排序依据。第一个依据相等的原子按第二个排序，依此类推 |
+| `descending` | bool，或每个依据一个 bool | `False` | 是否从大到小排序 |
 
 ```python
 by_id = crystal.sort("id")
@@ -176,7 +176,7 @@ layers = crystal.sort("positions.z", "positions.x", descending=[True, False])
 by_element = crystal.sort("element")  # 按原子序数：先是 Ni (28)，然后是 Cu (29)
 ```
 
-所有键都相等的原子保持原来的顺序，所以再排一次，结果也一样。元素按原子序数排序，不按字母顺序。
+所有依据都相等的原子保持原来的顺序，所以再排一次，结果也一样。元素按原子序数排序，不按字母顺序。
 
 ## 选择或重排之后 { #after-selecting-or-reordering }
 
@@ -214,6 +214,6 @@ nl.fits(crystal.sort("id"))  # False：原子顺序不同
 | 条件的结果不是真或假 | `'type + 1' does not give true or false for each atom` |
 | 长度或类型错误的掩码 | `a mask must hold 864 booleans, got int64 of shape (864,)` |
 | 索引超出范围、重复或不是整数 | `atom index out of range for 864 atoms`, `atom indices must not repeat` |
-| `sort` 没有给键 | `give a column to sort by` |
+| `sort` 没有给出排序依据 | `give a column to sort by` |
 
-<!-- translated from 30ea6ea51903 -->
+<!-- translated from 2055fce09b34 -->

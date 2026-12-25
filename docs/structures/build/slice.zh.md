@@ -64,7 +64,7 @@ render(
 | `invert` | bool | `False` | | 是否改为保留其他原子 |
 | `miller` | bool | `False` | | `normal` 是否为 Miller 指数 |
 | `through` | (3,) float64 | `None` | Å | 平面上的一点，用来代替 `distance` |
-| `atoms` | 掩码或编号 | 全部 | | 平面对哪些原子起作用，其他原子全部保留 |
+| `atoms` | 掩码或索引 | 全部 | | 平面对哪些原子起作用，其他原子全部保留 |
 
 原子位置按原样使用，不管是不是在盒内。周期镜像不考虑在内。
 
@@ -114,7 +114,7 @@ write_png("images/slice_miller.png", np.hstack(pictures))
 - `normal` 为零、不是三个数，或者是未知的轴；设置了 `miller`，给出的却是一个轴；
 - `width` 为负；
 - `through` 不是三个数，或者同时给了 `distance` 和 `through`；
-- `atoms` 不是这个体系的掩码或原子编号。
+- `atoms` 不是这个体系的掩码或原子索引。
 
 ## 定义 { #definition }
 

@@ -47,7 +47,7 @@ render(shown, "images/overlapping.png", view="top", width=600, height=600)
 | `distance` | float64 | | Å | 两个原子的距离小于这个值，就算重叠 |
 | `keep_one` | bool | `True` | | 是否只选出要删除的原子（见[结果](#results)）。为 `False` 时，选出所有与别的原子重叠的原子 |
 | `molecules` | bool | `False` | | 是否保持分子完整。分子由 `molecule` 列给出，同一个分子里的原子不算重叠，而且总是一起选中。分子编号为 0 的原子单独处理 |
-| `atoms` | (N,) bool 或编号 | 全部 | | 只考虑这些原子，其他原子一律忽略，也不会选中 |
+| `atoms` | (N,) bool 或索引 | 全部 | | 只考虑这些原子，其他原子一律忽略，也不会选中 |
 
 距离也跨过周期边界计算，和[近邻列表](neighbor.md)一样。位置完全相同的两个原子也算重叠。
 
@@ -55,11 +55,11 @@ render(shown, "images/overlapping.png", view="top", width=600, height=600)
 
 这个函数返回一个布尔掩码，每个原子一个值。
 
-**使用 `keep_one=True` 时**，删除选中的原子之后，不会再有距离小于 `distance` 的原子对。对大体系来说，要找出真正最少的删除数量太费时间，所以 MDAPY 用一个简单的规则来接近它。它依次检查有重叠的原子，重叠数最少的在前，数目相同时编号最小的在前。轮到的原子如果还在，就保留它，并删除与它重叠的原子。与自己的周期镜像重叠的原子总是删除，除非设置了 `molecules`。
+**使用 `keep_one=True` 时**，删除选中的原子之后，不会再有距离小于 `distance` 的原子对。对大体系来说，要找出真正最少的删除数量太费时间，所以 MDAPY 用一个简单的规则来接近它。它依次检查有重叠的原子，重叠数最少的在前，数目相同时索引最小的在前。轮到的原子如果还在，就保留它，并删除与它重叠的原子。与自己的周期镜像重叠的原子总是删除，除非设置了 `molecules`。
 
 几个例子：
 
-- 一组原子全都互相重叠时，例如同一个原子的几个副本，保留编号最小的那个。
+- 一组原子全都互相重叠时，例如同一个原子的几个副本，保留索引最小的那个。
 - 三个原子排成一行，只有相邻的重叠时，删除中间那个。
 - 一个原子与另外四个重叠，而这四个互不重叠时，只删除这一个。
 - 在更长的一串原子里，如果只有相邻的重叠，并且沿着这一串依次编号，就删除一半，否则最多删除三分之二。
@@ -68,7 +68,7 @@ render(shown, "images/overlapping.png", view="top", width=600, height=600)
 
 ## 错误 { #errors }
 
-如果 `atoms` 不是这个体系的掩码或原子编号，或者 [`NeighborList.build`](neighbor.md#building) 不接受给定的距离，`find_overlapping` 会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。如果设置了 `molecules` 而体系没有 `molecule` 列，会抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。
+如果 `atoms` 不是这个体系的掩码或原子索引，或者 [`NeighborList.build`](neighbor.md#building) 不接受给定的距离，`find_overlapping` 会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。如果设置了 `molecules` 而体系没有 `molecule` 列，会抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。
 
 ## 另见 { #see-also }
 

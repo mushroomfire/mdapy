@@ -6,7 +6,7 @@ new system with one of these methods:
 | Method | Keeps | Order |
 |---|---|---|
 | `filter(*conditions, **equal)` | the atoms that meet every condition | as they were |
-| `gather(atoms)` | the atoms of the given indices | as given |
+| `gather(atoms)` | the atoms of the given rows, counted from 0 | as given |
 | `sort(*by, descending=False)` | every atom | by the values of columns |
 
 `filter`, `gather` and `sort` have the names and the meaning they have in polars. A fourth
@@ -178,8 +178,9 @@ assert (crystal.filter(both)["positions"] == crystal["positions"][both]).all()
 
 ## gather
 
-`gather` returns the atoms with the given indices, in that order. Indices count from 0,
-and negative ones count from the end. Each atom may appear only once.
+`gather` returns the atoms with the given indices, in that order. The index of an atom is
+its row in the table, counted from 0, and has nothing to do with the column `id`.
+Negative indices count from the end. Each atom may appear only once.
 
 ```python
 last = crystal.gather([-1])

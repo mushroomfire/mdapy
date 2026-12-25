@@ -2,16 +2,19 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#the-hugoniot-of-a-shock)</p>
 
-Matter behind a strong shock, or deep in a planet, is as dense as several times that at
-rest, and so hot that its electrons are excited with its atoms.
-Molecular dynamics on `DFT(electron_temperature=T)` describes it: the electrons at the
-temperature of the atoms, the forces and the pressure those of their free energy. A cell of
-64 to 256 atoms holds no shock front, and needs none: a state behind a steady shock is an
-equilibrium state, on the Hugoniot where its energy, volume and pressure satisfy
-E − E₀ = ½(P + P₀)(V₀ − V). Runs at a volume and a few temperatures enclose it, and
-[`shock_hugoniot`](../properties/shock-hugoniot.md) finds it.
+Behind a strong shock, or deep inside a planet, matter can be several times as dense as at
+rest. It is also so hot that not only the atoms but also the electrons are excited. You
+can simulate such matter by molecular dynamics with `DFT(electron_temperature=T)`. The
+electrons then have the temperature of the atoms, and the forces and the pressure follow
+from their free energy.
 
-Diamond, compressed to 8 g/cm³, 64 atoms at two temperatures:
+A cell of 64 to 256 atoms is too small to contain a shock front, but it does not need one.
+The state behind a steady shock is an equilibrium state. It lies on the Hugoniot, where
+its energy, volume and pressure satisfy E − E₀ = ½(P + P₀)(V₀ − V). You run a few
+temperatures at the same volume, so that they enclose this state, and
+[`shock_hugoniot`](../properties/shock-hugoniot.md) finds it between them.
+
+The example compresses diamond to 8 g/cm³ and runs 64 atoms at two temperatures:
 
 <!-- skip-test -->
 ```python
@@ -52,7 +55,8 @@ e0 = 64 * -163.594  # eV, the crystal at rest: see below
 shock = shock_hugoniot(crystal, (e0, crystal.box.volume, 0.0), temperatures, runs)
 ```
 
-The states of carbon found so, but sampled at Γ and corrected as [below](#bands-cutoff-and-cell):
+The table lists states of carbon found in this way. These runs used only Γ and were then
+corrected as described [below](#bands-cutoff-and-cell):
 
 | Density (g/cm³) | Phase | T (K) | P (GPa) | U<sub>s</sub> (km/s) | u<sub>p</sub> (km/s) |
 |---|---|---|---|---|---|
@@ -61,56 +65,70 @@ The states of carbon found so, but sampled at Γ and corrected as [below](#bands
 | 8.0 | liquid | 31 830 ± 90 | 1828 ± 8 | 30.46 | 17.07 |
 | 8.5 | liquid | 50 830 ± 80 | 2419 ± 5 | 34.25 | 20.09 |
 
-Two cautions go with these numbers. The state at 8.5 g/cm³ lies between runs whose closest atoms
-overlap by up to 0.44 and 0.50, beyond the 0.38 to which this norm-conserving pseudopotential was
-[measured](#pseudopotentials). And U<sub>s</sub> at u<sub>p</sub> = 17.07 km/s, the first liquid state
-that can be compared, is 2.0 % above the measurements, about 2.5 of their errors, for a cause that is
-not known.
+Keep two cautions in mind when you use these numbers:
+
+- **Overlapping cores.** The state at 8.5 g/cm³ lies between runs whose closest atoms
+  overlap by up to 0.44 and 0.50. This norm-conserving pseudopotential was
+  [measured](#pseudopotentials) only up to 0.38.
+- **The shock velocity.** The first liquid state that can be compared with measurements
+  has u<sub>p</sub> = 17.07 km/s. Its U<sub>s</sub> is 2.0 % above the measurements, about
+  2.5 times their error. The cause is not known.
 
 ![The Hugoniot of diamond: pressure against density, shock velocity against particle velocity, temperature against pressure](images/warm-dense-matter.png)
 
-*Diamond shocked from 3.515 g/cm³: MDAPY (PBE), the measurements of
-[Gregor et al. (2017)](../reference/references.md#gregor2017) along ⟨110⟩, and the state between two points of the tables of
-[Militzer et al. (2021)](../reference/references.md#militzer2021) (FPEOS). The errors of MDAPY are those of the length of the runs alone;
-[the others](verification.md#the-hugoniot-of-a-shock) are larger.*
+*Diamond shocked from 3.515 g/cm³: the states of MDAPY (PBE), the measurements of [Gregor
+et al. (2017)](../reference/references.md#gregor2017) along ⟨110⟩, and the state between
+two points of the tables of [Militzer et al.
+(2021)](../reference/references.md#militzer2021) (FPEOS). The error bars of MDAPY contain
+only the error from the length of the runs; [the other
+errors](verification.md#the-hugoniot-of-a-shock) are larger.*
 
-**Where it melts.** At 6.46 g/cm³ neither phase has a state on the Hugoniot: at 10 000 K the solid, superheated,
-is still below it, at 11 000 K it melts, and the liquid is above it at 8000 K already. The matter there is
-a mixture of both, whose fractions a cell of one phase does not give. Give `phases`, look at both, and check with the
-[mean squared displacement](../analysis/msd.md) that each run stayed what it was called.
+**Where it melts.** At 6.46 g/cm³, neither phase has a state on the Hugoniot. The
+superheated solid is still below the Hugoniot at 10 000 K and melts at 11 000 K, while the
+liquid is already above it at 8000 K. The matter at this density is a mixture of both
+phases. A cell with a single phase does not tell you their fractions. In this region, pass
+`phases` to `shock_hugoniot` and look at both phases. Use the [mean squared
+displacement](../analysis/msd.md) to check that each run stayed in the phase you named.
 
 ## Free energy and internal energy
 
-`compute` gives the free energy of the electrons, F = E − TS, whose derivatives the forces
-and the virial are, and with it `entropy_term`, −TS in eV. The energy of the conservation
-laws, in the Hugoniot and in a heat capacity, is the internal energy, `energy` less
-`entropy_term`:
+`compute` returns the free energy of the electrons, F = E − TS. The forces and the virial
+are its derivatives. The conservation laws of a shock, and also a heat capacity, need the
+internal energy instead. It is `energy` minus `entropy_term`:
 
 | Where | Name | Meaning |
 |---|---|---|
-| the result of `compute`, and the `info` of a label | `entropy_term` | −TS of the electrons (eV), part of `energy`; `None` without `electron_temperature`, as the entropy of a `smearing` is numerical |
-| `thermo` of molecular dynamics | `internal_energy` | the internal energy with the kinetic energy of the atoms (eV): `total_energy` less `entropy_term` |
+| the result of `compute`, and the `info` of a label | `entropy_term` | −TS of the electrons (eV), which is part of `energy`; `None` without `electron_temperature`, because the entropy of a `smearing` is only numerical |
+| `thermo` of molecular dynamics | `internal_energy` | the internal energy with the kinetic energy of the atoms (eV): `total_energy` minus `entropy_term` |
 
-`potential_energy` and `total_energy` hold the free energy: `total_energy` is what a run of
-`"nve"` keeps, `internal_energy` changes in it as the electrons, held at their temperature,
-take up and give heat. Of carbon at 8 g/cm³ −TS is −1.3 eV per atom at 20 000 K and −4.0 eV at
-35 000 K: with the free energy in place of the internal one, the state at 35 000 K would still lie below the
-Hugoniot, which is at 31 800 K.
+`potential_energy` and `total_energy` contain the free energy. In a run with `"nve"`,
+`total_energy` is conserved. `internal_energy` is not, because the electrons are held at
+their temperature and exchange heat.
 
-PBE and LDA are energies of cold electrons. With `functional="kdt16"` or `"lda_gdsmfb"` exchange and
-correlation are a [free energy too](functionals.md#free-energies-for-hot-electrons), whose
-entropy is part of `entropy_term`.
+The difference is large. For carbon at 8 g/cm³, −TS is −1.3 eV per atom at 20 000 K and
+−4.0 eV at 35 000 K. If you used the free energy instead of the internal energy, the state
+at 35 000 K would still lie below the Hugoniot, although the correct crossing is at 31 800
+K.
+
+PBE and LDA are functionals for cold electrons. With `functional="kdt16"` or
+`"lda_gdsmfb"`, exchange and correlation are also a [free
+energy](functionals.md#free-energies-for-hot-electrons), and their entropy is part of
+`entropy_term`.
 
 ## The state before the shock
 
-E₀ is the internal energy of the crystal at rest from the same calculation: the same
-pseudopotentials, cutoff and functional, and k-points as converged for its cell. The volume V₀ is that of
-the experiment, P₀ zero or the pressure of the experiment.
+**The energy.** E₀ is the internal energy of the crystal at rest. Compute it with the same
+pseudopotentials, cutoff and functional as the runs, and with k-points that are converged
+for its own cell.
 
-Its atoms vibrate as quantum oscillators, with a zero-point energy that is not small in light
-and stiff crystals, while the hot atoms of the runs are classical. Both belong in the equation: a crystal
-well above its Debye temperature has the classical energy 3k<sub>B</sub>T per atom
-*including* the zero-point energy, so E₀ needs it too. The [phonons](dfpt.md) give it:
+**The volume and the pressure.** V₀ is the volume in the experiment. P₀ is zero or the
+pressure in the experiment.
+
+**The vibrations.** The atoms of the crystal at rest vibrate as quantum oscillators. In
+light and stiff crystals, their zero-point energy is not small. The hot atoms of the runs,
+in contrast, are classical. Well above its Debye temperature, a crystal has the classical
+energy 3k<sub>B</sub>T per atom, and this value *includes* the zero-point energy. E₀ must
+therefore include it too. You can compute it from the [phonons](dfpt.md):
 
 <!-- skip-test -->
 ```python
@@ -124,60 +142,75 @@ vibrations = electronic_structure(primitive, cold).phonons(3)
 e0 = static + vibrations.thermal([300.0]).energy[0]
 ```
 
-For diamond at 3.515 g/cm³ this is 0.186 eV per atom at 300 K, of which 0.180 eV is there at 0 K:
-the classical energy at 300 K, 0.078 eV, would leave out more than half of it. Without any
-vibrations in E₀ the state at 8 g/cm³ above would come out 1500 K colder.
+For diamond at 3.515 g/cm³, the vibrations add 0.186 eV per atom at 300 K, of which 0.180
+eV are already present at 0 K. The classical energy at 300 K, 0.078 eV, would miss more
+than half of this. Without any vibrations in E₀, the state at 8 g/cm³ above would be 1500
+K colder.
 
 ## Classical atoms
 
-The atoms of the runs are classical. What this leaves out at a temperature T is the energy
-of the quantum oscillators less 3k<sub>B</sub>T, about 3k<sub>B</sub>Θ²/(20 T) per atom of a
-Debye temperature Θ, from the phonons at the density of the run: 23 meV per atom for
-diamond at 6.46 g/cm³ and 6000 K, 14 meV at 10 000 K, against a 3k<sub>B</sub>T of 1.55 and
-2.59 eV. These are sums over its phonons; the formula gives the same with Θ = 3270 K.
-At lower temperatures [path integrals](../simulation/pimd.md), `beads=`, make the atoms quantum,
-at the cost of a DFT for each bead.
+The atoms of the runs are classical. The error at a temperature T is the energy of the
+quantum oscillators minus 3k<sub>B</sub>T. Per atom, it is about 3k<sub>B</sub>Θ²/(20 T),
+where the Debye temperature Θ follows from the phonons at the density of the run.
+
+For diamond at 6.46 g/cm³, the sum over its phonons is 23 meV per atom at 6000 K and 14
+meV at 10 000 K, and the formula with Θ = 3270 K agrees. For comparison, 3k<sub>B</sub>T
+is 1.55 and 2.59 eV at these temperatures.
+
+At lower temperatures, you can treat the atoms as quantum particles with [path
+integrals](../simulation/pimd.md), `beads=`. This costs one DFT calculation for each bead.
 
 ## Pseudopotentials
 
-**Overlapping cores.** A pseudopotential is that of the atom only beyond its core radius. In
-compressed matter, and between the fast atoms of a hot liquid, two atoms come closer than the
-sum of their radii. `last["core_overlap"]` tells how deep, 1 − d/(r₁ + r₂) of the closest
-pair, with the radii where the projectors in the files end, and the calculator warns once above
-0.35.
+**Overlapping cores.** A pseudopotential reproduces the atom only outside its core radius.
+In compressed matter, and between the fast atoms of a hot liquid, two atoms can come
+closer than the sum of their core radii. `last["core_overlap"]` tells you by how much: it
+is 1 − d/(r₁ + r₂) for the closest pair, where the radii are those at which the projectors
+in the files end. The calculator warns once when the overlap exceeds 0.35.
 
-Measured on carbon, eight atoms off their sites at 4.2 to 8.5 g/cm³ and 10 000 K, against a
-pseudopotential with all six electrons and a core radius of 0.7 bohr
-([the numbers](verification.md#the-hugoniot-of-a-shock)): the forces of the norm-conserving file of PseudoDojo
-(1.31 bohr) and of a PAW file (1.58 bohr) are within 1.1 % up to an overlap of 0.35, and
-2.5 to 2.8 % off at 0.44 to 0.48 (PAW). The threshold is a sign to check, not a limit of the error: it was measured on carbon alone.
+The effect was measured on carbon, with eight atoms displaced from their sites at 4.2 to
+8.5 g/cm³ and 10 000 K. The reference was a pseudopotential with all six electrons and a
+core radius of 0.7 bohr ([the numbers](verification.md#the-hugoniot-of-a-shock)). The
+table shows the error of the forces for the norm-conserving file of PseudoDojo (1.31 bohr)
+and a PAW file (1.58 bohr):
 
-Prefer the file with the smallest radii, listed at the top of most files, and check the pressure and
-the forces at the highest density with a harder one, or one with more electrons in the valence.
+| Overlap | Error of the forces |
+|---|---|
+| up to 0.35, both files | at most 1.1 % |
+| 0.44 to 0.48, PAW | 2.5 to 2.8 % |
 
-**Frozen cores.** The levels in the core stay filled. A level of energy ε is emptied as
-exp(−(μ − ε)/k<sub>B</sub>T): it has to lie 12 k<sub>B</sub>T or more below the chemical potential
-μ, where about 1e-5 of it is empty. At normal density the 1s level of carbon is 284 eV
-deep and the 2p of aluminium 73 eV
-([X-ray Data Booklet](https://xdb.lbl.gov/Section1/Table_1-1a.htm)), good to about
-270 000 K and 70 000 K; compression moves both. Transition metals need their semicore
-levels in the valence.
+The threshold tells you when to check. It does not bound the error, because it was
+measured on carbon alone. Prefer the pseudopotential with the smallest radii, which most
+files list at the top. Check the pressure and the forces at the highest density with a
+harder pseudopotential, or with one that has more valence electrons.
+
+**Frozen cores.** The levels in the core stay filled in the calculation. In reality, a
+level of energy ε is emptied as exp(−(μ − ε)/k<sub>B</sub>T). It must therefore lie at
+least 12 k<sub>B</sub>T below the chemical potential μ, where about 1e-5 of it is empty.
+At normal density, the 1s level of carbon is 284 eV deep and the 2p level of aluminium 73
+eV ([X-ray Data Booklet](https://xdb.lbl.gov/Section1/Table_1-1a.htm)). This is enough up
+to about 270 000 K and 70 000 K. Compression moves both levels. Transition metals need
+their semicore levels in the valence.
 
 ## Bands, cutoff and cell
 
-- **Bands.** Leave `bands` out: the calculator takes those the temperature needs and
-  adds some where the highest still holds electrons
-  ([hot electrons](hot-electrons.md#the-calculator-with-hot-electrons)). 64 atoms of
-  carbon at 6.46 g/cm³, 128 filled bands when cold, take 158 at 6000 K, 186 at 10 000 K and 240 at 20 000 K.
-  From 3 eV on the electrons above them count as a [free gas](hot-electrons.md#electrons-above-the-bands).
-- **Cutoff.** A warning tells when the bands reach half of `encut`. The pressure of a fixed cutoff
-  lacks the Pulay stress; compare the pressure of one configuration at a higher `encut`.
-- **k-points.** Γ alone is not enough for 64 atoms: of one configuration of liquid carbon at
-  6.46 g/cm³ and 10 000 K, 3 × 3 × 3 k-points lower the internal energy by 0.15 eV per atom and
-  the pressure by 4 GPa, and 2 × 2 × 2 are within 5 meV and 0.2 GPa of them. Run with
-  2 × 2 × 2, or run with Γ and correct the means: compute some twenty frames of the run far
-  apart in time with both, and add the mean difference to the columns of `thermo`. This is how the states above
-  were made:
+- **Bands.** Do not set `bands`. The calculator then chooses the number that the
+  temperature needs, and adds more if the highest band still contains electrons ([hot
+  electrons](hot-electrons.md#the-calculator-with-hot-electrons)). For example, 64 atoms
+  of carbon at 6.46 g/cm³ have 128 filled bands when cold. They need 158 bands at 6000 K,
+  186 at 10 000 K and 240 at 20 000 K. From an electron temperature of 3 eV on, the
+  electrons above the bands are included as a [free
+  gas](hot-electrons.md#electrons-above-the-bands).
+- **Cutoff.** The calculator warns when the bands reach half of `encut`. At a fixed
+  cutoff, the pressure also lacks the Pulay stress. Compare the pressure of one
+  configuration with the pressure at a higher `encut`.
+- **k-points.** Γ alone is not enough for 64 atoms. In one configuration of liquid carbon
+  at 6.46 g/cm³ and 10 000 K, 3 × 3 × 3 k-points lower the internal energy by 0.15 eV per
+  atom and the pressure by 4 GPa compared with Γ. A mesh of 2 × 2 × 2 agrees with
+  3 × 3 × 3 within 5 meV and 0.2 GPa. You can therefore run with 2 × 2 × 2. Or you run
+  with Γ and correct the means: compute about twenty frames of the run, far apart in time,
+  with both meshes, and add the mean difference to the columns of `thermo`. The states in
+  the table above were computed in this way:
 
     <!-- skip-test -->
     ```python
@@ -194,14 +227,21 @@ levels in the valence.
     run = run.with_columns(run["internal_energy"] + energy, run["pressure"] + pressure)
     ```
 
-    Of 64 atoms it was −0.11 to −0.20 eV per atom and −5 to −9 GPa.
-- **Size and time.** Pressures and energies converge fast with the size of the cell; the
-  melting line does not: a small periodic crystal superheats by thousands of kelvin.
+    For 64 atoms, the correction was −0.11 to −0.20 eV per atom and −5 to −9 GPa.
+
+- **Size and time.** Pressures and energies converge fast with the size of the cell. The
+  melting line does not, because a small periodic crystal can be superheated by thousands
+  of kelvin.
 
 ## With the Hugoniostat
 
-[`ensemble="nphug"`](../simulation/hugoniostat.md) on a `DFT` with an `electron_temperature` drives
-the internal energy to the Hugoniot, but the temperature of the electrons stays the one given while that of
-the atoms is found by the run. The state is on the Hugoniot only where the two agree: run
-again with the mean temperature of the last run until they do. It gives one state at a
-pressure, where runs at constant volume are points of the equation of state that serve any reference.
+You can also run [`ensemble="nphug"`](../simulation/hugoniostat.md) with a `DFT` that has
+an `electron_temperature`. The run then drives the internal energy to the Hugoniot at a
+given pressure and finds the temperature of the atoms. The temperature of the electrons,
+however, stays at the value you set. The state lies on the Hugoniot only if the two
+temperatures agree. Repeat the run with the mean temperature of the last run until they
+do.
+
+This method yields one state at one pressure. Runs at constant volume are more widely
+useful: they are points of the equation of state, and you can use them with any state
+before the shock.

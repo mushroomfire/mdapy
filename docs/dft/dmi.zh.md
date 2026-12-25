@@ -91,7 +91,7 @@ print(result.error)  # 拟合误差，每晶胞 meV Å
 
 `spin_orbit=True` 时，如果 **q**/2 不是 k 点，`spiral_energies` 抛出该异常。
 
-如果没有任何全相对论赝势，`spiralization` 以及 `spin_orbit=True` 时的 `spiral_energies` 也会抛出该异常。对[自旋螺旋](exchange.md#errors)不支持的各种设置，两个函数都会抛出该异常：超软赝势和 PAW 赝势、DFT+U、`"r2scan"`、`"hse"`、混合精度、约束磁矩、`total_magnetization` 和 `relax_moments`。
+如果没有任何全相对论赝势，`spiralization` 以及 `spin_orbit=True` 时的 `spiral_energies` 也会抛出该异常。对[自旋螺旋](exchange.md#errors)不支持的各种设置，两个函数都会抛出该异常：超软赝势和 PAW 赝势、计算器设置了 `spin_orbit`、DFT+U、`"r2scan"`、`"hse"`、混合精度、约束磁矩、`total_magnetization` 和 `relax_moments`。
 
 如果有螺旋不收敛，或者有能带在计算自旋轨道耦合的 k 点上不收敛，则抛出 `CalculationFailed`。
 
@@ -124,4 +124,4 @@ $$
 
 **这是一阶方法。** 只有自旋轨道耦合比交换劈裂弱得多时，它才成立。在一个铁铂测试晶体中，它的结果比包含完整耦合的超胞[大 7 到 18 %](verification.md#the-supercell-with-the-whole-coupling)。对 FeGe，这个差别有多大还不知道。MDAPY 不计算二阶项、原子对之间的相互作用 D<sub>ij</sub>，也不计算亚晶格磁矩偏离螺旋平面的倾斜。
 
-<!-- translated from 5acf1387e74e -->
+<!-- translated from 6d5a5b91207a -->

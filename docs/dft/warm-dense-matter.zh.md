@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#the-hugoniot-of-a-shock)</p>
 
-强冲击波后方或行星深处的物质，密度可达静止时的数倍，温度高到电子与原子一同被激发。以 `DFT(electron_temperature=T)` 做分子动力学可以描述它：电子处于原子的温度，力和压强是其自由能给出的。64 到 256 个原子的晶胞容纳不下冲击波阵面，也不需要：稳定冲击波后方的状态是平衡态，当其能量、体积和压强满足 E − E₀ = ½(P + P₀)(V₀ − V) 时就位于 Hugoniot 线上。在某一体积和几个温度下做模拟即可把它夹在中间，[`shock_hugoniot`](../properties/shock-hugoniot.md) 则找到它。
+强冲击波后方或行星深处的物质，密度可达静止时的数倍，温度高到电子与原子一同被激发。以 `DFT(electron_temperature=T)` 做分子动力学可以描述它：电子处于原子的温度，力和压强是其自由能给出的。64 到 256 个原子的晶胞容纳不下冲击波阵面，也不需要：定常冲击波后方的状态是平衡态，当其能量、体积和压强满足 E − E₀ = ½(P + P₀)(V₀ − V) 时就位于 Hugoniot 线上。在某一体积和几个温度下做模拟即可把它夹在中间，[`shock_hugoniot`](../properties/shock-hugoniot.md) 则找到它。
 
 金刚石压缩到 8 g/cm³，64 个原子，两个温度：
 

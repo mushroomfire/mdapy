@@ -142,9 +142,9 @@ atom.
 
 `spiralization`, and `spiral_energies` with `spin_orbit=True`, also raise it when no
 pseudopotential is fully relativistic. Both functions raise it for everything that [spin
-spirals](exchange.md#errors) do not support: ultrasoft and PAW pseudopotentials, DFT+U,
-`"r2scan"`, `"hse"`, mixed precision, constrained moments, `total_magnetization` and
-`relax_moments`.
+spirals](exchange.md#errors) do not support: ultrasoft and PAW pseudopotentials, a
+calculator with `spin_orbit`, DFT+U, `"r2scan"`, `"hse"`, mixed precision, constrained
+moments, `total_magnetization` and `relax_moments`.
 
 They raise `CalculationFailed` when a spiral does not converge, or when a band does not
 converge on the k-points for the spin-orbit coupling.

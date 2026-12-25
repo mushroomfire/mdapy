@@ -63,7 +63,7 @@ every column copied; the box itself when it is already orthogonal.
   its image flags are those of the new box.
 - Each bond, angle, dihedral and improper joins the atoms of the copies where
   they lie next to its first atom: by the image flags, or else at the nearest
-  periodic image.
+  periodic image, which is also taken where the flags make a bond longer than it.
 - `energy` and `virial`, which describe the whole original system, are left
   out of the info.
 

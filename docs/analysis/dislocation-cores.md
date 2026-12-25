@@ -1,9 +1,17 @@
 # Dislocation cores
 
-`DifferentialDisplacement`, `NyeTensor` and `disregistry` show the core of a
-straight dislocation: how the columns of atoms around it moved against each other,
-where the Burgers vector lies, and how the slip spreads over the glide plane. Where the
-dislocations of a system are, the [dislocation analysis](dislocations.md) tells.
+This page describes three ways to look at the core of a straight dislocation:
+
+- `DifferentialDisplacement` shows how the columns of atoms around the line have moved
+  against each other.
+- `NyeTensor` shows where the Burgers vector lies.
+- `disregistry` shows how the slip spreads over the glide plane.
+
+To find the dislocations of a system in the first place, use the [dislocation
+analysis](dislocations.md).
+
+The first example relaxes a screw dislocation in iron and in tungsten and draws their
+differential displacements:
 
 ```python
 import numpy as np
@@ -45,16 +53,17 @@ with plot.style():
 ![Differential displacements of screw dislocations](images/differential-displacements.png)
 
 *The cores of 1/2⟨111⟩ screw dislocations, seen along the line, with the potentials of
-Zhou et al. Each arrow is the displacement along the line between two columns of atoms, and
-joins them where it is a third of the Burgers vector; the arrows around any closed path add
-up to 0, or to the Burgers vector where it holds the line. Left: the compact core of iron,
-the same in six directions. Right: this potential gives tungsten the degenerate core, spread
-in three arms, as
-[Cereceda et al. (2013)](../reference/references.md#cereceda2013) found; their
-density functional theory references give a compact one.*
+Zhou et al. Each arrow shows how far two neighboring columns of atoms have moved against
+each other along the line. It reaches from one column to the other where this displacement
+is a third of the Burgers vector. Around any closed path the arrows add up to 0, or to the
+Burgers vector if the path encloses the line. Left: the compact core of iron, which looks
+the same in six directions. Right: the degenerate core that this potential gives for
+tungsten, spread in three arms, as [Cereceda et al.
+(2013)](../reference/references.md#cereceda2013) found. Their reference calculations with
+density functional theory give a compact core.*
 
-The Nye tensor and the disregistry of an edge dislocation of nickel, which splits into two
-partials:
+The second example computes the Nye tensor and the disregistry of an edge dislocation in
+nickel, which splits into two partials:
 
 ```python
 a, elastic = 3.5197, (243.9, 145.8, 123.9)
@@ -88,31 +97,42 @@ with plot.style():
 
 ![Nye tensor of a split edge dislocation](images/nye-tensor.png)
 
-*The component of the Nye tensor for the Burgers vector along x and the line along z: the
-two partials (blue) hold it, and the stacking fault between them almost none.*
+*The component of the Nye tensor for the Burgers vector along x and the line along z. It
+is concentrated in the two partials (blue). The stacking fault between them has almost
+none.*
 
 ![Disregistry of a split edge dislocation](images/disregistry.png)
 
-*The slip across the glide plane, over the Burgers vector: it grows by half of it at each
-partial, and stays near a half along the stacking fault.*
+*The slip across the glide plane, divided by the Burgers vector. It grows by one half at
+each partial and stays near one half along the stacking fault.*
 
 ## Parameters
+
+### DifferentialDisplacement
 
 `DifferentialDisplacement(reference, burgers, cutoff, *, line="z")`, `compute(system)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `reference` | `System` | | | the perfect crystal with the atoms of the systems, matched by `id` where both have it, else in the same order; [`dislocation_cylinder` and `dislocation_quadrupole`](../structures/build/dislocations.md) give it with `displaced=False`, and for `insert_dislocation` it is the system it was given |
-| `burgers` | (3,) float64 | | Å | the Burgers vector; displacements are taken less whole multiples of it |
+| `reference` | `System` | | | the perfect crystal with the same atoms as the systems, matched by `id` where both have it, else in the same order |
+| `burgers` | (3,) float64 | | Å | the Burgers vector; whole multiples of it are subtracted from the displacements |
 | `cutoff` | float64 | | Å | atoms closer than this in the reference are neighbors |
 | `line` | int32 or str | `"z"` | | the Cartesian axis along the dislocation line |
+
+[`dislocation_cylinder` and `dislocation_quadrupole`](../structures/build/dislocations.md)
+return the reference when you call them with `displaced=False`. For `insert_dislocation`,
+the reference is the system that you gave it.
+
+### NyeTensor
 
 `NyeTensor(perfect, cutoff)`, `compute(system, *, progress=None, cancel=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `perfect` | `System` | | | the perfect crystal, turned as the crystal of the systems and of its lattice constant; a unit cell is enough, and its atoms need not match those of the systems |
-| `cutoff` | float64 | | Å | the neighbors matched to those of the perfect crystal: a distance between two of its shells |
+| `perfect` | `System` | | | the perfect crystal, with the orientation and the lattice constant of the crystal in the systems; a unit cell is enough, and its atoms need not match those of the systems |
+| `cutoff` | float64 | | Å | the neighbors closer than this are matched to those of the perfect crystal; choose a distance between two of its shells |
+
+These cutoffs suit the common crystals:
 
 | Crystal | `cutoff` | Neighbors |
 |---|---|---|
@@ -122,132 +142,166 @@ partial, and stays near a half along the stacking fault.*
 | diamond | 0.77 a | 4 + 12 |
 | hexagonal diamond | 1.09 a | 4 + 12 + 1 |
 
-Any other crystal works with a cutoff between two of its shells. Take no more shells than
-these: farther neighbors do not match well across a stacking fault, which gives the fault
-a false strain.
+Any other crystal works with a cutoff between two of its shells. Do not include more
+shells than in the table. Neighbors farther away do not match well across a stacking
+fault, and the fault would then show a strain that is not there.
+
+### disregistry
 
 `disregistry(system, reference, burgers, *, line="z", normal="y", height=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the atoms around one dislocation, not wrapped back into the box: `minimize` leaves them so |
-| `reference`, `burgers`, `line` | | | | as for `DifferentialDisplacement`; the Burgers vector is the one the dislocation analysis finds along +`line` |
+| `system` | `System` | | | the atoms around one dislocation, not wrapped back into the box; `minimize` returns them so |
+| `reference`, `burgers`, `line` | | | | as for `DifferentialDisplacement`; the Burgers vector is the one that the dislocation analysis finds along +`line` |
 | `normal` | int32 or str | `"y"` | | the Cartesian axis normal to the glide plane |
-| `height` | float64 | middle of the box | Å | the planes of atoms nearest above and below this position along `normal`, in the reference, are taken; it chooses between the glide and the shuffle set of diamond |
+| `height` | float64 | middle of the box | Å | a position along `normal` in the reference: the nearest planes of atoms above and below it are compared; in diamond it chooses between the glide and the shuffle set |
 
 ## Results
 
-A `DifferentialDisplacementResult`, one row for each pair of neighboring columns:
+`DifferentialDisplacement.compute` returns a `DifferentialDisplacementResult`, with one
+row for each pair of neighboring columns:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `start`, `end` | (P, 3) float64 | the positions in the reference of an atom of each column, in Å |
-| `displacement` | (P, 3) float64 | how far the column at `end` moved relative to that at `start`, in Å, the mean over the pairs of atoms at the same place |
-| `screw` | (P,) float64 | its part along the line, in Å |
-| `edge` | (P,) float64 | its part along the edge part of the Burgers vector, in Å; of a pure screw, along the first axis across the line (x for a line along z) |
-| `burgers`, `line` | (3,) float64, int32 | the Burgers vector and the axis of the line, as given |
-| `spacing` | float64 | the distance between the atoms of a column, in Å |
+| `start`, `end` | (P, 3) float64 | the positions in the reference of one atom of each column in Å |
+| `displacement` | (P, 3) float64 | how far the column at `end` moved relative to the one at `start` in Å, the mean over the equivalent pairs of atoms |
+| `screw` | (P,) float64 | its component along the line in Å |
+| `edge` | (P,) float64 | its component along the edge part of the Burgers vector in Å; for a pure screw, along the first axis across the line, which is x for a line along z |
+| `burgers`, `line` | (3,) float64, int32 | the Burgers vector and the axis of the line, as you gave them |
+| `spacing` | float64 | the distance between the atoms of a column in Å |
 
-A `NyeTensorResult`:
+`NyeTensor.compute` returns a `NyeTensorResult`:
 
-| Attribute | Type | Meaning |
+| Attribute or method | Type | Meaning |
 |---|---|---|
-| `tensor` | (N, 3, 3) float64 | the Nye tensor of each atom in 1/Å, component [i, j] of the Burgers vector along i of lines along j; NaN where the neighbors do not tell, as for an atom alone; its column `nye_tensor` |
-| `correspondence` | (N, 3, 3) float64 | the matrix that takes the vectors to the neighbors to those of the perfect crystal, the inverse of the elastic deformation gradient |
+| `tensor` | (N, 3, 3) float64 | the Nye tensor of each atom in 1/Å. Component [i, j] is the Burgers vector along i of lines along j. NaN where the neighbors do not determine it, as for a single atom; its column `nye_tensor` |
+| `correspondence` | (N, 3, 3) float64 | the matrix that maps the vectors to the neighbors onto those of the perfect crystal, the inverse of the elastic deformation gradient |
 | `matched` | (N,) int32 | the number of neighbors matched; its column `nye_matched` |
-| `burgers(center, radius, *, line="z")` | (3,) float64 | the Burgers vector in Å of the dislocations through a circle about `center` normal to `line`, with the sign of the dislocation analysis |
+| `burgers(center, radius, *, line="z")` | (3,) float64 | the Burgers vector in Å of the dislocations that pass through a circle around `center` normal to `line`, with the sign of the dislocation analysis |
 
-Take a Burgers vector from `burgers`, not from a sum of the tensor over the atoms: the tensor
-is a picture of the core, where the crystal changes from one atom to the next, and its sum
-misses the Burgers vector by up to 16 % in the cores of the models. The circle needs only the
-crystal it runs through. In the elastic fields of `DISLOCATIONS` it gives the Burgers vector
-within 1.5 % at 12 Å from the line; it may cross a stacking fault, but not a core.
+**Measuring a Burgers vector.** Use `burgers`, not a sum of the tensor over the atoms. In
+a core the crystal changes from one atom to the next, so the tensor there only shows where
+the Burgers vector lies. For the cores of the models, its sum misses the Burgers vector by
+up to 16 %. `burgers` uses only the crystal along the circle. In the elastic fields of
+`DISLOCATIONS` it finds the Burgers vector within 1.5 % at 12 Å from the line. The circle
+may cross a stacking fault, but not a core.
 
-Heat shows little in the tensor: in crystals of copper and tungsten at 300 K its components
-scatter by 0.001 and 0.0002 1/Å, at most by 0.01, against 0.05 to 0.2 in a core; a circle of
-8 to 16 Å in them gives up to 2 % of a Burgers vector where there is none.
+**Thermal noise.** Heat has little effect on the tensor. In crystals of copper and
+tungsten at 300 K, its components scatter by 0.001 and 0.0002 1/Å, and by at most 0.01
+1/Å. In a core they are 0.05 to 0.2 1/Å. In these crystals, which contain no dislocation,
+a circle of 8 to 16 Å gives up to 2 % of a Burgers vector.
 
-A `DisregistryResult`:
+`disregistry` returns a `DisregistryResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `x` | (M,) float64 | the positions of the rows of atoms across the line in Å, along `normal` × `line` |
-| `disregistry` | (M, 3) float64 | the displacement of the plane above relative to that below, in Å, from about 0 to about the Burgers vector |
-| `burgers` | (3,) float64 | the Burgers vector, as given |
-| `width` | float64 | the distance in Å between the places where a quarter and three quarters of the Burgers vector are reached: twice the half-width of a compact core, the distance between the partials of a split one |
+| `disregistry` | (M, 3) float64 | the displacement of the plane above relative to the plane below in Å, from about 0 to about the Burgers vector |
+| `burgers` | (3,) float64 | the Burgers vector, as you gave it |
+| `width` | float64 | the distance in Å between the places where the disregistry reaches a quarter and three quarters of the Burgers vector: twice the half-width of a compact core, or the distance between the partials of a split one |
 
-[`plot.differential_displacement` and `plot.disregistry`](visualization/plots.md) draw them.
+To draw the results, use [`plot.differential_displacement` and
+`plot.disregistry`](visualization/plots.md).
 
 ## Errors
 
-`DifferentialDisplacement` and `disregistry` raise `InvalidParameter` for a Burgers vector
-that is zero or not of three numbers, an unknown axis and another number of atoms than the
-reference; the first for a cutoff that joins no two columns, the second for a `normal` along
-the line, no plane of atoms on one side of `height`, and a disregistry that grows by less
-than half or more than one and a half Burgers vectors across the crystal: without a
-dislocation, with a Burgers vector of the wrong sign, or with another dislocation of the
-opposite sign between the same planes, as in a dipole or quadrupole. It also refuses atoms
-wrapped into the box, which it knows by neighboring rows of one plane moved apart by more than
-three quarters of a Burgers vector. An
-atom whose `id` the reference does not have raises `MissingProperty`.
+`DifferentialDisplacement` and `disregistry` raise `InvalidParameter`
 
-`NyeTensor` raises `InvalidParameter` for a cutoff that is not positive or holds no neighbors,
-and for a `perfect` whose atoms have more than 64 different surroundings; `burgers` for a
-circle that leaves the crystal or half a periodic box, or that passes an atom without a
-correspondence.
+- when the Burgers vector is zero or does not have three numbers;
+- when an axis is unknown;
+- when the system and the reference have different numbers of atoms.
+
+They raise `MissingProperty` when the reference does not contain the `id` of an atom.
+
+`DifferentialDisplacement` also raises `InvalidParameter` when the cutoff is not positive,
+or so small that it joins no two columns.
+
+`disregistry` also raises it
+
+- when `normal` is the axis of the line;
+- when there is no plane of atoms on one side of `height`, or the planes have fewer than
+  two rows of atoms;
+- when the disregistry grows across the crystal by less than half or more than one and a
+  half Burgers vectors. This happens when there is no dislocation between the planes, when
+  the Burgers vector has the wrong sign, or when another dislocation of the opposite sign
+  lies between the same planes, as in a dipole or quadrupole;
+- when the atoms are wrapped into the box. It recognizes this when neighboring rows of a
+  plane have moved apart by more than three quarters of a Burgers vector.
+
+`NyeTensor` raises `InvalidParameter` when the cutoff is not positive or contains no
+neighbors, and when the atoms of `perfect` have more than 64 different surroundings. The
+method `burgers` of its result raises it
+
+- when the radius is not positive;
+- when the box is not periodic along the line;
+- when the circle leaves the crystal, or is larger than half a periodic box;
+- when the circle passes an atom without a correspondence.
 
 ## Definition
 
-**Differential displacements.** Of two neighbors $i$, $j$ of the reference, at
-$\mathbf X$ there and $\mathbf x$ in the system,
+**Differential displacements.** For two neighbors $i$ and $j$ at $\mathbf X$ in the
+reference and at $\mathbf x$ in the system,
 
 $$
 \mathbf d_{ij} = (\mathbf x_j - \mathbf x_i) - (\mathbf X_j - \mathbf X_i) - n \mathbf b ,
 $$
 
-each with the periodic image of the pair in its own box, $\mathbf b$ the Burgers vector and
-$n$ the whole number nearest $\mathbf d_{ij} \cdot \mathbf b / b^2$ before.
+where each pair is taken with its nearest periodic image in its own box. $\mathbf b$ is
+the Burgers vector, and $n$ is the whole number nearest to
+$\mathbf d_{ij} \cdot \mathbf b / b^2$ before the subtraction.
 
-**Nye tensor.** The neighbors of an atom, at the vectors $\mathbf q$, are matched to the
-vectors $\mathbf p$ of a site of the perfect crystal along the same directions, within 0.45
-of the smallest angle between two $\mathbf p$ (27° in fcc). Of the sites with neighbors of
-their own, two in hcp and diamond, an atom takes the one that matches the most neighbors,
-then the closest. The correspondence $H$ minimizes $\sum |\mathbf p - H \mathbf q|^2$, and its
-derivatives $\partial_k H$ the same way the differences of $H$ to the neighbors. The Nye
-tensor is the curl of its rows,
+**Nye tensor.** The neighbors of an atom are at the vectors $\mathbf q$, and those of a
+site of the perfect crystal at the vectors $\mathbf p$. MDAPY matches each $\mathbf q$ to
+a $\mathbf p$ in the same direction, within 0.45 of the smallest angle between two
+$\mathbf p$ (27° in fcc). A crystal can have several sites with different neighbors, such
+as two in hcp and in diamond. An atom then takes the site that matches the most of its
+neighbors, and among equal ones the closest.
+
+The correspondence $H$ minimizes $\sum |\mathbf p - H \mathbf q|^2$. Its derivatives
+$\partial_k H$ follow in the same way from the differences between the $H$ of the atom and
+of its neighbors. The Nye tensor is the curl of the rows of $H$,
 
 $$
 \alpha_{ij} = \sum_{kl} \epsilon_{jkl}\, \partial_k H_{il} ,
 $$
 
-with $\epsilon$ the permutation symbol: in a perfect or evenly strained crystal it is zero. By
-the theorem of Stokes its integral over an area normal to $j$ is that of $H$ around its edge,
+where $\epsilon$ is the permutation symbol. It is zero in a perfect or evenly strained
+crystal.
+
+By the theorem of Stokes, the integral of the tensor over an area normal to $j$ equals the
+integral of $H$ around the edge of this area:
 
 $$
 b_i = \oint \sum_l H_{il}\, dx_l ,
 $$
 
-which `burgers` takes counterclockwise about +`line`, with $H$ at each point from the nearest
-atom and its derivatives, the mean of eight heights along the line. With the neighbors of the
-table (without the last of hexagonal diamond) $\tfrac12(I - H^T H)$ is the
-[elastic strain](elastic-strain.md) up to the square of the strain, where all neighbors match.
+`burgers` computes this integral counterclockwise about +`line`. At each point it takes
+$H$ from the nearest atom and its derivatives, and it averages over eight heights along
+the line.
 
-**Disregistry.** The mean displacements of the rows of atoms of the plane above the glide plane
-less those of the plane below, each taken linear between its rows, less the whole Burgers
-vectors at the first row. The width counts from the ends: the part of the Burgers
-vector that lies in the tails beyond the finite crystal is divided equally between them.
+With the neighbors of the table (without the last one of hexagonal diamond),
+$\tfrac12(I - H^T H)$ is the [elastic strain](elastic-strain.md) up to the square of the
+strain, where all neighbors match.
+
+**Disregistry.** It is the mean displacement of the rows of atoms in the plane above the
+glide plane minus that of the plane below. Between the rows of each plane the
+displacements are interpolated linearly. Whole Burgers vectors are subtracted, so that it
+starts near zero at the first row.
+
+Because the crystal is finite, a part of the Burgers vector lies in the tails beyond its
+ends. For the width, this part is divided equally between the two ends.
 
 ## See also
 
-- [Dislocations](../structures/build/dislocations.md), which builds these cores.
-- [Peierls–Nabarro model](../properties/peierls-nabarro.md), which gives the disregistry
+- [Dislocations](../structures/build/dislocations.md) explains how to build these cores.
+- The [Peierls–Nabarro model](../properties/peierls-nabarro.md) computes the disregistry
   from the gamma surface and the elastic constants.
-- [Stacking fault energies](../properties/defect-energies.md), which set the distance between
-  partials.
-- [atomman](https://www.ctcms.nist.gov/potentials/atomman/), whose Nye tensor is minus the
-  transpose of this one: another sign of the Burgers vector and the line as the first index.
+- The [stacking fault energies](../properties/defect-energies.md) determine the distance
+  between partials.
+- [atomman](https://www.ctcms.nist.gov/potentials/atomman/) also computes the Nye tensor.
+  Its tensor is minus the transpose of this one, because it uses the other sign of the
+  Burgers vector and the line as the first index.
 
 !!! quote "Please cite"
-    For differential displacements
-    [Vitek, Perrin and Bowen (1970)](../reference/references.md#vitek1970), for the Nye tensor
-    of atoms [Hartley and Mishin (2005)](../reference/references.md#hartley2005).
+    For differential displacements [Vitek, Perrin and Bowen (1970)](../reference/references.md#vitek1970), for the Nye tensor of atoms [Hartley and Mishin (2005)](../reference/references.md#hartley2005).

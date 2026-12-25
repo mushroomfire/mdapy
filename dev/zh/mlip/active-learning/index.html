@@ -2118,7 +2118,7 @@
 <a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="nb">print</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">table</span><span class="p">)</span>  <span class="c1"># 每一轮的误差</span>
 <a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">model</span><span class="p">())</span>  <span class="c1"># 最后一个模型</span>
 </code></pre></div>
-<p><code>train</code> 保存 <code>train_mirap</code> 的 <a href="../training/#an-input-file-of-mirap"><code>settings</code></a>：包含 <code>"model"</code> 和 <code>"train"</code> 两个表的 dict，或含有它们的 TOML 文件，如 <code>mirap train</code> 的输入文件。不给时循环用默认值训练尺寸 M。单一元素或少数几种元素时把 <code>mole_experts</code> 设为 <code>False</code>：否则 MIRAP 的每种尺寸都有 8 个面向不同成分的专家。<code>train_mirap</code> 接收的其他内容也放在这里：</p>
+<p><code>train</code> 保存 <code>train_mirap</code> 的 <a href="../training/#an-input-file-of-mirap"><code>settings</code></a>：包含 <code>"model"</code> 和 <code>"train"</code> 两个表的 dict，或含有它们的 TOML 文件，如 <code>mirap train</code> 的输入文件。不给时循环用默认值训练 M 档。单一元素或少数几种元素时把 <code>mole_experts</code> 设为 <code>False</code>：否则 MIRAP 的每一档都有 8 个面向不同成分的专家。<code>train_mirap</code> 接收的其他内容也放在这里：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">train</span> <span class="o">=</span> <span class="p">{</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span>
@@ -2621,7 +2621,7 @@
 </code></pre></div>
 <p>已经存在的文件是完整的，不会重新计算；要重做某项，删除它的文件以及由它产生的文件。<code>starts</code>、<code>explore</code>、<code>labels</code>、<code>random</code>、<code>max_grade</code>、<code>target</code>、<code>rounds</code> 和 <code>train</code> 可以在两次启动脚本之间更改，从下一步起生效；已写出第一个检查点的训练保持其设置，除非删除它的文件夹 <code>train</code>。计算器、<code>atom_energies</code> 以及用来训练的程序（<code>train_mirap</code> 或 mirap）不能更改。已标注构型的所有列和 <code>info</code> 都保存在训练集中，如磁矩。</p>
 <h2 id="training-with-mirap">用 mirap 训练<a class="headerlink" href="#training-with-mirap" title="Permanent link">&para;</a></h2>
-<p>给 <code>mirap=</code>（<a href="https://github.com/mushroomfire/mirap">mirap</a> 程序（<code>pip install pymirap</code>）的命令，或它在另一环境中的路径）时，由该程序训练。用它做 <code>train_mirap</code> <a href="../training/#what-is-not-there-yet">尚未支持</a>的事，如 X 档或微调通用模型，以及外推等级。此时 <code>train</code> 是它的输入文件，不含 <code>train_xyz</code>、<code>epochs</code>、<code>resume</code> 和 <code>out_dir</code>，这些由循环写入：</p>
+<p>给 <code>mirap=</code>（<a href="https://github.com/mushroomfire/mirap">mirap</a> 程序（<code>pip install pymirap</code>）的命令，或它在另一环境中的路径）时，由该程序训练。用它做 <code>train_mirap</code> <a href="../training/#what-is-not-there-yet">尚未支持</a>的事（如 X 档）、微调通用模型（循环把它交给 mirap），以及外推等级。此时 <code>train</code> 是它的输入文件，不含 <code>train_xyz</code>、<code>epochs</code>、<code>resume</code> 和 <code>out_dir</code>，这些由循环写入：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">[model]</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">preset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"M"</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">type_names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Al"</span><span class="p">]</span>
@@ -2694,7 +2694,7 @@
 <p class="admonition-title">请引用</p>
 <p>等级及按它挑选：<a href="../../reference/references/#podryabinkin2017">Podryabinkin and Shapeev (2017)</a> 和 <a href="../../reference/references/#lysogorskiy2023">Lysogorskiy et al. (2023)</a>；MIRAP：<a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>。</p>
 </div>
-<!-- translated from d4f1f8ed22e9 -->
+<!-- translated from 823eb3680e4b -->
 
 
 

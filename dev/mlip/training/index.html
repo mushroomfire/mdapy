@@ -1443,6 +1443,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#starting-from-another-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Starting from another model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#going-on-after-a-stop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1954,6 +1965,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#starting-from-another-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Starting from another model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#going-on-after-a-stop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2137,7 +2159,7 @@ training.</p>
 <td>sequence of str</td>
 <td><code>None</code></td>
 <td></td>
-<td>the elements of the model; by default those of the frames</td>
+<td>the elements of the model; by default those of the frames. With <code>start</code>, those that <code>mirap.txt</code> keeps, <a href="#starting-from-another-model">below</a></td>
 </tr>
 <tr>
 <td><code>cutoff_radial</code></td>
@@ -2177,7 +2199,7 @@ training.</p>
 <tr>
 <td><code>lr</code></td>
 <td>float64</td>
-<td>4e-3</td>
+<td>4e-3, or 3e-4 with <code>start</code></td>
 <td></td>
 <td>the learning rate after the first epoch</td>
 </tr>
@@ -2187,6 +2209,13 @@ training.</p>
 <td>2e-6</td>
 <td></td>
 <td>the learning rate at the end</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td>path</td>
+<td><code>None</code></td>
+<td></td>
+<td>the model to start from, <a href="#starting-from-another-model">below</a>; by default new parameters</td>
 </tr>
 <tr>
 <td><code>max_hours</code></td>
@@ -2232,7 +2261,6 @@ training.</p>
 </tr>
 </tbody>
 </table>
-<p><code>start</code>, a model to start from, is refused for now.</p>
 <h3 id="an-input-file-of-mirap">An input file of mirap<a class="headerlink" href="#an-input-file-of-mirap" title="Permanent link">&para;</a></h3>
 <p><code>settings</code> takes the TOML file of a <code>mirap train</code>, or a dict of its tables <code>"model"</code> and
 <code>"train"</code>, for the keys that have no parameter above. A key is given once, there or as a
@@ -2318,7 +2346,7 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 </tr>
 <tr>
 <td><code>training.npz</code></td>
-<td>the last checkpoint: the parameters and all that is needed to go on</td>
+<td>the last checkpoint: the parameters and all that is needed to go on, or to start another training from</td>
 </tr>
 <tr>
 <td><code>loss.out</code></td>
@@ -2338,6 +2366,41 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 </tr>
 </tbody>
 </table>
+<h2 id="starting-from-another-model">Starting from another model<a class="headerlink" href="#starting-from-another-model" title="Permanent link">&para;</a></h2>
+<p><code>start</code> trains a model further on new frames, for a fine-tuning. It takes the <code>training.npz</code> of
+another training, or a model of mirap, such as a released one, that mirap has converted:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>mirap-m-omat.pt<span class="w"> </span>--training<span class="w"> </span>mirap-m-omat.npz
+</code></pre></div>
+<p>This needs a mirap newer than 1.1.0; until it is released, install mirap from
+<a href="https://github.com/mushroomfire/mirap">its repository</a>.</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</code></pre></div>
+<p>The size, the cutoffs and the other settings of the model come from <code>start</code>; one given that
+differs is an error. The parameters and the scaling of the features are kept, and the optimizer
+and the learning rate begin anew, the rate from 3e-4 unless <code>lr</code> is given. <code>mirap.txt</code> alone
+cannot be started from: its tables do not hold the parameters.</p>
+<ul>
+<li><strong>Energies.</strong> The reference energy of each element is fitted to the frames before the first
+  step, since labels of other DFT settings differ mostly by an energy for each element. The log
+  lists the changes. It warns of elements in fewer than 10 frames, and says when the frames cannot
+  tell the references apart, as when all have one composition.</li>
+<li><strong>Elements.</strong> <code>mirap.txt</code> has only the elements of the training frames, so that
+  <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> refuses the others: their energies would still be
+  those of the old labels while the rest of the model has changed. <code>elements</code> keeps more, with a
+  warning. <code>training.npz</code> has all elements of <code>start</code>, for a later training.</li>
+<li><strong>Old frames.</strong> New frames alone let the model forget what it knew elsewhere. To keep it, put
+  frames of the old kind in the same list; those of other DFT settings go in without <code>energy</code>.
+  Give <code>valid</code> as new frames then: a share would be drawn from the old ones too.</li>
+<li><strong>Few frames.</strong> With a few hundred frames, watch the force errors of <code>valid</code> in the log: when
+  they rise while those of <code>train</code> still fall, the model learns the frames by heart. Train again
+  for fewer steps then, with smaller <code>epochs</code>.</li>
+<li><strong>Is it worth it?</strong> Fine-tuning is not always better than training from scratch: with a few
+  hundred frames the forces may gain and the energies lose. Compare the two on frames held out.</li>
+</ul>
+<p>The same call on the same folder goes on by itself: <code>start</code> is for the beginning of a training
+and no restart.</p>
 <h2 id="going-on-after-a-stop">Going on after a stop<a class="headerlink" href="#going-on-after-a-stop" title="Permanent link">&para;</a></h2>
 <p>The same call goes on from the last checkpoint, written after every epoch, as if it had not been
 stopped: with the same build of MDAPY and the same type of GPU, two trainings of the size S, M, L
@@ -2349,7 +2412,7 @@ counts; the last fit of the energy references and the final errors come after th
 about as long as an epoch: set <code>max_hours</code> lower than the limit of the job by two epochs or
 more. When the training has ended, the call returns its result at once.</p>
 <p>The folder belongs to one training: other frames or settings, the number of epochs among
-them, are an error. <code>max_hours</code> and <code>log</code> may change.</p>
+them, or another <code>start</code> are an error. <code>max_hours</code> and <code>log</code> may change.</p>
 <h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
 <p>The memory of the GPU grows with the atoms of a step, their neighbors and the size of the
 model. A training over the periodic table with steps of 30 000 atoms, about 50 neighbors each
@@ -2360,7 +2423,6 @@ does not fit, take a smaller <code>batch_size</code> or <code>batch_atoms</code>
 50 neighbors.</p>
 <h2 id="what-is-not-there-yet">What is not there yet<a class="headerlink" href="#what-is-not-there-yet" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Fine-tuning</strong>: every training starts from new parameters.</li>
 <li><strong>Several GPUs</strong>: a training runs on one.</li>
 <li><strong>AMD GPUs</strong>: the training has not been tested on them.</li>
 <li><strong>Other models of mirap</strong>: the size X, several message layers, magnetic models and models with
@@ -2372,7 +2434,8 @@ does not fit, take a smaller <code>batch_size</code> or <code>batch_atoms</code>
 <ul>
 <li><code>InvalidParameter</code>: there is no GPU, or no GPU part of MDAPY (<code>pip install "mdapy[cuda12]"</code>);
   a setting is not valid, or only mirap has it; no frame has a label; the folder holds a training
-  of other frames or settings.</li>
+  of other frames or settings; no training can start from <code>start</code>, or its model has other
+  settings or lacks an element of the frames.</li>
 <li><code>CalculationFailed</code>: the loss is no longer finite. Look at the labels, or lower <code>lr</code>.</li>
 <li><code>Cancelled</code>: <code>cancel</code> was set.</li>
 <li><code>MemoryError</code>: a step does not fit in the memory of the GPU; the message tells what was asked

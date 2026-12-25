@@ -1445,6 +1445,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#starting-from-another-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从另一个模型开始
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#going-on-after-a-stop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1956,6 +1967,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#starting-from-another-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从另一个模型开始
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#going-on-after-a-stop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2120,14 +2142,14 @@
 <td>str</td>
 <td><code>"M"</code></td>
 <td></td>
-<td>模型大小，<code>"S"</code>、<code>"M"</code>、<code>"L"</code> 或 <code>"XL"</code>：从最快到最准确；<code>"XL"</code> 带一个消息层</td>
+<td>模型的档位，<code>"S"</code>、<code>"M"</code>、<code>"L"</code> 或 <code>"XL"</code>：从最快到最准确；<code>"XL"</code> 带一个消息层</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>str 序列</td>
 <td><code>None</code></td>
 <td></td>
-<td>模型的元素；默认为构型中出现的元素</td>
+<td>模型的元素；默认为构型中出现的元素。给出 <code>start</code> 时，为 <code>mirap.txt</code> 保留的元素，<a href="#starting-from-another-model">见下文</a></td>
 </tr>
 <tr>
 <td><code>cutoff_radial</code></td>
@@ -2167,7 +2189,7 @@
 <tr>
 <td><code>lr</code></td>
 <td>float64</td>
-<td>4e-3</td>
+<td>4e-3，给出 <code>start</code> 时为 3e-4</td>
 <td></td>
 <td>第一个 epoch 之后的学习率</td>
 </tr>
@@ -2177,6 +2199,13 @@
 <td>2e-6</td>
 <td></td>
 <td>结束时的学习率</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td>路径</td>
+<td><code>None</code></td>
+<td></td>
+<td>作为起点的模型，<a href="#starting-from-another-model">见下文</a>；默认从新的参数开始</td>
 </tr>
 <tr>
 <td><code>max_hours</code></td>
@@ -2222,7 +2251,6 @@
 </tr>
 </tbody>
 </table>
-<p>作为训练起点的模型 <code>start</code> 目前会被拒绝。</p>
 <h3 id="an-input-file-of-mirap">mirap 的输入文件<a class="headerlink" href="#an-input-file-of-mirap" title="Permanent link">&para;</a></h3>
 <p><code>settings</code> 接受 <code>mirap train</code> 的 TOML 文件，或由它的 <code>"model"</code> 和 <code>"train"</code> 两个表组成的 dict，用于上面没有对应参数的键。每个键只给一次，或在此处给出，或作为参数给出：</p>
 <!-- skip-test -->
@@ -2304,7 +2332,7 @@
 </tr>
 <tr>
 <td><code>training.npz</code></td>
-<td>最后一个检查点：参数以及继续训练所需的一切</td>
+<td>最后一个检查点：参数以及继续训练所需的一切，也可作为另一次训练的起点</td>
 </tr>
 <tr>
 <td><code>loss.out</code></td>
@@ -2324,15 +2352,32 @@
 </tr>
 </tbody>
 </table>
+<h2 id="starting-from-another-model">从另一个模型开始<a class="headerlink" href="#starting-from-another-model" title="Permanent link">&para;</a></h2>
+<p><code>start</code> 让一个模型在新的构型上继续训练，用于微调。它接受另一次训练的 <code>training.npz</code>，或由 mirap 转换过的 mirap 模型（例如已发布的模型）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>mirap-m-omat.pt<span class="w"> </span>--training<span class="w"> </span>mirap-m-omat.npz
+</code></pre></div>
+<p>这需要比 1.1.0 更新的 mirap；在新版本发布之前，请从<a href="https://github.com/mushroomfire/mirap">它的仓库</a>安装 mirap。</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</code></pre></div>
+<p>模型的档位、截断半径和其他设置都取自 <code>start</code>；给出与之不同的值会报错。参数和特征的缩放保持不变，优化器和学习率则重新开始；不给出 <code>lr</code> 时，学习率从 3e-4 开始。单凭 <code>mirap.txt</code> 不能开始训练：它的表中没有这些参数。</p>
+<ul>
+<li><strong>能量。</strong> 每种元素的参考能量在第一步之前先对构型拟合，因为不同 DFT 设置的标签主要相差每种元素的一个能量。日志列出这些变化，对出现在少于 10 个构型中的元素给出警告，并在构型无法区分各参考能量时（例如所有构型成分相同）加以说明。</li>
+<li><strong>元素。</strong> <code>mirap.txt</code> 只包含训练构型中的元素，因此 <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> 会拒绝其他元素：它们的能量仍是旧标签的能量，而模型的其余部分已经改变。<code>elements</code> 可以保留更多元素，并给出警告。<code>training.npz</code> 含有 <code>start</code> 的全部元素，供以后的训练使用。</li>
+<li><strong>旧构型。</strong> 只用新构型训练，模型会忘记它在别处学到的内容。要保留这些内容，请把旧类型的构型放进同一个列表；其他 DFT 设置的构型不带 <code>energy</code> 放入。此时请把新构型作为 <code>valid</code> 给出：按比例留出时也会抽到旧构型。</li>
+<li><strong>构型很少时。</strong> 只有几百个构型时，请留意日志中 <code>valid</code> 的力误差：如果它上升而 <code>train</code> 的力误差仍在下降，说明模型在死记这些构型。这时请用更小的 <code>epochs</code> 重新训练，减少步数。</li>
+<li><strong>是否值得？</strong> 微调并不总是优于从头训练：只有几百个构型时，力可能更准，能量却可能更差。请在留出的构型上比较两者。</li>
+</ul>
+<p>对同一文件夹的同样调用会自行继续：<code>start</code> 用于训练的开始，而不是续算。</p>
 <h2 id="going-on-after-a-stop">停止后继续训练<a class="headerlink" href="#going-on-after-a-stop" title="Permanent link">&para;</a></h2>
-<p>同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续训练时如同没有停止过一样：使用同一个 MDAPY 构建和同一型号的 GPU 时，用同样的输入训练两次 S、M、L 或 XL 大小的模型，无论是否中途停止，得到的模型逐位相同。换用另一种 GPU，或换用另一个版本的 MDAPY 或 CUDA，得到的模型会略有差别。因此，达到时间限制的集群作业原样重新提交即可。设置 <code>max_hours</code> 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算则在该时间之后进行，耗时约一个 epoch：请把 <code>max_hours</code> 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。</p>
-<p>一个文件夹只属于一次训练：换用其他构型或设置（epoch 数也在其中）会报错。<code>max_hours</code> 和 <code>log</code> 可以更改。</p>
+<p>同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续训练时如同没有停止过一样：使用同一个 MDAPY 构建和同一型号的 GPU 时，用同样的输入训练两次 S、M、L 或 XL 档的模型，无论是否中途停止，得到的模型逐位相同。换用另一种 GPU，或换用另一个版本的 MDAPY 或 CUDA，得到的模型会略有差别。因此，达到时间限制的集群作业原样重新提交即可。设置 <code>max_hours</code> 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算则在该时间之后进行，耗时约一个 epoch：请把 <code>max_hours</code> 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。</p>
+<p>一个文件夹只属于一次训练：换用其他构型或设置（epoch 数也在其中），或换用另一个 <code>start</code>，都会报错。<code>max_hours</code> 和 <code>log</code> 可以更改。</p>
 <h2 id="memory">内存<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
-<p>GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增长。在覆盖整个元素周期表的数据上训练，一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 模型约需 1.2 GiB，M 约 2.1 GiB，L 约 3 GiB，XL 约 4 GiB。如果一步放不下，请减小 <code>batch_size</code> 或 <code>batch_atoms</code>。</p>
+<p>GPU 显存占用随一步中的原子数、它们的近邻数和模型的档位增长。在覆盖整个元素周期表的数据上训练，一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 档约需 1.2 GiB，M 档约 2.1 GiB，L 档约 3 GiB，XL 档约 4 GiB。如果一步放不下，请减小 <code>batch_size</code> 或 <code>batch_atoms</code>。</p>
 <p>构型保存在计算机内存中，连同其所有原子到 <code>cutoff_radial</code> 内各近邻的矢量：每个矢量 16 字节，因此一百万个原子、50 个近邻约需 0.8 GB。</p>
 <h2 id="what-is-not-there-yet">尚未支持的功能<a class="headerlink" href="#what-is-not-there-yet" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>微调</strong>：每次训练都从新的参数开始。</li>
 <li><strong>多块 GPU</strong>：一次训练只在一块上运行。</li>
 <li><strong>AMD GPU</strong>：训练尚未在其上测试过。</li>
 <li><strong>mirap 的其他模型</strong>：X 档、多个消息层、磁性模型和带电荷的模型。</li>
@@ -2341,7 +2386,7 @@
 <p><a href="https://mushroomfire.github.io/mirap/">mirap</a> 支持以上全部功能。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>InvalidParameter</code>：没有 GPU，或没有 MDAPY 的 GPU 部分（<code>pip install "mdapy[cuda12]"</code>）；某项设置无效，或只有 mirap 支持；没有任何构型带标签；文件夹中保存的是其他构型或设置的训练。</li>
+<li><code>InvalidParameter</code>：没有 GPU，或没有 MDAPY 的 GPU 部分（<code>pip install "mdapy[cuda12]"</code>）；某项设置无效，或只有 mirap 支持；没有任何构型带标签；文件夹中保存的是其他构型或设置的训练；无法从 <code>start</code> 开始训练，或其模型的设置不同，或缺少构型中的某种元素。</li>
 <li><code>CalculationFailed</code>：损失函数不再是有限值。请检查标签，或减小 <code>lr</code>。</li>
 <li><code>Cancelled</code>：<code>cancel</code> 被置位。</li>
 <li><code>MemoryError</code>：一步放不进 GPU 显存；错误信息给出申请了多少、还剩多少。请减小 <code>batch_size</code> 或 <code>batch_atoms</code>。</li>
@@ -2350,7 +2395,7 @@
 <p class="admonition-title">请引用</p>
 <p>MIRAP：<a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>。</p>
 </div>
-<!-- translated from a9f30be66e27 -->
+<!-- translated from e87a9a279075 -->
 
 
 

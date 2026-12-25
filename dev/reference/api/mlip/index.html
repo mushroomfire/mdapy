@@ -6122,7 +6122,9 @@ message layer. Default <code>"M"</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The elements of the model, by default those of the frames by atomic number.</p>
+                <p>The elements of the model, by default those of the frames by atomic number.
+With <code>start</code>, those of its elements that <code>mirap.txt</code> has, by default the
+ones of <code>train</code>.</p>
               </div>
             </td>
             <td>
@@ -6218,8 +6220,8 @@ message layer. Default <code>"M"</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The learning rate after the first epoch, and at the end. Default 4e-3 and
-2e-6.</p>
+                <p>The learning rate after the first epoch, and at the end. Default 4e-3, or
+3e-4 with <code>start</code>, and 2e-6.</p>
               </div>
             </td>
             <td>
@@ -6235,8 +6237,8 @@ message layer. Default <code>"M"</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The learning rate after the first epoch, and at the end. Default 4e-3 and
-2e-6.</p>
+                <p>The learning rate after the first epoch, and at the end. Default 4e-3, or
+3e-4 with <code>start</code>, and 2e-6.</p>
               </div>
             </td>
             <td>
@@ -6252,7 +6254,11 @@ message layer. Default <code>"M"</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For the training from another model, which is not there yet.</p>
+                <p>The model that the training starts from, for a fine-tuning: <code>training.npz</code>
+of another folder, or a model of mirap converted by <code>mirap export MODEL.pt
+--training MODEL.npz</code>. It has the settings of the model, and those given must
+agree. Its energy references are fitted to the frames before the first step.
+Default none: from new parameters.</p>
               </div>
             </td>
             <td>
@@ -6410,7 +6416,8 @@ goes on from its last checkpoint.</p>
             <td>
               <div class="doc-md-description">
                 <p>Without a GPU; for a setting that only mirap has; if the folder holds a
-training of other frames or settings.</p>
+training of other frames or settings; if no training can start from
+<code>start</code>, or its model has other settings or not the elements.</p>
               </div>
             </td>
           </tr>

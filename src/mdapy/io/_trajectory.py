@@ -303,12 +303,39 @@ def _formats(paths: list[str], format: str | None) -> list[Format]:
 _RECORD_PERIODICITY = frozenset({"lammps-dump", "extxyz", "mdapy"})
 
 
+#: Columns and information of one configuration, which the frames of a
+#: trajectory do not take from their topology.
+_OF_ONE_FRAME = frozenset(
+    {
+        *("velocities", "forces", "image", "displacement", "displacement_magnitude"),
+        *("atomic_energies", "atomic_virials", "born_charges"),
+        *("magmoms", "mforces", "sphere_moment"),
+        *("hirshfeld_charge", "hirshfeld_moment"),
+        *("bader_charge", "bader_volume", "bader_moment"),
+        *("lowdin_electrons", "lowdin_moment"),
+        # the columns of a dump that keep their names
+        *(f"{k}{end}" for k in "xyz" for end in ("", "s", "u", "su")),
+        *(f"{of}{k}" for of in "ivf" for k in "xyz"),
+    }
+)
+_INFO_OF_ONE_FRAME = frozenset(
+    {
+        *("timestep", "time", "converged"),
+        *("energy", "free_energy", "virial", "stress", "entropy_term"),
+        *("dft", "rescue", "hessian", "hessian_projected", "moment_response"),
+        *("fermi", "fermi_levels", "magnetization", "absolute_magnetization"),
+        *("constraint_energy", "hubbard_energy", "exchange_energy", "dipole"),
+    }
+)
+
+
 def _with_topology(
     frame: System, topology: System, name: str, periodic_frame: bool = True
 ) -> System:
     """The frame in the order of the atoms of the topology, with their
-    topology and the columns the frame lacks; atoms missing from the frame
-    are left out, their topology terms with them."""
+    topology and the columns the frame lacks, but for those of one
+    configuration; atoms missing from the frame are left out, their topology
+    terms with them."""
     n, has = len(topology), "id" in topology.table.columns
     if has and "id" in frame.table.columns:
         known, ids = np.asarray(topology["id"]), np.asarray(frame["id"])
@@ -344,15 +371,15 @@ def _with_topology(
         rows = kept = np.arange(n)
     system = topology if len(kept) == n else topology.gather(kept)
     columns = frame.table[rows].drop("id", strict=False)
-    if "image" in system.table.columns and "image" not in columns.columns:
-        system = system.drop("image")  # the flags of the topology are stale
+    system = system.drop(*(c for c in system.table.columns if c in _OF_ONE_FRAME))
+    info = {k: v for k, v in topology.info.items() if k not in _INFO_OF_ONE_FRAME}
     # a LAMMPS data file cannot tell its boundaries: a dump can
     pbc = frame.box.pbc if periodic_frame else topology.box.pbc
     box = Box(frame.box.matrix, frame.box.origin, pbc)
     return (
         system.with_columns(*columns.get_columns())
         .with_box(box)
-        .with_info({**topology.info, **frame.info})
+        .with_info({**info, **frame.info})
     )
 
 
@@ -380,7 +407,9 @@ def read_trajectory(
         A system, such as one read from a LAMMPS data file, whose atoms the
         frames move: each frame gets its atoms, matched by id, in their
         order, with their topology and the columns the frame lacks, such as
-        charges, molecules and masses. The box is that of the frame, periodic
+        charges, molecules and masses, but not what belongs to one
+        configuration, such as velocities, forces, moments, the energy or
+        the time. The box is that of the frame, periodic
         as the frame says in a LAMMPS dump, an extended XYZ or an MDAPY file,
         and as the system in the other formats, which do not tell it. Atoms
         missing from a frame are left out with their bonds, angles and so on.

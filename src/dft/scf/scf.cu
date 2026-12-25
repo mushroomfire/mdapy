@@ -568,6 +568,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     pot.from_sphere(components.data(), local.data(), 1);
     if (!input.local_slopes.empty()) ions.set_slopes(input.local_slopes, input.core_slopes);
     if (!input.atom_factors.empty()) ions.set_atom_factors(input.atom_factors);
+    if (!input.atom_slopes.empty()) ions.set_atom_slopes(input.atom_slopes);
     if (ions.has_core()) {
         DeviceArray<double> core(points);
         ions.core_components(components.data());
@@ -2361,6 +2362,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     result.dipole_field = e_out.field;
     result.constraint_moments = e_out.moments;
     result.constraint_fields = e_out.fields;
+    // for the stress: V_out - V_in of the charge and of the moment on the
+    // sphere, and the polarization of each atom for the latter
+    std::vector<std::vector<Complex>> change_g;
+    std::vector<std::vector<double>> polarization;
     if (ions.has_atom_factors()) {
         // dV + p.dB of dV and dB = V_Hxc[rho_out] - V_Hxc[rho_in], of the charge
         // and of the moment (V_up,down = V +- B): each atom's density moves with
@@ -2389,7 +2394,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             pot.to_sphere(field.data(), field_g.data(), 1);
             return field_g.data();
         };
+        const auto keep_change = [&] {  // the last on_sphere
+            if (!ions.has_atom_slopes()) return;
+            change_g.emplace_back(ng);
+            field_g.download(change_g.back().data(), ng);
+        };
         const auto of_charge = ions.correction_forces(on_sphere(a, 0));
+        keep_change();
         for (std::size_t i = 0; i < of_charge.size(); ++i) result.forces[i] += of_charge[i];
         if (axes > 0) {
             const std::size_t atoms = of_charge.size() / 3;
@@ -2404,14 +2415,20 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             for (std::size_t c = 0; c < axes; ++c) {
                 const auto of_moment = ions.correction_forces(on_sphere(a, c + 1));
-                for (std::size_t i = 0; i < of_moment.size(); ++i)  // |p| <= 1, whatever the density rings
-                    result.forces[i] += p[c * atoms + i / 3] / std::max(1.0, std::sqrt(size[i / 3])) * of_moment[i];
+                keep_change();
+                polarization.emplace_back(atoms);  // |p| <= 1, whatever the density rings
+                for (std::size_t i = 0; i < atoms; ++i)
+                    polarization[c][i] = p[c * atoms + i] / std::max(1.0, std::sqrt(size[i]));
+                for (std::size_t i = 0; i < of_moment.size(); ++i)
+                    result.forces[i] += polarization[c][i / 3] * of_moment[i];
             }
         }
     }
     result.times.forces += clock.lap();
-    // the strain derivative of the energy of Kohn and Sham of the last bands
+    // the strain derivative of the energy of Kohn and Sham of the last bands,
+    // corrected for their potential, that of rho_in (scf.h)
     if (ions.has_slopes()) {
+        const bool corrected = ions.has_atom_slopes() && !change_g.empty();
         const auto& sphere = pot.sphere();
         const double omega = input.lattice.volume, pi = 3.14159265358979323846;
         const int pairs[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
@@ -2497,24 +2514,38 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         add_diagonal(e.xc - (e.hxc_density - e.dipole_density - e.constraint_density - 2.0 * e.hartree) - vxc_core);
         const auto gga = pot.gga_strain();
         for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += gga[static_cast<std::size_t>(d)];
+        for (std::size_t c = 0; c < change_g.size() && corrected; ++c) {
+            // the free atoms carried by the strain in V_out - V_in
+            ions.atom_slope_components(components.data(), c > 0 ? polarization[c - 1] : std::vector<double>{});
+            std::vector<Complex> slope(ng);
+            components.download(slope.data(), ng);
+            const auto& dv = change_g[c];
+            add_shells([&](std::size_t g) {
+                return -omega * (dv[g].x * slope[g].x + dv[g].y * slope[g].y) / std::sqrt(g2_of(g));
+            });
+        }
         if (ultrasoft || hubbard) {
-            // the strengths of the energy of Kohn and Sham of rho_out, and the
-            // augmentation moving with the strain in V of rho_out
-            update_strengths(hxc_out);
-            if (hubbard) hubbard_of(becsum, true, nullptr);  // v of the output occupations
-            if (paw) {
-                // the one-center strengths of the output occupations
-                std::vector<std::vector<double>> d(sets);
-                one(becsum, d);
-                symmetric_strengths(d);
-                add_onecenter(d);
+            // the strengths of the projectors and the augmentation moving with
+            // the strain in the potential of the bands, V of rho_in, whose
+            // strengths the forces left; without the correction in V of rho_out
+            const DeviceArray<double>& v_bands = corrected ? hxc : hxc_out;
+            if (!corrected) {
+                update_strengths(hxc_out);
+                if (hubbard) hubbard_of(becsum, true, nullptr);  // v of the output occupations
+                if (paw) {
+                    // the one-center strengths of the output occupations
+                    std::vector<std::vector<double>> d(sets);
+                    one(becsum, d);
+                    symmetric_strengths(d);
+                    add_onecenter(d);
+                }
             }
             if (ultrasoft)
                 for (std::size_t s = 0; s < sets; ++s) {
                     if (nc)
-                        spinor_potential_of(s, hxc_out);
+                        spinor_potential_of(s, v_bands);
                     else
-                        potential_of(s, hxc_out);
+                        potential_of(s, v_bands);
                     auto a = aug.strain(veff_g.data(), becsum[s], share_rank, share_ranks);
                     share_sum(a.data(), a.size());
                     for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += a[static_cast<std::size_t>(d)];

@@ -10,6 +10,14 @@
   by rounding. Since 2.3.0. Not affected: runs on one GPU or on the processor, also with many
   processes, straight boxes, runs whose barostat changes the box at every step, and
   `minimize`.
+- Fixed: **virials of `DFT` off at the default `tolerance`.** As the forces before, the virial
+  is now corrected for the change of the potential in the last step, and is within about
+  0.01 GPa of that of the converged field. It was off by 0.02 to 0.16 GPa in iron without
+  moments with the ultrasoft pseudopotential of GBRV, and by some 0.02 to 0.06 GPa in magnetic
+  iron, copper and its alloy with aluminium, where the energy was right to 1e-7 eV. Stresses,
+  pressures, cells relaxed with them and virials as labels of a dataset change by as much.
+  Energies and forces stay the same, and so does the virial of a tightly converged field: at
+  `tolerance=1e-8` it was off by up to 0.03 GPa in the same iron.
 
 ## 2.3.3
 

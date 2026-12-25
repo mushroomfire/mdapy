@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行位置** CPU，基于任何计算器的[分子动力学](../simulation/running.md)运行 · [验证方法](../dft/verification.md#the-hugoniot-of-a-shock)</p>
 
-稳定的冲击波在其后方留下的物质，其内能 E、体积 V 和压强 P 与波前的 E₀、V₀、P₀ 满足
+稳定的冲击波在其后方留下的物质，其内能 E、体积 V 和压强 P 与波阵面前方的 E₀、V₀、P₀ 满足
 
 $$
 E - E_0 = \tfrac{1}{2} (P + P_0)(V_0 - V).

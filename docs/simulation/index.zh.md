@@ -163,7 +163,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 - **[压痕](indentation.md)** 把球、圆柱或平面压入材料。`Indenter` · *CPU · GPU · LAMMPS*
 - **[选择冲击方法](shock.md)** 比较下面三种方法，看各自能得到什么、计算量有多大。
 - **[壁面](walls.md)** 用活塞产生冲击波，或者用静止的壁面反射原子。`Wall` · *CPU · GPU · LAMMPS*
-- **[Hugoniostat](hugoniostat.md)** 不模拟冲击波的波前，直接得到冲击 Hugoniot 曲线上的状态。`ensemble="nphug"` · *CPU · GPU · LAMMPS*
+- **[Hugoniostat](hugoniostat.md)** 不模拟波阵面，直接得到冲击 Hugoniot 曲线上的状态。`ensemble="nphug"` · *CPU · GPU · LAMMPS*
 - **[多尺度冲击技术](msst.md)** 跟踪稳定冲击波后方的材料随时间的变化。`ensemble="msst"` · *CPU · GPU · LAMMPS*
 
 </div>

@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix indent`</p>
 
-要把压头压进晶体并记录载荷，用 `Indenter`。它是[分子动力学](running.md)的[控制项](controls.md)，与 LAMMPS 的 `fix indent` 一样是虚拟的压头：一个球、一个圆柱，或平面一侧的整个区域。进入压头的原子会被推出去，力的大小是 $K d^2$，其中 $d$ 是原子进入压头的深度。让压头以恒定的速度压进晶体，原子对它的力就是载荷。
+要把压头压进晶体并记录载荷，用 `Indenter`。它是[分子动力学](running.md)的[控制项](controls.md)，与 LAMMPS 的 `fix indent` 一样是虚拟的压头：一个球、一个圆柱，或平面一侧的整个区域。进入压头的原子会被推出去，力的大小是 $K d^2$，其中 $d$ 是原子进入压头的深度。让压头以恒定的速度压进晶体，原子对压头的力就是载荷。
 
 下面的例子在 [GPU](gpu.md) 上把半径 4 nm 的球以 50 m/s 压进 36 nm 厚的铜薄膜：
 

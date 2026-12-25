@@ -122,7 +122,7 @@ with plot.style():
 !!! warning "这里磁矩的时间没有意义"
     `SpinLangevin(..., precession=False)` 只能用来求某个温度下的平均值，例如磁化强度、居里温度或磁矩的大小。这时只有热浴让磁矩运动。它使磁矩达到这个温度下的分布，但过程与磁矩真实的时间演化不同，所以自旋波、弛豫时间和其他一切与时间有关的结果，都不是这个磁体的。原子照常运动，但周围磁矩的运动并不真实，所以晶格也只能使用平均值。
 
-进动不改变磁矩在某个温度下的分布。但如果所有磁矩一起转动，跟踪进动就很费时，使用 `longitudinal` 或其他计算器的场时就是这样。这时每一步要多算大约四到六次磁矩的场，时间步长还受最快的进动限制。没有进动时，每一步只需要计算力的那一次，时间步长也可以用原子的：
+进动不改变磁矩在某个温度下的分布。但如果所有磁矩一起转动，跟踪进动就很费时，使用 `longitudinal` 或其他计算器的场时就是这样。以 1 fs 的时间步长模拟 bcc 铁时，每一步要多算大约五到六次磁矩的场，时间步长还受最快的进动限制。没有进动时，每一步只需要计算力的那一次，时间步长也可以用原子的：
 
 ```python
 bath = SpinLangevin(1000, 0.0, longitudinal=100.0, precession=False, seed=2)
@@ -200,7 +200,7 @@ $$
 
 - **时间步长。** 铁中的交换场在几飞秒内就能让磁矩转过一弧度，0.1 到 1 fs 的时间步长可以跟上。使用其他计算器的场或 `longitudinal` 时，在居里温度附近请用 0.5 fs。
 - **使用 `SpinHamiltonian`** 且磁矩大小固定时，磁矩逐个转动。每个磁矩在原子这一步的中间，绕其他磁矩当时产生的场转动 [(Omelyan, Mryglod and Folk 2001)](../reference/references.md#omelyan2001)。LAMMPS 的 `fix nve/spin` 也是这样做的 [(Tranchida et al. 2018)](../reference/references.md#tranchida2018)。GPU 按另一种顺序，逐个格子转动磁矩。动力学和精度相同，但轨迹与 CPU 上的不同，在 GPU 上续算后的轨迹也会不同。
-- **使用其他计算器的场或 `longitudinal` 时**，所有磁矩一起转动，绕的是转动中点处的场 [(Mentink et al. 2010)](../reference/references.md#mentink2010)。MDAPY 用 [Anderson (1965)](../reference/references.md#anderson1965) 的混合方法迭代求出这个场。除了算力的那一次，每一步还要计算两到六次场。如果 20 次仍不够，MDAPY 会发出警告。
+- **使用其他计算器的场或 `longitudinal` 时**，所有磁矩一起转动，绕的是转动中点处的场 [(Mentink et al. 2010)](../reference/references.md#mentink2010)。MDAPY 用 [Anderson (1965)](../reference/references.md#anderson1965) 的混合方法迭代求出这个场。对 bcc 铁，除了算力的那一次，时间步长为 1 fs 时每一步还要计算大约五到六次场，为 0.1 fs 时两到三次。如果 20 次仍不够，MDAPY 会发出警告。
 - **什么守恒。** 转动不改变磁矩的大小。原子和磁矩的总能量守恒，误差是时间步长的二阶；如果只有交换作用，磁矩之和也同样守恒。所以交换作用可以在磁矩和原子之间传递能量，但不能改变磁矩之和。全部同向的磁矩，只有通过热浴或易轴才会失去有序。
 
 原子的恒温器、恒压器和控制项，作用与没有磁矩时相同。
@@ -230,7 +230,7 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 | 抛出 | 何时 |
 |---|---|
 | `MissingProperty` | 势函数计算磁矩的场，但体系没有 `magmoms` 列 |
-| `InvalidParameter` | `SpinHamiltonian` 的参数无效：`exchange` 不是两种形式之一，有的数不是有限的，`d` 或截断半径不为正，壳层的距离不为正或有重复，轴为零，或者 `landau` 不是两个或三个数，或其中最后一个不为 0 的数不为正 |
+| `InvalidParameter` | `SpinHamiltonian` 的参数无效：`exchange` 不是两种形式之一，有的数值不是有限数，`d` 或截断半径不为正，壳层的距离不为正或有重复，轴为零，或者 `landau` 不是两个或三个数，或其中最后一个不为 0 的数不为正 |
 | `InvalidParameter` | `SpinLangevin` 的参数无效：`damping` 为负，或者没有 `longitudinal` 时为 0；`longitudinal` 不为正；温度为负；`precession` 不是 bool，或者它为 `False`，设了 `longitudinal` 而阻尼不为 0 |
 | `InvalidParameter` | 使用了 `SpinLangevin`，而势函数不计算磁矩的场，或者模拟在 LAMMPS 引擎中运行，或者用了两个 |
 | `InvalidParameter` | `Overlay` 中有两个 `SpinHamiltonian`，使用按壳层给的交换作用时原子在移动，或者盒子的第一个矢量不沿 x 或第二个不在 xy 平面内 |
@@ -249,4 +249,4 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 - [Leimkuhler and Matthews (2013)](../reference/references.md#leimkuhler2013) 把一步的随机运动分到相邻两步。
 - [Nurdin and Schotte (2000)](../reference/references.md#nurdin2000) 推导了怎样由磁矩的构型计算温度。
 
-<!-- translated from 34ae27174e56 -->
+<!-- translated from e61ab34248fc -->

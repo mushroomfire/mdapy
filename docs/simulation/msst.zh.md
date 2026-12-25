@@ -87,7 +87,7 @@ with plot.style():
 | `rayleigh` | float64 | GPa | 沿这个轴的压强比 Rayleigh 线高多少 |
 | `particle_velocity` | float64 | Å/ps | 冲击波后面物质的速度 $U_s (1 - V/V_0)$ |
 | `lagrangian_position` | float64 | Å | 盒子在静止物质中的位置，从冲击波到达它的地方算起。它是负数，每 ps 减小 $U_s V/V_0$ |
-| `msst_energy` | float64 | eV | 盒子运动的能量与冲击波做的功。`"mu"` 为 0 时，只要体积一直小于 $V_0$，它与 `total_energy` 之和就守恒，只差积分器的误差 |
+| `msst_energy` | float64 | eV | 盒子运动的能量加上冲击波做的功。`"mu"` 为 0 时，只要体积一直小于 $V_0$，它与 `total_energy` 之和就守恒，只差积分器的误差 |
 
 ## 怎样起作用 { #how-it-acts }
 

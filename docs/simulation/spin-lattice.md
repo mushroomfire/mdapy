@@ -156,10 +156,10 @@ only 128 of them.*
 
 The precession does not change how the moments are distributed at a temperature. Following
 it is expensive, however, when all moments turn together, as they do with `longitudinal` or
-with the fields of another calculator. It then takes about four to six more computations of
-their fields in each step, and the fastest precession limits the time step. Without
-precession a step needs only one computation, the one of the forces, and you can use the
-time step of the atoms:
+with the fields of another calculator. In bcc iron with a time step of 1 fs, each step then
+needs about five or six more computations of their fields, and the fastest precession limits
+the time step. Without precession a step needs only one computation, the one of the forces,
+and you can use the time step of the atoms:
 
 ```python
 bath = SpinLangevin(1000, 0.0, longitudinal=100.0, precession=False, seed=2)
@@ -270,9 +270,10 @@ J(q)) / (m ħ), where J(q) is the sum of J cos(q·r) over the neighbors.
 - **With the fields of another calculator, or with `longitudinal`**, all moments turn
   together, about the field at the middle of their turn [(Mentink et al.
   2010)](../reference/references.md#mentink2010). MDAPY finds this field iteratively, with
-  the mixing of [Anderson (1965)](../reference/references.md#anderson1965). This takes two
-  to six computations of the fields in a step, in addition to the one of the forces. A
-  warning tells you when 20 are not enough.
+  the mixing of [Anderson (1965)](../reference/references.md#anderson1965). In
+  addition to the one of the forces, a step of 1 fs in bcc iron takes about five or six
+  computations of the fields, and a step of 0.1 fs two or three. A warning tells you when 20
+  are not enough.
 - **What is conserved.** A turn keeps the size of the moment. The total energy of the atoms
   and the moments is conserved to second order in the time step, and so is the sum of the
   moments if only the exchange acts. The exchange can therefore pass energy between the

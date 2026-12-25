@@ -78,7 +78,7 @@ with plot.style():
 ## 怎样起作用 { #how-it-acts }
 
 - **时间步长。** MDAPY 在模拟开始时设定它，之后每当步数是 `every` 的倍数，就在这一步结束时重新设定。对质量为 $m$、速度为 $v$、受力为 $f$ 的每个原子，先算出 $\min(d / |v|, \sqrt{2 d m / |f|})$，其中 $d$ 是 `max_distance`。如果位移 $v\,\delta t + f\,\delta t^2 / 2m$ 仍然大于 $d$，就按比例缩短。所有原子中最短的那个值，限制在上下限以内，就是后面各步的时间步长。
-- **下限。** 如果 `min_timestep` 比 `max_distance` 允许的时间步长还长，就用 `min_timestep`，这时最快的原子会移动得比 `max_distance` 更远。它必须小于最长的时间步长，也就是 `max_timestep`；没有设这个上限时，就是 `MolecularDynamics` 的时间步长。
+- **下限。** 如果 `min_timestep` 比 `max_distance` 允许的时间步长还长，就用 `min_timestep`，这时最快的原子会移动得比 `max_distance` 更远。这个下限必须小于最长的时间步长，也就是 `max_timestep`；没有设这个上限时，就是 `MolecularDynamics` 的时间步长。
 - **时间和热浴。** `thermo` 和各帧里的 `time` 是各步时间步长的累加。恒温器、恒压器和 Langevin 热浴都使用当前的时间步长，它们以 ps 为单位的阻尼时间不变。下一段模拟重新从 `MolecularDynamics` 的时间步长开始。
 - **在 LAMMPS 中**，这个控制项对应设了 `units box` 的 `fix dt/reset`。得到的模拟与 MDAPY 逐步一致，只有使用 Langevin 恒温器或热浴时例外，因为 LAMMPS 把摩擦力和随机力也算进原子受的力。
 - **在 [GPU](gpu.md) 上**，时间步长与 CPU 上的相同。

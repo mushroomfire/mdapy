@@ -41,7 +41,7 @@ with MolecularDynamics(warm, copper, timestep=0.001) as md:
 centers = profile.compute(warm).centers[0]
 ```
 
-要找到冲击波前沿的位置，可以取速度超过活塞速度一半的薄层中最高的那一层：
+要找到波阵面的位置，可以取速度超过活塞速度一半的薄层中最高的那一层：
 
 ```python
 from mdapy.visualization import plot
@@ -68,9 +68,9 @@ with plot.style():
     plot.save(fig, "images/walls", formats=("png",))
 ```
 
-![活塞推动后 1、2 和 3 ps 时铜沿 z 的速度，以及冲击波前沿的位置随时间的变化](images/walls.png)
+![活塞推动后 1、2 和 3 ps 时铜沿 z 的速度，以及波阵面的位置随时间的变化](images/walls.png)
 
-*a：三个时刻各薄层中原子沿 z 的平均速度。前沿后面的铜随活塞以 10 Å/ps 移动，前沿前面的铜静止。活塞下方的薄层是空的。b：冲击波前沿的位置随时间的变化。活塞在 0.1 ps 后到达晶体。从 0.5 ps 起，前沿以恒定的 51.8 Å/ps 前进，也就是 5.18 km/s，是活塞速度的五倍。*
+*a：三个时刻各薄层中原子沿 z 的平均速度。波阵面后面的铜随活塞以 10 Å/ps 移动，波阵面前面的铜静止。活塞下方的薄层是空的。b：波阵面的位置随时间的变化。活塞在 0.1 ps 后到达晶体。从 0.5 ps 起，波阵面以恒定的 51.8 Å/ps 前进，也就是 5.18 km/s，是活塞速度的五倍。*
 
 ## 参数 { #parameters }
 

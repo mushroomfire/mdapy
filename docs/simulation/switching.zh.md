@@ -97,7 +97,7 @@ with plot.style():
 
 - **λ 怎样变化。** 模拟完成的比例为 $t$ 时，λ 等于 `start` + (`stop` − `start`) $s(t)$，其中 $s(t) = t^5 (70 t^4 - 315 t^3 + 540 t^2 - 420 t + 126)$。这是 LAMMPS 的 `fix ti/spring` 在 `function 2` 时的切换函数，两端的斜率都是零。如果 `start` 和 `stop` 相等，λ 就保持不变。λ 在每一步开始时设定。
 - **能量、力和维里。** 它们等于原势函数的值乘以 $(1-\lambda)$，加上目标的值乘以 λ。`thermo` 的 `potential_energy` 是混合后的能量。像 `Springs` 这样不计算维里的目标，对维里没有贡献，这一点与 `fix ti/spring` 相同。
-- **记录的列。** `<name>_lambda` 是 λ。`<name>_difference` 是目标的能量减去原势函数的能量，单位 eV，两者都没有乘 λ。在一段慢速模拟中，λ 从 0 变到 1 时，它对 λ 的积分就是目标的自由能减去原势函数的自由能；从 1 变到 0 时，积分的符号相反。
+- **记录的列。** `<name>_lambda` 是 λ。`<name>_difference` 是目标的能量减去原势函数的能量，单位 eV，两者都没有乘 λ。在一段慢速模拟中，λ 从 0 变到 1 时，这个差值对 λ 的积分就是目标的自由能减去原势函数的自由能；从 1 变到 0 时，积分的符号相反。
 - **在 [GPU](gpu.md) 上。** 目标也必须在 GPU 上计算，所以只能是设了 `device="cuda"` 的计算器、`Springs` 或 `None`。两者共用一个近邻列表，截断半径取较长的那个。
 - **与 LAMMPS 比较。** 得到的模拟与 LAMMPS 逐步一致：目标是 Uhlenbeck–Ford 模型时，与 `pair_style hybrid/scaled` 比较，λ 是随步数变化的变量；目标是 `Springs` 时，与 `fix ti/spring` 加 `function 2` 比较。
 

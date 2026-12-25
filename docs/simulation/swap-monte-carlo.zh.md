@@ -88,7 +88,7 @@ short.sweeps, longer.sweeps  # 0.88 和 4.4：每对近邻被尝试的次数
 
 
 def gold(system):
-    # 每个晶格常数厚薄层中的金比例
+    # 每个薄层（厚一个晶格常数）中金的比例
     slab = (z / 3.75 + 1e-6).astype(int)
     return np.bincount(slab, system["element"] == "Au") / np.bincount(slab)
 
@@ -150,7 +150,7 @@ for start in (random, ordered):
 | `temperature` | float64 或 (float64, float64) | `None` | K | 交换用的温度，或者它在模拟开始和结束时的值。默认是 `"nvt"` 或 `"npt"` 的恒温器温度，升温或降温时也随之变化；`"nve"` 和 `"nph"` 必须设定它 |
 | `pairs` | (str, str) 序列 | `None` | | 哪些元素对交换位置，与下文的相同 |
 | `mask` | (N,) bool | `None` | | 哪些位置上的原子可以交换，默认全部 |
-| `max_distance` | float64 | `None` | Å | 交换时，只有距离小于它的原子才交换位置，见[近邻交换](#swaps-of-neighbors) |
+| `max_distance` | float64 | `None` | Å | 只有距离小于它的原子才交换位置，距离按进行交换时的位置计算，见[近邻交换](#swaps-of-neighbors) |
 | `seed` | int32 | `None` | | 抽取用的随机数种子，必须为正；`None` 表示每次不同。几段模拟用同一个种子时，会延续[同一个随机数序列](ensembles.md#seeds-over-several-runs) |
 | `name` | str | `None` | | 设了名称时，`thermo` 记录 `<name>_attempted` 和 `<name>_accepted`（int64，这段模拟开始以来尝试和接受的交换次数），以及 `<name>_energy`（float64，eV，这些交换增加的势能）；设了 `max_distance` 时还有 `<name>_sweeps`（float64） |
 
@@ -203,7 +203,7 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 
 `seed` 相同时，GPU 上的交换与 CPU 上的相同，只有能量变化的舍入误差起作用时例外。如果盒子的宽度超过势函数截断半径的两倍，在 GPU 上重复同一段模拟，结果逐位相同。
 
-**EAM。** 原子数达到几万时，用 GPU 才划算。NVIDIA V100 在 6912 个原子中每秒尝试 12 万次交换，与最多用 20 个线程的 Xeon Gold 6248 相当。在 55 296 个原子中是 80 万次，是 Xeon 的四倍；在 442 368 个原子中是 370 万次，是六倍。在分子动力学中，一轮交换除交换本身外，还需要大约四到七步的时间。所以应当一次做很多交换，而不是频繁地做少量交换。
+**EAM。** 原子数达到一万左右时，用 GPU 才划算。NVIDIA V100 在 6912 个原子中每秒尝试 12 万次交换，与最多用 20 个线程的 Xeon Gold 6248 相当。在 55 296 个原子中是 80 万次，是 Xeon 的四倍；在 442 368 个原子中是 370 万次，是六倍。在分子动力学中，一轮交换除交换本身外，还需要大约四到七步的时间。所以应当一次做很多交换，而不是频繁地做少量交换。
 
 **NEP。** 原子数达到几千时，用 GPU 就划算。对上面的 CrCoNi，V100 在 6912 个原子中每秒尝试 21 000 次交换，是最多用 20 个线程的 Xeon Gold 6230 的四倍。在 55 296 个原子中是 120 000 次，是七倍；在 442 368 个原子中是 290 000 次，是十六倍。一轮交换除交换本身外，还需要 7 到 10 步的时间，原子数为 N 时相当于 N/40 到 N/13 次尝试，所以这里把 `swaps` 设为 N/5 左右也合适。对一百万个原子，`swap_monte_carlo` 需要 3.9 GB 显存。使用混合精度的分子动力学，有交换时需要 9.4 GB，没有交换时需要 6.6 GB。
 

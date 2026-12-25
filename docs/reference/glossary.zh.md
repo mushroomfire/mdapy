@@ -204,7 +204,7 @@
 | Dzyaloshinskii–Moriya 相互作用、螺旋化（Dzyaloshinskii–Moriya interaction, spiralization） | 无反演对称晶体中偏好磁矩某一旋转方向的自旋轨道耦合能量；对缓变磁矩，是小 **q** 平面螺旋（磁矩绕 **n** 转动）每晶胞能量 **n** · D **q** 的张量 D，单位 meV Å，或按体积用 mJ/m²；`mdapy.properties.magnetism.spiralization`。见[Dzyaloshinskii–Moriya 相互作用](../dft/dmi.md) |
 | 自旋波刚度（spin-wave stiffness） | 小 **q** 自旋波能量 ħω = **q** · D **q** 中的 D，单位 meV Å²；`Exchange.stiffness`。见[交换相互作用](../dft/exchange.md) |
 | 小分量（small components） | 全相对论 PAW 数据集全电子分波的小分量（`PP_AEWFC_REL`）：带 `spin_orbit` 时其密度加到单中心电荷上并转动其磁化强度，与 Quantum ESPRESSO 相同。见[非共线磁性](../dft/noncollinear.md#spin-orbit-coupling) |
-| 多共线梯度修正（multi-collinear gradient correction） | 带非共线自旋的 DFT（PBE、PBEsol 和 HSE06）中：球面上每个方向 **e** 的交换梯度修正，取沿 **e** 的磁化强度对应的共线自旋 s = **m** · **e**，化为 x = 1 处的 d/dx [x E(x s)]（s 及其梯度一起缩放）并对方向平均；凡 **m** 共线处（任一符号）即为共线修正，在 **m** 消失和转向处光滑。MDAPY 在 |**m**| 低于密度的 0.3 倍时取它，在 0.5 倍以上时取沿 **m** 的共线修正，两者之间光滑加权：低处平均收敛慢且 |**m**| 无尖点。见[非共线磁性](../dft/noncollinear.md#noncollinear-magnetism) |
+| 多共线梯度修正（multi-collinear gradient correction） | 带非共线自旋的 DFT（PBE、PBEsol 和 HSE06）中：球面上每个方向 **e** 的交换梯度修正，取沿 **e** 的磁化强度对应的共线自旋 s = **m** · **e**，化为 x = 1 处的 d/dx [x E(x s)]（s 及其梯度一起缩放）并对方向平均；凡 **m** 共线处（任一符号）即为共线修正，在 **m** 消失和转向处光滑。MDAPY 在 |**m**| 低于密度的 0.3 倍时取它，在 0.5 倍以上时取沿 **m** 的共线修正，两者之间光滑加权：在那里平均收敛缓慢，而 |**m**| 没有尖点。见[非共线磁性](../dft/noncollinear.md#noncollinear-magnetism) |
 | 光滑符号（smooth sign） | 带自旋轨道耦合、PBE 且初始磁矩平行的 DFT：梯度修正所取的沿其方向的磁化强度 \|**m**\| c (1 + s²/2 + 3s⁴/8 + 5s⁶/16)，c 和 s 是两者夹角的余弦和正弦，代替 Quantum ESPRESSO 沿该方向 **m** 的符号（`lsign`），后者在 **m** 穿过该方向时跳变。见[非共线磁性](../dft/noncollinear.md#spin-orbit-coupling) |
 | 绝对磁化强度（absolute magnetization） | 带自旋的 DFT 中：晶胞内磁化密度绝对值的积分，单位为 Bohr 磁子，也计入在 `magnetization` 中相互抵消的磁矩；`DFT.last["absolute_magnetization"]`，日志的 `absolute` 列。以磁矩开始计算的原子每个低于 0.05 时磁矩丢失：`DFT.last["moments_lost"]` |
 | 进程池与能带组（pools and band groups） | `DFT(comm=...)` 中：共同计算一个构型的进程（每个一块 GPU）；进程池分担自旋与 k 点的组合，池数是能整除进程数且不超过组合数的最大值，每个池中的进程（能带组）分担其能带的平面波：各持本征求解器基组的一部分，平面波上的乘积在组内求和 |
@@ -355,7 +355,7 @@
 | 约化对分布函数（reduced pair distribution function） | G(r) = 4πρr[g(r) − 1]，即 q[S(q) − 1] 的 Fourier 变换，全散射实验所报告的量 |
 | 粉末衍射（powder diffraction） | 晶体粉末在每个角度 2θ（λ = 2d sin θ）处的散射强度，含 Lorentz 和偏振因子；`PowderDiffraction` |
 | Lorentz 因子（Lorentz factor） | 1 / (sin²θ cos θ)，粉末把每个波矢的强度分散到其 2θ 锥面上；`lorentz` |
-| 偏振因子（polarization factor） | 1 + cos² 2θ，非偏振 X 射线束在 2θ 处的散射；`polarization="unpolarized"`，偏振方向垂直于散射面的束流或中子取 none |
+| 偏振因子（polarization factor） | 1 + cos² 2θ，非偏振 X 射线束在 2θ 处的散射；`polarization="unpolarized"`，偏振方向垂直于散射面的束流和中子则没有偏振因子 |
 | 反常项（anomalous terms） | f′ 和 f″，元素在吸收边附近 X 射线形状因子的变化，某能量下 f(q) + f′ + i f″（电子单位），取自 Henke 等的表；`anomalous` |
 | Friedel 对（Friedel pair） | 波矢 q 与其相反的 −q，实权重对它们散射相同；反常项使无对称中心的晶体对它们散射不同，即 Bijvoet 差 |
 | 部分强度（partial intensity） | 元素 s 和 t 原子振幅的 Re(A<sub>s</sub> A<sub>t</sub>\*)；任意权重将它们相加即 q 和 −q 的强度；`DiffuseScatteringResult.partial` |

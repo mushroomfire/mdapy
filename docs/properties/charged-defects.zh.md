@@ -169,7 +169,7 @@ filling.electrons, filling.holes  # 0.0 和 0.0：V⁻ 的能级位于带隙中
 
 ## 错误 { #errors }
 
-`finite_size_correction` 在下列情况抛出 `InvalidParameter`：两个晶胞盒子不同或晶体不同；晶体不是周期性的，或有 6 Å 厚的无原子层；张量不对称或小于 1；势的个数不对；`radius` 以外没有原子；以及未给出位置且无法找到位置：只移动原子的缺陷（如俘获电荷），或多处格点不同。`defect_formation_energy` 在缺少某个交换元素的化学势、或带电荷而未给 `vbm` 时抛出它；`charge_transition_levels` 在没有状态、各状态的原子不同、或带隙不为正时抛出它。晶胞没有 `element` 时抛出 `MissingProperty`。
+`finite_size_correction` 在下列情况抛出 `InvalidParameter`：两个晶胞盒子不同或晶体不同；晶体不是周期性的，或有 6 Å 厚的无原子层；张量不对称或小于 1；势的个数不对；`radius` 以外没有原子；以及未给出位置且无法找到位置：只移动原子的缺陷（如俘获电荷），或多处格点不同。`defect_formation_energy` 在缺少某个交换元素的化学势、或带电荷而未给 `vbm` 时抛出该异常；`charge_transition_levels` 在没有状态、各状态的原子不同、或带隙不为正时抛出它。晶胞没有 `element` 时抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 

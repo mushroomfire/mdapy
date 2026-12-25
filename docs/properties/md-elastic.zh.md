@@ -44,7 +44,7 @@ $$
 | `blocks` | int32 | 5 | | 每个平均值用于估计标准误差的分块数 |
 | `barostat` | str | `"tri"` | | 盒子寻找其平均形状的方式：`"iso"`、`"aniso"` 或 `"tri"` |
 | `seed` | int32 | 1 | | 初始速度和应变运行中控温器的随机数种子 |
-| `method` | str | `None` | | `"strain"` 为应变下的平均应力，`"fluctuation"` 为应力涨落；默认晶体用 `"strain"`，[二维薄片](sheets.md#elastic-constants-from-molecular-dynamics)用 `"fluctuation"`，因为后者在压缩它的应变下会起皱 |
+| `method` | str | `None` | | `"strain"` 为应变下的平均应力，`"fluctuation"` 为应力涨落；默认晶体用 `"strain"`，[二维薄片](sheets.md#elastic-constants-from-molecular-dynamics)用 `"fluctuation"`，因为薄片在压缩它的应变下会起皱 |
 
 ## 由应力涨落计算 { #from-the-fluctuations-of-the-stress }
 

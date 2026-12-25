@@ -77,7 +77,7 @@ with plot.style():
 
 *用 Mishin 等人 EAM 势函数的铜，5324 个原子，在一块 V100 上用 29 分钟：1327 K 以上液体的自由能更低，与 LAMMPS 的 1328 K 一致。这里每原子 1 毫电子伏对应 11 K。*
 
-这些是恰好这些原子在其周期盒子中的自由能，因此略依赖于原子数，两相的交点也是如此：同样的铜用 2048 个原子给出 1331 K，16384 个原子给出 1326 K，用 16000 个原子的[两相法](melting-point.md)也是如此。
+这些是恰好这些原子在其周期盒子中的自由能，因此略依赖于原子数，两相的交点也是如此：同样的铜用 2048 个原子给出 1331 K，16384 个原子给出 1326 K，用 16000 个原子的[两相法](melting-point.md)给出的结果与后者一致。
 
 !!! warning "势函数要光滑"
     势函数在其截断半径处必须连续，为金属拟合的势函数就是如此；Lennard-Jones 势需要 `pair_modify shift yes`。截断处的能量跳变出现在积分读取的能量中，却不出现在推动原子的力中，它在 60 K 的氩晶体中造成每原子 1.6 meV 的误差。
@@ -103,7 +103,7 @@ with plot.style():
 | `progress` | callable | `None` | | 以 `progress(done, total)`（已运行步数）调用 |
 | `cancel` | `CancelToken` | `None` | | 停止计算，计算抛出 `Cancelled` |
 
-固体从低的第一个温度开始（靠近晶体稳定的区域）向上扫描；液体从高温开始向下。晶体过热会熔化，液体过冷会凝固：当某次扫描的焓显示出这一点时，会在该处之前重新扫描，并以警告丢弃其外的温度。在 200 ps 的扫描中，铜、铝和镍的晶体直到约熔点的 1.2 倍仍保持其结构。
+固体从低的第一个温度开始（靠近晶体稳定的区域）向上扫描；液体从高温开始向下。晶体过热会熔化，液体过冷会凝固：当某次扫描的焓显示出这一点时，会在该处之前重新扫描，超出的温度则舍去并给出警告。在 200 ps 的扫描中，铜、铝和镍的晶体直到约熔点的 1.2 倍仍保持其结构。
 
 ## 结果 { #results }
 
@@ -150,7 +150,7 @@ F_\mathrm{cm} = \frac{k_B T}{N} \ln\left[ \frac{N}{V}
 \left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right]
 $$
 
-质心保持固定，其中 $k_B$ 为 Boltzmann 常数，$\hbar$ 为约化 Planck 常数，$\omega_i = \sqrt{k_i/m_i}$ 为原子 $i$ 弹簧的角频率，$m_i$ 为其质量，$M$ 为全部原子的质量。两程之差的一半扣除途中损失的热量。
+其中 $F_\mathrm{cm}$ 为保持固定的质心的贡献，$k_B$ 为 Boltzmann 常数，$\hbar$ 为约化 Planck 常数，$\omega_i = \sqrt{k_i/m_i}$ 为原子 $i$ 弹簧的角频率，$m_i$ 为其质量，$M$ 为全部原子的质量。两程之差的一半扣除途中损失的热量。
 
 在 MDAPY 中，切换是带 [`Switch`](../simulation/switching.md) 的运行，切换到 [`Springs`](../simulation/switching.md#springs) 或 [`UhlenbeckFord`](../simulation/potentials/pair-potentials.md#the-uhlenbeckford-model)，固体时 Langevin 控温器保持动量（`keep_momentum`）；在 LAMMPS 中为 `fix ti/spring` 和带 `ufm` 的 `pair_style hybrid/scaled`，以及带 `zero yes` 的 `fix langevin`。
 

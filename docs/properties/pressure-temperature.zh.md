@@ -60,7 +60,7 @@ with plot.style():
 | `phases` | mapping | | | 对每个相名给出其自由能，每个压强一个，每个为该压强下运行的 `FreeEnergyResult` |
 | `points` | int32 | 1001 |  | 相图的温度点数，从自由能的最低温度到最高温度 |
 
-各压强的温度应选在其相界附近。远高于熔点加热的晶体在扫描中会熔化，[`free_energy`](free-energy.md) 会以警告丢弃这些温度。相界是在每个压强下沿温度找到的，因此在温度上几乎平坦的相界（如两种固体之间）需要间距很小的压强。2048 个原子时一次液体运行的误差约 0.25 meV/atom，这里约 3 K，因此 `repeats` 比长扫描更重要。
+各压强的温度应选在其相界附近。远高于熔点加热的晶体在扫描中会熔化，[`free_energy`](free-energy.md) 会舍去这些温度并给出警告。相界是在每个压强下沿温度找到的，因此在温度上几乎平坦的相界（如两种固体之间）需要间距很小的压强。2048 个原子时一次液体运行的误差约 0.25 meV/atom，这里约 3 K，因此 `repeats` 比长扫描更重要。
 
 ## 结果 { #results }
 
@@ -68,11 +68,11 @@ with plot.style():
 
 | 属性或方法 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `phases` | str 的 tuple | | 各相名称 |
+| `phases` | str 的元组 | | 各相名称 |
 | `pressures` | (P,) float64 | GPa | 压强 |
 | `temperatures` | (T,) float64 | K | 温度 |
 | `stable` | (P, T) int64 |  | 在该处已知的相中自由能最低者在 `phases` 中的索引，无已知相时为 -1 |
-| `boundaries` | `PhaseBoundary` 的 tuple | | 平衡中的每对相 |
+| `boundaries` | `PhaseBoundary` 的元组 | | 平衡中的每对相 |
 | `phase_at(pressure, temperature)` | str 或 `None` | | 相图中最接近的压强和温度处的稳定相 |
 
 `PhaseBoundary`：

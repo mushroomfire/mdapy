@@ -1,6 +1,6 @@
 # 晶界能
 
-`grain_boundary_energy` 寻找立方或六方晶体[晶界](../structures/build/grain-boundaries.md)的结构及其能量。两个晶粒可以沿彼此滑移，晶界上的原子可多可少，每种选择都弛豫到各自的结构；该函数尝试很多种，逐一用计算器弛豫，保留能量最低者。
+`grain_boundary_energy` 寻找立方或六方晶体[晶界](../structures/build/grain-boundaries.md)的结构及其能量。两个晶粒可以相对滑移，晶界上的原子可多可少，每种选择都弛豫到各自的结构；该函数尝试很多种，逐一用计算器弛豫，保留能量最低者。
 
 ```python
 from mdapy.build import GrainBoundary, build_crystal
@@ -101,7 +101,7 @@ twin.energy  # J/m²，约 0.106
 | `energy` | float64 | J/m² | 用两倍 `thickness` 的晶粒找到的单位面积最低能量 |
 | `energy_ev` | float64 | eV/Å² | 同上 |
 | `excess_volume` | float64 | Å | 晶界增加的单位面积体积 |
-| `translation` | (2,) float64 | Å | 弛豫结构中第二个晶粒的平移，精确到一个周期；搜索起点在 `translations` 中 |
+| `translation` | (2,) float64 | Å | 弛豫结构中第二个晶粒的平移，相差周期整数倍的视为相同；搜索起点在 `translations` 中 |
 | `removed` | int32 | | 晶界处移除的原子数 |
 | `fraction` | float64 | | 同上，表示为占一个晶面的比例，0 到 1 |
 | `area` | float64 | Å² | 晶界面积 |

@@ -57,7 +57,7 @@ with plot.style():
 | `equilibration` | int32 | 10000 | | 首先在恒温下运行的步数 |
 | `production` | int32 | 100000 | | 在恒能量下记录热流的步数 |
 | `every` | int32 | 5 | | 热流采样之间的步数 |
-| `correlation` | float64 | 10 | ps | 关联函数的最长延迟，对其积分 |
+| `correlation` | float64 | 10 | ps | 关联函数的最长延迟，即积分上限 |
 | `blocks` | int32 | 5 | | 用于估计标准误差的热流分块数 |
 | `seed` | int32 | 1 | | 初始速度的随机数种子 |
 
@@ -90,7 +90,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-当盒子不是每个方向都周期、温度或步数不为正、`potential` 不是计算器或其维里给不出热流，以及出现 `green_kubo_from_flux` 和 [`MolecularDynamics`](../simulation/running.md) 的错误时，`green_kubo` 抛出 `InvalidParameter`。当热流不是有限值的 (S, 3) 数组、间隔、体积、温度或关联时间不为正、`blocks` 小于 2 或不是整数，以及分块短于关联时间时，`green_kubo_from_flux` 抛出它。
+当盒子不是每个方向都周期、温度或步数不为正、`potential` 不是计算器或其维里给不出热流，以及出现 `green_kubo_from_flux` 和 [`MolecularDynamics`](../simulation/running.md) 的错误时，`green_kubo` 抛出 `InvalidParameter`。当热流不是有限值的 (S, 3) 数组、间隔、体积、温度或关联时间不为正、`blocks` 小于 2 或不是整数，以及分块短于关联时间时，`green_kubo_from_flux` 抛出该异常。
 
 ## 定义 { #definition }
 

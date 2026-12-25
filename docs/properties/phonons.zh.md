@@ -47,7 +47,7 @@ with plot.style():
 | `displacement` | float64 | 0.01 | Å | 原子的位移 $\Delta$ |
 | `symmetry` | bool 或 `None` | `None` | | 只移动不能由对称性彼此联系的原子，并只沿不能由对称性彼此联系的轴移动，对称操作由 [spglib](../analysis/space-group.md) 找到：`True` 或 `False`；默认的 `None` 表示 `True` |
 
-计算器对晶胞中每个原子在超胞上计算六次力，因此原胞开销最小：fcc 铜的一个原子需 6 次计算，其四原子立方胞需 24 次。利用晶胞对称性时（通过把超胞映射到自身的操作），每组等价原子中只移动一个原子，沿最少的几个轴移动，这些轴在保持该原子不动的操作下的像张满整个空间；并且仅当没有这样的操作能把某轴反向时才另外移动 $-h$：无论立方胞还是原胞，fcc 和 bcc 只需一次计算，hcp 需 2 次，L1<sub>2</sub> 需 3 次；其他位移的力是这些力的像。当对称操作把坐标轴变为坐标轴时（如立方晶体），力常数在舍入误差内相同；当操作把轴旋转 60° 时（如 hcp），两者相差差分误差，量级为 $h^2$。没有对称性的晶体（如特殊准随机结构）得不到任何好处。默认超胞的构造与晶胞形状无关：对截断半径 5.5 Å，fcc 的原胞给出 4 × 4 × 4 个立方胞的立方体，与立方胞给出的超胞相同。超胞的力常数范围达到其尺寸的一半；默认超胞包含截断半径以内的相互作用，而 EAM 等多体相互作用的作用范围是两倍，因此更大的超胞可能使频率略有变化。
+计算器对晶胞中每个原子在超胞上计算六次力，因此原胞开销最小：fcc 铜的一个原子需 6 次计算，其四原子立方胞需 24 次。利用晶胞对称性时（通过把超胞映射到自身的操作），每组等价原子中只移动一个原子，沿最少的几个轴移动，这些轴在保持该原子不动的操作下的像张满整个空间；并且仅当没有这样的操作能把某轴反向时才另外移动 $-h$：无论立方胞还是原胞，fcc 和 bcc 只需一次计算，hcp 需 2 次，L1<sub>2</sub> 需 3 次；其他位移的力是这些力的像。当对称操作把坐标轴变为坐标轴时（如立方晶体），力常数在舍入误差内相同；当操作把轴旋转 60° 时（如 hcp），两者之差即差分误差，量级为 $h^2$。没有对称性的晶体（如特殊准随机结构）得不到任何好处。默认超胞的构造与晶胞形状无关：对截断半径 5.5 Å，fcc 的原胞给出 4 × 4 × 4 个立方胞的立方体，与立方胞给出的超胞相同。超胞的力常数范围达到其尺寸的一半；默认超胞包含截断半径以内的相互作用，而 EAM 等多体相互作用的作用范围是两倍，因此更大的超胞可能使频率略有变化。
 
 使用计算器 [`DFT`](../dft/dft.md) 时，不需要超胞即可得到相同的力常数，方法是由电子对超胞所重复的各波矢位移的响应得到：[`ElectronicStructure.phonons`](../dft/dfpt.md)。
 
@@ -63,7 +63,7 @@ with plot.style():
 | `supercell` | (3, 3) int64 | 超胞矩阵；只读 |
 | `force_constants` | (n, nS, 3, 3) float64 | 晶胞中各原子与超胞中各原子之间的力常数 $\Phi$（eV/Å²）（S 个晶胞，晶胞本身排在最前）；只读；[`ForceConstants`](force-constants.md) 可为 phonopy 写出它们 |
 | `frequencies(q, *, direction=None)` | (3n,) 或 (K, 3n) float64 | 一个或 K 个波矢处的频率（THz），升序；虚频为负；带非解析修正时，Γ 处为沿趋近方向的值 |
-| `modes(q)` | float64 和 complex128 数组的 tuple | 频率，以及各模式的 (3n, n, 3) 或 (K, 3n, n, 3) 复极化矢量 |
+| `modes(q)` | float64 和 complex128 数组的元组 | 频率，以及各模式的 (3n, n, 3) 或 (K, 3n, n, 3) 复极化矢量 |
 | `infrared_intensities(born_charges)` | (3n,) float64 | Γ 处各模式的红外强度（e²/amu），顺序同频率（[见下文](#results)） |
 | `group_velocities(q, *, symmetry=None)` | (3n, 3) 或 (K, 3n, 3) float64 | 各模式的群速度（Å/ps，即 THz Å），顺序同频率 |
 | `band_structure(path, *, points=51, connected=False)` | `BandStructure` | 沿路径的频率 |
@@ -74,7 +74,7 @@ with plot.style():
 | `with_dielectric(epsilon, born_charges)` | `Phonons` | 带非解析修正的极性晶体的同一套声子（[见下文](#results)） |
 | `epsilon`, `born_charges` | (3, 3) 和 (n, 3, 3) float64 或 `None` | 该修正的介电张量和 Born 有效电荷 |
 
-**极性晶体。** 在离子晶体中，运动原子的长程 Coulomb 力使动力学矩阵依赖于 **q** 趋近 Γ 的方向：原子沿 **q** 运动的纵光学模高于横光学模（LO-TO 分裂），有限超胞的力无法包含这一点。`with_dielectric` 根据 Born 有效电荷和高频介电张量把它加进来，做法同 phonopy 的默认方式（[Gonze and Lee 1997](../reference/references.md#gonze1997)）：把在倒格子上求和的偶极-偶极力从超胞各波矢处的力常数中扣除，再在每个 **q** 处加回，使得在这些波矢处动力学矩阵仍是力常数给出的矩阵。电荷和张量来自 MDAPY 的 [DFT](../dft/electronic-structure.md#results)（`ElectronicStructure.dielectric`）或任何代码：
+**极性晶体。** 在离子晶体中，运动原子的长程 Coulomb 力使动力学矩阵依赖于 **q** 趋近 Γ 的方向：原子沿 **q** 运动的纵光学模高于横光学模（LO-TO 分裂），有限超胞的力无法包含这一点。`with_dielectric` 根据 Born 有效电荷和高频介电张量把这一分裂加进来，做法同 phonopy 的默认方式（[Gonze and Lee 1997](../reference/references.md#gonze1997)）：把在倒格子上求和的偶极-偶极力从超胞各波矢处的力常数中扣除，再在每个 **q** 处加回，使得在这些波矢处动力学矩阵仍是力常数给出的矩阵。电荷和张量来自 MDAPY 的 [DFT](../dft/electronic-structure.md#results)（`ElectronicStructure.dielectric`）或任何代码：
 
 <!-- skip-test -->
 ```python
@@ -96,7 +96,7 @@ polar.frequencies([0, 0, 0], direction=[1, 0, 0])  # 沿 a* 的 LO
 
 在 Γ 点本身，频率依赖于方向：不带 `direction` 的 `frequencies` 给出横向模以及力常数的纵声学模，给出该参数时则是从该方向趋近的频率；能带结构取每条线段的方向，因此两条线段之间的 Γ 可能显示两组频率。群速度也对该修正求导。电荷在晶胞上之和必须为零（声学求和规则），原子顺序与晶胞一致。
 
-对[二维薄片](sheets.md)，偶极子是真空中薄片的偶极子，仅由薄片自身屏蔽：纵光学模从 Γ 起随 |**q**| 线性地高于横光学模，两者在 Γ 处无论方向如何都相交，与 Quantum ESPRESSO 中带 `loto_2d` 的 `matdyn.x` 给出的一致（[Sohier et al. 2017](../reference/references.md#sohier2017)）。此时 `epsilon` 是在每个方向都周期、盒子矢量与薄片盒子相同的盒子中薄片的介电张量，即该周期盒子的 DFT 计算所给的值：它的面内分量减 1 再乘以盒子高度的一半，就是薄片的屏蔽长度，它与盒子高度无关。介电张量和电荷中只有属于面内场的部分起作用。超胞的力中包含上下薄片的影响，真空层越厚影响越小：真空层厚度不小于超胞宽度即可使它很小。
+对[二维薄片](sheets.md)，偶极子是真空中薄片的偶极子，仅由薄片自身屏蔽：纵光学模从 Γ 起随 |**q**| 线性地高于横光学模，两者在 Γ 处无论沿哪个方向趋近都相合，与 Quantum ESPRESSO 中带 `loto_2d` 的 `matdyn.x` 给出的一致（[Sohier et al. 2017](../reference/references.md#sohier2017)）。此时 `epsilon` 是在每个方向都周期、盒子矢量与薄片盒子相同的盒子中薄片的介电张量，即该周期盒子的 DFT 计算所给的值：它的面内分量减 1 再乘以盒子高度的一半，就是薄片的屏蔽长度，它与盒子高度无关。介电张量和电荷中只有属于面内场的部分起作用。超胞的力中包含上下薄片的影响，真空层越厚影响越小：真空层厚度不小于超胞宽度即可使它很小。
 
 **红外强度。** 光激发 Γ 处改变晶胞偶极矩的模式。`infrared_intensities` 由 Born 有效电荷给出每个模式的强度，其中 `polar` 和 `response` 来自上文：
 
@@ -128,7 +128,7 @@ result.group_velocities([0.25, 0, 0.25])  # (3, 3) Å/ps
 | `q` | (P, 3) float64 | 波矢 |
 | `distances` | (P,) float64 | 沿路径的距离（1/Å） |
 | `frequencies` | (P, 3n) float64 | 频率（THz），升序；连接时每列为一支 |
-| `labels` | (float64, str) 的 tuple | 各特殊点的距离和标签；路径断开处两个标签合并，如 `"U\|K"` |
+| `labels` | (float64, str) 的元组 | 各特殊点的距离和标签；路径断开处两个标签合并，如 `"U\|K"` |
 | `write(path)` | | 按 phonopy 写 `band.dat` 的方式写出能带结构 |
 
 `BandStructure.write` 写出 phonopy 的 `band.dat` 格式：先是各线段端点的距离，然后逐支逐段写出，距离不含因子 2π，与 phonopy 一致；MDAPY 的文件和 phonopy 的文件（例如来自 VASP 计算）绘图方式相同。`read_band_structure(path)` 把这种文件读入一个 `BandStructure`，距离带因子 2π，但没有波矢，因为文件中不保存波矢。要把另一计算的能带结构沿同一路径画到 MDAPY 的能带结构上，可逐段把其距离移到 MDAPY 的距离上，两者的差别随晶格常数而异：
@@ -179,7 +179,7 @@ larger = phonons(scaled(cell, 1.01), potential, supercell=result.supercell)
 result.gruneisen([0.5, 0.5, 0.5], smaller=smaller, larger=larger)  # 在 X 处
 ```
 
-**热位移。** 各原子位移（含零点运动）的乘积平均值 ⟨u<sub>α</sub>u<sub>β</sub>⟩，由网格上的模式求和得到；低于 1e-3 THz 的模式（平移）不计入。对角元是沿 x、y、z 的均方位移；各向同性值是迹的三分之一，X 射线和中子衍射的 Debye–Waller 因子是 B = 8π² ⟨u<sup>2</sup>⟩，沿散射矢量取值。用 `EAM.zhou` 的铜在 300 K 时沿每个轴移动 0.0067 Å²，因此 B = 0.53 Å²。
+**热位移。** 各原子位移（含零点运动）的乘积平均值 ⟨u<sub>α</sub>u<sub>β</sub>⟩，由网格上的模式求和得到；低于 1e-3 THz 的模式（平移）不计入。对角元是沿 x、y、z 的均方位移；各向同性值是迹的三分之一，X 射线和中子衍射的 Debye–Waller 因子是 B = 8π² ⟨u<sup>2</sup>⟩，沿散射矢量取值。用 `EAM.zhou` 的铜在 300 K 时沿每个轴的均方位移为 0.0067 Å²，因此 B = 0.53 Å²。
 
 <!-- skip-test -->
 ```python
@@ -189,7 +189,7 @@ isotropic = np.trace(u, axis1=2, axis2=3) / 3
 
 ## 错误 { #errors }
 
-在下列情况 `phonons` 抛出 `InvalidParameter`：盒子既非每个方向都周期也不是[二维薄片](sheets.md)的盒子，或没有原子；原子既无元素也无质量；计算器不计算力；超胞不是正整数或行列式为正的整数矩阵；位移不为正。`primitive_cell` 在盒子非周期时抛出它。`frequencies`、`modes`、`group_velocities` 和 `gruneisen` 在波矢不是每个三个数时抛出它；`gruneisen` 在声子属于其他原子、或体积并非一小一大时抛出它；`band_structure` 在晶格未知、晶胞不是该晶格的标准取向、某段少于两个波矢或点数少于两个时抛出它；`dos`、`thermal` 和 `thermal_displacements` 在网格或 `sigma` 不为正时抛出它，`thermal` 和 `thermal_displacements` 还在温度为负、以及网格上有低于 −0.01 THz 的虚频时抛出它（这意味着晶体不稳定或超胞太小）。张量不是 (3, 3) 或电荷不是 (n, 3, 3) 时，`with_dielectric` 抛出 `InvalidParameter`；`infrared_intensities` 对这样的电荷也抛出它。
+在下列情况 `phonons` 抛出 `InvalidParameter`：盒子既非每个方向都周期也不是[二维薄片](sheets.md)的盒子，或没有原子；原子既无元素也无质量；计算器不计算力；超胞不是正整数或行列式为正的整数矩阵；位移不为正。`primitive_cell` 在盒子非周期时抛出该异常。`frequencies`、`modes`、`group_velocities` 和 `gruneisen` 在有波矢不是三个数时抛出它；`gruneisen` 在声子属于其他原子、或体积并非一小一大时抛出它；`band_structure` 在晶格未知、晶胞不是该晶格的标准取向、某段少于两个波矢或点数少于两个时抛出它；`dos`、`thermal` 和 `thermal_displacements` 在网格或 `sigma` 不为正时抛出它，`thermal` 和 `thermal_displacements` 还在温度为负、以及网格上有低于 −0.01 THz 的虚频时抛出它（这意味着晶体不稳定或超胞太小）。张量不是 (3, 3) 或电荷不是 (n, 3, 3) 时，`with_dielectric` 抛出 `InvalidParameter`；`infrared_intensities` 对这样的电荷也抛出该异常。
 
 ## 定义 { #definition }
 

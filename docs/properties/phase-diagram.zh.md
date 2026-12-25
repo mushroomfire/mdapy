@@ -81,7 +81,7 @@ with plot.style():
 |---|---|---|---|---|
 | `phases` | mapping | | | 对每个相，按第二种元素的成分给出其自由能：每个为 [`FreeEnergyResult`](free-energy.md#results)，或 (T,) 温度（K）与 (T,) 自由能（每原子 eV）的二元组 |
 | `temperatures` | array_like | | K | 相图的温度 |
-| `elements` | 2 str | `("A", "B")` | | 元素，用于标注 |
+| `elements` | 2 个 str | `("A", "B")` | | 元素，用于标注 |
 | `points` | int32 | 1001 |  | 0 到 1 的成分点数 |
 | `degree` | int32 | 4 |  | 多项式的最高次数 |
 
@@ -97,13 +97,13 @@ with plot.style():
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
-| `elements` | str 的 tuple | 两种元素；成分指第二种的比例 |
-| `phases` | str 的 tuple | 各相的名称 |
+| `elements` | str 的元组 | 两种元素；成分指第二种的比例 |
+| `phases` | str 的元组 | 各相的名称 |
 | `temperatures` | (T,) float64 | 温度（K） |
 | `fractions` | (X,) float64 | 第二种元素的比例 |
 | `stable` | (T, X) int64 | 单一稳定相在 `phases` 中的索引，两相共存处为 -1 |
-| `tie_lines` | `TieLine` 的 tuple | 平衡中的每对相 |
-| `phases_at(temperature, fraction)` | str 的 tuple | 相图中最接近温度处的一个或两个稳定相 |
+| `tie_lines` | `TieLine` 的元组 | 平衡中的每对相 |
+| `phases_at(temperature, fraction)` | str 的元组 | 相图中最接近温度处的一个或两个稳定相 |
 
 `TieLine` 含 `temperature`（K）、`first` 和 `second`（两相，第一个成分较低）以及 `first_fraction` 和 `second_fraction`。
 
@@ -121,6 +121,6 @@ $$
 
 ## 错误 { #errors }
 
-当没有相、某相没有自由能、成分超出范围、没有覆盖成分 0 或 1 的相、自由能的数值个数与温度个数不同，或温度、`points`、`degree`、`elements` 无效时，`binary_phase_diagram` 抛出 `InvalidParameter`。成分超出范围时，`phases_at` 抛出它。
+当没有相、某相没有自由能、成分超出范围、没有覆盖成分 0 或 1 的相、自由能的数值个数与温度个数不同，或温度、`points`、`degree`、`elements` 无效时，`binary_phase_diagram` 抛出 `InvalidParameter`。成分超出范围时，`phases_at` 抛出该异常。
 
 <!-- translated from c9a3acc3ddb1 -->

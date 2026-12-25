@@ -160,7 +160,7 @@ by_forces.total  # 1.48
 
 激发态只在 Γ 点计算，这是最小晶胞偏低的又一原因。论文中，从 512 个位置起，因子与收敛值相差在 1 % 以内；谱函数的形状则需要数千个位置。
 
-要得到能与实测比较的谱带，需要大晶胞；要得到其强度，需要杂化泛函。`huang_rhys` 接受任意原子数的矩阵，例如由晶体的力常数和缺陷周围的力常数拼成的矩阵；MDAPY 不负责拼装。
+要得到能与实测比较的谱带，需要大晶胞；要得到正确的耦合强度，需要杂化泛函。`huang_rhys` 接受任意原子数的矩阵，例如由晶体的力常数和缺陷周围的力常数拼成的矩阵；MDAPY 不负责拼装。
 
 ## 参数 { #parameters }
 
@@ -186,7 +186,7 @@ by_forces.total  # 1.48
 | **`DisplacementResult`** | | |
 | `displacement` | (N, 3) float64 | 各原子的位移（Å），可作为 `with_columns` 的一列 |
 | `delta_r`, `delta_q` | float64 | 位移平方和的平方根（Å），以及计入质量的值（amu<sup>1/2</sup> Å） |
-| `along(fractions)` | `System` 的 list | 路径上的结构，0 为基态结构，1 为激发态结构 |
+| `along(fractions)` | `System` 的列表 | 路径上的结构，0 为基态结构，1 为激发态结构 |
 | **`HuangRhysResult`** | | |
 | `energies`, `partial`, `q` | (3N − 3,) float64 | 各模式的量子（eV）、其 Huang–Rhys 因子，以及沿该模式的位移（amu<sup>1/2</sup> Å） |
 | `vectors` | (3N − 3, N, 3) float64 | 各模式的极化矢量 |
@@ -221,7 +221,7 @@ by_forces.total  # 1.48
 
 ## 错误 { #errors }
 
-在下列情况抛出 `InvalidParameter`：结构的盒子或原子不同；原子没有质量；`excited` 和 `force_difference` 同时给出或都未给出；力常数形状不对或不对称；以及力常数除三个平移外还有虚频或低于 0.1 meV 的模式：此时该结构不是它们的极小值。当曲线在路径附近没有极小值时，`configuration_coordinate` 抛出它。谱带方法在下列情况抛出它：零声子线、`width`、`smearing` 或 `temperature` 超出范围；`width` 过小以致谱带需要超过数百万个点；以及对位形坐标图，振子过软或位移过大以致其超过 600 个能级起作用。
+在下列情况抛出 `InvalidParameter`：结构的盒子或原子不同；原子没有质量；`excited` 和 `force_difference` 同时给出或都未给出；力常数形状不对或不对称；以及力常数除三个平移外还有虚频或低于 0.1 meV 的模式：此时该结构不是它们的极小值。当曲线在路径附近没有极小值时，`configuration_coordinate` 抛出该异常。谱带方法在下列情况抛出该异常：零声子线、`width`、`smearing` 或 `temperature` 超出范围；`width` 过小以致谱带需要超过数百万个点；以及对位形坐标图，振子过软或位移过大以致其超过 600 个能级起作用。
 
 ## 定义 { #definition }
 

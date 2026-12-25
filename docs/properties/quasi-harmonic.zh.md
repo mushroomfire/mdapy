@@ -86,7 +86,7 @@ with plot.style():
 | `volumes` | (V,) float64 | Å³ | 声子计算的体积 |
 | `energies` | (V,) float64 | eV | 各体积下的静态能量 |
 | `free_energies` | (V, T) float64 | eV | 各体积和温度下的振动自由能 |
-| `cells` | `System` 的 tuple | | 各体积下弛豫后的晶胞 |
+| `cells` | `System` 的元组 | | 各体积下弛豫后的晶胞 |
 | `electronic_free_energies` | (V, T) float64 或 `None` | eV | 给出 `electrons` 时，各体积和温度下激发电子的自由能 |
 
 ### 电子 { #electrons }
@@ -103,7 +103,7 @@ result = quasi_harmonic(primitive_cell(crystal), dft, np.arange(0, 1501, 100),
 result.electronic_free_energies  # 各体积和温度下每原子 eV
 ```
 
-静态能量是计算器展宽下的自由能，其中已经包含了部分相当于展宽宽度附近温度的电子贡献：应采用 Marzari 和 Vanderbilt 或 Methfessel 和 Paxton 的展宽（其自由能接近 0 K 时的能量），而不要用 Fermi 和 Dirac 或 Gauss 展宽。
+静态能量是计算器展宽下的自由能，其中已经包含了一部分温度相当于展宽宽度时的电子自由能：应采用 Marzari 和 Vanderbilt 或 Methfessel 和 Paxton 的展宽（其自由能接近 0 K 时的能量），而不要用 Fermi 和 Dirac 或 Gauss 展宽。
 
 ## 错误 { #errors }
 
@@ -111,7 +111,7 @@ result.electronic_free_energies  # 各体积和温度下每原子 eV
 
 ### 跨越截断半径 { #crossing-the-cutoff }
 
-当某原子对在一些体积下距截断半径不到 `displacement`、在另一些体积下不是时，自由能会发生跳变，跳变大小取决于势函数在截断处有多不光滑。`quasi_harmonic` 这样测量跳变：把最接近跨越点的晶胞缩放，使该原子对位于截断半径内外 2、3、4 个位移处，从两侧把最高温度下的振动自由能外推到截断半径，静态能量则从两侧 1e-4 Å 处外推。它把跳变与静态能量在八分之一体积范围（即默认九个体积的间距）上的二阶差分相比。无论体积有 6 个还是 25 个，跳变对穿过体积的拟合的扭曲程度相同，因此决定尺度的是体积范围而非个数。默认体积下：
+当某原子对在一些体积下距截断半径不到 `displacement`、在另一些体积下则超过该距离时，自由能会发生跳变，跳变大小取决于势函数在截断处有多不光滑。`quasi_harmonic` 这样测量跳变：把最接近跨越点的晶胞缩放，使该原子对位于截断半径内外 2、3、4 个位移处，从两侧把最高温度下的振动自由能外推到截断半径，静态能量则从两侧 1e-4 Å 处外推。它把跳变与静态能量在八分之一体积范围（即默认九个体积的间距）上的二阶差分相比。无论体积有 6 个还是 25 个，跳变对穿过体积的拟合的扭曲程度相同，因此决定尺度的是体积范围而非个数。默认体积下：
 
 | 势函数 | 其函数在截断半径处 | 跳变（占八分之一范围内变化量的比例） |
 |---|---|---|

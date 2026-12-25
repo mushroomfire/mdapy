@@ -55,7 +55,7 @@ with plot.style():
 
 熔化的运行说明起始温度过高，凝固的说明过低，无论其温度最终变为多少；下一个猜测相差 15 %，或取两个此类界限的中点。保持两相但结束时某一相少于五分之一，或温度仍在漂移的运行，从其温度趋向之处重新开始。
 
-固体原子与液体原子用[其键所共有的序](../analysis/steinhardt.md)区分，近邻数取晶体第一壳层的数目：fcc 和 hcp 为 12，bcc 为 14，金刚石为 4。
+固体原子与液体原子按[相邻原子键取向序的一致性](../analysis/steinhardt.md)区分，近邻数取晶体第一壳层的数目：fcc 和 hcp 为 12，bcc 为 14，金刚石为 4。
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -75,7 +75,7 @@ with plot.style():
 | `progress` | callable | `None` | | 以 `progress(done, total)`（已运行步数）调用，总步数按每次运行都是最后一次计 |
 | `cancel` | `CancelToken` | `None` | | 停止计算，计算抛出 `Cancelled` |
 
-尺寸和时间都有影响。小盒子中温度和界面涨落太大，大盒子中热量需要更长时间穿过。慢的势函数可以通过 `num_atoms`、`repeat` 和 `coexistence` 用比默认值少的量，代价是离散更大。对上面的铜，从 1000、1327 和 1700 K 的猜测出发：
+尺寸和时间都有影响。小盒子中温度和界面涨落太大，大盒子中热量需要更长时间穿过。对慢的势函数，可通过 `num_atoms`、`repeat` 和 `coexistence` 取小于默认值的规模和时间，代价是离散更大。对上面的铜，从 1000、1327 和 1700 K 的猜测出发：
 
 | 原子数 | `coexistence`（ps） | 熔点（K） |
 |---|---|---|
@@ -95,7 +95,7 @@ with plot.style():
 | `temperature` | float64 | K | 熔点：最后一段后半部分的平均温度 |
 | `error` | float64 | K | 该平均值的标准误差，由该段分块得到：单次运行的统计误差，小于其他猜测或种子的运行之间的离散 |
 | `pressure` | float64 | GPa | 压强 |
-| `attempts` | `MeltingAttempt` 的 tuple | | 每次运行的每一段，按顺序 |
+| `attempts` | `MeltingAttempt` 的元组 | | 每次运行的每一段，按顺序 |
 | `time` | (S,) float64 | ps | 最后一段的时间 |
 | `temperatures` | (S,) float64 | K | 最后一段的温度 |
 | `pressures` | (S,) float64 | GPa | 最后一段的压强 |

@@ -147,6 +147,6 @@ $$
 | `universal_anisotropy()` | float64 | 普适各向异性指数 $A^\mathrm U$ |
 | `errors` | (6, 6) float64 或 `None` | 来自[分子动力学](md-elastic.md)的标准误差（GPa）；此处为 None |
 
-当盒子并非每个方向都周期且不是[二维薄片](sheets.md)的盒子、`strain` 不为正、计算器缺少所需的物理量，或弛豫在 `max_steps` 内不收敛时，`elastic_constants` 抛出 `InvalidParameter`。各方法在下列情况抛出它：`average` 未知；给出方向时还给了 `average`；一对方向只给了一个；方向形状不同、为零、非有限值，或成对的两个方向不垂直、形状不一致；以及弹性常数不可逆。
+当盒子并非每个方向都周期且不是[二维薄片](sheets.md)的盒子、`strain` 不为正、计算器缺少所需的物理量，或弛豫在 `max_steps` 内不收敛时，`elastic_constants` 抛出 `InvalidParameter`。各方法在下列情况抛出该异常：`average` 未知；给出方向时还给了 `average`；一对方向只给了一个；方向形状不同、为零、非有限值，或成对的两个方向不垂直、形状不一致；以及弹性常数不可逆。
 
 <!-- translated from 1570992b00d6 -->

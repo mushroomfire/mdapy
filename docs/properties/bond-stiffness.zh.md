@@ -96,7 +96,7 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `data` | (`System`, `System` 的 sequence) 的 sequence | | | 对每个晶体给出其晶胞（带 `element` 列，原子静止）和原子发生位移的超胞，各带以 eV/Å 为单位的 `forces` 列，如 [`displaced_supercells`](force-constants.md) 给出的超胞 |
+| `data` | (`System`, `System` 的序列) 的序列 | | | 对每个晶体给出其晶胞（带 `element` 列，原子静止）和原子发生位移的超胞，各带以 eV/Å 为单位的 `forces` 列，如 [`displaced_supercells`](force-constants.md) 给出的超胞 |
 | `cutoff` | float64 或 float64 的 array_like | | Å | 最长的键，或递增的各近邻壳层外半径，每个壳层有自己的弹簧；最后一个最大为每个超胞最短矢量的一半减 1e-3 Å |
 | `degree` | int32 | 1 | | 键长多项式的次数 |
 
@@ -108,14 +108,14 @@ with plot.style():
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
-| `pairs` | (str, str, int64) 的 tuple | 每组键的两个元素（按字母顺序）和从 0 起的壳层 |
+| `pairs` | (str, str, int64) 的元组 | 每组键的两个元素（按字母顺序）和从 0 起的壳层 |
 | `shells` | (M,) float64 | 各壳层外半径（Å）；只读 |
 | `degree` | int64 | 多项式次数 |
 | `longitudinal` | (P, degree + 1) float64 | 各对沿键刚度的系数（eV/Å²），按长度（Å）的幂从低到高；只读 |
 | `transverse` | (P, degree + 1) float64 | 垂直于键刚度的系数，同上；只读 |
 | `lengths` | (P, 2) float64 | 拟合中各对的最短和最长键（Å），多项式在此范围内成立；只读 |
 | `error` | float64 | 力的相对误差 |
-| `stiffness(first, second, length)` | float64 数组的 tuple | 两种元素（顺序任意）在给定长度下沿键和垂直于键的刚度（eV/Å²） |
+| `stiffness(first, second, length)` | float64 数组的元组 | 两种元素（顺序任意）在给定长度下沿键和垂直于键的刚度（eV/Å²） |
 | `force_constants(cell, supercell=1)` | `ForceConstants` | 晶体各键弹簧的[力常数](force-constants.md)，在其晶胞或超胞中，超胞最短矢量的一半须大于最后一个壳层；其外为零，该半径即它们的 `cutoff` |
 
 `error` 是弹簧未能包含的力的大小除以力的大小：即不是成对弹簧的相互作用（如 EAM 的多体力）以及非谐项。弹簧只包含壳层内的键，而长度的函数无法区分处于不同环境中长度相同的键，因此由它们得到的结构的熵和自由能，最好像上面那样用一个结构的完整计算来检验。超出 `lengths` 范围的长度属于外推。
@@ -133,7 +133,7 @@ with plot.style():
 - 某壳层中某对元素的键长种类少于该次数所需；
 - 构型不能确定每一个系数。
 
-`stiffness` 在长度超出最后一个壳层或不为正、以及某对元素在该长度所在壳层没有键时抛出它。晶胞没有元素列、存在弹簧未包含的某元素对与壳层的键、超胞无效或相对壳层过小时，`force_constants` 抛出它。
+`stiffness` 在长度超出最后一个壳层或不为正、以及某对元素在该长度所在壳层没有键时抛出该异常。晶胞没有元素列、存在弹簧未包含的某元素对与壳层的键、超胞无效或相对壳层过小时，`force_constants` 抛出该异常。
 
 ## 定义 { #definition }
 

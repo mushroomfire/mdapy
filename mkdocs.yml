@@ -722,6 +722,68 @@ nav:
           - MDAPY and LAMMPS: structures/interop/lammps.md
           - MDAPY and VASP: structures/interop/vasp.md
           - MDAPY and GPUMD: structures/interop/gpumd.md
+  - DFT:
+      - dft/index.md
+      - A first calculation: dft/first.md
+      - The calculator:
+          - The DFT calculator: dft/dft.md
+          - Pseudopotentials and functionals: dft/functionals.md
+          - Cutoffs, k-points and their errors: dft/convergence.md
+          - When the field does not converge: dft/scf.md
+          - Logs, labels and restarts: dft/logs.md
+          - GPUs, memory and precision: dft/gpus.md
+      - Magnetism:
+          - Magnetic states and first moments: dft/magnetism.md
+          - Constrained moments: dft/constraints.md
+          - Fixed total moment: dft/fixed-moment.md
+          - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
+          - Spin spirals: dft/spin-spirals.md
+          - Exchange interactions: dft/exchange.md
+          - Dzyaloshinskii–Moriya interaction: dft/dmi.md
+          - Magnetic anisotropy: dft/magnetic-anisotropy.md
+      - Electronic structure:
+          - Electronic structure: dft/electronic-structure.md
+          - Bands and densities of states: dft/bands.md
+          - Projected densities of states: dft/projections.md
+          - Bonds, COHP and COOP: dft/bonding.md
+          - Unfolded bands: dft/unfolding.md
+          - Densities and potentials on the grid: dft/fields.md
+          - Charges and moments of the atoms: dft/charges.md
+      - Phonons and response:
+          - Phonons by perturbation theory: dft/dfpt.md
+          - Hessian labels: dft/hessian-labels.md
+          - Dielectric response: dft/dielectric.md
+          - Optical spectra: dft/dielectric-function.md
+          - Electron-phonon coupling: dft/electron-phonon.md
+      - Surfaces and defects:
+          - Slabs, dipoles and work functions: dft/slabs.md
+          - Charged cells: dft/charged-cells.md
+          - Excited states of defects: dft/excited-states.md
+          - Zero-field splitting: dft/zero-field-splitting.md
+          - Hyperfine tensors: dft/hyperfine.md
+      - Hot electrons and fast atoms:
+          - Hot electrons: dft/hot-electrons.md
+          - Shocks and warm dense matter: dft/warm-dense-matter.md
+          - Electronic stopping from TDDFT: dft/electronic-stopping.md
+      - How it was checked: dft/verification.md
+  - MLIP:
+      - mlip/index.md
+      - Making structures:
+          - Perturbed structures: mlip/perturbation.md
+          - Generated structures: mlip/generation.md
+      - Labelling and checking:
+          - Training sets from VASP: mlip/vasp.md
+          - Checking frames: mlip/checks.md
+      - Choosing frames:
+          - SOAP descriptors: mlip/soap.md
+          - Coverage of descriptor space: mlip/coverage.md
+          - Farthest point sampling: mlip/selection.md
+      - Training a model: mlip/training.md
+      - Measuring a model:
+          - Errors of a model: mlip/errors.md
+          - Uncertainty and novelty: mlip/uncertainty.md
+          - Validation: mlip/validation.md
+      - Active learning: mlip/active-learning.md
   - Simulation:
       - simulation/index.md
       - Potentials:
@@ -778,50 +840,6 @@ nav:
       - Sampling equilibrium:
           - Monte Carlo of swaps: simulation/swap-monte-carlo.md
           - Parallel tempering: simulation/parallel-tempering.md
-  - DFT:
-      - dft/index.md
-      - A first calculation: dft/first.md
-      - The calculator:
-          - The DFT calculator: dft/dft.md
-          - Pseudopotentials and functionals: dft/functionals.md
-          - Cutoffs, k-points and their errors: dft/convergence.md
-          - When the field does not converge: dft/scf.md
-          - Logs, labels and restarts: dft/logs.md
-          - GPUs, memory and precision: dft/gpus.md
-      - Magnetism:
-          - Magnetic states and first moments: dft/magnetism.md
-          - Constrained moments: dft/constraints.md
-          - Fixed total moment: dft/fixed-moment.md
-          - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
-          - Spin spirals: dft/spin-spirals.md
-          - Exchange interactions: dft/exchange.md
-          - Dzyaloshinskii–Moriya interaction: dft/dmi.md
-          - Magnetic anisotropy: dft/magnetic-anisotropy.md
-      - Electronic structure:
-          - Electronic structure: dft/electronic-structure.md
-          - Bands and densities of states: dft/bands.md
-          - Projected densities of states: dft/projections.md
-          - Bonds, COHP and COOP: dft/bonding.md
-          - Unfolded bands: dft/unfolding.md
-          - Densities and potentials on the grid: dft/fields.md
-          - Charges and moments of the atoms: dft/charges.md
-      - Phonons and response:
-          - Phonons by perturbation theory: dft/dfpt.md
-          - Hessian labels: dft/hessian-labels.md
-          - Dielectric response: dft/dielectric.md
-          - Optical spectra: dft/dielectric-function.md
-          - Electron-phonon coupling: dft/electron-phonon.md
-      - Surfaces and defects:
-          - Slabs, dipoles and work functions: dft/slabs.md
-          - Charged cells: dft/charged-cells.md
-          - Excited states of defects: dft/excited-states.md
-          - Zero-field splitting: dft/zero-field-splitting.md
-          - Hyperfine tensors: dft/hyperfine.md
-      - Hot electrons and fast atoms:
-          - Hot electrons: dft/hot-electrons.md
-          - Shocks and warm dense matter: dft/warm-dense-matter.md
-          - Electronic stopping from TDDFT: dft/electronic-stopping.md
-      - How it was checked: dft/verification.md
   - Properties:
       - properties/index.md
       - Defects:
@@ -930,24 +948,6 @@ nav:
           - Interpolation: analysis/fitting/interpolation.md
           - Curve fitting: analysis/fitting/curve-fitting.md
           - Equations of state: analysis/fitting/equation-of-state.md
-  - MLIP:
-      - mlip/index.md
-      - Making structures:
-          - Perturbed structures: mlip/perturbation.md
-          - Generated structures: mlip/generation.md
-      - Labelling and checking:
-          - Training sets from VASP: mlip/vasp.md
-          - Checking frames: mlip/checks.md
-      - Choosing frames:
-          - SOAP descriptors: mlip/soap.md
-          - Coverage of descriptor space: mlip/coverage.md
-          - Farthest point sampling: mlip/selection.md
-      - Training a model: mlip/training.md
-      - Measuring a model:
-          - Errors of a model: mlip/errors.md
-          - Uncertainty and novelty: mlip/uncertainty.md
-          - Validation: mlip/validation.md
-      - Active learning: mlip/active-learning.md
   - Examples:
       - examples/index.md
       - Building structures:

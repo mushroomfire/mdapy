@@ -237,10 +237,18 @@ pytest
 > for molecular dynamics simulations*, Computer Physics Communications **290**, 108764
 > (2023). [doi:10.1016/j.cpc.2023.108764](https://doi.org/10.1016/j.cpc.2023.108764)
 
+如果用到了 MIRAP 模型，请同时引用：
+
+> Y. Wu, X. Chang, T. Mäkinen, A. Esfandiarpour, T. Ala-Nissila and M. Alava, *Co-designing
+> interatomic potentials with molecular dynamics shifts the accuracy–speed Pareto
+> frontier*, [arXiv:2612.16718](https://arxiv.org/abs/2612.16718) (2026).
+
+其他功能需要引用哪些论文，见文档中该功能的页面。
+
 [引用 MDAPY 的论文](https://mushroomfire.github.io/mdapy/zh/about/citations/)按年份列出了这些论文。
 
 ## 📄 许可证
 
 Mozilla Public License 2.0，见 [LICENSE](https://github.com/mushroomfire/mdapy/blob/master/LICENSE)：MDAPY 可以用于任何软件，无论开源还是闭源；对其自身文件的修改须在相同许可证下共享。
 
-<!-- translated from 1877350d32d7 -->
+<!-- translated from a89ef9f83b55 -->

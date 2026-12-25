@@ -297,6 +297,14 @@ If MDAPY contributes to a publication, please cite:
 > for molecular dynamics simulations*, Computer Physics Communications **290**, 108764
 > (2023). [doi:10.1016/j.cpc.2023.108764](https://doi.org/10.1016/j.cpc.2023.108764)
 
+If you use a MIRAP model, please also cite:
+
+> Y. Wu, X. Chang, T. Mäkinen, A. Esfandiarpour, T. Ala-Nissila and M. Alava, *Co-designing
+> interatomic potentials with molecular dynamics shifts the accuracy–speed Pareto
+> frontier*, [arXiv:2612.16718](https://arxiv.org/abs/2612.16718) (2026).
+
+For other features, their pages in the documentation name the papers to cite.
+
 [Papers citing MDAPY](https://mushroomfire.github.io/mdapy/about/citations/) lists them by
 year.
 

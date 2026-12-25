@@ -5,12 +5,12 @@ hide:
 
 # ![MDAPY](assets/mdapy-logo.png#only-light){ width="420" } ![MDAPY](assets/mdapy-logo-dark.png#only-dark){ width="420" } { .logo }
 
-MDAPY is a Python package for **atomistic simulation**, from building a structure to
-drawing the result. It gets energies and forces from **classical potentials,
-machine-learned potentials or its own plane-wave DFT**, uses them to run **molecular
-dynamics** and to compute the **properties of materials**, and can **train** a
-machine-learned potential on your own data. **It needs only five Python packages**, and
-the demanding calculations can run on a [GPU](getting-started/installation.md#on-a-gpu).
+MDAPY is a Python package for **atomistic simulation**: you can build a structure, simulate
+it, analyze the result and draw it in one script. It has its own **plane-wave density
+functional theory (DFT)**, its own **molecular dynamics (MD) engine**, and native support
+for the **machine-learned potential (MLIP) [MIRAP](simulation/potentials/mirap.md)**, from
+the training set to the simulation. Calculations are accelerated on **GPUs and multi-core
+CPUs**.
 
 !!! note "MDAPY 2.0 is a complete rewrite"
     Scripts written for MDAPY 1.x have to be adapted. [From MDAPY 1.x](getting-started/from-1x.md)
@@ -29,20 +29,27 @@ the demanding calculations can run on a [GPU](getting-started/installation.md#on
     Build crystals, alloys, defects and polycrystals, read and write eight file
     formats, or exchange structures with ASE, OVITO, pymatgen and freud.
 
--   [![A copper crystal in gray and the atoms that arrived on it](simulation/images/deposition.png)](simulation/index.md)
-
-    **[Simulation](simulation/index.md)**
-
-    Relax structures, find energy barriers and run molecular dynamics or Monte Carlo, with
-    a potential of MDAPY or any LAMMPS or ASE calculator. Deform a crystal, shock it,
-    irradiate it or grow a film.
-
 -   [![The valence density of silicon, on the bonds between neighboring atoms](dft/images/electronic-density.png)](dft/index.md)
 
     **[DFT](dft/index.md)**
 
-    Compute a material from its electrons, on a GPU: energies and forces, magnetism with
-    spin–orbit coupling, bands, bonds and charges, phonons, and defects.
+    Compute a material from its electrons with plane waves: energies and forces, magnetism
+    with spin–orbit coupling, bands, bonds and charges, phonons, and defects.
+
+-   [![Candidate frames on a map of their descriptors, the chosen ones far from the training set](mlip/images/selection.png)](mlip/index.md)
+
+    **[MLIP](mlip/index.md)**
+
+    Make a training set, train or fine-tune a [MIRAP](simulation/potentials/mirap.md) model
+    on it, and find out how far the model can be trusted.
+
+-   [![A copper crystal in gray and the atoms that arrived on it](simulation/images/deposition.png)](simulation/index.md)
+
+    **[Simulation](simulation/index.md)**
+
+    Relax structures, find energy barriers and run MD or Monte Carlo, with a potential of
+    MDAPY or any LAMMPS or ASE calculator. Deform a crystal, shock it,
+    irradiate it or grow a film.
 
 -   [![The phonon bands of copper beside their density of states](properties/images/phonons.png)](properties/index.md)
 
@@ -57,13 +64,6 @@ the demanding calculations can run on a [GPU](getting-started/installation.md#on
 
     More than 50 analyses cover structure, order, scattering, defects and dynamics. Show
     their results in ray-traced pictures, movies and plots.
-
--   [![Candidate frames on a map of their descriptors, the chosen ones far from the training set](mlip/images/selection.png)](mlip/index.md)
-
-    **[MLIP](mlip/index.md)**
-
-    Make and check a training set, train a machine-learned potential on it, and find out
-    how far the model can be trusted.
 
 </div>
 
@@ -131,13 +131,79 @@ calculator.
   [Properties](properties/index.md).
 - **If you need DFT**, for training sets, relaxations or electronic structure, start with
   [A first calculation](dft/first.md).
-- **If you want a machine-learned potential**, use a ready-made
-  [MIRAP](simulation/potentials/mirap.md) model or [train your own](mlip/training.md). The
-  example of [CrCoNi](examples/crconi.md) shows one at work.
+- **If you want an MLIP**, download a ready-made [MIRAP](simulation/potentials/mirap.md)
+  model, [fine-tune it](mlip/training.md#starting-from-another-model) on your material, or
+  [train one from scratch](mlip/training.md). The example of [CrCoNi](examples/crconi.md)
+  shows a model at work.
+
+## Density functional theory
+
+When no potential describes your material, or you need its electrons, MDAPY has its own
+[plane-wave DFT](dft/index.md), which needs a GPU. It is a calculator like any potential, so
+you can relax a cell with it, run MD, compute phonons or label a training
+set. With the same calculator you can also compute bands and other parts of the [electronic
+structure](dft/electronic-structure.md). Feature by feature, its results are those of an
+established plane-wave code on the same input ([Verification](dft/verification.md)).
+
+<!-- skip-test -->
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import DFT
+from mdapy.properties.electronic import electronic_structure
+from mdapy.properties.phonons import primitive_cell
+
+silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
+dft = DFT(500.0, kspacing=0.2, smearing="fixed")  # eV, 1/Å
+result = dft.compute(silicon, ("energy", "forces", "virial"))
+structure = electronic_structure(silicon, dft)
+bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
+dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
+```
+
+## Machine-learned potentials
+
+MDAPY's main MLIP is [MIRAP](simulation/potentials/mirap.md). MDAPY both trains and runs it,
+without PyTorch or any other program. There are three ways to get a model:
+
+- **Use a ready-made one.** The [universal
+  models](https://github.com/mushroomfire/MIRAP_models) cover 89 elements, H to Bi and Ac to
+  Pu, in five sizes from the fastest to the most accurate.
+- **[Fine-tune](mlip/training.md#starting-from-another-model) one** on your own data, when
+  you have few structures or a universal model is not accurate enough for your material.
+- **[Train](mlip/training.md) one from scratch** on your own data.
+
+The last two are both done by `train_mirap`, on an NVIDIA or AMD GPU
+([how long it takes](performance/mirap-training.md)). [Active
+learning](mlip/active-learning.md) can then extend the training set by itself, and
+[validation](mlip/validation.md) checks the model against its reference.
+
+The model works like any other potential in MD and in the calculation of
+[properties](properties/index.md). You can also use it for [Monte Carlo (MC) swaps of
+atoms](simulation/swap-monte-carlo.md), which find the chemical order of an alloy, and
+magnetic models run [spin-lattice MD](simulation/spin-lattice.md).
+
+<!-- skip-test -->
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import MIRAP
+from mdapy.mlip import train_mirap
+from mdapy.simulation import MolecularDynamics
+
+# frames.xyz: your structures with their energies, forces and virials
+training = train_mirap("alloy", "frames.xyz", valid=0.1, preset="M")
+print(training.errors["valid"])  # the errors on the frames held out
+
+mirap = MIRAP(training.model, device="cuda")
+crystal = build_crystal("fcc", 3.6, elements="Ni", repeat=(20, 20, 20))
+with MolecularDynamics(crystal, mirap, timestep=0.002) as md:
+    md.velocities(300, seed=1)
+    md.run(5000, ensemble="npt", temperature=300, pressure=0.0)
+    volume = md.thermo["volume"]  # the volume of the crystal at 300 K
+```
 
 ## Molecular dynamics
 
-MDAPY has its own molecular dynamics engine. The same script runs on the processor, on
+MDAPY has its own MD engine. The same script runs on the processor, on
 [a GPU](simulation/gpu.md) or [on many processes](simulation/processes.md), and with a
 LAMMPS potential it can run [in LAMMPS](simulation/in-lammps.md).
 
@@ -145,7 +211,7 @@ The engine is written for materials, not for molecular force fields with bonds a
 During a run you can choose the [ensemble](simulation/ensembles.md), [hold, push or heat
 groups of atoms](simulation/controls.md), [deform](simulation/deformation.md) or
 [indent](simulation/indentation.md) the crystal, or send a [shock](simulation/shock.md)
-through it. Other functions run the dynamics for you and return a property: the thermal
+through it. Other functions run the MD for you and return a property: the thermal
 conductivity by [Green–Kubo](properties/green-kubo.md), [HNEMD](properties/hnemd.md) or
 [NEMD](properties/nemd.md), a [free energy](properties/free-energy.md) or a [melting
 point](properties/melting-point.md).
@@ -167,76 +233,14 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     stress = md.thermo["stress"]  # the stress as copper is stretched along x
 ```
 
-## Machine-learned potentials
-
-MDAPY's main machine-learned potential is [MIRAP](simulation/potentials/mirap.md). MDAPY
-both trains and runs it, without PyTorch or any other program.
-
-You may not have to train at all: [universal
-models](https://github.com/mushroomfire/MIRAP_models) of 89 elements, H to Bi and Ac to Pu,
-are ready to download, in five sizes from the fastest to the most accurate. To train on
-your own data, call [`train_mirap`](mlip/training.md), which needs an NVIDIA GPU and follows
-the recipe of [mirap](https://github.com/mushroomfire/mirap) ([how long it
-takes](performance/mirap-training.md)). [Active learning](mlip/active-learning.md) can then
-extend the training set by itself, and [validation](mlip/validation.md) checks the model
-against its reference.
-
-The model works like any other potential in molecular dynamics and in the calculation of
-[properties](properties/index.md). It can also find the chemical order of an alloy by
-[swapping atoms](simulation/swap-monte-carlo.md), or drive the
-[spins](simulation/spin-lattice.md) of a magnet.
-
-<!-- skip-test -->
-```python
-from mdapy.build import build_crystal
-from mdapy.calculators import MIRAP
-from mdapy.mlip import train_mirap
-from mdapy.simulation import MolecularDynamics
-
-# frames.xyz: your structures with their energies, forces and virials
-training = train_mirap("alloy", "frames.xyz", valid=0.1, preset="M")
-print(training.errors["valid"])  # the errors on the frames held out
-
-mirap = MIRAP(training.model, device="cuda")
-crystal = build_crystal("fcc", 3.6, elements="Ni", repeat=(20, 20, 20))
-with MolecularDynamics(crystal, mirap, timestep=0.002) as md:
-    md.velocities(300, seed=1)
-    md.run(5000, ensemble="npt", temperature=300, pressure=0.0)
-    volume = md.thermo["volume"]  # the volume of the crystal at 300 K
-```
-
-## Density functional theory
-
-When no potential describes your material, or you need its electrons, MDAPY has its own
-[plane-wave DFT](dft/index.md), which needs a GPU. It is a calculator like any potential, so
-you can relax a cell with it, run molecular dynamics, compute phonons or label a training
-set. With the same calculator you can also compute bands and other parts of the [electronic
-structure](dft/electronic-structure.md). Feature by feature, its results are those of an
-established plane-wave code on the same input ([Verification](dft/verification.md)).
-
-<!-- skip-test -->
-```python
-from mdapy.build import build_crystal
-from mdapy.calculators import DFT
-from mdapy.properties.electronic import electronic_structure
-from mdapy.properties.phonons import primitive_cell
-
-silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
-dft = DFT(500.0, kspacing=0.2, smearing="fixed")  # eV, 1/Å
-result = dft.compute(silicon, ("energy", "forces", "virial"))
-structure = electronic_structure(silicon, dft)
-bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–X
-dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
-```
-
 ## Why MDAPY
 
 - **All in one.** You can go from the first structure to the last picture in one script,
   with one `System` and one kind of calculator.
-- **Its own molecular dynamics and DFT.** Both are written in MDAPY, not wrapped from other
-  programs. The dynamics can run entirely on the GPU, and the DFT always does; it includes
+- **Its own DFT and MD.** Both are written in MDAPY, not wrapped from other programs. The
+  MD can run entirely on the GPU, and the DFT always does; it includes
   magnetism, spin–orbit coupling and hybrid functionals.
-- **Machine-learned potentials from end to end.** You can make the training set, train the
+- **MLIPs from end to end.** You can make the training set, train the
   model, check it and simulate with it, all in MDAPY.
 - **Rich.** There are more than 50 [analyses](analysis/index.md), and nearly every
   [property](properties/index.md) works with any calculator.
@@ -280,8 +284,18 @@ building from source.
 
 ## Citing MDAPY
 
-If MDAPY contributes to a publication, please cite
-[Wu and Shao (2023)](reference/references.md#wu2023). Many features build on published
-methods; the page of each such feature names the papers to cite with it.
-[Papers citing MDAPY](about/citations.md) lists the work that has used it so far, and the
-[release notes](about/release-notes.md) say what is new in each release.
+If MDAPY contributes to a publication, please cite:
+
+> Yong-Chao Wu and Jian-Li Shao, *mdapy: A flexible and efficient analysis software for
+> molecular dynamics simulations*, Computer Physics Communications **290**, 108764 (2023).
+> [doi:10.1016/j.cpc.2023.108764](https://doi.org/10.1016/j.cpc.2023.108764)
+
+If you use a MIRAP model, please also cite:
+
+> Y. Wu, X. Chang, T. Mäkinen, A. Esfandiarpour, T. Ala-Nissila and M. Alava, *Co-designing
+> interatomic potentials with molecular dynamics shifts the accuracy–speed Pareto
+> frontier*, [arXiv:2612.16718](https://arxiv.org/abs/2612.16718) (2026).
+
+For other features, the page of each feature names the papers to cite. [Papers citing
+MDAPY](about/citations.md) lists the work that has used it so far, and the [release
+notes](about/release-notes.md) say what is new in each release.

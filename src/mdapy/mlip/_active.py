@@ -238,7 +238,7 @@ class ActiveLearning:
         grades. Default None, and 10 with ``mirap``.
     target : dict, optional
         The errors at which the loop ends: ``"energy"`` in eV per atom,
-        ``"forces"`` in eV/Å, or one of them.
+        ``"forces"`` in eV/Å, or one of them. It needs two ``starts`` or more.
     rounds : int32, optional
         The most rounds. Default 10.
     steps : int32, optional
@@ -341,6 +341,11 @@ class ActiveLearning:
         if self.target and self.random == 0:
             raise InvalidParameter(
                 "a target needs random frames, on which the errors are measured"
+            )
+        if self.target and len(self.starts) < 2:
+            raise InvalidParameter(
+                "a target needs two starts or more, by whose runs the error of the "
+                "errors is told: give the structure twice, each run has its own seed"
             )
         self.atom_energies = (
             None
@@ -577,6 +582,11 @@ class ActiveLearning:
             tables = {"model": model, "train": train}
             _, full, _ = _mirap_settings.resolve(defaults, {}, tables)
             if not full["valid_ratio"] and full["valid_xyz"] is None:
+                if "valid_ratio" in train:
+                    raise InvalidParameter(
+                        "valid_ratio must be above 0 and below 1: every round keeps "
+                        "some frames for the validation errors"
+                    )
                 train["valid_ratio"] = full["valid_ratio"] = _DEFAULTS["valid"].value
         except InvalidParameter as error:
             raise InvalidParameter(f"train: {error}") from None

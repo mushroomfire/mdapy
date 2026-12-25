@@ -125,7 +125,7 @@ lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legen
 | `shiny` | 带金属光泽的亮面球，仿 OVITO 的 OSPRay 渲染器图片：来自天空和一个大面积主光的光在原子间反弹一次，柔和阴影和小高光；比 `matte` 慢约三倍 |
 | `flat` | 纯色，每个原子描边，同 ASE 画原子的方式；用于小体系 |
 
-样式的任何设置都可按名称更改：`ambient`、`diffuse`、`specular`、`shininess`、`metalness`（0 到 1：金属的漫反射较少，高光带颜色）、`key`、`highlight` 和 `fill`（指向主光、高光光源（默认为主光）和补光的方向：右、上、朝向观察者）、`fill_intensity`、`base_light`（无论什么遮挡，每个表面都受到的光）、`srgb`（像 OVITO 的渲染器那样按给定的 sRGB 颜色打光，而不是按线性光：对比更强）、`ao_samples`、`ao_distance`（Å，默认为半径中位数的 3 倍）、`ao_strength`、`shadows`、`shadow_strength`、`flat`、`toon_levels`、`outline_width`（像素，至多 100）、`outline_depth`（Å）、`outline_color`、`fog`、`supersample`（沿每个轴每像素的光线数）、`samples`（每子像素的光线数，第一条过其中心，其余在其中任意位置：数目越多，柔和阴影、景深和全局光照越平滑）、`light_size`（主光的角半径，弧度，0 为点光源，越大阴影越柔和），以及用于全局光照的 `bounces`（0 为不用）。`style_settings(style)` 以字典给出某样式的全部设置。
+样式的任何设置都可按名称更改：`ambient`、`diffuse`、`specular`、`shininess`、`metalness`（0 到 1：金属的漫反射较少，高光带颜色）、`key`、`highlight` 和 `fill`（指向主光、高光光源（默认为主光）和补光的方向：右、上、朝向观察者）、`fill_intensity`、`base_light`（无论什么遮挡，每个表面都受到的光）、`srgb`（像 OVITO 的渲染器那样按给定的 sRGB 颜色打光，而不是按线性光：对比更强）、`ao_samples`、`ao_distance`（Å，默认为半径中位数的 3 倍）、`ao_strength`、`shadows`、`shadow_strength`、`flat`、`toon_levels`、`outline_width`（像素，至多 100）、`outline_depth`（Å）、`outline_color`、`fog`、`supersample`（沿每个轴每像素的光线数）、`samples`（每子像素的光线数，第一条过其中心，其余在其中任意位置：数目越多，柔和阴影和全局光照越平滑）、`light_size`（主光的角半径，弧度，0 为点光源，越大阴影越柔和），以及用于全局光照的 `bounces`（0 为不用）。`style_settings(style)` 以字典给出某样式的全部设置。
 
 ## 柔和阴影 { #soft-shadows }
 
@@ -283,6 +283,6 @@ show_image("picture.png", width=400)
 
 每个像素从正交或透视相机向图元的层次包围盒追踪 `supersample`² × `samples` 条光线；经过透镜时，每条光线从透镜上一个随机点出发，并经过从透镜中心发出的光线与清晰平面的交点。在最近的交点处，图元颜色（线性 RGB，给 `srgb` 时按给定值）由以下几部分照亮：`base_light`；按环境光遮蔽加权的环境光项（遮蔽为 `ao_samples` 条光线中，在 `ao_distance` 以内没有击中任何东西而离开的比例；方向按绕法线的余弦加权分布，`ao_samples` 个等权环中各一条，相邻环间旋转黄金角）；主光的漫反射光（用指向光源上一个随机点的阴影减弱）和补光的漫反射光；以及一个 Phong 高光，即来自 `highlight` 的光绕法线镜面反射向观察者。金属反射 1 − 0.6 `metalness` 的漫反射光并给高光着色，这是 OVITO 光栅化器对金属的近似。半透明三角形叠加其颜色并让光线继续前进。轮廓线画在与另一图元相邻、且该图元至少近 `outline_depth` 的像素上，或与背景相邻处。像素的各光线在背景之上取平均，转为 sRGB。
 
-当 `bounces` 大于 0 时，每条光线改为追踪 `samples` 条路径，第一条过其像素部分的中心，其余在其中任意位置。在每个表面，路径累加主光的光（在 `light_size` 宽的圆盘上采样，被途中任何东西挡住），然后转向绕法线的余弦加权方向（一个子像素各路径的第一次转向分布在等权环上）：若离开场景则累加天空（亮度 `ambient`），否则继续到下一个表面（此时它的光已带上所经各表面的颜色），至多再经过 `bounces` 个表面。无需环境光遮蔽，阴影就会变柔、角落变暗，颜色会渗到近邻上；噪声随样本数增加而减小。
+当 `bounces` 大于 0 时，`fill`、`fill_intensity`、`base_light`、`flat`、`toon_levels` 以及 `ao_` 和 `shadow` 开头的设置不起作用，给出时会有警告：每条光线改为追踪 `samples` 条路径，第一条过其像素部分的中心，其余在其中任意位置。在每个表面，路径累加主光的光（在 `light_size` 宽的圆盘上采样，被途中任何东西挡住），然后转向绕法线的余弦加权方向（一个子像素各路径的第一次转向分布在等权环上）：若离开场景则累加天空（亮度 `ambient`），否则继续到下一个表面（此时它的光已带上所经各表面的颜色），至多再经过 `bounces` 个表面。无需环境光遮蔽，阴影就会变柔、角落变暗，颜色会渗到近邻上；噪声随样本数增加而减小。
 
-<!-- translated from 447a1f1ac84b -->
+<!-- translated from 87d198bb8b59 -->

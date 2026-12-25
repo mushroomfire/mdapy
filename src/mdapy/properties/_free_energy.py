@@ -1008,7 +1008,9 @@ def free_energy(
         temperature.
     barostat : {"iso", "aniso", "tri"}, optional
         How the box of a solid changes, as in
-        ``MolecularDynamics.run``. Default "aniso", and "iso" for a liquid.
+        ``MolecularDynamics.run``. Default "aniso", and "iso" for a liquid, which
+        is always equilibrated with "iso": there it acts on the runs over
+        several temperatures only.
     seed : int32, optional
         Seed of the random numbers, positive. Default 1.
     progress : callable, optional

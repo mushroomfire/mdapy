@@ -7,6 +7,7 @@
 ray tracing."""
 
 import struct
+import warnings
 import zlib
 from collections.abc import Callable, Sequence
 from os import PathLike
@@ -113,6 +114,20 @@ _MOST_PIXELS = 8192
 _MOST_SUBPIXELS = 16384
 #: The widest outline, in pixels.
 _WIDEST_OUTLINE = 100
+
+# what the paths of light, with bounces, take the place of
+_WITHOUT_BOUNCES = (
+    "fill",
+    "fill_intensity",
+    "base_light",
+    "ao_samples",
+    "ao_distance",
+    "ao_strength",
+    "shadows",
+    "shadow_strength",
+    "flat",
+    "toon_levels",
+)
 
 _FINITE_SETTINGS = (
     "ambient",
@@ -917,6 +932,14 @@ class Scene:
         if gpu and not gpu_available():
             raise InvalidParameter("there is no GPU to trace pictures on")
         settings = dict(_DEFAULTS) | STYLES[style] | options
+        idle = [name for name in options if name in _WITHOUT_BOUNCES]
+        if idle and int(settings["bounces"]) > 0:
+            warnings.warn(
+                f"{', '.join(idle)} {'does' if len(idle) == 1 else 'do'} nothing with "
+                f"bounces={settings['bounces']}, where the light is traced along its "
+                "paths: give bounces=0, or change ambient, diffuse, key and light_size",
+                stacklevel=2,
+            )
         for name, least in (
             ("samples", 1),
             ("supersample", 1),

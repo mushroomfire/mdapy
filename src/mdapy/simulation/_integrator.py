@@ -1715,7 +1715,8 @@ class _Native:
             raise InvalidParameter(
                 "the heat flux needs the centroid stress of each atom, which "
                 f"{type(calculator).__name__} does not give; EAM, the pair "
-                "potentials, NEP, Stillinger-Weber and Tersoff give it"
+                "potentials, MIRAP of at most one message layer (not MIRAP-X), NEP, "
+                "Stillinger-Weber and Tersoff give it"
             )
         # the energies of each atom with their velocities a half step on, as
         # the kick that ends the step gives them (Fan et al. 2019 drop them)

@@ -98,7 +98,7 @@ with plot.style():
 | `repeats` | int32 | 1 | | 在第一个温度处的独立计算次数，用于 `error` |
 | `mixing` | bool | `False` | | 加入随机固溶体的理想混合熵（其原子在动力学中不交换位置）；液体自身已包含 |
 | `melt_temperature` | float64 | 第一个温度的两倍 | K | 熔化液体的温度 |
-| `barostat` | str | `"aniso"`，液体为 `"iso"` | | 盒子如何变化，同 [`run`](../simulation/running.md#running) |
+| `barostat` | str | `"aniso"`，液体为 `"iso"` | | 盒子如何变化，同 [`run`](../simulation/running.md#running)；液体总是以 `"iso"` 平衡，此项只作用于它在多个温度上的运行 |
 | `seed` | int32 | 1 | | 随机数种子 |
 | `progress` | callable | `None` | | 以 `progress(done, total)`（已运行步数）调用 |
 | `cancel` | `CancelToken` | `None` | | 停止计算，计算抛出 `Cancelled` |
@@ -180,4 +180,4 @@ $$
 !!! quote "请引用"
     固体引用 [Frenkel and Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas et al. (2016)](../reference/references.md#freitas2016)；液体引用 [Paula Leite et al. (2016)](../reference/references.md#paulaleite2016)。
 
-<!-- translated from 11515ffe4438 -->
+<!-- translated from e48a2c2805b6 -->

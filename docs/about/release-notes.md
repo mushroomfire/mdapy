@@ -113,6 +113,16 @@
 - Fixed: `plot.phase_diagram` did not draw a boundary that moves by more than 0.1 in the
   fraction from one temperature to the next, nor those of two gaps between the same phases at
   one temperature. It now follows each of them.
+- Fixed: `RingStatistics` with the bonds of a topology, `build_polycrystal` with molecules and
+  `read_ca` took for the nearest image of an atom the one nearest in the fractions of the
+  box, which in a thin tilted box can be another. They now take the nearest.
+- Fixed: `ActiveLearning` took `valid_ratio` 0 in `train` for its default, 0.1, and never reached a
+  `target` with a single structure in `starts`. Both now raise `InvalidParameter`.
+- Messages: `render` warns of settings that do nothing with `bounces`, such as `shadows` in the
+  style `shiny`; `green_kubo` and `hnemd` name MIRAP among their potentials, of at most one
+  message layer and not MIRAP-X; and `NyeTensor.burgers` in a tilted box says which vector of
+  the box must be along the line. The heats of `nemd` count from the start of the measurement,
+  as they did, which the page now says.
 - Fixed: `farthest_point_sampling` returned points twice where fewer differ than were asked
   for, and now raises `InvalidParameter`.
 - Fixed: `SurfaceMesh(regions=True)` counted flat pieces, of atoms in one plane, as solid

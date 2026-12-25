@@ -202,8 +202,8 @@ def thermal_elastic_constants(
         raise InvalidParameter("the quasi-harmonic result has no cells")
     temperatures = qha.temperatures
     n = len(qha.cells[0])
-    # the cells of the grid around the volumes of the temperatures: two more
-    # on either side, and four at least
+    # the cells of the grid around the volumes of the temperatures, with two more
+    # below and one above, and four at least
     first = max(int(np.searchsorted(qha.volumes, qha.volume.min())) - 3, 0)
     last = min(
         int(np.searchsorted(qha.volumes, qha.volume.max())) + 2, len(qha.volumes)

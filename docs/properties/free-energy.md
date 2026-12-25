@@ -119,7 +119,7 @@ computes on the processor or on the [GPU](../simulation/gpu.md); LAMMPS needs it
 | `repeats` | int32 | 1 | | independent calculations at the first temperature, for `error` |
 | `mixing` | bool | `False` | | add the ideal entropy of mixing of a random solid solution, whose atoms do not exchange places in the dynamics; a liquid has it by itself |
 | `melt_temperature` | float64 | twice the first temperature | K | the temperature at which a liquid is melted |
-| `barostat` | str | `"aniso"`, `"iso"` for a liquid | | how the box changes, as in [`run`](../simulation/running.md#running) |
+| `barostat` | str | `"aniso"`, `"iso"` for a liquid | | how the box changes, as in [`run`](../simulation/running.md#running); a liquid is always equilibrated with `"iso"`, and this acts on its runs over several temperatures only |
 | `seed` | int32 | 1 | | the seed of the random numbers |
 | `progress` | callable | `None` | | called as `progress(done, total)` with the steps run |
 | `cancel` | `CancelToken` | `None` | | stops the calculation, which raises `Cancelled` |

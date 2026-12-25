@@ -328,7 +328,8 @@ def primitive_cell(system: System, *, tolerance: float = 1e-4) -> System:
     -------
     System
         The atoms of one primitive cell, with all the columns of system, in
-        a box of short lattice vectors of the crystal with the same origin;
+        a box of short lattice vectors of the crystal with the same origin,
+        without the ``energy`` and ``virial`` of the info;
         system itself when its box is already primitive.
 
     Raises
@@ -365,7 +366,9 @@ def primitive_cell(system: System, *, tolerance: float = 1e-4) -> System:
     keep = np.flatnonzero(first == np.arange(len(system)))
     cell = Box(vectors, origin=box.origin)
     wrapped, _ = cell.wrap(system["positions"][keep])
-    return system.gather(keep).with_box(cell).with_columns(positions=wrapped)
+    made = system.gather(keep).with_box(cell).with_columns(positions=wrapped)
+    # those of all the atoms
+    return made.with_info(energy=None, virial=None, entropy_term=None)
 
 
 def _repeat(value: int | ArrayLike, name: str) -> np.ndarray:

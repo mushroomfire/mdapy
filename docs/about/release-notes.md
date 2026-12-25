@@ -2,7 +2,7 @@
 
 ## 2.3.4
 
-Twelve fixes and nothing else, for results that were wrong without an error. Results to look at
+Fourteen fixes and nothing else, for results that were wrong without an error. Results to look at
 again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
 `DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
 HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
@@ -90,6 +90,12 @@ change and how to tell.
 - Fixed: **`build_crystal("graphite", ...)` with two elements** put one element in each layer. Both
   are now in every layer, as in boron nitride, with unlike atoms above each other. Graphite itself
   was and is right.
+- Fixed: **`replicate` of a system with bonds or other terms and without an `image` column** joined
+  other copies than the nearest where a term crosses the boundary of a tilted box, so that some
+  bonds of the copies were too long. Systems in straight boxes, and those with an `image`
+  column, were right.
+- Fixed: `primitive_cell`, and `orthogonal_cell` with `minimal=True`, kept the `energy` and the
+  `virial` of the whole crystal in the info of the smaller cell.
 
 ## 2.3.3
 

@@ -274,7 +274,7 @@ class LennardJones(_PairCalculator):
         Take off each pair the energy at its cutoff, so that it goes to zero
         there, as ``pair_modify shift yes``. Default False.
     device : {"cpu", "cuda"}, optional
-        Where it computes: on the processor, or on an NVIDIA GPU with a
+        Where it computes: on the processor, or on a GPU with a
         neighbor list of its own. Default "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms of each pair and double
@@ -359,7 +359,7 @@ class UhlenbeckFord(_PairCalculator):
         Take off each pair the energy at its cutoff, as ``pair_modify shift
         yes``. Default False.
     device : {"cpu", "cuda"}, optional
-        Where it computes: on the processor, or on an NVIDIA GPU with a
+        Where it computes: on the processor, or on a GPU with a
         neighbor list of its own. Default "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms of each pair and double
@@ -522,7 +522,7 @@ class Morse(_PairCalculator):
         Take off each pair the energy at its cutoff, so that it goes to zero
         there, as ``pair_modify shift yes``. Default False.
     device : {"cpu", "cuda"}, optional
-        Where it computes: on the processor, or on an NVIDIA GPU with a
+        Where it computes: on the processor, or on a GPU with a
         neighbor list of its own. Default "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms of each pair and double
@@ -632,7 +632,7 @@ class ZBL(_PairCalculator):
     cutoff : float64
         Distance in Å beyond which it is zero, greater than inner.
     device : {"cpu", "cuda"}, optional
-        Where it computes: on the processor, or on an NVIDIA GPU with a
+        Where it computes: on the processor, or on a GPU with a
         neighbor list of its own. Default "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms of each pair and double

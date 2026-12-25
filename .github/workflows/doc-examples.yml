@@ -2,7 +2,8 @@ name: doc-examples
 
 # A change of the documentation alone runs what depends on it: ruff, which also
 # formats the code of the pages, and tests/test_docs.py, with the examples of the
-# pages and of the README. When code changes, tests.yml runs all of this too.
+# pages and of the README, and tests/test_skill.py, as the skill for AI assistants
+# names the pages. When code changes, tests.yml runs all of this too.
 on:
   push:
     branches: [master]
@@ -49,4 +50,4 @@ jobs:
       - if: steps.lammps.outputs.cache-hit == 'true'
         run: pip install lammps-wheel/lammps-*.whl
       - run: pip install ".[dev]"
-      - run: pytest -q -n auto tests/test_docs.py
+      - run: pytest -q -n auto tests/test_docs.py tests/test_skill.py

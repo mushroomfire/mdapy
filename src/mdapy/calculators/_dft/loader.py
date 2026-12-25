@@ -15,9 +15,9 @@ from mdapy.calculators import _gpu
 from mdapy.errors import InvalidParameter
 
 _NO_GPU_PART = (
-    "the DFT runs in the GPU part of MDAPY, which is not installed: on Windows x86-64 or Linux "
-    'with an NVIDIA GPU, pip install "mdapy[cuda12]"; for an AMD GPU, build '
-    "the package mdapy-rocm6 with ROCm, pip install ./rocm6 in a clone of MDAPY"
+    "the DFT runs in the GPU part of MDAPY, which is not installed: for an NVIDIA GPU on "
+    'Windows x86-64 or Linux, pip install "mdapy[cuda12]"; for an AMD GPU on Linux '
+    'x86-64 with ROCm 6, pip install "mdapy[rocm6]"'
 )
 # why the module did not load, by the API of the GPU part: it names no library
 # of the vendor (it loads cuBLAS, cuFFT and cuSOLVER, or hipBLAS, hipFFT and

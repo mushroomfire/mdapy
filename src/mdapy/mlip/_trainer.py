@@ -311,8 +311,9 @@ def module() -> Any:
     part = _gpu.module()
     if part is None:
         raise InvalidParameter(
-            "the training runs in the GPU part of MDAPY, which is not installed: with "
-            'an NVIDIA GPU, pip install "mdapy[cuda12]"'
+            "the training runs in the GPU part of MDAPY, which is not installed: "
+            'pip install "mdapy[cuda12]" for an NVIDIA GPU, or "mdapy[rocm6]" for an '
+            "AMD GPU"
         )
     package = part.__name__.rpartition(".")[0]
     try:

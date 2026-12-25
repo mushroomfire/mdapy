@@ -690,7 +690,7 @@ class MEAM(Calculator):
         The parameter file of the alloy and the options; None for none, as
         NULL in LAMMPS.
     device : {"cpu", "cuda"}, optional
-        Where it computes: on the processor, or on an NVIDIA GPU with a
+        Where it computes: on the processor, or on a GPU with a
         neighbor list of its own. Default "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms of each pair and double

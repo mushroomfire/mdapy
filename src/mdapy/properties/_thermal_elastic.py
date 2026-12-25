@@ -27,7 +27,7 @@ from mdapy.properties._phonons import (
     _supercell_matrix,
 )
 from mdapy.properties._quasi_harmonic import QuasiHarmonicResult, _near, _with_one_mesh
-from mdapy.simulation._minimize import minimize
+from mdapy.simulation import _minimize
 
 # Voigt order xx, yy, zz, yz, xz, xy
 _PAIRS = ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))
@@ -239,7 +239,7 @@ def thermal_elastic_constants(
         for voigt in stencil:
             if _key(voigt, strain) in found:
                 continue
-            relaxed = minimize(
+            relaxed = _minimize.relaxed(
                 _deformed(cell, voigt),
                 of_cells,
                 max_force=max_force,

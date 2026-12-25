@@ -73,7 +73,9 @@ def test_without_a_gpu_part(monkeypatch, tmp_path):
     # the calculator says so when it is made, after its parameters
     with pytest.raises(InvalidParameter, match="encut must be positive"):
         DFT(-1.0, pseudopotentials=tmp_path)
-    with pytest.raises(InvalidParameter, match=r"GPU part of MDAPY, which is not"):
+    with pytest.raises(
+        InvalidParameter, match=r"GPU part of MDAPY, which is not.*cuda12.*rocm6"
+    ):
         DFT(600.0, pseudopotentials=tmp_path)
 
 

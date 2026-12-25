@@ -1,0 +1,95 @@
+# Systems, files and building
+
+Read this before reading files, selecting atoms or building anything beyond a plain crystal.
+
+## Files
+
+```python
+import numpy as np
+import mdapy as mp
+from mdapy.build import build_crystal
+from mdapy.io import read, read_trajectory, write
+
+crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(4, 4, 4))
+write("POSCAR", crystal)  # the format comes from the name
+write("copper.data", crystal)  # LAMMPS data
+frames = [crystal.with_info(timestep=100 * k) for k in range(5)]
+write("run.dump.gz", frames)  # several frames, compressed
+
+first = read("run.dump.gz")  # the FIRST frame; frame=-1 is the last
+with read_trajectory("run.dump.gz") as trajectory:  # frames are read when used
+    half = [frame for frame in trajectory[::2]]
+    steps = [frame.info["timestep"] for frame in half]
+```
+
+- A name the format cannot be told from takes it as the second argument:
+  `read("final.txt", "lammps-dump")`. `mdapy.io.formats()` lists formats and names. LAMMPS
+  data is `.data`, `.lmp` or `data.*`; `.xyz` is extended XYZ; there is no `.cfg`.
+- LAMMPS files often have numeric types only: `read(path, elements=["Cu", "Ni"])` gives type 1
+  Cu and type 2 Ni. Ask which element is which if nothing says so.
+- Atoms of a dump may change order between frames. Analyses that compare frames match them
+  by the `id` column; for your own arithmetic take `frame.sort("id")` first.
+- `info` holds what the file says of the frame, such as `timestep`, `energy`, `virial`.
+- Options of each format: `reference/formats/lammps-dump.md` and its neighbors.
+
+## Selecting and changing
+
+```python
+z = crystal["positions.z"]
+upper = crystal.filter(z > crystal.box.lengths[2] / 2)  # a mask
+same = crystal.filter("positions.z > 7.23")  # an expression over the columns
+two = crystal.filter("positions.z > 7.23", element="Cu")  # both conditions
+mask = crystal.where("positions.z > 7.23")  # the mask itself
+picked = crystal.gather(np.flatnonzero(mask)[:10])  # by index
+
+moved = crystal["positions"].copy()  # columns are read-only: copy, change, put back
+moved[mask] += [0.1, 0.0, 0.0]
+sheared = crystal.with_columns(positions=moved, group=mask)
+strained = crystal.with_box(crystal.box.matrix * 1.01, scale_positions=True)
+slab_box = mp.Box(crystal.box.matrix, pbc=(True, True, False))
+film = crystal.with_box(slab_box)  # without scale_positions the atoms stay in place
+```
+
+`system[mask]` does not work: `[]` takes a column or an expression only. In an expression,
+write `and`, `or`, `not` and quote strings: `"positions.z > 10 and element == 'Cu'"`.
+
+## Building
+
+```python
+from mdapy.build import (
+    add_vacuum,
+    build_polycrystal,
+    random_alloy,
+    slip,
+    substitute,
+)
+from mdapy.transform import replicate
+
+oriented = build_crystal(
+    "fcc",
+    3.615,
+    elements="Cu",
+    orientation=[(1, 1, -2), (-1, 1, 0), (1, 1, 1)],  # crystal directions along x, y, z
+    repeat=(2, 3, 4),  # of the oriented cell, whose z holds three (111) layers
+)
+alloy = random_alloy(oriented, {"Cu": 0.7, "Ni": 0.3}, seed=1)  # exact numbers
+slab = add_vacuum(oriented, 15.0)  # Å along z; the box stays periodic there
+fault = slip(oriented, [3.615 / np.sqrt(6), 0, 0])  # upper half moved by a/6[11-2]
+
+unit = build_crystal("fcc", 3.615, elements="Cu")  # one cell
+grains = build_polycrystal(unit, mp.Box(60.0), 5, seed=1)
+counts = grains.table.group_by("grain").len()  # atoms of each of the 5 grains
+large = replicate(unit, (10, 10, 10))
+```
+
+- `build_crystal(structure, a)`: the structure comes first, the element is a keyword. Names
+  are in `mdapy.build.STRUCTURES`; hcp takes `c=` too. A compound takes one element per
+  sublattice: `build_crystal("rocksalt", 5.64, elements=["Na", "Cl"])`.
+- `orientation` holds three right-handed, mutually perpendicular directions of the crystal.
+  Orientations of common slip systems and surfaces: `structures/build/slip-systems.md`.
+- Atoms of a polycrystal at the boundaries are where the geometry put them. `minimize` before
+  dynamics, or the run starts with a burst of heat.
+- Grains must stay larger than twice the width of a boundary, some 1 nm: count the atoms
+  that are not fcc before calling a small sample a polycrystal.
+- Dislocations need the elastic constants and an orientation: `structures/build/dislocations.md`.
+- A random structure needs `seed=` to be made again.

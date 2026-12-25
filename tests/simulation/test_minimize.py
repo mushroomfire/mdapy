@@ -79,6 +79,7 @@ class Searching(EAM):
         return super().compute(system, properties)
 
 
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_one_search_serves_several_steps(potential, monkeypatch):
     # the lists from a longer search hold the pairs of new searches, in
     # another order, so forces differ in the last bits only
@@ -104,6 +105,7 @@ def test_one_search_serves_several_steps(potential, monkeypatch):
     assert searches < result.steps / 2
 
 
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_step_limit_callback_and_empty_systems(potential):
     system = alloy(seed=4, repeat=2, jitter=0.2)
     stopped = minimize(system, potential, max_steps=3)
@@ -177,6 +179,7 @@ def lammps_fire(system, calculator, steps, dmax=0.1, dt0=0.001):
 
 
 @pytest.mark.parametrize("steps", [1, 2, 5, 40])
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_steps_of_lammps_fire(potential, steps):
     # rounding apart, the steps are those of LAMMPS, transcribed in NumPy;
     # the jitter makes uphill steps, which reset and shrink the time step
@@ -187,6 +190,7 @@ def test_steps_of_lammps_fire(potential, steps):
     np.testing.assert_allclose(result.system["positions"], expected, rtol=0, atol=1e-9)
 
 
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_large_steps_are_limited():
     dimer = mdapy.System(
         [[0.0, 0, 0], [2.9, 0, 0]], mdapy.Box(20.0, pbc=False), elements="H"
@@ -225,6 +229,7 @@ def test_masses_set_the_path_not_the_minimum(potential):
 
 
 @pytest.mark.parametrize("every", [1, 7, 50])
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_frames_every_few_steps(potential, tmp_path, every):
     system = alloy(seed=9, repeat=2, jitter=0.15)
     plain = minimize(system, potential, max_force=1e-4, max_steps=40)
@@ -454,6 +459,7 @@ def test_the_third_vector_relaxes_alone(potential):
             assert abs(enthalpy(step) - enthalpy(-step)) < 1e-7
 
 
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_forces_on_the_third_vector(potential, monkeypatch):
     """The forces that the minimizer uses are the derivatives of the energy with respect
     to its variables, where the deformation is not symmetric."""

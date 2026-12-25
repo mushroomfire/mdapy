@@ -30,10 +30,11 @@ SKIN = 1.0
 
 
 _NO_GPU_PART = (
-    "this MDAPY has no GPU part: on Windows x86-64 or Linux x86-64/ARM, install it with "
-    'pip install "mdapy[cuda12]"; elsewhere, build MDAPY with the CUDA toolkit, '
-    "pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_CUDA=ON; for an "
-    "AMD GPU, build it with ROCm, -Ccmake.define.MDAPY_HIP=ON"
+    "this MDAPY has no GPU part: for an NVIDIA GPU on Windows x86-64 or Linux "
+    'x86-64/ARM, pip install "mdapy[cuda12]"; for an AMD GPU on Linux x86-64 with '
+    'ROCm 6, pip install "mdapy[rocm6]"; elsewhere, build MDAPY with the CUDA toolkit '
+    "or ROCm, pip install mdapy --no-binary mdapy with -Ccmake.define.MDAPY_CUDA=ON or "
+    "-Ccmake.define.MDAPY_HIP=ON"
 )
 
 # the packages of the GPU part: the name pip knows, and the module in each

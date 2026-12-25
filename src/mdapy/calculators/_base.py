@@ -170,7 +170,7 @@ class CalculatorResult(Result):
             if getattr(self, name) is not None
         }
         info.update(self.info or {})
-        return system.with_columns(self).with_info(**info)
+        return system.with_columns(**self.columns()).with_info(**info)
 
 
 class Calculator(ABC):
@@ -192,7 +192,7 @@ class Calculator(ABC):
         ``energy``, ``atomic_energies``, ``forces``, ``virial`` and
         ``atomic_virials``; of a magnetic calculator also ``mforces``.
     device : str
-        Where ``compute`` runs: ``"cpu"``, or ``"cuda"`` on an NVIDIA GPU.
+        Where ``compute`` runs: ``"cpu"``, or ``"cuda"`` on a GPU.
     precision : str
         ``"double"``, or ``"mixed"``: single precision for the terms of each
         pair, double for the positions and the sums.

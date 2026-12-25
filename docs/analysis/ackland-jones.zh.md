@@ -29,7 +29,7 @@ grains = build_polycrystal(
     seed=4,
     min_distance=1.6,
 )
-grains = minimize(grains, EAM.zhou(["Fe"]), max_force=0.05, max_steps=300).system
+grains = minimize(grains, EAM.zhou(["Fe"]), max_force=0.05).system
 structures = AcklandJonesAnalysis().compute(grains)
 render(
     grains,
@@ -89,4 +89,4 @@ $$
 !!! quote "请引用"
     [Ackland and Jones (2006)](../reference/references.md#ackland2006)。
 
-<!-- translated from 79aac9affbca -->
+<!-- translated from 0e6b3e5e6c9f -->

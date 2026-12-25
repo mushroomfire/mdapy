@@ -166,7 +166,7 @@ write_png("images/indentation-defects.png", np.hstack(pictures))
 | 圆柱 | 中心、半径和轴 | 位置，以及 `"out"` 和 `"in"` 以外的侧 |
 | 平面 | 轴、有限的位置，以及侧 `"low"` 或 `"high"` | 中心、半径，以及不是单个数的速度 |
 
-`run` 和 `iterate` 在下面几种情况会抛出它：
+`run` 和 `iterate` 在下面几种情况会抛出该异常：
 
 - 两个控制项同名；
 - 压头与 [`Deform`](deformation.md) 一起使用，或者移动的压头与 [`AdaptiveTimestep`](adaptive-timestep.md) 一起使用；

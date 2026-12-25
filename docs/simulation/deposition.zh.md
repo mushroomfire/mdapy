@@ -183,7 +183,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 | 338 800 | 16 | 31.6 | 34.9 | 39.5 | 1.10 |
 | 338 800 | 32 | 18.2 | 19.5 | 22.8 | 1.07 |
 
-十行中有八行是 MDAPY 更快。模拟较薄的薄膜，进程数不超过 8 时，MDAPY 的速度是 LAMMPS 的 1.08 到 1.18 倍。模拟较厚的薄膜，无论用表中哪种进程数，都是 1.07 到 1.27 倍。较薄的薄膜用 16 和 32 个进程时是 LAMMPS 更快，MDAPY 的速度是它的 0.98 倍和 0.85 倍。处理到达的原子占 MDAPY 所用时间的 2 % 到 5 %，较厚的薄膜用 16 个进程时占 7 %。
+十行中有八行是 MDAPY 更快。模拟较薄的薄膜，进程数不超过 8 时，MDAPY 的速度是 LAMMPS 的 1.08 到 1.18 倍。模拟较厚的薄膜，无论用表中哪种进程数，都是 1.07 到 1.27 倍。较薄的薄膜用 16 和 32 个进程时是 LAMMPS 更快，MDAPY 的速度分别是它的 0.98 倍和 0.85 倍。处理到达的原子占 MDAPY 所用时间的 2 % 到 5 %，较厚的薄膜用 16 个进程时占 7 %。
 
 ## 参数 { #parameters }
 
@@ -193,7 +193,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 |---|---|---|---|---|
 | `elements` | str 或从 str 到 float64 的映射 | | | 到达的原子的元素，或者每种元素的比例，每个原子的元素按比例抽取。比例会归一化，使总和为 1 |
 | `every` | int32 | | | 两次到达之间的步数。第一批原子在模拟开始时到达 |
-| `energy` | float64 或 (K,) float64 | | eV | 每个原子的动能，必须为正；也可以是一组样本，每个原子从中等概率地抽取一个 |
+| `energy` | float64 或 (K,) float64 | | eV | 每个原子的动能，必须为正；也可以是一组样本，每个原子抽取其中一个，各样本被抽到的概率相同 |
 | `atoms` | int32 | 1 | | 一次到达多少个原子 |
 | `angle` | float64 或 (K,) float64 | 0.0 | 度 | 速度与法线的夹角，从 0 到小于 90；也可以像 `energy` 那样是一组样本 |
 | `azimuth` | float64 | `None` | 度 | 速度在平面内的方向，从 x 轴转向 y 轴度量。默认对每个原子随机抽取 |
@@ -236,12 +236,12 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 ## 错误 { #errors }
 
-参数超出表中的范围时，`Deposit` 会抛出 `InvalidParameter`。`run` 和 `iterate` 在下面几种情况会抛出它：
+参数超出表中的范围时，`Deposit` 会抛出 `InvalidParameter`。`run` 和 `iterate` 在下面几种情况会抛出该异常：
 
 - 系综不是 `"nve"`，或者动力学设了[路径积分](pimd.md)的 `beads`；
 - 盒子不满足“沿两个垂直于 z 的矢量是周期的，沿第三个矢量开放”，或者有原子在平面以上；
 - 势函数没有截断半径，或者不认识到达的某种元素，或者 `ElectronicStopping` 没有这种元素的表；
-- 势函数是带有成分专家的 [MIRAP](potentials/mirap.md) 模型，这些专家要按体系的成分混合；
+- 势函数是带有成分专家的 [MIRAP](potentials/mirap.md) 模型，因为专家要按成分混合；
 - 体系没有 `element` 列，或者有 `element`、`id`、`mass` 和 `movable` 以外的列，例如 `type`。新原子在其他列中没有数值，请先去掉这些列；
 - 势函数带有磁矩；
 - 一段模拟中有两个 `Deposit`，或者有一个，但同时用了下面任何一项：`Deform`、`Switch`、`TwoTemperature`、`SpinLangevin`、[`thermal_conductivity`](../properties/thermal-conductivity.md) 的热场、没有设 `max_distance` 的 `SwapAtoms`，或者 z 方向高侧的 `Wall`；

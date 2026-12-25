@@ -125,6 +125,6 @@ with plot.style():
 - 开始时原子没有温度，因为恒温器和恒压器的质量要由温度算出；
 - `hugoniot` 不是三个有限的数，或者其中的体积不是正数。
 
-把 `hugoniot` 用在 `"nphug"` 和 `"msst"` 以外的系综上，也会抛出它。
+把 `hugoniot` 用在 `"nphug"` 和 `"msst"` 以外的系综上，也会抛出该异常。
 
 <!-- translated from 7704816856e2 -->

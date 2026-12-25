@@ -22,9 +22,10 @@ result = vasp.compute(system, ("energy", "forces", "virial"))
 relaxed = minimize(system, vasp, max_force=0.01).system
 ```
 
-For each computation, the calculator writes the files POSCAR, INCAR, KPOINTS and POTCAR to
-`directory`. It then runs `command` there, and reads the energy, the forces and the stress
-from the OUTCAR. The next computation overwrites these files.
+For each computation, the calculator writes the files POSCAR, INCAR and POTCAR to
+`directory`, and with `kpoints` also KPOINTS. It then runs `command` there, and reads the
+energy, the forces and the stress from the OUTCAR. The next computation overwrites these
+files. Without `kpoints`, it deletes a KPOINTS file that is already there.
 
 To read calculations that are already finished, see [Training sets from
 VASP](../../mlip/vasp.md).

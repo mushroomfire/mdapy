@@ -113,7 +113,7 @@ for seed in range(4):
 
 ## 二聚体 { #the-dimer }
 
-二聚体由相距 `separation` 的两个像点组成。原子所在的构型是它的中心，远端像点在它的方向上。每一步分为两部分。
+二聚体由两个像点组成：一个是中心，也就是原子所在的构型；另一个是远端像点，在二聚体的方向上，与中心相距 `separation`。每一步分为两部分。
 
 **转动。** 根据两个像点上的力，二聚体转向曲率最低的方向，也就是能量向上弯曲最缓、或者向下弯曲最陡的方向。每次转动都在一个试探角度上再计算一次远端像点，并把曲率拟合成角度的函数（[Heyden et al. 2005](../reference/references.md#heyden2005)）。每次转动都与之前的转动共轭。
 
@@ -141,4 +141,4 @@ for seed in range(4):
 !!! quote "请引用"
     [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999)，二聚体的转动还要引用 [Heyden et al. (2005)](../reference/references.md#heyden2005)。
 
-<!-- translated from be6b03692fa1 -->
+<!-- translated from 0ceb2dc319e5 -->

@@ -116,7 +116,7 @@ with plot.style():
 
 如果目标既不是计算器也不是 `None`，或者 `start` 或 `stop` 不在 0 到 1 之间，`Switch` 会抛出 `InvalidParameter`。
 
-`run` 和 `iterate` 在下面几种情况会抛出它：
+`run` 和 `iterate` 在下面几种情况会抛出该异常：
 
 - 一段模拟用了两个 `Switch`，或者有两个控制项同名；
 - 使用恒压器，而目标不计算维里；
@@ -124,7 +124,7 @@ with plot.style():
 - 势函数在 GPU 上，而目标不在 GPU 上计算；
 - 同时用了 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)、[`Deposit`](deposition.md) 或热场，或者有参与运动的[磁矩](spin-lattice.md)。
 
-如果格点不是由有限的数组成的 (N, 3) 数组，弹簧常数不是正数，或者体系的原子数不符，`Springs` 会抛出它。
+如果格点不是由有限的数组成的 (N, 3) 数组，弹簧常数不是正数，或者体系的原子数不符，`Springs` 会抛出该异常。
 
 !!! quote "请引用"
     切换到弹簧时，引用 [Frenkel and Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas et al. (2016)](../reference/references.md#freitas2016)。

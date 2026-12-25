@@ -149,7 +149,7 @@ zbl = ZBL(["Cu", "Ni"], 1.0, 2.0)  # 在 1 到 2 Å 之间关闭
 - 截断半径不是正数；
 - 计算体系时，某个原子的元素没有参数。
 
-`LennardJones`、`Morse` 和 `UhlenbeckFord` 在下面几种情况也会抛出它：
+`LennardJones`、`Morse` 和 `UhlenbeckFord` 在下面几种情况也会抛出该异常：
 
 - `parameters` 不是至少有一项的映射，不过 `LennardJones` 和 `UhlenbeckFord` 可以直接传入数值；
 - 数值的个数不对，或者不是有限值；
@@ -157,7 +157,7 @@ zbl = ZBL(["Cu", "Ni"], 1.0, 2.0)  # 在 1 到 2 Å 之间关闭
 - 某个元素对没有参数，或者同一个元素对指定了两次，数值却不同；
 - 混合规则未知。
 
-`ZBL` 的 `elements` 不是一组互不相同的元素，或者 `inner` 不是小于截断半径的正数时，也会抛出它。
+`ZBL` 的 `elements` 不是一组互不相同的元素，或者 `inner` 不是小于截断半径的正数时，也会抛出该异常。
 
 体系没有 `element` 列时，`compute` 抛出 `MissingProperty`。直接传入数值创建的势函数不需要这一列。
 

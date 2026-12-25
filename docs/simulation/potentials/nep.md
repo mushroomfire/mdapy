@@ -44,9 +44,10 @@ different for each element and has one hidden layer of $\tanh$ neurons.
 The cutoff of a pair is the mean of the cutoffs of its two elements.
 
 **Virials of the atoms.** The energy $E_i$ depends on the vector to each neighbor $j$. As in
-GPUMD, MDAPY adds the virial from this derivative to atom $j$. The virials of the atoms are
-therefore those of GPUMD. EAM instead divides the virial of each pair equally between its
-two atoms, as LAMMPS does. The total virial does not depend on this choice.
+GPUMD, MDAPY adds the virial from the derivative of $E_i$ with respect to this vector to
+atom $j$. The virials of the atoms are therefore those of GPUMD. EAM instead divides the
+virial of each pair equally between its two atoms, as LAMMPS does. The total virial does not
+depend on this choice.
 
 ## With ZBL
 

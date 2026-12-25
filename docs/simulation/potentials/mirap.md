@@ -147,9 +147,9 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 ```
 
 In double precision the energies, forces and virials agree with those of mirap to rounding.
-Two runs with the same atoms also agree to rounding, but not to the last bit. MDAPY can
-compute models of the same size as the released ones, with 64 channels, degree and order 4,
-and 4 heads.
+Two runs with the same atoms also agree to rounding, but not to the last bit. If you
+train a MIRAP-X model yourself, give it the size of the released ones: 64 channels, degree
+and order 4, and 4 heads. MDAPY cannot compute other sizes.
 
 **Memory.** To save time, MDAPY keeps as many intermediate values as fit into the free
 memory of the GPU and computes the others again when it needs them. You do not have to set

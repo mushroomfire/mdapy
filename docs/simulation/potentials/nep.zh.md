@@ -34,7 +34,7 @@ descriptors = potential.descriptors(system)  # (N, dim)
 
 两种元素之间的截断半径，取这两种元素截断半径的平均值。
 
-**原子的维里。** 能量 $E_i$ 与指向每个近邻 $j$ 的矢量有关。MDAPY 把由这个导数得到的维里计入原子 $j$，做法与 GPUMD 相同，所以原子的维里也与 GPUMD 的相同。EAM 则与 LAMMPS 一样，把每个原子对的维里平分给两个原子。用哪种分法，总维里都一样。
+**原子的维里。** 能量 $E_i$ 与指向每个近邻 $j$ 的矢量有关。MDAPY 把由能量对这个矢量的导数得到的维里计入原子 $j$，做法与 GPUMD 相同，所以原子的维里也与 GPUMD 的相同。EAM 则与 LAMMPS 一样，把每个原子对的维里平分给两个原子。用哪种分法，总维里都一样。
 
 ## 带 ZBL 的模型 { #with-zbl }
 
@@ -61,4 +61,4 @@ $$
 !!! quote "请引用"
     [Fan et al. (2022)](../../reference/references.md#fan2022) 和 [Song et al. (2024)](../../reference/references.md#song2024)；带 ZBL 时还要引用 [Ziegler et al. (1985)](../../reference/references.md#ziegler1985)；以及所用势函数的论文。
 
-<!-- translated from 8ebc3f389ea3 -->
+<!-- translated from 7b385d42fd74 -->

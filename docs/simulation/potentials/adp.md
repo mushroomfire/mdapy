@@ -34,7 +34,7 @@ layers = build_crystal(
     orientation=[(1, 1, -2), (-1, 1, 0), (1, 1, 1)],
     repeat=(2, 3, 4),
 )
-# along [11-2] on (111), to the stacking fault at a sixth and beyond
+# along [11-2] on (111), past the fault at 1/6 [11-2]
 fault = stacking_fault_energy(layers, potential, [a * np.sqrt(6) / 2, 0, 0], points=25)
 with plot.style():
     fig, ax = plot.figure("single")

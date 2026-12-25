@@ -45,7 +45,7 @@ descriptors = potential.descriptors(aluminium)  # (N, D)
 
 `MIRAP` 在计算第一个体系时准备好模型，以后只有体系的元素或成分变了，才会重新准备。所以在一段分子动力学模拟中，模型始终不变。在[多个进程](../processes.md#how-the-box-is-split)上也是这样，每个进程用的都是整个盒子的元素和成分。
 
-**精度。** 用双精度时，能量和力与 mirap 的结果一致，只差舍入误差。在 GPU 上用混合精度时，原子能量与双精度的结果相差不到 1e-5 eV，力相差不到 1e-4 eV/Å。用同样的原子重复计算，不管哪种精度，得到的结果每一位都相同。
+**准确度。** 用双精度时，能量和力与 mirap 的结果一致，只差舍入误差。在 GPU 上用混合精度时，原子能量与双精度的结果相差不到 1e-5 eV，力相差不到 1e-4 eV/Å。用同样的原子重复计算，不管哪种精度，得到的结果每一位都相同。
 
 **热流。** 用 [Green–Kubo](../../properties/green-kubo.md) 或 [HNEMD](../../properties/hnemd.md) 计算热导率时，模型最多只能有一个消息层。这时原子的维里与 mirap 的相同，可以由它们得到热流。消息层更多时，原子的维里加起来仍然等于总维里，但不能再用来计算热流，所以这两种方法会拒绝这样的模型。
 
@@ -95,7 +95,7 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
     md.run(1000, ensemble="nvt", temperature=300)
 ```
 
-用双精度时，能量、力和维里与 mirap 的结果一致，只差舍入误差。用同样的原子计算两次，结果也只差舍入误差，但不是每一位都相同。MDAPY 只能计算与已发布的模型同样大小的模型，所以自己训练时，请保留 64 个通道、4 个头（heads），其他决定模型大小的设置也不要改。
+用双精度时，能量、力和维里与 mirap 的结果一致，只差舍入误差。用同样的原子计算两次，结果也只差舍入误差，但不是每一位都相同。自己训练 MIRAP-X 模型时，请采用与已发布的模型相同的大小：64 个通道、4 个头（heads），展开的最高阶数（degree 和 order）都是 4。其他大小的模型，MDAPY 不能计算。
 
 **显存。** 为了节省时间，MDAPY 会把中间结果尽量留在 GPU 的空闲显存里，放不下的部分用到时再重新计算。这些都不需要你设置。体系占满显存时，速度大约是小体系的四分之三，结果相同，只差舍入误差。
 
@@ -129,4 +129,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu et al. (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from 52cab2ca949e -->
+<!-- translated from 68ac98c19e56 -->

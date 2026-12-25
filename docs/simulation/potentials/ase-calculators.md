@@ -36,8 +36,10 @@ The two lattice constants differ because the potentials differ: 3.615 Å is the 
 EAM, and 3.590 Å the value of EMT.
 
 A machine-learned potential is used in the same way, here with the calculator that
-[mirap](https://github.com/mushroomfire/mirap) has for ASE. For this model you do not need
-ASE, because MDAPY's own [`MIRAP`](mirap.md) calculator reads it too:
+[mirap](https://github.com/mushroomfire/mirap) has for ASE. On a GPU you do not need ASE for
+this model, because MDAPY's own [`MIRAP`](mirap.md#mirap-x) calculator computes it there
+from the exported file
+[`mirap-x-omat.txt.xz`](https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-x-omat.txt.xz):
 
 <!-- skip-test -->
 ```python

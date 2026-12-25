@@ -266,7 +266,7 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 
 体系没有元素时，它抛出 `MissingProperty`；能量不是有限的数时，抛出 `CalculationFailed`；计算被取消时，抛出 `Cancelled`。
 
-参数超出允许的范围时，`SwapAtoms` 会抛出 `InvalidParameter`。使用上面那些势函数，或者 [`SwapAtoms` 不能一起使用的功能](#swaps-in-molecular-dynamics)时，`run` 和 `iterate` 会抛出它。
+参数超出允许的范围时，`SwapAtoms` 会抛出 `InvalidParameter`。使用上面那些势函数，或者 [`SwapAtoms` 不能一起使用的功能](#swaps-in-molecular-dynamics)时，`run` 和 `iterate` 会抛出该异常。
 
 ## 方法 { #the-method }
 

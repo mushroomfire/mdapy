@@ -96,7 +96,7 @@ with plot.style():
 
 如果 `axis` 不是 `"x"`、`"y"` 或 `"z"`，`side` 不是 `"low"` 或 `"high"`，或者 `position` 或 `velocity` 不是有限的数，`Wall` 会抛出 `InvalidParameter`。
 
-`run` 和 `iterate` 在下面几种情况会抛出它：
+`run` 和 `iterate` 在下面几种情况会抛出该异常：
 
 - 一个轴的同一侧有两个壁面；
 - 盒子的某个周期矢量不与壁面的轴垂直；

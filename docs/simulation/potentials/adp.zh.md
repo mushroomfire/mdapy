@@ -29,7 +29,7 @@ layers = build_crystal(
     orientation=[(1, 1, -2), (-1, 1, 0), (1, 1, 1)],
     repeat=(2, 3, 4),
 )
-# 在 (111) 上沿 [11-2]，经六分之一处的层错并继续向前
+# 在 (111) 上沿 [11-2]，经过 1/6 [11-2] 处的层错并继续向前
 fault = stacking_fault_energy(layers, potential, [a * np.sqrt(6) / 2, 0, 0], points=25)
 with plot.style():
     fig, ax = plot.figure("single")
@@ -41,7 +41,7 @@ with plot.style():
 
 *用 Mishin 等人的 ADP 计算的镍的广义层错能，在 (111) 面上沿 [11-2] 方向。*
 
-第一个极大值是不稳定层错能，为 299 mJ/m²。它后面的极小值在滑移矢量的三分之一处，即 1/6 [11-2]，这是本征层错，能量为 137 mJ/m²，测量值是 125 mJ/m²。
+第一个极大值是不稳定层错能，为 299 mJ/m²。它后面的极小值在滑移矢量的三分之一处，即 1/6 [11-2]，这是内禀层错，能量为 137 mJ/m²，测量值是 125 mJ/m²。
 
 ## 能量 { #the-energy }
 
@@ -95,4 +95,4 @@ $$
 !!! quote "请引用"
     [Mishin, Mehl and Papaconstantopoulos (2005)](../../reference/references.md#mishin2005)，以及所用势函数的论文。
 
-<!-- translated from 3f2a85fcff64 -->
+<!-- translated from 6430acc33e60 -->

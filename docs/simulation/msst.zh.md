@@ -108,6 +108,6 @@ with plot.style():
 - 计算器不能计算维里；
 - `msst` 不是由 `"q"`、`"mu"` 和 `"tscale"` 组成的 dict，`"q"` 不是正数，`"mu"` 是负数，或者 `"tscale"` 不在 0 到 1 之间。
 
-把 `shock_velocity` 或 `msst` 用在其他系综上，也会抛出它。
+把 `shock_velocity` 或 `msst` 用在其他系综上，也会抛出该异常。
 
 <!-- translated from 72c5a314ba2a -->

@@ -9,7 +9,8 @@ molecular dynamics and the properties. For a model written in PyTorch, use
 Your class inherits from `mdapy.calculators.Calculator`. It needs:
 
 - the attributes `cutoff`, `elements` and `implemented`;
-- the method `compute`, which must accept `neighbors=`.
+- the method `compute`, which must accept `neighbors=`. If it returns a virial, it must also
+  return the `volume` of the box, from which MDAPY computes the stress.
 
 [The calculator interface](calculators.md#the-calculator-interface) explains these members
 and the units of the results.
@@ -80,6 +81,8 @@ It is easy to make a mistake in the forces or in the sign of the virial.
 small system. It raises `AssertionError` at the first check that fails, with the name of the
 check and the largest deviation. It checks that:
 
+- every property in `implemented` is returned and has the right shape;
+- `volume` is the volume of the box, if there is a virial;
 - the energies and virials of the atoms add up to the total energy and virial;
 - the forces and the virial agree with finite differences of the energy;
 - the results stay the same when the atoms are translated, rotated or reordered, apart from

@@ -156,7 +156,7 @@ result = Torch(Exchange()).compute(iron, ("energy", "forces", "mforces"))
 
 导出磁性模型时，把 `magmoms` 作为第五个输入。
 
-AOTInductor 不能对它编译的程序求导，所以导出的程序必须自己计算导数。可以把导数直接写出来，也可以在导出之前，用 `torch.fx.experimental.proxy_tensor.make_fx` 追踪模型中的 `torch.autograd.grad`。下面的例子是一个对势，导数是直接写出来的：
+AOTInductor 不能对它编译的程序求导，所以导出的程序必须自己计算导数。可以把导数直接写出来，也可以在导出之前，用 `torch.fx.experimental.proxy_tensor.make_fx` 把模型连同 `torch.autograd.grad` 的求导过程一起追踪下来。下面的例子是一个对势，导数是直接写出来的：
 
 <!-- skip-test -->
 ```python

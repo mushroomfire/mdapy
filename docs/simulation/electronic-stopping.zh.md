@@ -130,7 +130,7 @@ LAMMPS 的 `fix electron/stopping` 每一步的做法相同，只有近邻的计
 - 某个表的能量少于两个，能量不为正或不是递增，阻止本领为负或不是有限的数，或者各元素的表使用了不同的能量；
 - `min_energy` 为负，或者 `min_neighbors` 不是大于等于 0 的整数。
 
-文件无法读取，或者文件中不是每种元素恰好一列时，`ElectronicStopping.read` 也会抛出它。
+文件无法读取，或者文件中不是每种元素恰好一列时，`ElectronicStopping.read` 也会抛出该异常。
 
 `run` 和 `iterate` 在下面几种情况会抛出 `InvalidParameter`：
 

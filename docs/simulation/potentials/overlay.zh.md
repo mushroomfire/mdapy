@@ -6,7 +6,7 @@
 
 最常见的用途是模拟辐照损伤的级联碰撞。在级联碰撞中，原子之间的距离比在固体中近得多，而多数势函数没有拟合过这么近的距离。[ZBL 排斥](pair-potentials.md#the-zbl-repulsion)描述原子核在短距离上的排斥，把它加到固体的势函数上即可。
 
-下面的例子让两个铜原子互相靠近，一次只用 Zhou et al. 的 EAM，一次再加上 ZBL，ZBL 在 1 到 2 Å 之间逐渐关闭：
+下面的例子让两个铜原子互相靠近，一次只用 Zhou 等人的 EAM，一次再加上 ZBL，ZBL 在 1 到 2 Å 之间逐渐关闭：
 
 ```python
 import numpy as np
@@ -39,7 +39,7 @@ with plot.style():
     plot.save(fig, "images/overlay", formats=("png",))
 ```
 
-![两个铜原子的能量随距离的变化，分别用 Zhou et al. 的 EAM 和加上 ZBL 排斥的 EAM](images/overlay.png)
+![两个铜原子的能量随距离的变化，分别用 Zhou 等人的 EAM 和加上 ZBL 排斥的 EAM](images/overlay.png)
 
 *两个铜原子的能量随距离的变化，分别只用 EAM 和加上 ZBL。纵轴在 1 eV 以上是对数刻度，以下是线性刻度。ZBL 在灰色区域内逐渐关闭。*
 

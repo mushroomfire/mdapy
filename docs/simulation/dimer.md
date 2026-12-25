@@ -133,8 +133,9 @@ The log starts with a heading and ends with a line that says how the search ende
 
 ## The dimer
 
-The dimer consists of two images that are a `separation` apart. The atoms are at its middle,
-and the far image lies along its direction. Each step has two parts.
+The dimer consists of two images. One is its middle, where the atoms are. The other is the
+far image, which is a `separation` away along the direction of the dimer. Each step has two
+parts.
 
 **Turning.** From the forces on both images, the dimer turns toward the direction of lowest
 curvature. This is the direction in which the energy curves upward most gently, or downward

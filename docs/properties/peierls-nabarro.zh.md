@@ -1,6 +1,6 @@
 # Peierls–Nabarro 模型
 
-`peierls_nabarro` 给出在滑移面内扩展的直位错的位错芯，只需两个由小规模计算得到的输入：面内的滑移能和弹性常数。它给出芯宽或分位错间距，以及使位错运动的应力的数量级。`gamma_surface` 给出[面内每种滑移](defect-energies.md)的能量。
+`peierls_nabarro` 给出在滑移面内扩展的直位错的位错芯，只需两个由小规模计算得到的输入：面内的滑移能和弹性常数。它给出芯宽或不全位错间距，以及使位错运动的应力的数量级。`gamma_surface` 给出[面内每种滑移](defect-energies.md)的能量。
 
 !!! warning "Peierls 应力只是数量级"
     Peierls 能量和应力用于比较不同材料和位错特征，并不给出可以依赖的数值。它们随芯宽指数下降，并取决于弹性能离散化的形式（见[下文](#how-far-the-peierls-stress-goes)）。错排量和芯宽则几乎不受影响。要得到数值，应让位错[在原子晶体中](../examples/peierls-stress.md)运动。
@@ -26,7 +26,7 @@ edge = peierls_nabarro(
 screw = peierls_nabarro(
     surface, burgers, [1, 0, 0], elastic, a * np.sqrt(6) / 4, orientation=axes
 )
-edge.width, screw.width  # Å，约 25.1 和 11.3：分位错间距
+edge.width, screw.width  # Å，约 25.1 和 11.3：不全位错间距
 screw.peierls_stress  # GPa，几 MPa
 ```
 
@@ -69,7 +69,7 @@ peierls=True)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `fault` | `GammaSurfaceResult` 或 `StackingFaultResult` | | | 滑移能：该面的 γ 面，或 `stacking_fault_energy` 沿 Burgers 矢量、覆盖整个周期的曲线（它忽略侧向滑移，因而忽略分位错） |
+| `fault` | `GammaSurfaceResult` 或 `StackingFaultResult` | | | 滑移能：该面的 γ 面，或 `stacking_fault_energy` 沿 Burgers 矢量、覆盖整个周期的曲线（它忽略侧向滑移，因而忽略不全位错） |
 | `burgers` | (3,) float64 | | Å | Burgers 矢量，为 `fault` 的一个周期，在其晶体的笛卡尔轴下 |
 | `line` | (3,) float64 | | | 面内位错线方向，同样的笛卡尔轴；长度任意 |
 | `elastic` | array_like of float64 | | GPa | 立方晶体的 (C11, C12, C44)，或任意晶体的 (6, 6) Voigt 矩阵 |
@@ -97,7 +97,7 @@ peierls=True)`
 | `x` | (M,) float64 | 垂直于位错线的各原子行位置（Å），沿法向 × `line`，芯中心为 0 |
 | `disregistry` | (M, 3) float64 | 上方面相对下方面的位移（Å），从 0 到 Burgers 矢量 |
 | `burgers` | (3,) float64 | 所给的 Burgers 矢量 |
-| `width` | float64 | 达到 Burgers 矢量四分之一和四分之三处之间的距离（Å）：对紧凑芯为半宽的两倍，对分解芯为分位错间距 |
+| `width` | float64 | 达到 Burgers 矢量四分之一和四分之三处之间的距离（Å）：对紧凑芯为半宽的两倍，对分解芯为不全位错间距 |
 | `misfit_energy` | float64 | 跨该面的错配能（eV/Å） |
 | `position` | (Q,) float64 或 None | 中心移到下一行途中的位置（Å），从 0 到 `spacing` |
 | `stress` | (Q,) float64 或 None | 沿 Burgers 矢量把它束缚在该处的剪应力（GPa） |
@@ -106,7 +106,7 @@ peierls=True)`
 
 [`plot.disregistry`](../analysis/visualization/plots.md) 绘出位错芯，和它绘[原子](../analysis/dislocation-cores.md)位错芯一样。
 
-用 Zhou 等人的势函数，本模型、两条分位错线之间的弹性力，以及弛豫原子经[位错分析](../analysis/dislocations.md)给出的分位错间距（Å）：
+用 Zhou 等人的势函数，本模型、两条不全位错线之间的弹性力，以及弛豫原子经[位错分析](../analysis/dislocations.md)给出的不全位错间距（Å）：
 
 | 位错 | 模型 | 弹性理论 | 原子 |
 |---|---|---|---|
@@ -131,7 +131,7 @@ peierls=True)`
 
 本函数把 Burgers 矢量均匀分布在两行之间，做法同 Bulatov 和 Kaxiras；`|sin|` 采用由行间弹簧得到的波数 $k$ 的能量；第三种保留 $|k|$ 直到原子行的最短波长。最后一列是连续模型位错芯刚性移动时，错配能在各原子行上的求和。在两行的半宽处，它们相差可达一个数量级。
 
-分解的位错芯还多一层影响：两个分位错与原子行的相对位置不同步，γ 面的微小变化会改变应力。从 12 × 18 点到 24 × 36 点，镍螺位错的应力在 2 到 8 MPa 之间变化，而其宽度变化 0.1 Å。低于几 MPa 的应力只说明位错很容易运动。
+分解的位错芯还多一层影响：两个不全位错与原子行的相对位置不同步，γ 面的微小变化会改变应力。从 12 × 18 点到 24 × 36 点，镍螺位错的应力在 2 到 8 MPa 之间变化，而其宽度变化 0.1 Å。低于几 MPa 的应力只说明位错很容易运动。
 
 该模型适用于在一个面内扩展的位错芯。bcc 金属的螺位错不是这样：其芯分布在三个面上，需要[原子模拟](../examples/peierls-stress.md)。
 
@@ -139,7 +139,7 @@ peierls=True)`
 
 在下列情况抛出 `InvalidParameter`：Burgers 矢量或位错线不在面内；Burgers 矢量不是 `fault` 的周期或不沿其曲线；曲线未覆盖整个周期；`spacing` 不为正；`orientation` 非正交；以及：
 
-- 层错能不为正，其分位错会永远分开。短程势函数会给出这样的层错：用 Stillinger 和 Weber 势函数，硅的 glide 组层错完全没有能量；
+- 层错能不为正，其不全位错会永远分开。短程势函数会给出这样的层错：用 Stillinger 和 Weber 势函数，硅的 glide 组层错完全没有能量；
 - 芯太宽，超过 2000 行原子：滑移能很低，或 `spacing` 小得过分；
 - 找不到位错芯或它到下一行的路径；`peierls=False` 只给出位错芯。
 
@@ -163,7 +163,7 @@ $$
 \zeta = \frac{K b^2}{4 \pi^2 \gamma_u} .
 $$
 
-位错沿 $x$ 周期重复，周期为 18 倍分位错间距加 80 倍半宽，这对宽度的影响小于 1 %。位错芯是 $E$ 对所有 $\boldsymbol\delta_i$ 的极小值。沿 Burgers 矢量施加应力 $\tau$ 时，加上功 $\tau h \sum_i \boldsymbol\delta_i \cdot \mathbf b / b$，并从该位错芯一路追踪平衡态到移过一行后的同一位错芯。途中最大的 $|\tau|$ 是 Peierls 应力，$\tau = 0$ 处超出位错芯能量的最高能量是 Peierls 能量。
+位错沿 $x$ 周期重复，周期为 18 倍不全位错间距加 80 倍半宽，这对宽度的影响小于 1 %。位错芯是 $E$ 对所有 $\boldsymbol\delta_i$ 的极小值。沿 Burgers 矢量施加应力 $\tau$ 时，加上功 $\tau h \sum_i \boldsymbol\delta_i \cdot \mathbf b / b$，并从该位错芯一路追踪平衡态到移过一行后的同一位错芯。途中最大的 $|\tau|$ 是 Peierls 应力，$\tau = 0$ 处超出位错芯能量的最高能量是 Peierls 能量。
 
 ## 另见 { #see-also }
 

@@ -146,7 +146,7 @@ with plot.style():
 
 如果应变率不是有限的数或者全为零，或者 `kind` 不是 `"engineering"` 或 `"true"`，`Deform` 会抛出 `InvalidParameter`。
 
-`run` 和 `iterate` 在下面几种情况会抛出它：
+`run` 和 `iterate` 在下面几种情况会抛出该异常：
 
 - 一段模拟用了两个 `Deform`；
 - 有其他控制项固定或移动原子，或者同时用了 [`Wall`](walls.md)、[`Indenter`](indentation.md)、[`AdaptiveTimestep`](adaptive-timestep.md)、[`TwoTemperature`](two-temperature.md)、[`Deposit`](deposition.md) 或热场；

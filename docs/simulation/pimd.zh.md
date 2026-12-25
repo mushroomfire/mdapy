@@ -227,7 +227,7 @@ md.run(10_000, ensemble="nvt", thermostat="langevin", temperature=300,
 
 ## 错误 { #errors }
 
-`beads` 不是正整数时，`MolecularDynamics` 会抛出 `InvalidParameter`。珠子多于一个时，如果体系有固定原子的 `movable` 列，或者势函数带有磁矩，或者使用 `LAMMPS` 计算器却没有设 `engine="mdapy"`，也会抛出它。
+`beads` 不是正整数时，`MolecularDynamics` 会抛出 `InvalidParameter`。珠子多于一个时，如果体系有固定原子的 `movable` 列，或者势函数带有磁矩，或者使用 `LAMMPS` 计算器却没有设 `engine="mdapy"`，也会抛出该异常。
 
 使用珠子时，`run` 和 `iterate` 在下面几种情况会抛出 `InvalidParameter`：
 

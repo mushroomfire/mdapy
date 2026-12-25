@@ -3365,7 +3365,10 @@ Default (1, 1, 1).</p>
               <div class="doc-md-description">
                 <p>The system with a new <code>element</code> column. The number of atoms of each
 element is its fraction of the atoms, rounded so that the counts add
-up, the largest remainders rounded up.</p>
+up, the largest remainders rounded up. Where the system has a
+<code>mass</code> column, atoms of another element than before get its mass; a
+<code>type</code> column gives them the type of the atoms that already were of
+that element, and goes where there are none or they have several.</p>
               </div>
             </td>
           </tr>
@@ -3539,7 +3542,8 @@ change of a swap; 0 accepts only improvements. Default 1.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The system with a new <code>element</code> column.</p>
+                <p>The system with a new <code>element</code> column, and with it the <code>mass</code> and
+the <code>type</code> as <code>random_alloy</code> gives them.</p>
               </div>
             </td>
           </tr>
@@ -3834,9 +3838,11 @@ before giving up. Default 1000.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The atoms of the system followed by the added ones; columns other
-than the positions and the elements are those of the system, the
-added atoms taking the values of the first atom.</p>
+                <p>The atoms of the system followed by the added ones, with the columns
+of the system. In them the added atoms have the ids after the largest
+one, the mass of the element, the type of its atoms (the column goes
+where they have none or several), True as <code>movable</code>, 0 or False
+in other columns, and the values of the first atom in columns of text.</p>
               </div>
             </td>
           </tr>
@@ -4206,8 +4212,9 @@ slab with two surfaces.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The same atoms, unwrapped across the boundary of that axis so that
-none is cut off, in the longer box; the periodicity is kept.</p>
+                <p>The same atoms in the longer box, the periodicity kept. Along a
+periodic axis they are first wrapped into the box, an <code>image</code>
+column with them; along another they stay where they are.</p>
               </div>
             </td>
           </tr>
@@ -7102,8 +7109,9 @@ datasets.</p>
               <div class="doc-md-description">
                 <p>The atoms of both in the box of system, with the columns of either:
 zeros where one has no column (the element X for <code>element</code>), but
-masses of the elements for <code>mass</code>, and for <code>type</code> the type of an
-element in the other or new types numbered on. Where either has an
+masses of the elements for <code>mass</code>, True for <code>movable</code>, and for
+<code>type</code> the type of an element in the other or new types numbered
+on. Where either has an
 <code>id</code> column, the atoms of system keep theirs (or are numbered from
 1) and the added atoms are numbered on in their order; molecules of
 other above 0 are offset by the largest molecule of system. The topology terms of both, those

@@ -2348,7 +2348,7 @@
 <li><code>substitute</code> 保留每个原子；没有元素的体系得到 <code>"X"</code>。</li>
 <li><code>add_interstitials</code> 把新原子放在其他原子之后；它们的其他列取自第一个原子，但 <code>id</code> 从最大值接着编号。</li>
 <li><code>slip</code> 移动原子；若该轴是周期的，盒子矢量随原子一起移动，使盒子中只有一个滑移面，而不会在盒子重复处出现第二个。</li>
-<li><code>add_vacuum</code> 按整个盒子矢量平移原子，使得没有原子被该轴的边界切开，并保持周期性：轴为周期时，平板有两个面向厚度为 <code>thickness</code> 的真空的表面。</li>
+<li><code>add_vacuum</code> 保持周期性。轴为周期时，它按整个盒子矢量把原子移入盒内，<code>image</code> 列随之更新，得到的平板有两个面向厚度为 <code>thickness</code> 的真空的表面；轴非周期时，原子都不移动。</li>
 </ul>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>元素未知、个数与原子（或位置）同时给出或都未给、个数超出范围、索引重复或无效、掩码长度错误、尝试 <code>attempts</code> 次后仍放不下间隙原子、位移离开该平面、轴未知，或厚度、距离为负时，它们抛出 <code>InvalidParameter</code>。</p>
@@ -2356,7 +2356,7 @@
 <ul>
 <li><a href="../slip-systems/">表面与滑移系</a>：常见表面和滑移系的取向、它们的能量，以及金刚石的 shuffle 面和 glide 面。</li>
 </ul>
-<!-- translated from 9cbb50017589 -->
+<!-- translated from 49773172098b -->
 
 
 

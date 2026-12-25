@@ -3127,7 +3127,7 @@ at least this cutoff.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where <code>compute</code> runs: <code>"cpu"</code>, or <code>"cuda"</code> on an NVIDIA GPU.</p>
+                <p>Where <code>compute</code> runs: <code>"cpu"</code>, or <code>"cuda"</code> on a GPU.</p>
               </div>
             </td>
           </tr>
@@ -3824,7 +3824,7 @@ element gives each element; or one or several funcfl files of
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU with a
+                <p>Where it computes: on the processor, or on a GPU with a
 neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
@@ -4313,7 +4313,7 @@ NULL in LAMMPS.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU with a
+                <p>Where it computes: on the processor, or on a GPU with a
 neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
@@ -4514,7 +4514,7 @@ elements.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU with a
+                <p>Where it computes: on the processor, or on a GPU with a
 neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
@@ -4708,7 +4708,7 @@ Default every element of the file.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU with a
+                <p>Where it computes: on the processor, or on a GPU with a
 neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
@@ -4891,7 +4891,7 @@ the file.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU with a
+                <p>Where it computes: on the processor, or on a GPU with a
 neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
@@ -5110,7 +5110,7 @@ there, as <code>pair_modify shift yes</code>. Default False.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU with a
+                <p>Where it computes: on the processor, or on a GPU with a
 neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
@@ -5310,7 +5310,7 @@ there, as <code>pair_modify shift yes</code>. Default False.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU with a
+                <p>Where it computes: on the processor, or on a GPU with a
 neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
@@ -5528,7 +5528,7 @@ yes</code>. Default False.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU with a
+                <p>Where it computes: on the processor, or on a GPU with a
 neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
@@ -5728,7 +5728,7 @@ and its first two derivatives going to zero at the cutoff.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU with a
+                <p>Where it computes: on the processor, or on a GPU with a
 neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
@@ -6253,7 +6253,7 @@ Default any element from H to Lr.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where it computes: on the processor, or on an NVIDIA GPU. Default
+                <p>Where it computes: on the processor, or on a GPU. Default
 "cpu".</p>
               </div>
             </td>
@@ -6729,7 +6729,7 @@ energy does not change with the sizes, but for the field.</p>
             <td>
               <div class="doc-md-description">
                 <p>Where molecular dynamics computes it and turns the moments: on the
-processor, or on an NVIDIA GPU, with the potentials of an
+processor, or on a GPU, with the potentials of an
 <code>Overlay</code> that are there. <code>compute</code> itself always runs on the
 processor. Default "cpu".</p>
               </div>
@@ -6916,7 +6916,7 @@ together or change sign.</p>
             <td>
               <div class="doc-md-description">
                 <p>Where energies, forces and virials are computed: on the processor, or
-on an NVIDIA GPU with a neighbor list of its own. Default "cpu".</p>
+on a GPU with a neighbor list of its own. Default "cpu".</p>
               </div>
             </td>
             <td>
@@ -7184,7 +7184,7 @@ the features of each message layer.</p>
             <td>
               <div class="doc-md-description">
                 <p>Where energies, forces and virials are computed: on the processor, or
-on an NVIDIA GPU with a neighbor list of its own. The descriptors and
+on a GPU with a neighbor list of its own. The descriptors and
 many frames at once are computed on the processor. Default "cpu".</p>
               </div>
             </td>
@@ -8677,8 +8677,9 @@ and <code>kpoints=(1, 1, 1)</code>, without symmetry; not with
               <div class="doc-md-description">
                 <p>DFT+U of Dudarev: for an element the label of one of the
 pseudo-orbitals of its file (such as <code>"3d"</code>) and U in eV, on
-Quantum ESPRESSO's atomic projectors (the pseudo-orbitals, neither
-orthogonalized nor normalized). U belongs to its projectors: values
+Quantum ESPRESSO's atomic projectors (the pseudo-orbitals, not
+orthogonalized, and normalized where their norm in the file is off one
+by more than 1e-6). U belongs to its projectors: values
 fitted with those of other codes, such as the spheres of VASP's PAW,
 do not carry over. With ultrasoft and PAW pseudopotentials the
 projectors are S phi, as Quantum ESPRESSO's. Default none.</p>
@@ -8709,7 +8710,8 @@ PAW ones the augmentation acts through the states of j too, as
 Quantum ESPRESSO's. Without it fully relativistic norm-conserving ones
 act through their scalar-relativistic average, as Quantum ESPRESSO's
 average_pp takes them; ultrasoft and PAW ones then take their
-scalar-relativistic files. Not with DFT+U. Default False.</p>
+scalar-relativistic files. DFT+U takes it with norm-conserving
+pseudopotentials only. Default False.</p>
               </div>
             </td>
             <td>

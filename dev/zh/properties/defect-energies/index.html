@@ -2259,6 +2259,10 @@
 </tbody>
 </table>
 <p><code>max_force</code>（eV/Å）和 <code>max_steps</code> 是每次<a href="../../simulation/minimize/">能量最小化</a>（用 FIRE）的设置；最小化不收敛时抛出错误。晶体必须足够大，使缺陷不与其周期镜像相遇，平板要足够厚，使两个表面彼此感受不到。当晶体沿层错法向周期时，盒子随上半部分移动，使盒子中只有一个层错（见 <a href="../../structures/build/defects/"><code>slip</code></a>）；否则层错位于两个自由表面之间，它们的能量在作差时抵消。</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>EAM.zhou</code> 的铜随晶体尺寸变化</p>
+<p>这个铜势函数的截断半径紧挨着一个近邻壳层，微小的应变就会使能量突变。层错会使晶体略有应变，因此晶体沿法向从 6 个晶胞增加到 30 个时，层错能从 24.5 降到 20.0 mJ/m²；<code>repeat</code> 从 3 增加到 6 时，空位形成能从 1.280 降到 1.271 eV。本页示例用它只是因为不需要势函数文件。要报告数值时，请选用在截断半径处平滑趋于零的势函数，并确认结果不再随尺寸变化。</p>
+</div>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2317,7 +2321,7 @@ NULL</code>。在 fcc 中沿 <span class="arithmatex">\([11\bar2]\)</span>，曲
 <ul>
 <li><a href="../grain-boundary-energy/">晶界能</a>。</li>
 </ul>
-<!-- translated from a4b5b0351df2 -->
+<!-- translated from 2d65a1c3277f -->
 
 
 

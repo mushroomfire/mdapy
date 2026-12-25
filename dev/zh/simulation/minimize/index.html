@@ -2487,12 +2487,13 @@ save_every=None, callback=None, log=None, log_every=10, comm=None)</code> 对位
 <p><img alt="扰动铜的 FIRE 最小化" src="../../../simulation/images/minimize.png" /></p>
 <p><em>能量和最大力在 121 步内下降若干数量级。每个折点是一次上坡步：FIRE 回退半步，让原子停下，并用更短的时间步长重新开始。</em></p>
 <p>在 <code>mpirun</code> 下，MDAPY 自带势函数的力在进程间分担：每个进程计算盒子中自己那一块的原子（同<a href="../processes/">多进程动力学</a>），每个进程对全部原子走 FIRE 的步，即单进程的最小化，误差仅为力的舍入。<a href="../potentials/lammps/">LAMMPS</a> 势函数按 LAMMPS 的划分计算，其他计算器在每个进程上整个计算。只有主进程写日志。</p>
+<p>若到了 <code>max_steps</code> 仍未收敛，函数会发出警告并给出当时的最大力，照常返回已得到的结果，其 <code>converged</code> 为 <code>False</code>。</p>
 <p>当 <code>max_force</code>、<code>max_step</code>、<code>timestep</code>、<code>max_stress</code>、<code>save_every</code> 或 <code>log_every</code> 不为正，<code>max_steps</code> 为负，<code>cell</code> 未知，在沿第三个矢量非周期的盒子中用 <code>"c"</code>，计算器不计算能量和力（盒子弛豫时不计算维里），或 <code>log</code> 既非路径也非流、或无法写入时，<code>minimize</code> 抛出 <code>InvalidParameter</code>；体系既没有质量也没有元素时抛出 <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#guenole2020">Guénolé et al. (2020)</a> 和 <a href="../../reference/references/#bitzek2006">Bitzek et al. (2006)</a>。</p>
 </div>
-<!-- translated from c7948910bd55 -->
+<!-- translated from c5db9d5b5704 -->
 
 
 

@@ -2272,6 +2272,10 @@
 <td>一方有质量而另一方没有时，取另一方原子的元素质量</td>
 </tr>
 <tr>
+<td><code>movable</code></td>
+<td>一方有该列而另一方没有时，另一方的原子取真，即可以移动</td>
+</tr>
+<tr>
 <td><code>type</code></td>
 <td>一方有类型而另一方没有时，另一方的每个原子取其元素在有类型一方中的类型；对该方没有的元素，取接着编号的新类型</td>
 </tr>
@@ -2296,7 +2300,7 @@
 <p>OVITO 对分子号 0 也做偏移，使 <code>other</code> 中不属于任何分子的原子加入 <code>system</code> 的某个分子；它按名称匹配粒子类型，这里元素的匹配方式与之一样。它用 0 填充缺失的质量，并在 <code>system</code> 没有 id 时给其原子 id 0。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>当某列在两者中的类型无法合并（如一方是文本、另一方是数值），或一方有质量而另一方既没有质量也没有元素时，<code>combine</code> 抛出 <code>InvalidParameter</code>。</p>
-<!-- translated from 177c1f33aa8a -->
+<!-- translated from 667b08033179 -->
 
 
 

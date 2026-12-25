@@ -2310,6 +2310,7 @@
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">)</span>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">several</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span>  <span class="c1"># ..., cna_structure, ptm_structure, near_coordination, far_coordination</span>
 </code></pre></div>
+<p>没有逐原子值的结果（如径向分布函数）不会添加任何列，并会发出警告：它的值要从其属性读取。</p>
 <p>一次调用中给同一列两个值是错误的。之后的调用会替换该列，例如对新的一帧再次运行同一分析时。</p>
 <p><code>with_table</code> 用于 polars 对整个表的、没有专门方法的操作，例如与保存在别处的值做连接：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">numbered</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
@@ -2452,7 +2453,7 @@
 </code></pre></div>
 <p>体系的内部成员名称以两个下划线开头，不属于其接口：刻意访问它们的代码知道自己在做什么，MDAPY 中没有任何内容依赖它。</p>
 <p>正因如此，MDAPY 可以共享而不复制。为某个体系构建的<a href="../neighbor/">近邻列表</a>适用于位置和盒子相同的任何体系，例如只是多了几列的体系；给定参考构型的分析（例如<a href="../../analysis/atomic-strain/">原子应变</a>）对它比较的每个构型都沿用同一个参考构型；体系可以同时被多个线程读取。如果体系创建后还能改变，这一切都不会成立。</p>
-<!-- translated from 9f97567103a3 -->
+<!-- translated from 1785d5088603 -->
 
 
 

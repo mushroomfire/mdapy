@@ -2464,6 +2464,11 @@ and random forces to every atom, as LAMMPS's <code>fix langevin</code> with <cod
 with the random numbers of <code>seed</code>. <code>thermostat_damping</code>, 100 time steps by default, is
 the time over which the thermostat brings the temperature to its target. A
 <a href="../controls/"><code>Langevin</code> control</a> is a heat bath on a group of atoms alone.</p>
+<p>The Nosé–Hoover chain only rescales the velocities the atoms have. A crystal that starts at
+rest near its equilibrium positions stays near 0 K for many picoseconds, whatever the
+target, so give the atoms velocities with
+<a href="../running/#parameters"><code>md.velocities</code></a> first; <code>run</code> warns when they are still cold after
+ten damping times. Langevin dynamics heats atoms at rest by itself.</p>
 <p><code>keep_momentum=True</code> makes the random forces sum to zero, so that the total momentum is
 kept, with no atoms held or moved. Each atom gives up a share of their sum by its mass,
 which is the velocity that the noise gives the center of mass: the velocities are then

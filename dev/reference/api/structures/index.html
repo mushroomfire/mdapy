@@ -4236,7 +4236,9 @@ the topology refers to rows by position. Use <code>sort</code> or
             <td>
               <div class="doc-md-description">
                 <p>polars expressions or Series, as for <code>DataFrame.with_columns</code>,
-or results of analyses, whose per-atom values are added.</p>
+or results of analyses, whose per-atom values are added. A
+result without any, such as a radial distribution function, adds
+nothing and warns.</p>
               </div>
             </td>
             <td>
@@ -7481,9 +7483,10 @@ nothing.</p>
                 <p>A system, such as one read from a LAMMPS data file, whose atoms the
 frames move: each frame gets its atoms, matched by id, in their
 order, with their topology and the columns the frame lacks, such as
-charges, molecules and masses; the box of the frame with the
-periodicity of the system. Atoms missing from a frame are left out
-with their bonds, angles and so on.</p>
+charges, molecules and masses. The box is that of the frame, periodic
+as the frame says in a LAMMPS dump, an extended XYZ or an MDAPY file,
+and as the system in the other formats, which do not tell it. Atoms
+missing from a frame are left out with their bonds, angles and so on.</p>
               </div>
             </td>
             <td>
@@ -8502,8 +8505,8 @@ last neighbor of every atom: beyond it, pairs are missing.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The pairs closer than cutoff, in their order; this list itself
-when cutoff is its own.</p>
+                <p>The pairs closer than cutoff, in their order; a list built with
+a cutoff gives itself for its own cutoff.</p>
               </div>
             </td>
           </tr>

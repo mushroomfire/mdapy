@@ -2316,6 +2316,8 @@ prefixes:</p>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">)</span>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">several</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span>  <span class="c1"># ..., cna_structure, ptm_structure, near_coordination, far_coordination</span>
 </code></pre></div>
+<p>A result without values per atom, such as a radial distribution function, adds no column and
+warns: its values are its attributes.</p>
 <p>Two values for one column in one call are an error. A later call replaces the column, as
 when the same analysis runs again on a new frame.</p>
 <p><code>with_table</code> is for operations of polars on the whole table that have no method of their

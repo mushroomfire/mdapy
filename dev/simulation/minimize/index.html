@@ -2514,6 +2514,8 @@ each process computes the atoms of its brick of the box, as the
 FIRE over every atom, the minimization of one process, to the rounding of the forces.
 A <a href="../potentials/lammps/">LAMMPS</a> potential computes as LAMMPS splits it, and other
 calculators on every process whole. Only the main process writes the log.</p>
+<p>A minimization that reaches <code>max_steps</code> before it converges warns with its largest force and
+returns what it has: <code>converged</code> is then <code>False</code>.</p>
 <p><code>minimize</code> raises <code>InvalidParameter</code> for a non-positive <code>max_force</code>,
 <code>max_step</code>, <code>timestep</code>, <code>max_stress</code>, <code>save_every</code> or <code>log_every</code>, a negative
 <code>max_steps</code>, an unknown <code>cell</code>, <code>"c"</code> in a box not periodic along its third vector, a calculator that does not compute energies

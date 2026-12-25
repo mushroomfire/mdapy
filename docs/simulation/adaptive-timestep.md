@@ -2,16 +2,18 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix dt/reset`</p>
 
-`AdaptiveTimestep`, a [control](controls.md) of a run of
-[molecular dynamics](running.md), sets the time step by the fastest atom: no atom moves
-more than a given distance in a step. An atom of a collision cascade starts with
-hundreds of electronvolts and slows down in a fraction of a picosecond; a time step
-short enough for it at the start would waste the rest of the run, and one fit for the
-rest would let it pass too far into its neighbors.
+An atom in a collision cascade starts with hundreds of electronvolts and slows down within a
+fraction of a picosecond. A time step short enough for its start wastes time in the rest of
+the run. A time step suited to the rest lets the atom move too far into its neighbors at the
+start.
 
-Copper at 300 K, one atom near the middle sent off with 50 eV along [1 3 5], at
-constant energy for 1500 steps, once with steps of at most 0.05 Å and once with a
-fixed step of 2 fs:
+`AdaptiveTimestep` solves this. It is a [control](controls.md) of [molecular
+dynamics](running.md) that sets the time step by the fastest atom, so that no atom moves
+more than a given distance in a step.
+
+In this example an atom near the middle of a copper crystal at 300 K receives 50 eV along [1
+3 5]. The crystal then runs at constant energy for 1500 steps, once with an adaptive time
+step that limits the moves to 0.05 Å, and once with a fixed time step of 2 fs:
 
 ```python
 import numpy as np
@@ -43,7 +45,8 @@ for name, controls in (("adaptive", AdaptiveTimestep(0.05)), ("2 fs", None)):
         runs[name] = md.thermo
 ```
 
-`time` of `thermo` is the time the steps add up to:
+The column `time` of `thermo` is the sum of the time steps, so the time step follows from
+its differences:
 
 ```python
 from mdapy.visualization import plot
@@ -67,44 +70,49 @@ with plot.style():
 
 ![The time step of a copper crystal with a fast atom, and its total energy with an adaptive and a fixed time step](images/adaptive-timestep.png)
 
-*a: The steps start at 0.41 fs, the time in which the atom of 123 Å/ps moves
-0.05 Å, and grow as it slows down, to 2 fs, the time step of `MolecularDynamics`
-and the longest, 0.13 ps later. b: With steps of 2 fs from the start, the total
-energy jumps by 0.13 eV at the first collision and stays 0.025 eV above where it
-began; with the adaptive time step it stays within 0.02 eV.*
+*a: Adaptive time step over time. It starts at 0.41 fs, the time in which the atom moves
+0.05 Å at 123 Å/ps, and grows as the atom slows down. After 0.13 ps it reaches 2 fs, the
+time step of `MolecularDynamics`, which is the upper limit. b: Change of the total energy.
+With a fixed time step of 2 fs it jumps by 0.13 eV at the first collision and stays 0.025 eV
+above its start. With the adaptive time step it stays within 0.02 eV.*
 
 ## Parameters
 
-`AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)`,
-given to `run` or `iterate` by `controls`.
+`AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)` is passed
+to `run` or `iterate` as `controls`.
 
 | Parameter | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `max_distance` | float64 | | Å | the longest move of an atom in a step |
-| `min_timestep` | float64 | `None` | ps | the shortest time step; `None`, no bound |
-| `max_timestep` | float64 | `None` | ps | the longest time step; `None`, the time step of `MolecularDynamics` |
-| `every` | int32 | 1 | | steps between the settings of the time step |
+| `max_distance` | float64 | | Å | the longest distance that an atom may move in a step |
+| `min_timestep` | float64 | `None` | ps | the shortest time step; `None` for no lower limit |
+| `max_timestep` | float64 | `None` | ps | the longest time step; `None` for the time step of `MolecularDynamics` |
+| `every` | int32 | 1 | | number of steps after which the time step is set again |
 
 ## How it acts
 
-- At the start of the run and at the end of every step whose number is a multiple of
-  `every`, each atom of mass $m$, velocity $v$ and force $f$ gives the time step
-  $\min(d / |v|, \sqrt{2 d m / |f|})$, with $d$ = `max_distance`, shortened in
-  proportion if its move $v\,\delta t + f\,\delta t^2 / 2m$ is still longer than $d$;
-  the shortest over the atoms, within the bounds, is the time step of the next steps.
-- `time` of `thermo` and of the frames is the time the steps add up to. The time steps
-  of the thermostat, the barostat and the Langevin baths follow; their damping times
-  stay what they are in ps. The next run starts again from the time step of
+- **The time step.** MDAPY sets it at the start of the run and at the end of every step
+  whose number is a multiple of `every`. For each atom of mass $m$, velocity $v$ and force
+  $f$ it computes $\min(d / |v|, \sqrt{2 d m / |f|})$, where $d$ is `max_distance`. If the
+  move $v\,\delta t + f\,\delta t^2 / 2m$ is still longer than $d$, it shortens the time
+  step in proportion. The shortest value of all atoms, kept within the limits, is the time
+  step of the following steps.
+- **Lower limit.** When `min_timestep` is longer than the time step that `max_distance`
+  allows, `min_timestep` is used, and the fastest atoms move farther than `max_distance`.
+- **Time and baths.** `time` in `thermo` and in the frames is the sum of the time steps. The
+  thermostat, the barostat and the Langevin baths use the current time step, and their
+  damping times in ps do not change. The next run starts again from the time step of
   `MolecularDynamics`.
-- In LAMMPS it is `fix dt/reset` with `units box`: the runs are those of MDAPY, step by
-  step, but where a Langevin thermostat or bath acts, whose friction and random forces
-  count among the forces of LAMMPS. On the [GPU](gpu.md) the time step is that of the
-  processor.
+- **In LAMMPS** the control is `fix dt/reset` with `units box`. The runs agree with those of
+  MDAPY step by step, except with a Langevin thermostat or bath: LAMMPS counts its friction
+  and random forces among the forces on the atoms.
+- **On the [GPU](gpu.md)** the time step is the same as on the processor.
 
 ## Errors
 
 `AdaptiveTimestep` raises `InvalidParameter` for a `max_distance`, `min_timestep` or
-`max_timestep` that is not positive, a `min_timestep` not less than `max_timestep`, and
-an `every` that is not a positive integer. `run` and `iterate` raise it for two
-`AdaptiveTimestep` in one run, and one with a [`Deform`](deformation.md) or with
-atoms that `Move` moves.
+`max_timestep` that is not positive, a `min_timestep` that is not shorter than
+`max_timestep`, and an `every` that is not a positive integer.
+
+`run` and `iterate` raise it when a run has two `AdaptiveTimestep`, or one together with a
+[`Deform`](deformation.md), a moving [`Wall`](walls.md), a moving
+[`Indenter`](indentation.md) or atoms that a `Move` moves.

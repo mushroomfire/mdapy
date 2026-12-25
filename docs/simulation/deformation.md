@@ -2,15 +2,14 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix deform`</p>
 
-`Deform`, a [control](controls.md) of a run of
-[molecular dynamics](running.md), stretches, compresses or shears the box at
-constant rates, the atoms carried with it: the loading of a tensile, a
-compression or a shear test.
+To simulate a tensile, a compression or a shear test, use `Deform`. This
+[control](controls.md) of [molecular dynamics](running.md) stretches, compresses or shears
+the box at constant rates and carries the atoms with it.
 
-Copper at 300 K stretched along x by 2 % of its length every ps to 20 %, once
-with its sides held (uniaxial strain), once with them free under zero stress, a
-barostat on y and z (uniaxial stress), and sheared in the xy plane at the same
-rate:
+The first example deforms copper at 300 K in three ways, each at 2 % per ps to a strain of
+20 %. In uniaxial strain the box is stretched along x and its sides are held. In uniaxial
+stress a barostat on y and z lets the sides move freely under zero stress. In the third run
+the box is sheared in the xy plane.
 
 <!-- skip-test -->
 ```python
@@ -49,11 +48,11 @@ for name, options in runs.items():
     curves[name] = (rate * time, np.stack(pulled["stress"].to_numpy()))
 ```
 
-Graphene, a sheet, stretched along x, a zigzag direction of its rings, and along
-y, an armchair one, with the other held, at the same rate to 30 %, with the
-[NEP model of carbon](../examples/graphene-polycrystal.md#the-boundaries-settle)
-of the graphene polycrystal: download [`nep.txt`](../examples/carbon/nep.txt)
-into the working directory.
+The second example stretches graphene to 30 % at the same rate, once along x, a zigzag
+direction of its rings, and once along y, an armchair direction. The other direction is
+held. It uses the [NEP model of
+carbon](../examples/graphene-polycrystal.md#the-boundaries-settle) from the graphene
+polycrystal: download [`nep.txt`](../examples/carbon/nep.txt) into the working directory.
 
 <!-- files: ../examples/carbon -->
 
@@ -87,12 +86,14 @@ for name, deform in (
     pulls[name] = (rate * time, stress)
 ```
 
-The strain is the rate times the time since the run began: each length grows by
-the rate times its length at the start every ps, and the tilt xy by the rate
-times the length along y. `stress` of `thermo` is in the order xx, yy, zz, yz,
-xz, xy, positive under tension; that of a sheet is over the volume of its box,
-[as LAMMPS has it](../properties/sheets.md#molecular-dynamics). Every point is the
-stress at one step, every 10 steps for copper and 20 for graphene:
+The strain is the rate times the time since the run began. In each ps a length grows by the
+rate times its length at the start, and the tilt xy grows by the rate times the length along
+y.
+
+The column `stress` of `thermo` is in the order xx, yy, zz, yz, xz, xy and positive under
+tension. For a sheet it is computed with the volume of the box, [as in
+LAMMPS](../properties/sheets.md#molecular-dynamics). Plot the curves; each point is the
+stress at a single step, every 10 steps for copper and every 20 for graphene:
 
 <!-- skip-test -->
 ```python
@@ -126,60 +127,77 @@ with plot.style():
 
 ![Stress against strain of copper stretched along x with its sides held or free and sheared in the xy plane, and of graphene stretched along a zigzag and an armchair direction](images/deformation.png)
 
-*a: With its sides held, the stress along x rises by 134 GPa per unit strain over
-the first percent, against C11 = 137 GPa of this potential at 300 K from
-[elastic constants from molecular dynamics](../properties/md-elastic.md) (169 GPa
-at 0 K: the vibrations of the atoms soften copper with this potential by a fifth),
-and less as the strain grows, to 15 GPa at 20 %. With its sides free, the stress rises by 45 GPa per unit strain
-over the first 2 %, once the barostat has let the sides in, against the Young's
-modulus along [100] of 46.5 GPa at 300 K, to 8.2 GPa at 14.6 %, where the crystal
-gives way; the stresses along y and z swing about zero as the barostat sets in.
-b: The shear stress rises by 54 GPa per unit strain, C44 = 55 GPa at 300 K, to
-9.3 GPa at 17 %, where the crystal gives way. c: Graphene pulled along its two
-directions: the curves fall on each other to 15 %, as the elastic response of a
-hexagonal sheet is the same in every direction of its plane, and part at larger
-strains. Over a thickness of 3.35 Å the sheet breaks at 125 GPa and 21.1 % along the
-armchair direction and at 125 GPa and 22.2 % along the zigzag one, and the stress then
-rings about zero. Suspended sheets indented by a tip gave a Young's modulus of 1.0 TPa
-and a strength of 130 ± 10 GPa ([Lee et al. 2008](../reference/references.md#lee2008)).*
+*Stress against strain. a: Copper stretched along x, with its sides held (uniaxial strain)
+or free (uniaxial stress). b: Copper sheared in the xy plane. c: Graphene stretched along
+its zigzag and its armchair direction, for a thickness of 3.35 Å.*
 
-The runs take about 2 minutes for copper and 3.5 for graphene on 8 cores. The rate,
-2 % of the length every ps or 2 × 10¹⁰ per second, is one of molecular dynamics,
-billions of times that of a test in a laboratory: the elastic part of the curves
-does not depend on it, the stress where the crystal gives way does.
+**Uniaxial strain (a).** The stress along x rises by 134 GPa per unit strain over the first
+percent. The elastic constant C11 of this potential at 300 K is 137 GPa, from [elastic
+constants from molecular dynamics](../properties/md-elastic.md). At 0 K it is 169 GPa, so
+the vibrations of the atoms soften copper by a fifth with this potential. As the strain
+grows, the stress rises less, to 15 GPa at 20 %.
+
+**Uniaxial stress (a).** Once the barostat has let the sides move in, the stress rises by 45
+GPa per unit strain over the first 2 %. Young's modulus along [100] is 46.5 GPa at 300 K.
+The stress reaches 8.2 GPa at 14.6 %, where the crystal yields. The stresses along y and z
+oscillate about zero while the barostat settles.
+
+**Shear (b).** The shear stress rises by 54 GPa per unit strain, close to C44 = 55 GPa at
+300 K. It reaches 9.3 GPa at 17 %, where the crystal yields.
+
+**Graphene (c).** The curves of the two directions agree up to 15 %, because the elastic
+response of a hexagonal sheet is the same in every direction of its plane. They separate at
+larger strains. The sheet breaks at 125 GPa and 21.1 % along the armchair direction, and at
+125 GPa and 22.2 % along the zigzag direction. Afterwards the stress oscillates about zero.
+In experiments, suspended sheets indented by a tip had a Young's modulus of 1.0 TPa and a
+strength of 130 ± 10 GPa ([Lee et al. 2008](../reference/references.md#lee2008)).
+
+The runs take about 2 minutes for copper and 3.5 minutes for graphene on 8 cores. The rate
+of 2 % per ps, or 2 × 10¹⁰ per second, is typical of molecular dynamics but billions of
+times higher than in a laboratory test. The elastic part of the curves does not depend on
+it, but the stress at which the crystal yields does.
 
 ## Parameters
 
-`Deform(*, xx=0.0, yy=0.0, zz=0.0, yz=0.0, xz=0.0, xy=0.0, kind="engineering")`,
-given to `run` or `iterate` by `controls`, alone or beside other controls.
+`Deform(*, xx=0.0, yy=0.0, zz=0.0, yz=0.0, xz=0.0, xy=0.0, kind="engineering")` is passed to
+`run` or `iterate` as `controls`, alone or in a list with other controls.
 
 | Parameter | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `xx`, `yy`, `zz` | float64 | 0.0 | 1/ps | strain rates of the lengths of the box along x, y and z, positive stretching, negative compressing; 0 leaves the length |
-| `yz`, `xz`, `xy` | float64 | 0.0 | 1/ps | shear strain rates: every ps the tilt yz grows by the rate times the length along z at the start of the run, xz the same, and xy by the rate times the length along y |
-| `kind` | str | `"engineering"` | | of the lengths: `"engineering"`, each grows by the rate times its length at the start every ps, at a constant speed; `"true"`, by the rate times its length now, exponentially |
+| `xx`, `yy`, `zz` | float64 | 0.0 | 1/ps | strain rates of the lengths of the box along x, y and z. Positive rates stretch the box and negative ones compress it; with 0 the control does not change the length |
+| `yz`, `xz`, `xy` | float64 | 0.0 | 1/ps | shear strain rates. In each ps the tilts yz and xz grow by the rate times the length along z at the start of the run, and xy by the rate times the length along y |
+| `kind` | str | `"engineering"` | | how the lengths grow. With `"engineering"` each grows by the rate times its length at the start of the run in every ps, at a constant speed. With `"true"` it grows by the rate times its current length, exponentially |
 
 ## How it acts
 
-- The box takes the lengths and tilts of the rates at the end of each step, its
-  lengths about the middle of the box, and the atoms are carried with it: their
-  positions keep their place in the box, as fractions of its vectors. Their
-  velocities are left; the motion of the box reaches them through the forces.
-- The rates hold for the run they are given to; the next run starts from the box
-  it finds, and runs without a `Deform` keep it.
-- A barostat, `"npt"` or `"nph"` with `barostat="iso"` or `"aniso"`, holds the
-  pressure of the lengths the deformation leaves: of y and z together with
-  `"iso"`, of each with `"aniso"`, while x is stretched.
-- In LAMMPS it is `fix deform 1` with `erate` or `trate`, `remap x` and
-  `flip no`, and the barostat on the lengths left: the runs are those of MDAPY,
-  step by step. On the [GPU](gpu.md) the box changes as on the processor.
+- At the end of each step the box takes the lengths and tilts that follow from the rates.
+  The lengths change about the middle of the box. The atoms are carried along, so their
+  positions as fractions of the box vectors do not change. Their velocities are not changed
+  directly; the motion of the box affects them through the forces.
+- The rates act only in the run that you pass them to. The next run starts from the deformed
+  box, and without a `Deform` it keeps that box.
+- A barostat, `"npt"` or `"nph"` with `barostat="iso"` or `"aniso"`, controls the pressure
+  along the lengths that the deformation leaves free. When x is stretched, `"iso"` couples y
+  and z, and `"aniso"` controls each of them separately.
+- In LAMMPS `Deform` runs as `fix deform 1` with `erate` or `trate`, `remap x` and
+  `flip no`, and the barostat acts on the remaining lengths. These runs agree with those of
+  MDAPY step by step.
 
 ## Errors
 
-`Deform` raises `InvalidParameter` for rates that are not finite, all zero, or a
-`kind` that is not `"engineering"` or `"true"`. `run` and `iterate` raise it for
-two `Deform` in one run, a `Deform` with held or moved atoms, true rates of
-tilts, a rate on a length that is not periodic or a tilt across one (yz and xz
-across z, xy across y), a box whose first vector is not along x and second in
-the xy plane, and, with a barostat, one other than `"iso"` or `"aniso"`, a shear,
-all three lengths deformed, or a sheet.
+`Deform` raises `InvalidParameter` for rates that are not finite or all zero, and for a
+`kind` other than `"engineering"` or `"true"`.
+
+`run` and `iterate` raise it when
+
+- a run has two `Deform`;
+- atoms are held or moved by another control, or a [`Wall`](walls.md), an
+  [`Indenter`](indentation.md), an [`AdaptiveTimestep`](adaptive-timestep.md), a
+  [`TwoTemperature`](two-temperature.md), a [`Deposit`](deposition.md) or a heat field is
+  present;
+- a tilt has a rate with `kind="true"`;
+- a length with a rate is not periodic, or a tilt with a rate goes across one that is not
+  (yz and xz across z, xy across y);
+- the first vector of the box is not along x, or the second is not in the xy plane;
+- there is a barostat, and it is not `"iso"` or `"aniso"`, or the box is sheared, all three
+  lengths are deformed, or the system is a sheet.

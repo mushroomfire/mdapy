@@ -18,6 +18,7 @@ of a script.
 | `ADP` | alloys whose bonds have a direction | LAMMPS `adp` files | ✓ | [ADP](adp.md) |
 | `Tersoff`, `StillingerWeber` | silicon, carbon, germanium and other covalent crystals | LAMMPS `tersoff` and `sw` files | ✓ | [Tersoff](tersoff.md), [Stillinger–Weber](stillinger-weber.md) |
 | `LennardJones`, `Morse`, `ZBL` | noble gases, simple models, and the repulsion of atoms that come very close | parameters | ✓ | [Pair potentials and ZBL](pair-potentials.md) |
+| `UhlenbeckFord` | a soft repulsion whose free energy is known, the reference liquid of [free energies](../../properties/free-energy.md) | parameters | ✓ | [The Uhlenbeck–Ford model](pair-potentials.md#the-uhlenbeckford-model) |
 | **Combined with others** | | | | |
 | `Overlay` | the sum of several calculators, such as EAM and ZBL | calculators | ✓, without MIRAP | [Overlaid potentials](overlay.md) |
 | `D3` | the van der Waals dispersion of Grimme's DFT-D3, added to a model or to DFT | parameters of the functional | ✓ | [DFT-D3 dispersion](d3.md) |

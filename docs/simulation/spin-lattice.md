@@ -1,31 +1,35 @@
-# Spin-lattice dynamics
+# Spin-lattice MD
 
-<p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) with the potential of the atoms there · in one process · not in LAMMPS</p>
+<p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md), when the potential of the atoms is there too · in one process · not in LAMMPS</p>
 
 !!! tip "With a LAMMPS potential"
-    The LAMMPS engine does not move the moments. Add their energy to the potential of
-    LAMMPS, `Overlay([LAMMPS(...), SpinHamiltonian(...)])`: an `Overlay` runs in MDAPY's
-    dynamics, with or without `engine="mdapy"`, LAMMPS computing the forces of the atoms
-    and the moments moving as on this page.
+    The LAMMPS engine does not move the magnetic moments. Add their energy to the
+    potential of LAMMPS instead: `Overlay([LAMMPS(...), SpinHamiltonian(...)])`. An
+    `Overlay` always runs in MDAPY's dynamics, with or without `engine="mdapy"`. LAMMPS
+    then computes the forces on the atoms, and the moments move as described here.
 
-With a potential that gives the fields of magnetic moments,
-[molecular dynamics](running.md) moves the moments of the atoms together with the atoms.
-`SpinHamiltonian` is such a potential: each moment precesses about the field that the
-exchange with its neighbors, an easy axis and a magnet make, and the exchange, which
-changes with the distance of a pair, pushes the atoms: the moments and the lattice trade
-energy. `SpinLangevin`, a [control](controls.md), is the bath of the moments, as a
-thermostat is that of the atoms. The moments are classical vectors, of fixed sizes
-unless the bath is given `longitudinal`: then
-[their sizes change too](#moments-of-free-sizes).
+In a magnetic metal the moments of the atoms and the vibrations of the lattice influence
+each other. Spin-lattice MD simulates both together. It is [molecular dynamics](running.md)
+with a potential that also computes the fields acting on the moments.
 
-The moments move whenever the system has the column `magmoms` and the potential gives
-`mforces`, the fields of the moments: there is no switch. A `SpinHamiltonian` does, alone
-or in an `Overlay`, and so does any calculator whose `implemented` lists `mforces`, such
-as a machine-learned potential of atoms and moments.
+`SpinHamiltonian` is such a potential. Each moment precesses about its field, which comes
+from the exchange with its neighbors, an easy axis and an applied magnetic field. The
+exchange changes with the distance of a pair, so it also exerts forces on the atoms. In this
+way the moments and the lattice exchange energy.
 
-The moments are the column `magmoms` of the system, in Bohr magnetons. Iron with its
-moments aligned, warmed by a thermostat on the atoms and a bath on the moments, both at
-the same temperature:
+`SpinLangevin` is a [control](controls.md) that acts as a heat bath for the moments, as a
+thermostat does for the atoms. The moments are classical vectors of fixed size, unless you
+give the bath a value of `longitudinal`: then [their sizes change
+too](#moments-of-free-sizes).
+
+You do not switch the motion of the moments on. They move whenever the potential computes
+`mforces`, the fields of the moments, and the system then needs a column `magmoms` with the
+moments in Bohr magnetons. A `SpinHamiltonian` computes `mforces`, alone or in an `Overlay`.
+So does any calculator that lists `mforces` in `implemented`, such as a machine-learned
+potential of atoms and moments.
+
+The first example starts from iron with aligned moments. A thermostat heats the atoms and a
+bath heats the moments, both to the same temperature:
 
 ```python
 import numpy as np
@@ -56,8 +60,8 @@ for temperature in (200, 500, 800):  # K
         runs[temperature] = md.thermo
 ```
 
-`thermo` records the mean moment, the energy of the moments and their temperature beside
-those of the atoms:
+`thermo` records the mean moment, the energy of the moments and their temperature, next to
+the quantities of the atoms:
 
 ```python
 from mdapy.visualization import plot
@@ -81,17 +85,18 @@ with plot.style():
 
 ![The mean magnetic moment of iron over time at three temperatures, and the temperatures of the moments and of the atoms at 500 K](images/spin-lattice.png)
 
-*a: The mean moment of the atoms falls from the 2.2 μ<sub>B</sub> of aligned moments as
-the bath turns them, further at a higher temperature. b: At 500 K the moments, which
-start aligned at 0 K, and the atoms reach the temperature of their baths.*
+*a: Mean moment of the atoms over time at three temperatures. It falls from the 2.2
+μ<sub>B</sub> of aligned moments as the bath turns them, and it falls further at a higher
+temperature. b: Temperatures of the moments and of the atoms at 500 K. The moments start
+aligned, at 0 K. Both reach the temperature of their baths.*
 
-`md.system` and the frames of a run hold the moments as they are, in `magmoms`.
+`md.system` and the frames of a run contain the current moments in `magmoms`.
 
 ## Moments of free sizes
 
-The moment of an atom of a metal changes its size as well as its direction when the
-metal warms. `landau` gives each moment an energy of its size, and `longitudinal` of the
-bath lets the sizes move in it at the temperature:
+When a metal warms, the moment of an atom changes not only its direction but also its size.
+To simulate this, give the `SpinHamiltonian` an energy of the size with `landau`, and let
+the bath change the sizes with `longitudinal`:
 
 ```python
 well = (-0.2, 0.02)  # A (eV/μB²) and B (eV/μB⁴) of A m² + B m⁴, lowest at 2.24 μB
@@ -108,9 +113,9 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
     free = md.thermo
 ```
 
-The exchange of a `SpinHamiltonian` holds the directions of the moments only, so that
-the sizes are those of one moment in the well, of density m² exp(−(A m² + B m⁴) /
-k<sub>B</sub>T):
+The exchange of a `SpinHamiltonian` depends only on the directions of the moments. The sizes
+should therefore follow the distribution of a single moment in the well, with the density m²
+exp(−(A m² + B m⁴) / k<sub>B</sub>T):
 
 ```python
 m = np.linspace(1.2, 3.2, 400)  # μB
@@ -134,24 +139,25 @@ with plot.style():
 
 ![The sizes of the moments of iron at 1000 K beside those of one moment in its well, and the temperatures of the moments and of the atoms](images/spin-lattice-sizes.png)
 
-*a: The sizes of the moments of the last 1.5 ps beside the density of one moment in the
-well at 1000 K. b: The temperature of the moments, which start aligned and below the
-size of lowest energy, and that of the atoms; that of 128 moments scatters.*
+*a: Sizes of the moments during the last 1.5 ps, and the density of a single moment in the
+well at 1000 K. b: Temperatures of the moments and of the atoms. The moments start aligned
+and smaller than the size of lowest energy. Their temperature scatters because there are
+only 128 of them.*
 
 ## Averages without precession
 
-!!! warning "The time of the moments means nothing here"
-    `SpinLangevin(..., precession=False)` is for the averages of moments at a
-    temperature: a magnetization, a Curie temperature, the sizes of the moments. The bath
-    alone moves the moments, to where they are found at the temperature and not as they
-    move in time: no spin wave, no relaxation time and nothing else that happens in time
-    is that of the magnet. The atoms move as ever, among moments that do not: of the
-    lattice too, take the averages only.
+!!! warning "The time of the moments has no meaning here"
+    Use `SpinLangevin(..., precession=False)` only for averages at a temperature, such as
+    a magnetization, a Curie temperature or the sizes of the moments. The bath alone
+    moves the moments. It brings them to the distribution of that temperature, but not
+    along the way they would move in time. Spin waves, relaxation times and everything
+    else that happens in time are then not those of the magnet. The atoms move as usual,
+    but among moments that do not, so use only averages of the lattice too.
 
-The precession does not change where the moments are found at a temperature, and
-following it costs four computations of the potential in a time step that their fastest
-turns limit. Without it a step takes one computation, that of the forces, and the time
-step of the atoms:
+The precession does not change how the moments are distributed at a temperature. Following
+it is expensive, however. It takes about four computations of the potential in each time
+step, and the fastest precession limits the time step. Without precession a step needs only
+one computation, the one of the forces, and you can use the time step of the atoms:
 
 ```python
 bath = SpinLangevin(1000, 0.0, longitudinal=100.0, precession=False, seed=2)
@@ -161,184 +167,200 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
     still = md.thermo
 ```
 
-With `longitudinal` the moments move as vectors and their sizes change, and the damping
-is 0; without it the damping of Gilbert alone moves each moment on its sphere, its size
-kept.
+With `longitudinal` the bath moves the moments as vectors, so their sizes change, and
+`damping` must be 0. Without `longitudinal` only the Gilbert damping acts. It moves each
+moment on a sphere and keeps its size.
 
-`thermo` gains `mean_moment`, the mean size of the moments. With `"npt"` the box
-follows the pressure of the atoms and the moments together, which gives the lattice
-constant of a magnet at a temperature; with every atom held by a
-[`Hold`](controls.md) the moments move on a lattice at rest.
+The mean size of the moments is recorded in the column `mean_moment` of `thermo`. With
+`"npt"` the box follows the pressure of the atoms and the moments together, so you obtain
+the lattice constant of a magnet at a temperature. To simulate the moments on a lattice at
+rest, hold all atoms with a [`Hold`](controls.md).
 
 ## Parameters
 
-`SpinHamiltonian(exchange, cutoff, *, offset=True, anisotropy=0.0, axis=(0, 0, 1),
-field=(0, 0, 0), landau=None, device="cpu", precision=None)` of `mdapy.calculators`, a calculator: alone it is the energy of moments
-on atoms, and `Overlay([potential, spins])` adds it to the potential of the atoms.
+`SpinHamiltonian(exchange, cutoff, *, offset=True, anisotropy=0.0, axis=(0, 0, 1), field=(0, 0, 0), landau=None, device="cpu", precision=None)`
+is a calculator of `mdapy.calculators`. Alone it computes the energy of moments on atoms.
+`Overlay([potential, spins])` adds this energy to the potential of the atoms.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `exchange` | (3,) float64, or two (S,) float64 | | eV, Å | the exchange J of a pair with its distance r: `(a, b, d)`, the curve J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²), a in eV, d in Å; or `(distances, couplings)`, the J of shells of neighbors in eV at their distances in Å, for atoms that do not move |
+| `exchange` | (3,) float64, or two (S,) float64 | | eV, Å | the exchange J of a pair at the distance r. `(a, b, d)` is the curve J(r) = 4a (r/d)² (1 − b (r/d)²) exp(−(r/d)²), with a in eV and d in Å. `(distances, couplings)` lists shells of neighbors, their distances in Å and their J in eV, for atoms that do not move |
 | `cutoff` | float64 | | Å | the largest distance of pairs that interact |
-| `offset` | bool | `True` | | the exchange energy of a pair counted from aligned moments, −J (e<sub>i</sub>·e<sub>j</sub> − 1) |
-| `anisotropy` | float64 | `0.0` | eV | K of an easy axis, the energy −K (e·n)² of each atom; negative for an easy plane |
+| `offset` | bool | `True` | | whether the exchange energy of a pair is counted from aligned moments, −J (e<sub>i</sub>·e<sub>j</sub> − 1) |
+| `anisotropy` | float64 | `0.0` | eV | the constant K of an easy axis, with the energy −K (e·n)² for each atom; negative for an easy plane |
 | `axis` | (3,) float64 | `(0, 0, 1)` | | the axis n, of any length |
 | `field` | (3,) float64 | `(0, 0, 0)` | T | the magnetic field B |
-| `landau` | (2,) or (3,) float64 | `None` | eV/μ<sub>B</sub>², eV/μ<sub>B</sub>⁴, eV/μ<sub>B</sub>⁶ | A, B and, when three, C of the energy A m² + B m⁴ + C m⁶ of the size m of each moment; the last that is not 0 positive. `None`, no such energy |
-| `device` | str | `"cpu"` | | `"cuda"`: molecular dynamics turns the moments on the [GPU](gpu.md), with the potentials of an `Overlay` that are there; `compute` itself always runs on the processor |
-| `precision` | str | `None` | | as for the other calculators on the GPU, of which an `Overlay` takes the same; the moments are computed in double precision with either |
+| `landau` | (2,) or (3,) float64 | `None` | eV/μ<sub>B</sub>², eV/μ<sub>B</sub>⁴, eV/μ<sub>B</sub>⁶ | the coefficients A, B and optionally C of the energy A m² + B m⁴ + C m⁶ of the size m of each moment. The last one that is not 0 must be positive. `None` for no such energy |
+| `device` | str | `"cpu"` | | with `"cuda"`, molecular dynamics turns the moments on the [GPU](gpu.md), together with the potentials of an `Overlay` that are there. `compute` itself always runs on the processor |
+| `precision` | str | `None` | | the same as for the other calculators on the GPU, and the same for all of an `Overlay`. The moments are always computed in double precision |
 
 `SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` of
-`mdapy.simulation.controls`, given to `run` or `iterate` by `controls`, one in a run.
+`mdapy.simulation.controls` is passed to `run` or `iterate` as `controls`. A run accepts one
+of them.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `temperature` | float64 or (2,) float64 | | K | the temperature of the bath, 0 or more, or its values at the start and the end of the run |
-| `damping` | float64 | | | the damping of Gilbert α, positive, or 0 with `longitudinal`; 0.01 to 0.1 for the moments of metals |
-| `longitudinal` | float64 | `None` | μ<sub>B</sub>²/(eV ps) | the constant γ of the bath of Ma and Dudarev on the whole vector of each moment, positive: the moment moves by γ times its field, with a random motion of the temperature. Its part along the moment changes the size; its part across the moment damps the turn as a damping of Gilbert of γ ħ / (g m), 0.015 for 100 μ<sub>B</sub>²/(eV ps) and 2.2 μ<sub>B</sub>. `None`, the sizes stay |
-| `precession` | bool | `True` | | whether the moments precess about their fields; `False`: the bath alone moves them, for [averages](#averages-without-precession), with one computation of the potential in a step, and with `longitudinal` the damping is 0 |
-| `seed` | int32 | `None` | | the seed of the random fields, positive; `None`, a random one; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
+| `temperature` | float64 or (2,) float64 | | K | the temperature of the bath, 0 or higher, or its values at the start and the end of the run |
+| `damping` | float64 | | | the Gilbert damping α, positive, or 0 with `longitudinal`. For the moments of metals it is 0.01 to 0.1 |
+| `longitudinal` | float64 | `None` | μ<sub>B</sub>²/(eV ps) | the constant γ of the bath of Ma and Dudarev, positive. This bath acts on the whole vector of each moment, which moves by γ times its field, with random motion that corresponds to the temperature. The part along the moment changes its size. The part across it damps the precession like a Gilbert damping of γ ħ / (g m), which is 0.015 for 100 μ<sub>B</sub>²/(eV ps) and 2.2 μ<sub>B</sub>. With `None` the sizes stay fixed |
+| `precession` | bool | `True` | | whether the moments precess about their fields. With `False` the bath alone moves them, for [averages](#averages-without-precession), with one computation of the potential in a step. With `longitudinal`, `damping` must then be 0 |
+| `seed` | int32 | `None` | | the seed of the random fields, positive; `None` for a random one. Several runs with the same seed continue [one sequence](ensembles.md#seeds-over-several-runs) |
 
 ## Results
 
+A run with moving moments adds these columns to `thermo`:
+
 | Column of `thermo` | Type | Unit | Meaning |
 |---|---|---|---|
-| `magnetization` | (3,) float64 | μ<sub>B</sub> | the mean moment of the atoms that have one |
+| `magnetization` | (3,) float64 | μ<sub>B</sub> | the mean moment, as a vector, of the atoms that have one |
 | `mean_moment` | float64 | μ<sub>B</sub> | the mean size of those moments |
-| `magnetic_energy` | float64 | eV | the energy of the `SpinHamiltonian`, a part of `potential_energy`; null when another calculator gives fields too |
-| `spin_temperature` | float64 | K | the temperature of the moments as they are: of their directions when the sizes stay, of the vectors when they change; null for moments of fixed sizes in the fields of another calculator |
+| `magnetic_energy` | float64 | eV | the energy of the `SpinHamiltonian`, which is part of `potential_energy`; null when another calculator computes fields of the moments |
+| `spin_temperature` | float64 | K | the temperature of the moments at this step, computed [from their directions or, when the sizes change, from the vectors](#the-temperature-of-the-moments); null for moments of fixed sizes when another calculator computes fields |
 
-They are null in runs without moments that move. `compute` of a
-`SpinHamiltonian` gives `mforces` with the energy, the forces and the virial when asked:
-(N, 3) float64, minus the derivative of the energy with the moment of each atom in eV per
-Bohr magneton, the field that turns the moment.
+They are null in runs without moving moments.
+
+`compute` of a `SpinHamiltonian` returns `mforces` in addition to the energy, the forces and
+the virial if you ask for it. This is an (N, 3) float64 array, minus the derivative of the
+energy with respect to the moment of each atom, in eV per Bohr magneton. It is the field
+that turns the moment.
 
 ## How it acts
 
 ### The energy
 
-- With e<sub>i</sub> the direction of the moment of atom i and m<sub>i</sub> its size,
-  the energy is
-  $E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
-  - K \sum_i (\mathbf e_i \cdot \mathbf n)^2 - \mu_B \sum_i m_i\, \mathbf e_i \cdot \mathbf B
-  + \sum_i (A m_i^2 + B m_i^4 + C m_i^6)$,
-  every pair counted twice, as the exchange of shells from spin spirals is given; without
-  `offset` the −1 is left out, and the last sum is that of `landau`. An atom whose moment
-  is zero takes no part.
-- With the exchange of shells no force comes from the moments, and every atom must be
-  held by a [`Hold`](controls.md): the dynamics is that of the moments alone.
-- The box needs its first vector along x and its second in the xy plane, so that the
-  axis and the field are those of the system.
-- The moments are classical: at low temperature they lose their order faster than the
-  moments of a real magnet, whose spin waves follow the statistics of Bose and Einstein.
+Let e<sub>i</sub> be the direction of the moment of atom i and m<sub>i</sub> its size. The
+energy is
+
+$$
+E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
+- K \sum_i (\mathbf e_i \cdot \mathbf n)^2 - \mu_B \sum_i m_i\, \mathbf e_i \cdot \mathbf B
++ \sum_i (A m_i^2 + B m_i^4 + C m_i^6).
+$$
+
+- The sum counts every pair twice, as is usual for the exchange of shells from spin spirals.
+  With `offset=False` the −1 is left out. The last sum is the energy of `landau`. An atom
+  whose moment is zero takes no part.
+- The exchange of shells exerts no forces on the atoms. Every atom must then be held by a
+  [`Hold`](controls.md), so only the moments move.
+- The first vector of the box must be along x and the second in the xy plane, so that the
+  axis and the field have the directions you gave.
+- The moments are classical. At low temperature they lose their order faster than the
+  moments of a real magnet, whose spin waves follow Bose–Einstein statistics.
 
 ### The motion and the time step
 
-- A moment turns as
-  $d\mathbf e_i / dt = \boldsymbol\omega_i \times \mathbf e_i$ with
-  $\boldsymbol\omega_i = -(g / \hbar)\, \partial E / \partial \mathbf m_i$, g = 2: the
-  Larmor precession, 27.99 GHz in a field of a tesla whatever the size of the moment. A
-  spin wave of wave vector q in a ferromagnet turns at 4 (J(0) − J(q)) / (m ħ), J(q) the
-  sum of J cos(q·r) over the neighbors.
-- **Time step**: exchange fields turn the moments of iron by a radian in a few
-  femtoseconds; 0.1 to 1 fs follows them. With the fields of another calculator, or with
-  `longitudinal`, take 0.5 fs near the Curie temperature.
+A moment turns as $d\mathbf e_i / dt = \boldsymbol\omega_i \times \mathbf e_i$ with
+$\boldsymbol\omega_i = -(g / \hbar)\, \partial E / \partial \mathbf m_i$ and g = 2. This is
+the Larmor precession, at 27.99 GHz in a field of one tesla, whatever the size of the
+moment. In a ferromagnet, a spin wave of wave vector q has the angular frequency 4 (J(0) −
+J(q)) / (m ħ), where J(q) is the sum of J cos(q·r) over the neighbors.
+
+- **Time step.** The exchange fields in iron turn a moment by one radian in a few
+  femtoseconds. A time step of 0.1 to 1 fs follows this. With the fields of another
+  calculator, or with `longitudinal`, use 0.5 fs near the Curie temperature.
 - **With a `SpinHamiltonian`** and moments of fixed sizes, the moments turn one after the
-  other, each about the field of the others as they are at that moment, in the middle of
-  the step of the atoms
-  [(Omelyan, Mryglod and Folk 2001)](../reference/references.md#omelyan2001), as LAMMPS's
-  `fix nve/spin` [(Tranchida et al. 2018)](../reference/references.md#tranchida2018). The
-  GPU takes the atoms in another order, cell by cell: the same dynamics with the same
-  accuracy, but not the same trajectory as on the processor or after a restart.
-- **With the fields of another calculator, or with `longitudinal`**, all the moments turn
-  together about the field at the middle of their turn
-  [(Mentink et al. 2010)](../reference/references.md#mentink2010), found by two to six
-  computations of the fields in a step besides that of the forces, mixed as by
-  [Anderson (1965)](../reference/references.md#anderson1965). A warning says when it is
-  not found in 20.
-- **What is kept**: a turn keeps the size of the moment. The total energy of the atoms and
-  the moments, and the sum of the moments under exchange alone, are kept to the second
-  order of the time step. The exchange passes energy between the moments and the atoms but
-  leaves their sum as it is: the moments lose their order to a bath, or to an easy axis.
-- The thermostats, barostats and controls of the atoms act as without moments.
+  other. Each turns about the field of the others as they are at that moment, in the middle
+  of the step of the atoms [(Omelyan, Mryglod and Folk
+  2001)](../reference/references.md#omelyan2001). `fix nve/spin` of LAMMPS does the same
+  [(Tranchida et al. 2018)](../reference/references.md#tranchida2018). The GPU turns the
+  moments in another order, cell by cell. The dynamics and its accuracy are the same, but
+  the trajectory differs from that on the processor, and also after a restart on the GPU.
+- **With the fields of another calculator, or with `longitudinal`**, all moments turn
+  together, about the field at the middle of their turn [(Mentink et al.
+  2010)](../reference/references.md#mentink2010). MDAPY finds this field iteratively, with
+  the mixing of [Anderson (1965)](../reference/references.md#anderson1965). This takes two
+  to six computations of the fields in a step, in addition to the one of the forces. A
+  warning tells you when 20 are not enough.
+- **What is conserved.** A turn keeps the size of the moment. The total energy of the atoms
+  and the moments is conserved to second order in the time step, and so is the sum of the
+  moments if only the exchange acts. The exchange can therefore pass energy between the
+  moments and the atoms, but it cannot change the sum of the moments. Aligned moments lose
+  their order only through a bath or an easy axis.
+
+The thermostats, barostats and controls of the atoms act as they do without moments.
 
 ### The bath
 
 - **`damping`** turns each moment about
-  $(\boldsymbol\omega - \alpha\, \boldsymbol\omega \times \mathbf e + \boldsymbol\eta) / (1 + \alpha^2)$:
-  toward its field, with a random field η, of variance
-  2α (1 + α²) k<sub>B</sub>T g / (m ħ) over the time of a turn, that keeps the moments at the
-  temperature T [(Brown 1963)](../reference/references.md#brown1963). At 0 K it only damps,
-  and the moments settle into a state of low energy.
+  $(\boldsymbol\omega - \alpha\, \boldsymbol\omega \times \mathbf e + \boldsymbol\eta) / (1 + \alpha^2)$,
+  and so toward its field. The random field η has the variance 2α (1 + α²) k<sub>B</sub>T g
+  / (m ħ) over the time of a turn and keeps the moments at the temperature T [(Brown
+  1963)](../reference/references.md#brown1963). At 0 K the bath only damps, and the moments
+  settle into a state of low energy.
 - **`longitudinal`** moves each moment as
-  $d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i$ besides its turn, with
-  $\mathbf h_i = -\partial E / \partial \mathbf m_i$ and a random motion ξ of variance
-  2γ k<sub>B</sub>T in a unit of time along each direction
-  [(Ma and Dudarev 2012)](../reference/references.md#ma2012). The moments are then found at
-  exp(−E / k<sub>B</sub>T) in the volume of their vectors, in which a size m has the weight
-  m² of its shell. The averages do not depend on γ, which sets how fast the sizes and the
-  directions settle; for iron Ma and Dudarev fitted 59 μ<sub>B</sub>²/(eV ps) to the loss of
+  $d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i$, in addition to its turn.
+  Here $\mathbf h_i = -\partial E / \partial \mathbf m_i$, and ξ is a random motion of
+  variance 2γ k<sub>B</sub>T per unit of time along each direction [(Ma and Dudarev
+  2012)](../reference/references.md#ma2012). The moment vectors then have the probability
+  density exp(−E / k<sub>B</sub>T), in which a size m has the weight m² of its spherical
+  shell. The averages do not depend on γ. It only sets how fast the sizes and the directions
+  settle. For iron, Ma and Dudarev fitted 59 μ<sub>B</sub>²/(eV ps) to the loss of
   magnetization of films after a laser pulse.
-- **Without `precession`** the bath alone moves the moments, in one computation of the
-  potential a step. With `longitudinal` the averages are right to the second order of the
-  time step; the temperature of the moments is 1.5 % high at 4 fs with
-  γ = 600 μ<sub>B</sub>²/(eV ps). With `damping` the moments are colder by about
-  α g k<sub>B</sub>T Δt / (2 ħ m), 0.2 % for α = 0.1, 1 fs, 2 μ<sub>B</sub> and 300 K.
-- **For averages** of moments that turn together, such as a magnetization at a temperature,
-  take `longitudinal` alone or with a small `damping`: the damping shifts them in
-  proportion to α and the time step, by 1 to 2 % of the energy of the moments at α = 0.1 and
-  1 fs. A `SpinHamiltonian` with moments of fixed sizes has no such shift.
+- **Without `precession`** the bath alone moves the moments, with one computation of the
+  potential in a step. With `longitudinal` the averages are correct to second order in the
+  time step: the temperature of the moments is 1.5 % too high at 4 fs with γ = 600
+  μ<sub>B</sub>²/(eV ps). With `damping` the moments are too cold by about α g
+  k<sub>B</sub>T Δt / (2 ħ m), which is 0.2 % for α = 0.1, 1 fs, 2 μ<sub>B</sub> and 300 K.
+- **For averages with moments that turn together**, such as a magnetization at a
+  temperature, use `longitudinal` alone or with a small `damping`. The damping shifts these
+  averages in proportion to α and the time step, by 1 to 2 % of the energy of the moments at
+  α = 0.1 and 1 fs. A `SpinHamiltonian` with moments of fixed sizes has no such shift.
 
 ### The temperature of the moments
 
-- **Fixed sizes**: `spin_temperature` is the mean square of the torques over the mean
-  curvature of the energy on the spheres of the moments
-  [(Nurdin and Schotte 2000)](../reference/references.md#nurdin2000). In a small system
-  without magnetic order its value of one frame scatters and its mean lies high: the mean
-  torque and the mean curvature of many atoms give it.
-- **Free sizes**: it is the mean of
-  $\mathbf m_i \cdot \partial E / \partial \mathbf m_i$ over 3 k<sub>B</sub>, which needs an
-  energy that rises with the sizes, as that of `landau`.
+- **Fixed sizes.** `spin_temperature` is the mean square of the torques divided by the mean
+  curvature of the energy on the spheres of the moments [(Nurdin and Schotte
+  2000)](../reference/references.md#nurdin2000). In a small system without magnetic order
+  its value in one frame scatters, and the average of these values is too high. It is
+  reliable only when the two means are taken over many atoms, so use a larger system.
+- **Free sizes.** It is the mean of $\mathbf m_i \cdot \partial E / \partial \mathbf m_i$
+  divided by 3 k<sub>B</sub>. This needs an energy that rises with the sizes, such as
+  `landau`.
 
-### Against LAMMPS
+### Comparison with LAMMPS { #against-lammps }
 
-LAMMPS's SPIN package counts a pair once, so that its a of `spin/exchange` is twice this
-one; `offset` is its `offset yes`. It turns unit spins of angular momentum ħ, which are
-moments of 2 μ<sub>B</sub>: with those, and without an easy axis or damping, its runs are
-MDAPY's step by step. It takes the pull of an easy axis and the damping at the start of each
-turn, which loses energy in proportion to the time step; MDAPY takes them at the middle of
-the turn, which keeps it.
+The SPIN package of LAMMPS counts each pair once, so the a of its `spin/exchange` is twice
+the a used here. `offset` corresponds to its `offset yes`.
+
+LAMMPS turns unit spins of angular momentum ħ, which correspond to moments of 2
+μ<sub>B</sub>. With such moments, and without an easy axis or damping, its runs agree with
+those of MDAPY step by step.
+
+LAMMPS evaluates the torque of an easy axis and the damping at the start of each turn, which
+loses energy in proportion to the time step. MDAPY evaluates them at the middle of the turn,
+which conserves the energy.
 
 ## Errors
 
 | Raised | When |
 |---|---|
-| `MissingProperty` | the system has no `magmoms` column and the potential gives the fields of moments |
-| `InvalidParameter` | the exchange is neither form, a number is not finite, `d` or the cutoff is not positive, the distances of shells are not positive and different, the axis is zero, `landau` is not two or three numbers whose last that is not 0 is positive |
-| `InvalidParameter` | the damping is negative, or 0 without `longitudinal`; `longitudinal` is not positive; the temperature is negative; `precession` is not a bool, or is `False` with `longitudinal` and a damping that is not 0 |
-| `InvalidParameter` | a `SpinLangevin` in a run whose potential gives no fields of moments, with the LAMMPS engine, or two in a run |
-| `InvalidParameter` | two `SpinHamiltonian` in an `Overlay`; atoms that move with the exchange of shells; a box turned away from x and the xy plane |
-| `InvalidParameter` | moments with `beads`, on many processes, with `"msst"`, a [`Switch`](switching.md) or thermal conductivity by a heat field |
+| `MissingProperty` | the potential computes fields of the moments, but the system has no `magmoms` column |
+| `InvalidParameter` | a parameter of `SpinHamiltonian` is invalid: `exchange` has neither of the two forms, a number is not finite, `d` or the cutoff is not positive, the distances of the shells are not positive and different, the axis is zero, or `landau` is not two or three numbers of which the last that is not 0 is positive |
+| `InvalidParameter` | a parameter of `SpinLangevin` is invalid: `damping` is negative, or 0 without `longitudinal`; `longitudinal` is not positive; the temperature is negative; `precession` is not a bool, or is `False` with `longitudinal` and a damping that is not 0 |
+| `InvalidParameter` | a run has a `SpinLangevin` although its potential computes no fields of the moments, or in the LAMMPS engine, or it has two of them |
+| `InvalidParameter` | an `Overlay` contains two `SpinHamiltonian`, the atoms move with the exchange of shells, or the first vector of the box is not along x or the second not in the xy plane |
+| `InvalidParameter` | moments are combined with `beads`, many processes, `"msst"`, a [`Switch`](switching.md), a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) or a heat field for the thermal conductivity, or a `SpinLangevin` with a [`Deposit`](deposition.md) |
 
 ## See also
 
-- [Spin structure factor](../analysis/spin-structure-factor.md): the spin waves of a run.
-- [`fix nve/spin`](https://docs.lammps.org/fix_nve_spin.html),
+- [Spin structure factor](../analysis/spin-structure-factor.md) computes the spin waves of a
+  run.
+- LAMMPS has [`fix nve/spin`](https://docs.lammps.org/fix_nve_spin.html),
   [`pair_style spin/exchange`](https://docs.lammps.org/pair_spin_exchange.html) and
-  [`fix langevin/spin`](https://docs.lammps.org/fix_langevin_spin.html) of LAMMPS
-- [Omelyan, Mryglod and Folk (2001)](../reference/references.md#omelyan2001): the
-  splitting of the steps of moments and atoms.
-- [Tranchida et al. (2018)](../reference/references.md#tranchida2018): the same in
-  LAMMPS, whose sweeps MDAPY follows, and the exchange curve.
-- [Ma, Woo and Dudarev (2008)](../reference/references.md#ma2008): spin-lattice dynamics
-  of iron, the exchange counted from aligned moments.
-- [Brown (1963)](../reference/references.md#brown1963): the random field of a moment at
-  a temperature.
-- [Ma and Dudarev (2012)](../reference/references.md#ma2012): the bath of moments whose
-  sizes change.
-- [Mentink et al. (2010)](../reference/references.md#mentink2010): the turn of all the
-  moments together about the field at its middle.
-- [Leimkuhler and Matthews (2013)](../reference/references.md#leimkuhler2013): the
-  random motion of a step shared between two.
-- [Nurdin and Schotte (2000)](../reference/references.md#nurdin2000): the temperature of
-  a configuration of moments.
+  [`fix langevin/spin`](https://docs.lammps.org/fix_langevin_spin.html).
+- [Omelyan, Mryglod and Folk (2001)](../reference/references.md#omelyan2001) split the steps
+  of the moments and the atoms.
+- [Tranchida et al. (2018)](../reference/references.md#tranchida2018) describe the same
+  splitting in LAMMPS, whose order of turns MDAPY follows, and the exchange curve.
+- [Ma, Woo and Dudarev (2008)](../reference/references.md#ma2008) simulate the spin-lattice
+  dynamics of iron, with the exchange counted from aligned moments.
+- [Brown (1963)](../reference/references.md#brown1963) derives the random field of a moment
+  at a temperature.
+- [Ma and Dudarev (2012)](../reference/references.md#ma2012) introduce the bath of moments
+  whose sizes change.
+- [Mentink et al. (2010)](../reference/references.md#mentink2010) turn all moments together
+  about the field at the middle of the turn.
+- [Leimkuhler and Matthews (2013)](../reference/references.md#leimkuhler2013) share the
+  random motion of a step between two steps.
+- [Nurdin and Schotte (2000)](../reference/references.md#nurdin2000) derive the temperature
+  of a configuration of moments.

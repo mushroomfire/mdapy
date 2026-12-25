@@ -202,10 +202,10 @@ plugins:
             Electronic stopping: 电子阻止
             Two-temperature model: 双温模型
             Spins and quantum nuclei: 自旋与量子原子核
-            Spin-lattice dynamics: 自旋-晶格动力学
+            Spin-lattice MD: 自旋-晶格动力学
             Path integrals: 路径积分
             Sampling equilibrium: 平衡态采样
-            Monte Carlo of swaps: 原子交换蒙特卡洛
+            Monte Carlo swaps of atoms: 原子交换蒙特卡洛
             Parallel tempering: 副本交换（并行回火）
             DFT: DFT
             A first calculation: 第一个计算
@@ -835,10 +835,10 @@ nav:
           - Electronic stopping: simulation/electronic-stopping.md
           - Two-temperature model: simulation/two-temperature.md
       - Spins and quantum nuclei:
-          - Spin-lattice dynamics: simulation/spin-lattice.md
+          - Spin-lattice MD: simulation/spin-lattice.md
           - Path integrals: simulation/pimd.md
       - Sampling equilibrium:
-          - Monte Carlo of swaps: simulation/swap-monte-carlo.md
+          - Monte Carlo swaps of atoms: simulation/swap-monte-carlo.md
           - Parallel tempering: simulation/parallel-tempering.md
   - Properties:
       - properties/index.md

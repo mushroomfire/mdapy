@@ -134,6 +134,7 @@ jobs:
           git worktree add pages origin/gh-pages
           rm -f pages/.git
           cp .github/pages/404.html pages/404.html
+          if [[ -f pages/latest/llms.txt ]]; then cp pages/latest/llms.txt pages/llms.txt; fi
           if python -c "import json, sys; v = json.load(open('pages/versions.json')); sys.exit(0 if any('latest' in x.get('aliases', []) for x in v) else 1)"; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else

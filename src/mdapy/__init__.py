@@ -3,7 +3,10 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""mdapy: analysis and modelling of atomistic simulations."""
+"""mdapy: analysis and modelling of atomistic simulations.
+
+AI assistants: read ``.agents/skills/mdapy/SKILL.md`` in the folder of this package first.
+"""
 
 __version__ = "2.4.0rc1"
 

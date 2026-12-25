@@ -162,13 +162,14 @@ def vineyard_rate(
         raise InvalidParameter(
             f"the states have {len(initial)} and {len(saddle)} atoms"
         )
-    for name in ("element", "type"):
+    for name in ("element", "type"):  # numbers of types only without elements
         if name in initial.table.columns and name in saddle.table.columns:
             kinds = (np.sort(np.array(s[name]).astype(str)) for s in (initial, saddle))
             if not np.array_equal(*kinds):
                 raise InvalidParameter(
                     f"the states must hold the same atoms: their {name}s differ"
                 )
+            break
     if not np.allclose(*(np.sort(_masses(s)) for s in (initial, saddle)), rtol=1e-6):
         raise InvalidParameter(
             "the states must hold the same atoms: their masses differ"

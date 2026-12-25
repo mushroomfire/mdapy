@@ -168,7 +168,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 用 4 个进程生长的薄膜，与单进程生长的在统计上一致。我们比较了八对模拟，每一对的两次模拟都有相同的 400 次到达。离开的原子数、每个原子的能量、热浴吸收的热量、薄膜厚度和能量收支，差异都小于差值的标准误差的两倍。
 
-下表是每步所用的时间，单位 ms，每个进程一个线程，在两颗 Intel Xeon Gold 6248 上测得。铜薄膜宽 200 Å，使用 Zhou 等人的 EAM，最底层固定，上面是热浴，每 500 步到达一个原子。LAMMPS 用 `fix deposit` 模拟同样的薄膜，一次把 skin 设为 1 Å，与 MDAPY 相同，一次用它自己的默认值 2 Å。每个时间只测了一次，薄的薄膜运行 5000 步，厚的运行 1500 步：
+下表是每步所用的时间，单位 ms，每个进程一个线程，在两颗 Intel Xeon Gold 6248 上测得。铜薄膜宽 200 Å，使用 Zhou 等人的 EAM，最底层固定，上面是热浴，每 500 步到达一个原子。LAMMPS 用 `fix deposit` 模拟同样的薄膜，一次把 skin 设为 1 Å，与 MDAPY 相同，一次用它自己的默认值 2 Å。每个时间只测了一次，较薄的薄膜运行 5000 步，较厚的运行 1500 步：
 
 | 原子数 | 进程数 | MDAPY, 1 Å | LAMMPS, 1 Å | LAMMPS, 2 Å | 较快的 LAMMPS / MDAPY |
 |---:|---:|---:|---:|---:|---:|
@@ -183,7 +183,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 | 338 800 | 16 | 31.6 | 34.9 | 39.5 | 1.10 |
 | 338 800 | 32 | 18.2 | 19.5 | 22.8 | 1.07 |
 
-十行中有八行是 MDAPY 更快。进程数不超过 8 时，薄的薄膜上 MDAPY 的速度是 LAMMPS 的 1.08 到 1.18 倍；厚的薄膜上是 1.07 到 1.27 倍。薄的薄膜用 16 和 32 个进程时是 LAMMPS 更快，MDAPY 的速度是它的 0.98 和 0.85。处理到达的原子占 MDAPY 所用时间的 2 % 到 5 %，厚的薄膜用 16 个进程时占 7 %。
+十行中有八行是 MDAPY 更快。模拟较薄的薄膜，进程数不超过 8 时，MDAPY 的速度是 LAMMPS 的 1.08 到 1.18 倍。模拟较厚的薄膜，无论用表中哪种进程数，都是 1.07 到 1.27 倍。较薄的薄膜用 16 和 32 个进程时是 LAMMPS 更快，MDAPY 的速度是它的 0.98 倍和 0.85 倍。处理到达的原子占 MDAPY 所用时间的 2 % 到 5 %，较厚的薄膜用 16 个进程时占 7 %。
 
 ## 参数 { #parameters }
 
@@ -241,7 +241,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 - 系综不是 `"nve"`，或者动力学设了[路径积分](pimd.md)的 `beads`；
 - 盒子不满足“沿两个垂直于 z 的矢量是周期的，沿第三个矢量开放”，或者有原子在平面以上；
 - 势函数没有截断半径，或者不认识到达的某种元素，或者 `ElectronicStopping` 没有这种元素的表；
-- 势函数是带有专家的 [MIRAP](potentials/mirap.md) 模型，因为专家要按组分混合；
+- 势函数是带有成分专家的 [MIRAP](potentials/mirap.md) 模型，这些专家要按体系的成分混合；
 - 体系没有 `element` 列，或者有 `element`、`id`、`mass` 和 `movable` 以外的列，例如 `type`。新原子在其他列中没有数值，请先去掉这些列；
 - 势函数带有磁矩；
 - 一段模拟中有两个 `Deposit`，或者有一个，但同时用了下面任何一项：`Deform`、`Switch`、`TwoTemperature`、`SpinLangevin`、[`thermal_conductivity`](../properties/thermal-conductivity.md) 的热场、没有设 `max_distance` 的 `SwapAtoms`，或者 z 方向高侧的 `Wall`；

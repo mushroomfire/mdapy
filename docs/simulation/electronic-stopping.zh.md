@@ -90,7 +90,7 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `stopping` | dict | | eV, eV/Å | 每种元素一个表 `(energies, values)`：两个或更多个动能，必须为正并且递增，以及每个动能下的电子阻止本领，中间线性插值。所有元素的动能必须相同 |
+| `stopping` | dict | | eV, eV/Å | 每种元素一个表 `(energies, values)`：两个或更多个动能，必须为正并且递增，以及每个动能下的电子阻止本领，中间线性插值。所有元素的表必须使用同一组动能 |
 | `min_energy` | float64 | 10.0 | eV | 动能低于它的原子不会减慢 |
 | `min_neighbors` | int32 | 1 | | 势函数的截断半径之内至少有这么多个原子时，才会减慢这个原子。这样，已经离开材料的原子就能自由飞行。设为 0 时不看近邻 |
 | `mask` | (N,) bool | `None` | | 哪些原子可以减慢，`None` 表示全部原子 |
@@ -127,7 +127,7 @@ LAMMPS 的 `fix electron/stopping` 每一步的做法相同，只有近邻的计
 `ElectronicStopping` 在下面几种情况会抛出 `InvalidParameter`：
 
 - `stopping` 不是由 `(energies, values)` 组成的字典；
-- 某个表的能量少于两个，能量不为正或不是递增，阻止本领为负或不是有限的数，或者各元素的能量不同；
+- 某个表的能量少于两个，能量不为正或不是递增，阻止本领为负或不是有限的数，或者各元素的表使用了不同的能量；
 - `min_energy` 为负，或者 `min_neighbors` 不是大于等于 0 的整数。
 
 文件无法读取，或者文件中不是每种元素恰好一列时，`ElectronicStopping.read` 也会抛出它。

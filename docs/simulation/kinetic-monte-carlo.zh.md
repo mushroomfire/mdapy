@@ -89,7 +89,7 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 出发的状态，必须有 `mass` 或 `element` 列。先把它弛豫到能量极小点。要让原子在某些方向上不动，就加一个 `movable` 列，(N, 3) bool，在这些方向上设为 False |
+| `system` | `System` | | | 出发的状态，必须有 `mass` 或 `element` 列。MDAPY 会先把它弛豫到能量极小点。要让原子在某些方向上不动，就加一个 `movable` 列，(N, 3) bool，在这些方向上设为 False |
 | `calculator` | `Calculator` | | | 计算能量和力 |
 | `temperature` | float64 | | K | 计算速率和 `window` 用的温度 |
 | `confidence` | float64 | 0.99 | | 相关事件达到这个置信度时，搜索停止，见[方法](#the-method) |

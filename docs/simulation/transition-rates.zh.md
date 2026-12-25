@@ -101,7 +101,7 @@ k = \nu^* \exp\left(-\frac{\Delta E}{k_\mathrm{B} T}\right),
 \nu^* = \frac{\prod_{i=1}^{3N-3} \nu_i}{\prod_{i=1}^{3N-4} \nu_i^\mathrm{saddle}},
 $$
 
-其中 ΔE 是势垒（[Vineyard 1957](../reference/references.md#vineyard1957)）。$\nu_i$ 是初态简正模式的频率，$\nu_i^\mathrm{saddle}$ 是鞍点稳定模式的频率。鞍点的不稳定模式不计入，两个状态中周期晶胞的三个刚性平移也不计入。频率由动力学矩阵算出，这个矩阵是能量的二阶导数除以两个原子质量的平方根。
+其中 ΔE 是势垒（[Vineyard 1957](../reference/references.md#vineyard1957)）。$\nu_i$ 是初态简正模式的频率，$\nu_i^\mathrm{saddle}$ 是鞍点稳定模式的频率。鞍点的不稳定模式不计入，两个状态中周期晶胞的三个刚性平移也不计入。频率由动力学矩阵算出，这个矩阵的元素是能量的二阶导数除以两个原子质量之积的平方根。
 
 !!! quote "请引用"
     [Vineyard (1957)](../reference/references.md#vineyard1957)。

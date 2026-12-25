@@ -203,7 +203,7 @@ $$
 4. 自由环聚合物再走半步；
 5. 重新计算力，再更新半步速度。
 
-**恒温器** PILE_L 以 `thermostat_damping` 为时间，对每个原子的质心加阻尼。其他每个模式的频率是 $\omega_k = 2 \omega_P \sin(\pi k / P)$，以时间 $1 / 2\omega_k$ 作临界阻尼。
+**恒温器** PILE_L 对每个原子的质心加阻尼，阻尼时间是 `thermostat_damping`。其他每个模式的频率是 $\omega_k = 2 \omega_P \sin(\pi k / P)$，都是临界阻尼，阻尼时间是 $1 / 2\omega_k$。
 
 ### 质心的动力学 { #dynamics-of-the-centroids }
 
@@ -219,7 +219,7 @@ md.run(10_000, ensemble="nvt", thermostat="langevin", temperature=300,
 
 ### 恒压器 { #the-barostat }
 
-恒压器采用 Bussi、Zykova-Timan 和 Parrinello（[2009](../reference/references.md#bussi2009)）的各向同性恒压器，作用在质心上，与 i-PI 以及 LAMMPS 中设了 `barostat BZP` 的 `fix pimd/langevin` 相同。盒子的增长速率是 $\dot\epsilon$，对应的质量是 $W = 3 N \tau^2 P k_B T$，其中 $\tau$ 是 `barostat_damping`：
+这里使用 Bussi、Zykova-Timan 和 Parrinello（[2009](../reference/references.md#bussi2009)）的各向同性恒压器。它作用在质心上，与 i-PI 以及 LAMMPS 中设了 `barostat BZP` 的 `fix pimd/langevin` 相同。盒子的增长速率是 $\dot\epsilon$，对应的质量是 $W = 3 N \tau^2 P k_B T$，其中 $\tau$ 是 `barostat_damping`：
 
 - 在力的半步中，$\dot\epsilon$ 的变化率是 $3 [P V (p_\text{cv} - p) + P k_B T] / W$。这里 $p_\text{cv}$ 是质心维里的压强，$p$ 是设定的压强。
 - 在恒温器的一步中，$\dot\epsilon$ 与质心一样受到阻尼和随机力。

@@ -195,7 +195,7 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 
 对 32 000 个原子的 CrCoNi，Xeon Gold 6248 用一个线程时，每秒尝试的交换次数在尺寸 S 下是 630，M 是 180，L 是 60。用全部 40 个核时，分别是 11 000、3900 和 1500，这是该体系最快的情况。只有 4000 个原子时，相距足够远、能同时尝试的交换很少，用 20 个线程时是 4800、1700 和 690，再增加线程只对 L 有用，能快四分之一。算一次全部原子的能量和力，所用的时间在 32 000 个原子时相当于约 500 到 700 次尝试，在 4000 个原子时相当于 35 到 90 次。
 
-有消息层的模型，例如尺寸 XL，不能使用，因为通过这些层，一次交换会影响到两倍远的原子。[磁性模型](potentials/mirap.md#magnetic-models)也不能使用。如果模型有[组分专家](potentials/mirap.md#the-model-of-a-system)，它们按整个盒子的组分混合，而交换不改变这个组分。
+有消息层的模型，例如尺寸 XL，不能使用，因为通过这些层，一次交换会影响到两倍远的原子。[磁性模型](potentials/mirap.md#magnetic-models)也不能使用。如果模型有[成分专家](potentials/mirap.md#the-model-of-a-system)，它们按整个盒子的成分混合，而交换不改变这个成分。
 
 ## 在 GPU 上 { #on-the-gpu }
 

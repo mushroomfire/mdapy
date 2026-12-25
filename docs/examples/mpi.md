@@ -180,7 +180,7 @@ Open MPI 4.1.6:
 |---:|---:|---:|
 | 1 | 952 s | |
 | 4 | 283 s | 3.4 |
-| 16 | 87 s | 11.0 |
+| 16 | 87 s | 10.9 |
 
 With 16 threads, `analyse.py` takes 5 to 8 s, including the picture. The fractions of fcc
 atoms are the same for every number of processes.

@@ -85,7 +85,7 @@ def md(system, calculator, temperature, steps, every, start=0, seed=1):
 There are five kinds of training sets, each with about 4800 atoms. Each is made three
 times with different seeds:
 
-- **crystals**: fcc, bcc and hcp cells of 32 to 54 atoms at 0.85 to 1.15 times the volume
+- **crystals**: fcc, bcc and hcp cells of 24 to 54 atoms at 0.85 to 1.15 times the volume
   of the crystal. [`perturb`](../mlip/perturbation.md) displaces their atoms and strains
   their boxes.
 - **MD**: snapshots from MD of 32 atoms with the teacher, from 300 K in the crystal to
@@ -685,8 +685,7 @@ more generated structures add new environments.
 For aluminum, a good set therefore consists of some thousands of atoms of generated
 structures, with half as many atoms of perturbed crystals for the details near
 equilibrium. Models trained on it work from compressed solids to liquids and clusters. The
-cells are small enough to compute many of them with DFT, because at a fixed density of
-k-points a calculation costs less per atom when the cell has fewer atoms.
+cells are small enough to compute many of them with DFT.
 
 To see how much more structures would add, look at the entropy of a generation. `extend`
 continues a generation where it ended. See [Generated

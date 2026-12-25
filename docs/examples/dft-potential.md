@@ -104,14 +104,15 @@ for name in ("train", "near", "near-hcp", "test"):
     write(f"{name}-dft.xyz", frames)
 ```
 
-Each calculation starts from scratch, without the density of another cell. The 611 cells
-of the first part and of the test set took 6.3 GPU-hours on two A100 and two H100 GPUs, 37
-s per cell on average. Small cells take as long as large ones because they need more
-k-points. Every calculation converged, in 5 to 35 steps of the self-consistent iteration,
-with a median of 7.
+Each calculation starts from scratch, without the density of another cell. The 520 cells
+of the first part and the 91 test cells took 6.3 GPU-hours on two A100 and two H100 GPUs,
+37 s per cell on average. A small cell costs more per atom than a large one, because it
+needs more k-points. Every calculation converged, in 5 to 35 steps of the self-consistent
+iteration, with a median of 7.
 
-The cells near equilibrium needed 5 to 8 steps. The 48 fcc cells took 41 minutes on two
-V100 GPUs, and the 24 hcp cells took 1.8 hours on an RTX A2000.
+The cells near equilibrium needed 5 to 8 steps. On a V100, an fcc cell of 4 atoms took
+about 22 s and one of 32 atoms about 80 s. The 24 hcp cells took 1.8 hours on an RTX
+A2000.
 
 ## The model
 
@@ -201,14 +202,15 @@ frames = [f.with_info(weight=20.0) if f.info["energy"] / len(f) < lowest + 2.0 e
           for f in frames]  # fmt: skip
 Path("mirap").mkdir(exist_ok=True)
 write("mirap/train.xyz", frames)
-epochs = math.ceil(6000 * 16 / (0.9 * len(frames)))  # 6000 steps of 16 cells
+epochs = math.ceil(6000 * 16 / (0.9 * len(frames)))  # 6516 steps of 16 cells, see below
 Path("mirap/input.toml").write_text(INPUT.format(epochs=epochs))
 subprocess.run(["mirap", "train", "input.toml"], cwd="mirap", check=True)
 ```
 
 Two models, with the seeds 0 and 1, were trained in 275 and 280 s on an RTX A2000. Each
-training had 181 epochs of 36 steps. The table lists their root mean square errors on the
-91 test cells, and on the 25 of them that lie within 2 eV per atom of the lowest energy:
+training had 181 epochs of 36 steps, 6516 steps in all. The table lists their root mean
+square errors on the 91 test cells, and on the 25 of them that lie within 2 eV per atom of
+the lowest energy:
 
 | Model | Energy (meV/atom) | Forces (eV/Å) | Virial (meV/atom) | Energy, the 25 | Forces, the 25 |
 |---|---:|---:|---:|---:|---:|
@@ -336,9 +338,14 @@ fig.savefig("properties.png", dpi=300)
   differs from the DFT. The spread of models trained on the same cells is therefore a
   measure of their uncertainty.
 - **The phonons.** Along the path, the root mean square difference between the models and
-  the DFT is within 0.10 THz. With k-points twice as dense, the DFT itself changes by 0.06
-  THz. The largest differences, about 0.4 THz, are in the longitudinal branch halfway from
-  Γ to X and in the lowest branch between K and Γ. Both models are too low there.
+  the DFT is about 0.10 THz. With k-points twice as dense, the DFT itself changes by 0.06
+  THz. The largest differences are about 0.4 THz, in two places where both models are too
+  low. One is the longitudinal branch, a third of the way from Γ to X. Most of this
+  difference is the k-point error of the DFT: with k-points twice as dense, its frequency
+  falls by 0.3 THz as well. The other is the lowest branch between K and Γ, where the
+  denser mesh lowers the DFT by only 0.1 THz. Along the whole path, the models are closer
+  to the DFT with the denser mesh, within 0.09 THz in the root mean square, than to the
+  DFT of their labels.
 
 ## Far from the crystal
 
@@ -444,7 +451,8 @@ labels, Marzari and Vanderbilt with 0.25 eV.*
 ### Why the phonons need fewer k-points
 
 The phonons depend far less on the mesh. With k-points twice as dense, their frequencies
-at X and L change by 0.5 % (see the table under [Properties](#properties)), while C11
+at X and L change by 0.5 % (see the table under [Properties](#properties)). The largest
+change along the path is 0.3 THz, or 6 %, in the longitudinal branch between Γ and X. C11
 changes by 30 %. A strain of 1 % changes the energy of the cell by only a few meV. It also
 moves bands across the Fermi level, and on a coarse mesh each crossing changes the energy
 by a step of about the same size.
@@ -512,9 +520,9 @@ The scripts are [`dft_training.py`](dft-potential/dft_training.py),
 
 With the DFT, the properties took 34 minutes on an H100 with the mesh of the labels, and
 two hours on an A100 with the mesh twice as dense. Most of this time goes into the vacancy
-with its 107 atoms. The stacking fault took about 2 more hours on one GPU. With a model,
-the properties take a second and the Hugoniot of five points takes 4 to 6 minutes on an
-RTX A2000.
+with its 107 atoms. The stacking fault took another 4.4 hours on a V100, or 2 hours on a
+GH200. With a model, the properties take a second and the Hugoniot of five points takes 4
+to 6 minutes on an RTX A2000.
 
 ## See also
 

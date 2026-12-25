@@ -95,8 +95,8 @@ conduct well, such as silicon or graphene.
 $\sum_i \mathsf W_i \mathbf v_i$, as in GPUMD; the energy each atom carries,
 $\sum_i E_i \mathbf v_i$, is left out of the field and of the flux. It is small in
 solids: in argon at 40 K the Green–Kubo conductivity of the potential part alone was
-0.56 ± 0.08 W/(m K), and 0.61 ± 0.08 with the energies carried, over the same six runs,
-each about 8 % less. `convective=True` puts it in both, for liquids and hot solids. It
+0.56 ± 0.08 W/(m K), and 0.61 ± 0.08 with the energies carried, over the same six runs;
+in each run the potential part alone gave about 8 % less. `convective=True` puts it in both, for liquids and hot solids. It
 needs atoms of one element and one mass: in a mixture the energies of each element would
 drive its atoms against the others'.
 

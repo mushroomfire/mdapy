@@ -70,8 +70,8 @@ these pressures, with 16456 atoms.*
 Choose the temperatures of each pressure around its boundary. A crystal heated far above
 its melting point melts during the scan, and [`free_energy`](free-energy.md) leaves those
 temperatures out with a warning. A boundary is found along the temperature at each
-pressure, so one that is nearly flat in temperature, as between two solids, needs pressures
-close together. One run of a liquid has an error of about 0.25 meV/atom at 2048 atoms, which
+pressure, so one whose pressure hardly changes with temperature, as between two solids,
+needs pressures close together. One run of a liquid has an error of about 0.25 meV/atom at 2048 atoms, which
 is about 3 K here, so `repeats` matters more than a long scan.
 
 ## Results

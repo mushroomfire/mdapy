@@ -148,7 +148,7 @@ with MolecularDynamics(sheet, potential) as md:
     md.run(20000, ensemble="npt", temperature=300.0, pressure=0.0, barostat="xy")
 ```
 
-LAMMPS 是用力除以盒子体积（含真空层）的。因此 $\sigma$（N/m）的张力对应压强 $-10\, \sigma / h$ GPa，盒子高度 $h$ 以 Å 计；零压时高度无关紧要。
+LAMMPS 用整个盒子的体积（含真空层）计算压强。因此 $\sigma$（N/m）的张力对应压强 $-10\, \sigma / h$ GPa，盒子高度 $h$ 以 Å 计；零压时高度无关紧要。
 
 ## 错误 { #errors }
 
@@ -156,4 +156,4 @@ LAMMPS 是用力除以盒子体积（含真空层）的。因此 $\sigma$（N/m�
 
 在薄片有虚频的面积处（例如受压缩时），以及其平衡面积超出所给面积范围时，`quasi_harmonic` 抛出该异常。对放在带真空层的周期盒子中的薄片，`ElasticResult` 的各模量抛出 `InvalidParameter`，因为其常数不可逆。
 
-<!-- translated from ae1b5760a3be -->
+<!-- translated from d0024ad1aae9 -->

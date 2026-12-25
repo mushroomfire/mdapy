@@ -490,7 +490,7 @@
 | DFT 自旋螺旋的波矢，倒格矢的分数 | `spin_spiral`, (3,) float64 | `LSPIRAL`, `QSPIRAL`, `qss` |
 | DFT 密度混合的预处理器：Kerker 的，或费米能级处局域态密度的 | `preconditioner`, `"kerker"` 或 `"ldos"` | `mixing_mode`, `imix` |
 | DFT 自洽场的运算精度：双精度、先单后双，或由 GPU 决定 | `precision`, `"double"`、`"mixed"` 或 `"auto"` | `fp32`, `single_precision` |
-| DFT 在 GPU 上运行谁的核心：MDAPY 自己的，或全程用厂商的 GPU 库 | `kernels`, `"mdapy"` 或 `"vendor"` | `backend`, `fft`, `library`, `use_cufft` |
+| DFT 在 GPU 上运行谁的内核：MDAPY 自己的，或全程用厂商的 GPU 库 | `kernels`, `"mdapy"` 或 `"vendor"` | `backend`, `fft`, `library`, `use_cufft` |
 | 最近邻个数 | `num_neighbors` | `k`, `N`, `nnn` |
 | 所构建盒子中的原子数 | `num_atoms` | `atoms`, `natoms` |
 | 每个团簇、晶粒或环的原子数 | `sizes` | `size`, `cluster_size` |

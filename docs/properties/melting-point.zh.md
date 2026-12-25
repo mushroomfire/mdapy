@@ -72,7 +72,7 @@ with plot.style():
 | `max_runs` | int32 | 8 | | 最大运行次数 |
 | `barostat_damping` | float64 | 1000 个时间步 | ps | 控压器的阻尼时间 |
 | `seed` | int32 | 1 | | 随机数种子 |
-| `progress` | callable | `None` | | 以 `progress(done, total)`（已运行步数）调用，总步数按每次运行都是最后一次计 |
+| `progress` | callable | `None` | | 以 `progress(done, total)`调用：已运行的步数和总步数，总步数按用满 `max_runs` 次运行计 |
 | `cancel` | `CancelToken` | `None` | | 停止计算，计算抛出 `Cancelled` |
 
 尺寸和时间都有影响。小盒子中温度和界面涨落太大，大盒子中热量需要更长时间穿过。对慢的势函数，可通过 `num_atoms`、`repeat` 和 `coexistence` 取小于默认值的规模和时间，代价是离散更大。对上面的铜，从 1000、1327 和 1700 K 的猜测出发：
@@ -114,4 +114,4 @@ with plot.style():
 !!! quote "请引用"
     该方法引用 [Morris et al. (1994)](../reference/references.md#morris1994)。
 
-<!-- translated from 6845c8496c8d -->
+<!-- translated from b9d53839a0b1 -->

@@ -60,7 +60,7 @@ with plot.style():
 | `phases` | mapping | | | 对每个相名给出其自由能，每个压强一个，每个为该压强下运行的 `FreeEnergyResult` |
 | `points` | int32 | 1001 |  | 相图的温度点数，从自由能的最低温度到最高温度 |
 
-各压强的温度应选在其相界附近。远高于熔点加热的晶体在扫描中会熔化，[`free_energy`](free-energy.md) 会舍去这些温度并给出警告。相界是在每个压强下沿温度找到的，因此在温度上几乎平坦的相界（如两种固体之间）需要间距很小的压强。2048 个原子时一次液体运行的误差约 0.25 meV/atom，这里约 3 K，因此 `repeats` 比长扫描更重要。
+各压强的温度应选在其相界附近。远高于熔点加热的晶体在扫描中会熔化，[`free_energy`](free-energy.md) 会舍去这些温度并给出警告。相界是在每个压强下沿温度找到的，因此压强几乎不随温度变化的相界（如两种固体之间）需要取间隔很小的一组压强。2048 个原子时一次液体运行的误差约 0.25 meV/atom，这里约 3 K，因此 `repeats` 比长扫描更重要。
 
 ## 结果 { #results }
 
@@ -105,4 +105,4 @@ $$
 !!! quote "请引用"
     自由能引用 [Freitas et al. (2016)](../reference/references.md#freitas2016)。
 
-<!-- translated from 55f258ab8d47 -->
+<!-- translated from a764ffd606d2 -->

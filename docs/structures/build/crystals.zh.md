@@ -106,7 +106,7 @@ write_png(
 
 ## 错误 { #errors }
 
-当结构未知、晶格常数不为正、给立方结构设了 `c` 或六方结构没有给它、元素个数与结构不符或元素未知、方向不是三个整数方向、为零、在立方晶体中不正交或在六方晶体中线性相关、或 $h + k + i \ne 0$，以及 `repeat` 不是三个正整数时，`build_crystal` 抛出 `InvalidParameter`。
+当结构未知、晶格常数不为正、给立方结构设了 `c`、石墨或石墨烯没有给出 `c`、元素个数与结构不符或元素未知、方向不是三个整数方向、为零、在立方晶体中不正交或在六方晶体中线性相关、或 $h + k + i \ne 0$，以及 `repeat` 不是三个正整数时，`build_crystal` 抛出 `InvalidParameter`。
 
 ## 另见 { #see-also }
 
@@ -114,4 +114,4 @@ write_png(
 - LAMMPS 带 `orient` 的 [`lattice`](https://docs.lammps.org/lattice.html)。
 - [表面与滑移系](slip-systems.md)：常见表面和滑移面的取向。
 
-<!-- translated from 233ee782bdc9 -->
+<!-- translated from d7320cef7a94 -->

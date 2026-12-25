@@ -82,6 +82,13 @@
 - Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
   process had no atoms within the reach of its brick, as in a box with much empty space. A
   calculator on the GPU gives zeros for a system without atoms, as on the processor.
+- Fixed, since 2.3.0: wrong forces in molecular dynamics on several GPUs with atoms exactly
+  on a face of a slanted box, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong
+  forces at every second step, by up to some eV/Å on the atoms around the face: **such runs
+  should be done again.** Runs that start from a perfect crystal had wrong forces at their
+  first step alone. An atom and its copy on another GPU were wrapped to opposite sides of the
+  box by rounding. Not affected: runs on one GPU or on the processor, also with many
+  processes, straight boxes, runs whose barostat changes the box at every step, and `minimize`.
 - A potential or a simulation that asks for more [memory](../simulation/gpu.md#errors) than
   the GPU has raises `MemoryError` with what was asked for and what is free, no longer
   `RuntimeError: CUDA: out of memory`.

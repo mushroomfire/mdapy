@@ -312,7 +312,11 @@ public:
     // not thicker than the cutoff and the skin along a periodic direction,
     // where an atom would reach an image of itself. Where it is thinner than
     // twice those, a pair can be in the list through several images.
-    // Building wraps the atoms into the box along its periodic directions.
+    // Building wraps the atoms into the box along its periodic directions, but
+    // not under MPI, where the caller does before it takes the ghosts: an atom
+    // on a face, wrapped again by each process in the box of its brick, could
+    // end on the one side by the rounding of one and on the other by that of
+    // another, and its ghost would jump when its place is sent.
     bool update(Atoms& atoms, const Box& box);
     // The two halves of update, for processes that build together: whether
     // it would build, and the build itself. Under MPI the atoms of the

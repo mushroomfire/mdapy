@@ -276,6 +276,10 @@ MDAPY needs Python 3.11 or newer. [Installation](https://mushroomfire.github.io/
 describes the other ways to install it, how to build the GPU part for other AMD GPUs, and the optional packages.
 Code written for 1.x keeps working with `pip install "mdapy<2"`.
 
+If an AI assistant writes your scripts, give it the
+[skill](https://mushroomfire.github.io/mdapy/getting-started/assistants/) that comes with MDAPY (from 2.4 on),
+a short text from which it learns to use MDAPY 2.x.
+
 ## 🧪 Tests
 
 ```bash

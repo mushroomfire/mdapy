@@ -58,6 +58,8 @@ with plot.style():
 
 默认的 `thermostat="nose-hoover"` 是由三个 Nosé–Hoover 恒温器组成的链：确定性的，同样的起点给出同样的运行。`thermostat="langevin"` 给每个原子加摩擦力和随机力，同 LAMMPS 的 `fix langevin` 配 `fix nve` 或 `fix nph`，随机数来自 `seed`。`thermostat_damping`（默认 100 个时间步）是恒温器把温度带到目标值所用的时间。[`Langevin` 控制项](controls.md)则只是一组原子的热浴。
 
+Nosé–Hoover 链只缩放原子已有的速度。静止在平衡位置附近的晶体，无论目标温度是多少，都会在许多皮秒内停留在 0 K 附近，因此应先用 [`md.velocities`](running.md#parameters) 给原子速度；若十个阻尼时间之后原子仍然是冷的，`run` 会发出警告。Langevin 动力学自己就能加热静止的原子。
+
 `keep_momentum=True` 使随机力之和为零，从而在没有固定或移动原子时保持总动量。每个原子按其质量分担总和的一部分，这正是噪声赋予质心的速度：于是无论质量如何，速度都符合固定动量下的平衡分布。在 GPU 混合精度下，单精度的力本身会使动量略有移动。
 
 以 LAMMPS 为引擎时，这对应 `fix langevin ... zero yes`，它让每个原子承担相等的份额。质量相等时两者相同；质量不等时温度偏高，对 $N$ 个原子，偏高量与目标温度之比为
@@ -120,4 +122,4 @@ MDAPY 以相同的步骤积分 LAMMPS 的 fix `nve`、`nvt`、`npt`、`nph`、`n
 !!! quote "请引用"
     使用 MDAPY 自己的动力学时：恒温器和恒压器引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)；Langevin 动力学引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from 8824bc334c5e -->
+<!-- translated from 6b1cc950d840 -->

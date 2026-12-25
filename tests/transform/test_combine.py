@@ -210,7 +210,7 @@ def test_columns_of_arrays_of_any_shape():
     plain = mdapy.System(np.array([[1.0, 1, 1], [2, 2, 2]]), box, elements="W")
     relaxed = plain.with_columns(
         atomic_virials=np.arange(18.0).reshape(2, 3, 3),
-        movable=np.ones((2, 3), dtype=bool),
+        chosen=np.ones((2, 3), dtype=bool),
     )
     for first, second in (
         (plain, relaxed),
@@ -226,5 +226,16 @@ def test_columns_of_arrays_of_any_shape():
         joined["atomic_virials"][2:], relaxed["atomic_virials"]
     )
     np.testing.assert_array_equal(
-        joined["movable"], [[False] * 3] * 2 + [[True] * 3] * 2
+        joined["chosen"], [[False] * 3] * 2 + [[True] * 3] * 2
     )
+
+
+def test_atoms_without_a_movable_column_move():
+    """Where one system says which atoms are held, those of the other are free,
+    whichever comes first."""
+    held = water(1, 1).with_columns(movable=np.zeros((3, 3), dtype=bool))
+    free = water(2, 1, seed=1)
+    after, before = combine(held, free)["movable"], combine(free, held)["movable"]
+    np.testing.assert_array_equal(after, [[False] * 3] * 3 + [[True] * 3] * 6)
+    np.testing.assert_array_equal(before, [[True] * 3] * 6 + [[False] * 3] * 3)
+    assert "movable" not in combine(free, free).table.columns

@@ -82,7 +82,8 @@ def sqs_alloy(
     Returns
     -------
     System
-        The system with a new ``element`` column.
+        The system with a new ``element`` column, and with it the ``mass`` and
+        the ``type`` as ``random_alloy`` gives them.
     """
     if len(system) == 0:
         raise InvalidParameter("a special quasirandom structure needs atoms")

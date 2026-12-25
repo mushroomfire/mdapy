@@ -29,7 +29,7 @@ from mdapy.properties._phonons import (
     phonons,
 )
 from mdapy.properties._sheets import _is_sheet
-from mdapy.simulation._minimize import minimize
+from mdapy.simulation import _minimize
 
 
 @dataclass(frozen=True)
@@ -256,7 +256,7 @@ def _scaled(system: System, ratio: float, sheet: bool = False) -> System:
 
 
 def _relaxed(system, calculator, pressure, max_force, max_stress, max_steps, where):
-    relaxed = minimize(
+    relaxed = _minimize.relaxed(
         system,
         calculator,
         cell="full",

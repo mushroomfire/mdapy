@@ -1482,6 +1482,7 @@ def minimizations(tmp_path):
     "case", ["eam", "eam cell", "lj", "tersoff", "meam", "small", "surface", "film",
              "mirap", "mirap message"]
 )  # fmt: skip
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_a_minimization_on_many_processes(monkeypatch, tmp_path, case):
     """Every process takes the steps of FIRE over every atom, the forces
     shared among them: the minimization of one process, to the rounding."""
@@ -1511,6 +1512,7 @@ def test_a_minimization_on_many_processes(monkeypatch, tmp_path, case):
     assert "energy minimization" in logs[0] and not any(logs[1:])
 
 
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_the_faces_of_a_minimization_move_to_share_the_atoms(monkeypatch, tmp_path):
     from mdapy.simulation import minimize
 
@@ -1535,6 +1537,7 @@ def test_the_faces_of_a_minimization_move_to_share_the_atoms(monkeypatch, tmp_pa
         assert held.max() - held.min() <= len(z) / 14 + 1, held
 
 
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_a_minimization_in_lammps_on_many_processes(monkeypatch):
     """A calculator that does not split, as LAMMPS under MPI, computes on
     every process as on one."""
@@ -1587,6 +1590,7 @@ def test_a_minimization_with_a_gpu_each(monkeypatch):
 
 
 @pytest.mark.parametrize("gap", [1.5, 30.0])
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_a_minimization_with_gpus_without_atoms(monkeypatch, gap):
     """Of four processes with a GPU each two hold no atoms, but ghosts, or
     with the crystals far apart nothing: the minimization of one GPU."""

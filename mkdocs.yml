@@ -79,6 +79,9 @@ extra_javascript:
   - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
+hooks:
+  - docs/overrides/llms_txt.py  # llms.txt, the documentation for AI assistants
+
 plugins:
   - search
   # page.zh.md beside page.md is its Chinese; a page without one is shown in English
@@ -103,6 +106,7 @@ plugins:
             Installation: 安装
             Quick tour: 快速导览
             From MDAPY 1.x: 从 MDAPY 1.x 迁移
+            Using AI assistants: 使用 AI 助手
             Learn MDAPY: 学习 MDAPY
             1. A crystal is a table: 1. 晶体就是一张表
             2. Asking the atoms questions: 2. 向原子提问
@@ -671,6 +675,7 @@ nav:
           - Installation: getting-started/installation.md
           - Quick tour: getting-started/quick-tour.md
           - From MDAPY 1.x: getting-started/from-1x.md
+          - Using AI assistants: getting-started/assistants.md
       - Learn MDAPY:
           - 1. A crystal is a table: getting-started/learn/table.md
           - 2. Asking the atoms questions: getting-started/learn/analyses.md

@@ -2841,8 +2841,7 @@ def electronic_structure(system: System, calculator: Calculator) -> ElectronicSt
     Raises
     ------
     InvalidParameter
-        For another calculator, a ``DFT`` with a communicator
-        of several processes, or a system it does not take.
+        For another calculator, or a system it does not take.
     CalculationFailed
         If the self-consistent field does not converge.
     """

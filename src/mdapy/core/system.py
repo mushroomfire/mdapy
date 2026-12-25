@@ -5,7 +5,10 @@
 
 """The atomic system: one configuration of atoms in a box."""
 
+import os
+import warnings
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import fields
 from types import MappingProxyType
 from typing import Any
 
@@ -261,6 +264,11 @@ class System:
     ) -> None:
         if (positions is None) == (table is None):
             raise InvalidParameter("give either positions or table")
+        if isinstance(positions, (str, os.PathLike)):
+            raise InvalidParameter(
+                f"a System takes the positions of its atoms, not a file: read "
+                f"{os.fspath(positions)!r} with mdapy.io.read"
+            )
         if table is None:
             try:
                 r = np.array(positions, dtype=np.float64)  # a copy of its own
@@ -485,7 +493,9 @@ class System:
         ----------
         *columns
             polars expressions or Series, as for ``DataFrame.with_columns``,
-            or results of analyses, whose per-atom values are added.
+            or results of analyses, whose per-atom values are added. A
+            result without any, such as a radial distribution function, adds
+            nothing and warns.
         **named
             Columns by name: polars expressions or Series, NumPy arrays of
             shape (N,) or (N, ...), or single values for all atoms. A result
@@ -508,15 +518,26 @@ class System:
                 )
             given[name] = value
 
+        def values_of(result: Result) -> dict[str, Any]:
+            found = result.columns()
+            if not found:
+                names = ", ".join(field.name for field in fields(result))
+                warnings.warn(
+                    f"a {type(result).__name__} has no values per atom, so no column "
+                    f"is added: read its attributes instead ({names})",
+                    stacklevel=3,
+                )
+            return found
+
         for column in columns:
             if isinstance(column, Result):
-                for name, value in column.columns().items():
+                for name, value in values_of(column).items():
                     add(name, value)
             else:
                 exprs.append(column)
         for prefix, value in named.items():
             if isinstance(value, Result):
-                for name, item in value.columns().items():
+                for name, item in values_of(value).items():
                     add(f"{prefix}_{name}", item)
             else:
                 add(prefix, value)

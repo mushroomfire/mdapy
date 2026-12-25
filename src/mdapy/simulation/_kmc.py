@@ -25,9 +25,9 @@ from mdapy.calculators._base import Calculator
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
+from mdapy.simulation import _minimize
 from mdapy.simulation._dimer import dimer
 from mdapy.simulation._log import _Log, _machine
-from mdapy.simulation._minimize import minimize
 from mdapy.units import BOLTZMANN
 
 # the minima are relaxed to this fraction of the largest force at the saddle
@@ -261,7 +261,9 @@ class _Compare:
 def _relaxed(
     system: System, calculator: Calculator, max_force: float, max_steps: int
 ) -> tuple[System, bool, int]:
-    m = minimize(system, calculator, max_force=_RELAX * max_force, max_steps=max_steps)
+    m = _minimize.relaxed(
+        system, calculator, max_force=_RELAX * max_force, max_steps=max_steps
+    )
     return m.system, m.converged, m.steps + 1
 
 

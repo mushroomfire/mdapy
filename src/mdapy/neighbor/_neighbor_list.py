@@ -430,8 +430,8 @@ class NeighborList:
         Returns
         -------
         NeighborList
-            The pairs closer than cutoff, in their order; this list itself
-            when cutoff is its own.
+            The pairs closer than cutoff, in their order; a list built with
+            a cutoff gives itself for its own cutoff.
 
         Raises
         ------

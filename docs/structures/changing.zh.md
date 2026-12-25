@@ -62,6 +62,8 @@ several = crystal.with_columns(
 several.table.columns  # ..., cna_structure, ..., ptm_structure, ..., near_coordination, far_coordination
 ```
 
+如果结果里没有每个原子的值，例如径向分布函数，就不会添加列，MDAPY 会给出警告。这种结果的值要从它的属性里读取。
+
 如果一次调用给同一列两个值，就会报错。后一次调用则会替换这一列，例如对新的一帧再做一次同样的分析时。
 
 有些 polars 操作要处理整张表，又没有对应的方法，例如和保存在别处的数据做连接，这时用 `with_table`：
@@ -240,4 +242,4 @@ if __name__ == "__main__":
 - 需要参考构型的分析，例如[原子应变](../analysis/atomic-strain.md)，会保留参考构型，并用它和每一个构型比较。
 - 几个线程可以同时读取一个体系。
 
-<!-- translated from cda994c586cd -->
+<!-- translated from ae4e7e426a33 -->

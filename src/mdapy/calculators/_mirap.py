@@ -56,7 +56,7 @@ class MIRAP(Calculator):
         The model file, plain or compressed (``.xz``, ``.gz``, ``.bz2``).
     device : {"cpu", "cuda"}, optional
         Where energies, forces and virials are computed: on the processor, or
-        on an NVIDIA GPU with a neighbor list of its own. Default "cpu".
+        on a GPU with a neighbor list of its own. Default "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms of each pair and the
         network, and double for the positions and for the sums of energies,

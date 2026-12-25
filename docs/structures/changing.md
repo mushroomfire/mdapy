@@ -69,6 +69,9 @@ several = crystal.with_columns(
 several.table.columns  # ..., cna_structure, ..., ptm_structure, ..., near_coordination, far_coordination
 ```
 
+A result without values per atom, such as a radial distribution function, adds no column,
+and MDAPY warns you. Its values are its attributes.
+
 If one call gives two values for the same column, it raises an error. A later call
 replaces the column, for example when you run the same analysis again on a new frame.
 

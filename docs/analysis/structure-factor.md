@@ -206,8 +206,8 @@ $$
 
 This term is the transform of a uniform density inside $r_c$. It tells nothing about the
 structure. It becomes very large at small $q$ for a large cutoff, and it decays with
-ripples at large $q$. MDAPY leaves it out, so its $S(q)$ stays small at small $q$ and
-tends to 1 at large $q$.
+ripples at large $q$. MDAPY leaves it out, so that at small $q$ its $S(q)$ shows only the
+structure, and at large $q$ it tends to 1.
 
 This example draws both curves for the alloy above:
 

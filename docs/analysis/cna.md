@@ -119,11 +119,13 @@ these structures, MDAPY tests for bcc with the 14 nearest neighbors, which are t
 shells of bcc, and the cutoff
 
 $$
-r_c = \frac{1 + \sqrt 2}{2}\, \frac{1}{14}
+r_c = 1.207\, \frac{1}{14}
 \Big(\frac{2}{\sqrt 3} \sum_{j=1}^{8} r_j + \sum_{j=9}^{14} r_j\Big).
 $$
 
-In both tests, neighbors and bonds count when they are no longer than $r_c$.
+The factor of 1.207 is $(1 + \sqrt 2)/2$ rounded, as in OVITO. In both tests, two of the
+12 or 14 neighbors are bonded when they are no farther apart than $r_c$. The distance of
+the neighbors from the atom itself is not tested.
 
 A small cluster, with fewer than 15 atoms and no periodic direction, does not have 14
 neighbors for each atom. The adaptive analysis then uses all the other atoms.

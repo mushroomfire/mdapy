@@ -437,17 +437,23 @@ that an atom meets its own periodic image, or that an edge of the mesh spans hal
   lines in such boundaries. OVITO says the same of its own analysis.
 - **Small loops** come out shorter than 2πR, because the lines are smoothed. For test
   loops in copper and iron, the length was too short by 4 to 9 % at a radius of 10 Å and
-  by 1 to 2 % at 18 Å.
+  by 1 to 3 % at 18 Å.
+- **Lines that meet over a long stretch.** When lines end on one elongated defect, they
+  are drawn to its center, and their length comes out too large. Two crossing loops of
+  17 Å radius in iron gave 298 Å (OVITO 287 Å), against about 210 Å for the two loops
+  alone.
 - **Wide partials.** With `perfect_only`, two partials that are far apart are not joined
   into one perfect line and are left out. In our tests with straight dislocations in
   copper, they were joined up to a distance of 14 Å. With a `circuit_length` of 20 and a
   `stretch` of 12, they were joined up to 20 Å.
 - **Disorder.** The analysis tolerates random displacements of the atoms of 0.15 Å along
-  each axis. At 0.2 Å the lines break into pieces, and at 0.25 Å no line is found. For
-  comparison, the atoms of copper vibrate by about 0.08 Å at room temperature.
-- **Units.** Positions must be in Å. The analysis recognizes empty space between atoms by
-  comparing a length with the square of another one, as OVITO does. With lengths in other
-  units it finds nothing.
+  each axis. At 0.2 Å the lines break into pieces, and half of their length or more can be
+  missing. At 0.25 Å no line is found. For comparison, the atoms of copper vibrate by
+  about 0.08 Å at room temperature.
+- **Units.** Positions must be in Å, because the result depends on the unit. The analysis
+  recognizes empty space between atoms by comparing a length with the square of another
+  one, as OVITO does. With lengths in pm it finds nothing. With lengths in nm it still
+  finds lines, but the surfaces around voids differ.
 - **Order of the atoms.** Where a circuit could go two ways, the order of the atoms
   decides. In our tests another order changed the total length by about 0.1 % for the
   straight partials above, and by up to 3 % for the tetrahedron. For the same order, the
@@ -466,9 +472,10 @@ crystals at a finite temperature. The families and the Burgers vectors are the s
 the lengths agree within about 0.5 %. The results differ in these cases:
 
 - **Junctions.** Where lines meet, one program can give a short line between two junctions
-  where the other gives one node of four lines, or it can split a line in two. The Burgers
-  vectors add up to the same. Two crossing loops of bcc make one node of eight lines in
-  MDAPY and two nodes of four lines in OVITO, and the total length in MDAPY is 4 % larger.
+  where the other gives a single node, or it can split a line in two. The Burgers vectors
+  add up to the same. Two crossing loops of bcc made one node of eight lines in MDAPY, and
+  in OVITO two nodes joined by a short ⟨100⟩ line. The total length in MDAPY was 4 %
+  larger.
 - **Slivers of crystal.** Some lines are found in a cluster of fewer than 100 atoms, such
   as the layer of crystal inside an extrinsic fault next to a lock. MDAPY gives such a
   line in the largest crystal cluster that is related to it. OVITO keeps the frame of the

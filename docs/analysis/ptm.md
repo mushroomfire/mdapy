@@ -223,9 +223,9 @@ orderings apart:
 | `L10` | `fcc` | layers of two elements alternate along a cube axis, as in CuAu |
 | `L12_A` | `fcc` | the face centers of L1<sub>2</sub>, such as Cu in Cu<sub>3</sub>Au |
 | `L12_B` | `fcc` | the corners of L1<sub>2</sub>, such as Au in Cu<sub>3</sub>Au |
-| `B2` | `bcc` | the eight first neighbors are of the other element, as in CuZn |
-| `zincblende_wurtzite` | `cubic_diamond`, `hexagonal_diamond` | the four first neighbors are of the other element, as in GaAs and ZnO |
-| `boron_nitride` | `graphene` | the three first neighbors are of the other element, as in hexagonal BN |
+| `B2` | `bcc` | the eight first neighbors are of the other element and the six second ones of the atom's own, as in CuZn |
+| `zincblende_wurtzite` | `cubic_diamond`, `hexagonal_diamond` | the four first neighbors are of the other element and the twelve second ones of the atom's own, as in GaAs and ZnO |
+| `boron_nitride` | `graphene` | the three first neighbors are of the other element and the six second ones of the atom's own, as in hexagonal BN |
 | `other` | any | none of these, as for most atoms of a random alloy |
 
 ```python
@@ -335,7 +335,7 @@ The columns are `ptm_structure`, `ptm_rmsd`, `ptm_interatomic_distance` and
 9 values per atom, row by row, and `ptm_ordering`.
 
 An atom whose RMSD is above the cutoff is `other`, but keeps all other results of its best
-template, as in OVITO. An atom that matches no template gets zeros.
+template, as in OVITO. An atom that matches no template gets zeros, and −1 in `neighbors`.
 
 ## Errors
 
@@ -359,9 +359,10 @@ largest first.
 **The mappings.** For fcc, hcp, icosahedral, bcc and simple cubic, the first 12, 14 or 6
 of these neighbors form a convex hull. PTM brings the graph of the edges of this hull into
 a canonical form. It then finds the templates with the same graph, and with them every way
-in which the neighbors can correspond to the points of a template. For the diamond
-structures, it matches the 4 nearest neighbors together with 3 neighbors of each of them.
-For graphene, it matches 3 nearest neighbors and 2 of each.
+in which the neighbors can correspond to the points of a template. The diamond structures
+and graphene use only the 13 nearest neighbors of each atom, in the same order of the
+solid angle. For the diamond structures, PTM matches the first 4 of them together with 3
+neighbors of each of these. For graphene, it matches the first 3 and 2 neighbors of each.
 
 **The fit.** For every mapping, PTM centers and scales the neighbors and finds the
 rotation that brings the template closest to them, by the quaternion method. The mapping

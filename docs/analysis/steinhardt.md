@@ -203,7 +203,7 @@ These are the values of $q_l$ for perfect lattices:
 | fcc | 12, or Voronoi | 0.190941 | 0.574524 |
 | hcp | 12, or Voronoi | 0.097222 | 0.484762 |
 | bcc | 8 | 0.509175 | 0.628539 |
-| bcc | 14, or Voronoi | 0.036369 | 0.510688 |
+| bcc | 14, or Voronoi | 0.036370 | 0.510688 |
 | bcc | Voronoi, weighted | 0.224025 | 0.566940 |
 | icosahedron | 12 | 0 | 0.663325 |
 

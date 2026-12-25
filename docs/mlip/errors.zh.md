@@ -1,6 +1,8 @@
 # 模型误差
 
-`predict` 将模型预测的能量、力和维里与构型的标签（例如来自 DFT 的训练集标签）进行比较：给出均方根误差、逐构型的误差表，以及应首先查看的误差最大的构型。任何 MDAPY 计算器都可作为模型，例如 [MIRAP](../simulation/potentials/mirap.md) 或 [EAM](../simulation/potentials/eam.md)；任何 ASE 计算器经 [`from_ase_calculator`](../simulation/potentials/ase-calculators.md) 也可以。`read_gpumd` 从 GPUMD 训练 NEP 模型时、以及 torchnep 训练或预测时写出的文件中读取同样的结果，不做任何计算。
+模型能多准确地再现它应该学会的能量和力？`predict` 对一组构型计算能量和力，并与标签（例如 DFT 的结果）比较。你会得到全部构型的均方根误差、列出每个构型误差的表，以及误差最大的构型。
+
+模型可以是任何 MDAPY 计算器，例如 [MIRAP](../simulation/potentials/mirap.md) 或 [EAM](../simulation/potentials/eam.md)，也可以是通过 [`from_ase_calculator`](../simulation/potentials/ase-calculators.md) 接入的 ASE 计算器。为了让例子运行得快，这里用一个 EAM 势函数计算标签：
 
 <!-- files: ../examples/crconi -->
 ```python
@@ -52,9 +54,15 @@ with plot.style():
 
 ![MIRAP 模型的力与 EAM 标签的对比](images/errors.png)
 
-*左：MIRAP 模型的各个力分量与 EAM 标签的对比，包含三十个构型的全部原子。右：每个构型力的均方根误差随原子扰动幅度增大，因为离晶体越远，两个势函数相差越大；`worst` 挑出的是右端的构型。*
+*左：三十个构型中所有原子的每个力分量，MIRAP 的预测值与 EAM 给出的标签对比。右：每个构型的力均方根误差随位移大小的变化。误差很大，因为这个模型学的是 DFT 而不是 EAM。误差随位移增大，在两个原子靠得很近的地方尤其明显。`worst` 挑出误差最大的构型，这里大多在图的右端。*
 
-用 `train.xyz` 训练的 GPUMD NEP 模型在其运行文件夹中的文件，或 torchnep 预测的文件（其构型文件可以在别处）：
+请先看误差最大的构型。要么模型没有学过这样的结构，要么[标签有错](checks.md)。
+
+使用 NEP 模型时，`predict` 同时处理多个构型，每个[线程](../structures/parallelism.md)一个。使用其他模型时逐个处理。
+
+## GPUMD 和 torchnep 的输出文件 { #output-files-of-gpumd-and-torchnep }
+
+GPUMD 在训练 NEP 模型时会把标签和预测值写入文件，torchnep 在训练或预测时也会这样做。`read_gpumd` 读取这些文件，自己不做任何计算：
 
 <!-- skip-test -->
 ```python
@@ -68,38 +76,44 @@ test = read_gpumd("nep_folder", "test")  # 配合 test.xyz
 other = read_gpumd("predicted", xyz="data/all.xyz")
 ```
 
-在 `predict` 和 `committee` 中，NEP 模型同时计算多个构型，[`set_num_threads`](../structures/parallelism.md) 的每个线程处理一个构型，每个构型的结果与单独计算时相同；其他模型则逐个构型计算。
-
 ## 参数 { #parameters }
 
 | 函数 | 参数 |
 |---|---|
-| `predict(frames, calculator)` | 构型，其标签为 info 中的 `energy` 和 `virial`（eV）以及 `forces` 列（eV/Å），与扩展 XYZ 训练集的存放方式相同；以及模型 |
-| `read_gpumd(directory, kind="train", *, xyz=None)` | `energy_train.out`、`force_train.out` 和 `virial_train.out` 所在目录，这些文件由 GPUMD 在训练 NEP 模型时、torchnep 在训练或预测时写出；`kind="test"` 读取测试集的文件；以及构型的扩展 XYZ 文件（用于取得各构型的原子数），默认为该目录中的 `train.xyz`（或 `test.xyz`） |
-| `Predictions.worst(count, *, by="force_rmse")` | 取多少个构型，以及按 `table()` 的哪一列排序：`energy_error`（按其大小）、`force_rmse`、`force_max_error` 或 `virial_rmse` |
+| `predict(frames, calculator)` | `frames`：带标签的构型，标签是 info 中的 `energy` 和 `virial`（eV）以及 `forces` 列（eV/Å），与扩展 XYZ 训练集一样。`calculator`：模型 |
+| `read_gpumd(directory, kind="train", *, xyz=None)` | `directory`：`energy_train.out`、`force_train.out` 和 `virial_train.out` 所在的文件夹。`kind`：设为 `"test"` 时改为读取测试集的文件。`xyz`：构型的扩展 XYZ 文件，MDAPY 从中读取各构型的原子数，默认为文件夹中的 `train.xyz`（或 `test.xyz`） |
+| `Predictions.worst(count, *, by="force_rmse")` | `count`：取多少个构型。`by`：按 `table()` 的哪一列排序，可以是 `energy_error`（按绝对值）、`force_rmse`、`force_max_error` 或 `virial_rmse` |
 
 ## 结果 { #results }
 
-一个 `Predictions`：
+`predict` 和 `read_gpumd` 返回一个 `Predictions`：
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
 | `atoms` | (F,) int64 | | 每个构型的原子数 |
-| `energy` | (F, 2) float64 | eV/atom | 每个构型的标签和预测值；无标签的构型为 NaN |
-| `forces` | (A, 2, 3) float64 | eV/Å | 全部构型依次排列的每个原子上力的标签和预测值 |
-| `virial` | (F, 2, 3, 3) float64 | eV/atom | 每个构型维里的标签和预测值，任一缺失时为 NaN，例如模型不计算维里时 |
-| `frame_of_atom` | (A,) int64 | | `forces` 中每个原子所属的构型 |
+| `energy` | (F, 2) float64 | eV/atom | 每个构型的标签和预测值。构型没有标签时，标签为 NaN |
+| `forces` | (A, 2, 3) float64 | eV/Å | 每个原子受力的标签和预测值，所有构型依次排列。构型没有标签时，标签为 NaN |
+| `virial` | (F, 2, 3, 3) float64 | eV/atom | 每个构型维里的标签和预测值。缺少哪一个，哪一个就是 NaN，例如模型不计算维里时 |
+| `frame_of_atom` | (A,) int64 | | `forces` 中每个原子所属构型的编号 |
 
-`rmse()` 给出对有标签构型的均方根误差：`energy` 单位为 eV/atom，`forces` 对各力分量计算、单位为 eV/Å，`virial` 对其各分量计算、单位为 eV/atom。`table()` 给出一个 [polars](https://pola.rs) DataFrame，每个构型一行：`frame`、`atoms`、`energy`（每原子的标签值）、`energy_error`、`force_rmse`、`force_max_error`（分量的最大误差）和 `virial_rmse`。两个势函数的能量，或参考能量不同的 DFT 程序的能量，对每种元素的每个原子相差一个常数；可用来比较它们的是力的误差和能量误差的离散程度。
+它的方法汇总这些误差：
+
+- `rmse()` 返回一个字典，给出所有带标签的构型的均方根误差：`energy` 的单位为 eV/atom；`forces` 对各力分量统计，单位为 eV/Å；`virial` 对六个独立分量统计，单位为 eV/atom，与 GPUMD 的算法一致。
+- `table()` 返回一个 [polars](https://pola.rs) DataFrame，每个构型一行，各列为 `frame`、`atoms`、`energy`（标签，按每个原子计）、`energy_error`、`force_rmse`、`force_max_error`（单个分量的最大误差）和 `virial_rmse`。
+- `worst(count)` 返回误差最大的构型的编号，从大到小排列。
+
+**来源不同的能量。**两个势函数的能量，或者参考能量不同的两个 DFT 程序的能量，主要相差一个常数，每种元素的每个原子各有一个。这时平均能量误差说明不了模型的好坏，`rmse()` 中的 `energy` 也一样，因为它包含了这个常数。应该比较力的误差，以及成分相同的构型之间能量误差的离散程度。
 
 ## 错误 { #errors }
 
-当没有构型时，`predict` 抛出 `InvalidParameter`（模型无法计算某些构型时，抛出的则是模型自身的异常）；`read_gpumd` 对无法读取的文件、列数不符的文件，以及内容与 XYZ 文件的构型不对应的文件，也抛出该异常；当指定了其他列名时，`worst` 抛出该异常。
+- 没有构型时，`predict` 抛出 `InvalidParameter`。遇到模型无法计算的构型，模型抛出的异常会原样传出。
+- `kind` 既不是 `"train"` 也不是 `"test"`、文件无法读取或列数不对，或者文件与 XYZ 文件的构型不对应时，`read_gpumd` 抛出 `InvalidParameter`。
+- `by` 不是上面四列之一时，`worst` 抛出 `InvalidParameter`。
 
 ## 另见 { #see-also }
 
-- [不确定度与新颖度](uncertainty.md)：模型见得不够多的地方。
-- [检查构型](checks.md)：训练前看起来有问题的构型。
-- [挑选构型](selection.md)。
+- [不确定度与新颖度](uncertainty.md)不需要标签，就能找出模型没有学过的构型。
+- [验证](validation.md)检验模型给出的性质，而不只是能量和力。
+- [挑选构型](selection.md)为训练集挑选新构型。
 
-<!-- translated from be1348d9e727 -->
+<!-- translated from f27e2fb2546c -->

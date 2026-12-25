@@ -1,6 +1,10 @@
 # 用最远点采样挑选构型
 
-向训练集加入与已有构型不同的构型，训练集增长得最好。`structure_descriptors` 给出每个构型中原子描述符的平均值，描述符来自 [MIRAP](../simulation/potentials/mirap.md) 或 NEP 模型，或适用于任意结构的 [SOAP](soap.md)；`farthest_point_sampling` 挑选覆盖描述符空间的构型，`principal_components` 把它们投影到平面上以便查看。
+分子动力学很快就能给出成千上万个构型，但它们大多很相似，而用 DFT 逐个标注又很昂贵。值得标注的是与已有构型差别最大的那些。有三个函数帮助找到它们：
+
+- `structure_descriptors` 用一个向量描述每个构型，也就是其中各原子描述符的平均值。描述符可以来自 [MIRAP](../simulation/potentials/mirap.md) 或 NEP 模型，没有模型时可以用 [SOAP](soap.md)。
+- `farthest_point_sampling` 挑出远离训练集、彼此也相距很远的构型。
+- `principal_components` 把这些向量投影到平面上，便于查看挑选的结果。
 
 <!-- skip-test -->
 ```python
@@ -40,23 +44,25 @@ with plot.style():
 
 ![由最远点采样挑选的构型](images/selection.png)
 
-*使用 S 档通用 MIRAP 模型的硅：由轻微扰动的金刚石晶体组成的训练集（蓝色）和分为四组的 200 个候选构型，其原子位移为 0.05 到 0.4 Å（灰色，自上而下；第一组的应变使它向两侧散开）。最远点采样挑选离训练集最远且彼此最远的构型：在挑出的 50 个中，有 40 个取自位移最大的那一组，其余三组分别为 5、1 和 4 个。*
+*硅构型的分布图，描述符来自 S 档的通用 MIRAP 模型。训练集（蓝色）由轻微扰动的金刚石晶体组成。200 个候选构型（灰色）分成四组，从上到下原子位移由 0.05 Å 增大到 0.4 Å。第一组因为有应变而向两侧散开。选中的 50 个构型中，有 40 个来自位移最大、离训练集最远的一组，其他三组分别有 5、1 和 4 个。*
 
-NEP 模型和 SOAP 的描述符对多个构型同时计算，[`set_num_threads`](../structures/parallelism.md) 的每个线程处理一个构型，每个构型的结果与单独计算时相同；其他模型的描述符则逐个构型计算。
+使用 NEP 和 SOAP 时，`structure_descriptors` 同时处理多个构型，每个[线程](../structures/parallelism.md)一个。使用其他模型时逐个处理。
 
 ## 参数 { #parameters }
 
 | 函数 | 参数 |
 |---|---|
-| `structure_descriptors(frames, calculator)` | 构型，以及任何带 `descriptors(system)` 的对象，例如 [MIRAP](../simulation/potentials/mirap.md)、[NEP](../simulation/potentials/nep.md) 或 [SOAP](soap.md) |
-| `farthest_point_sampling(points, count, *, start=0, selected=None)` | (M, D) 个候选点、挑选的数目、第一个选中的点（`None`：离 `selected` 最远的点），以及此前已选的 (K, D) 个点 |
-| `principal_components(points, count=2)` | (M, D) 个点（两个或更多），以及保留的主成分数（至多为 D） |
+| `structure_descriptors(frames, calculator)` | 构型，以及带有 `descriptors(system)` 方法的对象，例如 [MIRAP](../simulation/potentials/mirap.md)、[NEP](../simulation/potentials/nep.md) 或 [SOAP](soap.md) |
+| `farthest_point_sampling(points, count, *, start=0, selected=None)` | `points`：(M, D) 个候选点。`count`：挑选多少个。`start`：第一个选中的点的索引，设为 `None` 时取离 `selected` 最远的点。`selected`：已有的 (K, D) 个点 |
+| `principal_components(points, count=2)` | `points`：两个或更多点，(M, D)。`count`：保留的主成分数，最大为 D |
+
+传入 `selected` 时，请同时设 `start=None`。否则总会选中第一个候选点，即使它与已有的构型很接近。
 
 这些点可以是构型或原子的描述符，也可以是任何其他特征。
 
 ## 结果 { #results }
 
-`structure_descriptors` 返回 (F, D) 数组。`farthest_point_sampling` 按挑选顺序返回选中点的 int64 索引。`principal_components` 返回一个 `PrincipalComponents`：
+`structure_descriptors` 返回 (F, D) 数组。`farthest_point_sampling` 返回选中的点的 int64 索引，按选中的先后排列。`principal_components` 返回一个 `PrincipalComponents`：
 
 | 属性 | 含义 |
 |---|---|
@@ -69,16 +75,24 @@ NEP 模型和 SOAP 的描述符对多个构型同时计算，[`set_num_threads`]
 
 ## 错误 { #errors }
 
-当点不是 (M, D) 形状、数目不在 0 到 M 之内、起点不在这些点之内，或 `start=None` 而没有 `selected` 时，`farthest_point_sampling` 抛出 `InvalidParameter`。当点少于两个或 `count` 不在 1 到 D 之内时，`principal_components` 抛出该异常。
+以下情况 `farthest_point_sampling` 抛出 `InvalidParameter`：
+
+- `points` 不是 (M, D)，或者含有非有限值；
+- `count` 不在 0 到 M 之间，或 `start` 不是某个点的索引；
+- 设了 `start=None` 却没有给出 `selected`。
+
+点少于两个、含有非有限值，或 `count` 不在 1 到 D 之间时，`principal_components` 抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 
-最远点采样在第一个点之后，每次选取到已选点（或 `selected` 中的点）的最近距离最大的那个点：
+选出第一个点之后，最远点采样每次都计算各点到最近的已选点（包括 `selected` 中的点）的距离，选取这个距离最大的点：
 
 $$
 i_{k+1} = \arg\max_i \min_{j \in S_k} \lVert \mathbf{x}_i - \mathbf{x}_j \rVert ,
 $$
 
-其中 $\mathbf x_i$ 是各个点，即描述符的各行，$S_k$ 是 $k$ 步之后选中的点（含 `selected`），$i_{k+1}$ 是下一个点，从而使选中的点分布到整个集合。主成分是这 $M$ 个点的协方差矩阵 $\frac{1}{M-1} \sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\mathsf{T}$ 的本征向量，其中 $\bar{\mathbf x}$ 是这些点的平均值；主成分按本征值递减排列，本征值即沿各主成分的方差。
+其中 $\mathbf x_i$ 是各个点，$S_k$ 是 $k$ 步之后选中的点加上 `selected`，$i_{k+1}$ 是下一个点。这样选中的点就会散布在整个数据集中。
 
-<!-- translated from 0b7c0ca222c6 -->
+主成分是 $M$ 个点的协方差矩阵 $\frac{1}{M-1} \sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\mathsf{T}$ 的本征矢量，其中 $\bar{\mathbf x}$ 是这些点的平均值。它们按本征值从大到小排列，本征值就是沿该主成分的方差。
+
+<!-- translated from 4b05198517c9 -->

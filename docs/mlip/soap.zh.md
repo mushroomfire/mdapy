@@ -1,6 +1,8 @@
 # SOAP 描述符
 
-`SOAP` 给出每个原子的原子位置平滑重叠（smooth overlap of atomic positions）：一个描述其周围环境的向量，对环境经旋转、平移或重新排序后的副本保持相同，与生成结构时用的势函数无关。它是 MDAPY 训练集工具的默认描述符：[构型的挑选](selection.md)和构型分布图使用它的方式，与使用 MIRAP 或 NEP 模型的描述符相同。其数值与 DScribe 采用默认高斯径向函数的 SOAP 一致。
+要比较原子环境，先要用数字来描述它们。`SOAP`（smooth overlap of atomic positions，原子位置平滑重叠）为每个原子计算一个这样的向量。旋转或平移结构、改变原子的顺序，向量都不变。
+
+SOAP 不需要训练好的模型，所以从一开始就能用来[挑选构型](selection.md)，或者画出数据集的分布图。MIRAP 和 NEP 模型的描述符也有同样的用途。这里的值与 DScribe 用默认的高斯径向函数算出的 SOAP 相同。
 
 ```python
 import numpy as np
@@ -45,9 +47,9 @@ with plot.style():
     plot.save(fig, "images/soap", formats=("png",))
 ```
 
-![按 SOAP 排布的三种结构的构型](images/soap.png)
+![三种结构的构型按 SOAP 的分布](images/soap.png)
 
-*三种结构的六十个铜构型，每个构型受 0.05 到 0.1 Å 的扰动和约 1 % 的应变，按其原子平均 SOAP（归一化为单位向量）的前两个主成分排布：hcp 单独分开，fcc 和 bcc 彼此相邻，各自因应变和扰动而散开。*
+*铜的六十个构型，三种结构各二十个，画在它们的 SOAP 的前两个主成分上。原子位移为 0.05 到 0.1 Å，盒子应变约 1 %。每个构型的向量是其中各原子的平均值，再除以自身的长度。hcp 构型与其他构型分开，fcc 构型则紧挨着 bcc 构型。*
 
 ## 参数 { #parameters }
 
@@ -55,47 +57,66 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `species` | str 序列 | | | 元素；每个原子都必须是其中之一，使不同成分的体系共用同一种排列方式 |
+| `species` | str 序列 | | | 元素。每个原子都必须是其中之一。请列出数据集中的所有元素，这样所有构型的向量才能互相比较 |
 | `cutoff` | float64 | 5.0 | Å | 径向函数的截断半径，须大于 1 Å |
 | `n_max` | int32 | 8 | | 径向函数的个数 |
-| `l_max` | int32 | 6 | | 球谐函数的最高阶数，至多为 20 |
+| `l_max` | int32 | 6 | | 球谐函数的最高阶数，最大为 20 |
 | `sigma` | float64 | 0.5 | Å | 每个近邻上高斯函数的宽度 |
-| `crossover` | bool | `True` | | 保留两种不同元素密度的乘积；不保留时描述符长度随元素数目增长，而不是随其平方增长 |
+| `crossover` | bool | `True` | | 是否保留两种不同元素的密度的乘积。不保留时，向量长度与元素数成正比；保留时，大约与元素数的平方成正比 |
 
-`descriptors(system, *, neighbors=None, progress=None, cancel=None)` 接受一个带 `element` 列（元素须在 species 中）的体系，并可选地接受一个范围达到 `reach` 的[近邻列表](../structures/neighbor.md)。属性 `reach` 是近邻的作用范围：`cutoff` 加上近邻的高斯函数衰减到千分之一所经的距离，即 3.72 `sigma`。`dimension` 是每个原子的数值个数。
+`descriptors(system, *, neighbors=None, progress=None, cancel=None)` 计算带 `element` 列的体系的描述符。如果已经有[近邻列表](../structures/neighbor.md)，而且范围不小于 `reach`，可以直接传入。
+
+属性 `reach` 等于 `cutoff` 加上 3.72 倍的 `sigma`，后一段是近邻的高斯函数衰减到千分之一的距离。属性 `dimension` 是每个原子的值的个数。
 
 ## 结果 { #results }
 
-一个 (N, `dimension`) float64 数组：对每个原子，按每对元素（按原子序数排列，每对一次）、每个阶数 l、每对径向函数（同一种元素内第二个从第一个起取）给出功率谱。只有一种元素的环境有 (n_max (n_max + 1) / 2) (l_max + 1) 个值；S 种元素有 (S n_max)(S n_max + 1) / 2 (l_max + 1) 个值，不带 `crossover` 时则是单一元素时个数的 S 倍。这些数值及其顺序与 DScribe 的 `SOAP` 一致，条件是采用相同的 species、`n_max`、`l_max` 和 `sigma`，`r_cut` 取 `cutoff`，`crossover=False` 对应 `compression={"mode": "crossover"}`。
+`descriptors` 返回 (N, `dimension`) 的 float64 数组，即每个原子的功率谱。这些值先按元素对排列，再按阶数 l，最后按径向函数对。元素按原子序数排列，每个元素对只出现一次。在同一种元素内，每个径向函数对也只出现一次。
 
-数值随截断半径内的近邻数增大，因此更密或受应变的结构向量更长；如上例那样除以各自的长度后，向量比较的是环境的形状，其点积就是两个原子或两个构型之间常用的 SOAP 核。
+只有一种元素时，共有 (n_max (n_max + 1) / 2) (l_max + 1) 个值。有 S 种元素时，共有 (S n_max)(S n_max + 1) / 2 (l_max + 1) 个值；如果不用 `crossover`，则是一种元素时的 S 倍。
+
+DScribe 的 `SOAP` 在 `species`、`n_max`、`l_max` 和 `sigma` 相同、`r_cut` 等于 `cutoff` 时给出同样的值，顺序也相同。要对应 `crossover=False`，请给它传入 `compression={"mode": "crossover"}`。
+
+**比较单位向量。**截断半径内的近邻越多，值就越大，所以结构越密，向量越长。像上面那样把向量除以自身的长度，比较的就是环境的形状。两个这样的向量的点积就是常用的 SOAP 核。
 
 ## 错误 { #errors }
 
-当没有元素、元素未知或重复、`cutoff` 不大于 1 Å、`n_max` 小于 1、`l_max` 不在 0 到 20 之间、`sigma` 不为正，或在很短的截断半径内放了过多径向函数以致它们线性相关时，`SOAP` 抛出 `InvalidParameter`。当没有元素列时，`descriptors` 抛出 `MissingProperty`；当某个原子的元素不在 species 中时，抛出 `InvalidParameter`。
+以下情况 `SOAP` 抛出 `InvalidParameter`：
+
+- `species` 为空，含有未知元素，或者同一元素出现两次；
+- `cutoff` 不大于 1 Å，或 `sigma` 不是正数；
+- `n_max` 小于 1，或 `l_max` 不在 0 到 20 之间；
+- 截断半径太短而径向函数太多，以至于它们线性相关。
+
+体系没有 `element` 列时，`descriptors` 抛出 `MissingProperty`。有原子的元素不在 `species` 中时，它抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 
-原子 i 周围元素 Z 的近邻密度，是在每个近邻上放一个宽度为 σ 的高斯函数，原子自身也包括在内：
+在原子 i 周围，每个元素为 Z 的近邻上都有一个宽度为 σ 的高斯函数。如果原子 i 自己也是这种元素，它上面也有一个。这些高斯函数之和就是该元素的密度：
 
 $$
-\rho^Z_i(\mathbf r) = \sum_{j \in Z,\; r_{ij} < r_\text{cut} + 3.72\sigma} e^{-|\mathbf r - \mathbf r_{ij}|^2 / 2\sigma^2},
+\rho^Z_i(\mathbf r) = \sum_{j \in Z,\; r_{ij} < r_\text{cut} + 3.72\sigma} e^{-|\mathbf r - \mathbf r_{ij}|^2 / 2\sigma^2}.
 $$
 
-求和遍历元素 $Z$ 的原子 $j$，它们相对原子 $i$ 的位置矢量为 $\mathbf r_{ij}$，长度为 $r_{ij}$，$r_\text{cut}$ 为 `cutoff`，$\sigma$ 为 `sigma`。该密度在径向函数 $g_{nl}$（$n$ 从 1 到 `n_max`）和阶数 $l$ 至多为 `l_max` 的实球谐函数 $Y_{lm}$ 上的系数为 $c^Z_{nlm} = \int g_{nl}(r)\, Y_{lm}(\hat{\mathbf r})\, \rho^Z_i(\mathbf r)\, d\mathbf r$，其中 $\hat{\mathbf r}$ 是 $\mathbf r$ 的方向；元素对 $Z_1$、$Z_2$ 和径向函数对 $n$、$n'$ 的功率谱为
+求和遍历元素 $Z$ 的原子 $j$，从原子 $i$ 指向它的向量为 $\mathbf r_{ij}$，长度为 $r_{ij}$。$r_\text{cut}$ 是 `cutoff`，$\sigma$ 是 `sigma`。密度用径向函数 $g_{nl}$（$n$ 从 1 到 `n_max`）和阶数 $l$ 不超过 `l_max` 的实球谐函数 $Y_{lm}$ 展开。记 $\hat{\mathbf r}$ 为 $\mathbf r$ 的方向，展开系数为
+
+$$
+c^Z_{nlm} = \int g_{nl}(r)\, Y_{lm}(\hat{\mathbf r})\, \rho^Z_i(\mathbf r)\, d\mathbf r.
+$$
+
+元素 $Z_1$ 和 $Z_2$、径向函数 $n$ 和 $n'$ 的功率谱为
 
 $$
 p^{Z_1 Z_2}_{n n' l} = \pi \sqrt{\frac{8}{2l + 1}} \sum_{m=-l}^{l} c^{Z_1}_{nlm}\, c^{Z_2}_{n'lm}.
 $$
 
-每个 $l$ 的径向函数由 `n_max` 个高斯函数 $r^l e^{-\alpha_k r^2}$ 构成，指数 $\alpha_k$ 使它们分别在从 1 Å 到 `cutoff` 的 `n_max` 个长度处衰减到千分之一，再用 Löwdin 对称正交化使之正交归一；采用这样的函数，对 r 的积分有解析形式，因此没有任何积分是近似计算的。
+每个 $l$ 的径向函数都是 `n_max` 个高斯函数 $r^l e^{-\alpha_k r^2}$ 的组合。从 1 Å 到 `cutoff` 取 `n_max` 个距离，选取指数 $\alpha_k$ 使各高斯函数分别在这些距离上衰减到千分之一。组合系数由 Löwdin 对称正交归一化得到，使径向函数正交归一。这样对 r 的积分有解析表达式，MDAPY 不需要近似计算任何积分。
 
 ## 另见 { #see-also }
 
-- [挑选构型](selection.md)，包括 `structure_descriptors`、`farthest_point_sampling` 和 `principal_components`。
-- [NEP](../simulation/potentials/nep.md)，它的 `descriptors` 用法相同。
+- [挑选构型](selection.md)在 `structure_descriptors`、`farthest_point_sampling` 和 `principal_components` 中使用这些描述符。
+- [NEP](../simulation/potentials/nep.md) 和 [MIRAP](../simulation/potentials/mirap.md) 也有 `descriptors` 方法。
 
 !!! quote "请引用"
-    [Bartók, Kondor and Csányi (2013)](../reference/references.md#bartok2013)；这里采用的约定请引用 [Himanen et al. (2020)](../reference/references.md#himanen2020)。
+    [Bartók, Kondor and Csányi (2013)](../reference/references.md#bartok2013)；这里采用的约定来自 [Himanen et al. (2020)](../reference/references.md#himanen2020)。
 
-<!-- translated from 7e2394d0dcaf -->
+<!-- translated from 70156e4da13c -->

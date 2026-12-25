@@ -150,12 +150,14 @@ The atoms have a `grain` column. It is 0 for the first grain, which starts at z 
 for the second grain above it.
 
 **Box.** The first two box vectors span the shortest period of the boundary, times
-`repeat`. The first is along x, and in a tilt boundary it is along the rotation axis.
+`repeat`. The first is along x. In a tilt boundary it is along the rotation axis if the
+period along the axis is one of the two shortest, as for [001] and [110].
 
 **The second boundary.** Because the box is periodic, it contains two boundaries. If the
 crystal has an inversion center, the two are equivalent for any `translation`; the third
 box vector is tilted to make them so. Without an inversion center, as in zinc blende, the
-two boundaries differ, because they end in different atoms.
+two boundaries are in general different. At some of them, one boundary even joins like
+atoms of one element and the other those of the other element.
 
 **Other columns.** The bicrystal keeps the element, mass, type, charge and similar columns
 of the crystal. Atoms that differ in them count as different kinds of atoms. It does not
@@ -187,8 +189,9 @@ For `build_bicrystal`:
 - the crystal has no inversion center, but the boundary is a `TwinBoundary`;
 - `thickness` is not positive, `repeat` is not two positive integers, or `translation` is
   not two numbers;
-- `removed` is negative, or is used for a crystal with several kinds of atoms, for a
-  crystal without an inversion center, or for grains that are too thin.
+- `removed` is negative, or so large that no atoms are left near the boundaries;
+- `removed` is used for a crystal with several kinds of atoms, for a crystal without an
+  inversion center, or for grains that are too thin.
 
 ## Definition
 

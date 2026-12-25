@@ -3,7 +3,8 @@
 To study a surface or a slip plane, build a crystal whose z axis is normal to that plane.
 [`orientation`](crystals.md#parameters) of `build_crystal` sets the crystal directions
 along x, y and z. For slip, x is along the slip direction. The tables on this page give
-the orientations for the common surfaces and slip systems. Each is a right-handed triple
+the orientations for the common surfaces and slip systems. Each is a right-handed triple.
+Except for the pyramidal systems, the three directions are orthogonal
 ($\mathbf z = \mathbf x \times \mathbf y$).
 
 The example computes the energy of a surface of copper with `surface_energy`, and the

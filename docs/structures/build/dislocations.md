@@ -235,10 +235,11 @@ the middle lies between the two partials. The column `movable`, (N, 3) bool, is 
 for the atoms of the shell, so `minimize` keeps them fixed.
 
 **`dislocation_quadrupole`** returns a fully periodic crystal. One dislocation is at a
-quarter of the box along x and y, and the opposite one is half a box away along both. Each
-dislocation is therefore surrounded by four of the opposite sign. The box is tilted by the
-plastic strain of the two dislocations. If the Burgers vector has an edge part, a slab of
-atoms between the two glide planes is removed, as the [definition](#definition) explains.
+quarter of the box along x and y; if it is split, its partial on the −x side is there. The
+opposite dislocation is half a box away along both. Each dislocation is therefore
+surrounded by four of the opposite sign. The box is tilted by the plastic strain of the
+two dislocations. If the Burgers vector has an edge part, a slab of atoms between the two
+glide planes is removed, as the [definition](#definition) explains.
 
 ## Errors
 
@@ -282,9 +283,10 @@ All of these raise `InvalidParameter`.
 which is also that of OVITO. It is the opposite of the Burgers vector of Hirth and Lothe
 (FS/RH). Their formulas are therefore used here with $-\mathbf b$.
 
-**Isotropic elasticity.** The coordinates are measured from `center`: $x_1$ along the edge
-part $b_e$ of the Burgers vector, $x_2$ along `normal`, and $x_3$ along `line`. The screw
-part $b_s$ displaces the atoms along the line, and the edge part displaces them across it:
+**Isotropic elasticity.** The coordinates are measured from `center`: $x_2$ along
+`normal`, $x_3$ along `line`, and $x_1$ along the third Cartesian axis. The screw part
+$b_s$ of the Burgers vector, its component along $x_3$, displaces the atoms along the
+line. The edge part $b_e$, its component along $x_1$, displaces them across it:
 
 $$
 u_3 = -\frac{b_s}{2\pi} \operatorname{atan2}(x_2, x_1),
@@ -301,9 +303,15 @@ is Poisson's ratio. Take a closed circuit from atom to atom, counterclockwise ar
 line. The same steps in the perfect crystal add up to $\mathbf b$.
 
 The cut of the screw part is the half plane $x_1 < 0$. The cut of the edge part is the
-half plane $x_1 > 0$. There, the atoms below the plane move by $|b_e|/2$ along $x_1$
-before the displacement, and the atoms above it move back by $|b_e|/2$ after it. atomsk
-does the same with `-dislocation ... edge`.
+half plane $x_1 > 0$. There, for $b_e > 0$, the atoms above the plane move by $|b_e|/2$
+along $+x_1$ before the displacement, and those below it move back by $|b_e|/2$ after it.
+For $b_e < 0$, above and below change places. atomsk does the same with
+`-dislocation ... edge`.
+
+The formulas and the cuts of this section hold when $x_1$, $x_2$ and $x_3$ are in a
+right-handed order, as with the default axes. In a left-handed order, for example with the
+line along z and the normal along x, they are used with the opposite sign of $\mathbf b$.
+The Burgers vector along +`line` is then still $\mathbf b$.
 
 **Anisotropic elasticity.** With the elastic constants $C_{ijkl}$ in the axes $x_1$,
 $x_2$, $x_3$ of the dislocation, the displacements are those of Stroh:
@@ -357,7 +365,8 @@ $$
 where $L_x$ and $L_y$ are the lengths of the box along x and y, $\hat{\mathbf z}$ is the
 unit vector along the lines, $\mathbf d_s$ is each piece of the cut, and $\mathbf b_s$ is
 minus the sum of the Burgers vectors of the lines before that piece. $\Delta_k$ is the
-plastic strain of the two dislocations, which leaves no mean stress in the crystal.
+plastic strain of the two dislocations, which leaves no mean stress in linear elasticity.
+The cores of edge dislocations leave a stress that falls with the area of the box.
 
 !!! quote "Please cite"
     [Hirth and Lothe (1982)](../../reference/references.md#hirth1982); with

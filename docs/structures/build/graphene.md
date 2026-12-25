@@ -46,9 +46,10 @@ write_png("images/graphene.png", np.hstack(pictures))
 
 *Slices through a copper polycrystal of six grains with graphene on its boundaries: one
 layer on every boundary (left), two layers (middle), and one layer on half the area of the
-boundaries (right). The copper inside the grains is fcc and the carbon is graphene. The
-copper next to the carbon is shown as other, because some of its neighbors were removed to
-make room. A relaxation closes this gap.*
+boundaries (right). The copper inside the grains is fcc and the carbon is graphene, except
+at the edges of the pieces, where it is shown as other. The copper next to the carbon is
+shown as other, because some of its neighbors were removed to make room. A relaxation
+closes this gap.*
 
 ## Parameters
 

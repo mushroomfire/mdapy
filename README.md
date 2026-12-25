@@ -34,13 +34,13 @@
   <a href="#-citing-mdapy">Cite</a>
 </p>
 
-MDAPY is an **all-in-one Python toolkit for atomistic simulation**. It builds
-structures, computes their energies and forces with **classical potentials,
-machine-learned potentials or its own plane-wave DFT**, **trains
-machine-learned potentials (MIRAP)** on the GPU, runs **molecular dynamics on
-processors and on NVIDIA and AMD GPUs**, computes the **properties of materials**, and
-**analyzes and draws** the results. **It requires only NumPy, polars, matplotlib, spglib
-and seekpath.**
+MDAPY is a Python package for **atomistic simulation**: you can build a structure,
+simulate it, analyze the result and draw it in one script. It has its own **plane-wave
+density functional theory (DFT)**, its own **molecular dynamics (MD) engine**, and native
+support for the **machine-learned potential (MLIP)
+[MIRAP](https://mushroomfire.github.io/mdapy/simulation/potentials/mirap/)**, from the
+training set to the simulation. Calculations are accelerated on **GPUs and multi-core
+CPUs**. MDAPY requires only NumPy, polars, matplotlib, spglib and seekpath.
 
 <table>
 <tr>

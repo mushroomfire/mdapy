@@ -1,6 +1,6 @@
 # SOAP 描述符
 
-`SOAP` 给出每个原子的原子位置平滑重叠（smooth overlap of atomic positions）：一个描述其周围环境的向量，对环境经旋转、平移或重新排序后的副本保持相同，与生成结构时用的势函数无关。它是 MDAPY 训练集工具的默认描述符：[构型的挑选](selection.md)及其结构分布图使用它的方式，与使用 MIRAP 或 NEP 模型的描述符相同。其数值与 DScribe 采用默认高斯径向函数的 SOAP 一致。
+`SOAP` 给出每个原子的原子位置平滑重叠（smooth overlap of atomic positions）：一个描述其周围环境的向量，对环境经旋转、平移或重新排序后的副本保持相同，与生成结构时用的势函数无关。它是 MDAPY 训练集工具的默认描述符：[构型的挑选](selection.md)和构型分布图使用它的方式，与使用 MIRAP 或 NEP 模型的描述符相同。其数值与 DScribe 采用默认高斯径向函数的 SOAP 一致。
 
 ```python
 import numpy as np
@@ -66,7 +66,7 @@ with plot.style():
 
 ## 结果 { #results }
 
-一个 (N, `dimension`) float64 数组：对每个原子，按每对元素（按原子序数排列，每对一次）、每个阶数 l、每对径向函数（同一种元素内第二个从第一个起取）给出功率谱。只有一种元素的环境有 (n_max (n_max + 1) / 2) (l_max + 1) 个值；S 种元素有 (S n_max)(S n_max + 1) / 2 (l_max + 1) 个值，不带 `crossover` 时则是前者的 S 倍。这些数值及其顺序与 DScribe 的 `SOAP` 一致，条件是采用相同的 species、`n_max`、`l_max` 和 `sigma`，`r_cut` 取 `cutoff`，`crossover=False` 对应 `compression={"mode": "crossover"}`。
+一个 (N, `dimension`) float64 数组：对每个原子，按每对元素（按原子序数排列，每对一次）、每个阶数 l、每对径向函数（同一种元素内第二个从第一个起取）给出功率谱。只有一种元素的环境有 (n_max (n_max + 1) / 2) (l_max + 1) 个值；S 种元素有 (S n_max)(S n_max + 1) / 2 (l_max + 1) 个值，不带 `crossover` 时则是单一元素时个数的 S 倍。这些数值及其顺序与 DScribe 的 `SOAP` 一致，条件是采用相同的 species、`n_max`、`l_max` 和 `sigma`，`r_cut` 取 `cutoff`，`crossover=False` 对应 `compression={"mode": "crossover"}`。
 
 数值随截断半径内的近邻数增大，因此更密或受应变的结构向量更长；如上例那样除以各自的长度后，向量比较的是环境的形状，其点积就是两个原子或两个构型之间常用的 SOAP 核。
 
@@ -96,6 +96,6 @@ $$
 - [NEP](../simulation/potentials/nep.md)，它的 `descriptors` 用法相同。
 
 !!! quote "请引用"
-    [Bartók, Kondor and Csányi (2013)](../reference/references.md#bartok2013)；采用本页的约定时，还请引用 [Himanen et al. (2020)](../reference/references.md#himanen2020)。
+    [Bartók, Kondor and Csányi (2013)](../reference/references.md#bartok2013)；这里采用的约定请引用 [Himanen et al. (2020)](../reference/references.md#himanen2020)。
 
 <!-- translated from 7e2394d0dcaf -->

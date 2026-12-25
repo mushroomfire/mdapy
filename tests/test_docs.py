@@ -53,7 +53,9 @@ def python_blocks(page: Path) -> list[tuple[str, str | None]]:
     return blocks
 
 
-PAGES = sorted(p for p in DOCS.rglob("*.md") if python_blocks(p))
+# the Chinese pages, page.zh.md, hold the code of the English: test_docs_chinese.py
+ENGLISH = sorted(p for p in DOCS.rglob("*.md") if not p.name.endswith(".zh.md"))
+PAGES = [p for p in ENGLISH if python_blocks(p)]
 README = DOCS.parent / "README.md"
 # the README is also the page of the package on PyPI, where only full URLs work
 IN_REPOSITORY = re.compile(
@@ -124,7 +126,7 @@ def test_docstrings_have_no_roles_of_sphinx():
 def test_tables_and_docstrings_give_exact_types():
     bare = re.compile(r"\b(ints?|floats?|f64|numpy\.ndarray)\b|\) array\b")
     found = []
-    for path in sorted(DOCS.rglob("*.md")):
+    for path in ENGLISH:
         if path.name == "ackland-jones.md":  # its column Type is the structure found
             continue
         column = None
@@ -251,7 +253,7 @@ def test_examples_define_what_they_use():
     # before them defines, as an import lost when a page was split
     known = set(dir(builtins)) | STAND_INS
     missing = []
-    for page in sorted(DOCS.rglob("*.md")):
+    for page in ENGLISH:
         text = page.read_text(encoding="utf-8")
         defined: set[str] = set()
         for match in BLOCK.finditer(text):

@@ -1,9 +1,15 @@
+---
+hide:
+  - navigation
+---
+
 # ![MDAPY](assets/mdapy-logo.png#only-light){ width="420" } ![MDAPY](assets/mdapy-logo-dark.png#only-dark){ width="420" } { .logo }
 
 MDAPY is an **all-in-one Python toolkit for atomistic simulation**. It builds
 structures, computes their energies and forces with **classical potentials,
-machine-learned potentials or its own plane-wave DFT**, runs **molecular dynamics on
-processors and GPUs**, computes the **properties of materials**, and **analyzes and
+machine-learned potentials or its own plane-wave DFT**, **trains
+machine-learned potentials ([MIRAP](simulation/potentials/mirap.md))** on the GPU, runs
+**molecular dynamics on processors and GPUs**, computes the **properties of materials**, and **analyzes and
 draws** the results. **It requires only NumPy, polars, matplotlib, spglib and
 seekpath.**
 
@@ -56,9 +62,9 @@ seekpath.**
 
     **[MLIP](mlip/index.md)**
 
-    Training sets for machine-learned potentials, [MIRAP](simulation/potentials/mirap.md)
-    above all: made, labelled, checked and chosen; the errors and the uncertainty of a
-    model; active learning.
+    Machine-learned potentials: [MIRAP](simulation/potentials/mirap.md) trained on the GPU;
+    training sets made, labelled, checked and chosen; the errors, the uncertainty and the
+    validation of a model; active learning.
 
 </div>
 
@@ -85,7 +91,7 @@ the DFT labels training sets, and a potential trained on them, a
 
 [:atom: **DFT**<small>plane waves on GPUs</small>](dft/index.md){ .map-box }
 <span class="map-link">labels</span>
-[:brain: **MLIP**<small>training sets · errors</small>](mlip/index.md){ .map-box .map-bridge }
+[:brain: **MLIP**<small>training sets · training · errors</small>](mlip/index.md){ .map-box .map-bridge }
 <span class="map-link">model</span>
 [:gear: **Potentials**<small>EAM · MIRAP · LAMMPS</small>](simulation/potentials/calculators.md){ .map-box }
 
@@ -126,7 +132,7 @@ the DFT labels training sets, and a potential trained on them, a
 - **DFT**, for training sets, relaxations or electronic structure:
   [DFT](dft/index.md).
 - **Machine-learned potentials**: [MIRAP](simulation/potentials/mirap.md),
-  [MLIP](mlip/index.md) and the [examples](examples/crconi.md).
+  [training a model](mlip/training.md), [MLIP](mlip/index.md) and the [examples](examples/crconi.md).
 
 ## Molecular dynamics
 
@@ -159,28 +165,42 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 ## Machine-learned potentials
 
-[MIRAP](simulation/potentials/mirap.md) is MDAPY's main machine-learned potential. Its
-universal models cover 89 elements, H to Bi and Ac to Pu, in five sizes from the fastest
-to the most accurate, and a model trained on your own data with
-[mirap](https://github.com/mushroomfire/mirap) runs the same way. MDAPY computes MIRAP
-itself, on the processor or the GPU, in its molecular dynamics, its properties and its
-analyses of descriptors; [MLIP](mlip/index.md) makes, labels and checks the training
-sets.
+[MIRAP](simulation/potentials/mirap.md) is MDAPY's main machine-learned potential, and
+MDAPY supports it natively, from the training to the simulation, without PyTorch and
+without another program:
+
+- **Training.** [`train_mirap`](mlip/training.md) trains a model on your own frames,
+  entirely on an NVIDIA GPU, with the recipe of
+  [mirap](https://github.com/mushroomfire/mirap) ([times](performance/mirap-training.md)).
+- **Molecular dynamics.** A model runs on the processor or the GPU, on [several
+  GPUs](simulation/processes.md) too, and drives the [Monte Carlo of
+  swaps](simulation/swap-monte-carlo.md) that orders an alloy, the [spin-lattice
+  dynamics](simulation/spin-lattice.md) of a magnet and the
+  calculations of [properties](properties/index.md).
+- **Around them.** The [MLIP](mlip/index.md) part makes, labels and chooses the training
+  sets, runs the whole loop by itself ([active learning](mlip/active-learning.md)) and
+  checks a model against its reference ([validation](mlip/validation.md)).
+
+Universal models of 89 elements, H to Bi and Ac to Pu, in five sizes from the fastest to
+the most accurate, are [ready to use](https://github.com/mushroomfire/MIRAP_models).
 
 <!-- skip-test -->
 ```python
-from mdapy.build import build_crystal, random_alloy
+from mdapy.build import build_crystal
 from mdapy.calculators import MIRAP
+from mdapy.mlip import train_mirap
 from mdapy.simulation import MolecularDynamics
 
-# a universal model of 89 elements, from https://github.com/mushroomfire/MIRAP_models
-mirap = MIRAP("mirap-m-omat.txt.xz", device="cuda")
-sites = build_crystal("fcc", 3.6, elements="Ni", repeat=(20, 20, 20))
-cantor = random_alloy(sites, {"Co": 1, "Cr": 1, "Fe": 1, "Mn": 1, "Ni": 1}, seed=1)
-with MolecularDynamics(cantor, mirap, timestep=0.002) as md:
+# frames.xyz: your structures with their energies, forces and virials
+training = train_mirap("alloy", "frames.xyz", valid=0.1, preset="M")
+print(training.errors["valid"])  # the errors on the frames held out
+
+mirap = MIRAP(training.model, device="cuda")
+crystal = build_crystal("fcc", 3.6, elements="Ni", repeat=(20, 20, 20))
+with MolecularDynamics(crystal, mirap, timestep=0.002) as md:
     md.velocities(300, seed=1)
     md.run(5000, ensemble="npt", temperature=300, pressure=0.0)
-    volume = md.thermo["volume"]  # the volume of the alloy at 300 K
+    volume = md.thermo["volume"]  # the volume of the crystal at 300 K
 ```
 
 ## Density functional theory
@@ -215,11 +235,14 @@ dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
   NVIDIA and AMD GPUs and over many processes, and the [plane-wave DFT](dft/index.md) runs
   whole on NVIDIA and AMD GPUs, with magnetism, spin–orbit coupling and hybrid
   functionals.
+- **Machine-learned potentials from end to end.** [MIRAP](simulation/potentials/mirap.md) is
+  native: MDAPY [trains](mlip/training.md) a model on the GPU, without PyTorch, runs it in
+  its own molecular dynamics on processors and GPUs, and makes, labels and checks the
+  [training sets](mlip/index.md).
 - **Rich.** More than 50 [analyses](analysis/index.md); defect energies, elastic
   constants, phonons, thermal conductivity, free energies, melting points and phase
-  diagrams ([Properties](properties/index.md)); potentials from EAM to MIRAP; training sets
-  of [machine-learned potentials](mlip/index.md). Each is one call, and nearly every
-  property runs with any calculator.
+  diagrams ([Properties](properties/index.md)); potentials from EAM to MIRAP. Each is one
+  call, and nearly every property runs with any calculator.
 - **Light.** It requires only [NumPy](https://numpy.org), [polars](https://pola.rs),
   [matplotlib](https://matplotlib.org), [spglib](https://spglib.readthedocs.io) and
   [seekpath](https://seekpath.readthedocs.io); packages such as

@@ -15,6 +15,7 @@ theme:
     - navigation.tabs
     - navigation.indexes
     - navigation.top
+    - navigation.prune
     - navigation.footer
     - search.suggest
     - search.highlight
@@ -65,10 +66,6 @@ markdown_extensions:
 exclude_docs: |
   overrides/
 
-# the front page is reached by the logo, not by a tab
-not_in_nav: |
-  /index.md
-
 extra:
   version:
     provider: mike
@@ -84,6 +81,371 @@ extra_javascript:
 
 plugins:
   - search
+  # page.zh.md beside page.md is its Chinese; a page without one is shown in English
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          name: English
+          default: true
+          build: true
+        - locale: zh
+          name: 简体中文
+          build: true
+          site_description: 原子尺度模拟的一体化 Python 工具包
+          nav_translations:
+            Home: 首页
+            Getting started: 入门
+            First steps: 快速上手
+            Installation: 安装
+            Quick tour: 快速导览
+            From MDAPY 1.x: 从 MDAPY 1.x 迁移
+            Learn MDAPY: 学习 MDAPY
+            1. A crystal is a table: 1. 晶体就是一张表
+            2. Asking the atoms questions: 2. 向原子提问
+            3. From numbers to figures: 3. 从数据到图表
+            4. Your own files: 4. 你自己的文件
+            5. Energies and relaxation: 5. 能量与弛豫
+            6. A property of a material: 6. 材料的一个性质
+            7. A nanoparticle melts: 7. 纳米颗粒的熔化
+            8. A crystal under load: 8. 受载的晶体
+            Cheat sheet: 速查表
+            Structures: 结构
+            The system: 原子体系
+            Systems: 原子体系
+            Simulation box: 模拟盒子
+            Selecting and ordering atoms: 选择与排序原子
+            Changing a system: 修改原子体系
+            Topology: 拓扑
+            Files and trajectories: 文件与轨迹
+            Reading and writing files: 读写文件
+            Trajectories: 轨迹
+            Building: 构建
+            Crystals: 晶体
+            Random alloys: 随机合金
+            Special quasirandom structures: 特殊准随机结构
+            Point defects, stacking faults and surfaces: 点缺陷、层错与表面
+            Surfaces and slip systems: 表面与滑移系
+            Dislocations: 位错
+            Polycrystals and twins: 多晶与孪晶
+            Grain boundaries: 晶界
+            Graphene on grain boundaries: 晶界上的石墨烯
+            Transforming: 变换
+            Periodic copies and images: 周期复制与镜像
+            Orthogonal cells: 正交胞
+            Affine transformation: 仿射变换
+            Slices: 切片
+            Combining systems: 合并原子体系
+            Creating bonds: 创建化学键
+            Expanding a selection: 扩展选区
+            Overlapping atoms: 重叠原子
+            Neighbors and threads: 近邻与线程
+            Neighbor lists: 近邻列表
+            Parallelism: 并行
+            With other programs: 与其他程序协作
+            ASE: ASE
+            OVITO: OVITO
+            pymatgen: pymatgen
+            freud: freud
+            MDAPY and LAMMPS: MDAPY 与 LAMMPS
+            MDAPY and VASP: MDAPY 与 VASP
+            MDAPY and GPUMD: MDAPY 与 GPUMD
+            Simulation: 模拟
+            Potentials: 势函数
+            Calculators: 计算器
+            EAM: EAM
+            MEAM: MEAM
+            ADP: ADP
+            Tersoff: Tersoff
+            Stillinger–Weber: Stillinger–Weber
+            Pair potentials and ZBL: 对势与 ZBL
+            Overlaid potentials: 叠加势
+            DFT-D3 dispersion: DFT-D3 色散修正
+            Machine-learned and other calculators: 机器学习势与其他计算器
+            MIRAP: MIRAP
+            NEP: NEP
+            Models of PyTorch: PyTorch 模型
+            The LAMMPS calculator: LAMMPS 计算器
+            The VASP calculator: VASP 计算器
+            ASE calculators: ASE 计算器
+            Writing a calculator: 编写计算器
+            Relaxation, paths and rates: 弛豫、路径与速率
+            Energy minimization: 能量最小化
+            Minimum energy paths: 最小能量路径
+            Saddle points from one state: 从单个状态寻找鞍点
+            Rates from transition state theory: 由过渡态理论计算速率
+            Kinetic Monte Carlo: 动力学蒙特卡洛
+            Running molecular dynamics: 运行分子动力学
+            Ensembles: 系综
+            Records and frames: 记录与帧
+            Restart files: 续算文件
+            Where it runs: 运行位置
+            On the GPU: 在 GPU 上
+            On many processes: 在多个进程上
+            In LAMMPS: 在 LAMMPS 中
+            Acting on a run: 对运行施加控制
+            Groups and controls: 原子组与控制项
+            Adaptive time step: 自适应时间步长
+            Switching between potentials: 势函数之间的切换
+            Loading and shock: 加载与冲击
+            Deformation: 变形
+            Indentation: 压痕
+            Choosing a shock method: 选择冲击方法
+            Walls: 壁面
+            Hugoniostat: Hugoniostat
+            Multiscale shock technique: 多尺度冲击技术
+            Films and radiation: 薄膜与辐照
+            Deposition: 沉积
+            Electronic stopping: 电子阻止
+            Two-temperature model: 双温模型
+            Spins and quantum nuclei: 自旋与量子原子核
+            Spin-lattice dynamics: 自旋-晶格动力学
+            Path integrals: 路径积分
+            Sampling equilibrium: 平衡态采样
+            Monte Carlo of swaps: 原子交换蒙特卡洛
+            Parallel tempering: 副本交换（并行退火）
+            DFT: DFT
+            A first calculation: 第一个计算
+            The calculator: 计算器
+            The DFT calculator: DFT 计算器
+            Pseudopotentials and functionals: 赝势与泛函
+            Cutoffs, k-points and their errors: 截断能、k 点及其误差
+            When the field does not converge: 自洽场不收敛时
+            Logs, labels and restarts: 日志、标签与续算
+            GPUs, memory and precision: GPU、内存与精度
+            Magnetism: 磁性
+            Magnetic states and first moments: 磁态与初始磁矩
+            Constrained moments: 约束磁矩
+            Fixed total moment: 固定总磁矩
+            Noncollinear magnetism and spin-orbit coupling: 非共线磁性与自旋轨道耦合
+            Spin spirals: 自旋螺旋
+            Exchange interactions: 交换相互作用
+            Dzyaloshinskii–Moriya interaction: Dzyaloshinskii–Moriya 相互作用
+            Magnetic anisotropy: 磁各向异性
+            Electronic structure: 电子结构
+            Bands and densities of states: 能带与态密度
+            Projected densities of states: 投影态密度
+            Bonds, COHP and COOP: 化学键、COHP 与 COOP
+            Unfolded bands: 能带反折叠
+            Densities and potentials on the grid: 网格上的密度与势
+            Charges and moments of the atoms: 原子的电荷与磁矩
+            Phonons and response: 声子与响应
+            Phonons by perturbation theory: 微扰理论计算声子
+            Hessian labels: Hessian 标签
+            Dielectric response: 介电响应
+            Optical spectra: 光学谱
+            Electron-phonon coupling: 电声耦合
+            Surfaces and defects: 表面与缺陷
+            Slabs, dipoles and work functions: 平板、偶极与功函数
+            Charged cells: 带电晶胞
+            Excited states of defects: 缺陷的激发态
+            Zero-field splitting: 零场分裂
+            Hyperfine tensors: 超精细张量
+            Hot electrons and fast atoms: 热电子与快原子
+            Hot electrons: 热电子
+            Shocks and warm dense matter: 冲击与温稠密物质
+            Electronic stopping from TDDFT: 由 TDDFT 计算电子阻止
+            How it was checked: 验证方法
+            Properties: 性质
+            Defects: 缺陷
+            Defect energies: 缺陷能量
+            Peierls–Nabarro model: Peierls–Nabarro 模型
+            Grain boundary energy: 晶界能
+            Charged defects: 带电缺陷
+            Luminescence of defects: 缺陷发光
+            Elastic dipoles: 弹性偶极子
+            Activation volumes: 激活体积
+            Stacking faults at finite temperature: 有限温度下的层错
+            Elasticity: 弹性
+            Elastic constants: 弹性常数
+            Elastic constants at finite temperature: 有限温度下的弹性常数
+            Elastic constants from molecular dynamics: 由分子动力学计算弹性常数
+            Two-dimensional materials: 二维材料
+            Phonons: 声子
+            Force constants: 力常数
+            Bond stiffness: 键刚度
+            Phonons at finite temperature: 有限温度下的声子
+            Thermal conductivity: 热导率
+            From phonons: 由声子计算
+            Green–Kubo: Green–Kubo
+            HNEMD: HNEMD
+            NEMD: NEMD
+            Thermodynamics: 热力学
+            Quasi-harmonic approximation: 准谐近似
+            Free energy: 自由能
+            Melting point: 熔点
+            Hugoniot of a shock: 冲击的 Hugoniot 曲线
+            Phase diagrams of two elements: 二元相图
+            Pressure-temperature diagrams: 压强–温度相图
+            Analysis: 分析
+            Structure identification: 结构识别
+            Common neighbor analysis: 共近邻分析
+            Polyhedral template matching: 多面体模板匹配
+            Ackland–Jones analysis: Ackland–Jones 分析
+            Centro-symmetry parameter: 中心对称参数
+            Common neighbor parameter: 共近邻参数
+            Diamond structure: 金刚石结构
+            CHILL+: CHILL+
+            Planar faults: 面缺陷
+            Grain segmentation: 晶粒分割
+            Space group: 空间群
+            Neighbors and their shapes: 近邻及其几何形状
+            Radial distribution function: 径向分布函数
+            Coordination number: 配位数
+            Bond angle distribution: 键角分布
+            Bond length distribution: 键长分布
+            Voronoi analysis: Voronoi 分析
+            Connected clusters: 团簇连接
+            Ring statistics: 环统计
+            Order and disorder: 有序与无序
+            Steinhardt parameters: Steinhardt 参数
+            Entropy fingerprint: 熵指纹
+            Spatial correlation function: 空间关联函数
+            Bond-orientational correlation: 键取向关联
+            Warren–Cowley parameters: Warren–Cowley 参数
+            Sublattice order: 亚晶格有序
+            Scattering and diffraction: 散射与衍射
+            Structure factor: 结构因子
+            Total scattering: 全散射
+            Diffuse scattering: 漫散射
+            Powder diffraction: 粉末衍射
+            Electron diffraction: 电子衍射
+            Defects and deformation: 缺陷与变形
+            Dislocation analysis: 位错分析
+            Dislocation cores: 位错芯
+            Wigner–Seitz analysis: Wigner–Seitz 分析
+            Atomic displacement: 原子位移
+            Atomic strain: 原子应变
+            Elastic strain: 弹性应变
+            Clusters, surfaces and molecules: 团簇、表面与分子
+            Cluster analysis: 团簇分析
+            Surface mesh: 表面网格
+            Isosurfaces and voxels: 等值面与体素
+            Chemical species: 化学物种
+            Dynamics: 动力学
+            Mean squared displacement: 均方位移
+            Self Van Hove function: 自 Van Hove 函数
+            Lindemann index: Lindemann 指数
+            Atomic vibrations: 原子振动
+            Velocity autocorrelation: 速度自相关
+            Dynamic structure factor: 动态结构因子
+            Spin structure factor: 自旋结构因子
+            Atomic temperature: 原子温度
+            Center-of-mass drift: 质心漂移
+            Trajectories and statistics: 轨迹与统计
+            Time averages: 时间平均
+            Time series: 时间序列
+            Difference between frames: 帧间差值
+            Frozen values: 冻结值
+            Smoothed trajectories: 轨迹平滑
+            Trajectory lines: 轨迹线
+            Spatial binning: 空间分箱
+            Histograms: 直方图
+            Reductions: 归约
+            "Pictures, figures and fits": 图像、图表与拟合
+            Rendering: 渲染
+            Coloring atoms: 原子着色
+            Coordination polyhedra: 配位多面体
+            Movies: 视频
+            Plots: 绘图
+            Interpolation: 插值
+            Curve fitting: 曲线拟合
+            Equations of state: 状态方程
+            MLIP: MLIP
+            Making structures: 生成结构
+            Perturbed structures: 扰动结构
+            Generated structures: 生成的结构
+            Labelling and checking: 标注与检查
+            Training sets from VASP: 由 VASP 得到训练集
+            Checking frames: 检查构型
+            Choosing frames: 挑选构型
+            SOAP descriptors: SOAP 描述符
+            Coverage of descriptor space: 描述符空间的覆盖度
+            Farthest point sampling: 最远点采样
+            Training a model: 训练模型
+            Measuring a model: 评估模型
+            Errors of a model: 模型误差
+            Uncertainty and novelty: 不确定度与新颖度
+            Validation: 验证
+            Active learning: 主动学习
+            Examples: 示例
+            Building structures: 构建结构
+            A polycrystal of fcc and bcc grains: fcc 与 bcc 晶粒组成的多晶
+            Columnar grains on a hexagonal pattern: 六边形排布的柱状晶粒
+            A gradient polycrystal: 梯度多晶
+            A polycrystal of graphene: 多晶石墨烯
+            A molecular polycrystal: 分子多晶
+            Molecular dynamics: 分子动力学
+            A copper cluster melting: 铜团簇的熔化
+            Radiation damage in tungsten and MoNbTaVW: 钨与 MoNbTaVW 的辐照损伤
+            Isotopes of lithium hydride: 氢化锂的同位素
+            Shock and spall in copper: 铜中的冲击与层裂
+            A metallic glass film: 金属玻璃薄膜
+            A crystal hidden in a glass: 藏在玻璃中的晶体
+            Running LAMMPS from MDAPY: 从 MDAPY 运行 LAMMPS
+            Defect energies of copper: 铜的缺陷能量
+            Gamma surfaces of copper and tungsten: 铜和钨的 γ 面
+            Peierls stress of a screw dislocation in iron: 铁中螺位错的 Peierls 应力
+            Elastic anisotropy of copper and titanium: 铜和钛的弹性各向异性
+            Lattice dynamics of solid argon: 固态氩的晶格动力学
+            Elastic constants of graphene: 石墨烯的弹性常数
+            Machine-learned potentials and DFT: 机器学习势与 DFT
+            A machine-learned potential for CrCoNi: CrCoNi 的机器学习势
+            Generated training sets for aluminium: 用生成结构构建铝的训练集
+            A potential from MDAPY's DFT: 用 MDAPY 的 DFT 得到势函数
+            Many calculations: 大批量计算
+            Screening alloys in many processes: 多进程筛选合金
+            Sharing neighbor lists: 共享近邻列表
+            LAMMPS on many processes with MPI: 用 MPI 在多个进程上运行 LAMMPS
+            Pictures and figures: 图像与图表
+            A movie that flies through a crystal: 穿越晶体的视频
+            Figures with MDAPY: 用 MDAPY 绘制图表
+            Performance: 性能
+            Analyses: 分析
+            Molecular dynamics on the GPU: GPU 上的分子动力学
+            Molecular dynamics on many processes: 多进程分子动力学
+            Plane-wave DFT: 平面波 DFT
+            Training a potential: 训练势函数
+            Reference: 参考
+            Python API: Python API
+            Overview: 概览
+            Structures and files: 结构与文件
+            Structure builder: 结构构建器
+            Interoperability: 互操作
+            Transport: 输运
+            Local order: 局域有序
+            Dynamics and trajectories: 动力学与轨迹
+            Binning and statistics: 分箱与统计
+            Visualization: 可视化
+            Fitting: 拟合
+            "Threads, errors, elements and units": 线程、错误、元素与单位
+            Conventions: 约定
+            Units and conventions: 单位与约定
+            Elements: 元素
+            Glossary: 术语表
+            References: 参考文献
+            File formats: 文件格式
+            CIF: CIF
+            Extended XYZ: 扩展 XYZ
+            LAMMPS data: LAMMPS data
+            LAMMPS dump: LAMMPS dump
+            PDB: PDB
+            VASP OUTCAR: VASP OUTCAR
+            VASP POSCAR: VASP POSCAR
+            MDAPY files: MDAPY 文件
+            About: 关于
+            Release notes: 发布说明
+            Compatibility: 兼容性
+            Papers citing MDAPY: 引用 MDAPY 的论文
+            History: 历史
+            Reporting a problem: 报告问题
+            Contributing: 参与贡献
+  # the API pages exist once in each language: a link goes to that of its own
+  - autorefs:
+      resolve_closest: true
   - mkdocstrings:
       handlers:
         python:
@@ -303,6 +665,7 @@ validation:
   anchors: warn
 
 nav:
+  - Home: index.md  # its tab is hidden: the front page is reached by the logo
   - Getting started:
       - First steps:
           - Installation: getting-started/installation.md

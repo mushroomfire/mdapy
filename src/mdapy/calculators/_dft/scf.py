@@ -546,6 +546,15 @@ def bands_by_default(
     return max(math.ceil(0.6 * electrons), math.ceil(larger / 2 - 1e-9) + 4)
 
 
+def _waving(around: dict, cell, fractions, q) -> np.ndarray:
+    """The weights of the spheres of constraint.py (K,) times exp(iq.r) at the
+    place r of each point beside its atom, not folded into the cell: a change
+    of the density with the wave vector q is its periodic part times that."""
+    atom = np.repeat(np.arange(len(fractions)), np.diff(around["offsets"]))
+    places = np.asarray(fractions)[atom] + around["vectors"] @ np.linalg.inv(cell)
+    return around["weights"] * np.exp(2j * np.pi * (places @ np.asarray(q, float)))
+
+
 def run(
     cell,
     positions,
@@ -726,9 +735,10 @@ def run(
     displaced, all by default: the rows of the others are zero),
     time_reversal (at q = 0 without operations: kpoints hold one of k and -k,
     with the weight of both, and the response is that of the two), radii ((N,)
-    bohr, of two spins at q = 0 and without operations: the inner radii of
-    smooth spheres of constraint.py around the atoms, whose moments change by
-    moment_response (N, 3 N) in the result, Bohr magnetons / bohr) and
+    bohr, of two spins: the inner radii of smooth spheres of constraint.py
+    around the atoms, whose moments change by moment_response (N, 3 N) in the
+    result, Bohr magnetons / bohr, that of atom I in the cell at R by it times
+    exp(iq.R): complex but at q = 0, zero for the atoms not displaced) and
     operations (rotations (S, 3, 3) and translations (S, 3) of operations x
     -> R x + t on the fractional coordinates, and reversals (S,) bool: a
     group that takes q to itself, or with a true reversal to -q, joined then
@@ -1376,14 +1386,8 @@ def run(
     phonon_arguments, around = None, None  # the spheres of the response's moments
     if phonon is not None:
         if phonon.get("radii") is not None:
-            if (
-                spins != 2
-                or np.any(phonon["q"])
-                or phonon.get("operations") is not None
-            ):
-                raise ValueError(
-                    "radii of phonon: of two spins at q = 0, without operations"
-                )
+            if spins != 2:
+                raise ValueError("radii of phonon: the moments of two spins")
             around = constraints.spheres(
                 cell, grid, positions, phonon["radii"], "smooth"
             )
@@ -1425,7 +1429,7 @@ def run(
             bool(phonon.get("time_reversal", False)),
             None if around is None else (
                 around["offsets"], around["points"],
-                np.stack([around["weights"], 0 * around["weights"]], axis=1),
+                _pairs(_waving(around, cell, positions, phonon["q"])).reshape(-1, 2),
             ),
         )  # fmt: skip
     spin_orbit_arrays = None
@@ -1546,12 +1550,14 @@ def run(
         )
     if "phonon_moments" in result:
         # at fixed spheres, and each atom takes its own with it
-        change = (
-            np.asarray(result.pop("phonon_moments"))[..., 0].T * volume / np.prod(grid)
-        )
+        parts = np.asarray(result.pop("phonon_moments")) * volume / np.prod(grid)
+        change = parts[..., 0].T
+        if np.any(phonon["q"]):
+            change = change + 1j * parts[..., 1].T
         up, down = density
         still = constraints.forces(around, up - down, volume, np.ones(len(kinds)))
-        for i in range(len(kinds)):
+        displaced = phonon.get("atoms")
+        for i in range(len(kinds)) if displaced is None else displaced:
             change[i, 3 * i : 3 * i + 3] -= still[i]
         result["moment_response"] = change
     if "dynamical" in result:  # of the electrons: the ions' Ewald term with it

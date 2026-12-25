@@ -1,6 +1,6 @@
 # 自由能
 
-<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `free_energy` 由[分子动力学](../simulation/running.md)计算固体或液体中每个原子的自由能。在一个温度下，它把相互作用逐渐变为一个自由能已知的体系的相互作用，再从那里求出其他温度下的自由能。两相自由能相等的温度，就是两相共存的温度，例如熔点。
 
@@ -79,7 +79,7 @@ with plot.style():
 
 *使用 Mishin 等人的 EAM 势函数的铜，液体的自由能减去固体的自由能。高于 1327 K 时，液体的自由能更低。LAMMPS 给出 1328 K。每原子 1 meV 的误差使交点移动 11 K。计算在一块 V100 上用时 29 分钟。*
 
-得到的自由能属于周期性盒子中恰好这些数目的原子。它们略微依赖于原子数，两相相交的温度也是如此。同样的铜，2048 个原子给出 1331 K，16384 个原子给出 1326 K。使用 16000 个原子的[两相法](melting-point.md)与后者一致。
+得到的是周期性盒子中恰好这么多原子的自由能。它略微依赖于原子数，两相自由能相等的温度也是如此。同样的铜，2048 个原子给出 1331 K，16384 个原子给出 1326 K。使用 16000 个原子的[两相法](melting-point.md)与后者一致。
 
 ## 开始之前 { #before-you-start }
 

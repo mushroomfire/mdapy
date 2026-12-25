@@ -56,9 +56,10 @@ with plot.style():
 It rises from zero, and above the Debye temperature it keeps growing slowly.*
 
 **When to use it.** The approximation includes the change of the frequencies with the
-volume, but no other anharmonic effect. It works well below the melting point, and at low
-temperatures it is better than classical molecular dynamics, because the vibrations follow
-quantum statistics. Near the melting point, use molecular dynamics.
+volume, but no other anharmonic effect. It is accurate at temperatures far below the
+melting point, and at low temperatures it is better than classical molecular dynamics,
+because the vibrations follow quantum statistics. Near the melting point, use
+molecular dynamics.
 
 ## Parameters
 

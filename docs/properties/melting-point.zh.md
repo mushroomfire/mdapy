@@ -1,6 +1,6 @@
 # 熔点
 
-<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `melting_point` 用两相法计算晶体的熔点。在恒焓恒压的[分子动力学](../simulation/running.md)中，固体和液体共处一个盒子。两者之间的界面不断移动，直到两相温度相同，这个温度就是熔点。你需要给出温度的初始猜测。如果其中一相占满了盒子，说明猜测偏差太大，函数会用更好的猜测重新尝试。
 
@@ -59,7 +59,7 @@ with plot.style():
 
 如果盒子熔化，说明这次运行的起始温度太高；如果凝固，说明太低。下一次的猜测相应降低或升高 15 %。一旦高低两侧都有了界限，就取两者的中点。如果两相都还在，但其中一相不到盒子的五分之一，或温度仍在漂移，下一次运行就从这次运行所趋向的温度开始。
 
-固态原子由[它的键与近邻的键具有的共同有序](../analysis/steinhardt.md)来识别。近邻数取晶体第一壳层的原子数，例如 fcc 和 hcp 为 12，bcc 为 14，金刚石为 4。
+固态原子由[它的键与近邻的键在取向上的一致程度](../analysis/steinhardt.md)来识别。近邻数取晶体第一壳层的原子数，例如 fcc 和 hcp 为 12，bcc 为 14，金刚石为 4。
 
 ## 参数 { #parameters }
 
@@ -127,7 +127,7 @@ with plot.style():
 
 - 某个选项无效，或 `potential` 不是计算器；
 - 盒子不是各方向都周期；
-- 无论温度多高，晶体的一半都不熔化；
+- 无论温度多高，需要熔化的那一半晶体都不熔化；
 - `max_runs` 次运行中，没有一次以两相共存且温度稳定结束；
 - 动力学运行失败。
 

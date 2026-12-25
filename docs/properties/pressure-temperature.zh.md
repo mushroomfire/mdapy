@@ -21,7 +21,7 @@ crystal = minimize(
     max_stress=1e-4,
 ).system
 
-# 围绕各压强的熔化处取温度，不要超出太多：晶体必须保持晶态
+# 在各压强的熔点附近取温度，不要超出太多：晶体必须保持晶态
 windows = {0.0: (1100, 1600), 5.0: (1400, 1700), 10.0: (1600, 1900), 20.0: (1900, 2250)}
 options = dict(switching=100, scan=300, repeats=2)
 solid, liquid = [], []

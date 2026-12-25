@@ -1,6 +1,6 @@
 # 有限温度下的声子
 
-<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 在高温晶体中，原子偏离各自位置很远，振动不再是简谐的，而且晶体已经膨胀。两者都会改变频率，而[简谐声子](phonons.md)都不包含。`thermal_phonons` 在给定温度下运行[分子动力学](../simulation/running.md)，求出最能描述运动原子受力的力常数。如果已有其他动力学的帧，例如*从头算*分子动力学，请使用 [`phonons_from_frames`](#from-frames-of-any-dynamics)。
 

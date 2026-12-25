@@ -1,6 +1,6 @@
 # 有限温度下的层错
 
-<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 层错能决定位错的两个不全位错分开多远，而且随温度变化。`stacking_fault_free_energy` 计算给定的每个温度下层错的单位面积自由能。它是含层错的晶体与不含层错的晶体的[自由能](free-energy.md)之差，两者的盒子都取晶体在该温度和压强下的尺寸。对于 0 K 的能量，用 [`stacking_fault_energy`](defect-energies.md) 就够了，而且快得多。
 
@@ -127,7 +127,7 @@ with plot.style():
 | `pressure` | float64 | 0 | GPa | 压强 |
 | `timestep` | float64 | 0.001 | ps | 时间步长 |
 | `equilibration` | float64 | 10 | ps | 每次平衡的时间 |
-| `switching` | float64 | 50 | ps | 把晶体变为弹簧上的原子所用的时间，变回来也用这么长时间 |
+| `switching` | float64 | 50 | ps | 把晶体变为由弹簧束缚的原子所用的时间，变回来也用这么长时间 |
 | `repeats` | int32 | 4 | | 每个温度下每个晶体独立计算多少次自由能 |
 | `max_force` | float64 | 1e-4 | eV/Å | 在每个盒子尺寸下弛豫层错后剩余的最大力 |
 | `max_steps` | int32 | 10000 | | 每次弛豫的最大步数 |

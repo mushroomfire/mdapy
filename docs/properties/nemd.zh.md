@@ -1,11 +1,11 @@
 # NEMD 热导率
 
-<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `nemd` 像实验测量那样计算晶体的热导率（非平衡分子动力学，NEMD）。高温热浴和低温热浴使热量流过两者之间的晶体，热导率等于热流除以由此形成的温度梯度。这种方法适用于任何势函数，还能给出热导率怎样依赖于晶体的长度。
 
 !!! warning "只适用于晶体"
-    热浴作用于开始时位于其薄层中的原子。在液体中，这些原子会扩散离开，结果没有意义。在液态氩和液态硅中，得到的值大了四倍。对液体请使用 [Green–Kubo](green-kubo.md)，或使用 `convective=True` 的 [HNEMD](hnemd.md)。
+    热浴作用于开始时位于其薄层中的原子。在液体中，这些原子会扩散离开，结果没有意义。在液态氩和液态硅中，得到的值是正确值的四倍。对液体请使用 [Green–Kubo](green-kubo.md)，或使用 `convective=True` 的 [HNEMD](hnemd.md)。
 
 下面以 40 K 的固态氩为例，盒子长 8.4 nm，宽 4.2 nm，两个热浴的温度为 45 K 和 35 K：
 

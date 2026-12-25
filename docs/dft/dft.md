@@ -60,7 +60,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `pseudopotentials` | mapping or path | `$MDAPY_PSEUDO_DIR` | | UPF files by element, or a folder with `{element}.upf` or one `{element}_*.upf` of each element |
 | `kpoints` | (3,) int32 | `None` | | a Gamma-centered mesh of k-points |
 | `kspacing` | float64 | 0.25 | 1/Å | without `kpoints`, the largest spacing of the mesh, 2π included, as VASP's KSPACING |
-| `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
+| `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order; not with `functional="hse"`), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
 | `sigma` | float64 | 0.1 | eV | the width of the smearing |
 | `bands` | int32 | `None` | | bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons, with first `magmoms` of collinear spins at least the larger spin and 4, and more where electrons belong above them (`electrons_above`), as with a wide smearing (not with HSE06) |
 | `symmetry` | bool | `None` | | the symmetry of the crystal, found by [spglib](https://spglib.readthedocs.io): the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; with vectors of the moments or spin-orbit coupling that of the magnetic group; the default `None` means `True` |
@@ -226,7 +226,7 @@ as they were. The [Bader charges](charges.md#bader-charges-of-a-ground-state), t
 
 | Raised by | Error | When |
 |---|---|---|
-| `DFT` | `InvalidParameter` | a cutoff, width, tolerance or mesh that is not positive; an unknown smearing; a folder that does not exist |
+| `DFT` | `InvalidParameter` | a cutoff, width, tolerance or mesh that is not positive; an unknown smearing, or `"methfessel-paxton"` with `functional="hse"`; a folder that does not exist |
 | `compute` | `InvalidParameter` | a box that is not periodic along a, b and c; an element without a pseudopotential; a moment for each atom of the wrong number |
 | | `ValueError` | a Hubbard orbital that is not in the file |
 | | `MissingProperty` | no `element` column |

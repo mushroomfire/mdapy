@@ -605,11 +605,14 @@ def run(
     energy that of the last bands with their own exact exchange."""
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
+        # negative occupations: the matrix of the exchange that is compressed
+        # would lose its sign where a spin holds no other band
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "constraint": constraint is not None,
                    "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
                    "noncollinear spin": magmoms is not None and np.ndim(magmoms) == 2,
-                   "spin_orbit": spin_orbit}  # fmt: skip
+                   "spin_orbit": spin_orbit,
+                   "smearing 'methfessel-paxton'": smearing == "methfessel-paxton"}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "hse takes none of "

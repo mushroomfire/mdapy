@@ -55,6 +55,12 @@ too few, and virials at the default `tolerance`. Please read whether yours are a
   pseudopotentials and PAW datasets, and wherever `ecutrho` is above four times `encut`: the
   values of the coarser grid of the bands stood in the array of the grid of the density. Please
   compute them again. Since 2.3.0. Energies, forces and stresses were not affected.
+- Fixed: **HSE06 of `DFT` with `smearing="methfessel-paxton"`** left the bands of negative
+  occupation out of the exact exchange but not out of the rest of the energy: aluminium came
+  out too low by some 6 meV per atom at a `sigma` of 0.54 eV and 1.3 meV at 0.27 eV (estimated
+  to first order). The two now raise `InvalidParameter`: please compute such results again with
+  another smearing. The others, whose occupations are never negative, were not affected. Since
+  2.3.0.
 
 ## 2.3.3
 

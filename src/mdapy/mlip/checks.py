@@ -47,7 +47,7 @@ from mdapy.properties.phonons import phonons as _phonons_of
 from mdapy.properties.phonons import primitive_cell
 from mdapy.properties.thermodynamics import melting_point as _melting_point_of
 from mdapy.properties.thermodynamics import quasi_harmonic as _quasi_harmonic_of
-from mdapy.simulation import MolecularDynamics, minimize, neb
+from mdapy.simulation import MolecularDynamics, _minimize, neb
 from mdapy.transform import replicate
 
 __all__ = [
@@ -440,7 +440,7 @@ def _relaxed(
     max_stress: float = 0.05,
 ) -> System:
     """The system at rest, with its energy, only its own columns otherwise."""
-    found = minimize(
+    found = _minimize.relaxed(
         system,
         calculator,
         cell=cell,

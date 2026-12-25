@@ -162,7 +162,7 @@ class SpinHamiltonian(Calculator):
         energy does not change with the sizes, but for the field.
     device : {"cpu", "cuda"}, optional
         Where molecular dynamics computes it and turns the moments: on the
-        processor, or on an NVIDIA GPU, with the potentials of an
+        processor, or on a GPU, with the potentials of an
         ``Overlay`` that are there. ``compute`` itself always runs on the
         processor. Default "cpu".
     precision : {"mixed", "double"}, optional

@@ -153,6 +153,7 @@ def test_a_list_that_an_analysis_sorted(potential):
     np.testing.assert_allclose(results[0].forces, before.forces, atol=1e-11)
 
 
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_dynamics_and_minimization(potential):
     system = tilted(True)
 

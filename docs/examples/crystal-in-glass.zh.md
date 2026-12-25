@@ -38,7 +38,7 @@ def quench(held):
         md.run(1000, ensemble="nvt", temperature=2500, controls=controls)
         md.run(2500, ensemble="nvt", temperature=(2500, 300), controls=controls)
         system = md.system
-    return minimize(system, potential, cell="isotropic", max_force=1e-3).system
+    return minimize(system, potential, cell="isotropic", max_steps=5000).system
 
 
 glass = quench(np.zeros(len(laves), dtype=bool))
@@ -82,7 +82,7 @@ def laves_atoms(system):
 
 for system in (glass, hiding):
     icosahedra, found = laves_atoms(system)
-    print(icosahedra.mean(), found.sum())  # 约 0.06 和 0；约 0.17 和 70
+    print(icosahedra.mean(), found.sum())  # 约 0.06 和 0；约 0.18 和 70
 
 crystals = ClusterAnalysis(cutoff=3.6).compute(hiding.filter(found))
 crystals.sizes  # 一个晶体
@@ -145,4 +145,4 @@ with plot.style():
 - 三种 Laves 相 C14、C15 和 C36 的局域环境相同；本检测无法区分它们。
 - 玻璃中二十面体如何相互连接：见[团簇连接](../analysis/voronoi-connections.md)。原子被束缚得多牢：见[原子振动](../analysis/atomic-vibrations.md)。
 
-<!-- translated from ce6c121b307a -->
+<!-- translated from 560ed68f8d1b -->

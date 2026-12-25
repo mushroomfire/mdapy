@@ -3,7 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The atoms of MDAPY's dynamics on an NVIDIA GPU: positions, velocities and
+"""The atoms of MDAPY's dynamics on a GPU, NVIDIA's or AMD's: positions, velocities and
 forces held on the device, where mdapy._cuda does the steps of the
 integrator on every atom; each step copies back only the few numbers the
 thermostats and the barostat need, and the atoms come back when asked.

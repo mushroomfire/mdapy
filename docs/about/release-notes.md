@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- Messages: `minimize` warns when it reaches `max_steps` before it converges; a run whose
+  atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
+  `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a
+  file name says that `mdapy.io.read` reads it; and the messages about the GPU part name
+  `mdapy[rocm6]` for AMD beside `mdapy[cuda12]` for NVIDIA. No result changes.
+
 ## 2.4.0rc1
 
 The first release candidate of MDAPY 2.4: its features are complete, and what follows before

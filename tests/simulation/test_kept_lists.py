@@ -241,6 +241,7 @@ def strained(repeat):
 
 
 @pytest.mark.parametrize("size", [2, 4])
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_no_pair_is_missed_by_a_minimization_on_many_processes(monkeypatch, size):
     system = strained(6)
     seen = watch_the_parts(monkeypatch, size)

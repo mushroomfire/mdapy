@@ -113,7 +113,7 @@ class ADP(Calculator):
         function u(r) and the quadrupole function w(r) of each pair of
         elements.
     device : {"cpu", "cuda"}, optional
-        Where it computes: on the processor, or on an NVIDIA GPU with a
+        Where it computes: on the processor, or on a GPU with a
         neighbor list of its own. Default "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms of each pair and double

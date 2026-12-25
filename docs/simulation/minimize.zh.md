@@ -107,9 +107,11 @@ with plot.style():
 
 在 `mpirun` 下，MDAPY 自带势函数的力在进程间分担：每个进程计算盒子中自己那一块的原子（同[多进程动力学](processes.md)），每个进程对全部原子走 FIRE 的步，即单进程的最小化，误差仅为力的舍入。[LAMMPS](potentials/lammps.md) 势函数按 LAMMPS 的划分计算，其他计算器在每个进程上整个计算。只有主进程写日志。
 
+若到了 `max_steps` 仍未收敛，函数会发出警告并给出当时的最大力，照常返回已得到的结果，其 `converged` 为 `False`。
+
 当 `max_force`、`max_step`、`timestep`、`max_stress`、`save_every` 或 `log_every` 不为正，`max_steps` 为负，`cell` 未知，在沿第三个矢量非周期的盒子中用 `"c"`，计算器不计算能量和力（盒子弛豫时不计算维里），或 `log` 既非路径也非流、或无法写入时，`minimize` 抛出 `InvalidParameter`；体系既没有质量也没有元素时抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。
 
 !!! quote "请引用"
     [Guénolé et al. (2020)](../reference/references.md#guenole2020) 和 [Bitzek et al. (2006)](../reference/references.md#bitzek2006)。
 
-<!-- translated from c7948910bd55 -->
+<!-- translated from c5db9d5b5704 -->

@@ -1,6 +1,8 @@
 # 直方图
 
-`Histogram` 按等宽区间统计原子某一列的数值，与 OVITO 的直方图相同：可以是一列、某个分量（如 `"velocities.x"`）或对各列的表达式，对全部原子或选定的原子。
+`Histogram` 给出某个性质的值在原子中的分布。它统计一列的值落在各个等宽区间中的个数。这一列也可以是一个分量，例如 `"velocities.x"`，或者由各列组成的表达式。还可以只统计一部分原子。
+
+下面的例子统计 300 K 下铜原子的速度：
 
 ```python
 import numpy as np
@@ -21,7 +23,7 @@ fast = Histogram("velocities.x", bins=40, range=(-10, 10)).compute(
 )
 ```
 
-一个分量的分布及其服从的高斯分布：
+下面的代码画出一个分量的分布，以及它应服从的高斯分布：
 
 ```python
 from mdapy.visualization import plot
@@ -37,9 +39,9 @@ with plot.style():
     plot.save(fig, "images/histogram", formats=("png",))
 ```
 
-![某速度分量的直方图](images/histogram.png)
+![一个速度分量的直方图](images/histogram.png)
 
-*4000 个 $v_x$ 值分入 40 个区间并归一化为密度，对照方差为 $k_BT/m$ 的高斯分布，其中 $k_B$ 为玻尔兹曼常数，$T$ = 300 K，$m$ 为铜原子的质量。*
+*$v_x$ 的 4000 个值分成 40 个区间，归一化为密度。曲线是方差为 $k_BT/m$ 的高斯分布，其中 $k_B$ 是 Boltzmann 常数，$T$ = 300 K，$m$ 是铜原子的质量。*
 
 ## 参数 { #parameters }
 
@@ -47,34 +49,38 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `column` | str | | | 数值列、某个分量（如 `"positions.z"`），或对各列的表达式 |
+| `column` | str | | | 一列数值、一个分量（例如 `"positions.z"`）或由各列组成的表达式 |
 | `bins` | int32 | 50 | | 等宽区间的个数 |
-| `range` | (float64, float64) | `None` | 同该列 | 区间的最小值和最大值；范围之外的值不计入。默认从最小有限值到最大有限值；只有一个值时，为该值以上一个单位 |
+| `range` | (float64, float64) | `None` | 与该列相同 | 区间的下端和上端；范围以外的值不计入。默认从最小的有限值到最大的有限值。如果所有值都相等，则从这个值到比它大一个单位处 |
 
-`compute(system, *, atoms=None)` 统计以布尔掩码或索引给出的原子（如 [`System.where`](../structures/selecting.md#masks) 给出的那些），默认统计全部。NaN 和无穷大的值被排除并单独计数。
+`compute(system, *, atoms=None)` 统计所选的原子，可以用布尔掩码或索引选择，例如 [`System.where`](../structures/selecting.md#masks) 的结果；默认统计全部原子。NaN 和无穷大不计入直方图，另外统计。
 
 ## 结果 { #results }
 
-返回 `HistogramResult`：
+`compute` 返回 `HistogramResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `center` | (bins,) float64 | 区间中心 |
-| `edges` | (bins + 1,) float64 | 区间边界；最后一个区间包含其上边界 |
-| `counts` | (bins,) int64 | 每个区间内的数值个数 |
-| `frequency` | (bins,) float64 | 计数除以所计数值的总数 |
-| `density` | (bins,) float64 | 频率除以区间宽度 |
-| `nonfinite` | int64 | 因 NaN 或无穷大而排除的数值个数 |
-| `name` | str | 该列 |
+| `center` | (bins,) float64 | 各区间的中心 |
+| `edges` | (bins + 1,) float64 | 各区间的边界；最后一个区间包含它的上边界 |
+| `counts` | (bins,) int64 | 每个区间中值的个数 |
+| `frequency` | (bins,) float64 | 个数除以计入的值的总数 |
+| `density` | (bins,) float64 | 频率除以区间的宽度 |
+| `nonfinite` | int64 | NaN 或无穷大的值的个数 |
+| `name` | str | 列的名称 |
 
 ## 错误 { #errors }
 
-区间少于一个或范围不递增时，构造函数抛出 `InvalidParameter`；遇到文本列、多分量列（请给出其中一个分量）或错误的掩码时，`compute` 抛出该异常。
+如果区间少于一个，或者范围不是递增的，构造函数会抛出 `InvalidParameter`。遇到下面的情况，`compute` 会抛出该异常：
+
+- 这一列是文本；
+- 这一列有多个分量；请选择其中一个；
+- 掩码与体系不符。
 
 ## 另见 { #see-also }
 
-- [归约](reduce.md)：由一列得到一个数。
-- [空间分箱](spatial-binning.md)：某一列沿盒子的分布。
-- OVITO [Histogram](https://docs.ovito.org/reference/pipelines/modifiers/histogram.html)。
+- [归约](reduce.md)由一列计算一个数。
+- [空间分箱](spatial-binning.md)给出一列沿盒子的变化。
+- OVITO 中相同的分析是 [Histogram](https://docs.ovito.org/reference/pipelines/modifiers/histogram.html)。
 
-<!-- translated from a1038a9201f4 -->
+<!-- translated from 0fe2311fb2e5 -->

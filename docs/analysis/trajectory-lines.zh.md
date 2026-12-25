@@ -1,6 +1,8 @@
 # 轨迹线
 
-`trajectory_lines` 给出每个原子在轨迹各帧上的路径，跨周期边界追踪，与 OVITO 的生成轨迹线相同；`render(lines=...)` 绘制这些路径。
+画出原子的路径，可以看出原子怎样运动，例如怎样在格点之间扩散。`trajectory_lines` 计算每个原子在一条轨迹中的路径，并跨过周期边界跟踪原子。`render(lines=...)` 画出这些路径。
+
+下面的例子画出十二个原子的路径，它们在周期性的盒子中随机移动：
 
 ```python
 import numpy as np
@@ -35,9 +37,9 @@ render(
 )
 ```
 
-![游走原子的路径](images/trajectory-lines.png)
+![随机移动的原子的路径](images/trajectory-lines.png)
 
-*十二个原子在 300 帧中的路径，每条用其原子的颜色，在周期盒子的面处切开并从对面移入，原子画在路径终点。*
+*十二个原子在 300 帧中的路径。每条路径的颜色与它的原子相同，原子画在路径的终点。路径到达周期性盒子的一个面时断开，再从对面继续。*
 
 ## 参数 { #parameters }
 
@@ -45,20 +47,29 @@ render(
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `frames` | iterable of `System` | | 各帧，如 [`Trajectory`](../structures/trajectory.md) 或其切片，逐帧读取 |
-| `atoms` | mask or indices | all | 要取路径的第一帧中的原子 |
-| `unwrap` | bool | `True` | 跨周期边界追踪原子，否则直接使用给定位置 |
+| `frames` | `System` 的可迭代对象 | | 各帧，例如 [`Trajectory`](../structures/trajectory.md) 或它的切片，逐帧读取 |
+| `atoms` | 掩码或索引 | 全部 | 计算哪些原子的路径，在第一帧中选择 |
+| `unwrap` | bool | `True` | `True`：跨过周期边界跟踪原子；`False`：直接使用给出的位置 |
 
-原子像[均方位移](msd.md#parameters)那样按 id 匹配并展开：依据镜像标志，否则依据每一步的最近周期镜像。OVITO 只依据最近镜像，因此对帧间移动超过盒子一半的原子，它的线会有所不同。
+原子的对应和展开与[均方位移](msd.md#parameters)相同。
 
-`render` 用 `lines`、`line_radius`（Å，0.1 相当于 OVITO 线宽 0.2）、`line_color`（一种，或每条线一种）和 `wrap_lines` 绘制折线，后者在盒子的周期面处切开线，并把外面的部分从对面移入；见[渲染](visualization/rendering.md#parameters)。
+**画图。** `render` 用下面的参数画折线，完整的说明见[渲染](visualization/rendering.md#parameters)：
+
+- `lines`：路径；
+- `line_radius`：线的半径（Å）；默认值 0.1 相当于 OVITO 中的线宽 0.2；
+- `line_color`：一种颜色，或每条线各一种颜色；
+- `wrap_lines`：在盒子的周期性面上把线切断，并把盒外的部分移到对面。
 
 ## 结果 { #results }
 
-返回 (M, T, 3) float64 数组：每个所选原子在每一帧的位置，原子按第一帧的顺序。
+`trajectory_lines` 返回 (M, T, 3) 的 float64 数组，包含每个所选原子在每一帧中的位置。原子按第一帧的顺序排列。
 
 ## 错误 { #errors }
 
-`trajectory_lines` 在[均方位移](msd.md#errors)抛出 `InvalidParameter` 的情形下，以及给出的原子不是第一帧的掩码或索引时抛出该异常。
+如果 `atoms` 不是第一帧的掩码或索引，`trajectory_lines` 会抛出 `InvalidParameter`。[均方位移](msd.md#errors)抛出这个异常的情况，在这里也一样。
 
-<!-- translated from 19937d97cab4 -->
+## 另见 { #see-also }
+
+- OVITO 中相同的功能是它的 generate trajectory lines 修改器。它不使用镜像标志，总是取最近的周期镜像。因此，如果各帧有镜像标志，那么对于两帧之间移动超过半个盒子的原子，它画出的线与 MDAPY 不同。
+
+<!-- translated from bcec512881d7 -->

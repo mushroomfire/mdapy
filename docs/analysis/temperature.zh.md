@@ -1,6 +1,8 @@
 # 原子温度
 
-`AtomicTemperature` 给出每个原子与其近邻所构成原子组的温度，由它们相对该组质心的速度得到；它显示热点，例如级联碰撞周围或运动裂纹周围。
+模拟盒子中可能一处热、一处冷，例如在级联碰撞或正在扩展的裂纹周围。原子温度可以显示这样的热点。对每个原子，它是该原子与其近邻组成的原子组的温度，由各原子相对该组质心的速度得到。
+
+在 MDAPY 中它是 `AtomicTemperature` 类。下面的例子对 300 K 的铜晶体计算原子温度：
 
 ```python
 import numpy as np
@@ -21,7 +23,7 @@ result.temperature.mean()  # 约 300 K
 system = system.with_columns(result)  # 列 'temperature'
 ```
 
-热尖峰：较大晶体中部附近的原子运动如同处于 2300 K，其他原子为 300 K：
+下面的例子是热尖峰。在一个较大的晶体中，中部附近的原子的速度对应约 2300 K，其余原子对应 300 K：
 
 ```python
 from mdapy.build import build_crystal
@@ -41,39 +43,43 @@ render(spike, "images/temperature.png", atoms=x[:, 1] < 0, color=local, colormap
 
 ![热尖峰的原子温度](images/temperature.png)
 
-*从中间切开的晶体：对 5 Å 内近邻平均的温度，从 300 K（蓝色）到芯部约 2000 K（红色）。*
+*有热尖峰的晶体，从中间切开。颜色表示用 5 Å 内的近邻得到的温度，从 300 K（蓝色）到中心的约 2000 K（红色）。*
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `cutoff` | float64 | | Å | 距离小于它的近邻构成原子的组 |
+| `cutoff` | float64 | | Å | 距离小于该值的近邻属于这个原子的原子组 |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的参数。给定的近邻列表必须达到 `cutoff`；不给时，近邻在找到的同时即被使用，不保存。体系需要单位为 Å/ps 的 `velocities`，以及单位为 amu 的 `mass` 列，否则需要 `element` 列以取标准原子量。
+`compute(system, *, neighbors=None, progress=None, cancel=None)` 的参数与[其他分析](index.md#parameters)相同。传入的近邻列表必须达到 `cutoff`。
+
+体系需要有 `velocities`，单位为 Å/ps。质量取自 `mass` 列，单位为 amu。没有这一列时，MDAPY 使用 `element` 列中元素的标准原子量。
 
 ## 结果 { #results }
 
-返回 `TemperatureResult`：
+`compute` 返回 `TemperatureResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `temperature` | (N,) float64 | 每个原子及其近邻的温度（K）；没有近邻的原子为 NaN；对应的列为 `temperature` |
+| `temperature` | (N,) float64 | 每个原子及其近邻的温度（K），没有近邻的原子为 NaN；写入 `temperature` 列 |
 
 ## 错误 { #errors }
 
-截断半径不为正时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常，没有 `velocities`，或 `mass` 和 `element` 都没有时抛出 `MissingProperty`。
+如果截断半径不是正数，构造函数会抛出 `InvalidParameter`。如果近邻列表不符合要求，`compute` 会抛出该异常。如果体系没有 `velocities`，或者 `mass` 列和 `element` 列都没有，它会抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 
-原子 $i$ 及其截断半径内近邻组成 $G_i$，共 $n_i$ 个原子，质量为 $m_j$、速度为 $\mathbf v_j$；记 $k_B$ 为玻尔兹曼常数，$\bar{\mathbf v}_i$ 为该组质心速度，则原子 $i$ 的温度 $T_i$ 为
+原子 $i$ 的原子组 $G_i$ 由该原子和截断半径内的近邻组成。它有 $n_i$ 个原子，质量为 $m_j$，速度为 $\mathbf v_j$。原子 $i$ 的温度 $T_i$ 为
 
 $$
 T_i = \frac{1}{3(n_i - 1)\, k_B} \sum_{j \in G_i} m_j
 \lvert \mathbf v_j - \bar{\mathbf v}_i \rvert^2 ,
 \qquad
-\bar{\mathbf v}_i = \frac{\sum_{j \in G_i} m_j \mathbf v_j}{\sum_{j \in G_i} m_j} .
+\bar{\mathbf v}_i = \frac{\sum_{j \in G_i} m_j \mathbf v_j}{\sum_{j \in G_i} m_j} ,
 $$
 
-去掉质心运动占用了 $3 n_i$ 个自由度中的三个，因此处于温度 $T$ 平衡的一组原子平均有 $T_i = T$，原子的整体匀速漂移不改变任何结果。原子自身的周期镜像不计入。
+其中 $k_B$ 是 Boltzmann 常数，$\bar{\mathbf v}_i$ 是原子组质心的速度。
 
-<!-- translated from 50af33518439 -->
+减去质心的运动后，$3 n_i$ 个自由度中少了三个。因此，在温度 $T$ 下处于平衡的原子组，平均有 $T_i = T$，而所有原子一起作均匀漂移不影响结果。原子自身的周期镜像不计入。
+
+<!-- translated from b23292a44a64 -->

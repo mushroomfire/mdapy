@@ -1,6 +1,8 @@
 # 时间序列
 
-`TimeSeries` 给出某个量在轨迹每一帧中的值，与 OVITO 的时间序列相同：原子的某一列在每帧中归约成一个数（同 [`reduce`](reduce.md)），或任何由函数从一帧计算出的量。
+`TimeSeries` 计算轨迹中每一帧的某个量，这样就可以画出它随时间的变化。这个量可以是原子的一列，像 [`reduce`](reduce.md) 那样归约为每帧一个数；也可以是函数由一帧计算出的任何量。
+
+下面的例子把铜从 300 K 加热到 1200 K，计算每一帧中一个速度分量的标准差和温度：
 
 ```python
 import numpy as np
@@ -30,8 +32,6 @@ heated = TimeSeries(temperature).compute(frames)
 heated.timestep, heated.values  # 各为 (20,)
 ```
 
-每帧的温度：
-
 ```python
 from mdapy.visualization import plot
 
@@ -43,9 +43,9 @@ with plot.style():
     plot.save(fig, "images/time-series", formats=("png",))
 ```
 
-![每帧的温度](images/time-series.png)
+![每一帧的温度](images/time-series.png)
 
-*2048 个原子的动能温度沿着从 300 K 到 1200 K 的升温斜坡变化，偏差在该样本大小应有的离散范围内。*
+*2048 个原子在每一帧中的动能温度。它随设定的温度从 300 K 升到 1200 K，偏差不超过这样大小的样本应有的统计涨落。*
 
 ## 参数 { #parameters }
 
@@ -53,29 +53,29 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `quantity` | str or callable | | 数值列、某个分量（如 `"positions.z"`）或对各列的表达式，在每帧中按 `operation` 归约；或一帧的函数，返回一个数，或每帧形状相同的数组 |
-| `operation` | str | `"mean"` | 对某一列，为 [`reduce` 的操作](reduce.md#parameters)之一 |
+| `quantity` | str 或可调用对象 | | 一列数值、一个分量（例如 `"positions.z"`）或由各列组成的表达式，每一帧用 `operation` 归约；或者一个函数，它接受一帧，返回一个数，或返回在各帧中形状相同的数组 |
+| `operation` | str | `"mean"` | 对于一列，是 [`reduce` 的一种操作](reduce.md#parameters) |
 
-`compute(frames)` 接收体系的可迭代对象，如 [`Trajectory`](../structures/trajectory.md) 或其切片，逐帧读取；`trajectory[::10]` 每十帧取一帧。
+`compute(frames)` 接受体系的可迭代对象，例如 [`Trajectory`](../structures/trajectory.md) 或它的切片，每次读取一帧。`trajectory[::10]` 每十帧取一帧。
 
 ## 结果 { #results }
 
-返回 `TimeSeriesResult`：
+`compute` 返回 `TimeSeriesResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `frame` | (F,) int64 | 每帧在给定序列中的位置，从 0 开始 |
-| `values` | (F,) or (F, k) float64 | 每帧中该量的值；每个分量或数值一列 |
-| `timestep` | (F,) int64 or None | 每帧的 timestep（当每帧的信息中都有时） |
-| `name` | str or `None` | 该列；函数时为 None |
+| `frame` | (F,) int64 | 每一帧在所给序列中的位置，从 0 开始 |
+| `values` | (F,) 或 (F, k) float64 | 每一帧的量，每个分量或每个值占一列 |
+| `timestep` | (F,) int64 或 None | 每一帧的时间步；只有每一帧的信息中都有时间步时才有，否则为 `None` |
+| `name` | str 或 `None` | 列的名称；对于函数为 `None` |
 
 ## 错误 { #errors }
 
-给定的量既不是列名也不是函数，或操作未知时，构造函数抛出 `InvalidParameter`；没有帧、函数返回值形状发生变化时 `compute` 抛出该异常，`reduce` 抛出该异常的情形同样适用。
+如果 `quantity` 既不是名称也不是函数，或者操作未知，构造函数会抛出 `InvalidParameter`。如果没有帧，或者函数的结果改变了形状，`compute` 会抛出该异常。[`reduce`](reduce.md#errors) 抛出它的情况，在这里也一样。
 
 ## 另见 { #see-also }
 
-- [时间平均](time-average.md)：对各帧的平均。
-- OVITO [Time series](https://docs.ovito.org/reference/pipelines/modifiers/time_series.html)。
+- [时间平均](time-average.md)计算对各帧的平均值。
+- OVITO 中相同的分析是 [Time series](https://docs.ovito.org/reference/pipelines/modifiers/time_series.html)。
 
-<!-- translated from 04e3ddc7ed12 -->
+<!-- translated from b16f18e12d28 -->

@@ -83,7 +83,8 @@
   on where it was stopped.
 - New: `mdapy.mlip.train_mirap` [trains MIRAP models](../mlip/training.md) of the sizes S, M, L and XL on an NVIDIA GPU
   without PyTorch, with the recipe of mirap, and returns a `MIRAPTraining`; the same call
-  goes on where it was stopped. Checked against mirap: gradients, optimizer steps and a
+  goes on where it was stopped, and equal trainings of these sizes on the same type of GPU give the
+  same model to the last bit. Checked against mirap: gradients, optimizer steps and a
   whole training from the same first parameters.
 - New: `mdapy.mlip.Validation`, the [validation](../mlip/validation.md) of potentials: phases,
   equation of state, pressures under compression, elastic constants, vacancy, interstitials, surfaces,

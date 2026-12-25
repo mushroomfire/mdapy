@@ -14,6 +14,7 @@ namespace {
 // Plain loops on one thread.
 struct Processor {
     static constexpr std::size_t kScratch = std::numeric_limits<std::size_t>::max();
+    static constexpr bool kParallel = false;
     class Memory {
     public:
         void reserve(std::size_t bytes) {

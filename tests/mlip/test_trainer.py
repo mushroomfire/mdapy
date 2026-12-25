@@ -469,8 +469,8 @@ def test_optimizer_state(compute, single):
     np.testing.assert_array_equal(other.parameters(), whole.parameters())
     steps(whole, 2)
     steps(other, 2)
-    # sums by several threads of a GPU depend on their order
-    limit = 0 if compute is _core.testing.mirap_session else (1e-3 if single else 1e-9)
+    # in double precision the forces of a GPU depend on the order of its threads
+    limit = 0 if single or compute is _core.testing.mirap_session else 1e-9
     assert difference(other.parameters(), whole.parameters()) <= limit
     with pytest.raises(ValueError, match="an update without a gradient"):
         whole.update(1e-3, 1e-3)
@@ -535,6 +535,74 @@ def test_single_precision(compute, tier):
     expected = model.split(expected[4])
     for name, g in model.split(found[4]).items():
         assert difference(g, expected[name]) < 1e-4, name
+
+
+@pytest.mark.parametrize("tier", ["S", "XL"])
+def test_the_same_bits(tier):
+    """In single precision the order of the threads of a GPU changes nothing, nor
+    does another batch in between."""
+    batch, other, model = make_batch(3), make_batch(3, seed=7), Model(tier, 3)
+    session = model.session(gpu().mirap_session, single=True)
+    found = []
+    for k in range(30):
+        if k % 5 == 0:
+            model.load(session, other, single=True)
+            session.step()
+            model.load(session, batch, single=True)
+        session.step()
+        found.append(session.outcome())
+    for one in found[1:]:
+        for name, a, b in zip(
+            ("loss", "energies", "forces", "virials", "gradient"), found[0], one
+        ):
+            assert np.array_equal(a, b), name
+
+
+@pytest.mark.parametrize("tier", ["S", "XL"])
+def test_forces_of_any_size(compute, tier):
+    """In single precision, through the size from which a force is no longer a sum
+    of integers: none wraps. One that is not finite is seen in the loss."""
+    batch, sizes = make_batch(3), []
+    model = Model(tier, 3, zbl=False)
+    start = model.parameters.copy()
+    for scale in np.geomspace(1.0, 1e10, 31):
+        model.parameters[:] = start
+        for name in ("w_out", "lin_w"):
+            model.split(model.parameters)[name][...] *= scale
+        expected = model.run(_core.testing.mirap_session, batch)
+        session = model.session(compute, single=True)
+        model.load(session, batch, single=True)
+        assert session.step() == pytest.approx(expected[0], rel=1e-5)
+        assert difference(session.outcome()[2], expected[2]) < 1e-5
+        sizes.append(np.abs(expected[2]).max())
+    # an integer sum holds 1.3e8 eV/A
+    assert sizes[0] < 1e2 and sizes[-1] > 1e9
+    model.split(model.parameters)["w_out"][...] = 1e38
+    session = model.session(compute, single=True)
+    model.load(session, batch, single=True)
+    assert not np.isfinite(session.step())
+
+
+@pytest.mark.parametrize("size", [1.0, 1e-3])
+def test_rounding_of_forces(size):
+    """The sums of integers are as close to double precision as those of
+    floating-point numbers, for small forces too."""
+    found = []
+    for seed in range(4):
+        batch, model = make_batch(3, seed=seed), Model("S", 3, zbl=False)
+        forces = model.run(_core.testing.mirap_session, batch)[2]
+        for name in ("w_out", "lin_w"):
+            model.split(model.parameters)[name][...] *= size / forces.std()
+        exact = model.run(_core.testing.mirap_session, batch)[2]
+        assert exact.std() == pytest.approx(size)
+        for compute in (gpu().mirap_session, _core.testing.mirap_session):
+            session = model.session(compute, single=True)
+            model.load(session, batch, single=True)
+            session.step()
+            found.append(np.sqrt(np.mean((session.outcome()[2] - exact) ** 2)))
+    integers, plain = np.sqrt(np.mean(np.reshape(found, (-1, 2)) ** 2, axis=0))
+    print(f"{size:g} eV/Å: error {integers:.2e} with integers, {plain:.2e} without")
+    assert integers <= 1.1 * plain  # the terms themselves are rounded otherwise
 
 
 def test_session_of_many_steps(compute):

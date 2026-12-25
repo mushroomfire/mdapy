@@ -660,6 +660,37 @@ def test_single_precision_on_the_gpu(frames, tmp_path, monkeypatch):
     assert "float32" in (tmp_path / "gpu" / "train.log").read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("messages", [False, True])
+def test_equal_trainings_on_the_gpu(frames, tmp_path, messages):
+    """As a user calls it: a second training of the same input, and one stopped
+    after each epoch, end with the same bits."""
+    gpu()
+    given = {"epochs": 4, "batch_size": 5}
+    if messages:
+        given["settings"] = {"model": {"mp": MESSAGES}}
+    for name in ("one", "two"):
+        train(tmp_path / name, frames, **given)
+    for _ in range(3):
+        part = train(tmp_path / "parts", frames, max_hours=1e-9, **given)
+        assert not part.finished
+    assert train(tmp_path / "parts", frames, **given).finished
+
+    def end(name):
+        with np.load(tmp_path / name / "training.npz") as file:
+            arrays = {key: file[key] for key in file.files if key != "state"}
+        seconds = training._COLUMNS.index("seconds")
+        arrays["history"] = np.delete(arrays["history"], seconds, axis=1)
+        return arrays, (tmp_path / name / "mirap.txt").read_bytes()
+
+    expected, model = end("one")
+    for name in ("two", "parts"):
+        arrays, text = end(name)
+        assert arrays.keys() == expected.keys()
+        for key, values in arrays.items():
+            np.testing.assert_array_equal(values, expected[key], err_msg=key)
+        assert text == model, name
+
+
 def test_rare_settings(compute, frames, tmp_path, monkeypatch):
     """Errors and checkpoints not after each epoch, a sample of the frames for the
     errors, lines within an epoch, and a net without experts and ZBL."""

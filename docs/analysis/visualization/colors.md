@@ -1,18 +1,21 @@
 # Coloring atoms
 
-Three functions color the atoms of a system and keep the colors in its
-`color` column, which [`render`](rendering.md) draws by default and the next
-coloring starts from:
+Colors show a property of the atoms in a picture. Three functions compute colors and store
+them in the `color` column of the system. [`render`](rendering.md) draws the atoms in
+these colors by default, and you can change them step by step with further calls:
 
-| Function | Colors | As OVITO's |
+| Function | Colors the atoms | In OVITO |
 |---|---|---|
-| `color_coding(system, column, *, colormap="rainbow", value_range=None, atoms=None)` | by the values of a column through a colormap | color coding |
-| `color_by_type(system, column, *, atoms=None)` | one color for each value of a column | color by type |
-| `assign_color(system, color, *, atoms=None)` | in one color | assign color |
+| `color_coding(system, column, *, colormap="rainbow", value_range=None, atoms=None)` | by the values of a column, through a colormap | color coding |
+| `color_by_type(system, column, *, atoms=None)` | with one color for each value of a column | color by type |
+| `assign_color(system, color, *, atoms=None)` | with a single color | assign color |
 
-Each colors all atoms, or those given as `atoms`, a mask such as
-[`System.where`](../../structures/selecting.md#masks) gives, or indices;
-the others keep the colors they had.
+Each function colors all atoms, or only those that you select with `atoms`, as a mask from
+[`System.where`](../../structures/selecting.md#masks) or as indices. The other atoms keep
+their colors.
+
+The example colors an alloy by height, by element, and then one layer of it in a single
+color:
 
 ```python
 import numpy as np
@@ -36,9 +39,9 @@ layer = alloy.where("positions.z > 12 and positions.z < 16")
 marked = assign_color(by_element, "#222222", atoms=layer)
 ```
 
-The three systems drawn, each with a legend. A color column holds colors only,
-so the legend is told what they mean: a bar needs the values and the colormap,
-and colors of types a mapping of names to colors:
+The next code draws the three systems with a legend. A `color` column contains only colors
+and not their meaning, so you describe the meaning to the legend. A color bar needs the
+values and the colormap, and colors of types need a mapping of names to colors:
 
 ```python
 from mdapy.visualization import write_png
@@ -66,52 +69,58 @@ write_png(
 
 ![Atoms colored by height, by element, and a layer in one color](images/colors.png)
 
-*Left: rainbow from the lowest to the highest z, drawn from the values with the
-same colormap. Middle: one color for each of Al, Cu and Ni. Right: a layer in dark
-gray over the colors by element.*
+*An alloy of Al, Cu and Ni in three colorings. Left: by z, with the rainbow colormap from
+the lowest to the highest value. Middle: by element. Right: by element, with one layer in
+dark gray.*
 
 ## Parameters
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `column` | str | | for `color_coding`, a column of numbers, a component such as `"velocities.z"` or an expression; for `color_by_type`, a column of one component, such as `"element"`, `"type"` or `"cluster"`, or an expression |
+| `column` | str | | for `color_coding`: a column of numbers, a component such as `"velocities.z"`, or an expression. For `color_by_type`: a column with one component, such as `"element"`, `"type"` or `"cluster"`, or an expression |
 | `colormap` | str | `"rainbow"` | one of [`COLORMAPS`](rendering.md#colormaps) |
-| `value_range` | (float64, float64) | finite range | the values at the ends of the colormap; by default the lowest and highest finite value of the atoms colored; values beyond take the color of their end |
+| `value_range` | (float64, float64) | finite range | the values at the two ends of the colormap, by default the lowest and the highest finite value of the atoms that are colored. Values beyond an end have the color of that end |
 | `color` | color | | `"#rrggbb"`, a name such as `"red"`, or three numbers from 0 to 1 |
-| `atoms` | mask or indices | all | the atoms colored |
+| `atoms` | mask or indices | all | the atoms to color |
 
-`color_by_type` gives the values, in increasing order, the colors of
-`LABEL_COLORS` in turn: twelve distinct colors, the thirteenth value taking
-the first again.
+`color_by_type` assigns the twelve distinct colors of `LABEL_COLORS` to the values in
+increasing order. The thirteenth value has the first color again.
 
 ## Results
 
-Each returns the system with the (N, 3) colors from 0 to 1 in its `color`
-column; its other columns as they are.
+Each function returns the system with (N, 3) colors from 0 to 1 in its `color` column. The
+other columns do not change.
 
 ## The colors and radii of atoms
 
-`atom_colors(system, color=None, *, colormap="viridis",
-value_range=None, elements=None)` gives the (N, 3) colors `render` draws:
-those of `color` as [`render`](rendering.md#parameters) takes it, by default
-the `color` column, or without one the colors of the elements, those given
-in `elements`, such as `{"Cu": "#d4875a"}`, in place of their own.
-`atom_radii(system, kind="display", *, elements=None, scale=1.0)` gives
-the (N,) radii in Å: the `radius` column, or without one those of the
-elements of that kind (`"display"`, `"covalent"` or `"vdw"`), those given in `elements`
-in place of their own; each times `scale`.
+Two functions return the colors and radii that `render` uses, so that you can change them:
 
-A system with a `type` column and no `element` column, as a LAMMPS dump of
-`id type x y z`, has its atom types in place of the elements, named `Type 1`,
-`Type 2` and so on: each in a color of its own, type k taking
-`TYPE_COLORS[(k - 1) % 9]`, and all of one radius, as types say nothing of
-their sizes. `elements` takes those names, such as `{"Type 2": "#222222"}`;
-`atom_names(system)` gives the name of each atom, atoms of the element X
-named after their type too.
+- `atom_colors(system, color=None, *, colormap="viridis", value_range=None, elements=None)`
+  returns (N, 3) colors. `color` is as in [`render`](rendering.md#colors-of-the-atoms). By
+  default the colors come from the `color` column, or without it from the elements.
+  `elements` replaces the colors of some elements, as in `{"Cu": "#d4875a"}`.
+- `atom_radii(system, kind="display", *, elements=None, scale=1.0)` returns (N,) radii in
+  Å. They come from the `radius` column, or without it from the elements, where `kind` is
+  `"display"`, `"covalent"` or `"vdw"`. `elements` replaces the radii of some elements,
+  and `scale` multiplies all radii.
 
-To give the types their elements, read the file with
-[`elements=`](../../reference/formats/lammps-dump.md): the colors and radii are
-then those of the elements, and files written from it hold them.
+```python
+colors = atom_colors(alloy, elements={"Al": "#9ecae1"})
+radii = atom_radii(alloy, elements={"Al": 1.0}, scale=0.8)
+picture = render(alloy, color=colors, radius=radii, width=400, height=400)
+```
+
+**Systems with types and no elements.** A LAMMPS dump with the columns `id type x y z` has
+a `type` column and no `element` column. MDAPY then uses the types in place of the
+elements and names them `Type 1`, `Type 2` and so on. Type k has the color
+`TYPE_COLORS[(k - 1) % 9]`. All types have the same radius, because a type contains no
+information about the size. `elements` accepts these names, as in `{"Type 2": "#222222"}`.
+`atom_names(system)` returns the name of each atom. Atoms of the unknown element X are
+also named after their type.
+
+To assign elements to the types, read the file with
+[`elements=`](../../reference/formats/lammps-dump.md). The atoms then have the colors and
+radii of these elements, and files that you write from the system contain the elements:
 
 ```python
 from mdapy.io import read_trajectory, write
@@ -123,15 +132,9 @@ frames = read_trajectory("types.dump", elements=["Cu", "X"])
 print(sorted(set(atom_names(frames[0]))))  # ['Cu', 'Type 2']
 ```
 
-```python
-colors = atom_colors(alloy, elements={"Al": "#9ecae1"})
-radii = atom_radii(alloy, elements={"Al": 1.0}, scale=0.8)
-picture = render(alloy, color=colors, radius=radii, width=400, height=400)
-```
-
 ## The colors of elements
 
-Each element has a color of its own, of the same tones as those of the structures:
+Each element has its own color, in the same tones as the colors of the structures:
 
 ```python
 import numpy as np
@@ -163,11 +166,12 @@ with plot.style():
 
 ![The colors of the elements in the periodic table](images/element-colors.png)
 
-An element has the hue it usually has where there is one: oxygen red, nitrogen blue,
-carbon dark gray, sulfur yellow, copper, gold and rust for iron. Elements that meet in
-alloys and compounds, such as Al, Zr and Cu, Cr, Co and Ni, or W, Mo, Ta, Nb and V, are
-told apart by readers with red-green color blindness too. With 103 elements some that
-seldom meet look alike; those from Rf on share a gray. `elements=` gives an element
+Where an element has a customary color, MDAPY uses its hue: red for oxygen, blue for
+nitrogen, dark gray for carbon, yellow for sulfur, copper and gold for these two metals,
+and rust for iron. Elements that occur together in alloys and compounds have colors that
+readers with red-green color blindness can also distinguish. Examples are Al, Zr and Cu;
+Cr, Co and Ni; and W, Mo, Ta, Nb and V. With 103 elements, some that seldom occur together
+look alike. The elements from Rf on share one gray. Use `elements=` to give an element
 another color.
 
 ## The colors of structures
@@ -186,14 +190,14 @@ A structure has the same color in every analysis that finds it:
 | `hexagonal_diamond` | orange | `#ed733f` |
 | `graphene` | slate | `#5c6b82` |
 
-They are told apart by readers with red-green color blindness too. The
-[neighbors of diamond](../diamond.md#results), the [ices](../chill-plus.md#definition),
-the [orderings](../ptm.md), the [planar faults](../planar-faults.md) and the
-[dislocation lines](../dislocations.md) take these colors, or lighter and darker tones
-of them.
+Readers with red-green color blindness can also distinguish these colors. The [neighbors
+of diamond](../diamond.md#results), the [ices](../chill-plus.md#definition), the
+[orderings](../ptm.md), the [planar faults](../planar-faults.md) and the [dislocation
+lines](../dislocations.md) use the same colors, or lighter and darker tones of them.
 
-Each analysis holds its colors as `COLORS`, in the order of its `NAMES`, and its result as
-`colors`. To draw with others, give the color of each atom and the legend:
+The class of each analysis has its colors in `COLORS`, in the order of its `NAMES`, and
+its result has them in `colors`. To draw with other colors, give `render` the color of
+each atom and a legend:
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -212,11 +216,16 @@ picture = render(
 
 ## Errors
 
-`InvalidParameter` for an unknown colormap or color, a column of text for
-`color_coding`, a column of several components, or a wrong mask.
+The functions raise `InvalidParameter`
+
+- when a colormap or a color is unknown;
+- when `color_coding` is used with a column of text;
+- when the column has several components;
+- when `atoms` is not a valid mask or indices.
 
 ## See also
 
-- OVITO [Color coding](https://docs.ovito.org/reference/pipelines/modifiers/color_coding.html),
-  [Color by type](https://docs.ovito.org/reference/pipelines/modifiers/color_by_type.html)
-  and [Assign color](https://docs.ovito.org/reference/pipelines/modifiers/assign_color.html).
+- OVITO has the same functions as [Color
+  coding](https://docs.ovito.org/reference/pipelines/modifiers/color_coding.html), [Color
+  by type](https://docs.ovito.org/reference/pipelines/modifiers/color_by_type.html) and
+  [Assign color](https://docs.ovito.org/reference/pipelines/modifiers/assign_color.html).

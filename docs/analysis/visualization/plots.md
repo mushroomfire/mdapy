@@ -1,11 +1,12 @@
 # Plots
 
-`mdapy.visualization.plot` sets matplotlib up for the figures of journals
-and plots the results of MDAPY: parity plots of energies and forces, radial
-distribution functions, structure factors, bond angles, mean squared
-displacements, stacking fault energies, counts of structures, phonon
-band structures and densities of states, the moduli of a crystal along every
-direction, and two columns of the atoms against each other.
+`mdapy.visualization.plot` helps you make figures for papers with matplotlib. It has a
+style with the text sizes, line widths and column widths of journals, and one function for
+each kind of result of MDAPY, such as radial distribution functions, phonon bands or
+defect formation energies.
+
+The example draws the partial radial distribution functions of an alloy and a parity plot
+side by side:
 
 ```python
 import numpy as np
@@ -33,18 +34,18 @@ with plot.style():
 
 ![The partial radial distribution functions of a CuNi alloy and a parity plot](images/plots.png)
 
-*a: the partial radial distribution functions of a random CuNi alloy. b: a
-parity plot with its error in the legend.*
+*Two plots in the style of a journal. a: The partial radial distribution functions of a
+random CuNi alloy. b: A parity plot, with the error in the legend.*
 
-In a notebook the figures of a `with plot.style():` show when it ends, as the
-style holds only inside it. Add to a figure, and save it, inside the `with`.
+The style is active only inside `with plot.style():`. Make all changes to a figure there,
+and also save it there. In a notebook, the figures appear at the end of the `with` block.
 
 ## Columns of the atoms
 
-`scatter` draws two columns of the atoms, components or expressions against
-each other, a point for each atom: here the number of neighbors of the
-atoms of a copper nanoparticle, shaken as by heat, against their distance
-from its center.
+`scatter` plots two columns of the atoms against each other, with one point per atom. The
+columns can also be components or expressions. The example plots the number of neighbors
+of the atoms of a copper nanoparticle, displaced as by heat, against their distance from
+its center:
 
 ```python
 from mdapy.analysis import CoordinationNumber
@@ -69,68 +70,125 @@ with plot.style():
 
 ![The coordination of the atoms of a nanoparticle against their distance from its center](images/scatter.png)
 
-*12 neighbors inside the nanoparticle, fewer at its surface, about 12 Å
-from its center.*
+*The coordination of the atoms of a nanoparticle. Inside it they have 12 neighbors, and
+fewer at the surface, which is about 12 Å from the center.*
+
+## Figures and styles
+
+| Function | Purpose |
+|---|---|
+| `style(*, font_size=None, line_width=None, colors=None, settings=None)` | a context in which matplotlib uses `STYLE` and the colors `COLORS`. `font_size` is the size of the text in points (default 7); tick labels and legends have 6/7 of it. `line_width` is the width of data lines in points (default 1). `colors` contains one or more colors that lines and points use in turn. `settings` sets any other setting of matplotlib by its name and overrides the other options. [Figures with MDAPY](../../examples/plotting.md) shows them in use |
+| `figure(width="single", height=None, *, nrows=1, ncols=1, **options)` | creates a figure with the width of one column (88 mm), of two columns (180 mm), or of `width` mm. `height` is in mm, by default 3/4 of the width of a panel for each row. `options` are passed to `plt.subplots` |
+| `panel_label(ax, text, *, x=-0.12, y=1.02)` | adds a bold label at the top left of a panel |
+| `save(fig, path, *, formats=("pdf", "svg", "png"))` | saves the figure in each format; the text of SVG files stays text |
+
+`STYLE` follows the artwork guidelines of Nature: sans-serif text of 5 to 7 points, lines
+of 0.5 to 1 point, no top and right spines, and fonts embedded as TrueType. `COLORS` are
+the colors of Okabe and Ito, which are safe for color blindness. `MM`, `SINGLE` and
+`DOUBLE` are the length of a millimetre and the widths of the two column formats in
+inches.
 
 ## Parameters
 
-| Function | Does |
+Each of the following functions draws on `ax`, by default in a new figure, and returns the
+axes. Functions with `options` pass them to `ax.plot`, for example a `label`.
+
+**General plots**
+
+| Function | Draws |
 |---|---|
-| `style(*, font_size=None, line_width=None, colors=None, settings=None)` | a context in which matplotlib uses `STYLE` and the colors `COLORS`; `font_size` in points sets the text, its tick labels and legends 6/7 of it (default 7), `line_width` in points the lines of data (default 1), `colors` the colors that lines and points take in turn, one or several, and `settings` any other setting of matplotlib by its name, ahead of the options; [Figures with MDAPY](../../examples/plotting.md) shows them at work |
-| `figure(width="single", height=None, *, nrows=1, ncols=1, **options)` | a figure one column (88 mm) or two (180 mm) wide, or `width` mm; `height` in mm, by default 3/4 of a panel's width per row; `options` go to `plt.subplots` |
-| `panel_label(ax, text, *, x=-0.12, y=1.02)` | a bold label at the top left of a panel |
-| `save(fig, path, *, formats=("pdf", "svg", "png"))` | the figure in each format, the text of SVG kept as text |
-| `parity(reference, predicted, *, ax=None, label="", unit="", scale=1.0, density=False, color=None)` | predicted against reference values with the diagonal, the root mean square error, times `scale`, in the legend; `density` draws a hexagonal map; sets drawn on the same `ax` share its range and diagonal |
-| `scatter(system, x, y, *, ax=None, atoms=None, max_points=20000, color=None)` | two columns, components or expressions of the atoms (or of those of the mask or indices `atoms`) against each other, as `system[x]` takes them, the atoms with finite values; at most `max_points` of them, picked at random with a fixed seed |
+| `parity(reference, predicted, *, ax=None, label="", unit="", scale=1.0, density=False, color=None)` | predicted against reference values, with the diagonal. The legend shows the root mean square error, multiplied by `scale`. `density` draws a hexagonal map instead of points. Several sets on the same `ax` share its range and diagonal |
+| `scatter(system, x, y, *, ax=None, atoms=None, max_points=20000, color=None)` | two columns, components or expressions of the atoms against each other, as `system[x]` takes them, for all atoms or for the mask or indices `atoms`. Only finite values are drawn, and at most `max_points` atoms, which are chosen at random with a fixed seed |
+
+**Structure**
+
+| Function | Draws |
+|---|---|
 | `rdf(result, *, ax=None, partial=False)` | g(r), or the partial functions |
 | `structure_factor(result, *, ax=None)` | S(q) |
-| `warren_cowley(result, *, ax=None, shell=None, vmin=-2.0, vmax=1.0, cmap="GnBu")` | the [Warren–Cowley parameters](../warren-cowley.md) as a matrix of colors with their values written in, the central element along x and its neighbor along y; `shell` chooses one of several shells, and a value that cannot be told shows as – |
+| `warren_cowley(result, *, ax=None, shell=None, vmin=-2.0, vmax=1.0, cmap="GnBu")` | the [Warren–Cowley parameters](../warren-cowley.md) as a colored matrix with the values written in it, with the central element along x and its neighbor along y. `shell` selects one of several shells. A value that cannot be determined appears as – |
 | `bond_angles(result, *, ax=None)` | the density of bond angles |
-| `msd(result, *, timestep=1.0, ax=None, fit=None)` | the MSD against time in ps; `fit=(first, last)` fits a line over those lags, its slope over 6 the diffusion coefficient in the legend |
-| `velocity_autocorrelation(result, *, ax=None, partial=False)` | the [velocity autocorrelation](../velocity-autocorrelation.md) against time, over its value at zero, and that of each element |
-| `vibrational_dos(result, *, ax=None, partial=False)` | the vibrational density of states of the same result against the frequency, in a band of its standard error, and that of each element |
-| `dynamic_structure_factor(result, quantity="s", *, ax=None, unit="THz", log=False, vmax=None, cmap="viridis")` | a map of the [dynamic structure factor](../dynamic-structure-factor.md), or of its `"incoherent"`, `"longitudinal"` or `"transverse"` spectrum, or of the `"transverse"`, `"longitudinal"` or `"total"` one of [moments](../spin-structure-factor.md), against the path, the length or the number of the wave vector; `unit="meV"` for energies, `log` for colors over four decades, `vmax` the value of the last color |
-| `van_hove(result, *, ax=None, element=None, gaussian=False)` | the density of the displacements of the [self Van Hove function](../van-hove.md), a curve for each time, of all the atoms or of an `element`; `gaussian` adds, dashed, that of a Gaussian motion of the same mean squared displacement |
-| `stacking_fault(result, *, ax=None, **options)` | a generalized stacking fault energy in mJ/m², a point for each slip joined by a line; `options` go to `ax.plot`, such as `label` |
-| `differential_displacement(result, *, component="screw", scale=1/3, ax=None, color=None)` | the [differential displacements](../dislocation-cores.md) of a dislocation core along its line: the columns of atoms, lighter the higher along the line, and between neighbors an arrow that joins them where the displacement is `scale` of the Burgers vector; `component="edge"` for the part along its edge part |
-| `disregistry(result, *, ax=None, **options)` | the disregistry of a [dislocation core](../dislocation-cores.md) along the Burgers vector, over it, against the position across the line; `options` go to `ax.plot`, such as `label` |
-| `site_potentials(result, *, ax=None)` | the potential around a [charged defect](../../properties/charged-defects.md) at each atom against the distance, that of point charges and the difference, whose mean beyond the dashed line aligns the cell |
-| `formation_energies(result, *, ax=None, **options)` | the formation energy of a defect against the Fermi level: a thin line for each charge, a thick one along the stable charges with a point at each transition; `options` go to its `ax.plot` |
-| `huang_rhys_factors(result, *, ax=None, smearing=0.006, **options)` | the coupling of an optical transition of a [defect](../../properties/luminescence.md) to the phonons: the spectral function against the phonon energy, each mode a Gaussian of `smearing` eV, and a bar for the factor of each mode, on the axis at the right; `options` go to its `ax.plot` |
-| `lineshape(result, *, ax=None, **options)` | a luminescence or absorption band of a defect against the photon energy; `options` go to `ax.plot`, such as `label` |
-| `configuration_coordinate(result, *, ax=None)` | the energies of the two states of a defect along the path between their structures, the points given and the curves fitted |
-| `structure_counts(result, *, ax=None)` | the atoms of each structure type, in its color |
-| `band_structure(result, *, ax=None, color=None)` | phonon frequencies along a path, the special points marked; a color for each branch, or one for all |
-| `phonon_dos(result, *, ax=None, projected=False)` | a phonon density of states, frequencies upward to stand beside a band structure, and that of each atom of the cell |
-| `electronic_bands(result, *, ax=None, color=None)` | the energies of the electrons along a path relative to the Fermi level, the special points marked; with spin, up solid and down dashed |
-| `unfolded_bands(result, *, ax=None, color=None, size=4.0)` | the bands of a supercell unfolded onto the path of a primitive cell, each state a dot of area `size` times its spectral weight, those below 1 % left out; with spin, up and down in two colors |
-| `electronic_dos(result, *, ax=None)` | an electronic density of states, energies upward to stand beside a band structure; with spin, up to the right and down to the left |
-| `elastic_surface(result, quantity="young_modulus", *, ax=None, extreme=None, points=60, colormap="viridis")` | the `"young_modulus"`, `"linear_compressibility"`, `"shear_modulus"` or `"poisson_ratio"` of [elastic constants](../../properties/elastic-constants.md#along-directions) along every direction, as a surface as far from the origin along each direction as the size of the value there, in the color of the value, unshaded so that the colors read on the color bar; the shear modulus and the Poisson ratio take a second direction across the first, and `extreme`, `"min"` or `"max"`, draws their smallest or largest value over it; `points` directions from the z axis to its opposite, twice as many around it; `ax` must be in 3D, made with `projection="3d"` |
-| `elastic_section(result, quantity="young_modulus", normal=(0, 0, 1), *, ax=None, extreme=None, points=360, color=None, label=None)` | the same along the directions of the plane normal to `normal`, as a curve, dashed where the value is negative; the axes of the plot are the axis of the box most nearly in the plane, laid into it, and the direction across it in the plane, named by their indices | 
+| `structure_counts(result, *, ax=None)` | the number of atoms of each structure type, in its color |
+| `differential_displacement(result, *, component="screw", scale=1/3, ax=None, color=None)` | the [differential displacements](../dislocation-cores.md) of a dislocation core, seen along its line. The columns of atoms are lighter the higher they are along the line. An arrow between two neighbors joins them when their displacement is `scale` times the Burgers vector. `component="edge"` draws the edge component |
+| `disregistry(result, *, ax=None, **options)` | the disregistry of a [dislocation core](../dislocation-cores.md) along the Burgers vector, divided by its length, against the position across the line |
 
-Each plot draws on `ax`, by default a new figure, and returns the axes. A curve of
-`rdf`, `structure_factor`, `bond_angles` or `msd` of 30 points or fewer, such as the
-MSD of a few frames, shows its points as dots on the line.
+**Motion**
 
-## Results
+| Function | Draws |
+|---|---|
+| `msd(result, *, timestep=1.0, ax=None, fit=None)` | the mean squared displacement against the time in ps. `fit=(first, last)` fits a line over these lags, and the legend shows the diffusion coefficient, which is the slope divided by 6 |
+| `velocity_autocorrelation(result, *, ax=None, partial=False)` | the [velocity autocorrelation](../velocity-autocorrelation.md) against the time, divided by its value at zero, and with `partial` that of each element |
+| `vibrational_dos(result, *, ax=None, partial=False)` | the vibrational density of states of the same result against the frequency, with its standard error as a band, and with `partial` that of each element |
+| `dynamic_structure_factor(result, quantity="s", *, ax=None, unit="THz", log=False, vmax=None, cmap="viridis")` | a map of the [dynamic structure factor](../dynamic-structure-factor.md), or of its `"incoherent"`, `"longitudinal"` or `"transverse"` spectrum. For [moments](../spin-structure-factor.md) it is the `"transverse"`, `"longitudinal"` or `"total"` one. The horizontal axis is the path, or the length or number of the wave vector. `unit="meV"` uses energies, `log` spreads the colors over four decades, and `vmax` is the value of the last color |
+| `van_hove(result, *, ax=None, element=None, gaussian=False)` | the density of the displacements of the [self Van Hove function](../van-hove.md), with one curve for each time, for all atoms or for one `element`. `gaussian` adds a dashed curve for Gaussian motion with the same mean squared displacement |
 
-`STYLE` follows the artwork guides of Nature: sans-serif text of 5 to 7
-points, lines of 0.5 to 1 point, no top and right spines, fonts embedded as
-TrueType. `COLORS` are those of Okabe and Ito, safe for color blindness.
-`MM`, `SINGLE` and `DOUBLE` give millimetres and the widths of the columns
-in inches.
+**Phonons and electrons**
+
+| Function | Draws |
+|---|---|
+| `band_structure(result, *, ax=None, color=None)` | phonon frequencies along a path, with the special points marked; one color for each branch, or one for all |
+| `phonon_dos(result, *, ax=None, projected=False)` | a phonon density of states with the frequency upward, to stand beside a band structure; with `projected` also that of each atom of the cell |
+| `electronic_bands(result, *, ax=None, color=None)` | the energies of the electrons along a path relative to the Fermi level, with the special points marked. With spin, up is solid and down is dashed |
+| `unfolded_bands(result, *, ax=None, color=None, size=4.0)` | the bands of a supercell unfolded onto the path of a primitive cell. Each state is a dot whose area is `size` times its spectral weight, and states with a weight below 1 % are left out. With spin, up and down have two colors |
+| `electronic_dos(result, *, ax=None)` | an electronic density of states with the energy upward, to stand beside a band structure. With spin, up is to the right and down to the left |
+
+**Mechanics**
+
+| Function | Draws |
+|---|---|
+| `stacking_fault(result, *, ax=None, **options)` | a generalized stacking fault energy in mJ/m², with one point for each slip, joined by a line |
+| `elastic_surface(result, quantity="young_modulus", *, ax=None, extreme=None, points=60, colormap="viridis")` | the `"young_modulus"`, `"linear_compressibility"`, `"shear_modulus"` or `"poisson_ratio"` of [elastic constants](../../properties/elastic-constants.md#along-directions) along every direction, [as a surface](#elastic-surfaces-and-sections) |
+| `elastic_section(result, quantity="young_modulus", normal=(0, 0, 1), *, ax=None, extreme=None, points=360, color=None, label=None)` | the same quantity along the directions of the plane with the given `normal`, [as a curve](#elastic-surfaces-and-sections) |
+
+**Defects**
+
+| Function | Draws |
+|---|---|
+| `site_potentials(result, *, ax=None)` | the potential at each atom around a [charged defect](../../properties/charged-defects.md) against the distance, together with that of point charges and the difference. The mean of the difference beyond the dashed line aligns the cell |
+| `formation_energies(result, *, ax=None, **options)` | the formation energy of a defect against the Fermi level: a thin line for each charge, and a thick line along the stable charges with a point at each transition |
+| `huang_rhys_factors(result, *, ax=None, smearing=0.006, **options)` | the coupling of an optical transition of a [defect](../../properties/luminescence.md) to the phonons, against the phonon energy: the spectral function, where each mode is a Gaussian of `smearing` eV, and a bar for the factor of each mode, with its axis on the right |
+| `lineshape(result, *, ax=None, **options)` | a luminescence or absorption band of a defect against the photon energy |
+| `configuration_coordinate(result, *, ax=None)` | the energies of the two states of a defect along the path between their structures, as the given points and the fitted curves |
+
+A curve of `rdf`, `structure_factor`, `bond_angles` or `msd` with 30 points or fewer, such
+as the mean squared displacement of a few frames, also shows its points as dots.
+
+### Elastic surfaces and sections
+
+`elastic_surface` draws a surface whose distance from the origin along each direction is
+the value there. The color also shows the value. The surface has no shading, so that you
+can read its colors on the color bar. `points` is the number of directions from the z axis
+to its opposite, and twice as many go around the axis. `ax` must be in 3D, created with
+`projection="3d"`.
+
+`elastic_section` draws a curve, which is dashed where the value is negative. The
+horizontal axis is the axis of the box that is closest to the plane, projected into the
+plane. The vertical axis is the direction perpendicular to it in the plane. Both are named
+by their indices.
+
+The shear modulus and the Poisson ratio also depend on a second direction, perpendicular
+to the first. For them give `extreme`, which is `"min"` or `"max"`, to draw the smallest
+or the largest value over this second direction.
 
 ## Errors
 
-`style` raises `InvalidParameter` for a `font_size` or `line_width` that is not
-positive, no colors, and a color or a setting that matplotlib does not know, with
-matplotlib's message. `van_hove` raises it for an `element` without atoms. `dynamic_structure_factor` raises `InvalidParameter` for
-another `quantity`, one that was not computed, or another `unit`. `figure` raises it for a width that is neither single,
-double nor a positive number, `parity` for values of different sizes,
-`scatter` for a column of several components or `max_points` below 1, and
-`warren_cowley` without a `shell` that exists for parameters of several shells,
-or with one for parameters of one shell. `elastic_surface` and `elastic_section`
-raise it for another `quantity`, a shear modulus or Poisson ratio without `extreme` or
-another quantity with one, and `points` below 3; `elastic_surface` for a colormap that
-matplotlib does not know or axes not in 3D, and `elastic_section` for a `normal` of
-another shape, zero or not finite.
+These functions raise `InvalidParameter`:
+
+- `style` when `font_size` or `line_width` is not positive, when there are no colors, or
+  when matplotlib does not know a color or a setting; the message of matplotlib is
+  included;
+- `figure` when the width is not `"single"`, `"double"` or a positive number;
+- `parity` when the two sets of values have different sizes;
+- `scatter` when a column has several components, or `max_points` is below 1;
+- `warren_cowley` when the result has several shells and `shell` is missing or does not
+  exist, or when it has one shell and you give `shell`;
+- `dynamic_structure_factor` when `quantity` or `unit` is unknown, or the quantity was not
+  computed;
+- `van_hove` when no atom has the `element`;
+- `differential_displacement` when `component` is neither `"screw"` nor `"edge"`, or
+  `scale` is not positive;
+- `elastic_surface` and `elastic_section` when `quantity` is unknown, when `extreme` is
+  missing for a shear modulus or a Poisson ratio or given for another quantity, or when
+  `points` is below 3;
+- `elastic_surface` when matplotlib does not know the colormap, or the axes are not in 3D;
+- `elastic_section` when `normal` is not three finite numbers, or is zero.

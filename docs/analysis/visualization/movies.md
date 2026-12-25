@@ -1,8 +1,9 @@
 # Movies
 
-`mdapy.visualization.write_movie` writes pictures as a movie with
-[FFmpeg](https://ffmpeg.org), which must be on the `PATH`: `conda install ffmpeg`,
-`brew install ffmpeg` or `apt install ffmpeg`. MDAPY does not ship it.
+`mdapy.visualization.write_movie` writes a sequence of pictures as a movie, for example
+the frames of a trajectory. It uses [FFmpeg](https://ffmpeg.org), which is not part of
+MDAPY. Install it with `conda install ffmpeg`, `brew install ffmpeg` or
+`apt install ffmpeg`, so that it is on the `PATH`.
 
 <!-- skip-test -->
 ```python
@@ -17,9 +18,11 @@ pictures = (
 write_movie("run.mp4", pictures, fps=30)
 ```
 
-Give the pictures as a generator, as here: each is drawn when the movie needs it, so
-a long movie is not held in memory. Fix the frame with `focus` and `span`, or each
-picture frames its own atoms and the movie jumps.
+**Use a generator.** Give the pictures as a generator, as in the example. Each picture is
+then drawn when the movie needs it, and a long movie does not fill the memory.
+
+**Fix the camera.** Set `focus` and `span`. Otherwise the camera adjusts to the atoms of
+each frame, and the movie jumps.
 
 ## Parameters
 
@@ -27,24 +30,27 @@ picture frames its own atoms and the movie jumps.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `path` | str or path-like | | | the file; its suffix, such as `.mp4`, tells FFmpeg the format |
-| `pictures` | iterable of (H, W, 3) or (H, W, 4) uint8 | | | (H, W, 3) or (H, W, 4) uint8 images of one size, as [`render`](rendering.md) gives them |
-| `fps` | float64 | 30 | 1/s | pictures per second |
+| `path` | str or path-like | | | the file; FFmpeg chooses the format from its suffix, such as `.mp4` |
+| `pictures` | iterable of (H, W, 3) or (H, W, 4) uint8 | | | the images, all of the same size, as [`render`](rendering.md) returns them |
+| `fps` | float64 | 30 | 1/s | the number of pictures per second |
 
-The movie is H.264 where FFmpeg offers it, the usual choice for `.mp4`, with
-a picture of odd size padded to even sizes for players. Draw the pictures with a
-`background`: a movie has no transparency.
+The movie is encoded with H.264 if FFmpeg offers it for the format, which is usual for
+`.mp4`. Players need even sizes, so a picture with an odd size is padded. A movie has no
+transparency, so draw the pictures with a `background`.
 
 ## Errors
 
-`write_movie` raises:
+`write_movie` raises
 
 - `FileNotFoundError` when FFmpeg is not on the `PATH`;
-- [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter) when `fps` is
-  not positive, there are no pictures, a picture is not an image of the size of the
-  first, or they hold more than 8192 × 4320 pixels, the largest size of H.264;
-- [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed) when FFmpeg
-  fails, with what it says.
+- [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)
+  when `fps` is not positive, when there are no pictures, when a picture is not an image
+  or differs in size from the first one, or when the pictures have more than 8192 × 4320
+  pixels, the largest size of H.264;
+- [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
+  when FFmpeg fails; the message contains the output of FFmpeg.
 
-The tutorial [A movie that flies through a crystal](../../examples/movie.md)
-makes a movie from one system.
+## See also
+
+- [A movie that flies through a crystal](../../examples/movie.md) makes a movie from a
+  single system.

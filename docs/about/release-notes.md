@@ -41,6 +41,36 @@
   other side, which cut the crystal; they now stay. Along a periodic one an atom a rounding
   error below the boundary went to the other surface, and now stays in its plane; an `image`
   column goes with the atoms.
+- Fixed: **results that change: `SpatialCorrelation` of atoms outside the box.** An atom less
+  than one cell of the grid below the lower face of the box counted in the first cell. It now
+  counts in the last cell along a periodic direction, so that the functions are the same for
+  every image of the atoms, and is left out along an open one. Atoms inside the box give the
+  results they gave, except that an atom on the edge of two cells is now always in the upper.
+- Fixed: `SpatialBinning` left out an atom a rounding error below the lower face of a periodic
+  box. It now counts in the first bin.
+- Fixed: `ElectronicStructure.thermal`, and `hot_electrons` with `method="fixed-dos"`, took one
+  Fermi level for both spins of a `DFT` with `total_magnetization`, which has one for each, and
+  gave wrong results. They now raise `InvalidParameter`. `hot_electrons` with
+  `"self-consistent"` refused it already, and now does so before the first field.
+- New: `Hold` works with a barostat in MDAPY's own dynamics, as a `movable` column already did:
+  the atoms held keep their places relative to the box. In LAMMPS it is refused as before.
+- Fixed: an `AdaptiveTimestep` whose `min_timestep` is not below the time step of the dynamics,
+  without a `max_timestep`, ran at that time step without a word. The run now raises
+  `InvalidParameter`.
+- Fixed: `AtomicDisplacement` with ids that repeat measured atoms from the place of another one,
+  and `GrainSegmentation` took the `PTMResult` of another system of as many atoms. Both now
+  raise `InvalidParameter`.
+- Fixed: `twin_lamellae` lost the masses, types, charges and other columns of the cell, and now
+  keeps them. It refuses a cell with a topology, whose terms it lost.
+- Fixed: `orthogonal_cell(minimal=True)` lost the bonds and other terms between atoms of
+  different primitive cells. It now raises `InvalidParameter` for them.
+- Fixed: `vineyard_rate` took states of other elements or masses, and now raises
+  `InvalidParameter`.
+- Changed: a missing file of `ADP`, `MEAM`, `Tersoff` or `StillingerWeber` raises
+  `FileNotFoundError`, as those of the other potentials. The error is an `InvalidParameter` as
+  well, so that scripts that catch this one go on.
+- Fixed: empty `cutoffs` of `CoordinationNumber`, `ClusterAnalysis`, `BondAngleDistribution` and
+  `RingStatistics` raise `InvalidParameter`.
 
 ## 2.4.0rc1
 

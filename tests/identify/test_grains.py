@@ -255,6 +255,32 @@ def test_given_template_matching():
         GrainSegmentation().compute(system.gather(np.arange(10)), ptm=ptm)
 
 
+def test_a_template_matching_of_other_atoms():
+    """Refused for as many atoms at other places or in another box, taken for
+    other images of the same atoms."""
+    system = copper_grains(40.0, 3, seed=4)
+    ptm = PolyhedralTemplateMatching(template_neighbors=True).compute(system)
+    grains = GrainSegmentation()
+    expected = grains.compute(system, ptm=ptm).grain
+    images = system.with_columns(
+        positions=system["positions"] + system.box.matrix[0] - system.box.matrix[2],
+        charge=0.5,
+    )
+    np.testing.assert_array_equal(grains.compute(images, ptm=ptm).grain, expected)
+    moved = system["positions"].copy()
+    moved[5, 0] += 0.01
+    for other in (
+        system.with_columns(positions=moved),
+        system.gather(np.arange(len(system))[::-1]),
+        system.with_box(1.01 * system.box.matrix, scale_positions=True),
+    ):
+        with pytest.raises(InvalidParameter, match="ptm must be of this system"):
+            grains.compute(other, ptm=ptm)
+    # one made by hand, which knows no atoms, by their number
+    by_hand = dataclasses.replace(ptm)
+    np.testing.assert_array_equal(grains.compute(system, ptm=by_hand).grain, expected)
+
+
 def test_progress_and_cancel():
     system = copper_grains(40.0, 3, seed=4)
     calls = []

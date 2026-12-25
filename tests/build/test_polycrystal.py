@@ -186,6 +186,34 @@ def test_twin_lamellae():
         twin_lamellae(uneven, 2)
 
 
+def test_twin_lamellae_keep_the_columns():
+    """Two elements on alternate planes: each atom keeps what belongs to its
+    element, and what it had by its place is left out."""
+    cell = build_crystal("fcc", A, elements="Cu", orientation=FCC111)
+    n = len(cell)
+    kind = np.arange(n) % 2
+    cell = cell.with_columns(
+        element=np.where(kind, "Ag", "Cu"),
+        mass=np.where(kind, 107.9, 63.5),
+        type=1 + kind,
+        charge=np.where(kind, -0.5, 0.5),
+        id=np.arange(n) + 1,
+        velocities=np.ones((n, 3)),
+    )
+    twins = twin_lamellae(cell, 7)
+    silver = np.array(twins["element"]) == "Ag"
+    assert 0 < silver.sum() < len(twins)
+    np.testing.assert_array_equal(twins["mass"], np.where(silver, 107.9, 63.5))
+    np.testing.assert_array_equal(twins["type"], np.where(silver, 2, 1))
+    np.testing.assert_array_equal(twins["charge"], np.where(silver, -0.5, 0.5))
+    assert not {"id", "velocities"} & set(twins.table.columns)
+    plain = mdapy.System(cell["positions"], cell.box).with_columns(type=1 + kind)
+    np.testing.assert_array_equal(twin_lamellae(plain, 7)["type"], twins["type"])
+    bonded = cell.with_topology(Topology(bonds=[[0, 1]]))
+    with pytest.raises(InvalidParameter, match="without a topology"):
+        twin_lamellae(bonded, 7)
+
+
 def test_errors():
     box = mdapy.Box(30.0)
     for arguments, message in [

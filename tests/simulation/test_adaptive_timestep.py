@@ -147,6 +147,13 @@ def test_errors(potentials):  # noqa: F811
         with MolecularDynamics(system, potential) as md:
             with pytest.raises(InvalidParameter, match="one AdaptiveTimestep"):
                 md.run(1, controls=[adaptive, AdaptiveTimestep(0.1)])
+            for shortest in (0.001, 0.002):  # the time step is 0.001
+                with pytest.raises(InvalidParameter, match="less than its longest"):
+                    md.run(1, controls=AdaptiveTimestep(0.05, min_timestep=shortest))
+            md.run(
+                1,
+                controls=AdaptiveTimestep(0.05, min_timestep=0.001, max_timestep=0.002),
+            )
             with pytest.raises(InvalidParameter, match="with a Deform"):
                 md.run(1, controls=[adaptive, Deform(xx=0.1)])
             with pytest.raises(InvalidParameter, match="with moved atoms"):

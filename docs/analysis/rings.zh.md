@@ -65,7 +65,7 @@ render(defect, "images/rings.png", radius=0.35, bonds=1.7, mesh=mesh,
 
 ## 错误 { #errors }
 
-大小不是满足 3 ≤ `min_size` ≤ `max_size` ≤ 36 的整数，或同时给出 `cutoff` 和 `cutoffs` 时，`RingStatistics` 抛出 `InvalidParameter`；不给截断半径而体系拓扑中没有化学键，或给 `cutoffs` 而体系没有元素列时，`compute` 抛出 `MissingProperty`。
+大小不是满足 3 ≤ `min_size` ≤ `max_size` ≤ 36 的整数，同时给出 `cutoff` 和 `cutoffs`，或 `cutoffs` 为空时，`RingStatistics` 抛出 `InvalidParameter`；不给截断半径而体系拓扑中没有化学键，或给 `cutoffs` 而体系没有元素列时，`compute` 抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 
@@ -87,4 +87,4 @@ $$
 !!! quote "请引用"
     [Franzblau (1991)](../reference/references.md#franzblau1991)。
 
-<!-- translated from 3b72a7f28c1e -->
+<!-- translated from 53a02a016018 -->

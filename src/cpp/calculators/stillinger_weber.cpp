@@ -176,7 +176,9 @@ StillingerWeberPotential make_stillinger_weber(int elements, const double* rows)
         p.q = row[9];
         p.tol = row[10];
         p.cut = p.sigma * p.a;
-        // a shorter radius, where the energy falls below tol
+        // a shorter radius, where the factor exp(sigma / (r - a sigma)) of the energy of the
+        // pair, or with gamma < 1 that of the angles, exp(gamma sigma / (r - a sigma)),
+        // falls below tol
         double radius = p.cut;
         if (p.tol > 0.0) {
             p.tol = std::min(p.tol, 0.01);

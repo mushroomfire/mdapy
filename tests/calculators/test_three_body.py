@@ -11,7 +11,7 @@ import pytest
 
 import mdapy
 from mdapy.build import build_crystal
-from mdapy.calculators import ADP, StillingerWeber, Tersoff
+from mdapy.calculators import ADP, EAM, MEAM, NEP, StillingerWeber, Tersoff
 from mdapy.calculators.testing import check_calculator
 from mdapy.errors import FileFormatError, InvalidParameter
 
@@ -152,7 +152,7 @@ def test_choosing_elements_errors(tmp_path):
         Tersoff(path, ["Si", "Si"])
     with pytest.raises(InvalidParameter, match="'Xx' is not an element"):
         Tersoff(path, {"Xx": "Si"})
-    with pytest.raises(InvalidParameter, match="cannot read"):
+    with pytest.raises(InvalidParameter, match="No such file"):
         Tersoff(tmp_path / "missing.tersoff")
     sw = tmp_path / "bad.sw"
     sw.write_text("Si Si Si 2.1683 2.0951 1.8 21 1.2 -0.333 7.05 0.60 4 0 -1\n")
@@ -181,7 +181,7 @@ def test_adp_file_errors(tmp_path):
     bad.write_text("\n".join(lines))
     with pytest.raises(InvalidParameter, match="'Xx' is not an element"):
         ADP(bad)
-    with pytest.raises(InvalidParameter, match="cannot read"):
+    with pytest.raises(InvalidParameter, match="No such file"):
         ADP(tmp_path / "missing.adp")
     adp = ADP(tmp_path / "a.adp")
     assert adp.elements == ("Cu", "Ni") and adp.masses[0] == pytest.approx(63.546)
@@ -322,3 +322,18 @@ class TestEntriesThatDisagree:
             )
         )
         assert_matches(Tersoff(own).compute(system, ("atomic_virials",)), expected)
+
+
+def test_a_missing_file_is_the_same_error_everywhere(tmp_path):
+    """FileNotFoundError for every potential, with the name of the file; those that
+    raised InvalidParameter before raise one that is both."""
+    path = tmp_path / "missing"
+    for make in (ADP, Tersoff, StillingerWeber, EAM, NEP, lambda p: MEAM(p, ["Cu"])):
+        with pytest.raises(FileNotFoundError, match="missing"):
+            make(path)
+    for make in (ADP, Tersoff, StillingerWeber, lambda p: MEAM(p, ["Cu"])):
+        with pytest.raises(InvalidParameter) as caught:
+            make(path)
+        assert caught.value.filename == str(path)
+        with pytest.raises(InvalidParameter, match="cannot read"):
+            make(tmp_path)  # a folder: there, but no file

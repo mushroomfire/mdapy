@@ -15,7 +15,7 @@ import pytest
 
 import mdapy
 from mdapy.build import build_crystal
-from mdapy.calculators import EAM, LAMMPS
+from mdapy.calculators import EAM, LAMMPS, LennardJones
 from mdapy.errors import InvalidParameter
 from mdapy.simulation import MolecularDynamics
 from mdapy.simulation import _integrator as integrator
@@ -212,7 +212,11 @@ def test_errors(potentials):
             )
         with pytest.raises(InvalidParameter, match="barostat"):
             md.run(
-                1, ensemble="npt", temperature=300, pressure=0.0, controls=Hold(bottom)
+                1,
+                ensemble="npt",
+                temperature=300,
+                pressure=0.0,
+                controls=Move(top, (1, 0, 0)),
             )
     with pytest.raises(InvalidParameter, match="mask"):
         Hold(np.zeros((n, 3), dtype=bool))
@@ -346,6 +350,25 @@ def test_on_the_gpu(potentials, monkeypatch):
         np.stack(tb["top_force"].drop_nulls()),
         atol=1e-9,
     )
+    out = []
+    for device in ("cuda", "cpu"):  # atoms held in a box that changes
+        with MolecularDynamics(
+            system, EAM.zhou(["Cu"], device=device), timestep=0.002
+        ) as md:
+            md.velocities(300, seed=1)
+            md.run(
+                40,
+                ensemble="npt",
+                temperature=300,
+                pressure=1.0,
+                barostat="tri",
+                controls=Hold(bottom, directions="xz"),
+            )
+            out.append(md.system)
+    a, b = out
+    np.testing.assert_allclose(a["positions"], b["positions"], atol=1e-9)
+    np.testing.assert_allclose(a.box.matrix, b.box.matrix, atol=1e-9)
+    assert np.abs(a.box.matrix - system.box.matrix).max() > 1e-3
     hot = Langevin(bottom, 600.0, damping=0.1, seed=3, name="hot")
     cold = Langevin(top, 100.0, damping=0.1, name="cold")
     with MolecularDynamics(
@@ -499,3 +522,67 @@ def test_each_run_holds_its_own_atoms(potentials):
         before = md.system["positions"]
         md.run(20)
         assert np.abs(md.system["positions"] - before).max(axis=1).min() > 0.0
+
+
+@pytest.mark.parametrize("directions", ["xyz", "z"])
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"ensemble": "npt", "temperature": 300, "barostat": "iso"},
+        {"ensemble": "npt", "temperature": 300, "barostat": "tri"},
+        {"ensemble": "nph", "barostat": "aniso"},
+    ],
+)
+def test_held_atoms_with_a_barostat(potentials, directions, options):
+    """Hold is the movable column under a barostat too, to the last bit, and
+    the atoms held keep their places relative to the box, which changes."""
+    eam, _ = potentials
+    system, bottom, _, _ = slab(0.3)
+    held = bottom[:, None] & np.array([c in directions for c in "xyz"])
+    options = {"pressure": 2.0, "barostat_damping": 0.2, **options}
+    a, ta = run(eam, system, 200, [Hold(bottom, directions=directions)], **options)
+    b, tb = run(eam, system.with_columns(movable=~held), 200, None, **options)
+    np.testing.assert_array_equal(a["positions"], b["positions"])
+    np.testing.assert_array_equal(a["velocities"], b["velocities"])
+    np.testing.assert_array_equal(a.box.matrix, b.box.matrix)
+    for name in ("temperature", "pressure", "potential_energy"):
+        np.testing.assert_array_equal(ta[name], tb[name])
+    assert np.abs(a["velocities"][held]).max() == 0.0
+    assert abs(a.box.volume / system.box.volume - 1) > 1e-3
+    if directions == "xyz":
+        moved = a.box.to_fractional(a["positions"]) - system.box.to_fractional(
+            system["positions"]
+        )
+        moved -= np.round(moved)
+        # the box scales about its center: the places are those relative to it
+        np.testing.assert_allclose(moved[bottom], 0.0, atol=1e-12)
+
+
+def test_the_volume_of_an_ideal_gas_with_atoms_held():
+    """The atoms held move with the box, so its volume V has the weight
+    V^(D/3) exp(-P V / kT) of the D directions that move freely: <V> is
+    (D / 3 + 1) kT / P, of D = 3 for each free atom."""
+    n, pressure = 60, 1.0
+    unit = 8.617333262e-5 * 300.0 / (pressure / 160.21766208)  # kT / P in Å³
+    length = (n / 2 * unit) ** (1 / 3)
+    rng = np.random.default_rng(0)
+    held = np.arange(n) < n // 2
+    system = mdapy.System(rng.random((n, 3)) * length, mdapy.Box(length))
+    system = system.with_columns(mass=20.0, element="Ar")
+    gas = LennardJones((1e-12, 0.01), 0.5)
+    with MolecularDynamics(system, gas, timestep=0.002) as md:
+        md.velocities(300, seed=1)
+        md.run(
+            40_000,
+            thermo=10,
+            ensemble="npt",
+            temperature=300,
+            pressure=pressure,
+            thermostat="langevin",
+            thermostat_damping=0.05,
+            barostat_damping=0.1,
+            seed=2,
+            controls=Hold(held),
+        )
+        volume = md.thermo["volume"].to_numpy()[400:]
+    np.testing.assert_allclose(volume.mean() / unit, n / 2 + 1, rtol=0.05)

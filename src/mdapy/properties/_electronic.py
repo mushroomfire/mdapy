@@ -2634,12 +2634,13 @@ class ElectronicStructure:
         Raises
         ------
         InvalidParameter
-            For a negative temperature or a mesh that is not one or three
-            positive integers.
+            For a negative temperature, a mesh that is not one or three
+            positive integers, or a calculator with ``total_magnetization``.
         CalculationFailed
             If a band does not converge, or if the bands do not reach 20 kT
             above the chemical potential at the highest temperature.
         """
+        self.__calculator._one_level("the thermal properties take the electrons")
         temperatures = np.atleast_1d(np.asarray(temperatures, dtype=float))
         if temperatures.ndim != 1 or not (temperatures >= 0).all():
             raise InvalidParameter("temperatures must not be negative")
@@ -3065,8 +3066,8 @@ def hot_electrons(
     Raises
     ------
     InvalidParameter
-        For another calculator or one with an ``electron_temperature``, a
-        method that is not one of the two, temperatures that are not
+        For another calculator or one with an ``electron_temperature`` or a
+        ``total_magnetization``, a method that is not one of the two, temperatures that are not
         positive or, with ``"self-consistent"``, below 1000 K or above
         113 769 K, a
         ``coupling_moment`` that is not positive, or one with fixed
@@ -3085,6 +3086,7 @@ def hot_electrons(
         raise InvalidParameter(
             "dft is the calculator of the ground state: without electron_temperature"
         )
+    dft._one_level("the properties of hot electrons take the electrons")
     if method not in _HOT_METHODS:
         raise InvalidParameter(
             f"method must be one of {list(_HOT_METHODS)}, not {method!r}"

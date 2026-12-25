@@ -66,7 +66,7 @@ A `CoordinationResult`:
 ## Errors
 
 The constructor raises `InvalidParameter` without exactly one of `cutoff`
-and `cutoffs`, for a cutoff that is not positive or an unknown element;
+and `cutoffs`, for a cutoff that is not positive, an unknown element or empty `cutoffs`;
 `compute` raises it for a neighbor list that does not fit, and
 `MissingProperty` for `cutoffs` without an `element` column.
 

@@ -101,7 +101,7 @@ rmsd_cutoff=0.1)`
 
 ## 错误 { #errors }
 
-方法未知、生成树没有正的阈值、阈值不是有限值，或最小尺寸不是正整数时，构造函数抛出 `InvalidParameter`；模板匹配结果缺少近邻或属于别的体系，以及盒子对键长来说太短时，`compute` 抛出该异常。
+方法未知、生成树没有正的阈值、阈值不是有限值，或最小尺寸不是正整数时，构造函数抛出 `InvalidParameter`；模板匹配结果缺少近邻或属于别的体系（原子数、位置或盒子不同），以及盒子对键长来说太短时，`compute` 抛出该异常。
 
 ## 定义 { #definition }
 
@@ -117,4 +117,4 @@ rmsd_cutoff=0.1)`
 !!! quote "请引用"
     多面体模板匹配引 [Larsen et al. (2016)](../reference/references.md#larsen2016)，节点对采样引 [Bonald et al. (2018)](../reference/references.md#bonald2018)。
 
-<!-- translated from 76cf39bdea35 -->
+<!-- translated from 9c0e3c85d4fa -->

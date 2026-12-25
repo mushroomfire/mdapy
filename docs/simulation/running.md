@@ -87,7 +87,7 @@ deform, indent and shock the atoms in all three.
 A `movable` column, (N, 3) bool as VASP's selective dynamics, keeps atoms
 still along the directions where it is False, in MDAPY's dynamics only (with a LAMMPS
 calculator, `engine="mdapy"`); the temperature then counts the directions in which the
-atoms move.
+atoms move. A barostat moves them with the box, at the same place relative to it.
 
 ## Open boundaries
 

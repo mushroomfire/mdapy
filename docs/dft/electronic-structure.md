@@ -180,7 +180,7 @@ and a `direction` of zero length;
 `projected_dos` raises what `dos` raises, and it and `populations` `CalculationFailed`
 when a band does not converge; `cohp`, `hyperfine` and `zero_field_splitting` raise what their pages list ([bonds](bonding.md#errors),
 [hyperfine tensors](hyperfine.md#errors),
-[zero-field splitting](zero-field-splitting.md#errors)). `unfold` raises `InvalidParameter` for a box that is not
+[zero-field splitting](zero-field-splitting.md#errors)), and so does `hessian` ([its page](hessian-labels.md#errors)). `unfold` raises `InvalidParameter` for a box that is not
 a supercell of the primitive cell and what `band_structure` raises; `spectral` of its result raises
 `InvalidParameter` for a `sigma` that is not positive.
 `work_function` raises `InvalidParameter` for an axis that is not 0, 1, 2, x, y or z, or

@@ -76,7 +76,7 @@ With spin the column `magmoms` holds the moments of the same smooth spheres, tho
 | `moments` | | with `magmoms`: `"relaxed"`, the moments follow the atoms ([below](#relaxed-moments)) |
 | `moment_response_of` | | with `magmoms`: `"magmoms"`, the column of the moments that `moment_response` is the change of; not `sphere_moment`, whose spheres have a sharp edge |
 | `kpoints` | | the mesh of the wave vectors of the electrons |
-| `irreducible_displacements` | | the displacements whose response was solved, 3N |
+| `irreducible_displacements` | | the displacements whose response was solved, 3N with `DFT(hessian=True)` |
 | `asr_residual` | eV/Å² | the largest absolute value, over atoms I and directions a and b, of the sum over all atoms J of Φ(Ia, Jb), where Φ is the matrix as the response gives it: before the projection and before it is made symmetric. Ia is the displacement whose response was solved |
 | `sym_error` | eV/Å² | the largest absolute difference between Φ and its transpose |
 | `density_crossing` | eV/Å² | how much of the response comes from points where the density of a spin crosses zero; above 0.05 the calculator warns ([molecules and surfaces](dfpt.md#molecules-and-surfaces)) |
@@ -102,8 +102,8 @@ $M' = \mathrm dM/\mathrm du$ from the label: their central difference is $-\Phi 
 
 ## A crystal repeated
 
-A perfect crystal in a cell of one or two atoms says little about its phonons: only those
-that all its cells share. `hessian(supercell)` of an
+A perfect crystal in a cell of one or two atoms says little about its phonons: it holds only
+those in which all cells move alike. `hessian(supercell)` of an
 [`ElectronicStructure`](electronic-structure.md) gives the label of a larger cell from the
 responses of the small one at the wave vectors that the larger cell repeats, as
 [`phonons`](dfpt.md) does, with the symmetry of the crystal. The field of the supercell is
@@ -122,18 +122,19 @@ io.write("iron-16.xyz", frame)
 The result is a `System`, the cell repeated as
 [`replicate`](../structures/build/transform.md) does, with the columns and the `info` of a DFT
 result: `energy`, `virial` and `magnetization` are those of the supercell, and `hessian`,
-`hessian_projected` and `moment_response` are those of `DFT(hessian=True)`, in the same
-units and order and with the same projection.
+`hessian_projected` and `moment_response` mean what they mean for `DFT(hessian=True)`, with
+the same units, order and projection.
 
 | Frame | Use |
 |---|---|
 | a crystal, perfect or strained, or with the atoms of its cell off their sites, repeated | `hessian(supercell)` |
 | any other: atoms displaced each in its own way, defects, liquids, molecules | `DFT(hessian=True)` |
 
-`supercell` is one count or three. The mesh of the field, `kpoints`, must be a multiple of it
-along each vector: 16 × 16 × 16 for the cell is 8 × 8 × 8 for its 2 × 2 × 2 supercell.
+`supercell` is one count or three. The mesh of the field, `kpoints`, must be a multiple of
+`supercell` along each vector: 16 × 16 × 16 for the cell is 8 × 8 × 8 for its 2 × 2 × 2 supercell.
 The settings in `info["dft"]["arguments"]` are those of the frame: this mesh of the supercell,
-the `bands` of all its cells, and the `magmoms` of every atom. `info["dft"]["hessian"]` says how
+the `bands` of all its cells, and `magmoms`, repeated for every atom if they were given atom
+by atom. `info["dft"]["hessian"]` says how
 the label was made: its `method` ends with "unfolded from the wave vectors of the cell", `cell`
 holds what was computed, with its `atoms`, `repeats`, `kpoints`, `bands` and `magmoms`, and
 `irreducible_displacements` counts the displacements solved at all wave vectors.
@@ -142,7 +143,7 @@ The label has the symmetry of the crystal exactly. The grid of the density break
 [below](#shifts-of-all-atoms) for the shifts, and `DFT(hessian=True)` of the same supercell, which
 takes no symmetry, keeps that part: for two strained cells of iron with the PAW dataset of
 pslibrary the two labels differ by up to 0.2 eV/Å², and by 2 × 10⁻⁵ eV/Å² after averaging the
-second over the inversion of the crystal.
+label of `DFT(hessian=True)` over the inversion of the crystal.
 
 ## Shifts of all atoms
 

@@ -59,7 +59,7 @@ read.info["dft"]["hessian"]  # 标签是怎样算出来的
 | `moments` | | 有 `magmoms` 时：`"relaxed"`，磁矩跟随原子（[见下文](#relaxed-moments)） |
 | `moment_response_of` | | 有 `magmoms` 时：`"magmoms"`，即 `moment_response` 所描述变化的磁矩列；不是 `sphere_moment`，后者的球边缘是锐利的 |
 | `kpoints` | | 电子波矢网格 |
-| `irreducible_displacements` | | 实际求解了响应的位移数，为 3N |
+| `irreducible_displacements` | | 实际求解了响应的位移数，`DFT(hessian=True)` 时为 3N |
 | `asr_residual` | eV/Å² | Φ(Ia, Jb) 对全部原子 J 求和所得值的绝对值，对原子 I 和方向 a、b 取最大；其中 Φ 是响应直接给出的矩阵：投影之前、对称化之前。Ia 是求解了响应的那个位移 |
 | `sym_error` | eV/Å² | Φ 与其转置之差的最大绝对值 |
 | `density_crossing` | eV/Å² | 响应中有多少来自某一自旋密度过零的点；超过 0.05 时计算器发出警告（[分子与表面](dfpt.md#molecules-and-surfaces)） |
@@ -78,9 +78,9 @@ $$
 
 不求逆矩阵也可由它在 $(u \pm h v,\ M \pm h M' v)$ 处的力得到同样结果，其中 $M' = \mathrm dM/\mathrm du$ 取自标签：两处力的中心差分为 $-\Phi v$。
 
-## 重复的晶体 { #a-crystal-repeated }
+## 周期复制的晶体 { #a-crystal-repeated }
 
-一两个原子的晶胞中的完美晶体，对其声子说明得很少：只有所有晶胞同步运动的那些。[`ElectronicStructure`](electronic-structure.md) 的 `hessian(supercell)` 像 [`phonons`](dfpt.md) 那样，利用晶体的对称性，由小晶胞在与大晶胞相容的各波矢处的响应给出大晶胞的标签。超胞的自洽场从不计算：
+如果完美晶体的晶胞只有一两个原子，它的标签包含的声子信息很少，只涉及所有晶胞运动完全相同的那些声子。[`ElectronicStructure`](electronic-structure.md) 的 `hessian(supercell)` 可以给出更大晶胞的标签。它与 [`phonons`](dfpt.md) 一样，只计算小晶胞在若干波矢处的响应（这些波矢与大晶胞相容），并利用晶体的对称性，不需要计算超胞的自洽场：
 
 <!-- skip-test -->
 ```python
@@ -92,16 +92,16 @@ frame = electronic_structure(iron, dft).hessian(2)  # 2 × 2 × 2 个晶胞，16
 io.write("iron-16.xyz", frame)
 ```
 
-结果是一个 `System`，即按 [`replicate`](../structures/build/transform.md) 的方式重复的晶胞，带有 DFT 结果的各列和 `info`：`energy`、`virial` 和 `magnetization` 是超胞的值，`hessian`、`hessian_projected` 和 `moment_response` 与 `DFT(hessian=True)` 的相同，单位、顺序和投影也相同。
+结果是一个 `System`，即按 [`replicate`](../structures/build/transform.md) 的方式重复的晶胞，带有 DFT 结果的各列和 `info`：`energy`、`virial` 和 `magnetization` 是超胞的值，`hessian`、`hessian_projected` 和 `moment_response` 的含义、单位、顺序和投影都与 `DFT(hessian=True)` 的一致。
 
 | 构型 | 使用 |
 |---|---|
 | 晶体重复而成：完美的、有应变的，或晶胞内原子偏离格点的 | `hessian(supercell)` |
 | 其他任何构型：各原子各自位移的、缺陷、液体、分子 | `DFT(hessian=True)` |
 
-`supercell` 为一个或三个重复数。自洽场的网格 `kpoints` 沿每个矢量都必须是它的倍数：晶胞的 16 × 16 × 16 就是其 2 × 2 × 2 超胞的 8 × 8 × 8。`info["dft"]["arguments"]` 中的设置是该构型的设置：超胞的这一网格、其全部晶胞的 `bands`，以及每个原子的 `magmoms`。`info["dft"]["hessian"]` 说明标签是怎样得到的：其 `method` 以 "unfolded from the wave vectors of the cell" 结尾，`cell` 记录实际计算的对象，含 `atoms`、`repeats`、`kpoints`、`bands` 和 `magmoms`，`irreducible_displacements` 是所有波矢处求解的位移总数。
+`supercell` 为一个或三个重复数。自洽场的网格 `kpoints` 沿每个矢量都必须是 `supercell` 的整数倍：晶胞用 16 × 16 × 16 的网格，相当于它的 2 × 2 × 2 超胞用 8 × 8 × 8 的网格。`info["dft"]["arguments"]` 中的设置是该构型的设置：超胞的这一网格、其全部晶胞的 `bands`，以及 `magmoms`（若是逐个原子给出的，则按超胞的原子重复）。`info["dft"]["hessian"]` 说明标签是怎样得到的：其 `method` 以 "unfolded from the wave vectors of the cell" 结尾，`cell` 记录实际计算的对象，含 `atoms`、`repeats`、`kpoints`、`bands` 和 `magmoms`，`irreducible_displacements` 是所有波矢处求解的位移总数。
 
-该标签严格具有晶体的对称性。密度网格会略微破坏对称性，正如[下文](#shifts-of-all-atoms)所述的整体平移那样；对同一超胞，`DFT(hessian=True)` 不使用对称性，会保留这一部分：对两个有应变的铁晶胞、用 pslibrary 的 PAW 数据集，两个标签最多相差 0.2 eV/Å²，而将后者对晶体的反演取平均后相差 2 × 10⁻⁵ eV/Å²。
+该标签严格具有晶体的对称性。密度网格会略微破坏对称性，正如[下文](#shifts-of-all-atoms)所述的整体平移那样；对同一超胞，`DFT(hessian=True)` 不使用对称性，会保留这一部分：对两个有应变的铁晶胞、用 pslibrary 的 PAW 数据集，两个标签最多相差 0.2 eV/Å²；把 `DFT(hessian=True)` 的标签对晶体的反演取平均后，最多只差 2 × 10⁻⁵ eV/Å²。
 
 ## 所有原子的整体平移 { #shifts-of-all-atoms }
 
@@ -147,4 +147,4 @@ $$
 - `hessian(supercell)` 对同样的设置、对不是正整数的超胞、以及对不是超胞倍数的网格，抛出 `InvalidParameter`。
 - 自洽场或响应不收敛时抛出 `CalculationFailed`。给了 [`rescue=True`](scf.md#rescuing-a-field) 时会先用其他设置尝试自洽场，但它的磁矩不会被弛豫：固定磁矩的场不是基态。
 
-<!-- translated from 84fe6ace065a -->
+<!-- translated from 54143409f2c6 -->

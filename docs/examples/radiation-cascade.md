@@ -379,7 +379,7 @@ Frenkel pairs with their standard error:
 ```python
 from matplotlib.ticker import FuncFormatter
 
-# rows: one dict of each run of cascade.py, its material, energy, damage, pairs, error
+# rows: a dict for each material and energy: material, energy, damage, pairs, error
 # arc-dpa: E_d (eV), b and c; the power laws N = a E^b of Liu et al., E in keV,
 # for tungsten in two parts that cross at 29 keV
 ARC = {"W": (70.0, -0.56, 0.12), "HEA": (51.0, -0.73, 0.21)}

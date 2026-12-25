@@ -599,4 +599,4 @@ generated + crystals           46  0/6         100  0/6          57  0/6
 
 下一篇：[用 MDAPY 的 DFT 得到势函数](dft-potential.md)。
 
-<!-- translated from d36bed7333e9 -->
+<!-- translated from a573e706a96d -->

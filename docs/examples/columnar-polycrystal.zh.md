@@ -4,7 +4,7 @@
 
 ## 沿柱轴的结构单元 { #the-unit-along-the-columns }
 
-柱体沿 z 方向，因此结构单元的 z 轴沿 [111]；绕 [111] 旋转 60° 后，fcc 看起来没有变化。
+柱体沿 z 方向，因此结构单元的 z 轴沿 [111]；绕 [111] 旋转 120° 后，fcc 看起来没有变化，旋转 60° 则得到它的孪晶。
 
 ```python
 import numpy as np
@@ -38,7 +38,7 @@ len(seeds)  # 12
 
 ## 绕柱轴旋转 { #turns-about-the-column-axis }
 
-每个晶粒绕 z 轴旋转各自的角度。绕 [111] 旋转 60° 后 fcc 看起来没有变化，所以两个晶粒的取向最多相差 30°；相差小于约 15° 时，晶界是一排分立的位错，弛豫几乎可以把它们消除。三角点阵的格点可以分成三类，使相邻格点总不同类：各类之间相差 20°，每个晶粒再各自加上一点角度，这样每条晶界都是大角晶界。
+每个晶粒绕 z 轴旋转各自的角度。绕 [111] 旋转 120° 后 fcc 看起来没有变化，所以两个晶粒的取向最多相差 60°，此时二者互为孪晶；相差小于约 15° 时，晶界是一排分立的位错，弛豫几乎可以把它们消除。三角点阵的格点可以分成三类，使相邻格点总不同类：三类的角度取 0°、20° 和 40°，每个晶粒再各自加上一点角度，这样每条晶界都是大角晶界。
 
 ```python
 from mdapy.build import rotations_about
@@ -74,7 +74,7 @@ result.converged  # True
 
 ## 每条晶界都是大角晶界 { #every-boundary-is-of-high-angle }
 
-一个晶粒中的原子在另一个晶粒中有近邻时，这两个晶粒即相接。它们的取向差是两者旋转角之差对 [111] 轴的 60° 取模：
+一个晶粒中的原子在另一个晶粒中有近邻时，这两个晶粒即相接。它们的取向差是两者旋转角之差对 [111] 轴的 120° 取模：
 
 ```python
 grain = relaxed.table["grain"].to_numpy()
@@ -82,8 +82,8 @@ nl = mp.NeighborList.build(relaxed, 3.0)
 across = grain[nl.i] < grain[nl.j]
 pairs = np.stack([grain[nl.i][across], grain[nl.j][across]], axis=1)
 pairs = np.unique(pairs, axis=0)  # 每对相接的晶粒，只计一次
-turn = np.abs(angles[pairs[:, 0]] - angles[pairs[:, 1]]) % 60.0
-misorientation = np.minimum(turn, 60.0 - turn)
+turn = np.abs(angles[pairs[:, 0]] - angles[pairs[:, 1]]) % 120.0
+misorientation = np.minimum(turn, 120.0 - turn)
 len(pairs)  # 36：每个晶粒与另外六个相接
 misorientation.min(), misorientation.max()  # 17.2 度和 22.6 度
 ```
@@ -133,4 +133,4 @@ render(
 
 下一篇：[梯度多晶](gradient-polycrystals.md)。
 
-<!-- translated from 6bb4e28813ad -->
+<!-- translated from 3791bb9df8b8 -->

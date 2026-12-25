@@ -421,4 +421,4 @@ with plot.style():
 
 下一篇：[氢化锂的同位素](lih-isotopes.md)。
 
-<!-- translated from 696dc6dbfb00 -->
+<!-- translated from 7b98c53127f5 -->

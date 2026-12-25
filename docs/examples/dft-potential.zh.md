@@ -342,4 +342,4 @@ DFT 的性质计算在 H100 上用标签网格需 34 分钟，在 A100 上用加
 
 下一篇（大批量计算部分）：[多进程筛选合金](high-throughput.md)。
 
-<!-- translated from 73e4ba84f4b7 -->
+<!-- translated from 301392e5c436 -->

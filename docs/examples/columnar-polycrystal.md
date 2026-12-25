@@ -10,7 +10,7 @@ that every boundary is of high angle, and relaxes it.
 ## The unit along the columns
 
 The columns run along z, so the unit has z along [111]; about [111], fcc
-looks the same after a turn of 60°.
+looks the same after a turn of 120°, and a turn of 60° gives its twin.
 
 ```python
 import numpy as np
@@ -46,10 +46,10 @@ len(seeds)  # 12
 
 ## Turns about the column axis
 
-Each grain turns about z by its own angle. About [111], fcc looks the same after 60°, so
-two grains differ by at most 30°, and below about 15° their boundary is a row of separate
+Each grain turns about z by its own angle. About [111], fcc looks the same after 120°, so
+two grains differ by at most 60°, where they are twins, and below about 15° their boundary is a row of separate
 dislocations, which a relaxation can all but remove. Points of a triangular lattice can
-take three families so that neighbors never share one: with families 20° apart, and a
+take three families so that neighbors never share one: with families at 0°, 20° and 40°, and a
 little of its own for each grain, every boundary is of high angle.
 
 ```python
@@ -89,7 +89,7 @@ result.converged  # True
 ## Every boundary is of high angle
 
 Two grains meet where an atom of one has a neighbor in the other. Their
-misorientation is the difference of their angles, modulo the 60° of the
+misorientation is the difference of their angles, modulo the 120° of the
 [111] axis:
 
 ```python
@@ -98,10 +98,10 @@ nl = mp.NeighborList.build(relaxed, 3.0)
 across = grain[nl.i] < grain[nl.j]
 pairs = np.stack([grain[nl.i][across], grain[nl.j][across]], axis=1)
 pairs = np.unique(pairs, axis=0)  # each pair of grains that meet, once
-turn = np.abs(angles[pairs[:, 0]] - angles[pairs[:, 1]]) % 60.0
-misorientation = np.minimum(turn, 60.0 - turn)
+turn = np.abs(angles[pairs[:, 0]] - angles[pairs[:, 1]]) % 120.0
+misorientation = np.minimum(turn, 120.0 - turn)
 len(pairs)  # 36: each grain meets six others
-misorientation.min(), misorientation.max()  # 17.2 and 22.6 degrees
+misorientation.min(), misorientation.max()  # 17.2 and 42.6 degrees
 ```
 
 ## A picture

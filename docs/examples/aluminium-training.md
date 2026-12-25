@@ -666,7 +666,7 @@ atoms, by about a fifth in the forces and a quarter to two fifths in the
 energies in the last doubling, while those of crystals and MD hardly change:
 more of the same adds little, more generated structures add new
 environments. For aluminium, some thousands of atoms of generated
-structures, with a third as many of perturbed crystals for the details of
+structures, with half as many of perturbed crystals for the details of
 equilibrium, make a set that holds from compressed solids to liquids and
 clusters, in cells small enough for DFT to compute many of them: with
 k-points of a fixed density, a calculation costs less per atom the fewer

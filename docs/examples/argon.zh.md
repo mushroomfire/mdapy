@@ -201,4 +201,4 @@ with plot.style():
 
 下一篇：[石墨烯的弹性常数](graphene-elastic.md)。
 
-<!-- translated from 2a67f40caf6c -->
+<!-- translated from 6c8febed5d0d -->

@@ -2037,6 +2037,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         for (std::size_t row = 0; row < spins * nk; ++row)
             top = std::max(top, std::abs(occ.f[row * bands + bands - 1]));
         result.top_occupation = top;
+        result.electrons_above = top > 1e-8 ? std::numeric_limits<double>::quiet_NaN() : 0.0;
         // Converged, with electrons in the highest band, the window of bands is
         // checked: its top cuts states at the Fermi level (the seven f states
         // of a lanthanide oxide at the default count, of which 22 bands hold
@@ -2049,10 +2050,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // pass with more bands in the potential of this step, the extra ones
         // random, finds such a state; where it lowers the occupied bands, the
         // run goes on from the lowest bands of the pass. Not of band groups,
-        // spinors or hybrids, which keep the window as it is.
-        if (done && top > 1e-8 && window_checks < kWindowChecks && !group.shared() && !nc && !hybrid) {
-            ++window_checks;
-            double repaired = 0.0;
+        // spinors or hybrids, which keep the window as it is. The electrons that
+        // belong in the bands above are counted by the same pass, also when the
+        // checks are used up and at the last step allowed, where the bands stay
+        // as they are.
+        const bool repairs = done && window_checks < kWindowChecks;
+        const bool ends = done || (iteration == options.max_iterations && iteration > 1);
+        if (ends && top > 1e-8 && !group.shared() && !nc && !hybrid) {
+            if (repairs) ++window_checks;
+            double repaired = 0.0, above = 0.0;
             const int extra = std::max(4, (nb + 9) / 10), wide_count = nb + extra;
             std::vector<double> wide_values, wide_limits(static_cast<std::size_t>(wide_count));
             for (std::size_t k = 0; k < nk; ++k) {
@@ -2089,7 +2095,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     double drop = 0.0;
                     for (std::size_t b = 0; b < bands; ++b)
                         drop += std::abs(occ.f[row * bands + b]) * (eigenvalues[row * bands + b] - wide_values[b]);
-                    if (drop > 1e-7) {
+                    // the electrons that belong in the bands above
+                    for (std::size_t b = bands; b < wide_values.size() && options.sigma > 0.0 && !std::isnan(occ.fermi); ++b)
+                        above += weights[row] * f_max *
+                                 std::abs(smeared_occupation(options.smearing, (wide_values[b] - occ.fermi) / options.sigma));
+                    if (repairs && drop > 1e-7) {
                         check_cuda(cudaMemcpy(psi[row].data(), wide.data(), n * bands * sizeof(Complex),
                                               cudaMemcpyDeviceToDevice),
                                    "cudaMemcpy");
@@ -2097,7 +2107,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     }
                 }
             }
-            if (input.ranks > 1) sum(&repaired, 1);
+            if (input.ranks > 1) {
+                sum(&repaired, 1);
+                sum(&above, 1);
+            }
+            result.electrons_above = above;
             if (repaired > 0.5) {
                 result.window_repairs += static_cast<int>(std::lround(repaired));
                 done = false;

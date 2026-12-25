@@ -173,12 +173,16 @@ def test_oxygen_with_spin_against_pw():
     # the levels of a molecule shift with the mean of the potential, which the
     # two codes take apart alike for both functionals; with exact exchange the
     # occupied ones of the two part by 3e-6 to 4.4e-6 hartree more
-    width = np.asarray(hse["eigenvalues"]).shape[-1]
+    # the bands that both have: their default counts differ with a moment
+    width = min(np.shape(r["eigenvalues"])[-1] for r in (hse, qe_hse))
 
     def shift(r, q):
-        return np.asarray(r["eigenvalues"]) - np.asarray(q["eigenvalues"])[..., :width]
+        ours, theirs = (np.asarray(x["eigenvalues"])[..., :width] for x in (r, q))
+        return ours - theirs
 
     occupied = np.asarray(hse["occupations"]) > 1e-3
+    assert not occupied[..., width:].any()
+    occupied = occupied[..., :width]
     np.testing.assert_allclose(
         shift(hse, qe_hse)[occupied], shift(pbe, qe_pbe)[occupied], atol=1e-5
     )

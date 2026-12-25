@@ -144,7 +144,10 @@ def test_an_empty_spin_beside_other_atoms(case):
     """PBE's forces against the energy where the polarization differs between
     atoms, which one of the whole cell would miss: two hydrogen atoms far apart
     with opposite spins, and one with a spin above a slab of aluminium without.
-    A field no tighter than a user's."""
+    A field no tighter than a user's. The slab on this mesh has no moment from a
+    sigma of 0.006 hartree on; at 0.004 it has one of 0.33 Bohr magnetons, along
+    that of the hydrogen or against it, 5e-5 hartree below the slab without, and
+    fields of one difference may end in different ones of the three states."""
     settings = dict(functional="pbe_pw", smearing="gaussian", symmetry=False, stress=False)  # fmt: skip
     hydrogen = read_upf(espresso.pseudo("H_std.upf"))
     if case == "opposite":
@@ -159,16 +162,18 @@ def test_an_empty_spin_beside_other_atoms(case):
                            [side / 2 + 0.1, side / 2, 12.5]]) / BOHR  # fmt: skip
         kinds, pps = [0, 0, 0, 1], [read_upf(espresso.pseudo("Al_std.upf")), hydrogen]
         cutoff, atom = 15.0, 3
-        settings |= dict(kgrid=(4, 4, 1), sigma=0.004, magmoms=[0.0, 0.0, 0.0, 1.0])
+        settings |= dict(kgrid=(4, 4, 1), sigma=0.008, magmoms=[0.0, 0.0, 0.0, 1.0])
     x = places @ np.linalg.inv(cell)
 
     def run(y, tolerance):
         r = scf.run(cell, y, kinds, pps, cutoff, density_tolerance=tolerance,
                     energy_tolerance=tolerance, **settings)  # fmt: skip
         assert r["converged"]
+        # every field in the one state
+        assert abs(r["magnetization"] - sum(settings["magmoms"])) < 0.01
         return r
 
-    slope = central(cell, x, atom, lambda y: run(y, 1e-7), step=2e-2)
+    slope = central(cell, x, atom, lambda y: run(y, 1e-8), step=2e-2)
     r = run(x, 1e-6)
     raw = r["forces"] + r["net_force"]
     np.testing.assert_allclose(raw[atom], slope, atol=1e-4)

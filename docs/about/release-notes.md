@@ -2,6 +2,11 @@
 
 ## 2.3.4
 
+Three fixes and nothing else: molecular dynamics on several GPUs in slanted boxes, and the
+bands and the virial of `DFT`. Some results were wrong without an error, and some numbers of
+`DFT` change: energies, forces, virials and moments of ferromagnets whose default bands were
+too few, and virials at the default `tolerance`. Please read whether yours are among them.
+
 - Fixed: **wrong forces in molecular dynamics on several GPUs with atoms exactly on a face of a
   slanted box**, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong forces
   at every second step, by up to some eV/Å on the atoms around the face: please run such
@@ -18,6 +23,19 @@
   pressures, cells relaxed with them and virials as labels of a dataset change by as much.
   Energies and forces stay the same, and so does the virial of a tightly converged field: at
   `tolerance=1e-8` it was off by up to 0.03 GPa in the same iron.
+- Fixed: **too few bands for ferromagnets, without a warning.** With a smearing and no `bands`
+  given, `DFT` took 1.2 N/2 bands for N electrons, which does not know the moment. For iron
+  with 16 electrons it is 9.6 bands an atom in cells of three atoms or more, while a k-point
+  where the d bands of one spin and an s band all lie below the Fermi level fills 10.
+  Close-packed stacks of four and six atoms at 2.7 μB an atom came out 4 and 10 meV an atom
+  too high and their stress 0.7 and 1.4 GPa off, four atoms of bcc iron at 3.6 μB in another
+  state. The first count now follows the first `magmoms` too, and more bands are added where
+  electrons belong above them (the new `last["electrons_above"]`), as with a wide smearing;
+  with `bands` given, and with HSE06, a warning says when they may be too few. A result of an
+  earlier version may be affected if `last["top_occupation"]` is above 1e-8, and is not if it
+  is below; whether it is, a run with more `bands`, or with this version, tells. Energies,
+  forces, virials and moments change where electrons were left out, and by nothing beyond the
+  tolerance elsewhere.
 
 ## 2.3.3
 

@@ -334,6 +334,10 @@ struct ScfResult {
     // ones of some k-points, summed over them (the check of the window)
     double top_occupation = 0.0;
     int window_repairs = 0;
+    // the electrons of the cell that the bands above the highest, solved in that
+    // check, would hold at the Fermi level: those that too few bands push below
+    // (NaN where they were not solved)
+    double electrons_above = std::numeric_limits<double>::quiet_NaN();
     double magnetization = 0.0, absolute_magnetization = 0.0;  // int m and int |m|, Bohr magnetons
     std::array<double, 3> moment{};  // noncollinear: int m, Bohr magnetons (magnetization its length)
     std::vector<double> eigenvalues, occupations;  // (spins, k-points, bands)

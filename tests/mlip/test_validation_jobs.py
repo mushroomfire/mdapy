@@ -313,9 +313,11 @@ def test_slurm_must_be_one(cluster):
     made = names()
     with pytest.raises(InvalidParameter, match="slurm must be a Slurm"):
         made["validation"]("v", slurm="gpu.sh")
-    # a validation needs no script of mirap, a loop does
+    # a validation needs no script of the training, a loop does
+    Path("gpu.sh").rename("other.sh")
+    slurm = Slurm(explore="other.sh", label="other.sh")
     with pytest.raises(InvalidParameter, match="train: there is no job script"):
-        Slurm()._check("train")
+        slurm._check("train")
 
 
 def test_the_part_of_a_job(cluster, monkeypatch):

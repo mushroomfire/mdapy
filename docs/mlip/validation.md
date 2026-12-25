@@ -397,8 +397,8 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 
 - `explore` is the job script of the potentials, which come first, and `label` that of the
   reference; `tasks` is how many jobs share the work of each. The scripts hold a line
-  `{command}`, as those of [active learning](active-learning.md#on-a-cluster); that of mirap
-  is not needed. The unit of work is one check of one crystal at one state, or one labelled
+  `{command}`, as those of [active learning](active-learning.md#on-a-cluster); that of the
+  training is not needed. The unit of work is one check of one crystal at one state, or one labelled
   frame.
 - Give potentials and reference as functions: the script on the login node has no GPU and
   makes none of them.

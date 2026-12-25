@@ -3,8 +3,9 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""What an active learning loop does with the commands of mirap: a training,
-and the grades of the frames of a round with the choice among them.
+"""What an active learning loop does with the commands of mirap, where it is asked
+to use that program: a training, and the grades of the frames of a round with the
+choice among them.
 
 The loop copies this file into its folder, and the jobs run it with the Python
 of mirap's environment, which need not have MDAPY: only the standard library
@@ -69,10 +70,12 @@ def read_grades(path):
 
 
 def training_notes(train):
-    """What mirap 1.1 says of a training that the user should read."""
+    """What mirap 1.1 or train_mirap says of a training that the user should
+    read."""
     notes = []
     valid = ((read_result(train) or {}).get("errors") or {}).get("valid")
-    if valid:
+    # held out frames without labels have no errors
+    if valid and None not in (valid["E_rmse"], valid["F_rmse"]):
         notes.append(
             f"validation errors {valid['E_rmse']:.1f} meV/atom and "
             f"{valid['F_rmse']:.0f} meV/Å"

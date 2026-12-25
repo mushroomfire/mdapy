@@ -12,6 +12,7 @@ and a step whose files are there is done. Everything a step does follows from th
 files before it, so that a step done twice gives the same files.
 """
 
+import inspect
 import json
 import math
 import os
@@ -29,12 +30,14 @@ from typing import Any
 import numpy as np
 import polars as pl
 
+from mdapy import units
 from mdapy.calculators import MIRAP
 from mdapy.core.system import System
+from mdapy.elements import atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MdapyError
 from mdapy.io import read, read_trajectory, write
 from mdapy.io._files import open_output
-from mdapy.mlip import _mirap_steps
+from mdapy.mlip import _mirap_settings, _mirap_steps
 from mdapy.mlip._jobs import (
     _do_items,
     _do_part,
@@ -48,13 +51,16 @@ from mdapy.mlip._jobs import (
     _write_json,
     _write_text,
 )
+from mdapy.mlip._mirap_settings import Default
+from mdapy.mlip._mirap_training import train_mirap
 from mdapy.mlip._slurm import Slurm
 from mdapy.mlip._training import check_frames, predict
 
 # what a job is to do: <folder>:<round>/<step>-<attempt>
 _VARIABLE = "MDAPY_ACTIVE_LEARNING"
-# the keys of [train] that are the loop's
+# the keys of [train] that are the loop's, and those of them that only mirap reads
 _OWN_KEYS = ("train_xyz", "epochs", "resume", "out_dir")
+_MIRAP_KEYS = ("resume", "out_dir")
 # mirap's batch, where the input gives none
 _BATCH_SIZE = 8
 # what a model or a run may have left on a frame, which is no label
@@ -75,6 +81,12 @@ _NOT_SETTINGS = {
 }
 # the grades between which errors are listed: mirap's 1.01, and those of MLIP
 _GRADES = (1.01, 3.0, 10.0)
+
+# the defaults of train_mirap that its settings alone do not have
+_DEFAULTS = {
+    name: inspect.signature(train_mirap).parameters[name].default
+    for name in ("valid", "preset", "cutoff_radial", "cutoff_angular")
+}
 
 _WAIT, _GO, _ENDED = "wait", "go", "ended"
 
@@ -176,8 +188,9 @@ def _standard_error(squares: np.ndarray, counts: np.ndarray, run: np.ndarray) ->
 
 
 class ActiveLearning:
-    """A loop that improves a MIRAP potential in rounds: label frames, train, run
-    molecular dynamics with the model, choose the frames to label next.
+    """A loop that improves a MIRAP potential in rounds: label frames, train with
+    ``train_mirap``, run molecular dynamics with the model, choose the frames to
+    label next.
 
     Everything is in a folder, and the same script goes on where it was stopped.
 
@@ -199,9 +212,11 @@ class ActiveLearning:
         positive number that no other run has.
     label : callable
         A function of nothing that gives the calculator of the labels.
-    train : str or os.PathLike
-        The input file of mirap, without ``train_xyz``, ``epochs``, ``resume`` and
-        ``out_dir``.
+    train : dict, str or os.PathLike, optional
+        The ``settings`` of ``train_mirap``: a dict of the tables ``"model"`` and
+        ``"train"``, or their TOML file, without ``train_xyz`` and ``epochs``.
+        Default those of ``train_mirap``. With ``mirap`` its input file, also
+        without ``resume`` and ``out_dir``.
     test : callable, optional
         A function of nothing that gives frames that are labelled but never
         trained on. Called once.
@@ -209,13 +224,18 @@ class ActiveLearning:
         The most frames to label in a round. Default 60.
     random : float64, optional
         The share of them drawn at random, whatever their grade, on which the
-        errors are measured; the others are chosen by their grade. Default 1.
+        errors are measured; the others are chosen by their grade, which needs
+        ``mirap``. Default 1.
     closest : float64, optional
         A run ends when two atoms are closer than this fraction of the sum of their
         covalent radii. Default 0.5.
+    hottest : float64, optional
+        A run ends when its atoms are hotter than this temperature in K, by the
+        ``velocities`` of its frames where they have them. Default 10000.
     max_grade : float64, optional
-        A run gives no frames after its first of a higher extrapolation grade.
-        None, only with ``random`` 1, for a loop without grades. Default 10.
+        A run gives no frames after its first of a higher extrapolation grade,
+        which needs ``mirap``. None, only with ``random`` 1, for a loop without
+        grades. Default None, and 10 with ``mirap``.
     target : dict, optional
         The errors at which the loop ends: ``"energy"`` in eV per atom,
         ``"forces"`` in eV/Å, or one of them.
@@ -230,7 +250,8 @@ class ActiveLearning:
         ``weight(frame)`` gives the weight of a labelled frame in the training.
         Default 1 for each.
     mirap : str, optional
-        The command mirap, such as its path in another environment.
+        The command mirap, such as its path in another environment, to train with
+        that program. Default None, for ``train_mirap``.
     slurm : Slurm, optional
         The job scripts, to run every step as jobs of a cluster. By default
         everything runs in this process.
@@ -249,18 +270,19 @@ class ActiveLearning:
         starts: Sequence[System],
         explore: Callable[[str, System], Iterable[System]],
         label: Callable[[], Any],
-        train: str | os.PathLike,
+        train: Mapping[str, Any] | str | os.PathLike | None = None,
         test: Callable[[], Iterable[System]] | None = None,
         labels: int = 60,
         random: float = 1.0,
         closest: float = 0.5,
-        max_grade: float | None = 10.0,
+        hottest: float = 10_000.0,
+        max_grade: Any = Default(10.0),
         target: Mapping[str, float] | None = None,
         rounds: int = 10,
         steps: int = 20_000,
         atom_energies: Mapping[str, float] | None = None,
         weight: Callable[[System], float] | None = None,
-        mirap: str = "mirap",
+        mirap: str | None = None,
         slurm: Slurm | None = None,
     ):
         self.folder = Path(folder).absolute()
@@ -282,7 +304,21 @@ class ActiveLearning:
         if not 0 <= random <= 1:
             raise InvalidParameter(f"random must be from 0 to 1, not {random!r}")
         self.random = float(random)
-        for name, value in (("closest", closest), ("max_grade", max_grade)):
+        self.mirap = None if mirap is None else os.fspath(mirap)
+        if isinstance(max_grade, Default):
+            max_grade = None if mirap is None else max_grade.value
+        elif mirap is None and max_grade is not None:
+            raise InvalidParameter(
+                "max_grade needs extrapolation grades, which only the program mirap "
+                "computes: give it as mirap=, or leave max_grade out"
+            )
+        if mirap is None and self.random < 1:
+            raise InvalidParameter(
+                "random below 1 chooses frames by extrapolation grades, which only the "
+                "program mirap computes: give it as mirap=, or leave random at 1"
+            )
+        limits = {"closest": closest, "hottest": hottest, "max_grade": max_grade}
+        for name, value in limits.items():
             if name == "max_grade" and value is None:
                 continue
             if not value > 0:
@@ -292,7 +328,7 @@ class ActiveLearning:
                 "max_grade=None computes no grades, and with random below 1 frames are "
                 "chosen by them"
             )
-        self.closest = float(closest)
+        self.closest, self.hottest = float(closest), float(hottest)
         self.max_grade = None if max_grade is None else float(max_grade)
         self.target = dict(target or {})
         if set(self.target) - {"energy", "forces"} or not all(
@@ -311,8 +347,7 @@ class ActiveLearning:
             if atom_energies is None
             else {str(e): float(v) for e, v in atom_energies.items()}
         )
-        self.train = Path(train)
-        self.mirap = os.fspath(mirap)
+        self.train = train
         if slurm is not None:
             if not isinstance(slurm, Slurm):
                 raise InvalidParameter(f"slurm must be a Slurm, not {slurm!r}")
@@ -320,7 +355,8 @@ class ActiveLearning:
         self.slurm = slurm
         self.__jobs = None if slurm is None else _Jobs(slurm, self.folder, self.__say)
         self.__said: set[str] = set()
-        self.__input()  # a mistake in it shows at once
+        # a mistake in it shows at once
+        self.__tables() if self.mirap is None else self.__input()
 
     # -- what the user reads
 
@@ -433,7 +469,7 @@ class ActiveLearning:
     def __advance(self) -> str:
         """Does one step: of a round its labels, the training, the runs, the
         grades with the choice, the labels of the chosen, the errors."""
-        self.__same_atom_energies()
+        self.__same_settings()
         k = self.rounds_done
         if k and (reason := self.__end(k - 1)):
             if self.__once(f"end-{k}: {reason}"):
@@ -519,28 +555,71 @@ class ActiveLearning:
 
     # -- settings
 
+    def __tables(self) -> tuple[dict[str, dict], dict[str, Any]]:
+        """The settings of train_mirap as the user gave them, checked, and its table
+        train with every key."""
+        if (
+            isinstance(self.train, (str, os.PathLike))
+            and not Path(self.train).is_file()
+        ):
+            raise InvalidParameter(f"train: there is no input file {self.train}")
+        defaults = {k: v for k, v in _DEFAULTS.items() if k != "valid"}
+        try:
+            model, train = _mirap_settings._read(self.train)
+            # what the program mirap reads and train_mirap does not
+            train = {k: v for k, v in train.items() if k not in _MIRAP_KEYS}
+            self.__check_keys(train, ("train_xyz", "epochs"))
+            if train.get("init_from"):
+                raise InvalidParameter(
+                    "init_from, the tuning of another model, needs the program mirap for "
+                    "now: give it as mirap="
+                )
+            tables = {"model": model, "train": train}
+            _, full, _ = _mirap_settings.resolve(defaults, {}, tables)
+            if not full["valid_ratio"] and full["valid_xyz"] is None:
+                train["valid_ratio"] = full["valid_ratio"] = _DEFAULTS["valid"].value
+        except InvalidParameter as error:
+            raise InvalidParameter(f"train: {error}") from None
+        return _mirap_settings._plain(tables), full
+
+    @staticmethod
+    def __check_keys(train: dict[str, Any], own: tuple[str, ...]) -> None:
+        if taken := [key for key in own if key in train]:
+            raise InvalidParameter(
+                f"the table train must not give {', '.join(taken)}: the loop sets "
+                f"{', '.join(own)}"
+            )
+
     def __input(self) -> str:
         """The input of mirap as the user wrote it."""
-        if not self.train.is_file():
+        if not isinstance(self.train, (str, os.PathLike)):
+            raise InvalidParameter("train must be the input file of mirap, with mirap=")
+        if not Path(self.train).is_file():
             raise InvalidParameter(f"train: there is no input file {self.train}")
-        text = self.train.read_text(encoding="utf-8")
+        text = Path(self.train).read_text(encoding="utf-8")
         try:
             given = tomllib.loads(text)
         except tomllib.TOMLDecodeError as error:
             raise InvalidParameter(f"{self.train} is not TOML: {error}") from None
-        if taken := [key for key in _OWN_KEYS if key in given.get("train", {})]:
-            raise InvalidParameter(
-                f"{self.train} must not give {', '.join(taken)}: the loop sets "
-                f"{', '.join(_OWN_KEYS)}"
-            )
+        self.__check_keys(given.get("train", {}), _OWN_KEYS)
         return text
 
-    def __same_atom_energies(self) -> None:
+    def __same_settings(self) -> None:
+        """The energies of the atoms and what trains, as when the loop began."""
         path = self.folder / "settings.json"
-        now = {"atom_energies": self.atom_energies}
+        trainer = "train_mirap" if self.mirap is None else "mirap"
         if not path.exists():
+            now = {"trainer": trainer, "atom_energies": self.atom_energies}
             _write_json(path, now)
-        elif (before := _read_json(path)) != now:
+        # a loop that says nothing of it is from before train_mirap
+        before = {"trainer": "mirap"} | _read_json(path)
+        if before["trainer"] != trainer:
+            way = 'give mirap="mirap"' if self.mirap is None else "leave mirap= out"
+            raise InvalidParameter(
+                f"this loop began with the trainings of {before['trainer']}: {way} to go "
+                "on with it, or take another folder"
+            )
+        if before["atom_energies"] != self.atom_energies:
             raise InvalidParameter(
                 f"atom_energies were {before['atom_energies']} when this loop began, "
                 f"not {self.atom_energies}: its labels would not belong together"
@@ -574,19 +653,28 @@ class ActiveLearning:
             return self.__see_to_jobs(k, step, items)
         jobs = self.__round(k) / "jobs"
         jobs.mkdir(parents=True, exist_ok=True)
-        what = f"{len(items)} to do" if items is not None else "mirap"
+        trainer = "train_mirap" if self.mirap is None else "mirap"
+        what = f"{len(items)} to do" if items is not None else trainer
         self.__say(f"round {k}, {step}: {what}")
-        if items is not None:
+        if items is None:
+            self.__prepare(k, step)
+        if items is not None or self.mirap is None:
             self.__do(k, step, items)
-            return _GO
-        self.__prepare(k, step)
+        else:
+            self.__call_mirap(k, step)
+        if step == "train" and not (self.__round(k) / "train" / "trained").exists():
+            self.__say(f"round {k}, train: not at its last epoch yet, goes on")
+        return _GO
+
+    def __call_mirap(self, k: int, step: str) -> None:
+        """Does a step here with the commands of mirap."""
         executable = shutil.which(self.mirap)
         if executable is None:
             raise InvalidParameter(
                 f"the command {self.mirap} is not found: install mirap (pip install "
                 "pymirap) or give its path as mirap="
             )
-        output = jobs / f"{step}.out"
+        output = self.__round(k) / "jobs" / f"{step}.out"
         words = [sys.executable, _mirap_steps.__file__, step]
         words += [str(self.__commands_folder(k, step)), executable]
         with open(output, "w", encoding="utf-8") as file:
@@ -597,15 +685,18 @@ class ActiveLearning:
             raise CalculationFailed(
                 f"round {k}, {step} failed; the end of {output}:\n{_tail(output)}"
             )
-        if step == "train" and not (self.__round(k) / "train" / "trained").exists():
-            self.__say(f"round {k}, train: not at its last epoch yet, goes on")
-        return _GO
 
     def __commands_folder(self, k: int, step: str) -> Path:
         return self.__round(k) / step
 
-    def __do(self, k: int, step: str, items: list) -> None:
-        """Does items of a step in this process."""
+    def __do(self, k: int, step: str, items: list | None) -> None:
+        """Does items of a step, or a training, in this process."""
+        if step == "train":
+            folder = self.__round(k) / "train"
+            # from its checkpoint, where it has one
+            if train_mirap(folder, settings=_read_json(folder / "train.json")).finished:
+                _write_text(folder / "trained", "")
+            return
         if step == "start":
             for item in items:
                 frames = [_bare(f).with_info(kind=item) for f in getattr(self, item)()]
@@ -664,10 +755,10 @@ class ActiveLearning:
         try:
             given = iter(self.explore(self.model(k), start))
             for frame in given:
-                frame = _bare(frame)
+                bare = _bare(frame)
                 if ended := self.__wrong(frame, start):
                     break
-                frames.append(frame)
+                frames.append(bare)
         except (MdapyError, MemoryError) as error:
             ended = f"{type(error).__name__}: {error}"
         finally:
@@ -691,7 +782,21 @@ class ActiveLearning:
                 return f"the volume per atom is {ratio:.2f} times that of the start"
         near = check_frames([frame], close=self.closest)["closest"][0]
         if near < self.closest:
-            return f"two atoms are at {near:.2f} of the sum of their covalent radii"
+            return (
+                f"two atoms are at {near:.2f} of the sum of their covalent radii, below "
+                f"closest ({self.closest:g})"
+            )
+        if "velocities" in frame.table.columns:
+            masses = atomic_masses(frame.table["element"].to_physical().to_numpy())
+            twice_kinetic = float(masses @ (frame["velocities"] ** 2).sum(axis=1))
+            temperature = twice_kinetic * units.AMU_A2_PER_PS2_TO_EV
+            # without the motion of the whole, as molecular dynamics count it
+            temperature /= max(3 * len(frame) - 3, 1) * units.BOLTZMANN
+            if not temperature <= self.hottest:
+                return (
+                    f"the atoms are at {temperature:.0f} K, above hottest "
+                    f"({self.hottest:.0f} K)"
+                )
         return None
 
     def __see_to_jobs(self, k: int, step: str, items: list | None) -> str:
@@ -725,7 +830,7 @@ class ActiveLearning:
 
     def __job_command(self, k: int, step: str, n: int) -> str:
         """What the job runs: this script again, or the commands of mirap."""
-        if step in ("train", "grade"):
+        if self.mirap is not None and step in ("train", "grade"):
             steps = self.folder / "mirap_steps.py"
             source = Path(_mirap_steps.__file__).read_text(encoding="utf-8")
             if not steps.exists() or steps.read_text(encoding="utf-8") != source:
@@ -752,7 +857,7 @@ class ActiveLearning:
             return True
         k, step, n = re.fullmatch(r"(\d+)/(\w+)-(\d+)", part).groups()
 
-        def do(items: list) -> None:
+        def do(items: list | None) -> None:
             self.__do(int(k), step, items)
 
         jobs = self.__round(int(k)) / "jobs"
@@ -793,17 +898,21 @@ class ActiveLearning:
         return frame.with_info(energy=frame.info["energy"] - shift)
 
     def __prepare(self, k: int, step: str) -> None:
-        """Writes what the commands of mirap read, right before they are to run."""
+        """Writes what the training or the grades read, right before they are to
+        run."""
         if step == "train":
             self.__prepare_training(k)
         else:
             self.__prepare_grades(k)
 
     def __prepare_training(self, k: int) -> None:
-        """The training set and the input of a round. Once mirap has begun they
-        stay as they are, as it goes on from its checkpoint."""
+        """The training set and the input of a round. Once the training has begun
+        they stay as they are, as it goes on from its checkpoint."""
         folder = self.__round(k) / "train"
-        if (folder / "loss.out").exists() and (folder / "input.toml").exists():
+        begun = ("training.npz", "train.json")
+        if self.mirap is not None:
+            begun = ("loss.out", "input.toml")
+        if all((folder / name).exists() for name in begun):
             return
         folder.mkdir(parents=True, exist_ok=True)
         frames = self.frames(k)
@@ -827,10 +936,13 @@ class ActiveLearning:
                 for s, f in zip(shifted, frames)
             ]
         write(folder / "train.xyz", shifted)
-        text = self.__input()
-        given = tomllib.loads(text)
-        options = given.get("train", {})
-        # mirap counts epochs: so many that the steps are those asked for
+        if self.mirap is None:
+            tables, options = self.__tables()
+        else:
+            text = self.__input()
+            given = tomllib.loads(text)
+            options = given.get("train", {})
+        # a training counts epochs: so many that the steps are those asked for
         used = 1.0 - options.get("valid_ratio", 0.0)
         if options.get("batch_atoms"):
             each = sum(map(len, frames)) * used / options["batch_atoms"]
@@ -839,9 +951,12 @@ class ActiveLearning:
         own = {
             "train_xyz": str(folder / "train.xyz"),
             "epochs": math.ceil(self.steps / max(each, 1.0)),
-            "resume": True,
-            "out_dir": str(folder),
         }
+        if self.mirap is None:
+            tables["train"] |= own
+            _write_json(folder / "train.json", tables)
+            return
+        own |= {"resume": True, "out_dir": str(folder)}
         lines = "".join(
             f"{key} = {json.dumps(v, ensure_ascii=False)}\n" for key, v in own.items()
         )

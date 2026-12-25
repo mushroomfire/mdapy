@@ -155,8 +155,9 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 
 ## Going on after a stop
 
-The same call goes on from the last checkpoint, written after every epoch, with the same
-steps as if it had not been stopped. So a job of a cluster that reaches its time limit is
+The same call goes on from the last checkpoint, written after every epoch, with the frames
+of each step as if it had not been stopped. The models of two trainings with the same input
+still differ a little, stopped or not. So a job of a cluster that reaches its time limit is
 submitted again as it is. With `max_hours` it ends by itself before the epoch that would not
 fit, but for the first of a call. Reading the frames counts; the last fit of the energy
 references and the final errors come after the time and take about as long as an epoch: set
@@ -183,7 +184,7 @@ The frames stay in the memory of the computer, with the vectors to the neighbors
 - **Several GPUs**: a training runs on one.
 - **AMD GPUs**: the training has not been tested on them.
 - **Other models of mirap**: the larger sizes, magnetic models and models with charges.
-- **Active learning** still trains with mirap.
+- **Extrapolation grades**, by which [active learning](active-learning.md#training-with-mirap) can choose frames.
 
 [mirap](https://mushroomfire.github.io/mirap/) does all of these.
 

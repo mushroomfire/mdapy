@@ -3446,7 +3446,8 @@
   on where it was stopped.</li>
 <li>New: <code>mdapy.mlip.train_mirap</code> <a href="../../mlip/training/">trains MIRAP models</a> of the sizes S, M, L and XL on an NVIDIA GPU
   without PyTorch, with the recipe of mirap, and returns a <code>MIRAPTraining</code>; the same call
-  goes on where it was stopped. Checked against mirap: gradients, optimizer steps and a
+  goes on where it was stopped, and equal trainings of these sizes on the same type of GPU give the
+  same model to the last bit. Checked against mirap: gradients, optimizer steps and a
   whole training from the same first parameters.</li>
 <li>New: <code>mdapy.mlip.Validation</code>, the <a href="../../mlip/validation/">validation</a> of potentials: phases,
   equation of state, pressures under compression, elastic constants, vacancy, interstitials, surfaces,

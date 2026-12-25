@@ -127,6 +127,6 @@ with plot.style():
 如果格点不是由有限的数组成的 (N, 3) 数组，弹簧常数不是正数，或者体系的原子数不符，`Springs` 会抛出该异常。
 
 !!! quote "请引用"
-    切换到弹簧时，引用 [Frenkel and Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas et al. (2016)](../reference/references.md#freitas2016)。
+    切换到弹簧时，引用 [Frenkel 和 Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas 等 (2016)](../reference/references.md#freitas2016)。
 
 <!-- translated from 4aac082e1c4d -->

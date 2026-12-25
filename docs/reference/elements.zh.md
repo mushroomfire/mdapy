@@ -30,12 +30,12 @@ elements.element_from_mass(26.98)  # 'Al'
 
 这些数据的来源如下：
 
-- **原子量：** IUPAC（[Meija et al. (2016)](references.md#meija2016)）。没有标准原子量的元素，取寿命最长的同位素的质量。
-- **共价半径：** [Cordero et al. (2008)](references.md#cordero2008)，其中碳取 sp³ 的值，锰、铁和钴取低自旋的值。
+- **原子量：** IUPAC（[Meija 等 (2016)](references.md#meija2016)）。没有标准原子量的元素，取寿命最长的同位素的质量。
+- **共价半径：** [Cordero 等 (2008)](references.md#cordero2008)，其中碳取 sp³ 的值，锰、铁和钴取低自旋的值。
 - **范德华半径：** [Alvarez (2013)](references.md#alvarez2013)。
-- **X 射线形状因子：** [Waasmaier and Kirfel (1995)](references.md#waasmaier1995)。
-- **电子形状因子：** [Peng et al. (1996)](references.md#peng1996)。
-- **中子散射长度：** [Rauch and Waschkowski (2003)](references.md#rauch2003)。
+- **X 射线形状因子：** [Waasmaier 和 Kirfel (1995)](references.md#waasmaier1995)。
+- **电子形状因子：** [Peng 等 (1996)](references.md#peng1996)。
+- **中子散射长度：** [Rauch 和 Waschkowski (2003)](references.md#rauch2003)。
 
 ## `element` 列 { #the-element-column }
 

@@ -60,6 +60,6 @@ calculator.close()
 没有 LAMMPS 的 Python 模块时，它抛出 `ImportError`。如果某个原子的元素不属于任何原子类型，`compute` 抛出 `InvalidParameter`；体系没有 `element` 列时，抛出 `MissingProperty`。
 
 !!! quote "请引用"
-    [Thompson et al. (2022)](../../reference/references.md#thompson2022)，以及所用势函数的论文。
+    [Thompson 等 (2022)](../../reference/references.md#thompson2022)，以及所用势函数的论文。
 
 <!-- translated from 0aba52da3f6d -->

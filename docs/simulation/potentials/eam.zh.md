@@ -73,10 +73,10 @@ $$
 
 两个求和都包括截断半径以内的所有近邻 $j$，距离为 $r_{ij}$，$s_i$ 是原子 $i$ 的物种。函数 $\rho_{ab}$ 是物种 $a$ 的原子在物种 $b$ 的原子处贡献的电子密度。嵌入能 $F$ 是一个原子处在近邻总密度中的能量，$\phi$ 是两个物种之间的对势。在 `eam/alloy` 中，密度只取决于贡献它的物种，所以 $\rho_{ab} = \rho_a$。所有函数都由文件中的表插值得到，方法与 LAMMPS 的 `pair_style eam/alloy` 和 `eam/fs` 相同。
 
-**原子的维里。** 每个原子对的维里平分给两个原子，与 LAMMPS 相同。但是 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 的热流不能用这样的维里计算，否则铜的热导率会偏高约十分之一。所以计算热流时，MDAPY 改用另一种维里：每个原子的维里，由其他原子的能量对它的位置的导数得到（[Fan et al. (2015)](../../reference/references.md#fan2015)）。两种情况下总维里相同。
+**原子的维里。** 每个原子对的维里平分给两个原子，与 LAMMPS 相同。但是 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 的热流不能用这样的维里计算，否则铜的热导率会偏高约十分之一。所以计算热流时，MDAPY 改用另一种维里：每个原子的维里，由其他原子的能量对它的位置的导数得到（[Fan 等 (2015)](../../reference/references.md#fan2015)）。两种情况下总维里相同。
 
 !!! quote "请引用"
-    [Daw and Baskes (1984)](../../reference/references.md#daw1984)，以及所用势函数的论文。
+    [Daw 和 Baskes (1984)](../../reference/references.md#daw1984)，以及所用势函数的论文。
 
 ## Zhou、Johnson 和 Wadley 的势函数 { #potentials-of-zhou-johnson-and-wadley }
 
@@ -86,7 +86,7 @@ potential = EAM.zhou(["Cu", "Ni", "Al"])
 potential.write("CuNiAl.eam.alloy")
 ```
 
-`EAM.zhou` 可以为 Cu、Ag、Au、Ni、Pd、Pt、Al、Pb、Fe、Mo、Ta、W、Mg、Co、Ti、Zr 和 Cr 的任意组合构建势函数。所用的表与 LAMMPS 的工具 `tools/eam_database` 写出的相同。参数来自 [Zhou et al. (2004)](../../reference/references.md#zhou2004)，其中 Cr 的参数来自 [Lin et al. (2008)](../../reference/references.md#lin2008)。两种不同元素之间的对势，由纯元素的对势按下面的规则得到：
+`EAM.zhou` 可以为 Cu、Ag、Au、Ni、Pd、Pt、Al、Pb、Fe、Mo、Ta、W、Mg、Co、Ti、Zr 和 Cr 的任意组合构建势函数。所用的表与 LAMMPS 的工具 `tools/eam_database` 写出的相同。参数来自 [Zhou 等 (2004)](../../reference/references.md#zhou2004)，其中 Cr 的参数来自 [Lin 等 (2008)](../../reference/references.md#lin2008)。两种不同元素之间的对势，由纯元素的对势按下面的规则得到：
 
 $$
 \phi_{ab}(r) = \frac{1}{2}\left(\frac{\rho_b(r)}{\rho_a(r)}\phi_{aa}(r)
@@ -109,7 +109,7 @@ $$
     例如，用 [`elastic_constants`](../../properties/elastic-constants.md) 计算弛豫后的铜，弹性常数 $C_{11}$ 在默认的 `strain=1e-3` 下是 168.6 GPa，应变为 1e-4 时却是 158.8 GPa。应变为 1e-6 时是 169.7 GPa，因为这时第五近邻仍在截断半径之外。LAMMPS 用同样的表，也是这样。在截断半径处平滑地趋于零的势函数没有这个问题，例如 [NEP](nep.md)。
 
 !!! quote "请引用"
-    [Zhou et al. (2004)](../../reference/references.md#zhou2004)；含 Cr 时还要引用 [Lin et al. (2008)](../../reference/references.md#lin2008)。
+    [Zhou 等 (2004)](../../reference/references.md#zhou2004)；含 Cr 时还要引用 [Lin 等 (2008)](../../reference/references.md#lin2008)。
 
 ## Finnis–Sinclair 势 { #finnissinclair-potentials }
 
@@ -124,7 +124,7 @@ potential.write("CuZr.eam.fs")
 在文件中，每种元素的嵌入能后面，按元素的顺序列出它在各种元素处贡献的密度。再往后是对势，与 `eam/alloy` 一样。如果文件只有一种元素，或者每种元素在所有元素处贡献的密度都相同，这个势函数实际上就是 `eam/alloy` 形式，`EAM` 也按这种形式处理。
 
 !!! quote "请引用"
-    [Finnis and Sinclair (1984)](../../reference/references.md#finnis1984)，以及所用势函数的论文。
+    [Finnis 和 Sinclair (1984)](../../reference/references.md#finnis1984)，以及所用势函数的论文。
 
 ## Funcfl 文件 { #funcfl-files }
 
@@ -135,7 +135,7 @@ alloy = EAM(["Cu_u3.eam", "Ni_u3.eam"])  # pair_coeff 1 1 Cu_u3.eam、2 2 Ni_u3.
 alloy.write("CuNi_u3.eam.alloy")
 ```
 
-funcfl 是 DYNAMO 程序的格式，一个文件描述一种元素，用于 LAMMPS 的 `pair_style eam`。[Foiles et al. (1986)](../../reference/references.md#foiles1986) 的势函数就是这种格式，例如 `Cu_u3.eam`。文件中依次是一行注释，原子序数、质量、晶格常数和晶格，网格，然后是嵌入能 $F(\rho)$、有效电荷 $Z(r)$ 和电子密度 $\rho(r)$。
+funcfl 是 DYNAMO 程序的格式，一个文件描述一种元素，用于 LAMMPS 的 `pair_style eam`。[Foiles 等 (1986)](../../reference/references.md#foiles1986) 的势函数就是这种格式，例如 `Cu_u3.eam`。文件中依次是一行注释，原子序数、质量、晶格常数和晶格，网格，然后是嵌入能 $F(\rho)$、有效电荷 $Z(r)$ 和电子密度 $\rho(r)$。
 
 `EAM` 可以读取一个文件，也可以读取几个不同元素的文件，建表的方法与 LAMMPS 相同。它用四点 Lagrange 多项式，把每个函数插值到一个共同的网格上。网格的步长和范围取各个文件中最大的，截断半径也取最大的。两种元素之间的对势由它们的电荷得到，
 
@@ -150,11 +150,11 @@ $$
 `write` 把这些表写成 `eam/alloy` 文件。只要密度不超出嵌入能的表，LAMMPS 用这个文件得到的结果就相同。
 
 !!! quote "请引用"
-    [Daw and Baskes (1984)](../../reference/references.md#daw1984)，以及所用势函数的论文，例如 [Foiles et al. (1986)](../../reference/references.md#foiles1986)。
+    [Daw 和 Baskes (1984)](../../reference/references.md#daw1984)，以及所用势函数的论文，例如 [Foiles 等 (1986)](../../reference/references.md#foiles1986)。
 
 ## 平均原子 { #average-atom }
 
-在随机合金中，每个原子的近邻都不同。[Varvenne et al. (2016)](../../reference/references.md#varvenne2016) 的平均原子势把所有原子都换成同一种原子，它具有合金的平均性质。这样就可以像处理纯金属一样处理合金。
+在随机合金中，每个原子的近邻都不同。[Varvenne 等 (2016)](../../reference/references.md#varvenne2016) 的平均原子势把所有原子都换成同一种原子，它具有合金的平均性质。这样就可以像处理纯金属一样处理合金。
 
 <!-- skip-test -->
 ```python
@@ -180,7 +180,7 @@ $$
 **在 LAMMPS 中使用。** `write` 写出的文件包含势函数的各个元素，最后是名为 `A` 的平均原子，所以 LAMMPS 可以把它们混合使用。例如 `pair_coeff * * CuNiAl.average.eam.alloy A Cu` 描述平均合金中的 Cu 溶质。
 
 !!! quote "请引用"
-    [Varvenne et al. (2016)](../../reference/references.md#varvenne2016)，以及用来取平均的势函数的论文。
+    [Varvenne 等 (2016)](../../reference/references.md#varvenne2016)，以及用来取平均的势函数的论文。
 
 ## 错误 { #errors }
 

@@ -147,7 +147,7 @@ with plot.style():
 
 ### 哪些格子有电子 { #which-cells-have-electrons }
 
-一个格子至少含有一个原子，并且原子数至少是材料填满格子时的十分之一，它才有电子。这是 [Ivanov and Zhigilei (2003)](../reference/references.md#ivanov2003) 的规则。所有原子都计入，包括 `mask` 以外的，所以固定的层或热浴中的层，它们的电子仍然导热。
+一个格子至少含有一个原子，并且原子数至少是材料填满格子时的十分之一，它才有电子。这是 [Ivanov 和 Zhigilei (2003)](../reference/references.md#ivanov2003) 的规则。所有原子都计入，包括 `mask` 以外的，所以固定的层或热浴中的层，它们的电子仍然导热。
 
 热量不会流进没有电子的格子。这种格子中的原子，例如蒸气，不受电子的摩擦力和随机力。`md.electron_temperatures` 在这些格子中是 NaN，`electron_temperature` 是其他格子的平均值。
 
@@ -186,7 +186,7 @@ with plot.style():
 
 **表。** 电子的这三个参数都可以随电子温度变化。这时请传入元组 `(temperatures, values)`，其中至少有两个温度，单位 K，必须为正并且递增。MDAPY 在各温度之间线性插值，超出范围时用第一个或最后一个值。
 
-**从哪里得到这些值。** 对许多金属，$C_e = \gamma T_e$ 和 $\kappa_e = \kappa_0 T_e / T$ 是很好的近似，例子里就是这样。用表可以覆盖更宽的温度范围。电子热到足以激发 d 带时，耦合系数 $G$ 会改变（[Lin et al. (2008b)](../reference/references.md#lin2008b)）。这些值也可以用第一性原理计算。[`hot_electrons`](../dft/hot-electrons.md) 计算晶体的热容和耦合系数随温度的变化，它的 `table` 返回的就是这里的单位。[`electron_phonon`](../dft/electron-phonon.md) 计算金属的耦合系数。
+**从哪里得到这些值。** 对许多金属，$C_e = \gamma T_e$ 和 $\kappa_e = \kappa_0 T_e / T$ 是很好的近似，例子里就是这样。用表可以覆盖更宽的温度范围。电子热到足以激发 d 带时，耦合系数 $G$ 会改变（[Lin 等 (2008b)](../reference/references.md#lin2008b)）。这些值也可以用第一性原理计算。[`hot_electrons`](../dft/hot-electrons.md) 计算晶体的热容和耦合系数随温度的变化，它的 `table` 返回的就是这里的单位。[`electron_phonon`](../dft/electron-phonon.md) 计算金属的耦合系数。
 
 ## 结果 { #results }
 
@@ -262,7 +262,7 @@ MDAPY 逐个格子判断区域的范围。如果一个格子中的耦合原子�
 ## 另见 { #see-also }
 
 - LAMMPS 的 [`fix ttm`](https://docs.lammps.org/fix_ttm.html)
-- [Duffy and Rutherford (2007)](../reference/references.md#duffy2007)，辐照损伤级联碰撞中的双温模型
-- [Ivanov and Zhigilei (2003)](../reference/references.md#ivanov2003)，激光加热金属的双温模型
+- [Duffy 和 Rutherford (2007)](../reference/references.md#duffy2007)，辐照损伤级联碰撞中的双温模型
+- [Ivanov 和 Zhigilei (2003)](../reference/references.md#ivanov2003)，激光加热金属的双温模型
 
 <!-- translated from 7d8338699bec -->

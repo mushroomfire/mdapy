@@ -4,11 +4,11 @@
 
 团簇、小块合金或缺陷可能有好几个状态，中间隔着很高的势垒。温度低时，分子动力学会一直停在出发时的状态，得到的平均值也只描述这一个状态。
 
-`ParallelTempering` 的办法是同时模拟体系的多个拷贝，称为*副本*，每个副本有自己的温度。每隔一段时间，温度相邻的两个副本会尝试交换温度。交换是否接受，由一个规则决定，它使每个温度都保持平衡（[Hukushima and Nemoto 1996](../reference/references.md#hukushima1996)）。这样，副本在温度高时越过势垒，再把找到的状态带到低温。这种方法也叫 replica exchange，[Earl and Deem (2005)](../reference/references.md#earl2005) 写过综述。
+`ParallelTempering` 的办法是同时模拟体系的多个拷贝，称为*副本*，每个副本有自己的温度。每隔一段时间，温度相邻的两个副本会尝试交换温度。交换是否接受，由一个规则决定，它使每个温度都保持平衡（[Hukushima 和 Nemoto 1996](../reference/references.md#hukushima1996)）。这样，副本在温度高时越过势垒，再把找到的状态带到低温。这种方法也叫 replica exchange，[Earl 和 Deem (2005)](../reference/references.md#earl2005) 写过综述。
 
 !!! warning "什么时候不适用"
     - **大体系。** 体系越大，温度就要排得越密。副本数与原子数的平方根成正比，从最低温度走到最高温度的路程也是如此。这种方法适合几十到几千个原子。
-    - **块体玻璃。** 收益不大（[Berthier and Reichman 2023](../reference/references.md#berthier2023)）。副本只有在最高温度才会忘掉自己的结构，它带下来的结构，并不比从最高温度直接淬火得到的更好。要让玻璃或合金中元素的排布更接近平衡，请在缓慢冷却的同时用 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 交换原子。
+    - **块体玻璃。** 收益不大（[Berthier 和 Reichman 2023](../reference/references.md#berthier2023)）。副本只有在最高温度才会忘掉自己的结构，它带下来的结构，并不比从最高温度直接淬火得到的更好。要让玻璃或合金中元素的排布更接近平衡，请在缓慢冷却的同时用 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 交换原子。
     - **机器学习势的训练结构。** 每个温度的抽样方式都与普通的分子动力学相同，所以在同样的温度和压强下做普通模拟，得到的是同一类结构，开销还更低。见[生成结构](../mlip/generation.md)。
 
 ## 熔化的团簇 { #a-cluster-that-melts }
@@ -99,7 +99,7 @@ with plot.style():
 - **`thermo` 中每个温度一行**，每 `thermo` 步记录一次。`target` 是恒温器保持的温度，`replica` 是当时在这个温度的副本。`target` 相同的所有行，都是这个温度下平衡态的样本，使用 `"npt"` 时也一样。
 - **不要计算与时间有关的性质。** 一个温度下的原子轮流来自不同的副本。可以对它们取平均，但它们不构成一条轨迹，所以不能用来计算扩散、速度关联和粘度。
 - **检查模拟是否够长。** 每个副本都应当从最低温度到最高温度往返好几次，`round_trips` 就是往返的次数。只看这一点还不够，因为副本可能很快地走过各个温度，在最高温度却没有改变状态。所以请做两次，一次从有序的状态开始，一次从熔化或随机的状态开始，看平均值是否一致。`system` 可以为每个温度指定一个起始状态。
-- **看 `exchanges` 中每一对温度的接受率。** 如果某一对的接受率接近 0，所有温度就分成了两组，互不相通，这时要在两者之间加一个温度。如果远高于 0.4，说明温度排得太密，没有必要。能量服从正态分布时，约 0.2 的接受率使副本移动得最快（[Earl and Deem 2005](../reference/references.md#earl2005)）。取得高一些，可以为能量不服从正态分布的情况留出余量。
+- **看 `exchanges` 中每一对温度的接受率。** 如果某一对的接受率接近 0，所有温度就分成了两组，互不相通，这时要在两者之间加一个温度。如果远高于 0.4，说明温度排得太密，没有必要。能量服从正态分布时，约 0.2 的接受率使副本移动得最快（[Earl 和 Deem 2005](../reference/references.md#earl2005)）。取得高一些，可以为能量不服从正态分布的情况留出余量。
 
 ## 选择温度 { #choosing-the-temperatures }
 
@@ -243,9 +243,9 @@ $$
 
 其中的整个指数项 exp[…]，等于交换后两个状态的概率除以交换前的概率。原子在 `Indenter` 中的能量也属于 $U$。交换的只有温度，它只是一个数，原子仍留在各自的 CPU 或 GPU 上。
 
-**速度。** 交换时，速度乘以温度之比的平方根，所以动能在规则中消去。恒温器和恒压器也有动能。它们的速率保持不变，质量随温度按比例缩放，这样这些动能也消去（[Mori and Okamoto 2010](../reference/references.md#mori2010)）。
+**速度。** 交换时，速度乘以温度之比的平方根，所以动能在规则中消去。恒温器和恒压器也有动能。它们的速率保持不变，质量随温度按比例缩放，这样这些动能也消去（[Mori 和 Okamoto 2010](../reference/references.md#mori2010)）。
 
-**各对的顺序。** 0–1、2–3、… 与 1–2、3–4、… 轮流尝试。交换被接受的副本会继续朝同一方向走，所以走过各个温度比随机选对时更快（[Syed et al. 2022](../reference/references.md#syed2022)）。
+**各对的顺序。** 0–1、2–3、… 与 1–2、3–4、… 轮流尝试。交换被接受的副本会继续朝同一方向走，所以走过各个温度比随机选对时更快（[Syed 等 2022](../reference/references.md#syed2022)）。
 
 ### 检验 { #how-it-was-checked }
 
@@ -255,6 +255,6 @@ $$
 - **文献值。** 13 个 Lennard-Jones 原子用 16 个温度模拟四次，热容的峰在 $k_\mathrm{B}T/\varepsilon$ = 0.2867 ± 0.0003，高度是每原子 9.00 ± 0.05 $k_\mathrm{B}$。[Frantz (1995)](../reference/references.md#frantz1995) 用蒙特卡洛得到 0.2875 ± 0.0007 和 9.06 ± 0.01。在峰以上，结果与约束原子的球有关：这里的球固定在空间中，而在他的工作中，球心在团簇的质心上。
 
 !!! quote "请引用"
-    [Hukushima and Nemoto (1996)](../reference/references.md#hukushima1996)；恒压时，还有 [Mori and Okamoto (2010)](../reference/references.md#mori2010)。
+    [Hukushima 和 Nemoto (1996)](../reference/references.md#hukushima1996)；恒压时，还有 [Mori 和 Okamoto (2010)](../reference/references.md#mori2010)。
 
 <!-- translated from 6a829a519ee1 -->

@@ -62,7 +62,7 @@ E_i = F(\bar\rho_i) + \frac{1}{2} \sum_{j} S_{ij} \phi(r_{ij}),
 \Gamma_i = \sum_{l=1}^{3} t_i^{(l)} \left( \frac{\rho_i^{(l)}}{\rho_i^{(0)}} \right)^2 .
 $$
 
-背景密度由近邻的分密度 $\rho_i^{(0)}$ 到 $\rho_i^{(3)}$ 组成。因子 $S_{ij}$ 表示屏蔽：如果 $i$ 和 $j$ 的连线附近有其他原子，这个原子对的相互作用就会减弱，甚至消失。这种方法见 [Baskes (1992)](../../reference/references.md#baskes1992)，考虑次近邻的形式见 [Lee and Baskes (2000)](../../reference/references.md#lee2000)。
+背景密度由近邻的分密度 $\rho_i^{(0)}$ 到 $\rho_i^{(3)}$ 组成。因子 $S_{ij}$ 表示屏蔽：如果 $i$ 和 $j$ 的连线附近有其他原子，这个原子对的相互作用就会减弱，甚至消失。这种方法见 [Baskes (1992)](../../reference/references.md#baskes1992)，考虑次近邻的形式见 [Lee 和 Baskes (2000)](../../reference/references.md#lee2000)。
 
 ## 参数 { #parameters }
 
@@ -114,6 +114,6 @@ $$
 某个原子的元素没有对应的条目时，`compute` 抛出 `InvalidParameter`。体系没有 `element` 列时，抛出 `MissingProperty`。
 
 !!! quote "请引用"
-    [Baskes (1992)](../../reference/references.md#baskes1992)；考虑次近邻时，还要引用 [Lee and Baskes (2000)](../../reference/references.md#lee2000)；以及参数来源的论文。
+    [Baskes (1992)](../../reference/references.md#baskes1992)；考虑次近邻时，还要引用 [Lee 和 Baskes (2000)](../../reference/references.md#lee2000)；以及参数来源的论文。
 
 <!-- translated from 97fdf3494380 -->

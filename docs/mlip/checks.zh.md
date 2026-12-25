@@ -64,7 +64,7 @@ with plot.style():
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
 | `frames` | `System` 序列 | | 带 `element` 列的构型。标签是 info 中的 `energy` 和 `virial` 以及 `forces` 列，与扩展 XYZ 训练集一样 |
-| `close` | float64 | 0.5 | 两个原子的距离小于共价半径之和的这个比例时，就算过近（[Cordero et al. 2008](../reference/references.md#cordero2008)） |
+| `close` | float64 | 0.5 | 两个原子的距离小于共价半径之和的这个比例时，就算过近（[Cordero 等 2008](../reference/references.md#cordero2008)） |
 
 ## 结果 { #results }
 

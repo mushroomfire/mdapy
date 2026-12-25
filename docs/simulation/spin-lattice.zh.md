@@ -199,22 +199,22 @@ $$
 磁矩按 $d\mathbf e_i / dt = \boldsymbol\omega_i \times \mathbf e_i$ 转动，其中 $\boldsymbol\omega_i = -(g / \hbar)\, \partial E / \partial \mathbf m_i$，g = 2。这就是 Larmor 进动，在 1 特斯拉的磁场中，无论磁矩多大，频率都是 27.99 GHz。在铁磁体中，波矢为 q 的自旋波的角频率是 4 (J(0) − J(q)) / (m ħ)，其中 J(q) 是 J cos(q·r) 对近邻的求和。
 
 - **时间步长。** 铁中的交换场在几飞秒内就能让磁矩转过一弧度，0.1 到 1 fs 的时间步长可以跟上。使用其他计算器的场或 `longitudinal` 时，在居里温度附近请用 0.5 fs。
-- **使用 `SpinHamiltonian`** 且磁矩大小固定时，磁矩逐个转动。每个磁矩在原子这一步的中间，绕其他磁矩当时产生的场转动 [(Omelyan, Mryglod and Folk 2001)](../reference/references.md#omelyan2001)。LAMMPS 的 `fix nve/spin` 也是这样做的 [(Tranchida et al. 2018)](../reference/references.md#tranchida2018)。GPU 按另一种顺序，逐个格子转动磁矩。动力学和精度相同，但轨迹与 CPU 上的不同，在 GPU 上续算后的轨迹也会不同。
-- **使用其他计算器的场或 `longitudinal` 时**，所有磁矩一起转动，绕的是转动中点处的场 [(Mentink et al. 2010)](../reference/references.md#mentink2010)。MDAPY 用 [Anderson (1965)](../reference/references.md#anderson1965) 的混合方法迭代求出这个场。对 bcc 铁，除了算力的那一次，时间步长为 1 fs 时每一步还要计算大约五到六次场，为 0.1 fs 时两到三次。如果 20 次仍不够，MDAPY 会发出警告。
+- **使用 `SpinHamiltonian`** 且磁矩大小固定时，磁矩逐个转动。每个磁矩在原子这一步的中间，绕其他磁矩当时产生的场转动（[Omelyan、Mryglod 和 Folk 2001](../reference/references.md#omelyan2001)）。LAMMPS 的 `fix nve/spin` 也是这样做的（[Tranchida 等 2018](../reference/references.md#tranchida2018)）。GPU 按另一种顺序，逐个格子转动磁矩。动力学和精度相同，但轨迹与 CPU 上的不同，在 GPU 上续算后的轨迹也会不同。
+- **使用其他计算器的场或 `longitudinal` 时**，所有磁矩一起转动，绕的是转动中点处的场（[Mentink 等 2010](../reference/references.md#mentink2010)）。MDAPY 用 [Anderson (1965)](../reference/references.md#anderson1965) 的混合方法迭代求出这个场。对 bcc 铁，除了算力的那一次，时间步长为 1 fs 时每一步还要计算大约五到六次场，为 0.1 fs 时两到三次。如果 20 次仍不够，MDAPY 会发出警告。
 - **什么守恒。** 转动不改变磁矩的大小。原子和磁矩的总能量守恒，误差是时间步长的二阶；如果只有交换作用，磁矩之和也同样守恒。所以交换作用可以在磁矩和原子之间传递能量，但不能改变磁矩之和。全部同向的磁矩，只有通过热浴或易轴才会失去有序。
 
 原子的恒温器、恒压器和控制项，作用与没有磁矩时相同。
 
 ### 热浴 { #the-bath }
 
-- **`damping`** 让每个磁矩绕 $(\boldsymbol\omega - \alpha\, \boldsymbol\omega \times \mathbf e + \boldsymbol\eta) / (1 + \alpha^2)$ 转动，因而逐渐转向自己的场。随机场 η 在一次转动时间内的方差是 2α (1 + α²) k<sub>B</sub>T g / (m ħ)，它使磁矩保持温度 T [(Brown 1963)](../reference/references.md#brown1963)。0 K 时，热浴只有阻尼作用，磁矩稳定在低能量的状态。
-- **`longitudinal`** 让每个磁矩在转动之外，还按 $d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i$ 移动。其中 $\mathbf h_i = -\partial E / \partial \mathbf m_i$，ξ 是随机运动，单位时间内沿每个方向的方差是 2γ k<sub>B</sub>T [(Ma and Dudarev 2012)](../reference/references.md#ma2012)。这时磁矩矢量的概率密度是 exp(−E / k<sub>B</sub>T)，大小为 m 的磁矩还要乘以球壳的权重 m²。平均值与 γ 无关，γ 只决定大小和方向多快稳定下来。对铁，Ma 和 Dudarev 用薄膜受激光脉冲照射后磁化强度的下降，拟合出 59 μ<sub>B</sub>²/(eV ps)。
+- **`damping`** 让每个磁矩绕 $(\boldsymbol\omega - \alpha\, \boldsymbol\omega \times \mathbf e + \boldsymbol\eta) / (1 + \alpha^2)$ 转动，因而逐渐转向自己的场。随机场 η 在一次转动时间内的方差是 2α (1 + α²) k<sub>B</sub>T g / (m ħ)，它使磁矩保持温度 T（[Brown 1963](../reference/references.md#brown1963)）。0 K 时，热浴只有阻尼作用，磁矩稳定在低能量的状态。
+- **`longitudinal`** 让每个磁矩在转动之外，还按 $d\mathbf m_i / dt = \gamma\, \mathbf h_i + \boldsymbol\xi_i$ 移动。其中 $\mathbf h_i = -\partial E / \partial \mathbf m_i$，ξ 是随机运动，单位时间内沿每个方向的方差是 2γ k<sub>B</sub>T（[Ma 和 Dudarev 2012](../reference/references.md#ma2012)）。这时磁矩矢量的概率密度是 exp(−E / k<sub>B</sub>T)，大小为 m 的磁矩还要乘以球壳的权重 m²。平均值与 γ 无关，γ 只决定大小和方向多快稳定下来。对铁，Ma 和 Dudarev 用薄膜受激光脉冲照射后磁化强度的下降，拟合出 59 μ<sub>B</sub>²/(eV ps)。
 - **没有 `precession` 时**，只有热浴让磁矩运动，每一步计算一次势函数。用 `longitudinal` 时，平均值的误差是时间步长的二阶：γ = 600 μ<sub>B</sub>²/(eV ps)、时间步长 4 fs 时，磁矩的温度偏高 1.5 %。用 `damping` 时，磁矩的温度偏低，相对偏差约为 α g k<sub>B</sub>T Δt / (2 ħ m)，在 α = 0.1、1 fs、2 μ<sub>B</sub> 和 300 K 时是 0.2 %。
 - **磁矩一起转动而要求平均值时**，例如某个温度下的磁化强度，请只用 `longitudinal`，或再加上很小的 `damping`。阻尼会使这些平均值偏移，偏移与 α 和时间步长成正比，在 α = 0.1 和 1 fs 时，是磁矩能量的 1 到 2 %。使用磁矩大小固定的 `SpinHamiltonian` 时，没有这种偏移。
 
 ### 磁矩的温度 { #the-temperature-of-the-moments }
 
-- **大小固定时**，`spin_temperature` 等于力矩的均方值除以能量在磁矩球面上的平均曲率 [(Nurdin and Schotte 2000)](../reference/references.md#nurdin2000)。没有磁有序时，单步的值在温度附近涨落很大，甚至可能为负。在 1500 K 的铁中，128 个原子时标准差是 5200 K，1024 个时是 190 K，8192 个时是 77 K。体系很小时，对整段模拟取平均也不能消除这个问题，请用更大的体系。
+- **大小固定时**，`spin_temperature` 等于力矩的均方值除以能量在磁矩球面上的平均曲率（[Nurdin 和 Schotte 2000](../reference/references.md#nurdin2000)）。没有磁有序时，单步的值在温度附近涨落很大，甚至可能为负。在 1500 K 的铁中，128 个原子时标准差是 5200 K，1024 个时是 190 K，8192 个时是 77 K。体系很小时，对整段模拟取平均也不能消除这个问题，请用更大的体系。
 - **大小可变时**，它等于 $\mathbf m_i \cdot \partial E / \partial \mathbf m_i$ 的平均值除以 3 k<sub>B</sub>。这要求能量随磁矩增大而上升，例如设了 `landau`。
 
 ### 与 LAMMPS 比较 { #against-lammps }
@@ -240,13 +240,13 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 
 - [自旋结构因子](../analysis/spin-structure-factor.md)计算一段模拟中的自旋波。
 - LAMMPS 有 [`fix nve/spin`](https://docs.lammps.org/fix_nve_spin.html)、[`pair_style spin/exchange`](https://docs.lammps.org/pair_spin_exchange.html) 和 [`fix langevin/spin`](https://docs.lammps.org/fix_langevin_spin.html)。
-- [Omelyan, Mryglod and Folk (2001)](../reference/references.md#omelyan2001) 把一步拆成磁矩的运动和原子的运动。
-- [Tranchida et al. (2018)](../reference/references.md#tranchida2018) 描述了 LAMMPS 中同样的拆分和交换作用的曲线，MDAPY 采用它的转动顺序。
-- [Ma, Woo and Dudarev (2008)](../reference/references.md#ma2008) 模拟了铁的自旋-晶格动力学，交换能以磁矩同向时为零点。
+- [Omelyan、Mryglod 和 Folk (2001)](../reference/references.md#omelyan2001) 把一步拆成磁矩的运动和原子的运动。
+- [Tranchida 等 (2018)](../reference/references.md#tranchida2018) 描述了 LAMMPS 中同样的拆分和交换作用的曲线，MDAPY 采用它的转动顺序。
+- [Ma、Woo 和 Dudarev (2008)](../reference/references.md#ma2008) 模拟了铁的自旋-晶格动力学，交换能以磁矩同向时为零点。
 - [Brown (1963)](../reference/references.md#brown1963) 推导了某个温度下磁矩受到的随机场。
-- [Ma and Dudarev (2012)](../reference/references.md#ma2012) 提出了让磁矩大小变化的热浴。
-- [Mentink et al. (2010)](../reference/references.md#mentink2010) 让所有磁矩绕转动中点处的场一起转动。
-- [Leimkuhler and Matthews (2013)](../reference/references.md#leimkuhler2013) 把一步的随机运动分到相邻两步。
-- [Nurdin and Schotte (2000)](../reference/references.md#nurdin2000) 推导了怎样由磁矩的构型计算温度。
+- [Ma 和 Dudarev (2012)](../reference/references.md#ma2012) 提出了让磁矩大小变化的热浴。
+- [Mentink 等 (2010)](../reference/references.md#mentink2010) 让所有磁矩绕转动中点处的场一起转动。
+- [Leimkuhler 和 Matthews (2013)](../reference/references.md#leimkuhler2013) 把一步的随机运动分到相邻两步。
+- [Nurdin 和 Schotte (2000)](../reference/references.md#nurdin2000) 推导了怎样由磁矩的构型计算温度。
 
 <!-- translated from e61ab34248fc -->

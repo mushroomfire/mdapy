@@ -87,7 +87,7 @@ $$
 
 **条目不一致时。** 夹角 j–i–k 在文件中出现两次，分别在条目 i j k 和 i k j 中。原子对 i–j 也是这样，在 i j j 和 j i i 中。两者一致时，结果与 LAMMPS 相同。两者不同时，例如在 LAMMPS 的 `CdTeZnSeHgS0.sw` 中相差 1e-8，LAMMPS 使用其中一个，用哪一个取决于近邻的顺序或原子的编号。MDAPY 取两者的平均值，所以结果与顺序无关。
 
-**单个原子的值。** 原子对的能量和维里平分给两个原子，夹角的能量和维里分给三个原子。但用这样的值计算 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 的热流，结果是错的。所以计算热流时，MDAPY 把一个夹角的能量全部算给它的中心原子，每个原子的维里则由其他原子的能量对它的位置的导数得到（[Fan et al. (2015)](../../reference/references.md#fan2015)）。能量和维里的总量不变。
+**单个原子的值。** 原子对的能量和维里平分给两个原子，夹角的能量和维里分给三个原子。但用这样的值计算 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 的热流，结果是错的。所以计算热流时，MDAPY 把一个夹角的能量全部算给它的中心原子，每个原子的维里则由其他原子的能量对它的位置的导数得到（[Fan 等 (2015)](../../reference/references.md#fan2015)）。能量和维里的总量不变。
 
 **不支持的功能。** `StillingerWeber` 不支持 LAMMPS 的 `threebody off` 关键字，也不支持 `sw/mod` 和 `sw/angle/table`。
 
@@ -104,6 +104,6 @@ $$
 某个原子的元素没有对应的条目时，`compute` 抛出 `InvalidParameter`。体系没有 `element` 列时，抛出 `MissingProperty`。
 
 !!! quote "请引用"
-    [Stillinger and Weber (1985)](../../reference/references.md#stillinger1985)，以及参数来源的论文。
+    [Stillinger 和 Weber (1985)](../../reference/references.md#stillinger1985)，以及参数来源的论文。
 
 <!-- translated from adca5922a3f8 -->

@@ -1,6 +1,6 @@
 # 扩展 XYZ
 
-扩展 XYZ 格式的文件包含一帧或多帧，每帧有逐原子的各列、晶格，以及能量等属于整帧的数值。训练集通常采用这种格式。MDAPY 按照 ASE（[Larsen et al. (2017)](../references.md#larsen2017)）和 GPUMD（[Fan et al. (2022)](../references.md#fan2022)）的约定读写。扩展名为 `.xyz` 或 `.extxyz` 时，`read` 和 `write` 会自动把文件识别为 `extxyz` 格式。
+扩展 XYZ 格式的文件包含一帧或多帧，每帧有逐原子的各列、晶格，以及能量等属于整帧的数值。训练集通常采用这种格式。MDAPY 按照 ASE（[Larsen 等 (2017)](../references.md#larsen2017)）和 GPUMD（[Fan 等 (2022)](../references.md#fan2022)）的约定读写。扩展名为 `.xyz` 或 `.extxyz` 时，`read` 和 `write` 会自动把文件识别为 `extxyz` 格式。
 
 ```python
 from pathlib import Path

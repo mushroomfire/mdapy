@@ -127,6 +127,6 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 在 CPU 上，[`Overlay`](overlay.md) 可以包含 MIRAP，在 GPU 上不行。
 
 !!! quote "请引用"
-    [Wu et al. (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
+    [Wu 等 (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
 <!-- translated from 78eadabe4202 -->

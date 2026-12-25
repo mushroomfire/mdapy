@@ -117,6 +117,6 @@ $$
 - [NEP](../simulation/potentials/nep.md) 和 [MIRAP](../simulation/potentials/mirap.md) 也有 `descriptors` 方法。
 
 !!! quote "请引用"
-    [Bartók, Kondor and Csányi (2013)](../reference/references.md#bartok2013)；这里采用的约定来自 [Himanen et al. (2020)](../reference/references.md#himanen2020)。
+    [Bartók、Kondor 和 Csányi (2013)](../reference/references.md#bartok2013)；这里采用的约定来自 [Himanen 等 (2020)](../reference/references.md#himanen2020)。
 
 <!-- translated from 70156e4da13c -->

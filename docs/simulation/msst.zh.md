@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix msst`</p>
 
-如果只想知道冲击波过后材料怎样随时间变化，不想模拟波阵面本身，可以用 `run(..., ensemble="msst")`。它沿一个轴压缩一个小的周期盒子，压缩的方式与给定速度的定常冲击波压缩所经过的物质相同。这就是 LAMMPS 中 `fix msst` 的方法 [(Reed et al. 2003)](../reference/references.md#reed2003)。
+如果只想知道冲击波过后材料怎样随时间变化，不想模拟波阵面本身，可以用 `run(..., ensemble="msst")`。它沿一个轴压缩一个小的周期盒子，压缩的方式与给定速度的定常冲击波压缩所经过的物质相同。这就是 LAMMPS 中 `fix msst` 的方法（[Reed 等 2003](../reference/references.md#reed2003)）。
 
 盒子沿这个轴的长度按一个运动方程变化，使沿轴的应力落到冲击波速度 $U_s$ 对应的 Rayleigh 线上：
 

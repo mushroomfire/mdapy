@@ -1,6 +1,6 @@
 # LAMMPS data
 
-MDAPY 读写 LAMMPS（[Thompson et al. (2022)](../references.md#thompson2022)）的 data 文件，也就是 `read_data` 和 `write_data` 命令所用的文件，以 LAMMPS stable_30Sep2026 的定义为准。支持分子动力学常用的原子样式：`atomic`、`charge`、`bond`、`angle`、`molecular` 和 `full`。扩展名为 `.data` 或 `.lmp`，或者文件名以 `data.` 开头时，`read` 和 `write` 会自动把文件识别为 `lammps-data` 格式。
+MDAPY 读写 LAMMPS（[Thompson 等 (2022)](../references.md#thompson2022)）的 data 文件，也就是 `read_data` 和 `write_data` 命令所用的文件，以 LAMMPS stable_30Sep2026 的定义为准。支持分子动力学常用的原子样式：`atomic`、`charge`、`bond`、`angle`、`molecular` 和 `full`。扩展名为 `.data` 或 `.lmp`，或者文件名以 `data.` 开头时，`read` 和 `write` 会自动把文件识别为 `lammps-data` 格式。
 
 ```python
 import numpy as np

@@ -12,7 +12,7 @@ result.system.box, result.stress  # 弛豫后的盒子及其应力（GPa）
 result = minimize(system, potential, cell="isotropic", pressure=10.0)
 ```
 
-所用的方法是 FIRE 2.0（[Guénolé et al. (2020)](../reference/references.md#guenole2020)），它改进了 [Bitzek et al. (2006)](../reference/references.md#bitzek2006) 的快速惯性弛豫引擎。它的每一步都与 LAMMPS 默认设置下的 `min_style fire` 相同。
+所用的方法是 FIRE 2.0（[Guénolé 等 (2020)](../reference/references.md#guenole2020)），它改进了 [Bitzek 等 (2006)](../reference/references.md#bitzek2006) 的快速惯性弛豫引擎。它的每一步都与 LAMMPS 默认设置下的 `min_style fire` 相同。
 
 `mdapy.simulation.minimize(system, calculator, *, max_force=1e-3, max_steps=1000, max_step=0.1, timestep=0.001, cell=None, pressure=0.0, max_stress=1e-2, save_every=None, callback=None, log=None, log_every=10, comm=None)`
 
@@ -143,6 +143,6 @@ FIRE 像分子动力学那样移动原子，所以需要质量。质量只影响
 体系既没有质量也没有元素时，抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。能量或力不是有限值时，例如原子重叠了，抛出 `CalculationFailed`。
 
 !!! quote "请引用"
-    [Guénolé et al. (2020)](../reference/references.md#guenole2020) 和 [Bitzek et al. (2006)](../reference/references.md#bitzek2006)。
+    [Guénolé 等 (2020)](../reference/references.md#guenole2020) 和 [Bitzek 等 (2006)](../reference/references.md#bitzek2006)。
 
 <!-- translated from 203723572407 -->

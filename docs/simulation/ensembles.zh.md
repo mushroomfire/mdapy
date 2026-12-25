@@ -136,6 +136,6 @@ MDAPY 在每段模拟开始时计算一次力，之后每步计算一次；如�
 系综、恒温器和恒压器设置有误时抛出的错误，都列在 [`run`](running.md#errors) 的页面上。
 
 !!! quote "请引用"
-    使用 MDAPY 自带的分子动力学时，恒温器和恒压器引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)，Langevin 动力学引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
+    使用 MDAPY 自带的分子动力学时，恒温器和恒压器引用 [Martyna 等 (1994)](../reference/references.md#martyna1994)、[Shinoda 等 (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman 等 (2006)](../reference/references.md#tuckerman2006)，Langevin 动力学引用 [Bussi 和 Parrinello (2007)](../reference/references.md#bussi2007)。
 
 <!-- translated from 815539c338c2 -->

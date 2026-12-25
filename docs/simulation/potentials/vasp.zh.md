@@ -29,7 +29,7 @@ relaxed = minimize(system, vasp, max_force=0.01).system
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `incar` | 映射 | `None` | | INCAR 中的标签。不能设 `NSW`、`IBRION` 和 `ISIF`，它们由计算器设定，使 VASP 做一次带应力的单点计算 |
-| `kpoints` | (3,) int32 | `None` | | 以 Gamma 为中心的 k 点网格。不设时，VASP 使用 INCAR 中的 `KSPACING` |
+| `kpoints` | (3,) int32 | `None` | | 以 Gamma 为中心的 k 点网格，三个数对应盒子的三个晶格矢量。左手系的盒子也是如此，虽然 [POSCAR 中交换了](../../reference/formats/poscar.md#writing)它的 **b** 和 **c**。不设 `kpoints` 时，VASP 使用 INCAR 中的 `KSPACING` |
 | `potcars` | 路径 | `$VASP_PP_PATH` 或其中的 `potpaw_PBE` | | 存放 POTCAR 的文件夹，每个元素或每种 setup 有一个子文件夹 |
 | `setups` | 映射 | `None` | | 如果某个元素的 POTCAR 所在的子文件夹不以元素符号命名，就在这里指定，例如 `{"Ti": "Ti_sv"}` |
 | `command` | str | `$MDAPY_VASP_COMMAND`、`$ASE_VASP_COMMAND` 或 `"vasp_std"` | | 在文件夹中运行 VASP 的命令，例如 `"mpirun -np 128 vasp_std"` |
@@ -58,6 +58,6 @@ relaxed = minimize(system, vasp, max_force=0.01).system
 - [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)：VASP 出错停止，或者电子步没有收敛。错误信息包含 VASP 最后打印的几行。
 
 !!! quote "请引用"
-    [Kresse and Furthmüller (1996)](../../reference/references.md#kresse1996)。
+    [Kresse 和 Furthmüller (1996)](../../reference/references.md#kresse1996)。
 
-<!-- translated from fb40428aadc2 -->
+<!-- translated from 5549c1ebb185 -->

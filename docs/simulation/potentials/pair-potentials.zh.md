@@ -94,7 +94,7 @@ Morse 势的参数不能混合。与 LAMMPS 一样，这些元素的每个原子
 
 ## Uhlenbeck–Ford 模型 { #the-uhlenbeckford-model }
 
-Uhlenbeck–Ford 模型是一种作用范围很短的软排斥。用这种势函数的液体，自由能是已知的（[Paula Leite et al. (2016)](../../reference/references.md#paulaleite2016)），所以 MDAPY 以它为参考，计算其他液体的[自由能](../../properties/free-energy.md#definition)。`UhlenbeckFord(parameters, cutoff, *, mixing="geometric", shift=False)` 对应 LAMMPS 的 `pair_style ufm`：
+Uhlenbeck–Ford 模型是一种作用范围很短的软排斥。用这种势函数的液体，自由能是已知的（[Paula Leite 等 (2016)](../../reference/references.md#paulaleite2016)），所以 MDAPY 以它为参考，计算其他液体的[自由能](../../properties/free-energy.md#definition)。`UhlenbeckFord(parameters, cutoff, *, mixing="geometric", shift=False)` 对应 LAMMPS 的 `pair_style ufm`：
 
 $$
 E_{UF}(r) = -\varepsilon \ln\left(1 - e^{-r^2/\sigma^2}\right),
@@ -110,7 +110,7 @@ model = UhlenbeckFord((1.29, 1.5), 6.0)  # ε = 300 K 下的 50 kT，σ = 1.5 Å
 
 ## ZBL 排斥 { #the-zbl-repulsion }
 
-两个原子靠得比在固体中近得多，只相距零点几埃时，排斥主要来自它们的原子核。辐照损伤的级联碰撞中就有这种情况，而多数势函数没有对它拟合过。`ZBL(elements, inner, cutoff)` 就是用于这种情况的通用排斥，由 [Ziegler et al. (1985)](../../reference/references.md#ziegler1985) 提出。通常用 [`Overlay`](overlay.md) 把它加到另一个势函数上，并让 `cutoff` 小于晶体的最近邻距离，这样晶体就不受影响。
+两个原子靠得比在固体中近得多，只相距零点几埃时，排斥主要来自它们的原子核。辐照损伤的级联碰撞中就有这种情况，而多数势函数没有对它拟合过。`ZBL(elements, inner, cutoff)` 就是用于这种情况的通用排斥，由 [Ziegler 等 (1985)](../../reference/references.md#ziegler1985) 提出。通常用 [`Overlay`](overlay.md) 把它加到另一个势函数上，并让 `cutoff` 小于晶体的最近邻距离，这样晶体就不受影响。
 
 它对应 LAMMPS 的 `pair_style zbl`：
 
@@ -162,6 +162,6 @@ zbl = ZBL(["Cu", "Ni"], 1.0, 2.0)  # 在 1 到 2 Å 之间关闭
 体系没有 `element` 列时，`compute` 抛出 `MissingProperty`。直接传入数值创建的势函数不需要这一列。
 
 !!! quote "请引用"
-    [Jones (1924)](../../reference/references.md#jones1924)、[Morse (1929)](../../reference/references.md#morse1929) 或 [Ziegler et al. (1985)](../../reference/references.md#ziegler1985)，以及参数来源的论文。
+    [Jones (1924)](../../reference/references.md#jones1924)、[Morse (1929)](../../reference/references.md#morse1929) 或 [Ziegler 等 (1985)](../../reference/references.md#ziegler1985)，以及参数来源的论文。
 
 <!-- translated from 12d9712521ad -->

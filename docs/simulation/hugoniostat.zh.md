@@ -8,7 +8,7 @@ $$
 E - E_0 = \tfrac{1}{2}\,(P + P_0)\,(V_0 - V).
 $$
 
-选定一个压强，`run(..., ensemble="nphug")` 就能找到这样的状态。恒压器让晶体保持在这个压强，可以只沿一个轴，也可以三个轴都控制；恒温器则把能量调到 Hugoniot 曲线上。这就是 LAMMPS 中 `fix nphug` 的方法 [(Ravelo et al. 2004)](../reference/references.md#ravelo2004)。
+选定一个压强，`run(..., ensemble="nphug")` 就能找到这样的状态。恒压器让晶体保持在这个压强，可以只沿一个轴，也可以三个轴都控制；恒温器则把能量调到 Hugoniot 曲线上。这就是 LAMMPS 中 `fix nphug` 的方法（[Ravelo 等 2004](../reference/references.md#ravelo2004)）。
 
 每段模拟得到 Hugoniot 曲线上的一个点，以及它的温度。盒子是均匀压缩的，所以模拟里没有冲击波。想在长晶体中模拟冲击波本身，请用[活塞](walls.md)。
 

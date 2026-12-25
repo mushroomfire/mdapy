@@ -185,7 +185,7 @@ H_P = \sum_{k=1}^{P} \left[ \sum_i \frac{|\mathbf{p}_i^{(k)}|^2}{2 m_i} + V(\mat
 \qquad \omega_P = \frac{P k_B T}{\hbar},
 $$
 
-温度为 $P T$（[Ceriotti et al. (2010)](../reference/references.md#ceriotti2010)）。一个原子的珠子连成一圈，所以第 $P + 1$ 个珠子就是第一个珠子。
+温度为 $P T$（[Ceriotti 等 (2010)](../reference/references.md#ceriotti2010)）。一个原子的珠子连成一圈，所以第 $P + 1$ 个珠子就是第一个珠子。
 
 **动能**用质心维里计算：
 
@@ -239,6 +239,6 @@ md.run(10_000, ensemble="nvt", thermostat="langevin", temperature=300,
 在任何模拟中，`thermostat_damping` 都必须为正。只有使用珠子时，才能设为 `math.inf`。
 
 !!! quote "请引用"
-    [Ceriotti et al. (2010)](../reference/references.md#ceriotti2010)；设定压强时，还有 [Bussi et al. (2009)](../reference/references.md#bussi2009)。
+    [Ceriotti 等 (2010)](../reference/references.md#ceriotti2010)；设定压强时，还有 [Bussi 等 (2009)](../reference/references.md#bussi2009)。
 
 <!-- translated from 20f0c307ba50 -->

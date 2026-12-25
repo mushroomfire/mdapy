@@ -37,7 +37,7 @@ VASP](../../mlip/vasp.md).
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `incar` | mapping | `None` | | the tags of the INCAR. `NSW`, `IBRION` and `ISIF` are not allowed, because the calculator sets them so that VASP computes a single point with its stress |
-| `kpoints` | (3,) int32 | `None` | | a mesh of k-points centered at Gamma. Without it, VASP uses `KSPACING` of the INCAR |
+| `kpoints` | (3,) int32 | `None` | | a mesh of k-points centered at Gamma, along the lattice vectors of the box. This also holds for a left-handed box, whose **b** and **c** are [swapped in the POSCAR](../../reference/formats/poscar.md#writing). Without `kpoints`, VASP uses `KSPACING` of the INCAR |
 | `potcars` | path | `$VASP_PP_PATH` or its `potpaw_PBE` | | the folder of the POTCARs. It contains one folder per element or setup |
 | `setups` | mapping | `None` | | the POTCAR of each element whose folder is not called like the element, such as `{"Ti": "Ti_sv"}` |
 | `command` | str | `$MDAPY_VASP_COMMAND`, `$ASE_VASP_COMMAND` or `"vasp_std"` | | the command that runs VASP in the directory, such as `"mpirun -np 128 vasp_std"` |

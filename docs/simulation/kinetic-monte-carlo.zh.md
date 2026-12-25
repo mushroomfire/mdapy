@@ -9,7 +9,7 @@ MDAPY 用两个函数来做这件事：
 - `find_events` 寻找离开一个状态的事件，不需要事先知道有哪些事件。它随机选一个中心，推动附近的原子，再从那里开始[二聚体](dimer.md)搜索。然后从鞍点的两侧分别做能量最小化，看这个鞍点是否把原来的状态和一个新状态连接起来。这个新状态称为产物。
 - `kinetic_monte_carlo` 完成整个行走。在每个状态下，它先找出事件，再按速率抽取其中一个，然后从这个事件的产物继续。
 
-这就是 [Henkelman and Jónsson (2001)](../reference/references.md#henkelman2001) 的自适应动力学蒙特卡洛。
+这就是 [Henkelman 和 Jónsson (2001)](../reference/references.md#henkelman2001) 的自适应动力学蒙特卡洛。
 
 下面的例子寻找铜中一个空位在 600 K 下的事件。缺一个近邻的原子有十二个，搜索就以它们为中心：
 
@@ -168,16 +168,16 @@ with plot.style():
 
 **窗口。** 只有势垒比最低势垒高出不超过 `window` kT 的事件才算相关。高出 20 kT 的事件，平均五亿步才会抽到一次。
 
-**置信度**表示事件找得有多全。设已找到的相关事件有 $N_f$ 个，找到其中任意一个的搜索有 $N_s$ 次。置信度是方程 $C = 1 - \exp(-C N_s / N_f)$ 的最大的根 $C$，与 EON 相同（[Chill et al. 2014](../reference/references.md#chill2014)）。因此，当 $N_s \ge N_f\,(-\ln(1 - c)) / c$ 时，搜索停止；`confidence` 为 $c = 0.99$ 时，这个数是 4.65 $N_f$。
+**置信度**表示事件找得有多全。设已找到的相关事件有 $N_f$ 个，找到其中任意一个的搜索有 $N_s$ 次。置信度是方程 $C = 1 - \exp(-C N_s / N_f)$ 的最大的根 $C$，与 EON 相同（[Chill 等 2014](../reference/references.md#chill2014)）。因此，当 $N_s \ge N_f\,(-\ln(1 - c)) / c$ 时，搜索停止；`confidence` 为 $c = 0.99$ 时，这个数是 4.65 $N_f$。
 
 !!! warning "仍可能漏掉事件"
     置信度是已找到的相关事件所占比例的期望值，每个事件按搜索找到它的频率加权。它不是所有事件都已找到的概率。很少被搜索找到的事件，仍可能漏掉。
 
-**行走。** 在每个状态下抽取一个相关事件，抽到的概率与它的速率 $k_i = \nu \exp(-\Delta E_i / k_\mathrm{B} T)$ 成正比。所有事件的 `prefactor` $\nu$ 都相同。体系在这个状态停留的时间是 $-\ln u / \sum_i k_i$，其中 $u$ 是 (0, 1] 内的随机数（[Bortz et al. 1975](../reference/references.md#bortz1975)）。要由振动计算某个事件的指前因子，可以用 [`vineyard_rate`](transition-rates.md)。
+**行走。** 在每个状态下抽取一个相关事件，抽到的概率与它的速率 $k_i = \nu \exp(-\Delta E_i / k_\mathrm{B} T)$ 成正比。所有事件的 `prefactor` $\nu$ 都相同。体系在这个状态停留的时间是 $-\ln u / \sum_i k_i$，其中 $u$ 是 (0, 1] 内的随机数（[Bortz 等 1975](../reference/references.md#bortz1975)）。要由振动计算某个事件的指前因子，可以用 [`vineyard_rate`](transition-rates.md)。
 
 **局限。** 比较状态时，MDAPY 逐个原子比较。如果两个相同元素的原子交换了位置，MDAPY 会把结果当作新状态，重新搜索。势垒很低的事件也会拖慢行走。如果一个原子在两个位置之间来回跳，大部分步数都会花在这些跳跃上，因为 MDAPY 不会把这样的状态归为一组。
 
 !!! quote "请引用"
-    [Henkelman and Jónsson (2001)](../reference/references.md#henkelman2001)；二聚体引用 [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill et al. (2014)](../reference/references.md#chill2014)。
+    [Henkelman 和 Jónsson (2001)](../reference/references.md#henkelman2001)；二聚体引用 [Henkelman 和 Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill 等 (2014)](../reference/references.md#chill2014)。
 
 <!-- translated from 88160ca1d37b -->

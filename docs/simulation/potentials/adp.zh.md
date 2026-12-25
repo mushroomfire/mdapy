@@ -93,6 +93,6 @@ $$
 某个原子的元素没有对应的表时，`compute` 抛出 `InvalidParameter`。体系没有 `element` 列时，抛出 `MissingProperty`。
 
 !!! quote "请引用"
-    [Mishin, Mehl and Papaconstantopoulos (2005)](../../reference/references.md#mishin2005)，以及所用势函数的论文。
+    [Mishin、Mehl 和 Papaconstantopoulos (2005)](../../reference/references.md#mishin2005)，以及所用势函数的论文。
 
 <!-- translated from 6430acc33e60 -->

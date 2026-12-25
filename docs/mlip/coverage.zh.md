@@ -132,7 +132,7 @@ $$
 - 数组不是至少含一个点的 (N, D) 数组、含有非有限值，或者两个数组的 D 不同时，`entropy` 和 `information_gain` 抛出 `InvalidParameter`。`bandwidth` 不大于零时也会抛出该异常。
 
 !!! quote "请引用"
-    [Schwalbe-Koda et al. (2025)](../reference/references.md#schwalbe-koda2025)
+    [Schwalbe-Koda 等 (2025)](../reference/references.md#schwalbe-koda2025)
 
 ## 另见 { #see-also }
 

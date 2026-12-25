@@ -4,7 +4,7 @@
 
 空位跳一次，或者一种晶体结构变成另一种，要越过多高的势垒？如果知道事件前后的两个状态，`neb` 就能找到它们之间的最小能量路径，从而得到势垒。如果只知道事件前的状态，请用[二聚体方法](dimer.md)。
 
-这里用的是微动弹性带（NEB）方法（[Jónsson et al. (1998)](../reference/references.md#jonsson1998)）。它在两个状态之间放一串构型，称为*像点*，再让它们一起弛豫，直到都落在路径上。能量最高的像点会爬到鞍点（[Henkelman et al. (2000)](../reference/references.md#henkelman2000a)），它的能量减去初态的能量就是势垒。
+这里用的是微动弹性带（NEB）方法（[Jónsson 等 (1998)](../reference/references.md#jonsson1998)）。它在两个状态之间放一串构型，称为*像点*，再让它们一起弛豫，直到都落在路径上。能量最高的像点会爬到鞍点（[Henkelman 等 (2000)](../reference/references.md#henkelman2000a)），它的能量减去初态的能量就是势垒。
 
 下面的例子中，铜里的一个空位跳到相邻的位置：
 
@@ -53,7 +53,7 @@ with plot.style():
 - **先弛豫两个状态。** 用 [`minimize`](minimize.md) 和同一个计算器，两个状态都必须是能量的极小点。
 - **原子的顺序要一致。** 两个状态中的原子要按相同的顺序排列。
 - **从要找的路径附近出发。** 弹性带找到的，是离起始位置最近的路径。如果两个状态之间有两条路径，请把自己准备的起始像点传给 `images`。
-- **有原子转动时用 `interpolation="idpp"`**，例如分子，或者表面上的基团。默认情况下，弹性带从两个状态之间的直线出发，这会使转动的原子靠得太近。使用 `"idpp"` 时，起始像点先在 [Smidstrup et al. (2014)](../reference/references.md#smidstrup2014) 的 image dependent pair potential（随像点变化的对势）上弛豫。对于 6 Å 以内的每一对原子，这个势使它们的距离接近两个状态之间的插值。
+- **有原子转动时用 `interpolation="idpp"`**，例如分子，或者表面上的基团。默认情况下，弹性带从两个状态之间的直线出发，这会使转动的原子靠得太近。使用 `"idpp"` 时，起始像点先在 [Smidstrup 等 (2014)](../reference/references.md#smidstrup2014) 的 image dependent pair potential（随像点变化的对势）上弛豫。对于 6 Å 以内的每一对原子，这个势使它们的距离接近两个状态之间的插值。
 
 ## 参数 { #parameters }
 
@@ -105,7 +105,7 @@ with plot.style():
 
 **受力。** 每个像点只受到势函数在垂直于弹性带方向上的力，沿弹性带方向的分量会去掉。沿弹性带方向，像点受到连接两个相邻像点的弹簧的力，大小是弹性系数乘以它到后一个像点和到前一个像点的距离之差。这样，像点会滑到路径上，并沿路径保持等间距。
 
-**弹性带的方向。** 像点处的切线指向能量较高的相邻像点（[Henkelman and Jónsson (2000)](../reference/references.md#henkelman2000b)）。在能量的极大值或极小值处，切线由两个方向按能量加权混合得到。这样弹性带就不会出现折角。
+**弹性带的方向。** 像点处的切线指向能量较高的相邻像点（[Henkelman 和 Jónsson (2000)](../reference/references.md#henkelman2000b)）。在能量的极大值或极小值处，切线由两个方向按能量加权混合得到。这样弹性带就不会出现折角。
 
 **爬坡像点。** 能量最高的像点不受弹簧的力，而沿弹性带方向的力反号后作用在它上面。所以它沿弹性带往上走，在垂直方向上往下走，直到抵达鞍点，那里所有的力都为零。设 `climb=False` 时，最高的像点停在鞍点以下一点的地方，这时用 `profile` 估计的势垒更准确。
 
@@ -115,7 +115,7 @@ with plot.style():
 
 一个像点中的所有原子一起移动时，它的能量和力都不变，但弹簧会把这种平移算作距离。如果末态整体平移过，它就会把弹性带拉离路径。力的总和中微小的舍入误差，也会使像点漂走。
 
-所以 MDAPY 按照 [Melander et al. (2015)](../reference/references.md#melander2015) 的做法去掉这些平移：从像点之间的位移、切线和 `distances` 中减去原子的平均位移，从弹性带的力中减去平均力。
+所以 MDAPY 按照 [Melander 等 (2015)](../reference/references.md#melander2015) 的做法去掉这些平移：从像点之间的位移、切线和 `distances` 中减去原子的平均位移，从弹性带的力中减去平均力。
 
 在下面两种情况下，原子所在的位置本身有意义，MDAPY 不会这样做：
 
@@ -126,7 +126,7 @@ with plot.style():
 
 ## 变化的盒子 { #changing-boxes }
 
-相变时，盒子与原子一起变化。设了 `cell` 以后，`neb` 会用 [Sheppard et al. (2012)](../reference/references.md#sheppard2012) 的广义固态弹性带方法，寻找给定 `pressure` 下的这种路径。这时弹性带的能量是焓，即能量加上压强乘以体积。在鞍点处，原子不受力，盒子的应力与压强平衡。
+相变时，盒子与原子一起变化。设了 `cell` 以后，`neb` 会用 [Sheppard 等 (2012)](../reference/references.md#sheppard2012) 的广义固态弹性带方法，寻找给定 `pressure` 下的这种路径。这时弹性带的能量是焓，即能量加上压强乘以体积。在鞍点处，原子不受力，盒子的应力与压强平衡。
 
 下面以 Bain 路径为例，它把 bcc 变成 fcc：含两个原子的 bcc 立方晶胞沿一个轴拉伸，直到 c/a = √2。用这个势函数时，钨的这两种结构在 0 和 10 GPa 下都是极小点：
 
@@ -229,6 +229,6 @@ MDAPY_NUM_THREADS=1 mpirun -np 5 python band.py  # 每个进程一个像点
 两个状态既没有质量也没有元素时，它抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)；能量或力不是有限的数时，抛出 [`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed)。
 
 !!! quote "请引用"
-    [Henkelman et al. (2000)](../reference/references.md#henkelman2000a) 和 [Henkelman and Jónsson (2000)](../reference/references.md#henkelman2000b)；使用 `interpolation="idpp"` 时，还有 [Smidstrup et al. (2014)](../reference/references.md#smidstrup2014)；使用 `cell` 时，还有 [Sheppard et al. (2012)](../reference/references.md#sheppard2012)；像点的整体平移引用 [Melander et al. (2015)](../reference/references.md#melander2015)。
+    [Henkelman 等 (2000)](../reference/references.md#henkelman2000a) 和 [Henkelman 和 Jónsson (2000)](../reference/references.md#henkelman2000b)；使用 `interpolation="idpp"` 时，还有 [Smidstrup 等 (2014)](../reference/references.md#smidstrup2014)；使用 `cell` 时，还有 [Sheppard 等 (2012)](../reference/references.md#sheppard2012)；像点的整体平移引用 [Melander 等 (2015)](../reference/references.md#melander2015)。
 
 <!-- translated from 8eb151ffc7a9 -->

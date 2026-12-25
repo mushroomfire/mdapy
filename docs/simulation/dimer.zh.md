@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器</p>
 
-用[微动弹性带](neb.md)（NEB）找一个事件的鞍点，要先知道事件前后的两个状态。可是很多时候，并不知道事件会通向哪里。`dimer` 只需要初态。它从极小点附近出发，沿能量上升最缓的方向往上爬，到鞍点停下。它采用 [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999) 的二聚体方法，只用到力。有了鞍点和极小点，就可以用 [`vineyard_rate`](transition-rates.md) 计算事件的速率。
+用[微动弹性带](neb.md)（NEB）找一个事件的鞍点，要先知道事件前后的两个状态。可是很多时候，并不知道事件会通向哪里。`dimer` 只需要初态。它从极小点附近出发，沿能量上升最缓的方向往上爬，到鞍点停下。它采用 [Henkelman 和 Jónsson (1999)](../reference/references.md#henkelman1999) 的二聚体方法，只用到力。有了鞍点和极小点，就可以用 [`vineyard_rate`](transition-rates.md) 计算事件的速率。
 
 下面以铜里的一个空位为例。先把它的一个近邻朝空位推一点，再从那里开始搜索：
 
@@ -115,7 +115,7 @@ for seed in range(4):
 
 二聚体由两个像点组成：一个是中心，也就是原子所在的构型；另一个是远端像点，在二聚体的方向上，与中心相距 `separation`。每一步分为两部分。
 
-**转动。** 根据两个像点上的力，二聚体转向曲率最低的方向，也就是能量向上弯曲最缓、或者向下弯曲最陡的方向。每次转动都在一个试探角度上再计算一次远端像点，并把曲率拟合成角度的函数（[Heyden et al. 2005](../reference/references.md#heyden2005)）。每次转动都与之前的转动共轭。
+**转动。** 根据两个像点上的力，二聚体转向曲率最低的方向，也就是能量向上弯曲最缓、或者向下弯曲最陡的方向。每次转动都在一个试探角度上再计算一次远端像点，并把曲率拟合成角度的函数（[Heyden 等 2005](../reference/references.md#heyden2005)）。每次转动都与之前的转动共轭。
 
 **移动。** 接下来怎么走，取决于沿二聚体的曲率：
 
@@ -139,6 +139,6 @@ for seed in range(4):
 体系既没有质量也没有元素时，它抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)；能量或力不是有限的数时，抛出 [`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed)。
 
 !!! quote "请引用"
-    [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999)，二聚体的转动还要引用 [Heyden et al. (2005)](../reference/references.md#heyden2005)。
+    [Henkelman 和 Jónsson (1999)](../reference/references.md#henkelman1999)，二聚体的转动还要引用 [Heyden 等 (2005)](../reference/references.md#heyden2005)。
 
 <!-- translated from 0ceb2dc319e5 -->

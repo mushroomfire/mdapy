@@ -7,7 +7,7 @@
 
 能量达到几百 eV 或更高的原子，穿过材料时会把一部分能量损失给电子。辐照损伤中就有这样的原子，例如被中子撞出的原子，或者注入的离子。势函数只描述原子之间怎样相互推挤，不包含这部分损失。要考虑它，请使用 `ElectronicStopping`。它是[分子动力学](running.md)的一个[控制项](controls.md)，用摩擦力减慢快原子。
 
-下面的例子中，300 K 的铜晶体里有一个原子以 500 eV 出发，相当于辐照损伤中的初级离位原子。模拟做两次，一次使用 [Lindhard and Scharff (1961)](../reference/references.md#lindhard1961) 的阻止本领，一次没有电子阻止：
+下面的例子中，300 K 的铜晶体里有一个原子以 500 eV 出发，相当于辐照损伤中的初级离位原子。模拟做两次，一次使用 [Lindhard 和 Scharff (1961)](../reference/references.md#lindhard1961) 的阻止本领，一次没有电子阻止：
 
 ```python
 import numpy as np

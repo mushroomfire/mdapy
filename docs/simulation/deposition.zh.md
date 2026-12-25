@@ -142,7 +142,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 ## 合金薄膜 { #an-alloy-film }
 
-要沉积合金，就在 `elements` 中写出每种元素的比例。基底可以是另一种元素，只要势函数包含所有这些元素。在同一段模拟中加上 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)，薄膜中相邻的原子就会在生长的同时交换位置。这个例子使用的势函数，是 [Cheng et al. (2009)](../reference/references.md#cheng2009) 针对这种合金拟合的。[金属玻璃薄膜](../examples/glass-film.md)说明了从哪里下载它，并用它生长薄膜：
+要沉积合金，就在 `elements` 中写出每种元素的比例。基底可以是另一种元素，只要势函数包含所有这些元素。在同一段模拟中加上 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)，薄膜中相邻的原子就会在生长的同时交换位置。这个例子使用的势函数，是 [Cheng 等 (2009)](../reference/references.md#cheng2009) 针对这种合金拟合的。[金属玻璃薄膜](../examples/glass-film.md)说明了从哪里下载它，并用它生长薄膜：
 
 <!-- skip-test -->
 ```python

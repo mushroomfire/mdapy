@@ -224,6 +224,6 @@ mirap export model.pt --training model.npz
 | `MemoryError` | 显存放不下一个训练步，错误信息会写明申请了多少、还剩多少。请减小 `batch_size` 或 `batch_atoms` |
 
 !!! quote "请引用"
-    MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
+    MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
 <!-- translated from 0a591884481e -->

@@ -368,7 +368,7 @@ loop = ActiveLearning(
 
 ## 构型的挑选 { #the-choice-of-frames }
 
-外推等级说明一个原子的环境对模型来说有多新。对每种元素，mirap 从训练集中选出一组环境，使它们张成的体积尽可能大。等级不超过 1 的环境位于这组环境之内，大于 1 的位于之外。如果某种元素在训练集中没有原子，等级为无穷大。这种方法见 [Podryabinkin and Shapeev, 2017](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy et al., 2023](../reference/references.md#lysogorskiy2023)。
+外推等级说明一个原子的环境对模型来说有多新。对每种元素，mirap 从训练集中选出一组环境，使它们张成的体积尽可能大。等级不超过 1 的环境位于这组环境之内，大于 1 的位于之外。如果某种元素在训练集中没有原子，等级为无穷大。这种方法见 [Podryabinkin 和 Shapeev 2017](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy 等 2023](../reference/references.md#lysogorskiy2023)。
 
 一个构型的等级是其中所有原子的等级的最大值。它能发现新的环境，但不能发现已知环境的能量有错。
 
@@ -416,6 +416,6 @@ loop = ActiveLearning(
 如果某个标注或某次运行启动了三次都没有完成，循环就会放弃它，因为它很可能会使计算它的进程崩溃。如果 Slurm 把同一个作业重新放回队列，被抢占就不算一次尝试，用 `#SBATCH --requeue` 可以要求 Slurm 这样做。如果 Slurm 取消了作业，则算一次。
 
 !!! quote "请引用"
-    外推等级和按它挑选的方法：[Podryabinkin and Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy et al. (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
+    外推等级和按它挑选的方法：[Podryabinkin 和 Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy 等 (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
 <!-- translated from 4306aeadd8c1 -->

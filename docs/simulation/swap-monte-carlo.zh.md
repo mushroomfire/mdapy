@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** CPU 和 [GPU](gpu.md)，使用 [EAM](potentials/eam.md)、[NEP](potentials/nep.md) 或 [MIRAP](potentials/mirap.md) 势函数</p>
 
-合金中哪些元素彼此相邻，取决于温度。晶体里的原子通过扩散达到这种排布，需要的时间远远超出分子动力学（MD）的范围。`swap_monte_carlo` 改用蒙特卡洛（MC）交换来求它：两个不同元素的原子互换位置，再按 [Metropolis et al. (1953)](../reference/references.md#metropolis1953) 的规则，由能量的变化决定接受还是拒绝这次交换。
+合金中哪些元素彼此相邻，取决于温度。晶体里的原子通过扩散达到这种排布，需要的时间远远超出分子动力学（MD）的范围。`swap_monte_carlo` 改用蒙特卡洛（MC）交换来求它：两个不同元素的原子互换位置，再按 [Metropolis 等 (1953)](../reference/references.md#metropolis1953) 的规则，由能量的变化决定接受还是拒绝这次交换。
 
 组分保持不变，原子的位置也不变，变的只是各个位置上的元素。只有达到平衡以后的排布才有意义，达到平衡的过程并不代表真实的时间演化。
 
@@ -118,7 +118,7 @@ with plot.style():
 
 ## 分子动力学中的交换 { #swaps-in-molecular-dynamics }
 
-`SwapAtoms` 是一个[控制项](controls.md)，它在[分子动力学](running.md)中每隔一定步数做一轮同样的交换。两轮之间，原子在新的近邻中弛豫和振动，如果用了恒压器，盒子也会膨胀，所以元素的排布和原子的位置一起达到平衡。[Sadigh et al. (2012)](../reference/references.md#sadigh2012) 就是这样把 MC 和 MD 结合起来的。
+`SwapAtoms` 是一个[控制项](controls.md)，它在[分子动力学](running.md)中每隔一定步数做一轮同样的交换。两轮之间，原子在新的近邻中弛豫和振动，如果用了恒压器，盒子也会膨胀，所以元素的排布和原子的位置一起达到平衡。[Sadigh 等 (2012)](../reference/references.md#sadigh2012) 就是这样把 MC 和 MD 结合起来的。
 
 下面让同一个合金在 600 K 和零压下运行，一次从随机排布开始，一次从有序排布开始：
 
@@ -283,6 +283,6 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 **什么保持不变。** 在 `swap_monte_carlo` 中，原子不会在新的近邻中弛豫。因此尺寸相差很大的元素，交换的次数比能弛豫时少，有序和偏析也会不同。`SwapAtoms` 让原子在两轮交换之间弛豫，[`minimize`](minimize.md) 则可以在模拟结束后让它们弛豫。
 
 !!! quote "请引用"
-    [Metropolis et al. (1953)](../reference/references.md#metropolis1953)；在分子动力学中做交换时，还有 [Sadigh et al. (2012)](../reference/references.md#sadigh2012)。
+    [Metropolis 等 (1953)](../reference/references.md#metropolis1953)；在分子动力学中做交换时，还有 [Sadigh 等 (2012)](../reference/references.md#sadigh2012)。
 
 <!-- translated from 0c76b8c28475 -->

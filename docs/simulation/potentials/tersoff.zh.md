@@ -79,7 +79,7 @@ $$
 
 **条目不一致时。** 原子对 i–j 的排斥在文件中出现两次，分别在条目 i j j 和 j i i 中。多数文件中两者一致，这时结果与 LAMMPS 相同。有些文件中两者不同，例如 LAMMPS 的 `SiC_1989.tersoff` 和 `SiC_1994.tersoff`。这时 LAMMPS 使用其中一个，用哪一个取决于原子的编号，对这两个文件，力最多会因此相差 1e-3 eV/Å。MDAPY 取两者的平均值，所以结果与原子的编号无关。
 
-**单个原子的值。** 与 LAMMPS 一样，键的排斥，以及键序固定时键的吸引，它们的能量和维里都平分给两个原子。每个夹角的维里分给它的三个原子。但用这样的值计算 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 的热流，结果是错的。所以计算热流时，MDAPY 把一个键的能量全部算给它的中心原子，每个原子的维里则由其他原子的能量对它的位置的导数得到（[Fan et al. (2015)](../../reference/references.md#fan2015)）。能量和维里的总量不变。
+**单个原子的值。** 与 LAMMPS 一样，键的排斥，以及键序固定时键的吸引，它们的能量和维里都平分给两个原子。每个夹角的维里分给它的三个原子。但用这样的值计算 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 的热流，结果是错的。所以计算热流时，MDAPY 把一个键的能量全部算给它的中心原子，每个原子的维里则由其他原子的能量对它的位置的导数得到（[Fan 等 (2015)](../../reference/references.md#fan2015)）。能量和维里的总量不变。
 
 **不支持的功能。** `Tersoff` 不支持 `tersoff/mod`、`tersoff/mod/c` 和 `tersoff/zbl`，它们的文件中有更多的数，也不支持 LAMMPS 的 `shift` 关键字。
 

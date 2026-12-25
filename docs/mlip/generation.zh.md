@@ -83,7 +83,7 @@ with plot.style():
 | `volume` | float64 元组 | | Å³ | 每个原子的最小体积和最大体积，例如晶体中体积的一半和两倍。平板和团簇的真空不计在内 |
 | `atoms` | int32 元组 | (2, 32) | | 一个结构最少和最多的原子数。随机晶胞的原子数落在每个倍增区间（例如 2 到 4、4 到 8）的机会相同，但保留下来的以小晶胞居多 |
 | `vacuum` | float64 | 0.2 | | 随机晶胞中平板和团簇所占的比例，两者各半。平板沿第三条边有真空，团簇沿三条边都有真空。设为 0 时所有晶胞都是填满的 |
-| `closest` | float64 | 0.75 | | 两个原子的最短距离，以其共价半径之和的比例表示（[Cordero et al. 2008](../reference/references.md#cordero2008)） |
+| `closest` | float64 | 0.75 | | 两个原子的最短距离，以其共价半径之和的比例表示（[Cordero 等 2008](../reference/references.md#cordero2008)） |
 | `per` | str | `"atom"` | | 数据集中的一个点代表什么：每个原子的描述符（`"atom"`），或每个结构中描述符的平均值（`"structure"`） |
 | `steps` | int32 | 10 | | 对每个结构尝试移动的次数，按每个原子计。设为 0 时不移动随机晶胞，只保留其中能提高熵的 |
 | `reference` | `System` 序列 | `None` | | 这些元素已有的训练集，由新结构来补充。它的原子从一开始就计入熵 |
@@ -150,7 +150,7 @@ with plot.style():
 `reference` 中有构型缺少 `element` 列时，`generate_structures` 抛出 `MissingProperty`。`count` 不是大于等于 0 的整数，或者结构不是由 `generate_structures` 生成的，`extend` 抛出 `InvalidParameter`。
 
 !!! quote "请引用"
-    [Subramanyam and Perez (2025)](../reference/references.md#subramanyam2025) 和 [Bochkarev et al. (2026)](../reference/references.md#bochkarev2026)，他们提出了提高描述符高斯分布的熵这一方法。
+    [Subramanyam 和 Perez (2025)](../reference/references.md#subramanyam2025) 和 [Bochkarev 等 (2026)](../reference/references.md#bochkarev2026)，他们提出了提高描述符高斯分布的熵这一方法。
 
 ## 另见 { #see-also }
 

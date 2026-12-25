@@ -9,11 +9,8 @@ import functools
 import json
 import math
 import os
-import sys
-import threading
 import time
 import warnings
-from collections import deque
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import closing
@@ -28,11 +25,12 @@ from mdapy.calculators import _gpu
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken, _native_token
-from mdapy.errors import CalculationFailed, Cancelled, InvalidParameter
+from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.io._files import open_output
 from mdapy.mlip import _mirap_files as _files
 from mdapy.mlip import _mirap_settings as _settings
 from mdapy.mlip import _trainer
+from mdapy.mlip._ahead import made_ahead
 from mdapy.mlip._mirap_data import (
     EnergyShift,
     FrameSet,
@@ -44,8 +42,6 @@ from mdapy.mlip._mirap_data import (
 from mdapy.mlip._mirap_settings import Default
 from mdapy.mlip._mirap_start import Start, read_start
 
-# batches prepared while the session takes a step
-_AHEAD = 2
 # the training errors of a larger set are those of so many frames
 _SAMPLE = 50_000
 # the scaling of the messages is that over so many atoms, or a few more
@@ -64,7 +60,6 @@ _COLUMNS = (
     *(f"{part}_{error}" for part in ("train", "valid") for error in _ERRORS),
 )
 _MODEL, _STATE, _RESULT = "mirap.txt", "training.npz", "result.json"
-_THREADS = Path("/proc/self/task")  # of Linux
 
 
 @dataclass(frozen=True)
@@ -139,27 +134,6 @@ def _start_values(shapes: Any, seed: int) -> np.ndarray:
             value = random.normal(size=shape) / math.sqrt(shape[0])
         values.append(value.ravel())
     return np.concatenate(values)
-
-
-def _step_aside(thread: int) -> None:
-    """Moves the calling thread off the processor that another thread runs on.
-
-    Linux may leave a thread for long on the processor of the one that woke it: the
-    batches then compete with the steps of the session while others are idle. The
-    calling thread may run anywhere again afterwards, since MDAPY takes the
-    number of its threads from the processors allowed. Does nothing elsewhere."""
-    if sys.platform != "linux":
-        return
-    try:
-        # field 39 of proc_pid_stat(5); the second, a name, may hold spaces
-        stat = (_THREADS / str(thread) / "stat").read_text()
-        taken = int(stat.rpartition(")")[2].split()[36])
-        allowed = os.sched_getaffinity(0)
-        if len(allowed) > 1 and taken in allowed:
-            os.sched_setaffinity(0, allowed - {taken})
-            os.sched_setaffinity(0, allowed)
-    except OSError:  # not allowed in some containers, and only slower without
-        pass
 
 
 class _Training:
@@ -316,27 +290,11 @@ class _Training:
         """The frames of each list, their arrays and the batch of the session, made
         ahead by another thread."""
 
-        steps = threading.get_native_id()
-
         def make(k: int) -> tuple[np.ndarray, dict[str, Any], Any]:
-            _step_aside(steps)
             chosen, batch = frames.batch(lists[k])
             return chosen, batch, self.session.prepare(batch, weights(k))
 
-        with ThreadPoolExecutor(1) as ahead:
-            waiting: deque = deque()
-            try:
-                for k in range(len(lists)):
-                    if self.cancel is not None and self.cancel.cancelled:
-                        raise Cancelled("the training was cancelled")
-                    waiting.append(ahead.submit(make, k))
-                    if len(waiting) > _AHEAD:
-                        yield waiting.popleft().result()
-                while waiting:
-                    yield waiting.popleft().result()
-            finally:
-                for one in waiting:
-                    one.cancel()
+        return made_ahead(make, len(lists), self.cancel, "the training was cancelled")
 
     def __lists(self, frames: FrameSet, order: np.ndarray) -> list[np.ndarray]:
         return frames.batches(

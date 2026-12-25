@@ -1,7 +1,6 @@
 # 晶界上的石墨烯
 
-`mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0,
-clearance=3.0, bond=1.42, spacing=3.35, seed=None)` 在 [`build_polycrystal`](polycrystals.md) 生成的多晶的晶界上放置石墨烯：在两个晶粒之间的每个面上，或其中一部分面上，放一层或多层。
+`add_graphene` 在多晶的晶界上放置石墨烯，多晶由 [`build_polycrystal`](polycrystals.md) 构建。它用一层或多层石墨烯覆盖晶粒之间的面，可以覆盖所有的面，也可以只覆盖一部分。
 
 ```python
 from mdapy.build import add_graphene, build_crystal, build_polycrystal
@@ -11,7 +10,7 @@ composite = add_graphene(copper, layers=2, coverage=0.6, seed=2)
 composite.table["element"].value_counts()  # Cu 和 C
 ```
 
-每个晶界一层、两层，以及在一半晶界面积上一层，各自通过 10 Å 厚的切片观察，原子按[多面体模板匹配](../../analysis/ptm.md)着色（它能识别石墨烯）：
+下一个例子比较三种情况：每个晶界上一层，每个晶界上两层，以及一半的晶界面积上一层。它画出 10 Å 厚的切片，并用[多面体模板匹配](../../analysis/ptm.md)给原子着色，这种方法也能识别石墨烯：
 
 ```python
 import numpy as np
@@ -40,26 +39,39 @@ write_png("images/graphene.png", np.hstack(pictures))
 
 ![铜多晶晶界上的石墨烯](images/graphene.png)
 
-*带石墨烯的六晶粒铜多晶：每个晶界一层（左）、两层（中），以及一半晶界面积上一层（右）。晶粒内部的铜为 fcc，碳为石墨烯；与碳相邻的铜是“其他”类型，因为为腾出空间移除了它的一些近邻，直到弛豫使间隙闭合。*
+*含有六个晶粒的铜多晶的切片，晶界上有石墨烯：每个晶界上一层（左），两层（中），以及一半的晶界面积上一层（右）。晶粒内部的铜是 fcc，碳是石墨烯，但各片石墨烯边缘的碳显示为“其他”。紧挨着碳的铜也显示为“其他”，因为它们的一些近邻已被删除，好腾出空间。弛豫后，这道间隙就会合上。*
+
+## 参数 { #parameters }
+
+`mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0, clearance=3.0, bond=1.42, spacing=3.35, seed=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `polycrystal` | `System` | | | `build_polycrystal` 生成的多晶，带 `info["seeds"]` 和 `grain` 列 |
-| `layers` | int32 | 1 | | 每个面上的石墨烯层数，AB 堆垛并以该面为中心 |
-| `coverage` | float64 | 1 | | 晶界面积被覆盖的比例，0 到 1 |
-| `clearance` | float64 | 3.0 | Å | 距碳原子小于此值的多晶原子被移除，约为石墨烯到铜的距离 |
-| `bond` | float64 | 1.42 | Å | 石墨烯的碳–碳键长 |
-| `spacing` | float64 | 3.35 | Å | 石墨烯层间距 |
-| `seed` | int64 或 `numpy.random.Generator` | | | 所选面和石墨烯取向的种子 |
+| `polycrystal` | `System` | | | `build_polycrystal` 构建的多晶，带有 `info["seeds"]` 和 `grain` 列 |
+| `layers` | int32 | 1 | | 每个面上的石墨烯层数；各层按 AB 堆垛，以这个面为中心 |
+| `coverage` | float64 | 1 | | 要覆盖的晶界面积的比例，从 0 到 1 |
+| `clearance` | float64 | 3.0 | Å | 多晶中与某个碳原子的距离小于这个值的原子会被删除；默认值大约是石墨烯与铜之间的距离 |
+| `bond` | float64 | 1.42 | Å | 碳–碳键的长度 |
+| `spacing` | float64 | 3.35 | Å | 石墨烯层之间的距离 |
+| `seed` | int64 或 `numpy.random.Generator` | | | 随机种子，用于选择面和石墨烯的取向 |
 
-两个晶粒之间的每个面（即它们的 Voronoi 胞的公共面）用一片平的石墨烯覆盖一次，石墨烯绕该面法向随机旋转、在面内随机平移，并裁剪到该面的范围；两个面相交处，偏离本面的层在两个面的角平分面处终止，使两个面上的层在那里相接。`coverage` 小于 1 时，按随机顺序整面覆盖，直到达到该比例的晶界面积。在面相交处，后放面上距先放面碳原子小于 0.85 倍键长的碳原子被略去：各片以边缘相接，不跨片成键。
+这里的面是指两个晶粒的 Voronoi 胞的公共面。每个面上放一片平的石墨烯，它在面内的取向和平移都是随机的，并裁剪成这个面的形状。
+
+- **覆盖率。** 按随机顺序整面整面地覆盖，直到达到 `coverage` 给出的比例。因此，实际覆盖的面积可能比要求的大一些。
+- **边缘处的多层石墨烯。** 在两个面相交的地方，不在面正中的层到两个面之间的平分面为止。两个面上的层在那里相接，不会互相穿过。
+- **接缝。** 在几个面相交的地方，各片石墨烯之间不成键。如果不同面上的两个碳原子相距不到 0.85 倍键长，就去掉其中一个。
 
 ## 结果 { #results }
 
-先是剩下的多晶原子，然后是碳原子，它们的 `grain` 为 −1；盒子和 `info` 取自多晶。碳原子按 [`combine`](combine.md) 的填充方式获得多晶的其他列：碳的质量、自己的类型、接着编号的 id，其他处为零。没有覆盖任何面时，返回多晶本身。
+结果中先是多晶剩下的原子，然后是碳原子，碳原子的 `grain` 是 −1。盒子、拓扑和 `info` 与多晶的相同。
+
+碳原子也有多晶的其他列，填法与 [`combine`](combine.md) 相同：质量是碳的质量，类型是单独的一种，id 从最大的编号往后接着编，其余的列填零。
+
+如果没有覆盖任何面，`add_graphene` 返回多晶本身。`coverage=0` 时，或者多晶只有一个晶粒时，就是这样。
 
 ## 错误 { #errors }
 
-体系没有 `info["seeds"]` 或 `grain` 列时，`add_graphene` 抛出 `MissingProperty`；层数少于一层、覆盖度超出 0 到 1、长度不为正时抛出 `InvalidParameter`。
+- `MissingProperty`：体系没有 `info["seeds"]`，或者没有 `grain` 列。
+- `InvalidParameter`：`layers` 小于一，`coverage` 不在 0 到 1 之间，或者某个长度不为正。
 
-<!-- translated from 92a266d38915 -->
+<!-- translated from 59cea2596105 -->

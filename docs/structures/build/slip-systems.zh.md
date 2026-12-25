@@ -1,6 +1,8 @@
 # 表面与滑移系
 
-表面或滑移面是用 [`orientation`](crystals.md#parameters) 构建的晶体的 xy 平面：z 沿面的法向，对滑移，x 沿滑移方向。这样晶体的平板就有两个这样的表面，`stacking_fault_energy` 让上半部分沿 x 滑移。下面的表给出常见表面和滑移系的取向，每个都是一组右手系三矢量（$\mathbf z = \mathbf x \times \mathbf y$）。
+要研究某个表面或滑移面，就要构建 z 轴垂直于这个面的晶体。`build_crystal` 的 [`orientation`](crystals.md#parameters) 设定沿 x、y 和 z 的晶向。研究滑移时，x 沿滑移方向。本页的表格给出常见表面和滑移系的取向，每组三个方向都是右手系。除了锥面滑移系，这三个方向都互相正交（$\mathbf z = \mathbf x \times \mathbf y$）。
+
+下面的例子用 `surface_energy` 计算铜的一个表面的能量，再用 `stacking_fault_energy` 计算沿 x 滑移的能量，后者让晶体的上半部分相对下半部分移动：
 
 ```python
 from mdapy.build import build_crystal
@@ -8,7 +10,7 @@ from mdapy.calculators import EAM
 from mdapy.properties.defects import stacking_fault_energy, surface_energy
 
 copper = EAM.zhou(["Cu"])
-# fcc 铜的 (111) 面，x 沿分滑移方向 [11-2]
+# fcc 铜的 (111) 面，x 沿不全位错的滑移方向 [11-2]
 orientation = [(1, 1, -2), (-1, 1, 0), (1, 1, 1)]
 cell = build_crystal("fcc", 3.615, elements="Cu", orientation=orientation)
 period = cell.box.matrix[0, 0]  # 沿 x 的完整滑移矢量：a sqrt(6) / 2
@@ -21,7 +23,9 @@ curve = stacking_fault_energy(crystal, copper, [period, 0, 0], points=25)
 curve.energy[8]  # J/m²，三分之一处的本征层错：1/6 [11-2]
 ```
 
-盒子沿 x 是晶体在该方向的最短周期，因此从一个完美堆垛到下一个的一整个周期的滑移矢量，就是单个晶胞盒子的长度 `cell.box.matrix[0, 0]`。在垂直于面的方向重复晶胞，直到表面或层错彼此感受不到，约 20 Å；在面内，对平的层错和表面，一个周期就够了。
+**滑移矢量。** 沿 x 方向，`build_crystal` 使盒子的长度等于晶体在这个方向的最短周期。因此，单个晶胞的盒子长度 `cell.box.matrix[0, 0]` 就是从一个完美堆垛到下一个完美堆垛的滑移矢量。
+
+**尺寸。** 沿 z 方向重复晶胞，直到表面或层错不再互相影响，这大约需要 20 Å。在面内，平坦的表面或层错只要一个周期就够了。
 
 ## 常见表面 { #common-surfaces }
 
@@ -36,7 +40,9 @@ curve.energy[8]  # J/m²，三分之一处的本征层错：1/6 [11-2]
 | hcp | 基面 (0001) | [10-10] | [-12-10] | [0001] |
 | hcp | 棱柱面 (10-10) | [-12-10] | [0001] | [10-10] |
 
-六方方向是四指数的 Miller–Bravais 指数。用 Zhou 等人的 EAM 势函数得到的铜和铁的表面能，以及从上方看到的各表面：
+六方晶体的方向用四个 Miller–Bravais 指数表示。
+
+下一个例子用 Zhou 等人的 EAM 势函数计算铜和铁的表面能，并画出从上方看到的铜的表面：
 
 ```python
 import numpy as np
@@ -74,19 +80,19 @@ write_png("images/surfaces.png", np.hstack(pictures))
 
 ![铜的 (100)、(110) 和 (111) 表面](images/surfaces.png)
 
-*从上方看到的 fcc 铜的 (100)、(110) 和 (111) 表面，每个原子按高度着色，顶层为黄色：分别为正方、矩形和三角格子。最密排的 (111) 表面能量最低。*
+*从上方看到的 fcc 铜的 (100)、(110) 和 (111) 表面。原子按高度着色，最上层是黄色，依次构成正方、矩形和三角晶格。(111) 表面排列最密，能量也最低。*
 
 ## 常见滑移系 { #common-slip-systems }
 
-记 $a$ 和 $c$ 为晶体的晶格常数：
+$a$ 和 $c$ 是晶体的晶格常数：
 
 | 晶体 | 滑移系 | x（滑移） | y | z（法向） | 完整滑移矢量 |
 |---|---|---|---|---|---|
 | fcc | {111}<110>，全位错 | [1-10] | [11-2] | [111] | $a/\sqrt2$ |
-| fcc | {111}<112>，Shockley 分位错 | [11-2] | [-110] | [111] | $a\sqrt6/2$，三分之一处为分位错 $a/\sqrt6$ |
+| fcc | {111}<112>，Shockley 不全位错 | [11-2] | [-110] | [111] | $a\sqrt6/2$，不全位错 $a/\sqrt6$ 在三分之一处 |
 | bcc | {110}<111> | [111] | [11-2] | [-110] | $a\sqrt3/2$ |
-| bcc | {112}<111> | [111] | [1-10] | [11-2] | $a\sqrt3/2$；两个指向不同，其中一个是孪生指向 |
-| hcp | 基面 (0001)<10-10>，分位错 | [10-10] | [-12-10] | [0001] | $\sqrt3 a$，三分之一处为分位错 |
+| bcc | {112}<111> | [111] | [1-10] | [11-2] | $a\sqrt3/2$；沿两个相反方向的滑移不等价，其中一个是孪生方向 |
+| hcp | 基面 (0001)<10-10>，不全位错 | [10-10] | [-12-10] | [0001] | $\sqrt3 a$，不全位错在三分之一处 |
 | hcp | 基面 (0001)<11-20>，$\langle a\rangle$ | [2-1-10] | [01-10] | [0001] | $a$ |
 | hcp | 棱柱面 {10-10}<11-20>，$\langle a\rangle$ | [-12-10] | [0001] | [10-10] | $a$ |
 | hcp | I 型锥面 {10-11}<11-20>，$\langle a\rangle$ | [-12-10] | [-1012] | [0001] | $a$ |
@@ -95,9 +101,11 @@ write_png("images/surfaces.png", np.hstack(pictures))
 | 金刚石 | {111}<110>，shuffle 或 glide 组 | [1-10] | [11-2] | [111] | $a/\sqrt2$ |
 | 金刚石 | {111}<112>，glide 组 | [11-2] | [-110] | [111] | $a\sqrt6/2$ |
 
-锥面不垂直于某个短晶格矢量：其第三个方向 [0001] 相对该面倾斜，盒子不是正交的，这在六方晶体中是允许的（见[晶体](crystals.md#parameters)）。层错仍垂直于 z，正如 `stacking_fault_energy` 所需。棱柱面和 I 型锥面是成对出现的，对内间距小、对间间距大，如下面的金刚石；这里盒子中部的层错落在间距大的两个面之间，那里最容易滑移。
+锥面滑移系的盒子不是正交的。第三个方向 [0001] 不垂直于锥面，因为没有哪个短的晶格矢量垂直于锥面。六方晶体允许这样的盒子（见[晶体](crystals.md#parameters)）。层错面仍然垂直于 z，符合 `stacking_fault_energy` 的要求。
 
-用 Zhou 等人的 EAM 势函数得到的各滑移系的广义层错能（镁：$a$ = 3.20 Å、$c$ = 5.20 Å，即其能量极小值处）：
+棱柱面和 I 型锥面的面间距一窄一宽交替出现，与下面的金刚石类似。用这里的盒子时，层错位于盒子中部的一个宽间隙中，那里最容易滑移。
+
+下一个例子用 Zhou 等人的 EAM 势函数计算这些滑移系的广义层错能。镁取 $a$ = 3.20 Å 和 $c$ = 5.20 Å，这是该势函数能量最低处的值：
 
 ```python
 from mdapy.visualization import plot
@@ -150,11 +158,16 @@ with plot.style():
 
 ![广义层错能](images/slip-systems.png)
 
-*左上：在铜中，分位错路径在三分之一处有本征层错（一个局部极小值），且势垒低于沿整个 <110> 矢量的路径，这就是 fcc 金属的位错会分解的原因。右上：在铁中，{112} 曲线关于二分之一处不对称：沿一个方向（孪生指向）滑移比另一个方向代价低。左下：在镁中，基面在 <10-10>（分位错的路线）的三分之一处有层错，之前的势垒为 60 mJ/m²，是沿 $\langle a\rangle$ 直接路径势垒的三分之一；棱柱面越过单个势垒滑移。右下：锥面，其中只有 $\langle c+a\rangle$ 使晶体沿 c 发生应变：I 型锥面上的 $\langle a\rangle$ 越过单个 230 mJ/m² 的势垒，I 型和 II 型锥面上的 $\langle c+a\rangle$ 越过约 200 mJ/m² 的平台，然后是更高的势垒。*
+*沿滑移矢量的广义层错能。左上，铜：不全位错的路径在三分之一处有一个局部极小，也就是本征层错，它的势垒低于沿整个 <110> 矢量的势垒。这就是 fcc 金属中位错会分解的原因。右上，铁：{112} 的曲线关于二分之一处不对称，因为沿孪生方向滑移比沿相反方向滑移所需的能量低。左下，镁：在基面上，沿 <10-10> 的路径越过 60 mJ/m² 的势垒，在三分之一处到达层错；这个势垒是沿 $\langle a\rangle$ 直接滑移的势垒的三分之一。棱柱面只有一个势垒。右下，镁：在锥面的各滑移矢量中，只有 $\langle c+a\rangle$ 使晶体沿 c 应变。在 I 型锥面上沿 $\langle a\rangle$ 滑移只有一个 230 mJ/m² 的势垒。在 I 型和 II 型锥面上沿 $\langle c+a\rangle$ 滑移，先到达约 200 mJ/m² 的平台，然后是更高的势垒。*
 
 ## 金刚石的 shuffle 面和 glide 面 { #shuffle-and-glide-planes-of-diamond }
 
-金刚石和硅的 (111) 面成对出现：对内间隙是对间间隙的三分之一。两对之间的层错（shuffle 组）每个原子切断一个键；一对之内的层错（glide 组）切断三个键。`height` 把层错放在盒子某个分数高度处：即原子面之间宽间隙或窄间隙的中间。用 Stillinger–Weber 势函数的硅，其参数文件格式与 LAMMPS 的势函数文件相同：
+金刚石和硅的 (111) 面间距一窄一宽交替出现，窄间隙是宽间隙的三分之一。因此层错可以在两种位置：
+
+- **shuffle 组。** 层错在宽间隙中，每个原子切断一个键。
+- **glide 组。** 层错在窄间隙中，每个原子切断三个键。
+
+要选择其中一种，就把 `stacking_fault_energy` 的 `height`（层错在盒子中的分数高度）设在宽间隙或窄间隙的中间。下面的例子用 Stillinger–Weber 势函数计算硅，并按 LAMMPS 的格式写出它的参数文件：
 
 ```python
 from pathlib import Path
@@ -200,11 +213,13 @@ with plot.style():
 
 ![硅的 shuffle 面和 glide 面](images/shuffle-glide.png)
 
-*shuffle 组沿 <110> 滑移需越过约 0.9 J/m²，glide 组接近 7 J/m²；沿 <112>，glide 组在三分之一处有本征层错，用该势函数时能量为零，因为它没有超出最近邻的相互作用。硅的分位错在 glide 组上运动，全位错在 shuffle 组上运动。*
+*硅在 shuffle 组和 glide 组上的广义层错能。沿 <110> 滑移时，shuffle 组的势垒约为 0.9 J/m²，glide 组的接近 7 J/m²。沿 <112> 滑移时，glide 组在三分之一处有本征层错。用这个势函数时，这个层错的能量为零，因为该势函数只包含最近邻之间的相互作用。在硅中，不全位错在 glide 组上运动，全位错在 shuffle 组上运动。*
 
 ## 另见 { #see-also }
 
-- `orientation` 见[晶体](crystals.md)，`slip` 和 `add_vacuum` 见[点缺陷、层错与表面](defects.md)，`surface_energy` 和 `stacking_fault_energy` 见[缺陷能量](../../properties/defect-energies.md)。
-- 建立在这些滑移系上的[位错](dislocations.md)。
+- [晶体](crystals.md)介绍 `orientation`。
+- [点缺陷、层错与表面](defects.md)介绍 `slip` 和 `add_vacuum`。
+- [缺陷能量](../../properties/defect-energies.md)介绍 `surface_energy` 和 `stacking_fault_energy`。
+- [位错](dislocations.md)在这些滑移系上构建位错。
 
-<!-- translated from 8015bedfcf11 -->
+<!-- translated from 0cf1e42b556f -->

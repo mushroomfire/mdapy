@@ -1,6 +1,13 @@
 # 位错
 
-`insert_dislocation` 用直位错的弹性场（各向同性或各向异性）使体系的原子发生位移；`edge_dislocation` 拼接两块晶体，线以下比线以上多一个周期。`dislocation_cylinder` 和 `dislocation_quadrupole` 围绕 bcc、fcc 和金刚石晶体中的常见位错 `DISLOCATIONS` 或你自定义的位错，构建原子模拟研究位错芯的两种模型：外壳固定的圆柱，以及周期性四极子。
+MDAPY 有四种方法构建直位错：
+
+- **`insert_dislocation`** 按位错的弹性场移动任意体系的原子，弹性可以是各向同性的，也可以是各向异性的。
+- **`edge_dislocation`** 沿一个平面拼接两块晶体，下面一块比上面一块多一个周期。
+- **`dislocation_cylinder`** 围绕位错构建一个圆柱，圆柱的外壳固定不动。
+- **`dislocation_quadrupole`** 构建含有两个反号位错的周期性晶体。
+
+用原子模拟研究位错芯时，常用的两种模型就是圆柱和四极子。它们的位错可以从 bcc、fcc 和金刚石晶体的常见位错表 `DISLOCATIONS` 中选，也可以自己定义。
 
 ```python
 import numpy as np
@@ -18,14 +25,14 @@ center = iron.box.matrix.diagonal() / 2 + [0.1, 0.1, 0.0]
 screw = insert_dislocation(iron, [0, 0, 2.87 * np.sqrt(3) / 2], line="z", center=center)
 
 # 铜中的刃位错：x 沿 [1-10]，y 沿位错线，z 垂直于
-# (111) 滑移面；沿 +y 方向的 Burgers 矢量为 1/2 [-110]
+# (111) 滑移面；它沿 +y 方向的 Burgers 矢量是 1/2 [-110]
 cell = build_crystal(
     "fcc", 3.615, elements="Cu", orientation=[(1, -1, 0), (1, 1, -2), (1, 1, 1)]
 )
 edge = edge_dislocation(cell, (30, 2, 12))
 ```
 
-用势函数弛豫后，刃位错分解：
+用势函数弛豫后，这个刃位错分解成两个不全位错：
 
 ```python
 from mdapy.calculators import EAM
@@ -47,11 +54,11 @@ write_png("images/dislocations.png", np.hstack([along_screw, along_edge]))
 
 ![位错](images/dislocations.png)
 
-*左：沿位错线看到的铁中螺位错：芯（白色）周围是 bcc 原子（琥珀色）；切割面终止处的盒子面上的原子也不是 bcc。右：沿位错线看到的铜中弛豫后的刃位错，不含 fcc 原子：两个 Shockley 分位错（白色）围着一条层错带（红色），位于上下两个自由表面之间。*
+*左：沿位错线看到的铁中的螺位错。位错芯周围的原子（白色）不是 bcc，其余的是 bcc（琥珀色）。盒子各面上的原子大多也不是 bcc，因为这些位移与周期性盒子不相容。右：沿位错线看到的铜中弛豫后的刃位错，去掉了 fcc 原子。两个 Shockley 不全位错（白色）之间夹着一条层错带（红色）。最上面和最下面的两排原子是自由表面。*
 
 ## 各向异性弹性、圆柱和四极子 { #anisotropic-elasticity-cylinders-and-quadrupoles }
 
-给出晶体的弹性常数时，位移为各向异性弹性理论的位移。两种模型接受立方晶胞的弹性常数（这里取自势函数），弛豫时外壳原子固定：
+如果给出晶体的弹性常数，位移就按各向异性弹性理论计算。圆柱和四极子这两种模型总是需要弹性常数，以立方晶胞的坐标轴为准。下面的例子用弛豫模型的同一个势函数来计算弹性常数。弛豫时，外壳的原子保持不动：
 
 ```python
 from mdapy.build import DISLOCATIONS, dislocation_cylinder, dislocation_quadrupole
@@ -69,7 +76,7 @@ a_cu, a_fe = cu.box.matrix[0, 0] / 3, fe.box.matrix[0, 0] / 4  # 3.615、2.866 �
 c_cu = elastic_constants(cu, zhou_cu).constants  # GPa：C11 168.5，C12 121.6，C44 75.4
 c_fe = elastic_constants(fe, zhou_fe).constants  # GPa：229.6、135.5、116.7
 
-# 各向异性弹性下铁的螺位错，可用于任意体系
+# 铁的螺位错，按各向异性弹性计算，可用于任意体系
 anisotropic = insert_dislocation(
     iron,
     [0, 0, 2.87 * np.sqrt(3) / 2],
@@ -78,7 +85,7 @@ anisotropic = insert_dislocation(
     orientation=[(1, 1, -2), (-1, 1, 0), (1, 1, 1)],
 )
 
-# 铜的刃位错，分解为相距 20 Å 的两个 Shockley 分位错，
+# 铜的刃位错，分解为相距 20 Å 的两个 Shockley 不全位错，
 # 位于半径 50 Å、最外 6 Å 固定的圆柱中
 edge = dislocation_cylinder(
     "fcc edge", a_cu, c_cu, 50.0, elements="Cu", length=2, dissociation=20.0
@@ -89,7 +96,7 @@ edge = minimize(edge, zhou_cu, max_force=1e-3).system  # 外壳保持不动
 quadrupole = dislocation_quadrupole("bcc screw", a_fe, c_fe, (8, 14, 1), elements="Fe")
 quadrupole = minimize(quadrupole, zhou_fe, max_force=1e-3).system
 
-# 硅的 30° 分位错，层错向 -x 方向延伸
+# 硅的 30° 不全位错，层错向 -x 方向延伸
 partial = dislocation_cylinder(
     "diamond 30 partial", 5.431, (165.6, 63.9, 79.5), 30.0, elements="Si", length=2
 )
@@ -112,11 +119,13 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 
 ![位错模型](images/dislocation-models.png)
 
-*沿位错线看。左：弛豫后铜的刃位错，不含 fcc 原子：层错带（红色）周围的两个 Shockley 分位错（白色），以及圆柱的自由表面。中：弛豫后铁的螺位错四极子，每个芯是三列非 bcc 的原子（白色）。右：硅在 {111} 面 glide 组上的 30° 分位错，其本征层错呈六方金刚石（橙色）。*
+*三幅图都是沿位错线看的。左：弛豫后的铜的刃位错，去掉了 fcc 原子，可以看到两个 Shockley 不全位错（白色）、它们之间的层错带（红色）和圆柱的自由表面。中：弛豫后的铁的螺位错四极子。每个位错芯由三列不是 bcc 的原子组成（白色）。右：刚构建好的硅的 30° 不全位错，位于 {111} 面的 glide 组上。它的本征层错是六方金刚石结构（橙色）。*
 
-`DISLOCATIONS` 包含下列位错，每个都取 x 在其滑移面内、y 垂直于滑移面、z 沿位错线，Burgers 矢量为[位错分析](../../analysis/dislocations.md)沿 +z 方向所得：
+## 常见位错 { #common-dislocations }
 
-| 名称 | Burgers 矢量 | x | y | z（位错线） | 分位错 |
+`DISLOCATIONS` 包含下表中的位错。每个位错的 x 都在滑移面内，y 垂直于滑移面，z 沿位错线。表中的 Burgers 矢量是[位错分析](../../analysis/dislocations.md)沿 +z 方向得到的矢量：
+
+| 名称 | Burgers 矢量 | x | y | z（位错线） | 不全位错 |
 |---|---|---|---|---|---|
 | `"bcc screw"` | 1/2[-1-1-1] | [11-2] | [-110] | [111] | |
 | `"bcc edge"` | 1/2[-1-1-1] | [111] | [-110] | [-1-12] | |
@@ -125,12 +134,20 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 | `"bcc <100>{110} edge"` | [-100] | [100] | [011] | [0-11] | |
 | `"fcc screw"` | 1/2[-110] | [11-2] | [111] | [1-10] | 1/6[-211] + 1/6[-12-1] |
 | `"fcc edge"` | 1/2[-110] | [1-10] | [111] | [-1-12] | 1/6[-211] + 1/6[-12-1] |
-| `"diamond screw"` | 1/2[-110] | [11-2] | [111] | [1-10] | 两个 30° 分位错 |
+| `"diamond screw"` | 1/2[-110] | [11-2] | [111] | [1-10] | 两个 30° 不全位错 |
 | `"diamond 60"` | 1/2[-101] | [11-2] | [111] | [1-10] | 1/6[-211] (30°) + 1/6[-1-12] (90°) |
 | `"diamond 30 partial"` | 1/6[-12-1] | [11-2] | [111] | [1-10] | |
 | `"diamond 90 partial"` | 1/6[-1-12] | [11-2] | [111] | [1-10] | |
 
-金刚石的位错位于 glide 组上，即成对原子面之间；bcc 螺位错取其易芯（easy core）。你自定义的 `Dislocation(structure, orientation, burgers, *, partial=False, core=(0.5, 0.5))` 接受任意立方结构、取向和滑移面内的 Burgers 矢量（以晶格常数为单位，在立方晶胞坐标轴下）；`core` 把位错线放在从下方原子面某一行起沿 x 方向 s 个行间距处、向上方原子面走 t 比例处。
+金刚石的位错在 glide 组上，也就是在两个靠得很近的原子面之间。bcc 的螺位错取易芯。
+
+要构建别的位错，可以定义 `Dislocation(structure, orientation, burgers, *, partial=False, core=(0.5, 0.5))`：
+
+- `structure` 是 [`build_crystal`](crystals.md) 支持的任意一种立方结构。
+- `orientation` 给出沿 x、y 和 z 的晶向。它们必须互相正交，并构成右手系。
+- `burgers` 是 Burgers 矢量，以晶格常数为单位，以立方晶胞的坐标轴为准。它必须在滑移面内。
+- `partial=True` 表示这是单个 Shockley 不全位错，它的 −x 一侧有层错。
+- `core` 是一对数 (s, t)，用来确定位错线的位置：沿 x 方向，位错线与下方原子面中某一行原子相隔 s 个行间距；在高度上，它位于从下方原子面到上方原子面这段距离的比例 t 处。
 
 ## 参数 { #parameters }
 
@@ -138,47 +155,80 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `burgers` | (3,) float64 | | Å | 位错分析沿 +`line` 方向所得的 Burgers 矢量，位于切割面内：沿 `line` 的部分为螺型分量，其余为刃型分量 |
-| `line` | int32 或 str | `"z"` | | 沿位错线的笛卡尔轴 |
-| `normal` | int32 或 str | `"y"` | | 垂直于切割面的笛卡尔轴，须不同于 `line` |
+| `burgers` | (3,) float64 | | Å | 位错分析沿 +`line` 方向得到的 Burgers 矢量。它必须在切割面内。沿 `line` 的部分是螺型分量，其余是刃型分量 |
+| `line` | int32 或 str | `"z"` | | 位错线所沿的笛卡尔轴 |
+| `normal` | int32 或 str | `"y"` | | 垂直于切割面的笛卡尔轴，不能与 `line` 相同 |
 | `center` | (3,) float64 | 盒子中心 | Å | 位错线上的一点 |
 | `poisson` | float64 | 1/3 | | Poisson 比，用于各向同性弹性中的刃型部分 |
-| `elastic` | (3,) 或 (6, 6) float64 | `None` | 任意 | (C11, C12, C44) 或弹性常数的 Voigt 矩阵，在立方晶胞坐标轴下：各向异性弹性 |
-| `orientation` | 三个方向 | 立方轴 | | 沿 x、y、z 的晶向，与 `elastic` 配合使用 |
+| `elastic` | (3,) 或 (6, 6) float64 | `None` | 任意 | 弹性常数 (C11, C12, C44) 或它们的 Voigt 矩阵，以立方晶胞的坐标轴为准。给出后，位移按各向异性弹性计算 |
+| `orientation` | 三个方向 | 立方轴 | | 沿 x、y 和 z 的晶向，与 `elastic` 一起使用 |
 
 `dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `dislocation` | str 或 `Dislocation` | | | `DISLOCATIONS` 中的名称或自定义位错 |
+| `dislocation` | str 或 `Dislocation` | | | `DISLOCATIONS` 中的名称，或自己定义的 `Dislocation` |
 | `a` | float64 | | Å | 晶格常数 |
-| `elastic` | (3,) 或 (6, 6) float64 | | 任意 | (C11, C12, C44) 或 Voigt 矩阵，在立方晶胞坐标轴下 |
-| `radius` | float64 | | Å | 圆柱半径 |
-| `elements` | str 或序列 | `"X"` | | 同 `build_crystal` |
+| `elastic` | (3,) 或 (6, 6) float64 | | 任意 | 弹性常数 (C11, C12, C44) 或它们的 Voigt 矩阵，以立方晶胞的坐标轴为准 |
+| `radius` | float64 | | Å | 圆柱的半径 |
+| `elements` | str 或序列 | `"X"` | | 与 `build_crystal` 的相同 |
 | `length` | int32 | 1 | | 沿位错线的晶体周期数 |
-| `fixed` | float64 | 6 | Å | 保持静止的外壳厚度，最好不小于势函数截断半径 |
-| `dissociation` | float64 | 0 | Å | fcc 或金刚石位错的 Shockley 分位错间距，取整到整数个原子行；0 表示全位错 |
-| `displaced` | bool | `True` | | `False` 时原子相同、顺序相同，但位于完美晶体中的位置：即[位错芯分析](../../analysis/dislocation-cores.md)的参考构型 |
+| `fixed` | float64 | 6 | Å | 外壳的厚度，外壳中的原子固定不动。它最好不小于势函数的截断半径 |
+| `dissociation` | float64 | 0 | Å | fcc 或金刚石位错的两个 Shockley 不全位错之间的距离，取整到整数个原子行。为 0 时位错不分解 |
+| `displaced` | bool | `True` | | 设为 `False` 时，得到同样的原子和同样的顺序，但它们留在完美晶体中的位置。这就是[位错芯分析](../../analysis/dislocation-cores.md)所用的参考构型 |
 
-`dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)` 接受相同的 `dislocation`、`a`、`elastic`、`elements`、`dissociation` 和 `displaced`（`False` 时其盒子也不倾斜），以及 `repeat`，即取向晶体沿 x、y、z 的周期数，x 和 y 方向至少为 2；只支持全位错，不支持分位错。
+`dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)`
 
-`edge_dislocation(cell, repeat)` 接受一个沿 x 的周期等于 Burgers 矢量的正交周期 `cell`，以及 `repeat` = (nx, ny, nz)：沿 x 在线以下 nx + 1 个周期、线以上 nx 个，沿 y 为 ny、沿 z 为 nz，且至少为 2。
+`repeat` 给出取向后的晶体沿 x、y 和 z 的周期数，其中 x 和 y 方向至少为 2。其他参数与 `dislocation_cylinder` 的相同。位错必须是全位错，不能是不全位错。设 `displaced=False` 时，盒子也不倾斜。
+
+`edge_dislocation(cell, repeat)`
+
+`cell` 是正交的周期性晶胞，它沿 x 的周期就是 Burgers 矢量。`repeat` 是 (nx, ny, nz)：沿 x 方向，位错线以下有 nx + 1 个周期，以上有 nx 个；沿 y 有 ny 个周期；沿 z 有 nz 个，至少为 2。
 
 ## 结果 { #results }
 
-`insert_dislocation` 返回盒子不变、发生了位移的同一批原子。若盒子在垂直于位错线的方向上是周期的，这些位移与周期性不相容：切割面延伸到盒子的一个面，晶体在那里不再连续。
+**`insert_dislocation`** 返回同样的原子，它们移到了新的位置，盒子不变。如果盒子在垂直于位错线的方向上是周期性的，这些位移就与它不相容，所以晶体在这种盒子的各面上不连续。切割面也会延伸到其中一个面。
 
-`dislocation_cylinder` 返回沿 z 方向的圆柱，位错线位于 x 和 y 的中间，盒子只沿 z 周期，带有 `movable` 列 (N, 3)，固定外壳的原子为 False，`minimize` 使它们保持不动。`dislocation_quadrupole` 返回一个完全周期的晶体，在 x、y 各四分之一处有一个位错，在沿两个方向各偏移半个盒子处有一个反号位错，因此每个位错周围有四个异号位错；其盒子按偶极子的塑性应变倾斜，有刃型分量时还要移去两滑移面之间的一片原子，见下面的定义。
+**`edge_dislocation`** 返回两块晶体的位置和元素。沿 x 方向，下面一块被压缩，上面一块被拉伸，两块都变成 nx + 1/2 个周期长。盒子沿 x 和 y 是周期性的，沿 z 不是。位错线沿 y，在两块晶体之间、x 方向的正中。用势函数弛豫之后，位错芯才会形成。在 fcc 金属中，位错这时会分解成两个 Shockley 不全位错，中间是一条层错带。
 
-`edge_dislocation` 返回下方晶体压缩、上方晶体拉伸，沿 x 变为 nx + 1/2 个周期，盒子沿 x 和 y 周期、沿 z 非周期；位错线位于两者之间、x 的中间。用势函数弛豫后位错形成其芯；在 fcc 金属中分解为层错带两侧的两个 Shockley 分位错。
+**`dislocation_cylinder`** 返回轴沿 z 的圆柱，盒子只沿 z 是周期性的。位错线在 x 和 y 的正中；如果位错已分解，正中就在两个不全位错之间。`movable` 列为 (N, 3) bool，外壳原子的值是 `False`，所以 `minimize` 会让它们保持不动。
+
+**`dislocation_quadrupole`** 返回完全周期性的晶体。一个位错在盒子沿 x 和 y 的四分之一处；如果它已分解，位于该处的是 −x 一侧的不全位错。反号的位错沿这两个方向各偏移半个盒子。因此，每个位错周围都有四个反号的位错。盒子按这两个位错的塑性应变倾斜。如果 Burgers 矢量有刃型部分，两个滑移面之间会移去一层原子，原因见[定义](#definition)。
 
 ## 错误 { #errors }
 
-`insert_dislocation` 在下列情况下抛出 `InvalidParameter`：位错线与法向取同一轴；Burgers 矢量不在切割面内或分量数不是三个；Poisson 比超出 (−1, 0.5)；弹性常数的形状不是 (3,) 或 (6, 6)，或不是对称正定的；取向不是三个正交方向；轴未知；或有原子位于位错线上。`edge_dislocation` 在晶胞非正交、非周期，或 `repeat` 过小时抛出。`Dislocation` 在结构不是立方、取向不是正交右手系，以及 Burgers 矢量为零或不在滑移面内时抛出；`dislocation_cylinder` 和 `dislocation_quadrupole` 在名称未知、半径不为正、`fixed` 或 `dissociation` 为负、`length` 不是正整数、`repeat` 沿 x 或 y 小于 2、在四极子中放分位错，以及对分位错、对非 fcc 和金刚石的位错、对不在 {111} 面上或不由两个 Shockley 分位错组成的位错给出分解时抛出。
+下面的情况都会抛出 `InvalidParameter`。
+
+对于 `insert_dislocation`：
+
+- `line` 和 `normal` 是同一个轴，或者轴的名称未知；
+- Burgers 矢量的分量不是三个，或者不在切割面内；
+- Poisson 比不在 −1 和 0.5 之间；
+- 弹性常数的形状不是 (3,) 或 (6, 6)，或者不是对称正定的；
+- `orientation` 不是三个互相正交的方向；
+- 有原子正好在位错线上。
+
+对于 `edge_dislocation`：晶胞不是正交的或不是周期性的，或者 `repeat` 中有的数太小。
+
+对于 `Dislocation`：
+
+- 结构不是立方的；
+- 取向不正交，或者不是右手系；
+- Burgers 矢量为零，或者不在滑移面内。
+
+对于 `dislocation_cylinder` 和 `dislocation_quadrupole`：
+
+- 名称未知，晶格常数不为正，或者弹性常数无效；
+- `radius` 不为正，`fixed` 或 `dissociation` 为负，或者 `length` 不是正整数；
+- `repeat` 不是三个正整数，或者沿 x 或 y 小于 2；
+- 四极子的位错是不全位错；
+- 位错不能分解，却给出了 `dissociation`。不能分解的有：不全位错，fcc 和金刚石以外的结构，{111} 以外的滑移面，以及不等于两个 Shockley 不全位错之和的 Burgers 矢量。
 
 ## 定义 { #definition }
 
-沿 +`line` 的位错的 Burgers 矢量 $\mathbf b$ 是[位错分析](../../analysis/dislocations.md)所得的那个，与 OVITO 的相同：它与 Hirth 和 Lothe（FS/RH）约定的矢量方向相反，后者的位移对应这里的 $-\mathbf b$。取 $x_1$ 沿 Burgers 矢量的刃型部分 $b_e$、$x_2$ 沿 `normal`、$x_3$ 沿 `line`，自 `center` 量起，螺型部分 $b_s$ 使原子沿位错线位移，刃型部分使原子在垂直于线的方向位移，与各向同性弹性中一样：
+**Burgers 矢量的正负号。** 沿 +`line` 的位错，其 Burgers 矢量 $\mathbf b$ 就是[位错分析](../../analysis/dislocations.md)得到的矢量，也与 OVITO 的相同。它与 Hirth 和 Lothe 的 Burgers 矢量（FS/RH）方向相反。因此，这里使用他们的公式时代入 $-\mathbf b$。
+
+**各向同性弹性。** 坐标从 `center` 量起：$x_2$ 沿 `normal`，$x_3$ 沿 `line`，$x_1$ 沿剩下的那个笛卡尔轴。Burgers 矢量的螺型部分 $b_s$ 是它沿 $x_3$ 的分量，使原子沿位错线移动。刃型部分 $b_e$ 是它沿 $x_1$ 的分量，使原子在垂直于位错线的平面内移动：
 
 $$
 u_3 = -\frac{b_s}{2\pi} \operatorname{atan2}(x_2, x_1),
@@ -190,36 +240,47 @@ u_1 = -\frac{b_e}{2\pi}\left[\arctan\frac{x_2}{x_1} + \frac{x_1 x_2}{2(1-\nu)(x_
 u_2 = \frac{b_e}{2\pi}\left[\frac{1-2\nu}{4(1-\nu)} \ln(x_1^2 + x_2^2) + \frac{x_1^2 - x_2^2}{4(1-\nu)(x_1^2+x_2^2)}\right],
 $$
 
-其中 $u_1$、$u_2$、$u_3$ 是沿 $x_1$、$x_2$、$x_3$ 的位移，$\nu$ 为 Poisson 比：绕位错线逆时针沿原子走一个回路，把各步按完美晶体中的对应矢量相加，得到 $\mathbf b$。螺型部分的切割面是半平面 $x_1 < 0$；刃型部分的切割面是半平面 $x_1 > 0$，在那里平面以下的原子先沿 $x_1$ 移动 $|b_e|/2$，平面以上的原子在位移之后回移 $|b_e|/2$，做法同 atomsk 的 `-dislocation ... edge`。
+其中 $u_1$、$u_2$ 和 $u_3$ 是沿 $x_1$、$x_2$ 和 $x_3$ 的位移，$\nu$ 是 Poisson 比。绕位错线逆时针，从原子到原子走一个闭合回路，再在完美晶体中走同样的各步，这些步的总和就是 $\mathbf b$。
 
-在各向异性弹性中，以 $C_{ijkl}$ 表示位错坐标轴 $x_1$、$x_2$、$x_3$ 下的弹性常数，位移为 Stroh 的解：
+螺型部分的切割面是半平面 $x_1 < 0$，刃型部分的切割面是半平面 $x_1 > 0$。在后一个半平面处，如果 $b_e > 0$，平面以上的原子在施加位移之前先沿 $+x_1$ 移动 $|b_e|/2$，平面以下的原子在施加位移之后退回 $|b_e|/2$。如果 $b_e < 0$，上下互换。atomsk 的 `-dislocation ... edge` 也是这样做的。
+
+本节的公式和切割面适用于 $x_1$、$x_2$ 和 $x_3$ 构成右手系的情况，默认的轴就是这样。如果它们构成左手系，例如位错线沿 z、法向沿 x，计算时 $\mathbf b$ 就取相反的符号。这样，沿 +`line` 的 Burgers 矢量仍然是 $\mathbf b$。
+
+**各向异性弹性。** 设 $C_{ijkl}$ 是位错坐标轴 $x_1$、$x_2$、$x_3$ 下的弹性常数，位移就是 Stroh 的解：
 
 $$
 \mathbf u = -\frac{1}{\pi} \operatorname{Im} \sum_{\alpha=1}^{3}
 \mathbf a_\alpha \ln(x_1 + p_\alpha x_2)\, \mathbf l_\alpha \cdot \mathbf b ,
 $$
 
-其中 $\mathbf u$ 是位移，$\operatorname{Im}$ 为虚部，$\alpha = 1, 2, 3$ 编号 $\det[Q + p(R + R^\mathsf T) + p^2 T] = 0$ 的虚部为正的根 $p_\alpha$，$3 \times 3$ 矩阵为 $Q_{ik} = C_{i1k1}$、$R_{ik} = C_{i1k2}$、$T_{ik} = C_{i2k2}$，$(\mathbf a_\alpha, \mathbf l_\alpha)$ 是 Stroh 六阶本征问题的本征矢量，即每个根的位移部分和面力部分，归一化为 $2\, \mathbf a_\alpha \cdot \mathbf l_\alpha = 1$。螺型和刃型各部分的切割面都是半平面 $x_1 < 0$；自下而上穿过它时，位移减少 $\mathbf b$。当位错线沿 z、切割面法向为 y 时，这些就是 atomsk 带弹性张量时对 $-\mathbf b$ 给出的位移。当这些根彼此接近到 $10^{-4}$ 以内时，就实际效果而言晶体关于位错线是各向同性的，改用上面的各向同性位移，Poisson 比取 Voigt 平均值。
+其中 $\mathbf u$ 是位移，$\operatorname{Im}$ 表示虚部。$\alpha = 1, 2, 3$ 给方程 $\det[Q + p(R + R^\mathsf T) + p^2 T] = 0$ 中虚部为正的根 $p_\alpha$ 编号，式中的 $3 \times 3$ 矩阵是 $Q_{ik} = C_{i1k1}$、$R_{ik} = C_{i1k2}$ 和 $T_{ik} = C_{i2k2}$。$(\mathbf a_\alpha, \mathbf l_\alpha)$ 是 Stroh 六阶本征问题的本征矢量，对每个根分别给出位移的部分和面力的部分。它们按 $2\, \mathbf a_\alpha \cdot \mathbf l_\alpha = 1$ 归一化。
 
-在上述模型中，位错在其 {111} 滑移面上分解为 Shockley 分位错 $\mathbf b = \mathbf b_1 + \mathbf b_2$，$\mathbf b_2$ 在 +x 一侧；它们的切割使二者之间面以上的晶体移动 $-\mathbf b_2$，该位移必须形成本征层错，即等于指向上方某个最近邻的矢量在该面上的投影。每条位错线位于两个原子面之间、沿 x 的原子行之间，位移按完美晶体中的位置取值。
+这里螺型和刃型两部分的切割面都是半平面 $x_1 < 0$。从下往上穿过它时，位移减少 $\mathbf b$。当位错线沿 z、切割面垂直于 y 时，这些位移就是 atomsk 使用弹性张量时对 $-\mathbf b$ 给出的位移。
 
-在四极子中，切割面从第一个位错沿其滑移面延伸到一半处，再穿过两滑移面之间的原子面，然后沿第二个位错的滑移面到达它。穿过原子面时，刃型分量 $b_x$ 会打开间隙或使原子拥挤；第二个位错取在第一个的上方或下方，使该刃型分量造成原子拥挤（而不是张开缝隙），并移去切割面旁宽度为 $|b_x|$ 的一片原子。偶极子及其两个方向上各 10 个周期以内的镜像的位移相加；该和只在相差一个线性项的意义上是周期的，这一项这样确定：位移从一个周期镜像到下一个改变 $\Delta_k$，盒子矢量 $\mathbf c_k$（$k = 1, 2$）变为 $\mathbf c_k + \Delta_k$：
+如果有两个根相差不到 $10^{-4}$，晶体绕位错线实际上就是各向同性的。这时改用上面的各向同性位移，Poisson 比取 Voigt 平均的值。
+
+**不全位错。** 在圆柱和四极子中，位错在它的 {111} 滑移面上分解成 Shockley 不全位错 $\mathbf b = \mathbf b_1 + \mathbf b_2$，其中 $\mathbf b_2$ 在 +x 一侧。在两个不全位错之间，滑移面以上的晶体移动 $-\mathbf b_2$。这必须产生本征层错，所以 $-\mathbf b_2$ 等于指向上方某个最近邻的矢量在滑移面上的投影。每条位错线都在两个原子面之间，沿 x 方向在两行原子之间。位移按原子在完美晶体中的位置计算。
+
+**四极子。** 切割面从第一个位错出发，沿它的滑移面走到一半，再穿过中间的各原子面，然后沿第二个位错的滑移面到达第二个位错。在切割面穿过原子面的地方，刃型部分 $b_x$ 会拉开一条缝隙，或者把原子挤到一起。第二个位错放在第一个的上方还是下方，要使原子是被挤到一起的；切割面旁边宽度为 $|b_x|$ 的一层原子随后被移去。
+
+两个位错以及它们在两个方向上各 10 个盒子周期以内的镜像，位移全部相加。这个和还差一个线性项才是周期性的。这一项的取法是：从一个周期镜像到下一个，位移改变 $\Delta_k$，盒子矢量 $\mathbf c_k$（$k = 1, 2$）则变成 $\mathbf c_k + \Delta_k$：
 
 $$
 \Delta_k = -\frac{1}{L_x L_y} \sum_{\text{cuts}} \mathbf b_s
 \,(\hat{\mathbf z} \times \mathbf d_s) \cdot \mathbf c_k ,
 $$
 
-其中 $L_x$ 和 $L_y$ 是盒子沿 x 和 y 的长度，$\hat{\mathbf z}$ 是沿位错线的单位矢量，$\mathbf d_s$ 是切割面的每一段，$\mathbf b_s$ 是它之前各位错线 Burgers 矢量之和的相反数：即偶极子的塑性应变，它使晶体中不留平均应力。
+其中 $L_x$ 和 $L_y$ 是盒子沿 x 和 y 的长度，$\hat{\mathbf z}$ 是沿位错线的单位矢量，$\mathbf d_s$ 是切割面的每一段，$\mathbf b_s$ 是这一段之前各位错线的 Burgers 矢量之和的相反数。$\Delta_k$ 是这两个位错的塑性应变，在线弹性理论中，它使平均应力为零。刃位错的位错芯会留下一定的应力，它随盒子面积的增大而减小。
 
 !!! quote "请引用"
-    [Hirth and Lothe (1982)](../../reference/references.md#hirth1982)；使用弹性常数时引用 [Stroh (1958)](../../reference/references.md#stroh1958)；四极子引用 [Bulatov and Cai (2006)](../../reference/references.md#bulatov2006)。
+    [Hirth and Lothe (1982)](../../reference/references.md#hirth1982)；使用弹性常数时，引用 [Stroh (1958)](../../reference/references.md#stroh1958)；使用四极子时，引用 [Bulatov and Cai (2006)](../../reference/references.md#bulatov2006)。
 
 ## 另见 { #see-also }
 
-- [位错芯](../../analysis/dislocation-cores.md)：这些模型的差分位移、Nye 张量和错排量。
-- atomsk 的 [`-dislocation`](https://atomsk.univ-lille.fr/doc/en/option_disloc.html)，对于相反的 Burgers 矢量，它的各向同性螺位错和刃位错，以及位错线沿 z、切割面法向为 y 且给弹性张量的位错，`insert_dislocation` 在舍入误差内给出相同结果：atomsk 遵循 Hirth 和 Lothe 的约定。
-- [matscipy](https://github.com/libAtoms/matscipy)，其位错模块构建同样的模型。
-- [表面与滑移系](slip-systems.md)给出这些位错的滑移系，[缺陷能量](../../properties/defect-energies.md)给出它们的层错。
+- [位错芯](../../analysis/dislocation-cores.md)计算这些模型的微分位移、Nye 张量和错排量。
+- [表面与滑移系](slip-systems.md)列出这些位错的滑移系。
+- [缺陷能量](../../properties/defect-energies.md)计算它们的层错能。
+- 对于方向相反的 Burgers 矢量，atomsk 的 [`-dislocation`](https://atomsk.univ-lille.fr/doc/en/option_disloc.html) 给出相同的位置，只差舍入误差，因为 atomsk 遵循 Hirth 和 Lothe 的约定。这适用于各向同性的螺位错和刃位错；使用弹性张量时，适用于位错线沿 z、切割面垂直于 y 的情况。
+- [matscipy](https://github.com/libAtoms/matscipy) 有一个位错模块，可以构建同样的模型。
 
-<!-- translated from e7fd80925f65 -->
+<!-- translated from 437edc8eb2c2 -->

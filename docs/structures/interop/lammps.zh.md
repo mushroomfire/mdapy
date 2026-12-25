@@ -1,6 +1,6 @@
 # MDAPY 与 LAMMPS
 
-MDAPY 读写 LAMMPS 的 data 文件和 dump 文件，并通过 LAMMPS 的 Python 模块用其任意相互作用计算能量和力。
+MDAPY 和 LAMMPS 有两种配合方式。MDAPY 可以读写 LAMMPS 的 data 文件和 dump 文件，也可以通过 LAMMPS 的 Python 模块，用 LAMMPS 的任意相互作用计算能量和力。
 
 ```python
 from mdapy.build import build_crystal
@@ -8,10 +8,10 @@ from mdapy.io import read, write
 
 crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(4, 4, 4))
 write("copper.data", crystal)  # atom_style atomic，Cu 为类型 1
-read("copper.data").table["element"]  # Cu，来自其质量后的注释
+read("copper.data").table["element"]  # Cu，来自质量后面的注释
 ```
 
-LAMMPS 输入从该文件开始，其 dump 读回为轨迹：
+LAMMPS 的输入脚本可以从这个文件开始：
 
 ```text
 units           metal
@@ -20,6 +20,8 @@ pair_style      eam/alloy
 pair_coeff      * * Cu.eam.alloy Cu
 dump            1 all custom 100 dump.lammpstrj id type x y z vx vy vz
 ```
+
+然后 MDAPY 把 dump 文件作为轨迹读入：
 
 <!-- skip-test -->
 ```python
@@ -40,10 +42,10 @@ with read_trajectory("dump.lammpstrj", elements=["Cu"]) as frames:
 | eam/alloy 格式的势函数 | `EAM` 读写它们 | [EAM](../../simulation/potentials/eam.md) |
 | `replicate` | `mdapy.transform.replicate` | [周期复制与镜像](../build/transform.md) |
 
-MDAPY 使用 LAMMPS 的 metal 单位；real 单位的 data 文件和 dump 文件在读写时换算。
+MDAPY 使用 LAMMPS 的 metal 单位。real 单位的 data 文件和 dump 文件在读写时会换算。如果文件没有说明它用的是 real 单位，就传入 `units="real"`。
 
 ## 另见 { #see-also }
 
 - [LAMMPS 文档](https://docs.lammps.org/)。
 
-<!-- translated from e7ca7700045f -->
+<!-- translated from 188573b4c0f8 -->

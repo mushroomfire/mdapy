@@ -398,9 +398,10 @@ def test_a_state_kept_goes_on_at_another_moment():
 
 def test_the_bands_hold_the_spin_with_more_electrons():
     """By default as many bands as twice the electrons of spin up take
-    without spin; too few bands given are refused."""
+    without spin, and of a free moment those of the spin with more at first
+    (2.5 Bohr magnetons), and four; too few bands given are refused."""
     free, fixed = iron(max_iterations=1), iron(max_iterations=1, total_magnetization=6.0)  # fmt: skip
-    assert free["bands"] == 12 and fixed["bands"] == 15
+    assert free["bands"] == 14 and fixed["bands"] == 15
     fixed = iron(max_iterations=1, total_magnetization=-6.0)
     assert fixed["bands"] == 15 and held(fixed, 1) == pytest.approx(11.0, abs=1e-12)
     with pytest.raises(ValueError, match="the bands cannot hold the electrons"):
@@ -722,7 +723,7 @@ def test_an_electron_temperature_at_a_fixed_moment(folder, monkeypatch):
     assert calc.last["top_occupation"] < 1e-5
     assert calc.last["magnetization"] == pytest.approx(2.0, abs=1e-10)
     assert np.isfinite(calc.last["fermi_levels"]).all()
-    free = dft(folder, electron_temperature=6000.0, magmoms=[2.5], sigma=0.1)
+    free = dft(folder, electron_temperature=6000.0, magmoms=[2.0], sigma=0.1)
     free.compute(iron_system())
     assert calc.last["bands"] >= free.last["bands"]
     # fewer electrons left in the highest band: more bands, counted from
@@ -766,7 +767,7 @@ def test_the_bands_in_the_message_of_a_full_gpu(folder, monkeypatch):
 
     monkeypatch.setattr(scf, "run", full)
     for options, bands in (
-        ({"magmoms": [2.5]}, 12),
+        ({"magmoms": [2.5]}, 14),
         ({"total_magnetization": 2.0}, 13),
     ):
         with pytest.raises(MemoryError, match="the GPU ran out of memory") as caught:

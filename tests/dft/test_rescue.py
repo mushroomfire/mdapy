@@ -97,6 +97,7 @@ class Fields:
             energies=np.array(energies), accuracy=np.full(len(energies), 1e-6), energy=self.energy,
             forces=np.zeros((2, 3)), net_force=np.zeros(3), density=density, iterations=steps, davidson=np.ones(steps),
             operations=1, fermi=0.0, electrons=ELECTRONS, entropy=0.0, xc_entropy=0.0, bands=12, top_occupation=0.0,
+            electrons_above=0.0,
             grid=GRID, smooth_grid=GRID, spins=spins, kernels="mdapy", kpoints=np.zeros((1, 3)), weights=np.ones(1),
             memory=dict(in_use=[0], reserved=[0], device_used=[0]), eigenvalues=np.zeros((min(spins, 2), 1, 12)),
             occupations=np.zeros((min(spins, 2) if spins != 4 else 1, 1, 12)), held=np.zeros(steps),
@@ -450,3 +451,96 @@ def test_more_bands_after_a_rescue(pseudo, monkeypatch):
         assert not any("still hold the moments" in str(w.message) for w in told)
         if moments:
             assert calculator.last["moment_relaxation"]["returned"] == "free"
+
+
+def short_of_bands(monkeypatch, plan, above):
+    """The fields of plan, each with bands of above[i] electrons above them
+    (NaN: not looked for, its highest band half full)."""
+    fields = Fields(monkeypatch, *plan)
+    run = fields.__call__
+
+    def field(*args, **options):
+        r = run(*args, **options)
+        i = len(fields.calls) - 1
+        r["electrons_above"] = above[min(i, len(above) - 1)]
+        r["top_occupation"] = 0.5
+        r["bands"] = options["bands"] or 12
+        r["density"] = r["density"] + 1e-3 * i
+        fields.ended = [*getattr(fields, "ended", []), r["density"]]
+        return r
+
+    monkeypatch.setattr(scf, "run", field)
+    return fields
+
+
+def test_more_bands_by_the_electrons_above(pseudo, monkeypatch):
+    # none above: a highest band half full is no reason for more
+    fields = short_of_bands(monkeypatch, ["ok"], [0.0])
+    calculator = dft(pseudo)
+    calculator.compute(cell())
+    assert len(fields.calls) == 1 and calculator.last["electrons_above"] == 0.0
+    # a tail: on from the density of the field; many: from the start again
+    for above, on in ((1e-4, True), (0.5, False)):
+        fields = short_of_bands(monkeypatch, ["ok", "ok"], [above, 0.0])
+        calculator = dft(pseudo)
+        calculator.compute(cell())
+        first, more = fields.calls
+        assert more["bands"] > 12 and first["bands"] is None
+        assert (more.get("start_density") is not None) == on
+        if on:
+            assert np.array_equal(more["start_density"], fields.ended[0])
+        # the next computation takes as many at once
+        calculator.compute(cell())
+        assert len(fields.calls) == 3 and fields.calls[2]["bands"] == more["bands"]
+
+
+def test_too_few_bands_before_the_rescue(pseudo, monkeypatch):
+    """A field that does not converge with electrons that belong above its
+    bands takes more before any remedy, and from the first moments; with none
+    above, a few, or bands not looked for, whatever its highest holds, the
+    remedies."""
+    for above in (0.0, 1e-4, np.nan):
+        fields = short_of_bands(monkeypatch, ["fail", "ok"], [above, 0.0])
+        calculator = dft(pseudo)
+        with pytest.warns(UserWarning, match="converged only by"):
+            calculator.compute(cell())
+        assert len(fields.calls) == 2 and fields.calls[1]["bands"] is None
+        assert calculator.last["rescue"]["remedy"] == "mixing"
+    fields = short_of_bands(monkeypatch, ["fail", "ok"], [0.5, 0.0])
+    calculator = dft(pseudo)
+    calculator.compute(cell())
+    first, more = fields.calls
+    assert more["bands"] > 12 and more.get("start_density") is None
+    assert taken(more) == taken(first) and "rescue" not in calculator.last
+
+
+def test_a_state_of_too_few_bands_is_not_kept(pseudo, monkeypatch):
+    fields = short_of_bands(monkeypatch, ["ok", "ok"], [0.5, 0.0])
+    dft(pseudo, restart=True).compute(cell())
+    first, more = fields.calls
+    assert first["state"] is not None and more["state"] is not first["state"]
+
+
+def test_bands_that_never_reach_are_warned_of(pseudo, monkeypatch):
+    fields = short_of_bands(monkeypatch, ["ok"] * 9, [0.5])
+    with pytest.warns(UserWarning, match="too few: 0.5 electrons belong above"):
+        dft(pseudo).compute(cell())
+    counts = [c["bands"] for c in fields.calls[1:]]
+    assert 1 <= len(counts) <= 5 and counts == sorted(set(counts))
+    # not looked for, as of spinors: by the highest band, that may be enough
+    fields = short_of_bands(monkeypatch, ["ok"], [np.nan])
+    with pytest.warns(UserWarning, match="5.0e-01 of a full band.*may be those"):
+        dft(pseudo, bands=12).compute(cell())
+    assert len(fields.calls) == 1
+
+
+def test_the_default_count_of_bands():
+    count = scf.bands_by_default
+    assert count(64, "gaussian") == 39 and count(3, "gaussian") == 6
+    assert count(64, "fixed") == 36 and count(8, "fixed", np.array([2.0, 0.0])) == 8
+    # the spin with more electrons, of four atoms of 3 Bohr magnetons, and four
+    assert count(64, "gaussian", np.full(4, 3.0)) == 42
+    assert count(64, "gaussian", np.full(4, -3.0)) == 42
+    assert count(64, "gaussian", np.array([3.0, -3.0, 3.0, -3.0])) == 39
+    # spinors: a vector of each atom, one electron in each band
+    assert count(64, "gaussian", np.full((4, 3), 3.0)) == 39

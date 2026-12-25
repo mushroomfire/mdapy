@@ -282,22 +282,22 @@ def test_the_bands_of_a_temperature():
         needed = states * (mu + kt * math.log(1e5)) ** 1.5
         assert needed == pytest.approx(exact, abs=0.05)
         # the first count, of a cell of 8 atoms, holds them: mu is at most E_F
-        first = calculator._hot_bands(8 * ELECTRONS, 8 * VOLUME, kt)
+        first = calculator._hot_bands(8 * ELECTRONS, 8 * VOLUME, kt * math.log(1e5))
         assert 8 * needed <= first < 8 * needed * 1.25 + 3
     # cold electrons: as few as the electrons fill, and two
-    assert calculator._hot_bands(24.0, 8 * VOLUME, KB * 10.0) == 15
+    assert calculator._hot_bands(24.0, 8 * VOLUME, KB * 10.0 * math.log(1e5)) == 15
     # more bands from those of a field: eigenvalues that end 10 eV below
     # where the occupation is 1e-5
-    kt = 2.0
-    top = 30.0 + kt * math.log(1e5) - 10.0
+    reach = 2.0 * math.log(1e5)
+    top = 30.0 + reach - 10.0
     eigenvalues = np.linspace(0.0, top, 40)[None, :] + np.zeros((3, 1))
-    more = calculator._more_hot_bands(40, eigenvalues, 30.0, 8 * VOLUME, kt)
+    more = calculator._more_hot_bands(40, eigenvalues, 30.0, 8 * VOLUME, reach)
     depth = (40 / (8 * states)) ** (2 / 3)
     exact = 8 * states * ((depth + 10.0) ** 1.5 - depth**1.5)
     assert 40 + exact < more <= 40 + 1.1 * exact + 1
     # and at least a twentieth more, or two, where they almost reach
-    assert calculator._more_hot_bands(40, eigenvalues + 9.999, 30.0, 8.0, kt) == 42
-    assert calculator._more_hot_bands(400, np.zeros((1, 400)), -1e3, 8.0, kt) == 420
+    assert calculator._more_hot_bands(40, eigenvalues + 9.999, 30.0, 8.0, reach) == 42
+    assert calculator._more_hot_bands(400, np.zeros((1, 400)), -1e3, 8.0, reach) == 420
 
 
 LZC = "https://compmat.org/electron-phonon-coupling/"

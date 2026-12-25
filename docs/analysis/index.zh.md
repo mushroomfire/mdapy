@@ -17,7 +17,7 @@ hide:
 
     每个原子周围是哪种晶体？晶粒、孪晶和层错在哪里？
 
--   [![fcc 原子、bcc 原子以及随机堆积原子的沃罗诺伊胞](images/voronoi.png)](#neighbors-and-their-shapes)
+-   [![fcc 原子、bcc 原子以及随机堆积原子的 Voronoi 胞](images/voronoi.png)](#neighbors-and-their-shapes)
 
     **[近邻及其几何形状](#neighbors-and-their-shapes)**
 
@@ -57,7 +57,7 @@ hide:
 
     **[轨迹与统计](#trajectories-and-statistics)**
 
-    帧上的平均和序列、沿盒子的分布曲线、直方图。
+    各帧上的平均和序列、沿盒子的分布曲线、直方图。
 
 -   [![钛酸锶中钛周围的氧八面体](visualization/images/polyhedra.png)](#pictures-figures-and-fits)
 
@@ -104,7 +104,7 @@ hide:
 - **[配位数](coordination.md)** 截断半径内每个原子的近邻，总数和按元素分的数目。
 - **[键角分布](bond-angles.md)** 化学键之间的夹角，按每种元素三元组。
 - **[键长分布](bond-lengths.md)** 拓扑中化学键的长度，按每对元素。
-- **[沃罗诺伊分析](voronoi.md)** 每个原子的胞：体积、各个面和指数。
+- **[Voronoi 分析](voronoi.md)** 每个原子的胞：体积、各个面和指数。
 - **[团簇连接](voronoi-connections.md)** 玻璃中的二十面体或其他团簇如何连接：共顶点、共边、共面，或相互穿插。
 - **[环统计](rings.md)** 网络中的环，例如二氧化硅、碳或冰。
 
@@ -238,7 +238,7 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 | `neighbors` | `NeighborList` | `None` | 该体系的一个近邻列表，用它代替新的搜索，适用于接受近邻列表的分析 |
 | `progress`、`cancel` | | `None` | 进度报告和取消，见[并行](../structures/parallelism.md#progress-and-cancellation) |
 
-轨迹分析（如均方位移和 Lindemann 指数）接收的是原子体系序列 `frames`，而不是 `system`。沃罗诺伊分析和团簇连接不接收近邻列表：它们按每个胞的需要向外搜索。
+轨迹分析（如均方位移和 Lindemann 指数）接收的是原子体系序列 `frames`，而不是 `system`。Voronoi 分析和团簇连接不接收近邻列表：它们按每个胞的需要向外搜索。
 
 以 `neighbors` 传入的近邻列表必须与体系匹配：即为该体系构建的列表，或盒子相同且位置相同的任意体系的列表。分析截断半径内近邻的分析需要列表的截断半径不小于该值。分析每个原子 k 个最近邻的分析，接受最近邻列表，或截断半径列表且每个原子至少有 k 个近邻。结果与分析自身搜索得到的一致：对最近邻完全一致，对截断半径仅在数值求和顺序上有差别。
 

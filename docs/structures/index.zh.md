@@ -5,7 +5,7 @@ hide:
 
 # 结构
 
-这一部分讲的是其他各部分所使用的对象：`System`，即一组原子构型。它是一张每个原子一行的表、一个[模拟盒子](box.md)和几个全局值（如能量）。原子体系来自文件、MDAPY 的构建器或其他程序，然后送往计算器、模拟和分析。
+这一部分讲的是其他各部分所使用的对象：`System`，即单个原子构型。它是一张每个原子一行的表、一个[模拟盒子](box.md)和几个全局值（如能量）。原子体系来自文件、MDAPY 的构建器或其他程序，然后送往计算器、模拟和分析。
 
 **从这里开始：**[原子体系](system.md)和[读写文件](io.md)；教程第 [1](../getting-started/learn/table.md) 和 [4](../getting-started/learn/your-files.md) 课循序渐进地讲解这两部分。
 
@@ -41,7 +41,7 @@ hide:
 
     每个原子的近邻，以及 MDAPY 的线程。
 
--   [![铜中孔洞的切片，在 LAMMPS 中运行、由 MDAPY 绘制](../examples/images/mpi.png)](#with-other-programs)
+-   [![穿过铜中孔洞的切片，在 LAMMPS 中运行、由 MDAPY 绘制](../examples/images/mpi.png)](#with-other-programs)
 
     **[与其他程序协作](#with-other-programs)**
 
@@ -57,7 +57,7 @@ hide:
 - **[模拟盒子](box.md)** 任意形状的三个矢量，每个方向可以是周期或非周期。`Box`
 - **[选择与排序原子](selecting.md)** 按列上的任意条件。`filter`、`where`、`sort`
 - **[修改原子体系](changing.md)** 在新体系中添加、修改或删除列和值。`with_columns`、`with_info`
-- **[拓扑](topology.md)** 分子的键、键角、二面角和异常二面角。`Topology`
+- **[拓扑](topology.md)** 分子的键、键角、二面角和反常二面角。`Topology`
 
 </div>
 
@@ -78,7 +78,7 @@ hide:
 - **[随机合金](build/alloys.md)** 元素按精确的数目随机放置。`random_alloy`
 - **[特殊准随机结构](build/sqs.md)** 近邻对与随机合金一致的小晶胞。`sqs_alloy`
 - **[点缺陷、层错与表面](build/defects.md)** 空位、间隙原子、置换、滑移和真空层。`add_vacancies`、`slip`、`add_vacuum`
-- **[表面与滑移系](build/slip-systems.md)** 常见情形的取向，以表格给出。
+- **[表面与滑移系](build/slip-systems.md)** 常见表面与滑移系的取向，以表格给出。
 - **[位错](build/dislocations.md)** 晶体中或圆柱中的单个位错，或周期性四极子。`insert_dislocation`、`dislocation_quadrupole`
 - **[多晶与孪晶](build/polycrystals.md)** 填满周期盒子的晶粒，以及孪晶片层。`build_polycrystal`、`twin_lamellae`
 - **[晶界](build/grain-boundaries.md)** 立方和六方晶体的重合位置晶界，可列出和构建。`coincidence_boundaries`、`build_bicrystal`
@@ -105,7 +105,7 @@ hide:
 
 <div class="features" markdown>
 
-- **[近邻列表](neighbor.md)** 截断半径内的近邻、最近的 k 个，或按沃罗诺伊胞确定的近邻。`NeighborList`
+- **[近邻列表](neighbor.md)** 截断半径内的近邻、最近的 k 个，或按 Voronoi 胞确定的近邻。`NeighborList`
 - **[并行](parallelism.md)** 线程数、进度报告和中止计算。`set_num_threads`
 
 </div>

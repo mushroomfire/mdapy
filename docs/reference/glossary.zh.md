@@ -17,12 +17,12 @@
 | 条件（condition） | 基于体系各列的 Python 表达式，`System.filter` 按它保留原子，例如 `"positions.z > 10 and element == 'Cu'"`。见[选择与排序原子](../structures/selecting.md)。 |
 | 分量（component） | 数组列中的一个值，写作 `column.component`：3 个值时为 `x`、`y`、`z`，4 个值时为 `x`、`y`、`z`、`w`，9 个值时按行为 `xx` … `zz`，任意个数时用从 0 开始的索引，例如 `positions.z` 或 `group.1`。 |
 | `info` | `System` 的全局信息，例如 `energy` 或 `timestep`。 |
-| `NeighborList` | 截断半径内的原子对、每个原子的最近邻，或共享一个沃罗诺伊面的原子，包括周期镜像。 |
+| `NeighborList` | 截断半径内的原子对、每个原子的最近邻，或共享一个 Voronoi 面的原子，包括周期镜像。 |
 | 原子对（pair） | `NeighborList` 中的一项：原子 `i` 和 `j`，以及 `j` 的周期镜像 `shifts`。 |
 | `shifts` | 原子对中第二个原子的周期镜像，(3,) int8：配对矢量为 `x[j] - x[i] + shifts @ box.matrix`。 |
 | `index_dtype` | `NeighborList.j` 等结果中原子索引的整数类型：int32，在使用 64 位索引的构建中为 int64。 |
 | `TriangleMesh` | 三角形网格，可以跨越盒子的周期边界：`vertices`、`faces`，以及每个顶角的周期镜像 `shifts`。 |
-| `Topology` | 一个体系的键、键角、二面角和异常二面角；每一类是一张表，含 `atoms`（从 0 开始的行索引）、`type` 和可选的 `type_label`。 |
+| `Topology` | 一个体系的键、键角、二面角和反常二面角；每一类是一张表，含 `atoms`（从 0 开始的行索引）、`type` 和可选的 `type_label`。 |
 | 格式（format） | 文件格式的名称，通过 `format=` 传入，例如 `extxyz`。见[读写文件](../structures/io.md)。 |
 | `interop` | 与其他软件包的对象相互转换的模块：`to_ase`、`from_ase`、`to_ase_calculator`、`from_ase_calculator`、`to_ovito`、`from_ovito`、`to_pymatgen`、`from_pymatgen`、`to_freud`、`from_freud`。 |
 | 仿射变换（affine transformation） | 把位置 x 映射为 M x + t 的变换，M 为 (3, 3) 矩阵，t 为平移：旋转、剪切、缩放、平移或它们的组合；速度等矢量只受 M 作用。 |
@@ -49,8 +49,8 @@
 |---|---|
 | `Calculator` | 为一个 `System` 计算能量、力和维里的接口。 |
 | 平均原子（average atom） | 平均原子势中代表随机合金的单一元素种类；在势函数文件中为 `A`。 |
-| `eam/alloy`、`eam/fs` | `EAM` 读取的嵌入原子势的 LAMMPS 样式和文件格式：在 `eam/alloy`（setfl）中，一种元素给所有元素提供相同的电子密度，在 `eam/fs`（Finnis–Sinclair）中各元素不同。 |
-| funcfl | DYNAMO 的 LAMMPS `pair_style eam` 文件格式：一种元素及其嵌入能、有效电荷和电子密度；多个文件组成合金，元素对的相互作用由电荷得到。 |
+| `eam/alloy`、`eam/fs` | `EAM` 读取的嵌入原子势的 LAMMPS 样式和文件格式：在 `eam/alloy`（setfl）中，一种元素给所有元素提供相同的电子密度，在 `eam/fs`（Finnis–Sinclair）中一种元素给每种元素提供各自的电子密度。 |
+| funcfl | LAMMPS `pair_style eam` 的文件格式（源自 DYNAMO）：一种元素及其嵌入能、有效电荷和电子密度；多个文件组成合金，元素对的相互作用由电荷得到。 |
 | MEAM | 修正嵌入原子方法：嵌入能取决于由 0 至 3 阶部分密度（与近邻夹角有关）构成的密度，对相互作用受共同近邻屏蔽；`MEAM` 读取 LAMMPS `pair_style meam` 的库文件和参数文件。 |
 | 屏蔽（screening） | MEAM 中的因子 S<sub>ij</sub>（0 到 1），原子对附近、位于 C 小于 C<sub>max</sub> 的椭圆内的原子以此削弱该对相互作用；C 低于 C<sub>min</sub> 时完全屏蔽。 |
 | 参考结构（reference structure） | MEAM 中某元素或元素对的晶体（`lattce`：fcc、bcc、hcp、dia、dim、sc、b1、b2、l12），其能量随近邻距离的变化是 Rose 函数，由此确定对函数。 |
@@ -59,7 +59,7 @@
 | `.tersoff`、`.sw` | LAMMPS `pair_style tersoff` 和 `sw` 的文件：每个元素三元组 i j k 一组数值，i–j 对的两体项在 i j j 条目中。 |
 | 标签（势函数文件中的 label） | 势函数文件中不是元素名的名称，如 Tersoff 文件中的 `Si(D)` 或 MEAM 库中的 `AlS`；`elements={"Si": "Si(D)"}` 把原子的元素映射到它。 |
 | 混合规则（mixing rule） | 两种元素对的参数如何由各元素的参数得到，例如 `LennardJones` 的几何平均或算术平均（LAMMPS 的 `pair_modify mix`）。 |
-| 合力（net force） | 一帧中所有原子所受力之和：对真空中的晶体或团簇为零。 |
+| 合力（net force） | 一个构型中所有原子所受力之和：对真空中的晶体或团簇为零。 |
 | `energy` | 总能量（eV） |
 | `atomic_energies` | 逐原子能量（eV） |
 | `virial` | 总维里，(3, 3)（eV） |
@@ -103,9 +103,9 @@
 | 质心维里估计量（centroid-virial estimator） | 由珠子上的力及其相对质心的距离得到的量子原子核动能 3Nk_BT/2 − Σ(q−q_c)·F/2P；路径积分的 `kinetic_energy` |
 | 初级离位原子、PKA（primary knock-on atom） | 中子或离子首先撞击的原子，它引发晶体中的级联碰撞；`set_pka` 给一个原子赋予其能量 |
 | 压头（indenter） | `Indenter` 的压头：以力 K d²（d 为深入距离）把内部原子推出去的球、圆柱或平面以外的区域，与 LAMMPS 的 `fix indent` 相同；原子对它的力即压痕载荷 |
-| 雨贡纽曲线（Hugoniot） | 从能量 E₀、体积 V₀、压强 P₀ 的参考状态出发，定常冲击波后方可能达到的状态：满足 E − E₀ = ½(P + P₀)(V₀ − V) 的状态 |
-| `shock_hugoniot` | 由已完成的定容定温运行得到的雨贡纽曲线：在每个体积下取运行之间使内能等于雨贡纽值的温度，返回 `ShockHugoniot`。见[冲击的雨贡纽曲线](../properties/shock-hugoniot.md) |
-| Hugoniostat、`"nphug"` | 在某压强下（沿一个轴，或所有轴相同）的分子动力学，其恒温器把能量驱向雨贡纽值，与 LAMMPS 的 `fix nphug` 相同：无需冲击波即得雨贡纽曲线上的一点 |
+| Hugoniot 曲线 | 从能量 E₀、体积 V₀、压强 P₀ 的参考状态出发，定常冲击波后方可能达到的状态：满足 E − E₀ = ½(P + P₀)(V₀ − V) 的状态 |
+| `shock_hugoniot` | 由已完成的定容定温运行得到的 Hugoniot 曲线：在每个体积下取运行之间使内能等于 Hugoniot 值的温度，返回 `ShockHugoniot`。见[冲击的 Hugoniot 曲线](../properties/shock-hugoniot.md) |
+| Hugoniostat、`"nphug"` | 在某压强下（沿一个轴，或所有轴相同）的分子动力学，其恒温器把能量驱向 Hugoniot 值，与 LAMMPS 的 `fix nphug` 相同：无需冲击波即得 Hugoniot 曲线上的一点 |
 | MSST、`"msst"` | 多尺度冲击技术：盒子沿一个轴按其长度的运动方程压缩，把应力驱向某冲击速度的 Rayleigh 线，与 LAMMPS 的 `fix msst` 相同；定常冲击波后方的物质，不含波阵面 |
 | Rayleigh 线（Rayleigh line） | 速度为 U_s 的定常冲击从参考状态能达到的状态：P − P₀ = ρ₀U_s²(1 − V/V₀) |
 | Lagrange 位置（Lagrangian position） | MSST 中：从冲击到达之处算起，盒子在静止物质中的位置 |
@@ -173,7 +173,7 @@
 | 电子态密度（electronic density of states） | 晶胞在每个能量（相对费米能级）处的每 eV 态数，(S, F)，由网格上的能量用线性四面体方法或高斯展宽得到：`ElectronicDOS` |
 | 电子热力学性质（electronic thermal properties） | 在某温度下被激发越过费米能级的电子的每原子自由能、能量、熵和热容，态密度固定，化学势保证电子数不变：`ElectronicThermalProperties`，来自 `ElectronicStructure.thermal`，`quasi_harmonic(electrons=True)` 中在每个体积处计算（`electronic_free_energies`） |
 | 电子温度、热电子（electron temperature, hot electrons） | 具有独立温度、远高于原子温度的电子，如飞秒激光脉冲后：`DFT(electron_temperature=...)`，宽度为 k_B T 的 Fermi-Dirac 占据并取所需能带数，其能量是 Mermin 自由能 E − TS；`hot_electrons` 以 `HotElectrons` 给出它们的热容、压强和耦合。见[热电子](../dft/hot-electrons.md) |
-| 能带之上的电子、`last["free_gas"]`（electrons above the bands） | 带 `electron_temperature` 的场因能带上限以上的态而漏掉的电子：从 3 eV 起作为自由电子气加到能量、熵和压强上，并减去其最低的与能带数相同的若干态。见[热电子](../dft/hot-electrons.md#electrons-above-the-bands) |
+| 能带之上的电子、`last["free_gas"]`（electrons above the bands） | 带 `electron_temperature` 的自洽场因不含最高能带以上的态而漏掉的电子：电子温度达到 3 eV 起，按自由电子气（扣除其最低的、与能带数相同的若干态）加到能量、熵和压强上。见[热电子](../dft/hot-electrons.md#electrons-above-the-bands) |
 | `entropy_term`、`internal_energy` | 温度下电子的 −TS（eV），带 `electron_temperature` 的 `DFT` 的 `energy` 包含它（因为它是电子自由能）；内能是 `energy` 减去它，与原子动能一起在 `thermo` 中记为 `internal_energy`。其他计算器均为 None。见[冲击与温稠密物质](../dft/warm-dense-matter.md#free-energy-and-internal-energy) |
 | 温稠密物质（warm dense matter） | 密度达到固体或更高、温度数千到数十万开尔文、电子与原子一同被激发的物质 |
 | `core_overlap` | 两个赝势芯球重叠的深度：1 减去原子间距与投影函数截止半径之和的比值 |
@@ -187,7 +187,7 @@
 | 一致性（consistency） | `HotElectrons` 中：由场的能量得到的热容与由熵得到的热容的相对差异，场收敛且能带足够时很小 |
 | 线性四面体方法（linear tetrahedron method） | 对波矢网格求和，每个单元切成六个四面体，能量或频率在各四面体内线性 |
 | 固定磁矩（held moments） | 带自旋的 DFT 中：从自由原子出发的计算的前几步把输入密度的磁化强度保持为 `magmoms` 的值，只混合总密度，直到总密度残差的 Hartree 能量低于每原子 0.27 eV，最多 12 步；`DFT.last["held_steps"]` 记录步数。见[初始磁矩与磁态](../dft/magnetism.md#the-first-moments-and-the-magnetic-state) |
-| Hessian 标签（Hessian label） | 训练集中一帧的能量对原子位置的二阶导数，9N² 个数（eV/Å²），不含所有原子整体平移的部分：`DFT(hessian=True)`。见[Hessian 标签](../dft/hessian-labels.md) |
+| Hessian 标签（Hessian label） | 训练集中一个构型的能量对原子位置的二阶导数，9N² 个数（eV/Å²），不含所有原子整体平移的部分：`DFT(hessian=True)`。见[Hessian 标签](../dft/hessian-labels.md) |
 | 微扰理论声子、DFPT（phonons by perturbation theory） | 由电子对各波矢原子位移的响应，用密度泛函微扰理论在晶胞本身中得到晶体的动力学矩阵：`ElectronicStructure.phonons(supercell)` 在超胞的波矢处求出它们，并给出其力常数对应的 `Phonons`。见[微扰理论计算声子](../dft/dfpt.md#definition) |
 | ELF | Becke 和 Edgecombe 的电子局域化函数，由能带的动能密度得到，电子配对处接近 1，均匀电子气中为 ½：`ElectronicStructure.elf()`。见[网格上的密度与势](../dft/fields.md#definition) |
 | 交换关联自由能（free energy of exchange and correlation） | 热电子的 `DFT(functional="kdt16", electron_temperature=...)`：每点取该处密度和电子温度下均匀电子气的值（`"lda_gdsmfb"`，Groth 等 2017），或同时含密度梯度（`"kdt16"`，Karasiev 等 2018），并带自身的熵 `last["xc_entropy"]`。见[热电子的自由能](../dft/functionals.md#free-energies-for-hot-electrons) |
@@ -306,7 +306,7 @@
 | 漂移（drift） | 全部或部分原子质心在轨迹中的运动；`remove_drift` 平移各帧使质心保持在参考帧中的位置。 |
 | 空间群（space group） | 把晶体映到自身的操作，来自 `SpaceGroup`：`number`（1 到 230）、`symbol`（Hermann–Mauguin 记号）、`rotations` 和 `translations`（笛卡尔坐标，Å） |
 | 贯穿团簇（spanning cluster） | 经化学键与自身周期镜像相连、因而没有不被打断位置的团簇。 |
-| 壳层、中心原子（shell, center） | 沃罗诺伊分析中：中心原子是按沃罗诺伊指数选出的原子（如二十面体中心），其壳层是胞中计数面对面的原子；`VoronoiConnections`。 |
+| 壳层、中心原子（shell, center） | Voronoi 分析中：中心原子是按 Voronoi 指数选出的原子（如二十面体中心），其壳层是胞中计数面对面的原子；`VoronoiConnections`。 |
 | 相互穿插（interpenetrating） | 两个中心原子各位于对方的壳层中。不是近邻的中心原子按两个壳层共有的 1、2 或 3 个原子，分别为共顶点、共边或共面连接。 |
 | 环（ring） | 经过互不相同原子的闭合成键路径；最短路径环中，没有任何两个原子经网络的距离比沿环更短。 |
 | 共价键（covalent bond） | 距离小于两原子共价半径之和加 0.45 Å 的原子对，绘图时按此画键。 |
@@ -322,7 +322,7 @@
 | 界面网格（interface mesh） | 好四面体与其余部分之间的三角形，Burgers 回路在其上进行。 |
 | Burgers 回路（Burgers circuit） | 沿界面网格边的闭合路径；各边理想矢量之和是它所围位错的 Burgers 矢量。 |
 | 缺陷网格（defect mesh） | 围绕非位错缺陷的曲面：界面网格去掉位错线占用的三角形，并在其自由端封闭。 |
-| 位错芯、芯原子（dislocation core, core atoms） | 位错线的 Burgers 回路所围的坏晶体：回路占用的界面网格三角形后面的非好且非空的四面体。其芯原子是这些四面体顶点上的原子（任意结构）。 |
+| 位错芯、芯原子（dislocation core, core atoms） | 位错线的 Burgers 回路所围的坏晶体：回路所占用的界面网格三角形后方、既非好四面体也非真空的四面体。其芯原子是这些四面体顶点上的原子（任意结构）。 |
 | 微分位移（differential displacement） | 位错线方向上一列原子相对相邻一列移动了多少（相对完美晶体，扣除整数个 Burgers 矢量）；`DifferentialDisplacement`。其螺分量沿位错线，刃分量沿 Burgers 矢量的刃分量方向。 |
 | Nye 张量（Nye tensor） | 原子处的位错密度（1/Å）：分量 [i, j] 是沿 j 的位错线单位面积的沿 i 的 Burgers 矢量；`NyeTensor`。 |
 | 对应矩阵（correspondence） | 原子的矩阵，把到其近邻的矢量变为完美晶体中的矢量：弹性变形梯度的逆。 |
@@ -388,23 +388,23 @@
 
 | 名称 | 含义 |
 |---|---|
-| 训练集（training set） | 带参考能量、力和维里的帧（通常来自 DFT），扩展 XYZ 格式，用于拟合机器学习势。 |
+| 训练集（training set） | 带参考能量、力和维里的构型（通常来自 DFT），扩展 XYZ 格式，用于拟合机器学习势。 |
 | SOAP | 原子位置的光滑重叠：原子近邻高斯密度的功率谱，一种描述其局域环境的描述符，旋转、平移或重排原子时不变。 |
 | MIRAP | mirap 的矩不变径向-角度势：由每个原子近邻按距离和方向的矩构成不变量，输入网络，可选传递近邻特征的消息层和按元素比例混合的成分专家；`MIRAP` 读取其模型文件 |
 | 成分专家（composition experts） | MIRAP 网络某些层的多组权重，按小型门控网络由体系元素比例算出的权重混合为一组 |
 | 消息层（message layer） | MIRAP 中：把截断半径内近邻的特征加到每个原子特征上的层，使能量作用距离超过截断半径 |
 | 描述符（descriptors） | 机器学习势网络的逐原子输入，(N, dim)，如 `NEP.descriptors` 和 `MIRAP.descriptors` 的结果 |
-| 结构描述符（structure descriptor） | 一帧中原子描述符的平均值，每帧一个点。 |
+| 结构描述符（structure descriptor） | 一个构型中原子描述符的平均值，每个构型一个点。 |
 | 最远点采样（farthest point sampling） | 逐个选点，每次选离已选点最远的点。 |
 | 主成分（principal components） | 一组点（如结构描述符）分布最分散的方向；`principal_components` 把点投影到上面。 |
-| 标签（label，训练集的） | 一帧的参考能量、力或维里，通常来自 DFT，模型训练以预测它。 |
+| 标签（label，训练集的） | 一个构型的参考能量、力或维里，通常来自 DFT，模型训练以预测它。 |
 | parity 图（parity plot） | 模型预测值对标签的散点图，每点一个；一致时落在对角线上。 |
 | 模型委员会（committee） | 同一体系的多个模型，如用不同随机种子训练的模型；预测的离散度标示训练不足之处。 |
-| 模型偏差（model deviation） | 一帧各原子中委员会力离散度的最大值，DP-GEN 按它挑选帧。 |
-| 新颖度（novelty） | 描述符空间中一帧到训练集最近帧的距离。 |
-| 主动学习（active learning） | 多轮的标注、训练和用模型做分子动力学，再标注这些运行中的帧：`ActiveLearning`。 |
-| 外推等级（extrapolation grade） | 某局域环境用张成最大体积（MaxVol）的训练环境为基展开时的最大系数：在其内不超过 1，在外大于 1。一帧的外推等级是其最差原子的值。 |
-| `max_grade` | 外推等级超过它时，主动学习的一次运行不再提供帧；None 表示不使用等级的循环。 |
+| 模型偏差（model deviation） | 一个构型各原子中委员会力离散度的最大值，DP-GEN 按它挑选构型。 |
+| 新颖度（novelty） | 描述符空间中一个构型到训练集中最近构型的距离。 |
+| 主动学习（active learning） | 多轮的标注、训练和用模型做分子动力学，再标注这些运行中的构型：`ActiveLearning`。 |
+| 外推等级（extrapolation grade） | 某局域环境用张成最大体积（MaxVol）的训练环境为基展开时的最大系数：在其内不超过 1，在外大于 1。一个构型的外推等级是其最差原子的值。 |
+| `max_grade` | 外推等级超过它时，主动学习的一次运行不再提供构型；None 表示不使用等级的循环。 |
 | `explore`、`starts` | 主动学习中：用模型运行分子动力学的函数，以及其起始结构。 |
 | 验证（validation） | 势函数的验证：把它给出的性质与参考值比较，各有容差：`Validation`。 |
 | 检查（check） | 验证中的一个函数，用计算器给出晶体的若干数值及其单位和容差：`Check`。 |
@@ -455,7 +455,7 @@
 | `surface` | bool | | 原子是否位于固体表面（`SurfaceMesh`，`surface=True`） |
 | `dxa_structure`、`dxa_crystal_cluster` | int8, int64 | | 位错分析（`DislocationAnalysis`）中原子的结构及其晶体团簇，无则为 −1 |
 | `dxa_core_atoms` | int64 | | 位错芯包含该原子的位错线（线的索引），无则为 −1，需 `core_atoms=True`（`DislocationAnalysis`） |
-| `voronoi_volume`、`voronoi_coordination`、`cavity_radius` | float64, int64, float64 | Å³, , Å | 沃罗诺伊胞的体积和与原子共享面的数目，以及到其最远顶点的距离 |
+| `voronoi_volume`、`voronoi_coordination`、`cavity_radius` | float64, int64, float64 | Å³, , Å | Voronoi 胞的体积和与原子共享面的数目，以及到其最远顶点的距离 |
 | `entropy` | float64 | k<sub>B</sub> | 对熵指纹，选项体现在名称中：`entropy_average`、`entropy_local_density`、`entropy_average_local_density` |
 | `temperature` | float64 | K | 原子及其近邻的温度 |
 | `lindemann` | float64 | | 原子在轨迹上的 Lindemann 指数 |
@@ -520,11 +520,11 @@
 | 预先构建的近邻列表 | `neighbors=`（仅关键字参数） | |
 | 轨迹的各体系 | `frames` | `pos_list`, `traj` |
 | 对所有时间原点平均 | `window`（bool） | `mode` |
-| 最小沃罗诺伊面（Å²）、占胞表面积比例、最短边（Å） | `face_threshold`, `relative_face_threshold`, `edge_threshold` | `area_threshold` |
-| 共享沃罗诺伊面的近邻 | `voronoi=True` | `use_voronoi` |
+| 最小 Voronoi 面（Å²）、占胞表面积比例、最短边（Å） | `face_threshold`, `relative_face_threshold`, `edge_threshold` | `area_threshold` |
+| 共享 Voronoi 面的近邻 | `voronoi=True` | `use_voronoi` |
 | 按其面的面积加权的近邻 | `weighted=True` | `use_weight` |
-| 沃罗诺伊胞的面 | `faces=True` | |
-| 沃罗诺伊胞的形状 | `polyhedra=True` | `cell_info` |
+| Voronoi 胞的面 | `faces=True` | |
+| Voronoi 胞的形状 | `polyhedra=True` | `cell_info` |
 | 对分箱内原子的归约 | `reduction`（`mean`, `sum`, `density`, `min`, `max`） | `operation` |
 | 保留另一侧原子、平面附近薄层（Å） | `invert`, `width` | `reverse`, `slab_width` |
 | 用盒矢量中的 Miller 指数表示的平面，或经过某点的平面 | `miller=True`, `through` | `miller_indices`, `center` |
@@ -551,14 +551,14 @@
 | 外加静水压（GPa） | `pressure` | `press`, `p` |
 | 施加应变的大小 | `strain` | `delta`, `eps` |
 | 原子随机位移的大小（Å） | `displacement` | `atom_pert_distance`, `sigma` |
-| 已挑选的帧 | `selected=` | `train_des`, `existing` |
+| 已挑选的构型 | `selected=` | `train_des`, `existing` |
 | 主成分个数 | `count` | `n`, `n_components` |
 | 要寻找的结构、超过即归为 other 的偏差 | `structures`, `rmsd_cutoff` | `check_fcc`, `rmsd_threshold` |
 | 同时计算代价更高的结果：变形梯度、化学有序、按模板顺序的近邻、应变张量、$D^2_\text{min}$、团簇质心和回转半径 | `deformation_gradient`, `ordering`, `template_neighbors`, `strain_tensor`, `d2min`, `center_of_mass`, `gyration`（bool），以结果命名 | `output_*`, `compute_*` |
 | 图片中原子和键的画法 | `representation`（`"spheres"`、`"ball_and_stick"`、`"space_filling"`、`"licorice"`） | `model`, `drawing_method` |
 | 元素半径 | `kind="display"`、`"covalent"`、`"vdw"` | `radius`, `radii_type` |
 | 图片中光的反弹次数 | `bounces`, `samples` | `depth`, `spp` |
-| 高光方向、金属、全局光、按给定颜色打光 | `highlight`, `metalness`, `base_light`, `srgb` | `spec_dir`, `metallic`, `emission`, `gamma` |
+| 高光方向、金属度、各处的基础光、按给定颜色打光 | `highlight`, `metalness`, `base_light`, `srgb` | `spec_dir`, `metallic`, `emission`, `gamma` |
 | 图片光线在哪里追踪 | `device`（`"cpu"`、`"gpu"`、`"auto"`） | `backend`, `use_gpu` |
 | 双晶每个晶粒的厚度（Å）、第二晶粒沿晶界的平移（Å）和该处移除的原子 | `thickness`, `translation`, `removed` | `size`, `shift`, `rbt`, `delete` |
 | 位置是否弛豫 | `relax`（bool） | `relax_atoms`, `minimize` |

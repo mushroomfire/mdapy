@@ -124,7 +124,7 @@ hide:
 - **[准谐近似](quasi-harmonic.md)** 热膨胀、体模量、热容和 Gibbs 能。`quasi_harmonic`
 - **[自由能](free-energy.md)** 经典原子固体或液体的自由能。`free_energy` · *MD*
 - **[熔点](melting-point.md)** 用一个盒子中的两相共存确定。`melting_point` · *MD*
-- **[冲击的雨贡纽曲线](shock-hugoniot.md)** 由已完成的定容分子动力学运行得到。`shock_hugoniot`
+- **[冲击的 Hugoniot 曲线](shock-hugoniot.md)** 由已完成的定容分子动力学运行得到。`shock_hugoniot`
 - **[二元相图](phase-diagram.md)** 由自由能随成分的变化得到。`binary_phase_diagram`
 - **[压强–温度相图](pressure-temperature.md)** 单一元素的相图，由各相的自由能得到。`pressure_temperature_diagram`
 

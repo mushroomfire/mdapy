@@ -208,7 +208,7 @@ system = system.with_columns(csp_average=total / (nl.counts + 1))
 
 **notebook 查看器 `View`** 为保持 MDAPY 精简而去掉了：`render` 生成图片，`show_image(render(system))` 在 notebook 中显示它。功能更完整的图形界面应用另行开发。
 
-**自 2.1 起**：`orthogonal_cell` 是 `mdapy.transform.orthogonal_cell`（见[正交胞](../structures/build/orthogonal-cell.md)），`Spline` 是 `mdapy.fitting.Spline`（见[插值](../analysis/fitting/interpolation.md)），`BondStiffness(system, calculator, ...)` 变为 `mdapy.properties.phonons.bond_stiffness`，它接受任意数量晶体的晶胞和帧（来自任意计算器或 DFT），并返回一个 `BondStiffness`，可给出任意结构的力常数（见[键刚度](../properties/bond-stiffness.md)）。
+**自 2.1 起**：`orthogonal_cell` 是 `mdapy.transform.orthogonal_cell`（见[正交胞](../structures/build/orthogonal-cell.md)），`Spline` 是 `mdapy.fitting.Spline`（见[插值](../analysis/fitting/interpolation.md)），`BondStiffness(system, calculator, ...)` 变为 `mdapy.properties.phonons.bond_stiffness`，它接受任意数量晶体的晶胞和构型（来自任意计算器或 DFT），并返回一个 `BondStiffness`，可给出任意结构的力常数（见[键刚度](../properties/bond-stiffness.md)）。
 
 **`System.set_pka(energy, direction, index, element, factor)`** 现在是 `mdapy.simulation.set_pka(system, energy, direction, index=..., element=...)`，返回一个新的体系；速度单位为 Å/ps，因此 `factor` 已去掉（见[初级离位原子](../simulation/running.md#a-knock-on-atom)）。
 

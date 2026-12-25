@@ -10,7 +10,7 @@ MDAPY 与做同样工作的程序相比有多快。所有比较都在阿尔托�
 | [GPU 上的分子动力学](gpu.md) | 七种势函数，与 LAMMPS 的 KOKKOS 包 | 16 000 至 200 万原子 | 一块 NVIDIA V100，以及一个节点的多块 GPU |
 | [多进程分子动力学](mpi.md) | 六种势函数，与 LAMMPS，4 至 40 个进程 | 131 000 至 200 万原子 | 两颗 Intel Xeon Gold 6230，40 核 |
 | [平面波 DFT](dft.md) | 四个晶胞算到基态，含力和应力，与 Quantum ESPRESSO | 54 至 216 原子 | NVIDIA A100、H100 和 GH200；两颗 AMD EPYC 7713 |
-| [训练势函数](mirap-training.md) | 三种规模的 MIRAP 在两个训练集上的一个 epoch，与 mirap | 105 000 和 387 000 帧 | 一块 NVIDIA V100 |
+| [训练势函数](mirap-training.md) | 三种规模的 MIRAP 在两个训练集上的一个 epoch，与 mirap | 105 000 和 387 000 个构型 | 一块 NVIDIA V100 |
 
 这些时间属于各自的机器：分析所用节点的类型与读写文件、构建结构的不同，因此分析的时间不能与后两者比较。
 

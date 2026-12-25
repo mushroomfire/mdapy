@@ -146,7 +146,7 @@ render(
 
 ![切成两半的多晶](images/quick-tour.png)
 
-*切成两半的六晶粒铜：fcc 原子为蓝色，晶界为白色。*
+*由六个晶粒组成的铜，切去一半：fcc 原子为蓝色，晶界为白色。*
 
 参见[构建结构](../structures/build/polycrystals.md)、[共近邻分析](../analysis/cna.md)和[渲染](../analysis/visualization/rendering.md)。
 

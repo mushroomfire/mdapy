@@ -72,7 +72,7 @@ hide:
 - **[约束磁矩](constraints.md)** 把每个原子的磁矩保持在某个值。`constrain_moments`
 - **[固定总磁矩](fixed-moment.md)** 把晶胞的总磁矩保持在某个值：固定自旋磁矩曲线、缺陷的自旋态。`total_magnetization`
 - **[非共线磁性与自旋轨道耦合](noncollinear.md)** 指向任意方向的磁矩，以及与电子运动耦合的自旋。矢量形式的 `magmoms`、`spin_orbit`
-- **[自旋螺旋](spin-spirals.md)** 在其原子的原胞中计算任意波矢螺旋的能量。`spin_spiral`
+- **[自旋螺旋](spin-spirals.md)** 在原子自身的晶胞中计算任意波矢自旋螺旋的能量。`spin_spiral`
 - **[交换相互作用](exchange.md)** 铁磁体的交换相互作用，以及它的自旋波和居里温度。`exchange`
 - **[Dzyaloshinskii–Moriya 相互作用](dmi.md)** 针对没有反演对称性的铁磁体。`spiralization`
 - **[磁各向异性](magnetic-anisotropy.md)** 磁化方向对应的能量。`magnetic_anisotropy`
@@ -98,7 +98,7 @@ hide:
 <div class="features" markdown>
 
 - **[微扰理论计算声子](dfpt.md)** 直接用晶体自身的晶胞计算其简谐声子。`phonons`
-- **[Hessian 标签](hessian-labels.md)** 一个帧的能量二阶导数，以及其磁矩的变化，用于训练势函数。`DFT(hessian=True)`
+- **[Hessian 标签](hessian-labels.md)** 一个构型的能量二阶导数，以及其磁矩的变化，用于训练势函数。`DFT(hessian=True)`
 - **[介电响应](dielectric.md)** 绝缘体的高频介电张量和 Born 有效电荷。`dielectric`
 - **[光学谱](dielectric-function.md)** 光的折射率、反射率和吸收，热金属也适用。`dielectric_function`
 - **[电声耦合](electron-phonon.md)** 金属的电声耦合：双温模型的 G、λ 和 α²F。`electron_phonon`
@@ -150,7 +150,7 @@ flowchart TB
     R --> L["<b>result</b> · <b>last</b> · log · save"]
 ```
 
-[自洽场不收敛时](scf.md)说明应该先改哪些参数。设置 `comm` 后，多块 GPU 分担一个晶胞的 k 点和自旋；当 GPU 数多于它们时，再分担能带：见[多 GPU](gpus.md#many-gpus)。
+[自洽场不收敛时](scf.md)说明应该先改哪些参数。设置 `comm` 后，多块 GPU 分担一个晶胞的 k 点和自旋；当 GPU 数多于 k 点和自旋时，还会分担能带：见[多 GPU](gpus.md#many-gpus)。
 
 ## 所需条件与局限 { #what-it-needs-and-its-limits }
 

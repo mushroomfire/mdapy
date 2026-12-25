@@ -1,6 +1,6 @@
 # ![MDAPY](assets/mdapy-logo.png#only-light){ width="420" } ![MDAPY](assets/mdapy-logo-dark.png#only-dark){ width="420" } { .logo }
 
-MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以构建结构；用**经典势函数、机器学习势或自带的平面波 DFT** 计算结构的能量和力；在 GPU 上**训练机器学习势（[MIRAP](simulation/potentials/mirap.md)）**；在**处理器和 GPU 上运行分子动力学**；计算**材料性质**；并对结果进行**分析和绘图**。**它只依赖 NumPy、polars、matplotlib、spglib 和 seekpath。**
+MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以构建结构；用**经典势函数、机器学习势或自带的平面波 DFT** 计算结构的能量和力；在 GPU 上**训练机器学习势（[MIRAP](simulation/potentials/mirap.md)）**；在**CPU 和 GPU 上运行分子动力学**；计算**材料性质**；并对结果进行**分析和绘图**。**它只依赖 NumPy、polars、matplotlib、spglib 和 seekpath。**
 
 !!! note "MDAPY 2.0 完全重写"
     它与 MDAPY 1.x 不兼容。[从 MDAPY 1.x 迁移](getting-started/from-1x.md) 给出了每个常用调用在 2.0 中的写法；1.x 的代码保留在分支 [`1.x`](https://github.com/mushroomfire/mdapy/tree/1.x) 上。
@@ -19,7 +19,7 @@ MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以�
 
     **[模拟](simulation/index.md)**
 
-    从 EAM 到 MIRAP 的势函数，以及任意 LAMMPS 或 ASE 计算器；能量最小化、能量路径和蒙特卡洛；在处理器和 GPU 上的分子动力学，支持加载、冲击、薄膜、辐照、自旋和路径积分。
+    从 EAM 到 MIRAP 的势函数，以及任意 LAMMPS 或 ASE 计算器；能量最小化、能量路径和蒙特卡洛；在 CPU 和 GPU 上的分子动力学，支持加载、冲击、薄膜、辐照、自旋和路径积分。
 
 -   [![硅的价电子密度，位于相邻原子之间的键上](dft/images/electronic-density.png)](dft/index.md)
 
@@ -39,7 +39,7 @@ MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以�
 
     超过 50 种分析：结构、有序度、散射、缺陷和动力学；光线追踪的图片、视频、图表和拟合。
 
--   [![描述符分布图上的候选帧，被选中的帧远离训练集](mlip/images/selection.png)](mlip/index.md)
+-   [![描述符分布图上的候选构型，被选中的构型远离训练集](mlip/images/selection.png)](mlip/index.md)
 
     **[MLIP](mlip/index.md)**
 
@@ -78,7 +78,7 @@ MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以�
 <div class="map-layer" markdown>
 <span class="map-tag">模拟</span>
 
-[:rocket: **模拟**<small>能量最小化 · 分子动力学 · NEB，在处理器和 GPU 上</small>](simulation/index.md){ .map-box .map-core }
+[:rocket: **模拟**<small>能量最小化 · 分子动力学 · NEB，在 CPU 和 GPU 上</small>](simulation/index.md){ .map-box .map-core }
 
 </div>
 
@@ -104,7 +104,7 @@ MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以�
 
 ## 分子动力学 { #molecular-dynamics }
 
-MDAPY 用自带的引擎运行分子动力学，可以在处理器上、完全在 NVIDIA 或 AMD [GPU](simulation/gpu.md) 上，或[在多个进程上](simulation/processes.md)运行；同样的调用也可以[在 LAMMPS 中](simulation/in-lammps.md)运行。它面向材料和机器学习势，功能服务于力学和热学模拟：[系综](simulation/ensembles.md)、[原子组与控制项](simulation/controls.md)、[变形](simulation/deformation.md)、[压痕](simulation/indentation.md)、[冲击](simulation/shock.md)，用 [Green–Kubo](properties/green-kubo.md)、[HNEMD](properties/hnemd.md) 和 [NEMD](properties/nemd.md) 计算热导率，[自由能](properties/free-energy.md)和[熔点](properties/melting-point.md)。带键和键角的分子力场不是它的目标。
+MDAPY 用自带的引擎运行分子动力学，可以在 CPU 上、全程在 NVIDIA 或 AMD [GPU](simulation/gpu.md) 上，或[在多个进程上](simulation/processes.md)运行；同样的调用也可以[在 LAMMPS 中](simulation/in-lammps.md)运行。它面向材料和机器学习势，功能服务于力学和热学模拟：[系综](simulation/ensembles.md)、[原子组与控制项](simulation/controls.md)、[变形](simulation/deformation.md)、[压痕](simulation/indentation.md)、[冲击](simulation/shock.md)，用 [Green–Kubo](properties/green-kubo.md)、[HNEMD](properties/hnemd.md) 和 [NEMD](properties/nemd.md) 计算热导率，[自由能](properties/free-energy.md)和[熔点](properties/melting-point.md)。带键和键角的分子力场不是它的目标。
 
 ```python
 from mdapy.build import build_crystal
@@ -125,8 +125,8 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 [MIRAP](simulation/potentials/mirap.md) 是 MDAPY 主要的机器学习势，MDAPY 从训练到模拟都原生支持它，不需要 PyTorch，也不需要其他程序：
 
-- **训练。** [`train_mirap`](mlip/training.md) 按照 [mirap](https://github.com/mushroomfire/mirap) 的训练方案，完全在 NVIDIA GPU 上用你自己的帧训练模型（[耗时](performance/mirap-training.md)）。
-- **分子动力学。** 模型可以在处理器或 GPU 上运行，也可以在[多块 GPU](simulation/processes.md) 上运行，并驱动使合金有序化的[原子交换蒙特卡洛](simulation/swap-monte-carlo.md)、磁体的[自旋-晶格动力学](simulation/spin-lattice.md)以及[性质](properties/index.md)计算。
+- **训练。** [`train_mirap`](mlip/training.md) 按照 [mirap](https://github.com/mushroomfire/mirap) 的训练方案，全程在 NVIDIA GPU 上用你自己的构型训练模型（[耗时](performance/mirap-training.md)）。
+- **分子动力学。** 模型可以在 CPU 或 GPU 上运行，也可以在[多块 GPU](simulation/processes.md) 上运行，并驱动使合金有序化的[原子交换蒙特卡洛](simulation/swap-monte-carlo.md)、磁体的[自旋-晶格动力学](simulation/spin-lattice.md)以及[性质](properties/index.md)计算。
 - **配套功能。** [MLIP](mlip/index.md) 部分负责生成、标注和挑选训练集，自动运行整个循环（[主动学习](mlip/active-learning.md)），并将模型与参考值对照检查（[验证](mlip/validation.md)）。
 
 覆盖 89 种元素（H 到 Bi 以及 Ac 到 Pu）的通用模型，从最快到最精确共五种规模，[可以直接使用](https://github.com/mushroomfire/MIRAP_models)。
@@ -140,7 +140,7 @@ from mdapy.simulation import MolecularDynamics
 
 # frames.xyz: 你的结构及其能量、力和维里
 training = train_mirap("alloy", "frames.xyz", valid=0.1, preset="M")
-print(training.errors["valid"])  # 留出帧上的误差
+print(training.errors["valid"])  # 留出构型上的误差
 
 mirap = MIRAP(training.model, device="cuda")
 crystal = build_crystal("fcc", 3.6, elements="Ni", repeat=(20, 20, 20))
@@ -172,12 +172,12 @@ dos = structure.dos(14, bands=8)  # 每 eV 的态数，14 × 14 × 14 个波矢
 ## 为什么选择 MDAPY { #why-mdapy }
 
 - **一体化。** 从第一个结构，到模拟和分析，再到最后一张图片，只用同一个 `System` 和同一套计算器接口。
-- **自带分子动力学和 DFT。** 两者都是在 MDAPY 中编写的，而不是对其他程序的封装：[分子动力学](simulation/index.md)可以在处理器、NVIDIA 和 AMD GPU 以及多个进程上运行；[平面波 DFT](dft/index.md) 完整地在 NVIDIA 和 AMD GPU 上运行，支持磁性、自旋轨道耦合和杂化泛函。
-- **端到端的机器学习势。** [MIRAP](simulation/potentials/mirap.md) 是原生支持的：MDAPY 不依赖 PyTorch，在 GPU 上[训练](mlip/training.md)模型，在自带的分子动力学中于处理器和 GPU 上运行模型，并生成、标注和检查[训练集](mlip/index.md)。
+- **自带分子动力学和 DFT。** 两者都是在 MDAPY 中编写的，而不是对其他程序的封装：[分子动力学](simulation/index.md)可以在 CPU、NVIDIA 和 AMD GPU 以及多个进程上运行；[平面波 DFT](dft/index.md) 全程在 NVIDIA 和 AMD GPU 上运行，支持磁性、自旋轨道耦合和杂化泛函。
+- **端到端的机器学习势。** [MIRAP](simulation/potentials/mirap.md) 是原生支持的：MDAPY 不依赖 PyTorch，在 GPU 上[训练](mlip/training.md)模型，在自带的分子动力学中于 CPU 和 GPU 上运行模型，并生成、标注和检查[训练集](mlip/index.md)。
 - **功能丰富。** 超过 50 种[分析](analysis/index.md)；缺陷能量、弹性常数、声子、热导率、自由能、熔点和相图（[性质](properties/index.md)）；从 EAM 到 MIRAP 的势函数。每项功能只需一次调用，几乎所有性质计算都可以使用任意计算器。
 - **轻量。** 只依赖 [NumPy](https://numpy.org)、[polars](https://pola.rs)、[matplotlib](https://matplotlib.org)、[spglib](https://spglib.readthedocs.io) 和 [seekpath](https://seekpath.readthedocs.io)；[ASE](https://wiki.fysik.dtu.dk/ase/) 等包是可选的，MDAPY 不携带任何第三方代码。
 - **可靠。** 测试覆盖 99 % 以上的代码，在 Linux、macOS 和 Windows 上将每项功能与解析结果和成熟软件进行比较；任意线程数下结果都相同。
-- **快速。** 计算量大的部分用 C++ 在自带的[并行引擎](structures/parallelism.md)上运行，分子动力学和 DFT 完整地在 GPU 上运行（[性能测试](performance/index.md)）。
+- **快速。** 计算量大的部分用 C++ 在自带的[并行引擎](structures/parallelism.md)上运行，分子动力学和 DFT 全程在 GPU 上运行（[性能测试](performance/index.md)）。
 - **互操作。** 原子体系可以与 [ASE](structures/interop/ase.md)、[OVITO](structures/interop/ovito.md)、[pymatgen](structures/interop/pymatgen.md) 和 [freud](structures/interop/freud.md) 相互转换；可以读写 LAMMPS、VASP 和 GPUMD 的文件；任何 [ASE 计算器](simulation/potentials/ase-calculators.md)或 [LAMMPS](simulation/potentials/lammps.md) 相互作用都可以作为计算器。
 - **可预期。** 名称说明代码的功能，`System` 从不原地修改，每种分析都是 `compute(system)` 的形式，每个概念只有一个名称（[术语表](reference/glossary.md)），全程使用同一套单位制（[单位与约定](reference/units.md)）。
 - **稳定。** 3.0 之前不会删除任何功能；计算结果只会因修复错误而改变，并在发布说明中列明（[兼容性](about/compatibility.md)）。

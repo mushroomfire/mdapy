@@ -1,6 +1,6 @@
 # 示例
 
-从第一个结构到最后一张图的完整研究，每个是一页，按原样即可运行。每个标题下方说明它展示什么、运行需要什么；“笔记本”表示在笔记本电脑上运行一两分钟，文档的测试会运行这些示例。
+从第一个结构到最后一张图的完整研究，每个是一页，按原样即可运行。每个标题下方说明它展示什么、运行需要什么；“笔记本电脑”表示在笔记本电脑上运行一两分钟，这些示例由文档测试运行。
 
 ## 构建结构 { #building-structures }
 
@@ -10,31 +10,31 @@
 
     **[fcc 与 bcc 晶粒组成的多晶](two-phase-polycrystal.md)**
 
-    用种子点相同的两个多晶组合出两相晶粒。*笔记本*
+    用种子点相同的两个多晶组合出两相晶粒。*笔记本电脑*
 
 -   [![六边形排布的柱状晶粒](images/columns.png){ loading=lazy }](columnar-polycrystal.md)
 
     **[六边形排布的柱状晶粒](columnar-polycrystal.md)**
 
-    沿一个轴贯穿、晶界为平面的晶粒。*笔记本*
+    沿一个轴贯穿、晶界为平面的晶粒。*笔记本电脑*
 
 -   [![梯度多晶](images/gradient-polycrystals.png){ loading=lazy }](gradient-polycrystals.md)
 
     **[梯度多晶](gradient-polycrystals.md)**
 
-    晶粒尺寸沿一个方向变化。*笔记本*
+    晶粒尺寸沿一个方向变化。*笔记本电脑*
 
 -   [![多晶石墨烯](images/graphene-polycrystal.png){ loading=lazy }](graphene-polycrystal.md)
 
     **[多晶石墨烯](graphene-polycrystal.md)**
 
-    四个石墨烯晶粒，用 NEP 弛豫它们的晶界。*笔记本*
+    四个石墨烯晶粒，用 NEP 弛豫它们的晶界。*笔记本电脑*
 
 -   [![分子多晶](images/molecular-polycrystal.png){ loading=lazy }](molecular-polycrystal.md)
 
     **[分子多晶](molecular-polycrystal.md)**
 
-    分子晶体的晶粒，保持每个分子完整。*笔记本*
+    分子晶体的晶粒，保持每个分子完整。*笔记本电脑*
 
 </div>
 
@@ -46,7 +46,7 @@
 
     **[铜团簇的熔化](cluster-melting.md)**
 
-    MDAPY 自带的动力学把纳米颗粒加热到熔点以上，运行时把帧写入文件，并求出熔化热。*笔记本*
+    MDAPY 自带的动力学把纳米颗粒加热到熔点以上，运行时把帧写入文件，并求出熔化热。*笔记本电脑*
 
 -   [![钨与 MoNbTaVW 的辐照损伤](images/radiation-tde-metals.png){ loading=lazy }](radiation-cascade.md)
 
@@ -76,7 +76,7 @@
 
     **[藏在玻璃中的晶体](crystal-in-glass.md)**
 
-    Cu-Zr 玻璃中的 Laves 晶体，通过局域环境找出。*笔记本*
+    Cu-Zr 玻璃中的 Laves 晶体，通过局域环境找出。*笔记本电脑*
 
 -   [![从 MDAPY 运行 LAMMPS](images/md-melting.png){ loading=lazy }](molecular-dynamics.md)
 
@@ -94,25 +94,25 @@
 
     **[铜的缺陷能量](defect-energies.md)**
 
-    空位、表面和层错：检验势函数的第一步。*笔记本*
+    空位、表面和层错：检验势函数的第一步。*笔记本电脑*
 
 -   [![铜和钨的 γ 面](images/gamma-surface.png){ loading=lazy }](gamma-surface.md)
 
     **[铜和钨的 γ 面](gamma-surface.md)**
 
-    面内所有滑移矢量的能量图。*笔记本*
+    面内所有滑移矢量的能量图。*笔记本电脑*
 
 -   [![铁中螺位错的 Peierls 应力](images/peierls-stress.png){ loading=lazy }](peierls-stress.md)
 
     **[铁中螺位错的 Peierls 应力](peierls-stress.md)**
 
-    对位错施加剪切直到位错芯离开原位置。*笔记本*
+    对位错施加剪切直到位错芯离开原位置。*笔记本电脑*
 
 -   [![铜和钛的弹性各向异性](images/elastic-young-sections.png){ loading=lazy }](elastic-anisotropy.md)
 
     **[铜和钛的弹性各向异性](elastic-anisotropy.md)**
 
-    由弹性常数得到沿各方向的杨氏模量。*笔记本*
+    由弹性常数得到沿各方向的杨氏模量。*笔记本电脑*
 
 -   [![固态氩的晶格动力学](images/argon-phonons.png){ loading=lazy }](argon.md)
 
@@ -138,9 +138,9 @@
 
     对照其 DFT 标签和实验测量检验模型。*GPU，数小时*
 
--   [![铝的生成训练集](images/aluminium-learning.png){ loading=lazy }](aluminium-training.md)
+-   [![用生成结构构建铝的训练集](images/aluminium-learning.png){ loading=lazy }](aluminium-training.md)
 
-    **[铝的生成训练集](aluminium-training.md)**
+    **[用生成结构构建铝的训练集](aluminium-training.md)**
 
     生成结构与扰动晶体作为训练集的对比，一个 MIRAP 教师模型及其学生模型。*GPU、mirap，数小时*
 
@@ -160,11 +160,11 @@
 
     **[多进程筛选合金](high-throughput.md)**
 
-    数百个小合金，每个在自己的进程中弛豫。*笔记本*
+    数百个小合金，每个在自己的进程中弛豫。*笔记本电脑*
 
 -   **[共享近邻列表](neighbor-lists.md)**
 
-    一次近邻搜索供同一体系的多个分析使用。*笔记本*
+    一次近邻搜索供同一体系的多个分析使用。*笔记本电脑*
 
 -   [![用 MPI 在多个进程上运行 LAMMPS](images/mpi.png){ loading=lazy }](mpi.md)
 
@@ -182,13 +182,13 @@
 
     **[穿越晶体的视频](movie.md)**
 
-    逐张图片移动的相机。*FFmpeg*
+    在一张张图片之间移动的相机。*FFmpeg*
 
 -   [![用 MDAPY 绘制图表](images/plotting-first.png){ loading=lazy }](plotting.md)
 
     **[用 MDAPY 绘制图表](plotting.md)**
 
-    样式、栏宽和常见结果的绘图。*笔记本*
+    样式、栏宽和常见结果的绘图。*笔记本电脑*
 
 </div>
 

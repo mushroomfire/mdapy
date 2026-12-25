@@ -106,7 +106,7 @@ plugins:
             Learn MDAPY: 学习 MDAPY
             1. A crystal is a table: 1. 晶体就是一张表
             2. Asking the atoms questions: 2. 向原子提问
-            3. From numbers to figures: 3. 从数字到图表
+            3. From numbers to figures: 3. 从数据到图表
             4. Your own files: 4. 你自己的文件
             5. Energies and relaxation: 5. 能量与弛豫
             6. A property of a material: 6. 材料的一个性质
@@ -277,7 +277,7 @@ plugins:
             Quasi-harmonic approximation: 准谐近似
             Free energy: 自由能
             Melting point: 熔点
-            Hugoniot of a shock: 冲击的雨贡纽曲线
+            Hugoniot of a shock: 冲击的 Hugoniot 曲线
             Phase diagrams of two elements: 二元相图
             Pressure-temperature diagrams: 压强–温度相图
             Analysis: 分析
@@ -297,7 +297,7 @@ plugins:
             Coordination number: 配位数
             Bond angle distribution: 键角分布
             Bond length distribution: 键长分布
-            Voronoi analysis: 沃罗诺伊分析
+            Voronoi analysis: Voronoi 分析
             Connected clusters: 团簇连接
             Ring statistics: 环统计
             Order and disorder: 有序与无序
@@ -360,8 +360,8 @@ plugins:
             Generated structures: 生成的结构
             Labelling and checking: 标注与检查
             Training sets from VASP: 由 VASP 得到训练集
-            Checking frames: 检查帧
-            Choosing frames: 挑选帧
+            Checking frames: 检查构型
+            Choosing frames: 挑选构型
             SOAP descriptors: SOAP 描述符
             Coverage of descriptor space: 描述符空间的覆盖度
             Farthest point sampling: 最远点采样
@@ -394,7 +394,7 @@ plugins:
             Elastic constants of graphene: 石墨烯的弹性常数
             Machine-learned potentials and DFT: 机器学习势与 DFT
             A machine-learned potential for CrCoNi: CrCoNi 的机器学习势
-            Generated training sets for aluminium: 铝的生成训练集
+            Generated training sets for aluminium: 用生成结构构建铝的训练集
             A potential from MDAPY's DFT: 用 MDAPY 的 DFT 得到势函数
             Many calculations: 大批量计算
             Screening alloys in many processes: 多进程筛选合金

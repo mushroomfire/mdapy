@@ -11,25 +11,25 @@ hide:
 
 <div class="grid cards overview" markdown>
 
--   [![扰动结构中原子位移的三种样式](images/perturbation.png)](#making-structures)
+-   [![扰动结构中原子位移的三种方式](images/perturbation.png)](#making-structures)
 
     **[生成结构](#making-structures)**
 
-    晃动和施加应变的晶体，或无需模型生成的晶胞。
+    原子受扰动并施加应变的晶体，或无需模型生成的晶胞。
 
--   [![一个数据集中每帧的合力，其中一帧远高于其他帧](images/checks.png)](#labelling-and-checking)
+-   [![一个数据集中每个构型的合力，其中一个构型远高于其他帧](images/checks.png)](#labelling-and-checking)
 
     **[标注与检查](#labelling-and-checking)**
 
-    来自 DFT 的能量和力，以及会损害模型的帧。
+    来自 DFT 的能量和力，以及会损害模型的构型。
 
--   [![描述符分布图上的候选帧，被选中的帧远离训练集](images/selection.png)](#choosing-frames)
+-   [![描述符分布图上的候选构型，被选中的构型远离训练集](images/selection.png)](#choosing-frames)
 
-    **[挑选帧](#choosing-frames)**
+    **[挑选构型](#choosing-frames)**
 
-    对训练集贡献最大的帧。
+    对训练集贡献最大的构型。
 
--   [![模型委员会的离散度随帧到训练集距离的变化](images/uncertainty.png)](#measuring-a-model)
+-   [![模型委员会的离散度随构型到训练集距离的变化](images/uncertainty.png)](#measuring-a-model)
 
     **[评估模型](#measuring-a-model)**
 
@@ -52,7 +52,7 @@ flowchart LR
     Find -- "新的待标注结构" --> Label
 ```
 
-循环的每一轮加入上一个模型了解最少的帧，直到它在新帧上的误差和在训练集上的一样小。
+循环的每一轮加入上一个模型了解最少的构型，直到它在新构型上的误差和在训练集上的一样小。
 
 <div class="features" markdown>
 
@@ -66,7 +66,7 @@ flowchart LR
 
 - **[扰动结构](perturbation.md)** 结构的副本，原子位移和盒子应变是随机的。`perturb`
 - **[生成的结构](generation.md)** 形状、大小和成分随机的小晶胞，无需模型。`generate_structures`
-- **[运行分子动力学](../simulation/running.md)** 见模拟部分：在各种温度和载荷下的帧。`MolecularDynamics`
+- **[运行分子动力学](../simulation/running.md)** 见模拟部分：在各种温度和载荷下的构型。`MolecularDynamics`
 
 </div>
 
@@ -75,19 +75,19 @@ flowchart LR
 <div class="features" markdown>
 
 - **[DFT 计算器](../dft/dft.md)** 见 DFT 部分：用平面波得到能量、力和维里。`DFT`
-- **[VASP 计算器](../simulation/potentials/vasp.md)** 见模拟部分：从 MDAPY 运行 VASP，一次一帧。`VASP`
+- **[VASP 计算器](../simulation/potentials/vasp.md)** 见模拟部分：从 MDAPY 运行 VASP，一次一个构型。`VASP`
 - **[由 VASP 得到训练集](vasp.md)** 已完成计算的离子步，取自它们的 OUTCAR 文件。`read_trajectory`
-- **[检查帧](checks.md)** 重叠的原子、合力不为零、缺失的标签。`check_frames`
+- **[检查构型](checks.md)** 重叠的原子、合力不为零、缺失的标签。`check_frames`
 
 </div>
 
-## 挑选帧 { #choosing-frames }
+## 挑选构型 { #choosing-frames }
 
 <div class="features" markdown>
 
 - **[SOAP 描述符](soap.md)** 用向量表示每个原子的周围环境，适用于任意结构；[MIRAP](../simulation/potentials/mirap.md) 模型也能给出描述符。`SOAP`
-- **[描述符空间的覆盖度](coverage.md)** 一个数据集覆盖多少，新帧增加了什么。`entropy`、`information_gain`、`QUESTS`
-- **[最远点采样](selection.md)** 与已选帧差别最大的帧，以及全部帧的分布图。`farthest_point_sampling`、`principal_components`
+- **[描述符空间的覆盖度](coverage.md)** 一个数据集覆盖多少，新构型增加了什么。`entropy`、`information_gain`、`QUESTS`
+- **[最远点采样](selection.md)** 与已选构型差别最大的帧，以及全部构型的分布图。`farthest_point_sampling`、`principal_components`
 
 </div>
 
@@ -95,7 +95,7 @@ flowchart LR
 
 <div class="features" markdown>
 
-- **[训练模型](training.md)** 在一块 NVIDIA GPU 上由带能量、力和维里的帧训练 MIRAP 势函数。`train_mirap`
+- **[训练模型](training.md)** 在一块 NVIDIA GPU 上由带能量、力和维里的构型训练 MIRAP 势函数。`train_mirap`
 
 </div>
 
@@ -103,16 +103,16 @@ flowchart LR
 
 <div class="features" markdown>
 
-- **[模型误差](errors.md)** 逐帧相对标签的误差；也支持 GPUMD 的输出。`predict`、`read_gpumd`
-- **[不确定度与新颖度](uncertainty.md)** 无需标签即可找出模型没把握的帧。`committee`、`novelty`
+- **[模型误差](errors.md)** 逐个构型相对标签的误差；也支持 GPUMD 的输出。`predict`、`read_gpumd`
+- **[不确定度与新颖度](uncertainty.md)** 无需标签即可找出模型没把握的构型。`committee`、`novelty`
 - **[验证](validation.md)** 相对参考值检验物相、弹性常数、缺陷和声子，各有容差，也可加入自定义检查。`Validation`、`checks`
 
 </div>
 
 ## 输出结果 { #what-comes-out }
 
-训练集是带能量、力和维里的 `System` 帧列表，`train_mirap` 原样接收。写成扩展 XYZ 文件后，它就是 mirap、GPUMD 和大多数其他程序的格式。[铝的生成训练集](../examples/aluminium-training.md)比较了几种生成方法。
+训练集是带能量、力和维里的 `System` 构型列表，`train_mirap` 原样接收。写成扩展 XYZ 文件后，它就是 mirap、GPUMD 和大多数其他程序的格式。[用生成结构构建铝的训练集](../examples/aluminium-training.md)比较了几种生成方法。
 
-训练好的 MIRAP 模型由 [MIRAP 计算器](../simulation/potentials/mirap.md)读取，像任何势函数一样在处理器或 GPU 上运行[分子动力学](../simulation/index.md)和计算[性质](../properties/index.md)。在没有 DFT 可用时，通用 MIRAP 模型也可以标注结构。其他程序也能训练模型，例如 [torchnep](https://github.com/mushroomfire/torchnep) 或 [GPUMD](https://gpumd.org) 的 `nep`，它们的模型由 [NEP 计算器](../simulation/potentials/nep.md)读取；另一些模型则通过它们的 [ASE 计算器](../simulation/potentials/ase-calculators.md)接入。
+训练好的 MIRAP 模型由 [MIRAP 计算器](../simulation/potentials/mirap.md)读取，像任何势函数一样在 CPU 或 GPU 上运行[分子动力学](../simulation/index.md)和计算[性质](../properties/index.md)。在没有 DFT 可用时，通用 MIRAP 模型也可以标注结构。其他程序也能训练模型，例如 [torchnep](https://github.com/mushroomfire/torchnep) 或 [GPUMD](https://gpumd.org) 的 `nep`，它们的模型由 [NEP 计算器](../simulation/potentials/nep.md)读取；另一些模型则通过它们的 [ASE 计算器](../simulation/potentials/ase-calculators.md)接入。
 
 <!-- translated from 2c0e3d76b75b -->

@@ -4,11 +4,11 @@ MDAPY 需要 Python 3.11 或更新版本，在 macOS 上还需要 macOS 14 或�
 
 | 层级 | 内容 | 安装方式 |
 |---|---|---|
-| 核心 | NumPy、polars、matplotlib、spglib 和 seekpath：处理器上的全部功能 | `pip install mdapy` |
+| 核心 | NumPy、polars、matplotlib、spglib 和 seekpath：CPU 上的全部功能 | `pip install mdapy` |
 | 在 GPU 上 | MDAPY 的 GPU 部分（含 DFT）；NVIDIA 的库仅在将 DFT 与它们做对比时需要 | `pip install "mdapy[cuda12]"`、`pip install "mdapy[cuda12-vendor]"`，AMD GPU 上为 `pip install "mdapy[rocm6]"` |
 | 与其他程序交换数据 | ASE、OVITO、freud、pymatgen、LAMMPS（使用这些程序的用户本身就已安装） | 按需安装 |
 | 专用工具 | 制作视频用的 FFmpeg，多进程用的 mpi4py | 按需安装 |
-| 编译 | C++ 编译器和 CMake；GPU 部分还需要 CUDA 工具包或 ROCm | 仅从源码编译时需要 |
+| 构建 | C++ 编译器和 CMake；GPU 部分还需要 CUDA 工具包或 ROCm | 仅从源码构建时需要 |
 
 ## 核心 { #the-core }
 
@@ -16,7 +16,7 @@ MDAPY 需要 Python 3.11 或更新版本，在 macOS 上还需要 macOS 14 或�
 pip install mdapy
 ```
 
-PyPI 上提供了适用于 Linux（x86-64 和 ARM）、macOS（Apple 芯片）和 Windows（x86-64）的预编译包，因此无需编译任何东西。在其他系统上，`pip` 从源码包构建 MDAPY，这需要[下文列出的工具](#what-a-build-needs)。上述系统是官方支持的系统。在其他系统上（例如 Intel 处理器上的 macOS），从源码构建的 MDAPY 应该也能工作，但没有为它们构建软件包，也没有在这些系统上运行测试。
+PyPI 上提供了适用于 Linux（x86-64 和 ARM）、macOS（Apple 芯片）和 Windows（x86-64）的预编译包，因此无需编译任何东西。在其他系统上，`pip` 从源码包构建 MDAPY，这需要[下文列出的工具](#what-a-build-needs)。上述系统是官方支持的系统。在其他系统上（例如 Intel CPU 上的 macOS），从源码构建的 MDAPY 应该也能工作，但没有为它们构建软件包，也没有在这些系统上运行测试。
 
 pip 会随 MDAPY 一起安装它依赖的五个包：
 
@@ -34,7 +34,7 @@ pip 会随 MDAPY 一起安装它依赖的五个包：
 
 ### 在 GPU 上绘制图片 { #pictures-on-the-gpu }
 
-[图片](../analysis/visualization/rendering.md#on-the-gpu)的光线追踪可以在 GPU 上进行：macOS 上用 Metal，Windows 上用 Direct3D 12，任何构建版本都支持；Linux 上用 Vulkan，前提是构建时能找到 Vulkan 的头文件：请在安装 MDAPY 之前安装它们，在 Debian 和 Ubuntu 上是 `libvulkan-dev`，在 Fedora 和 RHEL 上是 `vulkan-headers`。只有在 GPU 上绘制图片时，MDAPY 才打开 Vulkan 加载器 `libvulkan.so.1`；加载器和驱动随显卡驱动一起提供。如果没有头文件，或没有 GPU，图片就在处理器上绘制。
+[图片](../analysis/visualization/rendering.md#on-the-gpu)的光线追踪可以在 GPU 上进行：macOS 上用 Metal，Windows 上用 Direct3D 12，任何构建版本都支持；Linux 上用 Vulkan，前提是构建时能找到 Vulkan 的头文件：请在安装 MDAPY 之前安装它们，在 Debian 和 Ubuntu 上是 `libvulkan-dev`，在 Fedora 和 RHEL 上是 `vulkan-headers`。只有在 GPU 上绘制图片时，MDAPY 才打开 Vulkan 加载器 `libvulkan.so.1`；加载器和驱动随显卡驱动一起提供。如果没有头文件，或没有 GPU，图片就在 CPU 上绘制。
 
 ### NVIDIA GPU 上的势函数、动力学和 DFT { #potentials-dynamics-and-dft-on-an-nvidia-gpu }
 

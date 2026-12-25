@@ -27,7 +27,7 @@ System: 2112 atoms (Cu2112)
 
 盒子仍然是周期性的，但它比颗粒宽 7 Å，超过下面用到的任何截断半径，因此颗粒不会碰到自己的周期镜像。
 
-## 固定模式 { #the-pattern }
+## 使用模式 { #the-pattern }
 
 统计每个原子的近邻数：
 
@@ -144,6 +144,6 @@ render(
     render(centro, "images/csp.png", color="csp")
     ```
 
-下一课：[从数字到图表](figures.md)。全部分析见[分析总览](../../analysis/index.md)。
+下一课：[从数据到图表](figures.md)。全部分析见[分析总览](../../analysis/index.md)。
 
 <!-- translated from f77a2ceeb745 -->

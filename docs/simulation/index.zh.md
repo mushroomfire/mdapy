@@ -17,7 +17,7 @@ hide:
 
     **[势函数](#potentials)**
 
-    EAM、MEAM、ADP、Tersoff 等，在处理器和 GPU 上。
+    EAM、MEAM、ADP、Tersoff 等，在 CPU 和 GPU 上。
 
 -   [![用 MIRAP 模型得到的 CrCoNi 弹性常数随温度的变化](../examples/images/crconi-md.png)](#machine-learned-and-other-calculators)
 
@@ -35,7 +35,7 @@ hide:
 
     **[运行分子动力学](#running-molecular-dynamics)**
 
-    系综、记录和续算，在处理器、GPU 或 LAMMPS 中。
+    系综、记录和续算，在 CPU、GPU 或 LAMMPS 中。
 
 -   [![两壁之间剪切的铜的剪应力随应变变化](images/controls-shear.png)](#acting-on-a-run)
 
@@ -71,7 +71,7 @@ hide:
 
 ## 势函数 { #potentials }
 
-下面每一种都可以在处理器上运行，设置 `device="cuda"` 后可以在 GPU 上运行。
+下面每一种都可以在 CPU 上运行，设置 `device="cuda"` 后可以在 GPU 上运行。
 
 <div class="features" markdown>
 
@@ -91,9 +91,9 @@ hide:
 
 <div class="features" markdown>
 
-- **[MIRAP](potentials/mirap.md)** 89 种元素的通用模型，或用你的数据训练的模型；MDAPY 主要的机器学习势。`MIRAP` · *处理器 · GPU*
-- **[NEP](potentials/nep.md)** GPUMD 的神经演化势，从 `nep.txt` 读取。`NEP` · *处理器 · GPU*
-- **[PyTorch 模型](potentials/torch.md)** 任意模型，可以是编译好的包或模块。`Torch` · *处理器 · 力在 GPU 上*
+- **[MIRAP](potentials/mirap.md)** 89 种元素的通用模型，或用你的数据训练的模型；MDAPY 主要的机器学习势。`MIRAP` · *CPU · GPU*
+- **[NEP](potentials/nep.md)** GPUMD 的神经演化势，从 `nep.txt` 读取。`NEP` · *CPU · GPU*
+- **[PyTorch 模型](potentials/torch.md)** 任意模型，可以是编译好的包或模块。`Torch` · *CPU · 力在 GPU 上*
 - **[LAMMPS 计算器](potentials/lammps.md)** LAMMPS 的任意相互作用。`LAMMPS` · *LAMMPS*
 - **[VASP 计算器](potentials/vasp.md)** 每次计算都运行一次 VASP。`VASP`
 - **[ASE 计算器](potentials/ase-calculators.md)** 在 MDAPY 中使用 ASE 的计算器，以及在 ASE 中使用 MDAPY 的。`from_ase_calculator`、`to_ase_calculator`
@@ -106,11 +106,11 @@ hide:
 
 <div class="features" markdown>
 
-- **[能量最小化](minimize.md)** 把原子（以及需要时的盒子）弛豫到最近的极小值。`minimize` · *处理器 · 力在 GPU 上*
-- **[最小能量路径](neb.md)** 用微动弹性带（NEB）得到两个状态之间的路径和势垒。`neb` · *处理器 · 力在 GPU 上*
-- **[从单个状态寻找鞍点](dimer.md)** 用二聚体方法，无需末态。`dimer` · *处理器 · 力在 GPU 上*
+- **[能量最小化](minimize.md)** 把原子（以及需要时的盒子）弛豫到最近的极小值。`minimize` · *CPU · 力在 GPU 上*
+- **[最小能量路径](neb.md)** 用微动弹性带（NEB）得到两个状态之间的路径和势垒。`neb` · *CPU · 力在 GPU 上*
+- **[从单个状态寻找鞍点](dimer.md)** 用二聚体方法，无需末态。`dimer` · *CPU · 力在 GPU 上*
 - **[由过渡态理论计算速率](transition-rates.md)** 由事件的势垒和振动计算。`vineyard_rate`
-- **[动力学蒙特卡洛](kinetic-monte-carlo.md)** 找出从一个状态出发的事件，并在长时间尺度上从一个状态走到下一个。`find_events`、`kinetic_monte_carlo` · *处理器 · 力在 GPU 上*
+- **[动力学蒙特卡洛](kinetic-monte-carlo.md)** 找出从一个状态出发的事件，并在长时间尺度上从一个状态走到下一个。`find_events`、`kinetic_monte_carlo` · *CPU · 力在 GPU 上*
 
 </div>
 
@@ -118,10 +118,10 @@ hide:
 
 <div class="features" markdown>
 
-- **[运行分子动力学](running.md)** 一次运行的对象、初始速度、初级离位原子。`MolecularDynamics`、`velocities`、`set_pka` · *处理器 · GPU · LAMMPS*
-- **[系综](ensembles.md)** 恒定能量、温度或压强，及其恒温器和恒压器。`ensemble="nve"`、`"nvt"`、`"npt"`、`"nph"` · *处理器 · GPU · LAMMPS*
-- **[记录与帧](records.md)** 以表格和日志记录状态，保存或流式输出原子。`thermo`、`save_every`、`iterate` · *处理器 · GPU · LAMMPS*
-- **[续算文件](restart.md)** 崩溃后继续运行。`restart`、`load`、`resume` · *处理器 · GPU*
+- **[运行分子动力学](running.md)** 一次运行的对象、初始速度、初级离位原子。`MolecularDynamics`、`velocities`、`set_pka` · *CPU · GPU · LAMMPS*
+- **[系综](ensembles.md)** 恒定能量、温度或压强，及其恒温器和恒压器。`ensemble="nve"`、`"nvt"`、`"npt"`、`"nph"` · *CPU · GPU · LAMMPS*
+- **[记录与帧](records.md)** 以表格和日志记录状态，保存或流式输出原子。`thermo`、`save_every`、`iterate` · *CPU · GPU · LAMMPS*
+- **[续算文件](restart.md)** 崩溃后继续运行。`restart`、`load`、`resume` · *CPU · GPU*
 
 </div>
 
@@ -130,22 +130,22 @@ hide:
 <div class="features" markdown>
 
 - **[在 GPU 上](gpu.md)** 单张显卡上数十万到数百万原子。`device="cuda"`
-- **[在多个进程上](processes.md)** 大体系由 MPI 分担。`mpirun` · *处理器 · GPU · LAMMPS*
+- **[在多个进程上](processes.md)** 大体系由 MPI 分担。`mpirun` · *CPU · GPU · LAMMPS*
 - **[在 LAMMPS 中](in-lammps.md)** 同样的调用，时间步由 LAMMPS 推进，可使用它的任意势函数。`LAMMPS`
 
 </div>
 
-### 什么在哪里运行 { #what-it-can-do }
+### 各功能在哪里运行 { #what-it-can-do }
 
-每行后面的斜体词说明它在哪里运行。*GPU*：把势函数放到 GPU 上时，整个运行都在 NVIDIA 或 AMD GPU 上，这需要 MDAPY 的 GPU 部分（见[安装](../getting-started/installation.md)）。*力在 GPU 上*：计算器在 GPU 上计算，时间步在处理器上推进。*LAMMPS*：使用 [LAMMPS 计算器](potentials/lammps.md)时运行在 LAMMPS 中进行；没有标明它的功能只能在 MDAPY 中运行。各功能的页面给出更多说明，例如哪些运行可以分布到多个进程。
+每行后面的斜体词说明它在哪里运行。*GPU*：把势函数放到 GPU 上时，整个运行都在 NVIDIA 或 AMD GPU 上，这需要 MDAPY 的 GPU 部分（见[安装](../getting-started/installation.md)）。*力在 GPU 上*：计算器在 GPU 上计算，时间步在 CPU 上推进。*LAMMPS*：使用 [LAMMPS 计算器](potentials/lammps.md)时运行在 LAMMPS 中进行；没有标明它的功能只能在 MDAPY 中运行。各功能的页面给出更多说明，例如哪些运行可以分布到多个进程。
 
 ## 对运行施加控制 { #acting-on-a-run }
 
 <div class="features" markdown>
 
-- **[原子组与控制项](controls.md)** 固定、移动或推动一个原子组，或让它保持某温度。`Hold`、`Move`、`AddForce`、`Langevin` · *处理器 · GPU · LAMMPS*
-- **[自适应时间步长](adaptive-timestep.md)** 原子运动快时用更小的步长。`AdaptiveTimestep` · *处理器 · GPU · LAMMPS*
-- **[势函数之间的切换](switching.md)** 运行中把一个势函数过渡为另一个。`Switch` · *处理器 · GPU*
+- **[原子组与控制项](controls.md)** 固定、移动或推动一个原子组，或让它保持某温度。`Hold`、`Move`、`AddForce`、`Langevin` · *CPU · GPU · LAMMPS*
+- **[自适应时间步长](adaptive-timestep.md)** 原子运动快时用更小的步长。`AdaptiveTimestep` · *CPU · GPU · LAMMPS*
+- **[势函数之间的切换](switching.md)** 运行中把一个势函数过渡为另一个。`Switch` · *CPU · GPU*
 
 </div>
 
@@ -153,12 +153,12 @@ hide:
 
 <div class="features" markdown>
 
-- **[变形](deformation.md)** 拉伸、压缩或剪切盒子。`Deform` · *处理器 · GPU · LAMMPS*
-- **[压痕](indentation.md)** 把球、圆柱或平面压入原子中。`Indenter` · *处理器 · GPU · LAMMPS*
+- **[变形](deformation.md)** 拉伸、压缩或剪切盒子。`Deform` · *CPU · GPU · LAMMPS*
+- **[压痕](indentation.md)** 把球、圆柱或平面压入原子中。`Indenter` · *CPU · GPU · LAMMPS*
 - **[选择冲击方法](shock.md)** 比较下面三种方法：各自给出什么、代价如何。
-- **[壁面](walls.md)** 驱动冲击波的活塞，或反射原子的静止壁面。`Wall` · *处理器 · GPU · LAMMPS*
-- **[Hugoniostat](hugoniostat.md)** 冲击雨贡纽曲线上的状态，不含波阵面。`ensemble="nphug"` · *处理器 · GPU · LAMMPS*
-- **[多尺度冲击技术](msst.md)** 定常冲击波后方的物质随时间的演化。`ensemble="msst"` · *处理器 · GPU · LAMMPS*
+- **[壁面](walls.md)** 驱动冲击波的活塞，或反射原子的静止壁面。`Wall` · *CPU · GPU · LAMMPS*
+- **[Hugoniostat](hugoniostat.md)** 冲击 Hugoniot 曲线上的状态，不含波阵面。`ensemble="nphug"` · *CPU · GPU · LAMMPS*
+- **[多尺度冲击技术](msst.md)** 定常冲击波后方的物质随时间的演化。`ensemble="msst"` · *CPU · GPU · LAMMPS*
 
 </div>
 
@@ -166,9 +166,9 @@ hide:
 
 <div class="features" markdown>
 
-- **[沉积](deposition.md)** 到达表面的原子：薄膜、溅射、离子注入。`Deposit` · *处理器 · GPU*
-- **[电子阻止](electronic-stopping.md)** 快原子被电子的摩擦减速。`ElectronicStopping` · *处理器 · GPU · LAMMPS*
-- **[双温模型](two-temperature.md)** 电子拥有独立的温度，由激光或级联碰撞加热。`TwoTemperature` · *处理器 · GPU · LAMMPS*
+- **[沉积](deposition.md)** 到达表面的原子：薄膜、溅射、离子注入。`Deposit` · *CPU · GPU*
+- **[电子阻止](electronic-stopping.md)** 快原子被电子的摩擦减速。`ElectronicStopping` · *CPU · GPU · LAMMPS*
+- **[双温模型](two-temperature.md)** 电子拥有独立的温度，由激光或级联碰撞加热。`TwoTemperature` · *CPU · GPU · LAMMPS*
 
 </div>
 
@@ -176,8 +176,8 @@ hide:
 
 <div class="features" markdown>
 
-- **[自旋-晶格动力学](spin-lattice.md)** 随原子运动、由交换作用耦合的磁矩。`SpinHamiltonian`、`SpinLangevin` · *处理器 · GPU*
-- **[路径积分](pimd.md)** 把轻原子和低温晶体作为量子粒子处理。`beads` · *处理器 · 力在 GPU 上*
+- **[自旋-晶格动力学](spin-lattice.md)** 随原子运动、由交换作用耦合的磁矩。`SpinHamiltonian`、`SpinLangevin` · *CPU · GPU*
+- **[路径积分](pimd.md)** 把轻原子和低温晶体作为量子粒子处理。`beads` · *CPU · 力在 GPU 上*
 
 </div>
 
@@ -185,8 +185,8 @@ hide:
 
 <div class="features" markdown>
 
-- **[原子交换蒙特卡洛](swap-monte-carlo.md)** 用 EAM、NEP 或 MIRAP 势函数得到合金的有序度，单独进行或在分子动力学过程中进行。`swap_monte_carlo`、`SwapAtoms` · *处理器 · GPU*
-- **[副本交换（并行退火）](parallel-tempering.md)** 状态之间有势垒的小体系，同时在多个温度下模拟。`ParallelTempering` · *处理器 · GPU*
+- **[原子交换蒙特卡洛](swap-monte-carlo.md)** 用 EAM、NEP 或 MIRAP 势函数得到合金的有序度，单独进行或在分子动力学过程中进行。`swap_monte_carlo`、`SwapAtoms` · *CPU · GPU*
+- **[副本交换（并行退火）](parallel-tempering.md)** 状态之间有势垒的小体系，同时在多个温度下模拟。`ParallelTempering` · *CPU · GPU*
 
 </div>
 
@@ -201,7 +201,7 @@ flowchart TB
     subgraph E ["每种也可以用 mpirun 在多个进程上运行"]
         WL["在 LAMMPS 中"]
         WG["MDAPY 在 GPU 上"]
-        WC["MDAPY 在处理器上"]
+        WC["MDAPY 在 CPU 上"]
     end
     MD -- "LAMMPS 计算器" --> WL
     MD -- "device='cuda'" --> WG
@@ -217,9 +217,9 @@ flowchart TB
     F --> A["分析与图片"]
 ```
 
-`MolecularDynamics` 持有原子、计算器和时间步长。计算器决定时间步在哪里推进：[LAMMPS 计算器](potentials/lammps.md)时[在 LAMMPS 中](in-lammps.md)，用 `device="cuda"` 放到 GPU 上的势函数则在 [GPU](gpu.md) 上，否则在处理器上，[`mpirun`](processes.md) 可把它分布到多个进程。每次 `run` 在某个[系综](ensembles.md)中积分若干步；[控制项](controls.md)在运行期间作用于原子组、盒子、时间步长或势函数；运行给出的结果会被[记录](records.md)下来。一项研究就是在同一个对象上进行的一系列运行。
+`MolecularDynamics` 持有原子、计算器和时间步长。计算器决定时间步在哪里推进：使用 [LAMMPS 计算器](potentials/lammps.md)时[在 LAMMPS 中](in-lammps.md)推进；势函数用 `device="cuda"` 放到 GPU 上时在 [GPU](gpu.md) 上推进；否则在 CPU 上推进，并可用 [`mpirun`](processes.md) 分布到多个进程。每次 `run` 在某个[系综](ensembles.md)中积分若干步；[控制项](controls.md)在运行期间作用于原子组、盒子、时间步长或势函数；运行给出的结果会被[记录](records.md)下来。一项研究就是在同一个对象上进行的一系列运行。
 
-下面使铜晶体达到 300 K、零压，然后沿 x 方向拉伸：
+下面先让铜晶体在零压下达到 300 K，然后沿 x 方向拉伸：
 
 ```python
 from mdapy.build import build_crystal

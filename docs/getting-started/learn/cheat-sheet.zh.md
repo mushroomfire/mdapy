@@ -114,7 +114,7 @@ system = system.with_columns(result)  # 逐原子的值，作为列
 
 ## 模拟 { #simulate }
 
-分子动力学可以用任意计算器运行：用 MDAPY 在处理器上运行，势函数在 GPU 上时在 GPU 上运行，或者用 `LAMMPS` 计算器在 LAMMPS 中运行。运行动力学的性质计算也是如此，但 `green_kubo` 和 `hnemd` 的热流例外，它们需要 EAM、对势、最多一个消息层的 MIRAP、NEP、Stillinger–Weber 或 Tersoff。参见[分子动力学](../../simulation/running.md)、[控制项](../../simulation/controls.md)、[变形](../../simulation/deformation.md)、[缺陷能量](../../properties/defect-energies.md)、[熔点](../../properties/melting-point.md)和[自由能](../../properties/free-energy.md)。
+分子动力学可以用任意计算器运行：用 MDAPY 在 CPU 上运行，势函数在 GPU 上时在 GPU 上运行，或者用 `LAMMPS` 计算器在 LAMMPS 中运行。运行动力学的性质计算也是如此，但 `green_kubo` 和 `hnemd` 的热流例外，它们需要 EAM、对势、最多一个消息层的 MIRAP、NEP、Stillinger–Weber 或 Tersoff。参见[分子动力学](../../simulation/running.md)、[控制项](../../simulation/controls.md)、[变形](../../simulation/deformation.md)、[缺陷能量](../../properties/defect-energies.md)、[熔点](../../properties/melting-point.md)和[自由能](../../properties/free-energy.md)。
 
 | 我想要 | 写法 |
 |---|---|
@@ -129,7 +129,7 @@ system = system.with_columns(result)  # 逐原子的值，作为列
 | 自间隙原子的能量 | `interstitial_formation_energy(crystal, potential, dumbbell=(1, 0, 0)).energy` |
 | 表面能 | `surface_energy(crystal, potential).energy` |
 | 熔点 | `melting_point(crystal, potential, 1000.0).temperature` |
-| 冲击的雨贡纽曲线 | `shock_hugoniot(crystal, (e0, v0, p0), temperatures, runs)` |
+| 冲击的 Hugoniot 曲线 | `shock_hugoniot(crystal, (e0, v0, p0), temperatures, runs)` |
 | 自由能 | `free_energy(crystal, potential, temperatures)` |
 
 ## 性质 { #properties }
@@ -182,15 +182,15 @@ system = system.with_columns(result)  # 逐原子的值，作为列
 
 ## 训练集 { #training-sets }
 
-参见[扰动结构](../../mlip/perturbation.md)、[检查帧](../../mlip/checks.md)、[模型误差](../../mlip/errors.md)和[挑选帧](../../mlip/selection.md)。
+参见[扰动结构](../../mlip/perturbation.md)、[检查构型](../../mlip/checks.md)、[模型误差](../../mlip/errors.md)和[挑选构型](../../mlip/selection.md)。
 
 | 我想要 | 写法 |
 |---|---|
 | 扰动并施加应变的副本 | `frames = perturb(crystal, 50, seed=1)` |
-| 检查帧 | `check_frames(frames)` |
+| 检查构型 | `check_frames(frames)` |
 | 模型误差 | `p = predict(frames, MIRAP("mirap.txt"))`，然后 `p.rmse()`、`p.worst(10)` |
 | 对应的 parity 图 | `plot.parity(p.forces[:, 0], p.forces[:, 1], unit="eV/Å")` |
-| 彼此差别最大的帧 | `farthest_point_sampling(structure_descriptors(frames, mirap), 100)` |
+| 彼此差别最大的构型 | `farthest_point_sampling(structure_descriptors(frames, mirap), 100)` |
 
 ## 各对象从哪里导入 { #where-each-thing-is-imported-from }
 

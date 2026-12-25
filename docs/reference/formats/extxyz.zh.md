@@ -1,6 +1,6 @@
 # 扩展 XYZ
 
-扩展 XYZ 格式的文件包含一帧或多帧，每帧有逐原子的各列、晶格，以及能量等属于整帧的数值。训练集通常采用这种格式。MDAPY 按照 ASE（[Larsen et al. (2017)](../references.md#larsen2017)）和 GPUMD（[Fan et al. (2022)](../references.md#fan2022)）的约定读写。扩展名为 `.xyz` 或 `.extxyz` 时，`read` 和 `write` 会自动识别为 `extxyz` 格式。
+扩展 XYZ 格式的文件包含一帧或多帧，每帧有逐原子的各列、晶格，以及能量等属于整帧的数值。训练集通常采用这种格式。MDAPY 按照 ASE（[Larsen et al. (2017)](../references.md#larsen2017)）和 GPUMD（[Fan et al. (2022)](../references.md#fan2022)）的约定读写。扩展名为 `.xyz` 或 `.extxyz` 时，`read` 和 `write` 会自动把文件识别为 `extxyz` 格式。
 
 ```python
 from pathlib import Path
@@ -43,20 +43,20 @@ Cu 1.8 1.8 0 0 0 0
 
 | 属性 | MDAPY 列 | 换算 |
 |---|---|---|
-| `species:S:1` | `element` | 符号首字母大写，故 `CU` 变为 `Cu`。 |
+| `species:S:1` | `element` | 元素符号改为首字母大写，例如 `CU` 变为 `Cu`。 |
 | `Z:I:1` | `element` | 原子序数；在没有 `species` 时使用。 |
 | `pos:R:3` | `positions` | |
 | `vel:R:3` | `velocities` | Å/fs（GPUMD）到 Å/ps。 |
 | `momenta:R:3` | `velocities` | ASE 动量除以质量（取自 `mass`，否则用标准原子量），从 amu·Å 每 ASE 时间单位（Å·(amu/eV)<sup>1/2</sup> ≈ 10.18 fs）换算到 Å/ps。 |
-| `force:R:3`, `forces:R:3` | `forces` | |
-| `mass:R:1`, `masses:R:1` | `mass` | |
-| `charge:R:1`, `initial_charges:R:1` | `charge` | |
-| `energies:R:1`, `energy_atom:R:1` | `atomic_energies` | |
+| `force:R:3`、`forces:R:3` | `forces` | |
+| `mass:R:1`、`masses:R:1` | `mass` | |
+| `charge:R:1`、`initial_charges:R:1` | `charge` | |
+| `energies:R:1`、`energy_atom:R:1` | `atomic_energies` | |
 | `atomic_virials:R:9` | `atomic_virials` | 3×3，逐行。 |
 | `born_charges:R:9` | `born_charges` | 3×3，逐行。 |
-| `magmoms:R:1`, `magmoms:R:3` | `magmoms` | 以 Bohr 磁子为单位的磁矩：沿 z 的数值，或矢量。 |
-| `mforces:R:1`, `mforces:R:3` | `mforces` | 每个磁矩所受的力 −∂E/∂**m**，单位为 eV 每 Bohr 磁子。 |
-| `sphere_moment:R:1`, `sphere_moment:R:3` | `sphere_moment` | 每个原子周围球内的磁矩，单位为 Bohr 磁子（[DFT](../../dft/dft.md#the-results-in-the-system)）。 |
+| `magmoms:R:1`、`magmoms:R:3` | `magmoms` | 以 Bohr 磁子为单位的磁矩：沿 z 的数值，或矢量。 |
+| `mforces:R:1`、`mforces:R:3` | `mforces` | 每个磁矩所受的力 −∂E/∂**m**，单位为 eV 每 Bohr 磁子。 |
+| `sphere_moment:R:1`、`sphere_moment:R:3` | `sphere_moment` | 每个原子周围球内的磁矩，单位为 Bohr 磁子（[DFT](../../dft/dft.md#the-results-in-the-system)）。 |
 
 有时两个属性对应 MDAPY 的同一列，例如 `force` 和 `forces`。这时，与该列同名的属性成为这一列。如果都不同名，例如 `vel` 和 `momenta`，则采用文件中排在前面的那个。另一个属性保留自己的名称。
 
@@ -78,7 +78,7 @@ Cu 1.8 1.8 0 0 0 0
 | `virial` | 按 Fortran 顺序的 9 个数，或按 Voigt 顺序（xx yy zz yz xz xy）的 6 个数，eV | `info["virial"]`，3×3 |
 | `stress` | 同样的排列，eV/Å<sup>3</sup>，拉伸为正 | `info["stress"]`，3×3，GPa |
 
-这些键不区分大小写，因为 GPUMD 用小写书写。没有 `Lattice` 的帧，盒子由 MDAPY 按原子的范围确定，而且没有周期性（见[模拟盒子](../../structures/box.md)）。这时不能有 `Origin`，`pbc` 也不能为真。如果 `Lattice` 全为零，而且 `pbc` 为假，就当作没有 `Lattice`。
+这些键不区分大小写，因为 GPUMD 把它们写成小写。没有 `Lattice` 的帧，盒子由 MDAPY 按原子的范围确定，而且没有周期性（见[模拟盒子](../../structures/box.md)）。这时不能有 `Origin`，`pbc` 也不能为真。如果 `Lattice` 全为零，而且 `pbc` 为假，就当作没有 `Lattice`。
 
 **其他的键**成为 `info` 的条目，大小写不变。它们的值按下面的顺序尝试，采用第一个符合的类型：
 
@@ -106,7 +106,7 @@ Cu 1.8 1.8 0 0 0 0
 
 - 体系没有 `element` 列时，`write` 会抛出 [`MissingProperty`](../api/utilities.md#mdapy.errors.MissingProperty)。
 - 某一列的类型不受支持、有缺失值，或者其中的文本为空或含有空格时，`write` 会抛出错误，并指出是哪一列。
-- `info` 中有键 `Lattice`、`pbc`、`Origin` 或 `Properties`（不论大小写），或者 `energy`、`virial`、`stress` 写成了大写时，`write` 会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
+- `info` 中有键 `Lattice`、`pbc`、`Origin` 或 `Properties`（不论大小写），或者 `energy`、`virial`、`stress` 中含有大写字母时，`write` 会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
 
 ## 另见 { #see-also }
 

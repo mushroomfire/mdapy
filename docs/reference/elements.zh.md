@@ -30,7 +30,7 @@ elements.element_from_mass(26.98)  # 'Al'
 
 这些数据的来源如下：
 
-- **原子量：** IUPAC（[Meija et al. (2016)](references.md#meija2016)）。没有稳定同位素的元素，取寿命最长的同位素的质量。
+- **原子量：** IUPAC（[Meija et al. (2016)](references.md#meija2016)）。没有标准原子量的元素，取寿命最长的同位素的质量。
 - **共价半径：** [Cordero et al. (2008)](references.md#cordero2008)，其中碳取 sp³ 的值，锰、铁和钴取低自旋的值。
 - **范德华半径：** [Alvarez (2013)](references.md#alvarez2013)。
 - **X 射线形状因子：** [Waasmaier and Kirfel (1995)](references.md#waasmaier1995)。
@@ -50,8 +50,8 @@ s.to_physical()  # [29, 28]
 
 ## 由质量识别元素 { #identifying-elements-from-masses }
 
-有些文件（如 LAMMPS data 文件）只有质量，没有化学符号。`element_from_mass` 返回原子量与该质量相差不超过 `tolerance` 的元素，默认为 0.01 amu。如果没有元素符合，或者不止一个元素符合，就会抛出 [`InvalidParameter`](api/utilities.md#mdapy.errors.InvalidParameter)。
+有些文件（如 LAMMPS data 文件）只有质量，没有化学符号。`element_from_mass` 返回原子量与该质量相差不超过 `tolerance`（默认 0.01 amu）的元素。如果没有元素符合，或者不止一个元素符合，就会抛出 [`InvalidParameter`](api/utilities.md#mdapy.errors.InvalidParameter)。
 
 默认只考虑有标准原子量的元素，即 H 到 Bi（Tc 和 Pm 除外）以及 Th、Pa 和 U。其中任意两个元素的原子量至少相差 0.13 amu，因此结果是唯一的。其他放射性元素必须在 `candidates` 中列出，因为它们的质量可能与另一元素几乎相等，例如 ²⁰⁹Po 与 Bi 只差 0.002 amu，²⁴⁷Cm 与 ²⁴⁷Bk 只差 0.00004 amu。
 
-<!-- translated from d466c01a092a -->
+<!-- translated from 98a0a8493dba -->

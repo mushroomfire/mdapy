@@ -1,6 +1,6 @@
 # CIF
 
-MDAPY 读取晶体学信息文件（Crystallographic Information File，CIF），但不写出。CIF 只列出不对称单元中的原子位点和对称操作，MDAPY 用这些操作得到晶胞中的所有原子。扩展名为 `.cif` 时，`read` 会自动识别为 `cif` 格式。
+MDAPY 读取晶体学信息文件（Crystallographic Information File，CIF），但不写出。CIF 只列出不对称单元中的原子位点和对称操作，MDAPY 用这些操作得到晶胞中的所有原子。扩展名为 `.cif` 时，`read` 会自动把文件识别为 `cif` 格式。
 
 ```python
 from mdapy.io import read
@@ -56,8 +56,8 @@ render(
 | 条目 | 在 MDAPY 中 |
 |---|---|
 | `data_name` | 每个数据块一帧；`info["name"]` |
-| `_cell_length_a`, `_b`, `_c`, `_cell_angle_alpha`, `_beta`, `_gamma` | `box.matrix`：a 沿 x，b 在 xy 平面内；各方向周期性；缺省角度为 90° |
-| `_atom_site_fract_x`, `_y`, `_z`，或 `_atom_site_Cartn_x`, `_y`, `_z` | 位点的 `positions` |
+| `_cell_length_a`、`_b`、`_c`、`_cell_angle_alpha`、`_beta`、`_gamma` | `box.matrix`：a 沿 x，b 在 xy 平面内；各方向周期性；缺省角度为 90° |
+| `_atom_site_fract_x`、`_y`、`_z`，或 `_atom_site_Cartn_x`、`_y`、`_z` | 位点的 `positions` |
 | `_atom_site_type_symbol`，否则 `_atom_site_label` | `element`：电荷和数字之前的字母，如 `Fe2+` 的 `Fe` 或 `OW1` 的 `O` |
 | `_space_group_symop_operation_xyz` 或 `_symmetry_equiv_pos_as_xyz` | 对称操作，如 `-x+1/2,y,z+1/2` |
 
@@ -69,7 +69,7 @@ render(
 
 ## 错误 { #errors }
 
-文件无法读取时，`read` 会抛出 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)，并指出是哪一行。遇到下面的情况，就会这样：
+文件无法读取时，`read` 会抛出 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)，并指出是哪一行。具体有下面几种情况：
 
 - **语法：** 引号或文本字段没有结束，循环中的值填不满各行，标签没有值，或者某个词出现在不该出现的地方。
 - **晶胞：** 文件没有数据块，数据块没有晶胞长度，晶胞体积为零，或者数字无法读取。

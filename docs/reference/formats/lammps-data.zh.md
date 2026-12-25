@@ -1,6 +1,6 @@
 # LAMMPS data
 
-MDAPY 读写 LAMMPS（[Thompson et al. (2022)](../references.md#thompson2022)）的 data 文件，也就是 `read_data` 和 `write_data` 命令所用的文件，以 LAMMPS stable_30Sep2026 的定义为准。支持分子动力学常用的原子样式：`atomic`、`charge`、`bond`、`angle`、`molecular` 和 `full`。扩展名为 `.data` 或 `.lmp`，或者文件名以 `data.` 开头时，`read` 和 `write` 会自动识别为 `lammps-data` 格式。
+MDAPY 读写 LAMMPS（[Thompson et al. (2022)](../references.md#thompson2022)）的 data 文件，也就是 `read_data` 和 `write_data` 命令所用的文件，以 LAMMPS stable_30Sep2026 的定义为准。支持分子动力学常用的原子样式：`atomic`、`charge`、`bond`、`angle`、`molecular` 和 `full`。扩展名为 `.data` 或 `.lmp`，或者文件名以 `data.` 开头时，`read` 和 `write` 会自动把文件识别为 `lammps-data` 格式。
 
 ```python
 import numpy as np
@@ -72,10 +72,10 @@ Atoms 段有哪些列，由原子样式决定。它们成为体系中的同名�
 |---|---|
 | `atomic` | `id type x y z` |
 | `charge` | `id type charge x y z` |
-| `bond`, `angle`, `molecular` | `id molecule type x y z` |
+| `bond`、`angle`、`molecular` | `id molecule type x y z` |
 | `full` | `id molecule type charge x y z` |
 
-如果每行末尾还有三个整数，它们就是周期镜像标志，读入后成为 `image` 列。原子类型可以写编号，也可以写 `Atom Type Labels` 段中的标签。`type` 列保存编号，文件带有标签时，`type_label` 列保存标签。
+如果每行末尾还有三个整数，它们就是镜像标志，读入后成为 `image` 列。原子类型可以写编号，也可以写 `Atom Type Labels` 段中的标签。`type` 列保存编号，文件带有标签时，`type_label` 列保存标签。
 
 **读取时的样式。** 段名后面的注释注明原子样式，如 `Atoms # full`。没有注释时，MDAPY 根据每行有几个值来判断：5 个值（带镜像标志时 8 个）是 `atomic`，7 个值（带镜像标志时 10 个）是 `full`。6 个或 9 个值既可能是 `charge`，也可能是 `molecular`：如果文件头声明了键、键角、二面角或反常二面角，就当作 `molecular`，否则必须指定 `atom_style=`。
 
@@ -124,14 +124,14 @@ LAMMPS 要求边矢量构成右手系。遇到左手系的盒子，MDAPY 会交�
 
 ## 拓扑、标签和系数 { #topology-labels-and-coefficients }
 
-Bonds、Angles、Dihedrals 和 Impropers 段成为体系的[拓扑](../../structures/topology.md)，其中用行号而不是 ID 指代原子。它们的类型标签成为各自表中的 `type_label` 列。这些键和角的 ID 不保留，写出时从 1 开始重新编号。
+Bonds、Angles、Dihedrals 和 Impropers 段成为体系的[拓扑](../../structures/topology.md)，其中用行号而不是 ID 指代原子。它们的类型标签成为各自表中的 `type_label` 列。这些条目的 ID 不保留，写出时从 1 开始重新编号。
 
 其余的段和文件头中的数值保存在 `info["lammps"]` 中，写出时原样写回：
 
 | 键 | 内容 |
 |---|---|
-| `atom_style`, `units` | 按读入值 |
-| `atom_types`, `bond_types`, ... | 文件头的类型数 |
+| `atom_style`、`units` | 与读入的文件相同 |
+| `atom_types`、`bond_types`、... | 文件头的类型数 |
 | `masses` | 每个原子类型的质量 |
 | `type_labels` | 按种类（`atom`、`bond`、...）给出的每个类型的标签 |
 | `coeffs` | 每个系数段（`Pair Coeffs`、`PairIJ Coeffs`、`Bond Coeffs`、class2 的各段、...），保存为其样式注释和行 |

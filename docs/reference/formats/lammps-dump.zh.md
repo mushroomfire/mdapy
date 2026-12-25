@@ -1,6 +1,6 @@
 # LAMMPS dump
 
-MDAPY 读写 LAMMPS 的 `dump atom` 和 `dump custom` 命令产生的文本文件，以 LAMMPS stable_30Sep2026 的写法为准，帧数不限。扩展名为 `.dump` 或 `.lammpstrj`，或者文件名以 `dump.` 开头时，`read` 和 `write` 会自动识别为 `lammps-dump` 格式。
+MDAPY 读写 LAMMPS 的 `dump atom` 和 `dump custom` 命令产生的文本文件，以 LAMMPS stable_30Sep2026 的写法为准，帧数不限。扩展名为 `.dump` 或 `.lammpstrj`，或者文件名以 `dump.` 开头时，`read` 和 `write` 会自动把文件识别为 `lammps-dump` 格式。
 
 ```python
 import numpy as np
@@ -48,7 +48,7 @@ last.info["timestep"]  # 200
 
 边界标志为 `pp` 的方向是周期性的，为 `f`、`s` 或 `m` 的方向则不是，MDAPY 把后者写为 `ff`。
 
-对于三斜盒子（`xy xz yz`），LAMMPS 写出的是包围它的长方体的边界，MDAPY 按照 LAMMPS 文档中的方法由此算出盒子本身。一般三斜盒子（`abc origin`）则保持原有的边矢量和原点。MDAPY 写出这两种盒子时，采用同样的形式。
+对于三斜盒子（`xy xz yz`），LAMMPS 写出的是包围它的长方体的边界，MDAPY 按照 LAMMPS 文档中的方法由此算出盒子本身。一般三斜盒子（`abc origin`）则保持原有的边矢量和原点。MDAPY 写出时，两种盒子也各用 LAMMPS 的相应写法。
 
 ## 列 { #columns }
 
@@ -63,7 +63,7 @@ last.info["timestep"]  # 200
 | `mass` | `mass` | |
 | `x y z`，否则 `xs ys zs`，否则 `xu yu zu`，否则 `xsu ysu zsu` | `positions` | 分数（缩放）坐标转为笛卡尔坐标 |
 | `ix iy iz` | `image` | |
-| `vx vy vz` | `velocities` | real：Å/fs 到 Å/ps，按十进制换算 |
+| `vx vy vz` | `velocities` | real：Å/fs 到 Å/ps，只移动小数点，没有舍入误差 |
 | `fx fy fz` | `forces` | real：kcal/mol/Å 到 eV/Å |
 | `name[1]` ... `name[k]` | `name`，数组列 | |
 
@@ -75,7 +75,7 @@ last.info["timestep"]  # 200
 2. 体系中有的 `mol`、`q`、`mass`、`ix iy iz`、`vx vy vz` 和 `fx fy fz`。
 3. 其余的数值列，名称不变；数组列写为 `name[1]` 到 `name[k]`，布尔值写为 0 和 1。
 
-第一帧以 `ITEM: UNITS` 开头。时间步取自 `info["timestep"]`，没有时为 0。只有 `info` 中有 `time` 时，才写出 `ITEM: TIME`。`info` 的其他内容不写出。dump 不保存各列的类型，因此除了上面提到的整数列，其他列读回时都是 `float64`。要保留类型，请使用 [MDAPY 格式](mdapy.md)。
+第一帧以 `ITEM: UNITS` 开头。时间步取自 `info["timestep"]`，没有时为 0。只有 `info` 中有 `time` 时，才写出 `ITEM: TIME`。`info` 的其他内容不写出。dump 不保存各列的类型，因此除 `id`、`type`、`mol`、`ix iy iz` 和上面提到的整数列以外，其他数值列读回时都是 `float64`。要保留类型，请使用 [MDAPY 格式](mdapy.md)。
 
 ## 错误 { #errors }
 
@@ -91,4 +91,4 @@ last.info["timestep"]  # 200
   <https://docs.lammps.org/read_dump.html>
 - LAMMPS 中的三斜盒子：<https://docs.lammps.org/Howto_triclinic.html>
 
-<!-- translated from 4e4e2d5f2077 -->
+<!-- translated from 7985860cd407 -->

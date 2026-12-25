@@ -1,6 +1,6 @@
 # VASP POSCAR
 
-MDAPY 读写 VASP 的 POSCAR 和 CONTCAR 文件，每个文件只有一个结构。文件名以 `POSCAR` 或 `CONTCAR` 开头，或者扩展名为 `.vasp` 或 `.poscar` 时，`read` 和 `write` 会自动识别为 `poscar` 格式。
+MDAPY 读写 VASP 的 POSCAR 和 CONTCAR 文件，每个文件只有一个结构。文件名以 `POSCAR` 或 `CONTCAR` 开头，或者扩展名为 `.vasp` 或 `.poscar` 时，`read` 和 `write` 会自动把文件识别为 `poscar` 格式。
 
 ```python
 import mdapy as mp
@@ -40,7 +40,7 @@ Direct
 
 ## 读取 { #reading }
 
-| 行 | 含义 | MDAPY 中 |
+| 行 | 含义 | 在 MDAPY 中 |
 |---|---|---|
 | 1 | 注释 | `info["comment"]` |
 | 2 | 缩放因子：一个数；或一个负数，绝对值为晶胞体积，单位 Å<sup>3</sup>；或三个数，分别缩放 x、y 和 z | 作用于盒子和笛卡尔坐标 |
@@ -49,7 +49,7 @@ Direct
 | 7 | 各元素的原子数 | |
 | 8 | 可选的 `Selective dynamics`（首字母 S） | |
 | 下一行 | `Direct`，或 `Cartesian`（首字母 C 或 K） | |
-| N 行 | 坐标，在选择性动力学时另有三个标志 `T`（可移动）或 `F` | `positions`, `movable` |
+| N 行 | 坐标，在选择性动力学时另有三个标志 `T`（可移动）或 `F` | `positions`、`movable` |
 
 坐标和标志后面的文字（如位点标签），以及 `!` 之后的内容，MDAPY 都会忽略。VASP 4 的文件没有元素符号行，读取时必须指定 `elements=`。
 
@@ -61,7 +61,7 @@ CONTCAR 中还可能有速度。坐标之后的一行说明速度用哪种坐标
 
 **坐标。** POSCAR 无法保存盒子的原点，因此 MDAPY 写出相对于原点的坐标，读回的盒子原点为零。分数坐标由笛卡尔坐标算出，所以最后一位可能与整齐的数值略有差别，如上例所示。
 
-**其他内容。** 注释行为 `info["comment"]`，没有时为 "written by MDAPY"，缩放因子为 1。如果体系有 `movable` 列（每个原子三个布尔值），文件就带有选择性动力学。如果有 `velocities`，则在一个空行之后写出速度，单位 Å/fs，与 VASP 的写法相同。
+**其他内容。** 注释行为 `info["comment"]`，没有时为“written by MDAPY”，缩放因子为 1。如果体系有 `movable` 列（每个原子三个布尔值），文件就带有选择性动力学。如果有 `velocities`，则在一个空行之后写出速度，单位 Å/fs，与 VASP 的写法相同。
 
 体系必须有 `element` 列和至少一个原子，注释也只能有一行，否则 `write` 会抛出错误。
 

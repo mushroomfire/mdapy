@@ -25,7 +25,7 @@ last.info["converged"]  # whether the electronic loop reached EDIFF
 | `direct lattice vectors`, the last before the positions of a step | `box.matrix`; periodic in all directions |
 | `POSITION ... TOTAL-FORCE (eV/Angst)` | `positions` (Å) and `forces` (eV/Å) |
 | `Total` of `FORCE on cell =-STRESS` (eV), when VASP computed the stress (ISIF ≥ 1) | `info["virial"]`, (3, 3) |
-| `free  energy   TOTEN` | `info["energy"]` (eV), the free energy, of which the forces are the slope |
+| `free  energy   TOTEN` | `info["energy"]` (eV), the free energy; the forces are its negative gradient |
 | `aborting loop because EDIFF is reached` in the step | `info["converged"]` |
 
 MDAPY reads every ionic step, also one whose electronic loop did not converge. You therefore

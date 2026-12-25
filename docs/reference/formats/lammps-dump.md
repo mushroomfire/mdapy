@@ -54,8 +54,8 @@ MDAPY writes `ff` for it.
 
 For a triclinic box (`xy xz yz`), LAMMPS writes the bounds of the box that encloses it, and
 MDAPY computes the box itself from them, as the documentation of LAMMPS describes. A general
-triclinic box (`abc origin`) keeps its edge vectors and origin. MDAPY writes both forms in the
-same way.
+triclinic box (`abc origin`) keeps its edge vectors and origin. MDAPY writes each form as
+LAMMPS does.
 
 ## Columns
 
@@ -70,7 +70,7 @@ same way.
 | `mass` | `mass` | |
 | `x y z`, else `xs ys zs`, else `xu yu zu`, else `xsu ysu zsu` | `positions` | scaled coordinates become Cartesian |
 | `ix iy iz` | `image` | |
-| `vx vy vz` | `velocities` | real: Å/fs to Å/ps, in decimal |
+| `vx vy vz` | `velocities` | real: Å/fs to Å/ps, by moving the decimal point, without rounding |
 | `fx fy fz` | `forces` | real: kcal/mol/Å to eV/Å |
 | `name[1]` ... `name[k]` | `name`, an array column | |
 
@@ -90,8 +90,9 @@ MDAPY writes the columns in this order:
 
 The first frame starts with `ITEM: UNITS`. The time step is `info["timestep"]`, or 0 without
 one, and `ITEM: TIME` appears when `info` has `time`. Other values of `info` are not written.
-A dump does not store the types of its columns, so a column that is not one of the integers
-above comes back as `float64`. Use the [MDAPY format](mdapy.md) to keep the types.
+A dump does not store the types of its columns, so every numeric column comes back as
+`float64`, except `id`, `type`, `mol`, `ix iy iz` and the integers named above. Use the
+[MDAPY format](mdapy.md) to keep the types.
 
 ## Errors
 

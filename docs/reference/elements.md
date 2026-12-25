@@ -36,7 +36,7 @@ tables lack.
 The data come from these sources:
 
 - **Atomic weights:** IUPAC ([Meija et al. (2016)](references.md#meija2016)). An element
-  without stable isotopes has the mass of its longest-lived isotope.
+  without a standard atomic weight has the mass of its longest-lived isotope.
 - **Covalent radii:** [Cordero et al. (2008)](references.md#cordero2008), with the values for
   sp³ carbon and for low-spin manganese, iron and cobalt.
 - **Van der Waals radii:** [Alvarez (2013)](references.md#alvarez2013).

@@ -1,6 +1,6 @@
 # VASP OUTCAR
 
-MDAPY 读取 VASP 的 OUTCAR 文件，但不写出。无论是单点计算、结构弛豫还是分子动力学，每个离子步都成为一帧，带有各自的力、能量和维里。文件名以 `OUTCAR` 开头，或者扩展名为 `.outcar` 时，`read` 会自动识别为 `outcar` 格式。
+MDAPY 读取 VASP 的 OUTCAR 文件，但不写出。无论是单点计算、结构弛豫还是分子动力学，每个离子步都成为一帧，带有各自的力、能量和维里。文件名以 `OUTCAR` 开头，或者扩展名为 `.outcar` 时，`read` 会自动把文件识别为 `outcar` 格式。
 
 <!-- skip-test -->
 ```python
@@ -16,13 +16,13 @@ last.info["converged"]  # 电子自洽循环是否达到 EDIFF
 
 ## 读取 { #reading }
 
-| OUTCAR 中 | MDAPY 中 |
+| 在 OUTCAR 中 | 在 MDAPY 中 |
 |---|---|
 | `POTCAR:` 行（每行写两次）和 `ions per type` | `element`；允许某类型没有离子 |
 | `direct lattice vectors`，取每步原子位置之前的最后一个 | `box.matrix`；各方向周期性 |
 | `POSITION ... TOTAL-FORCE (eV/Angst)` | `positions` (Å) 和 `forces` (eV/Å) |
 | `FORCE on cell =-STRESS` 的 `Total`（eV），当 VASP 计算应力时（ISIF ≥ 1） | `info["virial"]`，(3, 3) |
-| `free  energy   TOTEN` | `info["energy"]` (eV)，自由能，力是它的斜率 |
+| `free  energy   TOTEN` | `info["energy"]` (eV)，自由能，力是它的负梯度 |
 | 该步中的 `aborting loop because EDIFF is reached` | `info["converged"]` |
 
 MDAPY 读取每一个离子步，电子自洽循环没有收敛的也不例外。因此，即使单点计算没有收敛，你仍能得到它的原子。`info["converged"]` 说明哪些步达到了 EDIFF，训练集应当只保留这些步（见[由 VASP 得到训练集](../../mlip/vasp.md)）。
@@ -35,7 +35,7 @@ MDAPY 读取每一个离子步，电子自洽循环没有收敛的也不例外�
 
 ## 错误 { #errors }
 
-文件无法读取时，`read` 会抛出 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)，并指出是哪一行。遇到下面的情况，就会这样：
+文件无法读取时，`read` 会抛出 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)，并指出是哪一行。具体有下面几种情况：
 
 - 第一步之前没有 ions per type 这一行，或者无法读取它；
 - POTCAR 行与 ions per type 不匹配，或者其中有未知的元素；
@@ -47,4 +47,4 @@ MDAPY 读取每一个离子步，电子自洽循环没有收敛的也不例外�
 - [由 VASP 得到训练集](../../mlip/vasp.md)
 - [VASP](../../structures/interop/vasp.md) 和 [VASP 计算器](../../simulation/potentials/vasp.md)
 
-<!-- translated from ef0fbbb019d1 -->
+<!-- translated from 906e02fca67d -->

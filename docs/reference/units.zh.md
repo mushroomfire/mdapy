@@ -38,7 +38,7 @@ MDAPY 处处使用同一套单位：函数的参数和结果、体系的各列�
 | `float64`、`float32` | 64 位或 32 位的实数 |
 | `int8`、`int32`、`int64`、`uint8`、`uint64` | 相应位数的整数 |
 | `(N, 3) float64` | 该形状和类型的数组 |
-| `mdapy.index_dtype` | 原子索引：`int32`；用[64 位原子索引](../getting-started/installation.md#64-bit-atom-indices)构建的 MDAPY 中为 `int64` |
+| `mdapy.index_dtype` | 原子索引：`int32`；用 [64 位原子索引](../getting-started/installation.md#64-bit-atom-indices)构建的 MDAPY 中为 `int64` |
 | indices | 原子索引数组，任意整数类型 |
 
 你不需要自己把参数转换成这些类型。Python 的 `float` 就是 `float64`，Python 的 `int` 会按参数的需要当作 `int32` 或 `int64`，其他数值类型的列表和数组由 MDAPY 转换。图片用 `float32` 计算，绘图选项也是这个类型。

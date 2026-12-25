@@ -91,7 +91,7 @@ Cu 1.8 1.8 0 0 0 0
 
 **自由注释。** 普通 XYZ 文件的注释行往往没有 `=`，例如 `water, relaxed with PBE`。MDAPY 把它整行保存为 `info["comment"]`，写出时写为 `comment="..."`。
 
-**写出 `info`。** 数字、布尔值、文本，以及含有多个数字的一维数组直接写出。其他内容写为 `_JSON`，包括其他形状的数组、映射、`None`，以及读回时会变成数字的文本。数值不会改变，但数字列表读回时是 NumPy 数组，其他列表读回时是元组。
+**写出 `info`。** 数字、布尔值、文本，以及含有多个数字的一维数组直接写出。其他内容写为 `_JSON`，包括其他形状的数组、映射、`None`、超出 `int64` 的整数、含有换行的文本，以及读回时会变成数字的文本。数值不会改变，但数字列表读回时是 NumPy 数组，其他列表读回时是元组。
 
 ## 其他程序 { #other-programs }
 
@@ -99,17 +99,17 @@ Cu 1.8 1.8 0 0 0 0
 - **OVITO** 把速度写为 `velo`，单位与它得到速度时相同，并把 MDAPY 的 `vel` 读为同名的属性。文件中没有说明 `velo` 的单位，因此 MDAPY 只把它保存为同名的列。如果这些速度来自使用 metal 单位的 LAMMPS，单位就是 Å/ps，可以用 `system.with_columns(velocities=system["velo"])` 把它们设为体系的速度。
 - **GPUMD** 的训练文件（`train.xyz`）包含 `energy`、每个原子的力 `force`，以及 `virial`（eV）或 `stress`（eV/Å<sup>3</sup>，符号与上表相同）。
 
-!!! warning "`dump_exyz` 的应力"
-    GPUMD 的 `dump_exyz` 命令把压强张量写在 `stress` 键下，以压缩为正，与上表的符号相反。MDAPY 按文件中的数值读取，因此对这类文件，你需要自己改变符号。
+!!! warning "`dump_exyz` 和 `dump_xyz` 的应力"
+    GPUMD 的 `dump_exyz` 和 `dump_xyz` 命令把压强张量写在 `stress` 键下，以压缩为正，与上表的符号相反。MDAPY 按文件中的数值读取，因此对这类文件，你需要自己改变符号。
 
 ## 错误 { #errors }
 
 - 体系没有 `element` 列时，`write` 会抛出 [`MissingProperty`](../api/utilities.md#mdapy.errors.MissingProperty)。
 - 某一列的类型不受支持、有缺失值，或者其中的文本为空或含有空格时，`write` 会抛出错误，并指出是哪一列。
-- `info` 中有键 `Lattice`、`pbc`、`Origin` 或 `Properties`（不论大小写），或者 `energy`、`virial`、`stress` 中含有大写字母时，`write` 会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
+- `info` 中有键 `Lattice`、`pbc`、`Origin` 或 `Properties`（不论大小写），或者 `energy`、`virial`、`stress` 中含有大写字母，或者键中有换行时，`write` 会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
 
 ## 另见 { #see-also }
 
 - 扩展 XYZ 规范，libAtoms：<https://github.com/libAtoms/extxyz>
 
-<!-- translated from c5a4769160d6 -->
+<!-- translated from 6cfa373592f3 -->

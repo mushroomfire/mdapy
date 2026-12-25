@@ -58,7 +58,7 @@ members have a fixed date, so the same systems always result in the same tables.
   and all widths of integers and reals, such as `int8` and `float32`.
 - **`info`:** numbers including NaN and infinity, booleans, text, `None`, NumPy arrays of numbers,
   booleans or text with their type and shape, and nested mappings and sequences. NumPy scalars become
-  Python numbers. For any other value, `write` raises
+  Python numbers. For any other value, or an integer beyond `int64`, `write` raises
   [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter).
 - **The box** and **the topology**, with the type labels and additional columns of its tables.
 

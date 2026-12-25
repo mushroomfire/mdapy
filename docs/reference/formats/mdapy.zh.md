@@ -47,7 +47,7 @@ Parquet 表用 zstd 压缩，归档不再重复压缩。各成员的日期是固
 ## 保留哪些内容 { #what-is-kept }
 
 - **列：** 每一列及其类型，包括元素类型、文本、任意形状的数组，以及各种位宽的整数和实数，如 `int8` 和 `float32`。
-- **`info`：** 数字（包括 NaN 和无穷大）、布尔值、文本、`None`、由数字、布尔值或文本组成的 NumPy 数组及其类型和形状，以及嵌套的映射和序列。NumPy 标量会变成 Python 的数字。遇到其他类型的值，`write` 会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
+- **`info`：** 数字（包括 NaN 和无穷大）、布尔值、文本、`None`、由数字、布尔值或文本组成的 NumPy 数组及其类型和形状，以及嵌套的映射和序列。NumPy 标量会变成 Python 的数字。遇到其他类型的值，或者超出 `int64` 的整数，`write` 会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
 - **盒子**和**拓扑**，包括拓扑各表的类型标签和附加列。
 
 ## 未关闭的文件 { #files-that-were-not-closed }
@@ -58,4 +58,4 @@ Parquet 表用 zstd 压缩，归档不再重复压缩。各成员的日期是固
 
 如果文件由更新的 MDAPY 写出，而且 `version` 更高，`read` 会抛出 [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat)。
 
-<!-- translated from 849004912f5d -->
+<!-- translated from cf936c263bda -->

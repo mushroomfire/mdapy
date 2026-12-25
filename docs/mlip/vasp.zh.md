@@ -28,7 +28,7 @@ MDAPY 把每个 OUTCAR 读成一条[轨迹](../structures/trajectory.md)，每�
 |---|---|---|
 | 列 | `forces` | (N, 3)，单位 eV/Å，来自 `TOTAL-FORCE` |
 | `info` | `energy` | 单位 eV，自由能 `TOTEN` |
-| `info` | `virial` | (3, 3)，单位 eV，来自 `FORCE on cell =-STRESS`，前提是 VASP 计算了应力（ISIF ≥ 1） |
+| `info` | `virial` | (3, 3)，单位 eV，来自 `FORCE on cell =-STRESS`，前提是 VASP 计算了应力张量（ISIF ≥ 2） |
 | `info` | `converged` | 电子迭代是否达到 EDIFF |
 
 细节见 [`outcar`](../reference/formats/outcar.md) 格式的说明。
@@ -39,4 +39,4 @@ MDAPY 把每个 OUTCAR 读成一条[轨迹](../structures/trajectory.md)，每�
 
 用这个文件训练之前，请先[检查构型](checks.md)。
 
-<!-- translated from 77a1be2fdb7f -->
+<!-- translated from 395dd8c53b11 -->

@@ -33,7 +33,7 @@ Each frame contains:
 |---|---|---|
 | column | `forces` | (N, 3) in eV/Å, from `TOTAL-FORCE` |
 | `info` | `energy` | in eV, the free energy `TOTEN` |
-| `info` | `virial` | (3, 3) in eV, from `FORCE on cell =-STRESS`, if VASP computed the stress (ISIF ≥ 1) |
+| `info` | `virial` | (3, 3) in eV, from `FORCE on cell =-STRESS`, if VASP computed the stress tensor (ISIF ≥ 2) |
 | `info` | `converged` | whether the electronic iteration reached EDIFF |
 
 The format [`outcar`](../reference/formats/outcar.md) describes the details.

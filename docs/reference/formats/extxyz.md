@@ -119,8 +119,9 @@ A key without a value is `True`. A value that contains blanks is quoted with `""
 
 **Writing `info`.** MDAPY writes numbers, booleans, text and one-dimensional arrays of several
 numbers directly. For everything else it uses `_JSON`: arrays of another shape, mappings, `None`,
-and text that would otherwise come back as a number. The values stay the same, but a list of
-numbers comes back as a NumPy array, and any other list as a tuple.
+integers beyond `int64`, text with a line break, and text that would otherwise come back as a
+number. The values stay the same, but a list of numbers comes back as a NumPy array, and any other
+list as a tuple.
 
 ## Other programs
 
@@ -135,10 +136,10 @@ numbers comes back as a NumPy array, and any other list as a tuple.
 - **GPUMD** training files (`train.xyz`) contain `energy`, the force on each atom as `force`, and
   either `virial` in eV or `stress` in eV/Å<sup>3</sup> with the sign of the table above.
 
-!!! warning "The stress of `dump_exyz`"
-    The command `dump_exyz` of GPUMD writes the pressure tensor under the key `stress`, positive
-    under compression. This is the opposite sign, and MDAPY reads the value as it is written.
-    Change the sign yourself for such files.
+!!! warning "The stress of `dump_exyz` and `dump_xyz`"
+    The commands `dump_exyz` and `dump_xyz` of GPUMD write the pressure tensor under the key
+    `stress`, positive under compression. This is the opposite sign, and MDAPY reads the value as
+    it is written. Change the sign yourself for such files.
 
 ## Errors
 
@@ -147,7 +148,7 @@ numbers comes back as a NumPy array, and any other list as a tuple.
 - When a column has a type that the format does not know, a missing value, or text that is empty
   or contains a blank, `write` raises an error that names the column.
 - When `info` contains the key `Lattice`, `pbc`, `Origin` or `Properties` in any case, or
-  `energy`, `virial` or `stress` with capital letters, `write` raises
+  `energy`, `virial` or `stress` with capital letters, or a key with a line break, `write` raises
   [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter).
 
 ## See also

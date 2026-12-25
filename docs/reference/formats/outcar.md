@@ -24,7 +24,7 @@ last.info["converged"]  # whether the electronic loop reached EDIFF
 | `POTCAR:` lines, each written twice, and `ions per type` | `element`; a type of no ions is allowed |
 | `direct lattice vectors`, the last before the positions of a step | `box.matrix`; periodic in all directions |
 | `POSITION ... TOTAL-FORCE (eV/Angst)` | `positions` (Å) and `forces` (eV/Å) |
-| `Total` of `FORCE on cell =-STRESS` (eV), when VASP computed the stress (ISIF ≥ 1) | `info["virial"]`, (3, 3) |
+| `Total` of `FORCE on cell =-STRESS` (eV), when VASP computed the stress tensor (ISIF ≥ 2) | `info["virial"]`, (3, 3) |
 | `free  energy   TOTEN` | `info["energy"]` (eV), the free energy; the forces are its negative gradient |
 | `aborting loop because EDIFF is reached` in the step | `info["converged"]` |
 
@@ -39,7 +39,10 @@ cut short at the end of the file. When VASP writes two numbers without a space b
 `-10293.69148-10013.02274`, MDAPY separates them.
 
 **The stress.** To get the stress in GPa, compute `-virial / volume * units.EV_PER_A3_TO_GPA` with
-[`mdapy.units`](../units.md#conversion-factors). It is the stress that ASE takes from the line in kB.
+[`mdapy.units`](../units.md#conversion-factors). It is the stress that ASE takes from the line in
+kB. With ISIF = 1, VASP computes only the trace of the stress, and the components in the file are
+not reliable. MDAPY then leaves out `virial` and warns you. If the file does not state ISIF, MDAPY
+reads `virial` and warns you that it could not check this.
 
 **The energy.** VASP writes two energies. MDAPY reads the free energy TOTEN, the one that belongs
 to the forces. In ASE this is `get_potential_energy(force_consistent=True)`, whereas

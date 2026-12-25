@@ -56,12 +56,21 @@ Direct
 MDAPY ignores words after the coordinates and flags, such as site labels, and any text after
 `!`. A file of VASP 4 has no line of element symbols, so you must give `elements=`.
 
-A CONTCAR may also contain velocities. The line after the coordinates says in which coordinates
-they are: `Direct` if it starts with D, and Cartesian otherwise (VASP leaves the line blank, and
-ASE writes `Cartesian`). One line per atom follows, in Å/fs, and MDAPY converts the values to
-`velocities` in Å/ps. MDAPY skips the lattice velocities and vectors of a run with a variable
-cell, which begin with a line that starts with L, and the predictor-corrector block of molecular
-dynamics.
+**Selective dynamics.** VASP takes the three flags of an atom along the lattice vectors, also when
+the coordinates are Cartesian, whereas `movable` is along x, y and z. MDAPY converts them. For
+example, an atom that is free only along **c** becomes free along z if **c** is along z. This is
+not possible when the free lattice vectors of an atom do not span the same line or plane as some of
+x, y and z. MDAPY then keeps the flags of the atom as they are, and a warning names such atoms.
+Atoms with three equal flags need no conversion.
+
+**Velocities.** A CONTCAR may also contain velocities. The line after the coordinates says in which
+coordinates they are. As in VASP, they are Cartesian if the line is blank or starts with C or K,
+and Direct otherwise. VASP leaves the line blank, and ASE writes `Cartesian`. One line per atom
+follows, in Å/fs, and MDAPY converts the values to `velocities` in Å/ps. Direct velocities are in
+lattice vectors per time step. The file does not contain the time step (`POTIM`), so MDAPY leaves
+them out and warns you. VASP itself never writes them. MDAPY also skips the lattice velocities and
+vectors of a run with a variable cell, which begin with a line that starts with L, and the
+predictor-corrector block of molecular dynamics.
 
 ## Writing
 
@@ -74,10 +83,13 @@ relative to it, and the box that you read back has its origin at zero. MDAPY com
 coordinates from the Cartesian positions. They can therefore differ from a round number in the
 last digit, as in the example above.
 
+**Left-handed boxes.** VASP stops when the lattice vectors are left-handed. For such a box, MDAPY
+swaps **b** and **c** in the file. The lattice and the positions of the atoms stay the same.
+
 **Other lines.** The comment is `info["comment"]`, or "written by MDAPY" without one, and the
-scaling factor is 1. If the system has the column `movable`, three booleans per atom, the file
-has selective dynamics. If it has `velocities`, they follow in Å/fs after a blank line, as VASP
-writes them.
+scaling factor is 1. If the system has the column `movable`, three booleans per atom, the file has
+selective dynamics, with the flags converted to the lattice vectors as in reading. If it has
+`velocities`, they follow in Å/fs after a blank line, as VASP writes them.
 
 The system needs an `element` column and at least one atom, and the comment must be a single
 line. Otherwise `write` raises an error.

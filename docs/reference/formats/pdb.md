@@ -53,11 +53,11 @@ white.*
 | Record | Columns | In MDAPY |
 |---|---|---|
 | `CRYST1` | a, b, c in 7–33, α, β, γ in 34–54 | `box.matrix`: a along x, b in the xy plane; periodic in all directions |
-| `ATOM`, `HETATM` | serial 7–11 | `id`; the number of the atom where the serial is not a number |
+| `ATOM`, `HETATM` | serial 7–11 | `id`; the number of the atom where the serial is not a number; 1 to N for all atoms if serials repeat |
 | | atom name 13–16 | `atom_name` |
 | | residue name 18–20, residue number 23–26 | `residue`, `residue_number`, 0 where it is not a number |
 | | x, y, z 31–54 | `positions` |
-| | element 77–78 | `element`; without one, the element of the atom name: its second column when the first is blank or a digit (` CA ` is carbon, `1HB ` hydrogen), else its first two letters if they are an element (`CL1 ` is chlorine), else its first |
+| | element 77–78 | `element`; without one, the element of the atom name: its second column when the first is blank or a digit (` CA ` is carbon, `1HB ` hydrogen), hydrogen for a name of four characters that starts with H (`HG11`), else its first two letters if they are an element (`CL1 ` is chlorine), else its first. `D` and `T` are hydrogen, and the system then has a column `mass` with the masses of the isotopes |
 | `MODEL`, `ENDMDL` | | one frame per model; a file without `MODEL` is one frame |
 | `CONECT` | serials 7–31 | bonds of the `Topology`, each pair once, by `id` |
 | `END` | | the end of the frame |
@@ -69,8 +69,16 @@ record, or without any, the box encloses the atoms and is not periodic.
 **The bonds** come only from `CONECT`. To bond all atoms that are close enough, as OVITO also
 does, use [`covalent_bonds`](../../analysis/visualization/rendering.md#molecules).
 
-MDAPY ignores all other records, and the alternate locations, chains, occupancies and temperature
-factors of the atoms.
+**Alternate locations.** Column 17 marks an atom that the file gives at several locations. MDAPY
+keeps the first of them in the file. If two residues share one place, it keeps the first residue. A
+warning names the atoms that are left out, and their bonds are left out too.
+
+**Repeated serials.** The five columns of the serial cannot hold numbers above 99,999, so serials
+repeat in larger files. MDAPY then numbers the atoms from 1 and warns you. It leaves out a `CONECT`
+bond to a serial that several atoms have, with a warning, because the file does not say which atom
+is meant.
+
+MDAPY ignores all other records, and the chains, occupancies and temperature factors of the atoms.
 
 ## Errors
 

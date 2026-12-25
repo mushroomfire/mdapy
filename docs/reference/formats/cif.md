@@ -61,13 +61,28 @@ center of octahedra of oxygen (red).*
 | `data_name` | one frame per data block; `info["name"]` |
 | `_cell_length_a`, `_b`, `_c`, `_cell_angle_alpha`, `_beta`, `_gamma` | `box.matrix`: a along x, b in the xy plane; periodic in all directions; angles 90° if absent |
 | `_atom_site_fract_x`, `_y`, `_z`, or `_atom_site_Cartn_x`, `_y`, `_z` | `positions` of the sites |
-| `_atom_site_type_symbol`, or else `_atom_site_label` | `element`: the letters before charges and numbers, such as `Fe` of `Fe2+` or `O` of `OW1` |
+| `_atom_site_type_symbol`, or else `_atom_site_label` | `element`: the letters before charges and numbers, such as `Fe` of `Fe2+` or `O` of `OW1`. `D` and, as a type symbol, `T` are hydrogen |
 | `_space_group_symop_operation_xyz` or `_symmetry_equiv_pos_as_xyz` | the operations, such as `-x+1/2,y,z+1/2` |
 
 **Atoms.** MDAPY applies every operation to each site and moves the image into the cell, to
-fractional coordinates in [0, 1). When an image is closer than 0.01 Å to an earlier one, both are
-the same atom. The atoms are in the order of the sites, and those of one site in the order of the
-operations. A file without operations is read as it is, but only if it names no space group or P1.
+fractional coordinates in [0, 1). The atoms are in the order of the sites, and those of one site in
+the order of the operations. A file without operations is read as it is, but only if it names no
+space group, by symbol, number or Hall symbol, or names P1.
+
+**Special positions.** Several operations bring a site on a special position to the same place.
+MDAPY makes one atom of these images, at their mean. Images closer than 0.01 Å always count as one
+atom. A file with few digits may place them further apart, such as the three images of 0.333, 0.667
+about the threefold axis at 1/3, 2/3. MDAPY therefore also joins images up to 0.5 Å apart, if their
+difference is no larger than the last digits of the coordinates allow. When atoms still lie closer
+than 0.5 Å to each other, `read` warns you and names their sites. The coordinates may then have too
+few digits, or the file may list the atoms of the whole cell in addition to the operations.
+
+**Deuterium and tritium.** If a file contains `D` or `T`, the system also has a column `mass`, with
+the masses of the isotopes for these atoms.
+
+**Labels without type symbols.** If a file has no type symbols, a label in capitals such as `CA1`
+may mean calcium or a carbon atom named A1. MDAPY reads it as the element of two letters, here
+calcium, and warns you with a list of such labels.
 
 **Occupancies.** MDAPY does not keep the occupancies. If different atoms partly occupy the same
 site, the system contains them on top of each other, and `read` warns you.

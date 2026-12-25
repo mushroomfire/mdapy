@@ -22,7 +22,7 @@ MDAPY 处处使用同一套单位：函数的参数和结果、体系的各列�
 | 二维材料的弹性模量 | N/m |
 | 热导率 | W/(m K) |
 | 扩散系数 | Å²/ps |
-| 波矢 | 1/Å |
+| 波矢 | 1/Å（声子和能带路径：以倒格矢为单位） |
 | 振动频率 | THz |
 | 磁矩 | Bohr 磁子，μB |
 | 磁矩所受的力 | eV/μB |
@@ -83,4 +83,4 @@ stress_gpa = stress_ev_per_a3 * units.EV_PER_A3_TO_GPA  # 1.602 GPa
 
 在 AMD GPU 上使用 `DFT(..., kernels="vendor")` 时，MDAPY 依次在 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 和 `/opt/rocm/lib` 中查找 ROCm 的库。在 Windows 上使用 NVIDIA GPU 时，MDAPY 先在 `mdapy[cuda12-vendor]` 安装的包中查找，再在 `%CUDA_PATH%\bin` 中查找。`CUDA_PATH` 由 CUDA 工具包的安装程序设置。
 
-<!-- translated from bb5bb7b0ae2f -->
+<!-- translated from f20a6e4bf263 -->

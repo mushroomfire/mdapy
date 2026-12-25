@@ -33,7 +33,7 @@ last.info["timestep"]  # 200
 |---|---|---|---|
 | `units` | str | reading: from the file, else `"metal"`; writing: `"metal"` | `"metal"` or `"real"`. Reading: the units of the file, whatever its `ITEM: UNITS` says. Writing: the units to write. MDAPY does not remember the units in which a dump was read |
 | `elements` | list of str | | Reading: the element of each atom type, in the order of the types, for a dump without an `element` column. Writing: the order in which the elements become atom types, for a system without a `type` column. By default this is the order in which they first appear in the frames, so that an element keeps its type in every frame |
-| `triclinic` | str | `"auto"` | Writing only: `"auto"`, `"general"` or `"restricted"`, as for [LAMMPS data](lammps-data.md#box). `"restricted"` rotates the positions, the velocities and the forces with the box |
+| `triclinic` | str | `"auto"` | Writing only: `"auto"`, `"general"` or `"restricted"`, as for [LAMMPS data](lammps-data.md#box). `"restricted"` rotates the vectors of the atoms with the box, [see below](#frames) |
 | `columns` | list of str | all columns | Writing only: the columns to write besides `id`, `type`, `element`, `type_label` and the positions |
 
 ## Frames
@@ -57,6 +57,13 @@ MDAPY computes the box itself from them, as the documentation of LAMMPS describe
 triclinic box (`abc origin`) keeps its edge vectors and origin. MDAPY writes each form as
 LAMMPS does.
 
+With `triclinic="restricted"`, MDAPY rotates a box that has another orientation. The positions,
+velocities and forces rotate with it, and so do the other vectors that MDAPY knows (`magmoms`,
+`mforces`, `sphere_moment` and `displacement`) and its tensors (`atomic_virials`, `born_charges`
+and `elastic_strain`). MDAPY writes every other column as it is. If some of these columns may
+contain directions, for example because they have 3, 6 or 9 values per atom, a warning names
+them.
+
 ## Columns
 
 | Dump columns | MDAPY column | Conversion |
@@ -69,7 +76,7 @@ LAMMPS does.
 | `q` | `charge` | |
 | `mass` | `mass` | |
 | `x y z`, else `xs ys zs`, else `xu yu zu`, else `xsu ysu zsu` | `positions` | scaled coordinates become Cartesian |
-| `ix iy iz` | `image` | |
+| `ix iy iz` | `image`, but not beside positions from `xu yu zu` or `xsu ysu zsu` | |
 | `vx vy vz` | `velocities` | real: Å/fs to Å/ps, by moving the decimal point, without rounding |
 | `fx fy fz` | `forces` | real: kcal/mol/Å to eV/Å |
 | `name[1]` ... `name[k]` | `name`, an array column | |
@@ -78,6 +85,12 @@ MDAPY makes a vector column only when all three components are in the file. Ever
 column keeps its name and values, also a set of coordinates that is not used for the
 positions. Names that start with `i_` or `i2_`, and `proc` and `procp1`, become `int64`, and
 all others `float64`. The rows keep the order of the file.
+
+**Unwrapped coordinates.** The coordinates `xu yu zu` and `xsu ysu zsu` already include the
+periodic images. The flags beside them must not be added again, so they stay plain columns `ix`,
+`iy` and `iz`. From a dump with `x y z ix iy iz`, an analysis such as the
+[mean squared displacement](../../analysis/msd.md#parameters) follows the atoms however far they
+move between two frames. With unwrapped coordinates, it does so if you set `unwrap=False`.
 
 MDAPY writes the columns in this order:
 
@@ -88,6 +101,10 @@ MDAPY writes the columns in this order:
 3. Every other numeric column under its own name, and an array column as `name[1]` to
    `name[k]`. Booleans become 0 and 1.
 
+If a system has the plain columns `ix`, `iy` and `iz`, its positions include the images. MDAPY
+then writes them as `xu yu zu` instead of `x y z`, so that the file reads back the same. If the
+system also has an `image` column, MDAPY leaves the three plain columns out.
+
 The first frame starts with `ITEM: UNITS`. The time step is `info["timestep"]`, or 0 without
 one, and `ITEM: TIME` appears when `info` has `time`. Other values of `info` are not written.
 A dump does not store the types of its columns, so every numeric column comes back as
@@ -96,12 +113,11 @@ A dump does not store the types of its columns, so every numeric column comes ba
 
 ## Errors
 
-- When you read a binary dump or a dump of the style `local`, `read` raises
-  [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat). For the
-  styles `cfg`, `yaml`, `grid` and `xyz` it raises
-  [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError). A dump of the style `xyz` is a plain
-  XYZ file: it can be read with `format="extxyz"` if `dump_modify element` wrote chemical
-  symbols into it instead of the numbers of the types (see [extended XYZ](extxyz.md)).
+- When you read a binary dump or a dump of the style `local`, `grid`, `cfg`, `yaml` or `xyz`,
+  `read` raises [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat) and names
+  the style. A dump of the style `xyz` is a plain XYZ file: it can be read with `format="extxyz"`
+  if `dump_modify element` wrote chemical symbols into it instead of the numbers of the types (see
+  [extended XYZ](extxyz.md)).
 - When the dump is in other units than metal or real, `read` raises `UnsupportedFormat`. With
   `units="metal"` it reads such a dump and leaves the numbers as they are.
 - When you write a column of text other than `element` and `type_label`, `write` raises

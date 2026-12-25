@@ -21,7 +21,7 @@ last.info["converged"]  # 电子自洽循环是否达到 EDIFF
 | `POTCAR:` 行（每行写两次）和 `ions per type` | `element`；允许某类型没有离子 |
 | `direct lattice vectors`，取每步原子位置之前的最后一个 | `box.matrix`；各方向周期性 |
 | `POSITION ... TOTAL-FORCE (eV/Angst)` | `positions` (Å) 和 `forces` (eV/Å) |
-| `FORCE on cell =-STRESS` 的 `Total`（eV），当 VASP 计算应力时（ISIF ≥ 1） | `info["virial"]`，(3, 3) |
+| `FORCE on cell =-STRESS` 的 `Total`（eV），当 VASP 计算应力张量时（ISIF ≥ 2） | `info["virial"]`，(3, 3) |
 | `free  energy   TOTEN` | `info["energy"]` (eV)，自由能，力是它的负梯度 |
 | 该步中的 `aborting loop because EDIFF is reached` | `info["converged"]` |
 
@@ -29,7 +29,7 @@ MDAPY 读取每一个离子步，电子自洽循环没有收敛的也不例外�
 
 每个离子步到 `FREE ENERGIE OF THE ION-ELECTRON SYSTEM` 这一行为止。VASP 6 机器学习力场的行以 `ML` 开头，不算作离子步。如果文件末尾的一步不完整，就舍去这一步。有时 VASP 写出的两个数之间没有空格，如 `-10293.69148-10013.02274`，MDAPY 会把它们分开。
 
-**应力。** 要得到以 GPa 为单位的应力，请计算 `-virial / volume * units.EV_PER_A3_TO_GPA`，见 [`mdapy.units`](../units.md#conversion-factors)。结果与 ASE 从以 kB 为单位的那一行读到的应力相同。
+**应力。** 要得到以 GPa 为单位的应力，请计算 `-virial / volume * units.EV_PER_A3_TO_GPA`，见 [`mdapy.units`](../units.md#conversion-factors)。结果与 ASE 从以 kB 为单位的那一行读到的应力相同。ISIF = 1 时，VASP 只计算应力的迹，文件中的各个分量并不可靠，因此 MDAPY 舍去 `virial`，并发出警告。如果文件中没有注明 ISIF，MDAPY 会读入 `virial`，同时警告你它无法作此判断。
 
 **能量。** VASP 写出两种能量。MDAPY 读取的是自由能 TOTEN，它与力相对应。在 ASE 中，这是 `get_potential_energy(force_consistent=True)`，而 `get_potential_energy()` 返回的是外推到零展宽的能量。
 
@@ -47,4 +47,4 @@ MDAPY 读取每一个离子步，电子自洽循环没有收敛的也不例外�
 - [由 VASP 得到训练集](../../mlip/vasp.md)
 - [VASP](../../structures/interop/vasp.md) 和 [VASP 计算器](../../simulation/potentials/vasp.md)
 
-<!-- translated from 906e02fca67d -->
+<!-- translated from 0ec90ab7c690 -->

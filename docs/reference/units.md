@@ -25,7 +25,7 @@ one.
 | elastic moduli of 2D materials | N/m |
 | thermal conductivity | W/(m K) |
 | diffusion coefficient | Å²/ps |
-| wave vector | 1/Å |
+| wave vector | 1/Å (phonons and band paths: in units of the reciprocal lattice vectors) |
 | frequency of vibrations | THz |
 | magnetic moment | Bohr magneton, μB |
 | force on a magnetic moment | eV/μB |

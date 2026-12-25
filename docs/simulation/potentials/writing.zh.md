@@ -67,7 +67,7 @@ SoftSpheres().compute(system, ("energy", "forces", "virial")).stress  # GPa
 
 ## 检查计算器 { #checking-a-calculator }
 
-力和维里的符号很容易写错。`mdapy.calculators.testing.check_calculator(calculator, system)` 用一个小体系找出这类错误。只要有一项检查没有通过，它就抛出 `AssertionError`，并说明是哪一项检查、最大的偏差是多少。它检查：
+力很容易算错，维里的符号也很容易写反。`mdapy.calculators.testing.check_calculator(calculator, system)` 用一个小体系找出这类错误。只要有一项检查没有通过，它就抛出 `AssertionError`，并说明是哪一项检查、最大的偏差是多少。它检查：
 
 - `implemented` 中的每个性质都返回了，而且形状正确；
 - 有维里时，`volume` 等于盒子的体积；

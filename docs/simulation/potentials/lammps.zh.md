@@ -54,7 +54,7 @@ calculator.close()
 
 - LAMMPS 不接受某条命令，这时错误信息包含 LAMMPS 的报错；
 - `elements` 中有的名称不是元素符号；
-- `cutoff` 不是正数，或者 LAMMPS 不能查询截断半径，又没有设 `cutoff`；
+- `cutoff` 不是正数，或者没有设 `cutoff`，而 LAMMPS 又不能报告截断半径；
 - LAMMPS 不能在 `comm` 的多个进程上运行，例如编译时没有启用 MPI。
 
 没有 LAMMPS 的 Python 模块时，它抛出 `ImportError`。如果某个原子的元素不属于任何原子类型，`compute` 抛出 `InvalidParameter`；体系没有 `element` 列时，抛出 `MissingProperty`。

@@ -1,9 +1,13 @@
 # Voronoi analysis
 
-`VoronoiAnalysis` divides space into the Voronoi cells of the atoms, the
-regions closer to one atom than to any other, and gives the volume and the
-coordination of each cell, and, when asked for, its faces, its Voronoi index
-and its shape as a polyhedron.
+The Voronoi cell of an atom is the region of space that is closer to this atom than to any
+other. Its volume is the space the atom takes. The atoms across its faces are its
+neighbors, so the coordination number follows without a cutoff. The numbers of edges of
+its faces, the Voronoi index, describe the surroundings of an atom in a glass or a liquid.
+
+In MDAPY it is the class `VoronoiAnalysis`. It computes the volume and the coordination of
+each cell and, if you ask for them, its faces, its Voronoi index and its shape as a
+polyhedron:
 
 ```python
 import numpy as np
@@ -30,10 +34,9 @@ shapes = VoronoiAnalysis(polyhedra=True).compute(system).polyhedra
 shapes.vertices  # Å, the corners of every cell
 ```
 
-The cell of an atom in fcc and in bcc, with the neighbors across its faces, and
-the cells of atoms packed at random, as voro++ draws them: each face a closed line
-through its corners, drawn as a tube by the
-[renderer](visualization/rendering.md):
+The next example draws the cell of an atom in fcc and in bcc with its neighbors, and the
+cells of atoms packed at random. Each face is a closed line through its corners, which the
+[renderer](visualization/rendering.md) draws as a tube:
 
 ```python
 import mdapy as mp
@@ -88,14 +91,14 @@ write_png("images/voronoi.png", np.hstack(pictures))
 
 ![Voronoi cells of fcc, bcc and random atoms](images/voronoi.png)
 
-*Left: the cell of an atom of fcc, a rhombic dodecahedron, each of its 12 faces
-halfway to one of its 12 nearest neighbors (gray). Middle: in bcc a truncated
-octahedron, 8 hexagons toward the first neighbors and 6 squares toward the second.
-Right: 320 atoms packed at random in a box that is not periodic, whose faces close the
-outer cells.*
+*Left: the cell of an fcc atom is a rhombic dodecahedron. Each of its 12 faces lies
+halfway to one of the 12 nearest neighbors (gray). Middle: the cell of a bcc atom is a
+truncated octahedron, with 8 hexagons toward the first neighbors and 6 squares toward the
+second. Right: the cells of 320 atoms packed at random in a box that is not periodic. The
+faces of the box close the outer cells.*
 
-`render(system, polyhedra=cells)` draws the cells of all the atoms shown as solids
-instead, their faces in the color of their atom or by their number of edges; see
+To draw the cells of all atoms as solids, call `render(system, polyhedra=cells)`. It
+colors the faces by their atom or by their number of edges, as described in
 [Rendering](visualization/rendering.md#parameters).
 
 ## Parameters
@@ -108,28 +111,31 @@ instead, their faces in the color of their atom or by their number of edges; see
 | `faces` | bool | `False` | | also give the faces of each cell that count, with the atom across each, its area and its edges |
 | `polyhedra` | bool | `False` | | also give the shape of each cell |
 
-Without `faces`, the faces of each cell are counted and let go as soon as
-its volume and coordination are known, so that the memory a computation
-takes does not grow with the faces: some 14 per atom, which take as much as
-the rest of the result several times over.
+`compute(system, *, progress=None, cancel=None)` takes `progress` and `cancel` as [every
+analysis](index.md#parameters) does. It takes no neighbor list, because it searches the
+neighbors of each cell as far as the cell needs. Two atoms must not be at the same
+position.
 
-`compute(system, *, progress=None, cancel=None)` takes the `progress` and
-`cancel` of [every analysis](index.md#parameters), but no neighbor list:
-the neighbors of each cell are searched as far as the cell needs. No two
-atoms may be at the same position. Directions that are not periodic are
-closed by the faces of the box, moved out as far as needed to include every
-atom.
+**Boxes that are not periodic.** The faces of the box close the cells in the directions
+that are not periodic. If atoms lie outside the box, these faces are moved outward until
+they include every atom.
 
-The thresholds remove the small faces and short edges that thermal motion
-creates where a perfect crystal has a vertex shared by more than four
-cells, as in fcc; they do not change the volume, the radius or the shapes.
-The atoms across the faces are also a kind of
-[neighbor list](../structures/neighbor.md#voronoi-neighbors), built
-with `NeighborList.build(system, voronoi=True)` and the same thresholds.
+**Thresholds.** In some perfect crystals, such as fcc, more than four cells share a
+vertex. Thermal motion splits such a vertex and creates small faces and short edges, which
+would count as extra neighbors. The three thresholds remove them from the count. They do
+not change the volume, the radius or the shapes.
+
+**Memory.** A cell has about 14 faces, and storing them takes about ten times as much
+memory as the other results. Leave `faces` off for large systems if you need only the
+volume and the coordination.
+
+The atoms across the faces can also be used as a [neighbor
+list](../structures/neighbor.md#voronoi-neighbors) in other analyses.
+`NeighborList.build(system, voronoi=True)` builds it, with the same thresholds.
 
 ## Results
 
-A `VoronoiResult`:
+`compute` returns a `VoronoiResult`:
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
@@ -144,19 +150,17 @@ A `VoronoiResult`:
 | `index(largest=8)` | (N, largest − 2) int64 | the Voronoi index: the number of faces with 3, 4, ..., `largest` edges shared with other atoms; with `faces` |
 | `polyhedra` | `VoronoiPolyhedra` or `None` | the shapes of the cells, with `polyhedra=True` |
 
-The faces are listed like the pairs of a
-[neighbor list](../structures/neighbor.md): the vector from atom `i`
-to the atom across a face is `x[j] - x[i] + shifts @ box.matrix`.
+The faces are listed like the pairs of a [neighbor list](../structures/neighbor.md): the
+vector from atom `i` to the atom across a face is `x[j] - x[i] + shifts @ box.matrix`.
 
-The walls of the box are faces of the cells of the atoms next to them, in
-the faces with `j` = −1, but they are not neighbors: `coordination`,
-`index` and the Voronoi neighbors count only the faces shared with atoms.
-OVITO and LAMMPS count the walls in the coordination and the Voronoi index
-as well, so their values are larger for atoms next to a wall.
+**Walls of the box.** An atom next to a wall of a box that is not periodic has the wall as
+a face, with `j` = −1. A wall is not a neighbor, so `coordination`, `index` and the
+Voronoi neighbors count only the faces shared with atoms. OVITO and LAMMPS count the walls
+too, so their values are larger for the atoms next to a wall.
 
-A `VoronoiPolyhedra` holds every face of every cell, those that do not
-count included, so that each cell is a closed polyhedron, for example to
-draw it:
+With `polyhedra=True`, the result also holds a `VoronoiPolyhedra`. It contains every face
+of every cell, including those below the thresholds, so that each cell is a closed
+polyhedron that you can draw:
 
 | Attribute | Type | Meaning |
 |---|---|---|
@@ -176,14 +180,15 @@ polygon = shapes.vertices[loop]  # its corners in order
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a negative threshold or a
-`relative_face_threshold` of 1 or more; `compute` raises it for two atoms at
-the same position, and `index` for a `largest` below 3.
+The constructor raises `InvalidParameter` when a threshold is negative or
+`relative_face_threshold` is 1 or more. `compute` raises it when two atoms are at the same
+position. `index` raises it when the result was computed without `faces=True`, or when
+`largest` is smaller than 3.
 
 ## Definition
 
-The Voronoi cell of atom $i$ at $\mathbf r_i$ is the set of points closer to
-it than to any other atom or periodic image,
+The Voronoi cell of atom $i$ at $\mathbf r_i$ is the set of points $\mathbf x$ that are
+closer to it than to any other atom or periodic image:
 
 $$
 V_i = \{\, \mathbf x : \lvert \mathbf x - \mathbf r_i \rvert \le
@@ -191,26 +196,33 @@ V_i = \{\, \mathbf x : \lvert \mathbf x - \mathbf r_i \rvert \le
 \text{ for every } (j, \mathbf s) \ne (i, \mathbf 0) \,\},
 $$
 
-with $H$ the matrix of the lattice vectors as rows, $\mathbf s$ a row of three
-integers, the periodic image $\mathbf r_j + \mathbf s H$ of atom $j$ (only zero along
-directions that are not periodic), and $\mathbf x$ the points of the cell. It is a convex
-polyhedron whose faces lie on the planes halfway to its neighbors, or on a
-wall of the box in a direction that is not periodic. A face counts when its
-area $A$ and its edges satisfy
+Here $H$ is the matrix with the box vectors as rows, and $\mathbf s$ is a row of three
+integers, which are zero along the directions that are not periodic. The periodic image
+$\mathbf s$ of atom $j$ is at $\mathbf r_j + \mathbf s H$.
+
+The cell is a convex polyhedron. Its faces lie on the planes halfway to its neighbors, or
+on a wall of the box in a direction that is not periodic. A face counts when its area $A$
+and its edges satisfy
 
 $$
 A > \max(A_\text{min},\; f\, S_i) \quad\text{and}\quad
 \#\{\text{edges of length} \ge \ell_\text{min}\} \ge 3 ,
 $$
 
-with $A_\text{min}$ the `face_threshold`, $f$ the
-`relative_face_threshold`, $\ell_\text{min}$ the `edge_threshold` and $S_i$
-the surface of the cell, walls included. The coordination is the number of
-faces that count shared with atoms, and the Voronoi index
-$\langle n_3, n_4, n_5, \dots \rangle$ the number of these faces with 3, 4,
-5, ... edges that count. The radius, the distance to the farthest vertex of
-the cell, is that of the largest sphere centered on a vertex of the cell
-with no atom inside.
+where $A_\text{min}$ is `face_threshold`, $f$ is `relative_face_threshold`,
+$\ell_\text{min}$ is `edge_threshold` and $S_i$ is the surface area of the cell, including
+the walls.
+
+The coordination is the number of faces that count and are shared with atoms. The Voronoi
+index $\langle n_3, n_4, n_5, \dots \rangle$ gives how many of these faces have 3, 4, 5,
+... edges that count.
+
+The radius is the distance from the atom to the farthest vertex of its cell. A sphere of
+this radius around that vertex contains no atom, and it is the largest such sphere around
+any vertex of the cell.
+
+These are the cells of perfect crystals with the lattice constant $a$, for hcp with the
+ideal c/a:
 
 | Crystal | Cell | Faces | Volume |
 |---|---|---|---|
@@ -224,6 +236,9 @@ with no atom inside.
 
 ## See also
 
-- [Connected clusters](voronoi-connections.md), how the icosahedra of a glass share atoms.
-- OVITO [Voronoi analysis](https://docs.ovito.org/reference/pipelines/modifiers/voronoi_analysis.html).
-- LAMMPS [`compute voronoi/atom`](https://docs.lammps.org/compute_voronoi_atom.html).
+- [Connected clusters](voronoi-connections.md) shows how the icosahedra of a glass share
+  atoms.
+- OVITO has the same analysis as [Voronoi
+  analysis](https://docs.ovito.org/reference/pipelines/modifiers/voronoi_analysis.html).
+- LAMMPS has it as
+  [`compute voronoi/atom`](https://docs.lammps.org/compute_voronoi_atom.html).

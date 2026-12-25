@@ -1,8 +1,12 @@
 # Cluster analysis
 
-`ClusterAnalysis` finds the groups of atoms joined by bonds, also across
-periodic boundaries, and, when asked for, the positions that keep each
-group unbroken by the boundaries and the centers of mass and gyration.
+Cluster analysis finds the groups of atoms that are joined by bonds, for example
+nanoparticles, droplets, precipitates or molecules. Two atoms are bonded when they are
+closer than a cutoff, also across a periodic boundary. In MDAPY it is the class
+`ClusterAnalysis`.
+
+If you ask for them, it also computes the centers of mass and the radii of gyration of the
+clusters, and positions in which no cluster is cut by the periodic boundaries:
 
 ```python
 import numpy as np
@@ -26,7 +30,8 @@ whole = system.with_columns(
 )  # no cluster cut by the boundaries
 ```
 
-Copper particles, some of them touching, each cluster in its own color:
+The next example draws copper particles, some of which touch, each cluster in its own
+color:
 
 ```python
 from mdapy.build import build_crystal
@@ -46,8 +51,8 @@ render(particles, "images/clusters.png", color=found.cluster, colormap="labels",
 
 ![Clusters](images/clusters.png)
 
-*Nine spheres cut from a crystal make seven clusters: the spheres that
-overlap or touch within the cutoff of 3 Å join into one.*
+*Nine spheres cut from a copper crystal make seven clusters. Spheres that overlap, or that
+come closer than the cutoff of 3 Å, are joined into one cluster.*
 
 ## Parameters
 
@@ -59,15 +64,17 @@ overlap or touch within the cutoff of 3 Å join into one.*
 | `center_of_mass` | bool | `False` | | also compute the mass and the center of mass of each cluster |
 | `gyration` | bool | `False` | | also compute the gyration tensor and the radius of gyration of each cluster |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters). A given neighbor list
-must reach the largest cutoff; without one, the bonds are found and used at
-once, never stored. `cutoffs` need an `element` column. The masses are the
-`mass` column, else those of the elements, else 1 for every atom.
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). If you pass a neighbor list, its cutoff must be at
+least the largest cutoff of the analysis. `cutoffs` need an `element` column.
+
+The centers of mass and the gyration use the masses of the `mass` column. Without this
+column they use the masses of the elements, and without elements a mass of 1 for every
+atom.
 
 ## Results
 
-A `ClusterResult`:
+`compute` returns a `ClusterResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
@@ -82,21 +89,25 @@ A `ClusterResult`:
 
 ## Errors
 
-The constructor raises `InvalidParameter` without exactly one of `cutoff`
-and `cutoffs`, for a cutoff that is not positive or an unknown element;
-`compute` raises it for a neighbor list that does not fit, and
-`MissingProperty` for `cutoffs` without an `element` column.
+The constructor raises `InvalidParameter`
+
+- when you give neither `cutoff` nor `cutoffs`, or both;
+- when a cutoff is not positive;
+- when `cutoffs` contains an unknown element.
+
+`compute` raises `InvalidParameter` when the neighbor list does not fit, and
+`MissingProperty` when you use `cutoffs` and the system has no `element` column.
 
 ## Definition
 
-Two atoms are bonded when closer than the cutoff of their pair of elements;
-a cluster is a largest set of atoms connected by bonds. An atom without
-bonds is a cluster of its own.
+Two atoms are bonded when they are closer than the cutoff, or with `cutoffs` than the
+cutoff of their two elements. Two atoms belong to the same cluster when a chain of bonds
+connects them. An atom without bonds is a cluster of its own.
 
-The unwrapped positions keep the first atom of each cluster where it is and
-place every other atom at the periodic image next to the atoms it is bonded
-to. With these positions $\mathbf u_i$ and the masses $m_i$ of the atoms of a
-cluster of mass $M$,
+The unwrapped positions keep the first atom of each cluster where it is. Every other atom
+is moved to the periodic image that is next to the atoms it is bonded to. With these
+positions $\mathbf u_i$ and the masses $m_i$ of the atoms of a cluster of mass $M$, the
+center of mass $\mathbf c$, the gyration tensor $G$ and the radius of gyration $R_g$ are
 
 $$
 \mathbf c = \frac{1}{M} \sum_i m_i \mathbf u_i , \qquad
@@ -104,12 +115,15 @@ G = \frac{1}{M} \sum_i m_i (\mathbf u_i - \mathbf c)(\mathbf u_i - \mathbf c)^T 
 R_g = \sqrt{\operatorname{tr} G} .
 $$
 
-A cluster that joins a periodic image of itself, such as a percolating
-network or a layer through the box, has no unbroken position: its unwrapped
-positions, center of mass and gyration depend on the order in which its
-bonds are taken, and `spanning` marks it.
+**Clusters that span the box.** A percolating network or a layer through the whole box is
+bonded to its own periodic images. There is no way to place such a cluster without cutting
+it. Its unwrapped positions, its center of mass and its gyration then depend on the order
+in which the bonds are followed, and have no physical meaning. `spanning` is `True` for
+these clusters.
 
 ## See also
 
-- OVITO [Cluster analysis](https://docs.ovito.org/reference/pipelines/modifiers/cluster_analysis.html).
-- LAMMPS [`compute cluster/atom`](https://docs.lammps.org/compute_cluster_atom.html).
+- OVITO has the same analysis as [Cluster
+  analysis](https://docs.ovito.org/reference/pipelines/modifiers/cluster_analysis.html).
+- LAMMPS has it as
+  [`compute cluster/atom`](https://docs.lammps.org/compute_cluster_atom.html).

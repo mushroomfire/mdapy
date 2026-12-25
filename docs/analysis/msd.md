@@ -1,8 +1,9 @@
 # Mean squared displacement
 
-`MeanSquaredDisplacement` gives the mean squared displacement of the atoms
-of a trajectory against the lag between frames, from which the diffusion
-coefficient follows.
+The mean squared displacement (MSD) tells how far the atoms of a trajectory move in a
+given time. In a solid it soon stops growing, because the atoms vibrate about their sites.
+In a liquid it grows linearly with the time, and the slope gives the diffusion
+coefficient. In MDAPY it is the class `MeanSquaredDisplacement`:
 
 ```python
 import numpy as np
@@ -33,44 +34,44 @@ with plot.style():
 
 ![Mean squared displacement](images/msd.png)
 
-*The random walk spreads linearly in time; the slope of the fit over 6 is the
-diffusion coefficient in the legend.*
+*The mean squared displacement of the random walk grows linearly with the time. The legend
+gives the diffusion coefficient, which is the slope of the fitted line divided by 6.*
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `window` | bool | `True` | | average over every time origin, or measure from the first frame only |
-| `unwrap` | bool | `True` | | follow the atoms through the periodic boundaries, or take the positions as they are, already unwrapped |
+| `window` | bool | `True` | | `True`: average over every time origin; `False`: measure from the first frame only |
+| `unwrap` | bool | `True` | | `True`: follow the atoms through the periodic boundaries; `False`: take the positions as they are, already unwrapped |
 
-`compute(frames)` takes a sequence of systems, such as a list or a
-[`Trajectory`](../structures/trajectory.md), with the same atoms in
-every frame. Where the first frame has an `id` column, as a LAMMPS dump
-does, every frame needs one and the atoms are matched by their ids, in
-whatever order each frame lists them; without ids, the atoms are in the same
-order in every frame.
+`compute(frames)` takes a sequence of systems with the same atoms in every frame, such as
+a list or a [`Trajectory`](../structures/trajectory.md).
 
-With `unwrap=True`, each atom is followed from frame to frame through the
-periodic boundaries:
+**Order of the atoms.** If the first frame has an `id` column, as a LAMMPS dump has, every
+frame needs one. The atoms are then matched by their ids, so each frame may list them in
+another order. Without ids, the atoms must be in the same order in every frame.
 
-- by its image flags, the `image` column, as in a LAMMPS dump with
-  `ix iy iz`, where two consecutive frames both have them;
-- otherwise by the periodic image nearest to its position in the previous
-  frame, which needs every atom to move less than half the box between two
-  frames.
+**Atoms that cross a periodic boundary.** With `unwrap=True`, MDAPY follows each atom from
+frame to frame through the periodic boundaries:
 
-The box may change from frame to frame. With image flags, the position of an
-atom in a frame is its position plus its flags times the lattice vectors of that
-frame, as LAMMPS and OVITO unwrap it: when the box changes, an atom some boxes
-away from where it started moves with the box by that many times the change.
-With `unwrap=False`, for positions already unwrapped, such as `xu yu zu` of a
-LAMMPS dump, the positions are used as they are.
+- If two consecutive frames both have image flags, it uses them. They are the `image`
+  column, or `ix iy iz` in a LAMMPS dump.
+- Otherwise it takes the periodic image that is nearest to the position in the previous
+  frame. Every atom must then move less than half the box between two frames.
+
+With `unwrap=False`, MDAPY uses the positions as they are. Choose this for positions that
+are already unwrapped, such as `xu yu zu` of a LAMMPS dump.
+
+**Boxes that change.** The box may change from frame to frame. With image flags, the
+unwrapped position of an atom is its position plus its flags times the box vectors of that
+frame, as in LAMMPS and OVITO. An atom that has crossed the box several times therefore
+moves by that many times the change of the box, even if it does not diffuse.
 
 ## From molecular dynamics
 
-Each frame that [`MolecularDynamics`](../simulation/records.md) keeps or gives has
-the `image` column, the boxes each atom has crossed since the start, in MDAPY, on
-the GPU and in LAMMPS alike, so that the atoms are followed exactly however far
+The frames of [`MolecularDynamics`](../simulation/records.md) have the `image` column,
+which counts how often each atom has crossed the box since the start. This holds for runs
+in MDAPY, on the GPU and in LAMMPS. The atoms are therefore followed exactly, however far
 they move between two frames:
 
 ```python
@@ -86,15 +87,15 @@ with MolecularDynamics(liquid, argon, timestep=0.005) as md:
     result = MeanSquaredDisplacement().compute(md.frames)  # lag in frames of 0.25 ps
 ```
 
-[`mdapy.io.write`](../structures/io.md) keeps the `image` column in the files it
-writes, extended XYZ, LAMMPS dumps (`ix iy iz`) and MDAPY's own, so that frames
-written as a long run goes, with [`iterate`](../simulation/records.md#frames-in-files),
-and read back with [`read_trajectory`](../structures/trajectory.md) give the same
-displacement.
+[`mdapy.io.write`](../structures/io.md) keeps the `image` column in extended XYZ files, in
+LAMMPS dumps (as `ix iy iz`) and in MDAPY's own format. You can therefore write the frames
+of a long run to a file with [`iterate`](../simulation/records.md#frames-in-files) and
+read them back with [`read_trajectory`](../structures/trajectory.md). The displacement is
+the same.
 
 ## Results
 
-A `DisplacementResult`:
+`compute` returns a `DisplacementResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
@@ -104,41 +105,49 @@ A `DisplacementResult`:
 
 ## Errors
 
-`compute` raises `InvalidParameter` without frames, for frames with
-different numbers of atoms, for frames without atoms, and, where the first
-frame has ids, for repeated ids or a frame without the same ids.
+`compute` raises `InvalidParameter`
+
+- when there are no frames, or the frames have no atoms;
+- when the frames have different numbers of atoms;
+- when the first frame has repeated ids;
+- when the first frame has ids and a later frame has none, or has other ids.
 
 ## Definition
 
-With the positions $\mathbf r_i(k)$ of the $N$ atoms in frame $k$ of $T$,
-unwrapped as above, the mean squared displacement averaged over every time
-origin (`window=True`) is
+Let $\mathbf r_i(k)$ be the unwrapped position of atom $i$ in frame $k$, for $N$ atoms and
+$T$ frames. With `window=True`, the mean squared displacement is averaged over every time
+origin:
 
 $$
 \text{MSD}(m) = \frac{1}{N} \sum_i \frac{1}{T - m} \sum_{k=0}^{T-m-1}
 \lvert \mathbf r_i(k + m) - \mathbf r_i(k) \rvert^2 ,
 $$
 
-computed with fast Fourier transforms as described by
-[Calandrini et al. (2011)](../reference/references.md#calandrini2011); from
-the first frame only (`window=False`) it is
+MDAPY computes it with fast Fourier transforms, as described by [Calandrini et al.
+(2011)](../reference/references.md#calandrini2011). With `window=False`, it is measured
+from the first frame only:
 
 $$
 \text{MSD}(m) = \frac{1}{N} \sum_i \lvert \mathbf r_i(m) - \mathbf r_i(0) \rvert^2 .
 $$
 
-The average over every origin is smoother, but the largest lags have few
-origins: $T - m$, only one at $m = T - 1$. For atoms that diffuse with the
-coefficient $D$, $\text{MSD} \to 6 D t$ at long times $t$, and each
-component tends to $2 D t$.
+The average over every origin is smoother. The largest lags have few origins, however:
+there are $T - m$ of them for the lag $m$, and only one for $m = T - 1$. Do not use these
+lags for a fit.
+
+For atoms that diffuse with the coefficient $D$, the mean squared displacement tends to
+$6 D t$ at long times $t$, and each of its three components tends to $2 D t$.
 
 !!! quote "Please cite"
     With `window=True`, [Calandrini et al. (2011)](../reference/references.md#calandrini2011).
 
 ## See also
 
-- [Self Van Hove function](van-hove.md): the distribution behind the mean.
-- LAMMPS [`compute msd`](https://docs.lammps.org/compute_msd.html), the same
-  as `window=False`.
-- OVITO [Calculate displacements](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)
-  after [Unwrap trajectories](https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html).
+- The [self Van Hove function](van-hove.md) shows the distribution of the displacements
+  behind the mean.
+- LAMMPS [`compute msd`](https://docs.lammps.org/compute_msd.html) gives the same as
+  `window=False`.
+- In OVITO, use [Calculate
+  displacements](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)
+  after [Unwrap
+  trajectories](https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html).

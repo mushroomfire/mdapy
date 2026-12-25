@@ -66,8 +66,7 @@ joined the nearest grain.*
 least 20 atoms. Larger clusters merge at larger distances. All these merges happened
 inside grains, because the grains here are misoriented by more than 4° and no bond joins
 two of them. The dashed line is the threshold, the largest distance among the merges that
-follow the trend. Merges of different grains or subgrains with a smaller misorientation
-would lie clearly to the right of it.*
+follow the trend.*
 
 ## Parameters
 

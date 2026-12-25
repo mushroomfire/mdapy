@@ -181,8 +181,11 @@ struct PhononInput {
     const double* local = nullptr;    // V_loc on the grid, on the device
     // the form factors of each species on the sphere of the density,
     // (species, n): of V_loc and of the core charge (empty without) at |G|,
-    // and the same at |q + G|
+    // and the same at |q + G|, there on the sphere of the fields of q: that
+    // of the density at q = 0, else wave_sphere of these grids and cutoffs
     std::vector<double> local_factors, core_factors, local_q, core_q;
+    Int3 grid{}, smooth_grid{};
+    double density_cutoff = 0.0, smooth_cutoff = 0.0;
     // the atoms displaced, in rising order; all when empty. The rows of the
     // others in PhononResult::dynamical are zero
     std::vector<int> solve;

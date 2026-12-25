@@ -3882,6 +3882,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.local_factors = input.local_factors;
         response.core_factors = input.core_factors;
         response.local_q = options.phonon_local;
+        response.grid = input.grid;
+        response.smooth_grid = smooth;
+        response.density_cutoff = input.density_cutoff;
+        response.smooth_cutoff = std::min(4.0 * input.cutoff, input.density_cutoff);
         response.core_q = options.phonon_core;
         response.solve = options.phonon_atoms;
         response.symmetry = options.phonon_symmetry;

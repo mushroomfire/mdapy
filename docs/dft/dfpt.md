@@ -206,7 +206,13 @@ and the change of the exchange-correlation potential by $\Delta n^p + \Delta n^p
 linear in it: the derivatives of the potential and of $\partial E_\mathrm{xc}/\partial\sigma$
 by the density and by $\sigma = |\nabla n|^2$, central differences along each alone at
 every point of the grid, with the gradients of a function of wave vector $\mathbf q$;
-the two are solved and mixed as for the field. Then
+the two are solved and mixed as for the field. The perturbations, the Hartree potential and
+the gradients hold the plane waves with $\mathbf q + \mathbf G$ within the cutoff of the
+density, those of the supercell that $\mathbf q$ fits. `ph.x` cuts at $\mathbf G$, the
+same only at a converged `ecutrho`: cut that way, a matrix of iron at the zone boundary, of up to
+60 eV/Å² with a hard core charge at 544 eV, was off from that supercell by 0.93 eV/Å² with
+`ecutrho` at 4 times the cutoff and by 0.004 with 6 times
+([compared with forces](verification.md#a-wave-vector)). Then
 
 $$
 D_{p p'} = 4 \sum_{\mathbf k} w_{\mathbf k} \sum_v

@@ -11,9 +11,9 @@ UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的训练�
 
 ## 结果 { #results }
 
-一块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02）和 Intel Xeon Gold 6134 的 6 个核心，全部在一个作业中：
+一块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02）和 Intel Xeon Gold 6134 的 6 个核心；S、M 和 L 在一个作业中，XL 在另一个作业中，每个作业都运行两个程序：
 
-- MDAPY 2.4.0a2，分支 `mirap-train`，用 CUDA 12.6.2 和 GCC 13.3.0 构建。
+- MDAPY 2.4.0a2，分支 `mirap-train`（XL 用 `mirap-train-xl`），用 CUDA 12.6.2 和 GCC 13.3.0 构建。
 - mirap 1.1.0，配合面向 CUDA 12.6 的 PyTorch 2.14.0。
 
 一个 epoch 的时间（秒）：每个训练构型过一遍，并计算全部构型的误差；以及程序数组在 GPU 上占用的最大内存。
@@ -23,13 +23,15 @@ UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的训练�
 | UNEP-v1 | S | 15.4 | 10.0 | 1.54 | 0.95 | 0.31 |
 | UNEP-v1 | M | 32.1 | 17.3 | 1.86 | 1.80 | 0.68 |
 | UNEP-v1 | L | 56.1 | 33.8 | 1.66 | 2.84 | 1.34 |
+| UNEP-v1 | XL | 90.7 | 64.4 | 1.41 | 4.13 | 2.17 |
 | MatPES | S | 6.2 | 5.7 | 1.08 | 2.42 | 1.22 |
 | MatPES | M | 15.6 | 9.9 | 1.57 | 5.48 | 2.13 |
 | MatPES | L | 35.6 | 21.1 | 1.69 | 10.20 | 2.92 |
+| MatPES | XL | 57.4 | 37.5 | 1.53 | 17.32 | 3.98 |
 
-- **一个 epoch** mirap 用时是 MDAPY 的 1.5 到 1.9 倍，MatPES 上的 S 档为 1.1 倍。
-- mirap 在 GPU 上占用的**内存**是 MDAPY 的 2.0 到 3.5 倍。
-- mirap 的**第一个 epoch**（它在此期间编译）需 141 到 237 s；MDAPY 的第一个 epoch 与其他 epoch 用时相同。
+- **一个 epoch** mirap 用时是 MDAPY 的 1.4 到 1.9 倍，MatPES 上的 S 档为 1.1 倍。
+- mirap 在 GPU 上占用的**内存**是 MDAPY 的 1.9 到 4.4 倍。
+- mirap 的**第一个 epoch**（它在此期间编译）需 141 到 361 s；MDAPY 的第一个 epoch 与其他 epoch 用时相同。
 
 ## 测量方法 { #how-it-was-measured }
 
@@ -47,4 +49,4 @@ python benchmarks/mirap_training.py mdapy unep-M.toml unep-M-mdapy
 python benchmarks/mirap_training.py mirap unep-M.toml unep-M-mirap
 ```
 
-<!-- translated from ded961cacd93 -->
+<!-- translated from 949343797c2d -->

@@ -97,8 +97,8 @@ without its 3p).
 
 The pseudo-orbitals reach the bands far above the Fermi level, so that the Hamiltonian
 between them takes many bands: four times as many as the functions of the pseudo-orbitals
-of the cell by default, of which the states below the lowest energy of the last band
-over the mesh, the same at every wave vector. The completeness, near 1, says that the
+of the cell by default. Of these, only the states below one energy are kept, the same at
+every wave vector: the lowest energy that the last band has on the mesh. The completeness, near 1, says that the
 bands are enough. The nearest bond of silicon above, −5.52 eV with 32 bands, is −5.17 eV
 with 16 (completeness 0.79) and −5.54 eV with 64. A molecule or a slab in a box needs many more:
 the states of the vacuum crowd the bands above the Fermi level. Raise `bands` until the
@@ -106,7 +106,7 @@ completeness is near 1 and the integrals stop changing.
 
 ## Errors
 
-`cohp` raises `InvalidParameter` for bands of spinors, a cutoff or `sigma` that is not
+`cohp` raises `InvalidParameter` for bands of spinors, an excited state, a cutoff or `sigma` that is not
 positive, `bands` not more than the functions of the pseudo-orbitals, no pair closer than
 the cutoff, and a mesh that is not one or three positive integers or whose supercell is
 not thicker than twice the cutoff; `CalculationFailed` when a band does not converge or

@@ -55,7 +55,7 @@ has 2.25 μ<sub>B</sub> there, for 2.18 with PAW. In FeGe the excess is 7 %
 ([FeGe](verification.md#fege)); in FeCo, FeNi and Ni₃Fe it is 1 to 2 %.
 
 What takes norm-conserving files alone, such as [spin spirals](spin-spirals.md), still works
-with this one: the energy of the spiral compared [holds](verification.md#iron-with-other-pseudopotentials-and-with-elk),
+with the PseudoDojo file: the energy of the spiral compared [holds](verification.md#iron-with-other-pseudopotentials-and-with-elk),
 though not what is divided by the moment.
 
 ## Functionals
@@ -164,7 +164,7 @@ the spheres. For CO in a box, 816 eV, the forces are 20 to 30 meV/Å and the ene
 such a molecule an `ecutrho` of 12 times `encut` or more. Norm-conserving pseudopotentials
 keep the default of 4 times (3.7 meV/Å and 0.2 meV for CO, 0.6 and 0.003 at 6 times). A
 surface needs nothing more: for a slab of aluminum the forces stay within 0.4 meV/Å and the
-energy within 0.4 meV from 6 times on, with either.
+energy within 0.4 meV from 6 times on, with either kind of pseudopotential.
 
 For now r2SCAN takes collinear spins or none. DFT+U,
 adaptive damping and mixed precision take it as they take PBE: τ is mixed along with the

@@ -183,8 +183,8 @@ planes are not repeated. The second line of the file says both, and
 
 A damaged file, or one cut short, raises `FileFormatError` with the line. A CHGCAR that
 ends exactly after a grid reads as one with fewer grids, as nothing in it tells how many
-there should be. Cubes with several values at each point, of molecular orbitals, or with
-negative numbers of points, whose meaning programs disagree on, are refused, as is a CHG with
+there should be. Three kinds of cubes are refused: those with several values at each point, those
+of molecular orbitals, and those with negative numbers of points, whose meaning programs disagree on; so is a CHG with
 the densities of several steps of a molecular dynamics.
 
 ## Definition

@@ -62,7 +62,7 @@ The states of carbon found so, but sampled at Γ and corrected as [below](#bands
 | 8.5 | liquid | 50 830 ± 80 | 2419 ± 5 | 34.25 | 20.09 |
 
 Two cautions go with these numbers. The state at 8.5 g/cm³ lies between runs whose closest atoms
-overlap by up to 0.44 and 0.50, beyond the 0.38 to which this pseudopotential was
+overlap by up to 0.44 and 0.50, beyond the 0.38 to which this norm-conserving pseudopotential was
 [measured](#pseudopotentials). And U<sub>s</sub> at u<sub>p</sub> = 17.07 km/s, the first liquid state
 that can be compared, is 2.0 % above the measurements, about 2.5 of their errors, for a cause that is
 not known.

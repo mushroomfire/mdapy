@@ -42,8 +42,8 @@ free energy by the electrons of each spin, so that at a fixed number of electron
 dF/dM = (μ↑ − μ↓) / 2,
 
 in eV per Bohr magneton: half the difference of the levels is the field that would hold the
-moment, with the other sign. Below the moment of the free field the energy falls with the
-moment and μ↑ lies below μ↓; at that moment the two levels are equal, the fixed field is
+moment, with the other sign. Below the moment of the free field the energy falls as the
+moment grows and μ↑ lies below μ↓; at that moment the two levels are equal, the fixed field is
 the free one, and above it μ↑ lies above μ↓.
 
 Where a spin has a gap and the smearing is narrow against it, as at a defect of an

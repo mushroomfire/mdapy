@@ -115,8 +115,9 @@ the temperature of the electrons.
 From 34 814 K (3 eV) on, the electrons that would sit above the highest band are added
 to the energy, the entropy and the pressure as those of a free electron gas in the same
 volume: the gas in all its states less the gas in only its lowest, as many as there are
-bands. The gas has the electrons that give it, cut so, the chemical potential of the
-field, which leaves out those bound to the atoms; the density and the forces stay those
+bands. The number of electrons of the gas is the one at which the gas, with its states cut
+off in this way, has the chemical potential of the field, measured from the bottom of the free
+states; the electrons bound to the atoms are thus left out; the density and the forces stay those
 of the bands.
 
 What is left of the bands that are not there, against bands to an occupation of 1e-7: the largest over

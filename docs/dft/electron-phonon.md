@@ -137,8 +137,8 @@ hold that difference. In aluminium it is small; copper at an eighth of a recipro
 lattice vector has imaginary frequencies with 12<sup>3</sup> and 18<sup>3</sup> k-points (down to −4.1 and
 −2.3 THz) and the right ones, 2.0 and 3.3 THz, with 16<sup>3</sup>. `electron_phonon` warns of it.
 
-`mode_couplings` are zero at Γ, whose cell of the mesh is missing from λ, a part that
-falls with the square of the number of cells along a side.
+`mode_couplings` are zero at Γ, whose cell of the mesh is missing from λ. The missing part
+goes as 1/N² with the number N of cells along a side.
 
 ## The coupling and the density of states
 

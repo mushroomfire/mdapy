@@ -141,7 +141,7 @@ fits in double runs with `"double"`.
 
 | `kernels` | What runs |
 |---|---|
-| `"mdapy"` (default) | MDAPY's own: the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, which is all the DFT takes from the libraries of the vendor, which it does not load. Only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. The same computation on the same GPU gives the same numbers to the last bit at each run |
+| `"mdapy"` (default) | MDAPY's own: the fast Fourier transforms, the dense linear algebra (the products of matrices and the triangular solves), the Hermitian eigensolver and the Cholesky factorization, so everything a DFT would otherwise take from the libraries of the vendor; these are not loaded. Only sizes of a grid given that are not products of 2, 3, 5 and 7 go to the FFT of the vendor. The same computation on the same GPU gives the same numbers to the last bit at each run |
 | `"vendor"` | the GPU libraries of the vendor throughout: cuFFT, cuBLAS and cuSOLVER on NVIDIA GPUs, of the extra `cuda12-vendor`; hipFFT, hipBLAS and hipSOLVER on AMD GPUs. They do not promise the same bits at each run when the k-points are solved side by side |
 
 The results of the two agree to rounding, and `last["provenance"]` keeps which one ran.

@@ -112,9 +112,10 @@ degree 2, for which the kernels are made, run fastest.
 ## MIRAP-X
 
 MIRAP-X adds equivariant message layers to the descriptor of MIRAP: more accurate, and
-much slower. Its models run on the GPU alone, from the model file that `mirap export`
-writes (`mirap export model.pt mirap-x.txt`, with a mirap newer than 1.1.0), with the same
-calls:
+much slower. Its models run on the GPU alone, with the same calls. The model files of the released
+ones are in [version 1.1 of MIRAP_models](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1);
+that of a model of your own is written by `mirap export model.pt mirap-x.txt`, with mirap 1.2.0 or
+newer:
 
 <!-- skip-test -->
 ```python
@@ -122,7 +123,8 @@ from mdapy.build import build_crystal
 from mdapy.calculators import MIRAP
 from mdapy.simulation import MolecularDynamics
 
-potential = MIRAP("mirap-x.txt", device="cuda")
+# https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-x-omat.txt.xz
+potential = MIRAP("mirap-x-omat.txt.xz", device="cuda")
 nickel = build_crystal("fcc", 3.52, elements="Ni", repeat=12)
 with MolecularDynamics(nickel, potential, timestep=0.001) as md:
     md.velocities(300, seed=1)

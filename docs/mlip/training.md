@@ -155,17 +155,12 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 ## Starting from another model
 
 `start` trains a model further on new frames, for a fine-tuning. It takes the `training.npz` of
-another training, or a model of mirap, such as a released one, that mirap has converted:
-
-```bash
-mirap export mirap-m-omat.pt --training mirap-m-omat.npz
-```
-
-This needs a mirap newer than 1.1.0; until it is released, install mirap from
-[its repository](https://github.com/mushroomfire/mirap).
+another training, or a released model of mirap in this form, from
+[version 1.1 of MIRAP_models](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1):
 
 <!-- skip-test -->
 ```python
+# https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-m-omat.npz
 train_mirap("cu-ni", "cu_ni.xyz", start="mirap-m-omat.npz", epochs=30)
 train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
 ```
@@ -174,6 +169,16 @@ The size, the cutoffs and the other settings of the model come from `start`; one
 differs is an error. The parameters and the scaling of the features are kept, and the optimizer
 and the learning rate begin anew, the rate from 3e-4 unless `lr` is given. `mirap.txt` alone
 cannot be started from: its tables do not hold the parameters.
+
+A model that you trained with mirap itself is converted by mirap 1.2.0 or newer:
+
+```bash
+mirap export model.pt --training model.npz
+```
+
+Two kinds of models cannot be started from yet: MIRAP-X, and models in which the repulsion of ZBL takes
+over at short distances (`zbl_takeover`), such as the released ones of MPtrj and SPICE. Train them
+further with mirap.
 
 - **Energies.** The reference energy of each element is fitted to the frames before the first
   step, since labels of other DFT settings differ mostly by an energy for each element. The log

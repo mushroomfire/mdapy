@@ -138,21 +138,24 @@ train_mirap(
 
 ## 从另一个模型开始 { #starting-from-another-model }
 
-`start` 让一个模型在新的构型上继续训练，用于微调。它接受另一次训练的 `training.npz`，或由 mirap 转换过的 mirap 模型（例如已发布的模型）：
-
-```bash
-mirap export mirap-m-omat.pt --training mirap-m-omat.npz
-```
-
-这需要比 1.1.0 更新的 mirap；在新版本发布之前，请从[它的仓库](https://github.com/mushroomfire/mirap)安装 mirap。
+`start` 让一个模型在新的构型上继续训练，用于微调。它接受另一次训练的 `training.npz`，或 mirap 已发布的模型（转换成同一格式），可从 [MIRAP_models 的 1.1 版](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1)下载：
 
 <!-- skip-test -->
 ```python
+# https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-m-omat.npz
 train_mirap("cu-ni", "cu_ni.xyz", start="mirap-m-omat.npz", epochs=30)
 train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
 ```
 
 模型的档位、截断半径和其他设置都取自 `start`；给出与之不同的值会报错。参数和特征的缩放保持不变，优化器和学习率则重新开始；不给出 `lr` 时，学习率从 3e-4 开始。单凭 `mirap.txt` 不能开始训练：它的表中没有这些参数。
+
+你自己用 mirap 训练的模型，用 mirap 1.2.0 或更新的版本转换：
+
+```bash
+mirap export model.pt --training model.npz
+```
+
+有两类模型目前还不能作为起点：MIRAP-X，以及在短距离处由 ZBL 排斥势接管的模型（`zbl_takeover`），例如已发布的 MPtrj 和 SPICE 模型。请用 mirap 继续训练它们。
 
 - **能量。** 每种元素的参考能量在第一步之前先对构型拟合，因为不同 DFT 设置的标签主要相差每种元素的一个能量。日志列出这些变化，对出现在少于 10 个构型中的元素给出警告，并在构型无法区分各参考能量时（例如所有构型成分相同）加以说明。
 - **元素。** `mirap.txt` 只包含训练构型中的元素，因此 [`MIRAP`](../simulation/potentials/mirap.md) 会拒绝其他元素：它们的能量仍是旧标签的能量，而模型的其余部分已经改变。`elements` 可以保留更多元素，并给出警告。`training.npz` 含有 `start` 的全部元素，供以后的训练使用。
@@ -193,4 +196,4 @@ GPU 显存占用随一步中的原子数、它们的近邻数和模型的档位�
 !!! quote "请引用"
     MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from e87a9a279075 -->
+<!-- translated from a25df64334c2 -->

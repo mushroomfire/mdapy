@@ -103,7 +103,7 @@
   same model to the last bit. Checked against mirap: gradients, optimizer steps and a
   whole training from the same first parameters.
   With `start` it [fine-tunes](../mlip/training.md#starting-from-another-model) a model: that of
-  another training, or a released one that `mirap export --training` has converted.
+  another training, or a released one from [MIRAP_models](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1).
 - New: `mdapy.mlip.Validation`, the [validation](../mlip/validation.md) of potentials: phases,
   equation of state, pressures under compression, elastic constants, vacancy, interstitials, surfaces,
   stacking faults and phonons of crystals, and at given temperatures and pressures the volume, the forces

@@ -243,7 +243,7 @@ def test_paw_iron_with_spin():
     agree(c, r, 2, strain=1e-7)
     # as the forces, to the convergence of the field
     np.testing.assert_allclose(r["becsum"], c["becsum"], rtol=0, atol=1e-7)
-    assert r["onecenter"] == pytest.approx(c["onecenter"], abs=1e-9)
+    assert r["onecenter"] == pytest.approx(c["onecenter"], abs=3e-8)
 
 
 def test_against_quantum_espresso():

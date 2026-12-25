@@ -20,7 +20,6 @@ records, the bands at its density, and what it refuses."""
 
 import io
 import json
-import os
 import shutil
 import warnings
 
@@ -623,23 +622,22 @@ def iron_system(count=1):
 
 
 @pytest.fixture(scope="module")
-def folder():
-    espresso.pseudo("Fe_std.upf")
-    return os.environ["MDAPY_PSEUDO_DIR"]
+def files():
+    return {"Fe": espresso.pseudo("Fe_std.upf")}
 
 
-def dft(folder, **options):
+def dft(files, **options):
     settings = dict(encut=16 * HARTREE, kpoints=(3, 3, 3), sigma=0.01 * HARTREE,
-                    functional="pbe_pw", tolerance=1e-10, pseudopotentials=folder)  # fmt: skip
+                    functional="pbe_pw", tolerance=1e-10, pseudopotentials=files)  # fmt: skip
     settings.update(options)
     return DFT(**settings)
 
 
-def test_the_calculator_holds_the_moment(folder, tmp_path):
+def test_the_calculator_holds_the_moment(files, tmp_path):
     """Its last computation, its labels, its log and its file hold the moment
     and both levels, in eV; the field is that of the self-consistent run."""
     log = io.StringIO()
-    calc = dft(folder, total_magnetization=1.8, log=log)
+    calc = dft(files, total_magnetization=1.8, log=log)
     system = iron_system()
     result = calc.compute(system, ("energy", "forces", "virial"))
     last = calc.last
@@ -669,36 +667,36 @@ def test_the_calculator_holds_the_moment(folder, tmp_path):
     np.testing.assert_array_equal(saved["fermi_levels"], levels)
     assert json.loads(str(saved["parameters"]))["arguments"]["total_magnetization"] == 1.8  # fmt: skip
     # from that file, the same field in fewer steps
-    again = dft(folder, total_magnetization=1.8, start=tmp_path / "ground.npz")
+    again = dft(files, total_magnetization=1.8, start=tmp_path / "ground.npz")
     assert again.compute(system).energy == pytest.approx(result.energy, abs=1e-7)
     assert again.last["iterations"] < last["iterations"]
     # a free calculator holds no levels of the spins
-    free = dft(folder, magmoms=[2.5])
+    free = dft(files, magmoms=[2.5])
     info = free.compute(system).info
     assert "fermi_levels" not in free.last and "fermi_levels" not in info
     assert "total_magnetization" not in free.last
     assert info["dft"]["arguments"]["total_magnetization"] is None
 
 
-def test_the_calculator_goes_on_at_another_moment(folder):
+def test_the_calculator_goes_on_at_another_moment(files):
     """restart keeps the state while total_magnetization changes, as a scan
     of the energy over the moment does; first moments given stay the start,
     and those of opposite signs are not counted lost at a moment of zero."""
-    calc = dft(folder, total_magnetization=1.8, restart=True)
+    calc = dft(files, total_magnetization=1.8, restart=True)
     system = iron_system()
     calc.compute(system)
     calc.total_magnetization = 2.0
     second = calc.compute(system).energy
     assert calc.last["restarted"] and calc.last["total_magnetization"] == 2.0
-    cold = dft(folder, total_magnetization=2.0, magmoms={"Fe": 2.5})
+    cold = dft(files, total_magnetization=2.0, magmoms={"Fe": 2.5})
     assert cold.compute(system).energy == pytest.approx(second, abs=1e-7)
     assert cold.last["held_steps"] >= 1
 
 
-def test_the_bands_at_the_density_of_a_fixed_moment(folder):
+def test_the_bands_at_the_density_of_a_fixed_moment(files):
     """The pass at the density of the field, at its own k-points: its
     eigenvalues, of both spins."""
-    calc = dft(folder, total_magnetization=1.8)
+    calc = dft(files, total_magnetization=1.8)
     ground = calc._fixed_density(iron_system())
     assert ground["total_magnetization"] == 1.8
     e = calc._bands(ground, ground["kpoints"], 8)
@@ -714,16 +712,16 @@ def test_the_bands_at_the_density_of_a_fixed_moment(folder):
     np.testing.assert_allclose(e, r["eigenvalues"][..., :8] * HARTREE, atol=1e-3)
 
 
-def test_an_electron_temperature_at_a_fixed_moment(folder, monkeypatch):
+def test_an_electron_temperature_at_a_fixed_moment(files, monkeypatch):
     """Fermi-Dirac occupations of each spin at its own level, the bands those
     of the spin with more electrons, more solved until the highest is empty."""
     monkeypatch.setattr(calculator, "_hot_bands", lambda *a: 0)
-    calc = dft(folder, electron_temperature=6000.0, total_magnetization=2.0, sigma=0.1)
+    calc = dft(files, electron_temperature=6000.0, total_magnetization=2.0, sigma=0.1)
     calc.compute(iron_system())
     assert calc.last["top_occupation"] < 1e-5
     assert calc.last["magnetization"] == pytest.approx(2.0, abs=1e-10)
     assert np.isfinite(calc.last["fermi_levels"]).all()
-    free = dft(folder, electron_temperature=6000.0, magmoms=[2.0], sigma=0.1)
+    free = dft(files, electron_temperature=6000.0, magmoms=[2.0], sigma=0.1)
     free.compute(iron_system())
     assert calc.last["bands"] >= free.last["bands"]
     # fewer electrons left in the highest band: more bands, counted from
@@ -731,20 +729,20 @@ def test_an_electron_temperature_at_a_fixed_moment(folder, monkeypatch):
     left = 0.5 * calc.last["top_occupation"]
     assert left > 0.0
     monkeypatch.setattr(calculator, "_TOP_OCCUPATION", left)
-    more = dft(folder, electron_temperature=6000.0, total_magnetization=2.0, sigma=0.1)
+    more = dft(files, electron_temperature=6000.0, total_magnetization=2.0, sigma=0.1)
     more.compute(iron_system())
     assert more.last["bands"] > calc.last["bands"]
     assert more.last["top_occupation"] < left
     assert more.last["magnetization"] == pytest.approx(2.0, abs=1e-10)
 
 
-def test_zero_without_first_moments_in_the_calculator(folder):
+def test_zero_without_first_moments_in_the_calculator(files):
     """A moment of zero and no first moments: two spins alike, in a crystal
     with the energy of the computation without spin, and no warning of
     moments that are gone."""
     system = iron_system()
-    calc = dft(folder, total_magnetization=0.0)
-    plain = dft(folder)
+    calc = dft(files, total_magnetization=0.0)
+    plain = dft(files)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         energy = calc.compute(system).energy
@@ -758,7 +756,7 @@ def test_zero_without_first_moments_in_the_calculator(folder):
     assert "fermi_levels" not in plain.last
 
 
-def test_the_bands_in_the_message_of_a_full_gpu(folder, monkeypatch):
+def test_the_bands_in_the_message_of_a_full_gpu(files, monkeypatch):
     """A run that does not fit the GPU counts the bands of the spin with more
     electrons."""
 
@@ -771,29 +769,29 @@ def test_the_bands_in_the_message_of_a_full_gpu(folder, monkeypatch):
         ({"total_magnetization": 2.0}, 13),
     ):
         with pytest.raises(MemoryError, match="the GPU ran out of memory") as caught:
-            dft(folder, **options).compute(iron_system())
+            dft(files, **options).compute(iron_system())
         assert f"x 2 spins x {bands} bands" in str(caught.value)
 
 
-def test_what_the_calculator_refuses(folder):
+def test_what_the_calculator_refuses(files):
     system = iron_system()
     with pytest.raises(InvalidParameter, match="more than the 16 electrons hold"):
-        dft(folder, total_magnetization=17.0).compute(system)
+        dft(files, total_magnetization=17.0).compute(system)
     with pytest.raises(InvalidParameter, match="takes none of noncollinear spin"):
-        dft(folder, total_magnetization=2.0, magmoms=[[0.0, 0.0, 2.0]]).compute(system)
+        dft(files, total_magnetization=2.0, magmoms=[[0.0, 0.0, 2.0]]).compute(system)
     # whole bands of each spin: 16 electrons hold an even moment
     message = "16 electrons with total_magnetization 1 are 8.5 of spin up and 7.5 of spin down"
     with pytest.raises(InvalidParameter, match=message):
-        dft(folder, total_magnetization=1.0, smearing="fixed").compute(system)
+        dft(files, total_magnetization=1.0, smearing="fixed").compute(system)
     with pytest.raises(InvalidParameter, match="fixed occupations fill whole bands"):
-        dft(folder, total_magnetization=2.5, smearing="fixed").compute(system)
-    calc = dft(folder, total_magnetization=2.0)
+        dft(files, total_magnetization=2.5, smearing="fixed").compute(system)
+    calc = dft(files, total_magnetization=2.0)
     # spirals asked for later, as the exchange interactions do
     with pytest.raises(
         InvalidParameter, match="spin_spiral takes none of total_magnetization yet"
     ):
         calc._check_spirals()
-    late = dft(folder, total_magnetization=2.0, magmoms=[2.0])
+    late = dft(files, total_magnetization=2.0, magmoms=[2.0])
     late.spin_spiral = (0.0, 0.0, 0.25)
     with pytest.raises(InvalidParameter, match="takes none of spin_spiral"):
         late.compute(system)

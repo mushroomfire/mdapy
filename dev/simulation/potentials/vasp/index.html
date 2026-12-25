@@ -2337,7 +2337,7 @@ script on a cluster, in the job script, so drives VASP through
 <td>(3,) int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>a Gamma-centered mesh of k-points; without it VASP takes <code>KSPACING</code> from the INCAR</td>
+<td>a Gamma-centered mesh of k-points; without it VASP takes <code>KSPACING</code> from the INCAR; it follows the lattice vectors of the box, also of a left-handed one, whose <strong>b</strong> and <strong>c</strong> the POSCAR swaps</td>
 </tr>
 <tr>
 <td><code>potcars</code></td>

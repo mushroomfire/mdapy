@@ -1947,7 +1947,7 @@
 <tr>
 <td><code>info</code></td>
 <td><code>virial</code></td>
-<td>(3, 3) eV，来自 <code>FORCE on cell =-STRESS</code>；仅当 VASP 计算了应力时（ISIF ≥ 1）</td>
+<td>(3, 3) eV，来自 <code>FORCE on cell =-STRESS</code>；仅当 VASP 计算了整个应力时（ISIF ≥ 2）</td>
 </tr>
 <tr>
 <td><code>info</code></td>
@@ -1958,7 +1958,7 @@
 </table>
 <h2 id="writing">写出<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
 <p><a href="../../reference/formats/extxyz/">扩展 XYZ</a> 文件把每个构型的 <code>energy</code> 和 <code>virial</code> 保存在注释行中，<code>forces</code> 保存为一列，mirap、GPUMD 和 torchnep 就是这样读取的。上面把 <code>converged</code> 设为 <code>None</code>，使文件中不写入它。</p>
-<!-- translated from 97220697731d -->
+<!-- translated from 8ab598b1183c -->
 
 
 

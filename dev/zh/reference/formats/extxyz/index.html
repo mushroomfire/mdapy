@@ -2213,7 +2213,7 @@
 <p>这些键不区分大小写，因为 GPUMD 用小写书写。没有 <code>Lattice</code> 的帧得到一个包围其原子的非周期盒子（见<a href="../../../structures/box/">模拟盒子</a>），此时不能有为真的 <code>pbc</code> 或 <code>Origin</code>。全零的 <code>Lattice</code> 配假的 <code>pbc</code> 视为没有 <code>Lattice</code>。</p>
 <p>其他每个键成为 <code>info</code> 的一个条目，保留其大小写。其值读为 <code>int64</code>、<code>float64</code>、布尔值（<code>T</code>、<code>F</code>、<code>True</code>、<code>False</code>、<code>true</code>、<code>false</code>、<code>TRUE</code>、<code>FALSE</code>）、上述类型之一的数组（以空格或逗号分隔）、<code>_JSON</code> 前缀之后的 JSON，否则为文本。没有值的键为 <code>True</code>。含空格的值用 <code>""</code>、<code>''</code>、<code>{}</code> 或 <code>[]</code> 引起，反斜杠使下一个字符按字面处理。</p>
 <p>不含 <code>=</code> 的注释行没有 <code>key=value</code> 对：它是普通 XYZ 文件的自由注释，如 <code>water, relaxed with PBE</code>，整体保存为 <code>info["comment"]</code>，其中的单词不作为键。写出时按 <code>comment="..."</code> 写回。</p>
-<p>写出时，数字、布尔值、文本和一维数组按原样写出。其他值（其他形状的数组、映射、<code>None</code>，以及读回时会变成数字的文本）写为 <code>_JSON</code>，以便原样读回。<code>info</code> 不能使用键 <code>Lattice</code>、<code>pbc</code>、<code>Origin</code> 和 <code>Properties</code>（大小写不论）。</p>
+<p>写出时，数字、布尔值、文本和一维数组按原样写出。其他值（其他形状的数组、映射、<code>None</code>、超出 <code>int64</code> 的整数、含换行的文本，以及读回时会变成数字的文本）写为 <code>_JSON</code>，以便原样读回。<code>info</code> 不能使用键 <code>Lattice</code>、<code>pbc</code>、<code>Origin</code> 和 <code>Properties</code>（大小写不论），键中也不能有换行。</p>
 <h2 id="other-programs">其他程序<a class="headerlink" href="#other-programs" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>ASE</strong> 存储动量而非速度；MDAPY 读取它们并写出 <code>vel</code>，ASE 将其保存为名为 <code>vel</code> 的数组。ASE 把 <code>charge</code> 属性读作由计算器计算的电荷。</li>
@@ -2224,7 +2224,7 @@
 <ul>
 <li>扩展 XYZ 规范，libAtoms：<a href="https://github.com/libAtoms/extxyz">https://github.com/libAtoms/extxyz</a></li>
 </ul>
-<!-- translated from 34be131c22fb -->
+<!-- translated from 9a91fb24f7a7 -->
 
 
 

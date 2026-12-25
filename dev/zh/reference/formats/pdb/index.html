@@ -2055,7 +2055,7 @@
 <tr>
 <td><code>ATOM</code>, <code>HETATM</code></td>
 <td>序号 7–11</td>
-<td><code>id</code>；序号不是数字时为原子的编号</td>
+<td><code>id</code>；序号不是数字时为原子的编号；序号有重复时为 1 到 N，并发出警告</td>
 </tr>
 <tr>
 <td></td>
@@ -2075,7 +2075,7 @@
 <tr>
 <td></td>
 <td>元素 77–78</td>
-<td><code>element</code>；缺省时取原子名对应的元素：当第一列为空或数字时取第二列（<code>CA</code> 是碳，<code>1HB</code> 是氢），否则若前两个字母是元素则取它们（<code>CL1</code> 是氯），否则取第一个字母</td>
+<td><code>element</code>；缺省时取原子名对应的元素：当第一列为空或数字时取第二列（<code>CA</code> 是碳，<code>1HB</code> 是氢）；以 H 开头的四字符名称为氢（<code>HG11</code>）；否则若前两个字母是元素则取它们（<code>CL1</code> 是氯），否则取第一个字母。<code>D</code> 和 <code>T</code> 读为氢，此时另有 <code>mass</code> 列给出同位素的质量</td>
 </tr>
 <tr>
 <td><code>MODEL</code>, <code>ENDMDL</code></td>
@@ -2094,7 +2094,8 @@
 </tr>
 </tbody>
 </table>
-<p>第一个原子或模型之前的 <code>CRYST1</code> 记录给出每个模型的晶胞，除非某模型有自己的记录。没有 <code>CRYST1</code> 记录，或其边长为 1 Å（某些程序对分子如此书写）时，盒子包围原子且不具周期性。其他记录以及原子的交替位置、链、占有率和温度因子均舍去。</p>
+<p>第一个原子或模型之前的 <code>CRYST1</code> 记录给出每个模型的晶胞，除非某模型有自己的记录。没有 <code>CRYST1</code> 记录，或其边长为 1 Å（某些程序对分子如此书写）时，盒子包围原子且不具周期性。其他记录以及原子的链、占有率和温度因子均舍去。</p>
+<p>原子有交替位置（第 17 列）时，保留文件中的第一个；同一处有两种残基时，保留第一种。警告会指明舍去的原子，它们的键也一并舍去。超过 99,999 个原子的文件中序号会重复，因为五列放不下：若一个序号属于多个原子，指向它的键被舍去，并发出警告。</p>
 <p>键只取自 <code>CONECT</code>；OVITO 还会把足够近的原子连键，<a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> 就是这样做的。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>以下情况在出错行引发 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>：晶胞参数或坐标不是数字、原子记录在坐标之前结束、无法判定元素的原子、<code>CONECT</code> 记录中出现不是序号的单词，以及指向模型中不存在的原子的键。</p>
@@ -2103,7 +2104,7 @@
 <li><a href="../../../structures/io/">读写文件</a></li>
 <li>wwPDB 的 <a href="https://www.wwpdb.org/documentation/file-format">PDB 格式</a>。</li>
 </ul>
-<!-- translated from 478e4af53686 -->
+<!-- translated from 0e63138b3c01 -->
 
 
 

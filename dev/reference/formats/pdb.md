@@ -54,11 +54,11 @@ hydrogen (white).*
 | Record | Columns | In MDAPY |
 |---|---|---|
 | `CRYST1` | a, b, c in 7–33, α, β, γ in 34–54 | `box.matrix`: a along x, b in the xy plane; periodic in all directions |
-| `ATOM`, `HETATM` | serial 7–11 | `id`; the number of the atom where the serial is not a number |
+| `ATOM`, `HETATM` | serial 7–11 | `id`; the number of the atom where the serial is not a number; 1 to N, with a warning, where serials repeat |
 | | atom name 13–16 | `atom_name` |
 | | residue name 18–20, residue number 23–26 | `residue`, `residue_number` |
 | | x, y, z 31–54 | `positions` |
-| | element 77–78 | `element`; without one, the element of the atom name: its second column when the first is blank or a digit (` CA ` is carbon, `1HB ` hydrogen), else its first two letters if they are an element (`CL1 ` is chlorine), else its first |
+| | element 77–78 | `element`; without one, the element of the atom name: its second column when the first is blank or a digit (` CA ` is carbon, `1HB ` hydrogen), hydrogen for a name of four characters that starts with H (`HG11`), else its first two letters if they are an element (`CL1 ` is chlorine), else its first. `D` and `T` are hydrogen, and the file then gives a `mass` column with the masses of the isotopes |
 | `MODEL`, `ENDMDL` | | one frame per model; a file without `MODEL` is one frame |
 | `CONECT` | serials 7–31 | bonds of the `Topology`, each pair once, by `id` |
 | `END` | | the end of the frame |
@@ -66,8 +66,14 @@ hydrogen (white).*
 The `CRYST1` record before the first atom or model gives the cell of every
 model, unless a model has its own. Without a `CRYST1` record, or with one
 of 1 Å, as some programs write for molecules, the box encloses the atoms
-and is not periodic. Other records, and the alternate locations, chains,
-occupancies and temperature factors of atoms, are left out.
+and is not periodic. Other records, and the chains, occupancies and temperature
+factors of atoms, are left out.
+
+Of an atom with alternate locations (column 17) the first in the file is kept,
+and of two residues at one place the first; a warning names the atoms left out,
+whose bonds go with them. Serials repeat in files of more than 99,999 atoms,
+which the five columns cannot hold: a bond to a serial that more than one atom
+has is left out, with a warning.
 
 The bonds are those of `CONECT` only; OVITO also bonds atoms close enough,
 as [`covalent_bonds`](../../analysis/visualization/rendering.md#molecules) does.

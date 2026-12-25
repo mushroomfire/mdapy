@@ -2030,7 +2030,7 @@
 <td><code>positions</code> (Å) 和 <code>forces</code> (eV/Å)</td>
 </tr>
 <tr>
-<td><code>FORCE on cell =-STRESS</code> 的 <code>Total</code>（eV），当 VASP 计算应力时（ISIF ≥ 1）</td>
+<td><code>FORCE on cell =-STRESS</code> 的 <code>Total</code>（eV），当 VASP 计算整个应力时（ISIF ≥ 2）；ISIF = 1 时只有应力的迹是对的，因此舍去并发出警告</td>
 <td><code>info["virial"]</code>，(3, 3)</td>
 </tr>
 <tr>
@@ -2053,7 +2053,7 @@
 <li><a href="../../../mlip/vasp/">由 VASP 得到训练集</a></li>
 <li><a href="../../../structures/interop/vasp/">VASP</a> 和 <a href="../../../simulation/potentials/vasp/">VASP 计算器</a></li>
 </ul>
-<!-- translated from a180844661e3 -->
+<!-- translated from a4b30da9a1bf -->
 
 
 

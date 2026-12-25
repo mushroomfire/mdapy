@@ -2057,7 +2057,7 @@ hydrogen (white).</em></p>
 <tr>
 <td><code>ATOM</code>, <code>HETATM</code></td>
 <td>serial 7–11</td>
-<td><code>id</code>; the number of the atom where the serial is not a number</td>
+<td><code>id</code>; the number of the atom where the serial is not a number; 1 to N, with a warning, where serials repeat</td>
 </tr>
 <tr>
 <td></td>
@@ -2077,7 +2077,7 @@ hydrogen (white).</em></p>
 <tr>
 <td></td>
 <td>element 77–78</td>
-<td><code>element</code>; without one, the element of the atom name: its second column when the first is blank or a digit (<code>CA</code> is carbon, <code>1HB</code> hydrogen), else its first two letters if they are an element (<code>CL1</code> is chlorine), else its first</td>
+<td><code>element</code>; without one, the element of the atom name: its second column when the first is blank or a digit (<code>CA</code> is carbon, <code>1HB</code> hydrogen), hydrogen for a name of four characters that starts with H (<code>HG11</code>), else its first two letters if they are an element (<code>CL1</code> is chlorine), else its first. <code>D</code> and <code>T</code> are hydrogen, and the file then gives a <code>mass</code> column with the masses of the isotopes</td>
 </tr>
 <tr>
 <td><code>MODEL</code>, <code>ENDMDL</code></td>
@@ -2099,8 +2099,13 @@ hydrogen (white).</em></p>
 <p>The <code>CRYST1</code> record before the first atom or model gives the cell of every
 model, unless a model has its own. Without a <code>CRYST1</code> record, or with one
 of 1 Å, as some programs write for molecules, the box encloses the atoms
-and is not periodic. Other records, and the alternate locations, chains,
-occupancies and temperature factors of atoms, are left out.</p>
+and is not periodic. Other records, and the chains, occupancies and temperature
+factors of atoms, are left out.</p>
+<p>Of an atom with alternate locations (column 17) the first in the file is kept,
+and of two residues at one place the first; a warning names the atoms left out,
+whose bonds go with them. Serials repeat in files of more than 99,999 atoms,
+which the five columns cannot hold: a bond to a serial that more than one atom
+has is left out, with a warning.</p>
 <p>The bonds are those of <code>CONECT</code> only; OVITO also bonds atoms close enough,
 as <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> does.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>

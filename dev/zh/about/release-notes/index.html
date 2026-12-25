@@ -3617,6 +3617,63 @@
   well, so that scripts that catch this one go on.</li>
 <li>Fixed: empty <code>cutoffs</code> of <code>CoordinationNumber</code>, <code>ClusterAnalysis</code>, <code>BondAngleDistribution</code> and
   <code>RingStatistics</code> raise <code>InvalidParameter</code>.</li>
+<li>Fixed: <strong>results that change: LAMMPS dumps with <code>xu yu zu</code> (or <code>xsu ysu zsu</code>) and
+  <code>ix iy iz</code>.</strong> The positions held the images already, and the <code>image</code> column counted them a
+  second time in <code>unwrap</code>, <code>MeanSquaredDisplacement</code> and every other analysis that follows the
+  atoms. The flags now stay plain columns <code>ix</code>, <code>iy</code> and <code>iz</code>. Look at earlier diffusion
+  coefficients, mean squared displacements and unwrapped positions from such dumps again; those
+  of dumps with <code>x y z ix iy iz</code>, or with <code>xu yu zu</code> alone, do not change.</li>
+<li>Fixed: <strong>results that change: <code>read_trajectory</code> with a <code>topology</code></strong> gave each frame the
+  velocities, forces, energies, virials, moments and the information (energy, stress, time and so
+  on) of the topology where the frame had none. They are now left out. Look again at
+  temperatures, velocity correlations and energies from frames without their own, such as a dump
+  without <code>vx vy vz</code> read with a data file, which <code>write_data</code> of LAMMPS gives velocities.</li>
+<li>Fixed: <strong>LAMMPS dumps written with <code>triclinic="restricted"</code></strong> from a box in another
+  orientation kept <code>magmoms</code>, <code>mforces</code>, <code>atomic_virials</code>, <code>born_charges</code> and other vectors and
+  tensors in the old orientation. Those that MDAPY knows are now turned, and a warning names the
+  other columns of 3, 6 or 9 values. Write such dumps again if you use these columns.</li>
+<li>Fixed: <strong>results that change: OUTCAR files with <code>ISIF = 1</code>.</strong> VASP computes only the trace of the
+  stress then, and its components are not reliable, but they were read as <code>info["virial"]</code>. They
+  are now left out, with a warning. Look at training sets made from such files again: their
+  virials are not to be trusted, nor the pressures of a potential trained on them. Files with <code>ISIF</code> from 2 on
+  were right, and those with 0, the default of molecular dynamics, hold no stress.</li>
+<li>Fixed: <strong>results that change: CIF files with special positions of two or three digits</strong>, such
+  as 0.333, 0.667, gave several atoms a few hundredths of an Å apart, mostly in large cells.
+  They are now one atom, at the mean of its images. A site of any number of digits on a special
+  position lies on it exactly, which moves it by the error of its digits. Atoms that remain
+  closer than 0.5 Å give a warning. Look at the numbers of atoms of earlier structures from CIF
+  files.</li>
+<li>Fixed: CIF files without <code>_atom_site_type_symbol</code> warn of labels that may name two elements,
+  such as <code>CA1</code>. The element read is the same as before.</li>
+<li>Fixed: <strong>results that change: PDB files.</strong> Without the element columns, hydrogen names of four
+  characters such as <code>HG11</code> and <code>HE21</code> were mercury and helium. Atoms with alternate locations
+  were all read, on top of each other; the first is now kept, with a warning. Serials that
+  repeat gave equal ids, and a <code>CONECT</code> bond to one of them went to the last such atom; the
+  atoms are now numbered from 1 and such bonds left out, with a warning. Look at the elements
+  and the number of atoms of proteins read before.</li>
+<li>New: CIF and PDB files with deuterium or tritium (<code>D</code>, <code>T</code>) are read: hydrogen with its mass in
+  the <code>mass</code> column. They were refused.</li>
+<li>Fixed: <strong>results that change: POSCAR files with selective dynamics along some directions.</strong>
+  VASP takes the flags along the lattice vectors, and <code>movable</code> is along x, y and z; reading and
+  writing now convert them, <code>to_pymatgen</code> and <code>from_pymatgen</code> as well, and warn where they
+  cannot. This concerns atoms with both <code>T</code> and <code>F</code>
+  in boxes whose lattice vectors are not along x, y and z in this order.</li>
+<li>Fixed: Direct velocities of a POSCAR were read as lattice vectors per fs, which is right for
+  <code>POTIM = 1</code> only. The time step is not in the file, so they are left out, with a warning. A
+  line other than a blank one or one that starts with C or K means Direct, as in VASP. The
+  velocities that VASP and ASE write were right.</li>
+<li>Fixed: a left-handed box was written to POSCAR as it is, at which VASP stops. <strong>b</strong> and <strong>c</strong> are
+  now swapped, and with them the <code>kpoints</code> of the <code>VASP</code> calculator.</li>
+<li>Fixed: a CIF file with the Hall symbol of its space group alone, without the operations, was
+  read as P1, with too few atoms. It is now refused, as with the other names of the group.</li>
+<li>Fixed: extended XYZ files with an integer beyond <code>int64</code> or a list of uneven lists in <code>info</code>
+  raised bare errors of NumPy. They are now read and written, and an MDAPY file with such an
+  integer raises <code>InvalidParameter</code>.</li>
+<li>Fixed: text with a line break in <code>info</code> made an extended XYZ file that could not be read. It is
+  now escaped; a key with a line break raises <code>InvalidParameter</code>, as does a carriage return in
+  the comment of a POSCAR.</li>
+<li>Messages: a LAMMPS dump of the grid, cfg, yaml or xyz style raises <code>UnsupportedFormat</code> that names
+  the style, as one of the local style did.</li>
 </ul>
 <h2 id="240rc1">2.4.0rc1<a class="headerlink" href="#240rc1" title="Permanent link">&para;</a></h2>
 <p>The first release candidate of MDAPY 2.4: its features are complete, and what follows before

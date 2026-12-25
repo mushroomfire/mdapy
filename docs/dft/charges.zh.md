@@ -1,4 +1,4 @@
-# 原子的电荷与磁矩
+# 原子的电荷与磁矩 { #charges-and-moments-of-the-atoms }
 
 <p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
 

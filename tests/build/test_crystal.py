@@ -150,6 +150,24 @@ def test_hexagonal_crystals():
     assert len(build_crystal("graphite", 2.46, c=6.7)) == 2 * len(build_crystal("graphene", 2.46, c=6.7))  # fmt: skip
 
 
+def test_graphite_of_two_elements_has_both_in_each_layer():
+    # as Bernal boron nitride: three unlike neighbors in the layer, and an
+    # unlike atom above and below or none
+    crystal = build_crystal(
+        "graphite", 2.5, c=6.7, elements=("B", "N"), repeat=(3, 3, 1)
+    )
+    element = crystal["element"]
+    layer = np.round(crystal["positions"][:, 2] / 3.35).astype(int)
+    for k in (0, 1):
+        assert (element[layer == k] == "B").sum() == (layer == k).sum() / 2
+    near = mdapy.NeighborList.build(crystal, 1.6)
+    assert (near.counts == 3).all() and (element[near.i] != element[near.j]).all()
+    above = mdapy.NeighborList.build(crystal, 3.4)
+    stacked = np.abs(above.vectors[:, 2]) > 3
+    assert stacked.any()
+    assert (element[above.i] != element[above.j])[stacked].all()
+
+
 @pytest.mark.parametrize(
     "structure, orientation, lengths",
     [

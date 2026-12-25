@@ -203,10 +203,10 @@ which adds the local density of states at the Fermi level times that shift to
 $\Delta n^p$ and keeps the number of electrons. $\Delta V^p_\mathrm{Hxc}$ is the Hartree
 potential of $\Delta n^p$, $4\pi\Delta n^p(\mathbf q+\mathbf G)/|\mathbf q+\mathbf G|^2$,
 and the change of the exchange-correlation potential by $\Delta n^p + \Delta n^p_c$,
-linear in it: the derivatives of the potential and of $\partial E_\mathrm{xc}/\partial\sigma$
-by the density and by $\sigma = |\nabla n|^2$, central differences along each alone at
-every point of the grid, with the gradients of a function of wave vector $\mathbf q$;
-the two are solved and mixed as for the field. The perturbations, the Hartree potential and
+linear in it: the exact second derivatives of the functional by the density and by
+$\sigma = |\nabla n|^2$ at every point of the grid, with the gradients of a function of wave
+vector $\mathbf q$. $\Delta n^p$ and $\Delta V^p_\mathrm{Hxc}$ depend on each other and are
+iterated to self-consistency with mixing, as the field is. The perturbations, the Hartree potential and
 the gradients hold the plane waves with $\mathbf q + \mathbf G$ within the cutoff of the
 density, those of the supercell that $\mathbf q$ fits. `ph.x` cuts at $\mathbf G$, the
 same only at a converged `ecutrho`: cut that way, a matrix of iron at the zone boundary, of up to

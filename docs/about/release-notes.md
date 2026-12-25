@@ -82,8 +82,31 @@
   keeps them. It refuses a cell with a topology, whose terms it lost.
 - Fixed: `orthogonal_cell(minimal=True)` lost the bonds and other terms between atoms of
   different primitive cells. It now raises `InvalidParameter` for them.
-- Fixed: `vineyard_rate` took states of other elements or masses, and now raises
-  `InvalidParameter`.
+- Fixed: `vineyard_rate` took states of other elements or masses, and `activation_volume`
+  those of other elements. Both now raise `InvalidParameter`.
+- Fixed: **a potential that gives no finite number passed the errors of `Validation`.** Its
+  frames were left out, as those without labels are, there and in `Predictions.rmse` and
+  `worst`. The error is now infinite, the check fails, and `worst` puts these frames first.
+- Fixed: **results that change: `TimeAverage` of a component of the positions**, such as
+  `"positions.z"`, or of an expression with them averaged the positions in the box, also with
+  `unwrap=True`, the default, so that an atom that crossed a boundary had its mean in the
+  middle of the box. They now follow the atoms, as `"positions"` did.
+- Fixed: **results that change: the masses of isotopes.** `free_energy` took the masses of the
+  elements where the dynamics took those of a `mass` column, an error of 3/2 kT times the
+  logarithm of their ratio; the temperature by which `ActiveLearning` judges a frame did too.
+  LAMMPS moves the atoms with the masses of the elements or of the potential's file:
+  `MolecularDynamics` with a `LAMMPS` calculator, and all that runs on it, now raises
+  `InvalidParameter` where the `mass` column differs from these by more than 0.5 %.
+- Fixed: **results that change: `binary_phase_diagram` with two free energies at one
+  composition**, such as two structures of an element, or a compound at an end of a solution,
+  could name the higher one stable, and drew a tie line of no width. Only the lowest counts now.
+- Fixed: the check `swap` of `Validation` left the magnetic moments, and the types and masses, on
+  the places of the two atoms, which gave a magnetic MIRAP the moments of the other element. They
+  now go with the atoms. Delete the stored numbers of `swap` of magnetic alloys.
+- Changed: `Validation` gives the error of the virial over its six independent components, as
+  `Predictions.rmse` and the log of `train_mirap`, no longer over nine; and it raises
+  `InvalidParameter` where `atom_energies` lack an element of the test frames, which counted
+  as zero.
 - Changed: a missing file of `ADP`, `MEAM`, `Tersoff` or `StillingerWeber` raises
   `FileNotFoundError`, as those of the other potentials. The error is an `InvalidParameter` as
   well, so that scripts that catch this one go on.

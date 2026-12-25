@@ -164,8 +164,11 @@ half a step before and after each step. Every step calls the calculator
 once; a neighbor list with a skin of 1 Å serves several steps, also while a
 barostat or a `Deform` changes the box, until the motion of the atoms and the
 strain of the box together could bring a pair that is not in it within the
-cutoff. The masses are those of the `mass` column, or of the elements; LAMMPS
-takes those of some potential files, such as EAM's.
+cutoff. The masses are those of the `mass` column, or of the elements. LAMMPS
+takes those of the elements or of the potential's file, such as EAM's, and
+`MolecularDynamics` with a `LAMMPS` calculator raises `InvalidParameter` where the `mass`
+column differs from them by more than 0.5 %: MDAPY's own dynamics,
+`engine="mdapy"`, takes the masses of the column.
 
 ## Errors
 

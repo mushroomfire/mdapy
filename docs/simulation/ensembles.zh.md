@@ -113,7 +113,7 @@ flowchart TB
 
 在 [GPU](gpu.md) 上，上图中的各步都在显卡上执行；每一步只复制回恒温器和恒压器所需的几个数。使用[路径积分](pimd.md)时，力对每个珠子分别计算。[控制项](controls.md#how-they-act)在图中标有其名称的框处起作用。
 
-MDAPY 以相同的步骤积分 LAMMPS 的 fix `nve`、`nvt`、`npt`、`nph`、`nphug` 和 `msst` 所积分的运动方程：velocity Verlet、三个 Nosé–Hoover 恒温器链，以及对盒子长度和倾斜的 Martyna–Tobias–Klein 恒压器。它的物理常数是 MDAPY 的（CODATA 2018），与 LAMMPS metal 单位的常数相差约百万分之一。Langevin 动力学在每步之前和之后各加半步的摩擦力和随机力。每一步调用一次计算器；带 1 Å skin 的近邻列表可用于多步，恒压器或 `Deform` 改变盒子时也是如此，直到原子运动和盒子应变合起来可能把不在列表中的原子对带进截断半径。质量取 `mass` 列或元素的质量；LAMMPS 则取某些势函数文件（例如 EAM 文件）中的质量。
+MDAPY 以相同的步骤积分 LAMMPS 的 fix `nve`、`nvt`、`npt`、`nph`、`nphug` 和 `msst` 所积分的运动方程：velocity Verlet、三个 Nosé–Hoover 恒温器链，以及对盒子长度和倾斜的 Martyna–Tobias–Klein 恒压器。它的物理常数是 MDAPY 的（CODATA 2018），与 LAMMPS metal 单位的常数相差约百万分之一。Langevin 动力学在每步之前和之后各加半步的摩擦力和随机力。每一步调用一次计算器；带 1 Å skin 的近邻列表可用于多步，恒压器或 `Deform` 改变盒子时也是如此，直到原子运动和盒子应变合起来可能把不在列表中的原子对带进截断半径。质量取 `mass` 列或元素的质量。LAMMPS 取元素的质量或势函数文件（例如 EAM 文件）中的质量；使用 `LAMMPS` 计算器时，若 `mass` 列与之相差超过 0.5 %，`MolecularDynamics` 抛出 `InvalidParameter`：MDAPY 自己的动力学（`engine="mdapy"`）采用该列的质量。
 
 ## 错误 { #errors }
 
@@ -122,4 +122,4 @@ MDAPY 以相同的步骤积分 LAMMPS 的 fix `nve`、`nvt`、`npt`、`nph`、`n
 !!! quote "请引用"
     使用 MDAPY 自己的动力学时：恒温器和恒压器引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)；Langevin 动力学引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from 6b1cc950d840 -->
+<!-- translated from 24fc75c5c0c1 -->

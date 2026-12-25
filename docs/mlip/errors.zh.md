@@ -90,7 +90,7 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 | `virial` | (F, 2, 3, 3) float64 | eV/atom | 每个构型维里的标签和预测值，任一缺失时为 NaN，例如模型不计算维里时 |
 | `frame_of_atom` | (A,) int64 | | `forces` 中每个原子所属的构型 |
 
-`rmse()` 给出对有标签构型的均方根误差：`energy` 单位为 eV/atom，`forces` 对各力分量计算、单位为 eV/Å，`virial` 对其各分量计算、单位为 eV/atom。`table()` 给出一个 [polars](https://pola.rs) DataFrame，每个构型一行：`frame`、`atoms`、`energy`（每原子的标签值）、`energy_error`、`force_rmse`、`force_max_error`（分量的最大误差）和 `virial_rmse`。两个势函数的能量，或参考能量不同的 DFT 程序的能量，对每种元素的每个原子相差一个常数；可用来比较它们的是力的误差和能量误差的离散程度。
+`rmse()` 给出对有标签构型的均方根误差：`energy` 单位为 eV/atom，`forces` 对各力分量计算、单位为 eV/Å，`virial` 对其六个独立分量计算（与 MIRAP 的训练和 GPUMD 相同）、单位为 eV/atom。预测值不是有限数时误差为无穷大，`worst` 把相应的构型排在最前。`table()` 给出一个 [polars](https://pola.rs) DataFrame，每个构型一行：`frame`、`atoms`、`energy`（每原子的标签值）、`energy_error`、`force_rmse`、`force_max_error`（分量的最大误差）和 `virial_rmse`。两个势函数的能量，或参考能量不同的 DFT 程序的能量，对每种元素的每个原子相差一个常数；可用来比较它们的是力的误差和能量误差的离散程度。
 
 ## 错误 { #errors }
 
@@ -102,4 +102,4 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 - [检查构型](checks.md)：训练前看起来有问题的构型。
 - [挑选构型](selection.md)。
 
-<!-- translated from 549fd318be12 -->
+<!-- translated from 2479e40583da -->

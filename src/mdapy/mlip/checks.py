@@ -1554,6 +1554,10 @@ def frames(
 # -- of alloys
 
 
+# the columns of the places of the atoms, which stay when two trade places
+_OF_PLACES = ("positions", "id", "image", "movable")
+
+
 def _swap(calculator, crystal, *, pairs, length, max_force, max_steps):
     if _one_element(crystal):
         return {}
@@ -1579,8 +1583,10 @@ def _swap(calculator, crystal, *, pairs, length, max_force, max_steps):
         i, j = near[a, b]
         order = np.arange(len(big))
         order[[i, j]] = j, i
+        # all that belongs to the atoms goes with them, as their moments
+        moving = [c for c in start.table.columns if c not in _OF_PLACES]
         traded = start.with_table(
-            start.table.with_columns(start.table["element"].gather(order))
+            start.table.with_columns(start.table.select(moving)[order].get_columns())
         )
         end = _relaxed(traded, calculator, None, max_force, max_steps)
         found[f"{elements[a]} {a}, {elements[b]} {b}"] = Quantity(

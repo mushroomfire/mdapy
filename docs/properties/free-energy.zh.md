@@ -150,7 +150,7 @@ F_\mathrm{cm} = \frac{k_B T}{N} \ln\left[ \frac{N}{V}
 \left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right]
 $$
 
-后一项为保持固定的质心的贡献，其中 $k_B$ 为 Boltzmann 常数，$\hbar$ 为约化 Planck 常数，$\omega_i = \sqrt{k_i/m_i}$ 为原子 $i$ 弹簧的角频率，$m_i$ 为其质量，$M$ 为全部原子的质量。两程之差的一半扣除途中损失的热量。
+后一项为保持固定的质心的贡献，其中 $k_B$ 为 Boltzmann 常数，$\hbar$ 为约化 Planck 常数，$\omega_i = \sqrt{k_i/m_i}$ 为原子 $i$ 弹簧的角频率，$m_i$ 为其质量（取 `mass` 列，没有时取元素的质量），$M$ 为全部原子的质量。两程之差的一半扣除途中损失的热量。
 
 在 MDAPY 中，切换是带 [`Switch`](../simulation/switching.md) 的运行，切换到 [`Springs`](../simulation/switching.md#springs) 或 [`UhlenbeckFord`](../simulation/potentials/pair-potentials.md#the-uhlenbeckford-model)，固体时 Langevin 控温器保持动量（`keep_momentum`）；在 LAMMPS 中为 `fix ti/spring` 和带 `ufm` 的 `pair_style hybrid/scaled`，以及带 `zero yes` 的 `fix langevin`。
 
@@ -180,4 +180,4 @@ $$
 !!! quote "请引用"
     固体引用 [Frenkel and Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas et al. (2016)](../reference/references.md#freitas2016)；液体引用 [Paula Leite et al. (2016)](../reference/references.md#paulaleite2016)。
 
-<!-- translated from c4812cfd1cdf -->
+<!-- translated from 11515ffe4438 -->

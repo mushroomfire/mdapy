@@ -33,7 +33,6 @@ import polars as pl
 from mdapy import units
 from mdapy.calculators import MIRAP
 from mdapy.core.system import System
-from mdapy.elements import atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MdapyError
 from mdapy.io import read, read_trajectory, write
 from mdapy.io._files import open_output
@@ -55,6 +54,7 @@ from mdapy.mlip._mirap_settings import Default
 from mdapy.mlip._mirap_training import train_mirap
 from mdapy.mlip._slurm import Slurm
 from mdapy.mlip._training import check_frames, predict
+from mdapy.properties._phonons import _masses
 
 # what a job is to do: <folder>:<round>/<step>-<attempt>
 _VARIABLE = "MDAPY_ACTIVE_LEARNING"
@@ -787,7 +787,7 @@ class ActiveLearning:
                 f"closest ({self.closest:g})"
             )
         if "velocities" in frame.table.columns:
-            masses = atomic_masses(frame.table["element"].to_physical().to_numpy())
+            masses = _masses(frame)
             twice_kinetic = float(masses @ (frame["velocities"] ** 2).sum(axis=1))
             temperature = twice_kinetic * units.AMU_A2_PER_PS2_TO_EV
             # without the motion of the whole, as molecular dynamics count it

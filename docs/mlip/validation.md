@@ -353,7 +353,9 @@ own.run({"EAM": EAM.zhou(["Cu"])})
 
 `values` holds numbers that take the place of the reference, which is not asked for them;
 `test`, labelled frames that were never trained on, adds their root mean square errors, of
-all and by `config_type`:
+all and by `config_type`, that of the virial over its six independent components as in the
+log of the training. A potential that gives no finite number for one of them has an infinite
+error and fails:
 
 <!-- skip-test -->
 ```python
@@ -421,7 +423,7 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 | `states` | sequence of tuple | () | Temperatures in K and pressures in GPa, `(300, 0)` or `(1000, 0, "liquid")`. |
 | `checks` | sequence of Check | `METALS` | The checks, such as `SEMICONDUCTORS` or `ALLOYS`; of two of one name the later counts. |
 | `tolerances` | dict | None | `{check: number}` or `{check: {quantity: number}}`. |
-| `atom_energies` | dict | None | Energy of each element taken off the labels, in eV. |
+| `atom_energies` | dict | None | Energy of each element taken off the labels, in eV, for every element of `test`. |
 | `references` | str | None | Folder of the reference's numbers, to share it. |
 | `max_force` | float64 | 0.01 | Convergence of all relaxations, in eV/Å. |
 | `max_stress` | float64 | 0.05 | Convergence of the crystals, in GPa. |

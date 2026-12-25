@@ -161,3 +161,84 @@ def test_atoms_without_a_full_cell():
     assert np.linalg.det(line.box.matrix) > 0
     with pytest.raises(InvalidParameter, match="periodic along a cell vector of zero"):
         from_ase(ase.Atoms("Cu", pbc=True))
+
+
+def test_results_that_are_no_longer_those_of_the_atoms():
+    """Only the results that belong to the atoms as they are now, as ASE
+    judges them, and nothing of the calculator changes by asking."""
+    from ase.build import bulk
+    from ase.calculators.emt import EMT
+
+    atoms = bulk("Cu", cubic=True)
+    atoms.rattle(0.05, seed=1)
+    atoms.calc = EMT()
+    energy, forces = atoms.get_potential_energy(), atoms.get_forces()
+    fresh = from_ase(atoms)
+    assert fresh.info["energy"] == energy
+    np.testing.assert_array_equal(fresh["forces"], forces)
+    moved = atoms.copy()
+    moved.calc = atoms.calc  # shared by two structures
+    moved.rattle(0.3, seed=2)
+    for stale in (moved, bulk("Cu", cubic=True)):
+        stale.calc = atoms.calc
+        system = from_ase(stale)
+        assert system.info == {} and "forces" not in system.table.columns
+    assert from_ase(atoms).info["energy"] == energy  # the results are still there
+    atoms.calc = EMT()  # nothing computed yet
+    assert from_ase(atoms).info == {}
+
+
+def test_results_of_calculators_that_are_not_ase_s_own():
+    """The least that ASE asks of a calculator: calculation_required."""
+
+    class Bare:
+        def __init__(self, atoms, results):
+            self.of, self.results = atoms.copy(), results
+
+        def calculation_required(self, atoms, properties):
+            return atoms != self.of or not set(properties) <= set(self.results)
+
+    atoms = ase.Atoms("Cu2", positions=[[0, 0, 0], [0, 0, 2.5]], cell=[9] * 3)
+    atoms.calc = Bare(atoms, {"energy": 2.0, "stress": None})
+    assert from_ase(atoms).info == {"energy": 2.0}
+    atoms.positions[0] = 1.0
+    assert from_ase(atoms).info == {}
+    atoms.calc = object()  # of no results at all
+    assert from_ase(atoms).info == {}
+
+
+def test_the_energy_that_the_forces_derive_from():
+    atoms = ase.Atoms("Cu2", positions=[[0, 0, 0], [0, 0, 2.5]], cell=[9] * 3)
+    given = {"energy": 1.0, "free_energy": 0.9}
+    atoms.calc = SinglePointCalculator(atoms, **given)
+    assert from_ase(atoms).info["energy"] == 1.0
+    atoms.calc = SinglePointCalculator(atoms, **given, forces=np.zeros((2, 3)))
+    assert from_ase(atoms).info["energy"] == 0.9
+    atoms.calc = SinglePointCalculator(atoms, energy=1.0, forces=np.zeros((2, 3)))
+    assert from_ase(atoms).info["energy"] == 1.0
+
+
+def test_moments():
+    """The column magmoms of MDAPY's magnetic models: the moments given as an
+    array of that name, else those of the calculator, else the initial ones."""
+    from mdapy.calculators import SpinHamiltonian
+
+    atoms = ase.Atoms("Fe2", positions=[[0, 0, 0], [0, 0, 2.5]], cell=[9] * 3, pbc=True)
+    assert "magmoms" not in from_ase(atoms).table.columns
+    atoms.set_initial_magnetic_moments([2.0, -1.0])
+    system = from_ase(atoms)
+    np.testing.assert_array_equal(system["magmoms"], [[0, 0, 2.0], [0, 0, -1.0]])
+    np.testing.assert_array_equal(system["initial_magmoms"], [2.0, -1.0])
+    model = SpinHamiltonian((0.02, 0.1, 2.5), 3.5)
+    turned = system.with_columns(magmoms=[[0, 0, 2.0], [0, 0, 1.0]])
+    assert model.compute(system).energy != model.compute(turned).energy
+    atoms.calc = SinglePointCalculator(atoms, magmoms=[2.2, -1.1])
+    np.testing.assert_array_equal(
+        from_ase(atoms)["magmoms"], [[0, 0, 2.2], [0, 0, -1.1]]
+    )
+    vectors = np.arange(6.0).reshape(2, 3)
+    atoms.set_initial_magnetic_moments(None)
+    atoms.set_initial_magnetic_moments(vectors)  # the results are of others now
+    np.testing.assert_array_equal(from_ase(atoms)["magmoms"], vectors)
+    atoms.set_array("magmoms", 2 * vectors)
+    np.testing.assert_array_equal(from_ase(atoms)["magmoms"], 2 * vectors)

@@ -57,6 +57,8 @@ potential.compute(system, ("energy", "forces", "virial"))
 
 其中 $\sigma$ 是 ASE 的应力，$\sigma_i$ 是原子 $i$ 的应力，$W$ 是维里，$V$ 是盒子体积。ASE 按 xx、yy、zz、yz、xz、xy 的顺序给出应力，拉伸时为正。每一侧提供另一侧能计算的性质。ASE 中的 MDAPY 计算器把能量同时作为 `energy` 和 `free_energy` 给出；MDAPY 中的 ASE 计算器在能算 `free_energy` 时以它作为能量，因为力由它导出。
 
+原子上任何可能被读取的数组（例如磁矩 `magmoms`）改变后，ASE 中的 MDAPY 计算器都会重新计算。MDAPY 中的 ASE 计算器给出完整的力，包括被 `movable` 列固定的原子，与 MDAPY 的所有计算器一致。
+
 每次计算用 [`from_ase`](../../structures/interop/ase.md) 或 [`to_ase`](../../structures/interop/ase.md) 转换原子。MDAPY 中的 ASE 计算器 `cutoff` 为 0：它自己搜索近邻，不接受 MDAPY 的近邻列表。
 
 ## 错误 { #errors }
@@ -68,4 +70,4 @@ potential.compute(system, ("energy", "forces", "virial"))
 - [计算器接口](calculators.md)。
 - [ASE calculators](https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html)。
 
-<!-- translated from 7cb55a24daaf -->
+<!-- translated from 34e64472cebe -->

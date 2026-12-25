@@ -45,6 +45,16 @@ The result shares no memory with its source.
 | `info` | `info` |
 | `info["energy"]`, `forces`, `info["stress"]` (GPa) or `info["virial"]` (eV) | a single-point calculator with the energy, forces and stress (eV/Å³) |
 
+`from_ase` takes the results of a calculator only where they belong to the atoms as they
+are now, as ASE itself judges: not after the atoms were moved, nor those of other atoms
+that a shared calculator computed last. Compute them again, for example with
+`atoms.get_forces()`, before the conversion. Where the calculator gives forces and a
+`free_energy`, this is the `energy`, since the forces derive from it.
+
+For the [magnetic models](../../simulation/potentials/mirap.md) of MDAPY `from_ase` gives a column
+`magmoms`, (N, 3) in Bohr magnetons: the array `magmoms` of the atoms if they have one, else
+the moments of the calculator, else the initial moments, numbers along z.
+
 Columns of strings, such as `type_label`, are not converted. ASE gives the
 stress in eV/Å³ in the order xx, yy, zz, yz, xz, xy; MDAPY keeps it as a
 (3, 3) array in GPa. Both are positive under tension.

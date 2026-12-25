@@ -44,6 +44,12 @@ minus the origin, and `from_pymatgen` gives a box at the origin. A
 `Molecule` gets a box that encloses it, not periodic. Columns of strings
 and the topology are not converted.
 
+For the [magnetic models](../../simulation/potentials/mirap.md) of MDAPY `from_pymatgen` gives a
+column `magmoms`, (N, 3) in Bohr magnetons, from the site property `magmom`, or without it from the
+spins of the species, with 0 for a species without one; numbers are along z. With deuterium or
+tritium, whose element is H, a column `mass` keeps the masses. A site property that some site has
+no value of is left out with a warning.
+
 ## Errors
 
 `to_pymatgen` raises

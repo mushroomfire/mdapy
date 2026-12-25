@@ -226,3 +226,34 @@ def test_the_one_column_of_structures_becomes_the_property_of_ovito():
     two = to_ovito(crystal.with_columns(cna, ptm=cna))
     assert "Structure Type" not in two.particles
     assert "cna_structure" in two.particles and "ptm_cna_structure" in two.particles
+
+
+def test_bonds_of_the_nearest_images_in_a_box_tilted_far():
+    box = mdapy.Box(
+        [[10.0, 0, 0], [14.6, 3.0, 0], [0, 0, 10.0]], pbc=[True, True, False]
+    )
+    positions = box.to_cartesian(
+        [[0.05, 0.05, 0.05], [0.55, 0.55, 0.9], [0.9, 0.95, 0.5]]
+    )
+    pairs = np.array([[0, 1], [0, 2], [1, 2]])
+    system = mdapy.System(
+        positions, box, elements="C", topology=mdapy.Topology(bonds=pairs)
+    )
+    images = np.asarray(to_ovito(system).particles.bonds["Periodic Image"])
+    delta = positions[pairs[:, 1]] - positions[pairs[:, 0]]
+    lengths = np.linalg.norm(delta + images @ box.matrix, axis=1)
+    # the shortest of many images, along the periodic vectors only
+    k = np.arange(-6, 7)
+    shifts = np.stack(np.meshgrid(k, k, [0]), -1).reshape(-1, 3) @ box.matrix
+    shortest = np.linalg.norm(delta[:, None] + shifts, axis=2).min(axis=1)
+    np.testing.assert_allclose(lengths, shortest)
+    assert not images[:, 2].any()
+
+
+def test_tensors_become_components():
+    system = build_crystal("fcc", 3.615, elements="Cu")
+    tensors = np.arange(36.0).reshape(4, 3, 3)
+    data = to_ovito(system.with_columns(born_charges=tensors))
+    np.testing.assert_array_equal(data.particles["born_charges"], tensors.reshape(4, 9))
+    nothing = system.with_columns(born_charges=tensors).filter("positions.x > 99")
+    assert to_ovito(nothing).particles["born_charges"].shape == (0, 9)

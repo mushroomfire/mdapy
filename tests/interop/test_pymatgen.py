@@ -11,7 +11,7 @@ from mdapy.errors import InvalidParameter, MissingProperty
 from mdapy.interop import from_pymatgen, to_pymatgen
 
 pytest.importorskip("pymatgen.core")
-from pymatgen.core import Lattice, Molecule, Structure  # noqa: E402
+from pymatgen.core import Lattice, Molecule, Species, Structure  # noqa: E402
 from pymatgen.io.vasp import Poscar  # noqa: E402
 
 
@@ -144,4 +144,43 @@ def test_only_numeric_columns_become_site_properties():
     structure.add_site_property("label", ["x", "y"])
     structure.add_site_property("magmom", [0.5, -0.5])
     back = from_pymatgen(structure)
-    assert back.table.columns == ["positions", "element", "magmom"]
+    assert back.table.columns == ["positions", "element", "magmom", "magmoms"]
+
+
+def pair(species, **properties):
+    return Structure(
+        Lattice.cubic(3), species, [[0, 0, 0], [0.5] * 3], site_properties=properties
+    )
+
+
+def test_moments():
+    """The column magmoms, from the site property or the spins."""
+    along_z = [[0, 0, 5.0], [0, 0, -4.0]]
+    system = from_pymatgen(pair(["Fe", "Fe"], magmom=[5.0, -4.0]))
+    np.testing.assert_array_equal(system["magmoms"], along_z)
+    np.testing.assert_array_equal(system["magmom"], [5.0, -4.0])
+    spins = [Species("Fe", 3, spin=5), Species("Fe", 2, spin=-4)]
+    np.testing.assert_array_equal(from_pymatgen(pair(spins))["magmoms"], along_z)
+    oxide = from_pymatgen(pair([Species("Fe", 2, spin=4), Species("O", -2)]))
+    np.testing.assert_array_equal(oxide["magmoms"], [[0, 0, 4.0], [0, 0, 0]])
+    vectors = [[1.0, 2.0, 3.0], [0.0, 1.0, 0.0]]
+    given = from_pymatgen(pair(spins, magmoms=vectors, magmom=[1.0, 1.0]))
+    np.testing.assert_array_equal(given["magmoms"], vectors)
+    assert "magmoms" not in from_pymatgen(pair(["Fe", "Fe"])).table.columns
+
+
+@pytest.mark.parametrize("values", [[1.0, None], [[0, 0, 1.0], None]])
+def test_a_property_of_some_sites_is_left_out_with_a_warning(values):
+    with pytest.warns(UserWarning, match="site property 'magmom' .* left out"):
+        system = from_pymatgen(pair(["Fe", "Fe"], magmom=values))
+    assert system.table.columns == ["positions", "element"]
+
+
+def test_heavy_hydrogen_keeps_its_mass():
+    system = from_pymatgen(pair(["D", "O"]))
+    assert system["element"].tolist() == ["H", "O"]
+    np.testing.assert_allclose(system["mass"], [2.01355, 15.999], atol=1e-3)
+    ions = from_pymatgen(pair([Species("D", 1), "H"]))
+    np.testing.assert_allclose(ions["mass"], [2.01355, 1.008], atol=1e-3)
+    given = from_pymatgen(pair(["D", "O"], mass=[2.0, 16.0]))
+    np.testing.assert_array_equal(given["mass"], [2.0, 16.0])

@@ -51,7 +51,7 @@ system = from_ovito(import_file("run.dump").compute(10))  # 第 10 帧
 | `ptm_rmsd`、`ptm_interatomic_distance`、`ptm_orientation` | `RMSD`、`Interatomic Distance`、`Orientation` |
 | `shear_strain`、`volumetric_strain`、`d2min` | `Shear Strain`、`Volumetric Strain`、`Nonaffine Squared Displacement` |
 | `voronoi_volume` | `Atomic Volume` |
-| 其他数值列 | 同名属性；`movable` 为 0 和 1 |
+| 其他数值列 | 同名属性；`movable` 为 0 和 1；张量（例如 `atomic_virials`）按行展开为 9 个分量 |
 | 拓扑 | 键、键角、二面角和反常二面角，带各自的类型和 type label；每个键记录其第二个原子离第一个最近的周期镜像 |
 | `info` | 全局属性 |
 
@@ -62,4 +62,4 @@ system = from_ovito(import_file("run.dump").compute(10))  # 第 10 帧
 - [OVITO 的 Python 模块](https://docs.ovito.org/python/)。
 - [MDAPY、OVITO 与 freud](../../performance/comparison.md)：三者共有的分析的耗时。
 
-<!-- translated from 9a703251dbb1 -->
+<!-- translated from 4a792bd5f8fd -->

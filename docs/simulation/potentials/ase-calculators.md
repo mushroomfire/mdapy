@@ -70,6 +70,10 @@ calculator in ASE gives its energy as both `energy` and `free_energy`; an
 ASE calculator in MDAPY gives `free_energy` as the energy where it computes
 one, since the forces derive from it.
 
+An MDAPY calculator in ASE computes again when any array of the atoms changes that it may
+read, such as the moments `magmoms`. An ASE calculator in MDAPY gives the full forces, also on
+atoms that a `movable` column holds, as every calculator of MDAPY does.
+
 Each calculation converts the atoms with [`from_ase`](../../structures/interop/ase.md) or
 [`to_ase`](../../structures/interop/ase.md). An ASE calculator in MDAPY has a `cutoff` of 0: it
 searches its own neighbors and takes no neighbor list of MDAPY.

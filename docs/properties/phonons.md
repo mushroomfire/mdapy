@@ -1,10 +1,13 @@
 # Phonons
 
-`mdapy.properties.phonons.phonons(system, calculator, *, supercell=None,
-displacement=0.01, symmetry=None)` gives the harmonic vibrations of a crystal from the
-forces on atoms displaced in a supercell: frequencies and polarization
-vectors at any wave vector, band structures, densities of states and the
-thermodynamic properties of the vibrations.
+The atoms of a crystal vibrate around their places, and the vibrations travel through it as
+waves, the phonons. `phonons` computes them in the harmonic approximation. It displaces
+atoms in a supercell a little and takes the force constants from the forces that act on all
+atoms. From these you get the frequencies at any wave vector, band structures, densities of
+states and thermodynamic properties.
+
+In this example, `potential` is an EAM potential of copper, but any
+[calculator](../simulation/potentials/calculators.md) works:
 
 <!-- skip-test -->
 ```python
@@ -37,92 +40,198 @@ with plot.style():
 
 ![Phonons of copper](images/phonons.png)
 
-*The phonon dispersion of copper along Γ–X–U|K–Γ–L–W–X with the EAM potential,
-and the density of states beside it.*
+*Left: phonon bands of copper along Γ–X–U|K–Γ–L–W–X with the EAM potential. Right: the
+density of states at the same frequencies.*
 
 !!! warning "Relax the crystal first"
-    The force constants are those of the atoms where they are. Relax the
-    positions and the box first, as above: forces left on the atoms, or a
-    stress on the box, change the frequencies, and a crystal away from a
-    minimum of the energy can have imaginary frequencies.
+    Relax the positions and the box before you compute phonons, as the example does. Forces
+    left on the atoms or a stress on the box change the frequencies. In a crystal that is
+    not at a minimum of the energy, some frequencies can be imaginary.
+
+## Parameters
+
+`phonons(system, calculator, *, supercell=None, displacement=0.01, symmetry=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the cell of the crystal, periodic in every direction, or of a [sheet](sheets.md), with an `element` or a `mass` column; best its primitive cell |
+| `system` | `System` | | | the cell of the crystal, periodic in every direction, or the cell of a [sheet](sheets.md). It needs an `element` or a `mass` column. The primitive cell takes the least time |
 | `calculator` | `Calculator` | | | computes the forces |
-| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | repeats of the cell along its vectors, or the integer matrix whose rows times the vectors of the cell are the vectors of the supercell; by default the supercell nearest a cube that is at least twice the cutoff of the calculator thick in every direction |
-| `displacement` | float64 | 0.01 | Å | the displacement $\Delta$ of the atoms |
-| `symmetry` | bool or `None` | `None` | | move only the atoms and along the axes that symmetry does not relate to others, with the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md): `True` or `False`; the default `None` means `True` |
+| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | how often to repeat the cell along its vectors, or an integer matrix. The rows of the matrix times the vectors of the cell are the vectors of the supercell. By default MDAPY takes a supercell close to a cube that is at least twice the cutoff of the calculator thick in every direction |
+| `displacement` | float64 | 0.01 | Å | how far the atoms are displaced |
+| `symmetry` | bool or `None` | `None` | | whether to use the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md), to save displacements. `None` means `True` |
 
-The calculator computes the forces on the supercell six times for each
-atom of the cell, so the primitive cell is the cheapest: one atom of fcc
-copper takes 6 computations, its cubic cell of four atoms 24. With the
-symmetry of the cell, through the operations that map the supercell onto
-itself, one atom of each set of equivalent atoms moves, along the fewest
-axes whose images under the operations that keep it in place span space, and by $-\Delta$ only where no such operation turns the axis around:
-fcc and bcc take one computation, cubic cell or primitive cell, hcp 2 and
-L1<sub>2</sub> 3; the forces of the other displacements are images of
-these. The force constants are the same to rounding where the operations
-turn axes onto axes, as in cubic crystals; where they turn them by 60°, as
-in hcp, they differ by the error of the finite differences, of the order of
-$\Delta^2$. A crystal without symmetry, such as a special quasirandom
-structure, gains nothing. The default
-supercell is built from the cell whatever its shape: the primitive cell of
-fcc gives a cube of 4 × 4 × 4 cubic cells for a cutoff of 5.5 Å, the same
-supercell as the cubic cell gives. The force constants of a supercell reach
-half across it; the default supercell takes in the interactions within the
-cutoff, while many-body interactions such as EAM reach twice as far, so a
-larger supercell may change the frequencies a little.
+**Supercell.** The force constants reach half across the supercell. The default supercell
+includes all direct interactions within the cutoff. In many-body potentials such as EAM, two
+atoms also interact through the atoms between them, up to twice the cutoff. A larger
+supercell may therefore change the frequencies a little. The shape of the cell does not
+matter for the default supercell. With a cutoff of 5.5 Å, both the primitive cell and the
+cubic cell of fcc copper give 4 × 4 × 4 cubic cells.
 
-With the calculator [`DFT`](../dft/dft.md) the same force constants come without
-a supercell, from the response of the electrons to displacements of each wave vector
-that the supercell repeats:
+**Number of force calculations.** Without symmetry, MDAPY moves each atom of the cell
+forward and back along x, y and z, which takes six calculations per atom. With symmetry it
+moves only one of several equivalent atoms, along as few axes as possible, and skips the
+move back where a symmetry operation reverses the axis. fcc and bcc then take one
+calculation, hcp two and L1<sub>2</sub> three. A structure without symmetry, such as a
+special quasirandom structure, gains nothing.
+
+The force constants with and without symmetry agree to rounding when the operations turn the
+axes x, y and z onto each other, as in cubic crystals. In crystals such as hcp, where they
+turn by 60°, the two differ by the error of the finite differences, which is of the order of
+the displacement squared.
+
+With the calculator [`DFT`](../dft/dft.md), you can also get the force constants without a
+supercell, from the response of the electrons to each phonon. See
 [`ElectronicStructure.phonons`](../dft/dfpt.md).
 
-`primitive_cell(system, *, tolerance=1e-4)` gives the smallest cell of a
-crystal: the atoms of one primitive cell, in a box of short lattice vectors
-of the crystal with the same origin. Atoms are alike when they have the
-same element, type and mass; `tolerance` is how far in Å an atom may be
-from the image of another. A box that is already primitive comes back as
-it is.
+### The primitive cell { #primitive-cell }
+
+`primitive_cell(system, *, tolerance=1e-4)` returns the smallest cell that repeats to the
+same crystal, with short box vectors and the same origin. If the box is already primitive,
+you get `system` back unchanged. Two atoms count as the same when their element, type and
+mass agree. `tolerance` is how far, in Å, an atom may be from the place where a translation
+of the crystal puts it. The function also works for a [sheet](sheets.md).
 
 ## Results
 
-`phonons` returns a `Phonons`. Wave vectors are in units of the reciprocal
-lattice vectors of the cell: $\mathbf q = (h, k, l)$ is
-$h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3$, where $\mathbf b_j$ are the reciprocal
-lattice vectors of the lattice vectors $\mathbf a_i$ of the cell,
+`phonons` returns a `Phonons`. You give its methods wave vectors in units of the reciprocal
+lattice vectors of the cell. $\mathbf q = (h, k, l)$ means
+$h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3$, where the reciprocal vectors $\mathbf b_j$ and
+the vectors $\mathbf a_i$ of the cell satisfy
 $\mathbf a_i\cdot\mathbf b_j = 2\pi\delta_{ij}$, with $\delta_{ij}$ 1 for $i = j$ and 0
 otherwise.
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
-| `cell` | `System` | the crystal whose vibrations these are |
-| `supercell` | (3, 3) int64 | matrix of the supercell; read-only |
-| `force_constants` | (n, nS, 3, 3) float64 | force constants $\Phi$ in eV/Å² between each atom of the cell and each atom of the supercell (S cells, the cell itself first); read-only; [`ForceConstants`](force-constants.md) writes them for phonopy |
-| `frequencies(q, *, direction=None)` | (3n,) or (K, 3n) float64 | frequencies in THz at one or K wave vectors, ascending; imaginary ones negative; with the non-analytic correction, at Γ those of the direction from which it is approached |
-| `modes(q)` | tuple of float64 and complex128 arrays | the frequencies, and the (3n, n, 3) or (K, 3n, n, 3) complex polarization vector of each mode |
-| `infrared_intensities(born_charges)` | (3n,) float64 | the infrared intensity of each mode at Γ in e²/amu, in the order of the frequencies ([below](#results)) |
-| `group_velocities(q, *, symmetry=None)` | (3n, 3) or (K, 3n, 3) float64 | the group velocity of each mode in Å/ps (THz Å), in the order of the frequencies |
-| `band_structure(path, *, points=51, connected=False)` | `BandStructure` | the frequencies along a path |
-| `dos(mesh=20, *, frequencies=None, sigma=None, projected=False)` | `PhononDOS` | the density of states |
-| `thermal(temperatures, *, mesh=20)` | `ThermalProperties` | the thermodynamic properties of the vibrations |
-| `gruneisen(q, *, smaller, larger)` | (3n,) or (K, 3n) float64 | the mode Grüneisen parameters, from the phonons at a smaller and a larger volume |
-| `thermal_displacements(temperatures, *, mesh=20)` | (T, n, 3, 3) float64 | the mean products of the displacements of each atom of the cell along each pair of axes, in Å² |
-| `with_dielectric(epsilon, born_charges)` | `Phonons` | the same phonons of a polar crystal with the non-analytic correction ([below](#results)) |
-| `epsilon`, `born_charges` | (3, 3) and (n, 3, 3) float64 or `None` | the dielectric tensor and the Born effective charges of the correction |
+| `cell` | `System` | the cell that you passed |
+| `supercell` | (3, 3) int64 | the matrix of the supercell, read-only |
+| `force_constants` | (n, nS, 3, 3) float64 | the force constants $\Phi$ in eV/Å² between each atom of the cell and each atom of the supercell, read-only. The supercell holds S cells, and the first of them is the cell itself. [`ForceConstants`](force-constants.md) can write them for phonopy |
+| `frequencies(q, *, direction=None)` | (3n,) or (K, 3n) float64 | the frequencies in THz at one or K wave vectors, in ascending order. Imaginary frequencies appear as negative numbers. `direction` matters only at Γ in [polar crystals](#polar-crystals) |
+| `modes(q)` | tuple of float64 and complex128 arrays | the frequencies, and the polarization vector of each mode, of shape (3n, n, 3) or (K, 3n, n, 3) |
+| `infrared_intensities(born_charges)` | (3n,) float64 | the [infrared intensity](#infrared-intensities) of each mode at Γ in e²/amu, in the order of the frequencies |
+| `group_velocities(q, *, symmetry=None)` | (3n, 3) or (K, 3n, 3) float64 | the [group velocity](#group-velocities) of each mode in Å/ps, in the order of the frequencies |
+| `band_structure(path, *, points=51, connected=False)` | `BandStructure` | the frequencies along a [path](#band-structures) |
+| `dos(mesh=20, *, frequencies=None, sigma=None, projected=False)` | `PhononDOS` | the [density of states](#densities-of-states) |
+| `thermal(temperatures, *, mesh=20)` | `ThermalProperties` | the [thermodynamic properties](#thermodynamic-properties) of the vibrations |
+| `gruneisen(q, *, smaller, larger)` | (3n,) or (K, 3n) float64 | the [mode Grüneisen parameters](#mode-gruneisen-parameters), from the phonons at a smaller and a larger volume |
+| `thermal_displacements(temperatures, *, mesh=20)` | (T, n, 3, 3) float64 | the mean products of the [displacements](#thermal-displacements) of each atom along each pair of axes, in Å² |
+| `with_dielectric(epsilon, born_charges)` | `Phonons` | the same phonons with the correction for [polar crystals](#polar-crystals) |
+| `epsilon`, `born_charges` | (3, 3) and (n, 3, 3) float64 or `None` | the dielectric tensor and the Born effective charges of this correction |
 
-**Polar crystals.** In an ionic crystal the long-range Coulomb forces of the atoms that
-move make the dynamical matrix depend on the direction from which **q** reaches Γ: the
-longitudinal optical modes, whose atoms move along **q**, rise above the transverse ones
-(LO-TO splitting), which forces of a finite supercell cannot hold. `with_dielectric` adds
-them from the Born effective charges and the high-frequency dielectric tensor, as
-phonopy's default does ([Gonze and Lee 1997](../reference/references.md#gonze1997)):
-the dipole-dipole forces, summed over the reciprocal lattice, are taken out of the force
-constants at the wave vectors of the supercell and put back at every **q**, so that the
-dynamical matrix stays that of the force constants at those wave vectors. The charges
-and the tensor come from MDAPY's
-[DFT](../dft/electronic-structure.md#results) (`ElectronicStructure.dielectric`) or any code:
+### Band structures { #band-structures }
+
+`path` is one of:
+
+- `"auto"`: the standard path for the symmetry of the crystal, found by
+  [seekpath](https://seekpath.readthedocs.io) ([Hinuma et al.
+  (2017)](../reference/references.md#hinuma2017)). It works for any crystal in any
+  orientation.
+- `"sc"`, `"fcc"`, `"bcc"` or `"hexagonal"`: the standard path of this lattice. The path of
+  fcc is that of seekpath, and the others are those of [Setyawan and Curtarolo
+  (2010)](../reference/references.md#setyawan2010). The cubic axes must lie along x, y and
+  z, and those of a hexagonal crystal must have a along x and c along z, as `build_crystal`
+  makes them. The cell may be primitive or not.
+- a path of your own: a list of sections, each a list of labeled wave vectors joined by
+  straight lines, `[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]`.
+
+In a path of your own, the wave vectors refer to the vectors of your cell. In the cell that
+`primitive_cell` makes of fcc, X is (0.5, 0.5, 0.5), and not the (0.5, 0, 0.5) of textbooks,
+which choose other primitive vectors. A path copied from a table may therefore be wrong,
+whereas the named paths are not.
+
+`points` is the number of wave vectors on each line. By default the frequencies are in
+ascending order at each wave vector, so two branches that cross swap their columns there.
+With `connected=True` each column follows one branch through the crossings. MDAPY compares
+the polarization vectors from one wave vector to the next. Where several branches have the
+same frequency, as at many special points, their vectors mix, and each branch is then
+continued with the vector it had before that point.
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `q` | (P, 3) float64 | the wave vectors |
+| `distances` | (P,) float64 | their distances along the path in 1/Å |
+| `frequencies` | (P, 3n) float64 | the frequencies in THz, in ascending order, or one branch in each column with `connected` |
+| `labels` | tuple of (float64, str) | the distance and the label of each special point. Where the path jumps, the two labels are joined, as in `"U\|K"` |
+| `write(path)` | | writes the band structure in the format of phonopy's `band.dat` |
+
+**Comparing with other calculations.** `BandStructure.write` writes a file like phonopy's
+`band.dat`, so you can plot files of both programs in the same way. The distances in the
+file do not contain the factor 2π. `read_band_structure(path)` reads such a file and puts
+the factor back in. The file has no wave vectors, so `q` is NaN.
+
+Two calculations with different lattice constants have paths of different lengths. To draw
+one on the other, stretch each line of the path to the same length:
+
+<!-- skip-test -->
+```python
+import numpy as np
+from mdapy.properties.phonons import read_band_structure
+
+dft = read_band_structure("band.dat")  # from phonopy
+ends = [d for d, _ in dft.labels]
+x = np.interp(dft.distances, ends, [d for d, _ in bands.labels])
+ax = plot.band_structure(bands)
+ax.plot(x, dft.frequencies, color="k", lw=0.8)
+```
+
+### Densities of states { #densities-of-states }
+
+`dos` computes the modes on a mesh of `mesh` wave vectors along each reciprocal lattice
+vector. The mesh contains Γ. By default the density comes from the linear tetrahedron
+method. If you give `sigma`, each mode becomes a Gaussian of this width in THz.
+
+`frequencies` sets the frequencies at which you want the density, by default 501 from 0 to a
+little above the highest frequency. If the crystal is unstable and has imaginary
+frequencies, they appear as negative ones, and the default range starts a little below the
+lowest. With `projected=True` you also get the part of each atom of the cell.
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `frequencies` | (F,) float64 | the frequencies in THz |
+| `dos` | (F,) float64 | the states per THz and per atom, with an integral of 3 |
+| `projected` | (F, n) float64 or `None` | the density of each atom of the cell, each with an integral of 3. Their mean is `dos` |
+
+### Thermodynamic properties { #thermodynamic-properties }
+
+`thermal` sums over the modes on a mesh and gives the properties per atom. It leaves out
+modes below 1e-3 THz, which are the translations of the whole crystal. If the mesh contains
+clearly imaginary frequencies, `thermal` raises an error, because the harmonic free energy
+of such a mode does not exist.
+
+| Attribute | Type | Unit | Meaning |
+|---|---|---|---|
+| `temperatures` | (T,) float64 | K | the temperatures |
+| `free_energy` | (T,) float64 | eV | the Helmholtz free energy $F$ of the vibrations, with the zero-point energy |
+| `energy` | (T,) float64 | eV | the energy $E$ of the vibrations, with the zero-point energy |
+| `entropy` | (T,) float64 | eV/K | the entropy $S$ of the vibrations |
+| `heat_capacity` | (T,) float64 | eV/K | the heat capacity of the vibrations at constant volume $C_V$ |
+
+### Group velocities { #group-velocities }
+
+The group velocity is the velocity at which a mode carries energy, the derivative of its
+angular frequency with respect to the wave vector:
+
+<!-- skip-test -->
+```python
+result.group_velocities([0.25, 0, 0.25])  # (3, 3) Å/ps
+```
+
+By default the velocities are averaged over the symmetry operations of the crystal that keep
+the wave vector, so that they have the symmetry of the crystal. With `symmetry=False` they
+are not.
+
+Modes whose frequencies agree within 1e-4 THz can be mixed at will, and their velocities
+depend on the mixture. MDAPY chooses the one in which the derivative of the dynamical matrix
+along (1, 2, 3) is diagonal, as [phonopy](https://phonopy.github.io/phonopy/) does. Modes
+below 1e-4 THz, such as the translations at Γ, get a velocity of zero.
+
+### Polar crystals { #polar-crystals }
+
+In an ionic crystal, the vibrating ions act on each other over long distances through their
+dipoles. Near Γ this raises the frequencies of the longitudinal optical modes, in which the
+atoms move along **q**, above those of the transverse ones. This LO-TO splitting is missing
+from the forces in a finite supercell. `with_dielectric` adds it, from the Born effective
+charges and the high-frequency dielectric tensor. You can compute both with MDAPY's
+[DFT](../dft/electronic-structure.md#results) or take them from another code:
 
 <!-- skip-test -->
 ```python
@@ -142,29 +251,37 @@ polar.frequencies([0, 0, 0])  # the transverse modes alone
 polar.frequencies([0, 0, 0], direction=[1, 0, 0])  # LO along a*
 ```
 
-At Γ itself the frequencies depend on the direction: `frequencies` without `direction`
-gives the transverse ones and the longitudinal acoustic ones of the force constants,
-with it those approached from that direction; a band structure takes the direction of
-each of its lines, so that Γ between two lines can show two sets. The group velocities
-take the derivative of the correction too. The charges must add up to zero over the
-cell (the acoustic sum rule), the atoms in the order of the cell.
+At Γ itself, the frequencies depend on the direction from which **q** arrives. Without
+`direction`, `frequencies` returns those without the splitting, and with it the frequencies
+for that direction. In a band structure each line has its own direction, so you can see two
+sets of frequencies at a Γ between two lines. The group velocities include the correction
+too.
 
-Of a [sheet](sheets.md) the dipoles are those of a sheet in vacuum, which screens them
-by itself alone: the longitudinal optical modes rise above the transverse ones linearly
-with |**q**| from Γ, where the two meet whatever the direction, as Quantum ESPRESSO's
-`matdyn.x` with `loto_2d` gives them
-([Sohier et al. 2017](../reference/references.md#sohier2017)). `epsilon` is then the
-dielectric tensor of the sheet in a box periodic in every direction with the vectors of
-the box of the sheet, as a DFT calculation of that periodic box gives it: its components
-in the plane, less 1, times half the height of the box, are the screening length of the
-sheet, which does not depend on the height. Of it and of the charges only what belongs
-to fields in the plane counts. The supercell's forces hold the sheets above and below
-less as the vacuum is thicker: a vacuum at least as thick as the supercell is wide keeps
-them small.
+Give the charges in the order of the atoms in the cell. They should add up to zero over the
+cell, which is called the acoustic sum rule. MDAPY does not check this.
 
-**Infrared intensities.** Light excites the modes at Γ that change the dipole of the
-cell. `infrared_intensities` gives the strength of each from the Born effective charges,
-with `polar` and `response` from above:
+The method is that of [Gonze and Lee (1997)](../reference/references.md#gonze1997), which is
+also the default of phonopy. The interaction of the dipoles is subtracted from the force
+constants at the wave vectors that fit into the supercell, and added back at every **q**. At
+the wave vectors of the supercell the result therefore equals that of the original force
+constants.
+
+**Sheets.** In a [sheet](sheets.md) the longitudinal and transverse optical modes meet at Γ,
+and the splitting grows linearly with |**q**|. MDAPY treats the dipoles as those of a single
+sheet in vacuum ([Sohier et al. 2017](../reference/references.md#sohier2017)), as `matdyn.x`
+of Quantum ESPRESSO does with `loto_2d`. For `epsilon`, give the dielectric tensor of a box
+that is periodic in all directions and has the same vectors as that of the sheet, as a DFT
+calculation of this box gives it. Only the components of `epsilon` and of the charges for
+fields in the plane matter.
+
+The periodic images of the sheet also act on the forces in the supercell. A vacuum at least
+as thick as the supercell is wide keeps this effect small.
+
+### Infrared intensities { #infrared-intensities }
+
+Infrared light excites the modes at Γ that change the dipole of the cell.
+`infrared_intensities` computes how strongly, from the Born effective charges. `polar` and
+`response` are those of the example above:
 
 <!-- skip-test -->
 ```python
@@ -172,124 +289,17 @@ frequencies = polar.frequencies([0, 0, 0])  # THz
 intensities = polar.infrared_intensities(response.born_charges)  # e²/amu
 ```
 
-One e²/amu is 974.9 km/mol, the unit of molecular spectra. The modes are the transverse
-ones, whose frequencies infrared absorption shows. Of modes of one frequency only the sum
-of the intensities has a meaning. The translations have none when the charges add up to
-zero over the cell; what they show is the error of that sum.
+One e²/amu is 974.9 km/mol, the unit used for molecules. The intensities belong to the
+frequencies without the LO-TO splitting, which are those of infrared absorption. If several
+modes have the same frequency, only the sum of their intensities has a meaning. The
+translations of the crystal have none if the charges add up to zero, so what you find there
+shows how well they do.
 
-**Group velocities.** The velocity of a mode is the derivative of its angular
-frequency with respect to the wave vector, from the derivative of the dynamical
-matrix. Modes of the same frequency, within 1e-4 THz, share a space in which any basis
-is as good; their velocities are those of the basis in which the derivative of the
-dynamical matrix along the direction (1, 2, 3) is diagonal, as in
-[phonopy](https://phonopy.github.io/phonopy/). With `symmetry`, the velocities are
-averaged over the rotations of the crystal, found by spglib, that keep the wave vector
-itself, which makes those of such modes keep the symmetry of the crystal. Modes below
-1e-4 THz, the translations at Γ, have none.
+### Mode Grüneisen parameters { #mode-gruneisen-parameters }
 
-<!-- skip-test -->
-```python
-result.group_velocities([0.25, 0, 0.25])  # (3, 3) Å/ps
-```
-
-**Band structures.** `path` is one of:
-
-- `"auto"`: the standard path of the crystal from its symmetry, any crystal
-  in any orientation, by
-  [seekpath](https://seekpath.readthedocs.io)
-  ([Hinuma et al. (2017)](../reference/references.md#hinuma2017)); its
-  special points are turned into wave vectors of the cell;
-- `"sc"`, `"fcc"`, `"bcc"` or `"hexagonal"`: the standard path of that
-  lattice, that of [Setyawan and Curtarolo (2010)](../reference/references.md#setyawan2010)
-  for sc, bcc and hexagonal and that of seekpath for fcc, for a cell with the axes of its conventional cell along
-  x, y and z, or with a along x and c along z, as `build_crystal` makes
-  them;
-- the sections of a path by hand, each a list of labeled wave vectors
-  joined by straight lines, `[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]`,
-  each wave vector in the reciprocal vectors of the cell given. These depend on the
-  cell: in the primitive cell of an fcc lattice from `primitive_cell` X is
-  (0.5, 0.5, 0.5), not the
-  (0.5, 0, 0.5) of textbooks, whose primitive vectors differ, so a path copied from
-  a table may be wrong; the named paths are right for any cell in the orientation
-  `build_crystal` gives, primitive or not.
-
-`points` is the number of wave vectors on each line. The frequencies are
-ascending at each wave vector, so that two branches that cross swap
-columns there; with `connected`, each column follows one branch through
-crossings, by its polarization vector from one wave vector to the next. At
-points where several branches have the same frequency, as at the special
-points, their polarization vectors mix, so each branch is followed past
-them by the vector it had before; at the start of a section, branches of
-the same frequency are told apart by their order at the next wave vector.
-
-| Attribute | Type | Meaning |
-|---|---|---|
-| `q` | (P, 3) float64 | the wave vectors |
-| `distances` | (P,) float64 | their distance along the path in 1/Å |
-| `frequencies` | (P, 3n) float64 | frequencies in THz, ascending, or a branch in each column when connected |
-| `labels` | tuple of (float64, str) | the distance and label of each special point; where the path breaks, the two labels join, as in `"U\|K"` |
-| `write(path)` | | writes the band structure as phonopy writes `band.dat` |
-
-`BandStructure.write` writes the format of phonopy's `band.dat`: the
-distances of the ends of the lines, then each branch line by line, the
-distances without the factor 2π as phonopy has them; files of MDAPY and of
-phonopy, from a calculation with VASP for example, plot the same way.
-`read_band_structure(path)` reads such a file into a `BandStructure`, its
-distances with the factor 2π, without the wave vectors, which the file
-does not hold. To draw a band structure of another calculation on one of
-MDAPY's along the same path, its distances can be moved line by line onto
-those of MDAPY, which differ as the lattice constants do:
-
-<!-- skip-test -->
-```python
-import numpy as np
-from mdapy.properties.phonons import read_band_structure
-
-dft = read_band_structure("band.dat")  # from phonopy
-ends = [d for d, _ in dft.labels]
-x = np.interp(dft.distances, ends, [d for d, _ in bands.labels])
-ax = plot.band_structure(bands)
-ax.plot(x, dft.frequencies, color="k", lw=0.8)
-```
-
-**Densities of states.** The modes on a mesh through Γ of `mesh` wave
-vectors along each reciprocal lattice vector give the density by the linear
-tetrahedron method, or with a Gaussian of width `sigma` THz for each mode.
-`frequencies` are where the density is given, by default 501 from 0 to a
-little above the highest. Imaginary frequencies, of a crystal that is not
-stable, show as negative ones, and the default frequencies then start a
-little below the lowest. With `projected`, each atom of the cell has its
-own part.
-
-| Attribute | Type | Meaning |
-|---|---|---|
-| `frequencies` | (F,) float64 | frequencies in THz |
-| `dos` | (F,) float64 | states per THz per atom, integrating to 3 |
-| `projected` | (F, n) float64 or `None` | the density of each atom of the cell, each integrating to 3, whose mean is `dos` |
-
-**Thermodynamic properties.** Sums over the modes on the mesh, per atom;
-modes below 1e-3 THz, the translations of the crystal, are left out. A mode
-of imaginary frequency has no harmonic free energy: along it the energy
-falls, so the thermodynamic properties of a crystal with such modes do not
-exist.
-
-| Attribute | Type | Unit | Meaning |
-|---|---|---|---|
-| `temperatures` | (T,) float64 | K | the temperatures |
-| `free_energy` | (T,) float64 | eV | the Helmholtz free energy $F$ of the vibrations, with the zero-point energy |
-| `energy` | (T,) float64 | eV | their energy $E$, with the zero-point energy |
-| `entropy` | (T,) float64 | eV/K | their entropy $S$ |
-| `heat_capacity` | (T,) float64 | eV/K | their heat capacity at constant volume $C_V$ |
-
-**Mode Grüneisen parameters.** How much the frequency of each mode falls as the
-crystal grows, γ = −(V/ω) dω/dV, from the phonons of the same crystal at a smaller and a
-larger volume, its atoms in the same order, such as the cell scaled by ±1 % of its
-volume; the atoms of a crystal with free coordinates are relaxed at each volume first,
-with the box fixed. The change of the dynamical matrix between the two volumes, over
-that of the volume, gives dω/dV of each mode; modes of nearly the same frequency, their
-squared frequencies closer than 1e-4 eV/(Å² amu) as phonopy takes them, are set apart in
-the basis in which that change is diagonal. Modes below 1e-3 THz, the translations,
-have none: NaN.
+The Grüneisen parameter γ = −(V/ω) dω/dV tells how much the frequency of a mode falls when
+the crystal expands. To compute it, you need the phonons at a slightly smaller and a
+slightly larger volume, for example ±1 %, with the atoms in the same order:
 
 <!-- skip-test -->
 ```python
@@ -305,13 +315,15 @@ larger = phonons(scaled(cell, 1.01), potential, supercell=result.supercell)
 result.gruneisen([0.5, 0.5, 0.5], smaller=smaller, larger=larger)  # at X
 ```
 
-**Thermal displacements.** The mean products ⟨u<sub>α</sub>u<sub>β</sub>⟩ of the
-displacements of each atom, with the zero point motion, by sums over the modes on the
-mesh; modes below 1e-3 THz, the translations, are left out. The diagonal holds the mean
-square displacements along x, y and z; the isotropic one is a third of the trace, and the
-Debye–Waller factor of X-ray and neutron diffraction is B = 8π² ⟨u<sup>2</sup>⟩ along the
-scattering vector. Copper with `EAM.zhou` at 300 K has a mean square displacement of 0.0067 Å² along each axis,
-so B = 0.53 Å².
+If the atoms of your crystal can move within the cell without breaking its symmetry, relax
+them at each volume with the box fixed. Modes below 1e-3 THz have no parameter, and their
+value is NaN.
+
+### Thermal displacements { #thermal-displacements }
+
+`thermal_displacements` computes how far the atoms move from their places, as the mean
+products ⟨u<sub>α</sub>u<sub>β</sub>⟩ of the displacements along two axes, with the
+zero-point motion. The diagonal contains the mean square displacements along x, y and z:
 
 <!-- skip-test -->
 ```python
@@ -319,42 +331,60 @@ u = result.thermal_displacements([300.0], mesh=20)  # (1, n, 3, 3) Å²
 isotropic = np.trace(u, axis1=2, axis2=3) / 3
 ```
 
+From the mean square displacement along the scattering vector you get the Debye–Waller
+factor of X-ray and neutron diffraction, B = 8π² ⟨u<sup>2</sup>⟩. For copper with `EAM.zhou`
+at 300 K, it is 0.0067 Å² along each axis, so B = 0.53 Å². As in `thermal`, modes below 1e-3
+THz are left out.
+
 ## Errors
 
-`phonons` raises `InvalidParameter` for a box that is neither periodic in every
-direction nor that of a [sheet](sheets.md), or has no atoms, an atom with neither element nor mass, a
-calculator that does not compute forces, a supercell that is not positive
-integers or a matrix of integers with a positive determinant, and a
-displacement that is not positive;
-`primitive_cell` for a box that is not
-periodic. `frequencies`, `modes`, `group_velocities` and `gruneisen` raise it for wave vectors that
-are not three numbers each, `gruneisen` for phonons of other atoms or of volumes that are
-not smaller and larger; `band_structure` for an unknown lattice, a cell that
-is not that lattice in the standard orientation, a section of fewer than
-two wave vectors, or fewer than two points; `dos`, `thermal` and `thermal_displacements` for a mesh or a `sigma` that is not
-positive, and `thermal` and `thermal_displacements` for a negative temperature and for imaginary
-frequencies below −0.01 THz on the mesh, which mean that the crystal is not
-stable or the supercell is too small. `with_dielectric` raises `InvalidParameter` for a
-tensor that is not (3, 3) or charges that are not (n, 3, 3), and `infrared_intensities`
-for such charges.
+`phonons` raises `InvalidParameter` when
+
+- the box is neither periodic in every direction nor that of a [sheet](sheets.md), or has no
+  atoms;
+- an atom has neither element nor mass;
+- the calculator does not compute forces;
+- `supercell` does not consist of positive integers, or is not a matrix of integers with a
+  positive determinant;
+- `displacement` is not positive.
+
+`primitive_cell` raises it for the same boxes.
+
+The methods of `Phonons` raise `InvalidParameter` when
+
+- a wave vector does not consist of three numbers;
+- `path` is an unknown lattice, the cell is not this lattice in the orientation described
+  above, a section has fewer than two wave vectors, or `points` is below 2;
+- `mesh` or `sigma` is not positive;
+- a temperature is negative, or a frequency on the mesh of `thermal` or
+  `thermal_displacements` is imaginary, below −0.01 THz. The crystal is then unstable, or
+  the supercell too small;
+- `smaller` or `larger` has another number of atoms, or their volumes are not smaller and
+  larger than that of these phonons;
+- `epsilon` is not (3, 3), or `born_charges` not (n, 3, 3).
+
+`read_band_structure` raises `FileFormatError` when the file is not in the format of
+`band.dat`.
 
 ## Definition
 
-The force constants are central differences of the forces
-$\mathbf F$ on the atoms $j$ of the supercell when atom $a$ of the first
-cell moves by $\pm\Delta$ (`displacement`) along the Cartesian direction $\beta$:
+**Force constants.** Atom $a$ of the first cell moves by $\pm\Delta$ (`displacement`) along
+the Cartesian direction $\beta$. The force constants are the central differences of the
+forces $\mathbf F$ on the atoms $j$ of the supercell:
 
 $$
 \Phi_{a\beta, j\gamma} = -\frac{F_{j\gamma}(+\Delta) - F_{j\gamma}(-\Delta)}{2\Delta},
 $$
 
-with $F_{j\gamma}(\pm\Delta)$ the component $\gamma$ of the force on atom $j$. They are
-made symmetric, $\Phi_{a\beta,(b,\mathbf L)\gamma} = \Phi_{b\gamma,(a,-\mathbf L)\beta}$,
-where $(b, \mathbf L)$ is the copy of atom $b$ of the cell in the cell shifted by the
-lattice translation $\mathbf L$,
-and summing to zero over $j$, so that moving the whole crystal costs no
-energy. The dynamical matrix of the atoms $a$ and $b$ of the cell, of
-masses $m_a$ and $m_b$, is
+where $F_{j\gamma}(\pm\Delta)$ is the component $\gamma$ of the force on atom $j$. MDAPY
+then makes them symmetric,
+$\Phi_{a\beta,(b,\mathbf L)\gamma} = \Phi_{b\gamma,(a,-\mathbf L)\beta}$, where
+$(b, \mathbf L)$ is the copy of atom $b$ in the cell shifted by the lattice translation
+$\mathbf L$. It also makes them sum to zero over $j$, so that moving the whole crystal costs
+no energy.
+
+**Dynamical matrix.** For the atoms $a$ and $b$ of the cell, with the masses $m_a$ and
+$m_b$, the dynamical matrix at the wave vector $\mathbf q$ is
 
 $$
 D_{a\beta, b\gamma}(\mathbf q) = \frac{1}{\sqrt{m_a m_b}} \sum_{j \in b}
@@ -362,73 +392,36 @@ D_{a\beta, b\gamma}(\mathbf q) = \frac{1}{\sqrt{m_a m_b}} \sum_{j \in b}
 e^{i\mathbf q\cdot(\mathbf r_j + \mathbf T - \mathbf r_a)},
 $$
 
-where $\mathbf q$ is the wave vector, $i$ the imaginary unit, $\mathbf r_a$ and
-$\mathbf r_j$ the positions of the atoms, the sum runs over the atoms $j$ of the
-supercell that are copies of $b$, and $\mathbf T$ over the $N_j$ translations of the
-supercell that put $j$ nearest to $a$, all equally near
-([Born and Huang (1954)](../reference/references.md#born1954)). Its
-eigenvalues are $\omega^2$, with $\omega$ the angular frequency and $\nu = \omega/2\pi$
-the frequency, which takes the sign of the eigenvalue; its eigenvectors $\mathbf e$
-are the polarization vectors, so that atom $b$ in the cell at the lattice translation
-$\mathbf R$ moves with the time $t$ as
-$\mathbf e_b\, e^{i\mathbf q\cdot(\mathbf R + \mathbf r_b) - i\omega t}/\sqrt{m_b}$, with
-$\mathbf e_b$ the three components of $\mathbf e$ of atom $b$.
+The first sum runs over the atoms $j$ of the supercell that are copies of $b$. The second
+runs over the $N_j$ translations $\mathbf T$ of the supercell that bring $j$ closest to $a$,
+if several are equally close. $\mathbf r_a$ and $\mathbf r_j$ are the positions of the
+atoms, and $i$ in the exponent is the imaginary unit ([Born and Huang
+(1954)](../reference/references.md#born1954)).
 
-The infrared intensity of the mode $s$ at Γ is
+The eigenvalues are $\omega^2$, with $\omega$ the angular frequency. The frequency
+$\nu = \omega/2\pi$ takes the sign of the eigenvalue. The eigenvectors $\mathbf e$ are the
+polarization vectors. Atom $b$ in the cell at the lattice translation $\mathbf R$ moves with
+the time $t$ as
+$\mathbf e_b\, e^{i\mathbf q\cdot(\mathbf R + \mathbf r_b) - i\omega t}/\sqrt{m_b}$, where
+$\mathbf e_b$ are the three components of $\mathbf e$ that belong to atom $b$.
 
-$$
-I_s = \sum_\alpha \left| \sum_{a\beta} Z^*_{a,\alpha\beta}\,
-\frac{e_{a\beta}(s)}{\sqrt{m_a}} \right|^2,
-$$
-
-$Z^*_{a,\alpha\beta}$ the change of the dipole of the cell along $\alpha$ as atom $a$
-moves along $\beta$ ([Gonze and Lee (1997)](../reference/references.md#gonze1997)).
-
-The density of states per atom of a cell of $n$ atoms, over $K$ wave
-vectors, is
+**Density of states.** With $K$ wave vectors on the mesh and $n$ atoms in the cell, the
+density of states per atom is
 
 $$
 g(\nu) = \frac{1}{Kn}\sum_{\mathbf q, s} \delta(\nu - \nu_{\mathbf q s}),
 $$
 
-where $\nu_{\mathbf q s}$ is the frequency of the branch $s$, one of $3n$, at the wave
-vector $\mathbf q$ of the mesh, and $\delta$ the Dirac delta function, each delta function spread over the tetrahedra of the mesh between
-the frequencies at their corners
-([Blöchl et al. (1994)](../reference/references.md#blochl1994)), or a
-Gaussian. The projected density of atom $a$ weighs each mode by
-$|\mathbf e_a|^2$, over the corners of each tetrahedron.
+where $\nu_{\mathbf q s}$ is the frequency of branch $s$, one of $3n$, at the wave vector
+$\mathbf q$. In the tetrahedron method, the delta function $\delta$ is spread over the
+frequencies between the corners of each tetrahedron of the mesh ([Blöchl et al.
+(1994)](../reference/references.md#blochl1994)). With `sigma` it is replaced by a Gaussian.
+In the projected density of atom $a$, each mode has the weight $|\mathbf e_a|^2$, averaged
+over the corners of the tetrahedron.
 
-The mode Grüneisen parameter of a mode of eigenvalue $\omega^2$ and polarization
-$\mathbf e$ at the volume $V$ of the cell is
-
-$$
-\gamma = -\frac{V}{\omega}\frac{\partial \omega}{\partial V}
-= -\frac{V}{2\omega^2}\, \mathbf e^\dagger \frac{D(V_+) - D(V_-)}{V_+ - V_-} \mathbf e ,
-$$
-
-where $D(V_-)$ and $D(V_+)$ are the dynamical matrices at the same wave vector of the
-phonons `smaller` and `larger`, at the volumes $V_-$ and $V_+$, and $\mathbf e^\dagger$
-is the conjugate transpose of $\mathbf e$.
-
-The thermal displacements of atom $a$ are
-
-$$
-\langle u_{a\alpha} u_{a\beta} \rangle = \frac{1}{K m_a} \sum_{\mathbf q, s}
-\frac{\hbar}{\omega_{\mathbf q s}}\left(n_{\mathbf q s} + \frac12\right)
-\mathrm{Re}\, e_{a\alpha}(\mathbf q s)\, e^*_{a\beta}(\mathbf q s),
-$$
-
-the mean at the temperature $T$ of the products of the displacements $u_{a\alpha}$
-and $u_{a\beta}$ of atom $a$ along the Cartesian directions $\alpha$ and $\beta$, where
-$\hbar$ is the reduced Planck constant, $\omega_{\mathbf q s}$ the angular frequency of
-the branch $s$ at $\mathbf q$, $n_{\mathbf q s} = 1/(e^{\hbar\omega_{\mathbf q s}/k_BT} - 1)$
-its Bose–Einstein occupation, $k_B$ the Boltzmann constant, $e_{a\alpha}(\mathbf q s)$ the
-component $\alpha$ of atom $a$ of its polarization, $e^*$ the complex conjugate and
-$\mathrm{Re}$ the real part.
-
-With $h$ the Planck constant, $k_B$ the Boltzmann constant and $x = h\nu/k_B T$ at
-the temperature $T$, each mode of frequency $\nu$ adds to the free energy $F$, the
-energy $E$, the entropy $S$ and the heat capacity at constant volume $C_V$
+**Thermodynamic properties.** With the Planck constant $h$, the Boltzmann constant $k_B$,
+the temperature $T$ and $x = h\nu/k_B T$, a mode of frequency $\nu$ adds to the free energy
+$F$, the energy $E$, the entropy $S$ and the heat capacity at constant volume $C_V$
 
 $$
 F = \frac{h\nu}{2} + k_BT\ln(1 - e^{-x}),\quad
@@ -437,10 +430,49 @@ S = k_B\left[\frac{x}{e^x - 1} - \ln(1 - e^{-x})\right],\quad
 C_V = k_B\frac{x^2 e^x}{(e^x - 1)^2},
 $$
 
-and the sums over the $3nK$ modes are divided by $nK$.
+The sums over the $3nK$ modes are divided by $nK$.
 
-The non-analytic correction of a polar crystal, as phonopy's default (method `"gonze"`),
-adds to the dynamical matrix, mass-weighted, the dipole-dipole term
+**Infrared intensities.** The intensity of the mode $s$ at Γ is
+
+$$
+I_s = \sum_\alpha \left| \sum_{a\beta} Z^*_{a,\alpha\beta}\,
+\frac{e_{a\beta}(s)}{\sqrt{m_a}} \right|^2,
+$$
+
+where $Z^*_{a,\alpha\beta}$ is the change of the dipole of the cell along $\alpha$ when atom
+$a$ moves along $\beta$ ([Gonze and Lee (1997)](../reference/references.md#gonze1997)).
+
+**Mode Grüneisen parameters.** For a mode with eigenvalue $\omega^2$ and polarization
+$\mathbf e$ at the volume $V$ of the cell,
+
+$$
+\gamma = -\frac{V}{\omega}\frac{\partial \omega}{\partial V}
+= -\frac{V}{2\omega^2}\, \mathbf e^\dagger \frac{D(V_+) - D(V_-)}{V_+ - V_-} \mathbf e ,
+$$
+
+where $D(V_-)$ and $D(V_+)$ are the dynamical matrices of `smaller` and `larger` at the same
+wave vector, and $\mathbf e^\dagger$ is the conjugate transpose of $\mathbf e$. If the
+eigenvalues of several modes differ by less than 1e-4 eV/(Å² amu), as in phonopy, MDAPY
+takes the mixture of these modes in which the change of $D$ is diagonal.
+
+**Thermal displacements.** The mean at the temperature $T$ of the products of the
+displacements $u_{a\alpha}$ and $u_{a\beta}$ of atom $a$ along the Cartesian directions
+$\alpha$ and $\beta$ is
+
+$$
+\langle u_{a\alpha} u_{a\beta} \rangle = \frac{1}{K m_a} \sum_{\mathbf q, s}
+\frac{\hbar}{\omega_{\mathbf q s}}\left(n_{\mathbf q s} + \frac12\right)
+\mathrm{Re}\, e_{a\alpha}(\mathbf q s)\, e^*_{a\beta}(\mathbf q s),
+$$
+
+where $\hbar$ is the reduced Planck constant, $\omega_{\mathbf q s}$ the angular frequency
+of branch $s$ at $\mathbf q$ and
+$n_{\mathbf q s} = 1/(e^{\hbar\omega_{\mathbf q s}/k_BT} - 1)$ its Bose–Einstein occupation.
+$e_{a\alpha}(\mathbf q s)$ is the component $\alpha$ of the polarization of atom $a$, $e^*$
+its complex conjugate and $\mathrm{Re}$ the real part.
+
+**Polar crystals.** The dipoles add to the dynamical matrix, after division by the square
+roots of the masses, the term
 
 $$
 C_{ij}(\mathbf q) = \frac{4\pi e^2}{4\pi\varepsilon_0\,\Omega}\Big[\sum_{\mathbf G}
@@ -450,17 +482,20 @@ e^{-\mathbf K\cdot\varepsilon\mathbf K/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mat
 \qquad \mathbf K = \mathbf q + \mathbf G,
 $$
 
-$Z_i$ the Born effective charge of atom $i$, $\varepsilon$ the dielectric tensor and
-$\Omega$ the volume of the cell; the wave vectors here are without 2π. The sum runs over
-the reciprocal lattice vectors in a sphere that holds about 300 of them, and Λ makes the
-Gaussian 1e-10 at its surface; the term of **K** = 0 is
+where $Z_i$ is the Born effective charge of atom $i$, $\varepsilon$ the dielectric tensor
+and $\Omega$ the volume of the cell. The wave vectors in this formula are without the factor
+2π. The sum runs over the reciprocal lattice vectors in a sphere that contains about 300 of
+them, and Λ is chosen so that the Gaussian falls to 1e-10 at its surface. At Γ the term of
+**K** = 0 is
 $\hat{\mathbf d}\hat{\mathbf d}^{\mathsf T}/\hat{\mathbf d}\cdot\varepsilon\hat{\mathbf d}$
-of the direction $\hat{\mathbf d}$ of approach, or zero without one. The force constants
-lose $C$ at the wave vectors of the supercell, each in the first Brillouin zone
-(phonopy's choice among equivalent points on its boundary), before the Fourier sum.
+for the direction $\hat{\mathbf d}$ of approach.
 
-Of a sheet of area $A$ the term is that of a sheet in vacuum screened by itself
-([Sohier et al. 2017](../reference/references.md#sohier2017)),
+$C$ is subtracted from the force constants at the wave vectors of the supercell, each moved
+into the first Brillouin zone. For points on the boundary of the zone, MDAPY makes the same
+choice as phonopy.
+
+**Polar sheets.** For a sheet of area $A$, the term is that of a single sheet in vacuum
+([Sohier et al. 2017](../reference/references.md#sohier2017)):
 
 $$
 C_{ij}(\mathbf q) = \frac{4\pi^2 e^2}{4\pi\varepsilon_0\,A}\Big[\sum_{\mathbf G}
@@ -471,7 +506,8 @@ e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j
 \qquad r = \frac{c}{2}(\varepsilon_\parallel - 1),
 $$
 
-with $\mathbf G$ and $\mathbf K$ in the plane, in a circle that holds about 300 of the
-vectors, $\varepsilon_\parallel$ the components in the plane of the dielectric tensor of
-the periodic box of height $c$ and $r$ the screening length of the sheet. The term of
-**K** = 0 is zero, so that Γ has no direction.
+Here $\mathbf G$ and $\mathbf K$ lie in the plane, within a circle that contains about 300
+of the vectors. $\varepsilon_\parallel$ are the components in the plane of the dielectric
+tensor of the periodic box of height $c$, and $r$ is the screening length of the sheet,
+which does not depend on $c$. The term of **K** = 0 is zero, so Γ does not depend on the
+direction.

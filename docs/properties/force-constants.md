@@ -1,11 +1,18 @@
 # Force constants
 
-`mdapy.properties.phonons.force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)`
-fits the second order force constants of a crystal, and the third order ones, to the
-forces on atoms displaced in a supercell, from any calculator or from a calculation with
-DFT; `displaced_supercells` makes the
-supercells, and a `ForceConstants` gives the [phonons](phonons.md) and passes to and
-from [phonopy](https://phonopy.github.io/phonopy/) as its `FORCE_CONSTANTS` file.
+Force constants tell how the force on one atom changes when another atom moves.
+[Phonons](phonons.md) and the [thermal conductivity](thermal-conductivity.md) follow from
+them. `phonons` computes them for you when MDAPY can call the calculator itself. The
+functions on this page split the work into steps, so that you can compute the forces with
+any program:
+
+1. `displaced_supercells` makes supercells with displaced atoms.
+2. You compute the forces on their atoms, with a calculator or with a DFT code.
+3. `force_constants` fits the force constants to these forces. It can fit those of third
+   order too, which describe the lowest anharmonic terms.
+
+The result, a `ForceConstants`, gives you the phonons. It can also read and write the file
+`FORCE_CONSTANTS` of [phonopy](https://phonopy.github.io/phonopy/).
 
 ```python
 from mdapy.build import build_crystal
@@ -32,8 +39,8 @@ constants.parameters, constants.error  # 17 free force constants, their error
 constants.phonons().frequencies([0.5, 0.5, 0.5])  # THz at X
 ```
 
-Random displacements of every atom, each pattern by plus and minus, are the usual
-choice for DFT, whose forces carry noise:
+For DFT, whose forces contain some noise, it is usual to displace all atoms at random. Each
+pattern is used twice, with the displacements forward and back:
 
 ```python
 moved = displaced_supercells(
@@ -45,8 +52,9 @@ frames = [
 constants = force_constants(cell, frames)
 ```
 
-With VASP, the supercells go out as POSCAR files and the forces come back in the
-OUTCAR files, whose atoms VASP holds in the order of the POSCAR, grouped by element:
+With VASP, write the supercells as POSCAR files and read the forces from the OUTCAR files.
+VASP groups the atoms by element and may change their order, but `force_constants` finds out
+which atom is which:
 
 <!-- skip-test -->
 ```python
@@ -62,73 +70,74 @@ dft.phonons().band_structure("auto")
 dft.write("FORCE_CONSTANTS")  # for phonopy
 ```
 
+## Parameters
+
+`force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)`
+
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cell` | `System` | | | the cell of the crystal, periodic in every direction, or of a [sheet](sheets.md), with atoms at rest (relax it first) |
-| `frames` | sequence of `System` | | | supercells of the cell with atoms displaced, each with a `forces` column in eV/Å, its atoms in any order |
-| `cutoff` | float64 or `None` | `None` | Å | fit only the force constants of pairs no farther apart than this, at most half the shortest vector of the supercell less 1e-3 Å; by default those of every pair of the supercell |
-| `cutoff_third` | float64 or `None` | `None` | Å | fit the third order force constants too, of three atoms each no farther than this from the others, with the same limit; by default second order only |
-| `symmetry` | bool or `None` | `None` | | fit with the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md): `True` or `False`; the default `None` means `True` |
+| `cell` | `System` | | | the relaxed cell of the crystal, periodic in every direction, or the cell of a [sheet](sheets.md) |
+| `frames` | sequence of `System` | | | supercells of the cell with displaced atoms and a `forces` column in eV/Å. The atoms may be in any order |
+| `cutoff` | float64 or `None` | `None` | Å | fit only pairs of atoms up to this distance, see [below](#within-a-cutoff). By default all pairs in the supercell are fitted |
+| `cutoff_third` | float64 or `None` | `None` | Å | fit [third order](#third-order) force constants too, for groups of three atoms that are all within this distance of each other |
+| `symmetry` | bool or `None` | `None` | | whether to use the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md), in the fit. `None` means `True` |
 
 `displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)`
-makes the supercells:
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cell` | `System` | | | the cell of the crystal, as for `force_constants` |
-| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | repeats of the cell along its vectors, or the integer matrix whose rows times the vectors of the cell are the vectors of the supercell, as in [`phonons`](phonons.md) |
-| `method` | str | `"finite"` | | `"finite"`: one atom displaced in each supercell, the moves of `phonons`; `"random"`: every atom displaced along a random direction, each pattern by plus and minus |
+| `cell` | `System` | | | the relaxed cell of the crystal, as for `force_constants` |
+| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | how often to repeat the cell along its vectors, or the integer matrix of the supercell, as in [`phonons`](phonons.md#parameters) |
+| `method` | str | `"finite"` | | `"finite"`: one atom is displaced in each supercell, as `phonons` does. `"random"`: every atom is displaced in a random direction |
 | `displacement` | float64 | 0.01 | Å | how far each displaced atom moves |
-| `count` | int32 | 1 | | the number of random patterns, each giving two supercells |
-| `seed` | int64 or `None` | `None` | | the seed of the random directions; `None`, new ones each time |
-| `symmetry` | bool or `None` | `None` | | for `"finite"`, move only the atoms and along the axes that symmetry does not relate to others, as in `phonons` |
+| `count` | int32 | 1 | | the number of random patterns. Each one gives two supercells, with the displacements forward and back |
+| `seed` | int64 or `None` | `None` | | the seed of the random directions. With `None` they are different each time |
+| `symmetry` | bool or `None` | `None` | | for `"finite"`: whether to use the symmetry of the crystal to save supercells, as in `phonons`. `None` means `True` |
 
-The supercells have the columns of the cell, and in each cell of the supercell the
-atoms of the cell in its order. The finite moves are those of `phonons`, one supercell
-for fcc and bcc, 2 for hcp and 3 for L1<sub>2</sub> with the symmetry of the crystal,
-6 for each atom of the cell without it. A random pattern moves every atom by
-`displacement` along a direction of its own, and its supercell by minus the pattern
-follows it.
+### How many supercells
 
-`force_constants` matches the atoms of each frame to those of the supercell by
-position, so that frames read back from files, whose atoms may be in another order
-and wrapped into the box, give the same force constants; the box of each frame is that
-of the supercell, and its supercell matrix comes from the box. The frames must
-determine every free force constant: with the symmetry of fcc, one finite move or one
-random pattern does; without symmetry, a cell of n atoms needs at least 3n random
-patterns. Fewer raise `InvalidParameter`, which
-tells how many of the free force constants the frames determine.
+With `"finite"`, `displaced_supercells` returns exactly as many as are needed, which is one
+for fcc and bcc, two for hcp, three for L1<sub>2</sub>, and six for each atom of the cell
+without symmetry.
 
-Frames of molecular dynamics serve too, as for
-[`phonons_from_frames`](thermal-phonons.md#from-frames-of-any-dynamics): the force
-constants that best give the forces at the temperature of the frames, with the cell at
-their volume.
+With `"random"` you choose `count`. For fcc, one pattern is enough. Without symmetry, a cell
+of n atoms needs at least 3n patterns. If the frames are too few to determine all force
+constants, `force_constants` raises `InvalidParameter` and says how many of them they
+determine.
 
-**Within a cutoff.** By default the force constants are those of the supercell with its
-periodic boundaries: every pair of an atom of the cell and an atom of the supercell, under
-the operations of the crystal that map the supercell onto itself. With `cutoff`, they are
-those of pairs of the crystal no farther apart than `cutoff`, and zero beyond, under every
-operation of the crystal, also in a supercell of less symmetry, such as 4 × 4 × 3 cells of
-fcc. Each pair is then its own shortest image in the supercell, which is why the cutoff is
-at most half the shortest vector of the supercell, and the phonons are those of these
-pairs. A cutoff typed at the distance of a shell of neighbors holds the whole shell.
+You can also use frames of molecular dynamics at a constant volume. You then get the force
+constants that describe the forces best at the temperature of the frames, as
+[`phonons_from_frames`](thermal-phonons.md#from-frames-of-any-dynamics) does. Pass the cell
+at the volume of the frames.
+
+### Within a cutoff
+
+Without `cutoff`, the fit includes every pair of atoms in the supercell with its periodic
+boundaries, and uses the symmetry operations that map the supercell onto itself. With
+`cutoff`, it includes only pairs up to this distance, and sets the force constants of all
+others to zero. It can then use all symmetry operations of the crystal, even if the
+supercell has fewer, such as 4 × 4 × 3 cells of fcc. This leaves fewer free force constants:
 
 ```python
 near = force_constants(cell, frames, cutoff=5.0)
 near.cutoff, near.parameters  # 5.0 Å, 9 free force constants
 ```
 
-A cutoff leaves out the force constants of the pairs beyond it, which a many-body
-potential such as EAM or NEP couples through the atoms between them, up to twice its
-own cutoff. For copper with `EAM.zhou`, in a supercell of 6 × 6 × 6 primitive cells, the
-frequencies differ from those of the supercell by up to 0.3 THz with a cutoff of 2.6 Å,
-0.11 THz at 4.6 Å, 0.04 THz at 5.8 Å and 0.005 THz at 7.0 Å. `error` falls with the
-cutoff only until the anharmonic forces dominate it, here from 4.6 Å, so compare the
-frequencies of two cutoffs to choose one.
+The cutoff can be at most half the shortest vector of the supercell, less 0.001 Å. If you
+type the distance of a shell of neighbors, the whole shell is included.
 
-**Third order.** With `cutoff_third`, the fit holds the third order force constants too,
-of three atoms each no farther than it from the others, under every operation of the
-crystal and every order of the three atoms, in one fit with the second order:
+**How to choose it.** In a many-body potential such as EAM or NEP, atoms interact through
+the atoms between them up to twice the cutoff of the potential, and a short `cutoff` loses
+this part. An example is copper with `EAM.zhou` in 6 × 6 × 6 primitive cells. Compared with
+a fit without a cutoff, the frequencies change by up to 0.3 THz at 2.6 Å, 0.11 THz at 4.6 Å,
+0.04 THz at 5.8 Å and 0.005 THz at 7.0 Å. The `error` of the fit does not show this, because
+beyond some cutoff, here 4.6 Å, most of it comes from the anharmonic forces. Compare the
+frequencies at two cutoffs instead.
+
+### Third order
+
+With `cutoff_third`, the force constants of third order are fitted together with those of
+second order:
 
 ```python
 both = force_constants(cell, frames, cutoff_third=3.0)  # the random patterns above
@@ -136,53 +145,61 @@ both.third.shape  # (1, 64, 64, 3, 3, 3)
 both.parameters, both.parameters_third  # 17 and 10
 ```
 
-Third order needs random patterns of every atom: a finite move of one atom shows only the
-force constants of that atom with itself, and `force_constants` refuses them. A pattern and
-its opposite keep the two orders apart, the second odd in the displacements and the
-third even, so the second order is that of a fit of it alone. The errors of both orders
-fall as the square of the displacement; 0.01 Å suits a calculator without noise, about
-0.03 Å the forces of DFT. For copper with the patterns above, `error` falls from 4 % with
-second order alone to 0.7 % with third order of the nearest neighbors and 0.2 % within
-5 Å. Third order force constants reach beyond the nearest neighbors, so converge
-`cutoff_third` as for `cutoff`.
+Third order needs supercells in which all atoms are displaced at random. If only one atom
+moves, the forces contain only the third derivatives with respect to this atom, and
+`force_constants` refuses such frames. Use the pairs of forward and back displacements that
+`displaced_supercells` makes. The second order part of the force changes its sign between
+the two and the third order part does not, so neither disturbs the other.
+
+**Displacement.** The errors of both orders grow with the square of the displacement. Use
+0.01 Å for a calculator without noise, and about 0.03 Å for the forces of DFT.
+
+**Cutoff.** For copper with the random patterns above, `error` is 4 % with second order
+alone. It falls to 0.7 % with the third order of the nearest neighbors, and to 0.2 % with
+all within 5 Å. Interactions beyond the nearest neighbors therefore matter, so increase
+`cutoff_third` until your result no longer changes.
 
 ## Results
 
-`force_constants` returns a `ForceConstants`.
+`displaced_supercells` returns a list of `System` with the columns of the cell. They consist
+of one cell after the other, each with its atoms in the order of `cell`.
+
+`force_constants` returns a `ForceConstants`:
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
 | `cell` | `System` | the cell of the crystal |
-| `supercell` | (3, 3) int64 | the matrix of the supercell; read-only |
-| `second` | (n, nS, 3, 3) float64 | the force constants $\Phi$ in eV/Å² between each atom of the cell and each atom of the supercell, which holds S cells, each with the atoms of the cell in their order, the cell itself first, as the `force_constants` of `Phonons`; read-only |
-| `cutoff` | float64 or `None` | the cutoff in Å of a fit, beyond which the force constants are zero; `None` for every pair of the supercell, or not a fit |
-| `parameters` | int64 or `None` | the number of free force constants that symmetry and the sum rule leave, of a fit; `None` otherwise |
-| `third` | (n, nS, nS, 3, 3, 3) float64 or `None` | the third order force constants in eV/Å³ between each atom of the cell and two atoms of the supercell, the atoms as for `second`; `None` without them; read-only |
-| `cutoff_third` | float64 or `None` | the cutoff in Å of the third order of a fit; `None` otherwise |
-| `parameters_third` | int64 or `None` | the number of free third order force constants of a fit; `None` otherwise |
-| `error` | float64 or `None` | the relative error of the forces of a fit; `None` otherwise |
-| `phonons()` | `Phonons` | the [phonons](phonons.md#results) of the force constants, as `phonons` gives them |
-| `write(path, *, full=False)` | | writes the second order force constants as the file `FORCE_CONSTANTS` of phonopy |
+| `supercell` | (3, 3) int64 | the matrix of the supercell, read-only |
+| `second` | (n, nS, 3, 3) float64 | the second order force constants $\Phi$ in eV/Å² between each atom of the cell and each atom of the supercell, read-only. The supercell holds S cells, each with its atoms in the order of `cell`, and the first of them is the cell itself, as in the `force_constants` of `Phonons` |
+| `cutoff` | float64 or `None` | the `cutoff` of the fit in Å. `None` if all pairs were fitted, or if the force constants do not come from a fit |
+| `parameters` | int64 or `None` | how many free force constants the fit had, after symmetry and the sum rule. `None` without a fit |
+| `third` | (n, nS, nS, 3, 3, 3) float64 or `None` | the third order force constants $\Psi$ in eV/Å³ between each atom of the cell and two atoms of the supercell, in the order of `second`, read-only. `None` if there are none |
+| `cutoff_third` | float64 or `None` | the `cutoff_third` of the fit in Å, or `None` |
+| `parameters_third` | int64 or `None` | how many free third order force constants the fit had, or `None` |
+| `error` | float64 or `None` | the relative error of the forces in the fit. `None` without a fit |
+| `phonons()` | `Phonons` | the [phonons](phonons.md#results) of the second order force constants |
+| `write(path, *, full=False)` | | writes the second order force constants to a `FORCE_CONSTANTS` file of phonopy |
 
-`error` is the size of the forces that the force constants leave out, over that of the
-forces: those of the anharmonic terms and the noise of the calculator. With finite
-moves of 0.01 Å it is small. With random patterns of 0.03 Å it is a few percent for
-copper. Most of that is the cubic term, which a pattern and its opposite share and
-which therefore drops out of the force constants, though not out of the error.
+**How to read `error`.** It is the size of the forces that the force constants do not
+explain, divided by the size of all forces. These are the anharmonic forces and the noise of
+the calculator. In the examples above it is below 1 % with one atom moved by 0.01 Å, and 4 %
+with random displacements of 0.03 Å. A second order fit with an error of a few percent can
+still have good force constants, because the cubic part of the forces is the same forward
+and back and cancels in the fit, though not in the error.
 
-With the finite moves and the forces of a calculator, `force_constants` gives the force
-constants of `phonons` where the operations of the crystal turn axes onto axes, as in
-fcc and bcc. Otherwise the two differ by the error of the differences, of the order of
-the square of the displacement: 1e-4 THz for hcp and L1<sub>2</sub> at 0.01 Å.
+**Comparison with `phonons`.** With the supercells of `"finite"`, you get the same force
+constants as with `phonons` in crystals such as fcc and bcc, in which symmetry turns the
+axes x, y and z onto each other. In others the two differ by the error of the finite
+differences. For hcp and L1<sub>2</sub> with 0.01 Å this is about 1e-4 THz.
 
-`ForceConstants(cell, supercell, second, third=None)` makes force constants from arrays,
-such as the `force_constants` of `Phonons`, and checks their shapes against the cell and
-the supercell. The third order of a supercell of N atoms takes n N² 27 numbers, 57 MB for
-four atoms in a supercell of 256; over 2 GB is refused.
+**Force constants from arrays.** `ForceConstants(cell, supercell, second, third=None)` makes
+the object from arrays that you already have, such as the `force_constants` of `Phonons`.
+Third order force constants take a lot of memory, for example 57 MB for a cell of four atoms
+in a supercell of 256. MDAPY refuses arrays of more than 2 GB.
 
 ## phonopy's FORCE_CONSTANTS
 
-`write` writes the force constants as phonopy's `FORCE_CONSTANTS`, and
+`write` writes the second order force constants to a file that phonopy can read, and
 `read_force_constants(path, cell, supercell)` reads such a file:
 
 ```python
@@ -195,119 +212,99 @@ back.phonons().frequencies([0.5, 0.5, 0.5])
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `path` | str or path-like | | | the file, in eV/Å² |
-| `cell` | `System` | | | the unit cell of phonopy's calculation, its atoms in the order phonopy had them |
-| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | the supercell: the transpose of phonopy's supercell matrix, whose columns are the vectors of the supercell; the same for repeats along the vectors, as `--dim 4 4 4` |
-| `full` | bool | `False` | | of `write`: the rows of every atom of the supercell rather than those of the atoms of the cell |
+| `path` | str or path-like | | | the file, with the force constants in eV/Å² |
+| `cell` | `System` | | | the unit cell of the phonopy calculation, with its atoms in the same order |
+| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | the supercell. If you repeated the cell along its vectors, as with `--dim 4 4 4`, give the same numbers. A full matrix must be the transpose of phonopy's, whose columns are the vectors of the supercell |
+| `full` | bool | `False` | | for `write`: whether to write the rows of all atoms of the supercell, and not only those of the cell |
 
-The first line of the file holds the number of rows and of columns. Then come blocks
-of four lines, one for each pair of an atom of a row and an atom of the supercell, the
-row first. Each block is a line that starts with the number of the atom of the row,
-counted from 1, then the 3 × 3 force constants of the pair in eV/Å², by rows. The atoms
-are in phonopy's order, which MDAPY follows for any supercell matrix: atom by atom of
-the cell, and for each the cells of the supercell, the first vector of the cell fastest.
+**Writing.** By default `write` writes only the rows of the atoms of the cell. phonopy can
+read this compact form when its primitive cell is your cell, as with `--pa P`. With
+`full=True` phonopy can read the file whatever its primitive cell is.
 
-`write` writes the rows of the atoms of the cell, the compact form, which phonopy reads
-when its primitive cell is the cell, as with `--pa P`. With `full=True` it writes the
-rows of every atom of the supercell, which phonopy reads whatever its primitive cell.
+**Reading.** `read_force_constants` reads both forms. It also reads compact files whose
+primitive cell is smaller than your cell, for example that of the cubic cell of fcc, and
+finds the missing rows from the translations of the crystal. The force constants must be in
+eV/Å², as phonopy writes them from VASP. If they come from another code, such as Quantum
+ESPRESSO in Ry/bohr², convert them first.
 
-`read_force_constants` reads both forms. It also reads compact files of phonopy whose
-primitive cell is smaller than the cell, such as for the cubic cell of fcc: the rows the
-file leaves out for atoms of the cell are those of an atom in the file that a
-translation of the crystal takes to them. As phonopy does, it takes a header of one
-number as both the rows and the columns, and reads only the first number of the first
-line of each block. Force constants are in eV/Å², as phonopy writes them from VASP.
-Those that other calculators of phonopy give, such as Quantum ESPRESSO in Ry/bohr², must
-be converted first.
+**Format.** The first line contains the number of rows and the number of columns, or one
+number if they are equal. Then follow blocks of four lines, one for each pair of atoms. The
+first line of a block names the two atoms, counted from 1, and the other three contain the 3
+× 3 force constants. When reading, MDAPY uses only the first of the two atoms, as phonopy
+does, because the second follows from the order of the blocks. The atoms are in the order of
+phonopy, which lists all copies of the first atom of the cell, then all copies of the
+second, and so on. Among the copies, the cell moves fastest along its first vector.
 
 ## Errors
 
-`force_constants` raises `InvalidParameter` for:
+`force_constants` raises `InvalidParameter` when
 
-- a box that is neither periodic in every direction nor that of a sheet;
-- a cell without atoms, or no frames;
-- a frame whose box is not that of a supercell of the cell, that has no forces, whose
-  atoms are not one at each atom of the supercell, or whose atom has another element or
-  type than its atom of the supercell;
-- frames that do not determine every free force constant, as finite moves of single atoms
-  for third order;
-- a cutoff or a `cutoff_third` that is not positive, or longer than half the shortest
-  vector of the supercell less 1e-3 Å, the longest it can be, which the message gives;
-- third order force constants of over 2 GB;
-- a fit too large for memory, over 2 GB, as a crystal of little symmetry with many atoms
-  in its cell in a large supercell: [`phonons`](phonons.md) finds its force constants by
-  finite differences instead.
+- the box is neither periodic in every direction nor that of a sheet;
+- the cell has no atoms, or there are no frames;
+- the box of a frame is not the supercell, a frame has no forces, or its atoms do not match
+  those of the supercell in place, element and type;
+- the frames do not determine all free force constants;
+- `cutoff` or `cutoff_third` is not positive, or longer than the limit given
+  [above](#within-a-cutoff). The message says how long it may be;
+- the fit or the third order force constants would take more than 2 GB. This happens for a
+  cell with many atoms, little symmetry and a large supercell. You can then use
+  [`phonons`](phonons.md), which does not need a fit.
 
-`displaced_supercells` raises `InvalidParameter` for a supercell that is not positive
-integers or a matrix of integers with a positive determinant, an unknown method, a
-displacement that is not positive, and a count that is not a positive integer.
+`displaced_supercells` raises `InvalidParameter` when the box is not of the kinds above or
+has no atoms, when `supercell` is not valid, `method` is unknown, `displacement` is not
+positive, or `count` is not a positive integer.
 
-`ForceConstants` raises `InvalidParameter` for:
+`ForceConstants` raises `InvalidParameter` when the box or the supercell is not valid, or
+when an array has the wrong shape, contains values that are not finite, or is larger than 2
+GB in third order. Its `phonons()` raises it when an atom has neither element nor mass.
 
-- a box that is neither periodic in every direction nor that of a sheet;
-- a cell without atoms;
-- a supercell that is not positive integers or a matrix of integers with a positive
-  determinant;
-- force constants that are not of the shape of the cell and the supercell, or not
-  finite;
-- third order force constants of over 2 GB.
-
-Its `phonons()` raises `InvalidParameter` for an atom with neither element nor mass.
-
-`read_force_constants` raises `FileFormatError` for a file that is not in the format, or
-that names an atom the supercell does not have. It raises `InvalidParameter` for a file
-of another number of atoms than the supercell has, and for an atom of the cell whose
-force constants are neither in the file nor those of an atom that a translation takes
-to it.
+`read_force_constants` raises `FileFormatError` when the file is not in the format or names
+an atom that the supercell does not have. It raises `InvalidParameter` when the file is for
+another number of atoms, or when the force constants of an atom of the cell are missing and
+do not follow from a translation of the crystal.
 
 ## Definition
 
-The forces on the atoms $i$ of the supercell, displaced by $\mathbf u_j$ from their
-sites, are those of the energy to second order, or to third with `cutoff_third`:
+The atoms of the supercell are displaced by $\mathbf u_j$ from their places. The force on
+atom $i$ is then, up to second order in the displacements,
 
 $$
 F_{i\alpha} = -\sum_{j\beta} \Phi_{i\alpha, j\beta}\, u_{j\beta}
 - \frac12 \sum_{j\beta, k\gamma} \Psi_{i\alpha, j\beta, k\gamma}\, u_{j\beta} u_{k\gamma} ,
 $$
 
-where $i$, $j$ and $k$ are atoms of the supercell, $\alpha$, $\beta$ and $\gamma$
-the Cartesian directions x, y and z, $F_{i\alpha}$ and $u_{j\beta}$ components of
-forces and displacements, $\Phi$ the second order force constants, the second
-derivatives of the energy with respect to the displacements (`second`), and $\Psi$
-the third order ones, its third derivatives (`third`); the $\frac12$ comes from
-the expansion of the energy, in which each pair $j\beta, k\gamma$ appears twice.
+where $i$, $j$ and $k$ are atoms of the supercell, and $\alpha$, $\beta$ and $\gamma$ the
+Cartesian directions x, y and z. $\Phi$ are the second derivatives of the energy with
+respect to the displacements (`second`), and $\Psi$ the third derivatives (`third`). The
+second term is present only with `cutoff_third`.
 
-The force constants are those of the supercell with its periodic boundaries, or, with a
-cutoff, those of the pairs of the crystal no farther apart than it. They obey every
-relation that is exact:
+The force constants of second order obey these relations exactly:
 
-- the operations $g = (R, \mathbf t)$ of the crystal, a rotation $R$ followed by a
-  translation $\mathbf t$, those that map the supercell onto itself without a cutoff and
-  all of them with one: $\Phi(g i, g j) = R\, \Phi(i, j)\, R^{\mathsf T}$, where $g i$ is
-  the atom that $g$ takes atom $i$ to and $\Phi(i, j)$ the $3 \times 3$ block of atoms
-  $i$ and $j$;
-- the exchange of the two atoms: $\Phi_{i\alpha, j\beta} = \Phi_{j\beta, i\alpha}$;
-- the sum rule, so that moving the whole crystal costs no energy:
-  $\sum_j \Phi_{i\alpha, j\beta} = 0$.
+- **Symmetry.** An operation $g = (R, \mathbf t)$ of the crystal, a rotation $R$ followed by
+  a translation $\mathbf t$, takes atom $i$ to atom $g i$. For the $3 \times 3$ block
+  $\Phi(i, j)$ of two atoms, $\Phi(g i, g j) = R\, \Phi(i, j)\, R^{\mathsf T}$. Without a
+  cutoff these are the operations that map the supercell onto itself, and with a cutoff all
+  operations of the crystal.
+- **Exchange of the two atoms.** $\Phi_{i\alpha, j\beta} = \Phi_{j\beta, i\alpha}$.
+- **Sum rule.** $\sum_j \Phi_{i\alpha, j\beta} = 0$, so that moving the whole crystal costs
+  no energy.
 
-The third order force constants $\Psi$, `third`, are those of three atoms of the crystal
-each no farther than `cutoff_third` from the others, under every operation of the crystal,
-$\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)$, with $\otimes$ the
-tensor product, so that $R$ turns each of the three directions, the same for every order of
-the three atoms, and summing to zero over the third, $\sum_k \Psi_{i\alpha, j\beta,
-k\gamma} = 0$.
+Those of third order obey the same relations,
+$\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)$, where $\otimes$ is the tensor
+product and $R$ turns each of the three directions. They do not depend on the order of the
+three atoms, and $\sum_k \Psi_{i\alpha, j\beta, k\gamma} = 0$.
 
-The free force constants are the components that these relations leave, `parameters`
-and `parameters_third` of them. The fit makes the sum over the frames of
-$|\mathbf F - \mathbf F_\text{fit}|^2$ as small as it can, with $\mathbf F$ the forces of
-the frames and $\mathbf F_\text{fit}$ those of the force constants at their
-displacements, and `error` is
-$|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|$. The displacement of each atom is that
+The components that these relations leave free are the parameters of the fit, `parameters`
+and `parameters_third` of them. The fit minimizes the sum of
+$|\mathbf F - \mathbf F_\text{fit}|^2$ over the frames, where $\mathbf F$ are the forces of
+the frames and $\mathbf F_\text{fit}$ those of the force constants. `error` is
+$|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|$. The displacement of an atom is measured
 from the nearest atom of the supercell, through the periodic boundaries.
 
 ## See also
 
-- [Lattice dynamics of solid argon](../examples/argon.md): from the forces of a few
-  displaced supercells to the thermal conductivity, with every tool of this page and those
-  that build on it.
-- [The format of `FORCE_CONSTANTS`](https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants) in the documentation of phonopy.
+- [Lattice dynamics of solid argon](../examples/argon.md) goes from the forces of a few
+  displaced supercells to the thermal conductivity, with the tools of this page.
+- [The format of
+  `FORCE_CONSTANTS`](https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants)
+  in the documentation of phonopy.

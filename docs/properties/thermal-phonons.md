@@ -2,17 +2,17 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · [LAMMPS](../simulation/in-lammps.md)</p>
 
-`mdapy.properties.phonons.thermal_phonons(cell, potential, temperature)` gives the
-phonons of a crystal at a temperature from [molecular dynamics](../simulation/running.md): the
-force constants that best give the forces on the moving atoms. They hold what [harmonic phonons](phonons.md) leave out: the vibrations
-feel the crystal away from its minimum, and the box has the size it has at that
-temperature. `phonons_from_frames` does the same with frames from any dynamics,
-such as *ab initio* molecular dynamics.
+In a hot crystal, the atoms move so far from their places that their vibrations are no
+longer harmonic, and the crystal has expanded. Both change the frequencies, and [harmonic
+phonons](phonons.md) do not include either. `thermal_phonons` runs [molecular
+dynamics](../simulation/running.md) at the temperature and finds the force constants that
+describe the forces on the moving atoms best. If you already have frames from other
+dynamics, such as *ab initio* molecular dynamics, use
+[`phonons_from_frames`](#from-frames-of-any-dynamics).
 
-Copper with the EAM potential of Mishin et al., the file
+The example is copper with the EAM potential of Mishin et al., from the file
 [`Cu_mishin1.eam.alloy`](https://github.com/lammps/lammps/blob/develop/potentials/Cu_mishin1.eam.alloy)
-of LAMMPS, which MDAPY's [EAM](../simulation/potentials/eam.md) reads; the dynamics run in MDAPY. The 120 ps of
-dynamics of 256 atoms take about half a minute:
+of LAMMPS. The 120 ps of dynamics with 256 atoms take about half a minute:
 
 <!-- skip-test -->
 ```python
@@ -35,13 +35,12 @@ hot.dos(20)
 hot.thermal([1000.0])
 ```
 
-The result is a [`Phonons`](phonons.md#results): its frequencies, band structures,
-densities of states and thermal properties are read as those of harmonic phonons.
+`thermal_phonons` returns a [`Phonons`](phonons.md#results), so you get band structures,
+densities of states and thermodynamic properties in the same way as for harmonic phonons.
 
-The bands of copper at rest and hot. The hot crystal is larger, so its path through
-the Brillouin zone is shorter in reciprocal space; its bands are drawn along the path
-of the crystal at rest, stretched by the ratio of the lengths, so that the special
-points meet:
+To compare the two sets of bands, the script below stretches the path of the hot crystal.
+The hot crystal is larger, so its path in reciprocal space is shorter. After the stretch the
+special points coincide:
 
 <!-- skip-test -->
 ```python
@@ -68,40 +67,50 @@ with plot.style():
 
 ![Phonons of copper at rest and at 1000 K](images/thermal-phonons.png)
 
-*Copper with the EAM potential of Mishin et al.: the bands at rest, and at 1000 K,
-softer by 9 to 17 %, as the crystal has expanded by 5.5 % in volume and the atoms
-feel their neighbors further from where they rest.*
+*Phonon bands of copper, harmonic (grey) and at 1000 K (blue). At 1000 K the frequencies are
+9 to 17 % lower. The crystal has expanded by 5.5 % in volume, and the atoms move further
+from their places.*
+
+**When to use it.** The atoms in molecular dynamics are classical. Well below the Debye
+temperature, where quantum effects matter, use harmonic phonons with the [quasi-harmonic
+approximation](quasi-harmonic.md) instead.
+
+## Parameters
+
+`thermal_phonons(cell, potential, temperature, *, supercell=None, pressure=0.0, timestep=0.001, equilibration=10.0, production=100.0, num_frames=200, symmetry=None, seed=1, progress=None, cancel=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cell` | `System` | | | the cell of the crystal, relaxed, periodic in every direction, with an `element` column; best its primitive cell |
-| `potential` | `Calculator` | | | the interaction: any calculator of energies and forces; the dynamics run in MDAPY, or in LAMMPS for a [LAMMPS calculator](../simulation/potentials/lammps.md) |
+| `cell` | `System` | | | the relaxed cell of the crystal, periodic in every direction, with an `element` column. The primitive cell needs the fewest frames |
+| `potential` | `Calculator` | | | any calculator of energies and forces. The dynamics run in MDAPY, or in LAMMPS with a [LAMMPS calculator](../simulation/potentials/lammps.md) |
 | `temperature` | float64 | | K | the temperature |
-| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | as in [`phonons`](phonons.md); by default the supercell nearest a cube that is at least twice the cutoff of the potential thick in every direction |
-| `pressure` | float64 or `None` | 0 | GPa | the pressure at which the box takes its mean size first, with the symmetry of the crystal; `None` to keep the box of `cell` |
+| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | the supercell in which the atoms move, with the same default as in [`phonons`](phonons.md#parameters) |
+| `pressure` | float64 or `None` | 0 | GPa | the pressure at which the size of the box is determined first. With `None` the box of `cell` is kept |
 | `timestep` | float64 | 0.001 | ps | the time step |
 | `equilibration` | float64 | 10 | ps | the time of each equilibration |
-| `production` | float64 | 100 | ps | the time over which the frames are taken |
+| `production` | float64 | 100 | ps | the time over which the frames are recorded |
 | `num_frames` | int32 | 200 | | the number of frames |
-| `symmetry` | bool or `None` | `None` | | average the force constants over the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md): `True` or `False`; the default `None` means `True` |
+| `symmetry` | bool or `None` | `None` | | whether to average the force constants over the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md). `None` means `True` |
 | `seed` | int32 | 1 | | the seed of the random numbers |
 | `progress` | callable | `None` | | called as `progress(done, total)` with the steps run |
 | `cancel` | `CancelToken` | `None` | | stops the calculation, which raises `Cancelled` |
 
-The box first takes its mean size under the pressure with a Nosé–Hoover thermostat
-and barostat; then a Langevin thermostat, which samples the vibrations as a
-Nosé–Hoover one does not, keeps the atoms at the temperature while the frames are
-taken. The `cell` of the result has the mean box at the temperature. The vibrations are
-those of classical atoms, as in molecular dynamics, so well below the Debye
-temperature [harmonic phonons](phonons.md) with the
-[quasi-harmonic approximation](quasi-harmonic.md) are better.
+The simulation has these steps:
+
+1. Under the pressure, a Nosé–Hoover thermostat and barostat bring the box to its mean size
+   at the temperature. The mean box keeps the symmetry of the crystal. With `pressure=None`
+   this step is left out.
+2. The atoms are equilibrated in this box with a Langevin thermostat, and then the frames
+   are recorded. A Langevin thermostat is used because a Nosé–Hoover thermostat does not
+   sample nearly harmonic vibrations correctly.
+3. The force constants are fitted to the forces in the frames.
+
+The `cell` of the result has the mean box at the temperature.
 
 ## From frames of any dynamics
 
-`phonons_from_frames(cell, frames, *, supercell, symmetry=None)` takes the atoms of
-the supercell with a `forces` column, in the order `phonons` makes them: cells of
-atoms in the order of `cell`, the third vector varying fastest. Frames are best far
-enough apart in time to differ.
+`phonons_from_frames(cell, frames, *, supercell, symmetry=None)` fits the force constants to
+your own frames:
 
 <!-- skip-test -->
 ```python
@@ -112,44 +121,54 @@ result = phonons_from_frames(cell, frames, supercell=4)
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `cell` | `System` | | the cell of the crystal with the atoms at their places at the volume of the frames, periodic in every direction, with an `element` or a `mass` column |
-| `frames` | iterable of `System` | | the atoms of the supercell, with `forces` |
-| `supercell` | int32, (3,) int32 or (3, 3) int32 | | repeats of the cell |
-| `symmetry` | bool or `None` | `None` | as above |
+| `cell` | `System` | | the cell of the crystal at the volume of the frames, with the atoms at their ideal places, periodic in every direction, with an `element` or a `mass` column |
+| `frames` | iterable of `System` | | frames of the supercell with a `forces` column. Take them far enough apart in time that they differ |
+| `supercell` | int32, (3,) int32 or (3, 3) int32 | | how often the cell is repeated in the frames, or the integer matrix |
+| `symmetry` | bool or `None` | `None` | as for `thermal_phonons` |
 
-For a crystal of some symmetry, [`force_constants`](force-constants.md) fits the same
-frames with the symmetry of the crystal and the sum rule exact, from fewer of them, and
-takes their atoms in any order: `force_constants(cell, frames).phonons()`. For copper in
-4 × 4 × 4 primitive cells, with frames of random displacements of 0.08 Å as of a crystal
-near room temperature, 3 to 5 frames give frequencies within 0.2 THz of those of 200
-frames, where `phonons_from_frames` needs 10 to 20; with 200 frames the two agree to
-0.006 THz. `phonons_from_frames` serves any crystal, also those of little symmetry with
-many atoms in the cell, such as special quasirandom structures, which are too large for
-the fit of `force_constants`.
+The atoms of each frame must be in the order of the supercells that MDAPY makes, one cell
+after the other, with the third vector of the cell varying fastest. If your frames have
+another order, use `force_constants`, which matches the atoms by position. At least 3 frames
+for each atom of the cell are needed, and more give a better fit.
+
+**Which function to use.** [`force_constants`](force-constants.md) can fit the same frames,
+with `force_constants(cell, frames).phonons()`. It uses the symmetry already in the fit, and
+therefore needs fewer frames. An example is copper in 4 × 4 × 4 primitive cells with random
+displacements of 0.08 Å, about those near room temperature. `force_constants` needs 3 to 5
+frames to come within 0.2 THz of the result of 200 frames, and `phonons_from_frames` needs
+10 to 20. With 200 frames the two agree to 0.006 THz. `phonons_from_frames` is the better
+choice for cells with many atoms and little symmetry, such as special quasirandom
+structures, for which the fit of `force_constants` needs too much memory.
+
+## Errors
+
+`thermal_phonons` raises
+
+- `InvalidParameter` when the box is not periodic in every direction, the temperature or a
+  time is not positive, `num_frames` or `seed` is below 1, `potential` is not a calculator,
+  there are too few frames for the force constants, or the dynamics fail;
+- `MissingProperty` when the system has no `element` column;
+- `Cancelled` when it is cancelled.
+
+`phonons_from_frames` raises `InvalidParameter` when the box is not periodic in every
+direction, an atom has neither element nor mass, a frame has another number of atoms than
+the supercell, there are too few frames, or `supercell` is not valid. It raises
+`MissingProperty` when a frame has no forces.
 
 ## Definition
 
-With $u_i$ the displacement of atom $i$ from its place and $f_i$ the force on it,
-the force constants $\Phi$ minimize
+Let $u_i$ be the displacement of atom $i$ from its place and $f_i$ the force on it. The
+force constants $\Phi$ minimize
 
 $$
 \sum_\mathrm{frames} \sum_i \Big| f_i + \sum_{j \ne i} \Phi_{ij} (u_j - u_i) \Big|^2,
 $$
 
-the same in every cell of the supercell, so that the crystal can translate freely
-([Hellman et al. (2011)](../reference/references.md#hellman2011)). They are then made
-symmetric under the exchange of the atoms of a pair and, with `symmetry`, averaged
-over the symmetry operations of the crystal.
-
-## Errors
-
-`thermal_phonons` raises `InvalidParameter` for a box that is not periodic in every
-direction, a temperature or a time that is not positive, a `potential` that is not a
-calculator, too few frames for the force constants, or if the dynamics fail;
-`MissingProperty` for a system without an `element` column; `Cancelled` when
-cancelled. `phonons_from_frames` raises `InvalidParameter` for a frame with another
-number of atoms, too few frames or an invalid supercell, and `MissingProperty` for a
-frame without forces.
+and are the same in every cell of the supercell. Only differences of displacements appear,
+so moving the whole crystal costs no energy ([Hellman et al.
+(2011)](../reference/references.md#hellman2011)). MDAPY then makes the force constants
+symmetric under the exchange of the two atoms of a pair and, with `symmetry`, averages them
+over the symmetry operations of the crystal that map the supercell onto itself.
 
 !!! quote "Please cite"
     [Hellman et al. (2011)](../reference/references.md#hellman2011) for the method.

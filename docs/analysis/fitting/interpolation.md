@@ -1,10 +1,13 @@
 # Interpolation
 
-`mdapy.fitting.Spline` draws a cubic spline through values at points on a
-line, and `GridSpline` one through values on a rectangular grid: a curve or
-a surface through every value, with continuous first and second
-derivatives, for values between the points, slopes, curvatures and
-integrals.
+Interpolation computes values between the points at which you know a quantity, for example
+the energy between the lattice constants of a few DFT calculations. A cubic spline is a
+smooth curve through every known value, with continuous first and second derivatives. It
+also yields slopes, curvatures and integrals.
+
+In `mdapy.fitting`, `Spline` interpolates values at points on a line, and `GridSpline`
+values on a rectangular grid. The example interpolates the energy of copper between eight
+lattice constants:
 
 ```python
 import numpy as np
@@ -32,8 +35,8 @@ curve.integral(3.5, 3.7)  # eV Å
 curve(3.9)  # NaN: no values beyond the points
 ```
 
-A `Spline` takes several curves through the same points at once, as the
-columns of `y`; its values then have one more axis.
+A `Spline` can contain several curves through the same points. Give them as the columns of
+`y`. The values of the spline then have one more axis.
 
 ## Parameters
 
@@ -43,9 +46,9 @@ columns of `y`; its values then have one more axis.
 |---|---|---|---|
 | `x` | (n,) float64 | | the points, strictly increasing, two or more |
 | `y` | (n,) or (n, m) float64 | | the values at the points, or those of m curves |
-| `boundary` | str | `"not-a-knot"` | at the two ends, one of `BOUNDARIES`: `"not-a-knot"`, the third derivative continuous at the second and the second-last point; `"natural"`, second derivatives zero; `"clamped"`, first derivatives given by `slopes`; `"periodic"`, a periodic curve whose first and last values are equal |
-| `slopes` | (2,) or (2, m) float64 | `None` | the first derivatives at the two ends, for `"clamped"` |
-| `extrapolate` | bool | `False` | continue the end cubics beyond the points; otherwise values there are NaN, or repeat with the period for `"periodic"` |
+| `boundary` | str | `"not-a-knot"` | the condition at the two ends, one of `BOUNDARIES`: `"not-a-knot"` makes the third derivative continuous at the second and the second-last point; `"natural"` makes the second derivatives zero; `"clamped"` uses the first derivatives in `slopes`; `"periodic"` makes a periodic curve, whose first and last values must be equal |
+| `slopes` | (2,) or (2, m) float64 | `None` | the first derivatives at the two ends, only for `"clamped"` |
+| `extrapolate` | bool | `False` | continue the first and the last cubic beyond the points. Otherwise the values there are NaN, or for `"periodic"` those of the repeated curve |
 
 `GridSpline(x, y, z, *, boundary="not-a-knot", extrapolate=False)`:
 
@@ -53,23 +56,26 @@ columns of `y`; its values then have one more axis.
 |---|---|---|---|
 | `x`, `y` | (nx,) and (ny,) float64 | | the points along the two axes, each strictly increasing, two or more |
 | `z` | (nx, ny) float64 | | the values on the grid |
-| `boundary` | str or (str, str) | `"not-a-knot"` | the condition along each axis, as for `Spline`, except `"clamped"`; `"periodic"` for a surface that repeats with the grid |
+| `boundary` | str or (str, str) | `"not-a-knot"` | the condition for both axes, or one for each, as for `Spline` but without `"clamped"`; `"periodic"` is for a surface that repeats with the grid |
 | `extrapolate` | bool | `False` | as for `Spline` |
 
-Three or four points make one cubic or parabola with `"not-a-knot"`, and two
-make a straight line.
+With `"not-a-knot"`, four points result in a single cubic, three in a parabola, and two in
+a straight line.
 
 ## Results
 
 | Method or attribute | Returns |
 |---|---|
-| `Spline(at, derivative=0)` | float64 values, or a derivative of order 1 to 3, at points of any shape, followed by (m,) for m curves |
-| `Spline.integral(start, end)` | float64, or (m,) float64, the integral from start to end |
-| `GridSpline(x, y, *, dx=0, dy=0)` | float64 values or derivatives at points, x and y broadcast together |
-| `x`, `y`, `boundary` | the points, the values and the conditions given |
+| `Spline(at, derivative=0)` | the float64 values at the points `at`, or their derivative of order 1 to 3. The result has the shape of `at`, followed by (m,) for m curves |
+| `Spline.integral(start, end)` | the integral from start to end, a float64, or (m,) float64 for m curves |
+| `GridSpline(x, y, *, dx=0, dy=0)` | the float64 values or derivatives at the points, where x and y are broadcast together |
+| `x`, `y`, `boundary` | the points, the values and the conditions that you gave |
 
-A surface of energies over the shifts of a lattice repeats with the cell of
-the lattice; a coarse periodic grid of such values gives the whole surface:
+## A periodic surface
+
+Some surfaces repeat with a cell, such as the energy of a crystal against the shift of one
+half over the other. A coarse periodic grid of values is then enough for the whole
+surface:
 
 ```python
 from mdapy.fitting import GridSpline
@@ -97,24 +103,33 @@ with plot.style():
 
 ![A coarse periodic grid and the spline through it](images/interpolation.png)
 
+*An energy as a function of the shift of a square cell. Left: the 9 × 9 values. Right: the
+periodic spline through them, over two cells.*
+
 ## Errors
 
+The splines raise
 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)
-for points that are not strictly increasing or not finite, values of
-another shape, an unknown boundary, slopes missing or of the wrong shape,
-periodic values whose ends differ, a derivative out of range, and the limits
-of an integral beyond the points of a spline that does not extrapolate.
+
+- when points are not strictly increasing or not finite;
+- when the values have the wrong shape;
+- when the boundary is unknown;
+- when `slopes` are missing for `"clamped"`, are given for another boundary, or have the
+  wrong shape;
+- when the first and the last value of a periodic spline differ;
+- when the order of a derivative is out of range;
+- when a limit of an integral is beyond the points and the spline does not extrapolate.
 
 ## Definition
 
-On each interval between neighboring points the spline is a cubic. The
-cubics meet with equal values, first and second derivatives at every point,
-which leaves two conditions to choose, set by `boundary`. A `GridSpline` is
-the spline along x of the splines along y: at every point of the grid it
-takes the values given, and along any line of the grid it is the `Spline`
-through them.
+On each interval between neighboring points the spline is a cubic polynomial. At every
+point, the two adjacent cubics have equal values and equal first and second derivatives.
+This leaves two free conditions, which `boundary` sets.
+
+A `GridSpline` is the spline along x of the splines along y. It passes through the values
+at the points of the grid. Along any line of the grid it equals the `Spline` through the
+values on that line.
 
 ## See also
 
-- [Curve fitting](curve-fitting.md), which passes near noisy values rather
-  than through them.
+- [Curve fitting](curve-fitting.md) passes near noisy values instead of through them.

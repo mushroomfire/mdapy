@@ -101,6 +101,9 @@ def cases():
     matrix = crystal.box.matrix.copy()
     matrix[2, 2] *= 2.0
     film = crystal.with_box(mdapy.Box(matrix))
+    matrix = crystal.box.matrix.copy()
+    matrix[1, 0], matrix[2, 1] = 0.15 * matrix[0, 0], -0.15 * matrix[1, 1]
+    slanted = crystal.with_box(mdapy.Box(matrix), scale_positions=True)
     # a film under vacuum and an atom above it, the first of the table, that a
     # force carries through the plane before the second arrival
     film_z = build_crystal("fcc", 3.615, elements="Cu", repeat=(11, 11, 3))
@@ -114,6 +117,9 @@ def cases():
     height = grown["positions"][:, 2]
     return {
         "nve": (crystal, eam, {}),
+        # atoms on the slanted faces of the box, on which side they are by
+        # rounding, and their ghosts
+        "slanted": (slanted, eam, {}),
         "film": (film, eam, {"ensemble": "npt", "temperature": 300, "pressure": 0.0,
                              "barostat": "aniso"}),
         "lj": (crystal, lj, {}),

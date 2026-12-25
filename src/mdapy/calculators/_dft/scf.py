@@ -693,7 +693,7 @@ def run(
     directions of smaller singular values are dropped. With output_energies the result holds output_energies, the
     Kohn-Sham free energy of the output density and occupations of each step
     (variational, where energies are the Harris-Foulkes functional of the
-    inputs; NaN with DFT+U). With adaptive_damping each step is a trial,
+    inputs). With adaptive_damping each step is a trial,
     taken back and tried closer, at most five times, when neither its output
     energy nor its residual is below those of the step it came from (Herbst and Levitt,
     J. Comput. Phys. 459, 111127 (2022)), and the shares of the mixing
@@ -779,7 +779,13 @@ def run(
     on from them (not with band groups, spinors or hybrids); the result
     holds window_repairs, the k-points so taken up, summed over the checks, and
     electrons_above, the electrons of the cell that the bands above would hold
-    at the Fermi level of the run (NaN where they were not solved). precision
+    at the Fermi level of the run (NaN where they were not solved). A field
+    that meets its tolerances ends where the energies of the input and of the
+    output of the step agree within energy_tolerance too; where they do not, it
+    goes on for at most 15 steps, not into the last 15 of max_iterations, and to
+    the next one that meets the tolerances, and ends there converged (hse at once). The result holds
+    energy_difference, that of the output less that of the input (NaN of a
+    field that never met its tolerances), and energies_agree. precision
     "mixed": the first steps in single precision (complex bands, spinors
     too, and the real ones of gamma), then double precision to the end; the result holds single (1 for
     the steps in single precision); "auto": mixed on GPUs of little double

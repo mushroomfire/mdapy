@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Fixed: a self-consistent field of `DFT` could stop with an energy off by up to some ten times
+  its `tolerance` where one spin is all but empty around some atoms, as around a hydrogen atom
+  above a metal, with a gradient functional. It now stops only when the energies of its input
+  and its output density agree too (`last["energy_difference"]`). Such fields take some more
+  steps, and their results change by about the tolerance; other fields take the same steps with
+  the same results. A field whose two energies stay apart ends with a warning that names the
+  difference; one that met the tolerance by chance and does not meet it again is now reported
+  as not converged.
 - Fixed: `DFT` with a smearing could take too few bands for a ferromagnet, without a warning.
   The default, 1.2 N/2 for N electrons, does not know the moment: for iron with 16 electrons it
   is 9.6 bands an atom in cells of three atoms or more, while a k-point where the d bands of one

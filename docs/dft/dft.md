@@ -88,7 +88,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `tolerance` | float64 | 1e-6 | eV | the self-consistent field stops when the energy changes by less and the Hartree energy of the change of the density is below it; forces and virial are corrected for the change left |
+| `tolerance` | float64 | 1e-6 | eV | the self-consistent field stops when the energy changes by less, the Hartree energy of the change of the density is below it, and the energies of the input and the output density agree within it (`energy_difference`); forces and virial are corrected for the change left |
 | `max_iterations` | int32 | 100 | | the steps of the self-consistent field before it fails |
 | `mixing` | float64 | None | | the share of the residual of the density taken at each step; None for 0.7 without spin, as Quantum ESPRESSO, and 0.4 with it |
 | `magnetic_mixing` | float64 | 1.0 | | with spin, the share of the residual of the magnetization taken at each step, as VASP's AMIX_MAG |
@@ -145,6 +145,7 @@ The keys of `last`:
 | `electrons` | float64 | | the electrons of the cell, the valence of its atoms less the charge |
 | `top_occupation` | float64 | | the largest occupation of the highest band at any k-point, a fraction of a full band; `electrons_above` tells whether the bands are too few |
 | `electrons_above` | float64 | | the electrons of the cell that belong in the bands above the highest: they are held below it, and the energy is too high by about `sigma` for each, or some times that; NaN where those bands are not looked for (vectors of the moments, spin-orbit coupling, HSE06, processes that share the plane waves); there an occupation of the highest band above about 1e-3 says that there may be too few bands |
+| `energy_difference` | float64 | eV | the energy of the output density of the last step less that of its input. Where all but this meets `tolerance`, the field goes on for at most 15 steps, not into the last 15 of `max_iterations` (with HSE06, where each costs an exact exchange, for none); if the two still differ by more, the result stands, a warning names the difference, once for a calculator, and the energy may be off by some times as much |
 | `bands` | int32 | | the bands of each k-point and spin; of spinors, of each k-point |
 | `entropy` | float64 | eV | −TS of the occupations: the free energy that `compute` gives less the energy ([hot electrons](hot-electrons.md)) |
 | `core_overlap` | float64 | | how deep the cores of the closest two atoms overlap, 1 − d/(r₁ + r₂) of their distance and the radii where the projectors of their pseudopotentials end; 0 where none do ([shocks and warm dense matter](warm-dense-matter.md#pseudopotentials)) |

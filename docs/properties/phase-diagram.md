@@ -1,9 +1,10 @@
 # Phase diagrams of two elements
 
-`mdapy.properties.thermodynamics.binary_phase_diagram(phases, temperatures)` gives the phase diagram
-of two elements from the [free energies](free-energy.md) of their phases: at each
-temperature the stable phases at each composition lie on the lower convex hull of the
-free energies.
+`binary_phase_diagram` shows which phases of an alloy of two elements are stable at each
+composition and temperature. You give it the [free energies](free-energy.md) of the phases
+at several compositions. It finds where one phase is stable and where two phases coexist.
+
+The example is copper and nickel, with a solid and a liquid at five compositions:
 
 <!-- skip-test -->
 ```python
@@ -45,8 +46,8 @@ diagram.phases_at(1400.0, 0.5)  # the stable phases, one or two
 diagram.tie_lines[0]  # which two phases, at which fractions
 ```
 
-The diagram, with `plot.phase_diagram`, the region where two phases coexist shaded
-from its tie lines, and its widest tie line:
+`plot.phase_diagram` draws the boundaries. The code below also shades the region in which
+two phases coexist, and marks its widest tie line:
 
 <!-- skip-test -->
 ```python
@@ -75,91 +76,109 @@ with plot.style():
     plot.save(fig, "images/phase-diagram", formats=("png",))
 ```
 
-![The Cu-Ni phase diagram](images/phase-diagram.png)
+![Phase diagram of copper and nickel, with a narrow lens in which liquid and fcc crystal coexist](images/phase-diagram.png)
 
-*Copper and nickel with the UNEP16 model
-([Song et al. (2024)](../reference/references.md#song2024);
-[Wu et al. (2026)](../reference/references.md#wu2026torchnep)), 2048 atoms at five
-compositions, computed with the same model in LAMMPS: a solid solution at all
-compositions below a lens, as in the experiments. The model melts its elements lower
-than the experiments do: copper at 1220 K against 1358 K, nickel at 1590 K against
-1728 K.*
+*Phase diagram of copper and nickel with the UNEP16 model ([Song et al.
+(2024)](../reference/references.md#song2024); [Wu et al.
+(2026)](../reference/references.md#wu2026torchnep)), from 2048 atoms at each composition.
+The free energies were computed with the same model in LAMMPS. Below the shaded lens the
+alloy is a solid solution at every composition, as in experiments. The model melts both
+elements at lower temperatures than experiments do, copper at 1220 K instead of 1358 K and
+nickel at 1590 K instead of 1728 K.*
 
-The two lines are the liquidus, above which the alloy is all liquid, and the solidus,
-below which it is all crystal. Between them, inside the lens, the liquid and the
-crystal coexist: the free energy of the alloy is lowest as a mixture of a liquid of
-the fraction on the liquidus and crystals of the fraction on the solidus, the two ends
-of the tie line at that temperature, in amounts given by the lever rule. On the widest
-tie line, at 1435 K, an alloy of 40 % Ni is a liquid of 35.5 % Ni and crystals of
-44.8 % Ni, half of each. This region has no counterpart in the phase diagram of one element against
-pressure and temperature, where two phases coexist only on a line: with two elements at
-one pressure the fraction is one more variable, and two phases coexist over a range of
-fractions at each temperature. Only a pure element melts at one temperature, where the
-lines meet.
+## Reading the diagram
+
+The upper line is the liquidus, and above it the alloy is entirely liquid. The lower line is
+the solidus, and below it the alloy is entirely solid. In the lens between them a liquid and
+a crystal of different compositions coexist. Their compositions are the two ends of the tie
+line at that temperature, and their amounts follow from the lever rule. For example, the
+widest tie line lies at 1435 K. There, an alloy with 40 % Ni consists of about half liquid
+with 35.5 % Ni and half crystal with 44.8 % Ni.
+
+A single element at a fixed pressure melts at one temperature, and here the two lines meet
+at the pure elements. The composition of an alloy is one more variable, so its two phases
+coexist over a range of temperatures.
+
+## Parameters
+
+`binary_phase_diagram(phases, temperatures, *, elements=("A", "B"), points=1001, degree=4)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `phases` | mapping | | | for each phase, its free energies by the fraction of the second element: each a [`FreeEnergyResult`](free-energy.md#results), or a pair of (T,) temperatures in K and (T,) free energies in eV per atom |
+| `phases` | mapping | | | the name of each phase, with a mapping from the fraction of the second element to the free energy there. A free energy is a [`FreeEnergyResult`](free-energy.md#results), or a pair of (T,) temperatures in K and (T,) free energies in eV per atom |
 | `temperatures` | array_like | | K | the temperatures of the diagram |
-| `elements` | 2 str | `("A", "B")` | | the elements, for the labels |
-| `points` | int32 | 1001 |  | the number of fractions from 0 to 1 |
-| `degree` | int32 | 4 |  | the largest degree of the polynomials |
+| `elements` | 2 str | `("A", "B")` | | the names of the elements, for the labels |
+| `points` | int32 | 1001 |  | the number of fractions from 0 to 1, at least 3 |
+| `degree` | int32 | 4 |  | the largest degree of the polynomials in the fraction |
 
-A phase of one fraction is a compound of that composition. A phase of more is a
-solution between its lowest and its highest fractions: at each temperature the free
-energy minus that of ideal mixing is a polynomial of the fraction, through the given
-points as closely as its degree allows. Beyond its temperatures a free energy goes on
-along a straight line; a phase there is usually one that has already lost to another,
-as a crystal above the temperature to which it stayed a crystal.
+**Compounds and solutions.** A phase with one fraction is a compound of that composition. A
+phase with several fractions is a solution between the lowest and the highest of them. In
+between, its free energy is a polynomial in the fraction plus the free energy of ideal
+mixing. At least one phase must reach each of the fractions 0 and 1.
 
-The free energies must include the entropy of mixing, which
-[`free_energy`](free-energy.md) gives a liquid by itself and a random solid solution
-with `mixing=True`. Short-range order in a solid solution, which the dynamics cannot
-reach, is left out. All free energies must be at one pressure.
+**The entropy of mixing.** The free energies must include it.
+[`free_energy`](free-energy.md) includes it for a liquid by itself, and for a random solid
+solution with `mixing=True`. The dynamics cannot produce short-range order in a solid
+solution, so its effect is missing.
 
-For a phase diagram at 0 K of any number of elements, from energies of formation,
-see the `PhaseDiagram` of [pymatgen](https://pymatgen.org), to which a free energy at
-one temperature can be given as the energy of an entry.
+**The pressure.** All free energies must be at the same pressure. The function does not
+check this.
+
+**The temperatures.** Outside its own temperatures a free energy continues along a straight
+line through its last five points. A free energy given at a single temperature is taken as
+constant. A phase out there has usually already lost to another, for example a crystal far
+above its melting point.
+
+For a phase diagram at 0 K with any number of elements, from formation energies, use the
+`PhaseDiagram` of [pymatgen](https://pymatgen.org). You can also give it free energies at
+one temperature as the energies of its entries.
 
 ## Results
 
-`binary_phase_diagram` returns a `BinaryPhaseDiagram`; arrays are read-only.
+`binary_phase_diagram` returns a `BinaryPhaseDiagram`. All arrays are read-only.
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
-| `elements` | tuple of str | the two elements; the fraction is that of the second |
+| `elements` | tuple of str | the two elements. The fraction is that of the second |
 | `phases` | tuple of str | the names of the phases |
 | `temperatures` | (T,) float64 | the temperatures in K |
 | `fractions` | (X,) float64 | the fractions of the second element |
-| `stable` | (T, X) int64 | the index in `phases` of the one stable phase, or -1 where two coexist |
-| `tie_lines` | tuple of `TieLine` | each pair of phases in equilibrium |
+| `stable` | (T, X) int64 | the index in `phases` of the stable phase, or -1 where two phases coexist |
+| `tie_lines` | tuple of `TieLine` | the pairs of phases in equilibrium, by temperature and fraction |
 | `phases_at(temperature, fraction)` | tuple of str | the one or two stable phases at the nearest temperature of the diagram |
 
-A `TieLine` has `temperature` in K, `first` and `second`, the phases, the first at the
-lower fraction, and `first_fraction` and `second_fraction`.
+A `TieLine` holds the `temperature` in K, the names of the two phases, `first` and `second`,
+and their fractions, `first_fraction` and `second_fraction`. The first phase has the lower
+fraction. Both have the same name when a solution separates into two compositions.
 
-`plot.phase_diagram(result, *, ax=None, labels=True)` draws where the tie lines end
-against the temperature, with the name of each phase in the middle of where it is the
-only one.
+`plot.phase_diagram(result, *, ax=None, labels=True)` draws the ends of the tie lines
+against the temperature. It writes the name of each phase in the middle of the region where
+it is the only one.
+
+## Errors
+
+`binary_phase_diagram` raises `InvalidParameter` when
+
+- there are no phases, or a phase has no free energies;
+- a fraction is not between 0 and 1, or no phase reaches the fractions 0 and 1;
+- a free energy does not have one value for each of its temperatures;
+- `temperatures`, `points`, `degree` or `elements` is invalid.
+
+`phases_at` raises it for a fraction that is not between 0 and 1.
 
 ## Definition
 
-With $G_p(x, T)$ the free energy per atom of phase $p$ at a fraction $x$ of the second
-element, the stable phases at $T$ are those on the lower convex hull of all $G_p(x, T)$
-against $x$. A straight piece of the hull between two points is a tie line: two phases
-with the same chemical potentials of both elements. A solution has
+Let $G_p(x, T)$ be the free energy per atom of phase $p$, where $x$ is the fraction of the
+second element. At each temperature the stable phases are those on the lower convex hull of
+all $G_p(x, T)$ against $x$. A straight piece of the hull between two points is a tie line.
+Its two phases have the same chemical potentials of both elements. The free energy of a
+solution is
 
 $$
 G(x, T) = \sum_k a_k(T) x^k + k_B T \left[ x \ln x + (1 - x) \ln (1 - x) \right],
 $$
 
-the polynomial of degree up to `degree` in $x$, with coefficients $a_k(T)$ fitted at
-each temperature, plus the free energy of ideal mixing, with $k_B$ the Boltzmann
-constant.
-
-## Errors
-
-`binary_phase_diagram` raises `InvalidParameter` for no phases, a phase with no free
-energies, a fraction out of range, no phase at the fractions 0 or 1, free energies with
-another number of values than temperatures, or invalid temperatures, `points`, `degree`
-or `elements`. `phases_at` raises it for a fraction out of range.
+where $k_B$ is the Boltzmann constant. The second term is the free energy of ideal mixing.
+The first is a polynomial whose coefficients $a_k(T)$ are fitted to the given free energies
+at each temperature. Its degree is `degree`, or one less than the number of fractions if
+that is smaller.

@@ -1,17 +1,21 @@
 # Charged defects
 
-`finite_size_correction` corrects the energy of a charged point defect for the size of its
-cell, `defect_formation_energy` gives its formation energy against the Fermi level, and
-`charge_transition_levels` the levels where one charge state gives way to another. They
-take the energies and potentials of the [DFT](../dft/charged-cells.md) or of any other
-program; the vacancies of metals need none of this
-([Defect energies](defect-energies.md)).
+These functions turn the energies of cells with a charged point defect into formation
+energies and transition levels:
 
-The vacancy of diamond with one electron more, in the cubic cell of 64 sites. The DFT
-gives the energies of the perfect crystal and of the cell with the defect and the
-electrostatic potential at their atoms, with the same settings for both. The correction
-needs these and the dielectric constant, 5.79 from [`dielectric`](../dft/dielectric.md)
-of the primitive cell with 12 × 12 × 12 wave vectors:
+- `finite_size_correction` corrects the energy of a charged defect for the finite size of
+  its cell.
+- `defect_formation_energy` gives the formation energy as a function of the Fermi level.
+- `charge_transition_levels` finds the Fermi levels at which the stable charge of the defect
+  changes.
+
+They take energies and potentials from the [DFT](../dft/charged-cells.md) of MDAPY or from
+any other program. Vacancies in metals need no such correction, see [Defect
+energies](defect-energies.md).
+
+The example is a vacancy in diamond with one extra electron, in the cubic cell of 64 sites.
+The DFT computes the energy and the electrostatic potential at the atoms, for the perfect
+crystal and for the cell with the defect, both with the same settings:
 
 <!-- skip-test -->
 ```python
@@ -42,8 +46,11 @@ quartet = dict(magmoms=np.where(near, 0.75, 0.0), total_magnetization=3)
 ground("vacancy-1", vacancy, charge=-1, **quartet)
 ```
 
-From these files, [`crystal.xyz`](charged-defects/crystal.xyz) and
-[`vacancy-1.xyz`](charged-defects/vacancy-1.xyz), on any computer:
+The rest runs on any computer from the two files this writes,
+[`crystal.xyz`](charged-defects/crystal.xyz) and
+[`vacancy-1.xyz`](charged-defects/vacancy-1.xyz). The correction also needs the dielectric
+constant. Here it is 5.79, from [`dielectric`](../dft/dielectric.md) for the primitive cell
+with 12 × 12 × 12 k-points:
 
 <!-- files: charged-defects -->
 ```python
@@ -65,19 +72,20 @@ with plot.style():
     plot.save(fig, "images/charged-defects-potential", formats=("png",))
 ```
 
-![Potential around the negative vacancy of diamond](images/charged-defects-potential.png){ width="60%" }
+![Potential at the atoms around the negative vacancy in diamond against their distance from it](images/charged-defects-potential.png){ width="60%" }
 
-*The potential energy of an electron at the atoms around the vacancy, less that in the
-perfect crystal; the same of point charges in the dielectric medium; and the difference
-of the two. Beyond the dashed line the difference scatters about its mean, the full line,
-which aligns the two cells.*
+*Potential energy of an electron at the atoms around the vacancy, minus that in the perfect
+crystal (blue). The same for point charges in the dielectric medium (orange), and the
+difference of the two (green). Beyond the dashed line the difference scatters around its
+mean, the black line. This mean shows by how much the potentials of the two cells are
+shifted against each other.*
 
-The other charge states, [`vacancy+1.xyz`](charged-defects/vacancy+1.xyz),
+The other charge states come from the files
+[`vacancy+1.xyz`](charged-defects/vacancy+1.xyz),
 [`vacancy+0.xyz`](charged-defects/vacancy+0.xyz) and
-[`vacancy-2.xyz`](charged-defects/vacancy-2.xyz), come in the same way, each relaxed at
-its charge and spin. With
-the energies and corrections of all, the valence band maximum and the gap of the
-crystal, and the chemical potential of the atom taken out, that of diamond:
+[`vacancy-2.xyz`](charged-defects/vacancy-2.xyz), each relaxed with its own charge and spin.
+The formation energies also need the valence band maximum and the band gap of the crystal,
+and the chemical potential of the removed atom, here that of diamond:
 
 ```python
 from mdapy.properties.defects import charge_transition_levels, defect_formation_energy
@@ -106,124 +114,132 @@ with plot.style():
     plot.save(fig, "images/charged-defects-levels", formats=("png",))
 ```
 
-![Formation energies of the vacancy of diamond](images/charged-defects-levels.png){ width="60%" }
+![Formation energies of the vacancy in diamond against the Fermi level](images/charged-defects-levels.png){ width="60%" }
 
-*The formation energy of the vacancy of diamond in its charge states against the Fermi
-level, from the valence to the conduction band of PBE: V⁺, V⁰, V⁻ and V²⁻ follow each other
-as it rises.*
+*Formation energy of the vacancy in diamond in its charge states, for Fermi levels from the
+valence to the conduction band of PBE. As the Fermi level rises, the stable state changes
+from V⁺ to V⁰, V⁻ and V²⁻.*
 
-The example is not a converged result: the atoms were relaxed with Γ alone, and forces of
-up to 0.6 eV/Å are left at 2 × 2 × 2; V⁰ is the state of two unpaired electrons; that
-without them, relaxed on its own, lies 0.23 eV higher in PBE.
+These numbers are not converged. The atoms were relaxed with Γ alone, and with 2 × 2 × 2
+k-points forces of up to 0.6 eV/Å remain. V⁰ is computed with two unpaired electrons.
+Without unpaired electrons, and relaxed on its own, it lies 0.23 eV higher in PBE.
 
 ## What to give
 
-**The dielectric constant.** A number or the (3, 3) tensor. Around a defect whose atoms
-relax, the ions screen the charge as well as the electrons do: take the static tensor,
-the part of the electrons, which [`dielectric`](../dft/dielectric.md) gives, plus that of
-the ions. In diamond and silicon the atoms carry no Born effective charge and the part of
-the ions is zero; in oxides and nitrides it can be the larger one. With the atoms held at the sites
-of the perfect crystal only the electrons screen: take their part alone, as for the
-vertical transition of a neutral defect that takes up or gives a charge. A vertical
-transition from a charged state is screened by both, the first charge by ions and
-electrons and the change by the electrons, and needs a correction of its own
-([Gake et al. 2020](../reference/references.md#gake2020)), which is not here.
+**The dielectric constant** is a number or a (3, 3) tensor. Which one is right depends on
+whether the atoms can relax:
 
-**The potentials.** The electrostatic potential energy of an electron at each atom in eV,
-without exchange and correlation, in both cells by the same program and settings.
-`electrostatic_potential().at(positions)` averages that of the DFT around each atom with a
-Gaussian of 0.5 Å, with any kind of pseudopotential. A program that gives the potential
-of a positive charge needs the other sign.
+- Around a defect with relaxed atoms, the ions screen the charge as well as the electrons.
+  Use the static tensor, which is the sum of both parts.
+  [`dielectric`](../dft/dielectric.md) gives the part of the electrons. The part of the ions
+  is zero in diamond and silicon, whose atoms carry no Born effective charge. In oxides and
+  nitrides it can be the larger one.
+- With the atoms held at the sites of the perfect crystal, only the electrons screen. Use
+  their part alone. The same holds for a vertical transition in which a neutral defect gains
+  or loses a charge.
+- A vertical transition from a charged state is screened by both, the first charge by ions
+  and electrons and the change by the electrons only. It needs a correction of its own
+  ([Gake et al. 2020](../reference/references.md#gake2020)), which MDAPY does not have.
 
-**The valence band maximum.** On the scale of the same potentials. With whole bands
-`fermi` of the perfect crystal is the highest occupied level of its mesh of k-points,
-which is the maximum only if the mesh holds its wave vector: Γ, in every mesh of the DFT,
-for diamond and most semiconductors. Otherwise take the bands along a path,
-`bands = structure.band_structure("auto")` and, with n electrons in the cell and no spin,
-`bands.energies[0, :, n // 2 - 1].max() + bands.fermi`. An error of the maximum enters
-the formation energy times the charge. Bands on a path have a small error of their own where the
-cutoff lies just above the energy of a shell of plane waves, which then leaves the basis from one
-k-point to the next: at 700 eV the maximum along the path in diamond lies 6 meV above Γ, at 720 eV
-it is Γ itself.
+**The potentials** are the electrostatic potential energy of an electron at each atom in eV,
+without exchange and correlation. Compute both cells with the same program and settings. In
+MDAPY, `electrostatic_potential().at(positions)` averages the potential around each atom
+with a Gaussian of 0.5 Å, with any kind of pseudopotential. If another program gives the
+potential of a positive charge, change the sign.
 
-**The energies.** As computed, of the same cell, cutoffs, k-points and functional. The
-chemical potentials are on the same scale, such as the energy per atom of the crystal of
-an element.
+**The valence band maximum** must be on the energy scale of these potentials. When all bands
+are full or empty, `fermi` of the perfect crystal is the highest occupied level on its mesh
+of k-points. That is the maximum only if the mesh contains the k-point of the maximum. For
+diamond and most semiconductors this is Γ, which every mesh of the DFT contains. Otherwise
+compute the bands along a path, `bands = structure.band_structure("auto")`. For n electrons
+in the cell and no spin, the maximum is
+`bands.energies[0, :, n // 2 - 1].max() + bands.fermi`. An error of the maximum enters the
+formation energy multiplied by the charge.
+
+Bands along a path have a small error of their own when the cutoff lies just above the
+energy of a shell of plane waves, because this shell then drops out of the basis from one
+k-point to the next. In diamond at 700 eV the maximum along the path lies 6 meV above Γ. At
+720 eV it is at Γ itself.
+
+**The energies** are the computed ones, for the same cell, cutoffs, k-points and functional.
+The chemical potentials are on the same scale, for example the energy per atom of the
+crystal of an element.
 
 ## Parameters
 
 | Function | Parameters |
 |---|---|
-| `finite_size_correction(perfect, defect, charge, epsilon, perfect_potential, defect_potential, *, position=None)` | the perfect crystal and the cell with the defect, `System`s in the same box with `element`; the `charge` in e, positive with electrons removed; the dielectric constant or tensor; the potential energy of an electron at each atom of each cell in eV; the `position` of the defect in Å, by default the middle of the vacancies, interstitials and atoms of another element found |
-| `defect_formation_energy(perfect, defect, perfect_energy, defect_energy, chemical_potentials, *, vbm=None, correction=None)` | the two cells, whose atoms are counted; their energies in eV; a dict of the chemical potential in eV of each element exchanged; the valence band maximum in eV; the `FiniteSizeResult`, which holds the charge, none for a neutral defect |
-| `charge_transition_levels(states, gap)` | the `DefectFormationResult` of each charge, several of one charge such as its spin states, of which the lowest counts; the band gap in eV |
-| `band_filling(eigenvalues, occupations, weights, vbm, cbm, *, shift=0.0)` | the bands of the cell with the defect, as the [file of a ground state](../dft/logs.md#the-ground-state-in-a-file) holds them; the band edges of the perfect crystal in eV; the `shift` of the `FiniteSizeResult` |
+| `finite_size_correction(perfect, defect, charge, epsilon, perfect_potential, defect_potential, *, position=None)` | `perfect` and `defect` are the perfect crystal and the cell with the defect, `System`s in the same box with an `element` column. `charge` in e is positive when electrons are removed. `epsilon` is the dielectric constant or tensor. The two potentials are those of an electron at each atom in eV. `position` is that of the defect in Å. By default it is the middle of the vacancies, interstitials and foreign atoms that are found |
+| `defect_formation_energy(perfect, defect, perfect_energy, defect_energy, chemical_potentials, *, vbm=None, correction=None)` | `perfect` and `defect` are the two cells, whose atoms are counted. Their energies are in eV. `chemical_potentials` is a dict with the chemical potential in eV of each element that was added or removed. `vbm` is the valence band maximum in eV. `correction` is the `FiniteSizeResult`, which also holds the charge. Leave it out for a neutral defect |
+| `charge_transition_levels(states, gap)` | `states` are the `DefectFormationResult`s of all charges. For several states of one charge, for example with different spins, the lowest counts. `gap` is the band gap in eV |
+| `band_filling(eigenvalues, occupations, weights, vbm, cbm, *, shift=0.0)` | the first three are the bands of the cell with the defect, as the [file of a ground state](../dft/logs.md#the-ground-state-in-a-file) holds them. `vbm` and `cbm` are the band edges of the perfect crystal in eV. `shift` is that of the `FiniteSizeResult` |
 
 ## Results
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | **`FiniteSizeResult`** | | |
-| `energy` | float64 | the correction in eV, `point_charge + alignment` |
+| `energy` | float64 | the correction in eV, `point_charge + alignment`, to be added to the energy of the cell |
 | `point_charge`, `alignment` | float64 | its two parts in eV |
-| `shift` | float64 | how much higher the bands of the crystal lie in the cell of the defect, in eV; the alignment is the charge times it |
+| `shift` | float64 | how much higher the bands of the crystal lie in the cell with the defect, in eV. The alignment is the charge times this shift |
 | `scatter` | float64 | the standard deviation in eV of the difference over the atoms far from the defect |
-| `localization` | float64 | the part of the potential of a point charge that the cell shows ([below](#when-it-holds)) |
-| `charge`, `epsilon`, `position`, `radius` | | the charge, the (3, 3) tensor, the position of the defect and the radius in Å beyond which the site of an atom is far |
-| `atoms`, `sites` | (M,) int64 | the atoms that keep a site of the crystal, and that site |
-| `distance`, `difference`, `model`, `far` | (M,) float64, `far` bool | of each: its distance from the defect in Å, the potential less that of the crystal and that of the point charges in eV, and whether it is far |
+| `localization` | float64 | how much of the potential of a point charge the cell shows, see [below](#when-it-holds) |
+| `charge`, `epsilon`, `position`, `radius` | | the charge, the (3, 3) tensor, the position of the defect, and the distance in Å beyond which the site of an atom counts as far |
+| `atoms`, `sites` | (M,) int64 | the atoms that keep a site of the crystal, and these sites |
+| `distance`, `difference`, `model`, `far` | (M,) float64, `far` bool | for each of these atoms, its distance from the defect in Å, its potential minus that in the crystal in eV, the potential of the point charges there in eV, and whether it is far |
 | **`DefectFormationResult`** | | |
-| `energy`, `at(fermi)` | float64 | the formation energy in eV with the Fermi level at the valence band maximum, and at `fermi` eV above it |
+| `energy`, `at(fermi)` | float64 | the formation energy in eV with the Fermi level at the valence band maximum, and `fermi` eV above it |
 | `defect`, `perfect`, `chemical`, `reference`, `point_charge`, `alignment` | float64 | its parts in eV: `defect - perfect + chemical + reference + point_charge + alignment` |
-| `charge`, `added` | | the charge, and the atoms added (+) or removed (−) of each element |
+| `charge`, `added` | | the charge, and how many atoms of each element were added (+) or removed (−) |
 | **`TransitionLevelsResult`** | | |
-| `charges`, `energies`, `states` | (Q,) | each charge, its lowest formation energy at the valence band maximum, and which of the states given has it |
+| `charges`, `energies`, `states` | (Q,) | each charge, its lowest formation energy with the Fermi level at the valence band maximum, and the index of the state that has it |
 | `levels`, `level(q1, q2)` | (Q, Q) float64 | the level between two charges in eV above the valence band maximum |
-| `stable`, `transitions` | (T + 1,), (T,) float64 | the charges that are stable in the gap as the Fermi level rises, and the levels between them |
-| `energy(fermi)` | float64 | the lowest formation energy at `fermi` |
+| `stable`, `transitions` | (T + 1,), (T,) float64 | the charges that are stable in the gap as the Fermi level rises, and the levels at which they change |
+| `energy(fermi)` | float64 | the lowest formation energy at `fermi` eV above the valence band maximum |
 | **`BandFillingResult`** | | |
-| `electrons`, `holes` | float64 | those of the cell above the conduction band minimum and below the valence band maximum |
-
-## For a training set
-
-A potential is best trained on the energies as computed: the correction belongs to the
-cell, not to the positions of its atoms, and the forces need none. Each frame can hold the
-parts, to be added when formation energies are compared: `point_charge`, which is
-the same for every frame of one charge in one cell; `alignment`, with the `scatter`; and
-the valence band maximum of the perfect crystal in the same cell, which enters with the
-charge. They are plain numbers, so `System.info` or the comment line of a file takes them.
+| `electrons`, `holes` | float64 | the electrons of the cell above the conduction band minimum and the holes below the valence band maximum. States up to 0.1 eV inside the gap count as well |
 
 ## When it holds
 
-The charge has to be held within the cell, and the crystal around it has to respond as
-its dielectric tensor. Two numbers tell:
+The correction assumes that the charge stays near the defect, and that the crystal around it
+responds like a medium with the given dielectric tensor. Two numbers show whether this is
+true.
 
-- `scatter` is what is left of the potential far away when that of the point charges and
-  the mean are taken off. The alignment is known to about the charge times it over the
-  root of the number of far atoms, and to what the choice of these atoms changes.
-- `localization` is the slope of the potential against that of the point charges over
-  the atoms beyond half of `radius`: near 1 for a charge the cell holds, 0 for one spread
-  over it. A Gaussian charge whose width is half the radius gives about 0.5, and its
-  corrected energy is off by less than 2 % of q²/(εR); one of 0.8 of the radius 0.07, and
-  the correction warns below 0.1. In a small cell the potential of the neutral defect adds to
-  the slope, with the sign of the charge: the vacancy of 64 sites above gives 0.72 as V⁻
-  and 0.20 as V⁺. The potentials of these less that of V⁰ mirror each other within 0.02 eV:
+**`scatter`** is what remains of the potential far from the defect, after the potential of
+the point charges and the mean are subtracted. The uncertainty of the alignment is about the
+charge times `scatter` divided by the square root of the number of far atoms. The choice of
+these atoms adds to it.
+
+**`localization`** is the slope of the potential against that of the point charges, over the
+atoms beyond half of `radius`. It is near 1 when the cell holds the charge, and 0 when the
+charge is spread over the cell. The function warns below 0.1. Two examples show what the
+values mean:
+
+- A Gaussian charge with a width of half of `radius` gives about 0.5, and its corrected
+  energy is wrong by less than 2 % of q²/(εR), where R is `radius`. With a width of 0.8 of
+  `radius` the slope is 0.07.
+- In a small cell the potential of the neutral defect also contributes to the slope, with
+  the sign of the charge. The vacancy above gives 0.72 as V⁻ and 0.20 as V⁺. After the
+  potential of V⁰ is subtracted, those of V⁺ and V⁻ are mirror images within 0.02 eV, so
   both hold their charge.
 
-What is left depends on the cell and on the k-points
-([Verification](../dft/verification.md#charged-defects)). In diamond, unrelaxed and with one charge,
-the corrected energies of 64 and 216 sites agree within 0.001 eV for V⁻ and 0.02 eV for N⁺, once the
-k-points of each are converged. Take the 0.02 eV as the accuracy in 64 sites: errors of that size
-cancel in part for V⁻. Γ alone is wrong by 0.6 eV for V⁻ in 64 sites and by 0.08 eV in 216.
-Converge the k-points of the smaller cell first, and compare cells only then. A level that is
-partly filled is a band in a small cell, and the energy its electrons gain in it is no matter of the
-charge: the neutral vacancy moves by 0.10 eV between the same two cells, and the correction does
-not touch it.
+**Cell and k-points.** The corrected energy still depends on both
+([Verification](../dft/verification.md#charged-defects)). For diamond with unrelaxed atoms
+and one charge, the energies of 64 and 216 sites agree within 0.001 eV for V⁻ and within
+0.02 eV for N⁺, once the k-points of each cell are converged. The smaller difference is
+partly due to errors that cancel, so take 0.02 eV as the accuracy with 64 sites. With Γ
+alone the energy of V⁻ is wrong by 0.6 eV with 64 sites and by 0.08 eV with 216. Converge
+the k-points of the smaller cell first, and only then compare cells.
 
-An electron in the conduction band or a hole in the valence band is not a charge of the
-defect, and no correction of this kind makes its energy that of a localized state.
-`band_filling` counts them, with the edges moved by `shift`, and warns; the filling of
-the bands ([Lany and Zunger 2008](../reference/references.md#lany2008)) is not corrected:
+**Partly filled levels.** In a small cell such a level forms a band, and its electrons gain
+energy from this. This has nothing to do with the charge, and the correction does not remove
+it. The neutral vacancy changes by 0.10 eV between the same two cells for this reason.
+
+**Carriers in the bands.** An electron in the conduction band or a hole in the valence band
+does not belong to the defect. No correction of this kind turns its energy into that of a
+localized state. `band_filling` counts such carriers, with the band edges moved by `shift`,
+and warns above 0.01. It does not correct the energy for the filling of the bands ([Lany and
+Zunger 2008](../reference/references.md#lany2008)):
 
 <!-- skip-test -->
 ```python
@@ -237,44 +253,62 @@ filling = band_filling(
 filling.electrons, filling.holes  # 0.0 and 0.0: the levels of V⁻ lie in the gap
 ```
 
-The correction is that of a crystal in every direction. A slab, a wire or a molecule in a
-vacuum is refused, as the medium around its charge is not one dielectric. In a crystal
-whose tensor is far from isotropic a compact charge is not a sphere of the medium, and
-part of the error stays: in tests with a Gaussian charge and constants of 3.2 to 7.5,
-0.02 eV of 1.1 eV. The stress of a charged cell gets no correction
-([Charged cells](../dft/charged-cells.md#forces-and-stress)).
+**Slabs and anisotropic crystals.** The correction is made for a crystal that fills its box.
+Slabs, wires and molecules in vacuum are refused, because the charge is then not surrounded
+by a uniform medium. In a strongly anisotropic crystal part of the error remains. In tests
+with a Gaussian charge and dielectric constants from 3.2 to 7.5 it was 0.02 eV of 1.1 eV.
+
+**Stress.** The stress of a charged cell is not corrected, see [Charged
+cells](../dft/charged-cells.md#forces-and-stress).
+
+## For a training set
+
+Train a potential on the energies as they were computed. The correction depends mainly on
+the cell and the charge, and the forces need none. To compare formation energies later, keep
+the parts of the correction with each frame: `point_charge`, which is the same for all
+frames with one charge in one cell, `alignment` with its `scatter`, and the valence band
+maximum of the perfect crystal in the same cell. They are plain numbers, so `System.info` or
+the comment line of a file can hold them.
 
 ## Errors
 
-`finite_size_correction` raises `InvalidParameter` for two cells in different boxes or
-of different crystals, a crystal that is not periodic or has a layer of 6 Å without atoms,
-a tensor that is not symmetric or below 1, potentials of the wrong number, no atom beyond
-`radius`, and a position that is not given and cannot be found: a defect that only moves
-atoms, such as a trapped charge, or sites that differ in several places.
-`defect_formation_energy` raises it without the chemical potential of an element
-exchanged and for a charge without `vbm`, and `charge_transition_levels` without states,
-for states of different atoms and for a gap that is not positive. `MissingProperty` is
-raised for cells without `element`.
+`finite_size_correction` raises `InvalidParameter` when
+
+- the two cells have different boxes, or are not of the same crystal;
+- the crystal is not periodic in every direction, or has an empty layer thicker than 6 Å;
+- the dielectric tensor is not symmetric or has an eigenvalue below 1;
+- a potential does not have one finite value for each atom;
+- no atom lies beyond `radius`;
+- `position` is not given and cannot be found. This happens when the defect only moves
+  atoms, as a trapped charge does, or when the cells differ at several distant places.
+
+`defect_formation_energy` raises it when the chemical potential of an added or removed
+element is missing, when a charged defect has no `vbm`, or when an energy is not finite.
+`charge_transition_levels` raises it when there are no states, when the states differ in
+their atoms, or when the gap is not positive. `band_filling` raises it when the shapes of
+the arrays do not match, or `cbm` is not above `vbm`. Cells without an `element` column
+raise `MissingProperty`.
 
 ## Definition
 
-The formation energy of a defect of charge $q$ is
+The formation energy of a defect with charge $q$ is
 
 $$
 E_f = E_\text{defect} - E_\text{perfect} - \sum_i n_i \mu_i
 + q\,(E_\text{VBM} + E_F) + E_\text{corr},
 $$
 
-$n_i$ the atoms of element $i$ added, $\mu_i$ their chemical potential and $E_F$ the Fermi
-level above the valence band maximum. Two charges are as stable at
-$\varepsilon(q/q') = [E_f(q) - E_f(q')]/(q' - q)$, the energies at $E_F = 0$.
+where $n_i$ is the number of atoms of element $i$ that were added, $\mu_i$ is their chemical
+potential, and $E_F$ is the Fermi level above the valence band maximum. Two charges $q$ and
+$q'$ are equally stable at the level $\varepsilon(q/q') = [E_f(q) - E_f(q')]/(q' - q)$, with
+both energies taken at $E_F = 0$.
 
-The correction is that of
-[Kumagai and Oba (2014)](../reference/references.md#kumagai2014), who extended that of
-[Freysoldt et al. (2009)](../reference/references.md#freysoldt2009) to tensors and to
-the potentials at the atoms. With $v(\mathbf r)$ the potential of unit point charges, one
-in each cell of volume $\Omega$, in the medium of the dielectric tensor $\epsilon$ with
-the background that makes them neutral, its mean zero,
+The correction $E_\text{corr}$ is that of [Kumagai and Oba
+(2014)](../reference/references.md#kumagai2014). They extended the method of [Freysoldt et
+al. (2009)](../reference/references.md#freysoldt2009) to dielectric tensors and to
+potentials at the atoms. It uses the potential $v(\mathbf r)$ of unit point charges, one in
+each cell of volume $\Omega$, in a medium with the dielectric tensor $\epsilon$. A uniform
+background makes the cell neutral, and the mean of $v$ is zero. In Gaussian units it is
 
 $$
 v(\mathbf r) = \sum_{\mathbf R} \frac{\operatorname{erfc}(\gamma s_{\mathbf R})}
@@ -285,30 +319,39 @@ e^{i \mathbf G \cdot \mathbf r} - \frac{\pi}{\Omega \gamma^2},
 \qquad s_{\mathbf R}^2 = (\mathbf r + \mathbf R)\, \epsilon^{-1} (\mathbf r + \mathbf R),
 $$
 
-whatever $\gamma$, and $v_M$ the same at a charge without its own term, the two parts are
+The sums run over the lattice vectors $\mathbf R$ and the reciprocal lattice vectors
+$\mathbf G$. The result does not depend on $\gamma$. With $v_M$, the same potential at a
+point charge without its own contribution, the correction is
 
 $$
 E_\text{corr} = -\tfrac12 q^2 v_M + q\, \big\langle U_\text{defect}(\mathbf r_i)
 - U_\text{perfect}(\mathbf r_i) + q\, v(\mathbf r_i) \big\rangle_\text{far},
 $$
 
-$U$ the potential energy of an electron, $-q v$ that from the point charges. In a cube of
-side $L$ and an isotropic medium the first part is $\alpha q^2 / (2 \epsilon L)$ with
-$\alpha = 2.8373$. The second holds what is not a point charge: the potential averages to
-zero over the cell, so a short-ranged part of it near the defect shifts all the rest, with
-which the background interacts. The atoms far from the defect are those outside the
-sphere that touches the Wigner–Seitz cell of the box, its `radius` half the shortest vector
-between two images; the site of an atom decides, so that a relaxation and the other charges
-keep the same atoms, and a site on the sphere is not one of them.
+where $U$ is the potential energy of an electron, and $-q v$ is the part of it that comes
+from the point charges.
 
-The energy of a charged cell, the valence band maximum and the potentials all move with the
-zero of the potential, and only the sum above does not: a constant $c$ on the potential of
-the defect's cell changes its energy by $-qc$ and the alignment by $+qc$.
+**The first part** is the energy of the point charges and their background. In a cube of
+side $L$ and an isotropic medium it is $\alpha q^2 / (2 \epsilon L)$ with $\alpha = 2.8373$.
+
+**The second part** accounts for the difference between the defect and a point charge. The
+mean of the potential over the cell is always zero. A short-ranged part near the defect
+therefore shifts the potential everywhere else, and the background interacts with this
+shift.
+
+**The far atoms** are those whose sites lie outside the largest sphere around the defect
+that fits into the Wigner–Seitz cell of the box. Its radius is half the shortest distance
+between two images. Because the sites decide and not the positions, a relaxation or another
+charge does not change which atoms count. A site exactly on the sphere is not far.
+
+**The zero of the potential** is arbitrary in a periodic cell. The energy of a charged cell,
+the valence band maximum and the potentials all depend on it, but their sum above does not.
+A constant $c$ added to the potential of the cell with the defect changes its energy by
+$-qc$ and the alignment by $+qc$.
 
 !!! quote "Please cite"
 
-    [Kumagai and Oba (2014)](../reference/references.md#kumagai2014) and
-    [Freysoldt et al. (2009)](../reference/references.md#freysoldt2009) for the
-    correction; [Komsa et al. (2012)](../reference/references.md#komsa2012) and
-    [Freysoldt et al. (2011)](../reference/references.md#freysoldt2011) explain and
-    compare such schemes.
+    [Kumagai and Oba (2014)](../reference/references.md#kumagai2014) and [Freysoldt et al.
+    (2009)](../reference/references.md#freysoldt2009) for the correction. [Komsa et al.
+    (2012)](../reference/references.md#komsa2012) and [Freysoldt et al.
+    (2011)](../reference/references.md#freysoldt2011) explain and compare such schemes.

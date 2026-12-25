@@ -35,26 +35,26 @@ MDAPY 2.0 一次增加一个功能。本页列出每项改动都遵循的规则�
 
 | 标签页 | 目录 | 内容 |
 |---|---|---|
-| Getting started | `getting-started/` | 安装、快速上手，以及 `getting-started/learn/` 中的课程和速查表 |
-| Structures | `structures/` | 体系、盒子、原子选择、文件和轨迹、`build/` 中的构建器、近邻列表和线程，以及 `interop/` 中的其他程序 |
-| Simulation | `simulation/` | `potentials/` 中的势函数、能量最小化、路径与速率、分子动力学及其控制项、蒙特卡洛 |
+| 入门（Getting started） | `getting-started/` | 安装、快速上手，以及 `getting-started/learn/` 中的课程和速查表 |
+| 结构（Structures） | `structures/` | 体系、盒子、原子选择、文件和轨迹、`build/` 中的构建器、近邻列表和线程，以及 `interop/` 中的其他程序 |
+| 模拟（Simulation） | `simulation/` | `potentials/` 中的势函数、能量最小化、路径与速率、分子动力学及其控制项、蒙特卡洛 |
 | DFT | `dft/` | 平面波 DFT：计算器、磁性、电子结构、声子与响应、表面与缺陷、热电子与高速原子，以及检验方式 |
-| Properties | `properties/` | 缺陷、弹性、声子、热导率和热力学 |
-| Analysis | `analysis/` | 各种分析、`visualization/` 中的图片、`fitting/` 中的图表与拟合 |
+| 性质（Properties） | `properties/` | 缺陷、弹性、声子、热导率和热力学 |
+| 分析（Analysis） | `analysis/` | 各种分析、`visualization/` 中的图片、`fitting/` 中的图表与拟合 |
 | MLIP | `mlip/` | 训练集和模型的度量 |
-| Examples | `examples/` | 从头到尾的完整计算，各占一页 |
-| Performance | `performance/` | MDAPY 和其他程序的计时 |
-| Reference | `reference/` | `reference/api/` 中的 Python API、单位与约定、元素、术语表、参考文献、文件格式 |
-| About | `about/` | 版本说明、兼容性、代码历史、报告问题、本页 |
+| 示例（Examples） | `examples/` | 从头到尾的完整计算，各占一页 |
+| 性能（Performance） | `performance/` | MDAPY 和其他程序的计时 |
+| 参考（Reference） | `reference/` | `reference/api/` 中的 Python API、单位与约定、元素、术语表、参考文献、文件格式 |
+| 关于（About） | `about/` | 版本说明、兼容性、代码历史、报告问题、本页 |
 
 从 Structures 到 MLIP，每个部分以一页开篇，即它的 `index.md`，按同样的方式构建，使读者一眼看出该部分能做什么：
 
 1. 用两三句话说明该部分让读者能做什么，以及不做什么；
-2. **Start here**：每个人都需要的两三页；
+2. **从这里开始**（Start here）：每个人都需要的两三页；
 3. 导航中每一章一张卡片（`<div class="grid cards overview" markdown>`）：一幅缩小时仍清晰的图片、名称和一行短语；两个小章可以共用一张卡片；
 4. 每一章在其名称下列出它的页面（`<div class="features" markdown>`），每页一行：带链接的名称、用十几个词说明页面做什么（不超过页面自身所述），以及调用方式；Simulation 中还写明在哪里运行；
 5. 当该部分有流程时给一幅流程图，用墨色和灰色的 `mermaid` 代码块（分子动力学运行、自洽场、训练集循环），以及该部分的需求和限制（如有）；
-6. **What comes out**：该部分给出什么，以及下一步由哪个部分接手。
+6. **输出结果**（What comes out）：该部分给出什么，以及下一步由哪个部分接手。
 
 图片取自功能页面；一篇开篇页中的图片合计小于 1.2 MB。`tests/test_docs.py` 检查每个部分的每一页都能从其开篇页链接到。示例部分以卡片画廊开篇，每个示例一张。
 

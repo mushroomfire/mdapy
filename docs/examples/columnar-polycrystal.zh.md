@@ -85,7 +85,7 @@ pairs = np.unique(pairs, axis=0)  # 每对相接的晶粒，只计一次
 turn = np.abs(angles[pairs[:, 0]] - angles[pairs[:, 1]]) % 120.0
 misorientation = np.minimum(turn, 120.0 - turn)
 len(pairs)  # 36：每个晶粒与另外六个相接
-misorientation.min(), misorientation.max()  # 17.2 度和 22.6 度
+misorientation.min(), misorientation.max()  # 17.2 度和 42.6 度
 ```
 
 ## 图像 { #a-picture }

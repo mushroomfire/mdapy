@@ -238,7 +238,7 @@ radial distribution function.
   Voronoi cells the same volumes and numbers of faces, and with the faces
   as many of OVITO's bonds at each atom, but for faces of no area that one
   tessellation of millions of atoms finds and the other not (at most one
-  atom in 100 000). freud computes in single precision, which
+  atom in 100 000, two with the faces). freud computes in single precision, which
   rounds positions in a box of 600 Å by some 3e-5 Å: values agree within
   1e-4; the numbers of neighbors and the bins of the radial distribution
   function within the pairs closer than 1e-4 Å to a cutoff or the edge of a

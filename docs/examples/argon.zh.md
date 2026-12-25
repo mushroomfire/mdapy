@@ -155,7 +155,7 @@ rta = thermal_conductivity(anharmonic, temperatures, mesh=11)
 rta.kappa[:, 0, 0]  # 1.47、1.04、0.82、0.57、0.43 W/(m K)
 ```
 
-分子动力学包含所有阶的非谐性，使用同样大小的 256 原子盒子，在每个温度下做 400 ps 等能运行：
+分子动力学包含所有阶的非谐性，使用晶格常数相同的 256 原子盒子，在每个温度下做 400 ps 等能运行：
 
 ```python
 md = [

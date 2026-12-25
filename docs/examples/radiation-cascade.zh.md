@@ -305,7 +305,7 @@ NRT 模型（[Norgett, Robinson and Torrens 1975](../reference/references.md#nor
 ```python
 from matplotlib.ticker import FuncFormatter
 
-# rows：cascade.py 每次运行一个字典：material、energy、damage、pairs、error
+# rows：每种材料和每个能量一个字典：material、energy、damage、pairs、error
 # arc-dpa：E_d (eV)、b 和 c；Liu et al. 的幂律 N = a E^b，E 以 keV 计，
 # 钨分两段，在 29 keV 处相交
 ARC = {"W": (70.0, -0.56, 0.12), "HEA": (51.0, -0.73, 0.21)}

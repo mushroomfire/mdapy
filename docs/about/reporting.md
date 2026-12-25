@@ -66,7 +66,7 @@ with open("report.txt", "w") as report:
 | MDAPY threads | How many threads MDAPY is using now ([Parallelism](../structures/parallelism.md)). |
 | GPU | The one that traces pictures and how, or `none found` ([Pictures on the GPU](../getting-started/installation.md#pictures-on-the-gpu)). |
 | FFmpeg | Whether [movies](../analysis/visualization/movies.md) can be written. |
-| numpy | Its version and, in brackets, the linear algebra library as numpy names it. On conda-forge that is only `blas`, whichever library conda installed. |
+| numpy | Its version and, in parentheses, the linear algebra library as numpy names it. On conda-forge that is only `blas`, whichever library conda installed. |
 | numpy to seekpath | What MDAPY requires. |
 | The packages below them | What the code of MDAPY uses when they are installed, each for a feature of its own. |
 

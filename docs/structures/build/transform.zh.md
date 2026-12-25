@@ -1,6 +1,6 @@
 # 周期复制与镜像
 
-`mdapy.transform` 中有三个函数处理周期盒子。`replicate` 沿周期方向重复一个体系，和 LAMMPS 的 `replicate` 一样。`wrap` 把盒外的原子移回盒内。`unwrap` 正好相反，它把原子放回从未卷回时应在的位置。
+`mdapy.transform` 中有三个函数处理周期盒子。`replicate` 沿周期方向重复一个体系，和 LAMMPS 的 `replicate` 一样。`wrap` 把盒外的原子移回盒内。`unwrap` 正好相反：假如原子从来没有卷回过，它会在哪里，就把它放到哪里。
 
 ```python
 import mdapy as mp

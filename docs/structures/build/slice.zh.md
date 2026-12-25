@@ -11,7 +11,7 @@ lower = slice(crystal, "z", 18.0)  # z ≤ 18 Å 的原子
 upper = slice(crystal, "z", 18.0, invert=True)  # 其余原子
 # 法向 [111]、厚 6 Å 的薄层，穿过盒子中心
 slab = slice(crystal, (1, 1, 1), 31.3, width=6.0)
-# 同一个面，用过一点代替到原点的距离
+# 同一个面，但给出面上的一点，而不是到原点的距离
 middle = crystal.box.origin + crystal.box.matrix.sum(axis=0) / 2
 same = slice(crystal, (1, 1, 1), through=middle, width=6.0)
 # 或用它在盒子矢量下的 Miller 指数，离盒子原点

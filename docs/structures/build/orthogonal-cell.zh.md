@@ -1,6 +1,6 @@
 # 正交胞
 
-有些程序和方法要求盒子的角都是直角。`mdapy.transform.orthogonal_cell` 为晶体找出这样的盒子，它的三个矢量分别沿 x、y 和 z。例如，金属的六方晶胞中 **a** 与 **b** 的夹角是 120°，它会变成一个长方形的晶胞。这个函数沿每个轴取最短的、正好沿着该轴的晶格矢量组合，和 atomsk 的 orthogonal cell 一样。
+有些程序和方法要求盒子的角都是直角。`mdapy.transform.orthogonal_cell` 为晶体找出这样的盒子，它的三个矢量分别沿 x、y 和 z。例如，金属的六方晶胞中 **a** 与 **b** 的夹角是 120°，它会变成一个长方形的晶胞。沿每个轴，这个函数把盒子的晶格矢量组合起来，取正好沿着这个轴的组合中最短的一个，和 atomsk 的 orthogonal cell 一样。
 
 ```python
 from mdapy.build import build_crystal
@@ -58,7 +58,7 @@ write_png("images/orthogonal-cell.png", np.hstack(pictures))
 遇到下面的情况，`orthogonal_cell` 会抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)：
 
 - 盒子不是在每个方向都是周期的；
-- 在 `max_search` 以内，没有任何晶格矢量组合沿着某个轴；
+- 在 `max_search` 以内，至少有一个轴找不到沿着它的晶格矢量组合；
 - `max_search` 不是正整数，或者 `tolerance` 不是正数。
 
 ## 另见 { #see-also }

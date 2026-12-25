@@ -1,6 +1,6 @@
 # 多晶与孪晶
 
-`build_polycrystal` 用晶粒填满一个周期盒子。每个晶粒有一个种子点，它把晶胞的晶体转到自己的取向，填满这个种子点的 Voronoi 胞。`twin_lamellae` 搭建由孪晶片层组成的晶体。把它作为结构单元，得到的就是带孪晶的晶粒。
+`build_polycrystal` 用晶粒填满一个周期盒子。每个晶粒在盒子里有一个种子点。晶胞重复成晶体，转到这个晶粒的取向，再填满这个种子点的 Voronoi 胞，就成了一个晶粒。`twin_lamellae` 搭建由孪晶片层组成的晶体。把它作为结构单元，得到的就是带孪晶的晶粒。
 
 ```python
 import numpy as np
@@ -11,7 +11,7 @@ copper = build_crystal("fcc", 3.615, elements="Cu")
 grains = build_polycrystal(copper, mp.Box(80.0), 8, seed=1)
 grains.table["grain"]  # 每个原子所属的晶粒
 
-# 孪晶化的晶粒：六个 (111) 面的片层
+# 带孪晶的晶粒：每个片层有六个 (111) 面
 layers = build_crystal(
     "fcc", 3.615, elements="Cu", orientation=[(1, 1, -2), (-1, 1, 0), (1, 1, 1)]
 )
@@ -145,8 +145,8 @@ len(seeds), len(graded)  # 103 个晶粒，122207 个原子
 遇到下面的情况，`build_polycrystal` 会抛出 `InvalidParameter`：
 
 - 结构单元或盒子不是在每个方向都是周期的，或者结构单元没有原子；
-- 晶粒数小于一，或者种子点的形状不是 (G, 3)；
-- 取向的形状不对，或者不是旋转；
+- 晶粒数小于一，或者种子点数组的形状不是 (G, 3)；
+- 取向数组的形状不对，或者其中有的矩阵不是旋转矩阵；
 - `min_distance` 为负；
 - 盒子沿两个轴都不比结构单元长；
 - 在柱状多晶中，某个盒子不是正交的，或者某个旋转不是绕柱轴的；

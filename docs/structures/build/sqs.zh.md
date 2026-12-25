@@ -104,7 +104,7 @@ MDAPY 根据位置之间的距离划分壳层，由近到远。所以晶格必�
 
 ## 定义 { #definition }
 
-`sqs_alloy` 使下面这个与随机合金的偏差最小：
+`sqs_alloy` 要最小化的，是结构与随机合金的偏差：
 
 $$
 D = \sum_s w_s \sum_{a,b} \left( \frac{N^{(s)}_{ab}}{P_s} - x_a x_b \right)^2
@@ -112,7 +112,7 @@ $$
 
 其中
 
-- $N^{(s)}_{ab}$ 是壳层 $s$ 中从元素 $a$ 的原子到元素 $b$ 的原子的有序对数；
+- $N^{(s)}_{ab}$ 是壳层 $s$ 中由元素 $a$ 的原子指向元素 $b$ 的原子的有序原子对的数目；
 - $P_s$ 是壳层 $s$ 中所有原子对的数目；
 - $x_a$ 是各元素的比例；
 - $w_s$ 是壳层 $s$ 的权重（`weights`）。
@@ -124,4 +124,4 @@ $$
 !!! quote "请引用"
     [Zunger et al. (1990)](../../reference/references.md#zunger1990)。
 
-<!-- translated from 8dcb91d4d891 -->
+<!-- translated from 12ffed83c89b -->

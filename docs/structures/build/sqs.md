@@ -25,7 +25,7 @@ right = render(cantor, width=600, height=600, legend=True)
 write_png("images/sqs.png", np.hstack([left, right]))
 ```
 
-![Special quasi-random structures](images/sqs.png)
+![Special quasirandom structures](images/sqs.png)
 
 *Left: equiatomic CuNi with 256 atoms. The pair correlations in its first three shells are
 as close to those of the random alloy as the cell allows. Right: the Cantor alloy on the

@@ -109,12 +109,13 @@ Each function returns a new [`System`](../system.md):
 - `slip` keeps the order of the atoms. If the axis is periodic, the box vector moves with
   the atoms. The crystal then slips on one plane only, and not on a second one where the
   box repeats.
-- `add_vacuum` first puts every atom inside the box along the axis, periodic or not, so
-  the two surfaces are at the boundary of the box. Atoms slightly below the boundary, as
-  in a relaxed or hot crystal, move to the other surface: shift the crystal first if a
-  layer lies on the boundary. The periodicity does not change. With a periodic axis the
-  slab has two surfaces that face each other across the vacuum. Along the box vector,
-  their outermost layers are `thickness` plus one layer spacing apart.
+- `add_vacuum` keeps the periodicity. Along a periodic axis it first moves every atom into
+  the box, together with its `image` if the system has that column. The slab then has two
+  surfaces at the boundary of the box, which face each other across the vacuum. Along the
+  box vector, their outermost layers are `thickness` plus one layer spacing apart. If a
+  layer lies on the boundary, atoms that are slightly below it, as in a relaxed or hot
+  crystal, move to the other surface, so shift such a crystal first. Along an axis that is
+  not periodic, no atom moves, and the surfaces need not be at the boundary.
 
 ## Errors
 

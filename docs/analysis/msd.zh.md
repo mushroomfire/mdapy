@@ -1,6 +1,6 @@
 # 均方位移
 
-`MeanSquaredDisplacement` 给出轨迹中原子的均方位移随帧间间隔的变化，由此可得扩散系数。
+均方位移（MSD）表示轨迹中的原子在给定时间内移动了多远。在固体中，它很快就不再增大，因为原子只在格点附近振动。在液体中，它随时间线性增大，由斜率可以得到扩散系数。在 MDAPY 中它是 `MeanSquaredDisplacement` 类：
 
 ```python
 import numpy as np
@@ -15,7 +15,7 @@ frames = [mp.System(box.wrap(x)[0], box, elements="Ar") for x in walk]
 
 result = MeanSquaredDisplacement().compute(frames)  # 或一个 Trajectory
 result.lag, result.msd  # 间隔（帧），MSD（Å²）
-dt = 0.1  # 帧间时间（ps）
+dt = 0.1  # 相邻两帧的时间间隔（ps）
 slope = np.polyfit(result.lag[1:50] * dt, result.msd[1:50], 1)[0]
 diffusion = slope / 6  # Å²/ps，约 0.05
 ```
@@ -31,27 +31,31 @@ with plot.style():
 
 ![均方位移](images/msd.png)
 
-*随机行走随时间线性扩展；拟合斜率除以 6 即图例中的扩散系数。*
+*随机行走的均方位移随时间线性增大。图例中给出扩散系数，即拟合直线的斜率除以 6。*
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `window` | bool | `True` | | 对所有时间起点取平均，否则只相对第一帧度量 |
-| `unwrap` | bool | `True` | | 跨越周期边界追踪原子；否则直接使用给定位置（已展开） |
+| `window` | bool | `True` | | `True`：对所有时间起点取平均；`False`：只从第一帧算起 |
+| `unwrap` | bool | `True` | | `True`：跨过周期边界跟踪原子；`False`：直接使用给出的位置，它们应当已经展开 |
 
-`compute(frames)` 接收体系序列，如列表或 [`Trajectory`](../structures/trajectory.md)，每帧中原子相同。当第一帧有 `id` 列时（如 LAMMPS dump），每帧都需要有该列，原子按 id 匹配，各帧列出原子的顺序任意；没有 id 时，各帧原子顺序相同。
+`compute(frames)` 接受一系列体系，每一帧的原子都相同，例如列表或 [`Trajectory`](../structures/trajectory.md)。
 
-给 `unwrap=True` 时，跨越周期边界逐帧追踪每个原子：
+**原子的顺序。** 如果第一帧有 `id` 列，例如 LAMMPS 的 dump，那么每一帧都要有这一列。这时原子按 id 对应，所以各帧中原子的顺序可以不同。没有 id 时，各帧中原子的顺序必须相同。
 
-- 当两个相邻帧都有镜像标志（`image` 列，如带 `ix iy iz` 的 LAMMPS dump）时依据该标志；
-- 否则取离它在上一帧中位置最近的周期镜像，这要求每个原子在两帧之间的移动小于盒子的一半。
+**跨过周期边界的原子。** 使用 `unwrap=True` 时，MDAPY 逐帧跟踪每个原子，跨过周期边界也不会跟丢：
 
-盒子可以逐帧变化。有镜像标志时，原子在某帧中的位置是其位置加上标志乘以该帧的晶格矢量，即 LAMMPS 和 OVITO 的展开方式：盒子变化时，离出发点若干个盒子远的原子随盒子移动，移动量为变化量乘以这个倍数。给 `unwrap=False` 时（位置已经展开，如 LAMMPS dump 的 `xu yu zu`），直接使用给定位置。
+- 如果相邻两帧都有镜像标志，就使用它们。镜像标志是 `image` 列，在 LAMMPS 的 dump 中是 `ix iy iz`。
+- 否则，取离前一帧的位置最近的周期镜像。这要求每个原子在两帧之间移动的距离小于盒子的一半。
 
-## 来自分子动力学的数据 { #from-molecular-dynamics }
+使用 `unwrap=False` 时，MDAPY 直接使用给出的位置。如果位置已经展开，例如 LAMMPS 的 dump 中的 `xu yu zu`，就选用它。
 
-[`MolecularDynamics`](../simulation/records.md) 保存或给出的每一帧都带有 `image` 列，即每个原子自开始以来跨过的盒子数，在 MDAPY、GPU 和 LAMMPS 中都一样，因此无论原子在两帧之间移动多远都能准确追踪：
+**变化的盒子。** 各帧的盒子可以不同。有镜像标志时，原子展开后的位置是它的位置加上标志乘以这一帧的盒子矢量，与 LAMMPS 和 OVITO 相同。因此，如果一个原子已经跨过盒子若干次，那么盒子变化时，它移动的距离就是盒子变化量的这么多倍，即使它没有扩散也是如此。
+
+## 用于分子动力学 { #from-molecular-dynamics }
+
+[`MolecularDynamics`](../simulation/records.md) 的各帧带有 `image` 列，记录每个原子从开始到现在跨过盒子多少次。在 MDAPY 中、在 GPU 上和在 LAMMPS 中运行都是如此。因此，不论原子在两帧之间移动多远，都能准确跟踪：
 
 ```python
 from mdapy.build import build_crystal
@@ -63,49 +67,56 @@ argon = LennardJones((0.0104, 3.40), 8.0)
 with MolecularDynamics(liquid, argon, timestep=0.005) as md:
     md.velocities(600, seed=1)
     md.run(2000, save_every=50, ensemble="nvt", temperature=600)
-    result = MeanSquaredDisplacement().compute(md.frames)  # 间隔以帧计，每帧 0.25 ps
+    result = MeanSquaredDisplacement().compute(md.frames)  # 间隔以帧为单位，每帧 0.25 ps
 ```
 
-[`mdapy.io.write`](../structures/io.md) 在它写出的文件（扩展 XYZ、LAMMPS dump（`ix iy iz`）和 MDAPY 自己的格式）中保留 `image` 列，因此长时间运行中用 [`iterate`](../simulation/records.md#frames-in-files) 边跑边写的帧，再用 [`read_trajectory`](../structures/trajectory.md) 读回，给出相同的位移。
+[`mdapy.io.write`](../structures/io.md) 会在扩展 XYZ 文件、LAMMPS 的 dump（写成 `ix iy iz`）和 MDAPY 自己的格式中保留 `image` 列。因此，长时间模拟的各帧可以用 [`iterate`](../simulation/records.md#frames-in-files) 写入文件，再用 [`read_trajectory`](../structures/trajectory.md) 读回来，得到的位移相同。
 
 ## 结果 { #results }
 
-返回 `DisplacementResult`：
+`compute` 返回 `DisplacementResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `lag` | (T,) int64 | 以帧计的间隔 $m$，从 0 到 T − 1；间隔时间为 $m$ 乘以帧间时间 |
+| `lag` | (T,) int64 | 以帧为单位的间隔 $m$，从 0 到 T − 1；对应的时间是 $m$ 乘以相邻两帧的时间间隔 |
 | `msd` | (T,) float64 | 每个间隔的均方位移（Å²） |
-| `components` | (T, 3) float64 | 其 x、y 和 z 分量（Å²） |
+| `components` | (T, 3) float64 | 它的 x、y 和 z 部分（Å²） |
 
 ## 错误 { #errors }
 
-没有帧、各帧原子数不同、帧中没有原子，以及第一帧有 id 时 id 重复或某帧缺少相同的 id，`compute` 抛出 `InvalidParameter`。
+遇到下面的情况，`compute` 会抛出 `InvalidParameter`：
+
+- 没有帧，或者帧中没有原子；
+- 各帧的原子数不同；
+- 第一帧中有重复的 id；
+- 第一帧有 id，而后面某一帧没有 id，或者 id 不同。
 
 ## 定义 { #definition }
 
-记 $N$ 个原子在 $T$ 帧中第 $k$ 帧的位置为 $\mathbf r_i(k)$（按上述方式展开），对所有时间起点取平均的均方位移（`window=True`）为
+设体系有 $N$ 个原子、$T$ 帧，$\mathbf r_i(k)$ 是原子 $i$ 在第 $k$ 帧中展开后的位置。使用 `window=True` 时，均方位移对所有时间起点取平均：
 
 $$
 \text{MSD}(m) = \frac{1}{N} \sum_i \frac{1}{T - m} \sum_{k=0}^{T-m-1}
 \lvert \mathbf r_i(k + m) - \mathbf r_i(k) \rvert^2 ,
 $$
 
-按 [Calandrini et al. (2011)](../reference/references.md#calandrini2011) 所述的方法用快速傅里叶变换计算；只相对第一帧（`window=False`）时为
+MDAPY 用快速傅里叶变换计算它，方法见 [Calandrini et al. (2011)](../reference/references.md#calandrini2011)。使用 `window=False` 时，只从第一帧算起：
 
 $$
 \text{MSD}(m) = \frac{1}{N} \sum_i \lvert \mathbf r_i(m) - \mathbf r_i(0) \rvert^2 .
 $$
 
-对所有起点取平均更平滑，但最大的间隔只有很少的起点：$T - m$ 个，$m = T - 1$ 时只有一个。对于扩散系数为 $D$ 的扩散原子，长时间 $t$ 下 $\text{MSD} \to 6 D t$，每个分量趋于 $2 D t$。
+对所有起点取平均，曲线更平滑。不过，间隔很大时起点很少：间隔 $m$ 有 $T - m$ 个起点，$m = T - 1$ 时只有一个。拟合时不要使用这些间隔。
+
+如果原子以扩散系数 $D$ 扩散，那么时间 $t$ 很长时，均方位移趋于 $6 D t$，它的三个分量各趋于 $2 D t$。
 
 !!! quote "请引用"
-    使用 `window=True` 时，请引用 [Calandrini et al. (2011)](../reference/references.md#calandrini2011)。
+    使用 `window=True` 时，引用 [Calandrini et al. (2011)](../reference/references.md#calandrini2011)。
 
 ## 另见 { #see-also }
 
-- [自 Van Hove 函数](van-hove.md)：平均值背后的分布。
-- LAMMPS [`compute msd`](https://docs.lammps.org/compute_msd.html)，与 `window=False` 相同。
-- OVITO [Calculate displacements](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)，在 [Unwrap trajectories](https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html) 之后使用。
+- [自 Van Hove 函数](van-hove.md)给出这个平均值背后的位移分布。
+- LAMMPS 的 [`compute msd`](https://docs.lammps.org/compute_msd.html) 给出的结果与 `window=False` 相同。
+- 在 OVITO 中，先用 [Unwrap trajectories](https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html)，再用 [Calculate displacements](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)。
 
-<!-- translated from 01691badde69 -->
+<!-- translated from b074a00c8c45 -->

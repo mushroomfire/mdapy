@@ -1,6 +1,10 @@
 # 位错分析 { #dislocation-analysis }
 
-`DislocationAnalysis` 用 OVITO 的位错提取算法（DXA）找出晶体中的位错：穿过位错芯的线、每条线的 Burgers 矢量，以及它们相交处的结点。层错边缘的不全位错也能找出。不是位错的缺陷（如晶界、自由表面和空洞）则在其周围构成缺陷网格。
+位错分析找出晶体中的位错，用线表示。它给出每条线的 Burgers 矢量，以及几条线相交处的结点，也能找到层错边缘的不全位错。在 MDAPY 中它是 `DislocationAnalysis` 类，使用 OVITO 的位错提取算法（DXA）。
+
+不是位错的缺陷，例如晶界、自由表面和空洞，由一个表面包围起来，这个表面就是缺陷网格。
+
+这个例子分析一块铜晶体，其中有一条刃位错和一条与它相反的刃位错，每条都分解成两个相距 10 Å 的 Shockley 不全位错：
 
 ```python
 import numpy as np
@@ -18,14 +22,14 @@ line = result.lines[0]
 line.family  # 1/6<112>：Shockley 不全位错
 line.burgers  # 晶格坐标系中的 [-1/6, -1/3, 1/6]，单位为 a
 line.spatial_burgers  # Å，沿盒子各轴为 [-1.278, 0, 0.738]
-line.loop, line.infinite  # True, True：直穿周期盒子
+line.loop, line.infinite  # True, True：笔直地穿过周期性盒子
 line.length  # Å，26.6
 result.lengths()  # Å，{"1/2<110>": 0, "1/6<112>": 106.3, ..., "other": 0}
 result.counts()  # 原子数，{"other": 120, "fcc": 3630, "hcp": 138, ...}
 system = system.with_columns(result)  # dxa_structure, dxa_crystal_cluster
 ```
 
-(111) 面内的一个空位圆盘坍塌成 Frank 环，在铜中它转变为层错四面体：六条 Shockley 不全位错和沿其棱的六条压杆位错（stair-rod），在结点处相交。
+在下一个例子中，铜的 (111) 面内有一片圆盘形的空位，它坍塌成 Frank 环，再转变为层错四面体。四面体的棱是六条 Shockley 不全位错和六条压杆位错（stair-rod），它们在结点处相交：
 
 ```python
 from mdapy.build import build_crystal
@@ -47,10 +51,10 @@ relaxed = minimize(copper.filter(~disc), EAM.zhou(["Cu"]), max_force=1e-2).syste
 tetrahedron = DislocationAnalysis("fcc").compute(relaxed)
 len(tetrahedron.lines), len(tetrahedron.junctions)  # 12 条线，6 个结点
 tetrahedron.lengths()  # Å，{"1/6<112>": 68.8, "1/6<110>": 56.7, ...}
-tetrahedron.lines[0].junctions  # 其首末两点处的结点
+tetrahedron.lines[0].junctions  # 它的首末两点处的结点
 ```
 
-不全位错与它们之间的层错，以及四面体，由[渲染器](visualization/rendering.md)按各自族的颜色绘出，并带有所显示的原子和线的图例：
+下面用[渲染器](visualization/rendering.md)画出不全位错和它们之间的层错，以及这个四面体。位错线按各自的族着色，图例说明画出的原子和线分别是什么：
 
 ```python
 from mdapy.visualization import render, write_png
@@ -99,28 +103,40 @@ write_png("images/dislocations.png", np.hstack(pictures))
 
 ![不全位错和层错四面体](images/dislocations.png)
 
-*左：四条 Shockley 不全位错（琥珀色）及其 Burgers 矢量（灰色箭头），每对之间是其层错的两层 hcp 原子（红色），其中一处跨过周期边界。右：弛豫后的 Frank 环形成的层错四面体，沿其棱为 Shockley 不全位错（琥珀色）和压杆位错（品红色），还有四面体各面的 hcp 原子和角上的其他原子（白色）。*
+*左：四条 Shockley 不全位错（琥珀色）和它们的 Burgers 矢量（灰色箭头）。每对不全位错之间是层错，即两层 hcp 原子（红色）。其中一处层错跨过周期边界。右：Frank 环弛豫后形成的层错四面体。Shockley 不全位错（琥珀色）和压杆位错（品红色）沿着它的棱。hcp 原子是它各个面上的原子，白色原子是棱和角上的原子。*
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `crystal` | str | | | 晶体：`fcc`、`hcp`、`bcc`、`cubic_diamond` 或 `hexagonal_diamond` |
-| `circuit_length` | int32 | 14 | | 能找出位错线的最长 Burgers 回路的边数；至少为 3 |
-| `stretch` | int32 | 9 | | 回路为跟踪位错线可再增长的边数 |
-| `perfect_only` | bool | `False` | | 只找全位错：层错原子视为其他结构，不全位错合成一条线 |
-| `point_separation` | float64 | 2.5 | | 沿线的点的稀疏程度：每个点是找到的一段点的平均，线越宽这段越长；0 表示全部保留 |
-| `smoothing` | int32 | 1 | | 位错线的平滑步数 |
-| `mesh_smoothing` | int32 | 8 | | 缺陷网格的平滑步数 |
-| `interface_mesh` | bool | `False` | | 同时给出界面网格（回路在其上运行） |
-| `low_ca_ratio` | bool | `False` | | 用于 c/a 较低的 `hcp`：12 个最近邻不呈 hcp 的原子，把这些近邻沿该原子的 c 轴拉伸到理想 c/a 后再判断一次 |
-| `core_atoms` | bool | `False` | | 同时给出每条线芯部的原子，[见下文](#core-atoms) |
+| `circuit_length` | int32 | 14 | | 用来寻找位错线的 Burgers 回路最长有多少条棱；至少为 3 |
+| `stretch` | int32 | 9 | | 回路沿位错线移动时，最多可以再增加多少条棱 |
+| `perfect_only` | bool | `False` | | 只找全位错：层错中的原子算作 `other`，两个不全位错合成一条线 |
+| `point_separation` | float64 | 2.5 | | 线上的点有多稀疏：每个点是找到的若干个点的平均，线越宽，参与平均的点越多；0 表示保留所有的点 |
+| `smoothing` | int32 | 1 | | 对位错线平滑多少步 |
+| `mesh_smoothing` | int32 | 8 | | 对缺陷网格平滑多少步 |
+| `interface_mesh` | bool | `False` | | 同时给出界面网格，回路就在它上面移动 |
+| `low_ca_ratio` | bool | `False` | | 用于 c/a 较低的 `hcp`，见[下文](#hcp-crystals-with-a-low-ca) |
+| `core_atoms` | bool | `False` | | 同时给出每条线的位错芯中的原子，见[下文](#core-atoms) |
 
-`compute(system, *, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的 `progress` 和 `cancel`，但不接收近邻列表。任何两个原子不能位于同一位置。
+`compute(system, *, progress=None, cancel=None)` 的 `progress` 和 `cancel` 与[所有分析](index.md#parameters)的相同，但它不接受近邻列表。两个原子不能在同一位置，分析不会检查这一点。
 
-结构类型即 OVITO 位错分析中的类型，按晶体确定：`fcc` 或 `hcp` 时为 fcc 和 hcp（各自是对方的层错），`bcc` 时为 bcc，任一种金刚石时为立方和六方金刚石。回路越长，能找到芯越宽的位错，耗时也越长。
+**结构。** 与 OVITO 一样，分析寻找与所选晶体有关的结构：
 
-当 c/a 低于约 1.15 时，hcp 的 12 个最近邻不再构成它的壳层，其原子被视为其他结构。给 `low_ca_ratio=True` 时，原子的 c 轴是其 6 个最近邻构成的两个三角形之间的方向，它的 14 个最近邻沿该轴拉伸到理想 c/a；这样热晶体直到 c/a 约 0.75 仍为 hcp，与 OVITO 一致。该选项对其他晶体不起作用。
+- `fcc` 和 `hcp`：两种都找，因为其中一种正是另一种的层错。
+- `bcc`：只找 bcc。
+- 两种金刚石：寻找立方金刚石和六方金刚石。
+
+**更长的回路。** `circuit_length` 越大，能找到的位错芯就越宽，但耗时也越长。
+
+### c/a 较低的 hcp 晶体 { #hcp-crystals-with-a-low-ca }
+
+hcp 晶体的 c/a 较低时，原子的 12 个最近邻不再是 hcp 的那些近邻，原子就被算作 `other`。在我们的测试中，完美晶体在 c/a 低于约 1.1 时出现这种情况；原子有振动时，在低于约 1.15 到 1.2 时就会出现。
+
+这时可以用 `low_ca_ratio=True`。没有识别出来的原子会再判断一次：先由它的 6 个最近邻构成的两个三角形求出它的 c 轴，再把它的 14 个最近邻沿这个轴拉伸到理想的 c/a。OVITO 有同样的选项。它对其他晶体不起作用。
+
+使用这个选项时，近乎完美的晶体直到 c/a 约 0.75 都能识别出来。原子振动得越厉害，失效得就越早：在 a = 3 Å 的晶体中，原子沿每个轴的随机位移为 0.06 Å 时，c/a 为 0.85 时有 99 % 的原子是 hcp，为 0.75 时有 57 %。
 
 ```python
 from mdapy.build import build_crystal
@@ -132,70 +148,78 @@ DislocationAnalysis("hcp", low_ca_ratio=True).compute(hcp).counts()["hcp"]  # 40
 
 ## 结果 { #results }
 
-返回 `DislocationResult`：
+`compute` 返回 `DislocationResult`：
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
 | `crystal` | str | 所分析的晶体 |
-| `lines` | `DislocationLine` 元组 | 位错线 |
-| `junctions` | (J, 3) float64 | 三条或更多线相交的点（Å），位于盒内 |
-| `structure` | (N,) int8 | 每个原子的结构类型，是 `names` 中的索引；对应的列为 `dxa_structure` |
+| `lines` | `DislocationLine` 元组 | 各条位错线 |
+| `junctions` | (J, 3) float64 | 三条或更多条线相交的点（Å），位于盒子内 |
+| `structure` | (N,) int8 | 每个原子的结构，是 `names` 中的索引；它的列是 `dxa_structure` |
 | `names` | str 元组 | `other`、`fcc`、`hcp`、`bcc`、`cubic_diamond`、`hexagonal_diamond` |
 | `colors` | (3,) float64 元组 | 每种结构的默认颜色 |
-| `crystal_cluster` | (N,) int64 | 每个原子所属的晶体团簇，不属于任何团簇时为 −1；对应的列为 `dxa_crystal_cluster` |
-| `clusters` | `CrystalClusters` | 晶体团簇 |
-| `defect_mesh` | `TriangleMesh` | 非位错缺陷周围的表面，在位错线自由端处封闭，法向指向晶体内部 |
-| `defect_atoms` | (V,) int64 | 缺陷网格每个顶点处的原子，位错线末端处为 −1 |
-| `interface_mesh` | `TriangleMesh` or `None` | 好晶体与其余部分之间的网格，给 `interface_mesh=True` 时有 |
-| `interface_atoms` | (V,) int64 or `None` | 其每个顶点处的原子 |
-| `core_atoms` | (N,) int64 or `None` | 每个原子所在芯的位错线在 `lines` 中的索引，不在任何芯中的原子为 −1；给 `core_atoms=True` 时有；对应的列为 `dxa_core_atoms` |
-| `lengths()` | dict of str to float64 | 晶体各族位错线的总长度（Å），`other` 排在最后 |
-| `total_length` | float64 | 位错线总长度（Å） |
-| `densities()` | dict of str to float64 | 单位盒子体积内各族位错线的长度（Å⁻²），`other` 排在最后；乘以 10<sup>20</sup> 即为 m⁻² |
-| `density` | float64 | 单位盒子体积内位错线的总长度（Å⁻²） |
-| `counts()` | dict of str to int64 | 按名称给出每种结构的原子数 |
-| `write(path)` | | 把位错线、晶体团簇和缺陷网格写为 CA 文件，见下文 |
+| `crystal_cluster` | (N,) int64 | 每个原子所属的晶体团簇，不属于任何团簇时为 −1；它的列是 `dxa_crystal_cluster` |
+| `clusters` | `CrystalClusters` | 各个晶体团簇 |
+| `defect_mesh` | `TriangleMesh` | 包围非位错缺陷的表面，在位错线的自由端处封闭，法向指向晶体内部 |
+| `defect_atoms` | (V,) int64 | 缺陷网格每个顶点处的原子，位错线的末端处为 −1 |
+| `interface_mesh` | `TriangleMesh` 或 `None` | 好晶体与其余部分之间的网格，使用 `interface_mesh=True` 时才有 |
+| `interface_atoms` | (V,) int64 或 `None` | 界面网格每个顶点处的原子 |
+| `core_atoms` | (N,) int64 或 `None` | 每个原子在哪条线的位错芯中，是 `lines` 中的索引，不在任何位错芯中的原子为 −1；使用 `core_atoms=True` 时才有；它的列是 `dxa_core_atoms` |
+| `lengths()` | dict，从 str 到 float64 | 这种晶体的每一族位错线的总长度（Å），`other` 在最后 |
+| `total_length` | float64 | 所有位错线的总长度（Å） |
+| `densities()` | dict，从 str 到 float64 | 每一族位错线的长度除以盒子的体积（Å⁻²），`other` 在最后；乘以 10<sup>20</sup> 就是以 m⁻² 为单位的值 |
+| `density` | float64 | 所有位错线的总长度除以盒子的体积（Å⁻²） |
+| `counts()` | dict，从 str 到 int64 | 每种结构的原子数，按名称给出 |
+| `write(path)` | | 把位错线、晶体团簇和缺陷网格写成 CA 文件，见下文 |
 
-`DislocationLine`：
+`DislocationLine` 有下面的属性：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `points` | (P, 3) float64 | 沿线的点（Å），展开的：相邻的点跨过周期边界时也彼此靠近 |
-| `burgers` | (3,) float64 | 其晶体团簇晶格坐标系中的 Burgers 矢量，单位为晶格常数 |
-| `spatial_burgers` | (3,) float64 | 沿盒子各轴的 Burgers 矢量（Å），按晶体团簇的取向和拉伸得到；若线周围 7 Å 以内的晶格相对团簇转动超过 3°（如一个团簇包含两个晶粒时），则按该处晶格的取向得到 |
+| `points` | (P, 3) float64 | 线上的各点（Å），已经展开：跨过周期边界时，相邻的点也彼此靠近 |
+| `burgers` | (3,) float64 | Burgers 矢量，在所属晶体团簇的晶格坐标系中，以晶格常数为单位 |
+| `spatial_burgers` | (3,) float64 | 沿盒子各轴的 Burgers 矢量（Å）。它由 `burgers` 以及晶体团簇的取向和拉伸得到。如果线周围 7 Å 以内的晶格相对团簇转动了 3° 以上，例如团簇中有两个晶粒，就改用这部分晶格的取向 |
 | `cluster` | int32 | 晶格坐标系所属的晶体团簇 |
-| `family` | str | Burgers 矢量所属的族，或 `other` |
+| `family` | str | Burgers 矢量的族，或 `other` |
 | `length` | float64 | 长度（Å） |
-| `loop` | bool | 线是否自身闭合：位错环，或穿过周期边界的线 |
-| `infinite` | bool | 是否经周期边界闭合 |
-| `junctions` | (int32, int32) | 其首末两点处的结点，自由端和闭合线的两端为 −1 |
-| `character()` | (P,) float64 | 每个点处位错线与 `spatial_burgers` 之间的夹角（度）：螺位错为 0，刃位错为 90 |
+| `loop` | bool | 线是否自身闭合：可以是位错环，也可以是穿过周期边界的线 |
+| `infinite` | bool | 是否穿过周期边界而闭合 |
+| `junctions` | (int32, int32) | 首末两点处的结点，自由端和闭合线的两端为 −1 |
+| `character()` | (P,) float64 | 每个点处位错线与 `spatial_burgers` 的夹角（度）：螺位错为 0，刃位错为 90 |
 
-各晶体的 Burgers 矢量族：
+各种晶体的 Burgers 矢量有下面这些族：
 
 | 晶体 | 族 |
 |---|---|
-| `fcc` | `1/2<110>` 全位错，`1/6<112>` Shockley，`1/6<110>` Lomer–Cottrell 锁的压杆位错，`1/3<100>` Hirth，`1/3<111>` Frank，`1/6<310>` 和 `1/3<110>` 是两个 {111} 面上的 Shockley 不全位错以其他方式相交处的压杆位错 |
+| `fcc` | `1/2<110>` 全位错，`1/6<112>` Shockley，`1/6<110>` 是 Lomer–Cottrell 锁的压杆位错，`1/3<100>` Hirth，`1/3<111>` Frank，`1/6<310>` 和 `1/3<110>` 是两个 {111} 面上的 Shockley 不全位错以其他方式相交时形成的压杆位错 |
 | `bcc` | `1/2<111>`、`<100>`、`<110>` |
 | `cubic_diamond` | `1/2<110>`、`1/6<112>`、`1/6<110>`、`1/3<111>` |
 | `hcp` | `1/3<11-20>`、`<0001>`、`<1-100>`、`1/3<1-100>`、`1/3<11-23>` |
 | `hexagonal_diamond` | `1/3<11-20>`、`<0001>`、`<1-100>`、`1/3<1-100>` |
 
-`CrystalClusters`：
+`CrystalClusters` 描述各个晶体团簇，也就是晶体中共用一个晶格坐标系的区域：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `structure` | (C,) int8 | 每个团簇的结构类型，是 `names` 中的索引 |
+| `structure` | (C,) int8 | 每个团簇的结构，是 `names` 中的索引 |
 | `sizes` | (C,) int64 | 每个团簇的原子数 |
-| `orientation` | (C, 3, 3) float64 | 把其晶格坐标系（单位为晶格常数）中的矢量变为沿盒子各轴的矢量（Å）的矩阵 |
+| `orientation` | (C, 3, 3) float64 | 一个矩阵，把晶格坐标系中以晶格常数为单位的矢量，变成沿盒子各轴的矢量（Å） |
 
-立方晶体的晶格坐标系即其立方晶胞的坐标系；hcp 和六方金刚石的晶格坐标系中 c 沿 z、a<sub>1</sub> 沿 x，单位为具有相同最近邻距离的立方晶格常数（hcp 时为 √2 a）。在晶格对称性允许的各坐标系中，晶体团簇取最接近盒子各轴的那个，使得沿盒子放置的晶体，其晶格 Burgers 矢量按通常的方式书写。
+**晶格坐标系。** 立方晶体的晶格坐标系就是它的立方晶胞的坐标系。对于 hcp 和六方金刚石，c 沿 z，a<sub>1</sub> 沿 x。它们的长度单位，是最近邻距离相同的立方晶体的晶格常数，对 hcp 就是 √2 a。
 
-`render(system, dislocations=result)` 把位错线画成按各族着色的管，并在周期边界处切开；其颜色为 `DislocationAnalysis.FAMILY_COLORS[crystal]`，或给 `dislocation_color` 时按下文的位错特征着色，或用一种颜色。给 `burgers_vectors=True` 时，从每条线的中点画一个箭头表示其在空间中的 Burgers 矢量，长度放大 `burgers_scale` 倍。`mesh=result.defect_mesh` 绘制缺陷网格。
+由于晶格的对称性，可以有几个这样的坐标系。MDAPY 选取最接近盒子各轴的那一个。因此，如果晶体的各轴沿着盒子，Burgers 矢量就是通常的写法。
 
-### 螺与刃 { #screw-and-edge }
+**画图。** `render(system, dislocations=result)` 把位错线画成管，并在周期边界处切断。下面的选项可以改变图的样子：
 
-`line.character()` 给出每个点处位错线与其 Burgers 矢量的夹角，由该点前后的点得到（闭合线跨过其两端）：线为螺型时 0°，为刃型时 90°。fcc 刃位错的 Shockley 不全位错（如第一个例子中的）是 60° 不全位错，螺位错的是 30° 不全位错：
+- `dislocation_color` 让所有的线使用同一种颜色，或者按[螺型或刃型的程度](#screw-and-edge)着色。默认情况下，每条线的颜色是 `DislocationAnalysis.FAMILY_COLORS[crystal]` 中它那一族的颜色。
+- `burgers_vectors=True` 从每条线的中间画一个箭头，表示空间中的 Burgers 矢量，箭头的长度是矢量的 `burgers_scale` 倍。
+- `mesh=result.defect_mesh` 画出缺陷网格。
+
+### 螺型与刃型 { #screw-and-edge }
+
+`line.character()` 给出每个点处位错线与它的 Burgers 矢量的夹角。在螺位错处是 0°，在刃位错处是 90°。线在一个点处的方向，由它前后的两个点得到；对闭合的线，跨过两端时也是如此。
+
+在 fcc 中，刃位错的 Shockley 不全位错是 60° 不全位错，第一个例子就是这样。螺位错的则是 30° 不全位错：
 
 ```python
 angles = result.lines[0].character()  # 度，每个点约为 60
@@ -203,9 +227,9 @@ weights = np.linalg.norm(np.gradient(result.lines[0].points, axis=0), axis=1)
 np.average(angles, weights=weights)  # 60，沿线的平均值
 ```
 
-沿一个位错环，该角度从线沿 Burgers 矢量处的螺型变到线垂直于它处的刃型。
+沿着位错环，这个角度是变化的。线与 Burgers 矢量平行的地方是螺型，垂直的地方是刃型。
 
-`render(..., dislocation_color="character")` 按该角度给线的每一段着色，用色图 coolwarm，从螺型的蓝色到刃型的红色：刃位错的 60° 不全位错与螺位错的 30° 不全位错并列，每对之间带有其层错：
+`render(..., dislocation_color="character")` 按这个角度给线的每一段着色，使用色图 coolwarm，从蓝色（螺型）到红色（刃型）。下图比较刃位错的 60° 不全位错和螺位错的 30° 不全位错：
 
 ```python
 from mdapy.visualization import colormap
@@ -233,18 +257,18 @@ pictures = [
 write_png("images/dislocation-character.png", np.hstack(pictures))
 ```
 
-![按与 Burgers 矢量夹角着色的不全位错](images/dislocation-character.png)
+![按与 Burgers 矢量的夹角着色的不全位错](images/dislocation-character.png)
 
-*刃位错（左）的 Shockley 不全位错与 Burgers 矢量成 60°，螺位错（右）的成 30°，从螺型的蓝色到刃型的红色着色，每对之间层错的 hcp 原子为灰色。*
+*刃位错的 Shockley 不全位错（左）与 Burgers 矢量成 60°，螺位错的（右）成 30°。线的颜色从蓝色（螺型）变到红色（刃型）。灰色原子是每对不全位错之间的层错中的 hcp 原子。*
 
-### 芯原子 { #core-atoms }
+### 位错芯中的原子 { #core-atoms }
 
-给 `core_atoms=True` 时，结果给出哪些原子构成每条线的芯：`core_atoms` 为每个原子保存其位错线在 `lines` 中的索引，不在任何芯中的原子为 −1。一条线的芯是其 Burgers 回路所围的坏晶体，见[定义](#definition)。这与原子的结构类型无关：坏晶体边缘的晶体原子也是芯原子。
+使用 `core_atoms=True` 时，结果会指出每条线的位错芯由哪些原子构成。`core_atoms` 为每个原子给出它在 `lines` 中的索引，不在任何位错芯中的原子为 −1。一条线的位错芯，是它的 Burgers 回路所包围的坏晶体，[定义](#definition)中有说明。这与原子的结构无关，所以坏晶体边缘的 fcc 原子也属于位错芯：
 
 ```python
 cores = DislocationAnalysis("fcc", core_atoms=True).compute(system)
 core = cores.core_atoms  # 每个原子所属的线，没有则为 -1
-np.bincount(core[core >= 0])  # 原子数，不全位错芯中为 [42, 42, 42, 42]
+np.bincount(core[core >= 0])  # 原子数，各个不全位错的位错芯中为 [42, 42, 42, 42]
 np.bincount(cores.structure[core >= 0])  # [120, 23, 25]：other、fcc 和 hcp
 system.with_columns(cores)  # 同时带 dxa_core_atoms 列
 
@@ -262,15 +286,19 @@ picture = render(
 write_png("images/dislocation_cores.png", picture)
 ```
 
-![四条不全位错芯中的原子](images/dislocation_cores.png)
+![四条不全位错的位错芯中的原子](images/dislocation_cores.png)
 
-*第一个例子中四条 Shockley 不全位错芯中的原子，按其结构类型着色，位于位错线（琥珀色）周围。*
+*第一个例子中四条 Shockley 不全位错的位错芯中的原子，按结构着色，位于位错线（琥珀色）周围。*
 
-终止于自由表面的线，其芯包含直到表面为止的坏晶体，但不包含其回路铺展到的表面原子。线终止于其他坏晶体（如晶界）时，离其最后回路比离边界其余部分更近的原子属于它的芯。同时处于两条线芯中的原子（如在结点处）归于 `lines` 中靠前的那条。
+有些线需要另外规定：
+
+- **线终止于自由表面。** 它的位错芯包含直到表面为止的坏晶体，但不包含回路在表面上铺展时经过的那些表面原子。
+- **线终止于其他坏晶体**，例如晶界。离它最后几个回路比离晶界其余部分更近的原子，属于它的位错芯。
+- **一个原子同时在两条线的位错芯中**，例如在结点处。它属于 `lines` 中排在前面的那条线。
 
 ### 只分析部分原子 { #some-atoms-only }
 
-只分析部分原子（如合金的一个亚晶格）时，分析由这些原子构成的体系；其他原子就像不存在一样。砷化镓是两个 fcc 晶格构成的闪锌矿，其中的镓是 fcc：
+如果只想分析一部分原子，例如化合物的一个亚晶格，就分析只包含这些原子的体系。其他原子这时不起任何作用。例如，砷化镓是闪锌矿晶体，由两个 fcc 晶格构成，所以单看其中的镓原子就是 fcc：
 
 ```python
 from mdapy.build import dislocation_quadrupole
@@ -285,11 +313,11 @@ structure = np.zeros(len(gaas), dtype=np.int8)  # 所有原子的，As 为 other
 structure[gallium] = found.structure
 ```
 
-逐原子结果是被分析原子的结果，按它们的顺序排列。
+每个原子的结果只包括所分析的那些原子，并按它们的顺序排列。
 
 ### CA 文件 { #ca-files }
 
-`result.write("dislocations.ca")` 把结果写为 OVITO 的晶体分析文件（版本 6），OVITO 打开它与打开自己位错分析的文件一样；`read_dislocations` 读回这样的文件以及 OVITO 写出的文件：
+`result.write("dislocations.ca")` 把结果写成 OVITO 的晶体分析文件（版本 6）。OVITO 打开它，就像打开自己的位错分析写出的文件一样。`read_dislocations` 可以读回这样的文件，也可以读取 OVITO 写出的文件：
 
 ```python
 from mdapy.analysis import read_dislocations
@@ -299,66 +327,108 @@ again = read_dislocations("dislocations.ca")
 again.lengths()  # Å，同 result.lengths()
 ```
 
-该文件包含盒子、各结构及其 Burgers 矢量族（颜色取自 `FAMILY_COLORS`）、晶体团簇及其结构、取向和大小、每条线及其点、晶格坐标系中的 Burgers 矢量和所属团簇、结点，以及缺陷网格（三角形按 OVITO 的保存方式反向排列）。OVITO 以 float32 保存团簇取向，因此它给出的空间 Burgers 矢量与 `spatial_burgers` 相差约 $10^{-6}$ Å。后缀 `.gz`、`.bz2`、`.xz` 或 `.zst` 表示压缩文件；OVITO 能读 `.gz`。OVITO 在其统计中以每族的一个矢量命名该族，如 `1/2<011>`。
+**文件中有什么。** 文件包含
 
-文件不含原子：读回的结果中 `structure` 和 `crystal_cluster` 为空，每个顶点处的 `defect_atoms` 为 −1。它的 `spatial_burgers` 是按每个团簇取向得到的，即使线周围的晶格相对团簇有转动也如此；晶体取文件中给定的那个，对 OVITO 的文件则取各团簇中原子总数最多的那种结构类型。`read_dislocations` 读取版本 5 到 7（多帧文件只读第一帧），文件不符合格式时抛出 `FileFormatError`。CA 文件不含原子，因此读取体系的 `mdapy.io.read` 和 `read_trajectory` 不读它，它们对 `.ca` 文件的错误消息会指向 `read_dislocations`。
+- 盒子；
+- 各种结构和它们的 Burgers 矢量族，颜色取自 `FAMILY_COLORS`；
+- 每个晶体团簇的结构、取向和大小；
+- 每条线的各点、在晶格坐标系中的 Burgers 矢量和所属的团簇；
+- 各个结点；
+- 缺陷网格，其中三角形的绕行方向相反，因为 OVITO 就是这样保存的。
+
+文件中没有原子。因此，读回的结果中 `structure` 和 `crystal_cluster` 是空的，`defect_atoms` 在每个顶点处都是 −1。
+
+**读回之后有什么不同。** `spatial_burgers` 由每个团簇的取向得到，即使线周围的晶格相对团簇有转动也是如此。`crystal` 是文件中写明的晶体。OVITO 的文件没有写明，这时取其团簇包含原子最多的那种结构。
+
+**在 OVITO 中。** OVITO 用 float32 保存团簇的取向，所以它给出的空间中的 Burgers 矢量与 `spatial_burgers` 相差约 $10^{-6}$ Å。在它的统计中，每一族用其中一个矢量命名，例如 `1/2<011>`。
+
+**可以读取哪些文件。** `read_dislocations` 读取版本 5 到 7；如果文件中有多帧，只读第一帧。文件不符合格式时，它抛出 `FileFormatError`。`mdapy.io.read` 和 `read_trajectory` 读取的是由原子构成的体系，所以不读取这种文件。对于 `.ca` 文件，它们的错误信息会提示使用 `read_dislocations`。
+
+**压缩。** 后缀为 `.gz`、`.bz2`、`.xz` 或 `.zst` 时，文件会被压缩。OVITO 能读取 `.gz`。
 
 ## 错误 { #errors }
 
-`crystal` 未知、`circuit_length` 小于 3、`stretch`、`smoothing` 或 `mesh_smoothing` 不是不小于 0 的整数，以及 `point_separation` 为负或不是有限值时，构造函数抛出 `InvalidParameter`；周期盒子太短，以致原子遇到自身周期镜像或网格的某条棱跨过其一半时，`compute` 抛出该异常（请先复制体系）。
+遇到下面的情况，构造函数会抛出 `InvalidParameter`：
+
+- `crystal` 未知；
+- `circuit_length` 不是大于或等于 3 的整数；
+- `stretch`、`smoothing` 或 `mesh_smoothing` 不是大于或等于 0 的整数；
+- `point_separation` 为负，或者不是有限的数。
+
+如果盒子沿某个周期方向太短，以致原子遇到自己的周期镜像，或者网格的一条棱跨过半个盒子，`compute` 会抛出 `InvalidParameter`。请先[复制](../structures/build/transform.md)体系。
 
 ## 局限 { #limits }
 
-- **晶界。** 在小角度晶界和孪晶界中，分析能很好地找到位错。在一般晶界中它只找到一部分，而且它在那里找到的线究竟是什么并不清楚；其数量和长度取决于边界原子被归给哪个晶粒。不要从这类边界中的线得出结论。OVITO 对它自己的分析也这样说。
-- **小位错环。** 由于线经过平滑，得到的长度短于 2πR：半径 10 Å 时短 7 %，18 Å 时短 2 %。
-- **宽不全位错。** 给 `perfect_only` 时，相距超过约 12 Å 的两个不全位错不会合成一条全位错线，而被略去；更大的 `circuit_length` 和 `stretch`（如 20 和 12）可达到 20 Å。
-- **无序。** 原子随机移动 0.15 Å 的晶体中线仍能保持；0.2 Å 时断裂，0.25 Å 时一条也找不到。室温下铜原子的振动幅度约 0.08 Å。
-- **单位。** 位置以 Å 为单位：原子之间空的空间的判定像 OVITO 一样把截断半径的五倍当作长度的平方使用，因此用其他长度单位会什么也找不到。
-- **原子顺序。** 当回路可以走两条路时，由原子顺序决定；换一种顺序长度改变约 1 %。对相同顺序，每次运行、任意线程数下结果相同。
-- **转动的晶格。** 线周围的晶格相对其团簇平均取向转动超过 3° 时（如包含两个晶粒的团簇或强烈弯曲的晶体），空间 Burgers 矢量是线周围晶格的。此时晶格取向不同处各线的空间矢量在结点处不必相加为零；同一团簇的晶格矢量 `burgers` 则相加为零。
+- **晶界。** 对小角度晶界和孪晶界中的位错，分析的效果很好。在一般的晶界中，它只能找到一部分位错，而且找到的线有什么意义也不清楚。线的数量和长度，取决于晶界上的原子归给哪个晶粒。不要由这类晶界中找到的线得出结论。OVITO 对自己的分析也是这样说的。
+- **小位错环**的长度比 2πR 短，因为位错线经过平滑。对铜和铁中用来测试的位错环，半径 10 Å 时长度偏短 4 到 9 %，18 Å 时偏短 1 到 3 %。
+- **在很长一段上相遇的线。** 如果几条线终止于同一个细长的缺陷，它们会被延伸到这个缺陷的中心，得到的长度就偏大。铁中两个半径 17 Å 的交叉位错环得到 298 Å（OVITO 得到 287 Å），而两个环单独存在时，长度之和约为 210 Å。
+- **宽的不全位错。** 使用 `perfect_only` 时，相距很远的两个不全位错不会合成一条全位错线，而是被略去。在我们对铜中直位错的测试中，相距不超过 14 Å 的可以合成。取 `circuit_length` 为 20、`stretch` 为 12 时，不超过 20 Å 的都可以合成。
+- **无序。** 原子沿每个轴的随机位移为 0.15 Å 时，分析仍然有效。到 0.2 Å 时，位错线断成几段，可能缺少一半甚至更多的长度。到 0.25 Å 时，一条线也找不到。作为比较，室温下铜原子的振动幅度约为 0.08 Å。
+- **单位。** 位置必须以 Å 为单位，因为结果与单位有关。与 OVITO 一样，分析把一个长度与另一个长度的平方相比较，以此判断原子之间的空的空间。长度以 pm 为单位时，它什么也找不到。以 nm 为单位时，它仍能找到位错线，但空洞周围的表面不同。
+- **原子的顺序。** 如果回路在某处有两条路可走，就由原子的顺序决定走哪条。在我们的测试中，换一种顺序时，上面的直的不全位错的总长度改变约 0.1 %，四面体的最多改变 3 %。顺序相同时，每次运行的结果都相同，与线程数无关。
+- **转动的晶格。** 一个团簇中可能有两个晶粒，或者有弯曲得很厉害的晶体。如果线周围的晶格相对团簇的平均取向转动了 3° 以上，空间中的 Burgers 矢量就按线周围的晶格给出。这时，如果相交于一个结点的几条线所在的晶格转动不同，它们在空间中的矢量之和不一定为零。同一个团簇的晶格矢量 `burgers` 之和则总是零。
 
 ## 结果与 OVITO 的差异 { #where-the-results-differ-from-ovito }
 
-在直位错、分解位错和弯曲位错、位错环、锁、层错四面体、孪晶、小角度晶界和有限温度晶体上，两个程序找到相同的线，族和 Burgers 矢量相同，长度相差约 0.5 % 以内。它们的不同之处如下：
+在多数情况下，两个程序找到的线相同：直的、分解的和弯曲的位错，位错环，位错锁，层错四面体，孪晶，小角度晶界，以及有限温度下的晶体。线的族和 Burgers 矢量相同，长度相差在约 0.5 % 以内。下面这些情况的结果有差异：
 
-- **结点。** 线相交处，一个程序可能给出一段短的结点线，而另一个给出四条线的节点，或把一条线分成两段；Burgers 矢量之和相同。bcc 中两个交叉的环在 MDAPY 中构成一个八线节点，在 OVITO 中构成两个四线节点，总长多 4 %。
-- **晶体薄片。** 在少于 100 个原子的团簇中追踪到的线（如紧邻锁的外禀层错内的那层晶体），按与之相关的最大晶体团簇给出。OVITO 保留该薄片的坐标系，其取向拟合很差：它在那里的 Burgers 矢量偏差可达 0.5 Å，也不一定是晶格矢量。
-- **晶界。** 晶体之外的原子取其周围大多数晶体原子的团簇，而 OVITO 取其剖分列出的第一个原子的团簇。于是 MDAPY 的界面网格落在边界原子上，OVITO 的向外一层，在一般晶界中 MDAPY 找到的线长多 6 到 11 %；OVITO 自身的长度随原子顺序变化约 4 %。
-- **转动的晶格。** MDAPY 给出线周围晶格的空间 Burgers 矢量（如上）；OVITO 给出团簇平均取向下的。
-- **族。** OVITO 把 fcc 的压杆位错 `1/6<310>` 和 `1/3<110>` 命名为 "Other"。
-- **剖分的简并。** 完美晶格中，位于一个圆上的四个原子可沿任一对角线分开。MDAPY 移动原子至多 $10^{-4}$ Å 来确定，OVITO 有自己的规则：两者网格在那里的三角形可以不同，面积不变。
-- **晶格坐标系。** 在晶格对称性允许的各坐标系中，两者都给团簇取最接近盒子各轴的那个；两个同样接近时可能取不同的，此时晶格 Burgers 矢量相差一个晶格转动，空间矢量则相同。
+- **结点。** 在几条线相交处，一个程序可能给出两个结点和它们之间的一条短线，另一个只给出一个结点；一条线也可能被分成两条。Burgers 矢量之和相同。对 bcc 中两个交叉的位错环，MDAPY 给出一个连接八条线的结点，OVITO 给出两个结点，中间由一条很短的 ⟨100⟩ 线相连。MDAPY 的总长度大 4 %。
+- **晶体薄片。** 有些线是在少于 100 个原子的团簇中找到的，例如位错锁旁边、外禀层错内部的那层晶体。MDAPY 把这样的线放在与它有联系的最大晶体团簇中给出。OVITO 则保留小团簇的坐标系，而小团簇的取向定得不准。它在那里给出的 Burgers 矢量偏差可达 0.5 Å，也不一定是晶格矢量。
+- **晶界。** 对晶体之外的原子，MDAPY 看它周围的晶体原子大多属于哪个团簇，就把它归给哪个团簇。OVITO 则取它的剖分列出的第一个这样的原子所属的团簇。因此，MDAPY 的界面网格落在晶界的原子上，OVITO 的则要靠外一层。在一般的晶界中，MDAPY 找到的位错线长 6 到 11 %。OVITO 自己给出的长度，也随原子的顺序变化约 4 %。
+- **转动的晶格。** 如上所述，MDAPY 按线周围的晶格给出空间中的 Burgers 矢量，OVITO 则按团簇的平均取向给出。
+- **族。** OVITO 把 fcc 的压杆位错 `1/6<310>` 和 `1/3<110>` 归入“Other”。
+- **剖分的不确定性。** 在完美晶格中，如果四个原子在一个圆上，沿哪条对角线分成三角形都可以。MDAPY 把原子移动不超过 $10^{-4}$ Å 来决定，OVITO 有自己的规则。因此两者的网格在这些地方的三角形可能不同，但面积相同。
+- **晶格坐标系。** 两个程序都给团簇选取最接近盒子各轴的晶格坐标系。如果有两个同样接近，它们可能选得不同。这时晶格中的 Burgers 矢量相差一个晶格的旋转，空间中的 Burgers 矢量则相同。
+- **位错芯中的原子。** `core_atoms=True` 相当于 OVITO 中标记位错芯原子的选项，它的粒子属性是 `Dislocation`。线的编号可能不同。在下面这些情况下，两个程序标记的原子相同，只在剖分不同的地方（见上面的“剖分的不确定性”）最多相差三个：
+    - 位错环，以及带有结点的交叉位错环；
+    - 穿过半径 7 Å 的坏晶体区域的位错环，或者从半径 4.5 Å 的空洞旁经过的位错环；
+    - 穿过周期性盒子的直线，盒子沿线的方向长 7 到 11 Å。
 
-- **芯原子。** `core_atoms=True` 给出的结果与 OVITO 标记位错芯原子的选项在粒子属性 `Dislocation` 中给出的相同（线的编号除外）。在位错环、带结点的交叉环、穿过半径 7 Å 坏晶体区域或绕过半径 4.5 Å 空洞的环，以及沿线方向长 7 到 11 Å 的周期盒子中的直线上，两者标记相同的原子，最多相差三个（出现在剖分不同处，即上述简并），这里指 macOS 上的 OVITO；Linux 上的 OVITO 在某些环旁多标记至多 11 个好晶体原子，在下述长线旁也是如此，而 MDAPY 在两种系统上结果相同。两者的不同之处：
-    - 在穿过沿线方向更长的周期盒子的线上（铜约 9 Å 起，铁约 12 Å 起），OVITO 3.18.0 在线的某一处标记芯旁 3 到 15 个好晶体原子，这些原子不在其界面网格上或内部；在 25 Å 及更长的盒子中，它还可能使线的一部分没有芯原子：53 Å 的盒子中某不全位错有 37 Å 如此。MDAPY 在这类线的每个周期中标记相同的原子。
-    - 线终止于自由表面时，两个程序的线端在表面上相距几 Å，紧邻的芯原子也不同：在穿过 13 Å 厚板的两条不全位错上，44 个中有 3 个不同。
-    - 线终止于其回路绕不过去的坏晶体时，两者对该处原子的划分不同，线本身在那里也不同：对打断一个环的半径 9 Å 坏晶体区域，MDAPY 标记 146 个原子中的 103 个，OVITO 标记 80 个，其中 67 个相同。
-    - 在环上半径 6 Å 的空洞周围（其四面体接近算作空的空间的尺寸），MDAPY 多标记 4 个原子（共 169 个）。
+    以上指 macOS 上的 OVITO。在 Linux 上，OVITO 会在某些位错环旁边多标记最多 11 个好晶体的原子。MDAPY 在两种系统上给出的原子相同。
 
-OVITO 只分析选中原子的选项这里没有：请分析由那些原子构成的体系，[见上文](#some-atoms-only)。
+    在下面这些情况下，位错芯中的原子不同：
+
+    - **更长的周期性盒子。** 沿线方向的长度，在铜中从约 9 Å 起、在铁中从约 12 Å 起，OVITO 3.18.0 会在位错芯旁边的某一处标记 3 到 15 个好晶体的原子。它们既不在它的界面网格上，也不在网格内部。盒子长度为 25 Å 或更长时，OVITO 还可能让线的一部分没有位错芯原子，例如在 53 Å 的盒子中，一条不全位错有 37 Å 是这样。MDAPY 在这种线的每个周期中标记的原子都相同。
+    - **自由表面。** 线终止于自由表面时，两个程序给出的端点相距几 Å，所以端点旁边的位错芯原子不同。对穿过 13 Å 厚的板的两条不全位错，44 个原子中有 3 个不同。
+    - **大的坏晶体区域。** 如果线终止于坏晶体，而它的回路又绕不过去，两个程序对原子的划分就不同，线也不同。对一个把位错环截断的、半径 9 Å 的坏晶体区域，MDAPY 标记 146 个原子中的 103 个，OVITO 标记 80 个，其中 67 个相同。
+    - **大的空洞。** 位错环上有一个半径 6 Å 的空洞时，MDAPY 在它周围多标记 4 个原子，总数为 169 个。那里的四面体，大小接近算作空的空间的界限。
+
+OVITO 还有一个选项，只分析选中的原子。在 MDAPY 中，请分析只包含[这些原子](#some-atoms-only)的体系。
 
 ## 定义 { #definition }
 
-晶体原子由自适应截断半径的共近邻分析找出，规则与 OVITO 位错分析相同，并把它们的近邻按所属晶格理想近邻的顺序排列。结构相同、近邻可经晶格的一个旋转相互对应的相邻原子构成一个晶体团簇，共用一个晶格坐标系；相接触的两个团簇，或同时接触第三个团簇的两个团簇，由它们坐标系之间的旋转联系起来。原子的 Delaunay 剖分的每条棱得到一个理想矢量，即完美晶体中它两端原子之间的矢量，沿晶体原子的近邻，至多走四步；不属于任何团簇的原子取其近邻晶体原子中大多数的团簇。
+**晶体团簇。** 分析先用自适应截断的共近邻分析找出晶体中的原子，规则与 OVITO 的位错分析相同。然后按晶格中理想近邻的顺序，排列每个这样的原子的近邻。如果两个相邻原子的结构相同，而且它们的近邻可以通过晶格的一个旋转互相对应，它们就属于同一个晶体团簇，共用一个晶格坐标系。两个互相接触的团簇，或者都与第三个团簇接触的两个团簇，由它们坐标系之间的旋转联系起来。
 
-当六条棱的理想矢量都已知，沿每个面相加为零，坐标系之间的旋转沿每个面也闭合，即弹性映射在那里相容时，四面体是好的。界面网格由好四面体与其余部分之间的面组成。Burgers 回路是沿界面网格的一条有 $n$ 条棱的闭合路径；它的 Burgers 矢量
+**理想矢量。** Delaunay 剖分把空间分成以原子为顶点的四面体。每条棱都有一个理想矢量，即它两端的原子在完美晶体中的矢量。求法是从一个晶体原子走到它的近邻，这样逐个走过去，最多走四步。不属于任何团簇的原子，看它旁边的晶体原子大多属于哪个团簇，就归给哪个团簇。
+
+**界面网格。** 如果一个四面体六条棱的理想矢量都已知，沿它的每个面相加都为零，而且坐标系之间的旋转也一致，它就是好的。在这样的四面体中，原子可以没有矛盾地对应到完美晶体上。界面网格由好四面体与其余部分之间的面组成。
+
+**Burgers 回路。** Burgers 回路是这个网格上由 $n$ 条棱组成的闭合路径。它的 Burgers 矢量是各条棱的理想矢量 $\mathbf v_k$ 之和，每个矢量都先用 $\mathsf R_k$ 转到第一条棱的坐标系中：
 
 $$
 \mathbf b = \sum_{k=1}^{n} \mathsf R_k \, \mathbf v_k
 $$
 
-是其各棱理想矢量 $\mathbf v_k$ 之和，每个矢量由 $\mathsf R_k$ 旋转到第一条棱的坐标系中。不闭合的回路（$\mathbf b \neq 0$）围住位错：按从短到长寻找，至多 `circuit_length` 条棱，每个回路沿其位错线向两个方向扫过网格的三角形并占用它们，途中各回路的中心就是线上的点。回路彼此靠拢的线在结点处相遇，若只有两条则相连；围绕其余回路之间留下的孔洞的回路，找出那里缺失的线。没有被任何回路占用的网格面，在位错线自由端处封闭，构成缺陷网格。Burgers 矢量随后以晶体某个团簇的坐标系给出，每条线的走向取它主要沿着的那个坐标轴的正方向，最后对线做粗化和平滑。
+$\mathbf b \neq 0$ 的回路包围着位错。MDAPY 从最短的回路开始寻找，直到 `circuit_length` 条棱。然后让每个回路沿它的位错线，在网格的三角形上向两个方向移动。它经过的三角形属于这条线，途中回路的各个中心就是线上的点。
 
-一条线的芯由其回路所占三角形背后的坏四面体（既不好也不是空的空间的四面体）以及从它们出发经其他坏四面体可到达的坏四面体组成。当坏四面体可从几条线的三角形或缺陷网格的三角形到达时，它归于按四面体逐个计步最近的那个：线优先于缺陷网格，靠前的线优先于其他线。一条线的芯原子是其四面体角上的原子。
+**结点。** 如果几条线的回路相遇，它们就在一个结点处相连；只有两条时，则连成一条线。各回路之间如果还留有孔洞，就用围绕孔洞的回路继续寻找，从而找到那里还缺少的线。
 
-位错线的走向及其 Burgers 矢量与 OVITO 一致，[`insert_dislocation`](../structures/build/dislocations.md) 和结构构建器的位错模型也遵循它：沿 +z，分析找到放入的那个 Burgers 矢量。按 Hirth 和 Lothe 的约定（FS/RH）则相反。
+**缺陷网格。** 网格中没有任何回路经过的三角形构成缺陷网格。它在位错线的自由端处封闭。
+
+**最终的线。** 每个 Burgers 矢量都在晶体某个团簇的坐标系中给出。每条线的方向，取它最接近的那个坐标轴的正方向。最后减少线上的点，并对线做平滑。
+
+**位错芯中的原子。** 一条线的位错芯由坏四面体组成，即既不是好的、也不是空的空间的四面体。它包括这条线的回路所经过的三角形背后的坏四面体，以及通过其他坏四面体与它们相连的坏四面体。有些坏四面体从几条线的三角形都能到达，或者从缺陷网格的三角形也能到达。从一个四面体走到相邻的四面体算一步，它属于步数最少的那一个。如果步数相同，线优先于缺陷网格，排在前面的线优先于其他线。一条线的位错芯原子，就是它的这些四面体顶点上的原子。
+
+**Burgers 矢量的正负号。** 线的方向和 Burgers 矢量的正负号与 OVITO 一致。[`insert_dislocation`](../structures/build/dislocations.md) 和构建结构时使用的位错模型也采用这个约定，所以位错线方向取 +z 时，分析找到的就是放入的那个 Burgers 矢量。按 Hirth 和 Lothe 的约定（FS/RH），正负号相反。
 
 !!! quote "请引用"
     [Stukowski and Albe (2010)](../reference/references.md#stukowski2010) 和 [Stukowski, Bulatov and Arsenlis (2012)](../reference/references.md#stukowski2012dxa)。
 
 ## 另见 { #see-also }
 
-- OVITO [Dislocation analysis (DXA)](https://docs.ovito.org/reference/pipelines/modifiers/dislocation_analysis.html)，同一方法，亦为参照。
-- 构建位错见[位错](../structures/build/dislocations.md)，缺陷原子见[共近邻分析](cna.md)和[面缺陷](planar-faults.md)，另见[表面网格](surface-mesh.md)。
+- OVITO 的 [Dislocation analysis (DXA)](https://docs.ovito.org/reference/pipelines/modifiers/dislocation_analysis.html) 是同样的方法，也是本页的参考。
+- [位错](../structures/build/dislocations.md)说明怎样构建位错。
+- [共近邻分析](cna.md)和[面缺陷](planar-faults.md)识别缺陷中的原子。
+- [表面网格](surface-mesh.md)找出自由表面和空洞。
 
-<!-- translated from 54be00f3e5c3 -->
+<!-- translated from a2b36b5e9c90 -->

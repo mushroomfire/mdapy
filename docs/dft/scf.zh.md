@@ -32,7 +32,7 @@ from mdapy.errors import CalculationFailed
 dft = DFT(600.0, preconditioner="ldos")
 try:
     result = dft.compute(slab, ("energy", "forces", "virial"))
-except CalculationFailed:  # 收敛更慢：减小残差的混合比例，增加步数
+except CalculationFailed:  # 仍然收敛太慢：减小残差的混合比例，增加步数
     dft = DFT(600.0, preconditioner="ldos", mixing=0.2, max_iterations=200)
     result = dft.compute(slab, ("energy", "forces", "virial"))
 print(dft.last["iterations"])

@@ -130,7 +130,7 @@ VASP 写出的是密度乘以晶胞体积，读取时会除掉。势是 VASP 写
 | 参数 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
 | `path` | str 或路径 | | 文件，也可以是用 gzip、bzip2、xz 或 zstd 压缩的 |
-| `format` | str | 由文件名决定 | `"cube"`、`"chgcar"`（也用于 CHG、AECCAR 和 PARCHG）、`"locpot"` 或 `"elfcar"`；文件名由 `.cube` 或 `.cub`、开头部分（`CHG`、`AECCAR`、`PARCHG`、`LOCPOT`、`ELFCAR`）或 `.chgcar` 这样的扩展名判定。VASP 的各种网格文件内部格式看起来一样，因此其他文件名需要给出 `format` |
+| `format` | str | 由文件名决定 | `"cube"`、`"chgcar"`（也用于 CHG、AECCAR 和 PARCHG）、`"locpot"` 或 `"elfcar"`；根据文件名判定格式时，看扩展名 `.cube` 或 `.cub`、文件名开头（`CHG`、`AECCAR`、`PARCHG`、`LOCPOT`、`ELFCAR`），或 `.chgcar` 这样的扩展名。VASP 的各种网格文件内部格式看起来一样，因此其他文件名需要给出 `format` |
 | `unit` | str | `"e/bohr^3"` | cube 文件数值的单位：`"e/bohr^3"`、`"e/Å^3"`、`"muB/bohr^3"`、`"Ha"`、`"Ry"`、`"eV"`、`"Ha/bohr^3"` 或 `""` |
 | `repeated` | bool | 由末尾平面判定 | cube 文件每个轴向的最后一个平面是否是第一个平面的重复 |
 | `elements` | str 序列 | | VASP 4 的文件中每个原子计数对应的元素 |
@@ -143,7 +143,7 @@ cube 文件不说明自己存的是什么，因此做三点假设：
 
 `write_cube(path, system, field)` 以 bohr 写出原子、原点和网格，数值取六位有效数字，单位为 e/bohr³、μB/bohr³、hartree 或无单位。末尾平面不重复写出。文件的第二行说明这两点，`read_volumetric` 以此为准。
 
-损坏或被截断的文件抛出 `FileFormatError`，并给出行号。恰好在某个网格之后结束的 CHGCAR 会被当作网格较少的文件读入，因为其中没有任何信息说明应有多少个网格。每个点有多个值的分子轨道 cube、点数为负的 cube（各程序对其含义不一致）会被拒绝，含分子动力学多步密度的 CHG 也会被拒绝。
+损坏或被截断的文件抛出 `FileFormatError`，并给出行号。恰好在某个网格之后结束的 CHGCAR 会被当作网格较少的文件读入，因为其中没有任何信息说明应有多少个网格。每个点有多个值的 cube、分子轨道 cube 以及点数为负的 cube（各程序对点数为负的含义不一致）会被拒绝，含分子动力学多步密度的 CHG 也会被拒绝。
 
 ## 定义 { #definition }
 

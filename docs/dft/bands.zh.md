@@ -54,7 +54,7 @@ with plot.style():
 | `fermi` | float64 | 自洽场的费米能级（eV） |
 | `mesh` | (3,) int32 | 沿每个倒格矢的波矢数 |
 
-费米能级以下的态密度容纳晶胞的电子，精度取决于网格：硅的两个原子对应 8 个电子，其带隙内是空的。费米能级是自洽场在自己的网格和展宽下得到的；用于态密度的更密网格使费米能级附近的态分布略有不同。在自洽场的网格上、用 `smearing="gaussian"` 时，宽度为 $\sigma_\text{SCF}/\sqrt 2$ 的 Gauss 展宽恰好容纳其占据数：态密度积分到费米能级即电子数，有自旋时两种自旋之差即磁化强度。
+费米能级以下的态密度容纳晶胞的电子，精度取决于网格：硅的两个原子对应 8 个电子，其带隙内是空的。费米能级是自洽场在自己的网格和展宽下得到的；用于态密度的更密网格使费米能级附近的态分布略有不同。在自洽场的网格上、用 `smearing="gaussian"` 时，宽度为 $\sigma_\text{SCF}/\sqrt 2$ 的 Gauss 展宽恰好重现其占据数：态密度积分到费米能级即电子数，有自旋时两种自旋之差即磁化强度。
 
 [`mdapy.visualization.plot`](../analysis/visualization/plots.md) 的 `plot.electronic_bands(bands, ax=None, color=None)` 和 `plot.electronic_dos(dos, ax=None)` 绘制它们，态密度图的能量轴向上，便于放在能带旁边。
 

@@ -54,7 +54,7 @@ render(
 
 *各向同性耦合超过 1 MHz 的 52 个原子核，按其大小在对数标度上着色，从 1 MHz（深色）到 113.6 MHz（黄色，即空位旁的三个碳原子）。*
 
-实验值为：¹⁴N 沿色心轴和垂直轴分别为 −2.14 和 −2.70 MHz，¹³C 为 199.7 和 120.3 MHz（[Felton et al. 2009](../reference/references.md#felton2009)）。PBE 把自旋弥散到过多原子上，最近邻原子上分得的偏少；[HSE06](functionals.md#the-hse06-hybrid) 使自旋更集中。张量随晶胞尺寸和结构变化：63 个原子时空位旁的碳为 149 和 68 MHz。应比较尺寸递增、各自弛豫的晶胞。
+实验值为：¹⁴N 沿色心轴方向和垂直于轴的方向分别为 −2.14 和 −2.70 MHz，¹³C 为 199.7 和 120.3 MHz（[Felton et al. 2009](../reference/references.md#felton2009)）。PBE 把自旋弥散到过多原子上，最近邻原子上分得的偏少；[HSE06](functionals.md#the-hse06-hybrid) 使自旋更集中。张量随晶胞尺寸和结构变化：63 个原子时空位旁的碳为 149 和 68 MHz。应比较尺寸递增、各自弛豫的晶胞。
 
 ## 同位素 { #isotopes }
 
@@ -96,13 +96,13 @@ s.hyperfine({"C": 1.4048})  # 原子核的 g 因子 μ / (μ_N I)
 
 ## 精度如何 { #how-good-it-is }
 
-与小自由基上同一泛函的全电子计算相比（[数值](verification.md#hyperfine-tensors)），偶极部分符合到 1 到 3 %，接触项对 ¹H 符合到 1 MHz，¹⁴N 到 3 MHz，¹³C 到 0.4 至 8 MHz（8 MHz 出现在大小为 505 MHz 的接触项上），¹⁷O 到 6 MHz。余下的差别来自 PAW 数据集：其两个 s 轨道不足以描述极化如何改变原子核附近的真实轨道。当接触项全部来自极化且各部分相互抵消时，这一点影响最大，例如自由氮原子（−9 对 −1 MHz）。使用 HSE06 时差别更大，¹³C 可达 10 MHz，因为数据集是用 PBE 生成的。
+与小自由基上同一泛函的全电子计算相比（[数值](verification.md#hyperfine-tensors)），偶极部分符合到 1 到 3 %，接触项对 ¹H 符合到 1 MHz，¹⁴N 到 3 MHz，¹³C 到 0.4 至 8 MHz（8 MHz 出现在大小为 505 MHz 的接触项上），¹⁷O 到 6 MHz。余下的差别来自 PAW 数据集：其两个 s 轨道不足以描述极化如何改变原子核附近的真实轨道。当接触项全部来自极化且各部分相互抵消时，这一点影响最大，例如自由氮原子（应为 −1 MHz，得到 −9 MHz）。使用 HSE06 时差别更大，¹³C 可达 10 MHz，因为数据集是用 PBE 生成的。
 
 泛函的影响更大。PBE 和杂化泛函给出的碳原子接触项相差 4 到 20 %。而且实测值是运动原子的值：在 CH₃ 中，其平面碳的接触项完全来自极化，振动使它增加 44 %（[Adam et al. 2015](../reference/references.md#adam2015)）。
 
 ## 芯 { #the-core }
 
-数据集的芯轨道是冻结且不带自旋的。在未配对电子的场中，自旋向上和向下的芯轨道略有不同；在原子核处 1s 壳层密度很大，因此这一点很重要：CH₃ 中 ¹³C 的芯贡献为 −97 MHz，而价电子贡献为 +163。`hyperfine` 在价电子自旋密度的球对称部分中，对每个原子核求解每种自旋的芯轨道，并加上其贡献。一些已发表的 PBE 值略去了这部分，这恰好抵消了泛函误差的一部分（[Körner et al. 2021](../reference/references.md#korner2021)，依据 Szász et al. 2013）；`isotropic - core` 就是那个值。使用 HSE06 时，芯带有四分之一的精确交换。
+数据集的芯轨道是冻结且不带自旋的。在未配对电子的场中，自旋向上和向下的芯轨道略有不同；在原子核处 1s 壳层密度很大，因此这一点很重要：CH₃ 中 ¹³C 的芯贡献为 −97 MHz，而价电子贡献为 +163。`hyperfine` 在价电子自旋密度的球对称部分中，对每个原子核求解每种自旋的芯轨道，并加上其贡献。一些已发表的 PBE 值略去了这部分，略去后抵消了泛函误差的一部分（[Körner et al. 2021](../reference/references.md#korner2021)，依据 Szász et al. 2013）；`isotropic - core` 就是那个值。使用 HSE06 时，芯带有四分之一的精确交换。
 
 ## 盒子 { #the-box }
 
@@ -131,7 +131,7 @@ $$
 \delta_T(r)=\frac1{4\pi r^2}\,\frac{r_T/2}{(r+r_T/2)^2},\qquad r_T=\frac{Z}{c^2}
 $$
 
-以 hartree 单位制表示，对碳为 0.0003 bohr；对不含相对论生成的数据集，积分值就是原子核处的值。该积分是光滑自旋密度在平面波上的积分（含补偿电荷），即 −4π (G<sub>a</sub>G<sub>b</sub>/G² − δ<sub>ab</sub>/3) m(**G**)，再加上每个球内分波按其占据数算出的全电子密度减赝密度（[Blöchl 2000](../reference/references.md#blochl2000)）。此外还要加上芯的自旋密度：由 [Koelling and Harmon (1977)](../reference/references.md#koelling1977) 的标量相对论方程对每种自旋求解，在价电子及芯自身的交换关联势中迭代至稳定。芯的贡献重要这一点，[Yazyev et al. (2005)](../reference/references.md#yazyev2005) 和 [Bahramy et al. (2007)](../reference/references.md#bahramy2007) 已对赝势在一阶上给出。
+以 hartree 单位制表示，对碳为 0.0003 bohr；对生成时未考虑相对论的数据集，取原子核处的值。该积分是光滑自旋密度在平面波上的积分（含补偿电荷），即 −4π (G<sub>a</sub>G<sub>b</sub>/G² − δ<sub>ab</sub>/3) m(**G**)，再加上每个球内分波按其占据数算出的全电子密度减赝密度（[Blöchl 2000](../reference/references.md#blochl2000)）。此外还要加上芯的自旋密度：由 [Koelling and Harmon (1977)](../reference/references.md#koelling1977) 的标量相对论方程对每种自旋求解，在价电子及芯自身的交换关联势中迭代至稳定。[Yazyev et al. (2005)](../reference/references.md#yazyev2005) 和 [Bahramy et al. (2007)](../reference/references.md#bahramy2007) 已在赝势计算中以一阶近似表明，芯的贡献不可忽略。
 
 ## 错误 { #errors }
 

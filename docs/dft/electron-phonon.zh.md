@@ -111,9 +111,9 @@ G 和 λ⟨ω²⟩ 不依赖声子频率，收敛很快；λ 给慢声子较大�
 
 默认的 `mesh`（此处沿各矢量为 14 到 16）配合 `supercell` 为 4，所得三种金属的 G 与最密网格的结果相差在 6 % 以内。
 
-计算器的 `kpoints` 应取为 `supercell` 的整数倍。金属的声子需要 k 处和 k + **q** 处的电子；当网格不包含 **q** 时，这是两套网格，其密度相差 k 点的误差，而恢复力保留了这个差别。铝中它很小；铜在倒格矢的八分之一处，用 12<sup>3</sup> 和 18<sup>3</sup> 个 k 点时出现虚频（低至 −4.1 和 −2.3 THz），用 16<sup>3</sup> 时得到正确值 2.0 和 3.3 THz。`electron_phonon` 会对此给出警告。
+计算器的 `kpoints` 应取为 `supercell` 的整数倍。金属的声子需要 k 处和 k + **q** 处的电子；当网格不包含 **q** 时，这是两套网格，其密度相差 k 点的误差，恢复力中就带有这一差别。铝中它很小；铜在倒格矢的八分之一处，用 12<sup>3</sup> 和 18<sup>3</sup> 个 k 点时出现虚频（低至 −4.1 和 −2.3 THz），用 16<sup>3</sup> 时得到正确值 2.0 和 3.3 THz。`electron_phonon` 会对此给出警告。
 
-`mode_couplings` 在 Γ 处为零，因此 λ 中缺少 Γ 在网格中所占的那一小格，这部分随沿一条边的晶胞数的平方减小。
+`mode_couplings` 在 Γ 处为零，因此 λ 中缺少 Γ 在网格中所占的那一小格，这部分与沿一条边的晶胞数的平方成反比地减小。
 
 ## 耦合系数与态密度 { #the-coupling-and-the-density-of-states }
 
@@ -135,7 +135,7 @@ G 随电子温度的变化仅来自占据数：能带、矩阵元和声子都是
 
 ## 定义 { #definition }
 
-设原子沿某方向的位移 $u_p$（$p = (I, a)$）按波矢 $\mathbf q$ 在晶胞间变化，它引起的整个势（经电子屏蔽）发生变化，矩阵元为
+考虑原子沿某方向的位移 $u_p$（$p = (I, a)$），它按波矢 $\mathbf q$ 逐晶胞变化；对它引起的整个势的变化（经电子屏蔽），矩阵元为
 
 $$
 d^p_{mn}(\mathbf k, \mathbf q) = \langle \psi_{\mathbf k+\mathbf q, m} |
@@ -151,7 +151,7 @@ $$
 \alpha^2F(\omega) = \frac12 \Big\langle \sum_\nu \omega_{\mathbf q\nu} \lambda_{\mathbf q\nu}\, \delta(\omega - \omega_{\mathbf q\nu}) \Big\rangle_{\mathbf q},
 $$
 
-$N$ 为单个自旋的态密度（[Savrasov 与 Savrasov 1996](../reference/references.md#savrasov1996)）。温度为 $T_e$ 的电子按 Fermi 黄金定则把能量传给温度为 $T$ 的声子。当声子能量远小于 $k_B T$ 时，功率为 $G (T_e - T)$，其中（[Allen 1987](../reference/references.md#allen1987)）
+$N$ 为单个自旋的态密度（[Savrasov and Savrasov 1996](../reference/references.md#savrasov1996)）。温度为 $T_e$ 的电子按 Fermi 黄金定则把能量传给温度为 $T$ 的声子。当声子能量远小于 $k_B T$ 时，功率为 $G (T_e - T)$，其中（[Allen 1987](../reference/references.md#allen1987)）
 
 $$
 G(T_e) = \frac{4\pi k_B}{\hbar\Omega} \int \left(-\frac{\partial f}{\partial\varepsilon}\right) H(\varepsilon)\, d\varepsilon ,
@@ -162,6 +162,6 @@ $$
 
 $\Omega$ 为晶胞体积，计两个自旋：一个波矢的各声子的 $\hbar\omega |g_\nu|^2$ 之和等于对各位移的求和，与声子本身如何无关。在费米能级处 $\hbar^2\lambda\langle\omega^2\rangle = 2 H(\varepsilon_F) / N(\varepsilon_F)$，若 $H \propto N^2$，耦合系数就是 [`hot_electrons`](hot-electrons.md#the-coupling) 的结果。低于晶格的 Debye 温度时声子是量子化的，G 会下降，这一形式没有包含。
 
-两个 delta 函数分别是 $\delta(\varepsilon_n - \varepsilon_m)$ 和 $\delta(\frac{\varepsilon_n + \varepsilon_m}{2} - \varepsilon)$，各用一个高斯函数表示，其宽度等于其自变量从网格的一点到下一点的变化量（[Yates 等 2007](../reference/references.md#yates2007)）。对每个 $\mathbf q$，电子网格从另一个点开始，避开所有对称面，否则网格的整个面上会出现能量相等的态对。$\langle \sum d^{p*} d^{p'} \delta\delta \rangle$ 的矩阵像[动力学矩阵](dfpt.md#definition)那样在每个 $\mathbf q$ 的星上变换搬运。
+两个 delta 函数分别是 $\delta(\varepsilon_n - \varepsilon_m)$ 和 $\delta(\frac{\varepsilon_n + \varepsilon_m}{2} - \varepsilon)$，各用一个高斯函数表示，其宽度等于其自变量从网格的一点到下一点的变化量（[Yates et al. 2007](../reference/references.md#yates2007)）。对每个 $\mathbf q$，电子网格取不同的起点，并避开所有对称面：若落在对称面上，网格的整个面上会出现能量相等的态对。$\langle \sum d^{p*} d^{p'} \delta\delta \rangle$ 的矩阵像[动力学矩阵](dfpt.md#definition)那样在每个 $\mathbf q$ 的星上变换搬运。
 
 <!-- translated from f4368166b335 -->

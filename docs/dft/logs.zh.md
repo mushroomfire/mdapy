@@ -82,7 +82,7 @@ print(again.compute(frame).energy, frame.info["energy"])
 | `constraint_radii`、`constraint_inner_radii` | 使用 `constrain_moments` 时，每种元素球的外半径和内半径（Å），两者之间球的边缘平滑降到零；磁矩取决于它们 |
 | `gpu`、`processes` | GPU，以及 `comm` 的进程数 |
 | `commit` | MDAPY 源码（`"mdapy"`）及其 GPU 部分（`"gpu"`）的提交，若有未提交的改动带 `-dirty`，在 git 检出之外构建时为 `"unknown"` |
-| `noncollinear_gga` | 非共线自旋且 PBE、PBEsol 或 HSE06 时梯度修正的形式（[非共线自旋](noncollinear.md)）：`"multicollinear"`，附 `|m|/n` 位于 `below` 和 `above` 之间的窗口和方向 `pairs`；或带自旋轨道耦合且初始磁矩平行时为 `"axis"`，附 `axis` |
+| `noncollinear_gga` | 非共线自旋且 PBE、PBEsol 或 HSE06 时梯度修正的形式（[非共线自旋](noncollinear.md)）：`"multicollinear"`，附 `|m|/n` 位于 `below` 和 `above` 之间的窗口和方向对数 `pairs`；或带自旋轨道耦合且初始磁矩平行时为 `"axis"`，附 `axis` |
 
 计算结果的 `info["dft"]` 在 `last["parameters"]` 之外还增加：
 
@@ -90,9 +90,9 @@ print(again.compute(frame).energy, frame.info["energy"])
 |---|---|
 | `iterations` | 自洽场步数 |
 | `accuracy` | 最后一步密度变化的 Hartree 能（eV），不超过 `tolerance` |
-| `moments` | 带自旋时，`magmoms` 的含义：`"sphere"` 表示磁矩是半径 `sphere_radius`（Å）的球内磁矩，`"constraint"` 表示约束球内的磁矩 |
+| `moments` | 带自旋时，其中的 `magmoms` 为 `"sphere"` 表示磁矩是半径 `sphere_radius`（Å）的球内磁矩，为 `"constraint"` 表示是约束球内的磁矩 |
 | `rescue` | 经过[补救](scf.md#rescuing-a-field)后的补救办法、步数和设置，以及磁矩的结局；此时 `arguments` 是第一次尝试的参数 |
-| `energy_less_constraint` | 使用 `constrain_moments` 时，`energy` 是否为结果能量减去 `constraint_energy`，如 `"penalty"` |
+| `energy_less_constraint` | 使用 `constrain_moments` 时，`energy` 是否为结果能量减去 `constraint_energy`（`"penalty"` 即如此） |
 
 记录给出相同的计算，而非相同的数字：另一块 GPU 或另一套计算内核的累加顺序不同，结果在容差范围内一致。
 
@@ -136,7 +136,7 @@ result = tighter.compute(system)  # 只需几步
 
 `spins` 无自旋时为 1，带自旋时为 2；对旋量（[非共线磁性](noncollinear.md)），密度和 `becsum` 有四部分，即电子的以及沿 x、y、z 磁化强度的，能带只有一组。波函数不保存：密度几步就能让计算回到基态。
 
-从文件启动的计算必须具有与之相同的元素（顺序相同）、晶胞和原子位置（在 1e-6 Å 以内，原子按晶胞矢量平移视为相同）、按 SHA-256 相同的赝势和相同的电荷；由于密度在其网格上，还须有相同的截断能、对称性和自旋。`InvalidParameter` 说明哪一项不同。在任何计算之前调用 `save` 抛出 `InvalidParameter`，不是基态文件或版本更新的文件也是如此。
+从文件启动的计算必须具有与之相同的元素（顺序相同）、晶胞和原子位置（在 1e-6 Å 以内，原子按晶胞矢量平移视为相同）、按 SHA-256 相同的赝势和相同的电荷；由于密度在其网格上，还须有相同的截断能、对称性和自旋。`InvalidParameter` 说明哪一项不同。在任何计算之前调用 `save` 抛出 `InvalidParameter`；读入的文件不是基态文件或版本更新时也是如此。
 
 ## 能带、态密度和场的文件 { #bands-densities-of-states-and-fields-in-files }
 
@@ -177,6 +177,6 @@ with MolecularDynamics(read("al32.xyz"), dft, timestep=0.002, log="md.log") as m
     md.run(1000, ensemble="nvt", temperature=300, thermo=10)
 ```
 
-`md.log` 每 10 个动力学步记一行；`dft.log` 记录其中每一步的自洽场各步。两者用同一文件会抛出 `InvalidParameter`。一千步动力学、每步约十个自洽场步，产生约 10 000 行，约 1.5 MB。
+`md.log` 每 10 个动力学步记一行；`dft.log` 记录每个动力学步中自洽场的所有步。两者用同一文件会抛出 `InvalidParameter`。一千步动力学、每步约十个自洽场步，产生约 10 000 行，约 1.5 MB。
 
 <!-- translated from a408035d817e -->

@@ -1,22 +1,28 @@
 # A crystal hidden in a glass
 
-Glasses of copper and zirconium are full of icosahedra, and so are the crystals that they
-may turn into: the Laves phases, whose smaller atoms all sit in icosahedra
-([Ryltsev et al. (2018)](../reference/references.md#ryltsev2018) saw them grow in models of
-Cu-Zr-Al glasses held hot for long). A glass that has begun to crystallize so shows
-more icosahedra, just as a better relaxed glass does, and the usual tests for crystals see
-nothing. This page hides a small Laves crystal in a glass and finds it again with
-[Voronoi cells](../analysis/voronoi.md), [clusters](../analysis/clusters.md) and the
-[bond-orientational correlation](../analysis/bond-orientational-correlation.md).
+Glasses of copper and zirconium are full of icosahedra. So are the Laves phases, the
+crystals that these glasses may turn into, because all of their smaller atoms are centers
+of icosahedra. [Ryltsev et al. (2018)](../reference/references.md#ryltsev2018) saw them
+grow in models of Cu-Zr-Al glasses that were kept hot for a long time.
+
+A glass that has begun to crystallize therefore has more icosahedra, but so does a better
+relaxed glass, and the usual tests for crystals find nothing. This page hides a small
+Laves crystal in a glass and finds it again with [Voronoi cells](../analysis/voronoi.md),
+[clusters](../analysis/clusters.md) and the [bond-orientational
+correlation](../analysis/bond-orientational-correlation.md).
 
 ## Two glasses
 
-The Laves phase C15 of Cu<sub>2</sub>Zr, 4 × 4 × 4 cells. All of its atoms are scrambled,
-melted at 2500 K and quenched in 10 ps for the first glass. For the second, a sphere of
-radius 9 Å in the middle is kept still until the rest is a glass around it; then the energy of
-both is minimized with every atom free. The potential,
-[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley),
-is not fitted to this alloy and stands here for the use of the functions:
+Both glasses start from the Laves phase C15 of Cu<sub>2</sub>Zr with 4 × 4 × 4 cells:
+
+- For the first glass, all atoms are displaced at random, melted at 2500 K and quenched in
+  10 ps.
+- For the second, a sphere of radius 9 Å in the middle is held still while the rest turns
+  into a glass around it.
+
+At the end, the energy of both is minimized with every atom free to move. The potential,
+[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley), is
+not fitted to this alloy. Here it only serves to show how the functions are used:
 
 ```python
 import numpy as np
@@ -69,16 +75,21 @@ for system in (glass, hiding):
     print(solid.sum())  # atoms with solid-like bonds: about none in both
 ```
 
-Neither knows the structure: polyhedral template matching has no template of it, and in a
-Laves phase the bonds of neighbors are turned against each other, so that none is solid-like.
+Neither test recognizes the structure. Polyhedral template matching has no template for
+it. In a Laves phase, the bonds of neighboring atoms are turned against each other, so no
+bond counts as solid-like.
 
 ## The neighborhood of a Laves phase
 
-In a Laves phase the neighborhoods are known. Each smaller atom is the center of an
-icosahedron, Voronoi index ⟨0, 0, 12, 0⟩, with 6 others and 6 larger atoms as neighbors; each
-larger atom has 16 neighbors, index ⟨0, 0, 12, 4⟩, 12 smaller and 4 larger ones. An atom for
-which all this holds has the right neighbors in the right places two shells deep, which
-chance hardly gives:
+In a Laves phase, the neighborhood of every atom is known:
+
+- Each smaller atom is the center of an icosahedron, with the Voronoi index ⟨0, 0, 12, 0⟩.
+  Its neighbors are 6 smaller and 6 larger atoms.
+- Each larger atom has 16 neighbors, 12 smaller and 4 larger ones, and the index ⟨0, 0,
+  12, 4⟩.
+
+If all of this holds for an atom and for its neighbors, the order around it is right over
+two shells. This hardly ever happens by chance:
 
 ```python
 from mdapy.analysis import ClusterAnalysis, VoronoiAnalysis
@@ -106,9 +117,11 @@ crystals.sizes  # one crystal
 nucleus[found].mean()  # all of it where it was hidden
 ```
 
-The test finds the inside of the crystal: atoms at its surface have neighbors of the glass. With
-their neighbors they are about 200 atoms, a better estimate of the 235 that were hidden. The box is periodic, so that
-every face has an atom across it; with open sides leave out the faces with `cells.j` −1.
+The test finds the inside of the crystal, because atoms at its surface have neighbors in
+the glass. Together with their neighbors, the atoms found are about 200, which is a better
+estimate of the 235 that were hidden. The box is periodic, so there is an atom across
+every face of a Voronoi cell. If your box has open sides, leave out the faces for which
+`cells.j` is −1.
 
 ```python
 from mdapy.visualization import render, write_png
@@ -128,8 +141,8 @@ write_png(
 
 ![A glass cut open, and the crystal found in it](images/crystal-in-glass.png)
 
-*Left: the glass that hides the crystal, cut through the middle, copper and zirconium in the
-colors of the elements. Right: the atoms found.*
+*Left: the glass that hides the crystal, cut through the middle, with copper and zirconium
+in the colors of the elements. Right: the atoms found.*
 
 ## How far the order reaches
 
@@ -154,22 +167,27 @@ with plot.style():
 
 ![Correlation of the bond orientations of both glasses](images/crystal-in-glass-order.png)
 
-*Correlation of the bond orientations of pairs at the distance r. The gray lines are the
-distances between equal places of the Laves crystal, a√(n/2).*
+*The correlation of the bond orientations of pairs of atoms at the distance r. The gray
+lines mark the distances between equal places of the Laves crystal, a√(n/2).*
 
-In the glass the correlation fades within three shells. The hidden crystal, 15 % of the atoms,
-adds peaks at the distances of its lattice, out to 11 Å. The peaks need no
-knowledge of the phase, but they are an average over all atoms: a smaller crystal, or
-one in a larger glass, disappears in them, while the neighborhoods still find it.
+In the glass, the correlation fades within three shells. The hidden crystal contains 15 %
+of the atoms and adds peaks at the distances of its lattice, out to 11 Å. To see these
+peaks, you do not need to know the phase. But the correlation is an average over all
+atoms, so a smaller crystal, or the same crystal in a larger glass, no longer shows in it.
+The neighborhoods still find it.
 
 ## In your own glass
 
-- Look for crystals first when glasses of different history are compared: more icosahedra
-  may mean a better relaxed glass or the start of a crystal, and `laves_atoms` tells which.
-- Not one such atom does not prove that there is no crystal: another phase has other
-  neighborhoods. B2, the crystal CuZr, is found by
-  [polyhedral template matching](../analysis/ptm.md).
-- The three Laves phases, C14, C15 and C36, have the same neighborhoods; this test does not
-  tell them apart.
-- How the icosahedra of a glass are connected: [connected clusters](../analysis/voronoi-connections.md).
-  How firmly its atoms are held: [atomic vibrations](../analysis/atomic-vibrations.md).
+- When you compare glasses with different histories, look for crystals first. More
+  icosahedra can mean a better relaxed glass or the start of a crystal, and `laves_atoms`
+  tells you which.
+- If `laves_atoms` finds no atom, there may still be a crystal, because other phases have
+  other neighborhoods. [Polyhedral template matching](../analysis/ptm.md) finds B2, the
+  crystal of CuZr.
+- The three Laves phases, C14, C15 and C36, have the same neighborhoods, so this test
+  cannot tell them apart.
+- To see how the icosahedra of a glass are connected, use [connected
+  clusters](../analysis/voronoi-connections.md). To see how firmly its atoms are held, use
+  [atomic vibrations](../analysis/atomic-vibrations.md).
+
+Next: [Running LAMMPS from MDAPY](molecular-dynamics.md).

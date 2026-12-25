@@ -2,17 +2,28 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
-The density of a cell can be shared among its atoms in three ways: by Hirshfeld's weights and by Bader's surfaces, in each computation of the [DFT](dft.md) or after it, and by the [projections on the pseudo-orbitals](projections.md) of an electronic structure.
+To assign a charge and a magnetic moment to each atom, the electron density of the cell has
+to be divided among the atoms. MDAPY can do this in three ways:
 
-## In each computation
+- **Hirshfeld** divides each point of space among the nearby atoms, in proportion to the
+  densities of the free atoms. The [DFT](dft.md) computes these charges with every
+  calculation.
+- **Bader** cuts the density along surfaces between the atoms. You can compute these charges
+  with every calculation, or afterwards from an electronic structure.
+- **Löwdin** [projects the states on the pseudo-orbitals](projections.md) of an electronic
+  structure.
 
-With `hirshfeld=True` each computation also shares the density among the atoms as
-Hirshfeld did: each point of the grid goes to the atoms in proportion to the densities
-their free atoms, those of the pseudopotentials, have there. The charge of an atom is its
-valence less the electrons of its share, and with spin its moment is its share of the
-magnetization. They are in `last` and become the columns `hirshfeld_charge` (elementary
-charges) and `hirshfeld_moment` (Bohr magnetons) of a result, and so of each frame that
-`attach` and `write` give:
+## In each calculation { #in-each-computation }
+
+With `hirshfeld=True`, each calculation also computes Hirshfeld's charges. Each point of
+the grid is divided among the atoms in proportion to the densities that their free atoms,
+taken from the pseudopotentials, have at this point. The charge of an atom is its number
+of valence electrons minus the electrons in its share. With spin, its moment is its share
+of the magnetization.
+
+The charges and moments are in `last`. The result also contains them as the columns
+`hirshfeld_charge` (elementary charges) and `hirshfeld_moment` (Bohr magnetons), so
+`attach` adds them to the system and `write` saves them in every frame:
 
 <!-- skip-test -->
 ```python
@@ -25,26 +36,31 @@ frame["hirshfeld_charge"], frame["hirshfeld_moment"]
 write("labels.xyz", frame)  # with the two columns
 ```
 
-The shares cover the whole cell, so the charges add up to zero in a neutral cell and the
-moments to `magnetization`, whatever the cell; the augmentation charges of ultrasoft and
-PAW pseudopotentials count, the one-center corrections of PAW do not. Unlike the moments in
-spheres, they need no radius, and they change smoothly as the atoms move, as the labels of
-a model of charges and moments need. They depend on the pseudopotentials, whose free atoms
-set the shares: compare them across labels computed with the same files.
+The shares cover the whole cell. The charges therefore add up to zero in a neutral cell, and
+the moments to `magnetization`. The density includes the augmentation charges of ultrasoft
+and PAW pseudopotentials, but not the one-center corrections of PAW.
 
-With `bader=True` each computation also shares the density by Bader's surfaces of zero
-flux, as [`ElectronicStructure.bader`](#bader-charges-of-a-ground-state) does:
-`last` holds `bader_charges`, `bader_volumes` (Å³) and with spin `bader_moments`, and a
-result the columns `bader_charge`, `bader_volume` and `bader_moment`. Bader's charges are
-larger than Hirshfeld's, which share every point among all atoms near it, and they jump when a
-surface of zero flux passes a saddle of the density as the atoms move.
+Unlike the moments inside spheres, Hirshfeld's charges and moments need no radius. They also
+change smoothly as the atoms move, which makes them suitable labels for a model of charges
+and moments. They depend on the pseudopotentials, because these define the free atoms, so
+compare only labels computed with the same files.
+
+With `bader=True`, each calculation also computes Bader's charges, in the same way as
+[`ElectronicStructure.bader`](#bader-charges-of-a-ground-state). `last` then contains
+`bader_charges`, `bader_volumes` (Å³) and, with spin, `bader_moments`, and the result has
+the columns `bader_charge`, `bader_volume` and `bader_moment`.
+
+Bader's charges are larger than Hirshfeld's, because Hirshfeld divides every point among
+all the atoms near it. Bader's charges can jump while the atoms move, when a boundary
+between two atoms passes a saddle point of the density.
 
 ## Bader charges of a ground state
 
-`bader()` shares the valence density among the atoms by the surfaces
-of zero flux of its gradient ([Bader 1990](../reference/references.md#bader1990)):
-the basin of each maximum, the points from which the density rises to it. Each atom gets
-the electrons of its basin, the charge its valence less those, and its volume:
+`bader()` divides the valence density at the surfaces through which its gradient has no flux
+([Bader 1990](../reference/references.md#bader1990)). They enclose one basin around each
+maximum of the density: the points from which the density rises to this maximum. The charge
+of an atom is its number of valence electrons minus the electrons in its basin. `bader()`
+also returns the volume of each basin:
 
 <!-- skip-test -->
 ```python
@@ -74,31 +90,39 @@ render(charged, "images/electronic-bader.png", color="bader_charge", colormap="c
 
 ![Bader charges of rutile](images/electronic-bader.png)
 
-*Rutile seen along c, each atom colored by its Bader charge: titanium gives oxygen 2.27
-electrons, 1.13 to each of the two oxygens of its formula.*
+*Rutile seen along c, with each atom colored by its Bader charge. Each titanium atom has
+lost 2.27 electrons, 1.13 to each of the two oxygen atoms of the formula unit.*
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `charges` | (N,) float64 | the valence of each atom less the electrons of its basin, e |
+| `charges` | (N,) float64 | the number of valence electrons of each atom minus the electrons in its basin, e |
 | `volumes` | (N,) float64 | the volume of each basin, Å³ |
-| `moments` | (N,) float64 or `None` | with spin, the magnetization of each basin, μB |
-| `nonnuclear` | (A, 3) float64 | the positions in Å of maxima farther than 0.53 Å from every atom |
+| `moments` | (N,) or (N, 3) float64, or `None` | with spin, the magnetization of each basin, μB; vectors with noncollinear spins |
+| `nonnuclear` | (A, 3) float64 | the positions in Å of the maxima that are farther than 0.53 Å from every atom |
 | `vacuum_electrons`, `vacuum_volume` | float64 | the electrons and the volume (Å³) of the vacuum |
 
 `system.with_columns(bader)` adds the columns `bader_charge`, `bader_volume` and, with
 spin, `bader_moment`.
 
-The basins follow the weight method of
-[Yu and Trinkle (2011)](../reference/references.md#yu2011): each point of the grid of
-the density goes to its neighbors of higher density in proportion to the flux through
-the faces of its Voronoi cell, in any cell, so that a point on a surface between basins
-goes to both in part and the charges converge quickly with the grid. The valence density
-of a pseudopotential need not have a maximum at its nucleus: the basins are those of the
-valence density with the partial core charges of the pseudopotentials, which put one
-there, as the surfaces of VASP's charges are those of the all-electron density with the
-cores; the electrons counted are the valence ones, with the augmentation charges of
-ultrasoft and PAW pseudopotentials. A maximum away from every atom, as metals of low
-density can have, gives its basin to the nearest atom and is listed in `nonnuclear`.
-Where the density with the cores is below 1e-3 e/Å³, in a vacuum, the points belong to
-no atom. With spin, the magnetization is shared with the same basins, so that the moments
+**On the grid.** MDAPY uses the weight method of
+[Yu and Trinkle (2011)](../reference/references.md#yu2011). Each point of the density grid
+passes its electrons to the neighbors with a higher density, in proportion to the flux
+through the faces of its Voronoi cell. A point at the boundary of two basins thus belongs
+partly to both, and the charges converge quickly with the grid, whatever the shape of the
+cell.
+
+**The nuclei.** The valence density of a pseudopotential does not always have a maximum at
+the nucleus. MDAPY therefore finds the basins in the valence density plus the partial core
+charges of the pseudopotentials, which produce this maximum. In the same way, the
+boundaries of Bader charges from VASP come from the all-electron density with the cores.
+Only the valence electrons are counted, including the augmentation charges of ultrasoft
+and PAW pseudopotentials.
+
+**Maxima between the atoms.** Metals of low density can have a maximum far from every atom.
+Its basin goes to the nearest atom, and `nonnuclear` lists its position.
+
+**Vacuum.** Points where the density with the cores is below 1e-3 e/Å³ belong to no atom.
+Their electrons and volume are in `vacuum_electrons` and `vacuum_volume`.
+
+**Moments.** With spin, the magnetization is divided by the same basins, so the moments
 add up to the magnetization.

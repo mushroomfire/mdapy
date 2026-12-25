@@ -2,15 +2,20 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#electron-phonon-coupling)</p>
 
-The electrons of a metal scatter off its phonons, and so hot electrons heat the atoms.
-`electron_phonon` computes how strongly, from first principles: the matrix elements of
-the potential that each phonon makes, found by [perturbation theory](dfpt.md), between
-the states of the electrons. It gives the coupling G of the
-[two-temperature model](../simulation/two-temperature.md) with the temperature of the
-electrons, without a measured parameter, and the coupling constant λ and the Eliashberg
-spectral function α²F of the theory of superconductors. It is a method of an
-`ElectronicStructure`, the result of
-[`electronic_structure(system, dft)`](electronic-structure.md):
+In a metal, electrons scatter off the vibrations of the atoms, the phonons. Through this
+scattering, electrons heated by a laser pulse or a fast ion pass their energy on to the
+atoms. `electron_phonon` computes how strong this coupling is. It needs no measured
+parameter, and you can use the results in two ways:
+
+- **The coupling G** as a function of the electron temperature is an input of the
+  [two-temperature model](../simulation/two-temperature.md).
+- **The coupling constant λ** and the Eliashberg spectral function α²F describe the
+  electron-phonon interaction in the theory of superconductors.
+
+The function computes the change of the potential for each phonon by
+[perturbation theory](dfpt.md), and then the matrix elements of this change between the
+electronic states. It is a method of the `ElectronicStructure` that
+[`electronic_structure(system, dft)`](electronic-structure.md) returns:
 
 <!-- skip-test -->
 ```python
@@ -53,8 +58,8 @@ with plot.style():
 
 ![The spectral function and the coupling of aluminium](images/electron-phonon-aluminium.png)
 
-*The Eliashberg spectral function of aluminium with PBE and the coupling of its
-electrons to the atoms with the temperature of the electrons.*
+*Aluminium with PBE. Left: the Eliashberg spectral function. Right: the coupling between
+electrons and atoms as a function of the electron temperature.*
 
 ## Parameters
 
@@ -65,46 +70,50 @@ structure.electron_phonon(supercell, *, mesh=None, temperature=20000.0,
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `supercell` | int32 or (3,) int32 | | | the wave vectors of the phonons, those of a supercell of so many cells, as of [`phonons`](dfpt.md) |
-| `mesh` | int32 or (3,) int32 | `None` | | the wave vectors of the electrons along each reciprocal lattice vector of the sums over pairs of states; the density of states takes twice as many. `None` for the fewest at most 0.2 1/Å apart |
-| `temperature` | float64 | `20000.0` | K | the highest temperature of the electrons that `coupling` will be asked for: the bands reach the energies it needs |
-| `sigma` | float64 | `None` | eV | the width of the Gaussian that stands for each of the two delta functions of the energies; `None` for widths that follow the bands |
+| `supercell` | int32 or (3,) int32 | | | the mesh of phonon wave vectors, given as the size of the equivalent supercell, as for [`phonons`](dfpt.md) |
+| `mesh` | int32 or (3,) int32 | `None` | | the numbers of electron wave vectors along the reciprocal lattice vectors, for the sums over pairs of states. The density of states uses twice as many. `None` chooses the smallest numbers with a spacing of at most 0.2 1/Å |
+| `temperature` | float64 | `20000.0` | K | the highest electron temperature at which you will call `coupling` or `table`. It decides up to which energy bands are computed |
+| `sigma` | float64 | `None` | eV | the width σ of the Gaussians exp(−(ε/σ)²) that replace the two delta functions of the energies. `None` adapts the widths to the [slope of the bands](#definition) |
 | `symmetry` | bool | `None` | | use the symmetry of the crystal, as in `phonons`; `None` means `True` |
 
-The field that the phonons respond in, its k-points, cutoff and smearing, are those of
-the calculator, its density converged to 1e-12 eV first, as for [`phonons`](dfpt.md).
+The k-points, cutoff and smearing of the phonon calculation are those of the calculator. As
+for [`phonons`](dfpt.md), the density is first converged to 1e-12 eV.
 
 ## Results
 
-The result, `ElectronPhononCoupling`:
+`electron_phonon` returns an `ElectronPhononCoupling`:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
-| `phonons` | [`Phonons`](../properties/phonons.md#results) | | the phonons of the same response |
-| `wave_vectors` | (Q, 3) float64 | reciprocal lattice vectors | those of the supercell, all of them |
-| `frequencies` | (Q, 3N) float64 | THz | of the phonons of each wave vector, ascending |
-| `mode_couplings` | (Q, 3N) float64 | | λ of each phonon; 0 for the translations at Γ and for a mode that is not stable |
-| `coupling_constant` | float64 | | λ, the sum over the phonons of a wave vector averaged over the wave vectors |
-| `coupling_moment` | float64 | meV² | λ⟨ω²⟩ times ħ², as [`hot_electrons`](hot-electrons.md#the-coupling) takes it |
+| `phonons` | [`Phonons`](../properties/phonons.md#results) | | the phonons from the same calculation |
+| `wave_vectors` | (Q, 3) float64 | reciprocal lattice vectors | all phonon wave vectors of the mesh |
+| `frequencies` | (Q, 3N) float64 | THz | the phonon frequencies at each wave vector, ascending |
+| `mode_couplings` | (Q, 3N) float64 | | λ of each phonon; 0 for the translations at Γ and for unstable modes |
+| `coupling_constant` | float64 | | λ, summed over the phonons of each wave vector and averaged over the wave vectors |
+| `coupling_moment` | float64 | meV² | λ⟨ω²⟩ times ħ², in the form that [`hot_electrons`](hot-electrons.md#the-coupling) expects |
 | `fermi_density` | float64 | 1/eV | the density of states at the Fermi level, per cell and both spins |
-| `energies`, `strengths` | (F,) float64 | eV | the strength of the coupling H at each energy from the Fermi level ([below](#definition)) |
+| `energies`, `strengths` | (F,) float64 | eV | the coupling strength H as a function of the energy relative to the Fermi level ([Definition](#definition)) |
 | `dos_energies`, `dos` | (D,) float64 | eV, 1/eV | the density of states, per cell and both spins |
-| `volume` | float64 | Å³ | of the cell |
-| `mesh` | (3,) int32 | | the wave vectors of the electrons |
+| `volume` | float64 | Å³ | the volume of the cell |
+| `mesh` | (3,) int32 | | the mesh of electron wave vectors |
 
-`coupling(temperatures)` gives G in W/(m³ K) at temperatures of the electrons in K,
-`table(temperatures)` the pair of temperatures and values that
-[`TwoTemperature`](../simulation/two-temperature.md) takes, and
-`spectral_function(frequencies, sigma=0.2)` α²F at frequencies in THz, each phonon a
-Gaussian of the standard deviation `sigma` in THz.
+It has three methods:
+
+- `coupling(temperatures)` returns G in W/(m³ K) at electron temperatures in K.
+- `table(temperatures)` returns the pair of temperatures and values that
+  [`TwoTemperature`](../simulation/two-temperature.md) expects.
+- `spectral_function(frequencies, sigma=0.2)` returns α²F at frequencies in THz. Each phonon
+  is broadened by a Gaussian with the standard deviation `sigma` in THz.
 
 ## Convergence
 
-G and λ⟨ω²⟩ do not depend on the frequencies of the phonons and converge fast; λ, which
-weighs the slow phonons, needs more wave vectors. Two meshes are to be converged, that of
-the phonons, `supercell`, and that of the electrons, `mesh`. With PBE, the density of
-aluminium on 16<sup>3</sup> k-points (18<sup>3</sup> for 6<sup>3</sup> phonons), those of copper and gold on
-12<sup>3</sup> (16<sup>3</sup> for 8<sup>3</sup>), G in 10<sup>17</sup> W/(m³ K):
+Two meshes have to be converged: `supercell` for the phonons and `mesh` for the
+electrons. G and λ⟨ω²⟩ do not depend on the phonon frequencies and converge fast. λ
+gives more weight to slow phonons and needs more wave vectors.
+
+The table shows G in 10<sup>17</sup> W/(m³ K) with PBE. The density was computed on
+16<sup>3</sup> k-points for aluminium (18<sup>3</sup> for a `supercell` of 6) and on
+12<sup>3</sup> for copper and gold (16<sup>3</sup> for a `supercell` of 8).
 
 | Metal | `supercell` | `mesh` | G, 300 K | G, 10 000 K | λ |
 |---|---|---|---|---|---|
@@ -127,60 +136,69 @@ aluminium on 16<sup>3</sup> k-points (18<sup>3</sup> for 6<sup>3</sup> phonons),
 | | 6 | 16 | 0.21 | 0.65 | 0.15 |
 | | 8 | 12 | 0.21 | 0.65 | 0.16 |
 
-The default `mesh`, 14 to 16 along each vector here, with a `supercell` of 4 gives G of
-the three metals within 6 % of the finest meshes.
+The default `mesh` has 14 to 16 wave vectors along each direction for these metals. With a
+`supercell` of 4, it gives G within 6 % of the finest meshes for all three.
 
-Choose `kpoints` of the calculator as a multiple of `supercell`. The phonons of a metal
-take the electrons at k and at k + **q**; where the mesh does not hold **q** these are two
-meshes, whose densities differ by the error of the k-points, and the restoring forces
-hold that difference. In aluminium it is small; copper at an eighth of a reciprocal
-lattice vector has imaginary frequencies with 12<sup>3</sup> and 18<sup>3</sup> k-points (down to −4.1 and
-−2.3 THz) and the right ones, 2.0 and 3.3 THz, with 16<sup>3</sup>. `electron_phonon` warns of it.
+**Choose `kpoints` as a multiple of `supercell`.** The phonon calculation of a metal needs
+the electrons at **k** and at **k** + **q**. If the mesh of k-points does not contain
+**q**, these are two different meshes. Their densities differ by the error of the
+k-points, and this difference enters the restoring forces. In aluminium the effect is
+small. In copper, at an eighth of a reciprocal lattice vector, the frequencies are
+imaginary with 12<sup>3</sup> and 18<sup>3</sup> k-points (down to −4.1 and −2.3 THz).
+With 16<sup>3</sup> they are right: 2.0 and 3.3 THz. `electron_phonon` warns when
+`kpoints` is not a multiple of `supercell`.
 
-`mode_couplings` are zero at Γ, whose cell of the mesh is missing from λ. The missing part
-goes as 1/N² with the number N of cells along a side.
+**λ lacks the contribution around Γ.** `mode_couplings` are zero at Γ, so the cell of the
+mesh around this point does not contribute to λ. The missing part falls as 1/N², where N
+is the number of cells along a side of the `supercell`.
 
 ## The coupling and the density of states
 
-[`hot_electrons`](hot-electrons.md#the-coupling) makes G from the density of states and
-one number, `coupling_moment`, with one matrix element for all states. `electron_phonon`
-computes that number, and beyond it the matrix elements at every energy. Where the s and
-the d electrons couple alike the two give the same: within 4 % for aluminium up to
-20 000 K. In copper and gold the electrons of the d bands couple more weakly than those
-at the Fermi level: the constant matrix element, right at 1000 K, gives 2.8 times the
-coupling of copper at 10 000 K and 1.6 times that of gold. Take `table` of
-`electron_phonon`, not `coupling_moment`, for a metal whose d bands the hot electrons
-reach.
+[`hot_electrons`](hot-electrons.md#the-coupling) offers a simpler way to G. It uses the
+density of states and one number, `coupling_moment`, and assumes the same matrix element
+for all states. `electron_phonon` computes this number too, but also the matrix elements
+at every energy.
 
-G changes with the temperature of the electrons through their occupations alone: the
-bands, the matrix elements and the phonons are those of the field, by default of the
-ground state. A calculator with an `electron_temperature` gives those of hot electrons.
+- **Where s and d electrons couple equally strongly,** both ways agree. For aluminium they
+  differ by at most 4 % up to 20 000 K.
+- **In copper and gold,** the d electrons couple more weakly than the electrons at the Fermi
+  level. A constant matrix element that is right at 1000 K gives a coupling at 10 000 K that
+  is 2.8 times too large for copper and 1.6 times too large for gold.
+
+So if the hot electrons reach the d bands of your metal, use the `table` of
+`electron_phonon` and not `coupling_moment`.
+
+G depends on the electron temperature only through the occupations. The bands, matrix
+elements and phonons are always those of the self-consistent calculation, by default of
+the ground state. To compute them for hot electrons, set `electron_temperature` in the
+calculator.
 
 ## Errors
 
 | Error | When |
 |---|---|
-| `InvalidParameter` | `smearing="fixed"`, or no states at the Fermi level: an insulator |
-| `InvalidParameter` | spin (`magmoms`), spinors, ultrasoft pseudopotentials or PAW datasets, which the matrix elements do not take yet |
-| `InvalidParameter` | what [`phonons`](dfpt.md) refuses: r2SCAN, HSE06, DFT+U (`hubbard`), `constrain_moments`, `total_magnetization`, `charge`, `dipole_correction` and the like |
-| `InvalidParameter` | a `supercell`, `mesh`, `temperature` or `sigma` that is not positive |
-| `InvalidParameter` | `coupling` and `table`: temperatures that are not positive, or above what the bands reach; fewer than two different ones in a `table` |
+| `InvalidParameter` | `smearing="fixed"`, or an insulator, which has no states at the Fermi level |
+| `InvalidParameter` | spin (`magmoms`), spinors, ultrasoft pseudopotentials or PAW datasets, which are not supported yet |
+| `InvalidParameter` | anything else that [`phonons`](dfpt.md) does not support: r2SCAN, HSE06, the [functionals of hot electrons](functionals.md#free-energies-for-hot-electrons), DFT+U (`hubbard`), `constrain_moments`, `total_magnetization`, `excitation`, `charge` or `dipole_correction` |
+| `InvalidParameter` | `supercell`, `mesh`, `temperature` or `sigma` is not positive |
+| `InvalidParameter` | in `coupling` and `table`, a temperature is not positive or is too high for the computed bands; in `table`, there are fewer than two different temperatures |
 | `CalculationFailed` | a band or the response does not converge |
 | a warning | the `kpoints` of the calculator are not a multiple of `supercell` ([Convergence](#convergence)) |
 
 ## Definition
 
-With the displacement $u_p$ of an atom along a direction, $p = (I, a)$, that turns from
-cell to cell with the wave vector $\mathbf q$, and the change of the whole potential it
-makes, screened by the electrons, the matrix elements are
+Let $u_p$ be the displacement of one atom along one direction, $p = (I, a)$, whose phase
+changes from cell to cell with the wave vector $\mathbf q$. It changes the total
+potential, including the screening by the electrons. The matrix elements of this change
+are
 
 $$
 d^p_{mn}(\mathbf k, \mathbf q) = \langle \psi_{\mathbf k+\mathbf q, m} |
 \frac{\partial V}{\partial u_p} | \psi_{\mathbf k n} \rangle ,
 $$
 
-at $\mathbf q = 0$ with the shift of the Fermi level taken off. For a phonon $\nu$ of the
-frequency $\omega$ and the polarization $e_p$,
+where, at $\mathbf q = 0$, the shift of the Fermi level is subtracted. For a phonon $\nu$
+with the frequency $\omega$ and the polarization $e_p$,
 $|g_\nu|^2 = \frac{\hbar}{2\omega} |\sum_p e_p d^p / \sqrt{M_p}|^2$, and
 
 $$
@@ -190,10 +208,10 @@ $$
 \alpha^2F(\omega) = \frac12 \Big\langle \sum_\nu \omega_{\mathbf q\nu} \lambda_{\mathbf q\nu}\, \delta(\omega - \omega_{\mathbf q\nu}) \Big\rangle_{\mathbf q},
 $$
 
-$N$ the density of states of one spin
-([Savrasov and Savrasov 1996](../reference/references.md#savrasov1996)). The electrons
-at $T_e$ lose energy to the phonons at $T$ by Fermi's golden rule. Where the energies of
-the phonons are small against $k_B T$, the power is $G (T_e - T)$ with
+where $N$ is the density of states of one spin
+([Savrasov and Savrasov 1996](../reference/references.md#savrasov1996)). Electrons at the
+temperature $T_e$ lose energy to phonons at $T$ according to Fermi's golden rule. If the
+phonon energies are small compared with $k_B T$, the power is $G (T_e - T)$ with
 ([Allen 1987](../reference/references.md#allen1987))
 
 $$
@@ -203,18 +221,22 @@ H(\varepsilon) = \Big\langle \sum_{mn} \sum_p \frac{\hbar^2}{2 M_p} |d^p_{mn}|^2
 \delta(\varepsilon_{\mathbf k n} - \varepsilon)\, \delta(\varepsilon_{\mathbf k+\mathbf q, m} - \varepsilon) \Big\rangle_{\mathbf k, \mathbf q},
 $$
 
-$\Omega$ the volume of the cell, both spins counted: the sum of $\hbar\omega |g_\nu|^2$ over
-the phonons of a wave vector is that over the displacements, whatever the phonons are.
-At the Fermi level $\hbar^2\lambda\langle\omega^2\rangle = 2 H(\varepsilon_F) / N(\varepsilon_F)$, and with
-$H \propto N^2$ the coupling is that of [`hot_electrons`](hot-electrons.md#the-coupling).
-Below the Debye temperature of the lattice, where the phonons are quantized, G falls
-off, which this form leaves out.
+where $\Omega$ is the volume of the cell and both spins are counted. The sum of
+$\hbar\omega |g_\nu|^2$ over the phonons of a wave vector equals the sum over the
+displacements $p$, so $H$ does not depend on the phonon frequencies and polarizations. At
+the Fermi level
+$\hbar^2\lambda\langle\omega^2\rangle = 2 H(\varepsilon_F) / N(\varepsilon_F)$, and with
+$H \propto N^2$ one obtains the coupling of
+[`hot_electrons`](hot-electrons.md#the-coupling). When the atoms are colder than the Debye
+temperature, the quantization of the phonons makes the true G smaller. This formula does
+not include that.
 
 The two delta functions are $\delta(\varepsilon_n - \varepsilon_m)$ and
-$\delta(\frac{\varepsilon_n + \varepsilon_m}{2} - \varepsilon)$, each a Gaussian as wide as
-its argument changes from one point of the mesh to the next
-([Yates et al. 2007](../reference/references.md#yates2007)). The mesh of the electrons
-starts at another point for each $\mathbf q$, off every plane of symmetry, on which whole
-faces of the mesh would hold pairs of equal energy. The matrices of
-$\langle \sum d^{p*} d^{p'} \delta\delta \rangle$ are carried over the star of each
-$\mathbf q$ as the [dynamical matrices](dfpt.md#definition) are.
+$\delta(\frac{\varepsilon_n + \varepsilon_m}{2} - \varepsilon)$, and each is replaced by a
+Gaussian. By default, its width follows the change of its argument from one point of the
+mesh to the next ([Yates et al. 2007](../reference/references.md#yates2007)). The mesh of
+the electrons is shifted by a different amount for each $\mathbf q$, away from all
+symmetry planes. On such a plane, whole faces of the mesh would contain pairs of states
+with equal energy. The matrices $\langle \sum d^{p*} d^{p'} \delta\delta \rangle$ are
+computed for one $\mathbf q$ of each star and rotated to the others, like the [dynamical
+matrices](dfpt.md#definition).

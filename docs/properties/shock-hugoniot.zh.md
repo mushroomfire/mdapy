@@ -122,7 +122,7 @@ with plot.style():
 | `shock_velocity`、`particle_velocity` | (S,) float64 | Å/ps | 冲击波的速度 U<sub>s</sub> = V₀ √((P − P₀) / (M (V₀ − V)))，其中 M 是晶胞的质量；以及波后材料的速度 u<sub>p</sub> = U<sub>s</sub> (1 − V/V₀)。只有密度和压强都升高时才有值，否则为 NaN |
 | `temperature_error`、`pressure_error`、`shock_velocity_error`、`particle_velocity_error` | (S,) float64 | 与相应的值相同 | 运行长度有限造成的标准误差 |
 | `curvature` | (S,) float64 | K | 由三次运行的抛物线得到的温度，与由两次运行的直线得到的温度相差多少。只有两次运行时为 NaN |
-| `phases` | str 的元组 | | 每个状态的相；没有给出 `phases` 时，每个都是 `None` |
+| `phases` | str 的元组或 `None` | | 每个状态的相；没有给出 `phases` 时为 `None` |
 | `states` | `polars.DataFrame` | | 每次运行一行，包含各平均值及其误差。`distance` 是该运行的能量减去其体积和压强下 Hugoniot 方程给出的能量，单位 eV。`kinetic_missing`（单位 eV）和 `correlation_time`（以行数计）在下文说明 |
 
 如果某个体积下的各次运行没有把一个状态夹在中间，该状态的值为 NaN。
@@ -154,4 +154,4 @@ with plot.style():
 
 某个体积下的各次运行之间没有状态时，它发出警告，并说明应给出更高还是更低的温度。某次运行的平均温度与恒温器的温度不符时，也发出警告。
 
-<!-- translated from 7245cc85bd43 -->
+<!-- translated from bcf1129960cd -->

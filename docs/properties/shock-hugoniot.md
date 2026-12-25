@@ -139,7 +139,7 @@ the largest volume to the smallest:
 | `shock_velocity`, `particle_velocity` | (S,) float64 | Å/ps | the velocity of the shock, U<sub>s</sub> = V₀ √((P − P₀) / (M (V₀ − V))) with the mass M of the cell, and that of the material behind it, u<sub>p</sub> = U<sub>s</sub> (1 − V/V₀). They are NaN unless both the density and the pressure rise |
 | `temperature_error`, `pressure_error`, `shock_velocity_error`, `particle_velocity_error` | (S,) float64 | as the values | the standard errors that come from the finite length of the runs |
 | `curvature` | (S,) float64 | K | how far the temperature from a parabola through three runs is from that of a straight line between two. It is NaN with two runs |
-| `phases` | tuple of str | | the phase of each state, each of them `None` if you gave no `phases` |
+| `phases` | tuple of str or `None` | | the phase of each state, `None` if you gave no `phases` |
 | `states` | `polars.DataFrame` | | one row for each run, with its means and their errors. `distance` is its energy minus that of the Hugoniot at its volume and pressure, in eV. `kinetic_missing` in eV and `correlation_time` in rows are explained below |
 
 Where the runs at a volume do not enclose a state, its values are NaN.

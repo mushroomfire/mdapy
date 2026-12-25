@@ -1,3 +1,8 @@
+---
+hide:
+  - navigation
+---
+
 # ![MDAPY](assets/mdapy-logo.png#only-light){ width="420" } ![MDAPY](assets/mdapy-logo-dark.png#only-dark){ width="420" } { .logo }
 
 MDAPY is an **all-in-one Python toolkit for atomistic simulation**. It builds

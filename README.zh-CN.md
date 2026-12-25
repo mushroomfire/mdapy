@@ -33,7 +33,7 @@
   <a href="#-引用-mdapy">引用</a>
 </p>
 
-MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以构建结构；用**经典势函数、机器学习势或自带的平面波 DFT** 计算结构的能量和力；在 GPU 上**训练机器学习势（MIRAP）**；在**CPU 以及 NVIDIA 和 AMD GPU 上运行分子动力学**；计算**材料性质**；并对结果进行**分析和绘图**。**它只依赖 NumPy、polars、matplotlib、spglib 和 seekpath。**
+MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以构建结构；用**经典势函数、机器学习势或自带的平面波 DFT** 计算结构的能量和力；在 GPU 上**训练机器学习势（MIRAP）**；在 **CPU 以及 NVIDIA 和 AMD GPU 上运行分子动力学**；计算**材料性质**；并对结果进行**分析和绘图**。**它只依赖 NumPy、polars、matplotlib、spglib 和 seekpath。**
 
 <table>
 <tr>

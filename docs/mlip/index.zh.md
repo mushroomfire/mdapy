@@ -17,7 +17,7 @@ hide:
 
     原子受扰动并施加应变的晶体，或无需模型生成的晶胞。
 
--   [![一个数据集中每个构型的合力，其中一个构型远高于其他帧](images/checks.png)](#labelling-and-checking)
+-   [![一个数据集中每个构型的合力，其中一个构型远高于其他构型](images/checks.png)](#labelling-and-checking)
 
     **[标注与检查](#labelling-and-checking)**
 

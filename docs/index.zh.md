@@ -1,6 +1,11 @@
+---
+hide:
+  - navigation
+---
+
 # ![MDAPY](assets/mdapy-logo.png#only-light){ width="420" } ![MDAPY](assets/mdapy-logo-dark.png#only-dark){ width="420" } { .logo }
 
-MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以构建结构；用**经典势函数、机器学习势或自带的平面波 DFT** 计算结构的能量和力；在 GPU 上**训练机器学习势（[MIRAP](simulation/potentials/mirap.md)）**；在**CPU 和 GPU 上运行分子动力学**；计算**材料性质**；并对结果进行**分析和绘图**。**它只依赖 NumPy、polars、matplotlib、spglib 和 seekpath。**
+MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以构建结构；用**经典势函数、机器学习势或自带的平面波 DFT** 计算结构的能量和力；在 GPU 上**训练机器学习势（[MIRAP](simulation/potentials/mirap.md)）**；在 **CPU 和 GPU 上运行分子动力学**；计算**材料性质**；并对结果进行**分析和绘图**。**它只依赖 NumPy、polars、matplotlib、spglib 和 seekpath。**
 
 !!! note "MDAPY 2.0 完全重写"
     它与 MDAPY 1.x 不兼容。[从 MDAPY 1.x 迁移](getting-started/from-1x.md) 给出了每个常用调用在 2.0 中的写法；1.x 的代码保留在分支 [`1.x`](https://github.com/mushroomfire/mdapy/tree/1.x) 上。
@@ -13,7 +18,7 @@ MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以�
 
     **[结构](structures/index.md)**
 
-    `System`：盒子中原子的一张表。晶体、合金、缺陷、位错和多晶；八种文件格式；与 ASE、OVITO、pymatgen 和 freud 共享原子体系。
+    `System`：一张记录盒子中原子的表。晶体、合金、缺陷、位错和多晶；八种文件格式；与 ASE、OVITO、pymatgen 和 freud 共享原子体系。
 
 -   [![灰色的铜晶体和到达其上的原子](simulation/images/deposition.png)](simulation/index.md)
 
@@ -198,4 +203,4 @@ pip install "mdapy[rocm6]"
 
 如果 MDAPY 对你的发表成果有贡献，请引用 [Wu and Shao (2023)](reference/references.md#wu2023)，以及你所用功能的页面中要求引用的论文。[引用 MDAPY 的论文](about/citations.md)按年份列出了引用它的论文；每个版本包含的内容见[发布说明](about/release-notes.md)。
 
-<!-- translated from 8229a415685d -->
+<!-- translated from 1fcdfa17c96c -->

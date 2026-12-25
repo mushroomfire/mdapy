@@ -2,7 +2,7 @@
 
 ## 2.3.4
 
-Fourteen fixes and nothing else, for results that were wrong without an error. Results to look at
+Fifteen fixes and nothing else, for results that were wrong without an error. Results to look at
 again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
 `DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
 HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
@@ -90,6 +90,13 @@ change and how to tell.
 - Fixed: **`build_crystal("graphite", ...)` with two elements** put one element in each layer. Both
   are now in every layer, as in boron nitride, with unlike atoms above each other. Graphite itself
   was and is right.
+- Fixed: **the sign of the dislocation of `insert_dislocation` for three of the six choices of
+  axes.** With (`line`, `normal`) = (x, y), (y, z) or (z, x) the Burgers vector along +`line`
+  was the opposite of `burgers`. It is now `burgers` for every choice, as documented. The
+  default, a line along z and a normal along y, was right, and so were `dislocation_cylinder`
+  and `dislocation_quadrupole`. A dislocation of the other sign has the same energy in most
+  crystals, but it moves the other way under a stress: with these axes, look at earlier results
+  again where the sign matters.
 - Fixed: **`replicate` of a system with bonds or other terms and without an `image` column** joined
   other copies than the nearest where a term crosses the boundary of a tilted box, so that some
   bonds of the copies were too long. Systems in straight boxes, and those with an `image`

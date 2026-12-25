@@ -765,7 +765,9 @@ def test_max_hours_from_the_call(frames, tmp_path, monkeypatch):
 
     monkeypatch.setattr(data.FrameSet, "find_neighbors", slow)
     clock = SimpleNamespace(
-        strftime=time.strftime, monotonic=lambda: time.monotonic() + late[0]
+        strftime=time.strftime,
+        monotonic=lambda: time.monotonic() + late[0],
+        perf_counter=time.perf_counter,
     )
     monkeypatch.setattr(training, "time", clock)
     found = train(tmp_path / "a", frames[:20], epochs=3, max_hours=1.9)

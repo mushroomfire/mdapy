@@ -350,3 +350,55 @@ def test_a_prediction_that_is_not_a_number_is_an_error(frames):
     without = predict(frames, Scaled(EAM.zhou(["Cu"]), 1.1, virial=False))
     assert np.isnan(without.rmse()["virial"])
     assert np.isfinite(predict([*frames, bare], EAM.zhou(["Cu"])).rmse()["forces"])
+
+
+def test_a_batch_with_a_frame_that_is_not_a_number(frames, monkeypatch):
+    """Many frames of a model at once count such a frame as one alone, and the
+    others of the batch stay as they are: of a NEP on the processor, whose
+    energies are of the atoms, and of a MIRAP on the GPU, whose are of the frames."""
+    from mdapy.mlip import _training
+
+    model = EAM.zhou(["Cu"])
+    alone = [f.with_info(energy=0.9 * f.info["energy"]) for f in frames]
+    expected = predict(alone, model)
+    results = [model.compute(f, ("energy", "forces", "virial")) for f in frames]
+    starts = np.cumsum([0, *map(len, frames)])
+    broken = slice(starts[3], starts[4])
+    forces = np.concatenate([r.forces for r in results])
+    forces[broken.start + 5] = np.nan  # one atom of the frame
+    virials = np.array([r.virial for r in results])
+    virials[3] = np.nan
+
+    class Batched(Scaled):
+        def _frame_results(self, packed):
+            energies = np.concatenate(
+                [np.full(len(f), r.energy / len(f)) for f, r in zip(frames, results)]
+            )
+            energies[broken.start + 5] = np.nan
+            return energies, forces, virials
+
+    class Mirap(Scaled):
+        pass
+
+    def at_once(given, _):
+        energies = [r.energy for r in results]
+        energies[3] = np.nan
+        return [
+            (energies[k], forces[starts[k] : starts[k + 1]], virials[k])
+            for k in range(len(given))
+        ]
+
+    monkeypatch.setattr(_training, "MIRAP", Mirap)
+    monkeypatch.setattr(_training, "mirap_results", at_once)
+    good = np.arange(len(frames)) != 3
+    for calculator in (Batched(model, 1.0), Mirap(model, 1.0)):
+        found = predict(alone, calculator)
+        assert set(found.rmse().values()) == {np.inf}
+        assert found.worst(1).tolist() == found.worst(1, by="energy_error").tolist()
+        assert found.worst(1).tolist() == [3]
+        for name in ("energy_error", "force_rmse", "virial_rmse"):
+            values = found.table()[name].to_numpy()
+            assert np.isinf(values[3])
+            np.testing.assert_allclose(
+                values[good], expected.table()[name].to_numpy()[good], atol=1e-12
+            )

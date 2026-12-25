@@ -1,16 +1,18 @@
 # 多尺度冲击技术
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix msst`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix msst`</p>
 
-`run(..., ensemble="msst")` 沿一个轴压缩周期盒子，如同给定速度的定常冲击波压缩它经过的物质，同 LAMMPS 的 `fix msst` [(Reed et al. 2003)](../reference/references.md#reed2003)：盒子沿该轴的长度服从一个运动方程，把沿该轴的应力驱向冲击波速度 $U_s$ 的 Rayleigh 线，
+如果只想知道冲击波过后材料怎样随时间变化，不想模拟波阵面本身，可以用 `run(..., ensemble="msst")`。它沿一个轴压缩一个小的周期盒子，压缩的方式与给定速度的定常冲击波压缩所经过的物质相同。这就是 LAMMPS 中 `fix msst` 的方法 [(Reed et al. 2003)](../reference/references.md#reed2003)。
+
+盒子沿这个轴的长度按一个运动方程变化，使沿轴的应力落到冲击波速度 $U_s$ 对应的 Rayleigh 线上：
 
 $$
 P - P_0 = \rho_0 U_s^2 \left(1 - \frac{V}{V_0}\right),
 $$
 
-而原子保持 Hugoniot 曲线的能量。因此小盒子在时间上跟随冲击波前沿后方的物质，而没有前沿：[Hugoniostat](hugoniostat.md) 取压强给出冲击波速度，MSST 则取冲击波速度给出压强。
+同时，原子的能量保持在 Hugoniot 曲线上。用 MSST 时，给定冲击波速度，得到压强；用 [Hugoniostat](hugoniostat.md) 时，给定压强，得到冲击波速度。
 
-300 K、无压强的铜沿 z 以 4.62、4.91 和 5.08 km/s 冲击 20 ps：
+下面的例子从 300 K、零压的铜开始，沿 z 分别施加 4.62、4.91 和 5.08 km/s 的冲击，各模拟 20 ps：
 
 <!-- skip-test -->
 ```python
@@ -38,6 +40,8 @@ for speed in (46.2, 49.1, 50.8):  # Å/ps
         runs[speed] = md.thermo
 ```
 
+把沿 z 的压强和粒子速度随时间的变化画出来：
+
 <!-- skip-test -->
 ```python
 import numpy as np
@@ -58,41 +62,52 @@ with plot.style():
     plot.save(fig, "images/msst", formats=("png",))
 ```
 
-![铜在三种速度冲击波后的沿 z 压强和粒子速度](images/msst.png)
+![三种速度的冲击波后面，铜沿 z 的压强和粒子速度](images/msst.png)
 
-*a：盒子开始运动时沿 z 的压强过冲，3 ps 内稳定下来，最后 10 ps 上分别为 9.7、19.4 和 29.4 GPa。b：粒子速度稳定在 0.24、0.46 和 0.67 km/s，温度为 353、398 和 445 K。这些就是 [Hugoniostat](hugoniostat.md) 在 10、20 和 30 GPa 下得到的状态，其冲击波速度与这三个值相差在 2 % 以内。到 Rayleigh 线和到 Hugoniot 曲线的距离平均分别在 0.01 GPa 和 0.1 K 以内。*
+*a：沿 z 的压强随时间的变化。盒子刚开始运动时，压强会冲过头，3 ps 内稳定下来，最后 10 ps 的平均值是 9.7、19.4 和 29.4 GPa。b：粒子速度随时间的变化，最后稳定在 0.24、0.46 和 0.67 km/s。*
+
+温度稳定在 353、398 和 445 K。这三个冲击波速度，就是 [Hugoniostat](hugoniostat.md) 在 10、20 和 30 GPa 下得到的速度。MSST 到达的状态与它相同，压强相差在 3 % 以内。到 Rayleigh 线和到 Hugoniot 曲线的距离，平均分别在 0.01 GPa 和 0.1 K 以内。
 
 ## 参数 { #parameters }
 
-[`run` 和 `iterate`](running.md#running) 的系综 `"msst"`，使用它们的下列参数：
+系综 `"msst"` 使用 [`run` 和 `iterate`](running.md#running) 的下列参数：
 
 | 参数 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `barostat` | str | | | 冲击波的轴 `"x"`、`"y"` 或 `"z"`，盒子在每个方向周期，第一个矢量沿 x、第二个在 xy 平面内 |
+| `barostat` | str | | | 冲击沿哪个轴，`"x"`、`"y"` 或 `"z"`。盒子必须各方向都是周期的，第一个矢量沿 x，第二个在 xy 平面内 |
 | `shock_velocity` | float64 | | Å/ps | 冲击波速度，不能为负 |
-| `msst` | dict | `None` | | 其设置，可含任意项：`"q"`，盒子的质量，单位 amu²/Å⁴（默认 10）；`"mu"`，阻尼盒子运动的人工粘性，单位 amu/(Å ps)（默认 0）；`"tscale"`，开始时分给压缩、用以启动它的原子动能份额（默认 0.01） |
-| `hugoniot` | (float64, float64, float64) | `None` | eV, Å³, GPa | 参考态：其内能、体积和沿该轴的压强；`None` 为运行开始时的状态 |
+| `msst` | dict | `None` | | 其他设置，可以只设其中几个：`"q"` 是盒子的质量，单位 amu²/Å⁴（默认 10）；`"mu"` 是阻尼盒子运动的人工黏性，单位 amu/(Å ps)（默认 0）；`"tscale"` 是开始时把多大比例的原子动能转给盒子，用来启动压缩（默认 0.01） |
+| `hugoniot` | (float64, float64, float64) | `None` | eV, Å³, GPa | 参考态的内能、体积和沿这个轴的压强。`None` 表示用模拟开始时的状态 |
 
-除常规列外，`thermo` 还记录：
+除了通常的列，`thermo` 还记录：
 
 | 列 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `hugoniot` | float64 | K | 状态离 Hugoniot 曲线多远，同 [Hugoniostat](hugoniostat.md#parameters) |
-| `rayleigh` | float64 | GPa | 沿该轴的压强高出 Rayleigh 线多少 |
-| `particle_velocity` | float64 | Å/ps | 冲击波后物质的速度 $U_s (1 - V/V_0)$ |
-| `lagrangian_position` | float64 | Å | 盒子在静止物质中相对于冲击波到达处的位置：为负，每 ps 下降 $U_s V/V_0$ |
-| `msst_energy` | float64 | eV | 盒子运动和冲击波做功的能量；`"mu"` 为 0 时它与 `total_energy` 之和守恒，误差为积分器的误差 |
+| `hugoniot` | float64 | K | 到 Hugoniot 曲线的距离，定义与 [Hugoniostat](hugoniostat.md#parameters) 的相同 |
+| `rayleigh` | float64 | GPa | 沿这个轴的压强比 Rayleigh 线高多少 |
+| `particle_velocity` | float64 | Å/ps | 冲击波后面物质的速度 $U_s (1 - V/V_0)$ |
+| `lagrangian_position` | float64 | Å | 盒子在静止物质中的位置，从冲击波到达它的地方算起。它是负数，每 ps 减小 $U_s V/V_0$ |
+| `msst_energy` | float64 | eV | 盒子运动的能量与冲击波做的功。`"mu"` 为 0 时，只要体积一直小于 $V_0$，它与 `total_energy` 之和就守恒，只差积分器的误差 |
 
-## 如何起作用 { #how-it-acts }
+## 怎样起作用 { #how-it-acts }
 
-- MSST 取代积分器：体积、其变化率和原子速度像 LAMMPS 的 `fix msst` 那样运动，盒子沿该轴关于其中部缩放，沿该轴的速度随之缩放。盒子的其他长度和倾斜量保持不变。
-- 开始时取参考态（除非由 `hugoniot` 给出），并把 `"tscale"` 份额的动能转入体积变化率（朝压缩方向）；温度相应下降。每次运行重新开始：接续另一次运行的运行需要相同的 `hugoniot`。
-- 没有 `"mu"` 时盒子围绕冲击波后的状态振荡；粘性使它在那里衰减下来。最终稳定的压强、温度和粒子速度不取决于 `"q"` 和 `"mu"`，二者只影响到达该状态的快慢。
-- 晶体被均匀压缩，没有冲击波前沿；它何处开始流动取决于盒子大小和运行长度。
-- 在 LAMMPS 中它是带 `q`、`mu` 和 `tscale`，以及（给 `hugoniot` 时）`p0`、`v0` 和 `e0` 的 `fix msst`；运行与 MDAPY 逐步一致。在 [GPU](gpu.md) 上与 CPU 上运行相同。
+- **积分器。** MSST 用自己的积分器代替通常的积分器。体积、体积的变化率和原子速度的变化，都与 LAMMPS 的 `fix msst` 相同。盒子沿这个轴以中点为中心缩放，原子沿这个轴的速度也随之缩放。盒子的其他长度和倾斜不变。
+- **一段模拟的开始。** 除非传入 `hugoniot`，MDAPY 先记下参考态，再把 `"tscale"` 这个比例的动能转成体积的变化率，方向是压缩，温度也下降同样的比例。每段模拟开始时都会这样做。如果要接着上一段模拟继续，请再次传入同样的 `hugoniot`。
+- **阻尼。** 不设 `"mu"` 时，盒子会在冲击波后面的状态附近振荡，黏性能让振荡衰减。最后稳定下来的压强、温度和粒子速度与 `"q"` 和 `"mu"` 无关，这两个参数只影响多快到达那里。
+- **没有波阵面。** 晶体是均匀压缩的，所以从多大的压强开始流动，与盒子大小和模拟时间有关。
+- **在 LAMMPS 中**，这个系综对应设了 `q`、`mu` 和 `tscale` 的 `fix msst`；传入 `hugoniot` 时，还有 `p0`、`v0` 和 `e0`。得到的模拟与 MDAPY 逐步一致。
 
 ## 错误 { #errors }
 
-对下列情况，`run` 和 `iterate` 抛出 `InvalidParameter`：`"msst"` 没有 `shock_velocity` 或其为负，`barostat` 中没有轴，给了压强、温度或控制项，盒子不在每个方向周期或不是 LAMMPS 形式，原子被 `movable` 列固定，计算器没有维里，`msst` 不是由 `"q"`、`"mu"` 和 `"tscale"` 组成且 `"q"` 为正、`"mu"` 非负、`"tscale"` 在 0 到 1 内的 dict，以及把 `shock_velocity` 或 `msst` 给了其他系综。
+使用 `"msst"` 时，`run` 和 `iterate` 在下面几种情况会抛出 `InvalidParameter`：
 
-<!-- translated from 1306b67cc51b -->
+- 没有设 `shock_velocity` 或者它是负数，或者 `barostat` 不是一个轴；
+- 给了压强、温度或任何控制项；
+- 盒子不是各方向都周期，第一个矢量不沿 x，或者第二个不在 xy 平面内；
+- 用 `movable` 列固定了原子，或者体系中有参与运动的[磁矩](spin-lattice.md)；
+- 计算器不能计算维里；
+- `msst` 不是由 `"q"`、`"mu"` 和 `"tscale"` 组成的 dict，`"q"` 不是正数，`"mu"` 是负数，或者 `"tscale"` 不在 0 到 1 之间。
+
+把 `shock_velocity` 或 `msst` 用在其他系综上，也会抛出它。
+
+<!-- translated from 72c5a314ba2a -->

@@ -23,7 +23,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002, log="md.log") as md:
     )
 ```
 
-中断之后，用 `MolecularDynamics.load` 读取这个文件。文件里没有势函数，所以要重新给出。然后调用 `resume`，按原来的设置、控制项和升降温过程把中断的那段模拟做完，再接着执行脚本后面的部分：
+中断之后，用 `MolecularDynamics.load` 读取这个文件。文件里没有势函数，所以要重新传入。然后调用 `resume`，按原来的设置、控制项和升降温过程把中断的那段模拟做完，再接着执行脚本后面的部分：
 
 <!-- skip-test -->
 ```python
@@ -64,7 +64,7 @@ md.close()
 - 中断的那段模拟的设置，以及它已经走了多少步；
 - 每个 `seed` 用到了哪里。
 
-有了最后一项，Langevin 动力学的随机力就能接着原来的序列，好像模拟没有停过。每个原子的噪声由种子、原子的序号和已经取过多少次随机数算出，CPU 和 GPU 上都一样。以后用同一个种子的模拟也会[接着用它的序列](ensembles.md#seeds-over-several-runs)。
+有了最后一项，Langevin 动力学的随机力就能接着原来的序列，好像模拟没有停过。每个原子的噪声由种子、原子的索引和已经取过多少次随机数算出，CPU 和 GPU 上都一样。以后用同一个种子的模拟也会[接着用它的序列](ensembles.md#seeds-over-several-runs)。
 
 `save_every` 保存在内存里的帧不在文件里，程序崩溃时就会丢失。想保留它们，可以在模拟过程中用 [`iterate`](records.md#frames-in-files) 写入文件，这样崩溃之前写完的帧都还在。
 

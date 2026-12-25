@@ -1,10 +1,12 @@
 # 自适应时间步长
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix dt/reset`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix dt/reset`</p>
 
-`AdaptiveTimestep` 是[分子动力学](running.md)运行的一个[控制项](controls.md)，按最快的原子设定时间步长：任何原子在一步中的移动不超过给定距离。碰撞级联中的原子起初带几百电子伏，在不到一皮秒内减速；起初对它足够短的时间步长会浪费其余部分的运行时间，而适合其余部分的步长又会让它过深地闯入近邻。
+级联碰撞中的原子，开始时有几百电子伏的能量，不到一皮秒就慢了下来。如果时间步长一直短到适合开始阶段，后面的模拟就会浪费时间；如果按后面的阶段来选，原子开始时又会在一步中闯进近邻太深。
 
-300 K 的铜，靠近中心的一个原子沿 [1 3 5] 以 50 eV 射出，在恒定能量下运行 1500 步，一次用最多移动 0.05 Å 的步长，一次用固定的 2 fs 步长：
+`AdaptiveTimestep` 解决的就是这个问题。它是[分子动力学](running.md)的[控制项](controls.md)，按最快的原子设定时间步长，使任何原子在一步中移动的距离都不超过给定值。
+
+下面的例子让 300 K 的铜晶体中靠近中心的一个原子沿 [1 3 5] 获得 50 eV，然后在 NVE 系综中模拟 1500 步。一次用自适应时间步长，每步最多移动 0.05 Å；另一次用固定的时间步长 2 fs：
 
 ```python
 import numpy as np
@@ -36,7 +38,7 @@ for name, controls in (("adaptive", AdaptiveTimestep(0.05)), ("2 fs", None)):
         runs[name] = md.thermo
 ```
 
-`thermo` 的 `time` 是各步时间累加的时间：
+`thermo` 的 `time` 列是各步时间步长的累加，所以相邻两行相减就能得到时间步长：
 
 ```python
 from mdapy.visualization import plot
@@ -58,29 +60,36 @@ with plot.style():
     plot.save(fig, "images/adaptive-timestep", formats=("png",))
 ```
 
-![含快原子的铜晶体的时间步长，以及自适应与固定步长下的总能量](images/adaptive-timestep.png)
+![有一个快原子的铜晶体：时间步长，以及用自适应和固定时间步长时的总能量](images/adaptive-timestep.png)
 
-*a：步长从 0.41 fs 开始（即 123 Å/ps 的原子移动 0.05 Å 所用时间），随其减速而增大，0.13 ps 后达到 2 fs，即 `MolecularDynamics` 的时间步长和最长步长。b：从一开始就用 2 fs 步长时，总能量在第一次碰撞处跳升 0.13 eV，并停留在比起始值高 0.025 eV 处；用自适应步长时保持在 0.02 eV 以内。*
+*a：自适应时间步长随时间的变化。它从 0.41 fs 开始，这正是原子以 123 Å/ps 移动 0.05 Å 所用的时间，之后随原子减速而增大，0.13 ps 后达到 2 fs，也就是 `MolecularDynamics` 的时间步长，这是上限。b：总能量的变化。固定用 2 fs 时，总能量在第一次碰撞时跳了 0.13 eV，之后停在比开始时高 0.025 eV 的地方；用自适应时间步长时，变化始终在 0.02 eV 以内。*
 
 ## 参数 { #parameters }
 
-`AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)`，通过 `controls` 传给 `run` 或 `iterate`。
+`AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)` 通过 `controls` 传给 `run` 或 `iterate`。
 
 | 参数 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `max_distance` | float64 | | Å | 一步中原子的最大移动距离 |
-| `min_timestep` | float64 | `None` | ps | 最短时间步长；`None` 表示无下限 |
-| `max_timestep` | float64 | `None` | ps | 最长时间步长；`None` 为 `MolecularDynamics` 的时间步长 |
-| `every` | int32 | 1 | | 两次设定时间步长之间的步数 |
+| `max_distance` | float64 | | Å | 原子在一步中最多移动多远 |
+| `min_timestep` | float64 | `None` | ps | 最短的时间步长，`None` 表示没有下限 |
+| `max_timestep` | float64 | `None` | ps | 最长的时间步长，`None` 表示用 `MolecularDynamics` 的时间步长 |
+| `every` | int32 | 1 | | 每隔多少步重新设定时间步长 |
 
-## 如何起作用 { #how-it-acts }
+## 怎样起作用 { #how-it-acts }
 
-- 在运行开始时，以及每个步数为 `every` 倍数的步结束时，每个质量为 $m$、速度为 $v$、受力为 $f$ 的原子给出时间步长 $\min(d / |v|, \sqrt{2 d m / |f|})$，$d$ = `max_distance`；若其移动 $v\,\delta t + f\,\delta t^2 / 2m$ 仍大于 $d$，则按比例缩短；取所有原子中最短者，限制在上下界内，即为之后各步的时间步长。
-- `thermo` 和帧的 `time` 是各步时间的累加。恒温器、恒压器和 Langevin 热浴的时间步随之变化；它们以 ps 计的阻尼时间不变。下一次运行重新从 `MolecularDynamics` 的时间步长开始。
-- 在 LAMMPS 中它是带 `units box` 的 `fix dt/reset`：运行与 MDAPY 逐步一致，但当 Langevin 恒温器或热浴起作用时例外，因为其摩擦和随机力计入 LAMMPS 的力中。在 [GPU](gpu.md) 上时间步长与 CPU 上相同。
+- **时间步长。** MDAPY 在模拟开始时设定它，之后每当步数是 `every` 的倍数，就在这一步结束时重新设定。对质量为 $m$、速度为 $v$、受力为 $f$ 的每个原子，先算出 $\min(d / |v|, \sqrt{2 d m / |f|})$，其中 $d$ 是 `max_distance`。如果位移 $v\,\delta t + f\,\delta t^2 / 2m$ 仍然大于 $d$，就按比例缩短。所有原子中最短的那个值，限制在上下限以内，就是后面各步的时间步长。
+- **下限。** 如果 `min_timestep` 比 `max_distance` 允许的时间步长还长，就用 `min_timestep`，这时最快的原子会移动得比 `max_distance` 更远。它必须小于最长的时间步长，也就是 `max_timestep`；没有设这个上限时，就是 `MolecularDynamics` 的时间步长。
+- **时间和热浴。** `thermo` 和各帧里的 `time` 是各步时间步长的累加。恒温器、恒压器和 Langevin 热浴都使用当前的时间步长，它们以 ps 为单位的阻尼时间不变。下一段模拟重新从 `MolecularDynamics` 的时间步长开始。
+- **在 LAMMPS 中**，这个控制项对应设了 `units box` 的 `fix dt/reset`。得到的模拟与 MDAPY 逐步一致，只有使用 Langevin 恒温器或热浴时例外，因为 LAMMPS 把摩擦力和随机力也算进原子受的力。
+- **在 [GPU](gpu.md) 上**，时间步长与 CPU 上的相同。
 
 ## 错误 { #errors }
 
-当 `max_distance`、`min_timestep` 或 `max_timestep` 不为正、`min_timestep` 不小于 `max_timestep`，或 `every` 不是正整数时，`AdaptiveTimestep` 抛出 `InvalidParameter`。一次运行中有两个 `AdaptiveTimestep`，以及与 [`Deform`](deformation.md) 或 `Move` 移动原子并用时，`run` 和 `iterate` 抛出该异常。
+如果 `max_distance`、`min_timestep` 或 `max_timestep` 不是正数，`min_timestep` 不小于 `max_timestep`，或者 `every` 不是正整数，`AdaptiveTimestep` 会抛出 `InvalidParameter`。
 
-<!-- translated from 17d7d3bd7d06 -->
+`run` 和 `iterate` 在下面几种情况会抛出它，在 MDAPY 和 LAMMPS 中都是如此：
+
+- `max_timestep` 为 `None`，而 `min_timestep` 不小于 `MolecularDynamics` 的时间步长；
+- 一段模拟用了两个 `AdaptiveTimestep`，或者把它与 [`Deform`](deformation.md)、移动的[`Wall`](walls.md)、移动的[`Indenter`](indentation.md) 或用 `Move` 移动的原子一起使用。
+
+<!-- translated from 0c6df4f76ca6 -->

@@ -4,7 +4,7 @@
 
 系综决定模拟中什么保持不变：能量、温度、压强，或者模拟冲击时波阵面后面的状态。它由 [`run`](running.md#running) 的参数 `ensemble` 选定。恒温器控制温度，恒压器控制压强，两者的目标值都可以在模拟过程中变化。
 
-下面的例子在零压下用 20 ps 把铜从 300 K 加热到 900 K。盒子沿每个轴的长度都可以变化，所以从晶格参数能看出热膨胀：
+下面的例子在零压下用 20 ps 把铜从 300 K 加热到 900 K。盒子沿每个轴的长度都可以变化，所以从晶格常数能看出热膨胀：
 
 ```python
 from mdapy.build import build_crystal
@@ -32,7 +32,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 ```python
 from mdapy.visualization import plot
 
-a = (heating["volume"] / 216) ** (1 / 3)  # 6 x 6 x 6 晶胞的晶格参数
+a = (heating["volume"] / 216) ** (1 / 3)  # 6 x 6 x 6 晶胞的晶格常数
 with plot.style():
     fig, ax = plot.figure("single", 70)
     ax.plot(heating["temperature"], a, ".", markersize=3)
@@ -41,9 +41,9 @@ with plot.style():
     plot.save(fig, "images/ensembles", formats=("png",))
 ```
 
-![零压下加热的铜的晶格参数](images/ensembles.png)
+![零压下加热的铜的晶格常数](images/ensembles.png)
 
-*零压下加热时，铜的晶格参数随温度的变化。每个点是模拟中的一条记录。目标温度从 300 K 升到 900 K，原子的温度在它附近涨落。*
+*零压下加热时，铜的晶格常数随温度的变化。每个点是模拟中的一条记录。目标温度从 300 K 升到 900 K，原子的温度在它附近涨落。*
 
 | `ensemble` | 保持不变 | LAMMPS |
 |---|---|---|
@@ -65,7 +65,7 @@ with plot.style():
 
 Langevin 动力学的随机力加起来不为零，会推着质心到处移动。设 `keep_momentum=True` 后，随机力之和为零，开始时没有总动量的体系（例如刚调用过 `velocities`）就一直没有总动量。这要求体系中没有固定或移动的原子。具体做法是，MDAPY 算出噪声会让质心获得多大的速度，再从每个原子的速度中减去它。这样，不管各个原子的质量是多少，速度都服从零动量下的平衡分布。在 GPU 上用混合精度时，力是单精度的，舍入误差仍会让动量略有变化。
 
-在 LAMMPS 中，这个选项对应 `fix langevin ... zero yes`，它把随机力的总和平均分摊，从每个原子上减去相同的一份。质量都相等时，结果是一样的；质量不等时，温度会偏高，偏高的部分与目标温度之比为
+在 LAMMPS 中，这个参数对应 `fix langevin ... zero yes`，它把随机力的总和平均分摊，从每个原子上减去相同的一份。质量都相等时，结果是一样的；质量不等时，温度会偏高，偏高的部分与目标温度之比为
 
 $$
 \frac{\langle m \rangle \langle 1/m \rangle - 1}{N - 1}

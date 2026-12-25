@@ -136,7 +136,7 @@ FIRE 像分子动力学那样移动原子，所以需要质量。质量只影响
 - `cell` 不是上面列出的值，或者对沿第三个矢量不是周期的盒子用了 `"c"`；
 - 计算器不能计算能量和力，或者弛豫盒子时不能计算维里；
 - `log` 既不是路径也不是流、无法写入，或者与计算器自己的日志是同一个文件；
-- 使用 MPI 时，各进程的体系或选项不同，或者盒子[太薄，不能切成这么多区块](processes.md#how-the-box-is-split)。
+- 使用 MPI 时，各进程的体系或参数不同，或者盒子[太薄，不能切成这么多区块](processes.md#how-the-box-is-split)。
 
 体系既没有质量也没有元素时，抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。能量或力不是有限值时，例如原子重叠了，抛出 `CalculationFailed`。
 

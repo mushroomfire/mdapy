@@ -10,7 +10,7 @@
 
 ## `thermo` 的列 { #columns-of-thermo }
 
-`thermo` 是 polars 的 `DataFrame`，包含到目前为止的所有模拟。每段模拟开始时记一行，之后每 `thermo` 步记一行，结束时再记一行。如果一段模拟紧接着上一段开始，交接的那一步只有一行。只属于某个系综或控制项的列，在其他模拟的行里是 null。
+`thermo` 是 polars 的 `DataFrame`，包含到目前为止的所有模拟。每段模拟开始时记一行，之后每 `thermo` 步记一行，结束时再记一行。如果一段模拟紧接着上一段开始，交接的那一步只有一行。只属于某个系综或控制项的列，在其他模拟的行里是空值（null）。
 
 | `thermo` 的列 | 类型 | 单位 | 含义 |
 |---|---|---|---|
@@ -74,7 +74,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002, log="md.log") as md:
 日志开头说明这次模拟的情况：
 
 - `engine` 是移动原子的程序。它可能是 CPU 上的 MDAPY，后面写线程数；也可能是 GPU 上的 MDAPY，后面写显存、计算能力（compute capability）、多处理器数和精度；还可能是 LAMMPS，后面写进程数和命令行参数。
-- `machine` 依次是 CPU 型号、逻辑核数、本进程可用的核数和内存，与 `mdapy.show_versions()` 显示的相同。使用 MPI 时，写的是主进程所在的机器。
+- `machine` 依次是 CPU 型号、逻辑 CPU 数、本进程可用的逻辑 CPU 数和内存，与 `mdapy.show_versions()` 显示的相同。使用 MPI 时，写的是主进程所在的机器。
 
 接下来，每段模拟先写自己的设置，再每 `thermo` 步写一行 `thermo` 的主要列，结束时写运行速度。最后一列 `wall` 是这段模拟开始以来的秒数。如果模拟被取消或出错，日志会写明停在哪一步。
 
@@ -131,7 +131,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 ## 错误 { #errors }
 
 - `log` 既不是路径也不是流，或者文件无法写入时，抛出 `InvalidParameter`。
-- `iterate` 没有设 `save_every` 时，抛出 `InvalidParameter`。它在调用时就检查各个选项，`run` 的其他错误则在读取帧的过程中抛出。
+- `iterate` 没有设 `save_every` 时，抛出 `InvalidParameter`。它在调用时就检查各个参数，`run` 的其他错误则在读取帧的过程中抛出。
 - 还在读取 `iterate` 的帧时，调用 `run`、`iterate`、`velocities` 或 `command` 会抛出 `InvalidParameter`。
 
 `run` 的错误见[运行分子动力学](running.md#errors)。

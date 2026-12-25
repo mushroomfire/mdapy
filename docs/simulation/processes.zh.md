@@ -188,7 +188,7 @@ srun -N 2 --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix python heat.py
 `MolecularDynamics`、`minimize` 和 `neb` 在下面几种情况会抛出 `InvalidParameter`：
 
 - `comm` 不是 mpi4py 的通信器，或者没有安装 mpi4py；
-- 同一个模拟的各个进程，体系或选项不同，这时每个进程都会抛出。
+- 同一个模拟的各个进程，体系或参数不同，这时每个进程都会抛出。
 
 在多个进程上使用 `MolecularDynamics` 时，下面几种情况也会抛出它：
 

@@ -23,13 +23,13 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     hot = md.system  # 结束时的原子，带速度和镜像标志
 ```
 
-`thermo` 包含两段模拟，所以一张图就能看出温度和晶格参数怎样稳定下来：
+`thermo` 包含两段模拟，所以一张图就能看出温度和晶格常数怎样稳定下来：
 
 ```python
 from mdapy.visualization import plot
 
 thermo = md.thermo
-a = (thermo["volume"] / 216) ** (1 / 3)  # 6 x 6 x 6 晶胞的晶格参数
+a = (thermo["volume"] / 216) ** (1 / 3)  # 6 x 6 x 6 晶胞的晶格常数
 with plot.style():
     fig, (top, bottom) = plot.figure("single", 100, nrows=2, sharex=True)
     top.plot(thermo["time"], thermo["temperature"])
@@ -42,9 +42,9 @@ with plot.style():
     plot.save(fig, "images/dynamics", formats=("png",))
 ```
 
-![分子动力学中的温度和晶格参数](images/dynamics.png)
+![分子动力学中的温度和晶格常数](images/dynamics.png)
 
-*从 600 K 开始的铜，温度和晶格参数随时间的变化。一开始就有一半动能变成势能，之后恒温器把温度保持在 300 K。恒压器让盒子膨胀，晶格参数从 0 K 时的 3.615 Å 增大到 300 K、零压下的 3.648 Å。虚线之后盒子固定（nvt）。*
+*从 600 K 开始的铜，温度和晶格常数随时间的变化。一开始就有一半动能变成势能，之后恒温器把温度保持在 300 K。恒压器让盒子膨胀，晶格常数从 0 K 时的 3.615 Å 增大到 300 K、零压下的 3.648 Å。虚线之后盒子固定（nvt）。*
 
 想看更长的例子，见[铜团簇熔化](../examples/cluster-melting.md)，从搭建结构一直做到分析结果。
 
@@ -146,10 +146,10 @@ md.run(
 | `keep_momentum` | bool | `False` | | 使用 Langevin 动力学时，让随机力不改变总动量，见[恒温器](ensembles.md#thermostats) |
 | `hugoniot`、`shock_velocity`、`msst` | | `None` | | 用于 `"nphug"` 和 `"msst"`，见 [Hugoniostat](hugoniostat.md#parameters) 和[多尺度冲击技术](msst.md#parameters) |
 | `thermo` | int32 | 100 | | 每隔多少步记录一次热力学状态；开始和结束时总会记录 |
-| `save_every` | int32 | `None` | | 每隔多少步把原子存进 `frames`；用 `iterate` 时必须给出 |
+| `save_every` | int32 | `None` | | 每隔多少步把原子存进 `frames`；用 `iterate` 时必须设定 |
 | `controls` | 序列 | `None` | | 模拟过程中作用在原子、盒子、时间步长或势函数上的控制项：`Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 或 `Deposit`，见[原子组与控制项](controls.md) |
 | `progress` | callable | `None` | | 用来显示进度的函数，以 `progress(done, total)` 的形式调用，参数是已经运行的步数和总步数 |
-| `cancel` | `CancelToken` | `None` | | 用来中途停止模拟，停止时抛出 `Cancelled` |
+| `cancel` | `CancelToken` | `None` | | 用来中途取消模拟，取消后抛出 `Cancelled` |
 | `restart` | str 或路径 | `None` | | 续算文件，每隔 `restart_every` 步以及结束时写入模拟的完整状态，之后可以接着算（仅限 MDAPY），见[续算文件](restart.md) |
 | `restart_every` | int32 | 1000 | | 每隔多少步写一次续算文件 |
 
@@ -206,7 +206,7 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 | `energy` | float64 | | eV | 这个原子的动能，必须为正 |
 | `direction` | (3,) float64 | | | 速度的方向；长度多少都可以，但不能为零 |
 | `index` | int32 | 离中心最近的原子 | | 选哪个原子 |
-| `element` | str | 任意 | | 没有给出 `index` 时，选这种元素中离中心最近的原子 |
+| `element` | str | 任意 | | 没有设 `index` 时，选这种元素中离中心最近的原子 |
 
 返回的体系带有 `velocities` 列，单位 Å/ps。如果原来的体系没有速度，其他原子的速度就是零。到盒子中心的距离按周期边界计算。[辐照损伤](../examples/radiation-cascade.md)这个例子模拟了完整的级联碰撞。
 
@@ -230,14 +230,14 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 | | `ImportError` | 使用 LAMMPS 计算器，但没有安装 LAMMPS 的 Python 模块 |
 | `velocities`、`thermal_velocities` | `InvalidParameter` | 温度为负，或者种子不是正数；对 `thermal_velocities`，还包括掩码不是每个原子一个 bool |
 | `thermal_velocities` | `MissingProperty` | 体系没有质量，也没有元素 |
-| `set_pka` | `InvalidParameter` | 能量不是正数；方向不是三个有限的数，或者为零；给出的编号没有对应的原子；同时给出了 `index` 和 `element`；体系中没有这种元素的原子 |
-| | `MissingProperty` | 体系没有质量，也没有元素；体系没有元素，却给出了 `element` |
+| `set_pka` | `InvalidParameter` | 能量不是正数；方向不是三个有限的数，或者为零；给的索引没有对应的原子；同时设了 `index` 和 `element`；体系中没有这种元素的原子 |
+| | `MissingProperty` | 体系没有质量，也没有元素；体系没有元素，却设了 `element` |
 | `run`、`iterate` | `InvalidParameter` | 步数为负；系综、恒压器或恒温器的名称不存在；阻尼时间、`thermo`、`save_every` 或 `seed` 不是正数；没有使用珠子却设了 `thermostat_damping=math.inf`；设了 `keep_momentum=True`，却没有在 `"nvt"` 或 `"npt"` 中使用 `"langevin"` 恒温器，或者有原子被固定或按给定速度移动 |
-| | | 使用恒温器但没有给出正的温度，或者没有可以运动的原子；使用恒压器但没有给出压强，或者在 MDAPY 中所用的计算器不能计算维里，或者在 `"nph"` 和 `"nphug"` 中原子没有温度 |
+| | | 使用恒温器但没有设正的温度，或者没有可以运动的原子；使用恒压器但没有设压强，或者在 MDAPY 中所用的计算器不能计算维里，或者在 `"nph"` 和 `"nphug"` 中原子没有温度 |
 | | | 使用恒压器，但盒子既不是各方向都周期，也不是沿前两个矢量周期；用了 `"x"`、`"y"` 或 `"z"`，但盒子沿该轴不是周期的，或者第一个矢量不沿 x，或者第二个矢量不在 xy 平面内 |
 | | | `"nphug"` 给了两个压强、给了温度、用了 Langevin 动力学、`Langevin` 控制项或 `"xy"`，或者盒子不是周期的；`hugoniot` 不是三个数，或其中的体积不是正数，或者用在了 `"nphug"` 和 `"msst"` 以外的系综上；`"msst"` 的错误见[多尺度冲击技术](msst.md#errors) |
 | | `CalculationFailed` | 在 MDAPY 中，能量或力不再是有限值 |
-| `iterate` | `InvalidParameter` | 没有给出 `save_every`。它会立即检查自己的参数，`run` 的其他错误则在读取各帧时才抛出 |
+| `iterate` | `InvalidParameter` | 没有设 `save_every`。它会立即检查自己的参数，`run` 的其他错误则在读取各帧时才抛出 |
 | `run`、`iterate`、`velocities`、`command` | `InvalidParameter` | 还在读取某次 `iterate` 的帧时就调用 |
 | `command` | `InvalidParameter` | 在 MDAPY 中调用；LAMMPS 不接受某条命令 |
 | `lammps` | `InvalidParameter` | 在 MDAPY 中访问，或者在 `close` 之后访问 |

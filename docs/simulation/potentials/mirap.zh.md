@@ -107,4 +107,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu et al. (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from d8deba465b86 -->
+<!-- translated from bc9063e1e6c2 -->

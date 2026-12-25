@@ -224,8 +224,8 @@ of the atoms of the process, and the forces they leave on the ghosts go back to 
 atoms, with their virials under a heat field, and with NEP and MIRAP whenever virials
 are computed. ADP and MEAM take ghosts within twice their cutoff and the skin, so that
 each GPU computes the atoms of its process from all their neighbors;
-[MIRAP-X](potentials/mirap.md#mirap-x) takes them within twice the cutoff and the cutoffs of
-its layers, and the skin. A [`Deposit`](deposition.md) runs on one GPU, or on
+[MIRAP-X](potentials/mirap.md#mirap-x) takes them within twice the sum of the cutoff and the cutoffs
+of its layers, and the skin. A [`Deposit`](deposition.md) runs on one GPU, or on
 many processes on the processor, not on a GPU for each of several processes.
 
 What the processes send each other goes to MPI in the memory of the GPU itself

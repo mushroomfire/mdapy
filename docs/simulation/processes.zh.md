@@ -135,4 +135,4 @@ srun -N 2 --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix python heat.py
 
 当 `comm` 不是 mpi4py 的通信器时，`MolecularDynamics`、`minimize` 和 `neb` 抛出 `InvalidParameter`；当同一模拟的各进程持有不同体系或选项时，每个进程都抛出该异常。MPI 下，当计算器不是 MDAPY 自己的势函数、盒子沿某个被切分矢量薄于幽灵原子的范围，以及未安装 mpi4py 时，`MolecularDynamics` 抛出 `InvalidParameter`。当盒子收缩到那样薄、`Switch` 切换到作用范围超过盒子所能容纳的势函数，或某原子在两次构建近邻列表之间移动超过一个区块（时间步长远远过大的迹象）时，运行抛出该异常。
 
-<!-- translated from 7fc1e6b44f62 -->
+<!-- translated from d19d90b5d60d -->

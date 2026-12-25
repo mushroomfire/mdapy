@@ -122,8 +122,8 @@ a Gaussian of these points: half the logarithm of the determinant of their
 covariance, with a thousandth added to its diagonal. `steps` times per atom, the
 structure is moved, one of:
 
-- in two moves out of ten, the box of the atoms strained by a symmetric
-  strain of components of 0.03, the atoms with it, when the volume per atom
+- in two moves out of ten, the box of the atoms given a strain,
+  its components random with a standard deviation of 0.03 and made symmetric, the atoms with it, when the volume per atom
   stays within `volume`, no face of the box is narrower than a quarter of
   its longest edge and a slab stays as thick as the reach; the vacuum keeps
   its width;

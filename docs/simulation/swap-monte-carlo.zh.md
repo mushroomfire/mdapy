@@ -208,7 +208,7 @@ MIRAP 也从约一千原子起划算。随机 CrCoNi 中，V100 对比 20 线程
 | 55 296 | 54 000 | 9 600 | 26 000 | 3 100 | 12 000 | 990 |
 | 442 368 | 120 000 | 8 300 | 41 000 | 2 300 | 17 000 | 570 |
 
-一轮除交换外耗时约 4 到 7 步。一百万原子在 `swap_monte_carlo` 中占 GPU 显存：S 为 2.5 GB、M 为 4.6 GB、L 为 6.1 GB；在混合精度分子动力学中，交换增加的显存从 S 的 2.0 GB 到 8.9 GB。势函数的首次交换会重新读取模型，S 需 0.6 s、L 需 2.4 s。
+一轮除交换外耗时约 4 到 7 步。一百万原子在 `swap_monte_carlo` 中占 GPU 显存：S 为 2.5 GB、M 为 4.6 GB、L 为 6.1 GB；混合精度分子动力学用 S 时占 8.9 GB，交换在此之上再占 2.0 GB。势函数的首次交换会重新读取模型，S 需 0.6 s、L 需 2.4 s。
 
 ## 参数 { #parameters }
 
@@ -268,4 +268,4 @@ MIRAP 也从约一千原子起划算。随机 CrCoNi 中，V100 对比 20 线程
 !!! quote "请引用"
     [Metropolis et al. (1953)](../reference/references.md#metropolis1953)；分子动力学中的交换还引用 [Sadigh et al. (2012)](../reference/references.md#sadigh2012)。
 
-<!-- translated from 7d2e892b77ec -->
+<!-- translated from d3bfa3f573c8 -->

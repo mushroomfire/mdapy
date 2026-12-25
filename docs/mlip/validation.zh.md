@@ -315,7 +315,7 @@ validation = Validation(
 validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 ```
 
-- `explore` 是势函数（它们先计算）的作业脚本，`label` 是参考的作业脚本；`tasks` 是分担各自工作的作业数。脚本中包含一行 `{command}`，与[主动学习](active-learning.md#on-a-cluster)的脚本相同；这里不需要 mirap 的作业脚本。工作单位是一个晶体在一个状态下的一个检查项，或一个带标签构型。
+- `explore` 是势函数（它们先计算）的作业脚本，`label` 是参考的作业脚本；`tasks` 是分担各自工作的作业数。脚本中包含一行 `{command}`，与[主动学习](active-learning.md#on-a-cluster)的脚本相同；这里不需要训练的作业脚本。工作单位是一个晶体在一个状态下的一个检查项，或一个带标签构型。
 - 势函数和参考要以函数形式给出：登录节点上的脚本没有 GPU，也不创建其中任何一个。
 - 脚本停止后重新启动，会接着处理已经存在的作业。某个数值的作业三次中途失败时，该数值记为不通过，并附说明。如果脚本停止期间修改了模型文件或检查项，请删除 `folder` 中的 `jobs` 文件夹。
 - 运行结束后，同一个脚本会再次提交作业，因为只有作业才能判断计算器是否仍是原来的；作业会读取已保存的结果。
@@ -397,4 +397,4 @@ iron = iron.with_columns(magmoms=[2.3] * len(iron))
 |---|---|
 | `InvalidParameter` | 参数有误；检查项给出了数值以外的东西；测试构型的标签不是该计算器给出的；或 `label` 和 `reference` 是 DFT 计算器且除 k 点网格外还有其他差别。 |
 
-<!-- translated from e06ecba8941b -->
+<!-- translated from ddf86ec0fd78 -->

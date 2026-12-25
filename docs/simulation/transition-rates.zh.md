@@ -56,7 +56,7 @@ with plot.style():
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
 | `initial` | `System` | | 初态，能量极小点，周期性，须有 `mass` 或 `element` 列 |
-| `saddle` | `System` | | 鞍点，同样原子在同样盒子中，例如带爬升像点的 [`neb`](neb.md) 能量最高的像点 |
+| `saddle` | `System` | | 鞍点，同样原子在同样盒子中，例如带爬坡像点的 [`neb`](neb.md) 能量最高的像点 |
 | `calculator` | `Calculator` | | 计算能量和力 |
 | `displacement` | float64 | 0.005 | 求能量二阶导数时每个原子沿 x、y、z 正负方向的位移（Å） |
 

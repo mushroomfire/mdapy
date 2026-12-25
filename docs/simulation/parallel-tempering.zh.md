@@ -1,4 +1,4 @@
-# 副本交换（并行退火）
+# 副本交换（并行回火）
 
 <p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器 · [多进程](processes.md)，各持有自己的副本</p>
 

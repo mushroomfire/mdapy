@@ -187,10 +187,10 @@ torch._inductor.aoti_compile_and_package(
 
 ## 在多个进程上 { #on-several-processes }
 
-在[多个进程](../processes.md)上，每个进程整体计算其区块中的原子和周围的幽灵原子，与 [MIRAP](mirap.md) 做法相同：幽灵原子取到两倍 reach 以内，其中与区块相距不超过“reach 再加上（reach 减截断半径）”的原子还需要它们的近邻。结果与单进程运行一致到力的舍入误差。带消息层的模型必须给出 `reach`：若只给截断半径，各进程会漏掉消息来源的原子。
+在[多个进程](../processes.md)上，每个进程整体计算其区块中的原子和周围的幽灵原子，与 [MIRAP](mirap.md) 做法相同：幽灵原子取到两倍 `reach` 以内，其中位于“两倍 `reach` 减去截断半径”以内的，还要取它们的近邻。结果与单进程运行一致到力的舍入误差。带消息层的模型必须给出 `reach`：若只给截断半径，各进程会漏掉消息来源的原子。
 
 ## 错误 { #errors }
 
 原子需要有 `element` 列。模型中没有的元素抛出 `InvalidParameter`；以下情况也抛出它：模型没有给出元素或截断半径，给包指定了与其编译设备不同的设备，PyTorch 找不到 GPU 时指定 `device="cuda"`，结果的形状或个数不对，以及磁矩非有限。磁性模型在原子没有 `magmoms` 列时抛出 `MissingProperty`；非磁性模型在要求 `mforces` 时也抛出该异常。不是包的文件抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)；文件不存在抛出 `FileNotFoundError`；没有安装 PyTorch 时抛出 `ImportError`。
 
-<!-- translated from 8e180a87a90a -->
+<!-- translated from df89f0752c7f -->

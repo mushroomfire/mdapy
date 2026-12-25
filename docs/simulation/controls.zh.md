@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix setforce`、`move`、`addforce` 和 `langevin`</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    LAMMPS 有两个限制：如果只沿某些方向固定原子，盒子的第一个矢量必须沿 x，第二个必须在 xy 平面内；一段模拟最多用 24 个控制项。给 `MolecularDynamics` 加上 `engine="mdapy"` 就没有这两个限制，这时由 MDAPY 移动原子，LAMMPS 计算力，见[用 MDAPY 自带的分子动力学运行 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    LAMMPS 有两个限制：如果只沿某些方向固定原子，盒子的第一个矢量必须沿 x，第二个必须在 xy 平面内；一段模拟最多用 24 个控制项。给 `MolecularDynamics` 加上 `engine="mdapy"` 就没有这两个限制，这时由 MDAPY 移动原子，LAMMPS 计算力，见[在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
 很多模拟需要对一部分原子另作处理，例如固定住的壁、拉动样品的夹头，或者保持恒温的一层原子。控制项就是做这些事的。把它们放在 `run` 或 `iterate` 的 `controls` 列表里，只在这一段模拟中起作用。
 
@@ -51,7 +51,7 @@ time = shear["time"].to_numpy() - shear["time"][0]
 area = crystal.box.matrix[0, 0] * crystal.box.matrix[1, 1]
 gap = crystal["positions"][top, 2].mean() - crystal["positions"][bottom, 2].mean()
 strain = 0.2 * time / gap
-stress = -np.stack(shear["top_force"])[:, 0] / area * 160.21766  # eV/Å³ 到 GPa
+stress = -np.stack(shear["top_force"])[:, 0] / area * 160.21766  # eV/Å³ 换算成 GPa
 
 with plot.style():
     fig, ax = plot.figure("single")
@@ -71,7 +71,7 @@ with plot.style():
 | `Hold(mask, *, directions="xyz")` | 让原子沿 `directions` 中的轴保持不动，可以是 `"x"`、`"y"`、`"z"` 的任意组合。原子沿这些轴的速度为零，受力也不会动，与 `movable` 列在这些方向设为 False 相同 |
 | `Move(mask, velocity, *, name=None)` | 让这组原子一起以 `velocity` 移动，不管受到什么力。速度是 (3,) float64，单位 Å/ps，坐标轴与体系相同。设了 `name` 时，`thermo` 记录 `<name>_force`，即势函数作用在它们上的力 |
 | `AddForce(mask, force)` | 给每个原子加上力 `force`，(3,) float64，单位 eV/Å，坐标轴与体系相同 |
-| `Langevin(mask, temperature, *, damping=None, seed=None, name=None)` | 热浴：给这组原子加摩擦力和随机力，就像 `run` 的 `"langevin"` 恒温器对所有原子做的那样。设了 `name` 时，`thermo` 记录 `<name>_energy`，即模拟开始以来热浴传给这组原子的热量（eV），取走热量时为负 |
+| `Langevin(mask, temperature, *, damping=None, seed=None, name=None)` | 热浴：给这组原子加摩擦力和随机力，就像 `run` 的 `"langevin"` 恒温器对所有原子做的那样。设了 `name` 时，`thermo` 记录 `<name>_energy`，即这段模拟开始以来热浴传给这组原子的热量（eV），取走热量时为负 |
 | `Deform(*, xx=0.0, yy=0.0, zz=0.0, yz=0.0, xz=0.0, xy=0.0, kind="engineering")` | 以恒定应变率拉伸、压缩或剪切盒子，原子随盒子一起移动，见[变形](deformation.md) |
 | `AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)` | 按最快的原子调整时间步长，使任何原子在一步中移动的距离都不超过 `max_distance`，见[自适应时间步长](adaptive-timestep.md) |
 | `Switch(target, *, start=0.0, stop=1.0, name=None)` | 在模拟过程中把势函数逐渐换成另一个，用于热力学积分，见[势函数之间的切换](switching.md) |

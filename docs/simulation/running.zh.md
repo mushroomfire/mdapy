@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
 
-`MolecularDynamics` 让体系中的原子随时间运动。你给它一个结构和一个计算力的[计算器](potentials/calculators.md)，指定要保持的温度和压强，它就会返回沿途的热力学状态、你要求保存的那些步的原子，以及结束时的体系。
+`MolecularDynamics` 让体系中的原子随时间运动。你给它一个结构和一个计算力的[计算器](potentials/calculators.md)，指定要保持的温度和压强，它就会返回模拟过程中的热力学状态、你要求保存的那些步的原子，以及结束时的体系。
 
 下面的例子让铜晶体从 600 K 开始，先在 300 K、零压下达到平衡（`"npt"`），再固定盒子，在 300 K 下继续运行（`"nvt"`）：
 
@@ -76,7 +76,7 @@ MDAPY 和 LAMMPS 的结果逐步一致，只有 Langevin 动力学的随机力�
 
 ## 固定原子 { #atoms-held-still }
 
-想让一些原子在整个模拟中不动，就给体系加一列 `movable`。它是 (N, 3) 的 bool 数组，和 VASP 的选择性动力学一样：某个方向的值为 False，原子就不沿这个方向运动。这时计算温度，也只计入原子能运动的方向。只有 MDAPY 自带的分子动力学支持这一列，所以使用 LAMMPS 计算器时要加上 `engine="mdapy"`。
+想让一些原子在整个模拟中不动，就给体系加一列 `movable`。它是 (N, 3) 的 bool 数组，和 VASP 的选择性动力学（selective dynamics）一样：某个方向的值为 False，原子就不沿这个方向运动。这时计算温度，也只计入原子能运动的方向。只有 MDAPY 自带的分子动力学支持这一列，所以使用 LAMMPS 计算器时要加上 `engine="mdapy"`。
 
 ## 开放边界 { #open-boundaries }
 
@@ -102,7 +102,7 @@ MDAPY 和 LAMMPS 的结果逐步一致，只有 Langevin 动力学的随机力�
 |---|---|
 | `velocities(temperature, *, seed)` | 按给定温度（K）为原子生成高斯分布的随机速度。除非用 `movable` 列固定了原子，总动量为零。种子和原子相同，得到的速度就相同，与原子位置无关 |
 | `run(steps, ...)` | 运行 `steps` 个时间步，参数见下 |
-| `iterate(steps, *, save_every, ...)` | 和 `run` 一样运行，参数也相同，但可以用循环每隔 `save_every` 步取出一次原子，不必都留在内存里，见[写入文件的帧](records.md#frames-in-files) |
+| `iterate(steps, *, save_every, ...)` | 和 `run` 一样运行，参数也相同，但可以用循环每隔 `save_every` 步取出一次原子，不必都留在内存里，见[把帧写入文件](records.md#frames-in-files) |
 | `command(commands)` | 把一行或多行命令交给 LAMMPS（仅限 LAMMPS），见[在 LAMMPS 中](in-lammps.md#lammps-commands) |
 | `lammps` | LAMMPS 实例本身（仅限 LAMMPS） |
 | `close()` | 结束模拟并释放资源；离开 `with` 块时会自动执行 |
@@ -217,7 +217,7 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 | `system` | `System` | 当前的原子和盒子，带有 `velocities` 和 `image` 列，`info` 里有 `timestep` 和 `time`。初始体系的其他列也会保留，只有力和能量除外，因为它们已经过时 |
 | `thermo` | polars `DataFrame` | 到目前为止各段模拟的热力学状态，每次记录占一行 |
 | `frames` | `System` 元组 | 到目前为止各段模拟按 `save_every` 保存的原子，每一帧的列与 `system` 相同 |
-| `step` | int64 | 当前的时间步编号 |
+| `step` | int64 | 当前的时间步序号 |
 
 `thermo` 有哪些列，以及某些系综和控制项会增加哪些列，见[记录与帧](records.md#columns-of-thermo)。
 
@@ -226,14 +226,14 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 | 抛出错误的调用 | 错误 | 什么情况下出现 |
 |---|---|---|
 | `MolecularDynamics` | `InvalidParameter` | 势函数不是计算器；时间步长不是正数；`log` 既不是路径也不是流，或者无法写入；`engine` 不是 `"mdapy"` 或 `"lammps"`，或者选了 `"lammps"` 却没有用 LAMMPS 计算器；MDAPY 自带的分子动力学在多个进程上使用 LAMMPS 计算器；在 LAMMPS 中，有元素没有对应的原子类型、`movable` 列固定了原子，或者 LAMMPS 不接受某条命令 |
-| | `MissingProperty` | 体系没有元素（在 MDAPY 中则是没有质量） |
+| | `MissingProperty` | 体系没有元素；在 MDAPY 中则是既没有质量也没有元素 |
 | | `ImportError` | 使用 LAMMPS 计算器，但没有安装 LAMMPS 的 Python 模块 |
 | `velocities`、`thermal_velocities` | `InvalidParameter` | 温度为负，或者种子不是正数；对 `thermal_velocities`，还包括掩码不是每个原子一个 bool |
 | `thermal_velocities` | `MissingProperty` | 体系没有质量，也没有元素 |
 | `set_pka` | `InvalidParameter` | 能量不是正数；方向不是三个有限的数，或者为零；给的索引没有对应的原子；同时设了 `index` 和 `element`；体系中没有这种元素的原子 |
 | | `MissingProperty` | 体系没有质量，也没有元素；体系没有元素，却设了 `element` |
 | `run`、`iterate` | `InvalidParameter` | 步数为负；系综、恒压器或恒温器的名称不存在；阻尼时间、`thermo`、`save_every` 或 `seed` 不是正数；没有使用珠子却设了 `thermostat_damping=math.inf`；设了 `keep_momentum=True`，却没有在 `"nvt"` 或 `"npt"` 中使用 `"langevin"` 恒温器，或者有原子被固定或按给定速度移动 |
-| | | 使用恒温器但没有设正的温度，或者没有可以运动的原子；使用恒压器但没有设压强，或者在 MDAPY 中所用的计算器不能计算维里，或者在 `"nph"` 和 `"nphug"` 中原子没有温度 |
+| | | 使用恒温器但没有设正的温度，或者没有可以运动的原子；使用恒压器但没有设压强，或者在 MDAPY 中所用的计算器不能计算维里，或者在 `"nph"` 和 `"nphug"` 中原子的温度为零（没有速度） |
 | | | 使用恒压器，但盒子既不是各方向都周期，也不是沿前两个矢量周期；用了 `"x"`、`"y"` 或 `"z"`，但盒子沿该轴不是周期的，或者第一个矢量不沿 x，或者第二个矢量不在 xy 平面内 |
 | | | `"nphug"` 给了两个压强、给了温度、用了 Langevin 动力学、`Langevin` 控制项或 `"xy"`，或者盒子不是周期的；`hugoniot` 不是三个数，或其中的体积不是正数，或者用在了 `"nphug"` 和 `"msst"` 以外的系综上；`"msst"` 的错误见[多尺度冲击技术](msst.md#errors) |
 | | `CalculationFailed` | 在 MDAPY 中，能量或力不再是有限值 |
@@ -245,4 +245,4 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 !!! quote "请引用"
     使用 MDAPY 自带分子动力学的恒温器和恒压器时，引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)。使用 Langevin 动力学时，引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from cf5553aaf019 -->
+<!-- translated from fe405db2e964 -->

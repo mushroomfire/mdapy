@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU，也可以用[多个进程](processes.md) · [GPU](gpu.md)，单进程 · 不支持 [LAMMPS](in-lammps.md)</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    要用 LAMMPS 的势函数沉积原子，请把 LAMMPS 计算器传给 `MolecularDynamics(..., engine="mdapy")`。这时动力学由 MDAPY 完成，力由 LAMMPS 计算，详见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    要用 LAMMPS 的势函数沉积原子，请把 LAMMPS 计算器传给 `MolecularDynamics(..., engine="mdapy")`。这时动力学由 MDAPY 完成，力由 LAMMPS 计算，详见 [在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
 想用蒸气或溅射出的原子生长薄膜，或者模拟溅射和离子注入，可以用 `Deposit` 让原子落到表面上。它是[分子动力学](running.md)的一个[控制项](controls.md)。表面上方有一个垂直于 z 的平面，每隔一定步数，新原子就从这个平面上的随机位置出发，向下运动。向上飞过这个平面的原子会从模拟中移除。
 

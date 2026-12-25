@@ -443,7 +443,7 @@
 | `image` | (3,) int32 | | 周期镜像标志 |
 | `atom_name` | str | | 原子在残基中的名称，如 PDB 文件中的 `CA` |
 | `residue`、`residue_number` | str, int64 | | 原子所在残基的名称和编号，如 PDB 文件中 |
-| `movable` | (3,) bool | | 原子能否沿 x、y、z 移动（VASP 的 selective dynamics） |
+| `movable` | (3,) bool | | 原子能否沿 x、y、z 移动（VASP 的选择性动力学（selective dynamics）） |
 | `cna_structure`、`ptm_structure`、`ackland_jones_structure`、`diamond_structure`、`chill_plus_structure` | int8 | | 识别方法给出的结构类型，以方法命名；类型名称由结果给出 |
 | `grain` | int64 | | `GrainSegmentation` 给出的原子所在晶粒，按尺寸从大到小从 0 编号；-1 表示不属于任何晶粒 |
 | `planar_fault` | int8 | | `PlanarFaults` 给出的 fcc 晶体面缺陷类型：非 hcp、其他 hcp、内禀层错、共格孪晶界、多层层错、外禀层错 |

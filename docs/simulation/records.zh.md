@@ -26,14 +26,14 @@
 | `shock_velocity`、`particle_velocity` | float64 | Å/ps | 用于 `"nphug"`：到达当前状态的定常冲击波的速度，以及波后物质的速度。`"msst"` 只记录后者 |
 | `rayleigh`、`lagrangian_position`、`msst_energy` | float64 | GPa、Å、eV | 用于 `"msst"`，见[多尺度冲击技术](msst.md#parameters) |
 | `<name>_force` | (3,) float64 | eV/Å | [`Move`](controls.md) 设了名称时，是势函数作用在这组原子上的力；[`Indenter`](indentation.md#parameters) 设了名称时，是原子作用在压头上的力 |
-| `<name>_energy` | float64 | eV | [`Langevin`](controls.md) 设了名称时，是模拟开始以来热浴传给这组原子的热量，取走热量时为负；`Indenter` 设了名称时，是压头的能量 |
+| `<name>_energy` | float64 | eV | [`Langevin`](controls.md) 设了名称时，是这段模拟开始以来热浴传给这组原子的热量，取走热量时为负；`Indenter` 设了名称时，是压头的能量 |
 | `primitive_kinetic_energy`、`spring_energy`、`ring_polymer_energy` | float64 | eV | 设了 `beads` 时才有。这时能量、温度和压强都由量子估计量算出，见[路径积分](pimd.md#results) |
-| `electronic_loss` | float64 | eV | 使用 [`ElectronicStopping`](electronic-stopping.md) 时，模拟开始以来原子传给电子的能量 |
+| `electronic_loss` | float64 | eV | 使用 [`ElectronicStopping`](electronic-stopping.md) 时，这段模拟开始以来原子传给电子的能量 |
 | `electron_temperature`、`electron_energy` | float64 | K、eV | 使用 [`TwoTemperature`](two-temperature.md#results) 时，电子的平均温度（对含有电子的格子取平均）和电子的能量 |
 | `magnetization`、`mean_moment`、`magnetic_energy`、`spin_temperature` | (3,) float64、float64、float64、float64 | μ<sub>B</sub>、μ<sub>B</sub>、eV、K | [磁矩参与运动](spin-lattice.md#results)时：原子的平均磁矩（矢量）、磁矩大小的平均值、磁矩的能量和磁矩的温度 |
-| `<name>_attempted`、`<name>_accepted` | int64 | | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 设了名称时，模拟开始以来尝试和接受的交换次数。它的 `<name>_energy` 是这些交换增加的势能 |
-| `<name>_sweeps` | float64 | | `SwapAtoms` 设了名称和 `max_distance` 时，模拟开始以来每对[近邻](swap-monte-carlo.md#swaps-of-neighbors)平均尝试过多少次 |
-| `atoms`、`<name>_arrived`、`<name>_left` | int64 | | 使用 [`Deposit`](deposition.md#results) 时的原子数。如果设了名称，还记录模拟开始以来到达和移除的原子数；它的 `<name>_energy` 是两者合起来增加的能量 |
+| `<name>_attempted`、`<name>_accepted` | int64 | | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 设了名称时，这段模拟开始以来尝试和接受的交换次数。它的 `<name>_energy` 是这些交换增加的势能 |
+| `<name>_sweeps` | float64 | | `SwapAtoms` 设了名称和 `max_distance` 时，这段模拟开始以来每对[近邻](swap-monte-carlo.md#swaps-of-neighbors)平均尝试过多少次 |
+| `atoms`、`<name>_arrived`、`<name>_left` | int64 | | 使用 [`Deposit`](deposition.md#results) 时的原子数。如果设了名称，还记录这段模拟开始以来到达和移除的原子数；它的 `<name>_energy` 是两者合起来增加的能量 |
 | `<name>_lambda` | float64 | | [`Switch`](switching.md) 设了名称时，λ 的值 |
 | `<name>_difference` | float64 | eV | `Switch` 设了名称时，目标势函数的能量减去原势函数的能量 |
 
@@ -80,7 +80,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002, log="md.log") as md:
 
 凡不是数据的行都以 `#` 开头，所以 `numpy.loadtxt("md.log")` 能把所有模拟的数据读成一张表。同一个 `MolecularDynamics` 的 `run` 和 `iterate` 都写进同一个日志，直到调用 `close` 才关闭。使用 MPI 时，只有主进程写日志。
 
-有的计算器也能写日志，例如 [DFT](../dft/logs.md#in-molecular-dynamics)。请给它另设一个文件：两种日志的列不同，如果用了同一个文件，MDAPY 会报 `InvalidParameter`。
+有的计算器也能写日志，例如 [DFT](../dft/logs.md#in-molecular-dynamics)。请给它另设一个文件：两种日志的列不同，如果用了同一个文件，MDAPY 会抛出 `InvalidParameter`。
 
 [能量最小化](minimize.md)和[微动弹性带](neb.md)也能写日志，开头同样写明机器，以及势函数所用的 GPU。
 

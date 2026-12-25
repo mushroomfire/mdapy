@@ -13,7 +13,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 
 <div class="grid cards overview" markdown>
 
--   [![铜和镍的能量随晶格参数的变化](potentials/images/eam.png)](#potentials)
+-   [![铜和镍的能量随晶格常数的变化](potentials/images/eam.png)](#potentials)
 
     **[势函数](#potentials)**
 
@@ -55,7 +55,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 
     让原子落到表面上，或者跟踪快原子和被它们加热的电子。
 
--   [![由路径积分得到的五种同位素组成的氢化锂的晶格参数](../examples/images/lih-isotopes.png)](#spins-and-quantum-nuclei)
+-   [![由路径积分得到的五种同位素组成的氢化锂的晶格常数](../examples/images/lih-isotopes.png)](#spins-and-quantum-nuclei)
 
     **[自旋与量子原子核](#spins-and-quantum-nuclei)**
 
@@ -164,7 +164,7 @@ MDAPY 有自己的分子动力学（MD）引擎，它是为材料写的，适用
 - **[选择冲击方法](shock.md)** 比较下面三种方法，看各自能得到什么、计算量有多大。
 - **[壁面](walls.md)** 用活塞产生冲击波，或者用静止的壁面反射原子。`Wall` · *CPU · GPU · LAMMPS*
 - **[Hugoniostat](hugoniostat.md)** 不模拟波阵面，直接得到冲击 Hugoniot 曲线上的状态。`ensemble="nphug"` · *CPU · GPU · LAMMPS*
-- **[多尺度冲击技术](msst.md)** 跟踪稳定冲击波后方的材料随时间的变化。`ensemble="msst"` · *CPU · GPU · LAMMPS*
+- **[多尺度冲击技术](msst.md)** 跟踪定常冲击波后方的材料随时间的变化。`ensemble="msst"` · *CPU · GPU · LAMMPS*
 
 </div>
 
@@ -240,9 +240,9 @@ copper = EAM.zhou(["Cu"])  # EAM.zhou(["Cu"], device="cuda") 在 GPU 上运行
 
 with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     md.velocities(300, seed=1)
-    md.run(2500, ensemble="npt", temperature=300, pressure=0.0)  # 一次运行、一个系综
+    md.run(2500, ensemble="npt", temperature=300, pressure=0.0)  # 一段模拟、一个系综
     md.run(2500, ensemble="nvt", temperature=300, controls=[Deform(xx=0.02)])
-    thermo = md.thermo  # 两次运行的每条记录一行
+    thermo = md.thermo  # 两段模拟的每条记录一行
     stretched = md.system  # 结束时的原子
 ```
 

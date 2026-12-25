@@ -17,7 +17,7 @@ crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(8, 8, 8))
 with MolecularDynamics(crystal, potential, timestep=0.002) as md:
     md.velocities(600, seed=1)
     md.run(10000, ensemble="npt", temperature=300, pressure=0.0, thermo=100)
-    md.command("compute peratom all pe/atom")  # 两次运行之间的任意 LAMMPS 命令
+    md.command("compute peratom all pe/atom")  # 两段模拟之间的任意 LAMMPS 命令
 ```
 
 还有两个更完整的例子。[从 MDAPY 运行 LAMMPS](../examples/molecular-dynamics.md) 介绍怎样使用多个线程或 GPU，以及哪些任务直接用 LAMMPS 更合适；[用 MPI 在多个进程上运行 LAMMPS](../examples/mpi.md) 介绍怎样使用 MPI。
@@ -44,13 +44,13 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | 没有。它需要 MDAPY 的 `EAM`、`NEP` 或 `MIRAP`。LAMMPS 有自己的 `fix atom/swap`，可以用 `md.command` 定义 |
 | [`Deposit`](deposition.md) | 没有，请用 `engine="mdapy"` |
 
-## 用 MDAPY 自带的分子动力学运行 LAMMPS 势函数 { #a-lammps-potential-in-mdapys-dynamics }
+## 在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数 { #a-lammps-potential-in-mdapys-dynamics }
 
 有些功能只有 MDAPY 自带的分子动力学才有。想配合 LAMMPS 的势函数使用它们，就加上 `engine="mdapy"`。这时由 MDAPY 移动原子，LAMMPS 在每一步计算力、能量和维里。这样就能使用：
 
 - [路径积分](pimd.md)（`beads`）和 `movable` 列；
 - [`Switch`](switching.md) 和 [`Deposit`](deposition.md)；
-- `fix ttm` 做不到的 [`TwoTemperature`](two-temperature.md)：热容、热导率或耦合系数随温度变化，由电子接收 [`ElectronicStopping`](electronic-stopping.md) 的能量，与电子耦合的原子有几种质量，或者用在[带真空的盒子](two-temperature.md#in-a-box-with-vacuum)中；
+- `fix ttm` 做不到的 [`TwoTemperature`](two-temperature.md)，即以下任一情况：热容、热导率或耦合系数随温度变化，由电子接收 [`ElectronicStopping`](electronic-stopping.md) 的能量，与电子耦合的原子有几种质量，或者用在[带真空的盒子](two-temperature.md#in-a-box-with-vacuum)中；
 - 任意取向的盒子中的[壁面](walls.md)，以及只沿某些方向[固定](controls.md)的原子；
 - 任意一侧的移动壁面；
 - 一段模拟中超过 24 个控制项；

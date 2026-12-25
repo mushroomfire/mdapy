@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · 不支持 [LAMMPS](in-lammps.md)，它用 `write_restart` 写自己的续算文件</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    由 LAMMPS 移动原子时，请用 `md.command("write_restart file")` 写 LAMMPS 自己的续算文件。由 MDAPY 移动原子时，也就是设了 `MolecularDynamics(..., engine="mdapy")`，LAMMPS 计算器也能使用本页的续算文件，用 `MolecularDynamics.load(path, LAMMPS(...))` 读取，见[用 MDAPY 自带的分子动力学运行 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    由 LAMMPS 移动原子时，请用 `md.command("write_restart file")` 写 LAMMPS 自己的续算文件。由 MDAPY 移动原子时，也就是设了 `MolecularDynamics(..., engine="mdapy")`，LAMMPS 计算器也能使用本页的续算文件，用 `MolecularDynamics.load(path, LAMMPS(...))` 读取，见[在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
 程序崩溃、作业超时或断电都可能让长时间的模拟中断。有了续算文件，就能从最后保存的那一步接着算，不用从头开始。`run(..., restart="md.restart", restart_every=N)` 每 N 步保存一次模拟的全部状态，结束时再保存一次：
 
@@ -29,7 +29,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002, log="md.log") as md:
 ```python
 md = MolecularDynamics.load("md.restart", potential, log="md.log")
 md.step  # 文件写出时的步数
-md.resume()  # 运行的剩余部分，如同从未中断
+md.resume()  # 这段模拟的剩余部分，如同从未中断
 md.close()
 ```
 

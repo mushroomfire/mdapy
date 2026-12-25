@@ -67,7 +67,7 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 | [`ZBL`](potentials/pair-potentials.md) | 全部功能 |
 | [`ADP`](potentials/adp.md) | 全部功能 |
 | [`Tersoff`](potentials/tersoff.md)、[`StillingerWeber`](potentials/stillinger-weber.md) | 全部功能；每个原子的能量和维里按与 CPU 相同的方式分配 |
-| [`MEAM`](potentials/meam.md) | 所有参考结构和参数，包括 rc 以外的屏蔽。即使用混合精度，原子的电子密度也用双精度 |
+| [`MEAM`](potentials/meam.md) | 所有参考结构和参数，包括 rc 以外的屏蔽。即使在混合精度下，原子的电子密度也用双精度 |
 | [`NEP`](potentials/nep.md) | NEP4，带不带 ZBL 都可以，球谐函数最高到 l = 8，支持四体和五体项，每类函数最多 20 个。`descriptors` 在 CPU 上计算 |
 | [`MIRAP`](potentials/mirap.md) | mirap 的所有模型文件，其中[磁性模型](potentials/mirap.md#magnetic-models)的大小有上限。[MIRAP-X](potentials/mirap.md#mirap-x) 模型只能在 GPU 上运行。`descriptors` 在 CPU 上计算 |
 | [`D3`](potentials/d3.md) | 全部功能；它自己查找原子对，不需要近邻列表 |

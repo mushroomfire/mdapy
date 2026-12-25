@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · 不支持 LAMMPS</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    由 LAMMPS 移动原子时，没有 `Switch`。使用 LAMMPS 计算器时，请写成 `MolecularDynamics(..., engine="mdapy")`，由 MDAPY 移动原子，LAMMPS 计算每一步的力，见[用 MDAPY 自带的分子动力学运行 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    由 LAMMPS 移动原子时，没有 `Switch`。使用 LAMMPS 计算器时，请写成 `MolecularDynamics(..., engine="mdapy")`，由 MDAPY 移动原子，LAMMPS 计算每一步的力，见[在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
 体系的自由能不能由一次模拟取平均得到，但两个势函数的自由能之差可以算出来，方法是在模拟过程中把一个势函数逐渐变成另一个。`Switch` 就是做这件事的。它是[分子动力学](running.md)的[控制项](controls.md)，让原子受到 $(1-\lambda) U + \lambda U_\mathrm{target}$ 对应的力，同时 $\lambda$ 从 0 变到 1，或者反过来。
 

@@ -272,14 +272,14 @@ those that some ensembles and controls add.
 | Raised by | Error | When |
 |---|---|---|
 | `MolecularDynamics` | `InvalidParameter` | a potential that is not a calculator; a time step that is not positive; a `log` that is neither a path nor a stream, or cannot be written; an `engine` other than `"mdapy"` and `"lammps"`, or `"lammps"` without a LAMMPS calculator; a LAMMPS calculator in MDAPY's dynamics on several processes; in LAMMPS, elements without an atom type, a `movable` column that holds atoms, or commands LAMMPS rejects |
-| | `MissingProperty` | a system without elements (or, in MDAPY, without masses) |
+| | `MissingProperty` | a system without elements; in MDAPY, only a system with neither masses nor elements |
 | | `ImportError` | a LAMMPS calculator without the LAMMPS Python module |
 | `velocities`, `thermal_velocities` | `InvalidParameter` | a negative temperature or a seed that is not positive; for `thermal_velocities`, a mask that is not one bool for each atom |
 | `thermal_velocities` | `MissingProperty` | a system without masses or elements |
 | `set_pka` | `InvalidParameter` | an energy that is not positive; a direction that is not three finite numbers, or is zero; an index that is not an atom; both `index` and `element`; an element no atom is |
 | | `MissingProperty` | a system without masses or elements; `element` for a system without elements |
 | `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads; `keep_momentum=True` without the `"langevin"` thermostat in `"nvt"` or `"npt"`, or with atoms held or moved |
-| | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms without a temperature |
+| | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms at zero temperature (no velocities) |
 | | | a barostat in a box that is periodic neither in every direction nor along its first two vectors; `"x"`, `"y"` or `"z"` in a box that is not periodic along that axis, or whose first vector is not along x or second not in the xy plane |
 | | | `"nphug"` with two pressures, a temperature, Langevin dynamics or a `Langevin` control, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to an ensemble other than `"nphug"` and `"msst"`; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
 | | `CalculationFailed` | in MDAPY, the energy or the forces stop being finite |

@@ -6,8 +6,8 @@
 ```python
 from mdapy.simulation import minimize
 
-result = minimize(system, potential)  # 固定盒子中的位置
-result = minimize(system, potential, cell="full")  # 以及盒子
+result = minimize(system, potential)  # 盒子固定，只弛豫原子位置
+result = minimize(system, potential, cell="full")  # 盒子也一起弛豫
 result.system.box, result.stress  # 弛豫后的盒子及其应力（GPa）
 result = minimize(system, potential, cell="isotropic", pressure=10.0)
 ```
@@ -18,7 +18,7 @@ result = minimize(system, potential, cell="isotropic", pressure=10.0)
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 初始构型，需要有 `mass` 或 `element` 列。如果想让原子沿某些方向保持不动，加上 `movable` 列，并在这些方向设为 False。它是 (N, 3) 的 bool 数组，与 VASP 的 selective dynamics 类似 |
+| `system` | `System` | | | 初始构型，需要有 `mass` 或 `element` 列。如果想让原子沿某些方向保持不动，加上 `movable` 列，并在这些方向设为 False。它是 (N, 3) 的 bool 数组，与 VASP 的选择性动力学（selective dynamics）类似 |
 | `calculator` | `Calculator` | | | 计算能量和力，盒子弛豫时还计算维里 |
 | `max_force` | float64 | 1e-3 | eV/Å | 每个原子受的力都小于这个值时，最小化就收敛了 |
 | `max_steps` | int32 | 1000 | | 最大步数 |

@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU，可以用多个进程 · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix ttm`，有[一些限制](#in-lammps)</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    LAMMPS 的 `fix ttm` 只能完成[下面的一部分功能](#in-lammps)。其余的功能，请把 LAMMPS 计算器传给 `MolecularDynamics(..., engine="mdapy")`。这时动力学由 MDAPY 完成，力由 LAMMPS 计算，详见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    LAMMPS 的 `fix ttm` 只能完成[下面的一部分功能](#in-lammps)。其余的功能，请把 LAMMPS 计算器传给 `MolecularDynamics(..., engine="mdapy")`。这时动力学由 MDAPY 完成，力由 LAMMPS 计算，详见 [在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
 短于一皮秒的激光脉冲先加热金属的电子，再由电子加热原子。在辐照损伤的级联碰撞中，快原子通过[电子阻止](electronic-stopping.md)把能量损失给电子，电子把能量带走，再把其中一部分还给原子。这两种过程，单靠势函数都描述不了。
 

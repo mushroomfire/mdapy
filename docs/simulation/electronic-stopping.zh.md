@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU，可以用多个进程 · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix electron/stopping`</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    LAMMPS 不能把 `fix electron/stopping` 的能量传给 [`TwoTemperature`](two-temperature.md)。要用 LAMMPS 的势函数同时使用这两项，请把 LAMMPS 计算器传给 `MolecularDynamics(..., engine="mdapy")`。这时动力学由 MDAPY 完成，力由 LAMMPS 计算，详见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    LAMMPS 不能把 `fix electron/stopping` 的能量传给 [`TwoTemperature`](two-temperature.md)。要用 LAMMPS 的势函数同时使用这两项，请把 LAMMPS 计算器传给 `MolecularDynamics(..., engine="mdapy")`。这时动力学由 MDAPY 完成，力由 LAMMPS 计算，详见 [在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
 能量达到几百 eV 或更高的原子，穿过材料时会把一部分能量损失给电子。辐照损伤中就有这样的原子，例如被中子撞出的原子，或者注入的离子。势函数只描述原子之间怎样相互推挤，不包含这部分损失。要考虑它，请使用 `ElectronicStopping`。它是[分子动力学](running.md)的一个[控制项](controls.md)，用摩擦力减慢快原子。
 

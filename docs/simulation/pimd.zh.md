@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU，珠子可以分给[多个进程](processes.md) · 力可以在 [GPU](gpu.md) 上计算 · 不支持 LAMMPS</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    要用 LAMMPS 的势函数做路径积分，请在单个进程中使用 `MolecularDynamics(system, LAMMPS(...), beads=P, engine="mdapy")`。这时动力学由 MDAPY 完成，每个珠子上的力由 LAMMPS 计算，详见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    要用 LAMMPS 的势函数做路径积分，请在单个进程中使用 `MolecularDynamics(system, LAMMPS(...), beads=P, engine="mdapy")`。这时动力学由 MDAPY 完成，每个珠子上的力由 LAMMPS 计算，详见 [在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
 对于氢、锂、氦这样的轻原子，以及温度远低于 Debye 温度的任何原子，经典分子动力学不准确。这样的原子核有零点能，分布的范围也比经典原子大，因此结构、热容、热膨胀和氢的扩散都会改变。
 

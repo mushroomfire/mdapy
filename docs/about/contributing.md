@@ -156,8 +156,8 @@ this order, and leaves out those that do not apply:
     - A block that is only an illustration is preceded by the line `<!-- skip-test -->`. It
       still defines or imports what it uses, or names it in a comment such as `# slab: a System
       of a metal slab`. A test checks this.
-    - A page whose examples need an optional package starts with a line such as `<!-- needs:
-      ovito -->`. Its examples are skipped when the package is not installed.
+    - A page whose examples need an optional package starts with a line such as
+      `<!-- needs: ovito -->`. Its examples are skipped when the package is not installed.
     - Examples import the package as `import mdapy as mp` and write `mdapy.io.read`,
       `mp.System`. The text uses the full names, such as `mdapy.io.read`.
     - When a result can be shown, a short example after it draws the result with the renderer of
@@ -235,7 +235,7 @@ Coverage thresholds:
   exempt, because their code runs only in the GPU part on a GPU, which CI does not have:
   `src/mdapy/calculators/_dft/calculator.py`, `src/mdapy/calculators/_dft/scf.py` and
   `src/mdapy/properties/_electronic.py`. Their coverage is measured on a machine with a GPU by
-  `pytest --cov tests/dft`.
+  `pytest --cov tests/dft tests/properties`.
 
 ```bash
 pytest --cov --cov-report=term

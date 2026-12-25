@@ -24,7 +24,7 @@ The runs used nodes of the Triton cluster of Aalto University: an NVIDIA A100-SX
 NVIDIA H100 80GB HBM3, an NVIDIA GH200 144G HBM3e (with a Grace processor, aarch64), and a node
 with two AMD EPYC 7713 of 64 cores each.
 
-- MDAPY, from the branch `dft`, was built with CUDA 12.6.2 and GCC 13.3.0, and on the GH200 with
+- MDAPY, from the branch `dft` of November 2026, was built with CUDA 12.6.2 and GCC 13.3.0, and on the GH200 with
   CUDA 12.9 and GCC 14 of conda-forge.
 - Quantum ESPRESSO 7.6 ran on the GPUs, with one MPI process on one GPU. It was built for this
   comparison with the NVIDIA HPC SDK 23.9 (CUDA Fortran and OpenACC, cuFFT, cuBLAS and
@@ -39,6 +39,9 @@ has the Γ point only, where both codes use real wavefunctions. For Fe54, Quantu
 its local Thomas–Fermi screening, the only one of the mixings tried that converged.*
 
 ### Times
+
+The runs were made in November 2026. Since then the defaults of the mixing with spin have
+changed, so Fe54 may now need another number of steps.
 
 The table lists the time of a run in seconds, the number of self-consistent steps, the time of a
 step, and the difference of the free energy from that of MDAPY on the H100.
@@ -237,9 +240,10 @@ This section is about the comparison with Quantum ESPRESSO.
   energy of the change of the density is below 1e-7 Ha. `pw.x` stops when its estimated error of
   the energy is below 1e-8 Ry.
 - **Mixing**: MDAPY uses the defaults that it had at the time: 0.7 of the residual, Kerker's
-  preconditioner of 1.5 1/Å, and 1.6 of the residual of the magnetization. The defaults with spin
-  are [different now](../dft/dft.md#parameters). `pw.x` uses its default, 0.7 of the
-  residual, and for Fe54 0.3 with `mixing_mode = 'local-TF'`.
+  preconditioner of 1.5 1/Å, and 1.6 of the residual of the magnetization. Without spin the
+  [defaults](../dft/dft.md#parameters) are the same today. With spin they are now 0.4 of the
+  residual of the density and 1.0 of that of the magnetization. `pw.x` uses its default, 0.7 of
+  the residual, and for Fe54 0.3 with `mixing_mode = 'local-TF'`.
 - **Si216**: `pw.x` runs with `K_POINTS gamma`, which selects its real wavefunctions. With complex
   ones it took 39.7 s on the A100, 23.0 s on the H100 and 240 s on the processors. The bands of
   MDAPY are real at Γ by default.

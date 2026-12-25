@@ -11,11 +11,10 @@ the same GPU. mirap runs with its models compiled, which is its fastest mode.
 | MatPES | 386 544 | 3 049 029 | 89 | about 30 000 atoms | with 8 experts |
 
 UNEP-v1 is the training set of [Song et al. (2024)](../reference/references.md#song2024) for
-metals and their alloys. MatPES is the training part of the PBE structures of
-[Kaplan et al. (2025)](../reference/references.md#kaplan2025), with
-elements from all over the periodic table. In both cases a tenth of the frames is held out
-for validation, and the cutoffs are 6 Å and 5 Å. All other settings are the defaults that the
-two programs share.
+metals and their alloys. MatPES is the set of r²SCAN calculations, version 2025.2, of
+[Kaplan et al. (2025)](../reference/references.md#kaplan2025), with 89 elements from all over
+the periodic table. In both cases about a tenth of the frames is held out for validation, and
+the cutoffs are 6 Å and 5 Å. All other settings are the defaults that the two programs share.
 
 ## Results
 

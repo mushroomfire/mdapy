@@ -30,8 +30,7 @@ largest size. Left of 1×, the other program is faster.*
     - All other analyses are 1.2 to 3.7 times faster.
 - **OVITO at smaller sizes**: from 32 000 atoms on, atomic strain is the only analysis in
   which MDAPY is not always faster. OVITO is 3 times faster there at 4 000 atoms and 1.3 times
-  at 32 000. The two are equally fast near 100 000 atoms, and MDAPY is 1.1 times faster at
-  256 000 and 1.2 times at 2 million.
+  at 32 000. MDAPY is 1.1 times faster at 256 000 and 1.2 times at 2 million.
 - **freud**: from 256 000 atoms on, MDAPY is faster in every analysis. At 32 000 atoms the two
   are equally fast in cluster analysis. The gains from 256 000 atoms on are:
     - neighbor lists: 23 to 26 times, with a seventh of the memory at 2 million atoms;

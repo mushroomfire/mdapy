@@ -1,22 +1,22 @@
 # 训练势函数
 
-[`train_mirap`](../mlip/training.md) 与 [mirap](https://github.com/mushroomfire/mirap)（一个 PyTorch 程序）的 `mirap train`，在同一块 GPU 上从同一个输入文件训练相同的 [MIRAP](../simulation/potentials/mirap.md) 模型。mirap 以编译方式运行，这是它最快的方式。
+本页比较 MDAPY 的 [`train_mirap`](../mlip/training.md) 和 [mirap](https://github.com/mushroomfire/mirap) 的命令 `mirap train`，后者是一个 PyTorch 程序。两者在同一块 GPU 上，用同一个输入文件训练同样的 [MIRAP](../simulation/potentials/mirap.md) 模型。mirap 运行时编译了它的模型，这是它最快的方式。
 
 | 案例 | 构型数 | 原子数 | 元素数 | 每步 | 模型 |
 |---|---:|---:|---:|---|---|
 | UNEP-v1 | 105 464 | 6 886 241 | 16 | 128 个构型 | 不含专家 |
 | MatPES | 386 544 | 3 049 029 | 89 | 约 30 000 个原子 | 含 8 个专家 |
 
-UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的训练集，包含金属及其合金；MatPES 是 [Kaplan et al. (2025)](../reference/references.md#kaplan2025) 中保留用于训练的 PBE 结构，覆盖整个周期表。十分之一的构型留出；截断半径为 6 Å 和 5 Å，其他设置取两个程序共同的默认值。
+UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的金属及其合金的训练集。MatPES 是 [Kaplan et al. (2025)](../reference/references.md#kaplan2025) 的 r²SCAN 计算的数据集，版本 2025.2，有 89 种元素，遍布整个周期表。两个案例都留出约十分之一的构型用于验证，截断半径都是 6 Å 和 5 Å。其他设置都是两个程序共同的默认值。
 
 ## 结果 { #results }
 
-一块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02）和 Intel Xeon Gold 6134 的 6 个核心；S、M 和 L 在一个作业中，XL 在另一个作业中，每个作业都运行两个程序：
+训练在一块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02）上运行，使用一颗 Intel Xeon Gold 6134 的 6 个核。S、M 和 L 三档在一个作业中运行，XL 在另一个作业中运行，每个作业都运行两个程序：
 
-- MDAPY 2.4.0a2，分支 `mirap-train`（XL 用 `mirap-train-xl`），用 CUDA 12.6.2 和 GCC 13.3.0 构建。
-- mirap 1.1.0，配合面向 CUDA 12.6 的 PyTorch 2.14.0。
+- MDAPY 2.4.0a2，用 CUDA 12.6.2 和 GCC 13.3.0 从分支 `mirap-train` 构建，XL 则从 `mirap-train-xl` 构建。
+- mirap 1.1.0，使用面向 CUDA 12.6 的 PyTorch 2.14.0。
 
-一个 epoch 的时间（秒）：每个训练构型过一遍，并计算全部构型的误差；以及程序数组在 GPU 上占用的最大内存。
+表中列出一个 epoch 的时间，单位是秒。在一个 epoch 中，程序用每个训练构型训练一次，并计算所有构型的误差。显存是程序的数组在 GPU 上占用的最大值。
 
 | 案例 | 档 | mirap (s) | MDAPY (s) | 比值 | mirap (GiB) | MDAPY (GiB) |
 |---|---|---:|---:|---:|---:|---:|
@@ -29,18 +29,18 @@ UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的训练�
 | MatPES | L | 35.6 | 21.1 | 1.69 | 10.20 | 2.92 |
 | MatPES | XL | 57.4 | 37.5 | 1.53 | 17.32 | 3.98 |
 
-- **一个 epoch** mirap 用时是 MDAPY 的 1.4 到 1.9 倍，MatPES 上的 S 档为 1.1 倍。
-- mirap 在 GPU 上占用的**内存**是 MDAPY 的 1.9 到 4.4 倍。
-- mirap 的**第一个 epoch**（它在此期间编译）需 141 到 361 s；MDAPY 的第一个 epoch 与其他 epoch 用时相同。
+- **一个 epoch**：mirap 所用的时间是 MDAPY 的 1.4 到 1.9 倍，只有 MatPES 上的 S 是 1.1 倍。
+- **显存**：mirap 占用的显存是 MDAPY 的 1.9 到 4.4 倍。
+- **第一个 epoch**：mirap 需要 141 到 361 s，因为它在这时编译模型。MDAPY 的第一个 epoch 与其他 epoch 一样快。
 
 ## 测量方法 { #how-it-was-measured }
 
-- 每个训练运行五个 epoch。时间取各程序写在其 `loss.out` 中的值，即第一个 epoch（mirap 在其中编译）之后各 epoch 的中位数。
-- 两个程序中每个 epoch 后写检查点的时间都不计入该时间，第一个 epoch 之前读取构型和最后一个 epoch 之后最终模型的误差计算也不计入。
+- 每次训练运行五个 epoch。时间取自各程序写出的 `loss.out`。表中是第一个 epoch 之后各 epoch 的中位数，所以 mirap 编译所用的时间不计入。
+- 对两个程序，这个时间都不包括：第一个 epoch 之前读取构型，每个 epoch 之后写检查点，以及最后一个 epoch 之后计算最终模型的误差。
 
 ## 运行 { #running-it }
 
-比较脚本是源码仓库中的 `benchmarks/mirap_training.py`。它写出两个程序读取的输入文件，并运行其中之一：
+脚本是源码仓库中的 `benchmarks/mirap_training.py`。它写出两个程序都读取的输入文件，并运行其中一个程序：
 
 ```bash
 python benchmarks/mirap_training.py input unep.xyz M unep-M.toml batch_size=128 mole_experts=false
@@ -49,4 +49,4 @@ python benchmarks/mirap_training.py mdapy unep-M.toml unep-M-mdapy
 python benchmarks/mirap_training.py mirap unep-M.toml unep-M-mirap
 ```
 
-<!-- translated from 949343797c2d -->
+<!-- translated from 4f2a06f4cbc8 -->

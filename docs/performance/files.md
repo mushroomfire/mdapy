@@ -31,8 +31,8 @@ largest size.*
   and 18 GB of memory.
 - **Gzipped files**: MDAPY compresses on all threads. From 256 000 atoms on, it writes them 14
   to 35 times faster than OVITO and 48 to 185 times faster than ASE. Most of the time of
-  reading is spent on decompressing, so the gain is smaller there: MDAPY reads 1.1 to 2.0
-  times faster than OVITO and 3.8 to 14.5 times faster than ASE.
+  reading is spent on decompressing, so the gain is smaller there: at all sizes, MDAPY reads 1.1
+  to 2.0 times faster than OVITO and 3.8 to 14.5 times faster than ASE.
 - **Nearly 10 million atoms**: MDAPY reads each plain format in 0.12 to 0.15 s and writes it
   with every digit in 0.26 to 0.35 s. For gzipped files, reading takes 3.2 to 3.7 s and
   writing 1.8 to 2.0 s.

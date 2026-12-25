@@ -72,8 +72,8 @@ CPUs**. MDAPY requires only NumPy, polars, matplotlib, spglib and seekpath.
   MIRAP. Each is one call, and nearly every property runs with any calculator.
 - **Light.** It requires only NumPy, polars, matplotlib, spglib and seekpath, and carries
   no third-party code.
-- **Robust.** Tests cover more than 99 % of the code, compare each feature with analytic
-  results and mature software, and run on Linux, macOS and Windows.
+- **Robust.** Tests cover more than 99 % of the code that runs without a GPU, compare each
+  feature with analytic results and mature software, and run on Linux, macOS and Windows.
 - **Fast.** The heavy parts run in C++ on a parallel engine of its own, and molecular
   dynamics and the DFT run whole on the GPU
   ([benchmarks](https://mushroomfire.github.io/mdapy/performance/)).

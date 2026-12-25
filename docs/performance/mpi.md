@@ -65,8 +65,8 @@ Lennard-Jones have half as many atoms as the others.*
 - **Another kind of node**, with two Xeon Gold 6248, gives similar ratios: 1.13 to 1.30 with
   EAM, 1.15 to 1.31 with Morse, 1.13 to 1.23 with ADP, 1.02 to 1.11 with Tersoff, 0.99 to 1.12
   with Stillinger–Weber and 0.77 to 1.10 with Lennard-Jones. The lowest of each is on 40
-  processes. There the two codes ran on different nodes, and the times of MDAPY include its
-  setup.
+  processes. In these runs the two codes were on different nodes, and the times of MDAPY include
+  its setup.
 - **The skin**: in LAMMPS, Lennard-Jones gains the most from the smaller skin, while ADP is
   faster with 2 Å.
 - **Earlier versions of this page** showed MDAPY at 0.66 to 1.12 times the speed of LAMMPS.

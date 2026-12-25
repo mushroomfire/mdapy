@@ -1,23 +1,23 @@
 # 构建结构
 
-MDAPY 与 [Atomsk](https://atomsk.univ-lille.fr) 构建 fcc 铜的单晶和含 20 个晶粒的多晶，并写为 LAMMPS data 文件，从 4 000 到近 1000 万个原子。只有当某个程序构建出与 MDAPY 相同的结构时才对它计时。
+本页把 MDAPY 与 [Atomsk](https://atomsk.univ-lille.fr) 比较。两个程序都构建 fcc 铜的单晶和有 20 个晶粒的多晶，并写成 LAMMPS data 文件。结构有 4 000 到近 1000 万个原子。计时之前先做检查，确认两个程序构建的是同样的结构。
 
 ## 结果 { #results }
 
-Aalto 大学 Triton 集群的一个节点，运行时独占：两颗 Intel Xeon Gold 6148（40 核，两个 NUMA 节点），191 GB，Linux。Python 3.13，用 GCC 12.3 构建的 MDAPY 2.0.0，以及 Atomsk Beta 0.13.1（其发布版的静态链接构建）。[分析](comparison.md)在另一个节点上运行，该节点为 Intel Xeon Gold 6248，因此它们的时间不能与本页比较。
+两个程序在 Aalto 大学 Triton 集群的一个节点上运行，节点上没有其他作业：两颗 Intel Xeon Gold 6148（40 核，两个 NUMA 节点），191 GB 内存，Linux。软件版本是 Python 3.13、用 GCC 12.3 构建的 MDAPY 2.0.0，以及 Atomsk Beta 0.13.1，后者用的是发布版中静态链接的程序。[分析](comparison.md)一页用的是另一种节点（Intel Xeon Gold 6248），所以不要把那里的时间与这里的比较。
 
-![各案例和规模下 Atomsk 的时间与 MDAPY 时间之比](images/builders.png)
+![各个案例和规模下 Atomsk 的时间与 MDAPY 的时间之比](images/builders.png)
 
-*MDAPY 快多少倍：每个案例一行，增益最大的在上方；每个规模一个点，原子数越多点越大、颜色越深；右侧数字是最大规模下的加速比。*
+*MDAPY 的速度是 Atomsk 的多少倍。每一行是一个案例，倍数最大的在最上面。每个点是一种规模，原子越多，点越大、颜色越深。右边的数字是最大规模下的倍数。*
 
 ### 结果说明 { #what-they-show }
 
-- **单晶**：MDAPY 构建并写出比 Atomsk 快 30 到 75 倍，近 1000 万个原子时为 0.34 s 对 25.5 s；构建只是晶胞的重复，大部分时间用于写文件。
-- **多晶**：MDAPY 快 44 到 101 倍，近 1000 万个原子时为 0.48 s 对 48.3 s；这里大部分时间同样用于写文件。
+- **单晶**：MDAPY 的速度是 Atomsk 的 30 到 75 倍。对于近 1000 万个原子，MDAPY 用 0.34 s，Atomsk 用 25.5 s。构建单晶只需要重复晶胞，所以 MDAPY 的大部分时间花在写文件上。
+- **多晶**：MDAPY 的速度是 Atomsk 的 44 到 101 倍。对于近 1000 万个原子，MDAPY 用 0.48 s，Atomsk 用 48.3 s。这里 MDAPY 的大部分时间也花在写文件上。
 
 ### 时间和内存 { #times-and-memory }
 
-每个规模下的每个案例：三次中最短的时间，以及每次构建占用的内存，即进程的峰值常驻内存减去计时之前的峰值；Atomsk 作为独立进程的内存不计入。
+每个时间都是三次中最短的。内存是进程的峰值常驻内存减去计时开始前的峰值。Atomsk 是单独的进程，没有测量它的内存，所以它的那一列是 0。
 
 #### Atomsk { #atomsk }
 
@@ -41,20 +41,24 @@ Aalto 大学 Triton 集群的一个节点，运行时独占：两颗 Intel Xeon 
 | 单晶 | `mdapy.io.write(path, build_crystal("fcc", 3.615, elements="Cu", repeat=(n, n, n)))` | `atomsk --create fcc 3.615 Cu -duplicate n n n path.lmp` |
 | 多晶 | `mdapy.io.write(path, build_polycrystal(unit, box, seeds, orientations=rotations, min_distance=0.01))` | `atomsk --polycrystal unit.xsf parameters.txt path.lmp` |
 
-Atomsk 把它构建的每个结构都写入文件，因此两个程序都计时构建结构并写为 LAMMPS data 文件的整个过程。
+Atomsk 总是把构建的结构写入文件。因此，两个程序的时间都包括构建结构和写出 LAMMPS data 文件。
 
-多晶用 20 个晶粒填充一个立方周期盒子，晶粒为随机位置的 20 个种子点的 Voronoi 胞，各为随机取向的 fcc 铜。两个程序使用相同的种子点和取向：Atomsk 为带三个旋转角（依次绕 x、y、z）的 node 行，MDAPY 为这些角对应的旋转矩阵。Atomsk 在晶粒相接处不删除原子，因此让 MDAPY 只删除处于同一位置的原子（`min_distance` 0.01 Å），而不是像默认那样删除比 0.7 倍最近邻距离更近的原子。
+多晶用 20 个晶粒填满一个立方的周期盒子。这些晶粒是 20 个随机放置的种子点的 Voronoi 单元，每个晶粒里是取向随机的 fcc 铜。两个程序使用相同的种子点和取向：对每个种子点，Atomsk 读取三个旋转角，依次绕 x、y 和 z 轴；MDAPY 使用由这些角得到的旋转矩阵。
+
+Atomsk 不删除晶粒相接处的原子。MDAPY 默认会删除间距小于最近邻距离 0.7 倍的原子。这次比较把 `min_distance` 设为 0.01 Å，这样 MDAPY 只删除位置重合的原子。
 
 ## 测量方法 { #how-it-is-measured }
 
-- MDAPY 在自己的进程中以 40 个线程运行。Atomsk 作为命令从该进程调用，`OMP_NUM_THREADS` 为 40；Atomsk 的构建时间包含程序启动。
-- 计时之前，由一个单独的进程用两个程序构建结构，并用 MDAPY 读取两个文件。单晶：盒子相同、原子相同（顺序任意），误差在 1e-9 Å 内（Atomsk 写 12 位小数）。多晶：盒子相同，原子数相差在 0.5 % 内，且每个晶粒中点阵相同。原子本身有差别：两个程序以各自的方式放置晶粒的点阵，MDAPY 把一个格点放在种子点上，Atomsk 则把一块点阵的中心放在胞的一个中心上，因此在一个晶粒内 Atomsk 的原子是 MDAPY 的原子平移一个矢量，每个晶粒的矢量不同。检查程序发现，对晶粒中远离其胞各个界面的每个原子，该矢量都相同（1e-6 Å 内）。
-- MDAPY 的时间在 Atomsk 之后、在另一个同类节点上测得。
-- 每个进程先构建一个 500 原子的结构，然后构建目标结构三次，取最短时间。
+- MDAPY 在单独的进程中用 40 个线程运行。这个进程用命令启动 Atomsk，并把 `OMP_NUM_THREADS` 设为 40，所以 Atomsk 的时间包括启动程序的时间。
+- 计时之前，由另一个进程用两个程序各构建一次结构，再用 MDAPY 读取两个文件并加以比较：
+    - 单晶的盒子必须相同，原子也必须相同，误差在 1e-9 Å 以内，顺序不限（Atomsk 写 12 位小数）。
+    - 多晶的盒子必须相同，原子数相差在 0.5 % 以内，每个晶粒的点阵相同。原子本身的位置不同，因为两个程序在晶粒中放置点阵的规则不同：MDAPY 把一个格点放在种子点上，Atomsk 把一块点阵的中心放在晶胞的一个中心上。因此，在一个晶粒中，把 MDAPY 的原子平移一个矢量，就得到 Atomsk 的原子，每个晶粒的矢量不同。检查确认，对于一个晶粒中远离晶粒表面的所有原子，这个矢量都相同，误差在 1e-6 Å 以内。
+- MDAPY 的时间是在 Atomsk 之后测量的，用的是另一个同类节点。
+- 每个进程先构建一个 500 个原子的结构来预热，然后构建目标结构三次，取最短的时间。
 
 ## 运行 { #running-it }
 
-本比较即源码仓库中的 `benchmarks/comparison.py`，对应其案例中的 `builders` 组。它运行命令 `atomsk`，或环境变量 `ATOMSK` 指定的程序。
+脚本是源码仓库中的 `benchmarks/comparison.py`，本页的比较是其中的 `builders` 组。它运行命令 `atomsk`，或者环境变量 `ATOMSK` 指定的程序。
 
 ```bash
 ATOMSK=/path/to/atomsk python benchmarks/comparison.py run --group builders \
@@ -64,4 +68,4 @@ python benchmarks/comparison.py table builders.json
 python benchmarks/comparison.py plot builders.json builders.png
 ```
 
-<!-- translated from 6ce86621171d -->
+<!-- translated from e703758c34a5 -->

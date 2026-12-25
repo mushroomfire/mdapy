@@ -1,31 +1,50 @@
 # 多进程分子动力学
 
-MDAPY 与 LAMMPS 运行同样的等能分子动力学，用 MPI 划分到 4 至 40 个单线程进程上，使用 [GPU 基准测试](gpu.md)中的六种势函数：Zhou 等人的 EAM 和 Morse 势下 600 K 的铜，600 K 下 ADP 的镍，60 K 下 Lennard-Jones 的氩，以及 1000 K 下 Stillinger–Weber 和 Tersoff 的硅，每种约 250 000 和 200 万个原子，Lennard-Jones 为其一半：MDAPY 自身的[多进程](../simulation/processes.md)动力学，以及通过 MDAPY 的 [LAMMPS 计算器](../simulation/potentials/lammps.md)运行的 LAMMPS。两者读取相同的文件：由 `EAM.zhou(["Cu"]).write(path)` 写出的 `eam/alloy` 文件，以及 LAMMPS 的 `Ni.adp`、`Si.sw` 和 `Si.tersoff`。MDAPY 先运行前 50 步（铜和镍步长 2 fs，氩 5 fs，硅 1 fs）；两个程序都从其原子位置和速度开始，使两者都为运动中的原子（而不是完美晶体）建立近邻列表，并对其后的 100 步计时；脚本 `benchmarks/processes.py` 运行它们。
+本页比较 MDAPY 自带的[多进程](../simulation/processes.md)分子动力学和 LAMMPS 的分子动力学，后者由 MDAPY 通过它的 [LAMMPS 计算器](../simulation/potentials/lammps.md)运行。两者用 4 到 40 个 MPI 进程做同样的能量守恒的模拟，每个进程一个线程。所用的势函数是 [GPU 性能测试](gpu.md)中的六种：
+
+| 体系 | 势函数 | 温度 | 时间步长 | 原子数 |
+|---|---|---:|---:|---|
+| 铜 | Zhou et al. 的 EAM；Morse | 600 K | 2 fs | 256 000 和 2 048 000 |
+| 镍 | ADP | 600 K | 2 fs | 256 000 和 2 048 000 |
+| 硅 | Stillinger–Weber；Tersoff | 1000 K | 1 fs | 262 144 和 2 097 152 |
+| 氩 | Lennard-Jones | 60 K | 5 fs | 131 072 和 1 048 576 |
+
+两个程序读取同样的文件：由 `EAM.zhou(["Cu"]).write(path)` 写出的 `eam/alloy` 文件，以及 LAMMPS 的 `Ni.adp`、`Si.sw` 和 `Si.tersoff`。
+
+MDAPY 先运行 50 步。然后两个程序都从这个状态的原子位置和速度出发，对随后的 100 步计时。这样，两者都为运动中的原子而不是完美晶体建立近邻列表。脚本是源码仓库中的 `benchmarks/processes.py`。
 
 ## 结果 { #results }
 
-Aalto 大学 Triton 集群的一个节点，两颗 Intel Xeon Gold 6230，40 核，OpenMPI 4.1.6 和 GCC 12.3.0，进程由 `srun --mpi=pmix` 启动，测于 2026 年 12 月 24 日。开发中的 MDAPY 2.4，用 `pip install .` 构建，skin 为 1 Å；带 MPI 和 MANYBODY 包的 LAMMPS stable_30Sep2026，`newton on`，分别用同样的 1 Å skin 和默认的 2 Å 运行一次。每个时间是三次运行中最好的一次，在同一节点上对所有行分三轮测得。
+模拟于 2026 年 12 月 24 日在 Aalto 大学 Triton 集群的一个节点上运行。节点有两颗 Intel Xeon Gold 6230（40 核），使用 OpenMPI 4.1.6 和 GCC 12.3.0。进程由 `srun --mpi=pmix` 启动。
 
-这些时间只包括时间步本身。两个程序在第一步之前都要做准备：MDAPY 计算力，LAMMPS 建立近邻列表并计算力；零步的运行单独计时并扣除，占 MDAPY 100 步的 1 到 2 %、LAMMPS 的 2 到 6 %。下面的比值取 LAMMPS 两个时间中较快者。
+- 开发中的 MDAPY 2.4 用 `pip install .` 构建，skin 为它默认的 1 Å。
+- LAMMPS stable_30Sep2026 带 MPI 和 MANYBODY 包构建，用 `newton on` 运行。它运行两次，一次用同样的 1 Å 的 skin，一次用它默认的 2 Å。
 
-![六种势函数在 4 到 40 个进程上 MDAPY 与 LAMMPS 的速度之比](images/mpi.png)
+每个时间都是三次运行中最短的。这些运行分三轮进行，每一轮都运行表中的所有行。
 
-*MDAPY 与 LAMMPS 的速度之比，即 LAMMPS 较短的每步时间除以 MDAPY 的每步时间：大于 1 时 MDAPY 更快。Lennard-Jones 的原子数为一半。*
+这些时间只包括时间步。在第一步之前，两个程序都要做准备：MDAPY 计算力，LAMMPS 建立近邻列表并计算力。用零步的运行测出准备的时间，再把它减去。与 100 步的时间相比，MDAPY 的准备占 1 到 2 %，LAMMPS 的占 2 到 6 %。
+
+下面所有的比值都是 LAMMPS 每一步的时间除以 MDAPY 每一步的时间，其中 LAMMPS 取两种 skin 中较快的一种。
+
+![六种势函数在 4 到 40 个进程上，MDAPY 与 LAMMPS 的速度之比](images/mpi.png)
+
+*MDAPY 与 LAMMPS 的速度之比，大于 1 时 MDAPY 更快。Lennard-Jones 体系的原子数是其他体系的一半。*
 
 ### 结果说明 { #what-they-show }
 
-- 六种势函数中有五种，MDAPY 在每一行都更快：EAM 为 LAMMPS 速度的 1.19 到 1.35 倍，Morse 1.20 到 1.33 倍，ADP 1.16 到 1.25 倍，Tersoff 1.05 到 1.17 倍，Stillinger–Weber 1.03 到 1.14 倍。
-- Lennard-Jones 在每个进程原子数少时是 LAMMPS 更快：131 072 个原子时，MDAPY 在 16 个进程上为其速度的 0.97，40 个进程上为 0.91。1 048 576 个原子时两者在 40 个进程上相当，其他行 MDAPY 为 1.05 到 1.07 倍。
-- LAMMPS 的 OPT 包（未列入表中）在 Lennard-Jones 的每一行都比 MDAPY 快：在两颗 Xeon Gold 6248 的节点上，MDAPY 为其速度的 0.73 到 0.85。
-- LAMMPS 自己打印的 loop time（用两种势函数的较小体系、1 Å skin 比较）比这里的时间最多短 9 %。以它为准，EAM 下 MDAPY 为 1.17 到 1.29 倍，Lennard-Jones 在 4、16 和 40 个进程上为 1.02、0.88 和 0.90。
-- 在两颗 Xeon Gold 6248 的节点上（两个程序在不同节点上，且 MDAPY 的准备时间保留在其时间中），比值为：EAM 1.13 到 1.30，Morse 1.15 到 1.31，ADP 1.13 到 1.23，Tersoff 1.02 到 1.11，Stillinger–Weber 0.99 到 1.12，Lennard-Jones 0.77 到 1.10，每种的最低值都出现在 40 个进程上。
-- Lennard-Jones 在 LAMMPS 中从较小的 skin 获益最大；ADP 在 LAMMPS 中用 2 Å 更快。
-- 本页的早期版本显示 MDAPY 为 LAMMPS 速度的 0.66 到 1.12 倍，那是在其对势、EAM 和 ADP 加速之前：见[版本说明](../about/release-notes.md)。
-- 每个单线程进程对每对原子和每个三体项只计算一次，与 LAMMPS 的 `newton on` 相同，跨越其区块边界面的原子对与相邻进程各分一半。
+- **六种势函数中的五种**：MDAPY 在每一行都更快。它的速度与 LAMMPS 之比，EAM 为 1.19 到 1.35，Morse 为 1.20 到 1.33，ADP 为 1.16 到 1.25，Tersoff 为 1.05 到 1.17，Stillinger–Weber 为 1.03 到 1.14。
+- **Lennard-Jones**：每个进程的原子很少时，LAMMPS 更快。有 131 072 个原子时，MDAPY 与 LAMMPS 的速度之比在 16 个进程上为 0.97，在 40 个进程上为 0.91。有 1 048 576 个原子时，两者在 40 个进程上一样快。在其余各行，MDAPY 的速度是 LAMMPS 的 1.05 到 1.07 倍。
+- **LAMMPS 的 OPT 包**不在表中。对于 Lennard-Jones，它在每一行都比 MDAPY 快：在有两颗 Xeon Gold 6248 的节点上，MDAPY 的速度是它的 0.73 到 0.85。
+- **LAMMPS 打印的循环时间**比这里测得的时间最多短 9 %。这是用 EAM 和 Lennard-Jones 的较小体系、在 skin 为 1 Å 时比较的。以循环时间为准，用 EAM 时 MDAPY 的速度是 LAMMPS 的 1.17 到 1.29 倍；用 Lennard-Jones 时，在 4、16 和 40 个进程上，速度之比为 1.02、0.88 和 0.90。
+- **另一种节点**有两颗 Xeon Gold 6248，比值与此相近：EAM 为 1.13 到 1.30，Morse 为 1.15 到 1.31，ADP 为 1.13 到 1.23，Tersoff 为 1.02 到 1.11，Stillinger–Weber 为 0.99 到 1.12，Lennard-Jones 为 0.77 到 1.10。每种势函数的最低值都出现在 40 个进程上。在这些运行中，两个程序在不同的节点上，并且 MDAPY 的时间包括它的准备时间。
+- **skin**：在 LAMMPS 中，Lennard-Jones 从较小的 skin 得益最多，而 ADP 用 2 Å 更快。
+- **本页的早期版本**给出的 MDAPY 与 LAMMPS 的速度之比是 0.66 到 1.12。此后，MDAPY 的对势、EAM 和 ADP 都变快了，见[版本说明](../about/release-notes.md)。
+
+在 MDAPY 中，单线程的进程对每对原子和每个三体项只计算一次，与 LAMMPS 使用 `newton on` 时一样。对于跨过区块交界面的原子对，相邻的两个进程各分担一半。
 
 ### 时间 { #times }
 
-每步时间（ms），不含运行的准备时间，取三次运行中最好的一次；三次相差超过 5 % 的标 \*。
+表中列出每一步的时间（ms），不包括准备时间，取三次运行中最短的。星号（\*）表示三次运行相差超过 5 %。
 
 | 势函数 | 原子数 | 进程数 | MDAPY, 1 Å | LAMMPS, 1 Å | LAMMPS, 2 Å | 较快的 LAMMPS / MDAPY |
 |---|---:|---:|---:|---:|---:|---:|
@@ -66,4 +85,4 @@ Aalto 大学 Triton 集群的一个节点，两颗 Intel Xeon Gold 6230，40 核
 | ADP (Ni) | 2 048 000 | 16 | 369.6 | 477.1 | 442.5 | 1.20 |
 | ADP (Ni) | 2 048 000 | 40 | 212.1\* | 261.3 | 246.5 | 1.16 |
 
-<!-- translated from acba51dbb0a2 -->
+<!-- translated from de08648de276 -->

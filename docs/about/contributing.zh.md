@@ -1,103 +1,119 @@
 # 参与贡献
 
-MDAPY 2.0 一次增加一个功能。本页列出每项改动都遵循的规则。
+欢迎参与贡献。MDAPY 2.x 每次增加一项功能，每项改动都遵循本页的规则。
 
-## issue 与 pull request { #issues-and-pull-requests }
+## issue 和 pull request { #issues-and-pull-requests }
 
-1. 先提一个 [issue](https://github.com/mushroomfire/mdapy/issues/new/choose) 并在其中就改动达成一致。小的修正（如错别字）不需要。issue 可以是 bug 报告、功能请求、关于性能或文档的报告，或提问，各有其标签：`bug`、`feature request`、`performance`、`documentation` 或 `question`。
-2. 向 `master` 提交 pull request 并填写其模板：它关闭的 issue、结果如何检验，以及检查清单。
-3. 当 CI 在每个平台上通过（见 [CI 运行哪些内容](#what-ci-runs)）且符合本页规则时，pull request 被合并。
+1. 先新建一个 [issue](https://github.com/mushroomfire/mdapy/issues/new/choose)，在那里就改动达成一致。只有很小的修正，例如错别字，不需要这样做。你选的表单会给 issue 加上标签：`bug`、`feature request`、`performance`、`documentation` 或 `question`。
+2. 向 `master` 提交 pull request，并填写它的模板：它关闭哪个 issue，你怎样检验了结果，以及检查清单。
+3. CI 在每个平台上都通过（[CI 运行什么](#what-ci-runs)），并且改动符合本页的规则，pull request 就会合并。
 
-提交 pull request 即表示你同意你的贡献按 MDAPY 的许可证 [Mozilla Public License 2.0](https://github.com/mushroomfire/mdapy/blob/master/LICENSE) 授权，并确认你有权贡献它。
+提交 pull request，即表示你同意你的贡献采用 MDAPY 的许可证 [Mozilla Public License 2.0](https://github.com/mushroomfire/mdapy/blob/master/LICENSE)，并确认你有权贡献它。
 
-## 功能何时算完成 { #when-a-feature-is-done }
+## 功能怎样才算完成 { #when-a-feature-is-done }
 
-功能只有具备以下全部内容才会合并：
+一项功能具备下面的全部内容以后，才会合并：
 
 1. 实现；
-2. 确立其正确性的测试（见下文），且达到覆盖率阈值；
-3. 自己的页面，按文档布局放置并遵循下面的页面模板；
-4. 为任何新名称在[术语表](../reference/glossary.md)中添加条目。
+2. [测试](#tests)，证明它的结果正确，并达到覆盖率的要求；
+3. 它自己的页面，位置符合[文档的结构](#documentation-layout)，写法符合[功能页面的模板](#feature-pages)；
+4. 新术语在[术语表](../reference/glossary.md)中的条目。
 
-如果改动涉及 [AI 助手的技能](../getting-started/assistants.md)中写到的内容，就同时修改 `src/mdapy/.agents/skills/mdapy`，`tests/test_skill.py` 会检查。
+如果你的改动影响 [AI 助手的技能](../getting-started/assistants.md) 中的内容，请同时更新 `src/mdapy/.agents/skills/mdapy`。`tests/test_skill.py` 会检查它。
 
-维护者在合并时撰写[版本说明](release-notes.md)。
+如果你的改动增加了公开的名称，例如函数或参数，请同时把它写进[版本说明](release-notes.md)的“Unreleased”一节。写一行就够了，`tests/api` 会检查它是否在那里。其余内容由维护者在合并功能时撰写。
 
 ## 发布 { #releases }
 
-一次发布就是 master 上由 `v` 和版本号组成的标签，如 `v2.0.0`；CI 构建 wheel、逐个测试并上传到 PyPI。发布遵循[兼容性](compatibility.md)的承诺：对公共 API 的改动要等到 3.0，被替换的名称在此之前继续可用并发出警告。
+一次发布就是 master 上的一个标签，由 `v` 加版本号组成，例如 `v2.0.0`。随后 CI 构建各个 wheel，逐个测试，并上传到 PyPI。发布遵守[兼容性](compatibility.md)一页的承诺：破坏公开 API 的改动要等到 3.0，被替换的名称在那之前仍然可用，同时发出警告。
 
-`tests/api` 保存上一个版本的 API，每个名称一行，含其种类和参数，`tests/api/test_api.py` 将代码与之比较：名称消失或参数改变则失败，版本说明中该版本标题之上未提及的新增也会失败。每次发布写出自己的文件，例如 `python tests/api/test_api.py 2.1.0` 生成 `tests/api/2.1.0.txt`；比较时用最新的那个。
+`tests/api` 保存每个发布版的 API，每个名称一行，包括它的种类和参数。`tests/api/test_api.py` 把代码与其中最新的文件比较。遇到下面的情况，测试失败：某个名称消失，某个参数改变，或者版本说明中该版本的标题以上没有写出某个新增的名称。每次发布时，维护者写出一个新文件。例如，`python tests/api/test_api.py 2.1.0` 写出 `tests/api/2.1.0.txt`。
 
-文档带有版本。读者默认看到 `latest`，即最新发布版，使其描述的正是 `pip` 安装的版本。每次发布还保留其次版本号，如 2.0，由其补丁版本更新；`dev` 跟随 master，使下一版本的文档可以边增长边阅读。顶部的菜单可在它们之间切换，当页面不属于最新版本时有横幅提示。工作流 `docs` 用 [mike](https://github.com/jimporter/mike) 把它们写到分支 `gh-pages`（其他任何东西都不写该分支）并发布该分支；不带版本号的路径指向 `latest` 的同一页面。对最新版本的修正，可手动在其标签上运行该工作流立即发布。
+文档有几个版本，可以用页面顶部的菜单切换：
 
-## 文档布局 { #documentation-layout }
+- `latest` 是最新的发布版，也是默认的版本，所以读者看到的文档对应 `pip` 安装的版本。
+- 每个次版本，例如 2.0，都会保留，它的补丁版会更新它。
+- `dev` 跟随 master，显示下一个版本正在编写的文档。
 
-文档按一本书来写。它的标签页是书的各部分，`docs/` 的目录与之对应：
+如果一个页面不属于最新的发布版，页面上会有横幅提示。不带版本号的路径指向 `latest` 中的同一页。
+
+工作流 `docs` 用 [mike](https://github.com/jimporter/mike) 把各个版本写到分支 `gh-pages`，并发布这个分支。其他程序都不写这个分支。如果要立即发布对最新版本文档的修正，请在该版本的标签上手动运行这个工作流。
+
+## 文档的结构 { #documentation-layout }
+
+文档像书一样组织。每个标签页是书的一部分，`docs/` 的目录与标签页对应：
 
 | 标签页 | 目录 | 内容 |
 |---|---|---|
-| 入门（Getting started） | `getting-started/` | 安装、快速上手，以及 `getting-started/learn/` 中的课程和速查表 |
-| 结构（Structures） | `structures/` | 体系、盒子、原子选择、文件和轨迹、`build/` 中的构建器、近邻列表和线程，以及 `interop/` 中的其他程序 |
-| 模拟（Simulation） | `simulation/` | `potentials/` 中的势函数、能量最小化、路径与速率、分子动力学及其控制项、蒙特卡洛 |
-| DFT | `dft/` | 平面波 DFT：计算器、磁性、电子结构、声子与响应、表面与缺陷、热电子与高速原子，以及检验方式 |
+| 入门（Getting started） | `getting-started/` | 安装、快速上手，以及 `getting-started/learn/` 中的教程和速查表 |
+| 结构（Structures） | `structures/` | 体系、盒子、选择原子、文件和轨迹、`build/` 中的结构构建函数、近邻列表和线程，以及 `interop/` 中的其他程序 |
+| DFT | `dft/` | 平面波 DFT：计算器、磁性、电子结构、声子和响应、表面和缺陷、热电子和快速原子，以及检验的方法 |
+| MLIP | `mlip/` | 训练集、训练，以及衡量模型好坏的指标 |
+| 模拟（Simulation） | `simulation/` | `potentials/` 中的势函数、能量最小化、路径和速率、分子动力学及其控制项、蒙特卡洛 |
 | 性质（Properties） | `properties/` | 缺陷、弹性、声子、热导率和热力学 |
-| 分析（Analysis） | `analysis/` | 各种分析、`visualization/` 中的图片、`fitting/` 中的图表与拟合 |
-| MLIP | `mlip/` | 训练集和模型的度量 |
-| 示例（Examples） | `examples/` | 从头到尾的完整计算，各占一页 |
+| 分析（Analysis） | `analysis/` | 各种分析、`visualization/` 中的图片、`fitting/` 中的曲线图和拟合 |
+| 示例（Examples） | `examples/` | 从头到尾的完整计算，每个一页 |
 | 性能（Performance） | `performance/` | MDAPY 和其他程序的计时 |
-| 参考（Reference） | `reference/` | `reference/api/` 中的 Python API、单位与约定、元素、术语表、参考文献、文件格式 |
-| 关于（About） | `about/` | 版本说明、兼容性、代码历史、报告问题、本页 |
+| 参考（Reference） | `reference/` | `reference/api/` 中的 Python API、单位和约定、元素、术语表、参考文献、文件格式 |
+| 关于（About） | `about/` | 版本说明、兼容性、代码的历史、报告问题、本页 |
 
-从 Structures 到 MLIP，每个部分以一页开篇，即它的 `index.md`，按同样的方式构建，使读者一眼看出该部分能做什么：
+每一部分都有一个首页，即它的 `index.md`。从“结构”到“分析”，这些首页的写法相同，读者一眼就能看出这一部分能做什么：
 
-1. 用两三句话说明该部分让读者能做什么，以及不做什么；
-2. **从这里开始**（Start here）：每个人都需要的两三页；
-3. 导航中每一章一张卡片（`<div class="grid cards overview" markdown>`）：一幅缩小时仍清晰的图片、名称和一行短语；两个小章可以共用一张卡片；
-4. 每一章在其名称下列出它的页面（`<div class="features" markdown>`），每页一行：带链接的名称、用十几个词说明页面做什么（不超过页面自身所述），以及调用方式；Simulation 中还写明在哪里运行；
-5. 当该部分有流程时给一幅流程图，用墨色和灰色的 `mermaid` 代码块（分子动力学运行、自洽场、训练集循环），以及该部分的需求和限制（如有）；
-6. **输出结果**（What comes out）：该部分给出什么，以及下一步由哪个部分接手。
+1. 用两三句话说明读者用这一部分能做什么，以及它不能做什么；
+2. **从这里开始**：每个人都需要的两三页；
+3. 导航中的每一章一张卡片（`<div class="grid cards overview" markdown>`），包括一张缩小后仍然清楚的图片、名称和一行短文字。两个小的章可以共用一张卡片；
+4. 每一章的名称下面列出它的各个页面（`<div class="features" markdown>`）。每页一行，包括带链接的名称、要调用的函数，以及用十来个词说明它做什么。这一行所说的不能超出页面本身的内容。在“模拟”部分还要写明功能在哪里运行；
+5. 如果这一部分有一个流程，例如一次分子动力学模拟、自洽计算或构建训练集的循环，就用 `mermaid` 代码块画出流程图，颜色用墨色和灰色；
+6. 如果这一部分有使用要求和限制，就用一节说明；
+7. **得到什么**：这一部分的结果，以及接下来哪一部分使用它们。
 
-图片取自功能页面；一篇开篇页中的图片合计小于 1.2 MB。`tests/test_docs.py` 检查每个部分的每一页都能从其开篇页链接到。示例部分以卡片画廊开篇，每个示例一张。
+图片取自各个功能页面。一个首页上的图片总共小于 1.2 MB。`tests/test_docs.py` 检查首页是否链接了这一部分的每一页。示例的首页是一组卡片，每个示例一张。
 
-带备选方案的章节设一个选择器，即备选方案的表格（各需什么、给出什么、代价如何）以及每个方案一行“用于……”，如[冲击压缩](../simulation/shock.md)所做；在开篇页上它是折叠的（`??? note "Which ... to use"`）。
+如果一章中有几种方法可选，就要有一个帮助选择的表。它列出各种方法需要什么、返回什么、代价多大，并为每种方法写一行“适用于……”。[冲击压缩](../simulation/shock.md)就是一个例子。在首页上，这个表是折叠的（`??? note "Which ... to use"`）。
 
-每个功能有自己的页面，以其命名（`eam.md`、`minimize.md`），放在所属部分中合适的章节里；紧密关联的类（如一个分析及其结果）共用页面。承担许多任务的类（如 `DFT` 或 `ElectronicStructure`）跨多个页面，每个任务一页，完整参数表放在其中一页。新页面要加到 `mkdocs.yml` 的导航中，并以一行加到其所属部分开篇页中本章的列表里。
+每项功能有自己的页面，用功能的名称命名（`eam.md`、`minimize.md`），放在合适的章中。联系紧密的类，例如一种分析和它的结果，共用一页。用途很多的类，例如 `DFT` 或 `ElectronicStructure`，有好几页，每种用途一页，其中一页有完整的参数表。增加页面时，还要把它加到 `mkdocs.yml` 的导航中，并在所属部分的首页上，在它那一章里加一行。
 
-每个分子动力学页面，以及运行动力学的性质页面，在标题下以说明运行位置的一行开头：`<p class="runs-on" markdown>**Runs on** ...</p>`。移动的页面要在 `mkdocs.yml` 的 `redirects` 中保留旧路径，使指向它的链接仍然有效。
+如果页面介绍分子动力学，或者介绍需要做分子动力学的性质，标题下面要写明功能在哪里运行：`<p class="runs-on" markdown>**Runs on** ...</p>`。
 
-## 英文与中文 { #english-and-chinese }
+移动页面时，把旧路径加到 `mkdocs.yml` 的 `redirects` 中，这样指向它的链接仍然有效。
 
-文档和 README 有英文和中文两种版本。先写英文；与 `page.md` 同目录的 `page.zh.md` 是其中文版，`README.zh-CN.md` 是 README 的中文版。没有中文版的页面在中文站点上显示英文。有中文版的页面改动时两边都要改。
+## 英文和中文 { #english-and-chinese }
 
-- 中文与英文所说一致，不多不少，用[术语表](../reference/glossary.md)中的词。API 名称、单位和数字保持原样。
-- 代码、公式、链接和图片与英文相同；代码中的注释和图中的文字要翻译。
-- 每个标题保留英文标题的锚点，使链接在两种版本中都有效：`## 参数 { #parameters }`。
-- `python tests/test_docs_chinese.py docs/mlip/training.md` 将中文页面标记为与英文同步。在此之前，英文已改动的页面测试失败。
-- 导航标题在 `mkdocs.yml` 的 `nav_translations` 中翻译。
-- 版本说明，以及生成 Python API 的 docstring，只有英文。
+文档和 README 都有英文和中文。先写英文。`page.md` 的中文是同一目录中的 `page.zh.md`，README 的中文是 `README.zh-CN.md`。如果一页没有中文，中文网站就显示英文。如果你修改的页面有中文，请两种语言都改。
 
-如果你不写中文，请在 pull request 中说明：维护者会补上。
+- 中文与英文的内容相同，不多也不少，用词以[术语表](../reference/glossary.md)为准。API 的名称、单位和数字保持不变。
+- 代码、公式、链接和图片与英文页面相同。代码中的注释和流程图中的文字要翻译。
+- 每个标题保留英文标题的锚点，这样链接在两种语言中都有效：`## 参数 { #parameters }`。
+- `python tests/test_docs_chinese.py docs/mlip/training.md` 把中文页面标记为与英文一致。修改英文以后，在完成这一步之前，测试会失败。
+- 导航中的标题在 `mkdocs.yml` 的 `nav_translations` 中翻译。
+- 版本说明只有英文，用来生成 Python API 页面的 docstring 也只有英文。
+
+如果你不会写中文，请在 pull request 中说明，维护者会补上。
 
 ## 功能页面 { #feature-pages }
 
-每个功能有一页手写的使用说明，包含以下各节，按此顺序：
+每项功能有一个手写的页面，说明怎样使用它。页面按下面的顺序包含这些部分，不适用的就省略：
 
-1. **标题和一句话**说明功能做什么；当它有相近功能时，再加一句说明何时用它而非其他。
-2. **最小示例**，照原样即可运行。`tests/test_docs.py` 按顺序运行每一页的每个 Python 代码块，变量共享。仅作说明的代码块前加一行 `<!-- skip-test -->`；它仍须定义或导入所用的内容，或在注释中写明，如 `# slab: a System of a metal slab`，有测试会检查。示例需要可选包的页面以 `<!-- needs: ovito -->` 之类的行开头；未安装该包时跳过其示例。示例以 `import mdapy as mp` 导入包，写 `mdapy.io.read`、`mp.System`；正文用全名称呼函数，如 `mdapy.io.read`。当结果可以看到时，其后用一个简短示例，用 MDAPY 的渲染器画出来，或用 `mdapy.visualization.plot` 绘图到 `images/name.png`；测试在带空 `images` 的文件夹中运行它。运行页面示例得到的图片以 256 色 PNG 保存在页面旁，紧随代码块并配斜体图注说明内容。
-3. **参数**，用表格：`| Name | Type | Default | Unit | Meaning |`。
-4. **结果**：属性和每个公有方法，用表格列出，并给出读取它们所需的约定。
-5. **错误**：何时引发文档所述的异常。
-6. **定义**，当结果需要它才能读懂时：计算什么，附公式。每个分析都有。
-7. **请引用**：基于已发表工作的功能，在页末放一个框（`!!! quote "Please cite"`），链接使用该功能时应引用的论文。
+1. **标题和一句话**，说明这项功能做什么。如果有类似的功能，再用一句话说明什么时候用这一个，而不用别的。
+2. **最小示例**，可以原样运行。
+    - `tests/test_docs.py` 按顺序运行每一页的每个 Python 代码块，变量共用。
+    - 如果代码块只用来说明，就在它前面加一行 `<!-- skip-test -->`。它仍然要定义或导入用到的内容，或者在注释中说明，例如 `# slab: a System of a metal slab`。有一个测试检查这一点。
+    - 如果页面的示例需要可选的包，页面开头要有 `<!-- needs: ovito -->` 这样的一行。没有安装这个包时，跳过这些示例。
+    - 示例用 `import mdapy as mp` 导入包，写 `mdapy.io.read`、`mp.System`。正文使用完整的名称，例如 `mdapy.io.read`。
+    - 如果结果可以画出来，后面就用一个简短的示例，用 MDAPY 的渲染器绘制，或者用 `mdapy.visualization.plot` 画图，写到 `images/name.png`。测试在一个 `images` 为空的文件夹中运行示例。页面上的图片由运行这个示例得到，以 256 色的 PNG 保存在页面旁边。图片放在代码块之后，图注用斜体，说明图中画的是什么。
+3. **参数**，用表格列出：`| Name | Type | Default | Unit | Meaning |`。
+4. **结果**：用表格列出属性和每个公开的方法，并说明读懂它们所需的约定。
+5. **错误**：什么时候抛出文档中写明的异常。
+6. **定义**：如果读者需要知道计算的是什么才能理解结果，就用公式说明。每种分析都有这一节。
+7. **请引用**：如果功能基于已发表的工作，就在页面末尾加一个框（`!!! quote "Please cite"`），链接使用这项功能时应该引用的论文。
 
-论文只在[参考文献](../reference/references.md)页列一次，各有锚点，如 `#zhou2004`；页面以链接引用，例如 `[Zhou et al. (2004)](../reference/references.md#zhou2004)`，绝不重复列出。功能所依照的网页（如某文件格式规范或某命令的 LAMMPS 文档）以普通链接放在功能页面的 **See also** 节。
+论文只在[参考文献](../reference/references.md)页面列出一次，各有一个锚点，例如 `#zhou2004`。其他页面不重复条目，只加链接，例如 `[Zhou et al. (2004)](../reference/references.md#zhou2004)`。功能所依据的网页，例如文件格式的规范或 LAMMPS 命令的文档，作为普通链接放在功能页面的 **See also** 一节。
 
-页面不描述功能如何实现、如何测试或有多快：测试是正确性的记录，计时属于单独的基准页面。不适用的节略去。
+功能页面不说明功能怎样实现、怎样测试、速度多快。测试就是正确性的记录，计时则放在性能页面。
 
 ## docstring { #docstrings }
 
-docstring 用 numpy 风格，只描述输入和输出：每个参数和返回值的含义、类型、形状和单位，以及引发的异常。不含公式，也不解释方法；那属于功能页面。[Python API](../reference/api/index.md) 页面由它们生成。
+docstring 采用 numpy 风格，只说明输入和输出：每个参数和返回值的含义、类型、形状和单位，以及会抛出的异常。公式和方法的解释放在功能页面上。[Python API](../reference/api/index.md) 的页面由 docstring 生成。
 
 ## 开发环境 { #development-setup }
 
@@ -106,7 +122,7 @@ docstring 用 numpy 风格，只描述输入和输出：每个参数和返回值
 | `dev` | pytest、pytest-cov、pytest-xdist、coverage、ruff、ASE | 运行测试和 linter |
 | `docs` | MkDocs Material、mkdocstrings | 构建本站点 |
 
-可编辑安装在导入时不会重新构建；修改 C++ 代码后重新运行安装。
+用可编辑方式安装时，导入 MDAPY 不会重新构建 C++ 代码。修改 C++ 代码以后，请重新运行安装命令。
 
 ```bash
 pip install -e ".[dev,docs]"
@@ -118,40 +134,66 @@ mkdocs serve                # 预览文档
 
 ## 测试 { #tests }
 
-- 正确性来自独立于被测代码的来源：
-    - 解析结果，如完美晶格的已知值；
-    - 物理不变性：旋转、平移、原子置换、晶胞复制、等价晶胞的选取；
-    - 用纯 NumPy 写的暴力参考实现，用于小体系；
-    - 力和维里的有限差分；
-    - 文件格式的往返读写和手写示例。
-- 当 LAMMPS、OVITO、freud 或 atomsk 实现了同样的方法时，测试就与之比较，比较时现场运行它们的参考版本：LAMMPS stable_30Sep2026、OVITO 3.18.0、freud 3.6.1 和 atomsk Beta 0.13.1；freud 用单精度计算，因此其数值约在 1e-6 内一致。未安装时这些测试跳过。结果从不与其他软件的存储快照比较。
-- 并行代码要测试在不同线程数下结果相同。
-- 错误路径要测试：非法输入引发文档所述的异常。
-- 比较要写明容差及理由，失败信息要显示偏差大小。
-- 测试可从任意工作目录运行，并通过 fixture 定位数据。
+- 判断结果是否正确，要用不依赖被测代码的来源：
+    - 解析结果，例如完美晶格的已知值；
+    - 物理不变性：旋转、平移、交换原子的顺序、复制晶胞、选用等价的晶胞；
+    - 对小体系，用纯 NumPy 写的暴力参考实现；
+    - 对力和维里，用有限差分；
+    - 对文件格式，用往返读写和手写的示例。
+- 如果 LAMMPS、OVITO、freud 或 Atomsk 有同样的方法，测试就运行它们并比较结果。参考版本是 LAMMPS stable_30Sep2026、OVITO 3.18.0、freud 3.6.1 和 Atomsk Beta 0.13.1。freud 用单精度计算，所以它的值在约 1e-6 以内一致。没有安装这些程序时，跳过这些测试。测试从不与其他软件保存下来的输出比较。
+- 对并行代码，要测试不同线程数下的结果是否相同。
+- 错误也要测试：无效的输入必须抛出文档中写明的异常。
+- 比较时要写明容差和理由，失败信息要显示差别有多大。
+- 测试可以在任何工作目录中运行，并通过 fixture 找到数据。
 
-覆盖率阈值：
+覆盖率的要求：
 
-- **总计：**至少 90 %，由 `pytest --cov` 强制。
-- **每个文件：**至少 95 %，CI 中由 JSON 覆盖率报告检查。DFT 的计算路径 `src/mdapy/calculators/_dft/calculator.py` 和 `scf.py` 只在 GPU 部分的 GPU 上运行，CI 没有：其覆盖率在有 GPU 的机器上用 `pytest --cov tests/dft` 测量，CI 将这两个文件排除在此规则之外。
+- **总计：** 至少 90 %，由 `pytest --cov` 强制执行。
+- **每个文件：** 至少 95 %，由 CI 根据 JSON 格式的覆盖率报告检查。有三个文件例外，因为它们的代码只在 GPU 部分中、在 GPU 上运行，而 CI 没有 GPU：`src/mdapy/calculators/_dft/calculator.py`、`src/mdapy/calculators/_dft/scf.py` 和 `src/mdapy/properties/_electronic.py`。它们的覆盖率在有 GPU 的机器上用 `pytest --cov tests/dft tests/properties` 测量。
 
 ```bash
 pytest --cov --cov-report=term
 ```
 
-环境变量 `MDAPY_SOFTWARE_GPU` 允许 GPU 上的图片使用在 CPU 上运行的驱动，平时从不如此。CI 在 Linux 和 Windows 上没有 GPU，因此在那里再以这种方式运行一次图片测试，检验 Vulkan 和 Direct3D 12 的代码和着色器。真实 GPU 仍是检验其驱动和光线追踪单元的唯一方式。
+默认情况下，在 GPU 上绘制图片时，从不使用在 CPU 上运行的驱动。环境变量 `MDAPY_SOFTWARE_GPU` 允许这样做。CI 在 Linux 和 Windows 上没有 GPU，所以它的完整测试在那里用这个变量把图片的测试再运行一次。这样可以测试 Vulkan 和 Direct3D 12 的代码和着色器。真实 GPU 的驱动和光线追踪单元只能在真实的 GPU 上测试。
 
-CI 在依赖版本的两端测试 MDAPY 所需的包：一个作业用 Python 3.11 和 `pyproject.toml` 接受的最低版本，其余用最新版本。NumPy 和 polars 是 MDAPY 的根基：每周测试还会用它们的最新版本以及即将发布的版本（NumPy 的每夜 wheel 和 polars 的预发布版）运行，使它们那些会破坏 MDAPY、或对此发出预警的改动，在到达用户之前就暴露出来。`pyproject.toml` 中新的下限即最低版本作业安装的版本。
+CI 对所需的包测试支持范围的两端。一个作业使用 Python 3.11 和 `pyproject.toml` 接受的最低版本，其他作业使用最新版本。如果你提高了 `pyproject.toml` 中的下限，这个作业就安装新的版本。
 
-来自别处的文件常常损坏。`tests/io/test_damaged_files.py` 以固定种子随机损坏每种格式的样本，要求每个都引发 MDAPY 的错误，绝不是别的异常。其下，`tests/fuzz/` 中有文本文件 C++ 内核的两个 [libFuzzer](https://llvm.org/docs/LibFuzzer.html) 目标：任何文本要么读入要么无故障地拒绝，数字与 `strtod` 逐位一致且写出后原样读回，表格亦然。CI 各运行一分钟；构建命令在每个文件顶部，改动 `src/cpp/io/text.cpp` 之后值得手动做更长的运行。
+MDAPY 最依赖 NumPy 和 polars。因此，每周还用它们的最新发布版运行测试，并用 NumPy 的每夜构建 wheel 和 polars 的预发布版运行测试。这样，如果它们的某个改动使 MDAPY 出错，或者对 MDAPY 用到的内容发出警告，我们可以在它影响用户之前发现。
 
-### CI 运行哪些内容 { #what-ci-runs }
+来自别处的文件常常有损坏。`tests/io/test_damaged_files.py` 用固定的种子随机损坏每种格式的样本文件，并要求 MDAPY 每次都抛出它自己的错误，而不是别的异常。
 
-CI 运行两套之一。来自仓库分支的 pull request 和向 master 的推送运行短套：ruff；Linux x86-64、Python 3.13 上带覆盖率的测试，分成耗时大致相同的四部分并行，再由一个作业合并其数据并检查；macOS、Python 3.13 上除文档示例以外的测试（示例由上述四部分运行）；MPI 下的运行；GPU 部分的构建；ThreadSanitizer 和模糊测试。每一部分取整个测试文件和逐个示例，依据 `tests/durations.json` 中各自的秒数（`MDAPY_TEST_PART=k/n` 运行 n 部分中的第 k 部分，见 `tests/parts.py`，它还可根据一次完整运行的 junit 报告刷新该表；新文件在此之前按 10 s 计）。来自 fork 的 pull request、对构建（`CMakeLists.txt`、`cmake/`、`pyproject.toml`、`cuda12/`、`rocm6/`）或工作流的改动、带 `full-ci` 标签的 pull request、手动运行以及每晚在 master 上，还会额外运行完整矩阵：使用最低版本依赖的 Python 3.11，Python 3.14 和 3.15，ARM 上的 Linux、Windows、64 位索引、AddressSanitizer 和 Windows 的 GPU 部分 wheel。发布时在每个平台上构建并测试其 wheel。
+`tests/fuzz/` 中有两个 [libFuzzer](https://llvm.org/docs/LibFuzzer.html) 测试目标，用于处理文本文件的 C++ 计算内核。它们检查：任何文本要么能读取，要么被拒绝，不会出现故障；数字与 `strtod` 的结果逐位相同；数字和表格写出后再读回，保持不变。CI 把每个目标运行一分钟。修改 `src/cpp/io/text.cpp` 以后，请手动运行更长的时间。构建目标的命令写在各个文件的开头。
+
+### CI 运行什么 { #what-ci-runs }
+
+CI 有一套简短测试和一套完整测试。
+
+**简短测试**用于仓库自己的分支提交的 pull request，以及推送到 master 的提交：
+
+- ruff；
+- 在 Linux x86-64 上用 Python 3.13 运行的带覆盖率的测试。它们分成四份同时运行，然后由一个作业合并并检查覆盖率；
+- 在 macOS 上用 Python 3.13 运行的测试，不包括文档的示例，示例在上面四份中运行；
+- 用 MPI 的测试；
+- 构建 GPU 部分；
+- ThreadSanitizer 和模糊测试（fuzzer）。
+
+**完整测试**另外包括：使用最低版本的 Python 3.11、Python 3.14 和 3.15、ARM 上的 Linux、Windows、64 位索引、AddressSanitizer，以及 Windows 上 GPU 部分的 wheel。它在下面的情况下运行：
+
+- 来自 fork 的 pull request；
+- 改动了构建（`CMakeLists.txt`、`cmake/`、`pyproject.toml`、`cuda12/`、`rocm6/`）或工作流；
+- 带有标签 `full-ci` 的 pull request；
+- 每天夜里在 master 上，以及手动启动时。
+
+只涉及文档的改动，这两套都不运行。对于这样的改动，CI 运行 ruff 和文档的测试（包括其中的示例），并构建网站。
+
+发布时，CI 在每个平台上构建并测试各个 wheel。
+
+带覆盖率的四份测试所用的时间大致相同。`tests/parts.py` 根据 `tests/durations.json` 中的秒数，把测试文件分到各份中，文档的示例则逐个分配。新文件按 10 s 计算，直到更新这个表。`tests/parts.py` 可以用一次完整运行的 junit 报告更新它。`MDAPY_TEST_PART=k/n` 运行 n 份中的第 k 份。
 
 ### 完整运行需要什么 { #what-a-complete-run-needs }
 
-`pip install -e ".[dev]"` 提供了普通 `pytest` 所需的一切：MDAPY 及其依赖包、测试工具和 [ASE](https://ase-lib.org)。需要更多东西的测试在缺失时跳过，因此在任何机器上普通运行都能通过；`pytest -rs` 列出跳过的测试及原因。完整运行需要以下内容。
+`pip install -e ".[dev]"` 安装普通的 `pytest` 所需的一切：MDAPY 和它必需的包、测试工具和 [ASE](https://ase-lib.org)。如果一个测试还需要别的东西，而它没有安装，就跳过这个测试，所以普通运行在任何机器上都能通过。`pytest -rs` 列出跳过的测试和原因。要完整地运行，请安装下面的包：
 
 ```bash
 pip install -e ".[dev]"
@@ -176,7 +218,7 @@ pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
 | [dftd3](https://dftd3.readthedocs.io)，s-dftd3 的 Python 包 | DFT-D3，对照 s-dftd3 |
 | [dynasor](https://dynasor.materialsmodeling.org) | 动态结构因子和流，对照 dynasor；不在 CI 中 |
 
-[LAMMPS](https://www.lammps.org) stable_30Sep2026 从源码构建，其 Python 模块从构建产生的 wheel 安装：
+请从源代码构建 [LAMMPS](https://www.lammps.org) stable_30Sep2026，并用构建得到的 wheel 安装它的 Python 模块：
 
 ```bash
 git clone --depth 1 --branch stable_30Sep2026 https://github.com/lammps/lammps.git
@@ -207,7 +249,7 @@ pip install lammps-build/lammps-*.whl
 | `PHONON` | 动力学矩阵 |
 | CPU 上的 `KOKKOS` | 退出时关闭 Kokkos；面向 GPU 的构建跳过此测试 |
 
-其余是机器上的程序和条件：
+其余的测试需要别的程序或特定的机器：
 
 | 需要 | 用它测试的内容 |
 |---|---|
@@ -228,15 +270,16 @@ pip install lammps-build/lammps-*.whl
 
 ## 编译代码 { #compiled-code }
 
-- C++17。全部编译代码进入单一扩展模块 `mdapy._core`；每个领域从 `src/cpp/bindings/` 注册一个子模块。
-- 内核从不自己创建线程或使用 OpenMP，而是调用 `mdapy::parallel_for` 或 `mdapy::parallel_reduce`。
-- 从 Python 调用的内核经由 `mdapy::bindings::run_released` 运行，它释放 GIL 并支持 `progress` 和 `cancel`。
-- 代码在 `-Wall -Wextra -Wpedantic -Wshadow` 下编译无警告；CI 以警告即错误构建，并在 AddressSanitizer 和 UndefinedBehaviorSanitizer 下运行测试。用于结果统计的长时间运行（标记为 `long_dynamics`）在那里略过：短测试必须覆盖同样的内核。
-- `tests/cpp/thread_checks.cpp` 不经 Python 检查线程池和并行内核；CI 在 ThreadSanitizer 下运行它。新的并行内核要在其中增加检查。
+- MDAPY 使用 C++17。所有编译代码都放在一个扩展模块 `mdapy._core` 中，每个领域从 `src/cpp/bindings/` 注册一个子模块。[GPU 部分](#the-gpu-part)是单独的包。
+- 计算内核从不自己创建线程，也不使用 OpenMP。它们调用 `mdapy::parallel_for` 或 `mdapy::parallel_reduce`。
+- 从 Python 调用的计算内核通过 `mdapy::bindings::run_released` 运行，它释放 GIL，并支持 `progress` 和 `cancel`。
+- 代码用 `-Wall -Wextra -Wpedantic -Wshadow` 编译时没有警告。除 Windows 以外，CI 把警告当作错误。
+- CI 还在 AddressSanitizer 和 UndefinedBehaviorSanitizer 下运行测试。有些模拟为了得到结果的统计而需要很长时间，它们标记为 `long_dynamics`，在那里跳过，所以必须有短的测试用到同样的计算内核。
+- `tests/cpp/thread_checks.cpp` 不通过 Python 检查线程池和并行计算内核，CI 在 ThreadSanitizer 下运行它。请为每个新的并行计算内核在那里加一项检查。
 
 ### GPU 部分 { #the-gpu-part }
 
-GPU 部分是独立的包，从同一份源码构建：`mdapy-cuda12` 用 CUDA 工具包从 `cuda12/` 构建，`mdapy-rocm6` 用 ROCm 6 从 `rocm6/` 构建。每个包含两个模块：势函数和分子动力学的 `_cuda`（或 `_hip`），以及平面波 DFT 的 `_dft`。测试时，只构建一种架构比构建该包 `pyproject.toml` 中列出的架构快：
+GPU 部分是单独的包，由同一份源代码构建：`mdapy-cuda12` 用 CUDA 工具包从 `cuda12/` 构建，`mdapy-rocm6` 用 ROCm 6 从 `rocm6/` 构建。每个包有两个模块：`_cuda`（或 `_hip`）用于势函数和分子动力学，`_dft` 用于平面波 DFT。测试时，请只为一种 GPU 架构构建，这比为该包 `pyproject.toml` 中列出的所有架构构建更快：
 
 ```bash
 pip install ./cuda12 -Ccmake.define.CMAKE_CUDA_ARCHITECTURES=86 -Ccmake.define.MDAPY_WERROR=ON
@@ -244,17 +287,22 @@ pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12   # kernel
 pip install ./rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a -Ccmake.define.MDAPY_WERROR=ON
 ```
 
-- 构建 `_dft` 需要工具包中 cuBLAS、cuFFT、cuSOLVER、cuSPARSE 和 nvJitLink 的开发文件（`libcublas-dev-12-9` 等），用于其头文件和 soname；或 ROCm 的 hipBLAS、hipFFT 和 hipSOLVER。`-Ccmake.define.MDAPY_DFT=OFF` 略去 DFT，使其余部分构建更快；两个包默认构建它。
-- `_cuda` 静态链接 CUDA 运行时，不链接其他 CUDA 库，因此分子动力学只需要驱动。`_dft` 同样静态链接 CUDA 运行时，也不链接其他库：当首次请求 `kernels="vendor"` 时，`src/dft/core/vendor.h` 从 NVIDIA 包安装在其旁的 `nvidia/<library>/lib` 文件夹（否则按系统查找）加载 cuBLAS、cuFFT 和 cuSOLVER，以及 cuBLASLt、cuSPARSE 和 nvJitLink。wheel 中不含它们。
-- ROCm 下两个模块链接机器上的 HIP 运行时，`_dft` 以与 cuBLAS、cuFFT、cuSOLVER 相同的方式从 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 或 `/opt/rocm/lib` 的文件夹加载 hipBLAS、hipFFT 和 hipSOLVER。
-- 在 `MDAPY_CUDA=ON` 或 `MDAPY_HIP=ON` 之外再加 `-Ccmake.define.MDAPY_DFT=ON`，可把 DFT 构建进 MDAPY 本身，即 `mdapy._dft`。
-- MDAPY 在其计算器使用的 GPU 部分中查找 `_dft`（`src/mdapy/calculators/_dft/loader.py`，基于 `_gpu.py`），DFT 的测试也从那里取得它（`tests/dft/gpu.py`），没有它时跳过。
+**构建 `_dft`** 需要头文件和库的名称（soname）。用 CUDA 时，它们来自工具包中 cuBLAS、cuFFT、cuSOLVER、cuSPARSE 和 nvJitLink 的开发文件（`libcublas-dev-12-9` 等）；用 ROCm 时，来自 hipBLAS、hipFFT 和 hipSOLVER。两个包默认都构建 DFT。`-Ccmake.define.MDAPY_DFT=OFF` 不构建它，这样其余部分构建得更快。
+
+**运行时的库：**
+
+- 用 CUDA 时，两个模块都静态链接 CUDA 运行时，不链接其他 CUDA 库。因此，分子动力学只需要驱动。第一次使用 `kernels="vendor"` 时，`src/dft/core/vendor.h` 加载 cuBLAS、cuFFT 和 cuSOLVER，以及 cuBLASLt、cuSPARSE 和 nvJitLink。它先在文件夹 `nvidia/<library>/lib` 中查找，NVIDIA 的包把库安装在那里；然后按系统的方式查找；最后在 CUDA 工具包的文件夹中查找。wheel 中不包含这些库。
+- 用 ROCm 时，两个模块都链接机器上的 HIP 运行时。`_dft` 以同样的方式加载 hipBLAS、hipFFT 和 hipSOLVER，在 `LD_LIBRARY_PATH` 的文件夹、`$ROCM_PATH/lib` 或 `/opt/rocm/lib` 中查找。
+
+**把 DFT 放进 MDAPY 本身：** `-Ccmake.define.MDAPY_DFT=ON` 与 `MDAPY_CUDA=ON` 或 `MDAPY_HIP=ON` 一起使用时，把它构建为 `mdapy._dft`。
+
+MDAPY 从它的计算器所用的同一个 GPU 部分中取得 `_dft`（`src/mdapy/calculators/_dft/loader.py`，基于 `_gpu.py`）。DFT 的测试以同样的方式加载它（`tests/dft/gpu.py`），没有它时跳过。
 
 ## 代码风格 { #style }
 
-- `ruff check .` 和 `ruff format --check .` 通过。
-- 类的私有名称以两个下划线开头，如 `self.__table`，使外部无法意外访问。MDAPY 其他模块使用的名称，以及子类覆盖的方法，以一个下划线开头：它们是 MDAPY 内部的，而不是类私有的。模块的私有函数和常量以一个下划线开头。
-- 不可变对象（`System`、`Box`、`Topology`）拒绝新属性，`copy.copy` 和 `copy.deepcopy` 返回自身。
-- 提交信息是描述改动的简短英文句子。
+- `ruff check .` 和 `ruff format --check .` 必须通过。
+- 类的私有名称以两个下划线开头，例如 `self.__table`，这样外部不会无意中用到它们。MDAPY 的其他模块使用的名称，以及由子类覆盖的方法，以一个下划线开头。它们是 MDAPY 内部的，但不是类私有的。模块的私有函数和常量也以一个下划线开头。
+- 不可变的对象（`System`、`Box`、`Topology`）不接受新的属性，`copy.copy` 和 `copy.deepcopy` 返回对象本身。
+- 提交信息用简短的英文句子说明改动。
 
-<!-- translated from ed4997d19492 -->
+<!-- translated from ce22fd7429f4 -->

@@ -8476,7 +8476,9 @@ other columns.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Cutoff radius in Å, positive and at most the cutoff of this list.</p>
+                <p>Cutoff radius in Å, positive and at most the cutoff of this list.
+For a list of nearest neighbors, also at most the distance to the
+last neighbor of every atom: beyond it, pairs are missing.</p>
               </div>
             </td>
             <td>
@@ -8504,6 +8506,30 @@ other columns.</p>
               <div class="doc-md-description">
                 <p>The pairs closer than cutoff, in their order; this list itself
 when cutoff is its own.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a cutoff out of these bounds, and for a list of Voronoi
+neighbors.</p>
               </div>
             </td>
           </tr>

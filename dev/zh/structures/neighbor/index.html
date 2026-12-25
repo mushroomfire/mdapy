@@ -2260,7 +2260,7 @@
 </tr>
 <tr>
 <td><code>within(cutoff)</code></td>
-<td>距离小于某个更小截断半径的对，保持原顺序，不重新搜索；对它自身的截断半径返回列表本身。对最近邻列表给出一个截断半径列表；Voronoi 近邻列表拒绝此操作。</td>
+<td>距离小于某个更小截断半径的对，保持原顺序，不重新搜索；对它自身的截断半径返回列表本身。对最近邻列表，它返回截断半径内的列表，但截断半径不能超过各原子到自己最后一个近邻的距离中最小的那个；再大就会缺少原子对，因此抛出 <code>InvalidParameter</code>。Voronoi 近邻列表不支持此操作。</td>
 </tr>
 <tr>
 <td><code>sorted()</code></td>
@@ -2312,7 +2312,7 @@
 </code></pre></div>
 <p><img alt="一个原子的近邻" src="../../../structures/images/neighbor.png" /></p>
 <p><em>三斜盒子的 200 个原子中，原子 5（红色）及其 12 个最近邻（橙色）。靠近对面的橙色原子是跨过周期边界的近邻：它的镜像（图中未画出）就在原子 5 旁边。</em></p>
-<!-- translated from a5ae086b7bff -->
+<!-- translated from 21956e22a6f0 -->
 
 
 

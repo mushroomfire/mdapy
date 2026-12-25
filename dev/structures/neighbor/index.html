@@ -2312,7 +2312,7 @@ running in several threads may share one.</p>
 </tr>
 <tr>
 <td><code>within(cutoff)</code></td>
-<td>the pairs closer than a smaller cutoff, in their order, without a new search; the list itself for its own cutoff. From a list of nearest neighbors it gives a list within a cutoff; a list of Voronoi neighbors refuses it.</td>
+<td>the pairs closer than a smaller cutoff, in their order, without a new search; the list itself for its own cutoff. From a list of nearest neighbors it gives a list within a cutoff, up to the smallest distance of an atom to its last neighbor; beyond that pairs are missing, and it raises <code>InvalidParameter</code>. A list of Voronoi neighbors refuses it.</td>
 </tr>
 <tr>
 <td><code>sorted()</code></td>

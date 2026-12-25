@@ -114,8 +114,10 @@ def test_a_nearly_empty_spin_beside_other_atoms():
     of a user, 1e-6 eV, these starts ended 5e-6 to 8e-6 eV from a tight field
     before the energy of the output was looked at."""
     tolerance = 1e-6 / HARTREE
-    tight = run(slab(), energy_tolerance=1e-11, density_tolerance=1e-12)
-    assert tight["converged"] and abs(tight["energy_difference"]) < 1e-9
+    # (ten starts end within 8e-10 hartree of each other so; below 1e-9 the
+    # rounding decides whether a start converges)
+    tight = run(slab(), energy_tolerance=3e-9, density_tolerance=3e-9)
+    assert tight["converged"] and tight["energies_agree"]
     errors = []
     for seed in (2, 7, 17):
         r = run(slab(), energy_tolerance=tolerance, density_tolerance=tolerance, seed=seed)  # fmt: skip

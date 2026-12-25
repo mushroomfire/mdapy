@@ -107,14 +107,14 @@ def test_kspacing_as_vasp(folder):
 
 
 def test_spin(folder, tmp_path):
-    espresso.pseudo("Fe_std.upf")
+    file = espresso.pseudo("Fe_std.upf")
     a = 2.87
     box = mdapy.Box(np.diag([a, a, a]))
     iron = mdapy.System(
         np.array([[0, 0, 0], [0.5, 0.5, 0.5]]) * a, box, elements=["Fe", "Fe"]
     )
     log = tmp_path / "dft.log"
-    dft = DFT(16 * HARTREE, pseudopotentials=folder, kpoints=(2, 2, 2),
+    dft = DFT(16 * HARTREE, pseudopotentials={"Fe": file}, kpoints=(2, 2, 2),
               magmoms={"Fe": 2.5}, log=log)  # fmt: skip
     with warnings.catch_warnings():
         warnings.simplefilter("error", UserWarning)
@@ -161,14 +161,13 @@ def test_moments_that_are_lost(folder, tmp_path):
 
 
 def test_magnetic_moments(folder):
-    espresso.pseudo("Fe_std.upf")
-    espresso.pseudo("Cr_std.upf")
+    files = {e: espresso.pseudo(f"{e}_std.upf") for e in ("Fe", "Cr")}
     a = 2.87
     positions = np.array([[0, 0, 0], [0.5, 0.5, 0.5]]) * a
     box = mdapy.Box(np.diag([a, a, a]))
     iron = mdapy.System(positions, box, elements=["Fe", "Fe"])
     dft = DFT(
-        16 * HARTREE, pseudopotentials=folder, kpoints=(2, 2, 2), magmoms={"Fe": 2.5}
+        16 * HARTREE, pseudopotentials=files, kpoints=(2, 2, 2), magmoms={"Fe": 2.5}
     )
     labelled = dft.compute(iron).attach(iron)
     m = dft.last["magnetic_moments"]
@@ -197,7 +196,7 @@ def test_magnetic_moments(folder):
     # the spheres hold most of the total, never more than a little over it
     assert 0.6 * dft.last["magnetization"] < m.sum() < 1.05 * dft.last["magnetization"]
     # a given radius is used, and a larger one holds more of a ferromagnet
-    wide = DFT(16 * HARTREE, pseudopotentials=folder, kpoints=(2, 2, 2),
+    wide = DFT(16 * HARTREE, pseudopotentials=files, kpoints=(2, 2, 2),
                magmoms={"Fe": 2.5}, moment_radius=1.4)  # fmt: skip
     wide.compute(iron)
     assert wide.last["moment_radius"] == 1.4
@@ -206,7 +205,7 @@ def test_magnetic_moments(folder):
     b = 2.88
     chromium = mdapy.System(np.array([[0, 0, 0], [0.5, 0.5, 0.5]]) * b,
                             mdapy.Box(np.diag([b, b, b])), elements=["Cr", "Cr"])  # fmt: skip
-    afm = DFT(16 * HARTREE, pseudopotentials=folder, kpoints=(2, 2, 2),
+    afm = DFT(16 * HARTREE, pseudopotentials=files, kpoints=(2, 2, 2),
               magmoms=[1.0, -1.0])  # fmt: skip
     afm.compute(chromium)
     c = afm.last["magnetic_moments"]

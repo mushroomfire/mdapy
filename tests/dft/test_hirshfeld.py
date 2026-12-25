@@ -243,9 +243,10 @@ def test_water_gives_oxygen_the_electrons_of_its_hydrogens():
 
 def test_one_atom_of_iron_holds_the_moment_of_its_cell():
     gpu.device()
-    espresso.pseudo("Fe_std.upf")
+    file = espresso.pseudo("Fe_std.upf")
     system = crystal("bcc", 2.87)
-    dft, result = run(system, encut=25 * 27.211386245988, magmoms={"Fe": 2.5})
+    dft, result = run(system, encut=25 * 27.211386245988, magmoms={"Fe": 2.5},
+                      pseudopotentials={"Fe": file})  # fmt: skip
     assert dft.last["hirshfeld_charges"] == pytest.approx([0.0], abs=1e-6)
     assert dft.last["hirshfeld_moments"] == pytest.approx(
         [dft.last["magnetization"]], abs=1e-6

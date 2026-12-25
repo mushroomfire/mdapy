@@ -232,7 +232,10 @@ def test_too_few_bands_warn():
     first order cuts off."""
     from mdapy.properties.magnetism import spiral_energies
 
-    with pytest.warns(UserWarning, match="left in the highest band of a spiral"):
+    with (
+        pytest.warns(UserWarning, match="left in the highest band of a spiral"),
+        pytest.warns(UserWarning, match="the 42 bands are too few"),
+    ):
         spiral_energies(_crystal(), _dft_of(bands=42), [1 / 3, 0, 0], spin_orbit=True)
 
 

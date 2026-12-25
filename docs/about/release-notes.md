@@ -2,10 +2,14 @@
 
 ## 2.3.4
 
-Three fixes and nothing else: molecular dynamics on several GPUs in slanted boxes, and the
-bands and the virial of `DFT`. Some results were wrong without an error, and some numbers of
-`DFT` change: energies, forces, virials and moments of ferromagnets whose default bands were
-too few, and virials at the default `tolerance`. Please read whether yours are among them.
+Nine fixes and nothing else, for results that were wrong without an error. Results to look at
+again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
+`DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
+HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
+pseudopotentials and PAW datasets, datasets written by atompaw, elastic constants with
+`kspacing`, and computations with `restart` after an atom moved far; and `free_energy` and
+Langevin dynamics with `keep_momentum=True` of atoms of unequal masses. Each entry says which
+results change and how to tell.
 
 - Fixed: **wrong forces in molecular dynamics on several GPUs with atoms exactly on a face of a
   slanted box**, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong forces

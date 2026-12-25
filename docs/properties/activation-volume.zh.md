@@ -84,7 +84,7 @@ with plot.style():
 | `calculator` | `Calculator` | | 计算能量和维里 |
 | `elastic` | `ElasticResult` 或 (6, 6) float64 | `None` | 晶体的弹性常数（GPa，Voigt 顺序），即 [`elastic_constants`](elastic-constants.md) 所给，用于求激活体积张量 |
 
-两个状态按原样使用，使用其盒子：应先弛豫初态并找到鞍点，晶胞要大到使事件远离其镜像。
+两个状态按原样使用，盒子也保持原样：应先弛豫初态并找到鞍点，晶胞要大到使事件远离其镜像。
 
 ## 结果 { #results }
 

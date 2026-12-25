@@ -165,11 +165,11 @@ filling = band_filling(
 filling.electrons, filling.holes  # 0.0 和 0.0：V⁻ 的能级位于带隙中
 ```
 
-该修正针对各个方向都是晶体的体系。真空中的平板模型、纳米线或分子会被拒绝，因为其电荷周围的介质不是单一的电介质。在张量远非各向同性的晶体中，紧凑的电荷并不是介质中的球形，部分误差会保留：在用 Gauss 电荷、介电常数为 3.2 到 7.5 的测试中，1.1 eV 中误差 0.02 eV。带电晶胞的应力不做修正（见[带电晶胞](../dft/charged-cells.md#forces-and-stress)）。
+该修正针对各个方向都是晶体的体系。真空中的平板模型、纳米线或分子会被拒绝，因为其电荷周围的介质不是单一的电介质。在张量远非各向同性的晶体中，紧凑的电荷在介质中并不呈球形，部分误差会保留：在用 Gauss 电荷、介电常数为 3.2 到 7.5 的测试中，1.1 eV 中误差 0.02 eV。带电晶胞的应力不做修正（见[带电晶胞](../dft/charged-cells.md#forces-and-stress)）。
 
 ## 错误 { #errors }
 
-`finite_size_correction` 在下列情况抛出 `InvalidParameter`：两个晶胞盒子不同或晶体不同；晶体不是周期性的，或有 6 Å 厚的无原子层；张量不对称或小于 1；势的个数不对；`radius` 以外没有原子；以及未给出位置且无法找到位置：只移动原子的缺陷（如俘获电荷），或多处位置不同。`defect_formation_energy` 在缺少某个交换元素的化学势、或带电荷而未给 `vbm` 时抛出它；`charge_transition_levels` 在没有状态、各状态的原子不同、或带隙不为正时抛出它。晶胞没有 `element` 时抛出 `MissingProperty`。
+`finite_size_correction` 在下列情况抛出 `InvalidParameter`：两个晶胞盒子不同或晶体不同；晶体不是周期性的，或有 6 Å 厚的无原子层；张量不对称或小于 1；势的个数不对；`radius` 以外没有原子；以及未给出位置且无法找到位置：只移动原子的缺陷（如俘获电荷），或多处格点不同。`defect_formation_energy` 在缺少某个交换元素的化学势、或带电荷而未给 `vbm` 时抛出它；`charge_transition_levels` 在没有状态、各状态的原子不同、或带隙不为正时抛出它。晶胞没有 `element` 时抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 

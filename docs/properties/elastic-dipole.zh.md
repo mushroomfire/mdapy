@@ -34,7 +34,7 @@ result.dipole  # eV，对角元 44.7，非对角元 15.0
 np.trace(result.relaxation_volume)  # Å³，23.1
 ```
 
-偶极子随晶胞尺寸收敛，收敛取决于缺陷自身的区域，这里几百个位置即可：
+偶极子随晶胞尺寸的收敛与缺陷自身区域的收敛同步，这里几百个位置即可：
 
 ```python
 from mdapy.visualization import plot

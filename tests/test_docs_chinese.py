@@ -148,7 +148,7 @@ def test_every_title_of_the_navigation_has_a_chinese_one():
     titles = set(
         re.findall(r"^ *- ([^\n]+?):(?: [\w./-]+\.md\b.*)?$", navigation, re.M)
     )
-    block = text.split("nav_translations:\n")[1]
+    block = re.match(r"(?: {12}.*\n)+", text.split("nav_translations:\n")[1])[0]
     chinese = dict(re.findall(r'^ {12}"?([^"\n]+?)"?: +(\S.*)$', block, re.M))
     assert len(titles) > 300
     assert not titles - set(chinese)

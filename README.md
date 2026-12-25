@@ -177,8 +177,7 @@ with MolecularDynamics(crystal, mirap, timestep=0.002) as md:
 MDAPY's plane-wave DFT runs on a GPU and is a calculator like any other: it labels training
 sets, relaxes cells, runs molecular dynamics and computes phonons, and its self-consistent
 field gives the electronic structure. Its results are those of
-[Quantum ESPRESSO](https://www.quantum-espresso.org) on the same input, feature by feature ([Verification](https://mushroomfire.github.io/mdapy/dft/verification/); new in 2.3, under
-development).
+[Quantum ESPRESSO](https://www.quantum-espresso.org) on the same input, feature by feature ([Verification](https://mushroomfire.github.io/mdapy/dft/verification/)).
 
 ```python
 from mdapy.build import build_crystal

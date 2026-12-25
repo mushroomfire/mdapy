@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix setforce`、`move`、`addforce` 和 `langevin`</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    LAMMPS 有两个限制：如果只沿某些方向固定原子，盒子的第一个矢量必须沿 x，第二个必须在 xy 平面内；一段模拟最多用 24 个控制项。给 `MolecularDynamics` 加上 `engine="mdapy"` 就没有这两个限制，这时由 MDAPY 移动原子，LAMMPS 计算力，见[用 MDAPY 的动力学运行 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    LAMMPS 有两个限制：如果只沿某些方向固定原子，盒子的第一个矢量必须沿 x，第二个必须在 xy 平面内；一段模拟最多用 24 个控制项。给 `MolecularDynamics` 加上 `engine="mdapy"` 就没有这两个限制，这时由 MDAPY 移动原子，LAMMPS 计算力，见[用 MDAPY 自带的分子动力学运行 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
 很多模拟需要对一部分原子另作处理，例如固定住的壁、拉动样品的夹头，或者保持恒温的一层原子。控制项就是做这些事的。把它们放在 `run` 或 `iterate` 的 `controls` 列表里，只在这一段模拟中起作用。
 

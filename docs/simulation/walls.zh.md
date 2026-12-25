@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix wall/reflect`；沿 z 从下方向上移动的壁面对应 `fix wall/piston`</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    LAMMPS 的壁面要求盒子的第一个矢量沿 x，第二个在 xy 平面内，而且 LAMMPS 只能让壁面从 z 的低侧向上移动。如果需要其他壁面，请写成 `MolecularDynamics(..., engine="mdapy")`，仍然使用你的 LAMMPS 计算器。这时由 MDAPY 做动力学，LAMMPS 计算力，见[用 MDAPY 的动力学运行 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    LAMMPS 的壁面要求盒子的第一个矢量沿 x，第二个在 xy 平面内，而且 LAMMPS 只能让壁面从 z 的低侧向上移动。如果需要其他壁面，请写成 `MolecularDynamics(..., engine="mdapy")`，仍然使用你的 LAMMPS 计算器。这时由 MDAPY 做动力学，LAMMPS 计算力，见[用 MDAPY 自带的分子动力学运行 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
 `Wall` 是[分子动力学](running.md)的[控制项](controls.md)，它放置一个与某个轴垂直的平面壁面，反射到达壁面的原子。移动的壁面相当于活塞，会在前方的晶体里产生冲击波；静止的壁面对撞向它的晶体来说，相当于动量镜。
 

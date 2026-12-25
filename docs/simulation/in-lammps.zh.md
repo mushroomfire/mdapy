@@ -44,7 +44,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | 没有。它需要 MDAPY 的 `EAM`、`NEP` 或 `MIRAP`。LAMMPS 有自己的 `fix atom/swap`，可以用 `md.command` 定义 |
 | [`Deposit`](deposition.md) | 没有，请用 `engine="mdapy"` |
 
-## 用 MDAPY 的动力学运行 LAMMPS 势函数 { #a-lammps-potential-in-mdapys-dynamics }
+## 用 MDAPY 自带的分子动力学运行 LAMMPS 势函数 { #a-lammps-potential-in-mdapys-dynamics }
 
 有些功能只有 MDAPY 自带的分子动力学才有。想配合 LAMMPS 的势函数使用它们，就加上 `engine="mdapy"`。这时由 MDAPY 移动原子，LAMMPS 在每一步计算力、能量和维里。这样就能使用：
 

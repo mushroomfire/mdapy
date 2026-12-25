@@ -181,7 +181,7 @@ MDAPY_GPU_AWARE_MPI=1 srun --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix pyth
 srun -N 2 --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix python heat.py
 ```
 
-不要加 `--gpu-bind=none`。如果作业分到的 GPU 在节点的各个处理器之间分布不均，加了这个选项，Slurm 26.05 给进程的 `CUDA_VISIBLE_DEVICES` 就可能缺少一部分 GPU。结果是几个进程挤在一块 GPU 上，另一块却空闲。模拟或最小化开始时，MDAPY 会比较各个进程所用的 GPU，发现这种情况就由第一个进程发出 `UserWarning`。如果进程本来就比 GPU 多，而且每块 GPU 都有进程使用，就不会警告。
+不要加 `--gpu-bind=none`。如果作业分到的 GPU 在节点的各个 CPU 之间分布不均，加了这个选项，Slurm 26.05 给进程的 `CUDA_VISIBLE_DEVICES` 就可能缺少一部分 GPU。结果是几个进程挤在一块 GPU 上，另一块却空闲。模拟或最小化开始时，MDAPY 会比较各个进程所用的 GPU，发现这种情况就由第一个进程发出 `UserWarning`。如果进程本来就比 GPU 多，而且每块 GPU 都有进程使用，就不会警告。
 
 ## 错误 { #errors }
 

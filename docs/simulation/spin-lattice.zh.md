@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)，要求原子的势函数也在 GPU 上 · 单个进程 · 不支持 LAMMPS</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    LAMMPS 引擎不移动磁矩。请把磁矩的能量加到 LAMMPS 的势函数上：`Overlay([LAMMPS(...), SpinHamiltonian(...)])`。无论是否设 `engine="mdapy"`，`Overlay` 总是由 MDAPY 做动力学。这时 LAMMPS 计算原子受的力，磁矩按本页的方法运动。
+    LAMMPS 引擎不移动磁矩。请把磁矩的能量加到 LAMMPS 的势函数上：`Overlay([LAMMPS(...), SpinHamiltonian(...)])`。无论是否设 `engine="mdapy"`，`Overlay` 总是使用 MDAPY 自带的分子动力学。这时 LAMMPS 计算原子受的力，磁矩按本页的方法运动。
 
 在磁性金属中，原子的磁矩与晶格的振动互相影响。自旋-晶格（spin-lattice）MD 同时模拟这两者，它就是使用特殊势函数的[分子动力学](running.md)：这种势函数除了力，还计算作用在磁矩上的场。
 
@@ -199,7 +199,7 @@ $$
 磁矩按 $d\mathbf e_i / dt = \boldsymbol\omega_i \times \mathbf e_i$ 转动，其中 $\boldsymbol\omega_i = -(g / \hbar)\, \partial E / \partial \mathbf m_i$，g = 2。这就是 Larmor 进动，在 1 特斯拉的磁场中，无论磁矩多大，频率都是 27.99 GHz。在铁磁体中，波矢为 q 的自旋波的角频率是 4 (J(0) − J(q)) / (m ħ)，其中 J(q) 是 J cos(q·r) 对近邻的求和。
 
 - **时间步长。** 铁中的交换场在几飞秒内就能让磁矩转过一弧度，0.1 到 1 fs 的时间步长可以跟上。使用其他计算器的场或 `longitudinal` 时，在居里温度附近请用 0.5 fs。
-- **使用 `SpinHamiltonian`** 且磁矩大小固定时，磁矩逐个转动。每个磁矩在原子这一步的中间，绕其他磁矩当时产生的场转动 [(Omelyan, Mryglod and Folk 2001)](../reference/references.md#omelyan2001)。LAMMPS 的 `fix nve/spin` 也是这样做的 [(Tranchida et al. 2018)](../reference/references.md#tranchida2018)。GPU 按另一种顺序，逐个格子转动磁矩。动力学和精度相同，但轨迹与 CPU 上的不同，在 GPU 上重启后的轨迹也会不同。
+- **使用 `SpinHamiltonian`** 且磁矩大小固定时，磁矩逐个转动。每个磁矩在原子这一步的中间，绕其他磁矩当时产生的场转动 [(Omelyan, Mryglod and Folk 2001)](../reference/references.md#omelyan2001)。LAMMPS 的 `fix nve/spin` 也是这样做的 [(Tranchida et al. 2018)](../reference/references.md#tranchida2018)。GPU 按另一种顺序，逐个格子转动磁矩。动力学和精度相同，但轨迹与 CPU 上的不同，在 GPU 上续算后的轨迹也会不同。
 - **使用其他计算器的场或 `longitudinal` 时**，所有磁矩一起转动，绕的是转动中点处的场 [(Mentink et al. 2010)](../reference/references.md#mentink2010)。MDAPY 用 [Anderson (1965)](../reference/references.md#anderson1965) 的混合方法迭代求出这个场。除了算力的那一次，每一步还要计算两到六次场。如果 20 次仍不够，MDAPY 会发出警告。
 - **什么守恒。** 转动不改变磁矩的大小。原子和磁矩的总能量守恒，误差是时间步长的二阶；如果只有交换作用，磁矩之和也同样守恒。所以交换作用可以在磁矩和原子之间传递能量，但不能改变磁矩之和。全部同向的磁矩，只有通过热浴或易轴才会失去有序。
 

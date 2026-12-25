@@ -140,6 +140,13 @@ axes. Functions with `options` pass them to `ax.plot`, for example a `label`.
 | `elastic_surface(result, quantity="young_modulus", *, ax=None, extreme=None, points=60, colormap="viridis")` | the `"young_modulus"`, `"linear_compressibility"`, `"shear_modulus"` or `"poisson_ratio"` of [elastic constants](../../properties/elastic-constants.md#along-directions) along every direction, [as a surface](#elastic-surfaces-and-sections) |
 | `elastic_section(result, quantity="young_modulus", normal=(0, 0, 1), *, ax=None, extreme=None, points=360, color=None, label=None)` | the same quantity along the directions of the plane with the given `normal`, [as a curve](#elastic-surfaces-and-sections) |
 
+**Phase diagrams**
+
+| Function | Draws |
+|---|---|
+| `phase_diagram(result, *, ax=None, labels=True)` | the boundaries of the phases of a [binary alloy](../../properties/phase-diagram.md) against the fraction of its second element and the temperature; with `labels`, the name of each phase where it is the only one |
+| `pressure_temperature(result, *, ax=None, labels=True)` | the boundaries of the phases in a [pressure–temperature diagram](../../properties/pressure-temperature.md); with `labels`, the name of each phase where it is stable |
+
 **Defects**
 
 | Function | Draws |

@@ -202,7 +202,7 @@ settings of a style as a dictionary.
 | `ao_samples`, `ao_distance`, `ao_strength` | the number of rays for ambient occlusion, the distance in Å within which atoms occlude, and the strength. The distance is infinite in `matte` and `bright`, and 3 times the median radius in the other styles |
 | `shadows`, `shadow_strength` | whether there are shadows, and how dark they are |
 | `light_size` | the angular radius of the key light in radians; 0 is a point, and a wider light has softer shadows |
-| `flat` | draw plain colors without light |
+| `flat` | draw plain colors without light; ambient occlusion still darkens them unless you also set `ao_samples=0` |
 | `toon_levels` | the number of levels to which the diffuse light is rounded; 0 for none |
 | `outline_width`, `outline_depth`, `outline_color` | the width of the outlines in pixels, at most 100, the smallest difference in depth in Å that has an outline, and the color |
 | `fog` | the fraction of the background color mixed in at the far end of the scene |
@@ -210,9 +210,14 @@ settings of a style as a dictionary.
 | `samples` | the number of rays per subpixel, of which the first goes through the middle and the others through random points; more samples make soft shadows and global illumination smoother |
 | `bounces` | the number of reflections for global illumination; 0 for none |
 
-A key light with a positive `light_size` casts soft shadows in every style. The shadows
-look grainy when there are few rays per pixel. Increase `samples` for a smoother picture.
-The time increases in proportion.
+Global illumination computes the light in its own way. With `bounces` above 0, as in
+`shiny`, these settings have no effect: `base_light`, `fill`, `fill_intensity`, the three
+of ambient occlusion, `shadows`, `shadow_strength`, `flat` and `toon_levels`.
+
+A key light with a positive `light_size` casts soft shadows in every style with shadows.
+`fast` and `flat` have none. In `fast`, `shadows=True` turns them on. In `flat` you need
+`flat=False` as well. Soft shadows look grainy when there are few rays per pixel. Increase
+`samples` for a smoother picture. The time increases in proportion.
 
 ## On the GPU
 
@@ -404,6 +409,8 @@ sRGB, with the rows from the top. The result is the same for any number of threa
 The functions of this page raise `InvalidParameter`
 
 - when a style, view, colormap, color or option is unknown;
+- when an option is out of its range, such as a `zoom` that is not positive or an
+  `outline_width` above 100;
 - when the width or the height is not positive, or is above the limits below;
 - when an array has the wrong shape;
 - when an opacity is not from 0 to 1;
@@ -424,7 +431,7 @@ much.
 
 **The rays.** Each pixel traces `supersample`² × `samples` rays from an orthographic or a
 perspective camera. A bounding volume hierarchy of the objects finds the nearest hit. The
-colors of the rays of a pixel are averaged over the background and converted to sRGB.
+rays of a pixel are averaged, laid over the background and converted to sRGB.
 
 **The light at a hit.** The color of the object, in linear RGB (or as given with `srgb`),
 is multiplied by the sum of
@@ -443,8 +450,8 @@ the viewer. A metal reflects 1 − 0.6 `metalness` of the diffuse light and has 
 highlights, which is how the rasterizer of OVITO approximates metals.
 
 **Transparency and outlines.** A transparent triangle adds its color, and the ray
-continues. An outline is drawn on pixels next to another object that is at least
-`outline_depth` closer, or next to the background.
+continues. An outline is drawn on the pixels of an object beside another one that is
+more than `outline_depth` closer, and on the pixels of the background beside any object.
 
 **Global illumination.** With `bounces` above 0, `samples` paths replace the rays of a
 subpixel. The first starts through the center of its part of the pixel, and the others

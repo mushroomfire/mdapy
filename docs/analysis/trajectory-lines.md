@@ -82,5 +82,5 @@ first frame, and in the same cases as the [mean squared displacement](msd.md#err
 ## See also
 
 - OVITO has the same function as its generate trajectory lines modifier. It ignores image
-  flags and always follows the nearest image, so its lines differ for atoms that move more
-  than half the box between two frames.
+  flags and always follows the nearest image. If the frames have image flags, its lines
+  therefore differ for atoms that move more than half the box between two frames.

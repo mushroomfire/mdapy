@@ -234,8 +234,9 @@ neighbors, and when the atoms of `perfect` have more than 64 different surroundi
 method `burgers` of its result raises it
 
 - when the radius is not positive;
-- when the box is not periodic along the line;
-- when the circle leaves the crystal, or is larger than half a periodic box;
+- when the box is periodic along the line, but its vector there is not parallel to `line`;
+- when the circle leaves the crystal. In a periodic box, keep the radius below half the
+  box;
 - when the circle passes an atom without a correspondence.
 
 ## Definition

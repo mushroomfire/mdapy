@@ -86,7 +86,7 @@ surface.powers  # (6, 2): the powers (i, j) of the terms
 |---|---|---|---|
 | `x`, `y` | (n,) float64 | | for `fit_polynomial`, the points and the values; for `fit_surface`, the two coordinates of the points, where `z` contains the values |
 | `degree` | int32 | | the degree, or for a surface the total degree of its terms. There must not be more coefficients than points |
-| `sigma` | (n,) float64 | `None` | the standard deviations σ of the values, which give each value the weight 1/σ; by default all values have the same weight |
+| `sigma` | (n,) float64 | `None` | the standard deviations σ of the values; the fit divides each residual by its σ. By default all values count equally |
 | `absolute_sigma` | bool | `False` | `True`: use σ as the true standard deviations in the errors; `False`: scale the errors so that the residuals have unit variance |
 
 `fit_curve(model, x, y, guess=None, *, sigma=None, absolute_sigma=False, max_steps=500, tolerance=1e-12)`:

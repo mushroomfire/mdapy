@@ -88,7 +88,7 @@ $$
 T_i = \frac{1}{3(n_i - 1)\, k_B} \sum_{j \in G_i} m_j
 \lvert \mathbf v_j - \bar{\mathbf v}_i \rvert^2 ,
 \qquad
-\bar{\mathbf v}_i = \frac{\sum_{j \in G_i} m_j \mathbf v_j}{\sum_{j \in G_i} m_j} .
+\bar{\mathbf v}_i = \frac{\sum_{j \in G_i} m_j \mathbf v_j}{\sum_{j \in G_i} m_j} ,
 $$
 
 where $k_B$ is the Boltzmann constant and $\bar{\mathbf v}_i$ is the velocity of the

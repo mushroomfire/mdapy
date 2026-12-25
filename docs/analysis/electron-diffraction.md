@@ -125,8 +125,9 @@ The constructor raises `InvalidParameter`
 - when `voltage` or `thickness` is not positive;
 - when `k_max` is not positive, or is larger than 4 1/Å.
 
-`compute` raises `MissingProperty` when the system has no `element` column, and
-`InvalidParameter` when the box is not periodic in every direction.
+`compute` raises `MissingProperty` when the system has no `element` column. It raises
+`InvalidParameter` when the box is not periodic in every direction, or when there is no
+scattering factor for an element.
 
 ## Definition
 

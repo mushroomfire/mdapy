@@ -1,10 +1,14 @@
 # Ring statistics
 
-`RingStatistics` finds the rings of a network of bonds, as in silica,
-amorphous silicon, carbon or ice: closed paths of bonds through distinct
-atoms in which no two atoms are closer through the network than along the
-ring, the shortest-path rings of Franzblau. It gives each ring, how many
-there are of each size and how many rings each atom is in.
+In a network of bonds, such as silica, amorphous silicon, carbon or ice, the atoms form
+rings: closed paths that lead from bond to bond back to the first atom. The sizes of the
+rings describe the network beyond the nearest neighbors. Crystalline silicon and graphene,
+for example, have only rings of six atoms, while a glass has rings of several sizes.
+
+In MDAPY the class `RingStatistics` finds them. It counts the shortest-path rings of
+Franzblau, in which no two atoms are closer through the network than along the ring. The
+result contains each ring, the number of rings of each size and the number of rings that
+each atom is in:
 
 ```python
 import numpy as np
@@ -38,9 +42,8 @@ render(defect, "images/rings.png", radius=0.35, bonds=1.7, mesh=mesh,
 
 ![Rings of a Stone–Wales defect](images/rings.png)
 
-*The rings of graphene with a Stone–Wales defect, colored by size: the
-turned bond makes two pentagons (blue) and two heptagons (red) among the
-hexagons.*
+*The rings of graphene with a Stone–Wales defect, colored by their size. The turned bond
+makes two pentagons (blue) and two heptagons (red) among the hexagons.*
 
 ## Parameters
 
@@ -53,17 +56,21 @@ hexagons.*
 | `cutoff` | float64 | `None` | Å | atoms closer than it are bonded |
 | `cutoffs` | dict of (str, str) to float64 | `None` | Å | the bond length of each pair of elements `(a, b)`, in either order; pairs not given are never bonded, as for [clusters](clusters.md) |
 
-Without `cutoff` or `cutoffs`, the bonds are those of the
-[topology](../structures/topology.md) of the system, such as those of
-a LAMMPS data file, each between the nearest periodic images of its two
-atoms. `compute(system, *, progress=None, cancel=None)` takes the arguments
-of [every analysis](index.md#parameters). The time grows with the number
-of paths of up to half the largest ring from each atom: rings of up to 12
-atoms of a thousand atoms of diamond take a tenth of a second.
+Without `cutoff` or `cutoffs`, MDAPY uses the bonds in the
+[topology](../structures/topology.md) of the system, for example those of a LAMMPS data
+file. Each bond joins the nearest periodic images of its two atoms.
+
+`compute(system, *, progress=None, cancel=None)` takes `progress` and `cancel` as [every
+analysis](index.md#parameters) does. It takes no neighbor list.
+
+**Cost.** The time grows with the number of paths from each atom that are up to half as
+long as the largest ring. For 1000 atoms of diamond, rings of up to 8 atoms take about
+0.02 s, those of up to 12 atoms a few tenths of a second and those of up to 14 atoms about
+2 s on 10 cores.
 
 ## Results
 
-A `RingResult`:
+`compute` returns a `RingResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
@@ -73,52 +80,64 @@ A `RingResult`:
 | `counts` | (max_size + 1,) int64 | the number of rings of each size |
 | `per_atom` | (N,) int64 | the number of rings each atom is in; its column `rings` |
 
-The rings are in the order of their first atom, then of size, then of
-their atoms. `polygons(system)` gives a `TriangleMesh` of the rings, a fan
-of triangles about the center of each, and the ring of each triangle, for
-`render(mesh=..., mesh_color=...)`.
+The rings are sorted by their first atom, then by their size and then by their other
+atoms.
+
+To draw the rings, call `polygons(system)`. It returns a `TriangleMesh`, in which each
+ring is a fan of triangles around its center, and the ring that each triangle belongs to.
+Pass them to `render(mesh=..., mesh_color=...)` as in the example.
 
 ## Errors
 
-`RingStatistics` raises `InvalidParameter` for sizes that are not integers
-with 3 ≤ `min_size` ≤ `max_size` ≤ 36, and for both `cutoff` and
-`cutoffs`; `compute` raises `MissingProperty` without a cutoff for a
-system with no bonds in its topology, and with `cutoffs` for a system
-without an element column.
+The constructor raises `InvalidParameter`
+
+- when `min_size` or `max_size` is not an integer, or they do not satisfy 3 ≤ `min_size` ≤
+  `max_size` ≤ 36;
+- when you give both `cutoff` and `cutoffs`;
+- when a cutoff is not positive;
+- when `cutoffs` contains an unknown element.
+
+`compute` raises `MissingProperty` when you give no cutoff and the topology of the system
+has no bonds, and when you use `cutoffs` and the system has no `element` column.
 
 ## Definition
 
-A ring is a closed path of bonds through distinct atoms, its atoms told
-apart by their periodic images, so that a path around a periodic box is no
-ring however small the box. A ring of n atoms is a shortest-path ring when
-the number of bonds between any two of its atoms along the shortest path
-through the whole network equals the smaller number along the ring:
+A ring is a closed path of bonds through distinct atoms. Two periodic images of an atom
+are different atoms. A path that goes around a periodic box is therefore not a ring,
+however small the box is.
+
+Number the atoms of a ring of $n$ atoms along the ring, so that atom $i$ is at the place
+$k_i$. The ring is a shortest-path ring when
 
 $$
 d(i, j) = \min(|k_i - k_j|,\; n - |k_i - k_j|)
 $$
 
-for atoms $i$ and $j$ at places $k_i$ and $k_j$ of the ring of $n$ atoms, with
-$d(i, j)$ the number of bonds of the shortest path between them in the network. A ring with a shortcut,
-a shorter path between two of its atoms elsewhere in the network, is
-two smaller rings and is left out. Two atoms joined by several paths of
-the same length make every ring of two of them a shortest-path ring: the
-faces of a cube and the four hexagons about its body diagonals, three
-rings of six atoms where two atoms are joined by three paths of three
-bonds. Other definitions differ in such cases: OVITO's find rings keeps
-some of them, and primitive or strong rings keep fewer.
+for every two of its atoms $i$ and $j$. Here $d(i, j)$ is the number of bonds of the
+shortest path between them in the whole network, and the right side is the smaller number
+of bonds along the ring. If a shorter path between two atoms exists elsewhere in the
+network, this shortcut divides the ring into two smaller rings, and the ring is not
+counted.
 
-Each ring is found from its atom of the smallest index: a breadth-first
-search of the network from it, each atom in each periodic image a node of
-its own, gives every shortest path out to half the largest ring; a ring of
-2k atoms is two such paths to an atom k bonds away that share no other
-atom, a ring of 2k + 1 atoms two paths to the two ends of a bond k bonds
-away, and each is kept when no two of its atoms have a shortcut.
+**Several paths of the same length.** Two atoms can be joined by several shortest paths.
+Every two of these paths that share no other atom then make a shortest-path ring, if it
+has no shortcut between other atoms. In a cube, two opposite corners are three bonds
+apart, and the cube has four such rings of six atoms besides its six faces. In our tests,
+OVITO finds the same rings; by default it leaves out those of three atoms. Other
+definitions, such as primitive or strong rings, keep fewer.
+
+**How the rings are found.** MDAPY finds each ring from its atom with the smallest index.
+A breadth-first search from this atom gives all shortest paths up to half the size of the
+largest ring. A ring of $2k$ atoms consists of two such paths to an atom $k$ bonds away. A
+ring of $2k + 1$ atoms consists of two paths to the two ends of a bond, both $k$ bonds
+away. The two paths must share no other atom. MDAPY then keeps the ring if no two of its
+atoms have a shortcut.
 
 ## See also
 
-- OVITO [Find rings](https://docs.ovito.org/reference/pipelines/modifiers/find_rings.html).
-- [Cluster analysis](clusters.md), with the same bonds.
+- The [cluster analysis](clusters.md) finds the atoms that are joined by the same bonds.
+- OVITO has the same analysis as [Find
+  rings](https://docs.ovito.org/reference/pipelines/modifiers/find_rings.html).
 
 !!! quote "Please cite"
     [Franzblau (1991)](../reference/references.md#franzblau1991).

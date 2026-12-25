@@ -1,8 +1,12 @@
 # Warren–Cowley parameters
 
-`WarrenCowley` measures the chemical short-range order of an alloy: whether
-the neighbors of each element are richer or poorer in another element than
-the alloy as a whole, among the nearest neighbors or shell by shell.
+The Warren–Cowley parameters measure the chemical short-range order of an alloy. They tell
+whether the neighbors of an element contain more or less of another element than the alloy
+as a whole. A parameter is 0 in a random alloy, negative when two elements prefer to be
+neighbors and positive when they avoid each other.
+
+In MDAPY it is the class `WarrenCowley`. It computes the parameters for the nearest
+neighbors, or separately for each shell of neighbors:
 
 ```python
 import numpy as np
@@ -24,8 +28,8 @@ shells.alpha.shape  # (2, 2, 2): shell, row, column
 same = WarrenCowley(cutoff=(2.7, 3.3)).compute(system)
 ```
 
-The ordered crystal against the same atoms with their elements shuffled,
-over the first four shells of the bcc lattice:
+The next example compares the ordered crystal with the same atoms after their elements are
+shuffled, for the first four shells of the bcc lattice:
 
 ```python
 from mdapy.visualization import plot, render
@@ -56,11 +60,13 @@ with plot.style():
 ![CsCl-ordered CuZn](images/warren-cowley-b2.png){ width="49%" }
 ![Warren–Cowley parameters by shell](images/warren-cowley.png){ width="49%" }
 
-*Left: CuZn in the CsCl order, Cu orange and Zn gray-violet. Right: the order of Zn
-around Cu shell by shell, −1 for a shell of Zn only and 1 for one of Cu
-only; with the elements shuffled it stays near 0.*
+*Left: CuZn with CsCl order, Cu in orange and Zn in gray-violet. Right: the parameter of
+Zn around Cu in each shell. In the ordered crystal it is −1 for a shell that contains only
+Zn and 1 for a shell that contains only Cu. With shuffled elements it stays near 0, here
+within about 0.1.*
 
-The parameters of one shell, every pair at once, as a matrix with its values:
+`plot.warren_cowley` draws the parameters of all pairs in one shell as a matrix with their
+values:
 
 ```python
 from mdapy.build import random_alloy
@@ -78,56 +84,67 @@ with plot.style():
 
 ![Warren–Cowley parameters as matrices](images/warren-cowley-matrix.png)
 
-*Left: Cu<sub>3</sub>Au in the L1<sub>2</sub> order, where Au has only Cu around
-it, so that the Au–Au parameter is 1. Right: a random CoCrFeNi, near 0 for every
-pair. For parameters of several shells, `shell` chooses the one to draw; see
-[plots](visualization/plots.md).*
+*Left: Cu<sub>3</sub>Au with L1<sub>2</sub> order. The nearest neighbors of Au are all Cu,
+so the parameter of Au–Au is 1. Right: a random CoCrFeNi alloy, in which the parameters of
+all pairs are near 0.*
+
+If the result has several shells, choose the one to draw with `shell`, as shown on the
+page on [plots](visualization/plots.md).
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cutoff` | float64 or sequence of float64 | `None` | Å | neighbors are closer than it; increasing cutoffs make shells, each from the cutoff before it to its own |
-| `num_neighbors` | int32 or sequence of int32 | `None` | | instead of `cutoff`, the number of nearest neighbors; a sequence makes shells of so many nearest neighbors one after the other, such as (12, 6, 24) in fcc |
+| `cutoff` | float64 or sequence of float64 | `None` | Å | the neighbors are the atoms closer than this; a sequence of increasing cutoffs makes shells, each from the previous cutoff to its own |
+| `num_neighbors` | int32 or sequence of int32 | `None` | | instead of `cutoff`, the number of nearest neighbors; a sequence gives the number of neighbors in each shell, such as (12, 6, 24) in fcc |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters); the system needs an
-`element` column. A given neighbor list must reach the cutoff or hold the
-`num_neighbors` nearest neighbors of every atom.
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). The system needs an `element` column. If you pass a
+neighbor list, its cutoff must be at least the largest `cutoff`, or it must contain the
+nearest neighbors of every atom in all shells.
 
 ## Results
 
-A `WarrenCowleyResult`:
+`compute` returns a `WarrenCowleyResult`:
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
 | `elements` | tuple of str | the elements, by atomic number |
-| `alpha` | (n, n) float64 | $\alpha_{ab}$, row $a$ and column $b$; NaN for an element whose atoms have no neighbors; (shells, n, n) for shells |
-| `result[a, b]` | float64 | one parameter; an array over the shells for shells |
-| `result[a, b, shell]` | float64 | the parameter of one shell |
+| `alpha` | (n, n) float64 | $\alpha_{ab}$ in row $a$ and column $b$, with $n$ the number of elements; NaN in the row of an element whose atoms have no neighbors; (shells, n, n) when you asked for shells |
+| `result[a, b]` | float64 | the parameter of one pair of elements; an array over the shells when you asked for shells |
+| `result[a, b, shell]` | float64 | with shells, the parameter of one shell, numbered from 0 |
 
 ## Errors
 
-The constructor raises `InvalidParameter` without exactly one of `cutoff`
-and `num_neighbors`, for one that is not positive, cutoffs that do not
-increase, or numbers of neighbors that are not integers; `compute` raises it
-for a neighbor list that does not fit, and `MissingProperty` without an
-`element` column; `result[a, b]` raises `InvalidParameter` for an element
-not in the system, and `result[a, b, shell]` for parameters of one shell.
+The constructor raises `InvalidParameter`
+
+- when you give neither `cutoff` nor `num_neighbors`, or both;
+- when a cutoff is not positive, or the cutoffs do not increase;
+- when a number of neighbors is not an integer or is smaller than 1.
+
+`compute` raises `InvalidParameter` when the neighbor list does not fit, and
+`MissingProperty` when the system has no `element` column. `result[a, b]` raises
+`InvalidParameter` when the system does not contain one of the elements.
+`result[a, b, shell]` raises it when the result has no shells.
 
 ## Definition
+
+The parameter of the elements $a$ and $b$ is
 
 $$
 \alpha_{ab} = 1 - \frac{p(b \mid a)}{x_b},
 $$
 
-where $p(b \mid a)$ is the fraction of atoms of element $b$ among the
-neighbors of all atoms of element $a$, and $x_b$ the fraction of $b$ in the
-system; in a shell, the neighbors are those of the shell. It is 0 for a
-random alloy, negative for pairs that attract each
-other and positive for pairs that avoid each other; in the CsCl structure
-with 8 neighbors, $\alpha_{ab} = -1$ between unlike and 1 between like
-elements.
+Here $p(b \mid a)$ is the fraction of atoms of element $b$ among the neighbors of all
+atoms of element $a$, and $x_b$ is the fraction of $b$ in the system. For a shell, only
+the neighbors in this shell count.
+
+In the CsCl structure with 8 neighbors, $\alpha_{ab}$ is −1 between unlike elements and 1
+between like elements.
 
 !!! quote "Please cite"
     [Cowley (1950)](../reference/references.md#cowley1950).
+
+## See also
+
+- [Sublattice order](sublattice-order.md) measures the long-range order of a bcc alloy.

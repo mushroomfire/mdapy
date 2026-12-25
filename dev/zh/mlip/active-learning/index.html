@@ -1,0 +1,2850 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/mlip/active-learning/">
+      
+      
+        <link rel="prev" href="../validation/">
+      
+      
+        <link rel="next" href="../../examples/">
+      
+      
+        
+          <link rel="alternate" href="../../../mlip/active-learning/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>主动学习 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#active-learning" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              主动学习
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../mlip/active-learning/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dft/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MLIP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../perturbation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    生成结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../vasp/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    标注与检查
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../soap/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    挑选构型
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    训练模型
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../errors/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    评估模型
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主动学习
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主动学习
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-round-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a round does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-a-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a cluster
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="On a cluster">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-rounds-of-aluminium" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The rounds of aluminium
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-choice-of-frames" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The choice of frames
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The choice of frames">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#without-grades" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Without grades
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-round-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a round does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-a-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a cluster
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="On a cluster">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-rounds-of-aluminium" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The rounds of aluminium
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-choice-of-frames" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The choice of frames
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The choice of frames">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#without-grades" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Without grades
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="active-learning">Active learning<a class="headerlink" href="#active-learning" title="Permanent link">&para;</a></h1>
+<p><code>ActiveLearning</code> improves a <a href="../../simulation/potentials/mirap/">MIRAP</a> potential in rounds:
+it labels frames, trains a model with <a href="https://github.com/mushroomfire/mirap">mirap</a>, runs
+molecular dynamics with that model, and labels frames of these runs next. It takes a script of functions that would be written anyway, in this process or
+as jobs of a cluster, and goes on where it was stopped. For a set that is made once, without
+a model, see <a href="../generation/">Generated structures</a>; to choose from frames that are
+there, see <a href="../selection/">Choosing frames</a>.</p>
+<p>A potential for aluminium, with the labels of MDAPY's <a href="../../dft/dft/">DFT</a>:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span><span class="p">,</span> <span class="n">MIRAP</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">ActiveLearning</span><span class="p">,</span> <span class="n">generate_structures</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">box</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.04</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 108 atoms</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">():</span>  <span class="c1"># what computes the labels</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">return</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"Al.upf"</span><span class="p">},</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">start</span><span class="p">):</span>  <span class="c1"># the frames of a run with a model</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">state</span> <span class="o">=</span> <span class="n">start</span><span class="o">.</span><span class="n">info</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">MIRAP</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">),</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"temperature"</span><span class="p">],</span> <span class="n">seed</span><span class="o">=</span><span class="n">state</span><span class="p">[</span><span class="s2">"seed"</span><span class="p">])</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        <span class="k">yield from</span> <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>            <span class="mi">50_000</span><span class="p">,</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>            <span class="n">save_every</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>            <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>            <span class="n">temperature</span><span class="o">=</span><span class="n">state</span><span class="p">[</span><span class="s2">"temperature"</span><span class="p">],</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>            <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="p">)</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">loop</span> <span class="o">=</span> <span class="n">ActiveLearning</span><span class="p">(</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="s2">"al"</span><span class="p">,</span>  <span class="c1"># the folder that holds everything</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">initial</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">(</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>        <span class="n">generate_structures</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="p">(</span><span class="mf">8.3</span><span class="p">,</span> <span class="mf">33.2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">structures</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="p">),</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">starts</span><span class="o">=</span><span class="p">[</span><span class="n">box</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">900</span><span class="p">,</span> <span class="mi">1500</span><span class="p">)],</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">explore</span><span class="o">=</span><span class="n">explore</span><span class="p">,</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">train</span><span class="o">=</span><span class="s2">"input.toml"</span><span class="p">,</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="p">)</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">loop</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="nb">print</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">table</span><span class="p">)</span>  <span class="c1"># the errors of each round</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">model</span><span class="p">())</span>  <span class="c1"># the last model</span>
+</code></pre></div>
+<p><code>input.toml</code> is the input of <code>mirap train</code>, without the training set, the number of epochs
+and the folder, which the loop writes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[model]</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">preset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"M"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">type_names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Al"</span><span class="p">]</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">cutoff_radial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">6.0</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">cutoff_angular</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5.0</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">mole_experts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">[train]</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">valid_ratio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">batch_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">lr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">lr_min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-6</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">stage2_start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.67</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">compile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p>Any other key of mirap passes through. To tune a universal model rather than train a new
+one, give <code>init_from = "mirap-m-omat.pt"</code> in <code>[train]</code> and no table <code>[model]</code>: each round
+then starts from that model.</p>
+<h2 id="what-a-round-does">What a round does<a class="headerlink" href="#what-a-round-does" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Label.</strong> <code>label</code> gives a calculator, which computes energy, forces and virial of each new
+   frame. A label that fails, such as a field that does not converge, is left out and counted;
+   for magnetic cells give the calculator <a href="../../dft/scf/#rescuing-a-field"><code>rescue=True</code></a>.</li>
+<li><strong>Train.</strong> A new model on all labelled frames, for the same number of optimizer <code>steps</code>
+   in each round.</li>
+<li><strong>Explore.</strong> <code>explore</code> runs from each of <code>starts</code>. A run ends early, and is counted as
+   broken, when two atoms come closer than <code>closest</code> allows, when the volume per atom leaves
+   half to twice that of its start, or when MDAPY raises an error, as for a force that is not
+   finite. Its frames before that are kept. They are looked at as they are saved: what goes
+   wrong between two saved frames is seen at the second.</li>
+<li><strong>Grade.</strong> mirap gives each frame its <a href="#the-choice-of-frames">extrapolation grade</a>. A run
+   gives frames up to and including its first above <code>max_grade</code>: beyond it the model may
+   drive the atoms to states that no real material visits.</li>
+<li><strong>Choose.</strong> The share <code>random</code> of the <code>labels</code>, by default all, is drawn from these frames
+   whatever their grade; the others are taken from the highest grade down, each only if it is still new
+   after those taken before it. When fewer are new, fewer are labelled.</li>
+<li><strong>Measure.</strong> The chosen frames are labelled, and the errors of the model on them, which it
+   was not trained on, go into the <a href="#the-table">table</a>. They join the training set of
+   the next round.</li>
+</ol>
+<p>The loop ends when the errors on the random frames plus their standard error are within
+<code>target</code> in two rounds in a row, in which no run was broken or went beyond <code>max_grade</code>; when
+no frame is new; or after <code>rounds</code>. It says which. Run again with a larger <code>rounds</code> or another
+<code>target</code>, the same script goes on.</p>
+<h2 id="on-a-cluster">On a cluster<a class="headerlink" href="#on-a-cluster" title="Permanent link">&para;</a></h2>
+<p>With <code>slurm=</code> each step becomes jobs, and the process of the script only submits them and
+waits. A test set, energies of free atoms and a target:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">Slurm</span><span class="p">,</span> <span class="n">perturb</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">cells</span><span class="p">(</span><span class="n">seed</span><span class="p">):</span>  <span class="c1"># fcc from 85 to 120 % of the volume, and generated cells</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">fcc</span><span class="p">,</span> <span class="n">frames</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.04</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="p">[]</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.85</span><span class="p">,</span> <span class="mf">1.20</span><span class="p">,</span> <span class="mi">15</span><span class="p">)):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="n">cell</span> <span class="o">=</span> <span class="n">fcc</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">fcc</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">*</span> <span class="n">v</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">),</span> <span class="n">scale_positions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="n">frames</span> <span class="o">+=</span> <span class="n">perturb</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">strain</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">100</span> <span class="o">*</span> <span class="n">seed</span> <span class="o">+</span> <span class="n">k</span><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">made</span> <span class="o">=</span> <span class="n">generate_structures</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="p">(</span><span class="mf">8.3</span><span class="p">,</span> <span class="mf">33.2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="k">return</span> <span class="p">[</span><span class="o">*</span><span class="n">frames</span><span class="p">,</span> <span class="o">*</span><span class="n">made</span><span class="o">.</span><span class="n">structures</span><span class="p">]</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">loop</span> <span class="o">=</span> <span class="n">ActiveLearning</span><span class="p">(</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="s2">"al"</span><span class="p">,</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="n">initial</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">cells</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">test</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">cells</span><span class="p">(</span><span class="mi">1</span><span class="p">)[::</span><span class="mi">4</span><span class="p">],</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">starts</span><span class="o">=</span><span class="p">[</span><span class="n">box</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">900</span><span class="p">,</span> <span class="mi">1500</span><span class="p">)],</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">explore</span><span class="o">=</span><span class="n">explore</span><span class="p">,</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">train</span><span class="o">=</span><span class="s2">"input.toml"</span><span class="p">,</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">atom_energies</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="o">-</span><span class="mf">59.64</span><span class="p">},</span>  <span class="c1"># of the free atom, with the same pseudopotential</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">target</span><span class="o">=</span><span class="p">{</span><span class="s2">"energy"</span><span class="p">:</span> <span class="mf">0.003</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">},</span>  <span class="c1"># eV per atom, eV/Å</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">slurm</span><span class="o">=</span><span class="n">Slurm</span><span class="p">(</span><span class="n">explore</span><span class="o">=</span><span class="s2">"gpu.sh"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"gpu.sh"</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="s2">"mirap.sh"</span><span class="p">,</span> <span class="n">tasks</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="p">)</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="n">loop</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="nb">print</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">table</span><span class="p">)</span>
+</code></pre></div>
+<p><code>gpu.sh</code> and <code>mirap.sh</code> are job scripts as you write them for your cluster, with the line
+<code>{command}</code> where the work goes. <code>mirap.sh</code> activates the environment of mirap, which may be
+another one than that of MDAPY:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1">#SBATCH --partition=gpu</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">#SBATCH --gres=gpu:1</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">#SBATCH --cpus-per-task=4 --mem=30G --time=04:00:00</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">source</span><span class="w"> </span>/path/to/envs/mdapy/bin/activate
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="o">{</span>command<span class="o">}</span>
+</code></pre></div>
+<p>Start the script where <code>sbatch</code> works, in the folder of its files, and leave it running, such
+as in <code>tmux</code>, or in a long job on a processor. It asks <code>squeue</code> every <code>poll</code> seconds
+and needs neither a GPU nor much of a processor, but for the errors of a round, which it
+computes itself. It may be killed at any time and started again.</p>
+<ul>
+<li><strong>Every job runs this script again</strong>, up to <code>run()</code>, which does the part of the job and
+  ends the process there. What stands above <code>run()</code> is executed in every job: keep long
+  calculations inside <code>initial</code> and <code>test</code>, which run once. What follows <code>run()</code>, as
+  <code>print(loop.table)</code>, is not reached in a job.</li>
+<li><code>tasks</code> jobs share the labels, or the runs, of a round as one array. A result is kept as
+  soon as it is there, so a job at its time limit loses only what it was at. What a job left
+  undone, through a time limit, a node or preemption, goes into the next one; a training goes
+  on from its checkpoint.</li>
+<li>Choose the time limit of the jobs well above the time of one run and of one label: either
+  starts from its beginning in the next job, is <a href="#errors">given up</a> after three, and a run
+  gives none of its frames before it ends.</li>
+<li>The loop looks only at jobs whose names it made, <code>mdapy-</code> with a number of its folder, and
+  cancels none. To stop a loop, end the process and cancel its jobs with <code>scancel</code>.</li>
+<li>Where a process may not live for days, call <code>loop.step()</code> in place of <code>run()</code>, from a
+  short job or <code>cron</code>: it takes in what the jobs have done, submits the next and returns.</li>
+</ul>
+<h3 id="the-rounds-of-aluminium">The rounds of aluminium<a class="headerlink" href="#the-rounds-of-aluminium" title="Permanent link">&para;</a></h3>
+<p>This script reached its target after three rounds, in 10 hours with the waiting for the queue.
+It was killed twice on the way and started again, the second time with <code>labels=20</code>, to spend less
+on the last round:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Round</th>
+<th style="text-align: right;">Training frames</th>
+<th style="text-align: right;">New labels</th>
+<th style="text-align: right;">Energy, random (meV per atom)</th>
+<th style="text-align: right;">Forces, random (eV/Å)</th>
+<th style="text-align: right;">Forces, 1500 K (eV/Å)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">350</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">2.4 ± 0.6</td>
+<td style="text-align: right;">0.051 ± 0.019</td>
+<td style="text-align: right;">0.089</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">410</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0.7 ± 0.1</td>
+<td style="text-align: right;">0.020 ± 0.006</td>
+<td style="text-align: right;">0.042</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">470</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.5 ± 0.1</td>
+<td style="text-align: right;">0.027 ± 0.008</td>
+<td style="text-align: right;">0.038</td>
+</tr>
+</tbody>
+</table>
+<p>No label failed, and no run was broken or went beyond <code>max_grade</code>. The first 60 labels more
+than halve the errors; the next 60 change little. The error of all random frames even rises in the last round,
+though that of no run does by more than 3 %: 9 of its 20 frames happen to come from the
+liquid at 1500 K, where the forces are largest, against 8 of 60 in the round before.</p>
+<p>The picture is made from the files of the loop:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">temperature</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"run"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="s2">"T"</span><span class="p">:</span> <span class="p">[</span><span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">900</span><span class="p">,</span> <span class="mi">1500</span><span class="p">]})</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#86b6ef"</span><span class="p">,</span> <span class="s2">"#2a78d6"</span><span class="p">,</span> <span class="s2">"#104281"</span><span class="p">]</span>  <span class="c1"># a round each, light to dark</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">rms</span> <span class="o">=</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"force_rmse"</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">file</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"al"</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"round-*/chosen.csv"</span><span class="p">))):</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>        <span class="n">frames</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">file</span><span class="p">)</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"run"</span><span class="p">)</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>        <span class="n">runs</span> <span class="o">=</span> <span class="n">frames</span><span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="s2">"T"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">rms</span><span class="p">)</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"T"</span><span class="p">)</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>        <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>            <span class="n">runs</span><span class="p">[</span><span class="s2">"T"</span><span class="p">],</span> <span class="n">runs</span><span class="p">[</span><span class="s2">"force_rmse"</span><span class="p">],</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"round </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>        <span class="p">)</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>        <span class="n">right</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="s2">"grade"</span><span class="p">],</span> <span class="n">frames</span><span class="p">[</span><span class="s2">"force_rmse"</span><span class="p">],</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"temperature of the run (K)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"force error (eV/Å)"</span><span class="p">)</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"extrapolation grade"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"force error of a frame (eV/Å)"</span><span class="p">)</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>    <span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/active-learning"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="Force errors of the three rounds against the temperature of the run and against the grade" src="../../../mlip/images/active-learning.png" /></p>
+<p><em>Left: the force error of each model on the random frames of its own runs. Right: the same
+frames one by one. In round 0 the frames of the liquid lie above grade 1 and have the largest
+errors; once such frames are in the training set, all lie below 1, and there the
+grade says little about the error.</em></p>
+<p><strong>The test set did not get better</strong>, and shows what the loop does not learn. The errors of its
+38 cells of fcc and of its 50 generated cells, 43 of them dense and 7 with vacuum around them
+(energy in meV per atom, forces in eV/Å):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Round</th>
+<th style="text-align: right;">fcc cells</th>
+<th style="text-align: right;">Dense generated cells</th>
+<th style="text-align: right;">With vacuum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.8, 0.006</td>
+<td style="text-align: right;">28, 0.21</td>
+<td style="text-align: right;">161, 0.47</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.1, 0.007</td>
+<td style="text-align: right;">28, 0.22</td>
+<td style="text-align: right;">160, 0.50</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.3, 0.007</td>
+<td style="text-align: right;">29, 0.22</td>
+<td style="text-align: right;">183, 0.57</td>
+</tr>
+</tbody>
+</table>
+<p>The generated cells are of any packing, with 8.3 to 33.2 Å³ per atom, and with vacuum
+they are slabs or clusters; the energy error of the last column is mostly that of one cluster of three atoms. Runs
+at zero pressure from fcc never visit such states, so no round adds frames like them. This
+model is one for fcc aluminium and its liquid near zero pressure; for shocks, surfaces or other phases,
+let runs start there as well.</p>
+<p><strong>Longer training did not help either.</strong> The last model trained again on the same frames, with twice
+the steps: 0.7 meV per atom and 0.030 eV/Å on the 20 random frames instead of 0.5 and
+0.027, and 58 meV per atom and 0.127 eV/Å on the whole test set instead of 55 and 0.133. One
+training of each does not tell such differences from chance, but 20,000 steps are enough here.</p>
+<p>The jobs of the loop took 19.0 GPU-hours on V100 GPUs: 3.9 for the 438 labels of the first frames and the test
+set, of 2 to 32 atoms, 13.9 for the 140 labels of 108 atoms, 0.8 for the three trainings,
+and 0.3 for the twelve runs, the grades and the start. As the labels cost nearly everything, small
+cells in <code>starts</code> save the most.</p>
+<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>ActiveLearning(folder, *, ...)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>folder</code></td>
+<td>str or path</td>
+<td></td>
+<td></td>
+<td>the folder of the loop, made if it is not there</td>
+</tr>
+<tr>
+<td><code>initial</code></td>
+<td>function</td>
+<td></td>
+<td></td>
+<td>gives the frames of the first training; called once</td>
+</tr>
+<tr>
+<td><code>starts</code></td>
+<td>sequence of <code>System</code></td>
+<td></td>
+<td></td>
+<td>the structures the runs start from, one run each in every round; what <code>explore</code> needs to know, such as a temperature, is in their <code>info</code></td>
+</tr>
+<tr>
+<td><code>explore</code></td>
+<td>function</td>
+<td></td>
+<td></td>
+<td><code>explore(model, start)</code> gives the frames of a run, normally as a generator; <code>model</code> is the path of the model file, and the <code>info</code> of <code>start</code> also holds <code>round</code>, <code>run</code> and <code>seed</code>, a positive number that no other run has</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>function</td>
+<td></td>
+<td></td>
+<td>gives the calculator of the labels; a function because a DFT cannot be made where there is no GPU</td>
+</tr>
+<tr>
+<td><code>train</code></td>
+<td>str or path</td>
+<td></td>
+<td></td>
+<td>the input file of mirap, without <code>train_xyz</code>, <code>epochs</code>, <code>resume</code> and <code>out_dir</code></td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>function</td>
+<td><code>None</code></td>
+<td></td>
+<td>gives frames that are labelled but never trained on; called once</td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>int32</td>
+<td>60</td>
+<td></td>
+<td>the most frames to label in a round</td>
+</tr>
+<tr>
+<td><code>random</code></td>
+<td>float64</td>
+<td>1</td>
+<td></td>
+<td>the share of them drawn at random; the others are <a href="#the-choice-of-frames">chosen by their grade</a></td>
+</tr>
+<tr>
+<td><code>closest</code></td>
+<td>float64</td>
+<td>0.5</td>
+<td></td>
+<td>two atoms closer than this fraction of the sum of their covalent radii end a run, as in <a href="../checks/"><code>check_frames</code></a></td>
+</tr>
+<tr>
+<td><code>max_grade</code></td>
+<td>float64</td>
+<td>10</td>
+<td></td>
+<td>a run gives no frames after its first of a higher grade; <code>None</code>, only with <code>random=1</code>, for a <a href="#without-grades">loop without grades</a></td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>dict</td>
+<td><code>None</code></td>
+<td>eV per atom, eV/Å</td>
+<td>the errors of <code>"energy"</code> and <code>"forces"</code>, or one of them, at which the loop ends</td>
+</tr>
+<tr>
+<td><code>rounds</code></td>
+<td>int32</td>
+<td>10</td>
+<td></td>
+<td>the most rounds</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td>int32</td>
+<td>20000</td>
+<td></td>
+<td>the optimizer steps of each training</td>
+</tr>
+<tr>
+<td><code>atom_energies</code></td>
+<td>dict</td>
+<td><code>None</code></td>
+<td>eV</td>
+<td>an energy of each element that is taken off the labels in the training set; the labels in the folder stay as computed</td>
+</tr>
+<tr>
+<td><code>weight</code></td>
+<td>function</td>
+<td><code>None</code></td>
+<td></td>
+<td><code>weight(frame)</code> gives the weight of a labelled frame in the training, up to 100; 1 for each by default</td>
+</tr>
+<tr>
+<td><code>mirap</code></td>
+<td>str</td>
+<td><code>"mirap"</code></td>
+<td></td>
+<td>the command, such as its path in another environment</td>
+</tr>
+<tr>
+<td><code>slurm</code></td>
+<td><code>Slurm</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>the job scripts; without it everything runs in this process, one after the other</td>
+</tr>
+</tbody>
+</table>
+<p><code>Slurm(*, ...)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>explore</code></td>
+<td>str or path</td>
+<td><code>"gpu.sh"</code></td>
+<td></td>
+<td>the job script of the runs, and of <code>initial</code> and <code>test</code></td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>str or path</td>
+<td><code>"gpu.sh"</code></td>
+<td></td>
+<td>the job script of the labels</td>
+</tr>
+<tr>
+<td><code>train</code></td>
+<td>str or path</td>
+<td><code>"mirap.sh"</code></td>
+<td></td>
+<td>the job script of the training and the grades</td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td>int32 or dict</td>
+<td>1</td>
+<td></td>
+<td>how many jobs share the runs or labels of a round, or a dict of it for <code>"explore"</code> and <code>"label"</code></td>
+</tr>
+<tr>
+<td><code>poll</code></td>
+<td>float64</td>
+<td>300</td>
+<td>s</td>
+<td>the time between two looks at the queue</td>
+</tr>
+</tbody>
+</table>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run()</code></td>
+<td></td>
+<td>runs the loop to its end, or goes on with it</td>
+</tr>
+<tr>
+<td><code>step()</code></td>
+<td>bool</td>
+<td>does the next step; whether the loop has ended</td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td>polars.DataFrame</td>
+<td>the rounds that have ended, <a href="#the-table">below</a></td>
+</tr>
+<tr>
+<td><code>rounds_done</code></td>
+<td>int32</td>
+<td>how many they are</td>
+</tr>
+<tr>
+<td><code>model(round=-1)</code></td>
+<td>str</td>
+<td>the model file of a round, by default the last trained</td>
+</tr>
+<tr>
+<td><code>frames(round=None)</code></td>
+<td>list of <code>System</code></td>
+<td>the labelled frames without those of <code>test</code>: all, or those the model of a round was trained on; <code>kind</code> in their <code>info</code> is <code>"initial"</code>, <code>"random"</code> or <code>"grade"</code></td>
+</tr>
+</tbody>
+</table>
+<p>What a property makes of the rounds needs no more than a loop over them, such as
+<code>[vacancy_formation_energy(box, MIRAP(loop.model(k))) for k in range(loop.rounds_done)]</code>.</p>
+<h3 id="the-table">The table<a class="headerlink" href="#the-table" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>round</code></td>
+<td></td>
+<td>the round, from 0</td>
+</tr>
+<tr>
+<td><code>frames</code>, <code>atoms</code></td>
+<td></td>
+<td>of the training set</td>
+</tr>
+<tr>
+<td><code>random_energy</code>, <code>random_forces</code></td>
+<td>eV per atom, eV/Å</td>
+<td>root mean square errors on the random frames</td>
+</tr>
+<tr>
+<td><code>random_energy_error</code>, <code>random_forces_error</code></td>
+<td>eV per atom, eV/Å</td>
+<td>their standard errors</td>
+</tr>
+<tr>
+<td><code>chosen_energy</code>, <code>chosen_forces</code></td>
+<td>eV per atom, eV/Å</td>
+<td>the errors on the frames chosen by grade, with <code>random</code> below 1</td>
+</tr>
+<tr>
+<td><code>test_energy</code>, <code>test_forces</code></td>
+<td>eV per atom, eV/Å</td>
+<td>the errors on the frames of <code>test</code></td>
+</tr>
+<tr>
+<td><code>rank</code></td>
+<td></td>
+<td>the rank correlation of the grade and the force error of the new frames</td>
+</tr>
+<tr>
+<td><code>runs</code>, <code>broken</code></td>
+<td></td>
+<td>the runs, and those that ended early</td>
+</tr>
+<tr>
+<td><code>beyond</code></td>
+<td></td>
+<td>the runs that went above <code>max_grade</code></td>
+</tr>
+<tr>
+<td><code>cut</code></td>
+<td></td>
+<td>the share of all saved frames that came after such a frame, from which nothing is chosen</td>
+</tr>
+<tr>
+<td><code>labels</code>, <code>failed</code></td>
+<td></td>
+<td>the new frames with labels, and those whose label failed</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>random</strong> frames measure the model: they are a fair sample of the runs up to where
+these were cut, not of whole runs. While <code>beyond</code> and <code>broken</code> are not zero, the errors say
+nothing about what came after. The start of a run is not among them. The <strong>chosen</strong> frames were
+taken because the model was unsure of them, so their errors are larger. As the frames of
+one run resemble each other, the standard error counts runs, not frames; with few runs it is
+too small, by about a tenth with 15 and a quarter with 5.</p>
+<p>These errors hold for the states that <code>explore</code> visits and for no others. Signs that a
+loop learns the wrong thing are random errors no smaller than the chosen ones, a <code>rank</code> near
+zero, and errors on the test set that stand still while the random ones fall. The last word
+is that of properties computed with the same DFT, as in
+<a href="../../examples/dft-potential/">A potential from MDAPY's DFT</a>.</p>
+<h3 id="the-folder">The folder<a class="headerlink" href="#the-folder" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>al/
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  initial.xyz  test.xyz  settings.json  calculator.json  loop.log
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  round-000/
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    to-label.xyz         the frames to label
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    labels/00017.xyz     a file for each label, or 00017.failed with the reason
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    train/               input.toml, train.xyz, mirap.txt and what else mirap writes
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    runs/0007.xyz        the frames of a run, and 0007.json with why it ended
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    grade/               the grades of the frames
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    chosen.csv           the chosen frames: grade, run, closest pair, volume, errors
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    errors.json          the row of the table
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    jobs/                the job scripts as submitted, and what the jobs printed
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  round-001/ ...
+</code></pre></div>
+<p>A file that is there is whole and is not computed again; to repeat something, delete its
+file and those that followed from it. <code>starts</code>, <code>explore</code>, <code>labels</code>, <code>random</code>, <code>max_grade</code>, <code>target</code>,
+<code>rounds</code> and <code>input.toml</code> may be changed between two starts of the script and hold from the
+next step on. The calculator and <code>atom_energies</code> may not. All columns and <code>info</code> of the
+labelled frames are kept in the training sets, such as magnetic moments.</p>
+<h2 id="the-choice-of-frames">The choice of frames<a class="headerlink" href="#the-choice-of-frames" title="Permanent link">&para;</a></h2>
+<p>mirap's extrapolation grade writes the environment of an atom in the basis of a set of
+environments of the training set, chosen to span the largest volume, separately for each
+element: up to 1 it lies among them, above 1 outside, and infinite for an element without training atoms
+(<a href="../../reference/references/#podryabinkin2017">Podryabinkin and Shapeev, 2017</a>;
+<a href="../../reference/references/#lysogorskiy2023">Lysogorskiy et al., 2023</a>). The grade of a frame is
+that of its worst atom. It tells new environments; it does not tell a wrong energy of a
+known one. Its scale depends on the model and its training, so that no <code>max_grade</code> fits all:
+<code>loop.log</code> lists the errors of each round by grade, and <code>chosen.csv</code> those of each frame.
+Raise the limit when the frames just above it still have small errors, and lower it when
+frames below it are far off.</p>
+<p><strong>Random or by grade.</strong> With <code>random=0.25</code> three quarters of the frames are chosen by their
+grade. It did not make a better model than frames drawn at random where we compared them:
+liquids and glasses of Al-Zr-Cu with labels of an <a href="../../simulation/potentials/eam/">EAM potential</a>,
+five rounds of up to 40 labels, five loops of each kind that share the first model, tier S, errors on 300 other cells:</p>
+<table>
+<thead>
+<tr>
+<th>Frames</th>
+<th style="text-align: right;">Forces (eV/Å)</th>
+<th style="text-align: right;">Energy (meV per atom)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>before the first round</td>
+<td style="text-align: right;">0.0607 ± 0.0011</td>
+<td style="text-align: right;">16.5 ± 3.4</td>
+</tr>
+<tr>
+<td>at random</td>
+<td style="text-align: right;">0.0242 ± 0.0005</td>
+<td style="text-align: right;">8.1 ± 1.7</td>
+</tr>
+<tr>
+<td>three quarters by grade</td>
+<td style="text-align: right;">0.0242 ± 0.0004</td>
+<td style="text-align: right;">8.4 ± 2.0</td>
+</tr>
+</tbody>
+</table>
+<p>So all are drawn at random by default, which also measures the errors on more frames. But the
+energy surface of an EAM potential is much simpler than that of DFT, so this comparison may not
+show what a better choice gives with DFT labels.</p>
+<h3 id="without-grades">Without grades<a class="headerlink" href="#without-grades" title="Permanent link">&para;</a></h3>
+<p>With <code>max_grade=None</code> step 4 and its job are left out: the frames to label are drawn from all
+frames of the runs, which only <code>closest</code>, the volume and errors end early. <code>rank</code>, <code>beyond</code> and <code>cut</code>
+are then empty in the table, the log lists no errors by grade, and <code>target</code> asks only that no
+run was broken. The limit protects when the first model is weak: in a loop for aluminium that
+began with 40 frames, the first frames above grade 10 had force errors of 0.6 to 1.4 eV/Å, and one
+of these runs went on to twice its volume.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>InvalidParameter</code>: a parameter that is not valid, a job script without <code>{command}</code>, a
+  key in <code>input.toml</code> that is the loop's, a calculator or <code>atom_energies</code> other than those of the first labels, or another
+  process at work in the folder.</li>
+<li><code>CalculationFailed</code>: more than a fifth of the labels of a round failed, no run gave a frame,
+  mirap ended with an error, or three jobs in a row did nothing. The message holds the end of
+  the output. After the cause is mended, the same script goes on.</li>
+</ul>
+<p>A label, or a run, that was started three times and never ended is given up, as one
+that takes its process down. A preemption is not counted when Slurm queues the same job
+again, as <code>#SBATCH --requeue</code> asks for; it is counted when the job is cancelled for it.</p>
+<div class="admonition quote">
+<p class="admonition-title">Please cite</p>
+<p>The grade and the choice by it:
+<a href="../../reference/references/#podryabinkin2017">Podryabinkin and Shapeev (2017)</a> and
+<a href="../../reference/references/#lysogorskiy2023">Lysogorskiy et al. (2023)</a>; MIRAP:
+<a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../validation/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 验证">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                验证
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../examples/" class="md-footer__link md-footer__link--next" aria-label="下一页: 示例">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                示例
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

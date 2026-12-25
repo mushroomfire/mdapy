@@ -1,0 +1,4542 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/reference/glossary/">
+      
+      
+        <link rel="prev" href="../elements/">
+      
+      
+        <link rel="next" href="../references/">
+      
+      
+        
+          <link rel="alternate" href="../../../reference/glossary/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>术语表 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              术语表
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../reference/glossary/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dft/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_11_2" id="__nav_11_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    约定
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_11_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    约定
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../units/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    单位与约定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../elements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    元素
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#potentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        势函数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#simulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模拟
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DFT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#properties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        性质
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分析
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pictures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        图片
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mlip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MLIP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#per-atom-properties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        逐原子性质
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#names-of-functions-and-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        函数和方法的命名
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考文献
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../formats/cif/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件格式
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#potentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        势函数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#simulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模拟
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DFT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#properties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        性质
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分析
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pictures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        图片
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mlip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MLIP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#per-atom-properties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        逐原子性质
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#names-of-functions-and-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        函数和方法的命名
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="_1">术语表<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>这些是 MDAPY 使用的名称。每个模块都沿用它们，因此一个概念在各处只有一个名称。各节按本文档的各部分划分；页面顶部的搜索可以查到任何名称。</p>
+<h2 id="structures">结构<a class="headerlink" href="#structures" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>System</code></td>
+<td>一个原子构型：一个 <code>Box</code>、一张逐原子性质表和全局信息。不可变：各种操作返回新的 <code>System</code>。</td>
+</tr>
+<tr>
+<td><code>Box</code></td>
+<td>模拟盒子：三个晶格矢量、一个原点和周期性标志。</td>
+</tr>
+<tr>
+<td><code>box.matrix</code></td>
+<td>(3, 3) 数组，各行是晶格矢量 <strong>a</strong>、<strong>b</strong>、<strong>c</strong>。</td>
+</tr>
+<tr>
+<td><code>box.pbc</code></td>
+<td>(3,) bool 数组，盒子在某方向为周期时取 <code>True</code>。</td>
+</tr>
+<tr>
+<td><code>Trajectory</code></td>
+<td>一系列帧，惰性读取。</td>
+</tr>
+<tr>
+<td>帧（frame）</td>
+<td><code>Trajectory</code> 中的一个 <code>System</code>。</td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td><code>System</code> 的逐原子表，一个每个原子一行的 polars DataFrame。</td>
+</tr>
+<tr>
+<td><code>system["name"]</code></td>
+<td>某一列、某一分量或基于各列的表达式的值，每个原子一个，为只读的 NumPy 数组。</td>
+</tr>
+<tr>
+<td>条件（condition）</td>
+<td>基于体系各列的 Python 表达式，<code>System.filter</code> 按它保留原子，例如 <code>"positions.z &gt; 10 and element == 'Cu'"</code>。见<a href="../../structures/selecting/">选择与排序原子</a>。</td>
+</tr>
+<tr>
+<td>分量（component）</td>
+<td>数组列中的一个值，写作 <code>column.component</code>：3 个值时为 <code>x</code>、<code>y</code>、<code>z</code>，4 个值时为 <code>x</code>、<code>y</code>、<code>z</code>、<code>w</code>，9 个值时按行为 <code>xx</code> … <code>zz</code>，任意个数时用从 0 开始的索引，例如 <code>positions.z</code> 或 <code>group.1</code>。</td>
+</tr>
+<tr>
+<td><code>info</code></td>
+<td><code>System</code> 的全局信息，例如 <code>energy</code> 或 <code>timestep</code>。</td>
+</tr>
+<tr>
+<td><code>NeighborList</code></td>
+<td>截断半径内的原子对、每个原子的最近邻，或共享一个 Voronoi 面的原子，包括周期镜像。</td>
+</tr>
+<tr>
+<td>原子对（pair）</td>
+<td><code>NeighborList</code> 中的一项：原子 <code>i</code> 和 <code>j</code>，以及 <code>j</code> 的周期镜像 <code>shifts</code>。</td>
+</tr>
+<tr>
+<td><code>shifts</code></td>
+<td>原子对中第二个原子的周期镜像，(3,) int8：配对矢量为 <code>x[j] - x[i] + shifts @ box.matrix</code>。</td>
+</tr>
+<tr>
+<td><code>index_dtype</code></td>
+<td><code>NeighborList.j</code> 等结果中原子索引的整数类型：int32，在使用 64 位索引的构建中为 int64。</td>
+</tr>
+<tr>
+<td><code>TriangleMesh</code></td>
+<td>三角形网格，可以跨越盒子的周期边界：<code>vertices</code>、<code>faces</code>，以及每个顶角的周期镜像 <code>shifts</code>。</td>
+</tr>
+<tr>
+<td><code>Topology</code></td>
+<td>一个体系的键、键角、二面角和反常二面角；每一类是一张表，含 <code>atoms</code>（从 0 开始的行索引）、<code>type</code> 和可选的 <code>type_label</code>。</td>
+</tr>
+<tr>
+<td>格式（format）</td>
+<td>文件格式的名称，通过 <code>format=</code> 传入，例如 <code>extxyz</code>。见<a href="../../structures/io/">读写文件</a>。</td>
+</tr>
+<tr>
+<td><code>interop</code></td>
+<td>与其他软件包的对象相互转换的模块：<code>to_ase</code>、<code>from_ase</code>、<code>to_ase_calculator</code>、<code>from_ase_calculator</code>、<code>to_ovito</code>、<code>from_ovito</code>、<code>to_pymatgen</code>、<code>from_pymatgen</code>、<code>to_freud</code>、<code>from_freud</code>。</td>
+</tr>
+<tr>
+<td>仿射变换（affine transformation）</td>
+<td>把位置 x 映射为 M x + t 的变换，M 为 (3, 3) 矩阵，t 为平移：旋转、剪切、缩放、平移或它们的组合；速度等矢量只受 M 作用。</td>
+</tr>
+<tr>
+<td>选区（selection）</td>
+<td>体系中的一部分原子，以每原子一个值的布尔掩码或原子索引给出。</td>
+</tr>
+<tr>
+<td>掩码（mask）</td>
+<td>(N,) bool，选区中的原子为 true；<code>System.where</code> 给出条件的掩码，分析接受它作为 <code>atoms</code>。</td>
+</tr>
+<tr>
+<td>重叠原子（overlapping atoms）</td>
+<td>与另一原子的距离小于给定值的原子，例如原子的重复副本，或结构拼接处发生冲突的原子；<code>find_overlapping</code> 把它们选出来。</td>
+</tr>
+<tr>
+<td>正交胞（orthogonal cell）</td>
+<td>同一晶体的一个盒子，其晶格矢量分别沿 x、y、z 方向：每个方向取沿该方向的、原盒子晶格矢量的最短组合；由 <code>orthogonal_cell</code> 生成。</td>
+</tr>
+<tr>
+<td>原胞（primitive cell）</td>
+<td>晶体最小的周期性晶胞，由 <code>primitive_cell</code> 得到</td>
+</tr>
+<tr>
+<td>副本（copy）</td>
+<td><code>replicate</code> 并排放置的体系之一；(n<sub>a</sub>, n<sub>b</sub>, n<sub>c</sub>) 中第 (i, j, l) 个副本的编号为 i + n<sub>a</sub>(j + n<sub>b</sub> l)。</td>
+</tr>
+<tr>
+<td>合并体系（combined system）</td>
+<td>把两个体系的原子合在一个体系中，使用第一个体系的盒子，由 <code>combine</code> 生成；OVITO 称之为合并数据集。</td>
+</tr>
+<tr>
+<td>文件模式（file pattern）</td>
+<td>带 <code>*</code> 的文件名，代表与之匹配的文件，按文件名中数字的顺序排列，例如 <code>dump.*.lammpstrj</code>。</td>
+</tr>
+<tr>
+<td>轨迹的拓扑（topology of a trajectory）</td>
+<td>一个体系，通常从 LAMMPS data 文件读入，轨迹的帧从它取得化学键、电荷、分子和其他列，原子按 id 匹配。</td>
+</tr>
+<tr>
+<td>帧所在文件（file of a frame）</td>
+<td><code>Trajectory.file_of(i)</code>，保存轨迹第 <code>i</code> 帧的文件路径，无需读取该帧。</td>
+</tr>
+<tr>
+<td>分子多晶（molecular polycrystal）</td>
+<td>由带 <code>molecule</code> 列的结构单元构成、保持分子完整的多晶：<code>build_polycrystal</code>。</td>
+</tr>
+<tr>
+<td>梯度多晶（gradient polycrystal）</td>
+<td>晶粒尺寸沿一个方向变化的多晶，由 <code>gradient_seeds</code> 的种子点生成。</td>
+</tr>
+<tr>
+<td>双晶（bicrystal）</td>
+<td>周期盒子中同一晶体的两个晶粒，之间有两个相同的晶界：<code>build_bicrystal</code>。见<a href="../../structures/build/grain-boundaries/">晶界</a>。</td>
+</tr>
+<tr>
+<td>重合位置点阵（coincidence site lattice）</td>
+<td>两个晶粒共有的格点位置；每 sigma（Σ）个格点中有一个属于它，即 <code>GrainBoundary.sigma</code>。</td>
+</tr>
+<tr>
+<td>倾转晶界与扭转晶界（tilt and twist boundary）</td>
+<td>旋转轴位于晶界面内或垂直于晶界面的晶界：<code>GrainBoundary.kind</code>；当晶界面在两个晶粒中属于同一 {hkl} 族时，倾转晶界是对称的。</td>
+</tr>
+<tr>
+<td>孪晶界（twin boundary）</td>
+<td>在界面中互为镜像的两个晶粒之间的边界：六方晶体中为 <code>TwinBoundary</code>，fcc 中为 <code>twin_lamellae</code>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="potentials">势函数<a class="headerlink" href="#potentials" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Calculator</code></td>
+<td>为一个 <code>System</code> 计算能量、力和维里的接口。</td>
+</tr>
+<tr>
+<td>平均原子（average atom）</td>
+<td>平均原子势中代表随机合金的单一元素种类；在势函数文件中为 <code>A</code>。</td>
+</tr>
+<tr>
+<td><code>eam/alloy</code>、<code>eam/fs</code></td>
+<td><code>EAM</code> 读取的嵌入原子势的 LAMMPS 样式和文件格式：在 <code>eam/alloy</code>（setfl）中，一种元素给所有元素提供相同的电子密度，在 <code>eam/fs</code>（Finnis–Sinclair）中一种元素给每种元素提供各自的电子密度。</td>
+</tr>
+<tr>
+<td>funcfl</td>
+<td>LAMMPS <code>pair_style eam</code> 的文件格式（源自 DYNAMO）：一种元素及其嵌入能、有效电荷和电子密度；多个文件组成合金，元素对的相互作用由电荷得到。</td>
+</tr>
+<tr>
+<td>MEAM</td>
+<td>修正嵌入原子方法：嵌入能取决于由 0 至 3 阶部分密度（与近邻夹角有关）构成的密度，对相互作用受共同近邻屏蔽；<code>MEAM</code> 读取 LAMMPS <code>pair_style meam</code> 的库文件和参数文件。</td>
+</tr>
+<tr>
+<td>屏蔽（screening）</td>
+<td>MEAM 中的因子 S<sub>ij</sub>（0 到 1），原子对附近、位于 C 小于 C<sub>max</sub> 的椭圆内的原子以此削弱该对相互作用；C 低于 C<sub>min</sub> 时完全屏蔽。</td>
+</tr>
+<tr>
+<td>参考结构（reference structure）</td>
+<td>MEAM 中某元素或元素对的晶体（<code>lattce</code>：fcc、bcc、hcp、dia、dim、sc、b1、b2、l12），其能量随近邻距离的变化是 Rose 函数，由此确定对函数。</td>
+</tr>
+<tr>
+<td>ADP</td>
+<td>角度依赖势：带每个原子近邻的偶极和四极项的嵌入原子方法；<code>ADP</code> 读取 LAMMPS <code>pair_style adp</code> 的文件。</td>
+</tr>
+<tr>
+<td>键序（bond order）</td>
+<td>Tersoff 势中键吸引项的因子 b<sub>ij</sub>，随原子其他近邻的数目及其夹角而减小。</td>
+</tr>
+<tr>
+<td><code>.tersoff</code>、<code>.sw</code></td>
+<td>LAMMPS <code>pair_style tersoff</code> 和 <code>sw</code> 的文件：每个元素三元组 i j k 一组数值，i–j 对的两体项在 i j j 条目中。</td>
+</tr>
+<tr>
+<td>标签（势函数文件中的 label）</td>
+<td>势函数文件中不是元素名的名称，如 Tersoff 文件中的 <code>Si(D)</code> 或 MEAM 库中的 <code>AlS</code>；<code>elements={"Si": "Si(D)"}</code> 把原子的元素映射到它。</td>
+</tr>
+<tr>
+<td>混合规则（mixing rule）</td>
+<td>两种元素对的参数如何由各元素的参数得到，例如 <code>LennardJones</code> 的几何平均或算术平均（LAMMPS 的 <code>pair_modify mix</code>）。</td>
+</tr>
+<tr>
+<td>合力（net force）</td>
+<td>一个构型中所有原子所受力之和：对真空中的晶体或团簇为零。</td>
+</tr>
+<tr>
+<td><code>energy</code></td>
+<td>总能量（eV）</td>
+</tr>
+<tr>
+<td><code>atomic_energies</code></td>
+<td>逐原子能量（eV）</td>
+</tr>
+<tr>
+<td><code>virial</code></td>
+<td>总维里，(3, 3)（eV）</td>
+</tr>
+<tr>
+<td><code>atomic_virials</code></td>
+<td>逐原子维里，(N, 3, 3)（eV）</td>
+</tr>
+<tr>
+<td><code>stress</code></td>
+<td>应力，(3, 3)（GPa），拉伸为正：−<code>virial</code> / 体积</td>
+</tr>
+<tr>
+<td>ZBL</td>
+<td>Ziegler、Biersack 和 Littmark 的两核普适屏蔽排斥势 Z_i Z_j e²/r φ(r/a)；<code>ZBL</code> 在 <code>inner</code> 与 <code>cutoff</code> 之间将其平滑关闭，与 LAMMPS 的 <code>pair_style zbl</code> 相同</td>
+</tr>
+<tr>
+<td>叠加（overlay）</td>
+<td><code>Overlay</code> 的叠加：把多个计算器加在一起，能量、力和维里求和，与 LAMMPS 的 <code>pair_style hybrid/overlay</code> 相同</td>
+</tr>
+<tr>
+<td>DFT-D3、<code>D3</code></td>
+<td>Grimme 等人（2010）的色散修正：对相互作用 −s6 C6/r⁶ − s8 C8/r⁸，在短程被阻尼，C6 按每个原子的配位数从参考体系插值得到，可选 Axilrod、Teller 和 Muto 的三体项</td>
+</tr>
+<tr>
+<td>阻尼（D3 的 damping）</td>
+<td>D3 在短程削去对相互作用的方式：Becke–Johnson（<code>"bj"</code>，有理型）把 rⁿ 换成 rⁿ + R0ⁿ，使对相互作用趋于平稳；零阻尼（<code>"zero"</code>）把每一项乘以 1/(1 + 6 (r/s_r R0)^−α)，使其趋于零</td>
+</tr>
+<tr>
+<td>配位数（D3 的 coordination number）</td>
+<td>对 <code>cn_cutoff</code> 内的原子以 1/(1 + e^(−16 ((R_cov,i + R_cov,j)/r − 1))) 计数得到的原子近邻数，用于选取参考体系的 C6</td>
+</tr>
+</tbody>
+</table>
+<h2 id="simulation">模拟<a class="headerlink" href="#simulation" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thermo</code></td>
+<td>分子动力学运行的热力学状态，一张包含 <code>step</code>、<code>time</code>、<code>temperature</code>、<code>potential_energy</code>、<code>kinetic_energy</code>、<code>total_energy</code>、<code>pressure</code>、<code>volume</code> 和 <code>stress</code> 的表，以及系综和控制项添加的列；见<a href="../../simulation/records/">记录与帧</a></td>
+</tr>
+<tr>
+<td>系综（ensemble）</td>
+<td>分子动力学运行保持不变的量：<code>"nve"</code>、<code>"nvt"</code>、<code>"npt"</code>、<code>"nph"</code>，冲击时为 <code>"nphug"</code> 或 <code>"msst"</code>；见<a href="../../simulation/ensembles/">系综</a></td>
+</tr>
+<tr>
+<td>恒温器（thermostat）</td>
+<td>分子动力学的恒温器：<code>"nose-hoover"</code>（三个 Nosé–Hoover 恒温器组成的链），或 <code>"langevin"</code>（每个原子上的摩擦力和随机力）</td>
+</tr>
+<tr>
+<td>MDAPY 自带的动力学（MDAPY's own dynamics）</td>
+<td><code>MolecularDynamics</code> 在 MDAPY 中用除 LAMMPS 外的任意计算器（或给定 <code>engine="mdapy"</code> 的 LAMMPS 计算器）运行的分子动力学：与 LAMMPS 的 <code>nve</code>、<code>nvt</code>、<code>npt</code> 和 <code>nph</code> fix 相同的方程和步进，适用于小体系</td>
+</tr>
+<tr>
+<td>设备（device）</td>
+<td>计算器的计算位置：<code>"cpu"</code>，或 GPU 上的 <code>"cuda"</code>：NVIDIA 的用 CUDA，AMD 的用 ROCm</td>
+</tr>
+<tr>
+<td>GPU 部分（GPU part）</td>
+<td>MDAPY 为 GPU 编译的代码，即 <code>mdapy-cuda12</code>（NVIDIA）或 <code>mdapy-rocm6</code>（AMD）包，或内置于 MDAPY：势函数和分子动力学的模块 <code>_cuda</code> 或 <code>_hip</code>，平面波 DFT 的 <code>_dft</code>；后者在 CUDA 且 <code>kernels="vendor"</code> 时加载 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER（可选依赖 <code>cuda12-vendor</code>）</td>
+</tr>
+<tr>
+<td>混合精度（mixed precision）</td>
+<td>在 GPU 上，每对原子的距离和各项用单精度，位置、速度和求和用双精度</td>
+</tr>
+<tr>
+<td><code>iterate</code></td>
+<td><code>MolecularDynamics</code> 的一种运行方式：每到 <code>save_every</code> 步给出原子而不保存任何一份，在读取过程中继续运行</td>
+</tr>
+<tr>
+<td>原子组（group）</td>
+<td>分子动力学中体系原子上的 (N,) bool 掩码，控制项作用于它</td>
+</tr>
+<tr>
+<td>控制项（controls）</td>
+<td>分子动力学运行的控制项：<code>Hold</code>、<code>Move</code>、<code>AddForce</code> 和 <code>Langevin</code>（运行中对原子组的操作），<code>Deform</code>（对盒子的操作），<code>AdaptiveTimestep</code>（步长多长），<code>Switch</code>（把势函数过渡为另一个），<code>Wall</code>（反射原子的平面壁），<code>Indenter</code>（推动原子的压头），<code>ElectronicStopping</code>（电子对快原子的摩擦），<code>TwoTemperature</code>（双温模型的电子），<code>SpinLangevin</code>（磁矩的热浴），<code>SwapAtoms</code>（不同元素的原子交换位置），以及 <code>Deposit</code>（到达表面的原子），通过 <code>run</code> 或 <code>iterate</code> 的 <code>controls</code> 给出</td>
+</tr>
+<tr>
+<td>壁面（wall）</td>
+<td><code>Wall</code> 的壁：垂直于某轴、反射穿过它的原子的平面，每个原子按穿过的距离放回，垂直于平面的速度变为 2u − v，u 为壁的速度；静止壁是动量镜，运动壁是活塞</td>
+</tr>
+<tr>
+<td>活塞、动量镜（piston, momentum mirror）</td>
+<td>向晶体内运动、在其中驱动冲击波的壁，以及向它运动的晶体撞上的静止壁，二者是从活塞参考系看到的同一冲击</td>
+</tr>
+<tr>
+<td>电子阻止（electronic stopping）</td>
+<td><code>ElectronicStopping</code> 的电子阻止：快原子穿过电子时损失给电子的能量，作为摩擦力 F = −S_e(E) v/</td>
+</tr>
+<tr>
+<td>双温模型（two-temperature model）</td>
+<td><code>TwoTemperature</code> 的模型：金属中的电子拥有独立的温度，定义在覆盖盒子的网格单元上，在单元间导热，并通过各单元温度下的 Langevin 热浴以单位体积 G (T_e − T) 的速率与该单元的原子交换热量，与 LAMMPS 的 <code>fix ttm</code> 相同；只有含原子的单元才有电子（从材料单元原子数的十分之一起），单元获得或失去电子时电子能量守恒；<code>electron_temperature</code> 是它们的平均温度，<code>electron_energy</code> 是它们的能量，<code>md.electron_temperatures</code> 是网格，无电子的单元为 NaN</td>
+</tr>
+<tr>
+<td>自旋-晶格动力学（spin-lattice dynamics）</td>
+<td>原子磁矩（列 <code>magmoms</code>）绕势函数给出的场（<code>mforces</code>，如 <code>SpinHamiltonian</code>）进动、同时原子运动的分子动力学，原子对的交换随距离变化；除非热浴带 <code>longitudinal</code>，磁矩大小保持不变</td>
+</tr>
+<tr>
+<td>交换（磁矩的 exchange）</td>
+<td>一对磁矩的 J，能量为 −Σ J e_i · e_j（对磁矩方向求和，每对计两次，磁矩大小并入 J）；正的 J 使两者平行</td>
+</tr>
+<tr>
+<td>易轴（easy axis）</td>
+<td><code>anisotropy</code> 中：磁矩沿轴 n 的能量 −K (e · n)²，K 为正时沿该轴能量最低</td>
+</tr>
+<tr>
+<td>Gilbert 阻尼（Gilbert damping）</td>
+<td><code>SpinLangevin</code> 中的 α，无量纲数，使绕其场进动的磁矩转向该场</td>
+</tr>
+<tr>
+<td><code>magnetization</code>、<code>mean_moment</code>、<code>magnetic_energy</code>、<code>spin_temperature</code></td>
+<td>磁矩运动时 <code>thermo</code> 中的量：有磁矩原子的平均磁矩（μB）、这些磁矩的平均大小（μB）、<code>SpinHamiltonian</code> 磁矩的能量（eV），以及磁矩的温度（K）：对方向，取力矩均方除以能量平均曲率；大小可变时，取 m · ∂E/∂m 的平均除以 3 k<sub>B</sub></td>
+</tr>
+<tr>
+<td>Landau 能量（磁矩的 Landau energy）</td>
+<td><code>SpinHamiltonian(landau=...)</code>：每个原子磁矩大小 m 的能量 A m² + B m⁴ + C m⁶，A 为负时是以能量最低的大小为中心的势阱</td>
+</tr>
+<tr>
+<td>纵向热浴（longitudinal bath）</td>
+<td><code>SpinLangevin(longitudinal=...)</code>：γ（μB²/(eV ps)），每个磁矩作为矢量沿其场 −∂E/∂m 运动并受温度的随机扰动，从而大小可变；垂直于磁矩的部分是 γ ħ / (g m) 的 Gilbert 阻尼</td>
+</tr>
+<tr>
+<td>进动（磁矩的 precession）</td>
+<td>磁矩绕其场的转动，速率为 g / ħ 乘以场；<code>SpinLangevin(precession=False)</code> 不计进动，仅由热浴移动磁矩，这样每步只需计算一次势函数即可得到某温度下的平均值，但其时间没有意义</td>
+</tr>
+<tr>
+<td>珠子、环状聚合物（beads, ring polymer）</td>
+<td>路径积分分子动力学中，每个原子是由 P 个珠子用频率 P k_B T/ħ 的弹簧连成的环，每个珠子受完整的势，当 P 增大时其平均值是量子原子核的平均值；<code>MolecularDynamics</code> 的 <code>beads</code></td>
+</tr>
+<tr>
+<td>质心（centroid）</td>
+<td>一个原子各珠子的平均位置；<code>md.system</code> 给出质心</td>
+</tr>
+<tr>
+<td>BZP 恒压器（BZP barostat）</td>
+<td>Bussi、Zykova-Timan 和 Parrinello 的 Langevin 恒压器：盒子的变化速率（质量由 <code>barostat_damping</code> 设定）受压强推动并带噪声阻尼；有珠子时按质心维里压强缩放质心和盒子，与带 <code>barostat BZP</code> 的 LAMMPS <code>fix pimd/langevin</code> 相同</td>
+</tr>
+<tr>
+<td>质心维里估计量（centroid-virial estimator）</td>
+<td>由珠子上的力及其相对质心的距离得到的量子原子核动能 3Nk_BT/2 − Σ(q−q_c)·F/2P；路径积分的 <code>kinetic_energy</code></td>
+</tr>
+<tr>
+<td>初级离位原子、PKA（primary knock-on atom）</td>
+<td>中子或离子首先撞击的原子，它引发晶体中的级联碰撞；<code>set_pka</code> 给一个原子赋予其能量</td>
+</tr>
+<tr>
+<td>压头（indenter）</td>
+<td><code>Indenter</code> 的压头：以力 K d²（d 为深入距离）把内部原子推出去的球、圆柱或平面以外的区域，与 LAMMPS 的 <code>fix indent</code> 相同；原子对它的力即压痕载荷</td>
+</tr>
+<tr>
+<td>Hugoniot 曲线</td>
+<td>从能量 E₀、体积 V₀、压强 P₀ 的参考状态出发，定常冲击波后方可能达到的状态：满足 E − E₀ = ½(P + P₀)(V₀ − V) 的状态</td>
+</tr>
+<tr>
+<td><code>shock_hugoniot</code></td>
+<td>由已完成的定容定温运行得到的 Hugoniot 曲线：在每个体积下取运行之间使内能等于 Hugoniot 值的温度，返回 <code>ShockHugoniot</code>。见<a href="../../properties/shock-hugoniot/">冲击的 Hugoniot 曲线</a></td>
+</tr>
+<tr>
+<td>Hugoniostat、<code>"nphug"</code></td>
+<td>在某压强下（沿一个轴，或所有轴相同）的分子动力学，其恒温器把能量驱向 Hugoniot 值，与 LAMMPS 的 <code>fix nphug</code> 相同：无需冲击波即得 Hugoniot 曲线上的一点</td>
+</tr>
+<tr>
+<td>MSST、<code>"msst"</code></td>
+<td>多尺度冲击技术：盒子沿一个轴按其长度的运动方程压缩，把应力驱向某冲击速度的 Rayleigh 线，与 LAMMPS 的 <code>fix msst</code> 相同；定常冲击波后方的物质，不含波阵面</td>
+</tr>
+<tr>
+<td>Rayleigh 线（Rayleigh line）</td>
+<td>速度为 U_s 的定常冲击从参考状态能达到的状态：P − P₀ = ρ₀U_s²(1 − V/V₀)</td>
+</tr>
+<tr>
+<td>Lagrange 位置（Lagrangian position）</td>
+<td>MSST 中：从冲击到达之处算起，盒子在静止物质中的位置</td>
+</tr>
+<tr>
+<td>冲击速度、粒子速度（shock velocity, particle velocity）</td>
+<td>达到应变 ε = 1 − V/V₀ 状态的定常冲击：波阵面速度 √((P − P₀)/(ρ₀ε))，以及其后物质的速度，即前者乘以 ε</td>
+</tr>
+<tr>
+<td>应变速率（strain rate）</td>
+<td><code>Deform</code> 中：单位 1/ps，盒子某长度的增长快慢，每 ps 按起始长度的比例（<code>"engineering"</code>）或按当前长度的比例（<code>"true"</code>）；对倾斜因子，按其跨越长度的比例</td>
+</tr>
+<tr>
+<td>续算文件（restart file）</td>
+<td>某一步时分子动力学的完整状态，崩溃后 <code>MolecularDynamics.load</code> 和 <code>resume</code> 从它继续；<code>restart</code>、<code>restart_every</code></td>
+</tr>
+<tr>
+<td>区块、幽灵原子（brick, ghost）</td>
+<td>多进程分子动力学中：某进程拥有其中原子的盒子部分，以及该进程上区块作用范围内原子（其他进程的或周期镜像）的副本</td>
+</tr>
+<tr>
+<td>通信器（communicator）</td>
+<td>MPI 中协同工作的一组进程，如 mpi4py 的 <code>MPI.COMM_WORLD</code>（启动的全部进程）和 <code>MPI.COMM_SELF</code>（每个进程单独）；<code>comm</code></td>
+</tr>
+<tr>
+<td>GPU 感知 MPI（GPU-aware MPI）</td>
+<td>直接发送和接收 GPU 内存的 MPI，在一台机器的 GPU 之间经 NVLink 或 PCIe，无需经主机内存中转；也称 CUDA 感知；<code>MDAPY_GPU_AWARE_MPI</code></td>
+</tr>
+<tr>
+<td>NEB</td>
+<td>微动弹性带：两个状态之间的一串像点，被势函数的力沿垂直于带的方向下拉、被弹簧沿带方向保持间距，弛豫到最小能量路径；<code>neb</code></td>
+</tr>
+<tr>
+<td>最小能量路径（minimum energy path）</td>
+<td>能量两个极小值之间的路径，沿途力没有垂直于路径的分量；其最高点是鞍点</td>
+</tr>
+<tr>
+<td>鞍点（saddle point）</td>
+<td>能量的驻点，沿一个方向为极大值、沿其他方向为极小值；势垒是它相对初态的能量</td>
+</tr>
+<tr>
+<td>副本交换（并行退火，parallel tempering）</td>
+<td>同一组原子同时处于多个温度，相邻温度之间按保持各自平衡的规则不时交换温度：高温时找到的状态传到低温；也称 replica exchange；<code>ParallelTempering</code></td>
+</tr>
+<tr>
+<td>副本（replica，副本交换中）</td>
+<td>副本交换中原子的一个拷贝，温度改变时保留自己的原子；<code>replica</code> 按各自起始温度从 0 编号</td>
+</tr>
+<tr>
+<td>往返（round trip）</td>
+<td>副本交换中一个副本从最低温度到最高温度再返回的过程；<code>round_trips</code></td>
+</tr>
+<tr>
+<td>接受率（交换的 acceptance）</td>
+<td>副本交换中相邻温度交换尝试成功的比例；<code>exchanges</code></td>
+</tr>
+<tr>
+<td>二聚体（dimer）</td>
+<td>体系的两个相距很近的像，仅凭一个状态和力，转向能量最低曲率方向并沿其爬升到鞍点；<code>dimer</code></td>
+</tr>
+<tr>
+<td>动力学蒙特卡洛（kinetic Monte Carlo）</td>
+<td>从状态到状态的游走，每次一个热激活事件，按其速率的概率抽取，时间按在该状态的随机等待时间前进，平均值为 1 / Σ k；当每个状态的事件由搜索找到而非事先列出时称为自适应；<code>kinetic_monte_carlo</code></td>
+</tr>
+<tr>
+<td>事件目录（event catalog）</td>
+<td><code>find_events</code> 找到的从某状态出发的事件：各自的势垒、逆势垒、速率和找到它的搜索次数，以及鞍点和产物；<code>EventCatalog</code></td>
+</tr>
+<tr>
+<td>置信度（事件搜索的 confidence）</td>
+<td><code>find_events</code> 的置信度：按每个相关事件被搜索找到的频率加权后，相关事件被找到的期望比例，由找到的事件数和找到它们的搜索次数得到；并非全部找到的概率</td>
+</tr>
+<tr>
+<td>窗口（事件的 window）</td>
+<td><code>find_events</code> 中：势垒在最低势垒的 <code>window</code> kT 以内的事件，即相关事件</td>
+</tr>
+<tr>
+<td>原子交换蒙特卡洛（Monte Carlo of swaps）</td>
+<td>不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；<code>swap_monte_carlo</code>，分子动力学过程中用 <code>SwapAtoms</code></td>
+</tr>
+<tr>
+<td>沉积（deposition）</td>
+<td>分子动力学运行中到达表面的原子，以及被移除的离开表面的原子：从蒸气生长的薄膜、溅射、离子注入；<code>Deposit</code></td>
+</tr>
+<tr>
+<td><code>departed</code></td>
+<td><code>MolecularDynamics</code> 中：<code>Deposit</code> 控制项移除的原子，一张含 <code>id</code>、<code>element</code>、<code>step</code>、<code>positions</code> 和 <code>velocities</code> 的表；见<a href="../../simulation/deposition/#results">沉积</a></td>
+</tr>
+<tr>
+<td>溅射产额（sputter yield）</td>
+<td>每个入射原子使离开表面的原子数</td>
+</tr>
+<tr>
+<td>抽取、尝试、接受（交换的 drawn, attempted, accepted）</td>
+<td>原子交换蒙特卡洛中：随机选出的；其中与同一批中先前的交换不重叠、因而计算了能量变化的；以及其中实际执行的</td>
+</tr>
+<tr>
+<td>扫描（近邻交换的 sweep）</td>
+<td>带 <code>max_distance</code> 的原子交换蒙特卡洛：未被丢弃的抽取次数等于近邻对数时为一次扫描，其中没有可交换对象的也计入</td>
+</tr>
+<tr>
+<td>爬坡像点（climbing image）</td>
+<td>带中能量最高的像点，它不受弹簧力且沿带方向的力反向，因而爬到鞍点；<code>climb</code></td>
+</tr>
+<tr>
+<td>固态弹性带（solid-state band）</td>
+<td>像点的盒子和原子都改变的微动弹性带，每个盒子的应变与位置一起作为带的变量，在给定压强下：相变的最小焓路径；<code>neb</code> 的 <code>cell</code></td>
+</tr>
+<tr>
+<td>Bain 路径（path of Bain）</td>
+<td>沿一个轴拉伸含两个原子的立方体到 c/a = √2、另两个轴收缩，使 bcc 变为 fcc 的变换</td>
+</tr>
+<tr>
+<td>IDPP</td>
+<td>Smidstrup 等人（2014）的图像相关对势：使每个像点中原子对的距离保持接近两个状态之间的插值距离，用于带的初始化；<code>interpolation="idpp"</code></td>
+</tr>
+<tr>
+<td><code>keep_momentum</code></td>
+<td>Langevin 动力学中：随机力之和为零以保持总动量：每个原子按质量分担其总和（LAMMPS 的 <code>fix langevin ... zero yes</code> 中为均分）</td>
+</tr>
+<tr>
+<td>自适应时间步长（adaptive time step）</td>
+<td><code>AdaptiveTimestep</code> 的步长：使最快原子移动不超过 <code>max_distance</code> 的时间步长，限制在 <code>min_timestep</code> 和 <code>max_timestep</code> 之间，每 <code>every</code> 步设定一次</td>
+</tr>
+<tr>
+<td>单轴应变、单轴应力（uniaxial strain, uniaxial stress）</td>
+<td>沿一个轴拉伸晶体，横向长度保持固定；或用恒压器使横向在零应力下自由</td>
+</tr>
+</tbody>
+</table>
+<h2 id="dft">DFT<a class="headerlink" href="#dft" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电子结构（electronic structure）</td>
+<td><code>DFT</code> 得到的晶体自洽场，保留下来使任意波矢处的电子能量可在其势场中求得：<code>ElectronicStructure</code>，来自 <code>electronic_structure</code></td>
+</tr>
+<tr>
+<td>离子步（ionic step）</td>
+<td>VASP 弛豫或分子动力学中的一个构型，带其能量、力和维里；OUTCAR 文件中的一帧。</td>
+</tr>
+<tr>
+<td>Pulay 应力（Pulay stress）</td>
+<td>固定截断能下平面波的量：不完备基组给固定截断能下能量对应变的导数所附加的应力（超出固定 Miller 指数时的部分），对角元为 (2/3V) ∂E/∂ln E_cut；<code>DFT(basis_correction=...)</code></td>
+</tr>
+<tr>
+<td>计算参数（parameters of a computation）</td>
+<td>一次 DFT 计算所用的全部参数，默认值和 <code>"auto"</code> 已确定，并含其赝势的 SHA-256：<code>DFT.last["parameters"]</code>，随每个标签保存在 <code>info["dft"]</code> 中。</td>
+</tr>
+<tr>
+<td>费米能级（Fermi level）</td>
+<td>自洽场电子的化学势（eV），其占据数填充到此；固定占据时为最高占据能级：<code>fermi</code></td>
+</tr>
+<tr>
+<td>固定自旋磁矩、固定总磁矩（fixed spin moment, fixed total moment）</td>
+<td>把晶胞磁矩 M 固定的 DFT 计算，自旋向上和向下的电子各自填充能带到各自的费米能级：<code>DFT(total_magnetization=M)</code>，其 <code>last["fermi_levels"]</code> 是两个能级（eV）；自由能随磁矩的变化是二者之差的一半，dF/dM = (μ↑ − μ↓) / 2，<code>fermi</code> 是它们的平均。见<a href="../../dft/fixed-moment/">固定总磁矩</a></td>
+</tr>
+<tr>
+<td>电子能带结构（electronic band structure）</td>
+<td>布里渊区中一条路径上电子的能量（eV，相对费米能级），(S, P, B)，S 为自旋：<code>ElectronicBandStructure</code></td>
+</tr>
+<tr>
+<td>反折叠能带结构（unfolded band structure）</td>
+<td>超胞（合金或含缺陷晶体）的能带映回原胞布里渊区路径，每个态在该处带有谱权重，即它在该波矢处具有原胞平移对称性的部分，取值 0 到 1：<code>UnfoldedBandStructure</code>，来自 <code>ElectronicStructure.unfold</code></td>
+</tr>
+<tr>
+<td>Bader 电荷（Bader charges）</td>
+<td>价电子密度按其梯度零通量面（每个极大值的吸引域）分配给各原子，在 DFT 网格上用 Yu 和 Trinkle 的权重方法计算：每个原子的电荷、体积，有自旋时还有磁矩（<code>BaderResult</code>，来自 <code>ElectronicStructure.bader</code> 和 <code>DFT(bader=True)</code>）</td>
+</tr>
+<tr>
+<td>投影态密度、Löwdin 布居（projected density of states, Löwdin populations）</td>
+<td>各态投影到经 Löwdin 方法正交归一化的原子赝轨道上：每个原子和赝轨道的态密度（<code>ProjectedDOS</code>），以及自洽场中各自的电子数和磁矩（<code>OrbitalPopulations</code>）；溢出量（spilling）是态中落在它们之外的部分</td>
+</tr>
+<tr>
+<td>COHP、COOP、ICOHP、ICOOP</td>
+<td>原子对的晶体轨道 Hamilton 布居和重叠布居：分配给该原子对的态的能量（eV 每 eV）和重叠（电子每 eV），在正交归一化的原子赝轨道上，态成键处 COHP 为负、COOP 为正；ICOHP 和 ICOOP 是它们积分到费米能级的值，单位 eV 和电子（<code>CrystalOrbitalPopulations</code>，来自 <code>ElectronicStructure.cohp</code>）</td>
+</tr>
+<tr>
+<td>能带完备度（completeness of the bands）</td>
+<td><code>ElectronicStructure.cohp</code> 中：在各波矢上，赝轨道的某个组合中被所取能带包含部分的最小值；能带足够时接近 1</td>
+</tr>
+<tr>
+<td><code>VolumetricField</code></td>
+<td>盒子上 DFT 网格上的场，即 <code>ElectronicStructure</code> 的电荷密度、磁化强度或静电势：位于点 origin + (i/n1) <strong>a</strong> + (j/n2) <strong>b</strong> + (k/n3) <strong>c</strong> 处的 <code>values</code>，带其 <code>integral</code>、<code>isosurface</code>、<code>planar_average</code>，以及任意点的 <code>at</code></td>
+</tr>
+<tr>
+<td>cube 文件（cube file）</td>
+<td>Gaussian 的文本文件，许多程序都写它，含原子和网格上的场，单位 bohr；<code>read_volumetric</code>、<code>write_cube</code></td>
+</tr>
+<tr>
+<td>面平均（planar average）</td>
+<td><code>VolumetricField</code> 中：在两个盒矢量张成的每个网格面上的平均值，沿第三个方向排列：平板上势或密度的剖面</td>
+</tr>
+<tr>
+<td>偶极修正（dipole correction）</td>
+<td><code>DFT(dipole_correction=...)</code>，用于沿某晶胞矢量带真空层的平板或分子：沿该方向的锯齿形势抵消真空中周期镜像偶极的场，其跳变位于真空层中央，与 Quantum ESPRESSO 的 <code>dipfield</code> 相同；其能量、力和应力被计入，<code>last["dipole"]</code> 保存跨真空层的偶极矩</td>
+</tr>
+<tr>
+<td>功函数（work function）</td>
+<td>表面的功函数，从费米能级到真空能级（电子在真空中的静电势能）的能量：<code>ElectronicStructure.work_function()</code>，对平板给出上下两个表面</td>
+</tr>
+<tr>
+<td>带电晶胞（charged cell）</td>
+<td><code>DFT(charge=q)</code>：周期晶胞中原子的价电子减去 q 个元电荷，用于处于某电荷态的缺陷或离子；其能量是离子、电子和补偿背景的能量，不做晶胞尺寸修正。见<a href="../../dft/charged-cells/">带电晶胞</a></td>
+</tr>
+<tr>
+<td>delta-SCF、激发态（delta-SCF, excited state）</td>
+<td><code>DFT(excitation=...)</code>：把一个电子从一个轨道移到另一个轨道的自洽场，两轨道按自旋和在基态中的序号指定并用重叠追踪；相同原子位置下它与基态的能量差是垂直激发能，两个极小值之差是零声子线（不含零点能）。见<a href="../../dft/excited-states/">缺陷的激发态</a></td>
+</tr>
+<tr>
+<td>补偿背景（compensating background）</td>
+<td>与带电晶胞电荷相反的均匀电荷，充满晶胞使其电中性，没有它带净电荷的周期晶胞没有有限能量；它通过 Hartree 和 Ewald 能量中略去的 G = 0 项进入，其密度随晶胞应变的体积变化</td>
+</tr>
+<tr>
+<td>超精细张量、A（hyperfine tensor, A）</td>
+<td>电子自旋与原子核自旋的耦合 S · A · I，单位 MHz：<code>ElectronicStructure.hyperfine()</code>，对每个原子给出。见<a href="../../dft/hyperfine/">超精细张量</a></td>
+</tr>
+<tr>
+<td>Fermi 接触项（Fermi contact）</td>
+<td>超精细张量的各向同性部分，即其迹的三分之一，来自核处的自旋密度：<code>HyperfineTensors.isotropic</code>，其中芯部分为 <code>core</code>；其余为 <code>dipolar</code></td>
+</tr>
+<tr>
+<td>零场分裂、D、E（zero-field splitting, D, E）</td>
+<td>自旋 S ≥ 1 在无磁场时 2S + 1 个能级的分裂，自旋哈密顿量 S · D · S 中 D 是无迹张量：D 是其绝对值最大的主值（沿 z）的 3/2，E 是另两个主值之差的一半，有三重及以上对称轴时为零。<code>ElectronicStructure.zero_field_splitting()</code> 给出电子磁偶极相互作用部分，单位 MHz（1 cm⁻¹ 为 29 979 MHz）。见<a href="../../dft/zero-field-splitting/">零场分裂</a></td>
+</tr>
+<tr>
+<td>自旋污染（spin contamination）</td>
+<td>自旋向上和向下轨道不同的 Slater 行列式中更高自旋的成分：其 S² 大于 S (S + 1)，<code>ZeroFieldSplitting.spin_squared</code></td>
+</tr>
+<tr>
+<td>未配对电子、自然轨道（unpaired electrons, natural orbitals）</td>
+<td><code>ZeroFieldSplitting.unpaired</code> 中：N↑ − N↓ 个自旋向上轨道，没有任何占据的自旋向下轨道组合与之重叠，即自旋密度矩阵本征值为 1 的那些</td>
+</tr>
+<tr>
+<td>电子态密度（electronic density of states）</td>
+<td>晶胞在每个能量（相对费米能级）处的每 eV 态数，(S, F)，由网格上的能量用线性四面体方法或高斯展宽得到：<code>ElectronicDOS</code></td>
+</tr>
+<tr>
+<td>电子热力学性质（electronic thermal properties）</td>
+<td>在某温度下被激发越过费米能级的电子的每原子自由能、能量、熵和热容，态密度固定，化学势保证电子数不变：<code>ElectronicThermalProperties</code>，来自 <code>ElectronicStructure.thermal</code>，<code>quasi_harmonic(electrons=True)</code> 中在每个体积处计算（<code>electronic_free_energies</code>）</td>
+</tr>
+<tr>
+<td>电子温度、热电子（electron temperature, hot electrons）</td>
+<td>具有独立温度、远高于原子温度的电子，如飞秒激光脉冲后：<code>DFT(electron_temperature=...)</code>，宽度为 k_B T 的 Fermi-Dirac 占据并取所需能带数，其能量是 Mermin 自由能 E − TS；<code>hot_electrons</code> 以 <code>HotElectrons</code> 给出它们的热容、压强和耦合。见<a href="../../dft/hot-electrons/">热电子</a></td>
+</tr>
+<tr>
+<td>能带之上的电子、<code>last["free_gas"]</code>（electrons above the bands）</td>
+<td>带 <code>electron_temperature</code> 的自洽场因不含最高能带以上的态而漏掉的电子：电子温度达到 3 eV 起，按自由电子气（扣除其最低的、与能带数相同的若干态）加到能量、熵和压强上。见<a href="../../dft/hot-electrons/#electrons-above-the-bands">热电子</a></td>
+</tr>
+<tr>
+<td><code>entropy_term</code>、<code>internal_energy</code></td>
+<td>温度下电子的 −TS（eV），带 <code>electron_temperature</code> 的 <code>DFT</code> 的 <code>energy</code> 包含它（因为它是电子自由能）；内能是 <code>energy</code> 减去它，与原子动能一起在 <code>thermo</code> 中记为 <code>internal_energy</code>。其他计算器均为 None。见<a href="../../dft/warm-dense-matter/#free-energy-and-internal-energy">冲击与温稠密物质</a></td>
+</tr>
+<tr>
+<td>温稠密物质（warm dense matter）</td>
+<td>密度达到固体或更高、温度数千到数十万开尔文、电子与原子一同被激发的物质</td>
+</tr>
+<tr>
+<td><code>core_overlap</code></td>
+<td>两个赝势芯球重叠的深度：1 减去原子间距与投影函数截止半径之和的比值</td>
+</tr>
+<tr>
+<td>电声耦合、<code>coupling_moment</code>（electron-phonon coupling）</td>
+<td>G，热电子在两温度相差每开尔文时向原子传递的单位体积功率，W/(m³ K)：<code>HotElectrons.coupling</code>、<code>TwoTemperature(coupling=...)</code>；<code>hot_electrons</code> 由态密度和 λ⟨ω²⟩（电声谱函数的二阶矩，以 meV² 为单位的 <code>coupling_moment</code> 给出，或由 <code>ElectronicStructure.electron_phonon</code> 计算）得到，后者用各能量的矩阵元给出 G 即 <code>ElectronPhononCoupling.coupling</code>。见<a href="../../dft/hot-electrons/#the-coupling">热电子</a>和<a href="../../dft/electron-phonon/">电声耦合</a></td>
+</tr>
+<tr>
+<td>耦合常数 λ、<code>mode_couplings</code>、<code>coupling_constant</code></td>
+<td>金属电子与其某一声子的耦合常数：费米能级处态之间矩阵元平方的双重求和除以声子能量和态密度；<code>mode_couplings</code> 保存每个声子的值，<code>coupling_constant</code> 是它对各支求和并对波矢平均。见<a href="../../dft/electron-phonon/#definition">电声耦合</a></td>
+</tr>
+<tr>
+<td>Eliashberg 谱函数、α²F、<code>spectral_function</code></td>
+<td>每个频率声子的耦合 λ 乘以该频率的一半；其积分 2∫α²F/ω dω 即 λ：<code>ElectronPhononCoupling.spectral_function</code>。见<a href="../../dft/electron-phonon/#definition">电声耦合</a></td>
+</tr>
+<tr>
+<td>耦合强度、<code>strengths</code>（coupling strength）</td>
+<td><code>ElectronPhononCoupling</code> 中的 H，同一能量处态之间矩阵元的平方乘以 ħ²/(2M)，其对 −∂f/∂ε 的平均即耦合 G。见<a href="../../dft/electron-phonon/#definition">电声耦合</a></td>
+</tr>
+<tr>
+<td>电子阻止本领（electronic stopping power）</td>
+<td>运动原子每单位路径长度传给电子的能量，eV/Å：<code>StoppingPower.stopping</code>，由 <code>electronic_stopping</code> 用实时含时密度泛函理论得到。见<a href="../../dft/electronic-stopping/">由 TDDFT 计算电子阻止</a></td>
+</tr>
+<tr>
+<td>入射粒子（projectile）</td>
+<td><code>electronic_stopping</code> 让其以恒定速度穿过其他原子的那个原子</td>
+</tr>
+<tr>
+<td>实时（real time，电子的）</td>
+<td>原子运动时，从基态开始，能带按含时 Kohn-Sham 方程逐步演化</td>
+</tr>
+<tr>
+<td>一致性（consistency）</td>
+<td><code>HotElectrons</code> 中：由场的能量得到的热容与由熵得到的热容的相对差异，场收敛且能带足够时很小</td>
+</tr>
+<tr>
+<td>线性四面体方法（linear tetrahedron method）</td>
+<td>对波矢网格求和，每个单元切成六个四面体，能量或频率在各四面体内线性</td>
+</tr>
+<tr>
+<td>固定磁矩（held moments）</td>
+<td>带自旋的 DFT 中：从自由原子出发的计算的前几步把输入密度的磁化强度保持为 <code>magmoms</code> 的值，只混合总密度，直到总密度残差的 Hartree 能量低于每原子 0.27 eV，最多 12 步；<code>DFT.last["held_steps"]</code> 记录步数。见<a href="../../dft/magnetism/#the-first-moments-and-the-magnetic-state">初始磁矩与磁态</a></td>
+</tr>
+<tr>
+<td>Hessian 标签（Hessian label）</td>
+<td>训练集中一个构型的能量对原子位置的二阶导数，9N² 个数（eV/Å²），不含所有原子整体平移的部分：<code>DFT(hessian=True)</code>。见<a href="../../dft/hessian-labels/">Hessian 标签</a></td>
+</tr>
+<tr>
+<td>微扰理论声子、DFPT（phonons by perturbation theory）</td>
+<td>由电子对各波矢原子位移的响应，用密度泛函微扰理论在晶胞本身中得到晶体的动力学矩阵：<code>ElectronicStructure.phonons(supercell)</code> 在超胞的波矢处求出它们，并给出其力常数对应的 <code>Phonons</code>。见<a href="../../dft/dfpt/#definition">微扰理论计算声子</a></td>
+</tr>
+<tr>
+<td>ELF</td>
+<td>Becke 和 Edgecombe 的电子局域化函数，由能带的动能密度得到，电子配对处接近 1，均匀电子气中为 ½：<code>ElectronicStructure.elf()</code>。见<a href="../../dft/fields/#definition">网格上的密度与势</a></td>
+</tr>
+<tr>
+<td>交换关联自由能（free energy of exchange and correlation）</td>
+<td>热电子的 <code>DFT(functional="kdt16", electron_temperature=...)</code>：每点取该处密度和电子温度下均匀电子气的值（<code>"lda_gdsmfb"</code>，Groth 等 2017），或同时含密度梯度（<code>"kdt16"</code>，Karasiev 等 2018），并带自身的熵 <code>last["xc_entropy"]</code>。见<a href="../../dft/functionals/#free-energies-for-hot-electrons">热电子的自由能</a></td>
+</tr>
+<tr>
+<td>HSE06</td>
+<td>Heyd、Scuseria 和 Ernzerhof 的杂化泛函，<code>DFT(functional="hse")</code>：短程交换的四分之一取精确值，用 erfc(0.106 r)/r 屏蔽，其余为 PBE。见<a href="../../dft/functionals/#the-hse06-hybrid">HSE06 杂化泛函</a></td>
+</tr>
+<tr>
+<td>r2SCAN</td>
+<td>Furness 等人（2020）的 meta-GGA，<code>DFT(functional="r2scan")</code>：密度、其梯度及能带动能密度 τ = ½ Σ f |∇ψ|²（每个自旋）的交换和关联；配合模守恒赝势和 PAW 数据集。见<a href="../../dft/functionals/#the-r2scan-meta-gga">r2SCAN meta-GGA</a></td>
+</tr>
+<tr>
+<td>磁矩弛豫（relaxation of the moments）</td>
+<td>带自旋 DFT 的 <code>relax_moments</code>：近端步骤，用强度自适应的惩罚项将各磁矩保持在前一个场附近的场，直到能量对磁矩的负导数消失，用于在能量几乎相同的磁排布间游走的场。见<a href="../../dft/dft/">DFT</a></td>
+</tr>
+<tr>
+<td>补救（rescue）</td>
+<td>DFT 的 <code>rescue=True</code>：未收敛的自洽场依次用更小的混合、另一种预处理器以及磁矩弛豫重新开始，直到某次收敛到同样的容差。见<a href="../../dft/scf/#rescuing-a-field">补救自洽场</a></td>
+</tr>
+<tr>
+<td>旋量（spinor）</td>
+<td>非共线自旋或自旋轨道耦合的能带，含自旋向上和向下分量，容纳一个电子；<code>ElectronicStructure.spinors</code>。见<a href="../../dft/electronic-structure/">电子结构</a></td>
+</tr>
+<tr>
+<td>磁群（magnetic group）</td>
+<td>带非共线自旋或自旋轨道耦合的 DFT 中：把每个原子的磁矩（轴矢量）变到其映射到的原子磁矩的晶体操作，以及结合时间反演使磁矩反向的操作；<code>DFT(symmetry=True)</code> 用它们约化 k 点，并把磁化强度按轴矢量对称化。见<a href="../../dft/noncollinear/#noncollinear-magnetism">非共线磁性</a></td>
+</tr>
+<tr>
+<td>磁各向异性、力定理（magnetic anisotropy, force theorem）</td>
+<td>磁体磁化沿一个方向与沿另一方向的能量差，来自自旋轨道耦合；按力定理（<code>ElectronicStructure.magnetic_anisotropy</code>），是带自旋轨道耦合的旋量在同一共线场势中、磁化转向各方向时能带自由能之差。见<a href="../../dft/magnetic-anisotropy/">磁各向异性</a></td>
+</tr>
+<tr>
+<td>标量相对论平均（scalar-relativistic average）</td>
+<td>全相对论赝势中每个 l 的 j = l + 1/2 和 l − 1/2 投影函数按权重 2j + 1 合并为一个，与 Quantum ESPRESSO 的 <code>average_pp</code> 相同：<code>DFT</code> 不带 <code>spin_orbit</code> 时对这类文件的处理</td>
+</tr>
+<tr>
+<td>自旋螺旋、广义 Bloch 定理（spin spiral, generalized Bloch theorem）</td>
+<td>从原点晶胞到晶胞 <strong>R</strong> 处绕 z 转过 2π <strong>q</strong> · <strong>R</strong> 的磁矩，平面或锥形；不带自旋轨道耦合时，其旋量取自旋向上于平面波 <strong>k</strong> − <strong>q</strong>/2 + <strong>G</strong>、自旋向下于 <strong>k</strong> + <strong>q</strong>/2 + <strong>G</strong>，因此任意 <strong>q</strong> 的螺旋都可在其原子的晶胞中计算，密度和场取在随之旋转的坐标系中；<code>DFT(spin_spiral=q)</code>。见<a href="../../dft/spin-spirals/">自旋螺旋</a></td>
+</tr>
+<tr>
+<td>交换相互作用、Heisenberg 模型（exchange interactions, Heisenberg model）</td>
+<td>H = −Σ<sub>i≠j</sub> J<sub>ij</sub> <strong>e</strong><sub>i</sub> · <strong>e</strong><sub>j</sub> 中的 J（磁矩单位矢量上，每对计两次，J &gt; 0 为铁磁）；铁磁体的 J 由网格上平面自旋螺旋的能量经 Fourier 求和得到，并给出自旋波刚度以及平均场和无规相近似下的居里温度；<code>mdapy.properties.magnetism.exchange</code>。见<a href="../../dft/exchange/">交换相互作用</a></td>
+</tr>
+<tr>
+<td>Dzyaloshinskii–Moriya 相互作用、螺旋化（Dzyaloshinskii–Moriya interaction, spiralization）</td>
+<td>无反演对称晶体中偏好磁矩某一旋转方向的自旋轨道耦合能量；对缓变磁矩，是小 <strong>q</strong> 平面螺旋（磁矩绕 <strong>n</strong> 转动）每晶胞能量 <strong>n</strong> · D <strong>q</strong> 的张量 D，单位 meV Å，或按体积用 mJ/m²；<code>mdapy.properties.magnetism.spiralization</code>。见<a href="../../dft/dmi/">Dzyaloshinskii–Moriya 相互作用</a></td>
+</tr>
+<tr>
+<td>自旋波刚度（spin-wave stiffness）</td>
+<td>小 <strong>q</strong> 自旋波能量 ħω = <strong>q</strong> · D <strong>q</strong> 中的 D，单位 meV Å²；<code>Exchange.stiffness</code>。见<a href="../../dft/exchange/">交换相互作用</a></td>
+</tr>
+<tr>
+<td>小分量（small components）</td>
+<td>全相对论 PAW 数据集全电子分波的小分量（<code>PP_AEWFC_REL</code>）：带 <code>spin_orbit</code> 时其密度加到单中心电荷上并转动其磁化强度，与 Quantum ESPRESSO 相同。见<a href="../../dft/noncollinear/#spin-orbit-coupling">非共线磁性</a></td>
+</tr>
+<tr>
+<td>多共线梯度修正（multi-collinear gradient correction）</td>
+<td>带非共线自旋的 DFT（PBE、PBEsol 和 HSE06）中：球面上每个方向 <strong>e</strong> 的交换梯度修正，取沿 <strong>e</strong> 的磁化强度对应的共线自旋 s = <strong>m</strong> · <strong>e</strong>，化为 x = 1 处的 d/dx [x E(x s)]（s 及其梯度一起缩放）并对方向平均；凡 <strong>m</strong> 共线处（任一符号）即为共线修正，在 <strong>m</strong> 消失和转向处光滑。MDAPY 在</td>
+</tr>
+<tr>
+<td>光滑符号（smooth sign）</td>
+<td>带自旋轨道耦合、PBE 且初始磁矩平行的 DFT：梯度修正所取的沿其方向的磁化强度 |<strong>m</strong>| c (1 + s²/2 + 3s⁴/8 + 5s⁶/16)，c 和 s 是两者夹角的余弦和正弦，代替 Quantum ESPRESSO 沿该方向 <strong>m</strong> 的符号（<code>lsign</code>），后者在 <strong>m</strong> 穿过该方向时跳变。见<a href="../../dft/noncollinear/#spin-orbit-coupling">非共线磁性</a></td>
+</tr>
+<tr>
+<td>绝对磁化强度（absolute magnetization）</td>
+<td>带自旋的 DFT 中：晶胞内磁化密度绝对值的积分，单位为 Bohr 磁子，也计入在 <code>magnetization</code> 中相互抵消的磁矩；<code>DFT.last["absolute_magnetization"]</code>，日志的 <code>absolute</code> 列。以磁矩开始计算的原子每个低于 0.05 时磁矩丢失：<code>DFT.last["moments_lost"]</code></td>
+</tr>
+<tr>
+<td>进程池与能带组（pools and band groups）</td>
+<td><code>DFT(comm=...)</code> 中：共同计算一个构型的进程（每个一块 GPU）；进程池分担自旋与 k 点的组合，池数是能整除进程数且不超过组合数的最大值，每个池中的进程（能带组）分担其能带的平面波：各持本征求解器基组的一部分，平面波上的乘积在组内求和</td>
+</tr>
+<tr>
+<td>NCCL</td>
+<td>NVIDIA 的 GPU 间集合通信库（<code>pip install nvidia-nccl-cu12</code>），安装后在运行时加载：<code>DFT</code> 的能带组通过它传递求和、转置和共享块，每个进程用自己的 GPU；没有它时用 MDAPY 自己的传输</td>
+</tr>
+<tr>
+<td>内存池（memory pool）</td>
+<td>GPU 上的 DFT：CUDA 或 HIP 的流序分配器为运行中数组从设备预留并在数组间重复使用的内存；运行结束时把超出其各步用量的部分还给设备。<code>DFT.last["gpu_memory"]</code> 记录数组 <code>in_use</code>、池 <code>reserved</code> 和 <code>device</code> 上使用的量</td>
+</tr>
+</tbody>
+</table>
+<h2 id="properties">性质<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弹性常数（elastic constants）</td>
+<td>(6, 6)（GPa），Voigt 顺序 xx、yy、zz、yz、xz、xy</td>
+</tr>
+<tr>
+<td>尝试频率（attempt frequency）</td>
+<td>简谐过渡态理论中热激活事件的尝试频率，即初态频率之积除以鞍点稳定模式频率之积（THz）：<code>VineyardResult.prefactor</code>，来自 <code>vineyard_rate</code>，其 <code>rate(temperature)</code> 将它乘以 exp(−势垒 / k_B T)</td>
+</tr>
+<tr>
+<td>弹性偶极子（elastic dipole）</td>
+<td>点缺陷的弹性偶极子，(3, 3)（eV）：负的体积乘以它在完美晶体盒子中留下的应力，推开晶体的缺陷为正：<code>ElasticDipoleResult.dipole</code>，来自 <code>elastic_dipole</code></td>
+</tr>
+<tr>
+<td>晶界能（grain boundary energy）</td>
+<td>晶界给晶体增加的单位面积能量（J/m²），对晶粒平移和晶界处原子取最小：<code>GrainBoundaryResult.energy</code>，来自 <code>grain_boundary_energy</code>。见<a href="../../properties/grain-boundary-energy/">晶界能</a></td>
+</tr>
+<tr>
+<td>过剩体积（excess volume）</td>
+<td>晶界给晶体增加的单位面积体积（Å）：<code>GrainBoundaryResult.excess_volume</code></td>
+</tr>
+<tr>
+<td>有限尺寸修正（finite-size correction）</td>
+<td>带电缺陷的修正：加到其晶胞能量上以得到无限晶体中单个缺陷的能量，即点电荷与其镜像和背景在介质中的能量以及势的对齐：<code>FiniteSizeResult</code>，来自 <code>finite_size_correction</code>。见<a href="../../properties/charged-defects/">带电缺陷</a></td>
+</tr>
+<tr>
+<td>能带填充（band filling）</td>
+<td>带电缺陷中：晶胞中位于晶体导带底以上的电子和价带顶以下的空穴，它们不属于缺陷电荷；<code>band_filling</code></td>
+</tr>
+<tr>
+<td>位点势（site potential）</td>
+<td>用窄高斯在原子周围平均的电子静电势能，<code>VolumetricField.at(positions)</code>（eV）；含缺陷晶胞与完美晶体之差显示缺陷的势</td>
+</tr>
+<tr>
+<td>形成能（formation energy）</td>
+<td>某电荷态点缺陷的形成能：用储库中的原子和费米能级处的电子从完美晶体生成它所需的能量（eV）：<code>DefectFormationResult</code>，来自 <code>defect_formation_energy</code></td>
+</tr>
+<tr>
+<td>电荷跃迁能级（charge transition level）</td>
+<td>缺陷两个电荷态形成能相等时的费米能级（价带顶以上的 eV）：<code>TransitionLevelsResult.level</code>，来自 <code>charge_transition_levels</code></td>
+</tr>
+<tr>
+<td>Huang–Rhys 因子（Huang–Rhys factor）</td>
+<td>缺陷光学跃迁在 0 K 产生的平均声子数，即各模式的 E q²/2ħ² 之和：<code>HuangRhysResult.total</code>，来自 <code>huang_rhys</code>，每个模式的为 <code>partial</code>。见<a href="../../properties/luminescence/">缺陷发光</a></td>
+</tr>
+<tr>
+<td>Debye–Waller 因子（Debye–Waller factor）</td>
+<td>光学跃迁谱函数中零声子线所占的部分，0 K 时为 exp(−S)，S 为 Huang–Rhys 因子：<code>HuangRhysResult.debye_waller()</code>；在发光中每个光子按其能量的立方计权，所占部分更大，即 <code>LineshapeResult.zero_phonon_weight</code></td>
+</tr>
+<tr>
+<td>零声子线（zero-phonon line）</td>
+<td>不产生声子的光学跃迁谱线（eV）</td>
+</tr>
+<tr>
+<td>ΔQ、ΔR</td>
+<td>两个电子态结构之间的差：位移平方和的平方根，带（amu<sup>1/2</sup> Å）或不带（Å）原子质量加权：<code>DisplacementResult.delta_q</code> 和 <code>delta_r</code>，来自 <code>configuration_displacement</code></td>
+</tr>
+<tr>
+<td>位形坐标图（configuration coordinate diagram）</td>
+<td>两个电子态沿它们结构间直线路径的能量，对质量加权距离 Q（amu<sup>1/2</sup> Å）作图：<code>ConfigurationCoordinateResult</code>，来自 <code>configuration_coordinate</code></td>
+</tr>
+<tr>
+<td>激活体积（activation volume）</td>
+<td>热激活事件（如空位跳跃）的激活体积：柔度与从初态到鞍点的弹性偶极子变化之积 S ΔP，(3, 3)（Å³），势垒按它与应力之积降低：<code>ActivationVolumeResult.volume</code>，来自 <code>activation_volume</code></td>
+</tr>
+<tr>
+<td>弛豫体积（relaxation volume）</td>
+<td>点缺陷周围无应力晶体的体积变化；柔度与弹性偶极子之积 S P，(3, 3)（Å³）：<code>ElasticDipoleResult.relaxation_volume</code></td>
+</tr>
+<tr>
+<td><code>force_constants</code></td>
+<td>能量对两个原子位置的二阶导数，(n, nS, 3, 3)（eV/Å²），在晶胞原子与其超胞原子之间</td>
+</tr>
+<tr>
+<td><code>ForceConstants</code></td>
+<td>超胞中某晶胞的二阶力常数 <code>second</code>，来自数组或文件；<code>phonons()</code> 给出它们的 <code>Phonons</code></td>
+</tr>
+<tr>
+<td><code>second</code></td>
+<td><code>ForceConstants</code> 的二阶力常数，(n, nS, 3, 3)（eV/Å²），即 <code>Phonons</code> 的 <code>force_constants</code></td>
+</tr>
+<tr>
+<td><code>third</code></td>
+<td><code>ForceConstants</code> 的三阶力常数，(n, nS, nS, 3, 3, 3)（eV/Å³），能量对晶胞中一个原子和超胞中两个原子位置的三阶导数</td>
+</tr>
+<tr>
+<td><code>cutoff_third</code></td>
+<td><code>force_constants</code> 中：拟合三阶力常数时三个原子中任意两个之间的最大距离（Å）</td>
+</tr>
+<tr>
+<td>自由力常数（free force constants）</td>
+<td>力常数经晶体对称性、两原子交换和求和规则约束后剩下的独立分量；<code>force_constants</code> 拟合的 <code>parameters</code></td>
+</tr>
+<tr>
+<td>位移超胞（displaced supercells）</td>
+<td>原子偏离格点的晶体超胞，其力给出力常数：沿一个轴移动一个原子（<code>"finite"</code>），或每个原子沿随机方向正负移动（<code>"random"</code>）</td>
+</tr>
+<tr>
+<td>键刚度（bond stiffness）</td>
+<td>沿（<code>longitudinal</code>）和垂直（<code>transverse</code>）于晶体化学键的弹簧，其刚度是键长的多项式，每对元素、每个近邻壳层各一，来自 <code>bond_stiffness</code>；其 <code>force_constants</code> 给出元素任意排布的声子</td>
+</tr>
+<tr>
+<td>壳层（shell）</td>
+<td><code>bond_stiffness</code> 中：长度不超过其外半径且大于前一个半径的键，每一壳层有自己的弹簧</td>
+</tr>
+<tr>
+<td><code>FORCE_CONSTANTS</code></td>
+<td>phonopy 的力常数文本文件（eV/Å²），紧凑格式（晶胞原子）或完整格式（超胞的每个原子）；<code>ForceConstants.write</code>、<code>read_force_constants</code></td>
+</tr>
+<tr>
+<td>频率（frequencies）</td>
+<td>振动频率，单位 THz；虚频用负数表示</td>
+</tr>
+<tr>
+<td>波矢 <code>q</code>（wave vector）</td>
+<td>以晶胞倒格矢为单位：<code>(h, k, l)</code> 为 h <strong>b</strong>1 + k <strong>b</strong>2 + l <strong>b</strong>3，其中 <strong>a</strong>i · <strong>b</strong>j = 2π δij</td>
+</tr>
+<tr>
+<td><code>mesh</code></td>
+<td>过 Γ 点网格沿每个倒格矢的波矢数</td>
+</tr>
+<tr>
+<td><code>equivalent</code></td>
+<td>每个原子对应的、按对称性与之等价的第一个原子</td>
+</tr>
+<tr>
+<td><code>symmetry</code></td>
+<td>声子和弹性常数是否使用 spglib 找到的晶体对称性：<code>True</code> 或 <code>False</code>；默认值 <code>None</code> 表示 <code>True</code></td>
+</tr>
+<tr>
+<td><code>gibbs_energy</code></td>
+<td>每原子 Gibbs 能（eV），含静态能量、振动自由能和压强乘体积</td>
+</tr>
+<tr>
+<td><code>free_energy</code></td>
+<td>Helmholtz 自由能（eV）；<code>ThermalProperties</code> 中为振动的自由能，含零点能</td>
+</tr>
+<tr>
+<td>模式 Grüneisen 参数（mode Grüneisen parameter）</td>
+<td>模式的 −(V/ω) dω/dV，来自 <code>Phonons.gruneisen</code></td>
+</tr>
+<tr>
+<td>热位移（thermal displacements）</td>
+<td>晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 <code>Phonons.thermal_displacements</code></td>
+</tr>
+<tr>
+<td>热流（heat flux）</td>
+<td>原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS <code>compute heat/flux</code> 给出的量；Green–Kubo 热导率对其关联函数积分</td>
+</tr>
+<tr>
+<td><code>kappa</code></td>
+<td>声子在弛豫时间近似下的热导率（W/(m K)），(T, 3, 3)，来自 <code>thermal_conductivity</code></td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td><code>ThermalConductivity</code> 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半</td>
+</tr>
+<tr>
+<td><code>lifetimes</code></td>
+<td>声子寿命（ps），1/(4π <code>gamma</code>)</td>
+</tr>
+<tr>
+<td><code>sigma</code></td>
+<td>高斯展宽的宽度，单位与被展宽的量相同，频率为 THz</td>
+</tr>
+<tr>
+<td><code>thermal_expansion</code></td>
+<td>体积热膨胀系数（1/K）</td>
+</tr>
+<tr>
+<td><code>bulk_modulus</code></td>
+<td>等温体模量（GPa）</td>
+</tr>
+<tr>
+<td><code>young_modulus</code></td>
+<td>沿某方向拉伸且横向无应力时的应力与应变之比（GPa）；不给方向时为多晶的值</td>
+</tr>
+<tr>
+<td><code>poisson_ratio</code></td>
+<td>沿 <code>transverse</code> 方向的收缩与另一方向拉伸之比；不给方向时为多晶的值</td>
+</tr>
+<tr>
+<td><code>linear_compressibility</code></td>
+<td>单位静水压下沿某方向的相对缩短（1/GPa）</td>
+</tr>
+<tr>
+<td><code>universal_anisotropy</code></td>
+<td>弹性常数的普适各向异性指数：各向同性晶体为零，否则为正</td>
+</tr>
+<tr>
+<td>应力涨落法（stress fluctuations）</td>
+<td>由单次定容运行得到弹性常数：平均 Born 项，减去 V/kT 乘以维里应力的协方差，再加动能项；<code>md_elastic_constants(..., method="fluctuation")</code></td>
+</tr>
+<tr>
+<td><code>direction</code>、<code>normal</code>、<code>transverse</code></td>
+<td>弹性常数中：盒子坐标轴下任意长度的矢量 (3,) 或若干矢量 (N, 3)；拉伸或剪切方向、被剪切平面的法向、拉伸横向收缩的方向</td>
+</tr>
+<tr>
+<td><code>extreme</code></td>
+<td><code>"min"</code> 或 <code>"max"</code>：两个方向的量对第二个方向取最小或最大值</td>
+</tr>
+<tr>
+<td>等温、绝热（isothermal, adiabatic）</td>
+<td>恒定温度下和恒定熵下（声波的）弹性常数</td>
+</tr>
+<tr>
+<td><code>errors</code></td>
+<td>分子动力学结果均值的标准误差，由块平均得到，单位同结果</td>
+</tr>
+<tr>
+<td>相对质心（about the center of mass）</td>
+<td><code>SpatialBinning</code> 中与运动有关的归约：分箱内原子速度减去其质心速度，使分箱整体运动不计入热和应力</td>
+</tr>
+<tr>
+<td>非解析修正、LO-TO 分裂（non-analytic correction, LO-TO splitting）</td>
+<td>由 Born 有效电荷和介电张量给极性晶体声子加上长程偶极-偶极力，使 Γ 点的纵向与横向光学模式分开（<code>Phonons.with_dielectric</code>）。见<a href="../../properties/phonons/#results">声子</a></td>
+</tr>
+<tr>
+<td>红外强度（infrared intensity）</td>
+<td>Γ 点某模式的红外强度：晶胞偶极矩沿其简正坐标变化的平方，由 Born 有效电荷得到，e²/amu（<code>Phonons.infrared_intensities</code>）。见<a href="../../properties/phonons/#results">声子</a></td>
+</tr>
+<tr>
+<td>介电张量、Born 有效电荷（dielectric tensor, Born effective charges）</td>
+<td>用密度泛函微扰理论得到的绝缘体电子对均匀电场的响应：离子固定时的 ε∞，以及单位电场下每个原子所受的力（单位 e）（<code>DielectricResponse</code>，来自 <code>ElectronicStructure.dielectric</code>）。见<a href="../../dft/dielectric/#definition">介电响应</a></td>
+</tr>
+<tr>
+<td>介电函数（dielectric function）</td>
+<td>光频下的介电张量；虚部代表吸收，折射率、反射率和吸收系数由它得到（<code>DielectricFunction</code>，来自 <code>ElectronicStructure.dielectric_function</code>）。见<a href="../../dft/dielectric-function/">光学谱</a></td>
+</tr>
+<tr>
+<td>自由载流子、等离子体频率、阻尼（free carriers, plasma frequency, damping）</td>
+<td>金属费米面处的电子，受电场加速；ω<sub>p</sub>² 衡量它们的数量和轻重，阻尼 ħ/τ 衡量它们失去动量的快慢。见<a href="../../dft/dielectric-function/#the-damping-of-a-metal">光学谱</a></td>
+</tr>
+<tr>
+<td>动力学矩阵（dynamical matrix）</td>
+<td>晶胞能量对两个原子位移的二阶导数，位移随波矢 <strong>q</strong> 在晶胞间变化，即力常数的 Fourier 和；除以质量后其本征值是 <strong>q</strong> 处声子频率的平方</td>
+</tr>
+<tr>
+<td>波矢小群（small group of a wave vector）</td>
+<td>把波矢 <strong>q</strong> 变为其自身（相差一个倒格矢）的晶体操作；连同把它变为 −<strong>q</strong> 的操作（时间反演带回），它们把响应在 <strong>q</strong> 处的电子波矢和位移原子联系起来，使 <code>ElectronicStructure.phonons</code> 只需求解彼此不相关的部分。见<a href="../../dft/electronic-structure/#results">电子结构</a>。</td>
+</tr>
+<tr>
+<td>NEMD</td>
+<td>非平衡分子动力学：冷热两个热浴驱动热流穿过晶体，热流除以两者间温度梯度即热导率，<code>nemd</code></td>
+</tr>
+<tr>
+<td>HNEMD</td>
+<td>均匀非平衡分子动力学：每个原子经其维里受一个小场推动，使热沿场流动；平均热流除以场即热导率，<code>hnemd</code></td>
+</tr>
+<tr>
+<td>对流项（convective）</td>
+<td>HNEMD 中：每个原子携带的能量 <span class="arithmatex">\(\sum_i E_i \mathbf v_i\)</span>，场和热流的一部分，<code>hnemd(..., convective=True)</code></td>
+</tr>
+<tr>
+<td>切换、λ（switching）</td>
+<td><code>Switch</code> 中：运行的势函数过渡为另一个，力为 (1 − λ) 倍前者加 λ 倍后者，λ 在运行中从 <code>start</code> 到 <code>stop</code>；二者能量差对 λ 的积分即自由能之差</td>
+</tr>
+<tr>
+<td>Einstein 晶体（Einstein crystal）</td>
+<td>每个原子用简谐弹簧 <code>Springs</code> 系在各自格点上，其自由能已知：固体自由能的参考体系</td>
+</tr>
+<tr>
+<td>Uhlenbeck–Ford 模型（Uhlenbeck–Ford model）</td>
+<td><code>UhlenbeckFord</code>，有限作用范围的软排斥 −ε ln(1 − exp(−r²/σ²))，其自由能已知：液体自由能的参考体系</td>
+</tr>
+<tr>
+<td><code>heat_capacity</code></td>
+<td>每原子热容（eV/K）：振动部分为定容，准谐近似中为定压</td>
+</tr>
+<tr>
+<td>压强–温度相图（pressure-temperature diagram）</td>
+<td>由各相自由能得到的单元素在各压强和温度下的稳定相：<code>pressure_temperature_diagram</code>，其相界斜率用 Clausius-Clapeyron 关系给出。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="analysis">分析<a class="headerlink" href="#analysis" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Result</code></td>
+<td>分析返回对象的基类。</td>
+</tr>
+<tr>
+<td>参考构型（reference）</td>
+<td>参考构型，例如原子应变分析中使用。</td>
+</tr>
+<tr>
+<td>展开位置（unwrapped positions）</td>
+<td>按整数周期镜像移动过的位置，使团簇或分子不被周期边界切开，或沿轨迹使原子连续穿过边界；有 <code>image</code> 列时，为位置加上镜像标志乘以晶格矢量。</td>
+</tr>
+<tr>
+<td>样条（spline）</td>
+<td>过数值点的曲线，相邻点之间为三次，一、二阶导数连续；直线上用 <code>Spline</code>，网格上用 <code>GridSpline</code>。</td>
+</tr>
+<tr>
+<td>最小二乘（least squares）</td>
+<td>使残差（数值减曲线）平方和尽可能小的拟合，数值有标准差 σ 时各以 1/σ² 加权；<code>fit_polynomial</code>、<code>fit_surface</code>、<code>fit_curve</code>。</td>
+</tr>
+<tr>
+<td>状态方程（equation of state）</td>
+<td>晶体能量作为体积的函数，含四个参数：极小处的能量和体积、该处的体模量及其对压强的导数；<code>fit_eos</code>。</td>
+</tr>
+<tr>
+<td>时间间隔（lag）</td>
+<td>轨迹中两帧之间相隔的帧数。</td>
+</tr>
+<tr>
+<td>时间平均（time average）</td>
+<td>某量在轨迹各帧上的平均；对原子列则逐原子平均。</td>
+</tr>
+<tr>
+<td>时间序列（time series）</td>
+<td>轨迹每帧中的一个量，例如归约为一个数的某列。</td>
+</tr>
+<tr>
+<td>归约（reduction）</td>
+<td>由原子某列的各值得到的一个数，如均值或总和；<code>reduce</code> 及其 <code>OPERATIONS</code>。</td>
+</tr>
+<tr>
+<td>直方图（histogram）</td>
+<td>某列的值在等宽区间内的计数。</td>
+</tr>
+<tr>
+<td>帧间差值（frame difference）</td>
+<td>原子某列相对参考帧的变化，原子按 id 匹配；列名为 <code>&lt;name&gt;_change</code>。</td>
+</tr>
+<tr>
+<td>冻结值（frozen value）</td>
+<td>某列在参考帧中的值，由 <code>freeze</code> 赋给另一帧的原子；列名为 <code>&lt;name&gt;_frozen</code>。</td>
+</tr>
+<tr>
+<td>平滑轨迹（smoothed trajectory）</td>
+<td>轨迹各帧的位置及其他实数在各帧周围的一个帧窗口上做平均。</td>
+</tr>
+<tr>
+<td>轨迹线（trajectory line）</td>
+<td>原子在轨迹各帧中的路径，跨越周期边界时连续追踪。</td>
+</tr>
+<tr>
+<td>漂移（drift）</td>
+<td>全部或部分原子质心在轨迹中的运动；<code>remove_drift</code> 平移各帧使质心保持在参考帧中的位置。</td>
+</tr>
+<tr>
+<td>空间群（space group）</td>
+<td>把晶体映到自身的操作，来自 <code>SpaceGroup</code>：<code>number</code>（1 到 230）、<code>symbol</code>（Hermann–Mauguin 记号）、<code>rotations</code> 和 <code>translations</code>（笛卡尔坐标，Å）</td>
+</tr>
+<tr>
+<td>贯穿团簇（spanning cluster）</td>
+<td>经化学键与自身周期镜像相连、因而没有不被打断位置的团簇。</td>
+</tr>
+<tr>
+<td>壳层、中心原子（shell, center）</td>
+<td>Voronoi 分析中：中心原子是按 Voronoi 指数选出的原子（如二十面体中心），其壳层是胞中计数面对面的原子；<code>VoronoiConnections</code>。</td>
+</tr>
+<tr>
+<td>相互穿插（interpenetrating）</td>
+<td>两个中心原子各位于对方的壳层中。不是近邻的中心原子按两个壳层共有的 1、2 或 3 个原子，分别为共顶点、共边或共面连接。</td>
+</tr>
+<tr>
+<td>环（ring）</td>
+<td>经过互不相同原子的闭合成键路径；最短路径环中，没有任何两个原子经网络的距离比沿环更短。</td>
+</tr>
+<tr>
+<td>共价键（covalent bond）</td>
+<td>距离小于两原子共价半径之和加 0.45 Å 的原子对，绘图时按此画键。</td>
+</tr>
+<tr>
+<td>键长分布（bond length distribution）</td>
+<td>拓扑中各键长度（按最近周期镜像量取）的计数，总的和每对元素的。</td>
+</tr>
+<tr>
+<td>磁结构因子（magnetic structure factor）</td>
+<td>每个原子按磁矩加权的结构因子 (1/N) |Σ m_j exp(i q · r_j)|²（μB²），在磁有序散射处出现峰：<code>StructureFactor(weight=...)</code></td>
+</tr>
+<tr>
+<td>等值面（isosurface）</td>
+<td>盒子上的场（如原子某性质分箱后的值）等于某值处的曲面；它界定场高于该值的区域。</td>
+</tr>
+<tr>
+<td>体素（voxel）</td>
+<td>沿盒矢量划分盒子的网格单元，带有场的值。</td>
+</tr>
+<tr>
+<td>晶体团簇（crystal cluster）</td>
+<td>同一结构的相邻原子，其近邻可由晶格旋转相互映射：一个具有同一晶格坐标系的区域，即位错分析中连成的区域。</td>
+</tr>
+<tr>
+<td>理想矢量（ideal vector）</td>
+<td>晶体团簇晶格坐标系中，完美无应变晶体里两个原子之间的矢量。</td>
+</tr>
+<tr>
+<td>空间关联函数（spatial correlation function）</td>
+<td>某处原子某性质乘以距离 r 处另一性质的均值 ⟨P₁(0) P₂(r)⟩；两性质都等于 1 时即径向分布函数。</td>
+</tr>
+<tr>
+<td>弹性应变（elastic strain）</td>
+<td>晶体原子周围晶格相对给定晶格常数理想晶体的应变，由把理想矢量映到其近邻的变形梯度得到；不含位错滑移。</td>
+</tr>
+<tr>
+<td>好四面体（good tetrahedron）</td>
+<td>Delaunay 剖分中六条边的理想矢量绕每个面之和为零的四面体：该处晶体映射到完美晶格。</td>
+</tr>
+<tr>
+<td>界面网格（interface mesh）</td>
+<td>好四面体与其余部分之间的三角形，Burgers 回路在其上进行。</td>
+</tr>
+<tr>
+<td>Burgers 回路（Burgers circuit）</td>
+<td>沿界面网格边的闭合路径；各边理想矢量之和是它所围位错的 Burgers 矢量。</td>
+</tr>
+<tr>
+<td>缺陷网格（defect mesh）</td>
+<td>围绕非位错缺陷的曲面：界面网格去掉位错线占用的三角形，并在其自由端封闭。</td>
+</tr>
+<tr>
+<td>位错芯、芯原子（dislocation core, core atoms）</td>
+<td>位错线的 Burgers 回路所围的坏晶体：回路所占用的界面网格三角形后方、既非好四面体也非真空的四面体。其芯原子是这些四面体顶点上的原子（任意结构）。</td>
+</tr>
+<tr>
+<td>微分位移（differential displacement）</td>
+<td>位错线方向上一列原子相对相邻一列移动了多少（相对完美晶体，扣除整数个 Burgers 矢量）；<code>DifferentialDisplacement</code>。其螺分量沿位错线，刃分量沿 Burgers 矢量的刃分量方向。</td>
+</tr>
+<tr>
+<td>Nye 张量（Nye tensor）</td>
+<td>原子处的位错密度（1/Å）：分量 [i, j] 是沿 j 的位错线单位面积的沿 i 的 Burgers 矢量；<code>NyeTensor</code>。</td>
+</tr>
+<tr>
+<td>对应矩阵（correspondence）</td>
+<td>原子的矩阵，把到其近邻的矢量变为完美晶体中的矢量：弹性变形梯度的逆。</td>
+</tr>
+<tr>
+<td>错排量（disregistry）</td>
+<td>位错滑移面上方原子面相对下方沿滑移面移动了多少：跨位错芯从 0 到 Burgers 矢量；<code>disregistry</code>。</td>
+</tr>
+<tr>
+<td>广义层错能面、γ 面（gamma surface）</td>
+<td>晶体沿某平面按面内任意矢量滑移后单位面积的能量（原子沿法向弛豫）：以图呈现的广义层错能；<code>gamma_surface</code>。</td>
+</tr>
+<tr>
+<td>Peierls 应力（Peierls stress）</td>
+<td>0 K 下使直位错在晶体中运动所需的剪应力；Peierls 能量是无应力时移到下一排原子的势垒。<code>peierls_nabarro</code> 给出它们的数量级。</td>
+</tr>
+<tr>
+<td>位错芯宽度（width of a dislocation core）</td>
+<td>错排量达到 Burgers 矢量四分之一和四分之三处之间的距离。</td>
+</tr>
+<tr>
+<td>Burgers 矢量族（family of Burgers vectors）</td>
+<td>同一类 Burgers 矢量，分量顺序和符号任意，如 <code>1/2&lt;110&gt;</code> 或 <code>1/6&lt;112&gt;</code>。</td>
+</tr>
+<tr>
+<td>CA 文件（CA file）</td>
+<td>OVITO 的晶体分析文件：盒子、结构及其 Burgers 矢量族、晶体团簇、带结点的位错线和缺陷网格，由 <code>DislocationResult.write</code> 写出、<code>read_dislocations</code> 读入。</td>
+</tr>
+<tr>
+<td>形状因子（form factor）</td>
+<td>原子在某波数处散射 X 射线的强弱，q = 0 时约为电子数，随 q 减小；<code>xray_form_factors</code></td>
+</tr>
+<tr>
+<td>速度自相关（velocity autocorrelation）</td>
+<td>对原子和时间原点平均的 <strong>v</strong>(t) · <strong>v</strong>(0)（Å²/ps²），其积分除以 3 是扩散系数；<code>VelocityAutocorrelation</code></td>
+</tr>
+<tr>
+<td>振动态密度（vibrational density of states）</td>
+<td>由运动原子的速度得到的每 THz 每原子振动数，总数为 3，简谐晶体中即声子态密度；<code>VelocityAutocorrelationResult.dos</code></td>
+</tr>
+<tr>
+<td>中间散射函数（intermediate scattering function）</td>
+<td>F(<strong>q</strong>, t)，某波矢处密度的时间关联除以原子数；非相干（自）部分是每个原子与自身的关联；<code>DynamicStructureFactorResult.f</code>、<code>incoherent_f</code></td>
+</tr>
+<tr>
+<td>动态结构因子（dynamic structure factor）</td>
+<td>S(<strong>q</strong>, ν)（1/THz），F(<strong>q</strong>, t) 的频谱，由中子和 X 射线非弹性散射测量；<code>DynamicStructureFactor</code></td>
+</tr>
+<tr>
+<td>自旋结构因子（spin structure factor）</td>
+<td>磁矩的 S(<strong>q</strong>, ν)（μ<sub>B</sub>²/THz），其垂直于磁矩轴分量的谱线即自旋波；<code>SpinStructureFactor</code></td>
+</tr>
+<tr>
+<td>磁振子、自旋波（magnon, spin wave）</td>
+<td>绕轴依次转动的磁矩形成的波，能量 hν；线性理论中用 <code>Exchange.magnons</code>，由运行得到用 <code>SpinStructureFactor</code></td>
+</tr>
+<tr>
+<td>自 Van Hove 函数（self Van Hove function）</td>
+<td>G<sub>s</sub>(r, t)，原子从起点经时间 t 后到达位置的密度，以距离分布 4πr² G<sub>s</sub>（1/Å）给出；<code>SelfVanHove</code></td>
+</tr>
+<tr>
+<td>非高斯参数（non-Gaussian parameter）</td>
+<td>某时间内位移的 α₂ = 3⟨r⁴⟩ / (5⟨r²⟩²) − 1，高斯分布时为 0，原子运动越不均匀越大；<code>SelfVanHoveResult.non_gaussian</code></td>
+</tr>
+<tr>
+<td>键取向关联（bond-orientational correlation）</td>
+<td>G<sub>l</sub>(r)，距离 r 处两原子的键取向一致程度，由 Steinhardt 参数的球谐 q<sub>lm</sub> 得到：单晶中为 1，彼此毫不相关的环境间为 0；<code>BondOrientationalCorrelation</code>。</td>
+</tr>
+<tr>
+<td>振动度（vibrality）</td>
+<td>固体各振动模式中某原子分量平方除以频率平方后求和：即低温下原子均方位移除以 k<sub>B</sub>T。玻璃软处大；<code>AtomicVibrations</code> 在运行中测量它。</td>
+</tr>
+<tr>
+<td>非热准静态剪切（athermal quasistatic shear）</td>
+<td>小步剪切且每步后能量最小化：0 K 下的变形，慢于任何原子运动。</td>
+</tr>
+<tr>
+<td>流（current）</td>
+<td>Σ <strong>v</strong><sub>j</sub> exp(−i<strong>q</strong> · <strong>r</strong><sub>j</sub>)，沿 <strong>q</strong> 为纵向、垂直为横向，其频谱显示晶体的声子；<code>DynamicStructureFactor(currents=True)</code></td>
+</tr>
+<tr>
+<td><code>WaveVectors</code></td>
+<td>适合周期盒子的波矢，取在路径上、按长度分壳层或给定，分组后做平均</td>
+</tr>
+<tr>
+<td><code>resolution</code></td>
+<td>轨迹频谱的分辨率：展宽它的高斯半高全宽（THz），并决定最长时间间隔 1.5 / <code>resolution</code></td>
+</tr>
+<tr>
+<td>散射长度（scattering length）</td>
+<td>原子核散射中子的强弱（fm），与 q 无关，不同同位素不同，部分为负（如 H 和 Ti）；<code>neutron_scattering_lengths</code></td>
+</tr>
+<tr>
+<td>全散射（total scattering）</td>
+<td>X 射线或中子测得的结构因子 S(q) 和对分布函数 G(r)，每对元素按形状因子或散射长度加权；<code>TotalScattering</code></td>
+</tr>
+<tr>
+<td>漫散射（diffuse scattering）</td>
+<td>晶体在 Bragg 峰之间及周围散射的强度，来自化学短程有序、反相畴和原子位移，在倒易空间的立方体中；<code>DiffuseScattering</code></td>
+</tr>
+<tr>
+<td>倒格子单位（reciprocal lattice units）</td>
+<td>r.l.u.，晶格常数 a 的立方晶体中波矢 q = 2π (h/a, k/a, l/a) 的坐标 (h, k, l)；bcc 晶体的 Bragg 峰在 h + k + l 为偶数处，其 B2 超结构峰在 h + k + l 为奇数处，如 H = (1 0 0)</td>
+</tr>
+<tr>
+<td>Laue 单位（Laue units）</td>
+<td>漫散射强度除以原子权重的方差，格点上原子种类随机时平均为 1</td>
+</tr>
+<tr>
+<td>约化对分布函数（reduced pair distribution function）</td>
+<td>G(r) = 4πρr[g(r) − 1]，即 q[S(q) − 1] 的 Fourier 变换，全散射实验所报告的量</td>
+</tr>
+<tr>
+<td>粉末衍射（powder diffraction）</td>
+<td>晶体粉末在每个角度 2θ（λ = 2d sin θ）处的散射强度，含 Lorentz 和偏振因子；<code>PowderDiffraction</code></td>
+</tr>
+<tr>
+<td>Lorentz 因子（Lorentz factor）</td>
+<td>1 / (sin²θ cos θ)，粉末把每个波矢的强度分散到其 2θ 锥面上；<code>lorentz</code></td>
+</tr>
+<tr>
+<td>偏振因子（polarization factor）</td>
+<td>1 + cos² 2θ，非偏振 X 射线束在 2θ 处的散射；<code>polarization="unpolarized"</code>，偏振方向垂直于散射面的束流和中子则没有偏振因子</td>
+</tr>
+<tr>
+<td>反常项（anomalous terms）</td>
+<td>f′ 和 f″，元素在吸收边附近 X 射线形状因子的变化，某能量下 f(q) + f′ + i f″（电子单位），取自 Henke 等的表；<code>anomalous</code></td>
+</tr>
+<tr>
+<td>Friedel 对（Friedel pair）</td>
+<td>波矢 q 与其相反的 −q，实权重对它们散射相同；反常项使无对称中心的晶体对它们散射不同，即 Bijvoet 差</td>
+</tr>
+<tr>
+<td>部分强度（partial intensity）</td>
+<td>元素 s 和 t 原子振幅的 Re(A<sub>s</sub> A<sub>t</sub>*)；任意权重将它们相加即 q 和 −q 的强度；<code>DiffuseScatteringResult.partial</code></td>
+</tr>
+<tr>
+<td>粉末剖面（powder profile）</td>
+<td>原点周围倒易空间立方体内的强度对方向平均：Bragg 峰之间的球壳上平均值，以及 h² + k² + l² 相同的每族 Bragg 峰之和；<code>PowderProfile</code>，来自 <code>DiffuseScatteringResult.powder</code></td>
+</tr>
+<tr>
+<td>非均匀快速 Fourier 变换、NUFFT（non-uniform fast Fourier transform）</td>
+<td>任意位置原子在盒子整数模式上的求和：用核函数把它们铺到细网格上再对网格做快速 Fourier 变换，在给定容差内；<code>method="nufft"</code></td>
+</tr>
+<tr>
+<td>电子衍射、SAED（electron diffraction, SAED）</td>
+<td>选区电子衍射：透射电子显微镜的电子在屏上形成的斑点或环，即 Ewald 球上的倒格矢；<code>ElectronDiffraction</code></td>
+</tr>
+<tr>
+<td>Ewald 球（Ewald sphere）</td>
+<td>过倒易空间原点、半径 1/λ、球心沿晶带轴在 1/λ 处的球面，位于其上的矢量散射波长为 λ 的束流</td>
+</tr>
+<tr>
+<td>晶带轴（zone axis）</td>
+<td>电子束穿过晶体的方向，沿它的晶面产生图中的斑点；以晶胞的 [uvw] 表示</td>
+</tr>
+<tr>
+<td>电子散射因子（scattering factor of electrons）</td>
+<td>原子在某波数处散射电子的强弱（Å），随 q 下降快于其 X 射线形状因子；<code>electron_form_factors</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="pictures">图片<a class="headerlink" href="#pictures" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>配位多面体（coordination polyhedron）</td>
+<td>原子近邻的凸包，例如钙钛矿中钛周围的氧八面体。</td>
+</tr>
+<tr>
+<td>矢量箭头（vector arrow）</td>
+<td>从原子沿其某矢量（如位移、速度或力）画出的箭头：箭杆和箭头，箭头宽度和长度分别为箭杆半径的 2.5 倍和 4.5 倍。</td>
+</tr>
+<tr>
+<td>颜色列（color column）</td>
+<td>体系的 <code>color</code> 列，(N, 3) sRGB，取值 0 到 1，由 <code>color_coding</code>、<code>color_by_type</code> 和 <code>assign_color</code> 设置，<code>render</code> 默认按它绘制；<code>radius</code> 列同样设定半径。</td>
+</tr>
+<tr>
+<td>色图（colormap）</td>
+<td>数值到颜色的映射，是 <code>COLORMAPS</code> 之一：按 OVITO 方式计算的 rainbow、viridis、magma、jet、hot、blue_white_red 和 gray，以及 plasma、coolwarm 和用于离散值的 <code>labels</code>。</td>
+</tr>
+<tr>
+<td>标签颜色（label colors）</td>
+<td><code>LABEL_COLORS</code>，十二种区分明显的颜色，按顺序分给按类型着色或用离散色图 <code>labels</code> 着色的列值。</td>
+</tr>
+<tr>
+<td>类型颜色（type colors）</td>
+<td><code>TYPE_COLORS</code>，按顺序分给没有元素名的原子类型的九种颜色，绘制时由 <code>atom_names</code> 命名为 <code>Type 1</code>、<code>Type 2</code> 等。</td>
+</tr>
+<tr>
+<td>全局光照（global illumination）</td>
+<td>经其他表面反弹后到达某表面的光，图片的 shiny 样式对它进行追踪。</td>
+</tr>
+<tr>
+<td>显示图片（showing a picture）</td>
+<td><code>show_image</code> 把 <code>render</code> 的图片或文件显示在 notebook 页面上。</td>
+</tr>
+<tr>
+<td>图片样式（style of a picture）</td>
+<td>光照、阴影、环境光遮蔽和轮廓线的组合：fast（类似 OVITO 视口）、matte（类似其 Tachyon 渲染器）、shiny（仿其 OSPRay 渲染器）或 flat（带轮廓线，如 ASE 画原子）。</td>
+</tr>
+<tr>
+<td>高光（highlight）</td>
+<td>灯光经表面反射到观察者的光：球面上的亮斑。</td>
+</tr>
+<tr>
+<td>金属度（metalness）</td>
+<td>从 0 到 1，表面像金属的程度：漫反射更少，高光呈其自身颜色。</td>
+</tr>
+<tr>
+<td>景深（depth of field）</td>
+<td>透镜成像的图片中，对焦平面附近看起来清晰的深度范围；更近和更远的物体模糊。</td>
+</tr>
+<tr>
+<td>软阴影（soft shadow）</td>
+<td>有一定大小的光源投下的阴影：光源完全被遮处暗，部分被遮处渐淡。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mlip">MLIP<a class="headerlink" href="#mlip" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>训练集（training set）</td>
+<td>带参考能量、力和维里的构型（通常来自 DFT），扩展 XYZ 格式，用于拟合机器学习势。</td>
+</tr>
+<tr>
+<td>SOAP</td>
+<td>原子位置的光滑重叠：原子近邻高斯密度的功率谱，一种描述其局域环境的描述符，旋转、平移或重排原子时不变。</td>
+</tr>
+<tr>
+<td>MIRAP</td>
+<td>mirap 的矩不变径向-角度势：由每个原子近邻按距离和方向的矩构成不变量，输入网络，可选传递近邻特征的消息层和按元素比例混合的成分专家；<code>MIRAP</code> 读取其模型文件</td>
+</tr>
+<tr>
+<td>成分专家（composition experts）</td>
+<td>MIRAP 网络某些层的多组权重，按小型门控网络由体系元素比例算出的权重混合为一组</td>
+</tr>
+<tr>
+<td>消息层（message layer）</td>
+<td>MIRAP 中：把截断半径内近邻的特征加到每个原子特征上的层，使能量作用距离超过截断半径</td>
+</tr>
+<tr>
+<td>描述符（descriptors）</td>
+<td>机器学习势网络的逐原子输入，(N, dim)，如 <code>NEP.descriptors</code> 和 <code>MIRAP.descriptors</code> 的结果</td>
+</tr>
+<tr>
+<td>结构描述符（structure descriptor）</td>
+<td>一个构型中原子描述符的平均值，每个构型一个点。</td>
+</tr>
+<tr>
+<td>最远点采样（farthest point sampling）</td>
+<td>逐个选点，每次选离已选点最远的点。</td>
+</tr>
+<tr>
+<td>主成分（principal components）</td>
+<td>一组点（如结构描述符）分布最分散的方向；<code>principal_components</code> 把点投影到上面。</td>
+</tr>
+<tr>
+<td>标签（label，训练集的）</td>
+<td>一个构型的参考能量、力或维里，通常来自 DFT，模型训练以预测它。</td>
+</tr>
+<tr>
+<td>parity 图（parity plot）</td>
+<td>模型预测值对标签的散点图，每点一个；一致时落在对角线上。</td>
+</tr>
+<tr>
+<td>模型委员会（committee）</td>
+<td>同一体系的多个模型，如用不同随机种子训练的模型；预测的离散度标示训练不足之处。</td>
+</tr>
+<tr>
+<td>模型偏差（model deviation）</td>
+<td>一个构型各原子中委员会力离散度的最大值，DP-GEN 按它挑选构型。</td>
+</tr>
+<tr>
+<td>新颖度（novelty）</td>
+<td>描述符空间中一个构型到训练集中最近构型的距离。</td>
+</tr>
+<tr>
+<td>主动学习（active learning）</td>
+<td>多轮的标注、训练和用模型做分子动力学，再标注这些运行中的构型：<code>ActiveLearning</code>。</td>
+</tr>
+<tr>
+<td>外推等级（extrapolation grade）</td>
+<td>某局域环境用张成最大体积（MaxVol）的训练环境为基展开时的最大系数：在其内不超过 1，在外大于 1。一个构型的外推等级是其最差原子的值。</td>
+</tr>
+<tr>
+<td><code>max_grade</code></td>
+<td>外推等级超过它时，主动学习的一次运行不再提供构型；None 表示不使用等级的循环。</td>
+</tr>
+<tr>
+<td><code>explore</code>、<code>starts</code></td>
+<td>主动学习中：用模型运行分子动力学的函数，以及其起始结构。</td>
+</tr>
+<tr>
+<td>验证（validation）</td>
+<td>势函数的验证：把它给出的性质与参考值比较，各有容差：<code>Validation</code>。</td>
+</tr>
+<tr>
+<td>检查（check）</td>
+<td>验证中的一个函数，用计算器给出晶体的若干数值及其单位和容差：<code>Check</code>。</td>
+</tr>
+<tr>
+<td>状态（state）</td>
+<td>验证中：温度、压强以及晶体或其液体，检查在此状态下运行分子动力学。</td>
+</tr>
+<tr>
+<td>参考（reference）</td>
+<td>验证中与势函数比较的计算器或已知数值，通常是其标签所用的 DFT。</td>
+</tr>
+<tr>
+<td>QUESTS</td>
+<td>由原子到其最近邻及近邻之间距离构成、与元素无关的局域环境描述符，以及为之定义的描述符集度量：熵和信息增益。</td>
+</tr>
+<tr>
+<td>数据集的熵（entropy of a set）</td>
+<td>一组点（如训练集原子的描述符）覆盖描述符空间的多少：全部相同时为零，任意两点都不接近时为点数的对数。</td>
+</tr>
+<tr>
+<td>信息增益（information gain）</td>
+<td>一个点给描述符空间中一组参考点增加的信息，即 QUESTS 的微分熵：在参考点之中为负，远离它们为正，在那里用它们训练的模型是外推。</td>
+</tr>
+<tr>
+<td>生成结构（generated structure）</td>
+<td>无需模型生成的训练集小周期晶胞，或真空中的平板或团簇：随机晶胞的原子、盒子和元素在提高数据集描述符熵的同时被移动。</td>
+</tr>
+<tr>
+<td>生成集的熵（entropy of a generated set）</td>
+<td>其原子缩放描述符协方差行列式对数的一半，即它们高斯分布的熵（单位 nat），<code>generate_structures</code> 随每个保留结构提高它，并在 <code>GeneratedStructures.entropy</code> 中给出。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="per-atom-properties">逐原子性质<a class="headerlink" href="#per-atom-properties" title="Permanent link">&para;</a></h2>
+<p>列名用小写 snake_case。矢量存为一列长度为 3 的定长数组，名称用复数。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>positions</code></td>
+<td>(3,) float64</td>
+<td>Å</td>
+<td>位置</td>
+</tr>
+<tr>
+<td><code>velocities</code></td>
+<td>(3,) float64</td>
+<td>Å/ps</td>
+<td>速度</td>
+</tr>
+<tr>
+<td><code>forces</code></td>
+<td>(3,) float64</td>
+<td>eV/Å</td>
+<td>力</td>
+</tr>
+<tr>
+<td><code>element</code></td>
+<td>element</td>
+<td></td>
+<td>化学符号</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>int32</td>
+<td></td>
+<td>LAMMPS 原子类型，从 1 开始</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>int64</td>
+<td></td>
+<td>原子 ID，从 1 开始</td>
+</tr>
+<tr>
+<td><code>molecule</code></td>
+<td>int64</td>
+<td></td>
+<td>分子 ID（LAMMPS 的 molecule-ID）；来自 <code>ChemicalSpecies</code> 时按尺寸从大到小从 1 编号</td>
+</tr>
+<tr>
+<td>formula</td>
+<td>str</td>
+<td></td>
+<td>分子的 Hill 顺序化学式，如 <code>H2O</code>、<code>CO2</code>、<code>H3N</code></td>
+</tr>
+<tr>
+<td><code>type_label</code></td>
+<td>str</td>
+<td></td>
+<td>原子类型名称，例如力场类型</td>
+</tr>
+<tr>
+<td><code>mass</code></td>
+<td>float64</td>
+<td>amu</td>
+<td>质量</td>
+</tr>
+<tr>
+<td><code>charge</code></td>
+<td>float64</td>
+<td>e</td>
+<td>电荷</td>
+</tr>
+<tr>
+<td><code>hirshfeld_charge</code>、<code>hirshfeld_moment</code></td>
+<td>float64, float64</td>
+<td>e, Bohr magneton</td>
+<td>原子的 Hirshfeld 电荷（价电子数减去其分得密度中的电子数），有自旋时还有其分得的磁化强度；每个点按自由原子密度的比例分配（<code>DFT(hirshfeld=True)</code>）</td>
+</tr>
+<tr>
+<td><code>bader_charge</code>、<code>bader_volume</code>、<code>bader_moment</code></td>
+<td>float64, float64, float64</td>
+<td>e, Å³, Bohr magneton</td>
+<td>原子的 Bader 电荷、体积和磁矩：取其周围密度吸引域（<code>DFT(bader=True)</code>、<code>ElectronicStructure.bader</code>）</td>
+</tr>
+<tr>
+<td><code>lowdin_electrons</code>、<code>lowdin_moment</code></td>
+<td>float64, float64</td>
+<td>1, Bohr magneton</td>
+<td>按 Löwdin 方法计数的原子赝轨道中的电子数及其磁矩（<code>ElectronicStructure.populations</code>）</td>
+</tr>
+<tr>
+<td><code>born_charges</code></td>
+<td>(3, 3) float64</td>
+<td>e</td>
+<td>Born 有效电荷，原子所受力对均匀电场的导数：行为电场方向，列为力方向</td>
+</tr>
+<tr>
+<td><code>magmoms</code></td>
+<td>float64 或 (3,) float64</td>
+<td>Bohr magneton</td>
+<td>磁矩，沿 z 的数或矢量；带自旋 DFT 中为原子周围球内的磁矩（<a href="../../dft/constraints/#labels-of-the-moments">磁矩标签</a>）</td>
+</tr>
+<tr>
+<td><code>mforces</code></td>
+<td>float64 或 (3,) float64</td>
+<td>eV/Bohr magneton</td>
+<td>磁矩上的力，即能量对磁矩的负导数</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>(3,) int32</td>
+<td></td>
+<td>周期镜像标志</td>
+</tr>
+<tr>
+<td><code>atom_name</code></td>
+<td>str</td>
+<td></td>
+<td>原子在残基中的名称，如 PDB 文件中的 <code>CA</code></td>
+</tr>
+<tr>
+<td><code>residue</code>、<code>residue_number</code></td>
+<td>str, int64</td>
+<td></td>
+<td>原子所在残基的名称和编号，如 PDB 文件中</td>
+</tr>
+<tr>
+<td><code>movable</code></td>
+<td>(3,) bool</td>
+<td></td>
+<td>原子能否沿 x、y、z 移动（VASP 的 selective dynamics）</td>
+</tr>
+<tr>
+<td><code>cna_structure</code>、<code>ptm_structure</code>、<code>ackland_jones_structure</code>、<code>diamond_structure</code>、<code>chill_plus_structure</code></td>
+<td>int8</td>
+<td></td>
+<td>识别方法给出的结构类型，以方法命名；类型名称由结果给出</td>
+</tr>
+<tr>
+<td><code>grain</code></td>
+<td>int64</td>
+<td></td>
+<td><code>GrainSegmentation</code> 给出的原子所在晶粒，按尺寸从大到小从 0 编号；-1 表示不属于任何晶粒</td>
+</tr>
+<tr>
+<td><code>planar_fault</code></td>
+<td>int8</td>
+<td></td>
+<td><code>PlanarFaults</code> 给出的 fcc 晶体面缺陷类型：非 hcp、其他 hcp、内禀层错、共格孪晶界、多层层错、外禀层错</td>
+</tr>
+<tr>
+<td><code>csp</code></td>
+<td>float64</td>
+<td>Å²</td>
+<td>中心对称参数</td>
+</tr>
+<tr>
+<td><code>cnp</code></td>
+<td>float64</td>
+<td>Å²</td>
+<td>共近邻参数</td>
+</tr>
+<tr>
+<td><code>coordination</code></td>
+<td>int64</td>
+<td></td>
+<td>近邻数；<code>coordination_&lt;element&gt;</code> 统计某一元素的近邻</td>
+</tr>
+<tr>
+<td><code>q4</code>、<code>q6</code>、…</td>
+<td>float64</td>
+<td></td>
+<td>Steinhardt 序参数，选项体现在名称中：<code>q4_average</code>、<code>q4_voronoi</code>、<code>q4_average_voronoi</code>、<code>q4_voronoi_weighted</code></td>
+</tr>
+<tr>
+<td><code>solid</code>、<code>solid_bonds</code></td>
+<td>bool, int32</td>
+<td></td>
+<td>原子是否为类固体，及其类固体键数（Steinhardt <code>solid=True</code>）</td>
+</tr>
+<tr>
+<td><code>cluster</code></td>
+<td>int64</td>
+<td></td>
+<td>成键原子团簇（<code>ClusterAnalysis</code>）或相连中心原子网络，其他原子为 −1（<code>VoronoiConnections</code>），按尺寸从大到小编号</td>
+</tr>
+<tr>
+<td><code>surface</code></td>
+<td>bool</td>
+<td></td>
+<td>原子是否位于固体表面（<code>SurfaceMesh</code>，<code>surface=True</code>）</td>
+</tr>
+<tr>
+<td><code>dxa_structure</code>、<code>dxa_crystal_cluster</code></td>
+<td>int8, int64</td>
+<td></td>
+<td>位错分析（<code>DislocationAnalysis</code>）中原子的结构及其晶体团簇，无则为 −1</td>
+</tr>
+<tr>
+<td><code>dxa_core_atoms</code></td>
+<td>int64</td>
+<td></td>
+<td>位错芯包含该原子的位错线（线的索引），无则为 −1，需 <code>core_atoms=True</code>（<code>DislocationAnalysis</code>）</td>
+</tr>
+<tr>
+<td><code>voronoi_volume</code>、<code>voronoi_coordination</code>、<code>cavity_radius</code></td>
+<td>float64, int64, float64</td>
+<td>Å³, , Å</td>
+<td>Voronoi 胞的体积和与原子共享面的数目，以及到其最远顶点的距离</td>
+</tr>
+<tr>
+<td><code>entropy</code></td>
+<td>float64</td>
+<td>k<sub>B</sub></td>
+<td>对熵指纹，选项体现在名称中：<code>entropy_average</code>、<code>entropy_local_density</code>、<code>entropy_average_local_density</code></td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td>float64</td>
+<td>K</td>
+<td>原子及其近邻的温度</td>
+</tr>
+<tr>
+<td><code>lindemann</code></td>
+<td>float64</td>
+<td></td>
+<td>原子在轨迹上的 Lindemann 指数</td>
+</tr>
+<tr>
+<td><code>vibration</code></td>
+<td>float64</td>
+<td>Å²</td>
+<td>运行中原子相对其平均位置的均方位移（<code>AtomicVibrations</code>）</td>
+</tr>
+<tr>
+<td><code>displacement</code>、<code>displacement_magnitude</code></td>
+<td>(3,) float64, float64</td>
+<td>Å, Å</td>
+<td>原子相对参考构型的位移及其长度（<code>AtomicDisplacement</code>）</td>
+</tr>
+<tr>
+<td><code>site</code>、<code>occupancy</code></td>
+<td><code>index_dtype</code>, int64</td>
+<td></td>
+<td>原子最近的参考格点，以及其上的原子数</td>
+</tr>
+<tr>
+<td><code>ptm_rmsd</code>、<code>ptm_interatomic_distance</code></td>
+<td>float64</td>
+<td>, Å</td>
+<td>与多面体模板匹配最佳模板的偏差，及其晶格的最近邻距离</td>
+</tr>
+<tr>
+<td><code>ptm_orientation</code></td>
+<td>4 float64</td>
+<td></td>
+<td>局域晶格相对其标准取向的旋转，四元数 (x, y, z, w)</td>
+</tr>
+<tr>
+<td><code>ptm_deformation_gradient</code></td>
+<td>9 float64</td>
+<td></td>
+<td>局域晶格的弹性变形梯度，按行排列</td>
+</tr>
+<tr>
+<td><code>ptm_ordering</code></td>
+<td>int8</td>
+<td></td>
+<td>多面体模板匹配给出的局域晶格化学有序</td>
+</tr>
+<tr>
+<td><code>sublattice</code>、<code>sublattice_spin</code></td>
+<td>int8, int8</td>
+<td></td>
+<td>bcc 晶体原子的亚晶格（立方胞角点为 +1、体心为 −1），以及它乘以元素分组的 +1 或 −1，其他元素为 0（<code>SublatticeOrder</code>）</td>
+</tr>
+<tr>
+<td><code>sublattice_order</code>、<code>sublattice_domain</code></td>
+<td>float64, int8</td>
+<td></td>
+<td>原子位点周围立方体内亚晶格自旋的平均值，及其反相畴：超过阈值为 +1 或 −1，之间为 0（带 <code>radius</code> 的 <code>SublatticeOrder</code>）</td>
+</tr>
+<tr>
+<td><code>shear_strain</code>、<code>volumetric_strain</code>、<code>d2min</code></td>
+<td>float64</td>
+<td>, , Å²</td>
+<td>相对参考构型的 von Mises 原子应变和体积原子应变，以及非仿射位移平方</td>
+</tr>
+<tr>
+<td><code>elastic_strain</code>、<code>elastic_volumetric_strain</code></td>
+<td>float64, (3, 3) 和标量</td>
+<td></td>
+<td>晶体原子相对理想晶体的弹性应变（空间坐标系中）及其迹的三分之一</td>
+</tr>
+</tbody>
+</table>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>名称</th>
+<th>不使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>截断半径（Å）</td>
+<td><code>cutoff</code></td>
+<td><code>rc</code>, <code>r_cut</code></td>
+</tr>
+<tr>
+<td>每对元素的截断半径</td>
+<td><code>cutoffs</code>，(str, str) 到 float64 的 dict</td>
+<td><code>rc_dict</code></td>
+</tr>
+<tr>
+<td>DFT 平面波的动能截断能（eV），即 VASP 的 ENCUT</td>
+<td><code>encut</code></td>
+<td><code>cutoff</code>, <code>ecutwfc</code></td>
+</tr>
+<tr>
+<td>k 点网格的最大间距（1/Å，含 2π），即 VASP 的 KSPACING</td>
+<td><code>kspacing</code></td>
+<td><code>kpoint_density</code>, <code>kdens</code></td>
+</tr>
+<tr>
+<td>DFT 原子的初始磁矩（Bohr 磁子），共线自旋为数，非共线为 (N, 3) 矢量</td>
+<td><code>magmoms</code></td>
+<td><code>magmom</code>, <code>starting_magnetization</code>, <code>noncolin</code>, <code>angle1</code>, <code>angle2</code>, <code>LNONCOLLINEAR</code></td>
+</tr>
+<tr>
+<td>DFT 原子磁矩保持在 <code>magmoms</code>（非共线自旋的矢量）以及约束强度（eV 每 Bohr 磁子²）</td>
+<td><code>constrain_moments</code>, <code>constraint_strength</code></td>
+<td><code>constrained_magnetization</code>, <code>lambda</code>, <code>I_CONSTRAINED_M</code></td>
+</tr>
+<tr>
+<td>DFT 晶胞总磁矩固定在某值（Bohr 磁子），每个自旋有自己的费米能级</td>
+<td><code>total_magnetization</code></td>
+<td><code>tot_magnetization</code>, <code>NUPDOWN</code>, <code>fixmagmom</code></td>
+</tr>
+<tr>
+<td>DFT 占据数的展宽及其宽度（eV）</td>
+<td><code>smearing</code>, <code>sigma</code></td>
+<td><code>ismear</code>, <code>degauss</code></td>
+</tr>
+<tr>
+<td>DFT 的电子温度（K）</td>
+<td><code>electron_temperature</code></td>
+<td><code>electronic_temperature</code>, <code>t_e</code>, <code>tel</code></td>
+</tr>
+<tr>
+<td>Dudarev 的 DFT+U：每种元素的赝轨道和 U（eV）</td>
+<td><code>hubbard</code>，str 到 (str, float64) 的 dict</td>
+<td><code>ldau</code>, <code>hubbard_u</code>, <code>U</code></td>
+</tr>
+<tr>
+<td>DFT 的自旋轨道耦合，用全相对论赝势的旋量</td>
+<td><code>spin_orbit</code>, bool</td>
+<td><code>lspinorb</code>, <code>LSORBIT</code>, <code>soc</code></td>
+</tr>
+<tr>
+<td>DFT 自旋螺旋的波矢，倒格矢的分数</td>
+<td><code>spin_spiral</code>, (3,) float64</td>
+<td><code>LSPIRAL</code>, <code>QSPIRAL</code>, <code>qss</code></td>
+</tr>
+<tr>
+<td>DFT 密度混合的预处理器：Kerker 的，或费米能级处局域态密度的</td>
+<td><code>preconditioner</code>, <code>"kerker"</code> 或 <code>"ldos"</code></td>
+<td><code>mixing_mode</code>, <code>imix</code></td>
+</tr>
+<tr>
+<td>DFT 自洽场的运算精度：双精度、先单后双，或由 GPU 决定</td>
+<td><code>precision</code>, <code>"double"</code>、<code>"mixed"</code> 或 <code>"auto"</code></td>
+<td><code>fp32</code>, <code>single_precision</code></td>
+</tr>
+<tr>
+<td>DFT 在 GPU 上运行谁的核心：MDAPY 自己的，或全程用厂商的 GPU 库</td>
+<td><code>kernels</code>, <code>"mdapy"</code> 或 <code>"vendor"</code></td>
+<td><code>backend</code>, <code>fft</code>, <code>library</code>, <code>use_cufft</code></td>
+</tr>
+<tr>
+<td>最近邻个数</td>
+<td><code>num_neighbors</code></td>
+<td><code>k</code>, <code>N</code>, <code>nnn</code></td>
+</tr>
+<tr>
+<td>所构建盒子中的原子数</td>
+<td><code>num_atoms</code></td>
+<td><code>atoms</code>, <code>natoms</code></td>
+</tr>
+<tr>
+<td>每个团簇、晶粒或环的原子数</td>
+<td><code>sizes</code></td>
+<td><code>size</code>, <code>cluster_size</code></td>
+</tr>
+<tr>
+<td>参与平均的帧数</td>
+<td><code>num_frames</code></td>
+<td><code>frames</code>, <code>nframes</code></td>
+</tr>
+<tr>
+<td>描述符的近邻作用范围，即其截断半径和高斯尾部（Å）</td>
+<td><code>reach</code></td>
+<td><code>cutoff</code>, <code>r_cut</code></td>
+</tr>
+<tr>
+<td>一起读取的文件所在文件夹</td>
+<td><code>directory</code></td>
+<td><code>folder</code></td>
+</tr>
+<tr>
+<td>直方图区间数</td>
+<td><code>bins</code></td>
+<td><code>nbin</code>, <code>nbins</code></td>
+</tr>
+<tr>
+<td>距离分布（Å）、波数分布（1/Å）的上限</td>
+<td><code>cutoff</code>, <code>q_max</code></td>
+<td><code>rc</code>, <code>r_max</code>, <code>k_max</code></td>
+</tr>
+<tr>
+<td>计算某量的方法</td>
+<td><code>method</code></td>
+<td><code>mode</code></td>
+</tr>
+<tr>
+<td>按原子序数排列的每对或每个三元组元素的结果</td>
+<td><code>partial[a, b]</code> 与 <code>pair(a, b)</code>；<code>partial[a, b, c]</code>（顶点为 <code>a</code>）与 <code>triplet(a, b, c)</code></td>
+<td><code>rdf_partial</code>, <code>adf</code></td>
+</tr>
+<tr>
+<td>随机种子</td>
+<td><code>seed</code>（int64 或 <code>numpy.random.Generator</code>）</td>
+<td><code>random_seed</code></td>
+</tr>
+<tr>
+<td>元素列表</td>
+<td><code>elements</code></td>
+<td><code>element_list</code></td>
+</tr>
+<tr>
+<td>元素比例</td>
+<td><code>fractions</code></td>
+<td><code>element_ratio</code></td>
+</tr>
+<tr>
+<td>晶体结构</td>
+<td><code>structure</code></td>
+<td><code>lattice_type</code></td>
+</tr>
+<tr>
+<td>晶格常数（Å）</td>
+<td><code>a</code>, <code>c</code></td>
+<td><code>lattice_constant</code></td>
+</tr>
+<tr>
+<td>盒矢量方向对应的晶向</td>
+<td><code>orientation</code></td>
+<td><code>miller1</code>, <code>miller2</code>, <code>miller3</code></td>
+</tr>
+<tr>
+<td>沿盒矢量的周期数</td>
+<td><code>repeat</code></td>
+<td><code>nx</code>, <code>ny</code>, <code>nz</code></td>
+</tr>
+<tr>
+<td>按索引或掩码选的原子，或随机选取的个数</td>
+<td><code>atoms=</code>, <code>count</code></td>
+<td><code>index</code>, <code>num</code></td>
+</tr>
+<tr>
+<td>按条件保留原子、按索引取原子、排序原子</td>
+<td><code>System.filter</code>, <code>System.gather</code>, <code>System.sort</code></td>
+<td><code>take</code>, <code>slice</code></td>
+</tr>
+<tr>
+<td>保留某些列、删除某些列、重命名</td>
+<td><code>System.select</code>, <code>System.drop</code>, <code>System.rename</code></td>
+<td><code>keep</code>, <code>remove</code></td>
+</tr>
+<tr>
+<td>位错的 Burgers 矢量（Å）、位错线和切割面法向</td>
+<td><code>burgers</code>, <code>line</code>, <code>normal</code></td>
+<td><code>b</code>, <code>xi</code>, <code>n</code></td>
+</tr>
+<tr>
+<td>立方晶体的弹性常数，(C11, C12, C44) 或 (6, 6)</td>
+<td><code>elastic</code></td>
+<td><code>C11</code>, <code>C12</code>, <code>C44</code></td>
+</tr>
+<tr>
+<td>位错的 Shockley 不全位错间距（Å）</td>
+<td><code>dissociation</code></td>
+<td><code>partial_distance</code></td>
+</tr>
+<tr>
+<td>位错圆柱固定外壳的厚度（Å）</td>
+<td><code>fixed</code></td>
+<td><code>fix_width</code></td>
+</tr>
+<tr>
+<td>晶格的近邻壳层</td>
+<td><code>shells</code></td>
+<td><code>nshell</code></td>
+</tr>
+<tr>
+<td>按距离或个数划分的近邻壳层</td>
+<td><code>cutoff=(r1, r2, …)</code>, <code>num_neighbors=(n1, n2, …)</code></td>
+<td><code>rc_list</code>, <code>shell_number</code></td>
+</tr>
+<tr>
+<td>晶粒的种子点或其数目</td>
+<td><code>grains</code></td>
+<td><code>seed_number</code>, <code>seed_position</code></td>
+</tr>
+<tr>
+<td>预先构建的近邻列表</td>
+<td><code>neighbors=</code>（仅关键字参数）</td>
+<td></td>
+</tr>
+<tr>
+<td>轨迹的各体系</td>
+<td><code>frames</code></td>
+<td><code>pos_list</code>, <code>traj</code></td>
+</tr>
+<tr>
+<td>对所有时间原点平均</td>
+<td><code>window</code>（bool）</td>
+<td><code>mode</code></td>
+</tr>
+<tr>
+<td>最小 Voronoi 面（Å²）、占胞表面积比例、最短边（Å）</td>
+<td><code>face_threshold</code>, <code>relative_face_threshold</code>, <code>edge_threshold</code></td>
+<td><code>area_threshold</code></td>
+</tr>
+<tr>
+<td>共享 Voronoi 面的近邻</td>
+<td><code>voronoi=True</code></td>
+<td><code>use_voronoi</code></td>
+</tr>
+<tr>
+<td>按其面的面积加权的近邻</td>
+<td><code>weighted=True</code></td>
+<td><code>use_weight</code></td>
+</tr>
+<tr>
+<td>Voronoi 胞的面</td>
+<td><code>faces=True</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Voronoi 胞的形状</td>
+<td><code>polyhedra=True</code></td>
+<td><code>cell_info</code></td>
+</tr>
+<tr>
+<td>对分箱内原子的归约</td>
+<td><code>reduction</code>（<code>mean</code>, <code>sum</code>, <code>density</code>, <code>min</code>, <code>max</code>）</td>
+<td><code>operation</code></td>
+</tr>
+<tr>
+<td>保留另一侧原子、平面附近薄层（Å）</td>
+<td><code>invert</code>, <code>width</code></td>
+<td><code>reverse</code>, <code>slab_width</code></td>
+</tr>
+<tr>
+<td>用盒矢量中的 Miller 指数表示的平面，或经过某点的平面</td>
+<td><code>miller=True</code>, <code>through</code></td>
+<td><code>miller_indices</code>, <code>center</code></td>
+</tr>
+<tr>
+<td>位移的最近周期镜像</td>
+<td><code>minimum_image=True</code></td>
+<td><code>minimum_image_convention</code></td>
+</tr>
+<tr>
+<td>表面网格探针球半径（Å）、光滑步数</td>
+<td><code>radius</code>, <code>smoothing</code></td>
+<td><code>probe_radius</code>, <code>smoothing_level</code></td>
+</tr>
+<tr>
+<td>固体和空区域（含孔洞）</td>
+<td><code>regions=True</code></td>
+<td><code>identify_regions</code></td>
+</tr>
+<tr>
+<td>表面上的原子</td>
+<td><code>surface=True</code></td>
+<td><code>select_surface_particles</code></td>
+</tr>
+<tr>
+<td>位错分析的晶体、最长 Burgers 回路、跟踪线时额外的边数、仅全位错</td>
+<td><code>crystal</code>, <code>circuit_length</code>, <code>stretch</code>, <code>perfect_only</code></td>
+<td><code>input_crystal_structure</code>, <code>trial_circuit_length</code>, <code>circuit_stretchability</code>, <code>only_perfect_dislocations</code></td>
+</tr>
+<tr>
+<td>位错线点的稀疏度、线和缺陷网格的光滑步数</td>
+<td><code>point_separation</code>, <code>smoothing</code>, <code>mesh_smoothing</code></td>
+<td><code>line_point_separation</code>, <code>line_smoothing_level</code>, <code>defect_mesh_smoothing_level</code></td>
+</tr>
+<tr>
+<td>位错分析中低 c/a 的 hcp</td>
+<td><code>low_ca_ratio</code></td>
+<td><code>low_ca_ratio</code></td>
+</tr>
+<tr>
+<td>同时给出位错分析的界面网格</td>
+<td><code>interface_mesh=True</code></td>
+<td><code>output_interface_mesh</code></td>
+</tr>
+<tr>
+<td>同时给出位错芯原子及各自所属的线</td>
+<td><code>core_atoms=True</code>, <code>core_atoms</code></td>
+<td><code>mark_dislocation_core_atoms</code>，粒子性质 <code>Dislocation</code></td>
+</tr>
+<tr>
+<td>矢量箭头：矢量、缩放、箭杆半径、颜色、箭头指向原子</td>
+<td><code>vectors</code>, <code>vector_scale</code>, <code>vector_radius</code>, <code>vector_color</code>, <code>vector_alignment</code></td>
+<td><code>scaling</code>, <code>width</code>, <code>arrow_width</code>, <code>reverse</code></td>
+</tr>
+<tr>
+<td>图片中的折线：点、半径、颜色、在周期面处切断</td>
+<td><code>lines</code>, <code>line_radius</code>, <code>line_color</code>, <code>wrap_lines</code></td>
+<td><code>width</code>, <code>wrapped_lines</code></td>
+</tr>
+<tr>
+<td>穿过周期边界追踪原子</td>
+<td><code>unwrap</code>（bool）</td>
+<td><code>wrapped</code>, <code>unwrapped</code></td>
+</tr>
+<tr>
+<td>参考构型</td>
+<td><code>reference=</code></td>
+<td><code>ref</code></td>
+</tr>
+<tr>
+<td>其原子被轨迹各帧移动的体系</td>
+<td><code>topology=</code></td>
+<td><code>topology_file</code>, <code>data</code></td>
+</tr>
+<tr>
+<td>进度回调、取消</td>
+<td><code>progress=</code>, <code>cancel=</code>（仅关键字参数）</td>
+<td></td>
+</tr>
+<tr>
+<td>保存帧的间隔</td>
+<td><code>save_every</code></td>
+<td><code>dump_freq</code>, <code>interval</code></td>
+</tr>
+<tr>
+<td>运行、最小化或 DFT 自洽场的日志，及其行间隔</td>
+<td><code>log</code>（路径或流）、<code>log_every</code>；分子动力学的行随 <code>thermo</code>，DFT 的行是其迭代步</td>
+<td><code>logfile</code>, <code>log_file</code>, <code>verbose</code></td>
+</tr>
+<tr>
+<td>能量最小化或弹性带的收敛判据</td>
+<td><code>max_force</code>（eV/Å）、<code>max_stress</code>（GPa）</td>
+<td><code>fmax</code>, <code>ftol</code>, <code>etol</code></td>
+</tr>
+<tr>
+<td>两状态之间弹性带的像点及其弹簧常数（eV/Å²）</td>
+<td><code>images</code>, <code>spring</code></td>
+<td><code>nimages</code>, <code>n_images</code>, <code>k</code>, <code>kspring</code></td>
+</tr>
+<tr>
+<td>盒子如何弛豫</td>
+<td><code>cell</code>（<code>None</code>、<code>"isotropic"</code>、<code>"axes"</code>、<code>"full"</code>、<code>"c"</code>）</td>
+<td><code>relax_box</code>, <code>box_relax</code></td>
+</tr>
+<tr>
+<td>外加静水压（GPa）</td>
+<td><code>pressure</code></td>
+<td><code>press</code>, <code>p</code></td>
+</tr>
+<tr>
+<td>施加应变的大小</td>
+<td><code>strain</code></td>
+<td><code>delta</code>, <code>eps</code></td>
+</tr>
+<tr>
+<td>原子随机位移的大小（Å）</td>
+<td><code>displacement</code></td>
+<td><code>atom_pert_distance</code>, <code>sigma</code></td>
+</tr>
+<tr>
+<td>已挑选的构型</td>
+<td><code>selected=</code></td>
+<td><code>train_des</code>, <code>existing</code></td>
+</tr>
+<tr>
+<td>主成分个数</td>
+<td><code>count</code></td>
+<td><code>n</code>, <code>n_components</code></td>
+</tr>
+<tr>
+<td>要寻找的结构、超过即归为 other 的偏差</td>
+<td><code>structures</code>, <code>rmsd_cutoff</code></td>
+<td><code>check_fcc</code>, <code>rmsd_threshold</code></td>
+</tr>
+<tr>
+<td>同时计算代价更高的结果：变形梯度、化学有序、按模板顺序的近邻、应变张量、<span class="arithmatex">\(D^2_\text{min}\)</span>、团簇质心和回转半径</td>
+<td><code>deformation_gradient</code>, <code>ordering</code>, <code>template_neighbors</code>, <code>strain_tensor</code>, <code>d2min</code>, <code>center_of_mass</code>, <code>gyration</code>（bool），以结果命名</td>
+<td><code>output_*</code>, <code>compute_*</code></td>
+</tr>
+<tr>
+<td>图片中原子和键的画法</td>
+<td><code>representation</code>（<code>"spheres"</code>、<code>"ball_and_stick"</code>、<code>"space_filling"</code>、<code>"licorice"</code>）</td>
+<td><code>model</code>, <code>drawing_method</code></td>
+</tr>
+<tr>
+<td>元素半径</td>
+<td><code>kind="display"</code>、<code>"covalent"</code>、<code>"vdw"</code></td>
+<td><code>radius</code>, <code>radii_type</code></td>
+</tr>
+<tr>
+<td>图片中光的反弹次数</td>
+<td><code>bounces</code>, <code>samples</code></td>
+<td><code>depth</code>, <code>spp</code></td>
+</tr>
+<tr>
+<td>高光方向、金属度、各处的基础光、按给定颜色打光</td>
+<td><code>highlight</code>, <code>metalness</code>, <code>base_light</code>, <code>srgb</code></td>
+<td><code>spec_dir</code>, <code>metallic</code>, <code>emission</code>, <code>gamma</code></td>
+</tr>
+<tr>
+<td>图片光线在哪里追踪</td>
+<td><code>device</code>（<code>"cpu"</code>、<code>"gpu"</code>、<code>"auto"</code>）</td>
+<td><code>backend</code>, <code>use_gpu</code></td>
+</tr>
+<tr>
+<td>双晶每个晶粒的厚度（Å）、第二晶粒沿晶界的平移（Å）和该处移除的原子</td>
+<td><code>thickness</code>, <code>translation</code>, <code>removed</code></td>
+<td><code>size</code>, <code>shift</code>, <code>rbt</code>, <code>delete</code></td>
+</tr>
+<tr>
+<td>位置是否弛豫</td>
+<td><code>relax</code>（bool）</td>
+<td><code>relax_atoms</code>, <code>minimize</code></td>
+</tr>
+<tr>
+<td>INCAR 标签、k 点网格、POTCAR 文件夹和每种元素的 POTCAR</td>
+<td><code>incar</code>, <code>kpoints</code>, <code>potcars</code>, <code>setups</code></td>
+<td><code>params</code>, <code>kpts</code>, <code>pp_path</code>, <code>potcar_map</code></td>
+</tr>
+<tr>
+<td>运行程序的命令、运行所在文件夹</td>
+<td><code>command</code>, <code>directory</code></td>
+<td><code>exe</code>, <code>workdir</code>, <code>label</code></td>
+</tr>
+<tr>
+<td>在调用之间保留波函数</td>
+<td><code>restart</code>（bool）</td>
+<td><code>istart</code>, <code>keep_files</code></td>
+</tr>
+<tr>
+<td>多晶平均</td>
+<td><code>average</code>（<code>"voigt"</code>、<code>"reuss"</code>、<code>"hill"</code>）</td>
+<td><code>method</code></td>
+</tr>
+</tbody>
+</table>
+<p>布尔选项用肯定式命名，例如 <code>include_self=True</code>。</p>
+<h2 id="names-of-functions-and-methods">函数和方法的命名<a class="headerlink" href="#names-of-functions-and-methods" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>分析</strong>是以计算内容命名的类，如 <code>CommonNeighborAnalysis</code>。参数传给构造函数并在那里检查；<code>compute(system, ...)</code> 返回结果对象。</li>
+<li><strong>修改 <code>System</code></strong> 用它的方法，如 <code>with_columns</code>、<code>select</code>、<code>filter</code> 和 <code>sort</code>，返回新的 <code>System</code>。<code>replicate</code> 和 <code>wrap</code> 等几何变换是 <code>mdapy.transform</code> 中的函数。</li>
+<li><strong>构建结构</strong>用 <code>build_*</code> 函数。</li>
+<li><strong>读写</strong>用 <code>read</code>、<code>write</code> 和 <code>read_trajectory</code>。</li>
+<li>与其他软件包的<strong>转换</strong>位于 <code>mdapy.interop</code>，是 <code>to_*</code> 和 <code>from_*</code> 函数。</li>
+<li><strong>运行模拟</strong>位于 <code>mdapy.simulation</code>：<code>MolecularDynamics</code>、<code>minimize</code>、<code>neb</code>、<code>dimer</code>、<code>find_events</code>、<code>kinetic_monte_carlo</code>、<code>swap_monte_carlo</code>、<code>ParallelTempering</code>、<code>temperature_ladder</code>、<code>thermal_velocities</code>、<code>set_pka</code>，以及 <code>mdapy.simulation.controls</code> 中一次运行的控制项。</li>
+<li><strong>材料性质</strong>是 <code>mdapy.properties</code> 中的函数，按给出的结果分组，与方法无关：<code>defects</code>、<code>elastic</code>、<code>phonons</code>、<code>transport</code>、<code>thermodynamics</code>、<code>electronic</code> 和 <code>magnetism</code>，如 <code>mdapy.properties.elastic.elastic_constants</code>。</li>
+<li><code>get_*</code> 只读取一个值；从不启动计算。</li>
+</ul>
+<p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
+<!-- translated from 422cc6e73adb -->
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../elements/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 元素">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                元素
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../references/" class="md-footer__link md-footer__link--next" aria-label="下一页: 参考文献">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                参考文献
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

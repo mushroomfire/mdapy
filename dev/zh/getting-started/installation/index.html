@@ -1,0 +1,2397 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/getting-started/installation/">
+      
+      
+        <link rel="prev" href="../../">
+      
+      
+        <link rel="next" href="../quick-tour/">
+      
+      
+        
+          <link rel="alternate" href="../../../getting-started/installation/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>安装 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              安装
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../getting-started/installation/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dft/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    入门
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速上手
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    快速上手
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安装
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        核心
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-a-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        在 GPU 上
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="在 GPU 上">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pictures-on-the-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        在 GPU 上绘制图片
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#potentials-dynamics-and-dft-on-an-nvidia-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NVIDIA GPU 上的势函数、动力学和 DFT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nvidias-libraries-for-the-dft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DFT 使用的 NVIDIA 库
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#potentials-dynamics-and-dft-on-an-amd-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AMD GPU 上的势函数、动力学和 DFT
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exchange-with-other-programs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        与其他程序交换数据
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#special-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        专用工具
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-from-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从源码构建
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="从源码构建">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-build-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        构建所需条件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-old-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        旧版 Linux
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-bit-atom-indices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        64 位原子索引
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#for-development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        开发环境
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quick-tour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速导览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../from-1x/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    从 MDAPY 1.x 迁移
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../learn/table/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习 MDAPY
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        核心
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-a-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        在 GPU 上
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="在 GPU 上">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pictures-on-the-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        在 GPU 上绘制图片
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#potentials-dynamics-and-dft-on-an-nvidia-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NVIDIA GPU 上的势函数、动力学和 DFT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nvidias-libraries-for-the-dft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DFT 使用的 NVIDIA 库
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#potentials-dynamics-and-dft-on-an-amd-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AMD GPU 上的势函数、动力学和 DFT
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exchange-with-other-programs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        与其他程序交换数据
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#special-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        专用工具
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-from-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从源码构建
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="从源码构建">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-build-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        构建所需条件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-old-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        旧版 Linux
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-bit-atom-indices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        64 位原子索引
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#for-development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        开发环境
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="_1">安装<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>MDAPY 需要 Python 3.11 或更新版本，在 macOS 上还需要 macOS 14 或更新版本。除此之外还需要什么取决于用途，从只用核心到在 GPU 上使用全部功能：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>内容</th>
+<th>安装方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心</td>
+<td>NumPy、polars、matplotlib、spglib 和 seekpath：CPU 上的全部功能</td>
+<td><code>pip install mdapy</code></td>
+</tr>
+<tr>
+<td>在 GPU 上</td>
+<td>MDAPY 的 GPU 部分（含 DFT）；NVIDIA 的库仅在将 DFT 与它们做对比时需要</td>
+<td><code>pip install "mdapy[cuda12]"</code>、<code>pip install "mdapy[cuda12-vendor]"</code>，AMD GPU 上为 <code>pip install "mdapy[rocm6]"</code></td>
+</tr>
+<tr>
+<td>与其他程序交换数据</td>
+<td>ASE、OVITO、freud、pymatgen、LAMMPS（使用这些程序的用户本身就已安装）</td>
+<td>按需安装</td>
+</tr>
+<tr>
+<td>专用工具</td>
+<td>制作视频用的 FFmpeg，多进程用的 mpi4py</td>
+<td>按需安装</td>
+</tr>
+<tr>
+<td>构建</td>
+<td>C++ 编译器和 CMake；GPU 部分还需要 CUDA 工具包或 ROCm</td>
+<td>仅从源码构建时需要</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-core">核心<a class="headerlink" href="#the-core" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
+</code></pre></div>
+<p>PyPI 上提供了适用于 Linux（x86-64 和 ARM）、macOS（Apple 芯片）和 Windows（x86-64）的预编译包，因此无需编译任何东西。在其他系统上，<code>pip</code> 从源码包构建 MDAPY，这需要<a href="#what-a-build-needs">下文列出的工具</a>。上述系统是官方支持的系统。在其他系统上（例如 Intel CPU 上的 macOS），从源码构建的 MDAPY 应该也能工作，但没有为它们构建软件包，也没有在这些系统上运行测试。</p>
+<p>pip 会随 MDAPY 一起安装它依赖的五个包：</p>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>版本</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NumPy</td>
+<td>2.3.1 或更新</td>
+<td>所有结果的数组</td>
+</tr>
+<tr>
+<td>polars</td>
+<td>2 或更新</td>
+<td><code>System</code> 的原子表</td>
+</tr>
+<tr>
+<td>matplotlib</td>
+<td>3.10.7 或更新</td>
+<td><a href="../../analysis/visualization/plots/">绘图</a>和<a href="../../analysis/visualization/rendering/">渲染图片</a>的图例</td>
+</tr>
+<tr>
+<td>spglib</td>
+<td>2.5 或更新</td>
+<td><a href="../../analysis/space-group/">空间群</a>；用更少的计算得到声子和弹性常数；按对称性约化 <a href="../../dft/dft/">DFT</a> 的 k 点</td>
+</tr>
+<tr>
+<td>seekpath</td>
+<td>2.2 或更新</td>
+<td><code>band_structure("auto")</code>，任意晶体的标准路径</td>
+</tr>
+</tbody>
+</table>
+<p>每个包都在首次使用时才加载，所以 <code>import mdapy</code> 仍然很快。</p>
+<h2 id="on-a-gpu">在 GPU 上<a class="headerlink" href="#on-a-gpu" title="Permanent link">&para;</a></h2>
+<h3 id="pictures-on-the-gpu">在 GPU 上绘制图片<a class="headerlink" href="#pictures-on-the-gpu" title="Permanent link">&para;</a></h3>
+<p><a href="../../analysis/visualization/rendering/#on-the-gpu">图片</a>的光线追踪可以在 GPU 上进行：macOS 上用 Metal，Windows 上用 Direct3D 12，任何构建版本都支持；Linux 上用 Vulkan，前提是构建时能找到 Vulkan 的头文件：请在安装 MDAPY 之前安装它们，在 Debian 和 Ubuntu 上是 <code>libvulkan-dev</code>，在 Fedora 和 RHEL 上是 <code>vulkan-headers</code>。只有在 GPU 上绘制图片时，MDAPY 才打开 Vulkan 加载器 <code>libvulkan.so.1</code>；加载器和驱动随显卡驱动一起提供。如果没有头文件，或没有 GPU，图片就在 CPU 上绘制。</p>
+<h3 id="potentials-dynamics-and-dft-on-an-nvidia-gpu">NVIDIA GPU 上的势函数、动力学和 DFT<a class="headerlink" href="#potentials-dynamics-and-dft-on-an-nvidia-gpu" title="Permanent link">&para;</a></h3>
+<p><a href="../../simulation/gpu/">GPU 上的势函数和分子动力学</a>以及<a href="../../dft/dft/">平面波 DFT</a> 需要 MDAPY 的 GPU 部分。在 NVIDIA GPU 上它是 <code>mdapy-cuda12</code> 包，pip 会随相应版本的 MDAPY 一起安装：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># “GPU part” 一行给出它的名称和 GPU</span>
+</code></pre></div>
+<p>它用 CUDA 12 构建，适用于 x86-64 的 Windows，以及 x86-64 和 ARM（aarch64，如 GH200）的 Linux。它可在 V100 及之后的 NVIDIA GPU 上运行（计算能力 7.0：V100、T4、A100、RTX 20、30、40 和 50 系列、L40、H100、GH200、B200），需要支持 CUDA 12 的驱动。CUDA 运行时已链接在其中，因此机器上不需要安装 CUDA 工具包。DFT 使用 MDAPY 自己的计算核心进行计算；NVIDIA 的库仅在与之对比时才需要，见<a href="#nvidias-libraries-for-the-dft">下文</a>。</p>
+<p>在没有这种软件包的地方（例如 Jetson 开发板），MDAPY 需要借助 CUDA 工具包从源码构建（已用 CUDA 12.6、12.9 和 13.5 测试），这样 GPU 部分会作为模块 <code>mdapy._cuda</code> 放在 MDAPY 内部：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_CUDA<span class="o">=</span>ON
+</code></pre></div>
+<p>它针对本机的 GPU 编译；<code>-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"</code> 则针对其他 GPU 编译，例如集群上的 GPU。内置于 MDAPY 的 GPU 部分优先于已安装的 <code>mdapy-cuda12</code>。<code>-Ccmake.define.MDAPY_DFT=ON</code> 把 DFT 也构建进 MDAPY，即模块 <code>mdapy._dft</code>，使用工具包中 cuBLAS、cuFFT 和 cuSOLVER 的头文件；这种情况下 <code>kernels="vendor"</code> 会在首次使用时从 NVIDIA 的软件包（<code>pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12</code>）或系统中加载这些库。</p>
+<h3 id="nvidias-libraries-for-the-dft">DFT 使用的 NVIDIA 库<a class="headerlink" href="#nvidias-libraries-for-the-dft" title="Permanent link">&para;</a></h3>
+<p>GPU 部分（即 <code>mdapy-cuda12</code> 包）中的<a href="../../dft/dft/">平面波 DFT</a> 使用 MDAPY 自己的计算核心进行计算。设置 <code>DFT(kernels="vendor")</code> 后则改用 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER，这些 CUDA 12 的库不包含在该软件包中；可用于两者对比，或用于尺寸不是 2、3、5、7 乘积的给定网格的 FFT。可选依赖 <code>cuda12-vendor</code> 会将它们与 GPU 部分一起安装：</p>
+<table>
+<thead>
+<tr>
+<th>可选依赖</th>
+<th>安装内容</th>
+<th>适用于</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cuda12-vendor</code></td>
+<td>与可选依赖 <code>cuda12</code> 一样安装 <code>mdapy-cuda12</code>，并安装 <code>nvidia-cublas-cu12</code>、<code>nvidia-cufft-cu12</code> 和 <code>nvidia-cusolver-cu12</code>，以及它们依赖的包，例如 cuSOLVER 依赖的 <code>nvidia-cusparse-cu12</code> 和 <code>nvidia-nvjitlink-cu12</code></td>
+<td>NVIDIA GPU 上的 <code>DFT(kernels="vendor")</code>，支持 Windows x86-64 以及 Linux x86-64 和 ARM</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12-vendor]"</span>
+</code></pre></div>
+<p>这些是 NVIDIA 在 PyPI 上发布的官方包，即 NVIDIA 发布的 CUDA 库，为 CUDA 12 构建的 PyTorch 也会安装它们：在已装有这类 PyTorch 的环境中，DFT 不需要再安装任何东西。它们体积很大，下载约 1.6 GB，安装后约 2.3 GB。只有 <code>DFT(kernels="vendor")</code> 需要它们；默认使用 MDAPY 计算核心的 DFT，以及 GPU 上的势函数和分子动力学，没有它们也能运行。GPU 部分在首次需要时加载它们，优先从 pip 安装它们的环境目录 <code>nvidia</code> 中查找，否则按系统的查找方式（<code>LD_LIBRARY_PATH</code>、系统目录）查找。如果找不到，<code>DFT(kernels="vendor")</code> 会抛出错误，错误信息中给出上面的命令。</p>
+<h3 id="potentials-dynamics-and-dft-on-an-amd-gpu">AMD GPU 上的势函数、动力学和 DFT<a class="headerlink" href="#potentials-dynamics-and-dft-on-an-amd-gpu" title="Permanent link">&para;</a></h3>
+<p>在 AMD GPU 上，同样的计算核心通过 <a href="https://rocm.docs.amd.com">ROCm</a> 6 的 HIP 运行，位于 <code>mdapy-rocm6</code> 包中，pip 会随相应版本的 MDAPY 一起安装：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[rocm6]"</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># “GPU part” 一行给出它的名称和 GPU</span>
+</code></pre></div>
+<p>它为 x86-64 的 Linux 以及 Instinct MI200 和 MI300 系列（gfx90a 和 gfx942）构建，包含势函数、分子动力学和平面波 DFT。它使用机器上 ROCm 6 的 HIP 运行时，在集群上可以通过 <code>module load rocm</code> 获得。与 NVIDIA GPU 不同，<code>DFT(kernels="vendor")</code> 不需要额外的可选依赖：它会在首次需要时从 <code>LD_LIBRARY_PATH</code>、<code>$ROCM_PATH/lib</code> 或 <code>/opt/rocm/lib</code> 加载同一个 ROCm 的 hipBLAS、hipFFT 和 hipSOLVER。</p>
+<p>对于其他 GPU，或使用修改过的源码时，需要在机器上从 MDAPY 仓库的克隆中构建该软件包，目标 GPU 由 <code>CMAKE_HIP_ARCHITECTURES</code> 指定（这里是 Instinct MI200 系列）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>pip<span class="w"> </span>install<span class="w"> </span>./mdapy/rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+</code></pre></div>
+<p>构建需要 CMake 3.21 或更新版本、ROCm 的 clang（<code>HIPCXX</code>）、hipCUB、rocPRIM 和 rocThrust，以及 hipBLAS、hipFFT 和 hipSOLVER 的头文件。设备名称不变：无论 GPU 由哪家厂商制造，<code>device="cuda"</code> 都表示 GPU。它已在 Instinct MI250X 上用 ROCm 6.3.4 测试过。</p>
+<p>GPU 部分也可以不单独成包，而是通过 <code>-Ccmake.define.MDAPY_HIP=ON</code> 构建进 MDAPY 本身，DFT 再加上 <code>-Ccmake.define.MDAPY_DFT=ON</code>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_HIP<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.MDAPY_DFT<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+</code></pre></div>
+<h2 id="exchange-with-other-programs">与其他程序交换数据<a class="headerlink" href="#exchange-with-other-programs" title="Permanent link">&para;</a></h2>
+<p>与其他程序交换数据需要安装这些程序，而需要交换数据的人本来就装有它们：</p>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>安装方式</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASE</td>
+<td><code>pip install "mdapy[ase]"</code></td>
+<td><a href="../../structures/interop/ase/"><code>to_ase</code>、<code>from_ase</code></a>，以及 ASE 与 MDAPY 之间的<a href="../../simulation/potentials/ase-calculators/">计算器</a></td>
+</tr>
+<tr>
+<td>freud</td>
+<td><code>pip install "mdapy[freud]"</code></td>
+<td><a href="../../structures/interop/freud/"><code>to_freud</code>、<code>from_freud</code></a></td>
+</tr>
+<tr>
+<td>pymatgen</td>
+<td><code>pip install "mdapy[pymatgen]"</code></td>
+<td><a href="../../structures/interop/pymatgen/"><code>to_pymatgen</code>、<code>from_pymatgen</code></a></td>
+</tr>
+<tr>
+<td>OVITO</td>
+<td><code>pip install ovito</code></td>
+<td><a href="../../structures/interop/ovito/"><code>to_ovito</code>、<code>from_ovito</code></a></td>
+</tr>
+<tr>
+<td>LAMMPS</td>
+<td>它的 Python 模块，随 LAMMPS 一起构建</td>
+<td><a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>、<a href="../../simulation/running/">分子动力学</a>和<a href="../../properties/md-elastic/">由分子动力学计算弹性常数</a></td>
+</tr>
+</tbody>
+</table>
+<p>可选依赖可以组合，例如 <code>pip install "mdapy[ase,pymatgen]"</code>。OVITO 在 PyPI 上的包在 conda 环境中会发出警告（在那里优先使用 conda 版本），所以它不作为可选依赖；LAMMPS 也不是，它的 Python 模块随 LAMMPS 的构建版本提供，而每个用户构建时包含的样式包各不相同。</p>
+<h2 id="special-tools">专用工具<a class="headerlink" href="#special-tools" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+<th>没有它时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://ffmpeg.org">FFmpeg</a> 程序</td>
+<td>由图片制作<a href="../../analysis/visualization/movies/">视频</a></td>
+<td>只能得到图片</td>
+</tr>
+<tr>
+<td><a href="https://mpi4py.readthedocs.io">mpi4py</a>，搭配机器上的 MPI</td>
+<td>多进程分子动力学，多 GPU 上的 DFT</td>
+<td>全部在一个进程中运行</td>
+</tr>
+</tbody>
+</table>
+<p>mpi4py 不作为可选依赖：在集群上它必须用集群自己的 MPI 构建，因为后者了解集群的网络。</p>
+<h2 id="building-from-source">从源码构建<a class="headerlink" href="#building-from-source" title="Permanent link">&para;</a></h2>
+<p>不使用预编译包，而是构建 PyPI 上的源码包：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>mdapy
+</code></pre></div>
+<p>或者构建下载好的源码包 <code>pip install mdapy-*.tar.gz</code>。要获取最新代码，可直接从 git 安装：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"git+https://github.com/mushroomfire/mdapy.git"</span>
+</code></pre></div>
+<p>也可以从仓库克隆安装，克隆中还包含测试和文档：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">cd</span><span class="w"> </span>mdapy
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>pip<span class="w"> </span>install<span class="w"> </span>.
+</code></pre></div>
+<h3 id="what-a-build-needs">构建所需条件<a class="headerlink" href="#what-a-build-needs" title="Permanent link">&para;</a></h3>
+<p>从源码包或 git 安装会编译 MDAPY，这需要：</p>
+<table>
+<thead>
+<tr>
+<th>所需工具</th>
+<th>版本</th>
+<th>获取方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C++ 编译器</td>
+<td>C++17：GCC、Clang 或 MSVC</td>
+<td>Debian、Ubuntu：<code>sudo apt install g++</code>；Fedora、RHEL：<code>sudo dnf install gcc-c++</code>；macOS：<code>xcode-select --install</code>；Windows：安装了“使用 C++ 的桌面开发”组件的 Visual Studio</td>
+</tr>
+<tr>
+<td>CMake</td>
+<td>3.18 或更新</td>
+<td><code>pip install cmake</code>，或系统自带的软件包</td>
+</tr>
+<tr>
+<td>scikit-build-core、nanobind</td>
+<td>0.10 或更新、2.4 或更新</td>
+<td><code>pip</code> 在构建时自动获取</td>
+</tr>
+<tr>
+<td>NumPy、polars</td>
+<td>2.3.1 或更新、2 或更新</td>
+<td><code>pip</code> 随 MDAPY 一起安装</td>
+</tr>
+</tbody>
+</table>
+<p>不需要 OpenMP 库，也不需要其他第三方代码。</p>
+<h3 id="an-old-linux">旧版 Linux<a class="headerlink" href="#an-old-linux" title="Permanent link">&para;</a></h3>
+<p>PyPI 上的预编译包需要 glibc 2.27 或更新版本，和 NumPy 的包大致相同：Ubuntu 18.04、RHEL 8 或更新版本。<code>mdapy.show_versions()</code> 或 <code>ldd --version</code> 可以查看机器上的 glibc 版本。</p>
+<p>在更老的系统上，<code>pip</code> 找不到合适的预编译包，会从源码包构建 MDAPY 和 NumPy，这需要<a href="#what-a-build-needs">上文的工具</a>。出现类似 <code>GLIBC_2.27 not found</code> 的信息，说明软件包是为更新的系统构建的。在集群上，较新的编译器通常由模块提供，例如 <code>module load gcc</code>。在 <a href="https://conda-forge.org">conda</a> 环境中，可以先获取能在旧系统上运行的编译器和 NumPy，然后 <code>pip</code> 只需构建 MDAPY：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>compilers<span class="w"> </span>numpy<span class="w"> </span>polars<span class="w"> </span>matplotlib<span class="w"> </span>spglib<span class="w"> </span>seekpath
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
+</code></pre></div>
+<h3 id="64-bit-atom-indices">64 位原子索引<a class="headerlink" href="#64-bit-atom-indices" title="Permanent link">&para;</a></h3>
+<p>近邻列表等结果中的原子索引是 32 位整数，足以支持 2,147,483,647 个原子，内存占用只有 64 位索引的一半。对于更大的体系，请用 64 位索引构建 MDAPY：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>pip<span class="w"> </span>install<span class="w"> </span>.<span class="w"> </span>-Ccmake.define.MDAPY_INDEX64<span class="o">=</span>ON
+</code></pre></div>
+<p><code>mdapy.index_dtype</code> 表明当前安装的是哪种构建：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; print(mdapy.index_dtype)"</span><span class="w">   </span><span class="c1"># int64</span>
+</code></pre></div>
+<p><code>System</code> 的表每个原子占一行，而 polars 默认运行时最多支持 4,294,967,295 行。超过这个数时，还需安装 polars 的 64 位运行时，polars 会自动使用它：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"polars[rt64]"</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import polars; print(polars.get_index_type())"</span><span class="w">   </span><span class="c1"># UInt64</span>
+</code></pre></div>
+<h2 id="for-development">开发环境<a class="headerlink" href="#for-development" title="Permanent link">&para;</a></h2>
+<p>贡献者用 <code>pip install -e ".[dev,docs]"</code> 安装源码：相关的可选依赖、命令以及测试所对照的程序见<a href="../../about/contributing/#development-setup">参与贡献</a>。</p>
+<!-- translated from 5af8ae00655e -->
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../../" class="md-footer__link md-footer__link--prev" aria-label="上一页: 首页">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                首页
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../quick-tour/" class="md-footer__link md-footer__link--next" aria-label="下一页: 快速导览">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                快速导览
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

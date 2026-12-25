@@ -1,0 +1,2924 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/getting-started/learn/cheat-sheet/">
+      
+      
+        <link rel="prev" href="../load/">
+      
+      
+        <link rel="next" href="../../../structures/">
+      
+      
+        
+          <link rel="alternate" href="../../../../getting-started/learn/cheat-sheet/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>速查表 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              速查表
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../../getting-started/learn/cheat-sheet/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../dft/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    入门
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速上手
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习 MDAPY
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    学习 MDAPY
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 晶体就是一张表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analyses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 向原子提问
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../figures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 从数据到图表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../your-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 你自己的文件
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../energy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 能量与弛豫
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../property/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. 材料的一个性质
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trajectories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. 纳米颗粒的熔化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../load/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 受载的晶体
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    速查表
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    速查表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#get-a-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        得到一个原子体系
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        读取
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        修改
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ask-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        提问
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compute-energies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        计算能量
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#follow-a-trajectory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        处理轨迹
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#show-and-save-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        显示和保存
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#simulate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模拟
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#properties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        性质
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compute-with-dft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        用 DFT 计算
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fit-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        拟合数据
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        训练集
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-each-thing-is-imported-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        各对象从哪里导入
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#get-a-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        得到一个原子体系
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        读取
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        修改
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ask-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        提问
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compute-energies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        计算能量
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#follow-a-trajectory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        处理轨迹
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#show-and-save-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        显示和保存
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#simulate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模拟
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#properties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        性质
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compute-with-dft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        用 DFT 计算
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fit-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        拟合数据
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        训练集
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-each-thing-is-imported-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        各对象从哪里导入
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="_1">速查表<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>一页汇总各课内容和其他部分最常用的调用。这里的一切都假定已经执行：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+</code></pre></div>
+<p>以及<a href="#where-each-thing-is-imported-from">文末表格</a>中的导入语句。从<a href="#compute-with-dft">用 DFT 计算</a>开始的各节超出了教程范围；每节都链接到介绍更多内容的页面。</p>
+<h2 id="get-a-system">得到一个原子体系<a class="headerlink" href="#get-a-system" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个文件</td>
+<td><code>system = read("file.data")</code></td>
+</tr>
+<tr>
+<td>一个晶体</td>
+<td><code>build_crystal("fcc", 3.615, elements="Cu", repeat=(8, 8, 8))</code></td>
+</tr>
+<tr>
+<td>沿指定方向的晶体</td>
+<td><code>build_crystal("fcc", 3.615, elements="Cu", orientation=[[1, 1, 1], [-1, 1, 0], [-1, -1, 2]])</code></td>
+</tr>
+<tr>
+<td>一个多晶</td>
+<td><code>build_polycrystal(crystal, mp.Box(100.0), 8, seed=1)</code></td>
+</tr>
+<tr>
+<td>一个合金</td>
+<td><code>random_alloy(crystal, {"Cu": 0.5, "Ni": 0.5}, seed=1)</code></td>
+</tr>
+<tr>
+<td>空位</td>
+<td><code>add_vacancies(crystal, 10, seed=1)</code></td>
+</tr>
+<tr>
+<td>更多副本</td>
+<td><code>replicate(crystal, (2, 2, 1))</code></td>
+</tr>
+<tr>
+<td>盒子沿 x、y、z 的晶体</td>
+<td><code>orthogonal_cell(crystal)</code></td>
+</tr>
+<tr>
+<td>我自己的原子</td>
+<td><code>mp.System(positions, mp.Box(20.0), elements="Cu")</code></td>
+</tr>
+<tr>
+<td>知道手里有什么</td>
+<td><code>print(system)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="read-it">读取<a class="headerlink" href="#read-it" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一列</td>
+<td><code>system["positions"]</code>、<code>system["element"]</code></td>
+</tr>
+<tr>
+<td>一个分量</td>
+<td><code>system["positions.z"]</code></td>
+</tr>
+<tr>
+<td>一个表达式</td>
+<td><code>system["positions.x**2 + positions.y**2"]</code></td>
+</tr>
+<tr>
+<td>原子数</td>
+<td><code>len(system)</code></td>
+</tr>
+<tr>
+<td>盒子</td>
+<td><code>system.box.matrix</code>、<code>system.box.volume</code>、<code>system.box.pbc</code></td>
+</tr>
+<tr>
+<td>全局值</td>
+<td><code>system.info["timestep"]</code></td>
+</tr>
+<tr>
+<td>其他任何内容</td>
+<td><code>system.table</code>，一个 polars DataFrame</td>
+</tr>
+</tbody>
+</table>
+<h2 id="change-it">修改<a class="headerlink" href="#change-it" title="Permanent link">&para;</a></h2>
+<p>原子体系从不改变：下面每个操作都返回一个新体系。</p>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新增或修改一列</td>
+<td><code>system.with_columns(charge=values)</code></td>
+</tr>
+<tr>
+<td>加入某分析的列</td>
+<td><code>system.with_columns(result)</code>，列以分析命名，如 <code>cna_structure</code></td>
+</tr>
+<tr>
+<td>同一分析两次运行的列</td>
+<td><code>system.with_columns(near=first, far=second)</code></td>
+</tr>
+<tr>
+<td>移动原子</td>
+<td><code>system.with_columns(positions=new_positions)</code></td>
+</tr>
+<tr>
+<td>换一个盒子</td>
+<td><code>system.with_box(matrix, scale_positions=True)</code></td>
+</tr>
+<tr>
+<td>全局值</td>
+<td><code>system.with_info(energy=-3.54)</code></td>
+</tr>
+<tr>
+<td>按条件取部分原子</td>
+<td><code>system.filter("positions.z &gt; 10", element="Cu")</code></td>
+</tr>
+<tr>
+<td>按索引取部分原子</td>
+<td><code>system.gather(indices)</code></td>
+</tr>
+<tr>
+<td>改变原子顺序</td>
+<td><code>system.sort("id")</code></td>
+</tr>
+<tr>
+<td>删除列</td>
+<td><code>system.drop("velocities")</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ask-it">提问<a class="headerlink" href="#ask-it" title="Permanent link">&para;</a></h2>
+<p>每种分析都是同样的三步：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Analysis: 任一分析类，如 CoordinationNumber；parameters: 它的参数</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">result</span> <span class="o">=</span> <span class="n">Analysis</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># 逐原子的值，作为列</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每个原子的结构</td>
+<td><code>CommonNeighborAnalysis()</code>、<code>PolyhedralTemplateMatching()</code></td>
+</tr>
+<tr>
+<td>各结构的数量</td>
+<td><code>result.counts()</code></td>
+</tr>
+<tr>
+<td>近邻数</td>
+<td><code>CoordinationNumber(cutoff=3.0)</code></td>
+</tr>
+<tr>
+<td>径向分布</td>
+<td><code>RadialDistributionFunction(cutoff=8.0)</code>，然后 <code>result.r</code>、<code>result.g</code></td>
+</tr>
+<tr>
+<td>位错</td>
+<td><code>DislocationAnalysis("fcc")</code>，然后 <code>result.lines</code>、<code>result.density</code></td>
+</tr>
+<tr>
+<td>在 OVITO 中查看它们</td>
+<td><code>result.write("lines.ca")</code>，并用 <code>read_dislocations("lines.ca")</code> 读回</td>
+</tr>
+<tr>
+<td>多种分析共享一个列表</td>
+<td><code>nl = mp.NeighborList.build(system, 5.0)</code>，然后 <code>compute(system, neighbors=nl)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="compute-energies">计算能量<a class="headerlink" href="#compute-energies" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个势函数</td>
+<td><code>EAM.zhou(["Cu"])</code> 或 <code>EAM("Cu.eam.alloy")</code></td>
+</tr>
+<tr>
+<td>一个机器学习势</td>
+<td><code>MIRAP("mirap-m-omat.txt.xz")</code>（通用模型），或你自己的 <code>MIRAP("mirap.txt")</code></td>
+</tr>
+<tr>
+<td>在 GPU 上的同一个</td>
+<td><code>EAM.zhou(["Cu"], device="cuda")</code>、<code>MIRAP("mirap.txt", device="cuda")</code></td>
+</tr>
+<tr>
+<td>一次 DFT 计算</td>
+<td><code>DFT(500.0, kspacing=0.2)</code>，在 GPU 上</td>
+</tr>
+<tr>
+<td>一个 LAMMPS 势函数</td>
+<td><code>LAMMPS("pair_style eam/alloy\npair_coeff * * Cu.eam.alloy Cu", elements=["Cu"])</code></td>
+</tr>
+<tr>
+<td>能量和力</td>
+<td><code>potential.compute(system, ("energy", "forces"))</code></td>
+</tr>
+<tr>
+<td>弛豫原子</td>
+<td><code>minimize(system, potential)</code>，然后 <code>result.system</code></td>
+</tr>
+<tr>
+<td>同时弛豫盒子</td>
+<td><code>minimize(system, potential, cell="full")</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="follow-a-trajectory">处理轨迹<a class="headerlink" href="#follow-a-trajectory" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>打开文件</td>
+<td><code>with read_trajectory("dump.*.lammpstrj") as trajectory:</code></td>
+</tr>
+<tr>
+<td>某一帧或某些帧</td>
+<td><code>trajectory[0]</code>、<code>trajectory[::10]</code></td>
+</tr>
+<tr>
+<td>让各帧经过一个函数</td>
+<td><code>trajectory.map(function)</code></td>
+</tr>
+<tr>
+<td>每帧一个数</td>
+<td><code>TimeSeries(function).compute(trajectory)</code></td>
+</tr>
+<tr>
+<td>写出它们</td>
+<td><code>write("out.xyz", trajectory.map(function))</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="show-and-save-it">显示和保存<a class="headerlink" href="#show-and-save-it" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个文件</td>
+<td><code>write("out.xyz", system)</code></td>
+</tr>
+<tr>
+<td>一张图片</td>
+<td><code>render(system, "picture.png")</code></td>
+</tr>
+<tr>
+<td>按某列着色</td>
+<td><code>render(system, "picture.png", color="coordination")</code></td>
+</tr>
+<tr>
+<td>按结构着色</td>
+<td><code>render(system, "picture.png", color=result)</code></td>
+</tr>
+<tr>
+<td>颜色的含义</td>
+<td><code>render(system, "picture.png", color=result, legend=True)</code></td>
+</tr>
+<tr>
+<td>只画部分原子</td>
+<td><code>render(system, "picture.png", atoms=system["positions.x"] &lt; 20)</code></td>
+</tr>
+<tr>
+<td>在显卡上绘制</td>
+<td><code>render(system, "picture.png", device="gpu")</code></td>
+</tr>
+<tr>
+<td>一张图表</td>
+<td><code>with plot.style(): fig, ax = plot.figure("single")</code></td>
+</tr>
+<tr>
+<td>保存图表</td>
+<td><code>plot.save(fig, "figure")</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="simulate">模拟<a class="headerlink" href="#simulate" title="Permanent link">&para;</a></h2>
+<p>分子动力学可以用任意计算器运行：用 MDAPY 在 CPU 上运行，势函数在 GPU 上时在 GPU 上运行，或者用 <code>LAMMPS</code> 计算器在 LAMMPS 中运行。运行动力学的性质计算也是如此，但 <code>green_kubo</code> 和 <code>hnemd</code> 的热流例外，它们需要 EAM、对势、最多一个消息层的 MIRAP、NEP、Stillinger–Weber 或 Tersoff。参见<a href="../../../simulation/running/">分子动力学</a>、<a href="../../../simulation/controls/">控制项</a>、<a href="../../../simulation/deformation/">变形</a>、<a href="../../../properties/defect-energies/">缺陷能量</a>、<a href="../../../properties/melting-point/">熔点</a>和<a href="../../../properties/free-energy/">自由能</a>。</p>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分子动力学</td>
+<td><code>with MolecularDynamics(system, potential, timestep=0.002) as md:</code></td>
+</tr>
+<tr>
+<td>在某温度下启动</td>
+<td><code>md.velocities(600, seed=1)</code></td>
+</tr>
+<tr>
+<td>运行</td>
+<td><code>md.run(10000, ensemble="npt", temperature=300, pressure=0.0, save_every=500)</code></td>
+</tr>
+<tr>
+<td>它给出什么</td>
+<td><code>md.thermo</code>、<code>md.frames</code>、<code>md.system</code></td>
+</tr>
+<tr>
+<td>应力随时间的变化</td>
+<td><code>np.stack(md.thermo["stress"].to_numpy())</code>，GPa，顺序 xx yy zz yz xz xy</td>
+</tr>
+<tr>
+<td>沿 x 以每 ps 2 % 拉伸盒子</td>
+<td><code>md.run(5000, ensemble="npt", temperature=300, pressure=0.0, barostat="aniso", controls=[Deform(xx=0.02)])</code></td>
+</tr>
+<tr>
+<td>固定原子，或让原子以某速度运动</td>
+<td><code>controls=[Hold(bottom), Move(top, (0.2, 0.0, 0.0))]</code>，每个组是一个布尔掩码，速度单位 Å/ps</td>
+</tr>
+<tr>
+<td>空位的能量</td>
+<td><code>vacancy_formation_energy(crystal, potential).energy</code></td>
+</tr>
+<tr>
+<td>自间隙原子的能量</td>
+<td><code>interstitial_formation_energy(crystal, potential, dumbbell=(1, 0, 0)).energy</code></td>
+</tr>
+<tr>
+<td>表面能</td>
+<td><code>surface_energy(crystal, potential).energy</code></td>
+</tr>
+<tr>
+<td>熔点</td>
+<td><code>melting_point(crystal, potential, 1000.0).temperature</code></td>
+</tr>
+<tr>
+<td>冲击的 Hugoniot 曲线</td>
+<td><code>shock_hugoniot(crystal, (e0, v0, p0), temperatures, runs)</code></td>
+</tr>
+<tr>
+<td>自由能</td>
+<td><code>free_energy(crystal, potential, temperatures)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="properties">性质<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
+<p>针对弛豫后的晶体 <code>relaxed = minimize(crystal, potential, cell="full").system</code> 及其原胞 <code>cell = primitive_cell(relaxed)</code>。参见<a href="../../../properties/elastic-constants/">弹性常数</a>、<a href="../../../properties/phonons/">声子</a>、<a href="../../../properties/force-constants/">力常数</a>、<a href="../../../properties/quasi-harmonic/">准谐近似</a>和<a href="../../../properties/thermal-conductivity/">热导率</a>。</p>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弹性常数</td>
+<td><code>result = elastic_constants(relaxed, potential)</code>，然后 <code>result.constants</code>，单位 GPa</td>
+</tr>
+<tr>
+<td>多晶的模量</td>
+<td><code>result.bulk_modulus()</code>、<code>result.shear_modulus()</code>、<code>result.young_modulus()</code></td>
+</tr>
+<tr>
+<td>沿某方向的模量</td>
+<td><code>result.young_modulus([1, 1, 1])</code>、<code>result.poisson_ratio([1, 0, 0], [0, 1, 0])</code></td>
+</tr>
+<tr>
+<td>沿所有方向的模量</td>
+<td><code>plot.elastic_surface(result)</code></td>
+</tr>
+<tr>
+<td>某温度下的弹性常数</td>
+<td><code>md_elastic_constants(relaxed, potential, 300.0)</code></td>
+</tr>
+<tr>
+<td>声子</td>
+<td><code>result = phonons(cell, potential)</code>，然后 <code>result.frequencies([0.5, 0.5, 0.5])</code>，单位 THz</td>
+</tr>
+<tr>
+<td>能带和态密度</td>
+<td><code>plot.band_structure(result.band_structure("fcc"))</code>、<code>plot.phonon_dos(result.dos(20))</code></td>
+</tr>
+<tr>
+<td>声子自由能</td>
+<td><code>result.thermal([100, 300, 600])</code></td>
+</tr>
+<tr>
+<td>由 DFT 或任意计算器得到力常数</td>
+<td><code>displaced_supercells(cell, supercell=4)</code>、它们的力，然后 <code>force_constants(cell, frames)</code></td>
+</tr>
+<tr>
+<td>phonopy 的力常数</td>
+<td><code>read_force_constants("FORCE_CONSTANTS", cell, 4)</code> 和 <code>constants.write("FORCE_CONSTANTS")</code></td>
+</tr>
+<tr>
+<td>热膨胀</td>
+<td><code>quasi_harmonic(cell, potential, temperatures)</code>，然后 <code>result.volume</code></td>
+</tr>
+<tr>
+<td>热导率</td>
+<td><code>thermal_conductivity(constants, temperatures, mesh=11)</code>，然后 <code>result.kappa</code></td>
+</tr>
+<tr>
+<td>它的三阶力常数</td>
+<td>对 <code>displaced_supercells(cell, supercell=4, method="random", count=2)</code> 用 <code>force_constants(cell, frames, cutoff_third=4.5)</code></td>
+</tr>
+<tr>
+<td>由分子动力学得到热导率</td>
+<td><code>green_kubo(system, potential, 300.0)</code>，然后 <code>result.kappa</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="compute-with-dft">用 DFT 计算<a class="headerlink" href="#compute-with-dft" title="Permanent link">&para;</a></h2>
+<p>在 GPU 上运行，赝势放在 <code>$MDAPY_PSEUDO_DIR</code> 中。参见<a href="../../../dft/first/">第一个计算</a>、<a href="../../../dft/dft/">DFT 计算器</a>和<a href="../../../dft/electronic-structure/">电子结构</a>。</p>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个 DFT 计算器</td>
+<td><code>dft = DFT(500.0, kspacing=0.2, smearing="marzari-vanderbilt", sigma=0.1)</code></td>
+</tr>
+<tr>
+<td>一个磁体</td>
+<td><code>DFT(600.0, magmoms={"Fe": 2.5})</code></td>
+</tr>
+<tr>
+<td>能量、力和维里</td>
+<td><code>dft.compute(system, ("energy", "forces", "virial"))</code>，然后 <code>dft.last</code></td>
+</tr>
+<tr>
+<td>电子能带</td>
+<td><code>structure = electronic_structure(cell, dft)</code>，然后 <code>plot.electronic_bands(structure.band_structure("fcc"))</code></td>
+</tr>
+<tr>
+<td>电子态密度</td>
+<td><code>plot.electronic_dos(structure.dos())</code>，单位为晶胞的每 eV 态数</td>
+</tr>
+<tr>
+<td>网格上的密度</td>
+<td><code>structure.density()</code>，然后 <code>.isosurface(0.4)</code> 用于 <code>render(..., mesh=...)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="fit-data">拟合数据<a class="headerlink" href="#fit-data" title="Permanent link">&para;</a></h2>
+<p>参见<a href="../../../analysis/fitting/interpolation/">插值</a>、<a href="../../../analysis/fitting/curve-fitting/">曲线拟合</a>和<a href="../../../analysis/fitting/equation-of-state/">状态方程</a>。</p>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>过各点的光滑曲线</td>
+<td><code>curve = Spline(x, y)</code>，然后 <code>curve(new_x)</code>，其斜率 <code>curve(new_x, 1)</code></td>
+</tr>
+<tr>
+<td>过网格的光滑曲面</td>
+<td><code>GridSpline(x, y, z)</code></td>
+</tr>
+<tr>
+<td>一个多项式</td>
+<td><code>line = fit_polynomial(x, y, 2)</code>，然后 <code>line.coefficients</code>、<code>line(new_x)</code></td>
+</tr>
+<tr>
+<td>两个变量的多项式</td>
+<td><code>fit_surface(x, y, z, 2)</code></td>
+</tr>
+<tr>
+<td>一个峰、一个衰减、一个 Arrhenius 定律</td>
+<td><code>fit = fit_curve(gaussian, x, y)</code>，然后 <code>fit["center"]</code>、<code>fit.errors</code></td>
+</tr>
+<tr>
+<td>我自己的函数</td>
+<td><code>fit_curve(lambda x, a, b: a * np.exp(-x / b), x, y, guess=[1.0, 10.0])</code>，然后 <code>fit.parameters</code></td>
+</tr>
+<tr>
+<td>一个状态方程</td>
+<td><code>eos = fit_eos(volumes, energies)</code>，然后 <code>eos.v0</code>、<code>eos.b0</code>、<code>eos.pressure(11.0)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="training-sets">训练集<a class="headerlink" href="#training-sets" title="Permanent link">&para;</a></h2>
+<p>参见<a href="../../../mlip/perturbation/">扰动结构</a>、<a href="../../../mlip/checks/">检查构型</a>、<a href="../../../mlip/errors/">模型误差</a>和<a href="../../../mlip/selection/">挑选构型</a>。</p>
+<table>
+<thead>
+<tr>
+<th>我想要</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>扰动并施加应变的副本</td>
+<td><code>frames = perturb(crystal, 50, seed=1)</code></td>
+</tr>
+<tr>
+<td>检查构型</td>
+<td><code>check_frames(frames)</code></td>
+</tr>
+<tr>
+<td>模型误差</td>
+<td><code>p = predict(frames, MIRAP("mirap.txt"))</code>，然后 <code>p.rmse()</code>、<code>p.worst(10)</code></td>
+</tr>
+<tr>
+<td>对应的 parity 图</td>
+<td><code>plot.parity(p.forces[:, 0], p.forces[:, 1], unit="eV/Å")</code></td>
+</tr>
+<tr>
+<td>彼此差别最大的构型</td>
+<td><code>farthest_point_sampling(structure_descriptors(frames, mirap), 100)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-each-thing-is-imported-from">各对象从哪里导入<a class="headerlink" href="#where-each-thing-is-imported-from" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>包含</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mdapy</code></td>
+<td><code>System</code>、<code>Box</code>、<code>Topology</code>、<code>NeighborList</code>、<code>set_num_threads</code></td>
+</tr>
+<tr>
+<td><code>mdapy.io</code></td>
+<td><code>read</code>、<code>write</code>、<code>read_trajectory</code></td>
+</tr>
+<tr>
+<td><code>mdapy.build</code></td>
+<td><code>build_crystal</code>、<code>build_polycrystal</code>、<code>random_alloy</code>、<code>add_vacancies</code> 等</td>
+</tr>
+<tr>
+<td><code>mdapy.transform</code></td>
+<td><code>replicate</code>、<code>orthogonal_cell</code>、<code>wrap</code>、<code>combine</code>、<code>slice</code> 等</td>
+</tr>
+<tr>
+<td><code>mdapy.identify</code></td>
+<td>结构分析</td>
+</tr>
+<tr>
+<td><code>mdapy.analysis</code></td>
+<td>其余所有分析，包括 <code>DislocationAnalysis</code> 和 <code>read_dislocations</code></td>
+</tr>
+<tr>
+<td><code>mdapy.calculators</code></td>
+<td><code>EAM</code>、<code>MEAM</code>、<code>Tersoff</code>、<code>MIRAP</code>、<code>NEP</code>、<code>Overlay</code>、<code>D3</code>、<code>DFT</code>、<code>LAMMPS</code>、<code>VASP</code> 等</td>
+</tr>
+<tr>
+<td><code>mdapy.simulation</code></td>
+<td><code>MolecularDynamics</code>、<code>minimize</code>、<code>thermal_velocities</code>、<code>set_pka</code>；控制项在 <code>mdapy.simulation.controls</code> 中</td>
+</tr>
+<tr>
+<td><code>mdapy.properties.defects</code></td>
+<td><code>vacancy_formation_energy</code>、<code>interstitial_formation_energy</code>、<code>surface_energy</code>、<code>stacking_fault_energy</code>、<code>grain_boundary_energy</code>、<code>stacking_fault_free_energy</code>、<code>finite_size_correction</code>、<code>defect_formation_energy</code>、<code>charge_transition_levels</code>、<code>huang_rhys</code></td>
+</tr>
+<tr>
+<td><code>mdapy.properties.elastic</code></td>
+<td><code>elastic_constants</code>、<code>thermal_elastic_constants</code>、<code>md_elastic_constants</code></td>
+</tr>
+<tr>
+<td><code>mdapy.properties.electronic</code></td>
+<td><code>electronic_structure</code></td>
+</tr>
+<tr>
+<td><code>mdapy.properties.phonons</code></td>
+<td><code>phonons</code>、<code>force_constants</code>、<code>thermal_phonons</code>、<code>bond_stiffness</code> 等</td>
+</tr>
+<tr>
+<td><code>mdapy.properties.transport</code></td>
+<td><code>thermal_conductivity</code>、<code>green_kubo</code>、<code>hnemd</code>、<code>nemd</code></td>
+</tr>
+<tr>
+<td><code>mdapy.properties.thermodynamics</code></td>
+<td><code>quasi_harmonic</code>、<code>free_energy</code>、<code>melting_point</code>、相图、<code>shock_hugoniot</code></td>
+</tr>
+<tr>
+<td><code>mdapy.fitting</code></td>
+<td><code>Spline</code>、<code>GridSpline</code>、<code>fit_polynomial</code>、<code>fit_curve</code>、<code>fit_eos</code> 等</td>
+</tr>
+<tr>
+<td><code>mdapy.mlip</code></td>
+<td><code>perturb</code>、<code>generate_structures</code>、<code>check_frames</code>、<code>predict</code>、<code>farthest_point_sampling</code>、描述符</td>
+</tr>
+<tr>
+<td><code>mdapy.visualization</code></td>
+<td><code>render</code>、<code>plot</code>、<code>write_movie</code></td>
+</tr>
+<tr>
+<td><code>mdapy.interop</code></td>
+<td><code>to_ase</code>、<code>from_ase</code>、<code>to_ovito</code>、<code>from_ovito</code> 等</td>
+</tr>
+</tbody>
+</table>
+<!-- translated from 5997336b4577 -->
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../load/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 8. 受载的晶体">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                8. 受载的晶体
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../../structures/" class="md-footer__link md-footer__link--next" aria-label="下一页: 结构">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                结构
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

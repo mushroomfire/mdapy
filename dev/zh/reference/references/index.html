@@ -1,0 +1,3263 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/reference/references/">
+      
+      
+        <link rel="prev" href="../glossary/">
+      
+      
+        <link rel="next" href="../formats/cif/">
+      
+      
+        
+          <link rel="alternate" href="../../../reference/references/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>参考文献 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#references" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              参考文献
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../reference/references/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dft/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_11_2" id="__nav_11_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    约定
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_11_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    约定
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../units/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    单位与约定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../elements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    元素
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考文献
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考文献
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#citing-mdapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Citing MDAPY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#papers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Papers
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../formats/cif/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件格式
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#citing-mdapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Citing MDAPY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#papers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Papers
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h1>
+<p>The papers that MDAPY follows or that its pages cite, each listed once; the
+pages link here. A feature built on published work ends its page with the
+papers to cite when it is used.</p>
+<h2 id="citing-mdapy">Citing MDAPY<a class="headerlink" href="#citing-mdapy" title="Permanent link">&para;</a></h2>
+<p>If MDAPY contributes to a publication, please cite
+<a href="#wu2023">Wu and Shao (2023)</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nc">@article</span><span class="p">{</span><span class="nl">mdapy2023</span><span class="p">,</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="na">title</span><span class="w">   </span><span class="p">=</span><span class="w"> </span><span class="s">{mdapy: A flexible and efficient analysis software for</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="s">             molecular dynamics simulations}</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="na">author</span><span class="w">  </span><span class="p">=</span><span class="w"> </span><span class="s">{Yong-Chao Wu and Jian-Li Shao}</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="na">journal</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{Computer Physics Communications}</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="na">volume</span><span class="w">  </span><span class="p">=</span><span class="w"> </span><span class="s">{290}</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="na">pages</span><span class="w">   </span><span class="p">=</span><span class="w"> </span><span class="s">{108764}</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="na">year</span><span class="w">    </span><span class="p">=</span><span class="w"> </span><span class="s">{2023}</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="na">doi</span><span class="w">     </span><span class="p">=</span><span class="w"> </span><span class="s">{10.1016/j.cpc.2023.108764}</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span>
+</code></pre></div>
+<h2 id="papers">Papers<a class="headerlink" href="#papers" title="Permanent link">&para;</a></h2>
+<p id="ackland2006"><strong>Ackland and Jones (2006).</strong> G. J. Ackland and A. P. Jones, Applications of
+local crystal structure measures in experiment and simulation, <em>Phys. Rev. B</em>
+<strong>73</strong>, 054104 (2006).
+<a href="https://doi.org/10.1103/PhysRevB.73.054104">doi:10.1103/PhysRevB.73.054104</a></p>
+<p id="adam2015"><strong>Adam et al. (2015).</strong> A. Y. Adam, A. Yachmenev, S. N. Yurchenko and P. Jensen, Ro-vibrational
+averaging of the isotropic hyperfine coupling constant for the methyl radical, <em>J. Chem.
+Phys.</em> <strong>143</strong>, 244306 (2015).
+<a href="https://doi.org/10.1063/1.4938253">doi:10.1063/1.4938253</a></p>
+<p id="allen1987"><strong>Allen (1987).</strong> P. B. Allen, Theory of thermal relaxation of electrons in metals,
+<em>Phys. Rev. Lett.</em> <strong>59</strong>, 1460 (1987).
+<a href="https://doi.org/10.1103/PhysRevLett.59.1460">doi:10.1103/PhysRevLett.59.1460</a></p>
+<p id="alkauskas2014"><strong>Alkauskas et al. (2014).</strong> A. Alkauskas, B. B. Buckley, D. D. Awschalom and C. G. Van
+de Walle, First-principles theory of the luminescence lineshape for the triplet
+transition in diamond NV centres, <em>New J. Phys.</em> <strong>16</strong>, 073026 (2014).
+<a href="https://doi.org/10.1088/1367-2630/16/7/073026">doi:10.1088/1367-2630/16/7/073026</a></p>
+<p id="alkauskas2016"><strong>Alkauskas, McCluskey and Van de Walle (2016).</strong> A. Alkauskas, M. D. McCluskey and C. G.
+Van de Walle, Tutorial: Defects in semiconductors — Combining experiment and theory,
+<em>J. Appl. Phys.</em> <strong>119</strong>, 181101 (2016).
+<a href="https://doi.org/10.1063/1.4948245">doi:10.1063/1.4948245</a></p>
+<p id="alvarez2013"><strong>Alvarez (2013).</strong> S. Alvarez, A cartography of the van der Waals
+territories, <em>Dalton Trans.</em> <strong>42</strong>, 8617 (2013).
+<a href="https://doi.org/10.1039/C3DT50599E">doi:10.1039/C3DT50599E</a></p>
+<p id="anderson1965"><strong>Anderson (1965).</strong> D. G. Anderson, Iterative procedures for nonlinear integral
+equations, <em>J. ACM</em> <strong>12</strong>, 547 (1965).
+<a href="https://doi.org/10.1145/321296.321305">doi:10.1145/321296.321305</a></p>
+<p id="anderson1970"><strong>Anderson et al. (1970).</strong> J. L. Anderson, J. Nasise, K. Phillipson and F. E. Pretzel,
+Isotopic effects on the thermal expansion of lithium hydride, <em>J. Phys. Chem. Solids</em>
+<strong>31</strong>, 613 (1970).
+<a href="https://doi.org/10.1016/0022-3697(70)90195-2">doi:10.1016/0022-3697(70)90195-2</a></p>
+<p id="arias1992"><strong>Arias, Payne and Joannopoulos (1992).</strong> T. A. Arias, M. C. Payne and J. D. Joannopoulos,
+Ab initio molecular-dynamics techniques extended to large-length-scale systems,
+<em>Phys. Rev. B</em> <strong>45</strong>, 1538 (1992).
+<a href="https://doi.org/10.1103/PhysRevB.45.1538">doi:10.1103/PhysRevB.45.1538</a></p>
+<p id="axilrod1943"><strong>Axilrod and Teller (1943).</strong> B. M. Axilrod and E. Teller, Interaction of the van
+der Waals type between three atoms, <em>J. Chem. Phys.</em> <strong>11</strong>, 299 (1943).
+<a href="https://doi.org/10.1063/1.1723844">doi:10.1063/1.1723844</a></p>
+<p id="bader1990"><strong>Bader (1990).</strong> R. F. W. Bader, <em>Atoms in Molecules: A Quantum Theory</em> (Oxford
+University Press, Oxford, 1990).</p>
+<p id="bahramy2007"><strong>Bahramy et al. (2007).</strong> M. S. Bahramy, M. H. F. Sluiter and Y. Kawazoe, Pseudopotential
+hyperfine calculations through perturbative core-level polarization, <em>Phys. Rev. B</em> <strong>76</strong>,
+035124 (2007).
+<a href="https://doi.org/10.1103/PhysRevB.76.035124">doi:10.1103/PhysRevB.76.035124</a></p>
+<p id="barca2018"><strong>Barca, Gilbert and Gill (2018).</strong> G. M. J. Barca, A. T. B. Gilbert and P. M. W.
+Gill, Simple models for difficult electronic excitations, <em>J. Chem. Theory Comput.</em>
+<strong>14</strong>, 1501 (2018).
+<a href="https://doi.org/10.1021/acs.jctc.7b00994">doi:10.1021/acs.jctc.7b00994</a></p>
+<p id="barnett2019"><strong>Barnett, Magland and af Klinteberg (2019).</strong> A. H. Barnett, J. Magland and
+L. af Klinteberg, A parallel nonuniform fast Fourier transform library based on an
+"exponential of semicircle" kernel, <em>SIAM J. Sci. Comput.</em> <strong>41</strong>, C479 (2019).
+<a href="https://doi.org/10.1137/18M120885X">doi:10.1137/18M120885X</a></p>
+<p id="baroni2001"><strong>Baroni et al. (2001).</strong> S. Baroni, S. de Gironcoli, A. Dal Corso and P. Giannozzi,
+Phonons and related crystal properties from density-functional perturbation theory,
+<em>Rev. Mod. Phys.</em> <strong>73</strong>, 515 (2001).
+<a href="https://doi.org/10.1103/RevModPhys.73.515">doi:10.1103/RevModPhys.73.515</a></p>
+<p id="bartok2013"><strong>Bartók, Kondor and Csányi (2013).</strong> A. P. Bartók, R. Kondor and G. Csányi,
+On representing chemical environments, <em>Phys. Rev. B</em> <strong>87</strong>, 184115 (2013).
+<a href="https://doi.org/10.1103/PhysRevB.87.184115">doi:10.1103/PhysRevB.87.184115</a></p>
+<p id="baskes1992"><strong>Baskes (1992).</strong> M. I. Baskes, Modified embedded-atom potentials for cubic
+materials and impurities, <em>Phys. Rev. B</em> <strong>46</strong>, 2727 (1992).
+<a href="https://doi.org/10.1103/PhysRevB.46.2727">doi:10.1103/PhysRevB.46.2727</a></p>
+<p id="baughman1998"><strong>Baughman et al. (1998).</strong> R. H. Baughman, J. M. Shacklette, A. A. Zakhidov and S.
+Stafström, Negative Poisson's ratios as a common feature of cubic metals, <em>Nature</em>
+<strong>392</strong>, 362 (1998).
+<a href="https://doi.org/10.1038/32842">doi:10.1038/32842</a></p>
+<p id="becke1990"><strong>Becke and Edgecombe (1990).</strong> A. D. Becke and K. E. Edgecombe, A simple measure of
+electron localization in atomic and molecular systems, <em>J. Chem. Phys.</em> <strong>92</strong>, 5397
+(1990).
+<a href="https://doi.org/10.1063/1.458517">doi:10.1063/1.458517</a></p>
+<p id="benedict2014"><strong>Benedict et al. (2014).</strong> L. X. Benedict et al., Multiphase equation of state for
+carbon addressing high pressures and temperatures, <em>Phys. Rev. B</em> <strong>89</strong>, 224109 (2014).
+<a href="https://doi.org/10.1103/PhysRevB.89.224109">doi:10.1103/PhysRevB.89.224109</a></p>
+<p id="bengtsson1999"><strong>Bengtsson (1999).</strong> L. Bengtsson, Dipole correction for surface supercell
+calculations, <em>Phys. Rev. B</em> <strong>59</strong>, 12301 (1999).
+<a href="https://doi.org/10.1103/PhysRevB.59.12301">doi:10.1103/PhysRevB.59.12301</a></p>
+<p id="berger2025"><strong>Berger et al. (2025).</strong> E. Berger, E. Fransson, F. Eriksson, E. Lindgren, G. Wahnström, T. H.
+Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation functions,
+<em>Comput. Phys. Commun.</em> <strong>316</strong>, 109759 (2025).
+<a href="https://doi.org/10.1016/j.cpc.2025.109759">doi:10.1016/j.cpc.2025.109759</a></p>
+<p id="berthier2023"><strong>Berthier and Reichman (2023).</strong> L. Berthier and D. R. Reichman, Modern
+computational studies of the glass transition, <em>Nat. Rev. Phys.</em> <strong>5</strong>, 102 (2023).
+<a href="https://doi.org/10.1038/s42254-022-00548-x">doi:10.1038/s42254-022-00548-x</a></p>
+<p id="biktagirov2020"><strong>Biktagirov et al. (2020).</strong> T. Biktagirov, W. G. Schmidt and U. Gerstmann, Spin
+decontamination for magnetic dipolar coupling calculations: Application to high-spin
+molecules and solid-state spin qubits, <em>Phys. Rev. Research</em> <strong>2</strong>, 022024 (2020).
+<a href="https://doi.org/10.1103/PhysRevResearch.2.022024">doi:10.1103/PhysRevResearch.2.022024</a></p>
+<p id="birch1947"><strong>Birch (1947).</strong> F. Birch, Finite elastic strain of cubic crystals,
+<em>Phys. Rev.</em> <strong>71</strong>, 809 (1947).
+<a href="https://doi.org/10.1103/PhysRev.71.809">doi:10.1103/PhysRev.71.809</a></p>
+<p id="bitzek2006"><strong>Bitzek et al. (2006).</strong> E. Bitzek, P. Koskinen, F. Gähler, M. Moseler and
+P. Gumbsch, Structural relaxation made simple, <em>Phys. Rev. Lett.</em> <strong>97</strong>,
+170201 (2006).
+<a href="https://doi.org/10.1103/PhysRevLett.97.170201">doi:10.1103/PhysRevLett.97.170201</a></p>
+<p id="bloch1962"><strong>Bloch (1962).</strong> M. Bloch, Magnon renormalization in ferromagnets near the Curie point,
+<em>Phys. Rev. Lett.</em> <strong>9</strong>, 286 (1962).
+<a href="https://doi.org/10.1103/PhysRevLett.9.286">doi:10.1103/PhysRevLett.9.286</a></p>
+<p id="blochl2000"><strong>Blöchl (2000).</strong> P. E. Blöchl, First-principles calculations of defects in oxygen-deficient
+silica exposed to hydrogen, <em>Phys. Rev. B</em> <strong>62</strong>, 6158 (2000).
+<a href="https://doi.org/10.1103/PhysRevB.62.6158">doi:10.1103/PhysRevB.62.6158</a></p>
+<p id="blochl1994"><strong>Blöchl et al. (1994).</strong> P. E. Blöchl, O. Jepsen and O. K. Andersen,
+Improved tetrahedron method for Brillouin-zone integrations, <em>Phys. Rev. B</em>
+<strong>49</strong>, 16223 (1994).
+<a href="https://doi.org/10.1103/PhysRevB.49.16223">doi:10.1103/PhysRevB.49.16223</a></p>
+<p id="blugel1987"><strong>Blügel et al. (1987).</strong> S. Blügel, H. Akai, R. Zeller and P. H. Dederichs, Hyperfine fields of 3d
+and 4d impurities in nickel, <em>Phys. Rev. B</em> <strong>35</strong>, 3271 (1987).
+<a href="https://doi.org/10.1103/PhysRevB.35.3271">doi:10.1103/PhysRevB.35.3271</a></p>
+<p id="bochkarev2026"><strong>Bochkarev et al. (2026).</strong> A. Bochkarev, Y. Lysogorskiy, A. Subramanyam,
+R. Drautz and D. Perez, Exploring the extremes: atomic basis for multi-elemental
+materials science under complex thermodynamic conditions (2026).
+<a href="https://arxiv.org/abs/2602.23489">arXiv:2602.23489</a></p>
+<p id="bonald2018"><strong>Bonald et al. (2018).</strong> T. Bonald, B. Charpentier, A. Galland and
+A. Hollocou, Hierarchical graph clustering using node pair sampling,
+<em>MLG 2018, 14th International Workshop on Mining and Learning with Graphs</em>
+(2018).
+<a href="https://arxiv.org/abs/1806.01664">arXiv:1806.01664</a></p>
+<p id="born1954"><strong>Born and Huang (1954).</strong> M. Born and K. Huang, <em>Dynamical Theory of
+Crystal Lattices</em> (Oxford University Press, Oxford, 1954).</p>
+<p id="borisov2021"><strong>Borisov et al. (2021).</strong> V. Borisov, Y. O. Kvashnin, N. Ntallis, D. Thonig,
+P. Thunström, M. Pereiro, A. Bergman, E. Sjöqvist, A. Delin, L. Nordström and
+O. Eriksson, Heisenberg and anisotropic exchange interactions in magnetic materials with
+correlated electronic structure and significant spin-orbit coupling, <em>Phys. Rev. B</em>
+<strong>103</strong>, 174422 (2021).
+<a href="https://doi.org/10.1103/PhysRevB.103.174422">doi:10.1103/PhysRevB.103.174422</a></p>
+<p id="bortz1975"><strong>Bortz et al. (1975).</strong> A. B. Bortz, M. H. Kalos and J. L. Lebowitz, A new
+algorithm for Monte Carlo simulation of Ising spin systems, <em>J. Comput. Phys.</em> <strong>17</strong>,
+10 (1975).
+<a href="https://doi.org/10.1016/0021-9991(75)90060-1">doi:10.1016/0021-9991(75)90060-1</a></p>
+<p id="bosoni2024"><strong>Bosoni et al. (2024).</strong> E. Bosoni et al., How to verify the precision of
+density-functional-theory implementations via reproducible and universal
+workflows, <em>Nat. Rev. Phys.</em> <strong>6</strong>, 45 (2024).
+<a href="https://doi.org/10.1038/s42254-023-00655-3">doi:10.1038/s42254-023-00655-3</a>; the
+data: Materials Cloud Archive
+<a href="https://doi.org/10.24435/materialscloud:s4-3h">doi:10.24435/materialscloud:s4-3h</a>
+(CC BY 4.0)</p>
+<p id="bragg1934"><strong>Bragg and Williams (1934).</strong> W. L. Bragg and E. J. Williams, The effect of
+thermal agitation on atomic arrangement in alloys, <em>Proc. R. Soc. Lond. A</em>
+<strong>145</strong>, 699 (1934).
+<a href="https://doi.org/10.1098/rspa.1934.0132">doi:10.1098/rspa.1934.0132</a></p>
+<p id="brandenburg2016"><strong>Brandenburg et al. (2016).</strong> J. G. Brandenburg, J. E. Bates, J. Sun and J. P.
+Perdew, Benchmark tests of a strongly constrained semilocal functional with a
+long-range dispersion correction, <em>Phys. Rev. B</em> <strong>94</strong>, 115144 (2016).
+<a href="https://doi.org/10.1103/PhysRevB.94.115144">doi:10.1103/PhysRevB.94.115144</a></p>
+<p id="braunstein1994"><strong>Braunstein and Caves (1994).</strong> S. L. Braunstein and C. M. Caves, Statistical
+distance and the geometry of quantum states, <em>Phys. Rev. Lett.</em> <strong>72</strong>, 3439 (1994).
+<a href="https://doi.org/10.1103/PhysRevLett.72.3439">doi:10.1103/PhysRevLett.72.3439</a></p>
+<p id="brown2016"><strong>Brown et al. (2016).</strong> A. M. Brown, R. Sundararaman, P. Narang, W. A. Goddard and
+H. A. Atwater, Ab initio phonon coupling and optical response of hot electrons in
+plasmonic metals, <em>Phys. Rev. B</em> <strong>94</strong>, 075120 (2016).
+<a href="https://doi.org/10.1103/PhysRevB.94.075120">doi:10.1103/PhysRevB.94.075120</a></p>
+<p id="brown1963"><strong>Brown (1963).</strong> W. F. Brown, Thermal fluctuations of a single-domain particle,
+<em>Phys. Rev.</em> <strong>130</strong>, 1677 (1963).
+<a href="https://doi.org/10.1103/PhysRev.130.1677">doi:10.1103/PhysRev.130.1677</a></p>
+<p id="bruneval2015"><strong>Bruneval et al. (2015).</strong> F. Bruneval, C. Varvenne, J.-P. Crocombette and E. Clouet,
+Pressure, relaxation volume, and elastic interactions in charged simulation cells,
+<em>Phys. Rev. B</em> <strong>91</strong>, 024107 (2015).
+<a href="https://doi.org/10.1103/PhysRevB.91.024107">doi:10.1103/PhysRevB.91.024107</a></p>
+<p id="bulatov2006"><strong>Bulatov and Cai (2006).</strong> V. Bulatov and W. Cai, <em>Computer Simulations of
+Dislocations</em> (Oxford University Press, Oxford, 2006).
+<a href="https://doi.org/10.1093/oso/9780198526148.001.0001">doi:10.1093/oso/9780198526148.001.0001</a></p>
+<p id="bulatov1997"><strong>Bulatov and Kaxiras (1997).</strong> V. V. Bulatov and E. Kaxiras, Semidiscrete variational
+Peierls framework for dislocation core properties, <em>Phys. Rev. Lett.</em> <strong>78</strong>, 4221–4224
+(1997).
+<a href="https://doi.org/10.1103/PhysRevLett.78.4221">doi:10.1103/PhysRevLett.78.4221</a></p>
+<p id="bussi2007"><strong>Bussi and Parrinello (2007).</strong> G. Bussi and M. Parrinello, Accurate sampling
+using Langevin dynamics, <em>Phys. Rev. E</em> <strong>75</strong>, 056707 (2007).
+<a href="https://doi.org/10.1103/PhysRevE.75.056707">doi:10.1103/PhysRevE.75.056707</a></p>
+<p id="bussi2009"><strong>Bussi, Zykova-Timan and Parrinello (2009).</strong> G. Bussi, T. Zykova-Timan and M.
+Parrinello, Isothermal-isobaric molecular dynamics using stochastic velocity
+rescaling, <em>J. Chem. Phys.</em> <strong>130</strong>, 074101 (2009).
+<a href="https://doi.org/10.1063/1.3073889">doi:10.1063/1.3073889</a></p>
+<p id="calandrini2011"><strong>Calandrini et al. (2011).</strong> V. Calandrini, E. Pellegrini, P. Calligari,
+K. Hinsen and G. R. Kneller, nMoldyn - Interfacing spectroscopic
+experiments, molecular dynamics simulations and models for time correlation
+functions, <em>École thématique de la Société Française de la Neutronique</em>
+<strong>12</strong>, 201 (2011).
+<a href="https://doi.org/10.1051/sfn/201112010">doi:10.1051/sfn/201112010</a></p>
+<p id="castro2004"><strong>Castro et al. (2004).</strong> A. Castro, M. A. L. Marques and A. Rubio, Propagators for the
+time-dependent Kohn–Sham equations, <em>J. Chem. Phys.</em> <strong>121</strong>, 3425 (2004).
+<a href="https://doi.org/10.1063/1.1774980">doi:10.1063/1.1774980</a></p>
+<p id="cereceda2013"><strong>Cereceda et al. (2013).</strong> D. Cereceda, A. Stukowski, M. R. Gilbert, S. Queyreau,
+L. Ventelon, M.-C. Marinica, J. M. Perlado and J. Marian, Assessment of interatomic
+potentials for atomistic analysis of static and dynamic properties of screw dislocations
+in W, <em>J. Phys.: Condens. Matter</em> <strong>25</strong>, 085702 (2013).
+<a href="https://doi.org/10.1088/0953-8984/25/8/085702">doi:10.1088/0953-8984/25/8/085702</a></p>
+<p id="ceriotti2010"><strong>Ceriotti et al. (2010).</strong> M. Ceriotti, M. Parrinello, T. E. Markland and D. E.
+Manolopoulos, Efficient stochastic thermostatting of path integral molecular dynamics,
+<em>J. Chem. Phys.</em> <strong>133</strong>, 124104 (2010).
+<a href="https://doi.org/10.1063/1.3489925">doi:10.1063/1.3489925</a></p>
+<p id="cheng2009"><strong>Cheng et al. (2009).</strong> Y. Q. Cheng, E. Ma and H. W. Sheng, Atomic level structure in
+multicomponent bulk metallic glass, <em>Phys. Rev. Lett.</em> <strong>102</strong>, 245501 (2009).
+<a href="https://doi.org/10.1103/PhysRevLett.102.245501">doi:10.1103/PhysRevLett.102.245501</a></p>
+<p id="chill2014"><strong>Chill et al. (2014).</strong> S. T. Chill, M. Welborn, R. Terrell, L. Zhang,
+J.-C. Berthet, A. Pedersen, H. Jónsson and G. Henkelman, EON: software for long time
+simulations of atomic scale systems, <em>Modelling Simul. Mater. Sci. Eng.</em> <strong>22</strong>, 055002
+(2014).
+<a href="https://doi.org/10.1088/0965-0393/22/5/055002">doi:10.1088/0965-0393/22/5/055002</a></p>
+<p id="clouet2018"><strong>Clouet et al. (2018).</strong> E. Clouet, C. Varvenne and T. Jourdan, Elastic modeling of
+point-defects and their interaction, <em>Comput. Mater. Sci.</em> <strong>147</strong>, 49 (2018).
+<a href="https://doi.org/10.1016/j.commatsci.2018.01.053">doi:10.1016/j.commatsci.2018.01.053</a></p>
+<p id="cococcioni2005"><strong>Cococcioni and de Gironcoli (2005).</strong> M. Cococcioni and S. de Gironcoli,
+Linear response approach to the calculation of the effective interaction
+parameters in the LDA+U method, <em>Phys. Rev. B</em> <strong>71</strong>, 035105 (2005).
+<a href="https://doi.org/10.1103/PhysRevB.71.035105">doi:10.1103/PhysRevB.71.035105</a></p>
+<p id="coleman2013"><strong>Coleman, Spearot and Capolungo (2013).</strong> S. P. Coleman, D. E. Spearot and
+L. Capolungo, Virtual diffraction analysis of Ni [010] symmetric tilt grain
+boundaries, <em>Modelling Simul. Mater. Sci. Eng.</em> <strong>21</strong>, 055020 (2013).
+<a href="https://doi.org/10.1088/0965-0393/21/5/055020">doi:10.1088/0965-0393/21/5/055020</a></p>
+<p id="cordero2008"><strong>Cordero et al. (2008).</strong> B. Cordero, V. Gómez, A. E. Platero-Prats, M. Revés,
+J. Echeverría, E. Cremades, F. Barragán and S. Alvarez, Covalent radii
+revisited, <em>Dalton Trans.</em>, 2832 (2008).
+<a href="https://doi.org/10.1039/B801115J">doi:10.1039/B801115J</a></p>
+<p id="cowley1950"><strong>Cowley (1950).</strong> J. M. Cowley, An approximate theory of order in alloys,
+<em>Phys. Rev.</em> <strong>77</strong>, 669 (1950).
+<a href="https://doi.org/10.1103/PhysRev.77.669">doi:10.1103/PhysRev.77.669</a></p>
+<p id="daalderop1990"><strong>Daalderop et al. (1990).</strong> G. H. O. Daalderop, P. J. Kelly and M. F. H.
+Schuurmans, First-principles calculation of the magnetocrystalline anisotropy
+energy of iron, cobalt, and nickel, <em>Phys. Rev. B</em> <strong>41</strong>, 11919 (1990).
+<a href="https://doi.org/10.1103/PhysRevB.41.11919">doi:10.1103/PhysRevB.41.11919</a></p>
+<p id="daglum2026"><strong>Daglum et al. (2026).</strong> U. Daglum, M. Stamenova, E. Şaşıoğlu and S. Sanvito,
+Self-consistent versus non-self-consistent spin-spiral calculations of magnetic
+exchange interactions in VASP, <em>Phys. Rev. B</em> <strong>113</strong>, 214401 (2026).
+<a href="https://doi.org/10.1103/pfn2-p6jb">doi:10.1103/pfn2-p6jb</a></p>
+<p id="dalcorso2001"><strong>Dal Corso (2001).</strong> A. Dal Corso, Density-functional perturbation theory with
+ultrasoft pseudopotentials, <em>Phys. Rev. B</em> <strong>64</strong>, 235118 (2001).
+<a href="https://doi.org/10.1103/PhysRevB.64.235118">doi:10.1103/PhysRevB.64.235118</a></p>
+<p id="dalcorso2005"><strong>Dal Corso and Mosca Conte (2005).</strong> A. Dal Corso and A. Mosca Conte, Spin-orbit
+coupling with ultrasoft pseudopotentials: Application to Au and Pt, <em>Phys. Rev. B</em>
+<strong>71</strong>, 115106 (2005).
+<a href="https://doi.org/10.1103/PhysRevB.71.115106">doi:10.1103/PhysRevB.71.115106</a></p>
+<p id="dalcorso2010"><strong>Dal Corso (2010).</strong> A. Dal Corso, Projector augmented-wave method: Application to
+relativistic spin-density functional theory, <em>Phys. Rev. B</em> <strong>82</strong>, 075116 (2010).
+<a href="https://doi.org/10.1103/PhysRevB.82.075116">doi:10.1103/PhysRevB.82.075116</a></p>
+<p id="dalcorso2010b"><strong>Dal Corso (2010b).</strong> A. Dal Corso, Density functional perturbation theory within the
+projector augmented wave method, <em>Phys. Rev. B</em> <strong>81</strong>, 075123 (2010).
+<a href="https://doi.org/10.1103/PhysRevB.81.075123">doi:10.1103/PhysRevB.81.075123</a></p>
+<p id="davidson1975"><strong>Davidson (1975).</strong> E. R. Davidson, The iterative calculation of a few of the
+lowest eigenvalues and corresponding eigenvectors of large real-symmetric
+matrices, <em>J. Comput. Phys.</em> <strong>17</strong>, 87 (1975).
+<a href="https://doi.org/10.1016/0021-9991(75)90065-0">doi:10.1016/0021-9991(75)90065-0</a></p>
+<p id="daw1984"><strong>Daw and Baskes (1984).</strong> M. S. Daw and M. I. Baskes, Embedded-atom method:
+derivation and application to impurities, surfaces, and other defects in
+metals, <em>Phys. Rev. B</em> <strong>29</strong>, 6443 (1984).
+<a href="https://doi.org/10.1103/PhysRevB.29.6443">doi:10.1103/PhysRevB.29.6443</a></p>
+<p id="degironcoli1995"><strong>de Gironcoli (1995).</strong> S. de Gironcoli, Lattice dynamics of metals from
+density-functional perturbation theory, <em>Phys. Rev. B</em> <strong>51</strong>, 6773 (1995).
+<a href="https://doi.org/10.1103/PhysRevB.51.6773">doi:10.1103/PhysRevB.51.6773</a></p>
+<p id="deringer2011"><strong>Deringer et al. (2011).</strong> V. L. Deringer, A. L. Tchougréeff and R. Dronskowski,
+Crystal orbital Hamilton population (COHP) analysis as projected from plane-wave basis
+sets, <em>J. Phys. Chem. A</em> <strong>115</strong>, 5461 (2011).
+<a href="https://doi.org/10.1021/jp202489s">doi:10.1021/jp202489s</a></p>
+<p id="deringer2017"><strong>Deringer and Csányi (2017).</strong> V. L. Deringer and G. Csányi, Machine learning
+based interatomic potential for amorphous carbon, <em>Phys. Rev. B</em> <strong>95</strong>, 094203
+(2017).
+<a href="https://doi.org/10.1103/PhysRevB.95.094203">doi:10.1103/PhysRevB.95.094203</a></p>
+<p id="dickey1969"><strong>Dickey and Paskin (1969).</strong> J. M. Dickey and A. Paskin, Computer simulation of the lattice
+dynamics of solids, <em>Phys. Rev.</em> <strong>188</strong>, 1407 (1969).
+<a href="https://doi.org/10.1103/PhysRev.188.1407">doi:10.1103/PhysRev.188.1407</a></p>
+<p id="ding2015"><strong>Ding et al. (2015).</strong> J. Ding, E. Ma, M. Asta and R. O. Ritchie,
+Second-nearest-neighbor correlations from connection of atomic packing motifs in
+metallic glasses and liquids, <em>Sci. Rep.</em> <strong>5</strong>, 17429 (2015).
+<a href="https://doi.org/10.1038/srep17429">doi:10.1038/srep17429</a></p>
+<p id="dronskowski1993"><strong>Dronskowski and Blöchl (1993).</strong> R. Dronskowski and P. E. Blöchl, Crystal orbital
+Hamilton populations (COHP): energy-resolved visualization of chemical bonding in
+solids based on density-functional calculations, <em>J. Phys. Chem.</em> <strong>97</strong>, 8617 (1993).
+<a href="https://doi.org/10.1021/j100135a014">doi:10.1021/j100135a014</a></p>
+<p id="dudarev1998"><strong>Dudarev et al. (1998).</strong> S. L. Dudarev, G. A. Botton, S. Y. Savrasov, C. J.
+Humphreys and A. P. Sutton, Electron-energy-loss spectra and the structural
+stability of nickel oxide: An LSDA+U study, <em>Phys. Rev. B</em> <strong>57</strong>, 1505 (1998).
+<a href="https://doi.org/10.1103/PhysRevB.57.1505">doi:10.1103/PhysRevB.57.1505</a></p>
+<p id="duffy2007"><strong>Duffy and Rutherford (2007).</strong> D. M. Duffy and A. M. Rutherford, Including the
+effects of electronic stopping and electron–ion interactions in radiation damage
+simulations, <em>J. Phys.: Condens. Matter</em> <strong>19</strong>, 016207 (2007).
+<a href="https://doi.org/10.1088/0953-8984/19/1/016207">doi:10.1088/0953-8984/19/1/016207</a></p>
+<p id="durhuus2023"><strong>Durhuus et al. (2023).</strong> F. L. Durhuus, T. Skovhus and T. Olsen, Plane wave
+implementation of the magnetic force theorem for magnetic exchange constants:
+application to bulk Fe, Co and Ni, <em>J. Phys.: Condens. Matter</em> <strong>35</strong>, 105802 (2023).
+<a href="https://doi.org/10.1088/1361-648X/acab4b">doi:10.1088/1361-648X/acab4b</a></p>
+<p id="dzyaloshinsky1958"><strong>Dzyaloshinsky (1958).</strong> I. Dzyaloshinsky, A thermodynamic theory of "weak"
+ferromagnetism of antiferromagnetics, <em>J. Phys. Chem. Solids</em> <strong>4</strong>, 241 (1958).
+<a href="https://doi.org/10.1016/0022-3697(58)90076-3">doi:10.1016/0022-3697(58)90076-3</a></p>
+<p id="earl2005"><strong>Earl and Deem (2005).</strong> D. J. Earl and M. W. Deem, Parallel tempering: Theory,
+applications, and new perspectives, <em>Phys. Chem. Chem. Phys.</em> <strong>7</strong>, 3910 (2005).
+<a href="https://doi.org/10.1039/B509983H">doi:10.1039/B509983H</a></p>
+<p id="edelsbrunner1994"><strong>Edelsbrunner and Mücke (1994).</strong> H. Edelsbrunner and E. P. Mücke,
+Three-dimensional alpha shapes, <em>ACM Trans. Graph.</em> <strong>13</strong>, 43 (1994).
+<a href="https://doi.org/10.1145/174462.156635">doi:10.1145/174462.156635</a></p>
+<p id="eggert2010"><strong>Eggert et al. (2010).</strong> J. H. Eggert, D. G. Hicks, P. M. Celliers, D. K. Bradley,
+R. S. McWilliams, R. Jeanloz, J. E. Miller, T. R. Boehly and G. W. Collins, Melting
+temperature of diamond at ultrahigh pressure, <em>Nat. Phys.</em> <strong>6</strong>, 40–43 (2010).
+<a href="https://doi.org/10.1038/nphys1438">doi:10.1038/nphys1438</a></p>
+<p id="ehlert2021"><strong>Ehlert et al. (2021).</strong> S. Ehlert, U. Huniar, J. Ning, J. W. Furness, J. Sun,
+A. D. Kaplan, J. P. Perdew and J. G. Brandenburg, r²SCAN-D4: Dispersion corrected
+meta-generalized gradient approximation for general chemical applications, <em>J. Chem.
+Phys.</em> <strong>154</strong>, 061101 (2021).
+<a href="https://doi.org/10.1063/5.0041008">doi:10.1063/5.0041008</a></p>
+<p id="ehrenreich1959"><strong>Ehrenreich and Cohen (1959).</strong> H. Ehrenreich and M. H. Cohen, Self-consistent field
+approach to the many-electron problem, <em>Phys. Rev.</em> <strong>115</strong>, 786 (1959).
+<a href="https://doi.org/10.1103/PhysRev.115.786">doi:10.1103/PhysRev.115.786</a></p>
+<p id="evans1982"><strong>Evans (1982).</strong> D. J. Evans, Homogeneous NEMD algorithm for thermal
+conductivity: application of non-canonical linear response theory,
+<em>Phys. Lett. A</em> <strong>91</strong>, 457 (1982).
+<a href="https://doi.org/10.1016/0375-9601(82)90748-4">doi:10.1016/0375-9601(82)90748-4</a></p>
+<p id="faber1965"><strong>Faber and Ziman (1965).</strong> T. E. Faber and J. M. Ziman, A theory of the
+electrical properties of liquid metals, <em>Phil. Mag.</em> <strong>11</strong>, 153 (1965).
+<a href="https://doi.org/10.1080/14786436508211931">doi:10.1080/14786436508211931</a></p>
+<p id="faken1994"><strong>Faken and Jónsson (1994).</strong> D. Faken and H. Jónsson, Systematic analysis of
+local atomic structure combined with 3D computer graphics, <em>Comput. Mater.
+Sci.</em> <strong>2</strong>, 279 (1994).
+<a href="https://doi.org/10.1016/0927-0256(94)90109-0">doi:10.1016/0927-0256(94)90109-0</a></p>
+<p id="falk1998"><strong>Falk and Langer (1998).</strong> M. L. Falk and J. S. Langer, Dynamics of
+viscoplastic deformation in amorphous solids, <em>Phys. Rev. E</em> <strong>57</strong>, 7192
+(1998). <a href="https://doi.org/10.1103/PhysRevE.57.7192">doi:10.1103/PhysRevE.57.7192</a></p>
+<p id="fan2015"><strong>Fan et al. (2015).</strong> Z. Fan, L. F. C. Pereira, H.-Q. Wang, J.-C. Zheng, D.
+Donadio and A. Harju, Force and heat current formulas for many-body potentials in
+molecular dynamics simulations with applications to thermal conductivity
+calculations, <em>Phys. Rev. B</em> <strong>92</strong>, 094301 (2015).
+<a href="https://doi.org/10.1103/PhysRevB.92.094301">doi:10.1103/PhysRevB.92.094301</a></p>
+<p id="fan2019"><strong>Fan et al. (2019).</strong> Z. Fan, H. Dong, A. Harju and T. Ala-Nissila, Homogeneous
+nonequilibrium molecular dynamics method for heat transport and spectral
+decomposition with many-body potentials, <em>Phys. Rev. B</em> <strong>99</strong>, 064308 (2019).
+<a href="https://doi.org/10.1103/PhysRevB.99.064308">doi:10.1103/PhysRevB.99.064308</a></p>
+<p id="fan2022"><strong>Fan et al. (2022).</strong> Z. Fan et al., GPUMD: A package for constructing
+accurate machine-learned potentials and performing highly efficient
+atomistic simulations, <em>J. Chem. Phys.</em> <strong>157</strong>, 114801 (2022).
+<a href="https://doi.org/10.1063/5.0106617">doi:10.1063/5.0106617</a></p>
+<p id="felton2009"><strong>Felton et al. (2009).</strong> S. Felton, A. M. Edmonds, M. E. Newton, P. M. Martineau,
+D. Fisher, D. J. Twitchen and J. M. Baker, Hyperfine interaction in the ground state of the
+negatively charged nitrogen vacancy center in diamond, <em>Phys. Rev. B</em> <strong>79</strong>, 075203 (2009).
+<a href="https://doi.org/10.1103/PhysRevB.79.075203">doi:10.1103/PhysRevB.79.075203</a></p>
+<p id="fessenden1967"><strong>Fessenden (1967).</strong> R. W. Fessenden, Electron spin resonance spectra of some isotopically
+substituted hydrocarbon radicals, <em>J. Phys. Chem.</em> <strong>71</strong>, 74 (1967).
+<a href="https://doi.org/10.1021/j100860a009">doi:10.1021/j100860a009</a></p>
+<p id="filion2010"><strong>Filion et al. (2010).</strong> L. Filion, M. Hermes, R. Ni and M. Dijkstra,
+Crystal nucleation of hard spheres using molecular dynamics, umbrella
+sampling, and forward flux sampling: a comparison of simulation techniques,
+<em>J. Chem. Phys.</em> <strong>133</strong>, 244115 (2010).
+<a href="https://doi.org/10.1063/1.3506838">doi:10.1063/1.3506838</a></p>
+<p id="finnis1984"><strong>Finnis and Sinclair (1984).</strong> M. W. Finnis and J. E. Sinclair, A simple
+empirical N-body potential for transition metals, <em>Philos. Mag. A</em> <strong>50</strong>, 45
+(1984).
+<a href="https://doi.org/10.1080/01418618408244210">doi:10.1080/01418618408244210</a></p>
+<p id="foiles1986"><strong>Foiles et al. (1986).</strong> S. M. Foiles, M. I. Baskes and M. S. Daw,
+Embedded-atom-method functions for the fcc metals Cu, Ag, Au, Ni, Pd, Pt,
+and their alloys, <em>Phys. Rev. B</em> <strong>33</strong>, 7983 (1986).
+<a href="https://doi.org/10.1103/PhysRevB.33.7983">doi:10.1103/PhysRevB.33.7983</a></p>
+<p id="francis1990"><strong>Francis and Payne (1990).</strong> G. P. Francis and M. C. Payne, Finite basis set
+corrections to total energy pseudopotential calculations, <em>J. Phys.: Condens. Matter</em>
+<strong>2</strong>, 4395 (1990).
+<a href="https://doi.org/10.1088/0953-8984/2/19/007">doi:10.1088/0953-8984/2/19/007</a></p>
+<p id="frantz1995"><strong>Frantz (1995).</strong> D. D. Frantz, Magic numbers for classical Lennard-Jones
+cluster heat capacities, <em>J. Chem. Phys.</em> <strong>102</strong>, 3747 (1995).
+<a href="https://doi.org/10.1063/1.468557">doi:10.1063/1.468557</a></p>
+<p id="franzblau1991"><strong>Franzblau (1991).</strong> D. S. Franzblau, Computation of ring statistics for
+network models of solids, <em>Phys. Rev. B</em> <strong>44</strong>, 4925 (1991).
+<a href="https://doi.org/10.1103/PhysRevB.44.4925">doi:10.1103/PhysRevB.44.4925</a></p>
+<p id="furness2020"><strong>Furness et al. (2020).</strong> J. W. Furness, A. D. Kaplan, J. Ning, J. P. Perdew and J. Sun,
+Accurate and numerically efficient r2SCAN meta-generalized gradient approximation,
+<em>J. Phys. Chem. Lett.</em> <strong>11</strong>, 8208 (2020); erratum <strong>11</strong>, 9248 (2020).
+<a href="https://doi.org/10.1021/acs.jpclett.0c02405">doi:10.1021/acs.jpclett.0c02405</a></p>
+<p id="gali2009"><strong>Gali et al. (2009).</strong> A. Gali, E. Janzén, P. Deák, G. Kresse and E. Kaxiras, Theory
+of spin-conserving excitation of the N-V⁻ center in diamond, <em>Phys. Rev. Lett.</em>
+<strong>103</strong>, 186404 (2009).
+<a href="https://doi.org/10.1103/PhysRevLett.103.186404">doi:10.1103/PhysRevLett.103.186404</a></p>
+<p id="gayles2015"><strong>Gayles et al. (2015).</strong> J. Gayles, F. Freimuth, T. Schena, G. Lani, P. Mavropoulos,
+R. A. Duine, S. Blügel, J. Sinova and Y. Mokrousov, Dzyaloshinskii-Moriya interaction and
+Hall effects in the skyrmion phase of Mn₁₋ₓFeₓGe, <em>Phys. Rev. Lett.</em> <strong>115</strong>, 036602 (2015).
+<a href="https://doi.org/10.1103/PhysRevLett.115.036602">doi:10.1103/PhysRevLett.115.036602</a></p>
+<p id="gake2020"><strong>Gake et al. (2020).</strong> T. Gake, Y. Kumagai, C. Freysoldt and F. Oba, Finite-size
+corrections for defect-involving vertical transitions in supercell calculations,
+<em>Phys. Rev. B</em> <strong>101</strong>, 020102 (2020).
+<a href="https://doi.org/10.1103/PhysRevB.101.020102">doi:10.1103/PhysRevB.101.020102</a></p>
+<p id="giannozzi2017"><strong>Giannozzi et al. (2017).</strong> P. Giannozzi et al., Advanced capabilities for
+materials modelling with Quantum ESPRESSO, <em>J. Phys.: Condens. Matter</em> <strong>29</strong>,
+465901 (2017).
+<a href="https://doi.org/10.1088/1361-648X/aa8f79">doi:10.1088/1361-648X/aa8f79</a></p>
+<p id="gilbert2008"><strong>Gilbert, Besley and Gill (2008).</strong> A. T. B. Gilbert, N. A. Besley and P. M. W. Gill,
+Self-consistent field calculations of excited states using the maximum overlap method
+(MOM), <em>J. Phys. Chem. A</em> <strong>112</strong>, 13164 (2008).
+<a href="https://doi.org/10.1021/jp801738f">doi:10.1021/jp801738f</a></p>
+<p id="gregor2017"><strong>Gregor et al. (2017).</strong> M. C. Gregor et al., Hugoniot and release measurements in
+diamond shocked up to 26 Mbar, <em>Phys. Rev. B</em> <strong>95</strong>, 144114 (2017).
+<a href="https://doi.org/10.1103/PhysRevB.95.144114">doi:10.1103/PhysRevB.95.144114</a></p>
+<p id="gilka2008"><strong>Gilka (2008).</strong> N. Gilka, <em>Electron spin-spin coupling from multireference CI wave
+functions</em>, dissertation, Heinrich-Heine-Universität Düsseldorf (2008).</p>
+<p id="groth2017"><strong>Groth et al. (2017).</strong> S. Groth, T. Dornheim, T. Sjostrom, F. D. Malone, W. M. C.
+Foulkes and M. Bonitz, Ab initio exchange-correlation free energy of the uniform electron
+gas at warm dense matter conditions, <em>Phys. Rev. Lett.</em> <strong>119</strong>, 135001 (2017).
+<a href="https://doi.org/10.1103/PhysRevLett.119.135001">doi:10.1103/PhysRevLett.119.135001</a></p>
+<p id="grytsiuk2019"><strong>Grytsiuk et al. (2019).</strong> S. Grytsiuk, M. Hoffmann, J.-P. Hanke, P. Mavropoulos,
+Y. Mokrousov, G. Bihlmayer and S. Blügel, Ab initio analysis of magnetic properties of the
+prototype B20 chiral magnet FeGe, <em>Phys. Rev. B</em> <strong>100</strong>, 214406 (2019).
+<a href="https://doi.org/10.1103/PhysRevB.100.214406">doi:10.1103/PhysRevB.100.214406</a></p>
+<p id="guenole2020"><strong>Guénolé et al. (2020).</strong> J. Guénolé, W. G. Nöhring, A. Vaid, F. Houllé,
+Z. Xie, A. Prakash and E. Bitzek, Assessment and optimization of the fast
+inertial relaxation engine (FIRE) for energy minimization in atomistic
+simulations and its implementation in LAMMPS, <em>Comput. Mater. Sci.</em> <strong>175</strong>,
+109584 (2020).
+<a href="https://doi.org/10.1016/j.commatsci.2020.109584">doi:10.1016/j.commatsci.2020.109584</a></p>
+<p id="freitas2016"><strong>Freitas et al. (2016).</strong> R. Freitas, M. Asta and M. de Koning, Nonequilibrium
+free-energy calculation of solids using LAMMPS, <em>Comput. Mater. Sci.</em> <strong>112</strong>, 333
+(2016).
+<a href="https://doi.org/10.1016/j.commatsci.2015.10.050">doi:10.1016/j.commatsci.2015.10.050</a></p>
+<p id="frenkel1984"><strong>Frenkel and Ladd (1984).</strong> D. Frenkel and A. J. C. Ladd, New Monte Carlo method to
+calculate the free energy of arbitrary solids. Application to the fcc and hcp phases
+of hard spheres, <em>J. Chem. Phys.</em> <strong>81</strong>, 3188 (1984).
+<a href="https://doi.org/10.1063/1.448024">doi:10.1063/1.448024</a></p>
+<p id="freysoldt2009"><strong>Freysoldt et al. (2009).</strong> C. Freysoldt, J. Neugebauer and C. G. Van de Walle, Fully
+ab initio finite-size corrections for charged-defect supercell calculations,
+<em>Phys. Rev. Lett.</em> <strong>102</strong>, 016402 (2009).
+<a href="https://doi.org/10.1103/PhysRevLett.102.016402">doi:10.1103/PhysRevLett.102.016402</a></p>
+<p id="freysoldt2011"><strong>Freysoldt et al. (2011).</strong> C. Freysoldt, J. Neugebauer and C. G. Van de Walle,
+Electrostatic interactions between charged defects in supercells, <em>Phys. Status Solidi B</em>
+<strong>248</strong>, 1067 (2011).
+<a href="https://doi.org/10.1002/pssb.201046289">doi:10.1002/pssb.201046289</a></p>
+<p id="frolov2013"><strong>Frolov et al. (2013).</strong> T. Frolov, D. L. Olmsted, M. Asta and Y. Mishin, Structural phase
+transformations in metallic grain boundaries, <em>Nat. Commun.</em> <strong>4</strong>, 1899 (2013).
+<a href="https://doi.org/10.1038/ncomms2919">doi:10.1038/ncomms2919</a></p>
+<p id="gonze1997"><strong>Gonze and Lee (1997).</strong> X. Gonze and C. Lee, Dynamical matrices, Born effective
+charges, dielectric permittivity tensors, and interatomic force constants from
+density-functional perturbation theory, <em>Phys. Rev. B</em> <strong>55</strong>, 10355 (1997).
+<a href="https://doi.org/10.1103/PhysRevB.55.10355">doi:10.1103/PhysRevB.55.10355</a></p>
+<p id="goerigk2011"><strong>Goerigk and Grimme (2011).</strong> L. Goerigk and S. Grimme, A thorough benchmark of
+density functional methods for general main group thermochemistry, kinetics, and
+noncovalent interactions, <em>Phys. Chem. Chem. Phys.</em> <strong>13</strong>, 6670 (2011).
+<a href="https://doi.org/10.1039/C0CP02984J">doi:10.1039/C0CP02984J</a></p>
+<p id="grimme2010"><strong>Grimme et al. (2010).</strong> S. Grimme, J. Antony, S. Ehrlich and H. Krieg, A
+consistent and accurate ab initio parametrization of density functional dispersion
+correction (DFT-D) for the 94 elements H-Pu, <em>J. Chem. Phys.</em> <strong>132</strong>, 154104 (2010).
+<a href="https://doi.org/10.1063/1.3382344">doi:10.1063/1.3382344</a></p>
+<p id="grimme2011"><strong>Grimme, Ehrlich and Goerigk (2011).</strong> S. Grimme, S. Ehrlich and L. Goerigk,
+Effect of the damping function in dispersion corrected density functional theory, <em>J.
+Comput. Chem.</em> <strong>32</strong>, 1456 (2011).
+<a href="https://doi.org/10.1002/jcc.21759">doi:10.1002/jcc.21759</a></p>
+<p id="halilov1998"><strong>Halilov et al. (1998).</strong> S. V. Halilov, H. Eschrig, A. Y. Perlov and P. M. Oppeneer,
+Adiabatic spin dynamics from spin-density-functional theory: Application to Fe, Co,
+and Ni, <em>Phys. Rev. B</em> <strong>58</strong>, 293 (1998).
+<a href="https://doi.org/10.1103/PhysRevB.58.293">doi:10.1103/PhysRevB.58.293</a></p>
+<p id="hardrat2012"><strong>Hardrat et al. (2012).</strong> B. Hardrat, F. Freimuth, S. Heinze and Y. Mokrousov, Conductance
+fingerprints of noncollinear magnetic states in single-atom contacts: A first-principles
+Wannier-functions study, <em>Phys. Rev. B</em> <strong>86</strong>, 165449 (2012).
+<a href="https://doi.org/10.1103/PhysRevB.86.165449">doi:10.1103/PhysRevB.86.165449</a></p>
+<p id="heyd2003"><strong>Heyd et al. (2003).</strong> J. Heyd, G. E. Scuseria and M. Ernzerhof, Hybrid functionals
+based on a screened Coulomb potential, <em>J. Chem. Phys.</em> <strong>118</strong>, 8207 (2003); erratum
+<strong>124</strong>, 219906 (2006).
+<a href="https://doi.org/10.1063/1.1564060">doi:10.1063/1.1564060</a></p>
+<p id="hill1952"><strong>Hill (1952).</strong> R. Hill, The elastic behaviour of a crystalline aggregate,
+<em>Proc. Phys. Soc. A</em> <strong>65</strong>, 349 (1952).
+<a href="https://doi.org/10.1088/0370-1298/65/5/307">doi:10.1088/0370-1298/65/5/307</a></p>
+<p id="hartley2005"><strong>Hartley and Mishin (2005).</strong> C. S. Hartley and Y. Mishin, Characterization and
+visualization of the lattice misfit associated with dislocation cores, <em>Acta Mater.</em>
+<strong>53</strong>, 1313–1321 (2005).
+<a href="https://doi.org/10.1016/j.actamat.2004.11.027">doi:10.1016/j.actamat.2004.11.027</a></p>
+<p id="heide2009"><strong>Heide et al. (2009).</strong> M. Heide, G. Bihlmayer and S. Blügel, Describing
+Dzyaloshinskii–Moriya spirals from first principles, <em>Physica B</em> <strong>404</strong>, 2678
+(2009).
+<a href="https://doi.org/10.1016/j.physb.2009.06.070">doi:10.1016/j.physb.2009.06.070</a></p>
+<p id="hellman2011"><strong>Hellman et al. (2011).</strong> O. Hellman, I. A. Abrikosov and S. I. Simak, Lattice
+dynamics of anharmonic solids from first principles, <em>Phys. Rev. B</em> <strong>84</strong>, 180301
+(2011).
+<a href="https://doi.org/10.1103/PhysRevB.84.180301">doi:10.1103/PhysRevB.84.180301</a></p>
+<p id="henke1993"><strong>Henke, Gullikson and Davis (1993).</strong> B. L. Henke, E. M. Gullikson and J. C. Davis,
+X-ray interactions: photoabsorption, scattering, transmission, and reflection at
+E = 50–30,000 eV, Z = 1–92, <em>At. Data Nucl. Data Tables</em> <strong>54</strong>, 181 (1993).
+<a href="https://doi.org/10.1006/adnd.1993.1013">doi:10.1006/adnd.1993.1013</a></p>
+<p id="henkelman1999"><strong>Henkelman and Jónsson (1999).</strong> G. Henkelman and H. Jónsson, A dimer method
+for finding saddle points on high dimensional potential surfaces using only
+first derivatives, <em>J. Chem. Phys.</em> <strong>111</strong>, 7010 (1999).
+<a href="https://doi.org/10.1063/1.480097">doi:10.1063/1.480097</a></p>
+<p id="henkelman2000a"><strong>Henkelman et al. (2000).</strong> G. Henkelman, B. P. Uberuaga and H. Jónsson, A
+climbing image nudged elastic band method for finding saddle points and minimum
+energy paths, <em>J. Chem. Phys.</em> <strong>113</strong>, 9901 (2000).
+<a href="https://doi.org/10.1063/1.1329672">doi:10.1063/1.1329672</a></p>
+<p id="henkelman2000b"><strong>Henkelman and Jónsson (2000).</strong> G. Henkelman and H. Jónsson, Improved tangent
+estimate in the nudged elastic band method for finding minimum energy paths and
+saddle points, <em>J. Chem. Phys.</em> <strong>113</strong>, 9978 (2000).
+<a href="https://doi.org/10.1063/1.1323224">doi:10.1063/1.1323224</a></p>
+<p id="henkelman2001"><strong>Henkelman and Jónsson (2001).</strong> G. Henkelman and H. Jónsson, Long time scale
+kinetic Monte Carlo simulations without lattice approximation and without recrossings,
+<em>J. Chem. Phys.</em> <strong>115</strong>, 9657 (2001).
+<a href="https://doi.org/10.1063/1.1415500">doi:10.1063/1.1415500</a></p>
+<p id="herbst2021"><strong>Herbst and Levitt (2021).</strong> M. F. Herbst and A. Levitt, Black-box inhomogeneous
+preconditioning for self-consistent field iterations in density functional theory,
+<em>J. Phys.: Condens. Matter</em> <strong>33</strong>, 085503 (2021).
+<a href="https://doi.org/10.1088/1361-648X/abcbdb">doi:10.1088/1361-648X/abcbdb</a></p>
+<p id="heyden2005"><strong>Heyden et al. (2005).</strong> A. Heyden, A. T. Bell and F. J. Keil, Efficient
+methods for finding transition states in chemical reactions: comparison of
+improved dimer method and partitioned rational function optimization method,
+<em>J. Chem. Phys.</em> <strong>123</strong>, 224101 (2005).
+<a href="https://doi.org/10.1063/1.2104507">doi:10.1063/1.2104507</a></p>
+<p id="himanen2020"><strong>Himanen et al. (2020).</strong> L. Himanen, M. O. J. Jäger, E. V. Morooka,
+F. Federici Canova, Y. S. Ranawat, D. Z. Gao, P. Rinke and A. S. Foster,
+DScribe: Library of descriptors for machine learning in materials science,
+<em>Comput. Phys. Commun.</em> <strong>247</strong>, 106949 (2020).
+<a href="https://doi.org/10.1016/j.cpc.2019.106949">doi:10.1016/j.cpc.2019.106949</a></p>
+<p id="hinuma2017"><strong>Hinuma et al. (2017).</strong> Y. Hinuma, G. Pizzi, Y. Kumagai, F. Oba and
+I. Tanaka, Band structure diagram paths based on crystallography,
+<em>Comput. Mater. Sci.</em> <strong>128</strong>, 140 (2017).
+<a href="https://doi.org/10.1016/j.commatsci.2016.10.015">doi:10.1016/j.commatsci.2016.10.015</a></p>
+<p id="hirth1982"><strong>Hirth and Lothe (1982).</strong> J. P. Hirth and J. Lothe, <em>Theory of
+Dislocations</em>, 2nd ed. (Wiley, New York, 1982).</p>
+<p id="hoffrogge2017"><strong>Hoffrogge and Barrales-Mora (2017).</strong> P. W. Hoffrogge and L. A.
+Barrales-Mora, Grain-resolved kinetics and rotation during grain growth of
+nanocrystalline aluminium by molecular dynamics, <em>Comput. Mater. Sci.</em>
+<strong>128</strong>, 207 (2017).
+<a href="https://doi.org/10.1016/j.commatsci.2016.11.027">doi:10.1016/j.commatsci.2016.11.027</a></p>
+<p id="honeycutt1987"><strong>Honeycutt and Andersen (1987).</strong> J. D. Honeycutt and H. C. Andersen,
+Molecular dynamics study of melting and freezing of small Lennard-Jones
+clusters, <em>J. Phys. Chem.</em> <strong>91</strong>, 4950 (1987).
+<a href="https://doi.org/10.1021/j100303a014">doi:10.1021/j100303a014</a></p>
+<p id="huang1950"><strong>Huang and Rhys (1950).</strong> K. Huang and A. Rhys, Theory of light absorption and
+non-radiative transitions in F-centres, <em>Proc. R. Soc. Lond. A</em> <strong>204</strong>, 406 (1950).
+<a href="https://doi.org/10.1098/rspa.1950.0184">doi:10.1098/rspa.1950.0184</a></p>
+<p id="hughbanks1983"><strong>Hughbanks and Hoffmann (1983).</strong> T. Hughbanks and R. Hoffmann, Chains of
+trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems,
+<em>J. Am. Chem. Soc.</em> <strong>105</strong>, 3528 (1983).
+<a href="https://doi.org/10.1021/ja00349a027">doi:10.1021/ja00349a027</a></p>
+<p id="hukushima1996"><strong>Hukushima and Nemoto (1996).</strong> K. Hukushima and K. Nemoto, Exchange Monte Carlo
+method and application to spin glass simulations, <em>J. Phys. Soc. Jpn.</em> <strong>65</strong>, 1604
+(1996). <a href="https://doi.org/10.1143/JPSJ.65.1604">doi:10.1143/JPSJ.65.1604</a></p>
+<p id="irons1969"><strong>Irons and Tuck (1969).</strong> B. M. Irons and R. C. Tuck, A version of the Aitken
+accelerator for computer iteration, <em>Int. J. Numer. Methods Eng.</em> <strong>1</strong>, 275 (1969).
+<a href="https://doi.org/10.1002/nme.1620010306">doi:10.1002/nme.1620010306</a></p>
+<p id="ivanov2003"><strong>Ivanov and Zhigilei (2003).</strong> D. S. Ivanov and L. V. Zhigilei, Combined
+atomistic-continuum modeling of short-pulse laser melting and disintegration of metal
+films, <em>Phys. Rev. B</em> <strong>68</strong>, 064114 (2003).
+<a href="https://doi.org/10.1103/PhysRevB.68.064114">doi:10.1103/PhysRevB.68.064114</a></p>
+<p id="janak1978"><strong>Janak (1978).</strong> J. F. Janak, Proof that ∂E/∂nᵢ = ε in density-functional theory,
+<em>Phys. Rev. B</em> <strong>18</strong>, 7165 (1978).
+<a href="https://doi.org/10.1103/PhysRevB.18.7165">doi:10.1103/PhysRevB.18.7165</a></p>
+<p id="jones1924"><strong>Jones (1924).</strong> J. E. Jones, On the determination of molecular fields. II.
+From the equation of state of a gas, <em>Proc. R. Soc. Lond. A</em> <strong>106</strong>, 463 (1924).
+<a href="https://doi.org/10.1098/rspa.1924.0082">doi:10.1098/rspa.1924.0082</a></p>
+<p id="jonsson1998"><strong>Jónsson et al. (1998).</strong> H. Jónsson, G. Mills and K. W. Jacobsen, Nudged
+elastic band method for finding minimum energy paths of transitions, in
+<em>Classical and Quantum Dynamics in Condensed Phase Simulations</em>, edited by B. J.
+Berne, G. Ciccotti and D. F. Coker (World Scientific, Singapore, 1998), p. 385.
+<a href="https://doi.org/10.1142/9789812839664_0016">doi:10.1142/9789812839664_0016</a></p>
+<p id="joos1997"><strong>Joós and Duesbery (1997).</strong> B. Joós and M. S. Duesbery, The Peierls stress of
+dislocations: an analytic formula, <em>Phys. Rev. Lett.</em> <strong>78</strong>, 266–269 (1997).
+<a href="https://doi.org/10.1103/PhysRevLett.78.266">doi:10.1103/PhysRevLett.78.266</a></p>
+<p id="jost2013"><strong>Jost and van Wüllen (2013).</strong> P. Jost and C. van Wüllen, Why spin contamination is a
+major problem in the calculation of spin–spin coupling in triplet biradicals, <em>Phys. Chem.
+Chem. Phys.</em> <strong>15</strong>, 16426 (2013).
+<a href="https://doi.org/10.1039/c3cp52568f">doi:10.1039/c3cp52568f</a></p>
+<p id="kaplan2025"><strong>Kaplan et al. (2025).</strong> A. D. Kaplan, R. Liu, J. Qi, T. W. Ko, B. Deng, J. Riebesell,
+G. Ceder, K. A. Persson and S. P. Ong, A foundational potential energy surface dataset
+for materials (2025).
+<a href="https://arxiv.org/abs/2503.04070">arXiv:2503.04070</a></p>
+<p id="karasiev2014"><strong>Karasiev et al. (2014).</strong> V. V. Karasiev, T. Sjostrom, J. Dufty and S. B. Trickey,
+Accurate homogeneous electron gas exchange-correlation free energy for local spin-density
+calculations, <em>Phys. Rev. Lett.</em> <strong>112</strong>, 076403 (2014).
+<a href="https://doi.org/10.1103/PhysRevLett.112.076403">doi:10.1103/PhysRevLett.112.076403</a></p>
+<p id="karasiev2018"><strong>Karasiev et al. (2018).</strong> V. V. Karasiev, J. W. Dufty and S. B. Trickey, Nonempirical
+semilocal free-energy density functional for matter under extreme conditions, <em>Phys. Rev.
+Lett.</em> <strong>120</strong>, 076401 (2018).
+<a href="https://doi.org/10.1103/PhysRevLett.120.076401">doi:10.1103/PhysRevLett.120.076401</a></p>
+<p id="karasiev2022"><strong>Karasiev et al. (2022).</strong> V. V. Karasiev, D. I. Mihaylov and S. X. Hu, Meta-GGA
+exchange-correlation free energy density functional to increase the accuracy of warm dense
+matter simulations, <em>Phys. Rev. B</em> <strong>105</strong>, L081109 (2022).
+<a href="https://doi.org/10.1103/PhysRevB.105.L081109">doi:10.1103/PhysRevB.105.L081109</a></p>
+<p id="kashin2018"><strong>Kashin et al. (2018).</strong> I. V. Kashin, S. N. Andreev and V. V. Mazurenko, First-principles
+study of isotropic exchange interactions and spin stiffness in FeGe, <em>J. Magn. Magn. Mater.</em>
+<strong>467</strong>, 58–63 (2018).
+<a href="https://doi.org/10.1016/j.jmmm.2018.07.032">doi:10.1016/j.jmmm.2018.07.032</a></p>
+<p id="kawasaki1966"><strong>Kawasaki (1966).</strong> K. Kawasaki, Diffusion constants near the critical point for
+time-dependent Ising models. I, <em>Phys. Rev.</em> <strong>145</strong>, 224–230 (1966).
+<a href="https://doi.org/10.1103/PhysRev.145.224">doi:10.1103/PhysRev.145.224</a></p>
+<p id="keen2001"><strong>Keen (2001).</strong> D. A. Keen, A comparison of various commonly used correlation
+functions for describing total scattering, <em>J. Appl. Cryst.</em> <strong>34</strong>, 172 (2001).
+<a href="https://doi.org/10.1107/S0021889800019993">doi:10.1107/S0021889800019993</a></p>
+<p id="kelchner1998"><strong>Kelchner et al. (1998).</strong> C. L. Kelchner, S. J. Plimpton and J. C.
+Hamilton, Dislocation nucleation and defect structure during surface
+indentation, <em>Phys. Rev. B</em> <strong>58</strong>, 11085 (1998).
+<a href="https://doi.org/10.1103/PhysRevB.58.11085">doi:10.1103/PhysRevB.58.11085</a></p>
+<p id="kerker1981"><strong>Kerker (1981).</strong> G. P. Kerker, Efficient iteration scheme for
+self-consistent pseudopotential calculations, <em>Phys. Rev. B</em> <strong>23</strong>, 3082
+(1981).
+<a href="https://doi.org/10.1103/PhysRevB.23.3082">doi:10.1103/PhysRevB.23.3082</a></p>
+<p id="kingsmith1993"><strong>King-Smith and Vanderbilt (1993).</strong> R. D. King-Smith and D. Vanderbilt, Theory of
+polarization of crystalline solids, <em>Phys. Rev. B</em> <strong>47</strong>, 1651 (1993).
+<a href="https://doi.org/10.1103/PhysRevB.47.1651">doi:10.1103/PhysRevB.47.1651</a></p>
+<p id="koelling1977"><strong>Koelling and Harmon (1977).</strong> D. D. Koelling and B. N. Harmon, A technique for relativistic
+spin-polarised calculations, <em>J. Phys. C: Solid State Phys.</em> <strong>10</strong>, 3107 (1977).
+<a href="https://doi.org/10.1088/0022-3719/10/16/019">doi:10.1088/0022-3719/10/16/019</a></p>
+<p id="komsa2012"><strong>Komsa et al. (2012).</strong> H.-P. Komsa, T. T. Rantala and A. Pasquarello, Finite-size
+supercell correction schemes for charged defect calculations, <em>Phys. Rev. B</em> <strong>86</strong>,
+045112 (2012).
+<a href="https://doi.org/10.1103/PhysRevB.86.045112">doi:10.1103/PhysRevB.86.045112</a></p>
+<p id="koretsune2018"><strong>Koretsune et al. (2018).</strong> T. Koretsune, T. Kikuchi and R. Arita, First-principles
+evaluation of the Dzyaloshinskii–Moriya interaction, <em>J. Phys. Soc. Jpn.</em> <strong>87</strong>, 041011
+(2018).
+<a href="https://doi.org/10.7566/JPSJ.87.041011">doi:10.7566/JPSJ.87.041011</a></p>
+<p id="korner2021"><strong>Körner et al. (2021).</strong> W. Körner, D. F. Urban and C. Elsässer, Influence of extended defects on
+the formation energy, hyperfine structure, and zero-field splitting of NV centers in diamond,
+<em>Phys. Rev. B</em> <strong>103</strong>, 085305 (2021).
+<a href="https://doi.org/10.1103/PhysRevB.103.085305">doi:10.1103/PhysRevB.103.085305</a></p>
+<p id="kresse1996"><strong>Kresse and Furthmüller (1996).</strong> G. Kresse and J. Furthmüller, Efficient
+iterative schemes for ab initio total-energy calculations using a
+plane-wave basis set, <em>Phys. Rev. B</em> <strong>54</strong>, 11169 (1996).
+<a href="https://doi.org/10.1103/PhysRevB.54.11169">doi:10.1103/PhysRevB.54.11169</a></p>
+<p id="kubo1955"><strong>Kubo and Toyozawa (1955).</strong> R. Kubo and Y. Toyozawa, Application of the method of
+generating function to radiative and non-radiative transitions of a trapped electron in a
+crystal, <em>Prog. Theor. Phys.</em> <strong>13</strong>, 160 (1955).
+<a href="https://doi.org/10.1143/PTP.13.160">doi:10.1143/PTP.13.160</a></p>
+<p id="kumagai2014"><strong>Kumagai and Oba (2014).</strong> Y. Kumagai and F. Oba, Electrostatics-based finite-size
+corrections for first-principles point defect calculations, <em>Phys. Rev. B</em> <strong>89</strong>,
+195205 (2014).
+<a href="https://doi.org/10.1103/PhysRevB.89.195205">doi:10.1103/PhysRevB.89.195205</a></p>
+<p id="lany2008"><strong>Lany and Zunger (2008).</strong> S. Lany and A. Zunger, Assessment of correction methods for
+the band-gap problem and for finite-size effects in supercell defect calculations: Case
+studies for ZnO and GaAs, <em>Phys. Rev. B</em> <strong>78</strong>, 235104 (2008).
+<a href="https://doi.org/10.1103/PhysRevB.78.235104">doi:10.1103/PhysRevB.78.235104</a></p>
+<p id="laplanche2018"><strong>Laplanche et al. (2018).</strong> G. Laplanche, P. Gadaud, C. Bärsch,
+K. Demtröder, C. Reinhart, J. Schreuer and E. P. George, Elastic moduli and
+thermal expansion coefficients of medium-entropy subsystems of the
+CrMnFeCoNi high-entropy alloy, <em>J. Alloys Compd.</em> <strong>746</strong>, 244 (2018).
+<a href="https://doi.org/10.1016/j.jallcom.2018.02.251">doi:10.1016/j.jallcom.2018.02.251</a></p>
+<p id="larsen2016"><strong>Larsen, Schmidt and Schiøtz (2016).</strong> P. M. Larsen, S. Schmidt and J.
+Schiøtz, Robust structural identification via polyhedral template matching,
+<em>Modelling Simul. Mater. Sci. Eng.</em> <strong>24</strong>, 055007 (2016).
+<a href="https://doi.org/10.1088/0965-0393/24/5/055007">doi:10.1088/0965-0393/24/5/055007</a></p>
+<p id="larsen2017"><strong>Larsen et al. (2017).</strong> A. H. Larsen et al., The atomic simulation
+environment—a Python library for working with atoms, <em>J. Phys.: Condens.
+Matter</em> <strong>29</strong>, 273002 (2017).
+<a href="https://doi.org/10.1088/1361-648X/aa680e">doi:10.1088/1361-648X/aa680e</a></p>
+<p id="lax1952"><strong>Lax (1952).</strong> M. Lax, The Franck-Condon principle and its application to crystals,
+<em>J. Chem. Phys.</em> <strong>20</strong>, 1752 (1952).
+<a href="https://doi.org/10.1063/1.1700283">doi:10.1063/1.1700283</a></p>
+<p id="lechner2008"><strong>Lechner and Dellago (2008).</strong> W. Lechner and C. Dellago, Accurate
+determination of crystal structures based on averaged local bond order
+parameters, <em>J. Chem. Phys.</em> <strong>129</strong>, 114707 (2008).
+<a href="https://doi.org/10.1063/1.2977970">doi:10.1063/1.2977970</a></p>
+<p id="lee2000"><strong>Lee and Baskes (2000).</strong> B.-J. Lee and M. I. Baskes, Second
+nearest-neighbor modified embedded-atom-method potential, <em>Phys. Rev. B</em> <strong>62</strong>,
+8564 (2000).
+<a href="https://doi.org/10.1103/PhysRevB.62.8564">doi:10.1103/PhysRevB.62.8564</a></p>
+<p id="lee2008"><strong>Lee et al. (2008).</strong> C. Lee, X. Wei, J. W. Kysar and J. Hone, Measurement of the
+elastic properties and intrinsic strength of monolayer graphene, <em>Science</em> <strong>321</strong>, 385
+(2008).
+<a href="https://doi.org/10.1126/science.1157996">doi:10.1126/science.1157996</a></p>
+<p id="lehmann1972"><strong>Lehmann and Taut (1972).</strong> G. Lehmann and M. Taut, On the numerical
+calculation of the density of states and related properties, <em>Phys. Status
+Solidi B</em> <strong>54</strong>, 469 (1972).
+<a href="https://doi.org/10.1002/pssb.2220540211">doi:10.1002/pssb.2220540211</a></p>
+<p id="leimkuhler2013"><strong>Leimkuhler and Matthews (2013).</strong> B. Leimkuhler and C. Matthews, Rational
+construction of stochastic numerical methods for molecular sampling,
+<em>Appl. Math. Res. Express</em> <strong>2013</strong>, 34 (2013).
+<a href="https://doi.org/10.1093/amrx/abs010">doi:10.1093/amrx/abs010</a></p>
+<p id="lejaeghere2016"><strong>Lejaeghere et al. (2016).</strong> K. Lejaeghere et al., Reproducibility in
+density functional theory calculations of solids, <em>Science</em> <strong>351</strong>, aad3000
+(2016). <a href="https://doi.org/10.1126/science.aad3000">doi:10.1126/science.aad3000</a></p>
+<p id="leocmach2012"><strong>Leocmach and Tanaka (2012).</strong> M. Leocmach and H. Tanaka, Roles of
+icosahedral and crystal-like order in the hard spheres glass transition, <em>Nat.
+Commun.</em> <strong>3</strong>, 974 (2012).
+<a href="https://doi.org/10.1038/ncomms1974">doi:10.1038/ncomms1974</a></p>
+<p id="levine1989"><strong>Levine and Allan (1989).</strong> Z. H. Levine and D. C. Allan, Linear optical response in
+silicon and germanium including self-energy effects, <em>Phys. Rev. Lett.</em> <strong>63</strong>, 1719 (1989).
+<a href="https://doi.org/10.1103/PhysRevLett.63.1719">doi:10.1103/PhysRevLett.63.1719</a></p>
+<p id="lin2016"><strong>Lin (2016).</strong> L. Lin, Adaptively compressed exchange operator, <em>J. Chem. Theory
+Comput.</em> <strong>12</strong>, 2242 (2016).
+<a href="https://doi.org/10.1021/acs.jctc.6b00092">doi:10.1021/acs.jctc.6b00092</a></p>
+<p id="lin2008"><strong>Lin et al. (2008).</strong> Z. Lin, R. A. Johnson and L. V. Zhigilei,
+Computational study of the generation of crystal defects in a bcc metal
+target irradiated by short laser pulses, <em>Phys. Rev. B</em> <strong>77</strong>, 214108
+(2008). <a href="https://doi.org/10.1103/PhysRevB.77.214108">doi:10.1103/PhysRevB.77.214108</a></p>
+<p id="lin2008b"><strong>Lin et al. (2008b).</strong> Z. Lin, L. V. Zhigilei and V. Celli, Electron-phonon coupling
+and electron heat capacity of metals under conditions of strong electron-phonon
+nonequilibrium, <em>Phys. Rev. B</em> <strong>77</strong>, 075133 (2008).
+<a href="https://doi.org/10.1103/PhysRevB.77.075133">doi:10.1103/PhysRevB.77.075133</a></p>
+<p id="lin2003"><strong>Lin et al. (2003).</strong> S.-T. Lin, M. Blanco and W. A. Goddard, The two-phase model for
+calculating thermodynamic properties of liquids from molecular dynamics: Validation for the
+phase diagram of Lennard-Jones fluids, <em>J. Chem. Phys.</em> <strong>119</strong>, 11792 (2003).
+<a href="https://doi.org/10.1063/1.1624057">doi:10.1063/1.1624057</a></p>
+<p id="lindemann1910"><strong>Lindemann (1910).</strong> F. A. Lindemann, Über die Berechnung molekularer
+Eigenfrequenzen, <em>Phys. Z.</em> <strong>11</strong>, 609 (1910).</p>
+<p id="lindhard1961"><strong>Lindhard and Scharff (1961).</strong> J. Lindhard and M. Scharff, Energy dissipation
+by ions in the keV region, <em>Phys. Rev.</em> <strong>124</strong>, 128 (1961).
+<a href="https://doi.org/10.1103/PhysRev.124.128">doi:10.1103/PhysRev.124.128</a></p>
+<p id="lindsay2010"><strong>Lindsay and Broido (2010).</strong> L. Lindsay and D. A. Broido, Optimized Tersoff
+and Brenner empirical potential parameters for lattice dynamics and phonon
+thermal transport in carbon nanotubes and graphene, <em>Phys. Rev. B</em> <strong>81</strong>, 205441
+(2010).
+<a href="https://doi.org/10.1103/PhysRevB.81.205441">doi:10.1103/PhysRevB.81.205441</a></p>
+<p id="liu2025"><strong>Liu et al. (2025).</strong> J. Liu, J. Byggmästar, Z. Fan, B. Bai, P. Qian and Y. Su,
+Utilizing a machine-learned potential to explore enhanced radiation tolerance in the
+MoNbTaVW high-entropy alloy, <em>J. Nucl. Mater.</em> <strong>616</strong>, 156004 (2025).
+<a href="https://doi.org/10.1016/j.jnucmat.2025.156004">doi:10.1016/j.jnucmat.2025.156004</a></p>
+<p id="lorch1969"><strong>Lorch (1969).</strong> E. Lorch, Neutron diffraction by germania, silica and
+radiation-damaged silica glasses, <em>J. Phys. C: Solid State Phys.</em> <strong>2</strong>, 229 (1969).
+<a href="https://doi.org/10.1088/0022-3719/2/2/305">doi:10.1088/0022-3719/2/2/305</a></p>
+<p id="lu2000"><strong>Lu et al. (2000).</strong> G. Lu, N. Kioussis, V. V. Bulatov and E. Kaxiras,
+Generalized-stacking-fault energy surface and dislocation properties of aluminum, <em>Phys.
+Rev. B</em> <strong>62</strong>, 3099–3108 (2000).
+<a href="https://doi.org/10.1103/PhysRevB.62.3099">doi:10.1103/PhysRevB.62.3099</a></p>
+<p id="lowdin1950"><strong>Löwdin (1950).</strong> P.-O. Löwdin, On the non-orthogonality problem connected with the
+use of atomic wave functions in the theory of molecules and crystals,
+<em>J. Chem. Phys.</em> <strong>18</strong>, 365 (1950).
+<a href="https://doi.org/10.1063/1.1747632">doi:10.1063/1.1747632</a></p>
+<p id="ma2008"><strong>Ma, Woo and Dudarev (2008).</strong> P.-W. Ma, C. H. Woo and S. L. Dudarev, Large-scale
+simulation of the spin-lattice dynamics in ferromagnetic iron,
+<em>Phys. Rev. B</em> <strong>78</strong>, 024434 (2008).
+<a href="https://doi.org/10.1103/PhysRevB.78.024434">doi:10.1103/PhysRevB.78.024434</a></p>
+<p id="lysogorskiy2023"><strong>Lysogorskiy et al. (2023).</strong> Y. Lysogorskiy, A. Bochkarev, M. Mrovec and R. Drautz,
+Active learning strategies for atomic cluster expansion models, <em>Phys. Rev. Materials</em>
+<strong>7</strong>, 043801 (2023).
+<a href="https://doi.org/10.1103/PhysRevMaterials.7.043801">doi:10.1103/PhysRevMaterials.7.043801</a></p>
+<p id="ma2012"><strong>Ma and Dudarev (2012).</strong> P.-W. Ma and S. L. Dudarev, Longitudinal magnetic
+fluctuations in Langevin spin dynamics, <em>Phys. Rev. B</em> <strong>86</strong>, 054416 (2012).
+<a href="https://doi.org/10.1103/PhysRevB.86.054416">doi:10.1103/PhysRevB.86.054416</a></p>
+<p id="ma2020"><strong>Ma et al. (2020).</strong> H. Ma, M. Govoni and G. Galli, PyZFS: A Python package for
+first-principles calculations of zero-field splitting tensors, <em>J. Open Source Softw.</em>
+<strong>5</strong>, 2160 (2020). <a href="https://doi.org/10.21105/joss.02160">doi:10.21105/joss.02160</a></p>
+<p id="mackain2017"><strong>MacKain et al. (2017).</strong> O. MacKain, M. Cottura, D. Rodney and E. Clouet, Atomic-scale
+modeling of twinning disconnections in zirconium, <em>Phys. Rev. B</em> <strong>95</strong>, 134102 (2017).
+<a href="https://doi.org/10.1103/PhysRevB.95.134102">doi:10.1103/PhysRevB.95.134102</a></p>
+<p id="maintz2013"><strong>Maintz et al. (2013).</strong> S. Maintz, V. L. Deringer, A. L. Tchougréeff and
+R. Dronskowski, Analytic projection from plane-wave and PAW wavefunctions and
+application to chemical-bonding analysis in solids, <em>J. Comput. Chem.</em> <strong>34</strong>, 2557
+(2013).
+<a href="https://doi.org/10.1002/jcc.23424">doi:10.1002/jcc.23424</a></p>
+<p id="makov1995"><strong>Makov and Payne (1995).</strong> G. Makov and M. C. Payne, Periodic boundary conditions
+in ab initio calculations, <em>Phys. Rev. B</em> <strong>51</strong>, 4014 (1995).
+<a href="https://doi.org/10.1103/PhysRevB.51.4014">doi:10.1103/PhysRevB.51.4014</a></p>
+<p id="maras2016"><strong>Maras et al. (2016).</strong> E. Maras, O. Trushin, A. Stukowski, T. Ala-Nissila
+and H. Jónsson, Global transition path search for dislocation formation in Ge
+on Si(001), <em>Comput. Phys. Commun.</em> <strong>205</strong>, 13 (2016).
+<a href="https://doi.org/10.1016/j.cpc.2016.04.001">doi:10.1016/j.cpc.2016.04.001</a></p>
+<p id="marsh1980"><strong>Marsh (1980).</strong> S. P. Marsh (editor), <em>LASL Shock Hugoniot Data</em> (University of
+California Press, Berkeley, 1980).</p>
+<p id="martyna1994"><strong>Martyna et al. (1994).</strong> G. J. Martyna, D. J. Tobias and M. L. Klein,
+Constant pressure molecular dynamics algorithms, <em>J. Chem. Phys.</em> <strong>101</strong>, 4177
+(1994). <a href="https://doi.org/10.1063/1.467468">doi:10.1063/1.467468</a></p>
+<p id="marzari1999"><strong>Marzari et al. (1999).</strong> N. Marzari, D. Vanderbilt, A. De Vita and
+M. C. Payne, Thermal contraction and disordering of the Al(110) surface,
+<em>Phys. Rev. Lett.</em> <strong>82</strong>, 3296 (1999).
+<a href="https://doi.org/10.1103/PhysRevLett.82.3296">doi:10.1103/PhysRevLett.82.3296</a></p>
+<p id="medvedev2020"><strong>Medvedev and Milov (2020).</strong> N. Medvedev and I. Milov, Electron-phonon coupling in
+metals at high electronic temperatures, <em>Phys. Rev. B</em> <strong>102</strong>, 064302 (2020).
+<a href="https://doi.org/10.1103/PhysRevB.102.064302">doi:10.1103/PhysRevB.102.064302</a></p>
+<p id="meija2016"><strong>Meija et al. (2016).</strong> J. Meija et al., Atomic weights of the elements 2013
+(IUPAC Technical Report), <em>Pure Appl. Chem.</em> <strong>88</strong>, 265 (2016).
+<a href="https://doi.org/10.1515/pac-2015-0305">doi:10.1515/pac-2015-0305</a></p>
+<p id="melander2015"><strong>Melander, Laasonen and Jónsson (2015).</strong> M. Melander, K. Laasonen and H. Jónsson,
+Removing external degrees of freedom from transition-state search methods using
+quaternions, <em>J. Chem. Theory Comput.</em> <strong>11</strong>, 1055 (2015).
+<a href="https://doi.org/10.1021/ct501155k">doi:10.1021/ct501155k</a></p>
+<p id="mentink2010"><strong>Mentink et al. (2010).</strong> J. H. Mentink, M. V. Tretyakov, A. Fasolino,
+M. I. Katsnelson and Th. Rasing, Stable and fast semi-implicit integration of the
+stochastic Landau-Lifshitz equation, <em>J. Phys.: Condens. Matter</em> <strong>22</strong>, 176001 (2010).
+<a href="https://doi.org/10.1088/0953-8984/22/17/176001">doi:10.1088/0953-8984/22/17/176001</a></p>
+<p id="mermin1965"><strong>Mermin (1965).</strong> N. D. Mermin, Thermal properties of the inhomogeneous electron gas,
+<em>Phys. Rev.</em> <strong>137</strong>, A1441 (1965).
+<a href="https://doi.org/10.1103/PhysRev.137.A1441">doi:10.1103/PhysRev.137.A1441</a></p>
+<p id="methfessel1989"><strong>Methfessel and Paxton (1989).</strong> M. Methfessel and A. T. Paxton,
+High-precision sampling for Brillouin-zone integration in metals, <em>Phys. Rev.
+B</em> <strong>40</strong>, 3616 (1989).
+<a href="https://doi.org/10.1103/PhysRevB.40.3616">doi:10.1103/PhysRevB.40.3616</a></p>
+<p id="metropolis1953"><strong>Metropolis et al. (1953).</strong> N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H.
+Teller and E. Teller, Equation of state calculations by fast computing machines,
+<em>J. Chem. Phys.</em> <strong>21</strong>, 1087–1092 (1953).
+<a href="https://doi.org/10.1063/1.1699114">doi:10.1063/1.1699114</a></p>
+<p id="mickel2013"><strong>Mickel et al. (2013).</strong> W. Mickel, S. C. Kapfer, G. E. Schröder-Turk and
+K. Mecke, Shortcomings of the bond orientational order parameters for the
+analysis of disordered particulate matter, <em>J. Chem. Phys.</em> <strong>138</strong>, 044501
+(2013).
+<a href="https://doi.org/10.1063/1.4774084">doi:10.1063/1.4774084</a></p>
+<p id="militzer2021"><strong>Militzer et al. (2021).</strong> B. Militzer, F. González-Cataldo, S. Zhang, K. P. Driver
+and F. Soubiran, First-principles equation of state database for warm dense matter
+computation, <em>Phys. Rev. E</em> <strong>103</strong>, 013203 (2021).
+<a href="https://doi.org/10.1103/PhysRevE.103.013203">doi:10.1103/PhysRevE.103.013203</a></p>
+<p id="mishin2001"><strong>Mishin et al. (2001).</strong> Y. Mishin, M. J. Mehl, D. A. Papaconstantopoulos, A. F. Voter and
+J. D. Kress, Structural stability and lattice defects in copper: <em>Ab initio</em>, tight-binding,
+and embedded-atom calculations, <em>Phys. Rev. B</em> <strong>63</strong>, 224106 (2001).
+<a href="https://doi.org/10.1103/PhysRevB.63.224106">doi:10.1103/PhysRevB.63.224106</a></p>
+<p id="mishin2005"><strong>Mishin, Mehl and Papaconstantopoulos (2005).</strong> Y. Mishin, M. J. Mehl and
+D. A. Papaconstantopoulos, Phase stability in the Fe–Ni system: investigation by
+first-principles calculations and atomistic simulations, <em>Acta Mater.</em> <strong>53</strong>,
+4029 (2005).
+<a href="https://doi.org/10.1016/j.actamat.2005.05.001">doi:10.1016/j.actamat.2005.05.001</a></p>
+<p id="moellmann2014"><strong>Moellmann and Grimme (2014).</strong> J. Moellmann and S. Grimme, DFT-D3 study of
+some molecular crystals, <em>J. Phys. Chem. C</em> <strong>118</strong>, 7615 (2014).
+<a href="https://doi.org/10.1021/jp501237c">doi:10.1021/jp501237c</a></p>
+<p id="mori2010"><strong>Mori and Okamoto (2010).</strong> Y. Mori and Y. Okamoto, Generalized-ensemble algorithms
+for the isobaric–isothermal ensemble, <em>J. Phys. Soc. Jpn.</em> <strong>79</strong>, 074003 (2010).
+<a href="https://doi.org/10.1143/JPSJ.79.074003">doi:10.1143/JPSJ.79.074003</a></p>
+<p id="moriya1960"><strong>Moriya (1960).</strong> T. Moriya, Anisotropic superexchange interaction and weak
+ferromagnetism, <em>Phys. Rev.</em> <strong>120</strong>, 91 (1960).
+<a href="https://doi.org/10.1103/PhysRev.120.91">doi:10.1103/PhysRev.120.91</a></p>
+<p id="morris1994"><strong>Morris et al. (1994).</strong> J. R. Morris, C. Z. Wang, K. M. Ho and C. T. Chan, Melting
+line of aluminum from simulations of coexisting phases, <em>Phys. Rev. B</em> <strong>49</strong>, 3109
+(1994).
+<a href="https://doi.org/10.1103/PhysRevB.49.3109">doi:10.1103/PhysRevB.49.3109</a></p>
+<p id="morse1929"><strong>Morse (1929).</strong> P. M. Morse, Diatomic molecules according to the wave
+mechanics. II. Vibrational levels, <em>Phys. Rev.</em> <strong>34</strong>, 57 (1929).
+<a href="https://doi.org/10.1103/PhysRev.34.57">doi:10.1103/PhysRev.34.57</a></p>
+<p id="murnaghan1944"><strong>Murnaghan (1944).</strong> F. D. Murnaghan, The compressibility of media under
+extreme pressures, <em>Proc. Natl. Acad. Sci. USA</em> <strong>30</strong>, 244 (1944).
+<a href="https://doi.org/10.1073/pnas.30.9.244">doi:10.1073/pnas.30.9.244</a></p>
+<p id="neugebauer1992"><strong>Neugebauer and Scheffler (1992).</strong> J. Neugebauer and M. Scheffler, Adsorbate-substrate
+and adsorbate-adsorbate interactions of Na and K adlayers on Al(111), <em>Phys. Rev. B</em>
+<strong>46</strong>, 16067 (1992).
+<a href="https://doi.org/10.1103/PhysRevB.46.16067">doi:10.1103/PhysRevB.46.16067</a></p>
+<p id="nguyen2015"><strong>Nguyen and Molinero (2015).</strong> A. H. Nguyen and V. Molinero,
+Identification of clathrate hydrates, hexagonal ice, cubic ice, and liquid
+water in simulations: the CHILL+ algorithm, <em>J. Phys. Chem. B</em> <strong>119</strong>, 9369
+(2015). <a href="https://doi.org/10.1021/jp510289t">doi:10.1021/jp510289t</a></p>
+<p id="nielsen1985"><strong>Nielsen and Martin (1985).</strong> O. H. Nielsen and R. M. Martin, Quantum-mechanical
+theory of stress and force, <em>Phys. Rev. B</em> <strong>32</strong>, 3780 (1985).
+<a href="https://doi.org/10.1103/PhysRevB.32.3780">doi:10.1103/PhysRevB.32.3780</a></p>
+<p id="nordlund1998"><strong>Nordlund et al. (1998).</strong> K. Nordlund, M. Ghaly, R. S. Averback, M.
+Caturla, T. Diaz de la Rubia and J. Tarus, Defect production in collision
+cascades in elemental semiconductors and fcc metals, <em>Phys. Rev. B</em> <strong>57</strong>,
+7556 (1998).
+<a href="https://doi.org/10.1103/PhysRevB.57.7556">doi:10.1103/PhysRevB.57.7556</a></p>
+<p id="nordlund2018"><strong>Nordlund et al. (2018).</strong> K. Nordlund, S. J. Zinkle, A. E. Sand, F. Granberg,
+R. S. Averback, R. Stoller, T. Suzudo, L. Malerba, F. Banhart, W. J. Weber, F.
+Willaime, S. L. Dudarev and D. Simeone, Improving atomic displacement and replacement
+calculations with physically realistic damage models, <em>Nat. Commun.</em> <strong>9</strong>, 1084
+(2018).
+<a href="https://doi.org/10.1038/s41467-018-03415-5">doi:10.1038/s41467-018-03415-5</a></p>
+<p id="norgett1975"><strong>Norgett, Robinson and Torrens (1975).</strong> M. J. Norgett, M. T. Robinson and I. M.
+Torrens, A proposed method of calculating displacement dose rates, <em>Nucl. Eng. Des.</em>
+<strong>33</strong>, 50 (1975).
+<a href="https://doi.org/10.1016/0029-5493(75)90035-7">doi:10.1016/0029-5493(75)90035-7</a></p>
+<p id="nurdin2000"><strong>Nurdin and Schotte (2000).</strong> W. B. Nurdin and K.-D. Schotte, Dynamical temperature
+for spin systems, <em>Phys. Rev. E</em> <strong>61</strong>, 3579 (2000).
+<a href="https://doi.org/10.1103/PhysRevE.61.3579">doi:10.1103/PhysRevE.61.3579</a></p>
+<p id="nye1985"><strong>Nye (1985).</strong> J. F. Nye, <em>Physical Properties of Crystals: Their Representation by
+Tensors and Matrices</em> (Oxford University Press, Oxford, 1985).</p>
+<p id="omelyan2001"><strong>Omelyan, Mryglod and Folk (2001).</strong> I. P. Omelyan, I. M. Mryglod and R. Folk,
+Algorithm for molecular dynamics simulations of spin liquids,
+<em>Phys. Rev. Lett.</em> <strong>86</strong>, 898 (2001).
+<a href="https://doi.org/10.1103/PhysRevLett.86.898">doi:10.1103/PhysRevLett.86.898</a></p>
+<p id="pajda2001"><strong>Pajda et al. (2001).</strong> M. Pajda, J. Kudrnovský, I. Turek, V. Drchal and P. Bruno,
+Ab initio calculations of exchange interactions, spin-wave stiffness constants, and
+Curie temperatures of Fe, Co, and Ni, <em>Phys. Rev. B</em> <strong>64</strong>, 174402 (2001).
+<a href="https://doi.org/10.1103/PhysRevB.64.174402">doi:10.1103/PhysRevB.64.174402</a></p>
+<p id="panzarino2014"><strong>Panzarino and Rupert (2014).</strong> J. F. Panzarino and T. J. Rupert,
+Tracking microstructure of crystalline materials: a post-processing
+algorithm for atomistic simulations, <em>JOM</em> <strong>66</strong>, 417 (2014).
+<a href="https://doi.org/10.1007/s11837-013-0831-9">doi:10.1007/s11837-013-0831-9</a></p>
+<p id="paulaleite2016"><strong>Paula Leite et al. (2016).</strong> R. Paula Leite, R. Freitas, R. Azevedo and M. de
+Koning, The Uhlenbeck-Ford model: exact virial coefficients and application as a
+reference system in fluid-phase free-energy calculations, <em>J. Chem. Phys.</em> <strong>145</strong>,
+194101 (2016).
+<a href="https://doi.org/10.1063/1.4967775">doi:10.1063/1.4967775</a></p>
+<p id="peng1996"><strong>Peng et al. (1996).</strong> L.-M. Peng, G. Ren, S. L. Dudarev and M. J. Whelan,
+Robust parameterization of elastic and absorptive electron atomic scattering
+factors, <em>Acta Cryst.</em> <strong>A52</strong>, 257 (1996).
+<a href="https://doi.org/10.1107/S0108767395014371">doi:10.1107/S0108767395014371</a></p>
+<p id="perdew1992"><strong>Perdew and Wang (1992).</strong> J. P. Perdew and Y. Wang, Accurate and simple
+analytic representation of the electron-gas correlation energy, <em>Phys. Rev. B</em>
+<strong>45</strong>, 13244 (1992).
+<a href="https://doi.org/10.1103/PhysRevB.45.13244">doi:10.1103/PhysRevB.45.13244</a></p>
+<p id="perdew1996"><strong>Perdew et al. (1996).</strong> J. P. Perdew, K. Burke and M. Ernzerhof,
+Generalized gradient approximation made simple, <em>Phys. Rev. Lett.</em> <strong>77</strong>,
+3865 (1996).
+<a href="https://doi.org/10.1103/PhysRevLett.77.3865">doi:10.1103/PhysRevLett.77.3865</a></p>
+<p id="perdew2008"><strong>Perdew et al. (2008).</strong> J. P. Perdew, A. Ruzsinszky, G. I. Csonka, O. A.
+Vydrov, G. E. Scuseria, L. A. Constantin, X. Zhou and K. Burke, Restoring the
+density-gradient expansion for exchange in solids and surfaces, <em>Phys. Rev.
+Lett.</em> <strong>100</strong>, 136406 (2008).
+<a href="https://doi.org/10.1103/PhysRevLett.100.136406">doi:10.1103/PhysRevLett.100.136406</a></p>
+<p id="piaggi2017"><strong>Piaggi and Parrinello (2017).</strong> P. M. Piaggi and M. Parrinello, Entropy
+based fingerprint for local crystalline order, <em>J. Chem. Phys.</em> <strong>147</strong>,
+114112 (2017).
+<a href="https://doi.org/10.1063/1.4998408">doi:10.1063/1.4998408</a></p>
+<p id="podryabinkin2017"><strong>Podryabinkin and Shapeev (2017).</strong> E. V. Podryabinkin and A. V. Shapeev, Active
+learning of linearly parametrized interatomic potentials, <em>Comput. Mater. Sci.</em> <strong>140</strong>,
+171 (2017).
+<a href="https://doi.org/10.1016/j.commatsci.2017.08.031">doi:10.1016/j.commatsci.2017.08.031</a></p>
+<p id="popescu2012"><strong>Popescu and Zunger (2012).</strong> V. Popescu and A. Zunger, Extracting E versus k⃗
+effective band structure from supercell calculations on alloys and impurities,
+<em>Phys. Rev. B</em> <strong>85</strong>, 085201 (2012).
+<a href="https://doi.org/10.1103/PhysRevB.85.085201">doi:10.1103/PhysRevB.85.085201</a></p>
+<p id="prandini2018"><strong>Prandini et al. (2018).</strong> G. Prandini, A. Marrazzo, I. E. Castelli, N. Mounet and
+N. Marzari, Precision and efficiency in solid-state pseudopotential calculations,
+<em>npj Comput. Mater.</em> <strong>4</strong>, 72 (2018).
+<a href="https://doi.org/10.1038/s41524-018-0127-2">doi:10.1038/s41524-018-0127-2</a></p>
+<p id="pu2023"><strong>Pu et al. (2023).</strong> Z. Pu, H. Li, Q. Sun, N. Zhang, Y. Zhang, S. Shao, H. Jiang,
+Y. Gao and Y. Xiao, Non-collinear density functional theory, <em>Phys. Rev. Res.</em> <strong>5</strong>,
+013036 (2023).
+<a href="https://doi.org/10.1103/PhysRevResearch.5.013036">doi:10.1103/PhysRevResearch.5.013036</a></p>
+<p id="pyykko2009"><strong>Pyykkö and Atsumi (2009).</strong> P. Pyykkö and M. Atsumi, Molecular single-bond
+covalent radii for elements 1–118, <em>Chem. Eur. J.</em> <strong>15</strong>, 186 (2009).
+<a href="https://doi.org/10.1002/chem.200800987">doi:10.1002/chem.200800987</a></p>
+<p id="rahman1964"><strong>Rahman (1964).</strong> A. Rahman, Correlations in the motion of atoms in liquid argon,
+<em>Phys. Rev.</em> <strong>136</strong>, A405 (1964).
+<a href="https://doi.org/10.1103/PhysRev.136.A405">doi:10.1103/PhysRev.136.A405</a></p>
+<p id="rakic1998"><strong>Rakić et al. (1998).</strong> A. D. Rakić, A. B. Djurišić, J. M. Elazar and M. L. Majewski,
+Optical properties of metallic films for vertical-cavity optoelectronic devices, <em>Appl.
+Opt.</em> <strong>37</strong>, 5271 (1998).
+<a href="https://doi.org/10.1364/AO.37.005271">doi:10.1364/AO.37.005271</a></p>
+<p id="ranganathan1966"><strong>Ranganathan (1966).</strong> S. Ranganathan, On the geometry of coincidence-site lattices, <em>Acta
+Crystallogr.</em> <strong>21</strong>, 197 (1966).
+<a href="https://doi.org/10.1107/S0365110X66002615">doi:10.1107/S0365110X66002615</a></p>
+<p id="ranganathan2008"><strong>Ranganathan and Ostoja-Starzewski (2008).</strong> S. I. Ranganathan and M.
+Ostoja-Starzewski, Universal elastic anisotropy index, <em>Phys. Rev. Lett.</em> <strong>101</strong>,
+055504 (2008).
+<a href="https://doi.org/10.1103/PhysRevLett.101.055504">doi:10.1103/PhysRevLett.101.055504</a></p>
+<p id="rauch2003"><strong>Rauch and Waschkowski (2003).</strong> H. Rauch and W. Waschkowski, Neutron
+scattering lengths, in <em>Neutron Data Booklet</em>, 2nd edition, edited by A.-J.
+Dianoux and G. Lander (Old City Publishing, Philadelphia, 2003), chapter 1.1.</p>
+<p id="ravelo2004"><strong>Ravelo et al. (2004).</strong> R. Ravelo, B. L. Holian, T. C. Germann and P. S. Lomdahl,
+Constant-stress Hugoniostat method for following the dynamical evolution of shocked
+matter, <em>Phys. Rev. B</em> <strong>70</strong>, 014103 (2004).
+<a href="https://doi.org/10.1103/PhysRevB.70.014103">doi:10.1103/PhysRevB.70.014103</a></p>
+<p id="rayson2008"><strong>Rayson and Briddon (2008).</strong> M. J. Rayson and P. R. Briddon, First principles method
+for the calculation of zero-field splitting tensors in periodic systems, <em>Phys. Rev. B</em>
+<strong>77</strong>, 035119 (2008).
+<a href="https://doi.org/10.1103/PhysRevB.77.035119">doi:10.1103/PhysRevB.77.035119</a></p>
+<p id="reed2003"><strong>Reed, Fried and Joannopoulos (2003).</strong> E. J. Reed, L. E. Fried and J. D. Joannopoulos,
+A method for tractable dynamical studies of single and double shock compression,
+<em>Phys. Rev. Lett.</em> <strong>90</strong>, 235503 (2003).
+<a href="https://doi.org/10.1103/PhysRevLett.90.235503">doi:10.1103/PhysRevLett.90.235503</a></p>
+<p id="richard2020"><strong>Richard et al. (2020).</strong> D. Richard et al., Predicting plasticity in disordered
+solids from structural indicators, <em>Phys. Rev. Mater.</em> <strong>4</strong>, 113609 (2020).
+<a href="https://doi.org/10.1103/PhysRevMaterials.4.113609">doi:10.1103/PhysRevMaterials.4.113609</a></p>
+<p id="rosengaard1997"><strong>Rosengaard and Johansson (1997).</strong> N. M. Rosengaard and B. Johansson,
+Finite-temperature study of itinerant ferromagnetism in Fe, Co, and Ni, <em>Phys. Rev. B</em>
+<strong>55</strong>, 14975 (1997).
+<a href="https://doi.org/10.1103/PhysRevB.55.14975">doi:10.1103/PhysRevB.55.14975</a></p>
+<p id="runge1984"><strong>Runge and Gross (1984).</strong> E. Runge and E. K. U. Gross, Density-functional theory for
+time-dependent systems, <em>Phys. Rev. Lett.</em> <strong>52</strong>, 997 (1984).
+<a href="https://doi.org/10.1103/PhysRevLett.52.997">doi:10.1103/PhysRevLett.52.997</a></p>
+<p id="ryltsev2018"><strong>Ryltsev et al. (2018).</strong> R. E. Ryltsev, B. A. Klumov, N. M. Chtchelkatchev and
+K. Yu. Shunyaev, Nucleation instability in supercooled Cu-Zr-Al glass-forming
+liquids, <em>J. Chem. Phys.</em> <strong>149</strong>, 164502 (2018).
+<a href="https://doi.org/10.1063/1.5054631">doi:10.1063/1.5054631</a></p>
+<p id="sadigh2012"><strong>Sadigh et al. (2012).</strong> B. Sadigh, P. Erhart, A. Stukowski, A. Caro, E. Martinez and
+L. Zepeda-Ruiz, Scalable parallel Monte Carlo algorithm for atomistic simulations of
+precipitation in alloys, <em>Phys. Rev. B</em> <strong>85</strong>, 184203 (2012).
+<a href="https://doi.org/10.1103/PhysRevB.85.184203">doi:10.1103/PhysRevB.85.184203</a></p>
+<p id="siegfried2017"><strong>Siegfried et al. (2017).</strong> S.-A. Siegfried, A. S. Sukhanov, E. V. Altynbaev,
+D. Honecker, A. Heinemann, A. V. Tsvyashchenko and S. V. Grigoriev, Spin-wave dynamics in
+the helimagnet FeGe studied by small-angle neutron scattering, <em>Phys. Rev. B</em> <strong>95</strong>,
+134415 (2017).
+<a href="https://doi.org/10.1103/PhysRevB.95.134415">doi:10.1103/PhysRevB.95.134415</a></p>
+<p id="soklaski2013"><strong>Soklaski et al. (2013).</strong> R. Soklaski, Z. Nussinov, Z. Markow, K. F.
+Kelton and L. Yang, Connectivity of icosahedral network and a dramatically
+growing static length scale in Cu-Zr binary metallic glasses, <em>Phys. Rev. B</em>
+<strong>87</strong>, 184203 (2013).
+<a href="https://doi.org/10.1103/PhysRevB.87.184203">doi:10.1103/PhysRevB.87.184203</a></p>
+<p id="sanchezportal1995"><strong>Sánchez-Portal et al. (1995).</strong> D. Sánchez-Portal, E. Artacho and J. M. Soler,
+Projection of plane-wave calculations into atomic orbitals,
+<em>Solid State Commun.</em> <strong>95</strong>, 685 (1995).
+<a href="https://doi.org/10.1016/0038-1098(95)00341-X">doi:10.1016/0038-1098(95)00341-X</a></p>
+<p id="sandratskii1991"><strong>Sandratskii (1991).</strong> L. M. Sandratskii, Symmetry analysis of electronic states for
+crystals with spiral magnetic order. I. General properties, <em>J. Phys.: Condens. Matter</em>
+<strong>3</strong>, 8565 (1991).
+<a href="https://doi.org/10.1088/0953-8984/3/44/004">doi:10.1088/0953-8984/3/44/004</a></p>
+<p id="savin1992"><strong>Savin et al. (1992).</strong> A. Savin, O. Jepsen, J. Flad, O. K. Andersen, H. Preuss and
+H. G. von Schnering, Electron localization in solid-state structures of the elements:
+the diamond structure, <em>Angew. Chem. Int. Ed. Engl.</em> <strong>31</strong>, 187 (1992).
+<a href="https://doi.org/10.1002/anie.199201871">doi:10.1002/anie.199201871</a></p>
+<p id="savrasov1996"><strong>Savrasov and Savrasov (1996).</strong> S. Y. Savrasov and D. Y. Savrasov, Electron-phonon
+interactions and related physical properties of metals from linear-response theory,
+<em>Phys. Rev. B</em> <strong>54</strong>, 16487 (1996).
+<a href="https://doi.org/10.1103/PhysRevB.54.16487">doi:10.1103/PhysRevB.54.16487</a></p>
+<p id="schelling2002"><strong>Schelling et al. (2002).</strong> P. K. Schelling, S. R. Phillpot and P. Keblinski,
+Comparison of atomic-level simulation methods for computing thermal conductivity,
+<em>Phys. Rev. B</em> <strong>65</strong>, 144306 (2002).
+<a href="https://doi.org/10.1103/PhysRevB.65.144306">doi:10.1103/PhysRevB.65.144306</a></p>
+<p id="schleife2015"><strong>Schleife et al. (2015).</strong> A. Schleife, Y. Kanai and A. A. Correa, Accurate atomistic
+first-principles calculations of electronic stopping, <em>Phys. Rev. B</em> <strong>91</strong>, 014306 (2015).
+<a href="https://doi.org/10.1103/PhysRevB.91.014306">doi:10.1103/PhysRevB.91.014306</a></p>
+<p id="schwalbe-koda2025"><strong>Schwalbe-Koda et al. (2025).</strong> D. Schwalbe-Koda, S. Hamel, B. Sadigh, F. Zhou
+and V. Lordi, Model-free estimation of completeness, uncertainties, and outliers
+in atomistic machine learning using information theory,
+<em>Nat. Commun.</em> <strong>16</strong>, 4014 (2025).
+<a href="https://doi.org/10.1038/s41467-025-59232-0">doi:10.1038/s41467-025-59232-0</a></p>
+<p id="sears1982"><strong>Sears et al. (1982).</strong> T. J. Sears, P. R. Bunker, A. R. W. McKellar, K. M. Evenson,
+D. A. Jennings and J. M. Brown, The rotational spectrum and hyperfine structure of the
+methylene radical CH2 studied by far-infrared laser magnetic resonance spectroscopy,
+<em>J. Chem. Phys.</em> <strong>77</strong>, 5348 (1982).
+<a href="https://doi.org/10.1063/1.443783">doi:10.1063/1.443783</a></p>
+<p id="setyawan2010"><strong>Setyawan and Curtarolo (2010).</strong> W. Setyawan and S. Curtarolo,
+High-throughput electronic band structure calculations: Challenges and
+tools, <em>Comput. Mater. Sci.</em> <strong>49</strong>, 299 (2010).
+<a href="https://doi.org/10.1016/j.commatsci.2010.05.010">doi:10.1016/j.commatsci.2010.05.010</a></p>
+<p id="sheppard2012"><strong>Sheppard et al. (2012).</strong> D. Sheppard, P. Xiao, W. Chemelewski, D. D. Johnson
+and G. Henkelman, A generalized solid-state nudged elastic band method, <em>J. Chem.
+Phys.</em> <strong>136</strong>, 074103 (2012).
+<a href="https://doi.org/10.1063/1.3684549">doi:10.1063/1.3684549</a></p>
+<p id="shimizu2007"><strong>Shimizu et al. (2007).</strong> F. Shimizu, S. Ogata and J. Li, Theory of shear
+banding in metallic glasses and molecular dynamics calculations, <em>Mater.
+Trans.</em> <strong>48</strong>, 2923 (2007).
+<a href="https://doi.org/10.2320/matertrans.MJ200769">doi:10.2320/matertrans.MJ200769</a></p>
+<p id="shinoda2004"><strong>Shinoda et al. (2004).</strong> W. Shinoda, M. Shiga and M. Mikami, Rapid
+estimation of elastic constants by molecular dynamics simulation under constant
+stress, <em>Phys. Rev. B</em> <strong>69</strong>, 134103 (2004).
+<a href="https://doi.org/10.1103/PhysRevB.69.134103">doi:10.1103/PhysRevB.69.134103</a></p>
+<p id="sinnecker2006"><strong>Sinnecker and Neese (2006).</strong> S. Sinnecker and F. Neese, Spin–spin contributions to
+the zero-field splitting tensor in organic triplets, carbenes and biradicals – a density
+functional and ab initio study, <em>J. Phys. Chem. A</em> <strong>110</strong>, 12267 (2006).
+<a href="https://doi.org/10.1021/jp0643303">doi:10.1021/jp0643303</a></p>
+<p id="sipr2020"><strong>Šipr et al. (2020).</strong> O. Šipr, S. Mankovsky and H. Ebert, Assessing different
+approaches to ab initio calculations of spin wave stiffness, <em>Phys. Rev. B</em> <strong>101</strong>,
+134409 (2020).
+<a href="https://doi.org/10.1103/PhysRevB.101.134409">doi:10.1103/PhysRevB.101.134409</a></p>
+<p id="smidstrup2014"><strong>Smidstrup et al. (2014).</strong> S. Smidstrup, A. Pedersen, K. Stokbro and H.
+Jónsson, Improved initial guess for minimum energy path calculations, <em>J. Chem.
+Phys.</em> <strong>140</strong>, 214106 (2014).
+<a href="https://doi.org/10.1063/1.4878664">doi:10.1063/1.4878664</a></p>
+<p id="sohier2017"><strong>Sohier et al. (2017).</strong> T. Sohier, M. Gibertini, M. Calandra, F. Mauri and N.
+Marzari, Breakdown of optical phonons' splitting in two-dimensional materials,
+<em>Nano Lett.</em> <strong>17</strong>, 3758 (2017).
+<a href="https://doi.org/10.1021/acs.nanolett.7b01090">doi:10.1021/acs.nanolett.7b01090</a></p>
+<p id="song2024"><strong>Song et al. (2024).</strong> K. Song et al., General-purpose machine-learned
+potential for 16 elemental metals and their alloys, <em>Nat. Commun.</em> <strong>15</strong>,
+10208 (2024).
+<a href="https://doi.org/10.1038/s41467-024-54554-x">doi:10.1038/s41467-024-54554-x</a></p>
+<p id="steinhardt1983"><strong>Steinhardt et al. (1983).</strong> P. J. Steinhardt, D. R. Nelson and M.
+Ronchetti, Bond-orientational order in liquids and glasses, <em>Phys. Rev. B</em>
+<strong>28</strong>, 784 (1983).
+<a href="https://doi.org/10.1103/PhysRevB.28.784">doi:10.1103/PhysRevB.28.784</a></p>
+<p id="stengel2026"><strong>Stengel et al. (2026).</strong> M. Stengel, M. Royo and E. Artacho, Rototranslational sum
+rules for nuclear dynamics via traveling pseudopotentials, <em>Phys. Rev. Lett.</em> <strong>136</strong>,
+196401 (2026).
+<a href="https://doi.org/10.1103/sdwb-qxrp">doi:10.1103/sdwb-qxrp</a></p>
+<p id="stillinger1985"><strong>Stillinger and Weber (1985).</strong> F. H. Stillinger and T. A. Weber, Computer
+simulation of local order in condensed phases of silicon, <em>Phys. Rev. B</em> <strong>31</strong>,
+5262 (1985).
+<a href="https://doi.org/10.1103/PhysRevB.31.5262">doi:10.1103/PhysRevB.31.5262</a></p>
+<p id="stone2025"><strong>Stone (2025).</strong> N. J. Stone, Table of recommended nuclear magnetic dipole moments,
+INDC(NDS)-0915 (International Atomic Energy Agency, Vienna, 2025).
+<a href="https://doi.org/10.61092/iaea.qs1q-27sa">doi:10.61092/iaea.qs1q-27sa</a></p>
+<p id="stroh1958"><strong>Stroh (1958).</strong> A. N. Stroh, Dislocations and cracks in anisotropic
+elasticity, <em>Philos. Mag.</em> <strong>3</strong>, 625 (1958).
+<a href="https://doi.org/10.1080/14786435808565804">doi:10.1080/14786435808565804</a></p>
+<p id="stukowski2010"><strong>Stukowski and Albe (2010).</strong> A. Stukowski and K. Albe, Extracting
+dislocations and non-dislocation crystal defects from atomistic simulation
+data, <em>Modelling Simul. Mater. Sci. Eng.</em> <strong>18</strong>, 085001 (2010).
+<a href="https://doi.org/10.1088/0965-0393/18/8/085001">doi:10.1088/0965-0393/18/8/085001</a></p>
+<p id="stukowski2012elastic"><strong>Stukowski and Arsenlis (2012).</strong> A. Stukowski and A. Arsenlis, On the
+elastic–plastic decomposition of crystal deformation at the atomic scale,
+<em>Modelling Simul. Mater. Sci. Eng.</em> <strong>20</strong>, 035012 (2012).
+<a href="https://doi.org/10.1088/0965-0393/20/3/035012">doi:10.1088/0965-0393/20/3/035012</a></p>
+<p id="stukowski2012dxa"><strong>Stukowski, Bulatov and Arsenlis (2012).</strong> A. Stukowski, V. V. Bulatov
+and A. Arsenlis, Automated identification and indexing of dislocations in
+crystal interfaces, <em>Modelling Simul. Mater. Sci. Eng.</em> <strong>20</strong>, 085007
+(2012).
+<a href="https://doi.org/10.1088/0965-0393/20/8/085007">doi:10.1088/0965-0393/20/8/085007</a></p>
+<p id="stukowski2012"><strong>Stukowski (2012).</strong> A. Stukowski, Structure identification methods for
+atomistic simulations of crystalline materials, <em>Modelling Simul. Mater. Sci.
+Eng.</em> <strong>20</strong>, 045021 (2012).
+<a href="https://doi.org/10.1088/0965-0393/20/4/045021">doi:10.1088/0965-0393/20/4/045021</a></p>
+<p id="stukowski2014"><strong>Stukowski (2014).</strong> A. Stukowski, Computational analysis methods in
+atomistic modeling of crystals, <em>JOM</em> <strong>66</strong>, 399 (2014).
+<a href="https://doi.org/10.1007/s11837-013-0827-5">doi:10.1007/s11837-013-0827-5</a></p>
+<p id="subramanyam2025"><strong>Subramanyam and Perez (2025).</strong> A. P. A. Subramanyam and D. Perez,
+Information-entropy-driven generation of material-agnostic datasets for
+machine-learning interatomic potentials, <em>npj Comput. Mater.</em> <strong>11</strong>, 218 (2025).
+<a href="https://doi.org/10.1038/s41524-025-01602-9">doi:10.1038/s41524-025-01602-9</a></p>
+<p id="sun2020"><strong>Sun et al. (2020).</strong> Q. Sun, X. Zhang, S. Banerjee et al., Recent developments in the PySCF
+program package, <em>J. Chem. Phys.</em> <strong>153</strong>, 024109 (2020).
+<a href="https://doi.org/10.1063/5.0006074">doi:10.1063/5.0006074</a></p>
+<p id="surblys2019"><strong>Surblys et al. (2019).</strong> D. Surblys, H. Matsubara, G. Kikugawa and T. Ohara,
+Application of atomic stress to compute heat flux via molecular dynamics for systems
+with many-body interactions, <em>Phys. Rev. E</em> <strong>99</strong>, 051301 (2019).
+<a href="https://doi.org/10.1103/PhysRevE.99.051301">doi:10.1103/PhysRevE.99.051301</a></p>
+<p id="szasz2013"><strong>Szász et al. (2013).</strong> K. Szász, T. Hornos, M. Marsman and A. Gali, Hyperfine coupling of point
+defects in semiconductors by hybrid density functional calculations: The role of core spin
+polarization, <em>Phys. Rev. B</em> <strong>88</strong>, 075202 (2013).
+<a href="https://doi.org/10.1103/PhysRevB.88.075202">doi:10.1103/PhysRevB.88.075202</a></p>
+<p id="syed2022"><strong>Syed et al. (2022).</strong> S. Syed, A. Bouchard-Côté, G. Deligiannidis and A. Doucet,
+Non-reversible parallel tempering: A scalable highly parallel MCMC scheme, <em>J. R. Stat.
+Soc. B</em> <strong>84</strong>, 321 (2022). <a href="https://doi.org/10.1111/rssb.12464">doi:10.1111/rssb.12464</a></p>
+<p id="talezer1984"><strong>Tal-Ezer and Kosloff (1984).</strong> H. Tal-Ezer and R. Kosloff, An accurate and efficient
+scheme for propagating the time dependent Schrödinger equation, <em>J. Chem. Phys.</em> <strong>81</strong>,
+3967 (1984).
+<a href="https://doi.org/10.1063/1.448136">doi:10.1063/1.448136</a></p>
+<p id="taubin1995"><strong>Taubin (1995).</strong> G. Taubin, A signal processing approach to fair surface
+design, in <em>Proceedings of SIGGRAPH 95</em> (ACM, New York, 1995), p. 351.
+<a href="https://doi.org/10.1145/218380.218473">doi:10.1145/218380.218473</a></p>
+<p id="tenwolde1996"><strong>ten Wolde et al. (1996).</strong> P. R. ten Wolde, M. J. Ruiz-Montero and D.
+Frenkel, Numerical calculation of the rate of crystal nucleation in a
+Lennard-Jones system at moderate undercooling, <em>J. Chem. Phys.</em> <strong>104</strong>,
+9932 (1996). <a href="https://doi.org/10.1063/1.471721">doi:10.1063/1.471721</a></p>
+<p id="tawfik2022"><strong>Tawfik and Russo (2022).</strong> S. A. Tawfik and S. P. Russo, PyPhotonics: A python package
+for the evaluation of luminescence properties of defects, <em>Comput. Phys. Commun.</em> <strong>273</strong>,
+108222 (2022).
+<a href="https://doi.org/10.1016/j.cpc.2021.108222">doi:10.1016/j.cpc.2021.108222</a></p>
+<p id="tersoff1988"><strong>Tersoff (1988).</strong> J. Tersoff, New empirical approach for the structure and
+energy of covalent systems, <em>Phys. Rev. B</em> <strong>37</strong>, 6991 (1988).
+<a href="https://doi.org/10.1103/PhysRevB.37.6991">doi:10.1103/PhysRevB.37.6991</a></p>
+<p id="tersoff1989"><strong>Tersoff (1989).</strong> J. Tersoff, Modeling solid-state chemistry: interatomic
+potentials for multicomponent systems, <em>Phys. Rev. B</em> <strong>39</strong>, 5566 (1989).
+<a href="https://doi.org/10.1103/PhysRevB.39.5566">doi:10.1103/PhysRevB.39.5566</a></p>
+<p id="theurich2001"><strong>Theurich and Hill (2001).</strong> G. Theurich and N. A. Hill, Self-consistent treatment of
+spin-orbit coupling in solids using relativistic fully separable ab initio
+pseudopotentials, <em>Phys. Rev. B</em> <strong>64</strong>, 073106 (2001).
+<a href="https://doi.org/10.1103/PhysRevB.64.073106">doi:10.1103/PhysRevB.64.073106</a></p>
+<p id="thompson1968"><strong>Thompson (1968).</strong> M. W. Thompson, II. The energy spectrum of ejected atoms during the
+high energy sputtering of gold, <em>Philos. Mag.</em> <strong>18</strong>, 377 (1968).
+<a href="https://doi.org/10.1080/14786436808227358">doi:10.1080/14786436808227358</a></p>
+<p id="thompson2022"><strong>Thompson et al. (2022).</strong> A. P. Thompson et al., LAMMPS - a flexible
+simulation tool for particle-based materials modeling at the atomic, meso,
+and continuum scales, <em>Comput. Phys. Commun.</em> <strong>271</strong>, 108171 (2022).
+<a href="https://doi.org/10.1016/j.cpc.2021.108171">doi:10.1016/j.cpc.2021.108171</a></p>
+<p id="tong2014"><strong>Tong and Xu (2014).</strong> H. Tong and N. Xu, Order parameter for structural
+heterogeneity in disordered solids, <em>Phys. Rev. E</em> <strong>90</strong>, 010401 (2014).
+<a href="https://doi.org/10.1103/PhysRevE.90.010401">doi:10.1103/PhysRevE.90.010401</a></p>
+<p id="tranchida2018"><strong>Tranchida et al. (2018).</strong> J. Tranchida, S. J. Plimpton, P. Thibaudeau and
+A. P. Thompson, Massively parallel symplectic algorithm for coupled magnetic spin
+dynamics and molecular dynamics, <em>J. Comput. Phys.</em> <strong>372</strong>, 406 (2018).
+<a href="https://doi.org/10.1016/j.jcp.2018.06.042">doi:10.1016/j.jcp.2018.06.042</a></p>
+<p id="tsuzuki2007"><strong>Tsuzuki et al. (2007).</strong> H. Tsuzuki, P. S. Branicio and J. P. Rino,
+Structural characterization of deformed crystals by analysis of common atomic
+neighborhood, <em>Comput. Phys. Commun.</em> <strong>177</strong>, 518 (2007).
+<a href="https://doi.org/10.1016/j.cpc.2007.05.018">doi:10.1016/j.cpc.2007.05.018</a></p>
+<p id="tobik2004"><strong>Tóbik and Dal Corso (2004).</strong> J. Tóbik and A. Dal Corso, Electric fields with ultrasoft
+pseudo-potentials: Applications to benzene and anthracene, <em>J. Chem. Phys.</em> <strong>120</strong>, 9934
+(2004). <a href="https://doi.org/10.1063/1.1729853">doi:10.1063/1.1729853</a></p>
+<p id="togo2015"><strong>Togo et al. (2015).</strong> A. Togo, L. Chaput and I. Tanaka, Distributions of phonon
+lifetimes in Brillouin zones, <em>Phys. Rev. B</em> <strong>91</strong>, 094306 (2015).
+<a href="https://doi.org/10.1103/PhysRevB.91.094306">doi:10.1103/PhysRevB.91.094306</a></p>
+<p id="togo2023"><strong>Togo et al. (2023).</strong> A. Togo, L. Chaput, T. Tadano and I. Tanaka, Implementation
+strategies in phonopy and phono3py, <em>J. Phys.: Condens. Matter</em> <strong>35</strong>, 353001 (2023).
+<a href="https://doi.org/10.1088/1361-648X/acd831">doi:10.1088/1361-648X/acd831</a></p>
+<p id="togo2024"><strong>Togo et al. (2024).</strong> A. Togo, K. Shinohara and I. Tanaka, Spglib: a
+software library for crystal symmetry search, <em>Sci. Technol. Adv. Mater.:
+Methods</em> <strong>4</strong>, 2384822 (2024).
+<a href="https://doi.org/10.1080/27660400.2024.2384822">doi:10.1080/27660400.2024.2384822</a></p>
+<p id="tuckerman2006"><strong>Tuckerman et al. (2006).</strong> M. E. Tuckerman, J. Alejandre, R. López-Rendón,
+A. L. Jochim and G. J. Martyna, A Liouville-operator derived measure-preserving
+integrator for molecular dynamics simulations in the isothermal–isobaric
+ensemble, <em>J. Phys. A: Math. Gen.</em> <strong>39</strong>, 5629 (2006).
+<a href="https://doi.org/10.1088/0305-4470/39/19/S18">doi:10.1088/0305-4470/39/19/S18</a></p>
+<p id="turiansky2021"><strong>Turiansky et al. (2021).</strong> M. E. Turiansky, A. Alkauskas, M. Engel, G. Kresse, D.
+Wickramaratne, J.-X. Shen, C. E. Dreyer and C. G. Van de Walle, Nonrad: Computing
+nonradiative capture coefficients from first principles, <em>Comput. Phys. Commun.</em> <strong>267</strong>,
+108056 (2021).
+<a href="https://doi.org/10.1016/j.cpc.2021.108056">doi:10.1016/j.cpc.2021.108056</a></p>
+<p id="vandewalle2002"><strong>van de Walle and Ceder (2002).</strong> A. van de Walle and G. Ceder, The effect of
+lattice vibrations on substitutional alloy thermodynamics, <em>Rev. Mod. Phys.</em> <strong>74</strong>,
+11 (2002).
+<a href="https://doi.org/10.1103/RevModPhys.74.11">doi:10.1103/RevModPhys.74.11</a></p>
+<p id="vansetten2018"><strong>van Setten et al. (2018).</strong> M. J. van Setten, M. Giantomassi, E. Bousquet,
+M. J. Verstraete, D. R. Hamann, X. Gonze and G.-M. Rignanese, The PseudoDojo:
+training and grading a 85 element optimized norm-conserving pseudopotential
+table, <em>Comput. Phys. Commun.</em> <strong>226</strong>, 39 (2018).
+<a href="https://doi.org/10.1016/j.cpc.2018.01.012">doi:10.1016/j.cpc.2018.01.012</a></p>
+<p id="vanhove1954"><strong>Van Hove (1954).</strong> L. Van Hove, Correlations in space and time and Born approximation
+scattering in systems of interacting particles, <em>Phys. Rev.</em> <strong>95</strong>, 249 (1954).
+<a href="https://doi.org/10.1103/PhysRev.95.249">doi:10.1103/PhysRev.95.249</a></p>
+<p id="vanhove1954b"><strong>Van Hove (1954b).</strong> L. Van Hove, Time-dependent correlations between spins and neutron
+scattering in ferromagnetic crystals, <em>Phys. Rev.</em> <strong>95</strong>, 1374 (1954).
+<a href="https://doi.org/10.1103/PhysRev.95.1374">doi:10.1103/PhysRev.95.1374</a></p>
+<p id="varvenne2017"><strong>Varvenne and Clouet (2017).</strong> C. Varvenne and E. Clouet, Elastic dipoles of point
+defects from atomistic simulations, <em>Phys. Rev. B</em> <strong>96</strong>, 224103 (2017).
+<a href="https://doi.org/10.1103/PhysRevB.96.224103">doi:10.1103/PhysRevB.96.224103</a></p>
+<p id="varvenne2016"><strong>Varvenne et al. (2016).</strong> C. Varvenne, A. Luque, W. G. Nöhring and
+W. A. Curtin, Average-atom interatomic potential for random alloys,
+<em>Phys. Rev. B</em> <strong>93</strong>, 104201 (2016).
+<a href="https://doi.org/10.1103/PhysRevB.93.104201">doi:10.1103/PhysRevB.93.104201</a></p>
+<p id="vinet1987"><strong>Vinet et al. (1987).</strong> P. Vinet, J. R. Smith, J. Ferrante and J. H. Rose,
+Temperature effects on the universal equation of state of solids, <em>Phys. Rev. B</em>
+<strong>35</strong>, 1945 (1987).
+<a href="https://doi.org/10.1103/PhysRevB.35.1945">doi:10.1103/PhysRevB.35.1945</a></p>
+<p id="vineyard1957"><strong>Vineyard (1957).</strong> G. H. Vineyard, Frequency factors and isotope effects in solid state
+rate processes, <em>J. Phys. Chem. Solids</em> <strong>3</strong>, 121 (1957).
+<a href="https://doi.org/10.1016/0022-3697(57)90059-8">doi:10.1016/0022-3697(57)90059-8</a></p>
+<p id="vitek1970"><strong>Vitek, Perrin and Bowen (1970).</strong> V. Vitek, R. C. Perrin and D. K. Bowen, The core
+structure of ½(111) screw dislocations in b.c.c. crystals, <em>Philos. Mag.</em> <strong>21</strong>,
+1049–1073 (1970).
+<a href="https://doi.org/10.1080/14786437008238490">doi:10.1080/14786437008238490</a></p>
+<p id="voronoi1908"><strong>Voronoi (1908).</strong> G. Voronoi, Nouvelles applications des paramètres
+continus à la théorie des formes quadratiques. Deuxième mémoire. Recherches
+sur les parallélloèdres primitifs, <em>J. Reine Angew. Math.</em> <strong>134</strong>, 198
+(1908).
+<a href="https://doi.org/10.1515/crll.1908.134.198">doi:10.1515/crll.1908.134.198</a></p>
+<p id="waasmaier1995"><strong>Waasmaier and Kirfel (1995).</strong> D. Waasmaier and A. Kirfel, New analytical
+scattering-factor functions for free atoms and ions, <em>Acta Cryst.</em> <strong>A51</strong>, 416
+(1995).
+<a href="https://doi.org/10.1107/S0108767394013292">doi:10.1107/S0108767394013292</a></p>
+<p id="waldecker2016"><strong>Waldecker et al. (2016).</strong> L. Waldecker, R. Bertoni, R. Ernstorfer and J. Vorberger,
+Electron-phonon coupling and energy flow in a simple metal beyond the two-temperature
+approximation, <em>Phys. Rev. X</em> <strong>6</strong>, 021003 (2016).
+<a href="https://doi.org/10.1103/PhysRevX.6.021003">doi:10.1103/PhysRevX.6.021003</a></p>
+<p id="wallace1972"><strong>Wallace (1972).</strong> D. C. Wallace, <em>Thermodynamics of Crystals</em> (Wiley,
+New York, 1972).</p>
+<p id="wang1994"><strong>Wang et al. (1994).</strong> X. Y. Wang, D. M. Riffe, Y.-S. Lee and M. C. Downer,
+Time-resolved electron-temperature measurement in a highly excited gold target using
+femtosecond thermionic emission, <em>Phys. Rev. B</em> <strong>50</strong>, 8016 (1994).
+<a href="https://doi.org/10.1103/PhysRevB.50.8016">doi:10.1103/PhysRevB.50.8016</a></p>
+<p id="warren1951"><strong>Warren, Averbach and Roberts (1951).</strong> B. E. Warren, B. L. Averbach and
+B. W. Roberts, Atomic size effect in the x-ray scattering by alloys, <em>J. Appl. Phys.</em>
+<strong>22</strong>, 1493 (1951).
+<a href="https://doi.org/10.1063/1.1699898">doi:10.1063/1.1699898</a></p>
+<p id="weinert1992"><strong>Weinert and Davenport (1992).</strong> M. Weinert and J. W. Davenport, Fractional
+occupations and density-functional energies and forces, <em>Phys. Rev. B</em> <strong>45</strong>, 13709
+(1992). <a href="https://doi.org/10.1103/PhysRevB.45.13709">doi:10.1103/PhysRevB.45.13709</a></p>
+<p id="weinert1985"><strong>Weinert et al. (1985).</strong> M. Weinert, R. E. Watson and J. W. Davenport,
+Total-energy differences and eigenvalue sums, <em>Phys. Rev. B</em> <strong>32</strong>, 2115
+(1985).
+<a href="https://doi.org/10.1103/PhysRevB.32.2115">doi:10.1103/PhysRevB.32.2115</a></p>
+<p id="wentzcovitch1992"><strong>Wentzcovitch et al. (1992).</strong> R. M. Wentzcovitch, J. L. Martins and P. B. Allen,
+Energy versus free-energy conservation in first-principles molecular dynamics,
+<em>Phys. Rev. B</em> <strong>45</strong>, 11372 (1992).
+<a href="https://doi.org/10.1103/PhysRevB.45.11372">doi:10.1103/PhysRevB.45.11372</a></p>
+<p id="white1994"><strong>White and Bird (1994).</strong> J. A. White and D. M. Bird, Implementation of
+gradient-corrected exchange-correlation potentials in Car-Parrinello
+total-energy calculations, <em>Phys. Rev. B</em> <strong>50</strong>, 4954 (1994).
+<a href="https://doi.org/10.1103/PhysRevB.50.4954">doi:10.1103/PhysRevB.50.4954</a></p>
+<p id="wittmann2024"><strong>Wittmann et al. (2024).</strong> L. Wittmann, I. Gordiy, M. Friede, B. Helmich-Paris,
+S. Grimme, A. Hansen and M. Bursch, Extension of the D3 and D4 London dispersion
+corrections to the full actinides series, <em>Phys. Chem. Chem. Phys.</em> <strong>26</strong>, 21379
+(2024).
+<a href="https://doi.org/10.1039/D4CP01514B">doi:10.1039/D4CP01514B</a></p>
+<p id="wolff2004"><strong>Wolff (2004).</strong> U. Wolff, Monte Carlo errors with less errors, <em>Comput. Phys.
+Commun.</em> <strong>156</strong>, 143 (2004).
+<a href="https://doi.org/10.1016/S0010-4655(03)00467-3">doi:10.1016/S0010-4655(03)00467-3</a></p>
+<p id="wu2023"><strong>Wu and Shao (2023).</strong> Y.-C. Wu and J.-L. Shao, mdapy: A flexible and
+efficient analysis software for molecular dynamics simulations, <em>Comput.
+Phys. Commun.</em> <strong>290</strong>, 108764 (2023).
+<a href="https://doi.org/10.1016/j.cpc.2023.108764">doi:10.1016/j.cpc.2023.108764</a></p>
+<p id="wu2003"><strong>Wu et al. (2003).</strong> E. J. Wu, G. Ceder and A. van de Walle, Using
+bond-length-dependent transferable force constants to predict vibrational entropies
+in Au-Cu, Au-Pd, and Cu-Pd alloys, <em>Phys. Rev. B</em> <strong>67</strong>, 134103 (2003).
+<a href="https://doi.org/10.1103/PhysRevB.67.134103">doi:10.1103/PhysRevB.67.134103</a></p>
+<p id="wu2026"><strong>Wu et al. (2026).</strong> Y.-C. Wu, T. Mäkinen, M. Alava and A. Esfandiarpour,
+Machine-learned interatomic potential for large-scale simulations of the
+CrCoNi medium-entropy alloys, <em>Commun. Mater.</em> <strong>7</strong>, 245 (2026).
+<a href="https://doi.org/10.1038/s43246-026-01245-3">doi:10.1038/s43246-026-01245-3</a></p>
+<p id="wu2026mirap"><strong>Wu et al. (2026), MIRAP.</strong> Y.-C. Wu, X. Chang, T. Mäkinen, A. Esfandiarpour,
+T. Ala-Nissila and M. Alava, Co-designing interatomic potentials with molecular
+dynamics shifts the accuracy–speed Pareto frontier (2026).
+<a href="https://arxiv.org/abs/2612.16718">arXiv:2612.16718</a></p>
+<p id="wu2026torchnep"><strong>Wu et al. (2026), TorchNEP.</strong> Y.-C. Wu, X. Chang, T. Mäkinen, A.
+Esfandiarpour, J.-L. Shao, T. Ala-Nissila, Z. Fan and M. Alava, TorchNEP:
+ultra-efficient and accurate training of neuroevolution potentials (2026).
+<a href="https://arxiv.org/abs/2606.19557">arXiv:2606.19557</a></p>
+<p id="yang2024"><strong>Yang et al. (2024).</strong> H. Yang et al., MatterSim: A deep learning atomistic
+model across elements, temperatures and pressures (2024).
+<a href="https://arxiv.org/abs/2405.04967">arXiv:2405.04967</a></p>
+<p id="yates2007"><strong>Yates et al. (2007).</strong> J. R. Yates, X. Wang, D. Vanderbilt and I. Souza, Spectral
+and Fermi surface properties from Wannier interpolation, <em>Phys. Rev. B</em> <strong>75</strong>, 195121
+(2007). <a href="https://doi.org/10.1103/PhysRevB.75.195121">doi:10.1103/PhysRevB.75.195121</a></p>
+<p id="yazyev2005"><strong>Yazyev et al. (2005).</strong> O. V. Yazyev, I. Tavernelli, L. Helm and U. Röthlisberger, Core
+spin-polarization correction in pseudopotential-based electronic structure calculations,
+<em>Phys. Rev. B</em> <strong>71</strong>, 115110 (2005).
+<a href="https://doi.org/10.1103/PhysRevB.71.115110">doi:10.1103/PhysRevB.71.115110</a></p>
+<p id="ying2025"><strong>Ying et al. (2025).</strong> P. Ying, W. Zhou, L. Svensson, E. Berger, E. Fransson, F.
+Eriksson, K. Xu, T. Liang, J. Xu, B. Song, S. Chen, P. Erhart and Z. Fan, Highly
+efficient path-integral molecular dynamics simulations with GPUMD using neuroevolution
+potentials: Case studies on thermal properties of materials, <em>J. Chem. Phys.</em> <strong>162</strong>,
+064109 (2025).
+<a href="https://doi.org/10.1063/5.0241006">doi:10.1063/5.0241006</a></p>
+<p id="yu2011"><strong>Yu and Trinkle (2011).</strong> M. Yu and D. R. Trinkle, Accurate and efficient algorithm for
+Bader charge integration, <em>J. Chem. Phys.</em> <strong>134</strong>, 064111 (2011).
+<a href="https://doi.org/10.1063/1.3553716">doi:10.1063/1.3553716</a></p>
+<p id="zhang2018"><strong>Zhang et al. (2018).</strong> X. Zhang, B. Grabowski, F. Körmann, A. V. Ruban, Y. Gong, R. C.
+Reed, T. Hickel and J. Neugebauer, Temperature dependence of the stacking-fault Gibbs
+energy for Al, Cu, and Ni, <em>Phys. Rev. B</em> <strong>98</strong>, 224106 (2018).
+<a href="https://doi.org/10.1103/PhysRevB.98.224106">doi:10.1103/PhysRevB.98.224106</a></p>
+<p id="zhou2002"><strong>Zhou et al. (2002).</strong> Y. Zhou, M. Karplus, K. D. Ball and R. S. Berry,
+The distance fluctuation criterion for melting: Comparison of square-well
+and Morse potential models for clusters and homopolymers, <em>J. Chem. Phys.</em>
+<strong>116</strong>, 2323 (2002).
+<a href="https://doi.org/10.1063/1.1426419">doi:10.1063/1.1426419</a></p>
+<p id="zhou2004"><strong>Zhou et al. (2004).</strong> X. W. Zhou, R. A. Johnson and H. N. G. Wadley,
+Misfit-energy-increasing dislocations in vapor-deposited CoFe/NiFe
+multilayers, <em>Phys. Rev. B</em> <strong>69</strong>, 144113 (2004).
+<a href="https://doi.org/10.1103/PhysRevB.69.144113">doi:10.1103/PhysRevB.69.144113</a></p>
+<p id="zunger1990"><strong>Zunger et al. (1990).</strong> A. Zunger, S.-H. Wei, L. G. Ferreira and J. E.
+Bernard, Special quasirandom structures, <em>Phys. Rev. Lett.</em> <strong>65</strong>, 353
+(1990). <a href="https://doi.org/10.1103/PhysRevLett.65.353">doi:10.1103/PhysRevLett.65.353</a></p>
+<p id="ziegler1985"><strong>Ziegler et al. (1985).</strong> J. F. Ziegler, J. P. Biersack and U. Littmark,
+<em>The Stopping and Range of Ions in Solids</em> (Pergamon, New York, 1985).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../glossary/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 术语表">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                术语表
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../formats/cif/" class="md-footer__link md-footer__link--next" aria-label="下一页: CIF">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                CIF
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

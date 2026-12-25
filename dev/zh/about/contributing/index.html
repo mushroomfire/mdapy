@@ -1,0 +1,2676 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/about/contributing/">
+      
+      
+        <link rel="prev" href="../reporting/">
+      
+      
+      
+        
+          <link rel="alternate" href="../../../about/contributing/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>参与贡献 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#contributing" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              参与贡献
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../about/contributing/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dft/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    关于
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布说明
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    兼容性
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../citations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    引用 MDAPY 的论文
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    历史
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    报告问题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参与贡献
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参与贡献
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#issues-and-pull-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Issues and pull requests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-a-feature-is-done" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When a feature is done
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#english-and-chinese" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        English and Chinese
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feature-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feature pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docstrings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docstrings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#development-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-ci-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What CI runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-complete-run-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a complete run needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compiled-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compiled code
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Compiled code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-gpu-part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The GPU part
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#style" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Style
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#issues-and-pull-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Issues and pull requests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-a-feature-is-done" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When a feature is done
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#english-and-chinese" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        English and Chinese
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feature-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feature pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docstrings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docstrings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#development-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-ci-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What CI runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-complete-run-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a complete run needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compiled-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compiled code
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Compiled code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-gpu-part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The GPU part
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#style" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Style
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h1>
+<p>MDAPY 2.0 grows one feature at a time. This page lists the rules every
+change follows.</p>
+<h2 id="issues-and-pull-requests">Issues and pull requests<a class="headerlink" href="#issues-and-pull-requests" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open an <a href="https://github.com/mushroomfire/mdapy/issues/new/choose">issue</a> first and agree
+   on the change there. A small fix, such as a typo, needs none. An issue is a bug report, a
+   feature request, a report on performance or on the documentation, or a question, and each
+   has its label: <code>bug</code>, <code>feature request</code>, <code>performance</code>, <code>documentation</code> or <code>question</code>.</li>
+<li>Open a pull request against <code>master</code> and fill in its template: the issue it closes, how
+   the results were checked and the checklist.</li>
+<li>A pull request is merged when CI passes on every platform (<a href="#what-ci-runs">What CI runs</a>)
+   and it meets the rules of this page.</li>
+</ol>
+<p>By submitting a pull request you agree that your contribution is licensed under the
+<a href="https://github.com/mushroomfire/mdapy/blob/master/LICENSE">Mozilla Public License 2.0</a>, the
+license of MDAPY, and you confirm that you have the right to contribute it.</p>
+<h2 id="when-a-feature-is-done">When a feature is done<a class="headerlink" href="#when-a-feature-is-done" title="Permanent link">&para;</a></h2>
+<p>A feature is merged only when it has all of the following:</p>
+<ol>
+<li>the implementation;</li>
+<li>tests that establish its correctness (see below), meeting the coverage
+   thresholds;</li>
+<li>its own page, placed by the documentation layout and following the page
+   template below;</li>
+<li>entries in the <a href="../../reference/glossary/">Glossary</a> for any new names.</li>
+</ol>
+<p>The maintainers write the <a href="../release-notes/">release notes</a> when they merge it.</p>
+<h2 id="releases">Releases<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
+<p>A release is a tag <code>v</code> and its version on master, such as <code>v2.0.0</code>; CI builds the
+wheels, tests each of them and uploads them to PyPI. Releases follow the promises of
+<a href="../compatibility/">Compatibility</a>: a change to the public API waits for 3.0, and a
+replaced name keeps working and warns until then.</p>
+<p><code>tests/api</code> holds the API of the last release, a name to a line with its kind and
+parameters, and <code>tests/api/test_api.py</code> compares the code with it: a name gone or a
+parameter changed fails, and so does an addition the release notes do not name above
+the heading of that release. Each release writes its own, such as
+<code>python tests/api/test_api.py 2.1.0</code>, which gives <code>tests/api/2.1.0.txt</code>; the newest is
+the one compared.</p>
+<p>The documentation has versions. Readers see <code>latest</code> by default, the newest release, so
+that it describes the version <code>pip</code> installs. Each release also keeps its minor version,
+such as 2.0, which its patch releases update, and <code>dev</code> follows master, so that the
+documentation of the next release can be read as it grows. A menu at the top switches
+between them, and a banner says when a page is not of the latest release. The workflow
+<code>docs</code> writes them with <a href="https://github.com/jimporter/mike">mike</a> to the branch
+<code>gh-pages</code>, which nothing else writes, and publishes that branch; a path without a
+version goes to the same page of <code>latest</code>. A correction for the latest release is
+published at once by running the workflow on its tag by hand.</p>
+<h2 id="documentation-layout">Documentation layout<a class="headerlink" href="#documentation-layout" title="Permanent link">&para;</a></h2>
+<p>The documentation is written as a book. Its tabs are its parts, and the directories of
+<code>docs/</code> follow them:</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Directory</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Getting started</td>
+<td><code>getting-started/</code></td>
+<td>installation, the quick tour, the lessons and the cheat sheet in <code>getting-started/learn/</code></td>
+</tr>
+<tr>
+<td>Structures</td>
+<td><code>structures/</code></td>
+<td>systems, the box, selecting atoms, files and trajectories, the builders in <code>build/</code>, neighbor lists and threads, and other programs in <code>interop/</code></td>
+</tr>
+<tr>
+<td>Simulation</td>
+<td><code>simulation/</code></td>
+<td>the potentials in <code>potentials/</code>, minimization, paths and rates, molecular dynamics and its controls, Monte Carlo</td>
+</tr>
+<tr>
+<td>DFT</td>
+<td><code>dft/</code></td>
+<td>the plane-wave DFT: the calculator, magnetism, the electronic structure, phonons and response, surfaces and defects, hot electrons and fast atoms, and how it was checked</td>
+</tr>
+<tr>
+<td>Properties</td>
+<td><code>properties/</code></td>
+<td>defects, elasticity, phonons, thermal conductivity and thermodynamics</td>
+</tr>
+<tr>
+<td>Analysis</td>
+<td><code>analysis/</code></td>
+<td>the analyses, pictures in <code>visualization/</code>, figures and fits in <code>fitting/</code></td>
+</tr>
+<tr>
+<td>MLIP</td>
+<td><code>mlip/</code></td>
+<td>training sets and the measures of models</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td><code>examples/</code></td>
+<td>whole calculations from start to end, each a page of its own</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td><code>performance/</code></td>
+<td>timings of MDAPY and of other programs</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td><code>reference/</code></td>
+<td>the Python API in <code>reference/api/</code>, units and conventions, elements, the glossary, the references, file formats</td>
+</tr>
+<tr>
+<td>About</td>
+<td><code>about/</code></td>
+<td>the release notes, compatibility, the history of the code, reporting a problem, this page</td>
+</tr>
+</tbody>
+</table>
+<p>Each part opens with a page, its <code>index.md</code>, built the same way from Structures to MLIP, so
+that a reader sees at a glance what the part can do:</p>
+<ol>
+<li>what the part lets a reader do, in two or three sentences, and what it does not do;</li>
+<li><strong>Start here</strong>: the two or three pages everyone needs;</li>
+<li>a card for each chapter of the navigation (<code>&lt;div class="grid cards overview" markdown&gt;</code>):
+   a picture that is clear when small, the name and one short line; two small chapters may
+   share a card;</li>
+<li>for each chapter, under its name, a list of its pages (<code>&lt;div class="features" markdown&gt;</code>),
+   one line each: the linked name, what the page does in a dozen words, no more than the
+   page itself says, and the calls; in Simulation also where it runs;</li>
+<li>a flowchart where the part has a process, as a <code>mermaid</code> block in ink and grays
+   (a run of molecular dynamics, the self-consistent field, the loop of a training
+   set), and the needs and limits of the part, if it has any;</li>
+<li><strong>What comes out</strong>: what the part gives and which part takes it next.</li>
+</ol>
+<p>The pictures are those of the feature pages; those of one opening weigh less than 1.2 MB
+together. <code>tests/test_docs.py</code> checks that every page of a part is linked from its
+opening. The examples open with a gallery of cards, one for each.</p>
+<p>A chapter with alternatives has a chooser, a table of the alternatives (what each takes,
+gives and costs) and a line "use it for ..." for each, as
+<a href="../../simulation/shock/">Shock compression</a> does; on an opening it is folded
+(<code>??? note "Which ... to use"</code>).</p>
+<p>Each feature has its own page, named after it (<code>eam.md</code>, <code>minimize.md</code>), in the chapter
+of its part that fits it; closely tied classes, such as an analysis and its result,
+share the page. A class with many tasks, such as <code>DFT</code> or <code>ElectronicStructure</code>, spans
+several pages, one per task, with its full parameter table on one of them. A new page
+is added to the navigation in <code>mkdocs.yml</code> and, as one line, to the list of its chapter on
+its part's opening.</p>
+<p>Every page of molecular dynamics, and of a property that runs dynamics, starts, under
+the title, with the line that says where it runs:
+<code>&lt;p class="runs-on" markdown&gt;**Runs on** ...&lt;/p&gt;</code>. A page that moves leaves its old
+path in the <code>redirects</code> of <code>mkdocs.yml</code>, so that links to it keep working.</p>
+<h2 id="english-and-chinese">English and Chinese<a class="headerlink" href="#english-and-chinese" title="Permanent link">&para;</a></h2>
+<p>The documentation and the README are in English and in Chinese. The English is written
+first; <code>page.zh.md</code> beside <code>page.md</code> is its Chinese, and <code>README.zh-CN.md</code> that of the
+README. A page without a Chinese one is shown in English on the Chinese site. A change of
+a page that has one is made in both.</p>
+<ul>
+<li>The Chinese says what the English says, no more and no less, in the words of the
+  <a href="../../reference/glossary/">Glossary</a>. Names of the API, units and numbers stay as they are.</li>
+<li>Code, formulas, links and pictures are those of the English; comments in the code and the
+  words of diagrams are translated.</li>
+<li>Each heading keeps the anchor of the English one, so that links work in both:
+  <code>## 参数 { #parameters }</code>.</li>
+<li><code>python tests/test_docs_chinese.py docs/mlip/training.md</code> marks the Chinese page as up to
+  date with the English. Until then the test fails for a page whose English has changed.</li>
+<li>The titles of the navigation are translated in <code>nav_translations</code> of <code>mkdocs.yml</code>.</li>
+<li>The release notes, and the docstrings the Python API is made of, are in English only.</li>
+</ul>
+<p>If you do not write Chinese, say so in the pull request: the maintainers add it.</p>
+<h2 id="feature-pages">Feature pages<a class="headerlink" href="#feature-pages" title="Permanent link">&para;</a></h2>
+<p>Each feature has a hand-written page that tells how to use it, with these
+sections, in this order:</p>
+<ol>
+<li><strong>Title and one sentence</strong> saying what the feature does, and a second, when it has
+   neighbors, saying when to use it rather than them.</li>
+<li><strong>Minimal example</strong> that runs as shown. <code>tests/test_docs.py</code> runs every
+   Python block of every page, in order, with shared variables. A block that
+   is only an illustration is preceded by the line <code>&lt;!-- skip-test --&gt;</code>; it
+   still defines or imports what it uses, or names it in a comment such as
+   <code># slab: a System of a metal slab</code>, which a test checks. A
+   page whose examples need an optional package starts with a line such as
+   <code>&lt;!-- needs: ovito --&gt;</code>; its examples are skipped where the package is
+   not installed. Examples import the package as <code>import mdapy as mp</code> and write
+   <code>mdapy.io.read</code>, <code>mp.System</code>; the text names the functions in full, as
+   <code>mdapy.io.read</code>. Where a result can be seen, a short example after it draws
+   it with MDAPY's renderer or plots it with <code>mdapy.visualization.plot</code>
+   into <code>images/name.png</code>; the tests run it in a folder with an empty
+   <code>images</code>. The picture, made by running the page's examples and kept
+   next to the page as a PNG of 256 colors, follows the block with a
+   caption in italics that says what it shows.</li>
+<li><strong>Parameters</strong>, as a table: <code>| Name | Type | Default | Unit | Meaning |</code>.</li>
+<li><strong>Results</strong>: the attributes and every public method, as tables, with the
+   conventions needed to read them.</li>
+<li><strong>Errors</strong>: when the documented exceptions are raised.</li>
+<li><strong>Definition</strong>, where a result needs it to be read: what is computed, with formulas.
+   Every analysis has one.</li>
+<li><strong>Please cite</strong>: for a feature built on published work, a box
+   (<code>!!! quote "Please cite"</code>) at the end of the page, linking the
+   papers to cite when the feature is used.</li>
+</ol>
+<p>Papers are listed once, on the <a href="../../reference/references/">References</a>
+page, each with an anchor such as <code>#zhou2004</code>; pages cite them as links,
+for example <code>[Zhou et al. (2004)](../reference/references.md#zhou2004)</code>,
+and never repeat them. Web pages a feature follows, such as the
+specification of a file format or the LAMMPS documentation of a command, are
+plain links on the feature's page, in a <strong>See also</strong> section.</p>
+<p>Pages do not describe how a feature is implemented, how it is tested or how
+fast it is: the tests are the record of correctness, and timings belong on
+a separate benchmark page. Sections that do not apply are left out.</p>
+<h2 id="docstrings">Docstrings<a class="headerlink" href="#docstrings" title="Permanent link">&para;</a></h2>
+<p>Docstrings use the numpy style and describe inputs and outputs only: meaning,
+type, shape and unit of each parameter and return value, and the exceptions
+raised. They contain no formulas and no explanation of the method; that
+belongs on the feature page. The <a href="../../reference/api/">Python API</a> page is
+generated from them.</p>
+<h2 id="development-setup">Development setup<a class="headerlink" href="#development-setup" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Extra</th>
+<th>Installs</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dev</code></td>
+<td>pytest, pytest-cov, pytest-xdist, coverage, ruff, ASE</td>
+<td>running the tests and the linter</td>
+</tr>
+<tr>
+<td><code>docs</code></td>
+<td>MkDocs Material, mkdocstrings</td>
+<td>building this site</td>
+</tr>
+</tbody>
+</table>
+<p>An editable install rebuilds nothing on import; rerun the install after
+changing C++ code.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev,docs]"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pytest<span class="w">                      </span><span class="c1"># run the test suite</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pytest<span class="w"> </span>--cov<span class="w">                </span><span class="c1"># with coverage (fails below 90 % in total)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ruff<span class="w"> </span>check<span class="w"> </span>.<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>.
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>mkdocs<span class="w"> </span>serve<span class="w">                </span><span class="c1"># preview the documentation</span>
+</code></pre></div>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Correctness comes from sources independent of the code under test:<ul>
+<li>analytic results, such as known values for perfect lattices;</li>
+<li>physical invariances: rotation, translation, permutation of atoms,
+  replication of the cell, choice of equivalent cells;</li>
+<li>brute-force reference implementations in plain NumPy, used on small
+  systems;</li>
+<li>finite differences for forces and virials;</li>
+<li>round trips and hand-written examples for file formats.</li>
+</ul>
+</li>
+<li>Where LAMMPS, OVITO, freud or atomsk implements the same method, the
+  tests compare with it, run live at the reference versions, LAMMPS
+  stable_30Sep2026, OVITO 3.18.0, freud 3.6.1 and atomsk Beta 0.13.1; freud
+  computes in single precision, so its values agree to about 1e-6. They
+  are skipped where these are not installed. Results are never compared
+  against stored snapshots of other software.</li>
+<li>Parallel code is tested for identical results across thread counts.</li>
+<li>Error paths are tested: invalid input raises the documented exception.</li>
+<li>Comparisons state their tolerance and why, and failure messages show the
+  size of the discrepancy.</li>
+<li>Tests run from any working directory and locate their data through
+  fixtures.</li>
+</ul>
+<p>Coverage thresholds:</p>
+<ul>
+<li><strong>Total:</strong> at least 90 %, enforced by <code>pytest --cov</code>.</li>
+<li><strong>Per file:</strong> at least 95 %, checked in CI from the JSON coverage report.
+  The compute path of the DFT, <code>src/mdapy/calculators/_dft/calculator.py</code> and
+  <code>scf.py</code>, runs only in the GPU part on a GPU, which CI lacks: its coverage
+  is measured on a machine with one, <code>pytest --cov tests/dft</code>, and CI leaves
+  these two files out of the rule.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pytest<span class="w"> </span>--cov<span class="w"> </span>--cov-report<span class="o">=</span>term
+</code></pre></div>
+<p>The environment variable <code>MDAPY_SOFTWARE_GPU</code> lets pictures on the GPU use a driver that runs
+on the processor, which they never do otherwise. CI has no GPU on Linux and Windows, so it
+runs the tests of pictures once more this way there, for the code and the shaders of Vulkan
+and Direct3D 12. A real GPU remains the only check of its drivers and ray tracing units.</p>
+<p>CI tests the packages MDAPY requires at both ends: one job with Python 3.11 and the
+lowest versions <code>pyproject.toml</code> accepts, the others with the newest. NumPy and polars
+are what MDAPY stands on: every week the tests also run with their newest releases and
+with what comes next, the nightly wheels of NumPy and the pre-releases of polars, so
+that a change of theirs that breaks MDAPY, or warns of one, shows before it reaches
+users. A new lower bound in <code>pyproject.toml</code> is the version the lowest job installs.</p>
+<p>Files from elsewhere are often damaged. <code>tests/io/test_damaged_files.py</code> damages a
+sample of every format at random, from a fixed seed, and requires an error of MDAPY for
+each, never another exception. Below it, <code>tests/fuzz/</code> holds two
+<a href="https://llvm.org/docs/LibFuzzer.html">libFuzzer</a> targets of the C++ kernels of text
+files: any text is read or refused without a fault, numbers agree with <code>strtod</code> bit for
+bit and come back unchanged when written, and so do tables. CI runs each for a minute;
+the command to build them is at the top of each file, and a longer run by hand is
+worthwhile after a change to <code>src/cpp/io/text.cpp</code>.</p>
+<h3 id="what-ci-runs">What CI runs<a class="headerlink" href="#what-ci-runs" title="Permanent link">&para;</a></h3>
+<p>CI runs one of two sets. Pull requests from branches of the repository and pushes to
+master run the short set: ruff; the tests with coverage on Linux x86-64 with Python 3.13,
+in four parts of about the same time side by side, whose data one job then combines and
+checks; the tests on macOS with Python 3.13 but the examples of the documentation, which
+the parts run; the runs under MPI; the builds of the GPU parts; ThreadSanitizer and the
+fuzzers. A part takes whole test files and the examples one by one, by the seconds of
+each in <code>tests/durations.json</code> (<code>MDAPY_TEST_PART=k/n</code> runs part k of n, as in
+<code>tests/parts.py</code>, which also refreshes the table from a junit report of a whole run; a
+new file counts 10 s until then). Pull requests from forks, changes of the build
+(<code>CMakeLists.txt</code>, <code>cmake/</code>, <code>pyproject.toml</code>, <code>cuda12/</code>, <code>rocm6/</code>) or of the workflows,
+pull requests labelled <code>full-ci</code>, runs by hand and every night on master run the whole
+matrix besides: Python 3.11 with the lowest versions, 3.14 and 3.15, Linux on ARM,
+Windows, 64-bit indices, AddressSanitizer and the wheels of the GPU part for Windows. A
+release builds and tests its wheels on every platform.</p>
+<h3 id="what-a-complete-run-needs">What a complete run needs<a class="headerlink" href="#what-a-complete-run-needs" title="Permanent link">&para;</a></h3>
+<p><code>pip install -e ".[dev]"</code> gives everything a plain <code>pytest</code> needs: MDAPY with
+the packages it requires, the test tools and <a href="https://ase-lib.org">ASE</a>. A test
+that needs more is skipped where it is missing, so a plain run passes on any
+machine; <code>pytest -rs</code> lists the skipped tests and why. A complete run needs the
+following.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">ovito</span><span class="o">==</span><span class="m">3</span>.18.0<span class="w"> </span>freud-analysis<span class="o">==</span><span class="m">3</span>.6.1<span class="w"> </span><span class="nv">phonopy</span><span class="o">==</span><span class="m">4</span>.8.6<span class="w"> </span><span class="nv">phono3py</span><span class="o">==</span><span class="m">4</span>.8.2<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nv">symfc</span><span class="o">==</span><span class="m">1</span>.7.3<span class="w"> </span><span class="nv">dscribe</span><span class="o">==</span><span class="m">2</span>.1.2<span class="w"> </span><span class="nv">quests</span><span class="o">==</span><span class="m">2026</span>.2.22<span class="w"> </span>pymatgen-core<span class="w"> </span>networkx<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>torch<span class="w"> </span>torchnep<span class="w"> </span><span class="nv">pymirap</span><span class="o">==</span><span class="m">1</span>.1.0<span class="w"> </span><span class="nv">dftd3</span><span class="o">==</span><span class="m">1</span>.7.0<span class="w"> </span><span class="nv">dynasor</span><span class="o">==</span><span class="m">2</span>.5
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Tested with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.ovito.org">OVITO</a></td>
+<td>structure analyses, colors and pictures, against OVITO</td>
+</tr>
+<tr>
+<td><a href="https://freud.readthedocs.io">freud</a></td>
+<td>analyses and conversions, against freud</td>
+</tr>
+<tr>
+<td><a href="https://phonopy.github.io/phonopy">phonopy</a></td>
+<td>phonons and their files, against phonopy; its dependency symfc for fitted force constants, against symfc</td>
+</tr>
+<tr>
+<td><a href="https://phonopy.github.io/phono3py">phono3py</a></td>
+<td>the thermal conductivity, against phono3py; installed with phonopy and symfc, as a newer phono3py upgrades them</td>
+</tr>
+<tr>
+<td><a href="https://singroup.github.io/dscribe">DScribe</a></td>
+<td>SOAP descriptors, against DScribe</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dskoda/quests">QUESTS</a></td>
+<td>its descriptor, entropy and information gain, against QUESTS</td>
+</tr>
+<tr>
+<td><a href="https://pymatgen.org">pymatgen</a></td>
+<td>conversions to and from it</td>
+</tr>
+<tr>
+<td><a href="https://networkx.org">NetworkX</a></td>
+<td>rings, against a brute-force search</td>
+</tr>
+<tr>
+<td><a href="https://scipy.org">SciPy</a>, installed with ASE</td>
+<td>splines and curve fits, against SciPy</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mushroomfire/torchnep">torchnep</a>, with <a href="https://pytorch.org">PyTorch</a></td>
+<td>the files of training and of predictions</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mushroomfire/mirap">pymirap</a>, with PyTorch</td>
+<td>MIRAP, against mirap's own evaluator</td>
+</tr>
+<tr>
+<td><a href="https://dftd3.readthedocs.io">dftd3</a>, the Python package of s-dftd3</td>
+<td>DFT-D3, against s-dftd3</td>
+</tr>
+<tr>
+<td><a href="https://dynasor.materialsmodeling.org">dynasor</a></td>
+<td>dynamic structure factors and currents, against dynasor; not in CI</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://www.lammps.org">LAMMPS</a> stable_30Sep2026 is built from source, with
+its Python module installed from the wheel that the build leaves:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>--branch<span class="w"> </span>stable_30Sep2026<span class="w"> </span>https://github.com/lammps/lammps.git
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>lammps/cmake<span class="w"> </span>-B<span class="w"> </span>lammps-build<span class="w"> </span>-D<span class="w"> </span><span class="nv">CMAKE_BUILD_TYPE</span><span class="o">=</span>Release<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>-D<span class="w"> </span><span class="nv">BUILD_SHARED_LIBS</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">BUILD_MPI</span><span class="o">=</span>no<span class="w"> </span>-D<span class="w"> </span><span class="nv">BUILD_OMP</span><span class="o">=</span>no<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span>-D<span class="w"> </span><span class="nv">PKG_MANYBODY</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">PKG_MEAM</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">PKG_MOLECULE</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span>PKG_EXTRA-COMPUTE<span class="o">=</span>on<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span>-D<span class="w"> </span>PKG_EXTRA-FIX<span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span>PKG_EXTRA-PAIR<span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">PKG_SHOCK</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">PKG_DIFFRACTION</span><span class="o">=</span>on<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>-D<span class="w"> </span><span class="nv">PKG_VORONOI</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">DOWNLOAD_VORO</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">PKG_PHONON</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">PKG_SPIN</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">PKG_MC</span><span class="o">=</span>on<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span>-D<span class="w"> </span><span class="nv">PKG_KOKKOS</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">Kokkos_ENABLE_SERIAL</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">Kokkos_ENABLE_THREADS</span><span class="o">=</span>on<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span>-D<span class="w"> </span><span class="nv">Python_EXECUTABLE</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>which<span class="w"> </span>python<span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>cmake<span class="w"> </span>--build<span class="w"> </span>lammps-build<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>cmake<span class="w"> </span>--build<span class="w"> </span>lammps-build<span class="w"> </span>--target<span class="w"> </span>install-python
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>pip<span class="w"> </span>install<span class="w"> </span>lammps-build/lammps-*.whl
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>LAMMPS package</th>
+<th>Tested with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MANYBODY</code></td>
+<td>the EAM, Tersoff, Stillinger–Weber and ADP potentials of the tests</td>
+</tr>
+<tr>
+<td><code>MEAM</code></td>
+<td>the MEAM potentials of the tests</td>
+</tr>
+<tr>
+<td><code>MOLECULE</code></td>
+<td>molecular files</td>
+</tr>
+<tr>
+<td><code>EXTRA-COMPUTE</code></td>
+<td>bond angles, the entropy fingerprint and Ackland-Jones</td>
+</tr>
+<tr>
+<td><code>EXTRA-FIX</code>, <code>EXTRA-PAIR</code></td>
+<td>free energies of solids and liquids</td>
+</tr>
+<tr>
+<td><code>SHOCK</code></td>
+<td>walls that move as pistons, the Hugoniostat and the multiscale shock technique</td>
+</tr>
+<tr>
+<td><code>SPIN</code></td>
+<td>the dynamics of magnetic moments</td>
+</tr>
+<tr>
+<td><code>MC</code></td>
+<td>the Monte Carlo of swaps, against <code>fix atom/swap</code></td>
+</tr>
+<tr>
+<td><code>VORONOI</code></td>
+<td>the Voronoi analysis</td>
+</tr>
+<tr>
+<td><code>DIFFRACTION</code></td>
+<td>powder diffraction, against <code>compute xrd</code></td>
+</tr>
+<tr>
+<td><code>PHONON</code></td>
+<td>dynamical matrices</td>
+</tr>
+<tr>
+<td><code>KOKKOS</code> on the CPU</td>
+<td>the shutdown of Kokkos at exit; a build of it for GPUs skips this test</td>
+</tr>
+</tbody>
+</table>
+<p>The rest are programs and conditions of the machine:</p>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>Tested with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://atomsk.univ-lille.fr">Atomsk</a> Beta 0.13.1 on the <code>PATH</code></td>
+<td>the structure builder, against Atomsk</td>
+</tr>
+<tr>
+<td><a href="https://ffmpeg.org">FFmpeg</a> on the <code>PATH</code></td>
+<td>movies</td>
+</tr>
+<tr>
+<td>a GPU</td>
+<td>pictures on the GPU; ray tracing needs a GPU with ray tracing units</td>
+</tr>
+<tr>
+<td><code>glslc</code> of the shaderc version named in <code>render_vulkan.comp</code></td>
+<td>the compiled shader of Linux</td>
+</tr>
+<tr>
+<td><code>dxc</code> of the Windows SDK named in <code>render_d3d12.hlsl</code></td>
+<td>the compiled shader of Windows</td>
+</tr>
+<tr>
+<td>the test data of <a href="https://github.com/mushroomfire/torchnep">torchnep</a>, beside this repository or at <code>MDAPY_TORCHNEP_DATA</code></td>
+<td>NEP against its reference values</td>
+</tr>
+<tr>
+<td>a LAMMPS built with MPI and the <code>REPLICA</code> package, started by <code>MDAPY_LAMMPS_NEB</code> with <code>{n}</code> for the number of processes, such as <code>mpirun -np {n} /path/to/lmp</code></td>
+<td>the nudged elastic band against LAMMPS's <code>neb</code>, which runs each image in a partition of its own</td>
+</tr>
+<tr>
+<td>Python 3.14</td>
+<td>files compressed with zstd</td>
+</tr>
+<tr>
+<td>a German or French locale</td>
+<td>numbers under a locale with a decimal comma</td>
+</tr>
+<tr>
+<td>the GPU part with its DFT, <code>mdapy_cuda12._dft</code> built from <code>cuda12/</code>, NVIDIA's cuBLAS, cuFFT and cuSOLVER installed (the tests compare MDAPY's kernels with them), and an NVIDIA GPU; or <code>mdapy_rocm6._dft</code> built from <code>rocm6/</code> with ROCm, and an AMD GPU (<a href="#the-gpu-part">below</a>)</td>
+<td>the plane-wave DFT</td>
+</tr>
+<tr>
+<td><code>pylibxc</code>, the Python module of <a href="https://libxc.gitlab.io">libxc</a>, a CPU build</td>
+<td>the functionals of the DFT, against libxc</td>
+</tr>
+<tr>
+<td>access to the network, once</td>
+<td>the UPF files of the library of <a href="https://pseudopotentials.quantum-espresso.org">Quantum ESPRESSO</a> and of <a href="https://www.physics.rutgers.edu/gbrv/">GBRV</a>, one of each kind the DFT reads, against their own numbers; <code>tests/dft/public.py</code> downloads them into the folder <code>MDAPY_TEST_CACHE</code> (default <code>~/.cache/mdapy/tests</code>)</td>
+</tr>
+<tr>
+<td><code>pw.x</code> of <a href="https://www.quantum-espresso.org">Quantum ESPRESSO</a> 7.6 on the <code>PATH</code>, and the <a href="http://www.pseudo-dojo.org">PseudoDojo</a> norm-conserving pseudopotentials (PBE, standard) in the folder <code>MDAPY_PSEUDO_DIR</code>, with the ultrasoft and PAW files of <a href="https://github.com/dalcorso/pslibrary">pslibrary</a> 1.0.0 for Al, Si, Fe and Ni made by <code>ld1.x</code> from its <code>us_ps_high.job</code> and <code>paw_ps_high.job</code> in its subfolder <code>pslibrary</code>, and the files of <a href="https://www.materialscloud.org/discover/sssp">SSSP</a> 1.3 precision in its subfolder <code>sssp</code></td>
+<td>the DFT against Quantum ESPRESSO, run on the same input; with a folder in <code>MDAPY_REFERENCE_CACHE</code> what its runs gave is kept there and read back for the same input, pseudopotentials and programs</td>
+</tr>
+<tr>
+<td><a href="https://mpi4py.readthedocs.io">mpi4py</a>, with <code>mpirun</code></td>
+<td>the DFT on several processes sharing the k-points of one configuration</td>
+</tr>
+</tbody>
+</table>
+<h2 id="compiled-code">Compiled code<a class="headerlink" href="#compiled-code" title="Permanent link">&para;</a></h2>
+<ul>
+<li>C++17. All compiled code goes into the single extension module
+  <code>mdapy._core</code>; each area registers a submodule from <code>src/cpp/bindings/</code>.</li>
+<li>Kernels never create threads or use OpenMP. They call
+  <code>mdapy::parallel_for</code> or <code>mdapy::parallel_reduce</code>.</li>
+<li>Kernels that are called from Python run through
+  <code>mdapy::bindings::run_released</code>, which releases the GIL and supports
+  <code>progress</code> and <code>cancel</code>.</li>
+<li>Code compiles without warnings with <code>-Wall -Wextra -Wpedantic -Wshadow</code>; CI
+  builds with warnings as errors and also runs the tests under
+  AddressSanitizer and UndefinedBehaviorSanitizer. Long runs for the statistics of a
+  result, marked <code>long_dynamics</code>, are left out there: short tests must reach the same
+  kernels.</li>
+<li><code>tests/cpp/thread_checks.cpp</code> checks the thread pool and the parallel
+  kernels without Python; CI runs it under ThreadSanitizer. New parallel
+  kernels get a check there.</li>
+</ul>
+<h3 id="the-gpu-part">The GPU part<a class="headerlink" href="#the-gpu-part" title="Permanent link">&para;</a></h3>
+<p>The GPU part is a package of its own, built from the same sources: <code>mdapy-cuda12</code>
+from <code>cuda12/</code> with the CUDA toolkit, and <code>mdapy-rocm6</code> from <code>rocm6/</code> with ROCm 6. Each
+holds two modules, <code>_cuda</code> (or <code>_hip</code>) for the potentials and molecular dynamics, and
+<code>_dft</code> for the plane-wave DFT. For tests, one architecture builds faster than the list
+of the package's <code>pyproject.toml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span>./cuda12<span class="w"> </span>-Ccmake.define.CMAKE_CUDA_ARCHITECTURES<span class="o">=</span><span class="m">86</span><span class="w"> </span>-Ccmake.define.MDAPY_WERROR<span class="o">=</span>ON
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>pip<span class="w"> </span>install<span class="w"> </span>nvidia-cublas-cu12<span class="w"> </span>nvidia-cufft-cu12<span class="w"> </span>nvidia-cusolver-cu12<span class="w">   </span><span class="c1"># what _dft loads for kernels="vendor"</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>pip<span class="w"> </span>install<span class="w"> </span>./rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a<span class="w"> </span>-Ccmake.define.MDAPY_WERROR<span class="o">=</span>ON
+</code></pre></div>
+<ul>
+<li>Building <code>_dft</code> needs the development files of cuBLAS, cuFFT, cuSOLVER, cuSPARSE and
+  nvJitLink of the toolkit (<code>libcublas-dev-12-9</code> and the like), for their headers and
+  sonames, or hipBLAS, hipFFT and hipSOLVER of ROCm. <code>-Ccmake.define.MDAPY_DFT=OFF</code> leaves the DFT out, for a quicker
+  build of the rest; the two packages build it by default.</li>
+<li><code>_cuda</code> links the CUDA runtime statically and no other library of CUDA, so that
+  molecular dynamics needs only the driver. <code>_dft</code> links the CUDA runtime statically
+  too, and no other library: <code>src/dft/core/vendor.h</code> loads cuBLAS, cuFFT and cuSOLVER,
+  with cuBLASLt, cuSPARSE and nvJitLink, when <code>kernels="vendor"</code> first asks for them,
+  from the folders <code>nvidia/&lt;library&gt;/lib</code> that NVIDIA's packages install beside it, else
+  as the system finds them. The wheels hold none of them.</li>
+<li>With ROCm both modules link the HIP runtime of the machine, and <code>_dft</code> loads hipBLAS,
+  hipFFT and hipSOLVER in the same way as cuBLAS, cuFFT and cuSOLVER, from the folders of
+  <code>LD_LIBRARY_PATH</code>, <code>$ROCM_PATH/lib</code> or <code>/opt/rocm/lib</code>.</li>
+<li><code>-Ccmake.define.MDAPY_DFT=ON</code> beside <code>MDAPY_CUDA=ON</code> or <code>MDAPY_HIP=ON</code> builds the DFT
+  into MDAPY itself, <code>mdapy._dft</code>.</li>
+<li>MDAPY finds <code>_dft</code> in the GPU part that its calculators use
+  (<code>src/mdapy/calculators/_dft/loader.py</code>, on <code>_gpu.py</code>), and the tests of the DFT take it
+  from there (<code>tests/dft/gpu.py</code>), skipped without it.</li>
+</ul>
+<h2 id="style">Style<a class="headerlink" href="#style" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>ruff check .</code> and <code>ruff format --check .</code> pass.</li>
+<li>Names private to a class start with two underscores, <code>self.__table</code>, so
+  that they cannot be reached by accident from outside. Names that other
+  modules of MDAPY use, and methods that subclasses override, start with one
+  underscore: they are internal to MDAPY, not to the class. Private
+  functions and constants of a module start with one underscore.</li>
+<li>Immutable objects (<code>System</code>, <code>Box</code>, <code>Topology</code>) refuse new attributes and
+  return themselves from <code>copy.copy</code> and <code>copy.deepcopy</code>.</li>
+<li>Commit messages are short English sentences describing the change.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../reporting/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 报告问题">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                报告问题
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

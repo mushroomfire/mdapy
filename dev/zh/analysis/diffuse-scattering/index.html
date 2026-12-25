@@ -1,0 +1,3098 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/diffuse-scattering/">
+      
+      
+        <link rel="prev" href="../total-scattering/">
+      
+      
+        <link rel="next" href="../powder-diffraction/">
+      
+      
+        
+          <link rel="alternate" href="../../../analysis/diffuse-scattering/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>漫散射 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#diffuse-scattering" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              漫散射
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../analysis/diffuse-scattering/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dft/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    分析
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../cna/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构识别
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../rdf/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    近邻及其几何形状
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../steinhardt/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    有序与无序
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    散射与衍射
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    散射与衍射
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../structure-factor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构因子
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../total-scattering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    全散射
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    漫散射
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    漫散射
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#powder-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Powder patterns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#computation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../powder-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    粉末衍射
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electron-diffraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    电子衍射
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dislocations/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    缺陷与变形
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../clusters/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    团簇、表面与分子
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../msd/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    动力学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../time-average/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    轨迹与统计
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../visualization/rendering/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图像、图表与拟合
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#powder-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Powder patterns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#computation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="diffuse-scattering">Diffuse scattering<a class="headerlink" href="#diffuse-scattering" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.analysis.DiffuseScattering(a, radiation=None, *, weights=None,
+center=(0, 0, 0), half_width=0.5, subtract_mean=True, laue=False,
+symmetrize=None, tolerance=1e-6, anomalous=None, partials=False)</code> gives the intensity that a crystal scatters
+in a cube of reciprocal space around a point, between and around its Bragg
+peaks: the diffuse scattering of chemical short-range order, of antiphase
+domains and of the displacements of the atoms from their sites. Its points
+are the wave vectors of the periodic box, in reciprocal lattice units of the
+cubic cells it holds. The atoms are weighted by their X-ray form factors, their
+neutron scattering lengths, or weights given for the elements, as +1 and −1
+for the two kinds of atoms of an order; the <a href="../total-scattering/">total scattering</a>
+of the same atoms averages over the directions of q instead.</p>
+<p>An equiatomic NbMoTaW crystal in B2 domains of both variants, Mo and W
+against Nb and Ta, scatters around H = (1 0 0), where the B2 order puts its
+superstructure peak:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiffuseScattering</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">a</span> <span class="o">=</span> <span class="mf">3.24</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># each atom takes the variant of the nearest of 80 random centers</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">centers</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">80</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">step</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">centers</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">step</span> <span class="o">-=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">step</span> <span class="o">/</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span><span class="p">)</span> <span class="o">*</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">variant</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">((</span><span class="n">step</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">corner</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">element</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">variant</span> <span class="o">==</span> <span class="n">corner</span><span class="p">,</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s2">"Mo"</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s2">"Nb"</span><span class="p">,</span> <span class="s2">"Ta"</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">element</span><span class="p">)</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># the B2 order, Mo and W +1, Nb and Ta -1, in a cube of half width 0.5 around H</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">spin</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Mo"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Nb"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"Ta"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">}</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">analysis</span> <span class="o">=</span> <span class="n">DiffuseScattering</span><span class="p">(</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">a</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">spin</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">laue</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">symmetrize</span><span class="o">=</span><span class="s2">"cubic"</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">)</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">order</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">alloy</span><span class="p">)</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">order</span><span class="o">.</span><span class="n">method</span>  <span class="c1"># "fft": the atoms are on their sites</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">order</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># 1.1: the domains cancel at H</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">distance</span><span class="p">,</span> <span class="n">shell</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">radial</span><span class="p">()</span>  <span class="c1"># the mean on spherical shells around H</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">_</span><span class="p">,</span> <span class="n">along_100</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">directional</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">_</span><span class="p">,</span> <span class="n">along_111</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">directional</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="c1"># the atoms moved off their sites at random, 0.1 Å along each axis</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">x</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">displaced</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moved</span><span class="p">)</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="n">displaced</span><span class="o">.</span><span class="n">method</span>  <span class="c1"># "nufft"</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="n">_</span><span class="p">,</span> <span class="n">displaced_shell</span> <span class="o">=</span> <span class="n">displaced</span><span class="o">.</span><span class="n">radial</span><span class="p">()</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">image</span> <span class="o">=</span> <span class="n">left</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">order</span><span class="o">.</span><span class="n">section</span><span class="p">(</span><span class="s2">"l"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">),</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="n">origin</span><span class="o">=</span><span class="s2">"lower"</span><span class="p">,</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">extent</span><span class="o">=</span><span class="p">(</span><span class="n">order</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">order</span><span class="o">.</span><span class="n">h</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">order</span><span class="o">.</span><span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">order</span><span class="o">.</span><span class="n">k</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">vmin</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="p">)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"h (r.l.u.)"</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"k (r.l.u.)"</span><span class="p">)</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"log$_</span><span class="si">{10}</span><span class="s2">$ I (Laue units)"</span><span class="p">)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">right</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="n">shell</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"shell"</span><span class="p">)</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">right</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="n">along_100</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s2">"$\langle 100 \rangle$"</span><span class="p">)</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">right</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="n">along_111</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s2">"$\langle 111 \rangle$"</span><span class="p">)</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">right</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="n">displaced_shell</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"shell, displaced"</span><span class="p">)</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"|q − H| (r.l.u.)"</span><span class="p">)</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"I (Laue units)"</span><span class="p">)</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">right</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/diffuse-scattering"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="The diffuse scattering of B2 domains around H" src="../../../analysis/images/diffuse-scattering.png" /></p>
+<p><em>Left: the (h k 0) plane through H. Right: the mean intensity on shells
+around H, and along ⟨100⟩ and ⟨111⟩, within 15° of the directions. At H the
+intensity is N η², η the order of the whole crystal, which the domains of
+both variants cancel; around H their antiphase boundaries spread it over
+about a / d = 0.18 r.l.u., d = 18 Å the size of a domain, the cube root of
+the box over 80. Moved at random, the atoms scatter less near
+H by the Debye–Waller factor exp(−|H|² σ²) = 0.963, |H| = 2π/a and σ = 0.1 Å,
+and farther out add the scattering of their displacements.</em></p>
+<p>X-rays hardly see this order: Mo and W have one electron more than Nb and Ta,
+their neighbors in the periodic table, and <code>DiffuseScattering(a, "xray", ...)</code>
+finds about 1 Laue unit, the scattering of Mo against W and Nb against Ta,
+which the domains leave at random, with a trace of the domains near H.</p>
+<h2 id="powder-patterns">Powder patterns<a class="headerlink" href="#powder-patterns" title="Permanent link">&para;</a></h2>
+<p>A cube around the origin holds every wave vector of the box up to its half
+width, the Bragg peaks with the rest: <code>powder()</code> averages it over the
+directions, as a powder does, into the mean intensity on spherical shells
+between the Bragg peaks and the sum over each family of Bragg peaks, and
+<code>pattern()</code> turns that into the powder pattern of a wavelength in the units of
+<a href="../powder-diffraction/"><code>PowderDiffraction</code></a>. The pattern needs the full
+intensity, computed with <code>subtract_mean=False</code> and without <code>laue</code>; the shells
+of the intensity without the mean are a profile of the short-range order
+alone. With <code>partials=True</code> the cube keeps the amplitudes of each element, and
+<code>weighted()</code> gives the profile of another radiation, the full intensity,
+without computing the cube again. The amplitudes take one complex128 cube per
+element, 16 B times the points of the cube times the elements, besides the
+intensity, 8 B per point: 0.65 GB and 0.08 GB for the 217³ points and four
+elements below.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">PowderDiffraction</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># every wave vector up to |h| = 4.5 r.l.u., the Bragg peaks with the rest,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># and the amplitudes of each element</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">cube</span> <span class="o">=</span> <span class="n">DiffuseScattering</span><span class="p">(</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">a</span><span class="p">,</span> <span class="s2">"xray"</span><span class="p">,</span> <span class="n">half_width</span><span class="o">=</span><span class="mf">4.5</span><span class="p">,</span> <span class="n">subtract_mean</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">partials</span><span class="o">=</span><span class="kc">True</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moved</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">profile</span> <span class="o">=</span> <span class="n">cube</span><span class="o">.</span><span class="n">powder</span><span class="p">()</span>  <span class="c1"># shells of 1/24 r.l.u., families of Bragg peaks</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">lab</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">pattern</span><span class="p">(</span><span class="mf">1.5406</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="mi">5000</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># 30 keV synchrotron X-rays, with f' and f'' of Henke et al. (1993), and</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># neutrons, from the same partial profiles</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">synchrotron</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">weighted</span><span class="p">(</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="s2">"xray"</span><span class="p">,</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">anomalous</span><span class="o">=</span><span class="p">{</span><span class="s2">"Nb"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">1.75</span><span class="p">),</span> <span class="s2">"Mo"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.04</span><span class="p">,</span> <span class="mf">1.89</span><span class="p">),</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>               <span class="s2">"Ta"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.44</span><span class="p">,</span> <span class="mf">2.63</span><span class="p">),</span> <span class="s2">"W"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.46</span><span class="p">,</span> <span class="mf">2.72</span><span class="p">)},</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="p">)</span><span class="o">.</span><span class="n">pattern</span><span class="p">(</span><span class="mf">0.413</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">33</span><span class="p">),</span> <span class="mi">5000</span><span class="p">,</span> <span class="n">polarization</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">neutrons</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">weighted</span><span class="p">(</span><span class="s2">"neutron"</span><span class="p">)</span><span class="o">.</span><span class="n">pattern</span><span class="p">(</span><span class="mf">1.5406</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="mi">5000</span><span class="p">,</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>                                               <span class="n">broadening</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">check</span> <span class="o">=</span> <span class="n">PowderDiffraction</span><span class="p">(</span><span class="mf">1.5406</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="mi">5000</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">moved</span><span class="p">)</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="n">lab</span><span class="o">.</span><span class="n">intensity</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">check</span><span class="o">.</span><span class="n">intensity</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 0.99999</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">top</span> <span class="o">=</span> <span class="n">check</span><span class="o">.</span><span class="n">intensity</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">check</span><span class="o">.</span><span class="n">two_theta</span><span class="p">,</span> <span class="n">check</span><span class="o">.</span><span class="n">intensity</span> <span class="o">/</span> <span class="n">top</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.7"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>                <span class="n">label</span><span class="o">=</span><span class="s2">"PowderDiffraction"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">two_theta</span><span class="p">,</span> <span class="n">lab</span><span class="o">.</span><span class="n">intensity</span> <span class="o">/</span> <span class="n">top</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"powder().pattern()"</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">semilogy</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">two_theta</span><span class="p">,</span> <span class="n">lab</span><span class="o">.</span><span class="n">diffuse</span> <span class="o">/</span> <span class="n">top</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"its diffuse part"</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"2θ (degrees)"</span><span class="p">)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Intensity / max"</span><span class="p">)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower right"</span><span class="p">)</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/diffuse-powder"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="The powder pattern of the moved B2 domains" src="../../../analysis/images/diffuse-powder.png" /></p>
+<p><em>The domains with their atoms moved, Cu Kα1 X-rays: the pattern of the
+profile and that of <code>PowderDiffraction</code>, which sums over each wave vector of
+the box. Their totals agree to 1e-5. Between the peaks <code>PowderDiffraction</code>
+counts the wave vectors that fall in each bin, which scatters around the mean;
+the profile takes the mean intensity of each shell times the number of wave
+vectors the shell holds on average, the pattern of a large crystal. The Bragg
+peaks are Gaussians at their exact angles, and the part between them is
+broadened as by <code>PowderDiffraction</code>. 217³ points and four elements:
+the cube 6 s on 4 threads, at most 2.0 GB, the profile 0.8 s, each pattern a
+few milliseconds.</em></p>
+<p><code>PowderDiffraction</code> gives the same pattern from any box, without the
+amplitudes; the profile serves many wavelengths, radiations and lattice
+constants at once, and shows the diffuse part of the pattern apart from the
+peaks. The B2 superstructure peaks (100), whose family sum is 7e-7 of that of
+(110) for X-rays here, fall under the diffuse scattering of the domains.</p>
+<p><code>powder(width=None)</code> returns a <code>PowderProfile</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute or method</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>h</code></td>
+<td>(bins,) float64</td>
+<td>the middles of the shells, <code>width</code> apart from 0 to the half width of the cube (default one step), in r.l.u.</td>
+</tr>
+<tr>
+<td><code>diffuse</code></td>
+<td>(bins,) float64</td>
+<td>the mean intensity per atom of the points of each shell that are not Bragg peaks, NaN in shells without them</td>
+</tr>
+<tr>
+<td><code>counts</code></td>
+<td>(bins,) int64</td>
+<td>the number of those points</td>
+</tr>
+<tr>
+<td><code>families</code></td>
+<td>(F,) int64</td>
+<td>h² + k² + l² of each family of Bragg peaks, h, k and l whole numbers, up to the outer edge of the last shell</td>
+</tr>
+<tr>
+<td><code>multiplicity</code></td>
+<td>(F,) int64</td>
+<td>the number of Bragg peaks of each family</td>
+</tr>
+<tr>
+<td><code>bragg</code></td>
+<td>(F,) float64</td>
+<td>the sum of the intensity per atom over the peaks of each family</td>
+</tr>
+<tr>
+<td><code>cells</code>, <code>a</code></td>
+<td>(3,) int64, (3,) float64</td>
+<td>the cells and lattice constants of the box</td>
+</tr>
+<tr>
+<td><code>radiation</code></td>
+<td>str or None</td>
+<td><code>"xray"</code>, <code>"neutron"</code>, or <code>None</code> for weights given for every element</td>
+</tr>
+<tr>
+<td><code>subtract_mean</code>, <code>laue</code></td>
+<td>bool</td>
+<td>whether the intensity is without the mean weight and in Laue units, as the cube was computed; <code>False</code> from <code>weighted</code></td>
+</tr>
+<tr>
+<td><code>partial_diffuse</code>, <code>partial_bragg</code></td>
+<td>dict or None</td>
+<td><code>diffuse</code> and <code>bragg</code> of the partial intensity of each pair of elements <code>(s, t)</code>, <code>s</code> not after <code>t</code> by atomic number, from the amplitudes; <code>None</code> without them</td>
+</tr>
+<tr>
+<td><code>weighted(radiation=None, *, weights=None, anomalous=None)</code></td>
+<td><code>PowderProfile</code></td>
+<td>the profile of another radiation from the partial profiles, the full intensity, the weights at the middle of each shell and of each family</td>
+</tr>
+<tr>
+<td><code>pattern(wavelength=1.5406, two_theta=(10, 90), bins=1600, *, lattice_constant=None, lorentz=True, polarization="unpolarized", broadening=None)</code></td>
+<td><code>PowderDiffractionResult</code></td>
+<td>the powder pattern of the full intensity, with its parts <code>diffuse</code> and <code>bragg</code>, in the units of <code>PowderDiffraction</code>, <a href="#definition">as below</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>pattern</code> takes the angles from <code>lattice_constant</code> when given, as a measured
+one, |q| = 2π |h| / a, and from the mean lattice constant of the box
+otherwise; the profile and its weights stay those of the box. Its <code>broadening</code>
+is the full width at half maximum in degrees of a Gaussian that each family of
+Bragg peaks takes at its exact angle, and over which the part between the
+peaks is spread bin by bin as by <code>PowderDiffraction</code>: the two describe the
+same instrument. Normalizing to a peak, subtracting a reference and the like
+are left to the user. The shells and families take one lattice constant, so
+<code>powder</code> needs cubic cells; <code>PowderDiffraction</code> takes boxes of any shape.</p>
+<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a</code></td>
+<td>float64</td>
+<td></td>
+<td>Å</td>
+<td>lattice constant, approximate: the box holds the whole number of cubic cells nearest its length over <code>a</code> along each axis</td>
+</tr>
+<tr>
+<td><code>radiation</code></td>
+<td>str</td>
+<td><code>None</code></td>
+<td></td>
+<td><code>"xray"</code>, the form factors of neutral atoms at |q|, or <code>"neutron"</code>, the coherent scattering lengths of the natural elements; <code>None</code>, every element weighted by <code>weights</code></td>
+</tr>
+<tr>
+<td><code>weights</code></td>
+<td>dict of str to float64</td>
+<td><code>None</code></td>
+<td></td>
+<td>weights that replace those of the radiation for some elements, or of all without a radiation</td>
+</tr>
+<tr>
+<td><code>center</code></td>
+<td>(3,) float64</td>
+<td>(0, 0, 0)</td>
+<td>r.l.u.</td>
+<td>the point at the center of the cube; times the cells along each axis a whole number</td>
+</tr>
+<tr>
+<td><code>half_width</code></td>
+<td>float64</td>
+<td>0.5</td>
+<td>r.l.u.</td>
+<td>half the edge of the cube, rounded to whole steps along each axis</td>
+</tr>
+<tr>
+<td><code>subtract_mean</code></td>
+<td>bool</td>
+<td><code>True</code></td>
+<td></td>
+<td>whether the mean weight is subtracted from each atom's, <a href="#definition">as below</a></td>
+</tr>
+<tr>
+<td><code>laue</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>whether the intensity is in Laue units, over the variance of the weights</td>
+</tr>
+<tr>
+<td><code>symmetrize</code></td>
+<td>str</td>
+<td><code>None</code></td>
+<td></td>
+<td><code>"cubic"</code>, the mean over the 48 rotations and reflections of the cube; the box holds the same number of cells along each axis. The images hold q and −q, so the mean leaves no difference between them, which anomalous terms make</td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td>1e-6</td>
+<td></td>
+<td>relative tolerance of the non-uniform transform, from 1e-14 to 0.1</td>
+</tr>
+<tr>
+<td><code>anomalous</code></td>
+<td>dict of str to tuple of float64</td>
+<td><code>None</code></td>
+<td>electrons</td>
+<td>the anomalous terms f′ and f″ of some elements, which their X-ray form factors take as f(q) + f′ + i f″; X-rays only, for elements without a weight. Tables such as those of <a href="../../reference/references/#henke1993">Henke, Gullikson and Davis (1993)</a> give them by energy, their f₁ being Z + f′</td>
+</tr>
+<tr>
+<td><code>partials</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>whether the result keeps the amplitudes of each element, for the partial intensities of pairs and for <code>PowderProfile.weighted</code>; not with <code>symmetrize</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>compute(system, *, progress=None, cancel=None)</code> takes the arguments of
+<a href="../#parameters">every analysis</a>; the system needs an <code>element</code>
+column and a box periodic along x, y and z with its edges along them, the
+cubic axes.</p>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>A <code>DiffuseScatteringResult</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute or method</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>h</code>, <code>k</code>, <code>l</code></td>
+<td>(2m + 1,) float64</td>
+<td>the coordinates of the points of the cube along each axis in r.l.u., m the steps of the half width</td>
+</tr>
+<tr>
+<td><code>intensity</code></td>
+<td>(len(h), len(k), len(l)) float64</td>
+<td>the intensity per atom at each point, in the squared units of the weights or in Laue units</td>
+</tr>
+<tr>
+<td><code>center</code></td>
+<td>(3,) float64</td>
+<td>the center in r.l.u.</td>
+</tr>
+<tr>
+<td><code>cells</code></td>
+<td>(3,) int64</td>
+<td>the cubic cells of the box along x, y and z; the points are one over them apart</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>(3,) float64</td>
+<td>the lattice constant along each axis, the length of the box over its cells, in Å</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>str</td>
+<td><code>"fft"</code> for atoms on their sites, <code>"nufft"</code> otherwise, <a href="#computation">as below</a></td>
+</tr>
+<tr>
+<td><code>radiation</code></td>
+<td>str or None</td>
+<td><code>"xray"</code>, <code>"neutron"</code>, or <code>None</code> for weights given for every element</td>
+</tr>
+<tr>
+<td><code>amplitudes</code></td>
+<td>dict of str to 3D complex128, or None</td>
+<td>with <code>partials</code>, the sum of <span class="arithmatex">\(e^{i\mathbf q\cdot\mathbf r_j}\)</span> over the atoms of each element at each point, over <span class="arithmatex">\(\sqrt N\)</span>; <code>None</code> otherwise</td>
+</tr>
+<tr>
+<td><code>subtract_mean</code>, <code>laue</code></td>
+<td>bool</td>
+<td>as the intensity was computed</td>
+</tr>
+<tr>
+<td><code>at(h, k, l)</code></td>
+<td>float64</td>
+<td>the intensity at a point of the cube</td>
+</tr>
+<tr>
+<td><code>section(axis, value)</code></td>
+<td>2D float64</td>
+<td>the plane of the cube normal to <code>"h"</code>, <code>"k"</code> or <code>"l"</code> at a value, over the other two axes in order</td>
+</tr>
+<tr>
+<td><code>radial(width=None)</code></td>
+<td>two (bins,) float64</td>
+<td>the middles of spherical shells around the center, <code>width</code> apart from 0 to the half width (default one step), and the mean intensity in each, NaN in empty ones</td>
+</tr>
+<tr>
+<td><code>directional(directions, within=15.0, width=None)</code></td>
+<td>two (bins,) float64</td>
+<td>the same, of the points within <code>within</code> degrees of one of the directions or its opposite</td>
+</tr>
+<tr>
+<td><code>partial(s, t)</code></td>
+<td>3D float64</td>
+<td>the partial intensity of elements <code>s</code> and <code>t</code>, Re(A<sub>s</sub> A<sub>t</sub>*) of their amplitudes, <a href="#definition">as below</a></td>
+</tr>
+<tr>
+<td><code>powder(width=None)</code></td>
+<td><code>PowderProfile</code></td>
+<td>the powder average of a cube around the origin, <a href="#powder-patterns">above</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>DiffuseScattering</code> raises <code>InvalidParameter</code> for an <code>a</code>, <code>half_width</code>,
+<code>tolerance</code> or weight that is not a finite number in its range, an unknown
+<code>radiation</code> or <code>symmetrize</code>, a <code>center</code> that is not three finite numbers,
+anomalous terms that are not two finite numbers, are not of X-rays or are of
+an element with a weight, and <code>partials</code> with <code>symmetrize</code>.
+<code>compute</code> raises <code>MissingProperty</code> without an <code>element</code> column, and
+<code>InvalidParameter</code> for no atoms, an element without a weight, a box that is
+not periodic or not along x, y and z or holds no cubic cell, a center not on
+the grid of the box, cubic symmetry with different numbers of cells along the
+axes, Laue units of weights that are all the same, and X-rays beyond the
+75.40 1/Å of their form factors. The methods of the result raise
+<code>InvalidParameter</code> for points and planes off the grid of the cube, shells
+wider than its half width, zero directions, <code>partial</code> without amplitudes or of
+an element not in the system, and <code>powder</code> of a cube not around the origin
+or of cells whose lattice constants differ by more than 1e-3 of their mean,
+for which <code>PowderDiffraction</code> takes the box. <code>PowderProfile.weighted</code> raises
+<code>InvalidParameter</code> without partial profiles and for weights as
+<code>DiffuseScattering</code>; <code>pattern</code>, for a profile of the intensity without the
+mean weight or in Laue units, which needs the cube computed with
+<code>subtract_mean=False, laue=False</code>, for a wavelength, number of bins, lattice
+constant or broadening that is not positive, a range of 2θ outside 0 to 180 or
+not increasing, an unknown polarization, and angles beyond the shells of the
+profile.</p>
+<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>A box of lengths <span class="arithmatex">\(L_x, L_y, L_z\)</span> holds <span class="arithmatex">\(n_e = \mathrm{round}(L_e / a)\)</span> cubic
+cells along each axis, of lattice constants <span class="arithmatex">\(a_e = L_e / n_e\)</span>. Its wave
+vectors are</p>
+<div class="arithmatex">\[
+\mathbf q = 2\pi \left( \frac{h}{a_x}, \frac{k}{a_y}, \frac{l}{a_z} \right),
+\qquad h n_x,\; k n_y,\; l n_z \text{ whole numbers},
+\]</div>
+<p>(h, k, l) in reciprocal lattice units (r.l.u.), one over the cells apart.
+With <span class="arithmatex">\(w_j(q)\)</span> the weight of atom <span class="arithmatex">\(j\)</span> at <span class="arithmatex">\(q = |\mathbf q|\)</span>, a form factor
+<span class="arithmatex">\(f(q)\)</span> of <a href="../../reference/references/#waasmaier1995">Waasmaier and Kirfel (1995)</a>,
+a scattering length <span class="arithmatex">\(b\)</span> of <a href="../../reference/references/#rauch2003">Rauch and Waschkowski (2003)</a>
+or a weight given, <span class="arithmatex">\(x_a\)</span> the fraction of element <span class="arithmatex">\(a\)</span> and
+<span class="arithmatex">\(\langle w \rangle = \sum_a x_a w_a\)</span>, the intensity per atom of <span class="arithmatex">\(N\)</span> atoms at
+<span class="arithmatex">\(\mathbf r_j\)</span> is</p>
+<div class="arithmatex">\[
+I(\mathbf q) = \frac{1}{N} \Big| \sum_{j=1}^{N} \big[ w_j(q) - \langle w \rangle(q) \big]\,
+e^{i \mathbf q \cdot \mathbf r_j} \Big|^2
+\]</div>
+<p>with <code>subtract_mean</code>, and with <span class="arithmatex">\(w_j\)</span> alone in the sum without. Real weights
+scatter alike at <span class="arithmatex">\(\mathbf q\)</span> and <span class="arithmatex">\(-\mathbf q\)</span>; with anomalous terms,
+<span class="arithmatex">\(w = f(q) + f' + i f''\)</span>, a crystal without a center of symmetry scatters them
+differently, and the sign of the exponent is that of crystallography. In Laue
+units, with <code>laue</code>, it is divided by
+<span class="arithmatex">\(\sigma^2(q) = \sum_a x_a \big|w_a(q) - \langle w \rangle(q)\big|^2\)</span>, so that
+atoms of random kinds on the sites of a lattice scatter 1 on average. For
+atoms on a grid of spacing <span class="arithmatex">\(a_e / 2\)</span>, at most one on each point, and weights
+that do not depend on q, the mean of <span class="arithmatex">\(I / \sigma^2\)</span> over a period of the
+grid, h, k and l each over a range of 2, is exactly 1 with <code>subtract_mean</code>,
+whatever the order of the atoms.</p>
+<p>The sum without the mean is that of the average atom and that of the
+differences, <span class="arithmatex">\(\langle w \rangle S_0 + S_1\)</span>, with
+<span class="arithmatex">\(S_0 = \sum_j e^{-i\mathbf q\cdot\mathbf r_j}\)</span> and
+<span class="arithmatex">\(S_1 = \sum_j (w_j - \langle w \rangle) e^{-i\mathbf q\cdot\mathbf r_j}\)</span>:</p>
+<div class="arithmatex">\[
+N I = \langle w \rangle^2 |S_0|^2 + |S_1|^2
++ 2 \langle w \rangle\, \mathrm{Re}\big(S_0^* S_1\big).
+\]</div>
+<p>The first term holds the Bragg peaks of the average lattice, weakened by the
+displacements of the atoms, and around them the Huang and thermal diffuse
+scattering of those displacements; the second, the chemical order, the
+scattering of the differences between the atoms at their positions; the
+third, the size effect of displacements that depend on the kinds of atoms,
+which makes the diffuse peaks asymmetric
+(<a href="../../reference/references/#warren1951">Warren, Averbach and Roberts 1951</a>).
+<code>subtract_mean=True</code> keeps the second term alone, <code>False</code> all three, as an
+experiment measures them. On the sites of a full lattice <span class="arithmatex">\(S_0\)</span> is zero at
+every wave vector of the box but the Bragg peaks, and the two agree there.</p>
+<p>With <code>symmetrize="cubic"</code> the intensity at each point is the mean over its
+images by the 48 rotations and reflections of the cube, the permutations of
+(h, k, l) with any signs:</p>
+<div class="arithmatex">\[
+I_\text{sym}(\mathbf q) = \frac{1}{48} \sum_{g} I(g\,\mathbf q).
+\]</div>
+<p>The images of the center are computed once each up to sign, the sums of
+each element at <span class="arithmatex">\(\mathbf q\)</span> giving those at <span class="arithmatex">\(-\mathbf q\)</span>: three cubes for
+H = (1 0 0).</p>
+<p>With <code>partials</code> the amplitudes of each element are
+<span class="arithmatex">\(A_s(\mathbf q) = \sum_{j \in s} e^{i\mathbf q\cdot\mathbf r_j} / \sqrt N\)</span>,
+and the partial intensities <span class="arithmatex">\(P_{st} = \mathrm{Re}(A_s A_t^*)\)</span>. Without the
+mean, the intensity of weights <span class="arithmatex">\(w_s\)</span> is</p>
+<div class="arithmatex">\[
+\frac{I(\mathbf q) + I(-\mathbf q)}{2} = \sum_{s,t} \mathrm{Re}(w_s w_t^*)\, P_{st}(\mathbf q),
+\]</div>
+<p><span class="arithmatex">\(I(\mathbf q)\)</span> itself for real weights. Complex ones add
+<span class="arithmatex">\(-\sum_{s,t} \mathrm{Im}(w_s w_t^*)\, \mathrm{Im}(A_s A_t^*)\)</span> to <span class="arithmatex">\(I(\mathbf q)\)</span>,
+which changes sign from <span class="arithmatex">\(\mathbf q\)</span> to <span class="arithmatex">\(-\mathbf q\)</span> and cancels in a powder,
+whose shells and families hold both.</p>
+<p><code>powder</code> puts the points of a cube around the origin that are not Bragg
+peaks, h, k and l not all whole numbers, in shells <span class="arithmatex">\(i w \le |\mathbf h| &lt;
+(i + 1) w\)</span>, and the Bragg peaks in families of the same
+<span class="arithmatex">\(m = h^2 + k^2 + l^2 &gt; 0\)</span> with <span class="arithmatex">\(\sqrt m\)</span> up to the outer edge of the last
+shell, which no h, k or l of the family passes; <code>weighted</code> sums the partial
+profiles as above, the weights at the middle <span class="arithmatex">\(|\mathbf h|\)</span> of each shell and
+at <span class="arithmatex">\(\sqrt m\)</span>, at
+<span class="arithmatex">\(q = 2\pi |\mathbf h| / a\)</span>, a the mean lattice constant. <code>pattern</code> gives
+each bin of 2θ, of width <span class="arithmatex">\(\Delta\)</span> and middle <span class="arithmatex">\(2\theta\)</span> with
+<span class="arithmatex">\(|\mathbf h| = 2a \sin\theta / \lambda\)</span>, the mean <span class="arithmatex">\(\bar I\)</span> of the shells
+there, interpolated linearly in 2θ between the middles of the shells, times
+the points of the box in it on average,</p>
+<div class="arithmatex">\[
+I_\text{bin} = \bar I(|\mathbf h|)\, n_x n_y n_z\, 4\pi |\mathbf h|^2 \frac{d|\mathbf h|}{d(2\theta)}\, \Delta\, L(\theta) P(\theta),
+\]</div>
+<p><span class="arithmatex">\(n_x n_y n_z\)</span> the points per r.l.u.³, convolved with the Gaussian of the
+broadening as <code>PowderDiffraction</code> does, and each family its sum <span class="arithmatex">\(I_m\)</span> times
+<span class="arithmatex">\(L P\)</span> at its angle, in its bin or as that Gaussian of area <span class="arithmatex">\(I_m L P\)</span>, with
+<span class="arithmatex">\(L = 1/(\sin^2\theta\cos\theta)\)</span> and <span class="arithmatex">\(P = 1 + \cos^2 2\theta\)</span> as
+<code>PowderDiffraction</code> takes them: the sum over the bins is that of
+<code>PowderDiffraction</code> but for the count of points in each shell, which a large
+box averages away.
+The shells of <code>radial</code> hold the points at <span class="arithmatex">\(i w \le |\mathbf q - \mathbf q_c|
+&lt; (i + 1) w\)</span> in r.l.u., <span class="arithmatex">\(\mathbf q_c\)</span> the center, for <span class="arithmatex">\(i\)</span> from 0 while
+<span class="arithmatex">\((i + 1) w\)</span> is within the half width of the cube; <code>directional</code> keeps those
+whose angle from <span class="arithmatex">\(\pm\mathbf d\)</span>, one of the directions, is below <code>within</code>.</p>
+<h2 id="computation">Computation<a class="headerlink" href="#computation" title="Permanent link">&para;</a></h2>
+<p>With the atoms within <span class="arithmatex">\(10^{-9}\)</span> steps of the grid of spacing <span class="arithmatex">\(a_e / 2\)</span>, as
+on the sites of a bcc, fcc or simple cubic crystal, the sums are the
+discrete Fourier transform of the weights on that grid, of
+<span class="arithmatex">\(2n_x \times 2n_y \times 2n_z\)</span> points, by <code>numpy.fft</code>: exact up to rounding,
+at any wave vector of the box. Otherwise they are a type-1 non-uniform fast
+Fourier transform of the fractional coordinates <span class="arithmatex">\(\mathbf s_j\)</span> of the atoms,
+at the offsets <span class="arithmatex">\(\mathbf m\)</span> from the center <span class="arithmatex">\(\mathbf k_0 = (h n_x, k n_y,
+l n_z)\)</span> of the cube,
+<span class="arithmatex">\(F(\mathbf m) = \sum_j c_j e^{-2\pi i \mathbf k_0\cdot\mathbf s_j}\,
+e^{-2\pi i \mathbf m\cdot\mathbf s_j}\)</span>, as finufft computes it
+(<a href="../../reference/references/#barnett2019">Barnett, Magland and af Klinteberg 2019</a>).
+Each strength, times its phase, is spread onto a periodic grid of at least
+twice the points of the cube along each axis by the kernel</p>
+<div class="arithmatex">\[
+\phi(z) = e^{\beta \left(\sqrt{1 - z^2} - 1\right)}, \qquad |z| \le 1,
+\]</div>
+<p>over <span class="arithmatex">\(w = \max\big(2, \lceil \log_{10}(10 / \text{tolerance}) \rceil\big)\)</span>
+points along each axis, <span class="arithmatex">\(z\)</span> the distance over half of them and
+<span class="arithmatex">\(\beta = 2.30\, w\)</span> (2.20, 2.26 and 2.38 for w = 2, 3 and 4). The grid is
+Fourier transformed by <code>numpy.fft</code> and divided at each mode by the transform
+of the kernel along each axis, which Gauss–Legendre quadrature gives. The
+amplitudes are then within about <code>tolerance</code> of the sums, relative to the
+largest. A cube of more than 191 points along an axis is computed in tiles
+of at most 191 points along each, each tile its own transform around its
+middle, so that the grid of a tile takes at most 0.9 GB. Both transforms sum
+<span class="arithmatex">\(e^{-i\mathbf q\cdot\mathbf r_j}\)</span>, the conjugate of the sums of the
+definition, which they are of the weights' conjugates. The spreading runs in parallel over slabs of the grid along x, those
+two apart at once, each its atoms in a fixed order, so that the result is the
+same for any number of threads.</p>
+<p>X-rays weigh each element by its form factor at each <span class="arithmatex">\(|\mathbf q|\)</span>, so their
+sums are one transform per element, as with <code>partials</code>; weights that do not
+depend on q, of neutrons or given, take one transform for the whole system. For 9.8 million
+atoms of four elements, a cube of half width 0.5 r.l.u. of 171³ points around
+H and cubic symmetry, on 10 threads: on the sites 1.4 s, at displaced
+positions 3.4 s (three transforms), X-rays at displaced positions 14 s, with
+at most 3.3 GB of memory.</p>
+<div class="admonition quote">
+<p class="admonition-title">Please cite</p>
+<p><a href="../../reference/references/#barnett2019">Barnett, Magland and af Klinteberg (2019)</a>
+for the non-uniform transform, and for the weights
+<a href="../../reference/references/#waasmaier1995">Waasmaier and Kirfel (1995)</a> or
+<a href="../../reference/references/#rauch2003">Rauch and Waschkowski (2003)</a>, and
+the tables of the anomalous terms used, as
+<a href="../../reference/references/#henke1993">Henke, Gullikson and Davis (1993)</a>.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../total-scattering/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 全散射">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                全散射
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../powder-diffraction/" class="md-footer__link md-footer__link--next" aria-label="下一页: 粉末衍射">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                粉末衍射
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

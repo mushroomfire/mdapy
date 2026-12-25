@@ -1,0 +1,2878 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="原子尺度模拟的一体化 Python 工具包">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/dft/functionals/">
+      
+      
+        <link rel="prev" href="../dft/">
+      
+      
+        <link rel="next" href="../convergence/">
+      
+      
+        
+          <link rel="alternate" href="../../../dft/functionals/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>赝势与泛函 - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pseudopotentials-and-functionals" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="../../../.."><strong>前往最新版。</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../" title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              赝势与泛函
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="../../../dft/functionals/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  入门
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  结构
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性质
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  分析
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  示例
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  性能
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  参考
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  关于
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模拟
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DFT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一个计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算器
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    计算器
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dft/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT 计算器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    赝势与泛函
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    赝势与泛函
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pseudopotential-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pseudopotential files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pseudopotential files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#iron-with-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Iron with moments
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#functionals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functionals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dftu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DFT+U
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-r2scan-meta-gga" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The r2SCAN meta-GGA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hse06-hybrid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The HSE06 hybrid
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The HSE06 hybrid">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hse06-bands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HSE06 bands
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#free-energies-for-hot-electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Free energies for hot electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../convergence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    截断能、k 点及其误差
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    自洽场不收敛时
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    日志、标签与续算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU、内存与精度
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../magnetism/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    磁性
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../electronic-structure/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    电子结构
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dfpt/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    声子与响应
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../slabs/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    表面与缺陷
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../hot-electrons/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    热电子与快原子
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    验证方法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性质
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分析
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    示例
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关于
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pseudopotential-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pseudopotential files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pseudopotential files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#iron-with-moments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Iron with moments
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#functionals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functionals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dftu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DFT+U
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-r2scan-meta-gga" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The r2SCAN meta-GGA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hse06-hybrid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The HSE06 hybrid
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The HSE06 hybrid">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hse06-bands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HSE06 bands
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#free-energies-for-hot-electrons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Free energies for hot electrons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="pseudopotentials-and-functionals">Pseudopotentials and functionals<a class="headerlink" href="#pseudopotentials-and-functionals" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
+<p>The <a href="../dft/">DFT calculator</a> reads its pseudopotentials from UPF files, takes the
+functional of exchange and correlation from them unless <code>functional</code> names another, and
+adds a Hubbard U where <code>hubbard</code> asks for one. The equations it then solves, and how it
+gets the forces and the stress, are under <a href="#definition">Definition</a> at the end.</p>
+<h2 id="pseudopotential-files">Pseudopotential files<a class="headerlink" href="#pseudopotential-files" title="Permanent link">&para;</a></h2>
+<p><code>pseudopotentials</code> is a folder that holds one file of each element, <code>Si.upf</code> or one
+<code>Si_*.upf</code>, or a mapping of each element to its file; without it, the folder of the
+variable <code>MDAPY_PSEUDO_DIR</code>:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="s2">"pseudo-dojo/nc-sr-04_pbe_standard"</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="mf">600.0</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="s2">"Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">:</span> <span class="s2">"O.upf"</span><span class="p">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span>
+</code></pre></div>
+<p>The files are in UPF 2, norm-conserving, ultrasoft or PAW, with
+their projectors, the core charge of the nonlinear core correction and,
+ultrasoft and PAW, their augmentation charges by angular momentum
+(<code>q_with_l</code>, as the files of a recent <code>ld1.x</code> or of atompaw); and in UPF 1,
+norm-conserving or ultrasoft, such as GBRV's, whose augmentation charges are
+pseudized inside <code>rinner</code> as Quantum ESPRESSO pseudizes them. Every file of
+SSSP 1.3 is read, and its folder can be given as <code>pseudopotentials</code>. The
+tested ones are PseudoDojo's norm-conserving tables, the ultrasoft and PAW
+files of pslibrary 1.0.0, GBRV's ultrasoft tungsten and atompaw's lanthanum.</p>
+<h3 id="iron-with-moments">Iron with moments<a class="headerlink" href="#iron-with-moments" title="Permanent link">&para;</a></h3>
+<p><strong>Take a PAW file for magnetic iron</strong>, such as <code>Fe.pbe-spn-kjpaw_psl.1.0.0.UPF</code> of
+pslibrary or the iron of SSSP 1.3. PseudoDojo's norm-conserving iron (nc-sr-04, PBE,
+standard) gives ferromagnetic bcc iron too large a moment, the more so the larger the
+volume, and too small a bulk modulus. PBE, seven volumes on 54 × 54 × 54 k-points, against
+the all-electron code Elk with the same functional, k-points and smearing:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">Moment at 11.37 Å³ (μ<sub>B</sub> per atom)</th>
+<th style="text-align: right;">at 12.05 Å³</th>
+<th style="text-align: right;">Volume (Å³ per atom)</th>
+<th style="text-align: right;">Bulk modulus (GPa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elk</td>
+<td style="text-align: right;">2.168</td>
+<td style="text-align: right;">2.267</td>
+<td style="text-align: right;">11.362</td>
+<td style="text-align: right;">192</td>
+</tr>
+<tr>
+<td>PAW, the file of SSSP 1.3</td>
+<td style="text-align: right;">2.165</td>
+<td style="text-align: right;">2.263</td>
+<td style="text-align: right;">11.386</td>
+<td style="text-align: right;">194</td>
+</tr>
+<tr>
+<td>norm-conserving, PseudoDojo standard</td>
+<td style="text-align: right;">2.248</td>
+<td style="text-align: right;">2.449</td>
+<td style="text-align: right;">11.460</td>
+<td style="text-align: right;">162</td>
+</tr>
+</tbody>
+</table>
+<p>A higher cutoff does not help: the moment is the same at 40 and 60 hartree. The radii
+inside which the file smooths the orbitals do it. Files made with the same generator, ONCVPSP,
+and all radii near 1.0 bohr in place of 1.20 to 1.55 give the moment of PAW within
+0.002 μ<sub>B</sub> at a = 2.84 Å, but ask for about 80 hartree. The norm-conserving iron of SG15
+has 2.25 μ<sub>B</sub> there, for 2.18 with PAW. In FeGe the excess is 7 %
+(<a href="../verification/#fege">FeGe</a>); in FeCo, FeNi and Ni₃Fe it is 1 to 2 %.</p>
+<p>What takes norm-conserving files alone, such as <a href="../spin-spirals/">spin spirals</a>, still works
+with this one: the energy of the spiral compared <a href="../verification/#iron-with-other-pseudopotentials-and-with-elk">holds</a>,
+though not what is divided by the moment.</p>
+<h2 id="functionals">Functionals<a class="headerlink" href="#functionals" title="Permanent link">&para;</a></h2>
+<p>The functional is that of the pseudopotentials, as Quantum ESPRESSO takes it, unless
+<code>functional</code> names another, such as <code>DFT(600.0, functional="pbesol")</code>. They are
+LDA (Perdew–Wang), PBE and PBEsol, with and
+without spin. <code>"pbe_pw"</code> is PBE on Perdew and Wang's correlation with the
+constants of their paper, as Quantum ESPRESSO's PBE, and the default for PBE
+pseudopotentials. <code>"pbe"</code> uses those of libxc; the two differ by about 1e-6 of
+the correlation energy, 0.01 to 0.25 meV per atom. <code>"pbesol_pw"</code> and <code>"pbesol"</code>
+are PBEsol likewise; a PBEsol run may take PBE
+pseudopotentials, as Quantum ESPRESSO's <code>input_dft</code> does, but PBEsol ones
+are better. <code>"r2scan"</code> is the meta-GGA r2SCAN (<a href="#the-r2scan-meta-gga">below</a>) and <code>"hse"</code>
+the hybrid HSE06 (<a href="#the-hse06-hybrid">below</a>). <code>"lda_gdsmfb"</code> and <code>"kdt16"</code> are
+free energies of <a href="#free-energies-for-hot-electrons">hot electrons</a>.</p>
+<h2 id="dftu">DFT+U<a class="headerlink" href="#dftu" title="Permanent link">&para;</a></h2>
+<p><code>hubbard</code> gives an element the label of one of its pseudo-orbitals and U in eV, as
+<code>DFT(600.0, hubbard={"Ni": ("3d", 6.0)})</code> for the 3d of nickel. It is DFT+U
+of <a href="../../reference/references/#dudarev1998">Dudarev et al. (1998)</a>:
+E_U = Σ (U/2) Tr[n(1 − n)] over the Hubbard atoms and spins, n the
+occupations of the pseudo-orbital named in <code>hubbard</code> on Quantum ESPRESSO's
+atomic projectors, the pseudo-orbitals as they are, not orthogonalized
+(<a href="../../reference/references/#cococcioni2005">Cococcioni and de Gironcoli 2005</a>).
+As Quantum ESPRESSO on reading a pseudopotential, a pseudo-orbital whose norm in the
+file (with the overlap of an ultrasoft or PAW one) is off one by more than 1e-6 is
+divided by it: the 3d of the semicore ultrasoft nickel of pslibrary by 1 + 1.3e-5,
+which the occupations take twice.
+The occupations start as Quantum ESPRESSO starts them, the majority spin
+filled first, and are mixed with the density; the forces and the stress
+include them. U belongs to its projectors: values fitted with those of
+other codes, such as the spheres of VASP's PAW or the orthogonalized
+orbitals of Quantum ESPRESSO's linear response, do not carry over. With
+ultrasoft and PAW pseudopotentials the projectors are S φ, the
+pseudo-orbitals times the overlap, as Quantum ESPRESSO's; the forces and the
+stress then include the change of S φ with the projectors of the atoms
+around.</p>
+<p>With <a href="../noncollinear/">noncollinear spins</a> the occupations are those of the orbital on both
+spins, a complex Hermitian matrix N of 2(2l + 1) rows, and E_U = (U/2) Tr[N − N N], as
+Quantum ESPRESSO's noncollinear DFT+U: without spin-orbit coupling the energy does not
+depend on the axis of the moments. With spin-orbit coupling N holds the orbital moment in
+its imaginary parts, and the orbital of a fully relativistic pseudopotential is the mean
+of those of j = l − 1/2 and l + 1/2, ((l + 1) χ<sub>l+1/2</sub> + l χ<sub>l−1/2</sub>) /
+(2l + 1), on both spins, as Quantum ESPRESSO takes it for a magnetized atom;
+<code>last["hubbard_occupations"]</code> then gives each atom N as (2, 2, 2l + 1, 2l + 1) complex128,
+N[s, t] the block of spins s and t. For now spin-orbit coupling takes DFT+U with
+norm-conserving pseudopotentials only, as the overlap S of an ultrasoft one would turn the
+spins of S φ.</p>
+<h2 id="the-r2scan-meta-gga">The r2SCAN meta-GGA<a class="headerlink" href="#the-r2scan-meta-gga" title="Permanent link">&para;</a></h2>
+<p><code>functional="r2scan"</code> takes the meta-GGA r2SCAN of
+<a href="../../reference/references/#furness2020">Furness et al. (2020)</a>, which besides the
+density and its gradient depends on the kinetic energy density of the bands,
+τ = ½ Σ f |∇ψ|² of each spin. It describes the bonds of solids, their lattices and
+energies of formation, and magnets better than PBE, at a few times its cost:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"r2scan"</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+</code></pre></div>
+<p>The functional is libxc's <code>MGGA_X_R2SCAN</code> and <code>MGGA_C_R2SCAN</code>, written again for the GPU:
+the energy and its derivatives agree with libxc's to 1e-11 and 1e-9 at any point. τ comes
+from the bands at each step and is mixed with the density, its residual in the least
+squares of Pulay's mixing, as Quantum ESPRESSO mixes it;
+the Hamiltonian gains −½ ∇·(V<sub>τ</sub> ∇ψ), V<sub>τ</sub> the derivative of the energy by
+τ, which costs three more pairs of Fourier transforms of each band, and the stress gains
+the part of V<sub>τ</sub>.</p>
+<p><strong>Pseudopotentials.</strong> Norm-conserving ones and PAW datasets, those made with PBE, as Quantum
+ESPRESSO and VASP commonly take them: there are few made with r2SCAN. An ultrasoft
+pseudopotential that is not a PAW dataset is refused, because its augmentation charges hold
+no kinetic energy density to go with them. Take the PAW dataset of the same library instead.</p>
+<ul>
+<li><em>PAW.</em> The energy inside the spheres is computed again with r2SCAN at every step, from the
+  all-electron and the smooth partial waves, whose kinetic energy densities MDAPY makes. That
+  of the core is not in the files either: MDAPY solves the core orbitals of the dataset
+  again, once for each dataset, and takes it from them. The core stays that of the free atom
+  with PBE.
+  Take the datasets of pslibrary: those of the JTH table are made for another way to count the
+  compensation charge, and give errors of some 0.03 Å for copper (<a href="../verification/#quantum-espresso-on-the-same-input">the
+  numbers</a>).</li>
+<li><em>Norm-conserving with a core charge.</em> r2SCAN needs the kinetic energy density of the core
+  with its density. MDAPY takes it from the file when it holds one (<code>PP_TAUMOD</code> of UPF, as
+  Quantum ESPRESSO). Most files hold the density alone: the two do not belong together then,
+  the calculator warns once, and a PAW dataset is the better choice. For silicon with a
+  pseudopotential made with r2SCAN the lattice constant is 5.440 Å with it and 5.446 Å
+  without.</li>
+</ul>
+<p>A meta-GGA feels the grid more than a GGA: moving all the atoms together changes its
+energy a little, and the forces then sum to a small net force, which is taken out as for
+any functional (<code>last["net_force"]</code>; 4e-7 hartree/bohr for silicon at 400 eV, 1e-7 at
+700 eV). A larger <code>ecutrho</code> makes the grid finer.</p>
+<p>This matters for a molecule in vacuum with PAW datasets, whose density changes fast inside
+the spheres. For CO in a box, 816 eV, the forces are 20 to 30 meV/Å and the energy 9 to
+15 meV off those of a very fine grid with <code>ecutrho</code> at 6 to 10 times <code>encut</code>, and 10 meV/Å and
+0.7 meV or less from 12 times on; with PBE it is 1.5 meV/Å and 0.05 meV at 6 times already. So give
+such a molecule an <code>ecutrho</code> of 12 times <code>encut</code> or more. Norm-conserving pseudopotentials
+keep the default of 4 times (3.7 meV/Å and 0.2 meV for CO, 0.6 and 0.003 at 6 times). A
+surface needs nothing more: for a slab of aluminum the forces stay within 0.4 meV/Å and the
+energy within 0.4 meV from 6 times on, with either.</p>
+<p>For now r2SCAN takes collinear spins or none. DFT+U,
+adaptive damping and mixed precision take it as they take PBE: τ is mixed along with the
+occupations of DFT+U, and the steps in single precision apply −½ ∇·(V<sub>τ</sub> ∇ψ) in
+single precision too. The
+<a href="../electronic-structure/">electronic structure</a> takes it too: its bands come
+at the density and the kinetic energy density of the field.</p>
+<h2 id="the-hse06-hybrid">The HSE06 hybrid<a class="headerlink" href="#the-hse06-hybrid" title="Permanent link">&para;</a></h2>
+<p><code>functional="hse"</code> takes the hybrid HSE06 of
+<a href="../../reference/references/#heyd2003">Heyd, Scuseria and Ernzerhof (2003)</a>: a quarter of
+the exchange of short range is the exact exchange of the bands, screened as
+erfc(ω r)/r with ω = 0.106 1/bohr, and the rest PBE, so that band gaps come much nearer
+experiment than those of PBE. It takes Γ alone, real bands, or a mesh of k-points, with
+spin or without:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># cell: a large System; silicon: a crystal of silicon; both periodic along a, b and c</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">))</span>  <span class="c1"># a large cell, at Γ</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>  <span class="c1"># the whole mesh, 64 k-points</span>
+</code></pre></div>
+<p>The exact exchange of the occupied bands is built from the products of every pair of
+them on the grid of the density, compressed as
+<a href="../../reference/references/#lin2016">Lin (2016)</a> does. A first field of PBE starts it.
+The density then converges in the field of this exchange, until its residual is a tenth of
+that of the first step, and the exchange is built again from the bands, until bands and
+exchange agree: some five to eight times with a gap, tens of times or more for a metal
+with few k-points and for degenerate levels partly filled, where each exchange changes
+the bands by nearly as much as the last; <code>last["hybrid_steps"]</code> counts them. A field
+that has not converged after three times <code>max_iterations</code> steps raises
+<code>CalculationFailed</code> with its last energies: raise <code>max_iterations</code>, or <code>tolerance</code> where
+it lies below the noise of the energy, some 5e-8 eV for an O₂⁻ ion in vacuum, which no
+number of steps reaches. A <code>tolerance</code> below about 3e-10 eV (1e-11 hartree) can
+reach the rounding of the exchange, and then only costs steps. At Γ with norm-conserving pseudopotentials and a <code>tolerance</code> of
+3e-8 eV or more the products and their potentials are made in single precision, but in
+double precision for the last exchange of the field and for the energy and the stress,
+which then agree with those of double precision alone within the tolerance of the field.
+With <code>restart=True</code> a computation whose atoms moved by at most 0.03 Å (root mean square)
+since the last starts from its bands and exchange, without the field of PBE. The energy
+is that of the last bands with their own exact exchange, <code>last["exchange_energy"]</code> its
+share (eV), and the forces
+and the stress are its derivatives (how to see the error that the grid leaves in them:
+<a href="../convergence/#forces-and-the-grid-of-the-density">forces and the grid of the density</a>).
+On a mesh of k-points each band of k exchanges with
+the occupied bands of every k' of the mesh, through the screened interaction at
+k − k' + <strong>G</strong> (the q of Quantum ESPRESSO the same mesh), whose cost grows as the square of
+its k-points. With the symmetry of the crystal the fields of PBE and HSE06 solve the
+irreducible k-points alone, and the exchange takes the bands of each other k' of the mesh
+as the images of those of its irreducible one: rotated and moved on the grid by the
+operation that relates them, conjugated by time reversal. Silicon on 3 × 3 × 3 solves 4 of
+the 27 k-points and agrees with the whole mesh to 1e-13 hartree; without symmetry, or
+with <code>symmetry=False</code>, every k-point of the mesh is solved. Operations that do not take
+the points of the FFT grid to each other are left out there: those whose translation lies
+between the points, as crystals with atoms off their sites have, and those that mix two cell
+vectors with different numbers of points, as in a centred cell given by (a, 0) and
+(a/2, b/2). DFT+U and the
+<a href="../constraints/">constraint of the moments</a> take HSE06 as they take PBE, the occupations of
+the orbitals carried from the field of PBE to the next. Noncollinear spins and spin-orbit
+coupling take it on a mesh of k-points: each band is a spinor, and two bands exchange
+through the product of their spinors summed over both components. Without spin-orbit
+coupling the spinors of moments along any axis give the energy, the forces and the stress
+of collinear spins, the energy to 1e-9 hartree and the forces to 5e-7 hartree/bohr: the
+PBE part of spinors averages over directions, and the short-range exchange switches its
+form inside that average. Spinors solve every k-point of the mesh, as time reversal and
+the operations of the crystal turn the two components into each other, and they take no
+band group. The first steps in single precision (<code>precision="mixed"</code>) hold the exact
+exchange too, in single precision. Ultrasoft pseudopotentials and PAW datasets take HSE06
+with spin or without: the product of two bands gains the augmentation charges of their
+projections, on the sphere of four times the cutoff of the bands centred on <strong>G</strong> = 0 (the
+<code>ecutfock</code> that Quantum ESPRESSO sets for them), and the exchange of each band adds
+strengths to its projectors, which the forces and the stress take along with the
+augmentation moving with the atoms. Inside the spheres of PAW atoms the exchange of the
+valence is that of the all-electron partial waves less the pseudo ones, with the bare
+Coulomb interaction as in Quantum ESPRESSO, and the one-center terms take the semilocal
+part of HSE06. Silicon and aluminium agree with Quantum ESPRESSO to 1e-12 hartree in what
+HSE06 adds to PBE, and a triplet Si₂ molecule with spin to 2e-8 hartree. With symmetry they solve the irreducible k-points, the projections of
+the image of each band made at its own wave vector. They solve complex bands, at Γ too,
+without spinors, DFT+U or band groups for now. The semilocal part of HSE06 depends on the
+grid of the density more than PBE does, in Quantum ESPRESSO alike (silicon moves by
+1e-4 to 1e-3 hartree between 30 and 32 points a side): compare energies on the same grid.
+The short-range exchange of PBE does not vanish where the gradient of the density does,
+at atoms and centres of inversion on points of the grid, and HSE06 keeps it there; Quantum
+ESPRESSO skips such points, as it does for the gradient correction of PBE, which vanishes
+there, so that its HSE06 energy depends on whether they lie on its grid (diamond silicon on
+32 points a side moves by 9.4e-3 hartree off them, against 4.7e-7 for PBE).
+A metal takes the smearings <code>"gaussian"</code>, <code>"fermi-dirac"</code> and <code>"marzari-vanderbilt"</code>.
+<code>"methfessel-paxton"</code> raises <code>InvalidParameter</code>: its occupations fall to −0.035, and a spin
+that holds no other electrons would have an exact exchange of the wrong sign.
+With <code>comm</code> the pairs of spin and k-point are shared among pools as for PBE (<a href="../gpus/#many-gpus">many
+GPUs</a>), each pool
+holding the occupied bands of every k-point on the grid for the exchange of its own, and
+the processes of a band group, as for a large cell at Γ, share the exchange of the bands,
+each process that of its part of them, each holding every occupied band whole.</p>
+<h3 id="hse06-bands">HSE06 bands<a class="headerlink" href="#hse06-bands" title="Permanent link">&para;</a></h3>
+<p><a href="../electronic-structure/"><code>electronic_structure</code></a> takes HSE06 as any other functional, and
+gives its bands, densities of states and projections at any wave vectors, on the mesh of
+the field or off it:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"hse"</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</code></pre></div>
+<p>The occupied bands of the field stay as they are, and their exact exchange, summed over
+the whole mesh of the field, acts on the bands of each wave vector. Nothing is interpolated.
+The mesh of the field is what they converge with: in silicon (400 eV) the lowest eight bands
+at six wave vectors, from the top of the valence band, are within 0.07 eV of those of a mesh
+of 10 × 10 × 10 on 4 × 4 × 4, 0.012 eV on 6 × 6 × 6 and 0.002 eV on 8 × 8 × 8. On a Tesla
+V100 the field on 6 × 6 × 6 takes 22 s, and a path of 51 wave vectors 28 s more.</p>
+<p>Noncollinear spins and spin-orbit coupling take norm-conserving pseudopotentials with HSE06.
+<code>mesh_error</code> and <code>magnetic_anisotropy</code> raise <code>InvalidParameter</code> with it, as do the bands where
+several processes share those of one k-point.</p>
+<h2 id="free-energies-for-hot-electrons">Free energies for hot electrons<a class="headerlink" href="#free-energies-for-hot-electrons" title="Permanent link">&para;</a></h2>
+<p>LDA, PBE and the others are energies of electrons at zero temperature. Between
+<a href="../hot-electrons/">hot electrons</a> exchange weakens and correlation changes with the
+temperature. Two functionals take this into account, free energies of exchange and
+correlation at the <code>electron_temperature</code> of the calculator:</p>
+<table>
+<thead>
+<tr>
+<th><code>functional</code></th>
+<th>What</th>
+<th>Spin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"lda_gdsmfb"</code></td>
+<td>that of the uniform electron gas at the density of each point, by <a href="../../reference/references/#groth2017">Groth et al. (2017)</a>, fitted to quantum Monte Carlo of the gas at several spin polarizations</td>
+<td>any</td>
+</tr>
+<tr>
+<td><code>"kdt16"</code></td>
+<td>with the gradient of the density too, by <a href="../../reference/references/#karasiev2018">Karasiev et al. (2018)</a>; PBE where the electrons are cold</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Where PBE would be taken for cold electrons, take <code>"kdt16"</code>:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.91</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>  <span class="c1"># 3.0 g/cm³</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">functional</span><span class="o">=</span><span class="s2">"kdt16"</span><span class="p">,</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>          <span class="n">electron_temperature</span><span class="o">=</span><span class="mf">50000.0</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">aluminium</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">result</span><span class="o">.</span><span class="n">entropy_term</span>  <span class="c1"># eV: -TS, that of exchange and correlation in it</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"xc_entropy"</span><span class="p">]</span>  <span class="c1"># eV: that part alone</span>
+</code></pre></div>
+<p>The free energy has an entropy of its own, −∂F<sub>xc</sub>/∂T, beside that of the
+occupations. <code>entropy_term</code> holds both, and so do the
+<a href="../warm-dense-matter/#free-energy-and-internal-energy">internal energy</a> and the
+<a href="../../properties/shock-hugoniot/">Hugoniot</a> made from it.</p>
+<p><img alt="The pressure of hot aluminium with a functional of cold and of hot electrons" src="../../../dft/images/thermal-xc-aluminium.png" /></p>
+<p><em>Left: the pressure of fcc aluminium at 3.0 g/cm³ with the temperature of its electrons, with
+PBE and with its free energy. Right: what the temperature in the functional changes, in LDA and GGA
+(points, open with an ultrasoft pseudopotential), and the same of
+<a href="../../reference/references/#karasiev2018">Karasiev et al. (2018)</a> with PAW (lines, read off the file of their figure). <a href="../verification/#exchange-and-correlation-of-hot-electrons">Verification</a>
+compares the two.</em></p>
+<p>What matters is T over the Fermi temperature of the electrons, 135 000 K for aluminium at
+its normal density. In the picture the pressure is up to 9 % lower at 60 000 to 70 000 K, and
+2 to 5 % higher at 10 000 and 20 000 K. Where the ratio is small the functionals become those of
+cold electrons. They differ from <code>"lda_pw"</code> and <code>"pbe"</code> by the fit of the uniform gas
+underneath, by at most 0.3 mHa per electron at the densities of valence electrons
+(r<sub>s</sub> of 2 to 20 bohr) and 1 mHa at r<sub>s</sub> = 1, without spin. Take the state before
+a shock, and every other energy that is subtracted, with the same functional, at a low
+<code>electron_temperature</code>.</p>
+<p>Both take norm-conserving and ultrasoft pseudopotentials and mixed precision, and
+<code>"lda_gdsmfb"</code> spin and noncollinear spins. There are no pseudopotentials made with them: those of LDA or PBE are taken.
+PAW datasets, the dielectric response, the phonons of perturbation theory, the
+electron-phonon coupling and
+<code>hot_electrons</code>, whose calculator is that of the ground state, do not take them.</p>
+<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Plane waves</strong> of kinetic energy up to <code>encut</code> at each k-point of the mesh;
+  k-points related by time reversal count once. The bands live on the FFT grid
+  of four times the cutoff, the density and the potentials on that of
+  <code>ecutrho</code>, chosen as Quantum ESPRESSO chooses them: along each vector at
+  least 2 m + 1 points, m the largest Miller index of the sphere, with 2, 3
+  and 5 as the only factors, and with the symmetry a multiple of the
+  denominators of its fractional translations (4 in diamond). When the mesh is Γ alone, as for
+  large cells, the bands are real: they keep half of the plane waves, the
+  other half being their complex conjugates, with real Fourier transforms and
+  real products of the bands, for the same results in less time and half the
+  memory.</li>
+<li><strong>Ultrasoft pseudopotentials</strong> solve H ψ = ε S ψ with the overlap
+  S = 1 + Σ |β⟩ q ⟨β|; the strengths of the projectors of each atom follow the
+  potential at every step, and the density adds the augmentation charges.</li>
+<li><strong>PAW</strong> adds to that the one-center terms of each atom, on its radial mesh:
+  the all-electron and pseudo densities of the occupations of its projectors,
+  their Hartree and exchange-correlation energies, and the strengths these
+  add to the projectors. The occupations are mixed along with the density, as
+  Quantum ESPRESSO mixes them. The energy is Quantum ESPRESSO's total energy,
+  without the energy of the frozen core.</li>
+<li><strong>The self-consistent field:</strong> the bands by block Davidson, from the
+  pseudo-orbitals of the free atoms at the start, the density from the free atoms made
+  neutral (a file that holds the density of an ion, such as GBRV's Ni with 16 of its 18
+  electrons, gets the missing ones in its most diffuse s pseudo-orbital) and mixed
+  by Pulay's method in the metric of Kresse and Furthmüller with Kerker's
+  preconditioner, from the last 8 steps (16 with noncollinear spins, whose moments
+  turn slowly together). A run that does not converge raises. With <code>restart</code>, a run
+  starts from the bands of the last, plane wave by plane wave, and from its
+  density with the free atoms moved from where they were to where they are
+  (<code>restart=True</code>, Quantum ESPRESSO's <code>pot_extrapolation='atomic'</code>); with
+  <code>restart="second_order"</code> the density less its free atoms is extrapolated
+  from the last three runs, d(t+1) = d(t) + α (d(t) − d(t−1)) + β (d(t−1) −
+  d(t−2)), α and β fitted to the displacements of the atoms (one step: the
+  atomic; two: α = 1, β = 0). A run of other k-points, bands, spins or a number of atoms
+  starts cold, and so does one with an atom more than 0.25 Å from where it was in the last:
+  up to about 0.2 Å a restart takes one to four steps fewer, beyond 0.3 Å none, and with
+  spin it can end in another solution. A run that does not converge from the last starts
+  again cold.</li>
+<li><strong>Symmetry:</strong> the operations of the crystal that keep its atoms, their
+  kinds and first moments, found by spglib to 1e-5 bohr. The k-points of the
+  mesh reduce to the irreducible ones, k equivalent to R^T k and to −k. The
+  output density is the average of its images on the sphere of reciprocal
+  space, so the fractional translations need not fit the FFT grid; the
+  occupations of the projectors and the one-center strengths of PAW are averaged
+  with the rotations of the real harmonics, and the forces and the stress over
+  the operations. A configuration without symmetry, as most of a training set,
+  runs on the mesh with time reversal alone.</li>
+<li><strong>Forces</strong> with Quantum ESPRESSO's correction for a density not quite
+  self-consistent. Their mean, which only the FFT grid leaves, is taken out
+  and kept in <code>last["net_force"]</code>.</li>
+<li><strong>The dipole correction</strong> adds the sawtooth to the potential of each density, its
+  energy and its forces on the ions, and the derivative of its energy under a strain at
+  fixed fractions of the charges; with ultrasoft and PAW pseudopotentials the strengths
+  of the projectors and the stress of the augmentation charges see the sawtooth too, as
+  they see the rest of the potential.</li>
+<li><strong>The virial</strong> is the derivative of the energy under a strain that keeps the
+  Miller indices of the plane waves, as Quantum ESPRESSO's and VASP's stresses are.
+  Energies at a fixed cutoff, as the labels of different volumes are, take more plane
+  waves in a larger cell, and their derivative differs from it by the Pulay stress of
+  the incomplete basis (<a href="../convergence/#the-pulay-stress">the Pulay stress</a>).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../dft/" class="md-footer__link md-footer__link--prev" aria-label="上一页: DFT 计算器">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                DFT 计算器
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../convergence/" class="md-footer__link md-footer__link--next" aria-label="下一页: 截断能、k 点及其误差">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                截断能、k 点及其误差
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

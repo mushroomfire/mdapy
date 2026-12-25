@@ -1,6 +1,6 @@
 # VASP OUTCAR
 
-`outcar` 格式读取 VASP 的 OUTCAR 文件：单点计算、结构弛豫或分子动力学中每个离子步一帧，带有各自的力、能量和维里。文件名为 `OUTCAR*` 或扩展名为 `.outcar` 的文件会被识别。MDAPY 读取 OUTCAR 文件但不写出。
+MDAPY 读取 VASP 的 OUTCAR 文件，但不写出。无论是单点计算、结构弛豫还是分子动力学，每个离子步都成为一帧，带有各自的力、能量和维里。文件名以 `OUTCAR` 开头，或者扩展名为 `.outcar` 时，`read` 会自动识别为 `outcar` 格式。
 
 <!-- skip-test -->
 ```python
@@ -25,19 +25,26 @@ last.info["converged"]  # 电子自洽循环是否达到 EDIFF
 | `free  energy   TOTEN` | `info["energy"]` (eV)，自由能，力是它的斜率 |
 | 该步中的 `aborting loop because EDIFF is reached` | `info["converged"]` |
 
-每个离子步都读取，无论其电子自洽循环是否收敛，因此未收敛的单点计算仍给出其原子；`info["converged"]` 指出哪些步达到了 EDIFF，训练集保留这些步（见[由 VASP 得到训练集](../../mlip/vasp.md)）。
+MDAPY 读取每一个离子步，电子自洽循环没有收敛的也不例外。因此，即使单点计算没有收敛，你仍能得到它的原子。`info["converged"]` 说明哪些步达到了 EDIFF，训练集应当只保留这些步（见[由 VASP 得到训练集](../../mlip/vasp.md)）。
 
-一个离子步在其 `FREE ENERGIE OF THE ION-ELECTRON SYSTEM` 行处结束；VASP 6 机器学习力场的行（以 `ML` 开头）不算离子步。文件末尾被截断的步舍去。VASP 不加空格相连写出的数字（如 `-10293.69148-10013.02274`）会被分开读取。
+每个离子步到 `FREE ENERGIE OF THE ION-ELECTRON SYSTEM` 这一行为止。VASP 6 机器学习力场的行以 `ML` 开头，不算作离子步。如果文件末尾的一步不完整，就舍去这一步。有时 VASP 写出的两个数之间没有空格，如 `-10293.69148-10013.02274`，MDAPY 会把它们分开。
 
-以 GPa 表示的应力为 `-virial / volume`（见[单位与约定](../units.md)），与 ASE 的相同，ASE 从以 kB 表示的行中取值。ASE 的 `get_potential_energy()` 给出外推到零展宽的能量，`get_potential_energy(force_consistent=True)` 给出 MDAPY 读取的自由能 TOTEN。
+**应力。** 要得到以 GPa 为单位的应力，请计算 `-virial / volume * units.EV_PER_A3_TO_GPA`，见 [`mdapy.units`](../units.md#conversion-factors)。结果与 ASE 从以 kB 为单位的那一行读到的应力相同。
+
+**能量。** VASP 写出两种能量。MDAPY 读取的是自由能 TOTEN，它与力相对应。在 ASE 中，这是 `get_potential_energy(force_consistent=True)`，而 `get_potential_energy()` 返回的是外推到零展宽的能量。
 
 ## 错误 { #errors }
 
-以下情况在出错行引发 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)：第一步之前没有 ions per type 行、该行无法读取、POTCAR 行与 ions per type 不匹配、未知元素、某步缺少晶格矢量、原子位置与力，或自由能，以及某行的数字少于应有的个数。
+文件无法读取时，`read` 会抛出 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)，并指出是哪一行。遇到下面的情况，就会这样：
+
+- 第一步之前没有 ions per type 这一行，或者无法读取它；
+- POTCAR 行与 ions per type 不匹配，或者其中有未知的元素；
+- 某一步缺少晶格矢量、原子位置和力，或者自由能；
+- 某一步的原子数少于 ions per type 给出的数目，或者某一行的数字不够。
 
 ## 另见 { #see-also }
 
 - [由 VASP 得到训练集](../../mlip/vasp.md)
 - [VASP](../../structures/interop/vasp.md) 和 [VASP 计算器](../../simulation/potentials/vasp.md)
 
-<!-- translated from a180844661e3 -->
+<!-- translated from ef0fbbb019d1 -->

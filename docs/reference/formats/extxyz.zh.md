@@ -1,6 +1,6 @@
 # 扩展 XYZ
 
-`extxyz` 格式（扩展名 `.xyz` 和 `.extxyz`）存储一帧或多帧，每帧带有逐原子的列、晶格和能量等全局值。MDAPY 读写 ASE（[Larsen et al. (2017)](../references.md#larsen2017)）和 GPUMD（[Fan et al. (2022)](../references.md#fan2022)）的约定。
+扩展 XYZ 格式的文件包含一帧或多帧，每帧有逐原子的各列、晶格，以及能量等属于整帧的数值。训练集通常采用这种格式。MDAPY 按照 ASE（[Larsen et al. (2017)](../references.md#larsen2017)）和 GPUMD（[Fan et al. (2022)](../references.md#fan2022)）的约定读写。扩展名为 `.xyz` 或 `.extxyz` 时，`read` 和 `write` 会自动识别为 `extxyz` 格式。
 
 ```python
 from pathlib import Path
@@ -27,7 +27,7 @@ Cu 0 0 0 0 0 0
 Cu 1.8 1.8 0 0 0 0
 ```
 
-每一帧由一行原子数、一行 `key=value` 对组成的注释行，以及每个原子一行组成，各列由 `Properties` 键描述。帧与帧直接相接；空行只能出现在文件末尾。
+每一帧的第一行是原子数，第二行是由 `key=value` 对组成的注释行，随后每个原子占一行，各列的含义由注释行中的 `Properties` 说明。下一帧紧接在后面，只有文件末尾才允许有空行。
 
 ## 选项 { #options }
 
@@ -35,11 +35,11 @@ Cu 1.8 1.8 0 0 0 0
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `columns` | list of str | 所有列 | 要写出的逐原子列。`element` 和 `positions` 总是写出，且排在最前。 |
+| `columns` | list of str | 所有列 | 要写出的列。`element` 和 `positions` 总会写出，而且排在最前面 |
 
 ## 逐原子列 { #per-atom-columns }
 
-`Properties` 把每一列列为 `name:type:width`，type 为 `R`（实数）、`I`（整数）、`L`（逻辑值，`T` 或 `F`）或 `S`（字符串）。某些名称成为 MDAPY 的列：
+`Properties` 用 `name:type:width` 描述每一列，其中 type 为 `R`（实数）、`I`（整数）、`L`（逻辑值，`T` 或 `F`）或 `S`（文本）。MDAPY 认识下面这些名称。如果某个属性的类型或宽度与表中不同，`read` 会抛出 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)。
 
 | 属性 | MDAPY 列 | 换算 |
 |---|---|---|
@@ -55,40 +55,61 @@ Cu 1.8 1.8 0 0 0 0
 | `atomic_virials:R:9` | `atomic_virials` | 3×3，逐行。 |
 | `born_charges:R:9` | `born_charges` | 3×3，逐行。 |
 | `magmoms:R:1`, `magmoms:R:3` | `magmoms` | 以 Bohr 磁子为单位的磁矩：沿 z 的数值，或矢量。 |
-| `mforces:R:1`, `mforces:R:3` | `mforces` | 每个磁矩所受的力 −∂E/∂**m**，单位 eV 每 Bohr 磁子。 |
+| `mforces:R:1`, `mforces:R:3` | `mforces` | 每个磁矩所受的力 −∂E/∂**m**，单位为 eV 每 Bohr 磁子。 |
+| `sphere_moment:R:1`, `sphere_moment:R:3` | `sphere_moment` | 每个原子周围球内的磁矩，单位为 Bohr 磁子（[DFT](../../dft/dft.md#the-results-in-the-system)）。 |
 
-当多个属性给出同一列时，与列同名的属性优先，如 `forces` 优于 `force`；否则第一个给出该列，如 `vel` 在 `momenta` 之前；其余保留各自名称。任何其他属性成为同名的列：`float64`、`int64`、布尔或字符串列，宽度大于 1 时为数组列。没有 `Properties` 时，一帧为 `species:S:1:pos:R:3`，与普通 XYZ 文件相同。
+有时两个属性对应 MDAPY 的同一列，例如 `force` 和 `forces`。这时，与该列同名的属性成为这一列。如果都不同名，例如 `vel` 和 `momenta`，则采用文件中排在前面的那个。另一个属性保留自己的名称。
 
-写出时，`element` 写为 `species`，`positions` 写为 `pos`，`velocities` 写为以 Å/fs 表示的 `vel`，`atomic_energies` 写为 `energies`。其他列保留名称；嵌套数组列逐行展平。文件只保存数字和文本而不保存位宽，因此任意位宽的整数列读回为 `int64`，`float32` 为 `float64`，除 `atomic_virials` 和 `born_charges` 以外的嵌套数组读回为展平的分量；[MDAPY 格式](mdapy.md)保留每种类型和形状。其他类型的列、缺失值，以及空字符串或含空格的字符串无法写出。
+其他属性都成为同名的列，类型为 `float64`、`int64`、布尔或文本，宽度大于 1 时为数组列。没有 `Properties` 的帧，按 `species:S:1:pos:R:3` 读取，与普通的 XYZ 文件相同。
+
+写出时，`element` 写为 `species`，`positions` 写为 `pos`，`velocities` 写为 `vel`，单位 Å/fs，`atomic_energies` 写为 `energies`。其他列的名称不变。如果每个原子的数组不止一维，就逐行展平后写出。
+
+文件不保存数值的位宽，因此整数读回时都是 `int64`，`float32` 变为 `float64`。多维数组读回时是展平的，只有 `atomic_virials` 和 `born_charges` 例外。要保留所有的类型和形状，请使用 [MDAPY 格式](mdapy.md)。
 
 ## 注释行 { #the-comment-line }
 
 | 键 | 含义 | 在 MDAPY 中 |
 |---|---|---|
 | `Lattice` | 9 个数：依次为晶格矢量 **a**、**b**、**c** | `box.matrix` |
-| `pbc` | 每个方向的 `T` 或 `F`；有 `Lattice` 时默认为 `T T T` | `box.pbc` |
+| `pbc` | 每个方向各一个 `T` 或 `F`，也可以只写一个，表示所有方向；有 `Lattice` 时默认为 `T T T` | `box.pbc` |
 | `Origin` | 3 个数：盒子的角点；仅在非零时写出 | `box.origin` |
 | `Properties` | 逐原子列，见上文 | |
 | `energy` | 总能量，eV | `info["energy"]` |
 | `virial` | 按 Fortran 顺序的 9 个数，或按 Voigt 顺序（xx yy zz yz xz xy）的 6 个数，eV | `info["virial"]`，3×3 |
 | `stress` | 同样的排列，eV/Å<sup>3</sup>，拉伸为正 | `info["stress"]`，3×3，GPa |
 
-这些键不区分大小写，因为 GPUMD 用小写书写。没有 `Lattice` 的帧得到一个包围其原子的非周期盒子（见[模拟盒子](../../structures/box.md)），此时不能有为真的 `pbc` 或 `Origin`。全零的 `Lattice` 配假的 `pbc` 视为没有 `Lattice`。
+这些键不区分大小写，因为 GPUMD 用小写书写。没有 `Lattice` 的帧，盒子由 MDAPY 按原子的范围确定，而且没有周期性（见[模拟盒子](../../structures/box.md)）。这时不能有 `Origin`，`pbc` 也不能为真。如果 `Lattice` 全为零，而且 `pbc` 为假，就当作没有 `Lattice`。
 
-其他每个键成为 `info` 的一个条目，保留其大小写。其值读为 `int64`、`float64`、布尔值（`T`、`F`、`True`、`False`、`true`、`false`、`TRUE`、`FALSE`）、上述类型之一的数组（以空格或逗号分隔）、`_JSON ` 前缀之后的 JSON，否则为文本。没有值的键为 `True`。含空格的值用 `""`、`''`、`{}` 或 `[]` 引起，反斜杠使下一个字符按字面处理。
+**其他的键**成为 `info` 的条目，大小写不变。它们的值按下面的顺序尝试，采用第一个符合的类型：
 
-不含 `=` 的注释行没有 `key=value` 对：它是普通 XYZ 文件的自由注释，如 `water, relaxed with PBE`，整体保存为 `info["comment"]`，其中的单词不作为键。写出时按 `comment="..."` 写回。
+- `int64`、`float64` 或布尔值（`T`、`F`、`True`、`False`、`true`、`false`、`TRUE`、`FALSE`）；
+- 由上述某种类型的值组成的数组，以空格或逗号分隔；
+- 前缀 `_JSON ` 之后的 JSON；
+- 文本。
 
-写出时，数字、布尔值、文本和一维数组按原样写出。其他值（其他形状的数组、映射、`None`，以及读回时会变成数字的文本）写为 `_JSON`，以便原样读回。`info` 不能使用键 `Lattice`、`pbc`、`Origin` 和 `Properties`（大小写不论）。
+没有值的键为 `True`。值中有空格时，要用 `""`、`''`、`{}` 或 `[]` 括起来。反斜杠表示后一个字符按原样读取。
+
+**自由注释。** 普通 XYZ 文件的注释行往往没有 `=`，例如 `water, relaxed with PBE`。MDAPY 把它整行保存为 `info["comment"]`，写出时写为 `comment="..."`。
+
+**写出 `info`。** 数字、布尔值、文本，以及含有多个数字的一维数组直接写出。其他内容写为 `_JSON`，包括其他形状的数组、映射、`None`，以及读回时会变成数字的文本。数值不会改变，但数字列表读回时是 NumPy 数组，其他列表读回时是元组。
 
 ## 其他程序 { #other-programs }
 
-- **ASE** 存储动量而非速度；MDAPY 读取它们并写出 `vel`，ASE 将其保存为名为 `vel` 的数组。ASE 把 `charge` 属性读作由计算器计算的电荷。
-- **OVITO** 把速度写为 `velo`，单位为给它时的单位，并把 MDAPY 的 `vel` 读作同名属性。MDAPY 把 `velo` 保存为同名列，因为其单位不在文件中；对于来自 metal 单位 LAMMPS 的速度，`system.with_columns(velocities=system["velo"])` 即按 Å/ps 采用。
-- **GPUMD** 训练文件（`train.xyz`）给出 `energy`、eV 单位的 `virial` 或符号如上的 eV/Å<sup>3</sup> 单位 `stress`，以及逐原子的 `force`。GPUMD 的 `dump_exyz` 把其压强张量写在键 `stress` 下；它压缩为正，符号相反。MDAPY 按原样读取该值，因此请检查这类文件中 `stress` 的符号。
+- **ASE** 保存动量而不是速度，MDAPY 读取时会换算成速度。MDAPY 写出的是 `vel`，ASE 把它保存为同名的数组。ASE 会把属性 `charge` 当作计算器算出的电荷。
+- **OVITO** 把速度写为 `velo`，单位与它得到速度时相同，并把 MDAPY 的 `vel` 读为同名的属性。文件中没有说明 `velo` 的单位，因此 MDAPY 只把它保存为同名的列。如果这些速度来自使用 metal 单位的 LAMMPS，单位就是 Å/ps，可以用 `system.with_columns(velocities=system["velo"])` 把它们设为体系的速度。
+- **GPUMD** 的训练文件（`train.xyz`）包含 `energy`、每个原子的力 `force`，以及 `virial`（eV）或 `stress`（eV/Å<sup>3</sup>，符号与上表相同）。
+
+!!! warning "`dump_exyz` 的应力"
+    GPUMD 的 `dump_exyz` 命令把压强张量写在 `stress` 键下，以压缩为正，与上表的符号相反。MDAPY 按文件中的数值读取，因此对这类文件，你需要自己改变符号。
+
+## 错误 { #errors }
+
+- 体系没有 `element` 列时，`write` 会抛出 [`MissingProperty`](../api/utilities.md#mdapy.errors.MissingProperty)。
+- 某一列的类型不受支持、有缺失值，或者其中的文本为空或含有空格时，`write` 会抛出错误，并指出是哪一列。
+- `info` 中有键 `Lattice`、`pbc`、`Origin` 或 `Properties`（不论大小写），或者 `energy`、`virial`、`stress` 写成了大写时，`write` 会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
 
 ## 另见 { #see-also }
 
 - 扩展 XYZ 规范，libAtoms：<https://github.com/libAtoms/extxyz>
 
-<!-- translated from 34be131c22fb -->
+<!-- translated from c5a4769160d6 -->

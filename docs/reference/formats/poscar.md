@@ -1,8 +1,8 @@
 # VASP POSCAR
 
-The format `poscar` reads and writes the POSCAR and CONTCAR files of VASP,
-one structure per file. Files named `POSCAR*` or `CONTCAR*`, or with
-extension `.vasp` or `.poscar`, are recognized.
+MDAPY reads and writes the POSCAR and CONTCAR files of VASP, which contain one structure each.
+`read` and `write` recognize the format `poscar` by a file name that starts with `POSCAR` or
+`CONTCAR`, or by the extension `.vasp` or `.poscar`.
 
 ```python
 import mdapy as mp
@@ -37,46 +37,50 @@ Direct
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `elements` | list of str | | Reading only: the elements of the species, for files without a line of element symbols (VASP 4). |
-| `direct` | bool | `True` | Writing only: write fractional (Direct) coordinates; `False` writes Cartesian coordinates. |
+| `elements` | list of str | | Reading only: the elements in the order of the file, for a file without a line of element symbols (VASP 4) |
+| `direct` | bool | `True` | Writing only: `True` writes fractional coordinates (Direct), `False` Cartesian ones |
 
 ## Reading
 
 | Line | Meaning | In MDAPY |
 |---|---|---|
 | 1 | comment | `info["comment"]` |
-| 2 | scaling factor: one number, a negative number giving the cell volume in Å<sup>3</sup>, or three numbers scaling x, y and z | applied to the box and Cartesian coordinates |
+| 2 | the scaling factor: one number, a negative number whose absolute value is the volume of the cell in Å<sup>3</sup>, or three numbers that scale x, y and z | applied to the box and to Cartesian coordinates |
 | 3–5 | lattice vectors | `box.matrix`; the box is periodic in all directions |
-| 6 | element symbols; POTCAR labels such as `Na_pv` or `Na_pv/6a2f546d` name the element before `_` | `element` |
+| 6 | the element symbols. In the label of a POTCAR, such as `Na_pv` or `Na_pv/6a2f546d`, the part before `_` or `/` is the element | `element` |
 | 7 | number of atoms of each element | |
 | 8 | optional `Selective dynamics` (first letter S) | |
 | next | `Direct`, or `Cartesian` (first letter C or K) | |
 | N lines | coordinates, and with selective dynamics three flags `T` (may move) or `F` | `positions`, `movable` |
 
-Words after the coordinates and flags, such as site labels, and text after
-`!` are ignored. A VASP 4 file, which has no line of element symbols, needs
-`elements=`.
+MDAPY ignores words after the coordinates and flags, such as site labels, and any text after
+`!`. A file of VASP 4 has no line of element symbols, so you must give `elements=`.
 
-A CONTCAR may continue with velocities: the line after the coordinates gives
-their coordinates (`Direct` if it starts with D, Cartesian otherwise; VASP
-leaves it blank and ASE writes `Cartesian`), followed by one line per atom in
-Å/fs, which become `velocities` in Å/ps. The lattice velocities and vectors
-of a variable-cell run (a line starting with L) and the predictor-corrector
-block of molecular dynamics are skipped.
+A CONTCAR may also contain velocities. The line after the coordinates says in which coordinates
+they are: `Direct` if it starts with D, and Cartesian otherwise (VASP leaves the line blank, and
+ASE writes `Cartesian`). One line per atom follows, in Å/fs, and MDAPY converts the values to
+`velocities` in Å/ps. MDAPY skips the lattice velocities and vectors of a run with a variable
+cell, which begin with a line that starts with L, and the predictor-corrector block of molecular
+dynamics.
 
 ## Writing
 
-VASP needs the atoms of each element together. Atoms are grouped by element
-in the order of first appearance, keeping their order within an element, so
-a system whose elements are already grouped keeps its order. A POSCAR has no
-box origin: coordinates are written relative to the origin of the box, and
-the box read back has its origin at zero. Fractional coordinates are
-computed from the Cartesian positions, so they can differ from round numbers
-in the last digit, as in the example above. The comment line is
-`info["comment"]` or "written by MDAPY". The scaling factor is 1. With a
-`movable` column (three booleans per atom) the file has selective dynamics,
-and with `velocities` a velocity block in Å/fs after a blank line, as VASP
-writes it.
+**Order of the atoms.** VASP needs the atoms of one element together. MDAPY therefore groups the
+atoms by element, in the order in which the elements first appear, and keeps the order within an
+element. The atoms of a system that is already grouped keep their order.
+
+**Coordinates.** A POSCAR cannot store the origin of a box, so MDAPY writes the coordinates
+relative to it, and the box that you read back has its origin at zero. MDAPY computes fractional
+coordinates from the Cartesian positions. They can therefore differ from a round number in the
+last digit, as in the example above.
+
+**Other lines.** The comment is `info["comment"]`, or "written by MDAPY" without one, and the
+scaling factor is 1. If the system has the column `movable`, three booleans per atom, the file
+has selective dynamics. If it has `velocities`, they follow in Å/fs after a blank line, as VASP
+writes them.
+
+The system needs an `element` column and at least one atom, and the comment must be a single
+line. Otherwise `write` raises an error.
 
 ## See also
 

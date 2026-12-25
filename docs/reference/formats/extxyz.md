@@ -1,10 +1,11 @@
 # Extended XYZ
 
-The format `extxyz` (extensions `.xyz` and `.extxyz`) stores one or more
-frames, each with per-atom columns, a lattice and global values such as the
-energy. MDAPY reads and writes the conventions of ASE
+A file in the extended XYZ format contains one or more frames, each with columns per atom, a
+lattice and values of the whole frame such as the energy. It is the usual format of training
+sets. MDAPY reads and writes the conventions of ASE
 ([Larsen et al. (2017)](../references.md#larsen2017)) and GPUMD
-([Fan et al. (2022)](../references.md#fan2022)).
+([Fan et al. (2022)](../references.md#fan2022)). `read` and `write` recognize the format
+`extxyz` by the extension `.xyz` or `.extxyz`.
 
 ```python
 from pathlib import Path
@@ -31,10 +32,9 @@ Cu 0 0 0 0 0 0
 Cu 1.8 1.8 0 0 0 0
 ```
 
-Each frame is a line with the number of atoms, a comment line of
-`key=value` pairs, and one line per atom whose columns are described by the
-`Properties` key. Frames follow each other directly; blank lines may only end
-the file.
+A frame begins with a line for the number of atoms and a comment line of `key=value` pairs.
+Then there is one line per atom, and the key `Properties` describes its columns. The next frame
+follows directly, and blank lines are allowed only at the end of the file.
 
 ## Options
 
@@ -42,13 +42,14 @@ Reading has no options. Writing has one:
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `columns` | list of str | all columns | Per-atom columns to write. `element` and `positions` are always written, first. |
+| `columns` | list of str | all columns | the columns to write. MDAPY always writes `element` and `positions`, and writes them first |
 
 ## Per-atom columns
 
-`Properties` lists each column as `name:type:width`, with type `R` (real),
-`I` (integer), `L` (logical, `T` or `F`) or `S` (string). Some names become
-MDAPY columns:
+`Properties` describes each column as `name:type:width`. The type is `R` (real), `I` (integer),
+`L` (logical, `T` or `F`) or `S` (text). MDAPY knows the following names. If such a property has
+another type or width than in this table, `read` raises
+[`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError).
 
 | Property | MDAPY column | Conversion |
 |---|---|---|
@@ -65,73 +66,89 @@ MDAPY columns:
 | `born_charges:R:9` | `born_charges` | 3×3, row by row. |
 | `magmoms:R:1`, `magmoms:R:3` | `magmoms` | Magnetic moments in Bohr magnetons: numbers along z, or vectors. |
 | `mforces:R:1`, `mforces:R:3` | `mforces` | The force on each moment, −∂E/∂**m**, in eV per Bohr magneton. |
+| `sphere_moment:R:1`, `sphere_moment:R:3` | `sphere_moment` | The moments within a sphere around each atom, in Bohr magnetons ([DFT](../../dft/dft.md#the-results-in-the-system)). |
 
-When several properties give the same column, a property named as the column
-gives it, such as `forces` beside `force`; otherwise the first one does, such as
-`vel` before `momenta`; the others keep their own names. Any other
-property becomes a column of the same name: a `float64`, `int64`, boolean or
-string column, or for a width above 1 an array column. Without `Properties`,
-a frame has `species:S:1:pos:R:3`, as plain XYZ files do.
+Sometimes two properties belong to the same column of MDAPY, such as `force` and `forces`. The
+one that has the name of the column then becomes the column. If neither has it, as with `vel`
+and `momenta`, the first in the file does. The other keeps its own name.
 
-When writing, `element` is written as `species`, `positions` as `pos`,
-`velocities` as `vel` in Å/fs, and `atomic_energies` as `energies`. Other
-columns keep their names; nested array columns are flattened row by row.
-The file holds numbers and text without their widths, so integer columns of
-any width come back as `int64`, `float32` as `float64`, and nested arrays
-other than `atomic_virials` and `born_charges` as their flat components; the
-[MDAPY format](mdapy.md) keeps every type and shape.
-Columns of other types, missing values, and strings that are empty or
-contain blanks cannot be written.
+Any other property becomes a column of its own name with the type `float64`, `int64`, boolean or
+text, and an array column when the width is above 1. A frame without `Properties` has the columns
+`species:S:1:pos:R:3`, like a plain XYZ file.
+
+When MDAPY writes a file, `element` becomes `species`, `positions` becomes `pos`, `velocities`
+becomes `vel` in Å/fs, and `atomic_energies` becomes `energies`. The other columns keep their
+names. An array column with more than one dimension per atom is written flat, row by row.
+
+The file does not store the widths of numbers. Integers therefore come back as `int64` and
+`float32` as `float64`, and nested arrays come back flat, except `atomic_virials` and
+`born_charges`. Use the [MDAPY format](mdapy.md) to keep every type and shape.
 
 ## The comment line
 
 | Key | Meaning | In MDAPY |
 |---|---|---|
 | `Lattice` | 9 numbers: the lattice vectors **a**, **b**, **c**, one after the other | `box.matrix` |
-| `pbc` | `T` or `F` for each direction; with a `Lattice`, the default is `T T T` | `box.pbc` |
+| `pbc` | `T` or `F` for each direction, or one for all; with a `Lattice`, the default is `T T T` | `box.pbc` |
 | `Origin` | 3 numbers: the corner of the box; written only when not zero | `box.origin` |
 | `Properties` | the per-atom columns, see above | |
 | `energy` | total energy, eV | `info["energy"]` |
 | `virial` | 9 numbers in Fortran order, or 6 in Voigt order (xx yy zz yz xz xy), eV | `info["virial"]`, 3×3 |
 | `stress` | the same layout, eV/Å<sup>3</sup>, positive under tension | `info["stress"]`, 3×3, GPa |
 
-These keys are recognized in any letter case, as GPUMD writes them in lower
-case. A frame without `Lattice` gets a non-periodic box around its atoms
-(see [Simulation box](../../structures/box.md)), and may then not have `pbc` true or
-an `Origin`. A `Lattice` of zeros with `pbc` false counts as no `Lattice`.
+MDAPY recognizes these keys in upper and lower case, because GPUMD writes them in lower case. A
+frame without `Lattice` gets a box around its atoms that is not periodic (see
+[Simulation box](../../structures/box.md)). It must not have an `Origin` or a `pbc` that is true. A
+`Lattice` of zeros with `pbc` false counts as no `Lattice`.
 
-Every other key becomes an entry of `info`, keeping its case. Its value is
-read as an `int64`, a `float64`, a boolean (`T`, `F`, `True`, `False`, `true`,
-`false`, `TRUE`, `FALSE`), an array of one of these (separated by blanks or
-commas), JSON after the prefix `_JSON `, or else text. A key without a value
-is `True`. Values with blanks are quoted with `""`, `''`, `{}` or `[]`, and a
-backslash makes the next character literal.
+**Other keys** become entries of `info` and keep their case. MDAPY reads a value as the first of
+these that fits:
 
-A comment line without `=` holds no `key=value` pair: it is the free comment of a
-plain XYZ file, such as `water, relaxed with PBE`, kept whole as `info["comment"]`,
-and its words are not keys. Writing puts it back as `comment="..."`.
+- an `int64`, a `float64` or a boolean (`T`, `F`, `True`, `False`, `true`, `false`, `TRUE`,
+  `FALSE`);
+- an array of one of these types, separated by blanks or commas;
+- JSON after the prefix `_JSON `;
+- text.
 
-When writing, numbers, booleans, text and 1-dimensional arrays are written
-as such. Other values (arrays of other shapes, mappings, `None`, and text that
-would read back as a number) are written as `_JSON` so that they read back
-unchanged. `info` cannot use the keys `Lattice`, `pbc`, `Origin` and
-`Properties`, in any case.
+A key without a value is `True`. A value that contains blanks is quoted with `""`, `''`, `{}` or
+`[]`, and a backslash makes the next character literal.
+
+**A free comment.** Plain XYZ files often have a comment without any `=`, such as
+`water, relaxed with PBE`. MDAPY keeps it whole as `info["comment"]` and writes it back as
+`comment="..."`.
+
+**Writing `info`.** MDAPY writes numbers, booleans, text and one-dimensional arrays of several
+numbers directly. For everything else it uses `_JSON`: arrays of another shape, mappings, `None`,
+and text that would otherwise come back as a number. The values stay the same, but a list of
+numbers comes back as a NumPy array, and any other list as a tuple.
 
 ## Other programs
 
-- **ASE** stores momenta rather than velocities; MDAPY reads them and writes
-  `vel`, which ASE keeps as an array named `vel`. ASE reads a `charge`
-  property as charges computed by a calculator.
-- **OVITO** writes velocities as `velo`, in the units it was given them, and
-  reads MDAPY's `vel` as a property of that name. MDAPY keeps `velo` as a
-  column of that name, since its units are not in the file; for velocities
-  that came from LAMMPS in metal units, `system.with_columns(velocities=system["velo"])`
-  takes them in Å/ps.
-- **GPUMD** training files (`train.xyz`) give `energy`, `virial` in eV or
-  `stress` in eV/Å<sup>3</sup> with the sign above, and `force` per atom.
-  GPUMD's `dump_exyz` writes its pressure tensor under the key `stress`; it is
-  positive under compression, the opposite sign. MDAPY reads the value as
-  written, so check the sign of `stress` from such files.
+- **ASE** stores momenta instead of velocities, and MDAPY converts them when it reads a file.
+  MDAPY writes `vel`, which ASE keeps as an array of that name. ASE takes a property `charge` for
+  charges that a calculator computed.
+- **OVITO** writes velocities as `velo`, in the units in which it received them, and reads the
+  `vel` of MDAPY as a property of that name. MDAPY keeps `velo` as a column of that name, because
+  the file does not say its units. If the velocities came from LAMMPS in metal units, they are
+  in Å/ps, and `system.with_columns(velocities=system["velo"])` makes them the velocities of the
+  system.
+- **GPUMD** training files (`train.xyz`) contain `energy`, the force on each atom as `force`, and
+  either `virial` in eV or `stress` in eV/Å<sup>3</sup> with the sign of the table above.
+
+!!! warning "The stress of `dump_exyz`"
+    The command `dump_exyz` of GPUMD writes the pressure tensor under the key `stress`, positive
+    under compression. This is the opposite sign, and MDAPY reads the value as it is written.
+    Change the sign yourself for such files.
+
+## Errors
+
+- When the system has no `element` column, `write` raises
+  [`MissingProperty`](../api/utilities.md#mdapy.errors.MissingProperty).
+- When a column has a type that the format does not know, a missing value, or text that is empty
+  or contains a blank, `write` raises an error that names the column.
+- When `info` contains the key `Lattice`, `pbc`, `Origin` or `Properties` in any case, or
+  `energy`, `virial` or `stress` with capital letters, `write` raises
+  [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter).
 
 ## See also
 

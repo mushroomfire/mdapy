@@ -1,10 +1,9 @@
 # VASP OUTCAR
 
-The format `outcar` reads the OUTCAR files of VASP, one frame per ionic
-step of a single point, a relaxation or molecular dynamics, with the
-forces, the energy and the virial of each. Files named `OUTCAR*`, or with
-extension `.outcar`, are recognized. MDAPY reads OUTCAR files but does not
-write them.
+MDAPY reads the OUTCAR files of VASP, but does not write them. Whether the file comes from a
+single point, a relaxation or molecular dynamics, each ionic step becomes a frame with its
+forces, its energy and its virial. `read` recognizes the format `outcar` by a file name that starts
+with `OUTCAR`, or by the extension `.outcar`.
 
 <!-- skip-test -->
 ```python
@@ -29,30 +28,33 @@ last.info["converged"]  # whether the electronic loop reached EDIFF
 | `free  energy   TOTEN` | `info["energy"]` (eV), the free energy, of which the forces are the slope |
 | `aborting loop because EDIFF is reached` in the step | `info["converged"]` |
 
-Every ionic step is read, whether its electronic loop converged or not,
-so that a single point that did not converge still gives its atoms;
-`info["converged"]` tells which steps reached EDIFF, and a training set
-keeps those (see [Training sets from VASP](../../mlip/vasp.md)).
+MDAPY reads every ionic step, also one whose electronic loop did not converge. You therefore
+still get the atoms of a single point that failed. `info["converged"]` tells you which steps
+reached EDIFF, and a training set should keep only those (see
+[Training sets from VASP](../../mlip/vasp.md)).
 
-A step ends at its line `FREE ENERGIE OF THE ION-ELECTRON SYSTEM`; the
-lines of the machine-learned force field of VASP 6, which start with `ML`,
-are not steps. A step cut short at the end of the file is left out.
-Numbers that VASP writes without a space between them, as
-`-10293.69148-10013.02274`, are read apart.
+A step ends at its line `FREE ENERGIE OF THE ION-ELECTRON SYSTEM`. MDAPY does not count the lines
+of the machine-learned force field of VASP 6, which start with `ML`, and leaves out a step that is
+cut short at the end of the file. When VASP writes two numbers without a space between them, as in
+`-10293.69148-10013.02274`, MDAPY separates them.
 
-The stress in GPa is `-virial / volume` (see
-[Units and conventions](../units.md)), the same as that of ASE, which takes
-it from the line in kB. ASE's `get_potential_energy()` gives the energy
-extrapolated to zero smearing, and `get_potential_energy(force_consistent=True)`
-the free energy TOTEN that MDAPY reads.
+**The stress.** To get the stress in GPa, compute `-virial / volume * units.EV_PER_A3_TO_GPA` with
+[`mdapy.units`](../units.md#conversion-factors). It is the stress that ASE takes from the line in kB.
+
+**The energy.** VASP writes two energies. MDAPY reads the free energy TOTEN, the one that belongs
+to the forces. In ASE this is `get_potential_energy(force_consistent=True)`, whereas
+`get_potential_energy()` returns the energy extrapolated to zero smearing.
 
 ## Errors
 
-[`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError) at the line of
-the fault for: no line of ions per type before the first step, one that
-cannot be read, POTCAR lines that do not match the ions per type, an
-unknown element, a step without lattice vectors, positions and forces or
-free energy, and a line with fewer numbers than it should have.
+When a file cannot be read, `read` raises
+[`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)
+and names the line. This happens in these situations:
+
+- before the first step, there is no line of ions per type, or MDAPY cannot read it;
+- the POTCAR lines do not match the ions per type, or name an unknown element;
+- a step lacks its lattice vectors, its positions and forces, or its free energy;
+- a step has fewer atoms than the ions per type say, or a line has too few numbers.
 
 ## See also
 

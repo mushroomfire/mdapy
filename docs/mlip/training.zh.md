@@ -3,7 +3,7 @@
 
 如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 `train_mirap` 训练出 [MIRAP](../simulation/potentials/mirap.md) 势函数。训练需要一块 NVIDIA GPU，不需要 PyTorch。训练方案与 [mirap](https://github.com/mushroomfire/mirap) 相同，也能读取 mirap 的输入文件，不过 [mirap 的少数功能](#what-is-not-there-yet)这里还没有。如果还不知道该计算哪些结构，可以让[主动学习](active-learning.md)替你挑选。
 
-下面的例子训练一个铝的小模型。为了节省时间，能量、力和维里没有用 DFT 计算，而是用一个 EAM 势函数代替：
+下面的例子训练一个铝的小模型。能量、力和维里通常由 DFT 计算，这里为了节省时间，改用一个 EAM 势函数来计算：
 
 ```python
 import numpy as np
@@ -85,7 +85,7 @@ DFT 程序给出的总能量可以直接使用，数值再大也没关系。MDAP
 | `lr` | float64 | 4e-3，给出 `start` 时为 3e-4 | | 第一个 epoch 之后的学习率 |
 | `lr_min` | float64 | 2e-6 | | 训练结束时的学习率 |
 | `start` | 路径 | `None` | | 从一个训练好的模型[开始训练](#starting-from-another-model)，而不是从随机参数开始 |
-| `max_hours` | float64 | `None` | h | 训练多长时间后[停下](#going-on-after-a-stop)，从调用时算起 |
+| `max_hours` | float64 | `None` | h | 训练的[时间上限](#going-on-after-a-stop)，从调用时算起 |
 | `seed` | int32 | 0 | | 随机数种子，决定留出哪些构型、初始参数以及构型的使用顺序 |
 | `settings` | 路径或 dict | `None` | | [`mirap train` 的输入文件](#an-input-file-of-mirap)，或者其中的表 |
 | `log` | bool | `True` | | 是否每个 epoch 打印一行 |
@@ -149,7 +149,7 @@ train_mirap("cu-ni", "cu_ni.xyz", start="mirap-m-omat.npz", epochs=30)
 train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
 ```
 
-新模型的大小、截断半径和其他设置都与 `start` 相同，给出不同的值会报错。模型参数和特征的缩放也从 `start` 接着用。优化器和学习率则重新开始，如果没有给出 `lr`，学习率从 3e-4 开始。
+新模型的大小、截断半径和其他设置都与 `start` 相同，给出不同的值会报错。模型参数和特征的缩放也沿用 `start` 的。优化器和学习率则重新开始，如果没有给出 `lr`，学习率从 3e-4 开始。
 
 不能从 `mirap.txt` 开始训练，因为它里面的表不包含模型参数。如果模型是用 mirap 训练的，要用 mirap 1.2.0 或更新的版本转换：
 
@@ -159,7 +159,7 @@ mirap export model.pt --training model.npz
 
 目前有两类模型只能用 mirap 微调：一类是 MIRAP-X，另一类是在短距离处改用 ZBL 排斥势的模型（`zbl_takeover`），例如已发布的 MPtrj 和 SPICE 模型。
 
-微调的效果好不好，要注意这几点：
+微调能不能成功，关键在下面几点：
 
 - **与从头训练比较。** 微调不一定更好。只有几百个构型时，力可能更准，能量却可能更差，所以要用两个模型都没见过的构型来比较它们。
 - **留意过拟合。** 只有几百个构型时，要看日志里力的误差。如果 `valid` 的误差上升，而 `train` 的误差还在下降，就减小 `epochs` 重新训练。
@@ -171,9 +171,9 @@ mirap export model.pt --training model.npz
 
 ## 停止后继续训练 { #going-on-after-a-stop }
 
-训练中途停下，例如到了集群的时间限制，不会前功尽弃。重复同样的调用，或者重新提交同一个作业，就会从最后一个检查点继续，每个 epoch 结束时都会写一次检查点。如果训练已经完成，调用会立即返回结果。
+训练中途停下，例如到了集群的时间限制，不必从头再来。重复同样的调用，或者重新提交同一个作业，就会从最后一个检查点继续，每个 epoch 结束时都会写一次检查点。如果训练已经完成，调用会立即返回结果。
 
-在集群上最好设置 `max_hours`，让训练在两个 epoch 之间自己停下。时间从调用时算起，包括读取构型的时间，而且至少会训练一个 epoch。最后一次拟合参考能量和计算最终误差是在这之后进行的，大约要花一个 epoch 的时间，所以 `max_hours` 至少要比作业的时间限制少两个 epoch。
+在集群上最好设置 `max_hours`，让训练在两个 epoch 之间自己停下。时间从调用时算起，包括读取构型的时间，而且至少会训练一个 epoch。最后一次拟合参考能量和计算最终误差是在这之后进行的，大约要花一个 epoch 的时间，所以 `max_hours` 至少要比作业的时间限制少两个 epoch 的时间。
 
 一个文件夹只对应一次训练。如果换了构型、`start` 或任何设置，包括 epoch 数，调用就会报错，只有 `max_hours` 和 `log` 可以改。
 
@@ -200,7 +200,7 @@ mirap export model.pt --training model.npz
 
 - 用多块 GPU 训练；
 - 用 AMD GPU 训练，MDAPY 还没有测试过；
-- 其他模型：X 大小的模型、多个消息层、磁性模型和带电荷的模型；
+- 训练其他模型，包括 X 档模型、有多个消息层的模型、磁性模型和带电荷的模型；
 - 外推等级，它是[主动学习](active-learning.md#training-with-mirap)挑选构型的方法之一。
 
 ## 错误 { #errors }

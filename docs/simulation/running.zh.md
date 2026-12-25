@@ -100,7 +100,7 @@ MDAPY 和 LAMMPS 的结果逐步一致，只有 Langevin 动力学的随机力�
 
 | 方法或属性 | 含义 |
 |---|---|
-| `velocities(temperature, *, seed)` | 按给定温度（K）为原子生成高斯分布的随机速度，总动量为零。种子和原子相同，得到的速度就相同，与原子位置无关 |
+| `velocities(temperature, *, seed)` | 按给定温度（K）为原子生成高斯分布的随机速度。除非用 `movable` 列固定了原子，总动量为零。种子和原子相同，得到的速度就相同，与原子位置无关 |
 | `run(steps, ...)` | 运行 `steps` 个时间步，参数见下 |
 | `iterate(steps, *, save_every, ...)` | 和 `run` 一样运行，参数也相同，但可以用循环每隔 `save_every` 步取出一次原子，不必都留在内存里，见[写入文件的帧](records.md#frames-in-files) |
 | `command(commands)` | 把一行或多行命令交给 LAMMPS（仅限 LAMMPS），见[在 LAMMPS 中](in-lammps.md#lammps-commands) |
@@ -232,10 +232,10 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 | `thermal_velocities` | `MissingProperty` | 体系没有质量，也没有元素 |
 | `set_pka` | `InvalidParameter` | 能量不是正数；方向不是三个有限的数，或者为零；给出的编号没有对应的原子；同时给出了 `index` 和 `element`；体系中没有这种元素的原子 |
 | | `MissingProperty` | 体系没有质量，也没有元素；体系没有元素，却给出了 `element` |
-| `run`、`iterate` | `InvalidParameter` | 步数为负；系综、恒压器或恒温器的名称不存在；阻尼时间、`thermo`、`save_every` 或 `seed` 不是正数；没有使用珠子却设了 `thermostat_damping=math.inf` |
+| `run`、`iterate` | `InvalidParameter` | 步数为负；系综、恒压器或恒温器的名称不存在；阻尼时间、`thermo`、`save_every` 或 `seed` 不是正数；没有使用珠子却设了 `thermostat_damping=math.inf`；设了 `keep_momentum=True`，却没有在 `"nvt"` 或 `"npt"` 中使用 `"langevin"` 恒温器，或者有原子被固定或按给定速度移动 |
 | | | 使用恒温器但没有给出正的温度，或者没有可以运动的原子；使用恒压器但没有给出压强，或者在 MDAPY 中所用的计算器不能计算维里，或者在 `"nph"` 和 `"nphug"` 中原子没有温度 |
-| | | 恒压器不适用于这个盒子：`"aniso"` 或 `"tri"` 要求盒子各方向都是周期的，`"xy"` 要求前两个矢量方向是周期的，`"x"`、`"y"` 或 `"z"` 要求该轴方向是周期的，而且盒子是 LAMMPS 的形式 |
-| | | `"nphug"` 给了两个压强、给了温度、用了 Langevin 动力学、控制项或 `"xy"`，或者盒子不是周期的；`hugoniot` 不是三个数，或其中的体积不是正数，或者用在了别的系综上；`"msst"` 的错误见[多尺度冲击技术](msst.md#errors) |
+| | | 使用恒压器，但盒子既不是各方向都周期，也不是沿前两个矢量周期；用了 `"x"`、`"y"` 或 `"z"`，但盒子沿该轴不是周期的，或者第一个矢量不沿 x，或者第二个矢量不在 xy 平面内 |
+| | | `"nphug"` 给了两个压强、给了温度、用了 Langevin 动力学、`Langevin` 控制项或 `"xy"`，或者盒子不是周期的；`hugoniot` 不是三个数，或其中的体积不是正数，或者用在了 `"nphug"` 和 `"msst"` 以外的系综上；`"msst"` 的错误见[多尺度冲击技术](msst.md#errors) |
 | | `CalculationFailed` | 在 MDAPY 中，能量或力不再是有限值 |
 | `iterate` | `InvalidParameter` | 没有给出 `save_every`。它会立即检查自己的参数，`run` 的其他错误则在读取各帧时才抛出 |
 | `run`、`iterate`、`velocities`、`command` | `InvalidParameter` | 还在读取某次 `iterate` 的帧时就调用 |
@@ -245,4 +245,4 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 !!! quote "请引用"
     使用 MDAPY 自带分子动力学的恒温器和恒压器时，引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)。使用 Langevin 动力学时，引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from af3c45a6082d -->
+<!-- translated from cf5553aaf019 -->

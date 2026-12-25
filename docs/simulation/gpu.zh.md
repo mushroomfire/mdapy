@@ -100,15 +100,16 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 
 盒子变大，这些误差也不会变大，因为 MDAPY 用单精度保存的是原子相对于近邻列表格子的位置，只有几个 Å。
 
-有三种情况需要留意：
+有两种情况需要留意：
 
 - **势函数在截断处不连续**，例如没有设 `shift` 的 `LennardJones` 和 `Morse`。如果一对原子的距离与截断半径只差舍入误差（约 1e-6 Å），就可能在 GPU 上计入而在 CPU 上不计入，或者反过来。
 - **在消费级显卡上用双精度。** 这类显卡的双精度比单精度慢得多，最好用混合精度。
-- **Langevin 动力学。** GPU 自己产生随机数。同一个种子在 GPU 上每次都得到同样的模拟，但与 CPU 上的不同。
+
+随机力不影响这个比较。`seed` 相同时，Langevin 动力学在 GPU 和 CPU 上用的是同样的随机数。
 
 ## 分子动力学 { #molecular-dynamics }
 
-使用上表中的势函数时，力和时间积分都在 GPU 上计算。[MDAPY 自带的分子动力学](ensembles.md#how-mdapy-integrates)在 CPU 上能做的，在 GPU 上也都能做，包括所有系综（`"nve"`、`"nvt"`、`"npt"`、`"nph"`、`"nphug"` 和 `"msst"`）、所有恒压器、两种恒温器、`movable` 列和各种[控制项](controls.md)。
+使用上表中的势函数时，力和时间积分都在 GPU 上计算。[MDAPY 自带的分子动力学](ensembles.md#how-mdapy-integrates)在 CPU 上能做的，在 GPU 上也都能做，包括所有系综（`"nve"`、`"nvt"`、`"npt"`、`"nph"`、`"nphug"` 和 `"msst"`）、所有恒压器、两种恒温器、`movable` 列和各种[控制项](controls.md)。只有[路径积分](pimd.md)不同，它的力在 GPU 上计算，珠子由 CPU 移动。
 
 其他能用 GPU 的计算器，例如[平面波 DFT](../dft/dft.md) 和 PyTorch 模型，只在 GPU 上计算力，原子由 CPU 来移动。与计算这些力相比，移动原子几乎不花时间。
 
@@ -124,4 +125,4 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 
 GPU 上的模拟有多快，见 [GPU 上的分子动力学](../performance/gpu.md)。
 
-<!-- translated from c3eb1b9f34e4 -->
+<!-- translated from fcfaf1f2d438 -->

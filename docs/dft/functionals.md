@@ -1,6 +1,6 @@
 # Pseudopotentials and functionals
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 The [DFT calculator](dft.md) reads its pseudopotentials from UPF files, takes the
 functional of exchange and correlation from them unless `functional` names another, and

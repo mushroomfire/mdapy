@@ -1,6 +1,6 @@
 # 电子结构 { #electronic-structure }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#the-electronic-structure-against-quantum-espresso)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#the-electronic-structure-against-quantum-espresso)</p>
 
 `mdapy.properties.electronic.electronic_structure(system, calculator)` 用计算器 [`DFT`](dft.md) 对晶体做一次自洽场，然后给出在该密度的势中任意波矢处的电子能量：沿布里渊区路径的能带结构和态密度；以及网格上的各种场：密度、磁化强度和静电势。
 
@@ -118,7 +118,7 @@ with plot.style():
 | `zero_field_splitting()` | [`ZeroFieldSplitting`](zero-field-splitting.md#results) | 自旋为 1 或更大、仅 Γ 点时，由电子偶极相互作用引起的零场分裂，MHz |
 | `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | 超胞能带反折叠到原胞的路径上（[页面](unfolding.md)） |
 | `bader()` | `BaderResult` | 每个原子的 Bader 电荷、体积，有自旋时还有磁矩（[页面](charges.md#bader-charges-of-a-ground-state)） |
-| `work_function(axis=None)` | (2,) float64 | 薄片模型上、下表面的功函数，eV（[页面](slabs.md#work-functions)） |
+| `work_function(axis=None)` | (2,) float64 | 平板模型上、下表面的功函数，eV（[页面](slabs.md#work-functions)） |
 | `dielectric(mesh=None)` | `DielectricResponse` | 绝缘体的高频介电张量和 Born 有效电荷（[页面](dielectric.md)） |
 | `dielectric_function(energies=None, *, mesh=None, bands=None, sigma=None, damping=None, scissors=0.0)` | [`DielectricFunction`](dielectric-function.md#results) | 光频下的介电张量，来自带间跃迁和自由载流子 |
 | `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](../properties/phonons.md#results) | 密度泛函微扰理论给出的简谐声子，在超胞的波矢上（[页面](dfpt.md)） |

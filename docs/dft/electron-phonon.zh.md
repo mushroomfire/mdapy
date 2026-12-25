@@ -1,6 +1,6 @@
 # 电声耦合 { #electron-phonon-coupling }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#electron-phonon-coupling)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#electron-phonon-coupling)</p>
 
 金属中的电子被声子散射，热电子由此加热原子。`electron_phonon` 从第一性原理计算这一耦合的强弱：由[微扰理论](dfpt.md)求出每个声子引起的势，再取它在电子态之间的矩阵元。它给出[双温模型](../simulation/two-temperature.md)中随电子温度变化的耦合系数 G，无需任何实测参数，还给出超导理论中的耦合常数 λ 和 Eliashberg 谱函数 α²F。它是 `ElectronicStructure` 的一个方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果：
 

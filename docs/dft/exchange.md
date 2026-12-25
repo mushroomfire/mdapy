@@ -1,6 +1,6 @@
 # Exchange interactions
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#exchange-interactions)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#exchange-interactions)</p>
 
 `exchange` turns the moments of a ferromagnet into flat [spin spirals](spin-spirals.md)
 on a mesh of wave vectors through Γ. From their energies it gives the exchange

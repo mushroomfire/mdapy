@@ -1,6 +1,6 @@
 # Dielectric response
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 `dielectric` gives the high-frequency dielectric tensor of an
 insulator, ε∞, that of the electrons with the ions held fixed, and the Born effective

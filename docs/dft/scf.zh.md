@@ -1,6 +1,6 @@
-# 自洽场不收敛时
+# 自洽迭代不收敛怎么办
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 经过 `max_iterations` 步仍未收敛的自洽场会抛出 [`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed)，异常中带有最后的能量。它的[日志](logs.md)说明原因：能量变化量和密度残差应大约每一两步下降一个数量级。[自洽场流程图](index.md#a-self-consistent-field)说明哪个参数作用于哪个阶段。
 

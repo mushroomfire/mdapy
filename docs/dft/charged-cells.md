@@ -1,6 +1,6 @@
 # Charged cells
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#charged-cells)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#charged-cells)</p>
 
 A point defect of a semiconductor or an insulator holds electrons it took from the
 crystal or gave to it: the vacancy of diamond is found neutral and with one electron

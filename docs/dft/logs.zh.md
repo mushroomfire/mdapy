@@ -1,6 +1,6 @@
 # 日志、标签与续算
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 [DFT](dft.md) 的每次计算可以把各步写入日志，把所用的每个参数与结果一起保存，并可保存基态供下一次计算作为起点。训练集的标签把这些全部带进文件。
 

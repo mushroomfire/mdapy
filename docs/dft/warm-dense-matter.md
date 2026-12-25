@@ -1,6 +1,6 @@
 # Shocks and warm dense matter
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#the-hugoniot-of-a-shock)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#the-hugoniot-of-a-shock)</p>
 
 Matter behind a strong shock, or deep in a planet, is as dense as several times that at
 rest, and so hot that its electrons are excited with its atoms.

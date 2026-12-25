@@ -1,6 +1,6 @@
 # GPU、内存与精度 { #gpus-memory-and-precision }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 本页说明多块 GPU 如何分担一个或多个构型，以及一个晶胞占用多少 GPU 显存；[DFT](dft.md) 的参数 `precision` 和 `kernels` 选择运算精度和使用哪一套计算核。
 

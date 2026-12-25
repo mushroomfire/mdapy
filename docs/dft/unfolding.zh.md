@@ -1,6 +1,6 @@
 # 能带反折叠
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 超胞（合金或含缺陷的晶体）的能带会折叠进它较小的布里渊区。`unfold` 把它们搬回到穿过原胞布里渊区的一条路径上：在该路径的每个波矢处，给出超胞的所有态及各自的谱权重，即该态在这个波矢处具有原胞平移对称性的部分。`unfold` 是 `ElectronicStructure` 的方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果；下面的 `structure` 就是这样一个对象。
 

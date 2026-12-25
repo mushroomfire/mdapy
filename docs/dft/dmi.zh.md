@@ -1,6 +1,6 @@
 # Dzyaloshinskii–Moriya 相互作用
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#dzyaloshinskiimoriya-interaction)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#dzyaloshinskiimoriya-interaction)</p>
 
 在没有反演对称性的铁磁体中，自旋轨道耦合使磁矩偏好某一种旋转方向胜过另一种：这就是 Dzyaloshinskii–Moriya 相互作用（[Dzyaloshinsky 1958](../reference/references.md#dzyaloshinsky1958)，[Moriya 1960](../reference/references.md#moriya1960)）。它使 B20 晶体和薄膜出现长周期螺旋和斯格明子。`spiralization` 针对缓慢变化的磁矩给出它，方法是用小波矢平面[自旋螺旋](spin-spirals.md)及其上自旋轨道耦合的一阶项（[Heide et al. 2009](../reference/references.md#heide2009)）：
 

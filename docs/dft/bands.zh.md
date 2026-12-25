@@ -1,6 +1,6 @@
 # 能带与态密度
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 `energies` 给出晶体在任意波矢处的能带，`band_structure` 给出沿其布里渊区路径的能带，`dos` 给出其态密度，它们都来自一次自洽场得到的势场，无需为每个波矢重新做自洽场。它们都是 `ElectronicStructure` 的方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果，该函数运行一次自洽场；下面的 `structure` 就是这样一个对象。硅的能带和态密度：
 

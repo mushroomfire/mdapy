@@ -1,6 +1,6 @@
 # 热电子 { #hot-electrons }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#hot-electrons)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#hot-electrons)</p>
 
 飞秒激光脉冲或快离子会把金属的电子加热到数万开尔文，而原子仍是冷的。`DFT(electron_temperature=T)` 计算电子处于自身温度时的晶体，`hot_electrons` 则由这类自洽场得到[双温模型](../simulation/two-temperature.md)所需的量：电子热容及电子与原子的耦合系数（作为电子温度的数值表），同时给出电子的自由能、熵、化学势和压强：
 

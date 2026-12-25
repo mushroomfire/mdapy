@@ -1,6 +1,6 @@
 # Cutoffs, k-points and their errors
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 A result of the [DFT](dft.md) depends on the cutoff of the plane waves `encut`, the mesh of k-points (`kspacing` or `kpoints`) and, in a metal, the smearing `sigma`. Each is raised, or for the smearing lowered, until the quantity wanted stops changing: differences of energy and forces converge long before total energies, and a stress or a magnetic anisotropy needs more than an energy. Two of the errors left MDAPY estimates itself: the Pulay stress of a finite cutoff and the error of the mesh.
 

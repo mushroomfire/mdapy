@@ -1,6 +1,6 @@
 # Electron-phonon coupling
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#electron-phonon-coupling)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#electron-phonon-coupling)</p>
 
 The electrons of a metal scatter off its phonons, and so hot electrons heat the atoms.
 `electron_phonon` computes how strongly, from first principles: the matrix elements of

@@ -1,6 +1,6 @@
 # Bonds: COHP and COOP
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 The crystal orbital Hamilton population (COHP) of a pair of atoms shares the energy of
 each state out to the bonds: negative where the state bonds the two atoms, positive where

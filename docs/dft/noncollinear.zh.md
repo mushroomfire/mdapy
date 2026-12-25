@@ -1,6 +1,6 @@
 # 非共线磁性与自旋轨道耦合
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 以矢量给出磁矩使自旋非共线，`spin_orbit=True` 把电子的自旋与其运动耦合起来；两者都使能带成为旋量。
 

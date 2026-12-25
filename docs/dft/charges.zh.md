@@ -1,6 +1,6 @@
 # 原子的电荷与磁矩 { #charges-and-moments-of-the-atoms }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 晶胞的电荷密度可以用三种方式分配给各原子：按 Hirshfeld 权重和按 Bader 分割面（在 [DFT](dft.md) 的每次计算中或之后进行），以及通过电子结构的[赝轨道投影](projections.md)。
 

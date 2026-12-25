@@ -1,6 +1,6 @@
 # Zero-field splitting
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#zero-field-splitting)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#zero-field-splitting)</p>
 
 The levels of a spin of 1 or more split without any magnetic field: the triplet of the
 negative nitrogen-vacancy centre of diamond by 2.87 GHz, the frequency its use as a

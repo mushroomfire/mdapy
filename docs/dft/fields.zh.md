@@ -1,6 +1,6 @@
 # 网格上的密度与势
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 `density`、`magnetization`、`electrostatic_potential`、`kinetic_energy_density` 和 `elf` 给出自洽场在其网格上的各个场，每个都是一个 `VolumetricField`：可对它积分、切出等值面绘图、做面内平均或写入文件。它们是 `ElectronicStructure` 的方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果，该函数运行一次自洽场；下面的 `structure` 就是这样一个对象。硅的密度和铁的磁化强度：
 

@@ -1,6 +1,6 @@
 # Hot electrons
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#hot-electrons)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#hot-electrons)</p>
 
 A femtosecond laser pulse, or a fast ion, heats the electrons of a metal to tens of
 thousands of kelvin while its atoms are still cold. `DFT(electron_temperature=T)`

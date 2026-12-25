@@ -1,6 +1,6 @@
 # Dzyaloshinskii–Moriya interaction
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#dzyaloshinskiimoriya-interaction)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#dzyaloshinskiimoriya-interaction)</p>
 
 In a ferromagnet without inversion symmetry, spin-orbit coupling favours one sense of
 rotation of the moments over the other: the Dzyaloshinskii–Moriya interaction

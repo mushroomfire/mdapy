@@ -60,7 +60,7 @@ hide:
 - **[DFT 计算器](dft.md)** 计算晶胞的能量、力和维里，用于弛豫、分子动力学和训练集。`DFT(encut, ...).compute`
 - **[赝势与泛函](functionals.md)** 可以读取哪些赝势文件，LDA、PBE、PBEsol、r2SCAN、HSE06 和 DFT+U 怎么选。`pseudopotentials`、`functional`、`hubbard`
 - **[截断能、k 点及其误差](convergence.md)** 要达到所需的精度，截断能和 k 点要取多大，以及怎样修正 Pulay 应力。`encut`、`kspacing`、`basis_correction`、`mesh_error`
-- **[自洽场不收敛时](scf.md)** 先改哪个参数，不行再试什么。`preconditioner`、`mixing`、`rescue`
+- **[自洽迭代不收敛怎么办](scf.md)** 先改哪个参数，不行再试什么。`preconditioner`、`mixing`、`rescue`
 - **[日志、标签与续算](logs.md)** 通过日志文件了解计算进展，从以前算好的基态接着算。`log`、`save`、`start`
 - **[GPU、内存与精度](gpus.md)** 用多块 GPU 分担一个或多个晶胞，让大晶胞放得进显存。`comm`、`precision`
 
@@ -152,7 +152,7 @@ flowchart TB
     R --> L["<b>result</b> · <b>last</b> · log · save"]
 ```
 
-如果迭代不收敛，[自洽场不收敛时](scf.md)会告诉你先改其中哪些参数。给出 `comm` 后，多块 GPU 分担一个晶胞的 k 点和自旋；GPU 的数量超过 k 点与自旋的组合数时，能带也会分给多块 GPU 计算，见[多 GPU](gpus.md#many-gpus)。
+如果迭代不收敛，[自洽迭代不收敛怎么办](scf.md)会告诉你先改其中哪些参数。给出 `comm` 后，多块 GPU 分担一个晶胞的 k 点和自旋；GPU 的数量超过 k 点与自旋的组合数时，能带也会分给多块 GPU 计算，见[多 GPU](gpus.md#many-gpus)。
 
 ## 需要什么，有哪些限制 { #what-it-needs-and-its-limits }
 

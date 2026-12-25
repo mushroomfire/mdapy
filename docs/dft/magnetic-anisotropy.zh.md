@@ -1,6 +1,6 @@
 # 磁各向异性
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · 与 Quantum ESPRESSO 力定理（`lforcet`）的比较见[下文](#how-the-results-compare-with-quantum-espresso)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · 与 Quantum ESPRESSO 力定理（`lforcet`）的比较见[下文](#how-the-results-compare-with-quantum-espresso)</p>
 
 `ElectronicStructure.magnetic_anisotropy(directions)` 用力定理给出磁各向异性能：当磁体的磁化从晶体的一个方向转到另一个方向时，其能量经由自旋轨道耦合如何变化。[电子结构](electronic-structure.md)先做一次自洽场，采用共线自旋、不含自旋轨道耦合；对每个方向，把各点的磁化强度转到沿该方向，加入自旋轨道耦合，再在该势场中做一遍能带计算得到带能。带能之差就是各向异性能，代价是每个方向只做一遍能带计算，而不是为每个方向做带自旋轨道耦合的自洽场。
 

@@ -1,6 +1,6 @@
 # Hessian labels
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#hessian-labels)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#hessian-labels)</p>
 
 A frame of a training set gives one energy and three forces for each atom.
 `DFT(hessian=True)` adds the second derivatives of the energy with the positions of the

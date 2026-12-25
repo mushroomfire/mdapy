@@ -1,6 +1,6 @@
 # 光学谱 { #optical-spectra }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 `dielectric_function` 给出晶体在光学频率范围内各频率处的介电张量 ε(ω)，并由它得到折射率、反射率、吸收系数、光电导率和能量损失函数。它把自洽场能带之间独立电子的跃迁加起来，对金属还加上自由载流子的响应。它是 `ElectronicStructure` 的一个方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果。电子彼此响应时的静态张量以及 Born 有效电荷则由 [`dielectric`](dielectric.md) 给出。
 

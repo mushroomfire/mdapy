@@ -1,6 +1,6 @@
 # Phonons by perturbation theory
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 `phonons` gives the harmonic [phonons](../properties/phonons.md) of the crystal without a supercell:
 the response of the bands of the self-consistent field to a displacement of the atoms

@@ -1,6 +1,6 @@
 # 投影态密度
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 各电子态投影到赝势所带的原子赝轨道上（例如铁的 3s、4s、3p 和 3d），这些赝轨道按 Löwdin 方法正交归一化（超软和 PAW 赝势在其重叠算符下进行），做法同 Quantum ESPRESSO 的 `projwfc.x`。`projected_dos` 给出每个原子、每个赝轨道的态密度（其各 m 分量合在一起），形式同 `dos` 给出的总态密度；`populations` 给出自洽场中每个赝轨道的电子数，有自旋时还给出其磁矩。二者都是 `ElectronicStructure` 的方法，它是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果，该函数运行一次自洽场；下面的 `structure` 就是这样一个对象。
 

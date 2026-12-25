@@ -1,6 +1,6 @@
 # 磁态与初始磁矩
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 DFT 从原子的初始磁矩出发，用自旋计算磁性体系。本章共八页：
 

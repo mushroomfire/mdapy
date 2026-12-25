@@ -1,6 +1,6 @@
 # 缺陷的激发态
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#excited-states)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#excited-states)</p>
 
 色心通过在带隙中两个能级间移动一个电子来吸收和发射光。`DFT(excitation=...)` 用 delta-SCF 计算电子移动后的晶胞：给定所指定轨道的占据数，让密度和能带与之自洽，所得的能量、力和维里就是激发态的能量、力和维里。由此得到吸收和发射能量、缺陷吸收光后弛豫到的结构以及零声子线。
 

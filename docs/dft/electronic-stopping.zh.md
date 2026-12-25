@@ -1,6 +1,6 @@
 # TDDFT 计算电子阻止本领 { #electronic-stopping-from-tddft }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#electronic-stopping)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#electronic-stopping)</p>
 
 !!! warning "实验性功能"
     本版本新增，已用铝和氟化锂中的氢做过检验；接口仍可能改变。

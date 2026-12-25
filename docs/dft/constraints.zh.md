@@ -1,6 +1,6 @@
 # 约束磁矩
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 设置 `constrain_moments` 后，每个原子的磁矩固定为它在 `magmoms` 中的值。能量、力和维里是晶胞在这些磁矩下的值，若不加固定，自洽场就会离开这一状态。由此可以得到磁矩大于或小于基态磁矩时的能量（如被加热到接近居里点的磁体中的纵向涨落），也可以为同时描述原子和磁矩的模型生成磁矩、能量和力的标签：
 

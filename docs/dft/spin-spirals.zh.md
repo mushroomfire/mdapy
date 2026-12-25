@@ -1,6 +1,6 @@
 # 自旋螺旋
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#spin-spirals)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#spin-spirals)</p>
 
 `spin_spiral` 使晶体的磁矩从原点处的晶胞到 **R** 处的晶胞绕 z 轴转过 2π **q** · **R**：磁矩在垂直于 z 的平面内时是平面螺旋，偏离该平面时是锥形螺旋。任意波矢 **q**（无论是否为倒格矢的分数）的螺旋，计算量都与其原子所在晶胞本身差不多，而超胞则需要螺旋转满一圈所需的那么多个晶胞：
 

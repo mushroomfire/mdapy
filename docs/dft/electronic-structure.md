@@ -1,6 +1,6 @@
 # Electronic structure
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#the-electronic-structure-against-quantum-espresso)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#the-electronic-structure-against-quantum-espresso)</p>
 
 `mdapy.properties.electronic.electronic_structure(system, calculator)` runs the
 self-consistent field of a crystal once with the calculator

@@ -1,6 +1,6 @@
 # 零场分裂
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#zero-field-splitting)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#zero-field-splitting)</p>
 
 自旋为 1 及以上体系的能级在没有任何磁场时就发生分裂：金刚石带负电氮-空位色心的三重态分裂 2.87 GHz，这一频率正是它用作磁力计和量子比特的基础。`zero_field_splitting` 根据自洽场的占据轨道计算来自未配对电子磁偶极相互作用的那部分分裂：自旋 Hamilton 量 $\mathbf S\cdot\mathbf D\cdot\mathbf S$ 中的张量 **D**、其 D 和 E（MHz）以及主轴。它是 `ElectronicStructure` 的方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果。
 

@@ -1,8 +1,8 @@
 # DFT 计算器 { #the-dft-calculator }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
-`DFT` 在 GPU 上用平面波 Kohn–Sham 密度泛函理论计算周期晶胞的能量、力和位力。它是一个[计算器](../simulation/potentials/calculators.md)，和 MDAPY 的势函数一样：训练集标注、弛豫、分子动力学和性质计算使用它的方式与使用 EAM 或 NEP 相同。对没有已知或可信势函数、原子数不超过几百的晶胞可使用它。[第一个计算](first.md)从安装开始；本页列出它接受什么、给出什么。
+`DFT` 在 GPU 上用平面波 Kohn–Sham 密度泛函理论计算周期晶胞的能量、力和维里。它是一个[计算器](../simulation/potentials/calculators.md)，和 MDAPY 的势函数一样：训练集标注、弛豫、分子动力学和性质计算使用它的方式与使用 EAM 或 NEP 相同。对没有已知或可信势函数、原子数不超过几百的晶胞可使用它。[第一个计算](first.md)从安装开始；本页列出它接受什么、给出什么。
 
 <!-- skip-test -->
 ```python
@@ -23,7 +23,7 @@ frames = []
 for path in sorted(Path("structures").glob("*.xyz")):
     system = read(path)
     frames.append(dft.compute(system, ("energy", "forces", "virial")).attach(system))
-write("train.xyz", frames)  # 每个构型的能量、位力、力和参数
+write("train.xyz", frames)  # 每个构型的能量、维里、力和参数
 ```
 
 晶体任意波矢处的能带及其态密度由它的自洽场得出，即[电子结构](electronic-structure.md)。DFT 需要 MDAPY 的 GPU 部分，在 NVIDIA GPU 上用 `pip install "mdapy[cuda12]"` 安装：AMD GPU 和 NVIDIA 库见[安装](../getting-started/installation.md#on-a-gpu)。没有它时，`DFT` 抛出错误，说明需要安装什么。
@@ -59,7 +59,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `charge` | float64 | `0.0` | e | 晶胞电荷，移走电子为正：价电子数减去电荷，置于使晶胞呈电中性的均匀背景中；能量是晶胞本身的能量，不做尺寸修正（[带电晶胞](charged-cells.md)） |
 | `bands` | int32 | `None` | | 每个 k 点和自旋的能带数；默认对固定占据为占据能带数再多 10 %，至少多四条；否则对 N 个电子取 1.2 N/2 与 N/2 + 4 中较大者，有共线自旋的初始 `magmoms` 时，至少为电子较多那一自旋的电子数加 4，当有电子应处于其上方时（`electrons_above`，如展宽很大时）更多（HSE06 不如此） |
 | `symmetry` | bool | `None` | | 由 [spglib](https://spglib.readthedocs.io) 找到的晶体对称性：只算不可约 k 点，密度、投影子占据数、力和应力做对称化；矢量磁矩或自旋轨道耦合时为磁群的对称性；默认值 `None` 表示 `True` |
-| `basis_correction` | bool 或 float64 | `False` | eV per atom | 把 Pulay 应力加到位力上：`True` 在每次计算时由截断能略高和略低的两个额外自洽场估计 dE/dln(`encut`)，给数值则直接使用（[Pulay 应力](convergence.md#the-pulay-stress)） |
+| `basis_correction` | bool 或 float64 | `False` | eV per atom | 把 Pulay 应力加到维里上：`True` 在每次计算时由截断能略高和略低的两个额外自洽场估计 dE/dln(`encut`)，给数值则直接使用（[Pulay 应力](convergence.md#the-pulay-stress)） |
 
 ### 泛函、自旋与修正 { #the-functional-the-spins-and-the-corrections }
 
@@ -72,18 +72,18 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `spin_orbit` | bool | `False` | | 旋量上的自旋轨道耦合，用全相对论赝势（[自旋轨道耦合](noncollinear.md#spin-orbit-coupling)） |
 | `spin_spiral` | (3,) float64 | `None` | | 自旋螺旋的波矢 **q**，以倒格矢的分数表示：晶胞中的磁矩（矢量 `magmoms`）在位于 **R** 的晶胞中绕 z 转过 2π **q** · **R**（[自旋螺旋](spin-spirals.md)） |
 | `hubbard` | str 到 (str, float64) 的映射 | `None` | eV | DFT+U：给元素指定其一个赝轨道的标签（如 `"3d"`）和 U |
-| `dipole_correction` | int32 或 str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | 对沿该晶胞矢量有真空的薄片模型或分子：用锯齿势抵消其周期镜像偶极子的电场（[薄片模型与偶极修正](slabs.md#slabs-and-the-dipole-correction)） |
+| `dipole_correction` | int32 或 str | `None` | `0`, `1`, `2`, `"x"`, `"y"`, `"z"` | 对沿该晶胞矢量有真空的平板模型或分子：用锯齿势抵消其周期镜像偶极子的电场（[平板模型与偶极修正](slabs.md#slabs-and-the-dipole-correction)） |
 
 ### 自洽场 { #the-self-consistent-field }
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `tolerance` | float64 | 1e-6 | eV | 当能量变化小于它、密度变化的 Hartree 能低于它、且输入与输出密度的能量之差在它以内（`energy_difference`）时，自洽场停止；力和位力按剩余变化做修正 |
+| `tolerance` | float64 | 1e-6 | eV | 当能量变化小于它、密度变化的 Hartree 能低于它、且输入与输出密度的能量之差在它以内（`energy_difference`）时，自洽场停止；力和维里按剩余变化做修正 |
 | `max_iterations` | int32 | 100 | | 自洽场失败前的步数 |
 | `mixing` | float64 | None | | 每步取密度残差的比例；None 表示无自旋时 0.7（同 Quantum ESPRESSO），有自旋时 0.4 |
 | `magnetic_mixing` | float64 | 1.0 | | 有自旋时每步取磁化强度残差的比例，即 VASP 的 AMIX_MAG |
-| `kerker` | float64 | 1.5 | 1/Å | 混合中 Kerker 预条件子的波矢，0 为不用；3.0 使大的磁性金属晶胞用更少步收敛（54 个铁原子减半），带真空的分子和薄片模型则用更多步 |
-| `preconditioner` | str | `"kerker"` | `"kerker"`, `"ldos"` | 总密度混合的预条件子：`"ldos"` 取每步费米能级处的局域态密度（[Herbst and Levitt 2021](../reference/references.md#herbst2021)），它屏蔽金属，而不屏蔽晶胞中的真空或绝缘体部分：适合薄片模型、表面，以及在 Kerker 下磁矩游移或丢失的磁性合金 |
+| `kerker` | float64 | 1.5 | 1/Å | 混合中 Kerker 预条件子的波矢，0 为不用；3.0 使大的磁性金属晶胞用更少步收敛（54 个铁原子减半），带真空的分子和平板模型则用更多步 |
+| `preconditioner` | str | `"kerker"` | `"kerker"`, `"ldos"` | 总密度混合的预条件子：`"ldos"` 取每步费米能级处的局域态密度（[Herbst and Levitt 2021](../reference/references.md#herbst2021)），它屏蔽金属，而不屏蔽晶胞中的真空或绝缘体部分：适合平板模型、表面，以及在 Kerker 下磁矩游移或丢失的磁性合金 |
 | `seed` | int32 | 0 | | 随机初始能带的种子 |
 | `restart` | bool 或 str | `False` | `True`, `"atomic"`, `"second_order"` | 每次计算从上一次的能带和密度出发，如弛豫或分子动力学的各步；`"second_order"` 由前三次计算外推密度（[Arias et al. 1992](../reference/references.md#arias1992)），沿分子动力学迭代更少；训练集标注应冷启动 |
 | `start` | 路径 | `None` | | 由 `save` 写出的基态，首次计算从它出发（[文件中的基态](logs.md#the-ground-state-in-a-file)） |
@@ -117,7 +117,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | 属性或方法 | 含义 |
 |---|---|
 | `cutoff` | 0：计算器不需要近邻列表 |
-| `compute(system, properties, *, neighbors=None)` | 以 eV 为单位的自由能，eV/Å 的力，要求时给出 eV 的位力；`neighbors` 不使用 |
+| `compute(system, properties, *, neighbors=None)` | 以 eV 为单位的自由能，eV/Å 的力，要求时给出 eV 的维里；`neighbors` 不使用 |
 | `last` | 描述上一次计算的字典：见下 |
 | `log`, `start` | 给定的日志和基态 |
 | `save(path)` | 写出上一次计算的基态（[文件中的基态](logs.md#the-ground-state-in-a-file)） |
@@ -148,7 +148,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `parameters` | dict | | 它采用的所有参数（[日志与每次计算的参数](logs.md#the-log-and-the-parameters-of-each-computation)） |
 | `single_steps` | int32 | | `precision="mixed"` 时单精度步数 |
 | `basis_derivative` | float64 | eV per atom | 有 `basis_correction` 时的 dE/dln(`encut`)（[Pulay 应力](convergence.md#the-pulay-stress)） |
-| `basis_correction` | (3, 3) float64 | eV | 有 `basis_correction` 时加上的位力 |
+| `basis_correction` | (3, 3) float64 | eV | 有 `basis_correction` 时加上的维里 |
 | `hybrid_steps` | int32 | | `functional="hse"` 时构造精确交换的次数（[HSE06 杂化泛函](functionals.md#the-hse06-hybrid)） |
 | `exchange_energy` | float64 | eV | `functional="hse"` 时精确交换的部分 |
 | **有自旋时** | | | |
@@ -249,7 +249,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 - [r2SCAN meta-GGA](functionals.md#the-r2scan-meta-gga){#the-r2scan-meta-gga}
 - [HSE06 杂化泛函](functionals.md#the-hse06-hybrid){#the-hse06-hybrid}
 - [Pulay 应力](convergence.md#the-pulay-stress){#the-pulay-stress}
-- [自洽场不收敛时](scf.md){#when-the-self-consistent-field-does-not-converge}
+- [自洽迭代不收敛怎么办](scf.md){#when-the-self-consistent-field-does-not-converge}
 - [日志与每次计算的参数](logs.md#the-log-and-the-parameters-of-each-computation){#the-log-and-the-parameters-of-each-computation}
 - [每个标签保存什么](logs.md#what-each-label-keeps){#what-each-label-keeps}
 - [文件中的基态](logs.md#the-ground-state-in-a-file){#the-ground-state-in-a-file}
@@ -264,6 +264,6 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 - [非共线磁性](noncollinear.md#noncollinear-magnetism){#noncollinear-magnetism}
 - [自旋轨道耦合](noncollinear.md#spin-orbit-coupling){#spin-orbit-coupling}
 - [原子的电荷与磁矩](charges.md){#charges-and-moments-of-the-atoms}
-- [薄片模型与偶极修正](slabs.md#slabs-and-the-dipole-correction){#slabs-and-the-dipole-correction}
+- [平板模型与偶极修正](slabs.md#slabs-and-the-dipole-correction){#slabs-and-the-dipole-correction}
 
 <!-- translated from c2756c1de08f -->

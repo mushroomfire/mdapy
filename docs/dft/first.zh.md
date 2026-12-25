@@ -72,6 +72,6 @@ dos = structure.dos(14, bands=8)  # 每 eV 的态数，14 × 14 × 14 个波矢
 - **计算金属。** 不要用 `smearing="fixed"`。默认是 0.1 eV 的高斯展宽；用 `smearing` 可以换成别的方法，例如 `"marzari-vanderbilt"`，用 `sigma` 设置展宽宽度。全部参数见 [DFT 计算器](dft.md)。
 - **计算磁性材料。** 用 `magmoms` 给原子设置初始磁矩，方法见[磁态](magnetism.md)。
 - **标注训练集。** [从 DFT 得到势函数](../examples/dft-potential.md)演示了从准备结构到训练出模型的全过程。
-- **计算不收敛。** 该改什么，见[自洽场不收敛时](scf.md)。
+- **计算不收敛。** 该改什么，见[自洽迭代不收敛怎么办](scf.md)。
 
 <!-- translated from 53eebfceaa69 -->

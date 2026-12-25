@@ -1,6 +1,6 @@
 # 截断能、k 点及其误差 { #cutoffs-k-points-and-their-errors }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 [DFT](dft.md) 的结果取决于平面波截断能 `encut`、k 点网格（`kspacing` 或 `kpoints`），对金属还取决于展宽 `sigma`。逐一增大它们（展宽则减小），直到所关心的量不再变化：能量差和力远早于总能量收敛，应力和磁各向异性的要求比能量更高。剩下的误差中有两种 MDAPY 自己估计：有限截断能带来的 Pulay 应力和网格误差。
 
@@ -120,13 +120,13 @@ for factor in (4, 8):
 
 ## Pulay 应力 { #the-pulay-stress }
 
-应变晶胞在给出位力的导数中保持其球内的平面波。固定截断能时，应变 ε 下的晶胞实际包含的是按同样方式应变的截断能对应的平面波：膨胀会放进更多平面波，能量随之下降。因此固定截断能下能量的压强（对同样方式计算的几个体积取 −dE/dV）等于位力压强减去
+应变晶胞在给出维里的导数中保持其球内的平面波。固定截断能时，应变 ε 下的晶胞实际包含的是按同样方式应变的截断能对应的平面波：膨胀会放进更多平面波，能量随之下降。因此固定截断能下能量的压强（对同样方式计算的几个体积取 −dE/dV）等于维里压强减去
 
 $$
 \frac{2}{3V}\frac{\partial E}{\partial \ln E_\text{cut}},
 $$
 
-这就是不完备基组的 Pulay 应力（[Francis and Payne (1990)](../reference/references.md#francis1990)），其中 $V$ 为体积，$E_\text{cut}$ 即 `encut`；它随截断能收敛而消失，而能量随截断能下降，所以不含该项的位力偏低，用这种位力弛豫出的晶胞偏小。给 `basis_correction=True` 时，每次带位力的计算从其密度出发再做两个自洽场，平面波和密度的截断能分别提高和降低 $e^{0.025}$ 倍，两者都用较高者所需的网格，由两者能量之差取导数，再把 $-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ 加到位力的对角元上。它们比第一个场步数少，整个计算耗时为原来的两倍半到三倍。该导数几乎不随结构变化：对一套标注，估计一次后作为数值给出（单位 eV/原子），就不再有额外开销：
+这就是不完备基组的 Pulay 应力（[Francis and Payne (1990)](../reference/references.md#francis1990)），其中 $V$ 为体积，$E_\text{cut}$ 即 `encut`；它随截断能收敛而消失，而能量随截断能下降，所以不含该项的维里偏低，用这种维里弛豫出的晶胞偏小。给 `basis_correction=True` 时，每次带维里的计算从其密度出发再做两个自洽场，平面波和密度的截断能分别提高和降低 $e^{0.025}$ 倍，两者都用较高者所需的网格，由两者能量之差取导数，再把 $-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ 加到维里的对角元上。它们比第一个场步数少，整个计算耗时为原来的两倍半到三倍。该导数几乎不随结构变化：对一套标注，估计一次后作为数值给出（单位 eV/原子），就不再有额外开销：
 
 <!-- skip-test -->
 ```python
@@ -140,7 +140,7 @@ derivative = dft.last["basis_derivative"]  # eV 每原子
 labels = DFT(250.0, basis_correction=derivative)  # 同样的修正，不再做额外的场
 ```
 
-`last["basis_correction"]` 保存加上的 (3, 3) 位力，单位 eV。250 eV 下的硅远低于其 PseudoDojo 赝势所需的截断能，Pulay 应力为 0.7 GPa：该截断能下九个体积的能量给出的压强为 2.07 GPa，这些能量与 Quantum ESPRESSO 的相等到 1e-6 eV；不加修正的位力给出 1.34 GPa，加修正后为 2.03 GPa。硅、铝、铜、金刚石和铁中，修正后的压强与能量给出的相差在约 0.1 GPa 以内，600 eV 下的钨（Pulay 应力 16 GPa）在 0.3 GPa 以内；在 k 点少的小晶胞中它的把握较低，因为单个平面波的进出会反映在能量里。力不需要修正：平面波不随原子移动。
+`last["basis_correction"]` 保存加上的 (3, 3) 维里，单位 eV。250 eV 下的硅远低于其 PseudoDojo 赝势所需的截断能，Pulay 应力为 0.7 GPa：该截断能下九个体积的能量给出的压强为 2.07 GPa，这些能量与 Quantum ESPRESSO 的相等到 1e-6 eV；不加修正的维里给出 1.34 GPa，加修正后为 2.03 GPa。硅、铝、铜、金刚石和铁中，修正后的压强与能量给出的相差在约 0.1 GPa 以内，600 eV 下的钨（Pulay 应力 16 GPa）在 0.3 GPa 以内；在 k 点少的小晶胞中它的把握较低，因为单个平面波的进出会反映在能量里。力不需要修正：平面波不随原子移动。
 
 ## 网格误差 { #the-error-of-the-mesh }
 

@@ -1,6 +1,6 @@
 # 微扰理论声子 { #phonons-by-perturbation-theory }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 `phonons` 不用超胞即给出晶体的简谐[声子](../properties/phonons.md)：它计算自洽场能带对原子位移的响应，该位移按波矢 **q** 在晶胞间变化，无论 **q** 是多少，单个晶胞就能容纳它。能量对这类位移的二阶导数，即 **q** 处的动力学矩阵，在与超胞相容的每个波矢上求出，它们的 Fourier 求和就是该超胞的力常数，与 [`phonons`](../properties/phonons.md) 在超胞中移动原子得到的相同。这里的 `phonons` 是 `ElectronicStructure` 的一个方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果；下面的 `structure` 就是这样一个对象。
 

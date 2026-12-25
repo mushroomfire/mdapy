@@ -1,6 +1,6 @@
 # Bands and densities of states
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 `energies` gives the bands of a crystal at any wave vector, `band_structure` along a
 path through its Brillouin zone and `dos` its density of states, all from the potential

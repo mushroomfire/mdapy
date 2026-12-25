@@ -1,6 +1,6 @@
 # 平板、偶极与功函数
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 平板模型是沿某一晶胞矢量带真空层的晶胞。[DFT](dft.md) 修正跨越真空层的偶极电场，其电子结构给出两个表面的功函数。
 

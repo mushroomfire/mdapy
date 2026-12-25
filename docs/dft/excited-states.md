@@ -1,6 +1,6 @@
 # Excited states of defects
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#excited-states)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#excited-states)</p>
 
 A colour centre absorbs and emits light by moving an electron between two of its levels in
 the gap. `DFT(excitation=...)` computes the cell with that electron moved, by delta-SCF:

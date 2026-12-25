@@ -1,6 +1,6 @@
 # 固定总磁矩
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#a-fixed-total-moment)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#a-fixed-total-moment)</p>
 
 设置 `total_magnetization` 后，晶胞的磁矩固定为给定值 M（以 Bohr 磁子为单位）。自旋是共线的，N 个电子中 (N + M) / 2 个自旋向上、(N − M) / 2 个向下；在带电荷 q 的[晶胞](charged-cells.md)中，N 是原子的价电子数减去 q。能量、力和维里是晶胞在该磁矩下的值：
 

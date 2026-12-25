@@ -1,6 +1,6 @@
 # 带电晶胞
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#charged-cells)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#charged-cells)</p>
 
 半导体或绝缘体中的点缺陷会从晶体获得电子，或把电子交给晶体：金刚石的空位有中性和多一个电子两种状态，氮-空位色心有中性和带负电两种状态。`DFT(charge=q)` 计算带该电荷的晶胞，从而得到各电荷态的能量、弛豫结构和势垒。
 

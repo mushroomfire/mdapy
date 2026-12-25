@@ -213,7 +213,7 @@ plugins:
             The DFT calculator: DFT 计算器
             Pseudopotentials and functionals: 赝势与泛函
             Cutoffs, k-points and their errors: 截断能、k 点及其误差
-            When the field does not converge: 自洽场不收敛时
+            When the field does not converge: 自洽迭代不收敛怎么办
             Logs, labels and restarts: 日志、标签与续算
             GPUs, memory and precision: GPU、内存与精度
             Magnetism: 磁性

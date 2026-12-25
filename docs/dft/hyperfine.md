@@ -1,6 +1,6 @@
 # Hyperfine tensors
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#hyperfine-tensors)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#hyperfine-tensors)</p>
 
 The spin of the unpaired electrons of a defect or a radical acts on the magnetic moments
 of the nuclei around it and splits the lines of its magnetic resonance spectrum. Each

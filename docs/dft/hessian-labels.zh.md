@@ -1,6 +1,6 @@
 # Hessian 标签 { #hessian-labels }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#hessian-labels)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#hessian-labels)</p>
 
 训练集的一个构型给出一个能量和每个原子的三个力分量。`DFT(hessian=True)` 再加上能量对原子位置的二阶导数，即所有力的斜率，N 个原子共 9N² 个数，由同一自洽场经[微扰理论](dfpt.md)的响应得到。在共线自旋的磁体中，它还给出原子移动时每个原子磁矩如何变化。用它们训练的势函数能学到声子和弹性常数所来自的曲率。
 

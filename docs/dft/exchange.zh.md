@@ -1,6 +1,6 @@
 # 交换相互作用
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#exchange-interactions)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#exchange-interactions)</p>
 
 `exchange` 把铁磁体的磁矩转成过 Γ 点波矢网格上的平面[自旋螺旋](spin-spirals.md)。由它们的能量给出一个原子与各近邻星之间的交换相互作用 J、自旋波刚度，以及平均场近似和无规相近似下的居里温度。每个螺旋只需单原子晶胞的一次自洽场。这样得到的交换相互作用是这些螺旋所描绘的经典 Heisenberg 模型的参数，即磁体的自旋-晶格模型或 Monte Carlo 所需的输入：
 

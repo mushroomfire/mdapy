@@ -1,6 +1,6 @@
 # Fixed total moment
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#a-fixed-total-moment)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#a-fixed-total-moment)</p>
 
 With `total_magnetization`, the magnetic moment of the cell is held at a value M, in Bohr
 magnetons. The spins are collinear, and of the N electrons (N + M) / 2 have spin up and

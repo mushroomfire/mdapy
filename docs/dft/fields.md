@@ -1,6 +1,6 @@
 # Densities and potentials on the grid
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 `density`, `magnetization`, `electrostatic_potential`, `kinetic_energy_density` and
 `elf` give the fields of the self-consistent field on its grid, each a

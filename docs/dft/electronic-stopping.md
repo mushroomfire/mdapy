@@ -1,6 +1,6 @@
 # Electronic stopping from TDDFT
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#electronic-stopping)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#electronic-stopping)</p>
 
 !!! warning "Experimental"
     New in this version and checked on hydrogen in aluminium and in lithium fluoride;

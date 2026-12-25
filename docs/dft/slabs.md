@@ -1,6 +1,6 @@
 # Slabs, dipoles and work functions
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 A slab is a cell with vacuum along one of its vectors. The [DFT](dft.md) corrects the field of the dipole across the vacuum, and its electronic structure gives the work functions of the two surfaces.
 

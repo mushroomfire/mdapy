@@ -1,6 +1,6 @@
 # Optical spectra
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 `dielectric_function` gives the dielectric tensor ε(ω) of a crystal at the frequencies of
 light, and from it the refractive index, the reflectivity, the absorption coefficient, the

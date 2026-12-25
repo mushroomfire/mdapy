@@ -1,6 +1,6 @@
 # Spin spirals
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#spin-spirals)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#spin-spirals)</p>
 
 `spin_spiral` turns the moments of the crystal by 2π **q** · **R** about z from the cell
 at the origin to the cell at **R**: a flat spiral where the moments lie in the plane normal

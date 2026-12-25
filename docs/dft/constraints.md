@@ -1,6 +1,6 @@
 # Constrained moments
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 With `constrain_moments`, the moment of each atom is held at its value in `magmoms`. The
 energy, the forces and the virial are those of the cell with those moments, a state the

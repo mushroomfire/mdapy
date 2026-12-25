@@ -1,6 +1,6 @@
 # 介电响应 { #dielectric-response }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 `dielectric` 用密度泛函微扰理论给出绝缘体的高频介电张量 ε∞（即离子固定不动时电子的介电张量），以及每个原子的 Born 有效电荷，即单位均匀电场对该原子的作用力：自洽场的能带对电场作出响应，响应改变密度，密度又改变势，直到两者自洽。它是 `ElectronicStructure` 的一个方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果；下面的 `structure` 就是这样一个对象。
 

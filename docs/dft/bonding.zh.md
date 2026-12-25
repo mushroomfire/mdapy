@@ -1,6 +1,6 @@
 # 化学键：COHP 与 COOP
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 原子对的晶体轨道 Hamilton 布居（COHP）把每个态的能量分配到各化学键上：该态使两个原子成键处为负，反键处为正。它积分到费米能级得到 ICOHP，衡量键的强度；晶体轨道重叠布居（COOP）用重叠做同样的事，以电子数为单位，成键态处为正。`cohp` 对距离小于截断值的每一对原子给出二者，做法同 LOBSTER 的投影 COHP，基于赝势的赝轨道并按 Löwdin 方法正交归一化，即[投影态密度](projections.md)所用的轨道。它是 `ElectronicStructure` 的方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果，该函数运行一次自洽场；下面的 `structure` 就是这样一个对象。
 

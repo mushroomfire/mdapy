@@ -1,6 +1,6 @@
 # 赝势与泛函 { #pseudopotentials-and-functionals }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
 [DFT 计算器](dft.md)从 UPF 文件读入赝势，除非 `functional` 指定了别的泛函，否则从中取交换关联泛函，并在 `hubbard` 要求时加上 Hubbard U。它求解的方程，以及如何得到力和应力，见末尾的[定义](#definition)。
 

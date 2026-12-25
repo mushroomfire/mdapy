@@ -1,6 +1,6 @@
 # 超精细张量
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#hyperfine-tensors)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#hyperfine-tensors)</p>
 
 缺陷或自由基中未配对电子的自旋作用于周围原子核的磁矩，使其磁共振谱线分裂。每个原子核都有自己的张量 **A**（自旋 Hamilton 量 $\mathbf S\cdot\mathbf A\cdot\mathbf I$ 中），它们的分布说明哪些原子携带自旋：缺陷就是靠它来识别的。`hyperfine` 用 PAW 数据集从自洽场的自旋密度计算全部原子核的张量。它是 `ElectronicStructure` 的方法，后者是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果。
 

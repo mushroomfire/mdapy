@@ -1,6 +1,6 @@
 # Projected densities of states
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 The states project on the pseudo-orbitals of the atoms
 that the pseudopotentials hold (3s, 4s, 3p and 3d of iron, for one), made orthonormal

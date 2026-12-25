@@ -1,6 +1,6 @@
 # Charges and moments of the atoms
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
 The density of a cell can be shared among its atoms in three ways: by Hirshfeld's weights and by Bader's surfaces, in each computation of the [DFT](dft.md) or after it, and by the [projections on the pseudo-orbitals](projections.md) of an electronic structure.
 

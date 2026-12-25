@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#elastic-constants-at-finite-temperature" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1223,7 +1223,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1234,7 +1234,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1245,7 +1245,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1966,7 +1966,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1977,7 +1977,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1988,7 +1988,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2015,26 +2015,24 @@
   
 
 
-<h1 id="elastic-constants-at-finite-temperature">Elastic constants at finite temperature<a class="headerlink" href="#elastic-constants-at-finite-temperature" title="Permanent link">&para;</a></h1>
+<h1 id="_1">有限温度下的弹性常数<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.properties.elastic.thermal_elastic_constants(qha, calculator, *,
 method="quasi-harmonic", strain=5e-3, supercell=None, mesh=20,
-displacement=0.01, max_force=1e-6, max_steps=5000, symmetry=None)</code> gives the isothermal and
-adiabatic elastic constants of a crystal at the temperatures of a
-<a href="../quasi-harmonic/">quasi-harmonic calculation</a>.</p>
+displacement=0.01, max_force=1e-6, max_steps=5000, symmetry=None)</code> 给出晶体在<a href="../quasi-harmonic/">准谐计算</a>各温度下的等温和绝热弹性常数。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">thermal_elastic_constants</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.thermodynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">quasi_harmonic</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>  <span class="c1"># relaxed, as for the phonons</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>  <span class="c1"># 已弛豫，同声子计算</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">qha</span> <span class="o">=</span> <span class="n">quasi_harmonic</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">901</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">thermal_elastic_constants</span><span class="p">(</span><span class="n">qha</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">result</span><span class="o">.</span><span class="n">isothermal</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># C11 in GPa at each temperature</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">result</span><span class="o">.</span><span class="n">isothermal</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 各温度下的 C11（GPa）</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span><span class="o">.</span><span class="n">adiabatic</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>  <span class="c1"># C44</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">fast</span> <span class="o">=</span> <span class="n">thermal_elastic_constants</span><span class="p">(</span><span class="n">qha</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"quasi-static"</span><span class="p">)</span>
 </code></pre></div>
-<p>The isothermal constants of copper by both methods:</p>
+<p>两种方法得到的铜的等温常数：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2049,34 +2047,21 @@ adiabatic elastic constants of a crystal at the temperatures of a
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/thermal-elastic"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Elastic constants of copper at finite temperature" src="../../../properties/images/thermal-elastic.png" /></p>
-<p><em>Copper with the EAM potential of Mishin et al., quasi-harmonic (solid) and
-quasi-static (dotted): the crystal softens as it heats. The quasi-static
-constants, which see only the expansion, soften less; at low temperature
-the zero-point vibrations make the quasi-harmonic ones a little stiffer.</em></p>
-<p>The elastic constants at a temperature are the second derivatives of the
-free energy with respect to strain, at the volume of that temperature.
-They are found in the cells of the quasi-harmonic grid around the volumes
-of the temperatures, two more on either side, and taken at each volume by
-a cubic polynomial through those cells.</p>
+<p><img alt="铜在有限温度下的弹性常数" src="../../../properties/images/thermal-elastic.png" /></p>
+<p><em>用 Mishin 等人 EAM 势函数的铜，准谐（实线）和准静态（点线）：晶体受热变软。准静态常数只包含热膨胀，软化较少；低温下零点振动使准谐常数略硬。</em></p>
+<p>某温度下的弹性常数是该温度体积下自由能对应变的二阶导数。它们在准谐网格中各温度体积附近的晶胞（两侧各多取两个）上计算，再用穿过这些晶胞的三次多项式给出各体积处的值。</p>
 <ul>
-<li><code>"quasi-harmonic"</code>: the free energy is the static energy and the free
-  energy of the vibrations, from the phonons of each strained cell. This
-  takes 73 phonon calculations for each cell, a few seconds with an EAM
-  potential.</li>
-<li><code>"quasi-static"</code>: the static energy alone, at the volume of each
-  temperature; the crystal softens only as it expands. Without phonons, it
-  is much faster, and close to the quasi-harmonic constants well below the
-  melting point, but stiffer as it nears.</li>
+<li><code>"quasi-harmonic"</code>：自由能为静态能量加振动自由能，后者由每个应变晶胞的声子得到。每个晶胞需要 73 次声子计算，用 EAM 势函数时为几秒。</li>
+<li><code>"quasi-static"</code>：仅用静态能量，在各温度的体积处计算；晶体仅因膨胀而变软。不计算声子，因此快得多，远低于熔点时接近准谐常数，接近熔点时则偏硬。</li>
 </ul>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2085,75 +2070,69 @@ a cubic polynomial through those cells.</p>
 <td><code>QuasiHarmonicResult</code></td>
 <td></td>
 <td></td>
-<td>the quasi-harmonic calculation, with its cells</td>
+<td>准谐计算结果，含其晶胞</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>computes energies and forces, as for the quasi-harmonic calculation</td>
+<td>计算能量和力，同准谐计算</td>
 </tr>
 <tr>
 <td><code>method</code></td>
 <td>str</td>
 <td><code>"quasi-harmonic"</code></td>
 <td></td>
-<td><code>"quasi-harmonic"</code> or <code>"quasi-static"</code></td>
+<td><code>"quasi-harmonic"</code> 或 <code>"quasi-static"</code></td>
 </tr>
 <tr>
 <td><code>strain</code></td>
 <td>float64</td>
 <td>5e-3</td>
 <td></td>
-<td>the magnitude <span class="arithmatex">\(h\)</span> of the Lagrangian strains of the finite differences</td>
+<td>有限差分的 Lagrange 应变幅度 <span class="arithmatex">\(h\)</span></td>
 </tr>
 <tr>
 <td><code>supercell</code>, <code>mesh</code>, <code>displacement</code></td>
 <td></td>
 <td></td>
 <td></td>
-<td>of the phonons of the strained cells, as in <a href="../phonons/"><code>phonons</code></a></td>
+<td>应变晶胞声子的参数，同 <a href="../phonons/"><code>phonons</code></a></td>
 </tr>
 <tr>
 <td><code>max_force</code></td>
 <td>float64</td>
 <td>1e-6</td>
 <td>eV/Å</td>
-<td>convergence of the relaxation of the positions in each strained cell</td>
+<td>每个应变晶胞中位置弛豫的收敛判据</td>
 </tr>
 <tr>
 <td><code>max_steps</code></td>
 <td>int32</td>
 <td>5000</td>
 <td></td>
-<td>largest number of steps of each relaxation</td>
+<td>每次弛豫的最大步数</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
-<td>bool or <code>None</code></td>
+<td>bool 或 <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>compute one of each set of strains that the operations make from each other, and use symmetry in the phonons; with the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code> or <code>False</code>; the default <code>None</code> means <code>True</code></td>
+<td>对由对称操作可互相得到的每组应变只计算一个，并在声子计算中利用对称性，对称操作由 <a href="../../analysis/space-group/">spglib</a> 找到：<code>True</code> 或 <code>False</code>；默认的 <code>None</code> 表示 <code>True</code></td>
 </tr>
 </tbody>
 </table>
-<p>A cubic crystal takes 12 of the 73 strains of the differences, hcp 36.
-With a <a href="../../dft/dft/">DFT</a> all strained cells take one mesh of k-points where the lengths
-of the cells differ by up to 5 %, else those of each cell its own. The strained cells keep
-the supercell of their cell and the periodic images
-its force constants go to, so that their free energies change smoothly
-with the strain, even in a supercell thinner than the force constants
-reach.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>ThermalElasticResult</code>; arrays are read-only.</p>
+<p>差分需要的 73 个应变中，立方晶体只需计算 12 个，hcp 需 36 个。用 <a href="../../dft/dft/">DFT</a> 时，当各晶胞的长度相差不超过 5 % 时，所有应变晶胞用同一套 k 点网格，否则每个晶胞的应变晶胞用它自己的网格。应变晶胞沿用其晶胞的超胞以及力常数所指向的周期镜像，这样即使超胞比力常数的作用范围薄，其自由能也随应变平滑变化。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>一个 <code>ThermalElasticResult</code>；数组是只读的。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2161,66 +2140,47 @@ reach.</p>
 <td><code>temperatures</code></td>
 <td>(T,) float64</td>
 <td>K</td>
-<td>the temperatures</td>
+<td>温度</td>
 </tr>
 <tr>
 <td><code>isothermal</code></td>
 <td>(T, 6, 6) float64</td>
 <td>GPa</td>
-<td>the isothermal elastic constants <span class="arithmatex">\(C^T\)</span>, in Voigt order xx, yy, zz, yz, xz, xy</td>
+<td>等温弹性常数 <span class="arithmatex">\(C^T\)</span>，Voigt 顺序 xx、yy、zz、yz、xz、xy</td>
 </tr>
 <tr>
 <td><code>adiabatic</code></td>
 <td>(T, 6, 6) float64</td>
 <td>GPa</td>
-<td>the adiabatic elastic constants <span class="arithmatex">\(C^S\)</span>, those of sound waves</td>
+<td>绝热弹性常数 <span class="arithmatex">\(C^S\)</span>，即声波的弹性常数</td>
 </tr>
 <tr>
 <td><code>method</code></td>
 <td>str</td>
 <td></td>
-<td>the method</td>
+<td>所用方法</td>
 </tr>
 </tbody>
 </table>
-<p>Under a pressure, the constants are the stress–strain coefficients, which
-give the speed of sound and the stability of the crystal under it.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>thermal_elastic_constants</code> raises <code>InvalidParameter</code> for an unknown method,
-a strain that is not positive, a result without cells, a relaxation that
-does not converge within <code>max_steps</code>, and imaginary frequencies in a strained
-cell. With the quasi-harmonic method it
-also raises it, before the phonons of the strained cells, where a pair of
-atoms crosses the cutoff of the calculator between the strained cells and the
-free energy jumps there by more than 2 % of its change over the strain,
-measured as in <a href="../quasi-harmonic/#crossing-the-cutoff"><code>quasi_harmonic</code></a>. The
-second derivatives take such a jump in whole: of NEP, of potentials cut off
-without smoothing, the elastic constants then come out 5 to 60 % off. A
-potential smooth at its cutoff avoids it, or a strain under which the pair
-keeps one side.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>A cell of the grid, of volume <span class="arithmatex">\(V\)</span>, is deformed by the Lagrangian strain
-<span class="arithmatex">\(\eta\)</span> as <span class="arithmatex">\(\sqrt{1 + 2\eta}\)</span>, its positions relax, and</p>
+<p>在压强下，这些常数是应力-应变系数，给出该压强下的声速和晶体的稳定性。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当方法未知、应变不为正、结果不含晶胞、弛豫在 <code>max_steps</code> 内不收敛，或某应变晶胞有虚频时，<code>thermal_elastic_constants</code> 抛出 <code>InvalidParameter</code>。用准谐方法时，在以下情况它也会在计算应变晶胞的声子之前抛出该异常：某原子对在应变晶胞之间跨越计算器的截断半径，且自由能在该处的跳变超过它随应变变化量的 2 %（测量方式同 <a href="../quasi-harmonic/#crossing-the-cutoff"><code>quasi_harmonic</code></a>）。二阶导数会把这种跳变整个计入：对 NEP 以及未经平滑就截断的势函数，弹性常数会偏差 5 到 60 %。在截断半径处光滑的势函数可以避免此问题，或取一个使该原子对保持在同一侧的应变。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>网格中体积为 <span class="arithmatex">\(V\)</span> 的晶胞按 Lagrange 应变 <span class="arithmatex">\(\eta\)</span> 变形为 <span class="arithmatex">\(\sqrt{1 + 2\eta}\)</span>，其位置弛豫，且</p>
 <div class="arithmatex">\[
 C_{ij} = \frac{1}{V}\frac{\partial^2 F}{\partial\eta_i\,\partial\eta_j},
 \]</div>
-<p>with <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span> the Voigt components 1 to 6 (xx, yy, zz, yz, xz, xy) and
-engineering shears, by central differences of step <span class="arithmatex">\(h\)</span>; <span class="arithmatex">\(F\)</span> is the static energy
-<span class="arithmatex">\(E\)</span> and, but for the quasi-static method, the free energy of the vibrations at the
-temperature <span class="arithmatex">\(T\)</span>. Under a pressure <span class="arithmatex">\(P\)</span> the stress–strain coefficients are</p>
+<p>其中 <span class="arithmatex">\(i\)</span> 和 <span class="arithmatex">\(j\)</span> 为 Voigt 分量 1 到 6（xx、yy、zz、yz、xz、xy），剪切取工程应变，用步长 <span class="arithmatex">\(h\)</span> 的中心差分；<span class="arithmatex">\(F\)</span> 为静态能量 <span class="arithmatex">\(E\)</span>，除准静态方法外还包括温度 <span class="arithmatex">\(T\)</span> 下的振动自由能。在压强 <span class="arithmatex">\(P\)</span> 下，应力-应变系数为</p>
 <div class="arithmatex">\[
 B_{ijkl} = C_{ijkl} - P(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk} - \delta_{ij}\delta_{kl}),
 \]</div>
-<p>written here with the Cartesian indices <span class="arithmatex">\(i, j, k, l\)</span> of the constants as tensors, and
-<span class="arithmatex">\(\delta_{ik}\)</span> 1 for <span class="arithmatex">\(i = k\)</span> and 0 otherwise. With the thermal expansion tensor
-<span class="arithmatex">\(\alpha\)</span>, from the cells of the grid against volume, <span class="arithmatex">\(\alpha_k\)</span> its Voigt components,
-and the heat capacity of the cell at constant volume <span class="arithmatex">\(C_V\)</span>, the adiabatic constants
-<span class="arithmatex">\(C^S\)</span> follow from the isothermal ones <span class="arithmatex">\(C^T\)</span>:</p>
+<p>这里用常数作为张量时的笛卡尔指标 <span class="arithmatex">\(i, j, k, l\)</span> 书写，<span class="arithmatex">\(\delta_{ik}\)</span> 在 <span class="arithmatex">\(i = k\)</span> 时为 1，否则为 0。设 <span class="arithmatex">\(\alpha\)</span> 为热膨胀张量（由网格晶胞随体积的变化得到），<span class="arithmatex">\(\alpha_k\)</span> 为其 Voigt 分量，<span class="arithmatex">\(C_V\)</span> 为晶胞的定容热容，则绝热常数 <span class="arithmatex">\(C^S\)</span> 由等温常数 <span class="arithmatex">\(C^T\)</span> 得到：</p>
 <div class="arithmatex">\[
 C^S_{ij} = C^T_{ij} + \frac{T V \lambda_i\lambda_j}{C_V}, \qquad
 \lambda_i = \sum_k C^T_{ik}\,\alpha_k
 \]</div>
-<p>(<a href="../../reference/references/#wallace1972">Wallace (1972)</a>).</p>
+<p>（<a href="../../reference/references/#wallace1972">Wallace (1972)</a>）。</p>
+<!-- translated from 37cac0392e1e -->
 
 
 

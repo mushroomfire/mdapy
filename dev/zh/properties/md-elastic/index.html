@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#elastic-constants-from-molecular-dynamics" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1251,7 +1251,7 @@
   <a href="#from-the-fluctuations-of-the-stress" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From the fluctuations of the stress
+        由应力涨落计算
       
     </span>
   </a>
@@ -1262,7 +1262,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1273,7 +1273,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1966,7 +1966,7 @@
   <a href="#from-the-fluctuations-of-the-stress" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From the fluctuations of the stress
+        由应力涨落计算
       
     </span>
   </a>
@@ -1977,7 +1977,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1988,7 +1988,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2015,65 +2015,37 @@
   
 
 
-<h1 id="elastic-constants-from-molecular-dynamics">Elastic constants from molecular dynamics<a class="headerlink" href="#elastic-constants-from-molecular-dynamics" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../../simulation/gpu/">GPU</a> with a potential there · <a href="../../simulation/in-lammps/">LAMMPS</a></p>
+<h1 id="_1">由分子动力学计算弹性常数<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../../simulation/gpu/">GPU</a>（势函数在其上时） · <a href="../../simulation/in-lammps/">LAMMPS</a></p>
 <p><code>mdapy.properties.elastic.md_elastic_constants(system, potential, temperature,
 *, pressure=0.0, strain=0.01, timestep=0.001, equilibration=10000,
 production=20000, every=10, blocks=5, barostat="tri", seed=1,
-method=None)</code> gives the isothermal elastic constants of a crystal at a
-temperature from <a href="../../simulation/running/">molecular dynamics</a>, in MDAPY or in LAMMPS for a
-<a href="../../simulation/potentials/lammps/">LAMMPS calculator</a>, with their standard errors: from the mean stress under small strains, at the cost of
-thirteen runs, or, with <code>method="fluctuation"</code>, from the fluctuations of the
-stress in one run, <a href="#from-the-fluctuations-of-the-stress">below</a>. Both take
-in the anharmonic vibrations that the <a href="../thermal-elastic/">quasi-harmonic
-approximation</a> leaves out.</p>
+method=None)</code> 由<a href="../../simulation/running/">分子动力学</a>给出晶体在某温度下的等温弹性常数及其标准误差，动力学在 MDAPY 中运行，<a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>则在 LAMMPS 中运行：默认由小应变下的平均应力得到，代价是十三次运行；或用 <code>method="fluctuation"</code>，由一次运行中的应力涨落得到（<a href="#from-the-fluctuations-of-the-stress">见下文</a>）。两者都计入了<a href="../thermal-elastic/">准谐近似</a>略去的非简谐振动。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">md_elastic_constants</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="p">(</span><span class="s2">"Cu_mishin1.eam.alloy"</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>  <span class="c1"># large enough for small fluctuations</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>  <span class="c1"># 足够大，使涨落较小</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">md_elastic_constants</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="mf">600.0</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span><span class="o">.</span><span class="n">constants</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># C11 and its standard error, GPa</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span><span class="o">.</span><span class="n">constants</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># C11 及其标准误差，GPa</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">result</span><span class="o">.</span><span class="n">bulk_modulus</span><span class="p">(),</span> <span class="n">result</span><span class="o">.</span><span class="n">shear_modulus</span><span class="p">()</span>
 </code></pre></div>
-<p>The crystal first runs at the temperature and pressure (Nosé–Hoover):
-<code>equilibration</code> steps, then <code>production</code> steps over which its box
-is averaged, at 50 times evenly spread. Its last atoms, put in the mean box, are the
-reference. For each of the six components of the strain in Voigt order,
-strains of <span class="arithmatex">\(+\delta\)</span> and <span class="arithmatex">\(-\delta\)</span> of the reference (shears as engineering
-strains, half on each off-diagonal entry, the atoms and their velocities
-moved with the box) each run <code>equilibration</code> steps at constant volume and
-temperature, with the Langevin thermostat of <a href="../../simulation/running/"><code>run</code></a>, then
-<code>production</code> steps over which the stress is averaged. The two runs of a
-component share the noise of the thermostat, which their difference cancels
-in part. A Nosé–Hoover thermostat, being deterministic, does not bring all
-the vibrations of a crystal back to the temperature after a strain: with it
-C11 of silicon with the Tersoff potential at 300 K came out 2 % too high.</p>
+<p>晶体首先在给定温度和压强下运行（Nosé–Hoover）：先 <code>equilibration</code> 步，再 <code>production</code> 步，在后者中对盒子在均匀分布的 50 个时刻取平均。其最后时刻的原子放入平均盒子中，作为参考构型。对应变的 Voigt 顺序六个分量中的每一个，对参考构型施加 <span class="arithmatex">\(+\delta\)</span> 和 <span class="arithmatex">\(-\delta\)</span> 的应变（剪切按工程应变，每个非对角元各占一半，原子及其速度随盒子移动），各自先在恒定体积和温度下用 <a href="../../simulation/running/"><code>run</code></a> 的 Langevin 控温器运行 <code>equilibration</code> 步，再运行 <code>production</code> 步对应力取平均。同一分量的两次运行使用相同的控温器噪声，作差时部分抵消。Nosé–Hoover 控温器是确定性的，在施加应变后不能把晶体的所有振动都带回目标温度：用它时，Tersoff 势函数下硅在 300 K 的 C11 偏高 2 %。</p>
 <div class="arithmatex">\[
 C_{jk} = \frac{\bar\sigma_j(+\delta\,\mathbf e_k) - \bar\sigma_j(-\delta\,\mathbf e_k)}{2\delta},
 \]</div>
-<p>where <span class="arithmatex">\(\delta\)</span> is <code>strain</code>, <span class="arithmatex">\(\mathbf e_k\)</span> the unit strain of the Voigt component <span class="arithmatex">\(k\)</span>
-alone (xx, yy, zz, yz, xz, xy), and <span class="arithmatex">\(\bar\sigma_j\)</span> the mean over the production run of
-the component <span class="arithmatex">\(j\)</span> of the stress, positive under tension. The standard error of each mean comes
-from the means of <code>blocks</code> blocks of the run, and the two errors of a
-column add in quadrature. Each entry off the diagonal is the mean of its
-two estimates, <span class="arithmatex">\(C_{jk}\)</span> and <span class="arithmatex">\(C_{kj}\)</span>, so that the constants are symmetric.
-The constants are those at constant temperature; under a pressure, the
-stress–strain coefficients.</p>
-<p>A strain of 1 % takes the crystal beyond its linear response where the
-thermal noise is small: at 20 K C11 of copper came out 0.2 % above its limit
-of small strains. At low temperatures a strain of 0.2 %, with longer runs,
-gives that limit.</p>
+<p>其中 <span class="arithmatex">\(\delta\)</span> 为 <code>strain</code>，<span class="arithmatex">\(\mathbf e_k\)</span> 为仅 Voigt 分量 <span class="arithmatex">\(k\)</span>（xx、yy、zz、yz、xz、xy）的单位应变，<span class="arithmatex">\(\bar\sigma_j\)</span> 为生产运行中应力分量 <span class="arithmatex">\(j\)</span> 的平均值，拉伸为正。每个平均值的标准误差由该运行中 <code>blocks</code> 个分块的平均值得到，同一列的两个误差按平方和开方合并。每个非对角元是其两个估计值 <span class="arithmatex">\(C_{jk}\)</span> 和 <span class="arithmatex">\(C_{kj}\)</span> 的平均，因此常数矩阵对称。这些是恒定温度下的常数；在压强下，是应力-应变系数。</p>
+<p>当热噪声很小时，1 % 的应变已超出晶体的线性响应：在 20 K，铜的 C11 比其小应变极限高 0.2 %。低温下用 0.2 % 的应变和更长的运行，可得到该极限。</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2082,192 +2054,161 @@ gives that limit.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the crystal, periodic in every direction, or a <a href="../sheets/#elastic-constants-from-molecular-dynamics">sheet</a>, with an <code>element</code> column</td>
+<td>晶体，每个方向都周期，或<a href="../sheets/#elastic-constants-from-molecular-dynamics">二维薄片</a>，带 <code>element</code> 列</td>
 </tr>
 <tr>
 <td><code>potential</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>the interaction: any calculator of energies, forces and virials; the dynamics run in MDAPY, or in LAMMPS for a <a href="../../simulation/potentials/lammps/">LAMMPS calculator</a></td>
+<td>相互作用：任何计算能量、力和维里的计算器；动力学在 MDAPY 中运行，<a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>则在 LAMMPS 中运行</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>float64</td>
 <td></td>
 <td>K</td>
-<td>the temperature, positive</td>
+<td>温度，为正</td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
 <td>float64</td>
 <td>0</td>
 <td>GPa</td>
-<td>the pressure</td>
+<td>压强</td>
 </tr>
 <tr>
 <td><code>strain</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td></td>
-<td>the magnitude <span class="arithmatex">\(\delta\)</span> of the strains</td>
+<td>应变幅度 <span class="arithmatex">\(\delta\)</span></td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>float64</td>
 <td>0.001</td>
 <td>ps</td>
-<td>the time step</td>
+<td>时间步长</td>
 </tr>
 <tr>
 <td><code>equilibration</code></td>
 <td>int32</td>
 <td>10000</td>
 <td></td>
-<td>steps before each average</td>
+<td>每次平均之前的步数</td>
 </tr>
 <tr>
 <td><code>production</code></td>
 <td>int32</td>
 <td>20000</td>
 <td></td>
-<td>steps of each average</td>
+<td>每次平均的步数</td>
 </tr>
 <tr>
 <td><code>every</code></td>
 <td>int32</td>
 <td>10</td>
 <td></td>
-<td>steps between the values averaged</td>
+<td>参与平均的值之间的步数</td>
 </tr>
 <tr>
 <td><code>blocks</code></td>
 <td>int32</td>
 <td>5</td>
 <td></td>
-<td>blocks of each average for its standard error</td>
+<td>每个平均值用于估计标准误差的分块数</td>
 </tr>
 <tr>
 <td><code>barostat</code></td>
 <td>str</td>
 <td><code>"tri"</code></td>
 <td></td>
-<td>how the box finds its mean shape: <code>"iso"</code>, <code>"aniso"</code> or <code>"tri"</code></td>
+<td>盒子寻找其平均形状的方式：<code>"iso"</code>、<code>"aniso"</code> 或 <code>"tri"</code></td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>seed of the starting velocities and of the thermostat of the strained runs</td>
+<td>初始速度和应变运行中控温器的随机数种子</td>
 </tr>
 <tr>
 <td><code>method</code></td>
 <td>str</td>
 <td><code>None</code></td>
 <td></td>
-<td><code>"strain"</code>, the mean stress under strains, or <code>"fluctuation"</code>, the fluctuations of the stress; by default <code>"strain"</code> for a crystal and <code>"fluctuation"</code> for a <a href="../sheets/#elastic-constants-from-molecular-dynamics">sheet</a>, which wrinkles under a strain that compresses it</td>
+<td><code>"strain"</code> 为应变下的平均应力，<code>"fluctuation"</code> 为应力涨落；默认晶体用 <code>"strain"</code>，<a href="../sheets/#elastic-constants-from-molecular-dynamics">二维薄片</a>用 <code>"fluctuation"</code>，因为薄片在压缩它的应变下会起皱</td>
 </tr>
 </tbody>
 </table>
-<h2 id="from-the-fluctuations-of-the-stress">From the fluctuations of the stress<a class="headerlink" href="#from-the-fluctuations-of-the-stress" title="Permanent link">&para;</a></h2>
-<p>With <code>method="fluctuation"</code> the crystal runs once more after the mean box:
-<code>equilibration</code> steps and then <code>production</code> steps in the reference box, at
-the temperature with a Langevin thermostat. The constants are</p>
+<h2 id="from-the-fluctuations-of-the-stress">由应力涨落计算<a class="headerlink" href="#from-the-fluctuations-of-the-stress" title="Permanent link">&para;</a></h2>
+<p>用 <code>method="fluctuation"</code> 时，在平均盒子之后晶体再运行一次：在参考盒子中、目标温度下用 Langevin 控温器，先 <code>equilibration</code> 步，再 <code>production</code> 步。常数为</p>
 <div class="arithmatex">\[
 C_{ijkl} = \langle C^{\mathrm B}_{ijkl} \rangle
 - \frac{V}{k_B T} \left( \langle \sigma_{ij} \sigma_{kl} \rangle
 - \langle \sigma_{ij} \rangle \langle \sigma_{kl} \rangle \right)
 + \frac{N k_B T}{V} \left( \delta_{ik} \delta_{jl} + \delta_{il} \delta_{jk} \right),
 \]</div>
-<p>where <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(j\)</span>, <span class="arithmatex">\(k\)</span> and <span class="arithmatex">\(l\)</span> are the Cartesian directions x, y and z, <span class="arithmatex">\(\langle \cdot \rangle\)</span>
-the mean over the production run, <span class="arithmatex">\(V\)</span> the volume of the box, <span class="arithmatex">\(T\)</span> the temperature, <span class="arithmatex">\(N\)</span>
-the number of atoms, <span class="arithmatex">\(k_B\)</span> the Boltzmann constant and <span class="arithmatex">\(\delta_{ik}\)</span> the Kronecker delta,
-1 for <span class="arithmatex">\(i = k\)</span> and 0 otherwise. The three terms are the Born term <span class="arithmatex">\(C^{\mathrm B}\)</span>, the
-second derivatives of the energy with the strain at fixed fractional positions, every
-ten records, as LAMMPS's <code>compute born/matrix numdiff</code> gives them: central differences
-of the virial under strains of <span class="arithmatex">\(10^{-5}\)</span>, and terms of the virial itself; the
-fluctuations of the virial stress <span class="arithmatex">\(\sigma\)</span> (every <code>every</code> steps), which give back the
-relaxation of the atoms; and the momenta of all the atoms, the center of mass among
-them, which the Langevin thermostat brings to the temperature as the others. Under a mean stress
-they are made stress-strain coefficients, as the strains give them (Wallace):
-under a pressure <span class="arithmatex">\(P\)</span>, <span class="arithmatex">\(C_{11} - P\)</span>, <span class="arithmatex">\(C_{12} + P\)</span> and <span class="arithmatex">\(C_{44} - P\)</span>. The errors
-come from <code>blocks</code> blocks of the run; <code>strain</code> is unused.</p>
+<p>其中 <span class="arithmatex">\(i\)</span>、<span class="arithmatex">\(j\)</span>、<span class="arithmatex">\(k\)</span>、<span class="arithmatex">\(l\)</span> 为笛卡尔方向 x、y、z，<span class="arithmatex">\(\langle \cdot \rangle\)</span> 为生产运行上的平均，<span class="arithmatex">\(V\)</span> 为盒子体积，<span class="arithmatex">\(T\)</span> 为温度，<span class="arithmatex">\(N\)</span> 为原子数，<span class="arithmatex">\(k_B\)</span> 为 Boltzmann 常数，<span class="arithmatex">\(\delta_{ik}\)</span> 为 Kronecker delta（<span class="arithmatex">\(i = k\)</span> 时为 1，否则为 0）。这三项分别是：Born 项 <span class="arithmatex">\(C^{\mathrm B}\)</span>，即固定分数坐标时能量对应变的二阶导数，每十条记录取一次，做法同 LAMMPS 的 <code>compute born/matrix numdiff</code>：对维里在 <span class="arithmatex">\(10^{-5}\)</span> 应变下作中心差分，再加上维里本身的项；维里应力 <span class="arithmatex">\(\sigma\)</span> 的涨落（每 <code>every</code> 步取一次），它给出原子的弛豫；以及所有原子（包括质心）的动量，Langevin 控温器使质心与其他原子一样达到目标温度。在平均应力下，它们被换算为应力-应变系数，与应变法给出的一致（Wallace）：在压强 <span class="arithmatex">\(P\)</span> 下为 <span class="arithmatex">\(C_{11} - P\)</span>、<span class="arithmatex">\(C_{12} + P\)</span> 和 <span class="arithmatex">\(C_{44} - P\)</span>。误差来自运行中的 <code>blocks</code> 个分块；<code>strain</code> 不使用。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">fluctuating</span> <span class="o">=</span> <span class="n">md_elastic_constants</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="mf">600.0</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">production</span><span class="o">=</span><span class="mi">300000</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"fluctuation"</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
 </code></pre></div>
-<p>The two methods agree within their errors, for copper (EAM of Mishin) from 20
-to 900 K and from 256 to 2048 atoms, for copper under 10 GPa, for C11 and C12
-of silicon (Tersoff) at 10 and 300 K, and for the CrCoNi alloy with a MIRAP model
-at 300, 600 and 900 K, to 0.3 GPa, in
-<a href="../../examples/crconi/#from-molecular-dynamics">A machine-learned potential for CrCoNi</a>.
-They differ for a sheet, which wrinkles under a strain that compresses it; see
-<a href="../sheets/#elastic-constants-from-molecular-dynamics">Sheets</a>. What they cost
-differs:</p>
+<p>两种方法在误差范围内一致：铜（Mishin 的 EAM）从 20 到 900 K、从 256 到 2048 个原子，10 GPa 下的铜，硅（Tersoff）在 10 和 300 K 的 C11 和 C12，以及用 MIRAP 模型的 CrCoNi 合金在 300、600 和 900 K（相差 0.3 GPa 以内，见 <a href="../../examples/crconi/#from-molecular-dynamics">CrCoNi 的机器学习势</a>）。二维薄片在压缩它的应变下会起皱，两种方法对它的结果不同；见<a href="../sheets/#elastic-constants-from-molecular-dynamics">二维材料</a>。两者的开销不同：</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>Strain</th>
-<th>Fluctuation</th>
+<th>应变法</th>
+<th>涨落法</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>runs</td>
+<td>运行次数</td>
 <td>13</td>
 <td>2</td>
 </tr>
 <tr>
-<td>error at equal steps, copper at 300 K</td>
+<td>相同步数下的误差，铜 300 K</td>
 <td>1</td>
-<td>1/1.5 to 1/6 for C11 and C12, 1/4 to 1/25 for C44</td>
+<td>C11 和 C12 为 1/1.5 到 1/6，C44 为 1/4 到 1/25</td>
 </tr>
 <tr>
-<td>error with the size</td>
-<td>falls as <span class="arithmatex">\(1/\sqrt N\)</span></td>
-<td>does not change: 256 atoms do</td>
+<td>误差与尺寸</td>
+<td>按 <span class="arithmatex">\(1/\sqrt N\)</span> 减小</td>
+<td>不变：256 个原子即可</td>
 </tr>
 <tr>
-<td>constants of strong internal relaxation, as C44 of silicon (92 GPa unrelaxed, 10 relaxed)</td>
+<td>内部弛豫强的常数，如硅的 C44（未弛豫 92 GPa，弛豫后 10）</td>
 <td>±0.1 GPa</td>
-<td>±1.5 GPa: the fluctuations must cancel most of the Born term</td>
+<td>±1.5 GPa：涨落项必须抵消 Born 项的大部分</td>
 </tr>
 <tr>
-<td>at low temperature</td>
-<td>1 % strain beyond the linear response (+0.2 % on C11 of copper at 20 K)</td>
-<td>exact in the limit of small strains</td>
+<td>低温下</td>
+<td>1 % 应变超出线性响应（20 K 时铜的 C11 +0.2 %）</td>
+<td>在小应变极限下是精确的</td>
 </tr>
 <tr>
-<td>liquids and glasses</td>
-<td>the box cannot keep a liquid</td>
-<td>the bulk modulus, and no shear</td>
+<td>液体和玻璃</td>
+<td>盒子无法让液体保持形状</td>
+<td>给出体积模量，没有剪切模量</td>
 </tr>
 <tr>
-<td>cost of one record</td>
-<td>a step</td>
-<td>a step, and the Born term, 13 evaluations of the forces, every ten records; in MDAPY also an evaluation for the virial stress of each record</td>
+<td>一条记录的开销</td>
+<td>一步</td>
+<td>一步，加上每十条记录一次的 Born 项（13 次力计算）；在 MDAPY 中，每条记录还要一次维里应力计算</td>
 </tr>
 </tbody>
 </table>
-<p>Take the fluctuations for metals and other crystals whose atoms do not relax
-much within their cell, for small cells, at low temperatures, and for
-liquids; take the strains for crystals whose constants relax strongly, as
-the shear of the diamond structures, and for large cells. With the same
-number of steps the fluctuations take one run where the strains take twelve:
-<code>production=300000</code> costs about what the defaults of the strains cost.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>An <code>ElasticResult</code>, as of <a href="../elastic-constants/"><code>elastic_constants</code></a>, with
-<code>errors</code>, the (6, 6) standard errors in GPa.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>md_elastic_constants</code> raises <code>InvalidParameter</code> for a box that is neither
-periodic nor that of a sheet, a temperature, strain or numbers of steps that are not positive,
-fewer than two blocks or fewer samples than blocks, a <code>method</code> other than
-<code>"strain"</code> and <code>"fluctuation"</code>, and the errors of
-<a href="../../simulation/running/"><code>MolecularDynamics</code></a>, and for a <code>potential</code> that is not a calculator.
-In LAMMPS the fluctuations need the package EXTRA-COMPUTE, for <code>compute born/matrix</code>.</p>
+<p>金属和原子在晶胞内弛豫不大的其他晶体、小晶胞、低温以及液体，用涨落法；常数弛豫很强的晶体（如金刚石结构的剪切）和大晶胞，用应变法。步数相同时，应变法需要十二次运行，涨落法只需一次：<code>production=300000</code> 的开销约等于应变法默认值的开销。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>一个 <code>ElasticResult</code>，同 <a href="../elastic-constants/"><code>elastic_constants</code></a>，另有 <code>errors</code>，即 (6, 6) 的标准误差（GPa）。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当盒子既非周期也不是二维薄片的盒子、温度、应变或步数不为正、分块少于两个或样本少于分块、<code>method</code> 不是 <code>"strain"</code> 或 <code>"fluctuation"</code>、出现 <a href="../../simulation/running/"><code>MolecularDynamics</code></a> 的错误，或 <code>potential</code> 不是计算器时，<code>md_elastic_constants</code> 抛出 <code>InvalidParameter</code>。在 LAMMPS 中，涨落法需要用于 <code>compute born/matrix</code> 的 EXTRA-COMPUTE 包。</p>
+<!-- translated from f4026d30ec0d -->
 
 
 

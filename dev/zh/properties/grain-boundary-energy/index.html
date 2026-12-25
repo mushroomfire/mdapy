@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#grain-boundary-energy" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1189,7 +1189,7 @@
   <a href="#the-crystal-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The crystal first
+        先处理晶体
       
     </span>
   </a>
@@ -1200,7 +1200,7 @@
   <a href="#twins-of-hexagonal-crystals" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Twins of hexagonal crystals
+        六方晶体的孪晶
       
     </span>
   </a>
@@ -1211,7 +1211,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1222,7 +1222,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1233,7 +1233,7 @@
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Limits
+        局限
       
     </span>
   </a>
@@ -1244,7 +1244,7 @@
   <a href="#compounds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compounds
+        化合物
       
     </span>
   </a>
@@ -1255,7 +1255,7 @@
   <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checks
+        验证
       
     </span>
   </a>
@@ -1266,7 +1266,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1277,7 +1277,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1288,7 +1288,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2155,7 +2155,7 @@
   <a href="#the-crystal-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The crystal first
+        先处理晶体
       
     </span>
   </a>
@@ -2166,7 +2166,7 @@
   <a href="#twins-of-hexagonal-crystals" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Twins of hexagonal crystals
+        六方晶体的孪晶
       
     </span>
   </a>
@@ -2177,7 +2177,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2188,7 +2188,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2199,7 +2199,7 @@
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Limits
+        局限
       
     </span>
   </a>
@@ -2210,7 +2210,7 @@
   <a href="#compounds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compounds
+        化合物
       
     </span>
   </a>
@@ -2221,7 +2221,7 @@
   <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checks
+        验证
       
     </span>
   </a>
@@ -2232,7 +2232,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2243,7 +2243,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2254,7 +2254,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2281,11 +2281,8 @@
   
 
 
-<h1 id="grain-boundary-energy">Grain boundary energy<a class="headerlink" href="#grain-boundary-energy" title="Permanent link">&para;</a></h1>
-<p><code>grain_boundary_energy</code> finds the structure of a <a href="../../structures/build/grain-boundaries/">grain boundary</a>
-of a cubic or a hexagonal crystal and its energy. The two grains can slide along each other and the boundary
-can hold more or fewer atoms, and each choice relaxes to a structure of its own; the function tries
-many, relaxes each with the calculator, and keeps the lowest.</p>
+<h1 id="_1">晶界能<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>grain_boundary_energy</code> 寻找立方或六方晶体<a href="../../structures/build/grain-boundaries/">晶界</a>的结构及其能量。两个晶粒可以相对滑移，晶界上的原子可多可少，每种选择都弛豫到各自的结构；该函数尝试很多种，逐一用计算器弛豫，保留能量最低者。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">GrainBoundary</span><span class="p">,</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.defects</span><span class="w"> </span><span class="kn">import</span> <span class="n">grain_boundary_energy</span>
@@ -2295,17 +2292,16 @@ many, relaxes each with the calculator, and keeps the lowest.</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">boundary</span> <span class="o">=</span> <span class="n">GrainBoundary</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">5</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">result</span> <span class="o">=</span> <span class="n">grain_boundary_energy</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">boundary</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># J/m², about 0.781</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">excess_volume</span>  <span class="c1"># Å, about 0.41</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># the relaxed structure</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># J/m²，约 0.781</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">excess_volume</span>  <span class="c1"># Å，约 0.41</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># 弛豫后的结构</span>
 </code></pre></div>
-<p>The starts relax to very different energies, so one relaxation from the grains as they are cut is not enough:</p>
+<p>不同的初始构型弛豫到的能量相差很大，因此只把切出的两个晶粒弛豫一次是不够的：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">energies</span><span class="p">)[[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]]</span>  <span class="c1"># J/m², the lowest and the highest of the starts</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">energies</span><span class="p">)[[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]]</span>  <span class="c1"># J/m²，各初始构型中最低和最高者</span>
 </code></pre></div>
-<p>The atoms at the boundary, by their
-<a href="../../analysis/csp/">centro-symmetry parameter</a>:</p>
+<p>按<a href="../../analysis/csp/">中心对称参数</a>显示晶界处的原子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CentroSymmetryParameter</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
@@ -2320,19 +2316,16 @@ many, relaxes each with the calculator, and keeps the lowest.</p>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>           <span class="n">view</span><span class="o">=</span><span class="s2">"right"</span><span class="p">,</span> <span class="n">box</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"CSP (Å²)"</span><span class="p">),</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="The relaxed boundary" src="../../../properties/images/grain-boundary-energy.png" /></p>
-<p><em>The relaxed boundary Σ5 (310) of copper seen along [001], a row of kites; the atoms away
-from it have the parameter zero of the perfect crystal.</em></p>
-<h2 id="the-crystal-first">The crystal first<a class="headerlink" href="#the-crystal-first" title="Permanent link">&para;</a></h2>
-<p>The crystal must have the lattice constant of the calculator: strained, it would add the energy of
-the strain to that of the boundary. Relax the cell first:</p>
+<p><img alt="弛豫后的晶界" src="../../../properties/images/grain-boundary-energy.png" /></p>
+<p><em>沿 [001] 看到的铜的弛豫晶界 Σ5 (310)，一排风筝形结构单元；远离晶界的原子参数为零，即完美晶体的值。</em></p>
+<h2 id="the-crystal-first">先处理晶体<a class="headerlink" href="#the-crystal-first" title="Permanent link">&para;</a></h2>
+<p>晶体必须取计算器的晶格常数：若带应变，应变能会加到晶界能上。先弛豫晶胞：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"isotropic"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 </code></pre></div>
-<p>For a hexagonal crystal use <code>cell="axes"</code>, which relaxes c/a too. A stress of the crystal above
-0.1 GPa gives a warning.</p>
-<h2 id="twins-of-hexagonal-crystals">Twins of hexagonal crystals<a class="headerlink" href="#twins-of-hexagonal-crystals" title="Permanent link">&para;</a></h2>
+<p>六方晶体用 <code>cell="axes"</code>，它同时弛豫 c/a。晶体应力超过 0.1 GPa 时给出警告。</p>
+<h2 id="twins-of-hexagonal-crystals">六方晶体的孪晶<a class="headerlink" href="#twins-of-hexagonal-crystals" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">TwinBoundary</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Mg"</span><span class="p">])</span>
@@ -2341,18 +2334,18 @@ the strain to that of the boundary. Relax the cell first:</p>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">twin</span> <span class="o">=</span> <span class="n">grain_boundary_energy</span><span class="p">(</span>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">magnesium</span><span class="p">,</span> <span class="n">TwinBoundary</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="mf">1.0</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">twin</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># J/m², about 0.106</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">twin</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># J/m²，约 0.106</span>
 </code></pre></div>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>grain_boundary_energy(crystal, boundary, calculator, *, spacing=0.7, repeat=(1, 1), thickness=30.0, max_force=1e-3, max_steps=10000)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2361,80 +2354,70 @@ the strain to that of the boundary. Relax the cell first:</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the cubic or hexagonal cell, as for <a href="../../structures/build/grain-boundaries/#parameters"><code>build_bicrystal</code></a>, with an inversion center</td>
+<td>立方或六方晶胞，要求同 <a href="../../structures/build/grain-boundaries/#parameters"><code>build_bicrystal</code></a>，且有反演中心</td>
 </tr>
 <tr>
 <td><code>boundary</code></td>
-<td><code>GrainBoundary</code> or <code>TwinBoundary</code></td>
+<td><code>GrainBoundary</code> 或 <code>TwinBoundary</code></td>
 <td></td>
 <td></td>
-<td>the <a href="../../structures/build/grain-boundaries/">boundary</a></td>
+<td><a href="../../structures/build/grain-boundaries/">晶界</a></td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>any <a href="../../simulation/potentials/calculators/">calculator</a> with energies, forces and the virial</td>
+<td>能计算能量、力和维里的任意<a href="../../simulation/potentials/calculators/">计算器</a></td>
 </tr>
 <tr>
 <td><code>spacing</code></td>
 <td>float64</td>
 <td><code>0.7</code></td>
 <td>Å</td>
-<td>the largest distance between the translations tried</td>
+<td>尝试的平移之间的最大间距</td>
 </tr>
 <tr>
 <td><code>repeat</code></td>
-<td>2 int32</td>
+<td>2 个 int32</td>
 <td><code>(1, 1)</code></td>
 <td></td>
-<td>periods of the boundary in the cell</td>
+<td>晶胞中晶界的周期数</td>
 </tr>
 <tr>
 <td><code>thickness</code></td>
 <td>float64</td>
 <td><code>30.0</code></td>
 <td>Å</td>
-<td>the thickness of each grain in the search</td>
+<td>搜索中每个晶粒的厚度</td>
 </tr>
 <tr>
 <td><code>max_force</code></td>
 <td>float64</td>
 <td><code>1e-3</code></td>
 <td>eV/Å</td>
-<td>the convergence of the last minimizations</td>
+<td>最后一轮最小化的收敛判据</td>
 </tr>
 <tr>
 <td><code>max_steps</code></td>
 <td>int32</td>
 <td><code>10000</code></td>
 <td></td>
-<td>the largest number of steps of each minimization</td>
+<td>每次最小化的最大步数</td>
 </tr>
 </tbody>
 </table>
-<p>The starts are the translations of the second grain on a grid over the period of the boundary,
-without those that symmetry makes alike; every way to cut the crystal between two of its
-planes; and, for one kind of atoms, 0 to a whole lattice plane of atoms
-removed, after which the boundaries repeat. Each start relaxes with
-<a href="../../simulation/minimize/"><code>minimize(cell="c")</code></a>, in which the grains come apart and slide
-while the plane keeps the lattice of the crystal. The lowest relax again with grains of twice the
-thickness, to <code>max_force</code>, and the least of these is the result.</p>
-<p>The number of starts grows with the period of the boundary, <code>repeat</code> and the atoms of a plane.
-The energies of six boundaries of copper, iron and tungsten were the same to 0.1 mJ/m² with
-a <code>spacing</code> of 0.7 and 0.35 Å. Covalent crystals need a finer grid, as few starts reach the
-structures without broken bonds: Σ5 (310) of silicon with the potential of Tersoff (1988) gives
-1.09, 0.654 and 0.632 J/m² at 1.0, 0.7 and 0.35 Å. Lower the <code>spacing</code> until the energy stays.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>GrainBoundaryResult</code>:</p>
+<p>初始构型包括：第二个晶粒在晶界周期上的网格平移（去掉对称性使之等价的）；在晶体两个原子面之间切割的每一种方式；对单一原子种类，移除 0 到一整个晶面的原子，超过一整个晶面后晶界重复。每个初始构型用 <a href="../../simulation/minimize/"><code>minimize(cell="c")</code></a> 弛豫，其中两个晶粒彼此分开并滑移，而晶界面保持晶体的晶格。能量最低的几个再用两倍厚度的晶粒弛豫到 <code>max_force</code>，其中最小者为结果。</p>
+<p>初始构型数随晶界周期、<code>repeat</code> 和一个面的原子数增长。铜、铁、钨的六个晶界，<code>spacing</code> 取 0.7 与 0.35 Å 时能量一致到 0.1 mJ/m²。共价晶体需要更细的网格，因为很少有初始构型能达到没有断键的结构：用 Tersoff (1988) 势函数的硅 Σ5 (310)，在 1.0、0.7、0.35 Å 时给出 1.09、0.654 和 0.632 J/m²。应减小 <code>spacing</code>，直到能量不再变化。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>一个 <code>GrainBoundaryResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2442,122 +2425,109 @@ structures without broken bonds: Σ5 (310) of silicon with the potential of Ters
 <td><code>energy</code></td>
 <td>float64</td>
 <td>J/m²</td>
-<td>the least energy found per area, with grains of twice <code>thickness</code></td>
+<td>用两倍 <code>thickness</code> 的晶粒找到的单位面积最低能量</td>
 </tr>
 <tr>
 <td><code>energy_ev</code></td>
 <td>float64</td>
 <td>eV/Å²</td>
-<td>the same</td>
+<td>同上</td>
 </tr>
 <tr>
 <td><code>excess_volume</code></td>
 <td>float64</td>
 <td>Å</td>
-<td>the volume the boundary adds, per area</td>
+<td>晶界增加的单位面积体积</td>
 </tr>
 <tr>
 <td><code>translation</code></td>
 <td>(2,) float64</td>
 <td>Å</td>
-<td>the shift of the second grain in the relaxed structure, to a period; where the search began is in <code>translations</code></td>
+<td>弛豫结构中第二个晶粒的平移，相差周期整数倍的视为相同；搜索起点在 <code>translations</code> 中</td>
 </tr>
 <tr>
 <td><code>removed</code></td>
 <td>int32</td>
 <td></td>
-<td>atoms removed at the boundary</td>
+<td>晶界处移除的原子数</td>
 </tr>
 <tr>
 <td><code>fraction</code></td>
 <td>float64</td>
 <td></td>
-<td>the same as a fraction of a lattice plane, from 0 to 1</td>
+<td>同上，表示为占一个晶面的比例，0 到 1</td>
 </tr>
 <tr>
 <td><code>area</code></td>
 <td>float64</td>
 <td>Å²</td>
-<td>the area of the boundary</td>
+<td>晶界面积</td>
 </tr>
 <tr>
 <td><code>converged</code></td>
 <td>bool</td>
 <td></td>
-<td>whether twice the thickness changes the energy by less than 5 mJ/m² or 1 %</td>
+<td>两倍厚度是否使能量变化小于 5 mJ/m² 或 1 %</td>
 </tr>
 <tr>
 <td><code>thickness_change</code></td>
 <td>float64</td>
 <td>J/m²</td>
-<td>that change</td>
+<td>该变化量</td>
 </tr>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the relaxed structure, with the <code>grain</code> column and two like boundaries</td>
+<td>弛豫后的结构，带 <code>grain</code> 列和两个相同的晶界</td>
 </tr>
 <tr>
 <td><code>translations</code></td>
 <td>(C, 2) float64</td>
 <td>Å</td>
-<td>the shift with which each start began</td>
+<td>每个初始构型起始时的平移</td>
 </tr>
 <tr>
 <td><code>removals</code></td>
 <td>(C,) int64</td>
 <td></td>
-<td>the atoms removed in each start</td>
+<td>每个初始构型移除的原子数</td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(C,) float64</td>
 <td>J/m²</td>
-<td>the energy to which each start relaxed; NaN where it failed</td>
+<td>每个初始构型弛豫到的能量；失败处为 NaN</td>
 </tr>
 <tr>
 <td><code>excess_volumes</code></td>
 <td>(C,) float64</td>
 <td>Å</td>
-<td>the excess volume of each start, relaxed</td>
+<td>每个初始构型弛豫后的过剩体积</td>
 </tr>
 </tbody>
 </table>
-<p>With <code>converged</code> false there is a warning: raise <code>thickness</code>.</p>
-<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p><code>converged</code> 为 false 时给出警告：应增大 <code>thickness</code>。</p>
+<h2 id="limits">局限<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The energy is the least of the structures tried, so an upper bound of the true one. For copper,
-  Frolov et al. found with simulations at high temperature the split kites of Σ5 (310) and
-  (210), at 0.911 and 0.936 J/m²: that of (210) is lower than the kites found here, and this
-  search does not find it.</li>
-<li>Some boundaries rebuild over several periods, which a cell of one period cannot hold. With
-  <code>repeat</code> the cell is larger, and a part of a plane of atoms can be removed; the starts with
-  whole planes still repeat with the period, and so do the structures they relax to.</li>
-<li>In thin grains the two boundaries of the box can lower each other's energy, or move, meet and leave
-  the perfect crystal or one slab, as those of the twin {10-12} of magnesium do in grains of 15 Å.
-  <code>energies</code> then holds values that are too low, down to zero. The result does not: a structure
-  in which a boundary has swept over the center of a grain is not taken.</li>
-<li>The temperature is 0 K.</li>
-<li>The potentials of <code>EAM.zhou</code> end near the fifth shell of fcc without going to zero, so the energies carry steps
-  of some 0.1 mJ/m².</li>
+<li>能量是所尝试结构中的最低值，因此是真实值的上界。对铜，Frolov 等人通过高温模拟发现了 Σ5 (310) 和 (210) 的分裂风筝结构，能量为 0.911 和 0.936 J/m²：(210) 的该结构低于这里找到的风筝结构，而本搜索找不到它。</li>
+<li>有些晶界在几个周期上重构，单周期晶胞容纳不下。用 <code>repeat</code> 可使晶胞更大，并可移除一个原子面的一部分；整个面的初始构型仍按周期重复，它们弛豫到的结构也是如此。</li>
+<li>晶粒较薄时，盒子中的两个晶界可能降低彼此的能量，或移动、相遇后只剩完美晶体或单一平板，如镁的 {10-12} 孪晶晶界在 15 Å 晶粒中的情况。此时 <code>energies</code> 中有过低的值，低至零。结果则不会：晶界扫过某个晶粒中心的结构不被采用。</li>
+<li>温度为 0 K。</li>
+<li><code>EAM.zhou</code> 的势函数在 fcc 第五壳层附近结束而未归零，因此能量带有约 0.1 mJ/m² 的台阶。</li>
 </ul>
-<h2 id="compounds">Compounds<a class="headerlink" href="#compounds" title="Permanent link">&para;</a></h2>
-<p>A compound needs an inversion center, as in rock salt, CsCl and L1<sub>2</sub>; without one, as in
-zinc blende, the two boundaries of the box differ and only the mean of their energies is
-defined. No atoms are removed, and only the cuts that keep the composition are tried: a boundary
-with other atoms than the crystal has an energy that depends on their chemical potentials.</p>
-<h2 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
-<p>Copper with the potential of <a href="../../reference/references/#mishin2001">Mishin et al. 2001</a>, against
-the kites of <a href="../../reference/references/#frolov2013">Frolov et al. 2013</a>:</p>
+<h2 id="compounds">化合物<a class="headerlink" href="#compounds" title="Permanent link">&para;</a></h2>
+<p>化合物需要有反演中心，如岩盐、CsCl 和 L1<sub>2</sub>；没有时（如闪锌矿），盒子的两个晶界不同，只能定义它们能量的平均值。此时不移除原子，只尝试保持组分的切割：原子与晶体不同的晶界，其能量取决于原子的化学势。</p>
+<h2 id="checks">验证<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
+<p>用 <a href="../../reference/references/#mishin2001">Mishin et al. 2001</a> 势函数的铜，对比 <a href="../../reference/references/#frolov2013">Frolov et al. 2013</a> 的风筝结构：</p>
 <table>
 <thead>
 <tr>
-<th>Boundary</th>
-<th>Energy (J/m²)</th>
-<th>Published</th>
-<th>Excess volume (Å)</th>
-<th>Published</th>
+<th>晶界</th>
+<th>能量 (J/m²)</th>
+<th>文献值</th>
+<th>过剩体积 (Å)</th>
+<th>文献值</th>
 </tr>
 </thead>
 <tbody>
@@ -2577,14 +2547,13 @@ the kites of <a href="../../reference/references/#frolov2013">Frolov et al. 2013
 </tr>
 </tbody>
 </table>
-<p>The twins of zirconium with the potential of Mendelev and Ackland (2007), a = 3.234 Å and c/a = 1.598,
-against <a href="../../reference/references/#mackain2017">MacKain et al. 2017</a>:</p>
+<p>用 Mendelev 和 Ackland (2007) 势函数的锆孪晶（a = 3.234 Å、c/a = 1.598），对比 <a href="../../reference/references/#mackain2017">MacKain et al. 2017</a>：</p>
 <table>
 <thead>
 <tr>
-<th>Twin</th>
-<th>Energy (J/m²)</th>
-<th>Published</th>
+<th>孪晶</th>
+<th>能量 (J/m²)</th>
+<th>文献值</th>
 </tr>
 </thead>
 <tbody>
@@ -2610,30 +2579,22 @@ against <a href="../../reference/references/#mackain2017">MacKain et al. 2017</a
 </tr>
 </tbody>
 </table>
-<p>Σ5 (310) of silicon with the potential of Tersoff (1988) gives 0.632 J/m² with a <code>spacing</code> of
-0.35 Å, where Lazebnykh and Mysovsky (<a href="https://arxiv.org/abs/1308.3802">arXiv:1308.3802</a>) give
-0.63. For Σ3 (211) and Σ29 (520) they give 0.69 and 0.77 J/m², and the search in the cell of one period
-0.96 and 1.02 at 0.7 Å: it does not find their structures.</p>
-<p>From the same start and with the same potential, LAMMPS (<code>fix box/relax</code> along z, xz and yz) relaxes
-boundaries of copper and silicon and the four twins in an hcp crystal to the same energies as MDAPY, to 10<sup>-5</sup> J/m² or better. The coherent twin has the energy of
-<a href="../../structures/build/polycrystals/"><code>twin_lamellae</code></a> relaxed.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>It raises <code>InvalidParameter</code> for a crystal that is not the cell the boundary needs or has no inversion center, for
-a compound whose composition no cut keeps, and for a <code>spacing</code>, <code>thickness</code> or <code>max_force</code>
-that is not positive; <code>CalculationFailed</code> when no start relaxes, such as with too few <code>max_steps</code>, or when the two
-boundaries met in all of them.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(E\)</span> and <span class="arithmatex">\(V\)</span> the energy and the volume of the relaxed box of <span class="arithmatex">\(N\)</span> atoms and two boundaries of
-area <span class="arithmatex">\(A\)</span>, and <span class="arithmatex">\(e\)</span> and <span class="arithmatex">\(v\)</span> the energy and the volume per atom of the crystal,</p>
+<p>用 Tersoff (1988) 势函数的硅 Σ5 (310)，在 <code>spacing</code> 为 0.35 Å 时给出 0.632 J/m²，Lazebnykh 和 Mysovsky（<a href="https://arxiv.org/abs/1308.3802">arXiv:1308.3802</a>）给出 0.63。对 Σ3 (211) 和 Σ29 (520)，他们给出 0.69 和 0.77 J/m²，而单周期晶胞、0.7 Å 的搜索给出 0.96 和 1.02：它没有找到他们的结构。</p>
+<p>从同样的初始构型、用同一势函数，LAMMPS（沿 z、xz 和 yz 的 <code>fix box/relax</code>）把铜和硅的晶界以及 hcp 晶体中的四种孪晶弛豫到与 MDAPY 相同的能量，精度为 10<sup>-5</sup> J/m² 或更好。共格孪晶的能量与弛豫后的 <a href="../../structures/build/polycrystals/"><code>twin_lamellae</code></a> 一致。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>晶体不是晶界所需的晶胞或没有反演中心、化合物的组分没有任何切割能保持，以及 <code>spacing</code>、<code>thickness</code> 或 <code>max_force</code> 不为正时，抛出 <code>InvalidParameter</code>；当没有任何初始构型弛豫成功（例如 <code>max_steps</code> 太少），或在所有构型中两个晶界都相遇时，抛出 <code>CalculationFailed</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(E\)</span> 和 <span class="arithmatex">\(V\)</span> 为含 <span class="arithmatex">\(N\)</span> 个原子和两个面积为 <span class="arithmatex">\(A\)</span> 的晶界的弛豫盒子的能量和体积，<span class="arithmatex">\(e\)</span> 和 <span class="arithmatex">\(v\)</span> 为晶体每个原子的能量和体积，则</p>
 <div class="arithmatex">\[
 \gamma = \frac{E - N e}{2A}, \qquad [V] = \frac{V - N v}{2A}
 \]</div>
-<p>are the energy and the excess volume of the boundary.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>分别是晶界能和晶界过剩体积。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/build/grain-boundaries/">Grain boundaries</a>, to build them.</li>
-<li><a href="../defect-energies/">Defect energies</a>, for surfaces and stacking faults.</li>
+<li><a href="../../structures/build/grain-boundaries/">晶界</a>，用于构建晶界。</li>
+<li><a href="../defect-energies/">缺陷能量</a>，用于表面和层错。</li>
 </ul>
+<!-- translated from 089913639f49 -->
 
 
 

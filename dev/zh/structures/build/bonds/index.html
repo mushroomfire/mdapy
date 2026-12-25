@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#creating-bonds" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1250,7 +1250,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1261,7 +1261,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1272,7 +1272,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1283,7 +1283,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2157,7 +2157,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2168,7 +2168,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2179,7 +2179,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2190,7 +2190,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2217,13 +2217,8 @@
   
 
 
-<h1 id="creating-bonds">Creating bonds<a class="headerlink" href="#creating-bonds" title="Permanent link">&para;</a></h1>
-<p><code>create_bonds</code> puts bonds between near atoms into the topology of a system,
-as OVITO's create bonds: between the atoms closer than a cutoff, or
-covalent bonds from the radii of their elements. The bonds of a topology
-are what the <a href="../../../analysis/bond-lengths/">bond length distribution</a>
-measures, what a LAMMPS data file writes, and what <code>render(...,
-bonds="topology")</code> draws.</p>
+<h1 id="_1">创建化学键<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>create_bonds</code> 在相邻原子之间创建化学键并写入体系的拓扑，做法同 OVITO 的 create bonds：在距离小于截断半径的原子之间，或根据元素半径创建共价键。拓扑中的键是<a href="../../../analysis/bond-lengths/">键长分布</a>所统计的对象、LAMMPS data 文件写出的内容，以及 <code>render(..., bonds="topology")</code> 所画的键。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2232,7 +2227,7 @@ bonds="topology")</code> draws.</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">create_bonds</span><span class="p">(</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="mf">2.6</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">len</span><span class="p">(</span><span class="n">silicon</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span><span class="p">)</span>  <span class="c1"># 4 bonds of 2.35 Å for each atom, each pair once</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">len</span><span class="p">(</span><span class="n">silicon</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span><span class="p">)</span>  <span class="c1"># 每个原子 4 个 2.35 Å 的键，每对只列一次</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">ethanol</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.52</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.35</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.95</span><span class="p">,</span> <span class="mf">1.30</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
@@ -2241,9 +2236,9 @@ bonds="topology")</code> draws.</p>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">],</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">ethanol</span> <span class="o">=</span> <span class="n">create_bonds</span><span class="p">(</span><span class="n">ethanol</span><span class="p">,</span> <span class="s2">"covalent"</span><span class="p">)</span>  <span class="c1"># 8 bonds</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">ethanol</span> <span class="o">=</span> <span class="n">create_bonds</span><span class="p">(</span><span class="n">ethanol</span><span class="p">,</span> <span class="s2">"covalent"</span><span class="p">)</span>  <span class="c1"># 8 个键</span>
 </code></pre></div>
-<p>The bonds of the topology drawn:</p>
+<p>画出拓扑中的键：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">write_png</span><span class="p">(</span>
@@ -2259,18 +2254,17 @@ bonds="topology")</code> draws.</p>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="p">),</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
-<p><img alt="Bonds of silicon and of ethanol" src="../../../../structures/build/images/bonds.png" /></p>
-<p><em>Left: silicon bonded within 2.6 Å, the bonds across the periodic
-boundaries drawn up to the box. Right: the covalent bonds of ethanol.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="硅和乙醇的化学键" src="../../../../structures/build/images/bonds.png" /></p>
+<p><em>左：2.6 Å 以内成键的硅，跨周期边界的键画到盒子边界为止。右：乙醇的共价键。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>create_bonds(system, cutoff)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2278,28 +2272,26 @@ boundaries drawn up to the box. Right: the covalent bonds of ethanol.</em></p>
 <td><code>system</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the atoms</td>
+<td>原子</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
-<td>float64 or <code>"covalent"</code></td>
+<td>float64 或 <code>"covalent"</code></td>
 <td>Å</td>
-<td>bonds between atoms closer than this, also across periodic boundaries; or <code>"covalent"</code>, between atoms closer than the sum of their covalent radii and 0.45 Å, as <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> finds them</td>
+<td>在距离小于它的原子之间成键，也跨周期边界；或为 <code>"covalent"</code>，在距离小于两者共价半径之和加 0.45 Å 的原子之间成键，与 <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> 查找的方式相同</td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The system with these bonds in its topology, each pair once with the first
-atom before the second; bonds it had are replaced, and its angles, dihedrals
-and impropers kept.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for a cutoff that is neither positive nor <code>"covalent"</code>;
-covalent bonds need an <code>element</code> column.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>拓扑中带有这些键的体系，每对只列一次，且第一个原子在第二个之前；原有的键被替换，键角、二面角和反常二面角保留。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>截断半径既不为正也不是 <code>"covalent"</code> 时抛出 <code>InvalidParameter</code>；共价键需要 <code>element</code> 列。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../topology/">Topology</a>.</li>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html">Create bonds</a>.</li>
+<li><a href="../../topology/">拓扑</a>。</li>
+<li>OVITO 的 <a href="https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html">Create bonds</a>。</li>
 </ul>
+<!-- translated from 20028fcbc954 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#expanding-a-selection" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1278,7 +1278,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1289,7 +1289,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1300,7 +1300,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1311,7 +1311,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2157,7 +2157,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2168,7 +2168,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2179,7 +2179,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2190,7 +2190,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2217,35 +2217,32 @@
   
 
 
-<h1 id="expanding-a-selection">Expanding a selection<a class="headerlink" href="#expanding-a-selection" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.neighbor.expand_selection</code> grows a selection of atoms by their
-neighbors: the atoms within a cutoff of a selected atom, the nearest
-neighbors of each selected atom, or the atoms bonded to one, as many times
-as asked, as OVITO's expand selection modifier does.</p>
+<h1 id="_1">扩展选区<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.neighbor.expand_selection</code> 按近邻扩大所选的原子集合：加入距某个选中原子在截断半径内的原子、每个选中原子的最近邻，或与某个选中原子成键的原子，可按要求重复若干次，做法与 OVITO 的 expand selection 修改器相同。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.neighbor</span><span class="w"> </span><span class="kn">import</span> <span class="n">expand_selection</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">center</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">10.8</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)))]</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">first</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">center</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># the atom and its 12 neighbors</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">second</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">center</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 55 atoms</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">center</span><span class="p">,</span> <span class="n">num_neighbors</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>  <span class="c1"># the same 13</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># a mask</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">first</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">center</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># 该原子及其 12 个近邻</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">second</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">center</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 55 个原子</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">center</span><span class="p">,</span> <span class="n">num_neighbors</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>  <span class="c1"># 同样的 13 个</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># 掩码</span>
 </code></pre></div>
-<p>The two shells about an atom in the middle, cut open:</p>
+<p>中间一个原子周围的两个壳层，剖开显示：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">shell</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>  <span class="c1"># 0: the other atoms</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">shell</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>  <span class="c1"># 0：其他原子</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">shell</span><span class="p">[</span><span class="n">second</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">shell</span><span class="p">[</span><span class="n">first</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">shell</span><span class="p">[</span><span class="n">center</span><span class="p">]</span> <span class="o">=</span> <span class="mi">3</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">colors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="p">[</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="p">[</span><span class="mf">0.86</span><span class="p">,</span> <span class="mf">0.86</span><span class="p">,</span> <span class="mf">0.86</span><span class="p">],</span>  <span class="c1"># others</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="p">[</span><span class="mf">0.55</span><span class="p">,</span> <span class="mf">0.63</span><span class="p">,</span> <span class="mf">0.80</span><span class="p">],</span>  <span class="c1"># second shell</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="p">[</span><span class="mf">0.40</span><span class="p">,</span> <span class="mf">0.76</span><span class="p">,</span> <span class="mf">0.65</span><span class="p">],</span>  <span class="c1"># first shell</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="p">[</span><span class="mf">0.84</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.16</span><span class="p">],</span>  <span class="c1"># the atom</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="p">[</span><span class="mf">0.86</span><span class="p">,</span> <span class="mf">0.86</span><span class="p">,</span> <span class="mf">0.86</span><span class="p">],</span>  <span class="c1"># 其他</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="p">[</span><span class="mf">0.55</span><span class="p">,</span> <span class="mf">0.63</span><span class="p">,</span> <span class="mf">0.80</span><span class="p">],</span>  <span class="c1"># 第二壳层</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="p">[</span><span class="mf">0.40</span><span class="p">,</span> <span class="mf">0.76</span><span class="p">,</span> <span class="mf">0.65</span><span class="p">],</span>  <span class="c1"># 第一壳层</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="p">[</span><span class="mf">0.84</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.16</span><span class="p">],</span>  <span class="c1"># 该原子</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="p">]</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">)</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">lower</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">10.9</span>
@@ -2259,18 +2256,18 @@ as asked, as OVITO's expand selection modifier does.</p>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">legend</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">([</span><span class="s2">"others"</span><span class="p">,</span> <span class="s2">"second shell"</span><span class="p">,</span> <span class="s2">"first shell"</span><span class="p">,</span> <span class="s2">"the atom"</span><span class="p">],</span> <span class="n">colors</span><span class="p">)),</span>
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Two shells about an atom" src="../../../structures/images/expand-selection.png" /></p>
-<p><em>The lower half of the crystal seen from above, cut through the atom in the middle.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="一个原子周围的两个壳层" src="../../../structures/images/expand-selection.png" /></p>
+<p><em>从上方看晶体的下半部分，在中间原子处剖开。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>expand_selection(system, atoms, *, cutoff=None, num_neighbors=None, bonds=False, iterations=1)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2279,68 +2276,56 @@ as asked, as OVITO's expand selection modifier does.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the atoms and the box</td>
+<td>原子和盒子</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
-<td>(N,) bool or indices</td>
+<td>(N,) bool 或索引</td>
 <td></td>
 <td></td>
-<td>the atoms selected</td>
+<td>选中的原子</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>add the atoms closer than this to a selected atom</td>
+<td>加入距某个选中原子小于此距离的原子</td>
 </tr>
 <tr>
 <td><code>num_neighbors</code></td>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>add the <code>num_neighbors</code> nearest neighbors of each selected atom</td>
+<td>加入每个选中原子的 <code>num_neighbors</code> 个最近邻</td>
 </tr>
 <tr>
 <td><code>bonds</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>add the atoms bonded to a selected atom, by the bonds of the <a href="../topology/">topology</a></td>
+<td>按<a href="../topology/">拓扑</a>中的键，加入与某个选中原子成键的原子</td>
 </tr>
 <tr>
 <td><code>iterations</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>how many times the selection grows, each time by the neighbors of every atom selected so far; 0 leaves it as it is</td>
+<td>选区扩大的次数，每次加入当前所有选中原子的近邻；0 表示保持不变</td>
 </tr>
 </tbody>
 </table>
-<p>Give exactly one of <code>cutoff</code>, <code>num_neighbors</code> and <code>bonds</code>. Neighbors are
-found through the periodic boundaries, with the
-<a href="../neighbor/">neighbor lists</a> of MDAPY.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A boolean mask of one value per atom: the atoms selected and those added.
-With <code>num_neighbors</code>, an atom joins when it is one of the nearest neighbors
-of a selected atom, not the other way around, as in OVITO. The selection
-stops growing early once a step adds nothing.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>expand_selection</code> raises
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-when not exactly one of <code>cutoff</code>, <code>num_neighbors</code> and <code>bonds</code> is given, when
-<code>iterations</code> is not an integer or is negative, when <code>atoms</code> is not a mask
-or indices of the system, and as
-<a href="../neighbor/#building"><code>NeighborList.build</code></a> for the cutoff and the number
-of neighbors;
-<a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> with
-<code>bonds</code> when the system has no bonds.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><code>cutoff</code>、<code>num_neighbors</code> 和 <code>bonds</code> 三者恰好给一个。近邻跨周期边界查找，使用 MDAPY 的<a href="../neighbor/">近邻列表</a>。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>每个原子一个值的布尔掩码：原来选中的原子和加入的原子。用 <code>num_neighbors</code> 时，一个原子当它是某个选中原子的最近邻之一时加入，反过来则不算，与 OVITO 相同。某一步没有加入任何原子时，选区即提前停止扩大。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>cutoff</code>、<code>num_neighbors</code> 和 <code>bonds</code> 没有恰好给一个，<code>iterations</code> 不是整数或为负，<code>atoms</code> 不是该体系的掩码或索引，以及截断半径和近邻数不符合 <a href="../neighbor/#building"><code>NeighborList.build</code></a> 的要求时，<code>expand_selection</code> 抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>；给 <code>bonds</code> 而体系没有键时抛出 <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO's <a href="https://www.ovito.org/manual/reference/pipelines/modifiers/expand_selection.html">expand selection</a>.</li>
-<li><a href="../selecting/">Selecting and ordering atoms</a>.</li>
+<li>OVITO 的 <a href="https://www.ovito.org/manual/reference/pipelines/modifiers/expand_selection.html">expand selection</a>。</li>
+<li><a href="../selecting/">选择与排序原子</a>。</li>
 </ul>
+<!-- translated from 5bd36ad2c619 -->
 
 
 

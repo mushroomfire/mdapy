@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#overlapping-atoms" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1306,7 +1306,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1317,7 +1317,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1328,7 +1328,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1339,7 +1339,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2157,7 +2157,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2168,7 +2168,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2179,7 +2179,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2190,7 +2190,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2217,11 +2217,8 @@
   
 
 
-<h1 id="overlapping-atoms">Overlapping atoms<a class="headerlink" href="#overlapping-atoms" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.neighbor.find_overlapping</code> selects the atoms closer than a distance to another atom,
-which are the atoms that clash where structures are put together. By default it selects what
-to delete: as few atoms as it can, so that no pair that close is left. With <code>keep_one=False</code>
-it selects every atom that overlaps another, to see where they are.</p>
+<h1 id="_1">重叠原子<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.neighbor.find_overlapping</code> 选出与另一原子距离小于某个值的原子，即结构拼接处发生冲突的原子。默认情况下它选出应删除的原子：尽可能少删，使得不再有距离这么近的原子对。<code>keep_one=False</code> 时它选出与其他原子重叠的每个原子，以便查看它们在哪里。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.neighbor</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_overlapping</span>
@@ -2233,13 +2230,13 @@ it selects every atom that overlaps another, to see where they are.</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">25</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">25</span><span class="p">))</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">rotation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">c</span><span class="p">,</span> <span class="o">-</span><span class="n">s</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">grain</span> <span class="o">=</span> <span class="n">affine</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">inside</span><span class="p">),</span> <span class="n">rotation</span><span class="p">,</span> <span class="n">center</span> <span class="o">-</span> <span class="n">rotation</span> <span class="o">@</span> <span class="n">center</span><span class="p">,</span> <span class="n">box</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">merged</span> <span class="o">=</span> <span class="n">combine</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="o">~</span><span class="n">inside</span><span class="p">),</span> <span class="n">grain</span><span class="p">)</span>  <span class="c1"># the grain turned by 25°</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">merged</span> <span class="o">=</span> <span class="n">combine</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="o">~</span><span class="n">inside</span><span class="p">),</span> <span class="n">grain</span><span class="p">)</span>  <span class="c1"># 晶粒旋转 25°</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">too_close</span> <span class="o">=</span> <span class="n">find_overlapping</span><span class="p">(</span><span class="n">merged</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># 16 atoms of the grain</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">every</span> <span class="o">=</span> <span class="n">find_overlapping</span><span class="p">(</span><span class="n">merged</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">keep_one</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># 36, of both</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">cleaned</span> <span class="o">=</span> <span class="n">merged</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="o">~</span><span class="n">too_close</span><span class="p">)</span>  <span class="c1"># no two atoms closer than 2 Å</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">too_close</span> <span class="o">=</span> <span class="n">find_overlapping</span><span class="p">(</span><span class="n">merged</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># 晶粒的 16 个原子</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">every</span> <span class="o">=</span> <span class="n">find_overlapping</span><span class="p">(</span><span class="n">merged</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">keep_one</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># 36 个，晶体和晶粒的原子都有</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">cleaned</span> <span class="o">=</span> <span class="n">merged</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="o">~</span><span class="n">too_close</span><span class="p">)</span>  <span class="c1"># 不再有距离小于 2 Å 的两个原子</span>
 </code></pre></div>
-<p>The atoms of the grain that <code>find_overlapping</code> selects:</p>
+<p><code>find_overlapping</code> 选出的晶粒原子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">assign_color</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">grain_atoms</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">merged</span><span class="p">))</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">merged</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">grain</span><span class="p">)</span>
@@ -2248,20 +2245,18 @@ it selects every atom that overlaps another, to see where they are.</p>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">shown</span> <span class="o">=</span> <span class="n">assign_color</span><span class="p">(</span><span class="n">shown</span><span class="p">,</span> <span class="s2">"#d62728"</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">too_close</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">render</span><span class="p">(</span><span class="n">shown</span><span class="p">,</span> <span class="s2">"images/overlapping.png"</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">)</span>
 </code></pre></div>
-<p><img alt="A turned grain in a crystal, its atoms too close to the crystal in red" src="../../../structures/images/overlapping.png" /></p>
-<p><em>Copper seen along z: the crystal (blue), the grain turned by 25° in it
-(orange), and the atoms of the grain closer than 2 Å to an atom of the
-crystal (red).</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="晶体中一个旋转的晶粒，其中与晶体过近的原子为红色" src="../../../structures/images/overlapping.png" /></p>
+<p><em>沿 z 方向看到的铜：晶体（蓝色）、其中旋转 25° 的晶粒（橙色），以及晶粒中与晶体某原子距离小于 2 Å 的原子（红色）。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>find_overlapping(system, distance, *, keep_one=True, molecules=False, atoms=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2270,62 +2265,50 @@ crystal (red).</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the atoms and the box</td>
+<td>原子和盒子</td>
 </tr>
 <tr>
 <td><code>distance</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>two atoms closer than this overlap</td>
+<td>距离小于它的两个原子算重叠</td>
 </tr>
 <tr>
 <td><code>keep_one</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>select only what to delete, as below; <code>False</code> selects every atom that overlaps another</td>
+<td>只选出应删除的原子，见下；<code>False</code> 选出与其他原子重叠的每个原子</td>
 </tr>
 <tr>
 <td><code>molecules</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>treat the molecules of the <code>molecule</code> column as wholes: atoms of one molecule do not overlap each other, and those of a molecule are selected together; an atom of molecule 0 counts alone</td>
+<td>把 <code>molecule</code> 列的分子视为整体：同一分子的原子彼此不算重叠，一个分子的原子一起被选中；分子号为 0 的原子单独计</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
-<td>(N,) bool or indices</td>
-<td>all</td>
+<td>(N,) bool 或索引</td>
+<td>全部</td>
 <td></td>
-<td>the atoms considered; the others neither overlap nor are selected</td>
+<td>参与考虑的原子；其余原子既不算重叠，也不会被选中</td>
 </tr>
 </tbody>
 </table>
-<p>Distances are measured through the periodic boundaries, with the
-<a href="../neighbor/">neighbor lists</a> of MDAPY; atoms on top of each other overlap.</p>
-<p>To delete as few as possible, the atoms that overlap the fewest others are kept first, the
-lower index before the higher, and each atom kept deletes those it overlaps. Of three atoms in
-a row where only neighbors overlap, the middle one goes; of an atom that overlaps four others
-that do not overlap each other, that atom goes. An atom that overlaps its own periodic image
-goes too. The very fewest is too hard to find for many atoms, and this rule comes close to it.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A boolean mask of one value per atom. With <code>keep_one</code>, deleting the atoms
-selected leaves no pair closer than <code>distance</code>, and of each group of atoms
-that all overlap one another, as the copies of an atom, one is kept: that of
-the lowest index. Along a chain of atoms each closer than <code>distance</code> to the
-next only, every second atom is selected and the two ends are kept. OVITO keeps an atom of each
-group picked at random, so the atoms it selects can differ from these, their
-number in each group not.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-when <code>atoms</code> is not a mask or indices of the system, and as
-<a href="../neighbor/#building"><code>NeighborList.build</code></a> for the distance.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>距离跨周期边界度量，使用 MDAPY 的<a href="../neighbor/">近邻列表</a>；位置重合的原子算重叠。</p>
+<p>为使删除尽可能少，与其他原子重叠数最少的原子优先保留，索引小的先于索引大的，每个保留下来的原子删除与它重叠的原子。三个原子排成一行、只有相邻者重叠时，去掉中间那个；一个原子与另外四个彼此不重叠的原子重叠时，去掉这个原子。与自身周期镜像重叠的原子也去掉。对大量原子，找出真正的最少删除数太难，这一规则与之接近。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>每个原子一个值的布尔掩码。<code>keep_one</code> 时，删除选中的原子后不再有距离小于 <code>distance</code> 的原子对；对彼此都重叠的每一组原子（例如一个原子的多个副本）保留一个，即索引最小的那个。对一串原子，若每个只与下一个的距离小于 <code>distance</code>，则隔一个选中一个，两端保留。OVITO 在每组中随机保留一个原子，因此它选出的原子可能与这里不同，但每组中选出的个数相同。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>atoms</code> 不是该体系的掩码或索引，以及距离不符合 <a href="../neighbor/#building"><code>NeighborList.build</code></a> 的要求时，抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO's <a href="https://docs.ovito.org/reference/pipelines/modifiers/find_overlapping_particles.html">find overlapping particles</a>.</li>
-<li><a href="../expand-selection/">Expanding a selection</a>, <a href="../selecting/#masks">selecting atoms</a>.</li>
+<li>OVITO 的 <a href="https://docs.ovito.org/reference/pipelines/modifiers/find_overlapping_particles.html">find overlapping particles</a>。</li>
+<li><a href="../expand-selection/">扩展选区</a>、<a href="../selecting/#masks">选择原子</a>。</li>
 </ul>
+<!-- translated from 56f3aea19331 -->
 
 
 

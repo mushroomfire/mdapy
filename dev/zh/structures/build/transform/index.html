@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#periodic-copies-and-images" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1110,7 +1110,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1121,7 +1121,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1132,7 +1132,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1143,7 +1143,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2157,7 +2157,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2168,7 +2168,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2179,7 +2179,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2190,7 +2190,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2217,10 +2217,8 @@
   
 
 
-<h1 id="periodic-copies-and-images">Periodic copies and images<a class="headerlink" href="#periodic-copies-and-images" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.transform.replicate</code> places copies of a system side by side along its
-periodic directions, as LAMMPS <code>replicate</code> does; <code>wrap</code> moves atoms into the
-box and <code>unwrap</code> puts them at their unwrapped positions.</p>
+<h1 id="_1">周期复制与镜像<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.transform.replicate</code> 沿周期方向把体系的副本并排放置，做法同 LAMMPS 的 <code>replicate</code>；<code>wrap</code> 把原子移入盒子，<code>unwrap</code> 把它们放到未卷回的位置。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span><span class="p">,</span> <span class="n">unwrap</span><span class="p">,</span> <span class="n">wrap</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2228,20 +2226,19 @@ box and <code>unwrap</code> puts them at their unwrapped positions.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">system</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.9</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]],</span> <span class="n">box</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">image</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">bigger</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>  <span class="c1"># 12 atoms, ids 1 to 12</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">bigger</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span>  <span class="c1"># rows 2a, 3b and c</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">inside</span> <span class="o">=</span> <span class="n">wrap</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># fractional coordinates in [0, 1), image flags updated</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">unwrap</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># the second atom at x = -0.1, image flags zero</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">bigger</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>  <span class="c1"># 12 个原子，id 为 1 到 12</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">bigger</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span>  <span class="c1"># 各行为 2a、3b 和 c</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">inside</span> <span class="o">=</span> <span class="n">wrap</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># 分数坐标在 [0, 1) 内，镜像标志已更新</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">unwrap</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># 第二个原子位于 x = -0.1，镜像标志为零</span>
 </code></pre></div>
-<p>The copies are numbered along <strong>a</strong> first. A cell of graphene, two atoms,
-replicated 4 × 3 times, each copy colored by its number:</p>
+<p>副本先沿 <strong>a</strong> 编号。一个含两个原子的石墨烯晶胞复制 4 × 3 次，每个副本按编号着色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"graphene"</span><span class="p">,</span> <span class="mf">2.46</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">sheet</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">copy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">sheet</span><span class="p">))</span> <span class="o">//</span> <span class="nb">len</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>  <span class="c1"># the copy of each atom</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">copy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">sheet</span><span class="p">))</span> <span class="o">//</span> <span class="nb">len</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>  <span class="c1"># 每个原子所属的副本</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">sheet</span><span class="p">,</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="s2">"images/replicate.png"</span><span class="p">,</span>
@@ -2254,25 +2251,24 @@ replicated 4 × 3 times, each copy colored by its number:</p>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">560</span><span class="p">,</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Copies of a graphene cell" src="../../../../structures/build/images/replicate.png" /></p>
-<p><em>Seen from above, with one color for each copy: copy 0 at the origin, the next
-copies along <strong>a</strong> to its right, the rows of copies along <strong>b</strong> above.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="石墨烯晶胞的副本" src="../../../../structures/build/images/replicate.png" /></p>
+<p><em>从上方看，每个副本一种颜色：副本 0 在原点，沿 <strong>a</strong> 的后续副本在其右侧，沿 <strong>b</strong> 的副本行在上方。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>Name</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>函数</th>
+<th>名称</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>replicate(system, repeat)</code></td>
 <td><code>repeat</code></td>
-<td>int32 or (3,) int32</td>
-<td>copies along <strong>a</strong>, <strong>b</strong> and <strong>c</strong>, at least 1; above 1 only along periodic directions</td>
+<td>int32 或 (3,) int32</td>
+<td>沿 <strong>a</strong>、<strong>b</strong>、<strong>c</strong> 的副本数，至少为 1；只能在周期方向大于 1</td>
 </tr>
 <tr>
 <td><code>wrap(system)</code></td>
@@ -2284,49 +2280,30 @@ copies along <strong>a</strong> to its right, the rows of copies along <strong>b
 <td><code>unwrap(system)</code></td>
 <td></td>
 <td></td>
-<td>needs an <code>image</code> column</td>
+<td>需要 <code>image</code> 列</td>
 </tr>
 </tbody>
 </table>
-<p>Each returns a new <code>System</code>.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>replicate</code> gives the copies in a box with lattice vectors
-<span class="arithmatex">\(n_a\mathbf a\)</span>, <span class="arithmatex">\(n_b\mathbf b\)</span> and <span class="arithmatex">\(n_c\mathbf c\)</span> and the same origin:</p>
+<p>每个函数返回一个新的 <code>System</code>。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>replicate</code> 给出位于晶格矢量为 <span class="arithmatex">\(n_a\mathbf a\)</span>、<span class="arithmatex">\(n_b\mathbf b\)</span>、<span class="arithmatex">\(n_c\mathbf c\)</span>、原点不变的盒子中的副本：</p>
 <ul>
-<li>With <span class="arithmatex">\(n_a\)</span>, <span class="arithmatex">\(n_b\)</span> and <span class="arithmatex">\(n_c\)</span> the copies along each vector (<code>repeat</code>) and <span class="arithmatex">\(N\)</span> the atoms
-  of the original, copy <span class="arithmatex">\((i, j, l)\)</span>, the <span class="arithmatex">\(i\)</span>-th along <strong>a</strong>, <span class="arithmatex">\(j\)</span>-th along <strong>b</strong> and <span class="arithmatex">\(l\)</span>-th
-  along <strong>c</strong> from 0, is number <span class="arithmatex">\(k = i + n_a (j + n_b l)\)</span>, so the copy along
-  <strong>a</strong> changes fastest; its atoms are rows <span class="arithmatex">\(kN\)</span> to <span class="arithmatex">\(kN + N - 1\)</span>, in the
-  order of the original.</li>
-<li>Its <code>id</code>s are those of the original plus <span class="arithmatex">\(k\)</span> times the largest <code>id</code>.
-  <code>molecule</code> numbers above 0 are offset the same way; 0, no molecule, stays 0.</li>
-<li>Bonds, angles, dihedrals and impropers of copy <span class="arithmatex">\(k\)</span> join the atoms of copy
-  <span class="arithmatex">\(k\)</span>.</li>
-<li>With an <code>image</code> column, each atom is placed at its unwrapped position
-  moved by <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> and wrapped into the new
-  box, which gives its new image flags, so a molecule whole in unwrapped
-  positions is whole in every copy. Without one, the atoms are moved by
-  <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> and not wrapped.</li>
-<li>Other columns are copied. <code>energy</code> and <code>virial</code>, which describe the
-  original system, are left out of <code>info</code>; the rest is kept.</li>
+<li>记 <span class="arithmatex">\(n_a\)</span>、<span class="arithmatex">\(n_b\)</span>、<span class="arithmatex">\(n_c\)</span> 为沿各矢量的副本数（<code>repeat</code>），<span class="arithmatex">\(N\)</span> 为原体系原子数，副本 <span class="arithmatex">\((i, j, l)\)</span>（沿 <strong>a</strong> 第 <span class="arithmatex">\(i\)</span> 个、沿 <strong>b</strong> 第 <span class="arithmatex">\(j\)</span> 个、沿 <strong>c</strong> 第 <span class="arithmatex">\(l\)</span> 个，从 0 起）的编号为 <span class="arithmatex">\(k = i + n_a (j + n_b l)\)</span>，因此沿 <strong>a</strong> 的副本变化最快；它的原子是第 <span class="arithmatex">\(kN\)</span> 到 <span class="arithmatex">\(kN + N - 1\)</span> 行，顺序同原体系。</li>
+<li>它的各个 <code>id</code> 是原体系的 id 加上 <span class="arithmatex">\(k\)</span> 乘以最大 <code>id</code>。大于 0 的 <code>molecule</code> 号同样偏移；0（不属于分子）保持为 0。</li>
+<li>副本 <span class="arithmatex">\(k\)</span> 的键、键角、二面角和反常二面角连接副本 <span class="arithmatex">\(k\)</span> 的原子。</li>
+<li>有 <code>image</code> 列时，每个原子放在其未卷回位置平移 <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> 处，再卷回新盒子，从而得到新的镜像标志，因此在未卷回位置中完整的分子在每个副本中都完整。没有该列时，原子平移 <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> 而不卷回。</li>
+<li>其他列复制。描述原体系的 <code>energy</code> 和 <code>virial</code> 从 <code>info</code> 中去掉；其余保留。</li>
 </ul>
-<p><code>wrap</code> moves each atom by whole lattice vectors so that its fractional
-coordinates along the periodic directions lie in <span class="arithmatex">\([0, 1)\)</span>; an <code>image</code> column
-changes by the same vectors, so the unwrapped positions stay where they were.</p>
-<p><code>unwrap</code> puts each atom at its unwrapped position, its position plus its
-image flags times the lattice vectors, and sets the image flags to zero.</p>
-<p>Neither changes the topology.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>replicate</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-when <code>repeat</code> is not one or three positive integers, or is above 1 along a
-direction that is not periodic. <code>unwrap</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>
-without an <code>image</code> column.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><code>wrap</code> 把每个原子平移整数个晶格矢量，使其沿周期方向的分数坐标位于 <span class="arithmatex">\([0, 1)\)</span> 内；<code>image</code> 列按同样的矢量改变，因此未卷回位置保持原处。</p>
+<p><code>unwrap</code> 把每个原子放到其未卷回位置，即位置加上镜像标志乘以晶格矢量，并把镜像标志置零。</p>
+<p>两者都不改变拓扑。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>repeat</code> 不是一个或三个正整数，或在非周期方向大于 1 时，<code>replicate</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。没有 <code>image</code> 列时，<code>unwrap</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>LAMMPS <a href="https://docs.lammps.org/replicate.html">replicate</a>.</li>
+<li>LAMMPS 的 <a href="https://docs.lammps.org/replicate.html">replicate</a>。</li>
 </ul>
+<!-- translated from 605931808723 -->
 
 
 

@@ -2109,13 +2109,13 @@ atom of the cell, so the primitive cell is the cheapest: one atom of fcc
 copper takes 6 computations, its cubic cell of four atoms 24. With the
 symmetry of the cell, through the operations that map the supercell onto
 itself, one atom of each set of equivalent atoms moves, along the fewest
-axes whose images under the operations that keep it in place span space, and by <span class="arithmatex">\(-h\)</span> only where no such operation turns the axis around:
+axes whose images under the operations that keep it in place span space, and by <span class="arithmatex">\(-\Delta\)</span> only where no such operation turns the axis around:
 fcc and bcc take one computation, cubic cell or primitive cell, hcp 2 and
 L1<sub>2</sub> 3; the forces of the other displacements are images of
 these. The force constants are the same to rounding where the operations
 turn axes onto axes, as in cubic crystals; where they turn them by 60°, as
-in hcp, they differ by the error of the differences, of the order of
-<span class="arithmatex">\(h^2\)</span>. A crystal without symmetry, such as a special quasirandom
+in hcp, they differ by the error of the finite differences, of the order of
+<span class="arithmatex">\(\Delta^2\)</span>. A crystal without symmetry, such as a special quasirandom
 structure, gains nothing. The default
 supercell is built from the cell whatever its shape: the primitive cell of
 fcc gives a cube of 4 × 4 × 4 cubic cells for a cutoff of 5.5 Å, the same
@@ -2480,7 +2480,7 @@ displacements of each atom, with the zero point motion, by sums over the modes o
 mesh; modes below 1e-3 THz, the translations, are left out. The diagonal holds the mean
 square displacements along x, y and z; the isotropic one is a third of the trace, and the
 Debye–Waller factor of X-ray and neutron diffraction is B = 8π² ⟨u<sup>2</sup>⟩ along the
-scattering vector. Copper with <code>EAM.zhou</code> at 300 K moves by 0.0067 Å² along each axis,
+scattering vector. Copper with <code>EAM.zhou</code> at 300 K has a mean square displacement of 0.0067 Å² along each axis,
 so B = 0.53 Å².</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">u</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">thermal_displacements</span><span class="p">([</span><span class="mf">300.0</span><span class="p">],</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>  <span class="c1"># (1, n, 3, 3) Å²</span>

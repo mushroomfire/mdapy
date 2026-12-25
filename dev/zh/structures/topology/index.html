@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#topology" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1022,7 +1022,7 @@
   <a href="#terms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Terms
+        拓扑项
       
     </span>
   </a>
@@ -1033,7 +1033,7 @@
   <a href="#topology-follows-the-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Topology follows the atoms
+        拓扑跟随原子
       
     </span>
   </a>
@@ -1044,7 +1044,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2062,7 +2062,7 @@
   <a href="#terms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Terms
+        拓扑项
       
     </span>
   </a>
@@ -2073,7 +2073,7 @@
   <a href="#topology-follows-the-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Topology follows the atoms
+        拓扑跟随原子
       
     </span>
   </a>
@@ -2084,7 +2084,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2111,10 +2111,8 @@
   
 
 
-<h1 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h1>
-<p>A <code>Topology</code> holds the bonds, angles, dihedrals and impropers of a molecular
-system. A system has one or none; it comes from LAMMPS data files and other
-formats that store bonds, or is given when a system is made.</p>
+<h1 id="_1">拓扑<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>Topology</code> 保存分子体系的键、键角、二面角和反常二面角。一个体系有一个拓扑或没有拓扑；拓扑来自 LAMMPS data 文件和其他保存化学键的格式，或在创建体系时给出。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2124,42 +2122,38 @@ formats that store bonds, or is given when a system is made.</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"O"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">],</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">topology</span><span class="o">=</span><span class="n">mp</span><span class="o">.</span><span class="n">Topology</span><span class="p">(</span><span class="n">bonds</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="n">angles</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]),</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">water</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span>  <span class="c1"># a polars DataFrame of two bonds</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">water</span><span class="o">.</span><span class="n">topology</span><span class="p">)</span>  <span class="c1"># 3 terms in all</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">water</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span>  <span class="c1"># 含两个键的 polars DataFrame</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">water</span><span class="o">.</span><span class="n">topology</span><span class="p">)</span>  <span class="c1"># 共 3 项</span>
 </code></pre></div>
-<h2 id="terms">Terms<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
-<p>A topology has four tables, <code>bonds</code>, <code>angles</code>, <code>dihedrals</code> and <code>impropers</code>,
-with 2, 3, 4 and 4 atoms per term. Each is given as an (M, k) array of atom
-indices, all of type 1, or as a polars DataFrame with the columns:</p>
+<h2 id="terms">拓扑项<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
+<p>拓扑有四张表：<code>bonds</code>、<code>angles</code>、<code>dihedrals</code> 和 <code>impropers</code>，每项分别含 2、3、4 和 4 个原子。每张表可以给为原子索引的 (M, k) 数组（类型全部为 1），或含下列列的 polars DataFrame：</p>
 <table>
 <thead>
 <tr>
-<th>Column</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>列</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>atoms</code></td>
 <td>(k,) int64</td>
-<td>Atom indices: rows of the system's table, from 0.</td>
+<td>原子索引：体系表中的行，从 0 开始。</td>
 </tr>
 <tr>
 <td><code>type</code></td>
 <td>int32</td>
-<td>Type of the term, from 1; 1 when not given.</td>
+<td>项的类型，从 1 开始；未给出时为 1。</td>
 </tr>
 <tr>
 <td><code>type_label</code></td>
-<td>str, optional</td>
-<td>Name of the type, for example <code>"O-H"</code>.</td>
+<td>str，可选</td>
+<td>类型的名称，例如 <code>"O-H"</code>。</td>
 </tr>
 </tbody>
 </table>
-<p>Other columns are kept. Atom order follows LAMMPS: the central atom of an
-angle is the second one, dihedral atoms follow the chain, and the meaning of
-the improper order depends on the improper style.</p>
+<p>其他列保留。原子顺序遵循 LAMMPS：键角的中心原子是第二个，二面角的原子沿链排列，反常二面角的顺序含义取决于反常二面角样式。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">labelled</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Topology</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">bonds</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="p">{</span><span class="s2">"atoms"</span><span class="p">:</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="s2">"type"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">"type_label"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"O-H"</span><span class="p">,</span> <span class="s2">"O-H"</span><span class="p">]}</span>
@@ -2171,50 +2165,44 @@ the improper order depends on the improper style.</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>bonds</code>, <code>angles</code>, <code>dihedrals</code>, <code>impropers</code></td>
-<td>each table, a copy that shares its columns</td>
+<td><code>bonds</code>、<code>angles</code>、<code>dihedrals</code>、<code>impropers</code></td>
+<td>各张表（与原表共享列的副本）</td>
 </tr>
 <tr>
 <td><code>tables()</code></td>
-<td>the four tables by kind</td>
+<td>按类别给出四张表</td>
 </tr>
 <tr>
 <td><code>len(topology)</code></td>
-<td>the number of terms of every kind</td>
+<td>各类项的总数</td>
 </tr>
 <tr>
 <td><code>max_atom_index()</code></td>
-<td>the largest atom index of any term, or -1</td>
+<td>任意项中最大的原子索引，或 -1</td>
 </tr>
 <tr>
 <td><code>remap(mapping)</code></td>
-<td>a topology with atoms renumbered: <code>mapping[old]</code> is the new index, or -1 for an atom removed</td>
+<td>原子重新编号后的拓扑：<code>mapping[old]</code> 是新索引，-1 表示该原子被删除</td>
 </tr>
 </tbody>
 </table>
-<h2 id="topology-follows-the-atoms">Topology follows the atoms<a class="headerlink" href="#topology-follows-the-atoms" title="Permanent link">&para;</a></h2>
-<p>A topology refers to atoms by their row in the table, so it changes with
-them. <a href="../selecting/"><code>filter</code>, <code>gather</code> and <code>sort</code></a> renumber the terms whose
-atoms are all kept, and drop the terms that lose an atom:</p>
+<h2 id="topology-follows-the-atoms">拓扑跟随原子<a class="headerlink" href="#topology-follows-the-atoms" title="Permanent link">&para;</a></h2>
+<p>拓扑按原子在表中的行引用原子，因此随原子一起变化。<a href="../selecting/"><code>filter</code>、<code>gather</code> 和 <code>sort</code></a> 对全部原子都保留下来的项重新编号，丢弃失去某个原子的项：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">oxygen</span> <span class="o">=</span> <span class="n">water</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="s2">"O"</span><span class="p">)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">len</span><span class="p">(</span><span class="n">oxygen</span><span class="o">.</span><span class="n">topology</span><span class="p">)</span>  <span class="c1"># 0: both bonds and the angle lost a hydrogen</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">len</span><span class="p">(</span><span class="n">oxygen</span><span class="o">.</span><span class="n">topology</span><span class="p">)</span>  <span class="c1"># 0：两个键和键角都失去了氢原子</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">reordered</span> <span class="o">=</span> <span class="n">water</span><span class="o">.</span><span class="n">gather</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">reordered</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span><span class="p">[</span><span class="s2">"atoms"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># [[2, 1], [2, 0]]</span>
 </code></pre></div>
-<p>Like a system, a topology never changes: <code>remap</code> and the methods of systems
-return new ones.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>Topology</code> raises
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> for
-a table of the wrong shape or types, negative atom indices, a term that
-repeats an atom, missing values, or a type below 1; a system raises it for a
-topology that refers to atoms it does not have.</p>
+<p>和原子体系一样，拓扑从不改变：<code>remap</code> 和体系的方法返回新的拓扑。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>表的形状或类型错误、原子索引为负、某一项中原子重复、有缺失值或类型小于 1 时，<code>Topology</code> 抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>；拓扑引用了体系中不存在的原子时，体系抛出该异常。</p>
+<!-- translated from 060ea5d3ed6b -->
 
 
 

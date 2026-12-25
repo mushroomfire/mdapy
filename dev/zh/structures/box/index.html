@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#simulation-box" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -938,7 +938,7 @@
   <a href="#creating-a-box" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Creating a box
+        创建盒子
       
     </span>
   </a>
@@ -949,7 +949,7 @@
   <a href="#properties" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Properties
+        属性
       
     </span>
   </a>
@@ -960,7 +960,7 @@
   <a href="#coordinates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Coordinates
+        坐标
       
     </span>
   </a>
@@ -971,7 +971,7 @@
   <a href="#conventions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Conventions
+        约定
       
     </span>
   </a>
@@ -2073,7 +2073,7 @@
   <a href="#creating-a-box" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Creating a box
+        创建盒子
       
     </span>
   </a>
@@ -2084,7 +2084,7 @@
   <a href="#properties" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Properties
+        属性
       
     </span>
   </a>
@@ -2095,7 +2095,7 @@
   <a href="#coordinates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Coordinates
+        坐标
       
     </span>
   </a>
@@ -2106,7 +2106,7 @@
   <a href="#conventions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Conventions
+        约定
       
     </span>
   </a>
@@ -2133,14 +2133,12 @@
   
 
 
-<h1 id="simulation-box">Simulation box<a class="headerlink" href="#simulation-box" title="Permanent link">&para;</a></h1>
-<p><code>Box</code> describes the simulation box: three lattice vectors, the position of
-one corner, and whether each direction is periodic. A box never changes;
-operations that would change it return a new one.</p>
+<h1 id="_1">模拟盒子<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>Box</code> 描述模拟盒子：三个晶格矢量、一个角点的位置，以及每个方向是否周期。盒子从不改变；会改变它的操作返回一个新盒子。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Box</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">box</span> <span class="o">=</span> <span class="n">Box</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">])</span>  <span class="c1"># orthogonal box</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">box</span> <span class="o">=</span> <span class="n">Box</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">])</span>  <span class="c1"># 正交盒子</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">hexagonal</span> <span class="o">=</span> <span class="n">Box</span><span class="o">.</span><span class="n">from_lengths_angles</span><span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">120.0</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">Box</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">]),</span> <span class="n">pbc</span><span class="o">=</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
@@ -2149,74 +2147,73 @@ operations that would change it return a new one.</p>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># wrapped: [[1, 9, 5], [3, 4, 1]]   image: [[1, -1, 0], [0, 0, 2]]</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">box</span><span class="o">.</span><span class="n">minimum_image</span><span class="p">([[</span><span class="mf">9.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>  <span class="c1"># [[-1, 0, 0]]</span>
 </code></pre></div>
-<h2 id="creating-a-box">Creating a box<a class="headerlink" href="#creating-a-box" title="Permanent link">&para;</a></h2>
+<h2 id="creating-a-box">创建盒子<a class="headerlink" href="#creating-a-box" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>matrix</code></td>
-<td>float64, (3,) float64 or (3, 3) float64</td>
+<td>float64、(3,) float64 或 (3, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>A number gives a cube; three numbers an orthogonal box; a (3, 3) array a general box whose <strong>rows</strong> are the lattice vectors <strong>a</strong>, <strong>b</strong>, <strong>c</strong>.</td>
+<td>一个数给出立方体；三个数给出正交盒子；(3, 3) 数组给出一般盒子，其各<strong>行</strong>是晶格矢量 <strong>a</strong>、<strong>b</strong>、<strong>c</strong>。</td>
 </tr>
 <tr>
 <td><code>origin</code></td>
 <td>(3,) float64</td>
 <td>(0, 0, 0)</td>
 <td>Å</td>
-<td>Position of the corner from which the lattice vectors start.</td>
+<td>晶格矢量出发处的角点位置。</td>
 </tr>
 <tr>
 <td><code>pbc</code></td>
-<td>bool or (3,) bool</td>
+<td>bool 或 (3,) bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>Periodicity along <strong>a</strong>, <strong>b</strong> and <strong>c</strong>.</td>
+<td>沿 <strong>a</strong>、<strong>b</strong>、<strong>c</strong> 的周期性。</td>
 </tr>
 </tbody>
 </table>
-<p>Other constructors:</p>
+<p>其他构造方法：</p>
 <table>
 <thead>
 <tr>
-<th>Constructor</th>
-<th>Meaning</th>
+<th>构造方法</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Box.from_lengths_angles(a, b, c, alpha=90, beta=90, gamma=90, origin, pbc)</code></td>
-<td>Edge lengths in Å and angles in degrees (alpha between <strong>b</strong> and <strong>c</strong>, beta between <strong>a</strong> and <strong>c</strong>, gamma between <strong>a</strong> and <strong>b</strong>). <strong>a</strong> lies along x and <strong>b</strong> in the xy plane.</td>
+<td>以 Å 为单位的边长和以度为单位的夹角（alpha 在 <strong>b</strong> 与 <strong>c</strong> 之间，beta 在 <strong>a</strong> 与 <strong>c</strong> 之间，gamma 在 <strong>a</strong> 与 <strong>b</strong> 之间）。<strong>a</strong> 沿 x 轴，<strong>b</strong> 在 xy 平面内。</td>
 </tr>
 <tr>
 <td><code>Box.from_lammps(lo, hi, tilt=(0, 0, 0), pbc)</code></td>
-<td>LAMMPS bounds <code>(xlo, ylo, zlo)</code>, <code>(xhi, yhi, zhi)</code> and tilt factors <code>(xy, xz, yz)</code>.</td>
+<td>LAMMPS 的边界 <code>(xlo, ylo, zlo)</code>、<code>(xhi, yhi, zhi)</code> 和倾斜因子 <code>(xy, xz, yz)</code>。</td>
 </tr>
 <tr>
 <td><code>Box.enclosing(positions, padding=1.0)</code></td>
-<td>Non-periodic orthogonal box around a set of positions, for molecules and clusters.</td>
+<td>包围一组位置的非周期正交盒子，用于分子和团簇。</td>
 </tr>
 </tbody>
 </table>
-<p>Lattice vectors that are not finite or are linearly dependent raise
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>.</p>
-<h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
+<p>晶格矢量含非有限值或线性相关时抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<h2 id="properties">属性<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2224,114 +2221,98 @@ operations that would change it return a new one.</p>
 <td><code>matrix</code></td>
 <td>(3, 3) float64</td>
 <td>Å</td>
-<td>Lattice vectors, one per row.</td>
+<td>晶格矢量，每行一个。</td>
 </tr>
 <tr>
 <td><code>origin</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>Corner of the box.</td>
+<td>盒子的角点。</td>
 </tr>
 <tr>
 <td><code>pbc</code></td>
 <td>(3,) bool</td>
 <td></td>
-<td>Periodicity.</td>
+<td>周期性。</td>
 </tr>
 <tr>
 <td><code>inverse</code></td>
 <td>(3, 3) float64</td>
 <td>1/Å</td>
-<td>Inverse of <code>matrix</code>.</td>
+<td><code>matrix</code> 的逆。</td>
 </tr>
 <tr>
 <td><code>volume</code></td>
 <td>float64</td>
 <td>Å³</td>
-<td>Volume.</td>
+<td>体积。</td>
 </tr>
 <tr>
 <td><code>lengths</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>Lengths of <strong>a</strong>, <strong>b</strong>, <strong>c</strong>.</td>
+<td><strong>a</strong>、<strong>b</strong>、<strong>c</strong> 的长度。</td>
 </tr>
 <tr>
 <td><code>angles</code></td>
 <td>(3,) float64</td>
-<td>degree</td>
-<td>alpha, beta, gamma.</td>
+<td>度</td>
+<td>alpha、beta、gamma。</td>
 </tr>
 <tr>
 <td><code>thickness</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>Distance between each pair of opposite faces.</td>
+<td>每对相对面之间的距离。</td>
 </tr>
 <tr>
 <td><code>is_orthogonal</code></td>
 <td>bool</td>
 <td></td>
-<td>Whether the lattice vectors lie along +x, +y, +z.</td>
+<td>晶格矢量是否分别沿 +x、+y、+z 方向。</td>
 </tr>
 </tbody>
 </table>
-<p>The arrays are read-only. Boxes compare equal with <code>==</code> when all values are
-identical, and <code>box.allclose(other)</code> compares them within a tolerance.</p>
-<h2 id="coordinates">Coordinates<a class="headerlink" href="#coordinates" title="Permanent link">&para;</a></h2>
+<p>这些数组是只读的。当所有值完全相同时，两个盒子用 <code>==</code> 比较相等；<code>box.allclose(other)</code> 在容差范围内比较两个盒子。</p>
+<h2 id="coordinates">坐标<a class="headerlink" href="#coordinates" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Returns</th>
+<th>方法</th>
+<th>返回</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>to_fractional(positions)</code></td>
-<td>Coordinates in units of the lattice vectors, relative to <code>origin</code>.</td>
+<td>以晶格矢量为单位、相对于 <code>origin</code> 的坐标。</td>
 </tr>
 <tr>
 <td><code>to_cartesian(fractional)</code></td>
-<td>Positions in Å.</td>
+<td>以 Å 为单位的位置。</td>
 </tr>
 <tr>
 <td><code>wrap(positions)</code></td>
-<td><code>(wrapped, image)</code>: positions mapped into the box along periodic directions, and integer image flags.</td>
+<td><code>(wrapped, image)</code>：沿周期方向映射进盒子的位置，以及整数镜像标志。</td>
 </tr>
 <tr>
 <td><code>minimum_image(vectors)</code></td>
-<td>The shortest periodic image of each displacement vector.</td>
+<td>每个位移矢量的最短周期镜像。</td>
 </tr>
 <tr>
 <td><code>to_lammps()</code></td>
-<td>The box in LAMMPS restricted triclinic form, with the rotation to apply to positions and other vectors.</td>
+<td>LAMMPS 受限三斜形式的盒子，以及需要施加于位置和其他矢量的旋转。</td>
 </tr>
 </tbody>
 </table>
-<h2 id="conventions">Conventions<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
-<p>With the lattice vectors as rows of the matrix <span class="arithmatex">\(H\)</span>, a position
-<span class="arithmatex">\(\mathbf r\)</span> has fractional coordinates
-<span class="arithmatex">\(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\)</span>, where <span class="arithmatex">\(\mathbf r_0\)</span> is
-the origin.</p>
-<p><strong>Wrapping</strong> gives image flags <span class="arithmatex">\(\mathbf n = \lfloor \mathbf s \rfloor\)</span>
-along periodic directions, so that the wrapped position has
-<span class="arithmatex">\(0 \le s_i &lt; 1\)</span> and <span class="arithmatex">\(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\)</span>.
-Shifting a position by whole lattice vectors and wrapping it back returns
-the original numbers exactly.</p>
-<p><strong>Minimum image</strong> returns the shortest periodic image of each vector for
-every box whose tilt factors are within half of the corresponding edge
-length, the limit LAMMPS uses.</p>
-<p><strong>Thickness</strong> is the distance between the two faces not crossed by lattice
-vector <span class="arithmatex">\(i\)</span>.</p>
-<p><strong>LAMMPS form.</strong> LAMMPS needs <strong>a</strong> along +x, <strong>b</strong> in the xy plane and
-positive diagonal entries: <span class="arithmatex">\(H' = \begin{pmatrix} l_x &amp; 0 &amp; 0\\ xy &amp; l_y &amp; 0\\
-xz &amp; yz &amp; l_z \end{pmatrix}\)</span>. <code>to_lammps()</code> returns <span class="arithmatex">\(H'\)</span> and the rotation
-<span class="arithmatex">\(Q\)</span> with <span class="arithmatex">\(H' = HQ\)</span>; every vector <span class="arithmatex">\(\mathbf v\)</span>, positions and velocities
-included, becomes <span class="arithmatex">\(\mathbf v Q\)</span>. A box already in this form comes back
-unchanged, with <span class="arithmatex">\(Q\)</span> the identity. Left-handed lattice vectors, which LAMMPS
-rejects, are made right-handed by swapping <strong>b</strong> and <strong>c</strong>, which describes
-the same lattice.</p>
+<h2 id="conventions">约定<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
+<p>以晶格矢量为矩阵 <span class="arithmatex">\(H\)</span> 的行时，位置 <span class="arithmatex">\(\mathbf r\)</span> 的分数坐标为 <span class="arithmatex">\(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\)</span>，其中 <span class="arithmatex">\(\mathbf r_0\)</span> 是原点。</p>
+<p><strong>卷回盒内</strong>（wrapping）给出沿周期方向的镜像标志 <span class="arithmatex">\(\mathbf n = \lfloor \mathbf s \rfloor\)</span>，使卷回后的位置满足 <span class="arithmatex">\(0 \le s_i &lt; 1\)</span> 且 <span class="arithmatex">\(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\)</span>。把一个位置平移整数个晶格矢量再卷回，得到与原来完全相同的数值。</p>
+<p><strong>最小镜像</strong>（minimum image）对倾斜因子不超过相应边长一半的任何盒子返回每个矢量的最短周期镜像，这也是 LAMMPS 采用的限制。</p>
+<p><strong>厚度</strong>（thickness）是不被晶格矢量 <span class="arithmatex">\(i\)</span> 穿过的两个面之间的距离。</p>
+<p><strong>LAMMPS 形式。</strong> LAMMPS 要求 <strong>a</strong> 沿 +x 方向、<strong>b</strong> 在 xy 平面内，且对角元为正：<span class="arithmatex">\(H' = \begin{pmatrix} l_x &amp; 0 &amp; 0\\ xy &amp; l_y &amp; 0\\
+xz &amp; yz &amp; l_z \end{pmatrix}\)</span>。<code>to_lammps()</code> 返回 <span class="arithmatex">\(H'\)</span> 以及满足 <span class="arithmatex">\(H' = HQ\)</span> 的旋转 <span class="arithmatex">\(Q\)</span>；每个矢量 <span class="arithmatex">\(\mathbf v\)</span>（包括位置和速度）变为 <span class="arithmatex">\(\mathbf v Q\)</span>。已经是这种形式的盒子原样返回，<span class="arithmatex">\(Q\)</span> 为单位矩阵。LAMMPS 不接受左手系的晶格矢量，这类矢量会通过交换 <strong>b</strong> 和 <strong>c</strong> 变为右手系，描述的仍是同一晶格。</p>
+<!-- translated from 3d0d37e112f8 -->
 
 
 

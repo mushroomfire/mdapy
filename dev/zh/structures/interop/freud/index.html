@@ -1320,7 +1320,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1331,7 +1331,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1342,7 +1342,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1353,7 +1353,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2129,7 +2129,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2140,7 +2140,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2151,7 +2151,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2162,7 +2162,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2191,8 +2191,7 @@
 
 <!-- needs: freud -->
 <h1 id="freud">freud<a class="headerlink" href="#freud" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_freud</code> gives the box and the points that the analyses of
-freud take, and <code>from_freud</code> makes a <code>System</code> of them.</p>
+<p><code>mdapy.interop.to_freud</code> 给出 freud 的分析所接受的盒子和点，<code>from_freud</code> 用它们生成 <code>System</code>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">freud</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_freud</span><span class="p">,</span> <span class="n">to_freud</span>
@@ -2200,64 +2199,49 @@ freud take, and <code>from_freud</code> makes a <code>System</code> of them.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">box</span><span class="p">,</span> <span class="n">points</span> <span class="o">=</span> <span class="n">to_freud</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">rdf</span> <span class="o">=</span> <span class="n">freud</span><span class="o">.</span><span class="n">density</span><span class="o">.</span><span class="n">RDF</span><span class="p">(</span><span class="n">bins</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">r_max</span><span class="o">=</span><span class="mf">6.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">((</span><span class="n">box</span><span class="p">,</span> <span class="n">points</span><span class="p">))</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rdf</span><span class="o">.</span><span class="n">bin_centers</span><span class="p">[</span><span class="n">rdf</span><span class="o">.</span><span class="n">rdf</span><span class="o">.</span><span class="n">argmax</span><span class="p">()]</span>  <span class="c1"># 2.55 Å, the nearest neighbors</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rdf</span><span class="o">.</span><span class="n">bin_centers</span><span class="p">[</span><span class="n">rdf</span><span class="o">.</span><span class="n">rdf</span><span class="o">.</span><span class="n">argmax</span><span class="p">()]</span>  <span class="c1"># 2.55 Å，最近邻</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">q6</span> <span class="o">=</span> <span class="n">freud</span><span class="o">.</span><span class="n">order</span><span class="o">.</span><span class="n">Steinhardt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">((</span><span class="n">box</span><span class="p">,</span> <span class="n">points</span><span class="p">),</span> <span class="p">{</span><span class="s2">"num_neighbors"</span><span class="p">:</span> <span class="mi">12</span><span class="p">})</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">q6</span><span class="o">.</span><span class="n">particle_order</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 0.575, the q6 of fcc</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">q6</span><span class="o">.</span><span class="n">particle_order</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 0.575，fcc 的 q6</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">back</span> <span class="o">=</span> <span class="n">from_freud</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="n">points</span><span class="p">)</span>
 </code></pre></div>
-<p>Both need freud (<code>pip install freud-analysis</code>).</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>两者都需要 freud（<code>pip install freud-analysis</code>）。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>Argument</th>
-<th>Returns</th>
+<th>函数</th>
+<th>参数</th>
+<th>返回</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>to_freud(system)</code></td>
-<td>a <code>System</code> in a right-handed box periodic in every direction</td>
-<td>a <code>freud.box.Box</code> and (N, 3) float32 points</td>
+<td>一个 <code>System</code>，盒子为右手系且每个方向周期</td>
+<td>一个 <code>freud.box.Box</code> 和 (N, 3) float32 的点</td>
 </tr>
 <tr>
 <td><code>from_freud(box, points)</code></td>
-<td>a three-dimensional <code>freud.box.Box</code> and (N, 3) points</td>
-<td>a new <code>System</code></td>
+<td>一个三维 <code>freud.box.Box</code> 和 (N, 3) 的点</td>
+<td>一个新的 <code>System</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>freud keeps a box with its first vector along x and its second in the xy
-plane, centered on the origin, and points in single precision.
-<code>to_freud</code> gives that box, of the same shape as the box of the system, and
-the atoms in it: their fractional coordinates are the same, moved into the
-box. The box and the atoms of a system in another orientation are turned
-together, so distances and angles do not change.</p>
-<p><code>from_freud</code> gives a box with freud's vectors, its origin at the corner of
-the box centered on the origin, and the periodicity of the freud box.</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>freud 保存的盒子第一个矢量沿 x、第二个在 xy 平面内、以原点为中心，点用单精度。<code>to_freud</code> 给出这个盒子（形状与体系的盒子相同）以及其中的原子：它们的分数坐标相同，已移入盒中。其他取向的体系，盒子和原子一起旋转，因此距离和角度不变。</p>
+<p><code>from_freud</code> 给出带 freud 矢量的盒子，原点位于以原点为中心的盒子的角点上，周期性取自 freud 盒子。</p>
 <div class="admonition warning">
-<p class="admonition-title">freud with OVITO or LAMMPS in one process</p>
-<p>freud, OVITO and the VORONOI package of LAMMPS each hold the Voronoi
-library voro++. With freud 3.6.1 and OVITO 3.18.0 in one process, the
-Voronoi tessellation of whichever was imported second crashes or never
-ends; with freud and LAMMPS, <code>compute voronoi/atom</code> of LAMMPS crashes. Run
-them in separate processes, or, of freud and OVITO, import the one whose
-Voronoi tessellation you need first.</p>
+<p class="admonition-title">同一进程中的 freud 与 OVITO 或 LAMMPS</p>
+<p>freud、OVITO 和 LAMMPS 的 VORONOI 包各自都带有 Voronoi 库 voro++。freud 3.6.1 与 OVITO 3.18.0 在同一进程中时，后导入者的 Voronoi 划分会崩溃或永不结束；freud 与 LAMMPS 在同一进程中时，LAMMPS 的 <code>compute voronoi/atom</code> 会崩溃。应在不同进程中运行它们；对 freud 和 OVITO，也可以先导入你需要其 Voronoi 划分的那一个。</p>
 </div>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>to_freud</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for a box not periodic in every direction, as freud finds neighbors only in
-such boxes, and for a left-handed box; <code>from_freud</code> raises it for a
-two-dimensional box.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>盒子不是每个方向都周期（因为 freud 只在这样的盒子中查找近邻），或盒子为左手系时，<code>to_freud</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>；对二维盒子，<code>from_freud</code> 抛出该异常。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>freud <a href="https://freud.readthedocs.io/en/latest/modules/box.html">boxes</a>.</li>
-<li><a href="../../../performance/comparison/">MDAPY, OVITO and freud</a>: timings of the
-  analyses they share.</li>
+<li>freud 的 <a href="https://freud.readthedocs.io/en/latest/modules/box.html">boxes</a>。</li>
+<li><a href="../../../performance/comparison/">MDAPY、OVITO 与 freud</a>：三者共有的分析的耗时。</li>
 </ul>
+<!-- translated from 68737fe6f978 -->
 
 
 

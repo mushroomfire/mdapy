@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#peierlsnabarro-model" class="md-skip">
+        <a href="#peierlsnabarro" class="md-skip">
           跳转至
         </a>
       
@@ -1161,7 +1161,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1172,7 +1172,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1183,7 +1183,7 @@
   <a href="#how-far-the-peierls-stress-goes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How far the Peierls stress goes
+        Peierls 应力能信多远
       
     </span>
   </a>
@@ -1194,7 +1194,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1205,7 +1205,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1216,7 +1216,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2111,7 +2111,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2122,7 +2122,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2133,7 +2133,7 @@
   <a href="#how-far-the-peierls-stress-goes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How far the Peierls stress goes
+        Peierls 应力能信多远
       
     </span>
   </a>
@@ -2144,7 +2144,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2155,7 +2155,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2166,7 +2166,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2193,19 +2193,11 @@
   
 
 
-<h1 id="peierlsnabarro-model">Peierls–Nabarro model<a class="headerlink" href="#peierlsnabarro-model" title="Permanent link">&para;</a></h1>
-<p><code>peierls_nabarro</code> gives the core of a straight dislocation that spreads over its glide
-plane, from two inputs that small calculations give: the energy of slip in the plane and the
-elastic constants. It gives the width of the core or the distance between its partials, and
-the order of magnitude of the stress that moves it. <code>gamma_surface</code> gives the energy of
-<a href="../defect-energies/">every slip in a plane</a>.</p>
+<h1 id="peierlsnabarro">Peierls–Nabarro 模型<a class="headerlink" href="#peierlsnabarro" title="Permanent link">&para;</a></h1>
+<p><code>peierls_nabarro</code> 给出在滑移面内扩展的直位错的位错芯，只需两个由小规模计算得到的输入：面内的滑移能和弹性常数。它给出芯宽或分位错间距，以及使位错运动的应力的数量级。<code>gamma_surface</code> 给出<a href="../defect-energies/">面内每种滑移</a>的能量。</p>
 <div class="admonition warning">
-<p class="admonition-title">The Peierls stress is an order of magnitude</p>
-<p>The Peierls energy and stress compare materials and characters; they do not give a number
-to rely on. They fall exponentially with the width of the core, and depend on the form in
-which the elastic energy is made discrete (see <a href="#how-far-the-peierls-stress-goes">below</a>).
-The disregistry and the width hardly do. For a number, move the dislocation
-<a href="../../examples/peierls-stress/">in a crystal of atoms</a>.</p>
+<p class="admonition-title">Peierls 应力只是数量级</p>
+<p>Peierls 能量和应力用于比较不同材料和位错特征，并不给出可以依赖的数值。它们随芯宽指数下降，并取决于弹性能离散化的形式（见<a href="#how-far-the-peierls-stress-goes">下文</a>）。错排量和芯宽则几乎不受影响。要得到数值，应让位错<a href="../../examples/peierls-stress/">在原子晶体中</a>运动。</p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
@@ -2213,13 +2205,13 @@ The disregistry and the width hardly do. For a number, move the dislocation
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.defects</span><span class="w"> </span><span class="kn">import</span> <span class="n">gamma_surface</span><span class="p">,</span> <span class="n">peierls_nabarro</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">a</span><span class="p">,</span> <span class="n">elastic</span> <span class="o">=</span> <span class="mf">3.5197</span><span class="p">,</span> <span class="p">(</span><span class="mf">243.9</span><span class="p">,</span> <span class="mf">145.8</span><span class="p">,</span> <span class="mf">123.9</span><span class="p">)</span>  <span class="c1"># nickel: Å and GPa, of the potential below</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">a</span><span class="p">,</span> <span class="n">elastic</span> <span class="o">=</span> <span class="mf">3.5197</span><span class="p">,</span> <span class="p">(</span><span class="mf">243.9</span><span class="p">,</span> <span class="mf">145.8</span><span class="p">,</span> <span class="mf">123.9</span><span class="p">)</span>  <span class="c1"># 镍：Å 和 GPa，来自下面的势函数</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">axes</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">)))</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">surface</span> <span class="o">=</span> <span class="n">gamma_surface</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ni"</span><span class="p">]),</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># x is along [1-10], y along [11-2] and z along [111]</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># x 沿 [1-10]，y 沿 [11-2]，z 沿 [111]</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">burgers</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">edge</span> <span class="o">=</span> <span class="n">peierls_nabarro</span><span class="p">(</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">surface</span><span class="p">,</span> <span class="n">burgers</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">elastic</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span> <span class="n">orientation</span><span class="o">=</span><span class="n">axes</span>
@@ -2227,10 +2219,10 @@ The disregistry and the width hardly do. For a number, move the dislocation
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">screw</span> <span class="o">=</span> <span class="n">peierls_nabarro</span><span class="p">(</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">surface</span><span class="p">,</span> <span class="n">burgers</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">elastic</span><span class="p">,</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="n">axes</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">edge</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">screw</span><span class="o">.</span><span class="n">width</span>  <span class="c1"># Å, about 25.1 and 11.3: the distances between the partials</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">screw</span><span class="o">.</span><span class="n">peierls_stress</span>  <span class="c1"># GPa, some MPa</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">edge</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">screw</span><span class="o">.</span><span class="n">width</span>  <span class="c1"># Å，约 25.1 和 11.3：分位错间距</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">screw</span><span class="o">.</span><span class="n">peierls_stress</span>  <span class="c1"># GPa，几 MPa</span>
 </code></pre></div>
-<p>The disregistry against that of relaxed atoms, and the stress on the way to the next row:</p>
+<p>与弛豫原子的错排量对比，以及到下一行途中的应力：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">disregistry</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">dislocation_cylinder</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
@@ -2241,7 +2233,7 @@ The disregistry and the width hardly do. For a number, move the dislocation
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">perfect</span> <span class="o">=</span> <span class="n">dislocation_cylinder</span><span class="p">(</span><span class="s2">"fcc edge"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elastic</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">,</span> <span class="n">displaced</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">core</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ni"</span><span class="p">]),</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">atoms</span> <span class="o">=</span> <span class="n">disregistry</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">perfect</span><span class="p">,</span> <span class="p">[</span><span class="o">-</span><span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">atoms</span><span class="o">.</span><span class="n">width</span>  <span class="c1"># Å, about 25</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">atoms</span><span class="o">.</span><span class="n">width</span>  <span class="c1"># Å，约 25</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -2255,231 +2247,219 @@ The disregistry and the width hardly do. For a number, move the dislocation
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"position (Å)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"stress (MPa)"</span><span class="p">)</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/peierls-nabarro"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The Peierls-Nabarro model of dislocations in nickel" src="../../../properties/images/peierls-nabarro.png" /></p>
-<p><em>Left: the slip across the glide plane of the edge dislocation of nickel, over the Burgers
-vector, in the model and between relaxed atoms with the same potential. Right: the stress
-that holds the screw dislocation on its way from one row of atoms to the next; its largest
-value is the Peierls stress.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="镍中位错的 Peierls–Nabarro 模型" src="../../../properties/images/peierls-nabarro.png" /></p>
+<p><em>左：镍刃位错跨滑移面的滑移量（以 Burgers 矢量为单位），模型与同一势函数下弛豫原子的对比。右：螺位错从一行原子到下一行途中束缚它的应力；其最大值即 Peierls 应力。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>peierls_nabarro(fault, burgers, line, elastic, spacing, *, orientation=None, axis="z",
 peierls=True)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>fault</code></td>
-<td><code>GammaSurfaceResult</code> or <code>StackingFaultResult</code></td>
+<td><code>GammaSurfaceResult</code> 或 <code>StackingFaultResult</code></td>
 <td></td>
 <td></td>
-<td>the energy of slip: the gamma surface of the plane, or the curve of <code>stacking_fault_energy</code> along the Burgers vector over a whole period, which leaves out slip to the side and so partials</td>
+<td>滑移能：该面的 γ 面，或 <code>stacking_fault_energy</code> 沿 Burgers 矢量、覆盖整个周期的曲线（它忽略侧向滑移，因而忽略分位错）</td>
 </tr>
 <tr>
 <td><code>burgers</code></td>
 <td>(3,) float64</td>
 <td></td>
 <td>Å</td>
-<td>the Burgers vector, a period of <code>fault</code>, in the Cartesian axes of its crystal</td>
+<td>Burgers 矢量，为 <code>fault</code> 的一个周期，在其晶体的笛卡尔轴下</td>
 </tr>
 <tr>
 <td><code>line</code></td>
 <td>(3,) float64</td>
 <td></td>
 <td></td>
-<td>the direction of the line in the plane, in the same Cartesian axes; any length</td>
+<td>面内位错线方向，同样的笛卡尔轴；长度任意</td>
 </tr>
 <tr>
 <td><code>elastic</code></td>
 <td>array_like of float64</td>
 <td></td>
 <td>GPa</td>
-<td>(C11, C12, C44) of a cubic crystal or the (6, 6) Voigt matrix of any</td>
+<td>立方晶体的 (C11, C12, C44)，或任意晶体的 (6, 6) Voigt 矩阵</td>
 </tr>
 <tr>
 <td><code>spacing</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>the distance between the rows of atoms along the line in one plane of atoms</td>
+<td>一个原子面内沿位错线的原子行间距</td>
 </tr>
 <tr>
 <td><code>orientation</code></td>
 <td>(3, 3)</td>
-<td>the same axes</td>
+<td>相同坐标轴</td>
 <td></td>
-<td>the directions, in the axes of <code>elastic</code>, along x, y and z of the crystal of <code>fault</code></td>
+<td><code>fault</code> 晶体的 x、y、z 在 <code>elastic</code> 坐标轴下的方向</td>
 </tr>
 <tr>
 <td><code>axis</code></td>
-<td>int32 or str</td>
+<td>int32 或 str</td>
 <td><code>"z"</code></td>
 <td></td>
-<td>the Cartesian axis normal to the plane, as for <code>fault</code></td>
+<td>垂直于该面的笛卡尔轴，同 <code>fault</code></td>
 </tr>
 <tr>
 <td><code>peierls</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>move the dislocation to the next row, for the Peierls energy and stress; without, the core alone in less time</td>
+<td>让位错移到下一行，以得到 Peierls 能量和应力；否则只求位错芯，耗时更少</td>
 </tr>
 </tbody>
 </table>
-<p>The <code>spacing</code> is the area per atom of the plane over the period along the line:</p>
+<p><code>spacing</code> 是该面每个原子的面积除以沿位错线的周期：</p>
 <table>
 <thead>
 <tr>
-<th>Plane and Burgers vector</th>
-<th>Edge</th>
-<th>Screw</th>
+<th>面和 Burgers 矢量</th>
+<th>刃型</th>
+<th>螺型</th>
 <th>60°</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>fcc and diamond {111}, a/2⟨110⟩</td>
+<td>fcc 和金刚石 {111}，a/2⟨110⟩</td>
 <td>a/√8</td>
 <td>a√6/4</td>
 <td>a√6/4</td>
 </tr>
 <tr>
-<td>bcc {110}, a/2⟨111⟩</td>
+<td>bcc {110}，a/2⟨111⟩</td>
 <td>a√3/6</td>
 <td>a√6/3</td>
 <td></td>
 </tr>
 <tr>
-<td>hcp (0001), a/3⟨11-20⟩</td>
+<td>hcp (0001)，a/3⟨11-20⟩</td>
 <td>a/2</td>
 <td>a√3/2</td>
 <td>a√3/2</td>
 </tr>
 </tbody>
 </table>
-<p>In diamond the planes of the shuffle set are far apart and those of the glide set close
-together; <code>height</code> of <code>gamma_surface</code> chooses between them.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>PeierlsNabarroResult</code>:</p>
+<p>金刚石中 shuffle 组的两个面相距远，glide 组的相距近；由 <code>gamma_surface</code> 的 <code>height</code> 选择。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>一个 <code>PeierlsNabarroResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>x</code></td>
 <td>(M,) float64</td>
-<td>the positions of the rows of atoms across the line in Å, along the normal × <code>line</code>, 0 at the center of the core</td>
+<td>垂直于位错线的各原子行位置（Å），沿法向 × <code>line</code>，芯中心为 0</td>
 </tr>
 <tr>
 <td><code>disregistry</code></td>
 <td>(M, 3) float64</td>
-<td>the displacement of the plane above relative to that below in Å, from 0 to the Burgers vector</td>
+<td>上方面相对下方面的位移（Å），从 0 到 Burgers 矢量</td>
 </tr>
 <tr>
 <td><code>burgers</code></td>
 <td>(3,) float64</td>
-<td>the Burgers vector, as given</td>
+<td>所给的 Burgers 矢量</td>
 </tr>
 <tr>
 <td><code>width</code></td>
 <td>float64</td>
-<td>the distance in Å between the places where a quarter and three quarters of the Burgers vector are reached: twice the half-width of a compact core, the distance between the partials of a split one</td>
+<td>达到 Burgers 矢量四分之一和四分之三处之间的距离（Å）：对紧凑芯为半宽的两倍，对分解芯为分位错间距</td>
 </tr>
 <tr>
 <td><code>misfit_energy</code></td>
 <td>float64</td>
-<td>the energy of the misfit across the plane in eV/Å</td>
+<td>跨该面的错配能（eV/Å）</td>
 </tr>
 <tr>
 <td><code>position</code></td>
-<td>(Q,) float64 or None</td>
-<td>the positions of the center on its way to the next row in Å, from 0 to <code>spacing</code></td>
+<td>(Q,) float64 或 None</td>
+<td>中心移到下一行途中的位置（Å），从 0 到 <code>spacing</code></td>
 </tr>
 <tr>
 <td><code>stress</code></td>
-<td>(Q,) float64 or None</td>
-<td>the shear stress along the Burgers vector that holds it there in GPa</td>
+<td>(Q,) float64 或 None</td>
+<td>沿 Burgers 矢量把它束缚在该处的剪应力（GPa）</td>
 </tr>
 <tr>
 <td><code>peierls_energy</code></td>
-<td>float64 or None</td>
-<td>the barrier to the next row without stress in eV/Å, an order of magnitude</td>
+<td>float64 或 None</td>
+<td>无应力时到下一行的势垒（eV/Å），为数量级</td>
 </tr>
 <tr>
 <td><code>peierls_stress</code></td>
-<td>float64 or None</td>
-<td>the largest <code>stress</code> in size in GPa, an order of magnitude</td>
+<td>float64 或 None</td>
+<td>绝对值最大的 <code>stress</code>（GPa），为数量级</td>
 </tr>
 </tbody>
 </table>
-<p><a href="../../analysis/visualization/plots/"><code>plot.disregistry</code></a> draws the core, as it does that of
-<a href="../../analysis/dislocation-cores/">atoms</a>.</p>
-<p>The distances between the partials, in Å, of this model, of the elastic forces between two
-partial lines, and of relaxed atoms by the <a href="../../analysis/dislocations/">dislocation analysis</a>,
-with the potentials of Zhou et al.:</p>
+<p><a href="../../analysis/visualization/plots/"><code>plot.disregistry</code></a> 绘出位错芯，和它绘<a href="../../analysis/dislocation-cores/">原子</a>位错芯一样。</p>
+<p>用 Zhou 等人的势函数，本模型、两条分位错线之间的弹性力，以及弛豫原子经<a href="../../analysis/dislocations/">位错分析</a>给出的分位错间距（Å）：</p>
 <table>
 <thead>
 <tr>
-<th>Dislocation</th>
-<th>Model</th>
-<th>Elasticity</th>
-<th>Atoms</th>
+<th>位错</th>
+<th>模型</th>
+<th>弹性理论</th>
+<th>原子</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Al edge</td>
+<td>Al 刃型</td>
 <td>51.6</td>
 <td>45.8</td>
 <td>46.0</td>
 </tr>
 <tr>
-<td>Al screw</td>
+<td>Al 螺型</td>
 <td>24.7</td>
 <td>17.9</td>
 <td>21.1</td>
 </tr>
 <tr>
-<td>Ni edge</td>
+<td>Ni 刃型</td>
 <td>25.1</td>
 <td>23.9</td>
 <td>25.3</td>
 </tr>
 <tr>
-<td>Ni screw</td>
+<td>Ni 螺型</td>
 <td>11.3</td>
 <td>9.2</td>
 <td>12.9</td>
 </tr>
 </tbody>
 </table>
-<p>In silicon, with the potential of Stillinger and Weber, dislocations of the shuffle set stay
-compact: the screw is 2.4 Å wide with a Peierls stress of 2.4 GPa, the 60° dislocation 4.8 Å
-with 1.4 GPa.</p>
-<h2 id="how-far-the-peierls-stress-goes">How far the Peierls stress goes<a class="headerlink" href="#how-far-the-peierls-stress-goes" title="Permanent link">&para;</a></h2>
-<p>The discrete rows of atoms resist the motion, and there is no single way to give the elastic
-energy between them. For a sinusoidal energy of slip, rows a Burgers vector apart and a
-half-width <span class="arithmatex">\(\zeta\)</span> that the continuous model would give, three choices that agree for wide
-cores have the Peierls stresses, over <span class="arithmatex">\(K\)</span> (defined below):</p>
+<p>在硅中，用 Stillinger 和 Weber 势函数，shuffle 组的位错保持紧凑：螺位错宽 2.4 Å、Peierls 应力 2.4 GPa，60° 位错宽 4.8 Å、应力 1.4 GPa。</p>
+<h2 id="how-far-the-peierls-stress-goes">Peierls 应力能信多远<a class="headerlink" href="#how-far-the-peierls-stress-goes" title="Permanent link">&para;</a></h2>
+<p>离散的原子行阻碍运动，而给出它们之间的弹性能并没有唯一的方法。对正弦型的滑移能、行距为一个 Burgers 矢量、以及连续模型给出的半宽 <span class="arithmatex">\(\zeta\)</span>，在宽位错芯上彼此一致的三种取法给出如下 Peierls 应力（以下面定义的 <span class="arithmatex">\(K\)</span> 为单位）：</p>
 <table>
 <thead>
 <tr>
-<th>ζ / spacing</th>
-<th>This function</th>
+<th>ζ / 行距</th>
+<th>本函数</th>
 <th>|sin|</th>
-<th>cut at the zone edge</th>
-<th>Joós and Duesbery</th>
+<th>在区界处截断</th>
+<th>Joós 和 Duesbery</th>
 </tr>
 </thead>
 <tbody>
@@ -2520,74 +2500,42 @@ cores have the Peierls stresses, over <span class="arithmatex">\(K\)</span> (def
 </tr>
 </tbody>
 </table>
-<p>This function spreads the Burgers vector evenly between two rows, as Bulatov and Kaxiras do;
-<code>|sin|</code> takes the energy of a wave of <span class="arithmatex">\(k\)</span> from springs between rows, and the third keeps
-<span class="arithmatex">\(|k|\)</span> up to the shortest wave of the rows. The last column is the sum of the misfit energy
-over the rows for the core of the continuous model, moved rigidly. They differ by up to an
-order of magnitude at a half-width of two rows.</p>
-<p>A split core adds more: its partials meet the rows out of step, and small changes of the
-gamma surface change the stress. From 12 × 18 to 24 × 36 points that of the nickel screw
-varied between 2 and 8 MPa, while its width changed by 0.1 Å. Stresses below a few MPa say
-only that the dislocation moves with ease.</p>
-<p>The model holds for cores that spread in one plane. The screw dislocation of bcc metals
-does not: its core lies in three planes, and it needs
-<a href="../../examples/peierls-stress/">atoms</a>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for a Burgers vector or line out of the plane, a Burgers vector that is
-not a period of <code>fault</code> or not along its curve, a curve that does not span a whole period, a
-<code>spacing</code> that is not positive, an <code>orientation</code> that is not orthogonal, and:</p>
+<p>本函数把 Burgers 矢量均匀分布在两行之间，做法同 Bulatov 和 Kaxiras；<code>|sin|</code> 采用由行间弹簧得到的波数 <span class="arithmatex">\(k\)</span> 的能量；第三种保留 <span class="arithmatex">\(|k|\)</span> 直到原子行的最短波长。最后一列是连续模型位错芯刚性移动时，错配能在各原子行上的求和。在两行的半宽处，它们相差可达一个数量级。</p>
+<p>分解的位错芯还多一层影响：两个分位错与原子行的相对位置不同步，γ 面的微小变化会改变应力。从 12 × 18 点到 24 × 36 点，镍螺位错的应力在 2 到 8 MPa 之间变化，而其宽度变化 0.1 Å。低于几 MPa 的应力只说明位错很容易运动。</p>
+<p>该模型适用于在一个面内扩展的位错芯。bcc 金属的螺位错不是这样：其芯分布在三个面上，需要<a href="../../examples/peierls-stress/">原子模拟</a>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>在下列情况抛出 <code>InvalidParameter</code>：Burgers 矢量或位错线不在面内；Burgers 矢量不是 <code>fault</code> 的周期或不沿其曲线；曲线未覆盖整个周期；<code>spacing</code> 不为正；<code>orientation</code> 非正交；以及：</p>
 <ul>
-<li>a stacking fault without positive energy, whose partials would part for ever. Potentials of
-  short range give such faults: with that of Stillinger and Weber the fault of the glide set of
-  silicon has no energy at all;</li>
-<li>a core too wide for 2000 rows: the energy of slip is very low, or the <code>spacing</code> far too
-  small;</li>
-<li>a core or its way to the next row that is not found; <code>peierls=False</code> gives the core alone.</li>
+<li>层错能不为正，其分位错会永远分开。短程势函数会给出这样的层错：用 Stillinger 和 Weber 势函数，硅的 glide 组层错完全没有能量；</li>
+<li>芯太宽，超过 2000 行原子：滑移能很低，或 <code>spacing</code> 小得过分；</li>
+<li>找不到位错芯或它到下一行的路径；<code>peierls=False</code> 只给出位错芯。</li>
 </ul>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Between the crystal above the plane and that below, the disregistry <span class="arithmatex">\(\boldsymbol\delta(x)\)</span>
-grows from 0 to the Burgers vector <span class="arithmatex">\(\mathbf b\)</span>. On rows <span class="arithmatex">\(x_i\)</span> a distance <span class="arithmatex">\(h\)</span> apart the energy
-per length of the line is</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>在面上下两部分晶体之间，错排量 <span class="arithmatex">\(\boldsymbol\delta(x)\)</span> 从 0 增加到 Burgers 矢量 <span class="arithmatex">\(\mathbf b\)</span>。在相距 <span class="arithmatex">\(h\)</span> 的原子行 <span class="arithmatex">\(x_i\)</span> 上，位错线单位长度的能量为</p>
 <div class="arithmatex">\[
 E = h \sum_i \gamma(\boldsymbol\delta_i)
 - \frac{1}{4\pi} \iint \boldsymbol\rho(x) \cdot K \boldsymbol\rho(x') \ln |x - x'|
 \, dx\, dx' ,
 \qquad \boldsymbol\rho = \frac{d\boldsymbol\delta}{dx} ,
 \]</div>
-<p>with <span class="arithmatex">\(\gamma\)</span> the gamma surface, by its Fourier series, and <span class="arithmatex">\(\boldsymbol\rho\)</span> constant between
-two rows. <span class="arithmatex">\(K\)</span> is the energy factor of the straight dislocation in the anisotropic crystal, for
-which the elastic energy grows by <span class="arithmatex">\(\mathbf b \cdot K \mathbf b / 4\pi\)</span> for each factor <span class="arithmatex">\(e\)</span> of
-the outer radius: in an isotropic one <span class="arithmatex">\(\mu / (1 - \nu)\)</span> for the edge part and <span class="arithmatex">\(\mu\)</span> for the
-screw part. The displacement normal to the plane is left out, but for what the relaxation of
-<code>fault</code> holds of it.</p>
-<p>For <span class="arithmatex">\(\gamma = \gamma_u \sin^2 (\pi \delta / b)\)</span> and rows close together the core is that of
-Peierls and Nabarro,</p>
+<p>其中 <span class="arithmatex">\(\gamma\)</span> 是以 Fourier 级数表示的 γ 面，<span class="arithmatex">\(\boldsymbol\rho\)</span> 在两行之间为常数。<span class="arithmatex">\(K\)</span> 是各向异性晶体中直位错的能量因子：外半径每增大 <span class="arithmatex">\(e\)</span> 倍，弹性能增加 <span class="arithmatex">\(\mathbf b \cdot K \mathbf b / 4\pi\)</span>；在各向同性晶体中，刃型部分为 <span class="arithmatex">\(\mu / (1 - \nu)\)</span>，螺型部分为 <span class="arithmatex">\(\mu\)</span>。垂直于面的位移忽略不计，仅 <code>fault</code> 弛豫中包含的部分除外。</p>
+<p>当 <span class="arithmatex">\(\gamma = \gamma_u \sin^2 (\pi \delta / b)\)</span> 且原子行很密时，位错芯就是 Peierls 和 Nabarro 的解：</p>
 <div class="arithmatex">\[
 \delta = b \left( \frac{1}{\pi} \arctan \frac{x}{\zeta} + \frac12 \right) , \qquad
 \zeta = \frac{K b^2}{4 \pi^2 \gamma_u} .
 \]</div>
-<p>The dislocation repeats along <span class="arithmatex">\(x\)</span> after 18 distances between its partials and 80
-half-widths, which changes the width by less than 1 %. The core is the minimum of <span class="arithmatex">\(E\)</span> over all
-<span class="arithmatex">\(\boldsymbol\delta_i\)</span>. Under a stress <span class="arithmatex">\(\tau\)</span> along the Burgers vector the work
-<span class="arithmatex">\(\tau h \sum_i \boldsymbol\delta_i \cdot \mathbf b / b\)</span> is added, and the equilibria are
-followed from the core to the same one row further. The largest <span class="arithmatex">\(|\tau|\)</span> on the way is the
-Peierls stress, and the highest energy where <span class="arithmatex">\(\tau = 0\)</span>, above that of the core, the Peierls
-energy.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>位错沿 <span class="arithmatex">\(x\)</span> 周期重复，周期为 18 倍分位错间距加 80 倍半宽，这对宽度的影响小于 1 %。位错芯是 <span class="arithmatex">\(E\)</span> 对所有 <span class="arithmatex">\(\boldsymbol\delta_i\)</span> 的极小值。沿 Burgers 矢量施加应力 <span class="arithmatex">\(\tau\)</span> 时，加上功 <span class="arithmatex">\(\tau h \sum_i \boldsymbol\delta_i \cdot \mathbf b / b\)</span>，并从该位错芯一路追踪平衡态到移过一行后的同一位错芯。途中最大的 <span class="arithmatex">\(|\tau|\)</span> 是 Peierls 应力，<span class="arithmatex">\(\tau = 0\)</span> 处超出位错芯能量的最高能量是 Peierls 能量。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../defect-energies/">Defect energies</a>, with <code>gamma_surface</code>, and the example
-  <a href="../../examples/gamma-surface/">gamma surfaces of copper and tungsten</a>.</li>
-<li><a href="../../analysis/dislocation-cores/">Dislocation cores</a> of atoms.</li>
-<li><a href="../../examples/peierls-stress/">Peierls stress of a screw dislocation in iron</a>, from atoms.</li>
+<li><a href="../defect-energies/">缺陷能量</a>（含 <code>gamma_surface</code>）和示例<a href="../../examples/gamma-surface/">铜和钨的 γ 面</a>。</li>
+<li>原子的<a href="../../analysis/dislocation-cores/">位错芯</a>。</li>
+<li>由原子模拟得到的<a href="../../examples/peierls-stress/">铁中螺位错的 Peierls 应力</a>。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p>For the model with discrete rows
-<a href="../../reference/references/#bulatov1997">Bulatov and Kaxiras (1997)</a>; for its use with
-gamma surfaces from first principles <a href="../../reference/references/#lu2000">Lu et al. (2000)</a>;
-for the sum over the rows of a rigid core
-<a href="../../reference/references/#joos1997">Joós and Duesbery (1997)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p>离散原子行的模型引用 <a href="../../reference/references/#bulatov1997">Bulatov and Kaxiras (1997)</a>；将其与第一性原理 γ 面结合时引用 <a href="../../reference/references/#lu2000">Lu et al. (2000)</a>；刚性位错芯在原子行上求和引用 <a href="../../reference/references/#joos1997">Joós and Duesbery (1997)</a>。</p>
 </div>
+<!-- translated from fae07a2cdc48 -->
 
 
 

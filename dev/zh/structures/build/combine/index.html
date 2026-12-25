@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#combining-systems" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1222,7 +1222,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1233,7 +1233,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1244,7 +1244,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2146,7 +2146,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2157,7 +2157,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2168,7 +2168,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2195,23 +2195,21 @@
   
 
 
-<h1 id="combining-systems">Combining systems<a class="headerlink" href="#combining-systems" title="Permanent link">&para;</a></h1>
-<p><code>combine</code> adds the atoms of one system to those of another, as OVITO's
-combine datasets does: a solvent around a solute, an adsorbate on a slab,
-a projectile above a target.</p>
+<h1 id="_1">合并原子体系<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>combine</code> 把一个体系的原子加到另一个体系中，做法同 OVITO 的 combine datasets：溶质周围的溶剂、平板上的吸附物、靶上方的入射粒子。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_vacuum</span><span class="p">,</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">combine</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># a copper slab and a small gold cluster above it</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 一块铜平板和其上方的一个小金团簇</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">add_vacuum</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">)),</span> <span class="mf">20.0</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">gold</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.078</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Au"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">center</span> <span class="o">=</span> <span class="n">slab</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">above</span> <span class="o">=</span> <span class="n">gold</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">positions</span><span class="o">=</span><span class="n">gold</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">gold</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">center</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">both</span> <span class="o">=</span> <span class="n">combine</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="n">above</span><span class="p">)</span>  <span class="c1"># the box of the slab, the gold atoms after the copper</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">both</span> <span class="o">=</span> <span class="n">combine</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="n">above</span><span class="p">)</span>  <span class="c1"># 平板的盒子，金原子排在铜原子之后</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">render</span><span class="p">(</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">both</span><span class="p">,</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="s2">"images/combine.png"</span><span class="p">,</span>
@@ -2221,34 +2219,32 @@ a projectile above a target.</p>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="A gold cluster above a copper slab" src="../../../../structures/build/images/combine.png" /></p>
-<p><em>Thirty-two gold atoms of a cube of fcc gold added above a copper slab,
-in the box of the slab.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="铜平板上方的金团簇" src="../../../../structures/build/images/combine.png" /></p>
+<p><em>来自一个 fcc 金立方体的 32 个金原子，加在铜平板上方，使用平板的盒子。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>combine(system, other)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>the atoms and the box that are kept</td>
+<td>保留其原子和盒子</td>
 </tr>
 <tr>
 <td><code>other</code></td>
 <td><code>System</code></td>
-<td>the atoms added after them, at their positions; its box is not used</td>
+<td>按其位置追加在后面的原子；它的盒子不使用</td>
 </tr>
 </tbody>
 </table>
-<p>To combine the frames of two trajectories, combine them frame by frame,
-as OVITO does with a trajectory as its second source:</p>
+<p>要合并两条轨迹的帧，应逐帧合并，与 OVITO 以一条轨迹作为第二个数据源时的做法相同：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2257,55 +2253,50 @@ as OVITO does with a trajectory as its second source:</p>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"solute.dump"</span><span class="p">),</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"solvent.dump"</span><span class="p">))</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">]</span>
 </code></pre></div>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>System</code> with the atoms of <code>system</code>, then those of <code>other</code>, in the box
-of <code>system</code>:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>一个 <code>System</code>，含 <code>system</code> 的原子、其后是 <code>other</code> 的原子，使用 <code>system</code> 的盒子：</p>
 <table>
 <thead>
 <tr>
-<th>What</th>
-<th>How it is combined</th>
+<th>内容</th>
+<th>合并方式</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>columns</td>
-<td>those of either, <code>system</code>'s first; where one has no column, zeros: 0, false, an empty text, the element X, and missing values for other types such as lists; integers in one and floats in the other become floats</td>
+<td>列</td>
+<td>两者中任一方有的列，<code>system</code> 的在前；一方没有的列用零值填充：0、false、空文本、元素 X，列表等其他类型填缺失值；一方是整数、另一方是浮点数时变为浮点数</td>
 </tr>
 <tr>
 <td><code>mass</code></td>
-<td>where one has masses and the other not, those of the elements of the other</td>
+<td>一方有质量而另一方没有时，取另一方原子的元素质量</td>
 </tr>
 <tr>
 <td><code>type</code></td>
-<td>where one has types and the other not, each atom of the other the type of its element in the one, or a new type numbered on for an element the one does not have</td>
+<td>一方有类型而另一方没有时，另一方的每个原子取其元素在有类型一方中的类型；对该方没有的元素，取接着编号的新类型</td>
 </tr>
 <tr>
 <td><code>id</code></td>
-<td>where either has ids, the atoms of <code>system</code> keep theirs, or are numbered from 1 without, and the added atoms are numbered on from the largest, in their order, whatever their own ids</td>
+<td>任一方有 id 时，<code>system</code> 的原子保留其 id（没有时从 1 起编号），追加的原子从最大 id 起按顺序接着编号，无论它们原来的 id</td>
 </tr>
 <tr>
 <td><code>molecule</code></td>
-<td>the molecules of <code>other</code> above 0 offset by the largest of <code>system</code>; 0, no molecule, stays 0</td>
+<td><code>other</code> 中大于 0 的分子号加上 <code>system</code> 的最大分子号；0（不属于任何分子）保持为 0</td>
 </tr>
 <tr>
-<td>topology</td>
-<td>the bonds, angles, dihedrals and impropers of both, those of <code>other</code> moved to its atoms; types as they are</td>
+<td>拓扑</td>
+<td>两者的键、键角、二面角和反常二面角，<code>other</code> 的项移到它的原子上；类型保持原样</td>
 </tr>
 <tr>
 <td>info</td>
-<td>that of <code>system</code>, without <code>energy</code> and <code>virial</code>, which no longer describe the atoms</td>
+<td>取 <code>system</code> 的，但去掉 <code>energy</code> 和 <code>virial</code>，它们已不再描述这些原子</td>
 </tr>
 </tbody>
 </table>
-<p>OVITO offsets molecule 0 as well, so that atoms of <code>other</code> in no molecule
-join a molecule of <code>system</code>; it matches particle types by name, as the
-elements here are. It fills missing masses with 0 and, without ids in
-<code>system</code>, gives its atoms id 0.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>combine</code> raises <code>InvalidParameter</code> for a column whose types in the two
-cannot be joined, such as text in one and numbers in the other, and for masses
-in one where the other has neither masses nor elements.</p>
+<p>OVITO 对分子号 0 也做偏移，使 <code>other</code> 中不属于任何分子的原子加入 <code>system</code> 的某个分子；它按名称匹配粒子类型，这里元素的匹配方式与之一样。它用 0 填充缺失的质量，并在 <code>system</code> 没有 id 时给其原子 id 0。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当某列在两者中的类型无法合并（如一方是文本、另一方是数值），或一方有质量而另一方既没有质量也没有元素时，<code>combine</code> 抛出 <code>InvalidParameter</code>。</p>
+<!-- translated from 177c1f33aa8a -->
 
 
 

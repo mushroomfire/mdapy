@@ -2116,13 +2116,13 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># “GPU part” 一行给出它的名称和 GPU</span>
 </code></pre></div>
-<p>它用 CUDA 12 构建，适用于 x86-64 的 Windows，以及 x86-64 和 ARM（aarch64，如 GH200）的 Linux。它可在 V100 及之后的 NVIDIA GPU 上运行（计算能力 7.0：V100、T4、A100、RTX 20、30、40 和 50 系列、L40、H100、GH200、B200），需要支持 CUDA 12 的驱动。CUDA 运行时已链接在其中，因此机器上不需要安装 CUDA 工具包。DFT 使用 MDAPY 自己的计算核心进行计算；NVIDIA 的库仅在与之对比时才需要，见<a href="#nvidias-libraries-for-the-dft">下文</a>。</p>
+<p>它用 CUDA 12 构建，适用于 x86-64 的 Windows，以及 x86-64 和 ARM（aarch64，如 GH200）的 Linux。它可在 V100 及之后的 NVIDIA GPU 上运行（计算能力 7.0：V100、T4、A100、RTX 20、30、40 和 50 系列、L40、H100、GH200、B200），需要支持 CUDA 12 的驱动。CUDA 运行时已链接在其中，因此机器上不需要安装 CUDA 工具包。DFT 使用 MDAPY 自己的计算内核进行计算；NVIDIA 的库仅在与之对比时才需要，见<a href="#nvidias-libraries-for-the-dft">下文</a>。</p>
 <p>在没有这种软件包的地方（例如 Jetson 开发板），MDAPY 需要借助 CUDA 工具包从源码构建（已用 CUDA 12.6、12.9 和 13.5 测试），这样 GPU 部分会作为模块 <code>mdapy._cuda</code> 放在 MDAPY 内部：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_CUDA<span class="o">=</span>ON
 </code></pre></div>
 <p>它针对本机的 GPU 编译；<code>-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"</code> 则针对其他 GPU 编译，例如集群上的 GPU。内置于 MDAPY 的 GPU 部分优先于已安装的 <code>mdapy-cuda12</code>。<code>-Ccmake.define.MDAPY_DFT=ON</code> 把 DFT 也构建进 MDAPY，即模块 <code>mdapy._dft</code>，使用工具包中 cuBLAS、cuFFT 和 cuSOLVER 的头文件；这种情况下 <code>kernels="vendor"</code> 会在首次使用时从 NVIDIA 的软件包（<code>pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12</code>）或系统中加载这些库。</p>
 <h3 id="nvidias-libraries-for-the-dft">DFT 使用的 NVIDIA 库<a class="headerlink" href="#nvidias-libraries-for-the-dft" title="Permanent link">&para;</a></h3>
-<p>GPU 部分（即 <code>mdapy-cuda12</code> 包）中的<a href="../../dft/dft/">平面波 DFT</a> 使用 MDAPY 自己的计算核心进行计算。设置 <code>DFT(kernels="vendor")</code> 后则改用 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER，这些 CUDA 12 的库不包含在该软件包中；可用于两者对比，或用于尺寸不是 2、3、5、7 乘积的给定网格的 FFT。可选依赖 <code>cuda12-vendor</code> 会将它们与 GPU 部分一起安装：</p>
+<p>GPU 部分（即 <code>mdapy-cuda12</code> 包）中的<a href="../../dft/dft/">平面波 DFT</a> 使用 MDAPY 自己的计算内核进行计算。设置 <code>DFT(kernels="vendor")</code> 后则改用 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER，这些 CUDA 12 的库不包含在该软件包中；可用于两者对比，或用于尺寸不是 2、3、5、7 乘积的给定网格的 FFT。可选依赖 <code>cuda12-vendor</code> 会将它们与 GPU 部分一起安装：</p>
 <table>
 <thead>
 <tr>
@@ -2141,9 +2141,9 @@
 </table>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12-vendor]"</span>
 </code></pre></div>
-<p>这些是 NVIDIA 在 PyPI 上发布的官方包，即 NVIDIA 发布的 CUDA 库，为 CUDA 12 构建的 PyTorch 也会安装它们：在已装有这类 PyTorch 的环境中，DFT 不需要再安装任何东西。它们体积很大，下载约 1.6 GB，安装后约 2.3 GB。只有 <code>DFT(kernels="vendor")</code> 需要它们；默认使用 MDAPY 计算核心的 DFT，以及 GPU 上的势函数和分子动力学，没有它们也能运行。GPU 部分在首次需要时加载它们，优先从 pip 安装它们的环境目录 <code>nvidia</code> 中查找，否则按系统的查找方式（<code>LD_LIBRARY_PATH</code>、系统目录）查找。如果找不到，<code>DFT(kernels="vendor")</code> 会抛出错误，错误信息中给出上面的命令。</p>
+<p>这些是 NVIDIA 在 PyPI 上发布的官方包，即 NVIDIA 发布的 CUDA 库，为 CUDA 12 构建的 PyTorch 也会安装它们：在已装有这类 PyTorch 的环境中，DFT 不需要再安装任何东西。它们体积很大，下载约 1.6 GB，安装后约 2.3 GB。只有 <code>DFT(kernels="vendor")</code> 需要它们；默认使用 MDAPY 计算内核的 DFT，以及 GPU 上的势函数和分子动力学，没有它们也能运行。GPU 部分在首次需要时加载它们，优先从 pip 安装它们的环境目录 <code>nvidia</code> 中查找，否则按系统的查找方式（<code>LD_LIBRARY_PATH</code>、系统目录）查找。如果找不到，<code>DFT(kernels="vendor")</code> 会抛出错误，错误信息中给出上面的命令。</p>
 <h3 id="potentials-dynamics-and-dft-on-an-amd-gpu">AMD GPU 上的势函数、动力学和 DFT<a class="headerlink" href="#potentials-dynamics-and-dft-on-an-amd-gpu" title="Permanent link">&para;</a></h3>
-<p>在 AMD GPU 上，同样的计算核心通过 <a href="https://rocm.docs.amd.com">ROCm</a> 6 的 HIP 运行，位于 <code>mdapy-rocm6</code> 包中，pip 会随相应版本的 MDAPY 一起安装：</p>
+<p>在 AMD GPU 上，同样的计算内核通过 <a href="https://rocm.docs.amd.com">ROCm</a> 6 的 HIP 运行，位于 <code>mdapy-rocm6</code> 包中，pip 会随相应版本的 MDAPY 一起安装：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[rocm6]"</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># “GPU part” 一行给出它的名称和 GPU</span>
 </code></pre></div>

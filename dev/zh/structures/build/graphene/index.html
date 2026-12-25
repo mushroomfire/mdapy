@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#graphene-on-grain-boundaries" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1264,7 +1264,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1275,7 +1275,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2163,7 +2163,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2174,7 +2174,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2201,21 +2201,16 @@
   
 
 
-<h1 id="graphene-on-grain-boundaries">Graphene on grain boundaries<a class="headerlink" href="#graphene-on-grain-boundaries" title="Permanent link">&para;</a></h1>
+<h1 id="_1">晶界上的石墨烯<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0,
-clearance=3.0, bond=1.42, spacing=3.35, seed=None)</code> puts graphene on the
-grain boundaries of a polycrystal from
-<a href="../polycrystals/"><code>build_polycrystal</code></a>: one or more layers on each face
-between two grains, or on a fraction of them.</p>
+clearance=3.0, bond=1.42, spacing=3.35, seed=None)</code> 在 <a href="../polycrystals/"><code>build_polycrystal</code></a> 生成的多晶的晶界上放置石墨烯：在两个晶粒之间的每个面上，或其中一部分面上，放一层或多层。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_graphene</span><span class="p">,</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">),</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">composite</span> <span class="o">=</span> <span class="n">add_graphene</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">coverage</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">composite</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>  <span class="c1"># Cu and C</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">composite</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>  <span class="c1"># Cu 和 C</span>
 </code></pre></div>
-<p>One layer on every boundary, two layers, and one layer on half the area of
-the boundaries, each seen through a slice 10 Å thick, the atoms colored by
-<a href="../../../analysis/ptm/">polyhedral template matching</a>, which knows graphene:</p>
+<p>每个晶界一层、两层，以及在一半晶界面积上一层，各自通过 10 Å 厚的切片观察，原子按<a href="../../../analysis/ptm/">多面体模板匹配</a>着色（它能识别石墨烯）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolyhedralTemplateMatching</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
@@ -2239,20 +2234,16 @@ the boundaries, each seen through a slice 10 Å thick, the atoms colored by
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="p">)</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/graphene.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
-<p><img alt="Graphene on the boundaries of a copper polycrystal" src="../../../../structures/build/images/graphene.png" /></p>
-<p><em>A copper polycrystal of six grains with graphene: one layer on every
-boundary (left), two layers (middle), and one layer on half the area of
-the boundaries (right). The copper inside the grains is fcc, the carbon
-graphene; the copper next to the carbon is other, as some of its
-neighbors were removed to make room, until a relaxation closes the gap.</em></p>
+<p><img alt="铜多晶晶界上的石墨烯" src="../../../../structures/build/images/graphene.png" /></p>
+<p><em>带石墨烯的六晶粒铜多晶：每个晶界一层（左）、两层（中），以及一半晶界面积上一层（右）。晶粒内部的铜为 fcc，碳为石墨烯；与碳相邻的铜是“其他”类型，因为为腾出空间移除了它的一些近邻，直到弛豫使间隙闭合。</em></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2261,71 +2252,58 @@ neighbors were removed to make room, until a relaxation closes the gap.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>a polycrystal from <code>build_polycrystal</code>, with <code>info["seeds"]</code> and a <code>grain</code> column</td>
+<td><code>build_polycrystal</code> 生成的多晶，带 <code>info["seeds"]</code> 和 <code>grain</code> 列</td>
 </tr>
 <tr>
 <td><code>layers</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>the number of graphene layers on each face, AB stacked and centered on it</td>
+<td>每个面上的石墨烯层数，AB 堆垛并以该面为中心</td>
 </tr>
 <tr>
 <td><code>coverage</code></td>
 <td>float64</td>
 <td>1</td>
 <td></td>
-<td>the fraction of the area of the boundaries covered, from 0 to 1</td>
+<td>晶界面积被覆盖的比例，0 到 1</td>
 </tr>
 <tr>
 <td><code>clearance</code></td>
 <td>float64</td>
 <td>3.0</td>
 <td>Å</td>
-<td>atoms of the polycrystal closer than this to a carbon atom are removed, about the distance of graphene from copper</td>
+<td>距碳原子小于此值的多晶原子被移除，约为石墨烯到铜的距离</td>
 </tr>
 <tr>
 <td><code>bond</code></td>
 <td>float64</td>
 <td>1.42</td>
 <td>Å</td>
-<td>the carbon–carbon bond of graphene</td>
+<td>石墨烯的碳–碳键长</td>
 </tr>
 <tr>
 <td><code>spacing</code></td>
 <td>float64</td>
 <td>3.35</td>
 <td>Å</td>
-<td>the distance between graphene layers</td>
+<td>石墨烯层间距</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
-<td>int64 or <code>numpy.random.Generator</code></td>
+<td>int64 或 <code>numpy.random.Generator</code></td>
 <td></td>
 <td></td>
-<td>seed of the faces chosen and of the orientations of the graphene</td>
+<td>所选面和石墨烯取向的种子</td>
 </tr>
 </tbody>
 </table>
-<p>Each face between two grains, the face of their Voronoi cells, is covered
-once by a flat piece of graphene, rotated at random about the normal of
-the face, shifted at random within it, and cut to the face; where two
-faces meet, a layer off the middle ends where the planes halfway between
-them cross, so that the layers of the two faces meet there. With
-<code>coverage</code> below 1, whole faces are covered in a random order until that
-fraction of the boundary area is. Where faces meet, the carbon atoms of a
-later face closer than 0.85 bond lengths to those of an earlier one are
-left out: the pieces join with their edges, without bonds made across.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The atoms of the polycrystal left, then the carbon atoms, whose <code>grain</code> is
-−1; the box and <code>info</code> of the polycrystal. The carbon atoms get the other
-columns of the polycrystal as <a href="../combine/"><code>combine</code></a> fills them:
-the mass of carbon, a type of their own, ids numbered on, zeros elsewhere. With
-no face covered, the polycrystal itself.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>add_graphene</code> raises <code>MissingProperty</code> for a system without
-<code>info["seeds"]</code> or a <code>grain</code> column, and <code>InvalidParameter</code> for fewer than
-one layer, a coverage outside 0 to 1, and lengths that are not positive.</p>
+<p>两个晶粒之间的每个面（即它们的 Voronoi 胞的公共面）用一片平的石墨烯覆盖一次，石墨烯绕该面法向随机旋转、在面内随机平移，并裁剪到该面的范围；两个面相交处，偏离本面的层在两个面的角平分面处终止，使两个面上的层在那里相接。<code>coverage</code> 小于 1 时，按随机顺序整面覆盖，直到达到该比例的晶界面积。在面相交处，后放面上距先放面碳原子小于 0.85 倍键长的碳原子被略去：各片以边缘相接，不跨片成键。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>先是剩下的多晶原子，然后是碳原子，它们的 <code>grain</code> 为 −1；盒子和 <code>info</code> 取自多晶。碳原子按 <a href="../combine/"><code>combine</code></a> 的填充方式获得多晶的其他列：碳的质量、自己的类型、接着编号的 id，其他处为零。没有覆盖任何面时，返回多晶本身。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>体系没有 <code>info["seeds"]</code> 或 <code>grain</code> 列时，<code>add_graphene</code> 抛出 <code>MissingProperty</code>；层数少于一层、覆盖度超出 0 到 1、长度不为正时抛出 <code>InvalidParameter</code>。</p>
+<!-- translated from 92a266d38915 -->
 
 
 

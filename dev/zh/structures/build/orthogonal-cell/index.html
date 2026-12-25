@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#orthogonal-cells" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1138,7 +1138,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1149,7 +1149,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1160,7 +1160,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1171,7 +1171,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2157,7 +2157,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2168,7 +2168,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2179,7 +2179,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2190,7 +2190,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2217,25 +2217,21 @@
   
 
 
-<h1 id="orthogonal-cells">Orthogonal cells<a class="headerlink" href="#orthogonal-cells" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.transform.orthogonal_cell</code> puts a crystal in a box whose lattice
-vectors lie along x, y and z, as atomsk's orthogonal cell does: along each
-axis, the shortest combination of the lattice vectors of the box that lies
-along it. The hexagonal cell of a metal, with 120° between <strong>a</strong> and <strong>b</strong>,
-becomes a rectangular one for programs and methods that need it.</p>
+<h1 id="_1">正交胞<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.transform.orthogonal_cell</code> 把晶体放进一个晶格矢量分别沿 x、y、z 的盒子，做法同 atomsk 的 orthogonal cell：沿每个轴取盒子晶格矢量沿该轴的最短组合。金属的六方晶胞（<strong>a</strong> 与 <strong>b</strong> 夹角 120°）变为矩形晶胞，供需要它的程序和方法使用。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">orthogonal_cell</span><span class="p">,</span> <span class="n">replicate</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">magnesium</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">3.21</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">5.21</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Mg"</span><span class="p">)</span>  <span class="c1"># 2 atoms</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">magnesium</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">3.21</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">5.21</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Mg"</span><span class="p">)</span>  <span class="c1"># 2 个原子</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">orthogonal_cell</span><span class="p">(</span><span class="n">magnesium</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">len</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>  <span class="c1"># 4</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">cell</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># Å, [3.21, 5.56, 5.21]: a, a √3 and c</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">cell</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># Å，[3.21, 5.56, 5.21]：a、a √3 和 c</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">many</span> <span class="o">=</span> <span class="n">replicate</span><span class="p">(</span><span class="n">magnesium</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">len</span><span class="p">(</span><span class="n">orthogonal_cell</span><span class="p">(</span><span class="n">many</span><span class="p">))</span>  <span class="c1"># 16: the box of 2 × 2 cells gives 2a and 2a √3</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">orthogonal_cell</span><span class="p">(</span><span class="n">many</span><span class="p">,</span> <span class="n">minimal</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>  <span class="c1"># 4: from the primitive cell</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">len</span><span class="p">(</span><span class="n">orthogonal_cell</span><span class="p">(</span><span class="n">many</span><span class="p">))</span>  <span class="c1"># 16：2 × 2 晶胞的盒子给出 2a 和 2a √3</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">orthogonal_cell</span><span class="p">(</span><span class="n">many</span><span class="p">,</span> <span class="n">minimal</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>  <span class="c1"># 4：从原胞出发</span>
 </code></pre></div>
-<p>The hexagonal cell and the orthogonal one, each repeated 3 × 3 times:</p>
+<p>六方晶胞和正交晶胞，各重复 3 × 3 次：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2245,18 +2241,17 @@ becomes a rectangular one for programs and methods that need it.</p>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">]</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/orthogonal-cell.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
-<p><img alt="A hexagonal and an orthogonal cell of magnesium" src="../../../../structures/build/images/orthogonal-cell.png" /></p>
-<p><em>Magnesium seen along z: 3 × 3 hexagonal cells of two atoms, and 3 × 3
-orthogonal cells of four.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="镁的六方晶胞和正交胞" src="../../../../structures/build/images/orthogonal-cell.png" /></p>
+<p><em>沿 z 观察的镁：3 × 3 个含两个原子的六方晶胞，以及 3 × 3 个含四个原子的正交胞。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2265,59 +2260,48 @@ orthogonal cells of four.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>a crystal in a box periodic in every direction</td>
+<td>盒子在每个方向都周期的晶体</td>
 </tr>
 <tr>
 <td><code>minimal</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>start from the <a href="../../../properties/phonons/">primitive cell</a> of the crystal, which gives the smallest orthogonal cell; otherwise from the box, as atomsk does, so that a box of several periods gives a cell of as many</td>
+<td>从晶体的<a href="../../../properties/phonons/">原胞</a>出发，得到最小的正交胞；否则从盒子出发（同 atomsk），因此含几个周期的盒子给出含同样多周期的晶胞</td>
 </tr>
 <tr>
 <td><code>max_search</code></td>
 <td>int32</td>
 <td>20</td>
 <td></td>
-<td>the largest multiple of each lattice vector in the combinations searched</td>
+<td>搜索组合中每个晶格矢量的最大倍数</td>
 </tr>
 <tr>
 <td><code>tolerance</code></td>
 <td>float64</td>
 <td>1e-6</td>
 <td>Å</td>
-<td>how far a combination may lie from an axis</td>
+<td>组合偏离某轴的最大允许距离</td>
 </tr>
 </tbody>
 </table>
-<p>A crystal needs a lattice vector along each of x, y and z to have an
-orthogonal cell: one built along its axes has them, one turned by an
-arbitrary angle does not.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>System</code> in a box of lengths along x, y and z with the origin of the
-original box: the copies of the atoms at the points of the lattice inside it,
-every column copied; the box itself when it is already orthogonal.</p>
+<p>晶体需要在 x、y、z 各方向都有晶格矢量才能有正交胞：沿其晶轴构建的晶体有，旋转了任意角度的晶体没有。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>一个 <code>System</code>，盒子沿 x、y、z，原点同原盒子：其内各格点处的原子副本，每一列都复制；盒子本来就正交时直接返回该晶体本身。</p>
 <ul>
-<li>Ids, and molecules above 0, of each copy are offset by the largest of the
-  original, as in <a href="../transform/"><code>replicate</code></a>.</li>
-<li>With an <code>image</code> column, each atom is placed by its unwrapped position, and
-  its image flags are those of the new box.</li>
-<li>Each bond, angle, dihedral and improper joins the atoms of the copies where
-  they lie next to its first atom: by the image flags, or else at the nearest
-  periodic image.</li>
-<li><code>energy</code> and <code>virial</code>, which describe the whole original system, are left
-  out of the info.</li>
+<li>每个副本的 id 和大于 0 的分子号加上原体系中的最大值，同 <a href="../transform/"><code>replicate</code></a>。</li>
+<li>有 <code>image</code> 列时，每个原子按其未卷回的位置放置，其镜像标志按新盒子计算。</li>
+<li>每个键、键角、二面角和反常二面角连接这些副本中位于其第一个原子旁边的原子：依据镜像标志，否则取最近的周期镜像。</li>
+<li>描述整个原体系的 <code>energy</code> 和 <code>virial</code> 从 info 中去掉。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for a box not periodic in every direction, a <code>max_search</code> that is not a
-positive integer, a <code>tolerance</code> that is not positive, and a crystal with no
-combination of lattice vectors along an axis within <code>max_search</code>.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>盒子不是每个方向都周期、<code>max_search</code> 不是正整数、<code>tolerance</code> 不为正，以及在 <code>max_search</code> 内找不到沿某个轴的晶格矢量组合的晶体时抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../transform/">Periodic copies and images</a>.</li>
-<li>atomsk's <a href="https://atomsk.univ-lille.fr/doc/en/option_orthocell.html">orthogonal cell</a>.</li>
+<li><a href="../transform/">周期复制与镜像</a>。</li>
+<li>atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/option_orthocell.html">orthogonal cell</a>。</li>
 </ul>
+<!-- translated from b6afccea55b3 -->
 
 
 

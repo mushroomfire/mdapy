@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#neighbor-lists" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1168,7 +1168,7 @@
   <a href="#building" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Building
+        构建
       
     </span>
   </a>
@@ -1179,7 +1179,7 @@
   <a href="#contents" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Contents
+        内容
       
     </span>
   </a>
@@ -1190,7 +1190,7 @@
   <a href="#voronoi-neighbors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Voronoi neighbors
+        Voronoi 近邻
       
     </span>
   </a>
@@ -1201,7 +1201,7 @@
   <a href="#lists-given-to-analyses" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Lists given to analyses
+        交给分析的列表
       
     </span>
   </a>
@@ -1212,7 +1212,7 @@
   <a href="#methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Methods
+        方法
       
     </span>
   </a>
@@ -2000,7 +2000,7 @@
   <a href="#building" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Building
+        构建
       
     </span>
   </a>
@@ -2011,7 +2011,7 @@
   <a href="#contents" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Contents
+        内容
       
     </span>
   </a>
@@ -2022,7 +2022,7 @@
   <a href="#voronoi-neighbors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Voronoi neighbors
+        Voronoi 近邻
       
     </span>
   </a>
@@ -2033,7 +2033,7 @@
   <a href="#lists-given-to-analyses" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Lists given to analyses
+        交给分析的列表
       
     </span>
   </a>
@@ -2044,7 +2044,7 @@
   <a href="#methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Methods
+        方法
       
     </span>
   </a>
@@ -2071,13 +2071,8 @@
   
 
 
-<h1 id="neighbor-lists">Neighbor lists<a class="headerlink" href="#neighbor-lists" title="Permanent link">&para;</a></h1>
-<p>A <code>NeighborList</code> holds pairs of atoms, including periodic images, in any box:
-every pair closer than a cutoff, the nearest neighbors of each atom, or the
-atoms that share a face of their Voronoi cells.
-Analyses and calculators take one with the keyword <code>neighbors=</code>, so a list can
-be built once and shared: it serves every system with the same positions in
-the same box, whatever their other columns.</p>
+<h1 id="_1">近邻列表<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>NeighborList</code> 保存任意盒子中的原子对（包括周期镜像）：距离小于截断半径的每一对、每个原子的最近邻，或 Voronoi 胞共享一个面的原子。分析和计算器通过关键字 <code>neighbors=</code> 接受一个近邻列表，因此列表可以构建一次后共享：它适用于位置相同、盒子相同的任何体系，无论其他列是什么。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2086,27 +2081,27 @@ the same box, whatever their other columns.</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">system</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">to_cartesian</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">))),</span> <span class="n">box</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">nl</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">4.0</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">nl</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># neighbors of each atom</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">nl</span><span class="o">.</span><span class="n">i</span><span class="p">,</span> <span class="n">nl</span><span class="o">.</span><span class="n">j</span><span class="p">,</span> <span class="n">nl</span><span class="o">.</span><span class="n">shifts</span>  <span class="c1"># the pairs</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">nl</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># 每个原子的近邻数</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">nl</span><span class="o">.</span><span class="n">i</span><span class="p">,</span> <span class="n">nl</span><span class="o">.</span><span class="n">j</span><span class="p">,</span> <span class="n">nl</span><span class="o">.</span><span class="n">shifts</span>  <span class="c1"># 原子对</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">nl</span><span class="o">.</span><span class="n">distances</span><span class="p">,</span> <span class="n">nl</span><span class="o">.</span><span class="n">vectors</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">shorter</span> <span class="o">=</span> <span class="n">nl</span><span class="o">.</span><span class="n">within</span><span class="p">(</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># no new search</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">shorter</span> <span class="o">=</span> <span class="n">nl</span><span class="o">.</span><span class="n">within</span><span class="p">(</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># 无需重新搜索</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">twelve</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">num_neighbors</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">twelve</span><span class="o">.</span><span class="n">distances</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>  <span class="c1"># nearest first</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">twelve</span><span class="o">.</span><span class="n">distances</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>  <span class="c1"># 由近到远</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">faces</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">voronoi</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">faces</span><span class="o">.</span><span class="n">areas</span>  <span class="c1"># Å², the face that each pair shares</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">faces</span><span class="o">.</span><span class="n">areas</span>  <span class="c1"># Å²，每对原子共享的面</span>
 </code></pre></div>
-<h2 id="building">Building<a class="headerlink" href="#building" title="Permanent link">&para;</a></h2>
+<h2 id="building">构建<a class="headerlink" href="#building" title="Permanent link">&para;</a></h2>
 <p><code>NeighborList.build(system, cutoff=None, *, num_neighbors=None, voronoi=False, face_threshold=0, relative_face_threshold=0, edge_threshold=0, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2115,240 +2110,189 @@ the same box, whatever their other columns.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the atoms and the box</td>
+<td>原子和盒子</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>build every pair closer than this, positive</td>
+<td>构建距离小于它的每一对，须为正</td>
 </tr>
 <tr>
 <td><code>num_neighbors</code></td>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>build the <code>num_neighbors</code> nearest neighbors of each atom, positive</td>
+<td>构建每个原子的 <code>num_neighbors</code> 个最近邻，须为正</td>
 </tr>
 <tr>
 <td><code>voronoi</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>build the <a href="#voronoi-neighbors">Voronoi neighbors</a> of each atom</td>
+<td>构建每个原子的 <a href="#voronoi-neighbors">Voronoi 近邻</a></td>
 </tr>
 <tr>
 <td><code>face_threshold</code>, <code>relative_face_threshold</code>, <code>edge_threshold</code></td>
 <td>float64</td>
 <td>0</td>
 <td>Å², , Å</td>
-<td>with <code>voronoi</code>, the faces that count, as in the <a href="../../analysis/voronoi/#parameters">Voronoi analysis</a></td>
+<td>与 <code>voronoi</code> 一起使用，决定哪些面计入，同 <a href="../../analysis/voronoi/#parameters">Voronoi 分析</a></td>
 </tr>
 <tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>called as <code>progress(done, total)</code>, see <a href="../parallelism/#progress-and-cancellation">Parallelism</a></td>
+<td>以 <code>progress(done, total)</code> 调用，见<a href="../parallelism/#progress-and-cancellation">并行</a></td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><code>CancelToken</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>stops the search</td>
+<td>中止搜索</td>
 </tr>
 </tbody>
 </table>
-<p>Give exactly one of <code>cutoff</code>, <code>num_neighbors</code> and <code>voronoi</code>.</p>
-<p>Any box works: triclinic, left-handed, periodic in some directions only, and
-thinner than the cutoff or than the distance to the farthest neighbor. An
-atom then sees several images of the same neighbor, and images of itself,
-each as its own pair; a single atom in a small periodic cell has a full list.</p>
-<p><code>build</code> raises
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when:</p>
+<p><code>cutoff</code>、<code>num_neighbors</code> 和 <code>voronoi</code> 三者恰好给一个。</p>
+<p>任何盒子都可以：三斜的、左手系的、只在某些方向周期的，以及比截断半径或比到最远近邻的距离更薄的盒子。此时一个原子会看到同一近邻的多个镜像，以及它自身的镜像，每个都单独成对；小周期晶胞中的单个原子也有完整的列表。</p>
+<p>在下列情况下，<code>build</code> 抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>：</p>
 <ul>
-<li>not exactly one of <code>cutoff</code>, <code>num_neighbors</code> and <code>voronoi</code> is given, or
-  <code>cutoff</code> or <code>num_neighbors</code> is not a positive number (an integer for
-  <code>num_neighbors</code>);</li>
-<li>a threshold is negative, <code>relative_face_threshold</code> is 1 or more, or a
-  threshold is given without <code>voronoi</code>;</li>
-<li>with <code>voronoi</code>, two atoms are at the same position;</li>
-<li>a system without periodic directions has <code>num_neighbors</code> atoms or fewer;</li>
-<li>a pair is more than 127 boxes away, which comes from positions far outside
-  the box, such as unwrapped coordinates after a long diffusion; wrap them
-  into the box first with <a href="../box/"><code>Box.wrap</code></a>;</li>
-<li>the atoms fill a tiny part of the space they span, so that the search would
-  take too long, such as a million atoms in groups more than a micrometer
-  apart along every direction, or in one group in a periodic box wider than a
-  micrometer. Analyze each group on its own, or use a smaller box.</li>
+<li><code>cutoff</code>、<code>num_neighbors</code> 和 <code>voronoi</code> 没有恰好给一个，或 <code>cutoff</code>、<code>num_neighbors</code> 不是正数（<code>num_neighbors</code> 须为整数）；</li>
+<li>某个阈值为负，<code>relative_face_threshold</code> 为 1 或更大，或未用 <code>voronoi</code> 却给了阈值；</li>
+<li>用 <code>voronoi</code> 时两个原子处在同一位置；</li>
+<li>没有周期方向的体系原子数不超过 <code>num_neighbors</code>；</li>
+<li>某一对相距超过 127 个盒子，这来自远在盒子之外的位置，例如长时间扩散后未卷回的坐标；先用 <a href="../box/"><code>Box.wrap</code></a> 把它们卷回盒内；</li>
+<li>原子只占它们所跨空间的极小一部分，使搜索耗时过长，例如一百万个原子分成若干团、各团在每个方向上相距超过一微米，或集中为一团处于宽度超过一微米的周期盒子中。应单独分析每一团，或使用更小的盒子。</li>
 </ul>
-<h2 id="contents">Contents<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
+<h2 id="contents">内容<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>the system the list was built for</td>
+<td>构建该列表时所用的体系</td>
 </tr>
 <tr>
 <td><code>offsets</code></td>
 <td>(N + 1,) int64</td>
-<td>the pairs of atom <code>i</code> are <code>offsets[i]:offsets[i + 1]</code></td>
+<td>原子 <code>i</code> 的原子对为 <code>offsets[i]:offsets[i + 1]</code></td>
 </tr>
 <tr>
 <td><code>j</code></td>
 <td>(P,) <code>mdapy.index_dtype</code></td>
-<td>the second atom of each pair</td>
+<td>每对中的第二个原子</td>
 </tr>
 <tr>
 <td><code>shifts</code></td>
 <td>(P, 3) int8</td>
-<td>the periodic image of <code>j</code>: zero along non-periodic directions</td>
+<td><code>j</code> 的周期镜像：沿非周期方向为零</td>
 </tr>
 <tr>
 <td><code>distances</code></td>
 <td>(P,) float64</td>
-<td>distance in Å</td>
+<td>距离（Å）</td>
 </tr>
 <tr>
 <td><code>areas</code></td>
-<td>(P,) float64 or <code>None</code></td>
-<td>in a list of Voronoi neighbors, the area in Å² of the face of each pair; <code>None</code> otherwise</td>
+<td>(P,) float64 或 <code>None</code></td>
+<td>在 Voronoi 近邻列表中为每对所共享面的面积（Å²）；否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>every pair is closer than it, in Å; for nearest and Voronoi neighbors, the largest distance, slightly enlarged</td>
+<td>每一对的距离都小于它（Å）；对最近邻和 Voronoi 近邻，是最大距离并略微放大</td>
 </tr>
 <tr>
 <td><code>num_neighbors</code></td>
-<td>int32 or <code>None</code></td>
-<td>pairs per atom in a list of nearest neighbors, <code>None</code> otherwise</td>
+<td>int32 或 <code>None</code></td>
+<td>最近邻列表中每个原子的对数，否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>voronoi</code></td>
 <td>bool</td>
-<td>whether the list holds Voronoi neighbors</td>
+<td>列表是否保存 Voronoi 近邻</td>
 </tr>
 </tbody>
 </table>
-<p>The arrays are read-only. <code>mdapy.index_dtype</code> is int32, or int64 in MDAPY
-built with <a href="../../getting-started/installation/#64-bit-atom-indices">64-bit atom indices</a>. A list
-keeps these arrays only, 15 bytes per pair with int32 indices; <code>i</code> and
-<code>vectors</code> (below) are computed when asked for and not kept.
-The vector from atom <code>i</code> to the image of atom <code>j</code> is</p>
+<p>这些数组是只读的。<code>mdapy.index_dtype</code> 是 int32，在以 <a href="../../getting-started/installation/#64-bit-atom-indices">64 位原子索引</a>构建的 MDAPY 中为 int64。列表只保存这些数组，int32 索引时每对 15 字节；<code>i</code> 和 <code>vectors</code>（见下）在访问时计算，不保存。从原子 <code>i</code> 到原子 <code>j</code> 的镜像的矢量为</p>
 <div class="arithmatex">\[
 \mathbf{r}_{ij} = \mathbf{x}_j - \mathbf{x}_i + \mathbf{n}_{ij} \mathbf{H},
 \]</div>
-<p>with <span class="arithmatex">\(\mathbf{n}_{ij}\)</span> the <code>shifts</code> and <span class="arithmatex">\(\mathbf{H}\)</span> the box matrix, whose
-rows are the lattice vectors, for the positions as stored, inside the box or
-not. Both kinds of list compute a distance the same way, so a pair has the
-same distance, to the last bit, in either.</p>
-<p>In a list within a cutoff every pair appears in both directions. The pairs of
-an atom come in an order that depends on the positions, the box and the
-cutoff, never on the number of threads, until an analysis puts the nearest
-first (below). In a list of nearest neighbors each
-atom has <code>num_neighbors</code> pairs, nearest first; pairs at the same distance are
-ordered by <code>j</code> and then by the image, so the equal neighbors of a perfect
-crystal come in a definite order. There <code>j</code> may be among the nearest of <code>i</code>
-without <code>i</code> being among the nearest of <code>j</code>.</p>
-<h2 id="voronoi-neighbors">Voronoi neighbors<a class="headerlink" href="#voronoi-neighbors" title="Permanent link">&para;</a></h2>
-<p>With <code>voronoi=True</code>, the neighbors of an atom are the atoms across the faces
-of its <a href="../../analysis/voronoi/">Voronoi cell</a>, periodic images included, one
-pair for each face that counts, with the area of the face in <code>areas</code>. The
-walls that close a box in a direction that is not periodic are not
-neighbors. A face counts for each of its two atoms separately: with a
-<code>relative_face_threshold</code>, which depends on the surface of each cell, a pair
-may be in the list of one atom only; without it every pair appears in both
-directions, with the same area. The pairs of an atom come in an order that
-depends on the positions and the box only.</p>
-<p>A list of Voronoi neighbors goes to the analyses that take one, such as the
-<a href="../../analysis/steinhardt/">Steinhardt parameters</a> with <code>voronoi=True</code>; the
-analyses of the neighbors within a cutoff or of the nearest neighbors refuse
-it, since it holds neither.</p>
-<h2 id="lists-given-to-analyses">Lists given to analyses<a class="headerlink" href="#lists-given-to-analyses" title="Permanent link">&para;</a></h2>
-<p>An analysis given a list with <code>neighbors=</code> reads it where it is, without a
-copy. An analysis of the neighbors within a cutoff takes a list with that
-cutoff or a longer one, and leaves out the pairs farther than its own.</p>
-<p>An analysis of the k nearest neighbors of each atom takes a list with at
-least k pairs per atom. From a list within a cutoff, the first such
-analysis puts the k nearest pairs of each atom first, in the order of a list
-of nearest neighbors, in the list itself: the pairs of each atom stay the
-same and change their order, in <code>j</code>, <code>shifts</code> and <code>distances</code> together. The list keeps the number sorted, so a later analysis of as many
-neighbors or fewer finds them in place, and one of more sorts a few more.
-Sums of floating-point numbers over the pairs of an atom, such as the
-Steinhardt parameters within a cutoff, may then differ in their last bits
-from those of the same list before. A list of nearest neighbors is in that
-order already. Read the arrays of a list after the analyses, not before.</p>
-<p>One kernel at a time reads a list and none while it is sorted, so analyses
-running in several threads may share one.</p>
-<h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
+<p>其中 <span class="arithmatex">\(\mathbf{n}_{ij}\)</span> 是 <code>shifts</code>，<span class="arithmatex">\(\mathbf{H}\)</span> 是以晶格矢量为行的盒子矩阵；位置按存储值取用，无论是否在盒内。两种列表用同样的方式计算距离，因此同一对原子在两种列表中的距离逐位相同。</p>
+<p>在截断半径列表中，每一对都按两个方向各出现一次。一个原子的各对按取决于位置、盒子和截断半径的顺序排列，与线程数无关，直到某个分析把最近的排到前面（见下文）。在最近邻列表中，每个原子有 <code>num_neighbors</code> 对，由近到远；距离相同的对先按 <code>j</code>、再按镜像排序，因此完美晶体中等距的近邻有确定的顺序。在这种列表中，<code>j</code> 可能在 <code>i</code> 的最近邻中，而 <code>i</code> 不在 <code>j</code> 的最近邻中。</p>
+<h2 id="voronoi-neighbors">Voronoi 近邻<a class="headerlink" href="#voronoi-neighbors" title="Permanent link">&para;</a></h2>
+<p><code>voronoi=True</code> 时，一个原子的近邻是其 <a href="../../analysis/voronoi/">Voronoi 胞</a>各面对面的原子（包括周期镜像），每个计入的面对应一对，面的面积在 <code>areas</code> 中。在非周期方向封闭盒子的壁面不算近邻。一个面是否计入，对它两侧的两个原子分别判定：给 <code>relative_face_threshold</code>（它取决于每个胞的表面积）时，一对原子可能只出现在其中一个原子的列表中；不给时每一对都按两个方向出现，面积相同。一个原子各对的顺序只取决于位置和盒子。</p>
+<p>Voronoi 近邻列表可交给接受它的分析，例如 <code>voronoi=True</code> 的 <a href="../../analysis/steinhardt/">Steinhardt 参数</a>；基于截断半径内近邻或最近邻的分析拒绝它，因为它两者都不包含。</p>
+<h2 id="lists-given-to-analyses">交给分析的列表<a class="headerlink" href="#lists-given-to-analyses" title="Permanent link">&para;</a></h2>
+<p>用 <code>neighbors=</code> 传给分析的列表在原处读取，不做复制。基于截断半径内近邻的分析接受截断半径相同或更长的列表，略去比它自身截断半径更远的对。</p>
+<p>基于每个原子 k 个最近邻的分析接受每个原子至少有 k 对的列表。对截断半径列表，第一个这类分析会在列表本身中把每个原子最近的 k 对排到前面，顺序同最近邻列表：每个原子的对不变，只是顺序改变，<code>j</code>、<code>shifts</code> 和 <code>distances</code> 一起改变。列表记住已排好的个数，因此之后需要同样多或更少近邻的分析直接使用，需要更多的分析再多排几个。此时，对一个原子各对求浮点数之和（例如截断半径内的 Steinhardt 参数），其末几位可能与同一列表此前的结果不同。最近邻列表本来就是这个顺序。应在分析之后而不是之前读取列表的数组。</p>
+<p>同一时间只有一个内核读取列表，排序时则没有任何内核读取它，因此在多个线程中运行的分析可以共享一个列表。</p>
+<h2 id="methods">方法<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Returns</th>
+<th>名称</th>
+<th>返回</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>counts</code></td>
-<td>(N,) int64 number of pairs of each atom</td>
+<td>每个原子的对数，(N,) int64</td>
 </tr>
 <tr>
 <td><code>i</code></td>
-<td>(P,) <code>mdapy.index_dtype</code> first atom of each pair, a new array made from <code>offsets</code> on each access</td>
+<td>每对的第一个原子，(P,) <code>mdapy.index_dtype</code>，每次访问时由 <code>offsets</code> 生成的新数组</td>
 </tr>
 <tr>
 <td><code>vectors</code></td>
-<td>(P, 3) float64 vectors <span class="arithmatex">\(\mathbf{r}_{ij}\)</span> in Å, a new array computed from the positions and <code>shifts</code> on each access</td>
+<td>矢量 <span class="arithmatex">\(\mathbf{r}_{ij}\)</span>（Å），(P, 3) float64，每次访问时由位置和 <code>shifts</code> 计算的新数组</td>
 </tr>
 <tr>
 <td><code>within(cutoff)</code></td>
-<td>the pairs closer than a smaller cutoff, in their order, without a new search; the list itself for its own cutoff. From a list of nearest neighbors it gives a list within a cutoff; a list of Voronoi neighbors refuses it.</td>
+<td>距离小于某个更小截断半径的对，保持原顺序，不重新搜索；对它自身的截断半径返回列表本身。对最近邻列表给出一个截断半径列表；Voronoi 近邻列表拒绝此操作。</td>
 </tr>
 <tr>
 <td><code>sorted()</code></td>
-<td>the same pairs, each atom's sorted by distance, pairs at the same distance by atom and then image, as in a list of nearest neighbors; a list of Voronoi neighbors keeps its areas</td>
+<td>同样的对，每个原子的按距离排序，距离相同的按原子、再按镜像排序，同最近邻列表；Voronoi 近邻列表保留其面积</td>
 </tr>
 <tr>
 <td><code>fits(system)</code></td>
-<td>whether the list serves a system: the one it was built for, or any with equal positions in an equal box</td>
+<td>列表是否适用于某体系：构建它时所用的体系，或位置相同且盒子相同的任何体系</td>
 </tr>
 <tr>
 <td><code>len(nl)</code></td>
-<td>the number of pairs P</td>
+<td>对数 P</td>
 </tr>
 </tbody>
 </table>
-<p>The arrays work directly with NumPy, for example to sum over the neighbors of
-each atom or to look at the pairs of one atom:</p>
+<p>这些数组可直接用于 NumPy，例如对每个原子的近邻求和，或查看某个原子的各对：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">nl</span><span class="o">.</span><span class="n">distances</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">per_atom</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">nl</span><span class="o">.</span><span class="n">i</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">))</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">pairs</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">nl</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="n">nl</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="mi">6</span><span class="p">])</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">nl</span><span class="o">.</span><span class="n">j</span><span class="p">[</span><span class="n">pairs</span><span class="p">],</span> <span class="n">nl</span><span class="o">.</span><span class="n">distances</span><span class="p">[</span><span class="n">pairs</span><span class="p">]</span>  <span class="c1"># the neighbors of atom 5</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">nl</span><span class="o">.</span><span class="n">j</span><span class="p">[</span><span class="n">pairs</span><span class="p">],</span> <span class="n">nl</span><span class="o">.</span><span class="n">distances</span><span class="p">[</span><span class="n">pairs</span><span class="p">]</span>  <span class="c1"># 原子 5 的近邻</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">ordered</span> <span class="o">=</span> <span class="n">nl</span><span class="o">.</span><span class="n">sorted</span><span class="p">()</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">ordered</span><span class="o">.</span><span class="n">j</span><span class="p">[</span><span class="n">ordered</span><span class="o">.</span><span class="n">offsets</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">nl</span><span class="o">.</span><span class="n">counts</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]]</span>  <span class="c1"># each atom's nearest</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">ordered</span><span class="o">.</span><span class="n">j</span><span class="p">[</span><span class="n">ordered</span><span class="o">.</span><span class="n">offsets</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">nl</span><span class="o">.</span><span class="n">counts</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]]</span>  <span class="c1"># 每个原子最近的近邻</span>
 </code></pre></div>
-<p>The 12 nearest neighbors of atom 5, some of them across the periodic
-boundaries of the tilted box:</p>
+<p>原子 5 的 12 个最近邻，其中一些跨过倾斜盒子的周期边界：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">near</span> <span class="o">=</span> <span class="n">twelve</span><span class="o">.</span><span class="n">j</span><span class="p">[</span><span class="n">twelve</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="p">:</span> <span class="n">twelve</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="mi">6</span><span class="p">]]</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">colors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="mf">0.8</span><span class="p">)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">colors</span><span class="p">[</span><span class="n">near</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]</span>  <span class="c1"># the neighbors, orange</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">colors</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.85</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]</span>  <span class="c1"># the atom, red</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">colors</span><span class="p">[</span><span class="n">near</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]</span>  <span class="c1"># 近邻，橙色</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">colors</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.85</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]</span>  <span class="c1"># 该原子，红色</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">radius</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">),</span> <span class="mf">0.25</span><span class="p">)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">radius</span><span class="p">[</span><span class="n">near</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.55</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">radius</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.8</span>
@@ -2366,10 +2310,9 @@ boundaries of the tilted box:</p>
 <a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="p">},</span>
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="Neighbors of one atom" src="../../../structures/images/neighbor.png" /></p>
-<p><em>Atom 5 (red) and its 12 nearest neighbors (orange) among the 200 atoms of
-the triclinic box; a neighbor near the opposite face is one of its periodic
-images.</em></p>
+<p><img alt="一个原子的近邻" src="../../../structures/images/neighbor.png" /></p>
+<p><em>三斜盒子的 200 个原子中，原子 5（红色）及其 12 个最近邻（橙色）。靠近对面的橙色原子是跨过周期边界的近邻：它的镜像（图中未画出）就在原子 5 旁边。</em></p>
+<!-- translated from a5ae086b7bff -->
 
 
 

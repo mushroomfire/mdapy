@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#grain-boundaries" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1236,7 +1236,7 @@
   <a href="#twins-of-hexagonal-crystals" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Twins of hexagonal crystals
+        六方晶体的孪晶
       
     </span>
   </a>
@@ -1247,7 +1247,7 @@
   <a href="#which-boundary-of-a-cubic-crystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Which boundary of a cubic crystal
+        立方晶体的哪种晶界
       
     </span>
   </a>
@@ -1258,7 +1258,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1269,7 +1269,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1280,7 +1280,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1291,7 +1291,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1302,7 +1302,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2218,7 +2218,7 @@
   <a href="#twins-of-hexagonal-crystals" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Twins of hexagonal crystals
+        六方晶体的孪晶
       
     </span>
   </a>
@@ -2229,7 +2229,7 @@
   <a href="#which-boundary-of-a-cubic-crystal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Which boundary of a cubic crystal
+        立方晶体的哪种晶界
       
     </span>
   </a>
@@ -2240,7 +2240,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2251,7 +2251,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2262,7 +2262,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2273,7 +2273,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2284,7 +2284,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2311,11 +2311,8 @@
   
 
 
-<h1 id="grain-boundaries">Grain boundaries<a class="headerlink" href="#grain-boundaries" title="Permanent link">&para;</a></h1>
-<p><code>build_bicrystal</code> puts two grains of a cubic or a hexagonal crystal in a periodic box, with a chosen
-boundary between them; <code>coincidence_boundaries</code> lists the boundaries of cubic crystals about an axis
-at which the lattices of the two grains coincide in part, and <code>TwinBoundary</code> names those of hexagonal ones. <a href="../../../properties/grain-boundary-energy/">Grain boundary energy</a>
-finds the structure of lowest energy of a boundary.</p>
+<h1 id="_1">晶界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>build_bicrystal</code> 把立方或六方晶体的两个晶粒放进周期盒子，之间是选定的晶界；<code>coincidence_boundaries</code> 列出立方晶体中绕某个轴、两晶粒晶格部分重合的晶界，<code>TwinBoundary</code> 指定六方晶体的孪晶界。<a href="../../../properties/grain-boundary-energy/">晶界能</a>寻找晶界能量最低的结构。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">GrainBoundary</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">build_bicrystal</span><span class="p">,</span>
@@ -2335,10 +2332,9 @@ finds the structure of lowest energy of a boundary.</p>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">tilt</span> <span class="o">=</span> <span class="n">GrainBoundary</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">5</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">bicrystal</span> <span class="o">=</span> <span class="n">build_bicrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">bicrystal</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"grain"</span><span class="p">]</span>  <span class="c1"># 0 or 1, the grain of each atom</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">bicrystal</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"grain"</span><span class="p">]</span>  <span class="c1"># 0 或 1，即每个原子所属的晶粒</span>
 </code></pre></div>
-<p>The boundary is normal to z. Seen along its axis, beside the two planes of atoms that meet at
-a twist boundary, seen along z:</p>
+<p>晶界垂直于 z。左图沿晶界轴观察，右图是在扭转晶界处相接的两层原子面，沿 z 观察：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2353,12 +2349,10 @@ a twist boundary, seen along z:</p>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">)</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/grain-boundaries.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">from_the_side</span><span class="p">,</span> <span class="n">from_above</span><span class="p">]))</span>
 </code></pre></div>
-<p><img alt="A tilt and a twist boundary" src="../../../../structures/build/images/grain-boundaries.png" /></p>
-<p><em>Left: the symmetric tilt boundary Σ5 (310) of copper as built, before it relaxes, seen along
-[001]. Right: the two planes of atoms that meet at the twist boundary Σ5 (001).</em></p>
-<h2 id="twins-of-hexagonal-crystals">Twins of hexagonal crystals<a class="headerlink" href="#twins-of-hexagonal-crystals" title="Permanent link">&para;</a></h2>
-<p>In a hexagonal crystal such as magnesium, titanium or zirconium, a <code>TwinBoundary</code> is given by its plane
-alone, (hkil): the grains are mirror images of each other in it.</p>
+<p><img alt="一个倾转晶界和一个扭转晶界" src="../../../../structures/build/images/grain-boundaries.png" /></p>
+<p><em>左：铜的对称倾转晶界 Σ5 (310)，构建后弛豫之前，沿 [001] 观察。右：在扭转晶界 Σ5 (001) 处相接的两层原子面。</em></p>
+<h2 id="twins-of-hexagonal-crystals">六方晶体的孪晶<a class="headerlink" href="#twins-of-hexagonal-crystals" title="Permanent link">&para;</a></h2>
+<p>在镁、钛或锆这样的六方晶体中，<code>TwinBoundary</code> 只由其晶面 (hkil) 给出：两个晶粒在该面内互为镜像。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">TwinBoundary</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">magnesium</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">3.209</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">5.211</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Mg"</span><span class="p">)</span>
@@ -2380,98 +2374,90 @@ alone, (hkil): the grains are mirror images of each other in it.</p>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="p">),</span>
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="The four twins of magnesium" src="../../../../structures/build/images/twin-boundaries.png" /></p>
-<p><em>The twin boundaries {10-12}, {11-21}, {10-11} and {11-22} of magnesium as built, seen along the
-direction that both grains share.</em></p>
-<p>The plane is any but those in which the crystal is its own mirror image: (0001), {10-10} and {11-20}. It
-fits both grains whatever the ratio c/a, so neither is strained. With l = 0 the boundary is a symmetric tilt
-boundary about [0001], such as (2, 1, -3, 0). The crystal needs an inversion center, which wurtzite has not. Twist and asymmetric boundaries of hexagonal
-crystals are not supported, nor are twins whose plane has irrational indices.</p>
-<h2 id="which-boundary-of-a-cubic-crystal">Which boundary of a cubic crystal<a class="headerlink" href="#which-boundary-of-a-cubic-crystal" title="Permanent link">&para;</a></h2>
-<p>A <code>GrainBoundary</code> is given by the rotation from one grain to the other and by the plane:</p>
+<p><img alt="镁的四种孪晶" src="../../../../structures/build/images/twin-boundaries.png" /></p>
+<p><em>镁的孪晶界 {10-12}、{11-21}、{10-11} 和 {11-22}，构建后的状态，沿两个晶粒共有的方向观察。</em></p>
+<p>该面可以是任意面，但晶体本身关于其镜像对称的面除外：(0001)、{10-10} 和 {11-20}。无论 c/a 比值如何，它都与两个晶粒匹配，因此两者都不产生应变。l = 0 时晶界是绕 [0001] 的对称倾转晶界，如 (2, 1, -3, 0)。晶体需要有反演中心，纤锌矿没有。不支持六方晶体的扭转晶界和非对称晶界，也不支持晶面指数为无理数的孪晶。</p>
+<h2 id="which-boundary-of-a-cubic-crystal">立方晶体的哪种晶界<a class="headerlink" href="#which-boundary-of-a-cubic-crystal" title="Permanent link">&para;</a></h2>
+<p><code>GrainBoundary</code> 由从一个晶粒到另一个晶粒的旋转和晶界面给出：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>axis</code></td>
-<td>3 int32</td>
+<td>3 个 int32</td>
 <td></td>
 <td></td>
-<td>the rotation axis [hkl], the same in both grains</td>
+<td>旋转轴 [hkl]，两个晶粒中相同</td>
 </tr>
 <tr>
 <td><code>sigma</code></td>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>one in <code>sigma</code> lattice sites belongs to both grains; odd, from 3</td>
+<td>每 <code>sigma</code> 个格点中有一个同时属于两个晶粒；奇数，从 3 起</td>
 </tr>
 <tr>
 <td><code>plane</code></td>
-<td>3 int32</td>
+<td>3 个 int32</td>
 <td></td>
 <td></td>
-<td>the plane (hkl) of the boundary, in the axes of the first grain</td>
+<td>晶界面 (hkl)，在第一个晶粒的坐标轴下</td>
 </tr>
 <tr>
 <td><code>angle</code></td>
 <td>float64</td>
-<td>see below</td>
-<td>degrees</td>
-<td>the angle of the rotation, to 0.01</td>
+<td>见下</td>
+<td>度</td>
+<td>旋转角，精度 0.01</td>
 </tr>
 </tbody>
 </table>
-<p>An axis and a <code>sigma</code> can have several angles. Without <code>angle</code>, the boundary is the symmetric one,
-if the plane allows it, and else that of the smallest angle. It also has</p>
+<p>同一个轴和 <code>sigma</code> 可以有几个角度。不给 <code>angle</code> 时，若晶界面允许，取对称晶界，否则取角度最小者。它还有</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>other_plane</code></td>
-<td>3 int32</td>
-<td>the plane in the axes of the second grain</td>
+<td>3 个 int32</td>
+<td>在第二个晶粒坐标轴下的晶界面</td>
 </tr>
 <tr>
 <td><code>kind</code></td>
 <td>str</td>
-<td><code>"symmetric tilt"</code> or <code>"asymmetric tilt"</code> with the axis in the plane, <code>"twist"</code> with the axis normal to it, else <code>"mixed"</code></td>
+<td>轴在晶界面内时为 <code>"symmetric tilt"</code> 或 <code>"asymmetric tilt"</code>，轴垂直于晶界面时为 <code>"twist"</code>，否则为 <code>"mixed"</code></td>
 </tr>
 <tr>
 <td><code>rotation</code></td>
 <td>(3, 3) float64</td>
-<td>the direction v of the second grain is <code>rotation @ v</code> in the axes of the first</td>
+<td>第二个晶粒的方向 v 在第一个晶粒坐标轴下为 <code>rotation @ v</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>coincidence_boundaries(axis, *, max_sigma=30)</code> gives the symmetric tilt boundaries and the
-twist boundaries of an axis as a tuple, by <code>sigma</code>, one of each set that the symmetry of the
-cube makes alike. Asymmetric and mixed boundaries are not in the list; give them by their plane,
-such as <code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>coincidence_boundaries(axis, *, max_sigma=30)</code> 以元组给出某个轴的对称倾转晶界和扭转晶界，按 <code>sigma</code> 排序，立方对称性使之等价的每一组只给一个。列表中不含非对称和混合晶界；用晶界面给出它们，如 <code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>build_bicrystal(crystal, boundary, *, thickness=30.0, repeat=(1, 1), translation=(0, 0), removed=0)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2480,78 +2466,64 @@ such as <code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the cell with any atoms in it: a cubic one, its vectors along x, y and z (fcc, bcc, diamond, rock salt, an ordered alloy), or for a <code>TwinBoundary</code> a hexagonal one as <code>build_crystal</code> makes it, a along x and c along z</td>
+<td>含任意原子的晶胞：立方晶胞，其矢量沿 x、y、z（fcc、bcc、金刚石、岩盐、有序合金），对 <code>TwinBoundary</code> 则为 <code>build_crystal</code> 生成的六方晶胞，a 沿 x、c 沿 z</td>
 </tr>
 <tr>
 <td><code>boundary</code></td>
-<td><code>GrainBoundary</code> or <code>TwinBoundary</code></td>
+<td><code>GrainBoundary</code> 或 <code>TwinBoundary</code></td>
 <td></td>
 <td></td>
-<td>the boundary</td>
+<td>晶界</td>
 </tr>
 <tr>
 <td><code>thickness</code></td>
 <td>float64</td>
 <td><code>30.0</code></td>
 <td>Å</td>
-<td>the thickness of each grain, to a whole number of lattice planes</td>
+<td>每个晶粒的厚度，取整到整数个晶面</td>
 </tr>
 <tr>
 <td><code>repeat</code></td>
-<td>2 int32</td>
+<td>2 个 int32</td>
 <td><code>(1, 1)</code></td>
 <td></td>
-<td>periods of the boundary along the first two box vectors</td>
+<td>沿前两个盒子矢量的晶界周期数</td>
 </tr>
 <tr>
 <td><code>translation</code></td>
 <td>(2,) float64</td>
 <td><code>(0, 0)</code></td>
 <td>Å</td>
-<td>the shift of the second grain along x and y</td>
+<td>第二个晶粒沿 x 和 y 的平移</td>
 </tr>
 <tr>
 <td><code>removed</code></td>
 <td>int32</td>
 <td><code>0</code></td>
 <td></td>
-<td>atoms removed at each boundary: each time the closest two become one, halfway between them</td>
+<td>每个晶界处删除的原子数：每次把最近的两个原子合成一个，放在两者中间</td>
 </tr>
 </tbody>
 </table>
-<p>The other columns of the crystal, such as charges, are kept, and atoms that differ in them count
-as different kinds. Forces, energies and virials, which <code>minimize</code> leaves on the atoms, are not.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The atoms have a <code>grain</code> column, 0 from z = 0 and 1 above it. The first two box vectors are the
-shortest period of the boundary, the first along x; for a tilt boundary it is along the axis.</p>
-<p>A periodic box holds two boundaries. With an inversion center in the crystal they are alike, for any
-<code>translation</code>: the third box vector leans for this. Without one, as in zinc blende,
-the two differ: they end in different atoms. Atoms are often very close at a boundary as built, so
-relax it, with <code>minimize(system, calculator, cell="c")</code>, before anything else.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>They raise <code>InvalidParameter</code> for a <code>sigma</code> that is even or below 3, one that no rotation about
-the axis has, an <code>angle</code> that is none of its own, an axis or a plane that is not three integers or
-is zero, a twin plane without four indices or with h + k + i not zero, one in which the crystal is its
-own mirror image, a crystal without an inversion center for a <code>TwinBoundary</code>, a crystal that is not the periodic cubic or hexagonal cell the boundary needs, a thickness that is not
-positive, and <code>removed</code> for a crystal with several kinds of atoms or without an inversion center, or
-in grains too thin for it.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>A rotation by <span class="arithmatex">\(\theta\)</span> about the axis <span class="arithmatex">\(\mathbf u\)</span> (integers without a common divisor) brings a
-cubic lattice in part onto itself when</p>
+<p>晶体的其他列（如电荷）保留，这些列不同的原子算作不同的种类。<code>minimize</code> 留在原子上的力、能量和维里不保留。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>原子带有 <code>grain</code> 列，从 z = 0 起为 0，其上方为 1。前两个盒子矢量是晶界的最短周期，第一个沿 x；对倾转晶界，它沿旋转轴。</p>
+<p>周期盒子中含两个晶界。晶体有反演中心时，对任意 <code>translation</code> 两者都相同：第三个盒子矢量为此倾斜。没有反演中心时（如闪锌矿），两者不同：它们以不同的原子结束。构建后晶界处的原子常常非常接近，因此在做任何其他事情之前应先用 <code>minimize(system, calculator, cell="c")</code> 弛豫。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>下列情况抛出 <code>InvalidParameter</code>：<code>sigma</code> 为偶数或小于 3；绕该轴的任何旋转都得不到该值；不属于该晶界的 <code>angle</code>；轴或晶界面不是三个整数或为零；孪晶面不是四个指数或 h + k + i 不为零；晶体本身关于其镜像对称的孪晶面；给 <code>TwinBoundary</code> 的晶体没有反演中心；晶体不是该晶界所需的周期立方或六方晶胞；厚度不为正；以及对含几种原子或没有反演中心的晶体给 <code>removed</code>，或晶粒太薄无法删除。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>绕轴 <span class="arithmatex">\(\mathbf u\)</span>（无公因子的整数）旋转 <span class="arithmatex">\(\theta\)</span>，当</p>
 <div class="arithmatex">\[
 \tan\frac{\theta}{2} = \frac{n}{m}\,|\mathbf u|
 \]</div>
-<p>with integers <span class="arithmatex">\(m\)</span> and <span class="arithmatex">\(n\)</span>. The sites in common form the coincidence site lattice, and
-<span class="arithmatex">\(\Sigma\)</span>, the odd part of <span class="arithmatex">\(m^2 + n^2 |\mathbf u|^2\)</span>, is the ratio of its cell to that of the
-crystal (<a href="../../../reference/references/#ranganathan1966">Ranganathan 1966</a>).</p>
-<p>In a hexagonal crystal the second grain is the first turned by 180° about the normal of the plane. As the
-crystal has inversion centers, this is its mirror image in the plane, and every lattice vector in the
-plane is one of both grains, whatever the ratio c/a.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>（<span class="arithmatex">\(m\)</span>、<span class="arithmatex">\(n\)</span> 为整数）时，立方晶格部分地与自身重合。重合的格点构成重合位置点阵，<span class="arithmatex">\(\Sigma\)</span>（即 <span class="arithmatex">\(m^2 + n^2 |\mathbf u|^2\)</span> 的奇数部分）是其晶胞与晶体晶胞的体积比（<a href="../../../reference/references/#ranganathan1966">Ranganathan 1966</a>）。</p>
+<p>在六方晶体中，第二个晶粒是第一个晶粒绕晶界面法向旋转 180° 得到的。由于晶体有反演中心，它就是第一个晶粒在该面中的镜像，无论 c/a 比值如何，面内每个晶格矢量都是两个晶粒共有的。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../properties/grain-boundary-energy/">Grain boundary energy</a>.</li>
-<li><a href="../polycrystals/">Polycrystals and twins</a>, for grains of any orientation.</li>
+<li><a href="../../../properties/grain-boundary-energy/">晶界能</a>。</li>
+<li><a href="../polycrystals/">多晶与孪晶</a>，用于任意取向的晶粒。</li>
 </ul>
+<!-- translated from a4032c9fcc80 -->
 
 
 

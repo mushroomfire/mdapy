@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#hugoniot-of-a-shock" class="md-skip">
+        <a href="#hugoniot" class="md-skip">
           跳转至
         </a>
       
@@ -1469,7 +1469,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1480,7 +1480,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1491,7 +1491,7 @@
   <a href="#how-it-finds-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it finds them
+        求解方法
       
     </span>
   </a>
@@ -1502,7 +1502,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2033,7 +2033,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2044,7 +2044,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2055,7 +2055,7 @@
   <a href="#how-it-finds-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it finds them
+        求解方法
       
     </span>
   </a>
@@ -2066,7 +2066,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2093,22 +2093,14 @@
   
 
 
-<h1 id="hugoniot-of-a-shock">Hugoniot of a shock<a class="headerlink" href="#hugoniot-of-a-shock" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, from runs of <a href="../../simulation/running/">molecular dynamics</a> of any calculator · <a href="../../dft/verification/#the-hugoniot-of-a-shock">How it was checked</a></p>
-<p>A steady shock leaves behind it matter whose internal energy E, volume V and pressure P
-satisfy, with E₀, V₀ and P₀ before it,</p>
+<h1 id="hugoniot">冲击的 Hugoniot 曲线<a class="headerlink" href="#hugoniot" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU，基于任何计算器的<a href="../../simulation/running/">分子动力学</a>运行 · <a href="../../dft/verification/#the-hugoniot-of-a-shock">验证方法</a></p>
+<p>稳定的冲击波在其后方留下的物质，其内能 E、体积 V 和压强 P 与波前的 E₀、V₀、P₀ 满足</p>
 <div class="arithmatex">\[
 E - E_0 = \tfrac{1}{2} (P + P_0)(V_0 - V).
 \]</div>
-<p><code>mdapy.properties.thermodynamics.shock_hugoniot(crystal, hugoniot, temperatures, runs)</code>
-finds these states, the Hugoniot, from finished runs in equilibrium: at each volume, runs
-at two or more temperatures, between which it finds the one where the equation holds. The
-runs are independent, each a job of its own if it is long, and stay useful whatever the
-reference state: they are points of the equation of state. This is the way for
-<a href="../../dft/warm-dense-matter/">DFT</a>, where each run is dear and its electrons are at one
-temperature; with a classical or machine-learned potential the
-<a href="../../simulation/hugoniostat/">Hugoniostat</a> finds a state in one run at a given pressure.</p>
-<p>Copper at 300 K and no pressure, compressed to four volumes:</p>
+<p><code>mdapy.properties.thermodynamics.shock_hugoniot(crystal, hugoniot, temperatures, runs)</code> 从已完成的平衡运行中找出这些状态，即 Hugoniot 曲线：在每个体积下用两个或更多温度的运行，在它们之间找到上式成立的温度。各运行相互独立，时间长时可各自作为一个作业，且无论参考态如何都仍然有用：它们是物态方程上的点。这是用于 <a href="../../dft/warm-dense-matter/">DFT</a> 的途径，因为每次运行代价高，且其电子处于一个温度；用经典或机器学习势函数时，<a href="../../simulation/hugoniostat/">Hugoniostat</a> 可在给定压强下一次运行得到一个状态。</p>
+<p>300 K、零压的铜，压缩到四个体积：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2132,7 +2124,7 @@ temperature; with a classical or machine-learned potential the
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.645</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">cold</span> <span class="o">=</span> <span class="n">equilibrium</span><span class="p">(</span><span class="mf">3.645</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">missing</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">BOLTZMANN</span> <span class="o">*</span> <span class="mf">300.0</span>  <span class="c1"># of the centre of the atoms, which rests</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">missing</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">BOLTZMANN</span> <span class="o">*</span> <span class="mf">300.0</span>  <span class="c1"># 原子质心（静止）的部分</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">before</span> <span class="o">=</span> <span class="p">(</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">cold</span><span class="p">[</span><span class="s2">"total_energy"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">+</span> <span class="n">missing</span><span class="p">,</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span><span class="p">,</span>
@@ -2155,7 +2147,7 @@ temperature; with a classical or machine-learned potential the
 <a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="n">shock</span><span class="o">.</span><span class="n">pressure</span><span class="p">,</span> <span class="n">shock</span><span class="o">.</span><span class="n">pressure_error</span>  <span class="c1"># GPa</span>
 <a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="n">shock</span><span class="o">.</span><span class="n">temperature</span><span class="p">,</span> <span class="n">shock</span><span class="o">.</span><span class="n">temperature_error</span>  <span class="c1"># K</span>
 <a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="n">shock</span><span class="o">.</span><span class="n">shock_velocity</span> <span class="o">/</span> <span class="mi">10</span><span class="p">,</span> <span class="n">shock</span><span class="o">.</span><span class="n">particle_velocity</span> <span class="o">/</span> <span class="mi">10</span>  <span class="c1"># km/s</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="n">shock</span><span class="o">.</span><span class="n">states</span>  <span class="c1"># a table of the runs</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="n">shock</span><span class="o">.</span><span class="n">states</span>  <span class="c1"># 各运行的表格</span>
 </code></pre></div>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2172,18 +2164,17 @@ temperature; with a classical or machine-learned potential the
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"temperature (K)"</span><span class="p">)</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/shock-hugoniot-copper"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The Hugoniot of copper: pressure against density and temperature against pressure" src="../../../properties/images/shock-hugoniot-copper.png" /></p>
-<p><em>The Hugoniot of copper with an EAM potential, compressed alike along every axis. The errors
-are smaller than the symbols.</em></p>
+<p><img alt="铜的 Hugoniot 曲线：压强对密度和温度对压强" src="../../../properties/images/shock-hugoniot-copper.png" /></p>
+<p><em>用 EAM 势函数的铜的 Hugoniot 曲线，沿各轴等量压缩。误差小于符号大小。</em></p>
 <table>
 <thead>
 <tr>
-<th>Density (g/cm³)</th>
-<th>P (GPa)</th>
-<th>T (K)</th>
-<th>U<sub>s</sub> (km/s)</th>
-<th>u<sub>p</sub> (km/s)</th>
-<th>T of <code>"nphug"</code> at that P (K)</th>
+<th>密度（g/cm³）</th>
+<th>P（GPa）</th>
+<th>T（K）</th>
+<th>U<sub>s</sub>（km/s）</th>
+<th>u<sub>p</sub>（km/s）</th>
+<th>该 P 下 <code>"nphug"</code> 的 T（K）</th>
 </tr>
 </thead>
 <tbody>
@@ -2221,17 +2212,16 @@ are smaller than the symbols.</em></p>
 </tr>
 </tbody>
 </table>
-<p>The last column is the mean of three runs of 120 ps with the
-<a href="../../simulation/hugoniostat/">Hugoniostat</a>, a check that the example does not show.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>最后一列是用 <a href="../../simulation/hugoniostat/">Hugoniostat</a> 三次 120 ps 运行的平均，是示例中未展示的一项核对。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2240,50 +2230,48 @@ are smaller than the symbols.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the cell of the runs, at any volume: its number of atoms and their masses</td>
+<td>各运行的晶胞（任意体积）：提供原子数和质量</td>
 </tr>
 <tr>
 <td><code>hugoniot</code></td>
 <td>(float64, float64, float64)</td>
 <td></td>
 <td>eV, Å³, GPa</td>
-<td>the state before the shock, as <a href="../../simulation/hugoniostat/#parameters"><code>"nphug"</code></a> takes it: the internal energy E₀, the volume V₀ and the pressure P₀ of as many atoms as <code>crystal</code> has</td>
+<td>冲击前的状态，取法同 <a href="../../simulation/hugoniostat/#parameters"><code>"nphug"</code></a>：与 <code>crystal</code> 原子数相同的体系的内能 E₀、体积 V₀ 和压强 P₀</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
-<td>sequence of float64</td>
+<td>float64 的序列</td>
 <td></td>
 <td>K</td>
-<td>the temperature of the thermostat of each run</td>
+<td>各运行控温器的温度</td>
 </tr>
 <tr>
 <td><code>runs</code></td>
-<td>sequence of <code>polars.DataFrame</code></td>
+<td><code>polars.DataFrame</code> 的序列</td>
 <td></td>
 <td></td>
-<td>the <code>thermo</code> of each run without its equilibration, at constant volume, the rows evenly spaced in time</td>
+<td>各运行恒体积下、去掉平衡段后的 <code>thermo</code>，各行在时间上均匀分布</td>
 </tr>
 <tr>
 <td><code>phases</code></td>
-<td>sequence of str</td>
+<td>str 的序列</td>
 <td><code>None</code></td>
 <td></td>
-<td>the phase of each run, such as <code>"solid"</code> and <code>"liquid"</code>: the states of each are found from its own runs</td>
+<td>各运行的相，如 <code>"solid"</code> 和 <code>"liquid"</code>：各相的状态由其自身的运行求出</td>
 </tr>
 </tbody>
 </table>
-<p>A run kept with <code>md.thermo.write_parquet("run.parquet")</code> is read back with
-<code>polars.read_parquet</code>.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>ShockHugoniot</code> holds a state for each volume (and phase), from the largest volume to the
-smallest:</p>
+<p>用 <code>md.thermo.write_parquet("run.parquet")</code> 保存的运行可用 <code>polars.read_parquet</code> 读回。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>ShockHugoniot</code> 对每个体积（和相）保存一个状态，按体积从大到小：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2291,86 +2279,64 @@ smallest:</p>
 <td><code>volume</code>, <code>density</code></td>
 <td>(S,) float64</td>
 <td>Å³, g/cm³</td>
-<td>the volume of the cell and its density</td>
+<td>晶胞体积及其密度</td>
 </tr>
 <tr>
 <td><code>temperature</code>, <code>pressure</code></td>
 <td>(S,) float64</td>
 <td>K, GPa</td>
-<td>where the equation holds</td>
+<td>上式成立处</td>
 </tr>
 <tr>
 <td><code>energy</code></td>
 <td>(S,) float64</td>
 <td>eV</td>
-<td>the internal energy of the cell there</td>
+<td>该处晶胞的内能</td>
 </tr>
 <tr>
 <td><code>shock_velocity</code>, <code>particle_velocity</code></td>
 <td>(S,) float64</td>
 <td>Å/ps</td>
-<td>U<sub>s</sub> = V₀ √((P − P₀) / (M (V₀ − V))) with the mass M of the cell, and u<sub>p</sub> = U<sub>s</sub> (1 − V/V₀)</td>
+<td>U<sub>s</sub> = V₀ √((P − P₀) / (M (V₀ − V)))（M 为晶胞质量），以及 u<sub>p</sub> = U<sub>s</sub> (1 − V/V₀)</td>
 </tr>
 <tr>
 <td><code>temperature_error</code>, <code>pressure_error</code>, <code>shock_velocity_error</code>, <code>particle_velocity_error</code></td>
 <td>(S,) float64</td>
-<td>as the values</td>
-<td>standard errors from the length of the runs</td>
+<td>同对应的值</td>
+<td>由运行长度得到的标准误差</td>
 </tr>
 <tr>
 <td><code>curvature</code></td>
 <td>(S,) float64</td>
 <td>K</td>
-<td>how far the temperature of the parabola through three runs is from that of the line between the two about it; NaN with two</td>
+<td>过三次运行的抛物线给出的温度与过其两侧两次运行的直线给出的温度相差多少；两次运行时为 NaN</td>
 </tr>
 <tr>
 <td><code>phases</code></td>
-<td>tuple of str</td>
+<td>str 的元组</td>
 <td></td>
-<td>the phase of each state, <code>None</code> without <code>phases</code></td>
+<td>各状态的相，未给 <code>phases</code> 时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>states</code></td>
 <td><code>polars.DataFrame</code></td>
 <td></td>
-<td>a row for each run: its means and their errors, <code>distance</code> (eV), the energy less that of the Hugoniot at its volume and pressure, <code>kinetic_missing</code> (eV) and <code>correlation_time</code> (rows)</td>
+<td>每次运行一行：其均值和误差、<code>distance</code>（eV，能量减去该体积和压强下 Hugoniot 曲线的能量）、<code>kinetic_missing</code>（eV）和 <code>correlation_time</code>（行数）</td>
 </tr>
 </tbody>
 </table>
-<h2 id="how-it-finds-them">How it finds them<a class="headerlink" href="#how-it-finds-them" title="Permanent link">&para;</a></h2>
+<h2 id="how-it-finds-them">求解方法<a class="headerlink" href="#how-it-finds-them" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>The energy</strong> of a run is the column <code>internal_energy</code> where its calculator has
-  electrons at a temperature (<a href="../../dft/warm-dense-matter/"><code>entropy_term</code></a>), else
-  <code>total_energy</code>.</li>
-<li><strong>The kinetic energy.</strong> The centre of the atoms rests in a run of <code>"nvt"</code>, so its
-  kinetic energy is that of 3N − 3 directions, and its pressure lacks the same part. In
-  equilibrium the kinetic energy of N atoms is known, 3/2 N k<sub>B</sub>T at the temperature of
-  the thermostat: it takes the place of that of the run at every row, in the energy and in the
-  pressure. <code>kinetic_missing</code> is what this added, zero on average where the
-  centre moves as well. The E₀ and P₀ given need it too, as above. The kinetic energy of
-  <a href="../../simulation/pimd/">path integrals</a> is an estimator of the quantum one and stays.</li>
-<li><strong>The temperature</strong> is where the parabola in T through the three nearest runs crosses the
-  Hugoniot, or a line with two. The errors do not include that of the line: in the
-  copper above at 60 GPa, runs at 800 and 1800 K put the state 4 K lower than those at 900
-  and 1100 K. Enclose the state closely, or give a third temperature and compare
-  <code>curvature</code> with the error wanted.</li>
-<li><strong>The errors</strong> come from the autocorrelation time of each run, those of energy and
-  pressure together, as both move with the atoms. A run shorter than 20 correlation
-  times warns.</li>
-<li><strong>Between two phases</strong> the energy jumps: a state found between a run of the solid and one
-  of the liquid is neither. Give <code>phases</code>. Where the runs of a volume cross the Hugoniot
-  more than once, the state that goes on from the neighboring volumes is taken with
-  a warning that lists all of them, or none, NaN, where the neighbors do not tell.</li>
-<li><strong>The pressure</strong> is the mean of the three axes: that of a liquid, or of a solid without
-  strength. The <a href="../../simulation/hugoniostat/">Hugoniostat along one axis</a> keeps the shear stress.</li>
+<li><strong>能量。</strong> 当运行的计算器含有限温度下的电子（<a href="../../dft/warm-dense-matter/"><code>entropy_term</code></a>）时取其 <code>internal_energy</code> 列，否则取 <code>total_energy</code>。</li>
+<li><strong>动能。</strong> 在 <code>"nvt"</code> 运行中原子质心静止，因此其动能是 3N − 3 个方向的动能，压强也缺少相应部分。在平衡态中 N 个原子的动能是已知的，即控温器温度下的 3/2 N k<sub>B</sub>T：它在能量和压强中逐行替换运行给出的动能。<code>kinetic_missing</code> 是由此加上的量，当质心也在运动时其平均值为零。如上所述，给定的 E₀ 和 P₀ 也需要它。<a href="../../simulation/pimd/">路径积分</a>的动能是量子动能的估计量，保持不变。</li>
+<li><strong>温度</strong>是过最近三次运行的 T 的抛物线与 Hugoniot 曲线的交点，只有两次时用直线。误差不包含直线插值的误差：对上面 60 GPa 处的铜，用 800 和 1800 K 的运行得到的状态比用 900 和 1100 K 的低 4 K。应紧密地夹住该状态，或给第三个温度，并把 <code>curvature</code> 与所要求的误差比较。</li>
+<li><strong>误差</strong>来自每次运行的自相关时间，能量和压强的合并计算，因为两者随原子一起变化。短于 20 个关联时间的运行会发出警告。</li>
+<li><strong>两相之间</strong>能量有跳变：在固体运行与液体运行之间找到的状态两者都不是。应给出 <code>phases</code>。当某体积的运行与 Hugoniot 曲线相交不止一次时，取能与邻近体积衔接的状态，并给出列出所有交点的警告；邻近体积无法判断时不取任何状态，即 NaN。</li>
+<li><strong>压强</strong>是三个轴的平均：即液体或无强度固体的压强。<a href="../../simulation/hugoniostat/">沿单轴的 Hugoniostat</a> 保留剪应力。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for a <code>hugoniot</code> that is not three numbers with a positive volume, other numbers
-of temperatures or phases than of runs, a run whose volume changes or that has the
-kinetic energy of another number of atoms, and two runs of one phase at the same volume and
-temperature; <code>MissingProperty</code> for a run without the columns of <code>thermo</code>, and a crystal
-without elements or masses. A volume between whose runs there is no state gives NaN and a
-warning that says whether to go up or down in temperature.</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>hugoniot</code> 不是体积为正的三个数、温度或相的数目与运行数不同、某运行体积变化或动能属于其他原子数、同一相的两次运行处于相同体积和温度时抛出 <code>InvalidParameter</code>；运行缺少 <code>thermo</code> 的列、晶体没有元素或质量时抛出 <code>MissingProperty</code>。若某体积的运行之间不存在状态，则给出 NaN 和一条警告，说明应向更高还是更低温度扩展。</p>
+<!-- translated from 78b6bcd80d29 -->
 
 
 

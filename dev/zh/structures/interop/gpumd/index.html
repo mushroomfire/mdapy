@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mdapy-and-gpumd" class="md-skip">
+        <a href="#mdapy-gpumd" class="md-skip">
           跳转至
         </a>
       
@@ -1404,7 +1404,7 @@
   <a href="#what-goes-between-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What goes between them
+        两者之间传递什么
       
     </span>
   </a>
@@ -1415,7 +1415,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2107,7 +2107,7 @@
   <a href="#what-goes-between-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What goes between them
+        两者之间传递什么
       
     </span>
   </a>
@@ -2118,7 +2118,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2145,10 +2145,8 @@
   
 
 
-<h1 id="mdapy-and-gpumd">MDAPY and GPUMD<a class="headerlink" href="#mdapy-and-gpumd" title="Permanent link">&para;</a></h1>
-<p>MDAPY writes the <code>model.xyz</code> that GPUMD starts from, reads the extended XYZ
-files GPUMD writes, computes with the NEP potentials GPUMD trains, and builds
-their training sets.</p>
+<h1 id="mdapy-gpumd">MDAPY 与 GPUMD<a class="headerlink" href="#mdapy-gpumd" title="Permanent link">&para;</a></h1>
+<p>MDAPY 写出 GPUMD 起始用的 <code>model.xyz</code>，读取 GPUMD 写出的扩展 XYZ 文件，用 GPUMD 训练的 NEP 势函数做计算，并构建其训练集。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
@@ -2158,61 +2156,59 @@ their training sets.</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">velocities</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="mi">3</span><span class="p">)),</span>  <span class="c1"># Å/ps</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">group</span><span class="o">=</span><span class="n">upper</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>  <span class="c1"># one grouping method: lower 0, upper 1</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">group</span><span class="o">=</span><span class="n">upper</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>  <span class="c1"># 一种分组方式：下半 0，上半 1</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">write</span><span class="p">(</span><span class="s2">"model.xyz"</span><span class="p">,</span> <span class="n">crystal</span><span class="p">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Properties=species:S:1:pos:R:3:vel:R:3:group:I:1, velocities in Å/fs</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Properties=species:S:1:pos:R:3:vel:R:3:group:I:1，速度单位 Å/fs</span>
 </code></pre></div>
-<p>Then, after the run:</p>
+<p>运行之后：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"dump.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">frames</span><span class="p">:</span>  <span class="c1"># from dump_exyz</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"dump.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">frames</span><span class="p">:</span>  <span class="c1"># 来自 dump_exyz</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">NEP</span><span class="p">(</span><span class="s2">"nep.txt"</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">last</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="what-goes-between-them">What goes between them<a class="headerlink" href="#what-goes-between-them" title="Permanent link">&para;</a></h2>
+<h2 id="what-goes-between-them">两者之间传递什么<a class="headerlink" href="#what-goes-between-them" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>GPUMD</th>
 <th>MDAPY</th>
-<th>Page</th>
+<th>页面</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>model.xyz</code>: <code>species</code>, <code>pos</code>, <code>mass</code>, <code>charge</code>, <code>vel</code> (Å/fs), <code>group</code></td>
-<td><code>mdapy.io.write</code> of extended XYZ: <code>element</code>, <code>positions</code>, <code>mass</code>, <code>charge</code>, <code>velocities</code> (Å/ps), <code>group</code></td>
-<td><a href="../../../reference/formats/extxyz/">Extended XYZ</a></td>
+<td><code>model.xyz</code>：<code>species</code>、<code>pos</code>、<code>mass</code>、<code>charge</code>、<code>vel</code>（Å/fs）、<code>group</code></td>
+<td>用 <code>mdapy.io.write</code> 写扩展 XYZ：<code>element</code>、<code>positions</code>、<code>mass</code>、<code>charge</code>、<code>velocities</code>（Å/ps）、<code>group</code></td>
+<td><a href="../../../reference/formats/extxyz/">扩展 XYZ</a></td>
 </tr>
 <tr>
-<td><code>dump_exyz</code>, <code>train.xyz</code>, <code>test.xyz</code></td>
+<td><code>dump_exyz</code>、<code>train.xyz</code>、<code>test.xyz</code></td>
 <td><code>mdapy.io.read_trajectory</code></td>
-<td><a href="../../../reference/formats/extxyz/">Extended XYZ</a></td>
+<td><a href="../../../reference/formats/extxyz/">扩展 XYZ</a></td>
 </tr>
 <tr>
-<td>NEP potentials, <code>nep.txt</code></td>
-<td>the calculator <code>NEP</code></td>
+<td>NEP 势函数，<code>nep.txt</code></td>
+<td>计算器 <code>NEP</code></td>
 <td><a href="../../../simulation/potentials/nep/">NEP</a></td>
 </tr>
 <tr>
-<td>training sets</td>
-<td>OUTCARs to extended XYZ, choosing frames, perturbed structures</td>
-<td><a href="../../../mlip/vasp/">Training sets from VASP</a></td>
+<td>训练集</td>
+<td>OUTCAR 转扩展 XYZ、挑选构型、扰动结构</td>
+<td><a href="../../../mlip/vasp/">由 VASP 得到训练集</a></td>
 </tr>
 </tbody>
 </table>
-<p>GPUMD needs at least two atoms and a <code>Lattice</code>, which MDAPY always writes.
-A <code>group</code> column of integers, or of k integers per atom for k grouping
-methods, is written as <code>group:I:k</code>. GPUMD has no origin of the box and
-ignores the <code>Origin</code> that MDAPY writes for a box with one.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>GPUMD 需要至少两个原子和一个 <code>Lattice</code>，后者 MDAPY 总是写出。整数的 <code>group</code> 列，或对 k 种分组方式每个原子 k 个整数的列，写为 <code>group:I:k</code>。GPUMD 没有盒子原点的概念，忽略 MDAPY 为带原点盒子写出的 <code>Origin</code>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://gpumd.org/">GPUMD documentation</a>.</li>
+<li><a href="https://gpumd.org/">GPUMD 文档</a>。</li>
 </ul>
+<!-- translated from 108c8256ef45 -->
 
 
 

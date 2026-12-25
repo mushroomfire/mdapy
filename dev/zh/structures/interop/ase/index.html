@@ -1236,7 +1236,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1247,7 +1247,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1258,7 +1258,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1269,7 +1269,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2129,7 +2129,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2140,7 +2140,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2151,7 +2151,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2162,7 +2162,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2190,46 +2190,43 @@
 
 
 <h1 id="ase">ASE<a class="headerlink" href="#ase" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_ase</code> and <code>from_ase</code> convert a <code>System</code> to an <code>ase.Atoms</code>
-and back, with velocities, charges, constraints and the results of a
-calculation.</p>
+<p><code>mdapy.interop.to_ase</code> 和 <code>from_ase</code> 在 <code>System</code> 与 <code>ase.Atoms</code> 之间相互转换，包括速度、电荷、约束和计算结果。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ase.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">bulk</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ase.constraints</span><span class="w"> </span><span class="kn">import</span> <span class="n">FixAtoms</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_ase</span><span class="p">,</span> <span class="n">to_ase</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">atoms</span> <span class="o">=</span> <span class="n">bulk</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">3.615</span><span class="p">,</span> <span class="n">cubic</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">atoms</span><span class="o">.</span><span class="n">set_constraint</span><span class="p">(</span><span class="n">FixAtoms</span><span class="p">(</span><span class="n">indices</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">system</span> <span class="o">=</span> <span class="n">from_ase</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>  <span class="c1"># 32 atoms in a 7.23 Å box</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">system</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"movable"</span><span class="p">]</span>  <span class="c1"># False for the first two atoms</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">system</span> <span class="o">=</span> <span class="n">from_ase</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>  <span class="c1"># 7.23 Å 盒子中的 32 个原子</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">system</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"movable"</span><span class="p">]</span>  <span class="c1"># 前两个原子为 False</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">back</span> <span class="o">=</span> <span class="n">to_ase</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">back</span><span class="o">.</span><span class="n">constraints</span>  <span class="c1"># [FixAtoms(indices=[0, 1])]</span>
 </code></pre></div>
-<p>Both need ASE (<code>pip install "mdapy[ase]"</code>). Calculators go between ASE and
-MDAPY too; see <a href="../../../simulation/potentials/ase-calculators/">ASE calculators</a>.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>两者都需要 ASE（<code>pip install "mdapy[ase]"</code>）。计算器也可以在 ASE 和 MDAPY 之间互用；见 <a href="../../../simulation/potentials/ase-calculators/">ASE 计算器</a>。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>Argument</th>
-<th>Returns</th>
+<th>函数</th>
+<th>参数</th>
+<th>返回</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>to_ase(system)</code></td>
-<td>a <code>System</code></td>
-<td>a new <code>ase.Atoms</code></td>
+<td>一个 <code>System</code></td>
+<td>一个新的 <code>ase.Atoms</code></td>
 </tr>
 <tr>
 <td><code>from_ase(atoms)</code></td>
-<td>an <code>ase.Atoms</code></td>
-<td>a new <code>System</code></td>
+<td>一个 <code>ase.Atoms</code></td>
+<td>一个新的 <code>System</code></td>
 </tr>
 </tbody>
 </table>
-<p>The result shares no memory with its source.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>结果与来源不共享内存。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -2243,8 +2240,8 @@ MDAPY too; see <a href="../../../simulation/potentials/ase-calculators/">ASE cal
 <td>positions</td>
 </tr>
 <tr>
-<td><code>box.matrix</code>, <code>box.pbc</code></td>
-<td>cell, pbc</td>
+<td><code>box.matrix</code>、<code>box.pbc</code></td>
+<td>cell、pbc</td>
 </tr>
 <tr>
 <td><code>box.origin</code></td>
@@ -2252,15 +2249,15 @@ MDAPY too; see <a href="../../../simulation/potentials/ase-calculators/">ASE cal
 </tr>
 <tr>
 <td><code>element</code></td>
-<td>chemical symbols; <code>X</code> without an element column</td>
+<td>化学符号；没有 element 列时为 <code>X</code></td>
 </tr>
 <tr>
 <td><code>mass</code></td>
-<td>masses, when set on the atoms</td>
+<td>masses（仅当原子上设置了质量时）</td>
 </tr>
 <tr>
 <td><code>velocities</code> (Å/ps)</td>
-<td>momenta, in ASE's unit of time, Å·(amu/eV)<sup>1/2</sup></td>
+<td>momenta，以 ASE 的时间单位 Å·(amu/eV)<sup>1/2</sup> 计</td>
 </tr>
 <tr>
 <td><code>charge</code></td>
@@ -2268,32 +2265,30 @@ MDAPY too; see <a href="../../../simulation/potentials/ase-calculators/">ASE cal
 </tr>
 <tr>
 <td><code>movable</code></td>
-<td><code>FixAtoms</code> for atoms that cannot move, <code>FixCartesian</code> for atoms fixed along some axes</td>
+<td>不能移动的原子为 <code>FixAtoms</code>，沿某些轴固定的原子为 <code>FixCartesian</code></td>
 </tr>
 <tr>
-<td>other numeric columns</td>
-<td>arrays of the same name</td>
+<td>其他数值列</td>
+<td>同名数组</td>
 </tr>
 <tr>
 <td><code>info</code></td>
 <td><code>info</code></td>
 </tr>
 <tr>
-<td><code>info["energy"]</code>, <code>forces</code>, <code>info["stress"]</code> (GPa) or <code>info["virial"]</code> (eV)</td>
-<td>a single-point calculator with the energy, forces and stress (eV/Å³)</td>
+<td><code>info["energy"]</code>、<code>forces</code>、<code>info["stress"]</code> (GPa) 或 <code>info["virial"]</code> (eV)</td>
+<td>带能量、力和应力 (eV/Å³) 的单点计算器</td>
 </tr>
 </tbody>
 </table>
-<p>Columns of strings, such as <code>type_label</code>, are not converted. ASE gives the
-stress in eV/Å³ in the order xx, yy, zz, yz, xz, xy; MDAPY keeps it as a
-(3, 3) array in GPa. Both are positive under tension.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>from_ase</code> raises <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for constraints other than <code>FixAtoms</code> and <code>FixCartesian</code>.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>字符串列（如 <code>type_label</code>）不转换。ASE 以 eV/Å³ 给出应力，顺序为 xx、yy、zz、yz、xz、xy；MDAPY 将其保存为 GPa 单位的 (3, 3) 数组。两者都以拉伸为正。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>遇到 <code>FixAtoms</code> 和 <code>FixCartesian</code> 以外的约束时，<code>from_ase</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The <a href="https://wiki.fysik.dtu.dk/ase/ase/atoms.html">ase.Atoms</a> object.</li>
+<li><a href="https://wiki.fysik.dtu.dk/ase/ase/atoms.html">ase.Atoms</a> 对象。</li>
 </ul>
+<!-- translated from 58d496711c81 -->
 
 
 

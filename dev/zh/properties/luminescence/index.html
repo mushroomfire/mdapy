@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#luminescence-of-defects" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1245,7 +1245,7 @@
   <a href="#in-one-dimension" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In one dimension
+        一维情形
       
     </span>
   </a>
@@ -1256,7 +1256,7 @@
   <a href="#what-to-give" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to give
+        需要给出什么
       
     </span>
   </a>
@@ -1267,7 +1267,7 @@
   <a href="#the-size-of-the-cell" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The size of the cell
+        晶胞的尺寸
       
     </span>
   </a>
@@ -1278,7 +1278,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1289,7 +1289,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1300,7 +1300,7 @@
   <a href="#what-it-leaves-out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it leaves out
+        未包含的内容
       
     </span>
   </a>
@@ -1311,7 +1311,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1322,7 +1322,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2133,7 +2133,7 @@
   <a href="#in-one-dimension" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In one dimension
+        一维情形
       
     </span>
   </a>
@@ -2144,7 +2144,7 @@
   <a href="#what-to-give" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What to give
+        需要给出什么
       
     </span>
   </a>
@@ -2155,7 +2155,7 @@
   <a href="#the-size-of-the-cell" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The size of the cell
+        晶胞的尺寸
       
     </span>
   </a>
@@ -2166,7 +2166,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2177,7 +2177,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2188,7 +2188,7 @@
   <a href="#what-it-leaves-out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it leaves out
+        未包含的内容
       
     </span>
   </a>
@@ -2199,7 +2199,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2210,7 +2210,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2237,18 +2237,9 @@
   
 
 
-<h1 id="luminescence-of-defects">Luminescence of defects<a class="headerlink" href="#luminescence-of-defects" title="Permanent link">&para;</a></h1>
-<p><code>huang_rhys</code> gives the phonons that an optical transition of a point defect makes, and from
-them its luminescence and absorption bands with the zero-phonon line and its sidebands.
-<code>configuration_coordinate</code> gives the same in one dimension, from energies alone. Both take
-the energies, structures, forces and force constants of any program or potential; those of
-the example are of the <a href="../../dft/excited-states/">DFT</a>.</p>
-<p>The negative nitrogen-vacancy centre of diamond in the cubic cell of 64 sites, in its
-ground state and with an electron of spin down moved to a higher level, half of it in each
-of the two e orbitals. <code>center</code>, <code>options</code> and <code>halves</code> are those of
-<a href="../../dft/excited-states/#the-nitrogen-vacancy-centre">Excited states</a>. Both structures are
-relaxed, further than for their energies, and the force constants of the ground state come
-from the forces on displaced atoms of the same cell:</p>
+<h1 id="_1">缺陷发光<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>huang_rhys</code> 给出点缺陷的一次光学跃迁产生的声子，并由此给出其发光和吸收谱带，含零声子线及其声子边带。<code>configuration_coordinate</code> 只用能量在一维中给出同样的内容。两者接受任何程序或势函数的能量、结构、力和力常数；示例中的数据来自 <a href="../../dft/excited-states/">DFT</a>。</p>
+<p>64 个位置的立方晶胞中金刚石的带负电氮-空位色心：处于基态，以及把一个自旋向下电子移到更高能级（两个 e 轨道各占一半）。<code>center</code>、<code>options</code> 和 <code>halves</code> 取自<a href="../../dft/excited-states/#the-nitrogen-vacancy-centre">激发态</a>。两个结构都经过弛豫，收敛得比只求能量时更严，基态的力常数由同一晶胞中原子位移后受到的力得到：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2257,24 +2248,22 @@ from the forces on displaced atoms of the same cell:</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># center: the 63 atoms; options and halves: the parameters of both states</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># center: 63 个原子；options 和 halves: 两个态的参数</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">ground_state</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">excited_state</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">excitation</span><span class="o">=</span><span class="n">halves</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">ground</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">ground_state</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">excited</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">ground</span><span class="p">,</span> <span class="n">excited_state</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># the forces of the two states at one structure, that of the excited state</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># 两个态在同一结构（激发态结构）上的力</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">here</span> <span class="o">=</span> <span class="n">excited_state</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">excited</span><span class="p">)</span><span class="o">.</span><span class="n">forces</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">difference</span> <span class="o">=</span> <span class="n">here</span> <span class="o">-</span> <span class="n">ground_state</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">excited</span><span class="p">)</span><span class="o">.</span><span class="n">forces</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">write</span><span class="p">(</span><span class="s2">"ground.xyz"</span><span class="p">,</span> <span class="n">ground</span><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">write</span><span class="p">(</span><span class="s2">"excited.xyz"</span><span class="p">,</span> <span class="n">excited</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">force_difference</span><span class="o">=</span><span class="n">difference</span><span class="p">))</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">modes</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">ground</span><span class="p">,</span> <span class="n">ground_state</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 78 displacements</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">modes</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">ground</span><span class="p">,</span> <span class="n">ground_state</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 78 个位移</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">np</span><span class="o">.</span><span class="n">savez</span><span class="p">(</span><span class="s2">"ground.npz"</span><span class="p">,</span> <span class="n">force_constants</span><span class="o">=</span><span class="n">modes</span><span class="o">.</span><span class="n">force_constants</span><span class="p">)</span>
 </code></pre></div>
-<p>This takes three minutes on a V100. From the files, <a href="../../../properties/luminescence/ground.xyz"><code>ground.xyz</code></a>,
-<a href="../../../properties/luminescence/excited.xyz"><code>excited.xyz</code></a> and <a href="../../../properties/luminescence/ground.npz"><code>ground.npz</code></a>, on
-any computer:</p>
+<p>这在一块 V100 上需要三分钟。用这些文件 <a href="../../../properties/luminescence/ground.xyz"><code>ground.xyz</code></a>、<a href="../../../properties/luminescence/excited.xyz"><code>excited.xyz</code></a> 和 <a href="../../../properties/luminescence/ground.npz"><code>ground.npz</code></a>，在任何计算机上：</p>
 <!-- files: luminescence -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2283,16 +2272,16 @@ any computer:</p>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">ground</span><span class="p">,</span> <span class="n">excited</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"ground.xyz"</span><span class="p">),</span> <span class="n">read</span><span class="p">(</span><span class="s2">"excited.xyz"</span><span class="p">)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"ground.npz"</span><span class="p">)[</span><span class="s2">"force_constants"</span><span class="p">]</span>  <span class="c1"># (63, 63, 3, 3) in eV/Å²</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"ground.npz"</span><span class="p">)[</span><span class="s2">"force_constants"</span><span class="p">]</span>  <span class="c1"># (63, 63, 3, 3)，单位 eV/Å²</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">coupling</span> <span class="o">=</span> <span class="n">huang_rhys</span><span class="p">(</span><span class="n">ground</span><span class="p">,</span> <span class="n">constants</span><span class="p">,</span> <span class="n">excited</span><span class="o">=</span><span class="n">excited</span><span class="p">)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">coupling</span><span class="o">.</span><span class="n">total</span>  <span class="c1"># 1.50, the Huang-Rhys factor</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">coupling</span><span class="o">.</span><span class="n">total</span>  <span class="c1"># 1.50，Huang-Rhys 因子</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">coupling</span><span class="o">.</span><span class="n">delta_q</span>  <span class="c1"># 0.414 amu^(1/2) Å</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">strongest</span> <span class="o">=</span> <span class="n">coupling</span><span class="o">.</span><span class="n">partial</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">coupling</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="n">strongest</span><span class="p">],</span> <span class="n">coupling</span><span class="o">.</span><span class="n">partial</span><span class="p">[</span><span class="n">strongest</span><span class="p">]</span>  <span class="c1"># 0.058 eV and 0.75</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">coupling</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="n">strongest</span><span class="p">],</span> <span class="n">coupling</span><span class="o">.</span><span class="n">partial</span><span class="p">[</span><span class="n">strongest</span><span class="p">]</span>  <span class="c1"># 0.058 eV 和 0.75</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">coupling</span><span class="o">.</span><span class="n">debye_waller</span><span class="p">()</span>  <span class="c1"># 0.223</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">emission</span> <span class="o">=</span> <span class="n">coupling</span><span class="o">.</span><span class="n">luminescence</span><span class="p">(</span><span class="mf">1.945</span><span class="p">)</span>  <span class="c1"># around the measured zero-phonon line</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">emission</span> <span class="o">=</span> <span class="n">coupling</span><span class="o">.</span><span class="n">luminescence</span><span class="p">(</span><span class="mf">1.945</span><span class="p">)</span>  <span class="c1"># 以实测零声子线为中心</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">absorption</span> <span class="o">=</span> <span class="n">coupling</span><span class="o">.</span><span class="n">absorption</span><span class="p">(</span><span class="mf">1.945</span><span class="p">)</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">emission</span><span class="o">.</span><span class="n">zero_phonon_weight</span>  <span class="c1"># 0.269</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">warm</span> <span class="o">=</span> <span class="n">coupling</span><span class="o">.</span><span class="n">luminescence</span><span class="p">(</span><span class="mf">1.945</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
@@ -2303,35 +2292,32 @@ any computer:</p>
 <a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">lineshape</span><span class="p">(</span><span class="n">emission</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"luminescence"</span><span class="p">)</span>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">lineshape</span><span class="p">(</span><span class="n">absorption</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"absorption"</span><span class="p">)</span>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"intensity (1/eV)"</span><span class="p">)</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>  <span class="c1"># the zero-phonon line reaches beyond</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>  <span class="c1"># 零声子线超出该范围</span>
 <a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/luminescence"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Huang–Rhys factors and bands of the nitrogen-vacancy centre" src="../../../properties/images/luminescence.png" /></p>
-<p><em>Left: the coupling of the transition to the phonons of the cell, a bar for each mode and
-the spectral function, each mode a Gaussian of 6 meV. Right: the luminescence below the
-zero-phonon line and the absorption above it, whose peak at the line is cut off.</em></p>
-<p>The band is that of 64 sites and PBE, an example and <a href="#the-size-of-the-cell">not the band measured</a>.</p>
-<h2 id="in-one-dimension">In one dimension<a class="headerlink" href="#in-one-dimension" title="Permanent link">&para;</a></h2>
-<p>The energies of both states on the straight path between the two structures give a
-configuration coordinate diagram. <code>configuration_displacement</code> makes the path:</p>
+<p><img alt="氮-空位色心的 Huang–Rhys 因子和谱带" src="../../../properties/images/luminescence.png" /></p>
+<p><em>左：跃迁与晶胞声子的耦合，每个模式一根柱，以及谱函数（每个模式是一个 6 meV 的 Gauss 函数）。右：零声子线以下的发光和以上的吸收，吸收在该线处的峰被截去。</em></p>
+<p>这个谱带是 64 个位置和 PBE 的结果，只是示例，<a href="#the-size-of-the-cell">并非实测的谱带</a>。</p>
+<h2 id="in-one-dimension">一维情形<a class="headerlink" href="#in-one-dimension" title="Permanent link">&para;</a></h2>
+<p>两个态在两个结构之间直线路径上的能量给出位形坐标图。<code>configuration_displacement</code> 构造该路径：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.defects</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">configuration_coordinate</span><span class="p">,</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">configuration_displacement</span><span class="p">,</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">)</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">move</span> <span class="o">=</span> <span class="n">configuration_displacement</span><span class="p">(</span><span class="n">ground</span><span class="p">,</span> <span class="n">excited</span><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">move</span><span class="o">.</span><span class="n">delta_r</span><span class="p">,</span> <span class="n">move</span><span class="o">.</span><span class="n">delta_q</span>  <span class="c1"># 0.118 Å and 0.414 amu^(1/2) Å</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">move</span><span class="o">.</span><span class="n">delta_r</span><span class="p">,</span> <span class="n">move</span><span class="o">.</span><span class="n">delta_q</span>  <span class="c1"># 0.118 Å 和 0.414 amu^(1/2) Å</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">fractions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">path</span> <span class="o">=</span> <span class="n">move</span><span class="o">.</span><span class="n">along</span><span class="p">(</span><span class="n">fractions</span><span class="p">)</span>  <span class="c1"># nine structures, for ground_state and excited_state</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">path</span> <span class="o">=</span> <span class="n">move</span><span class="o">.</span><span class="n">along</span><span class="p">(</span><span class="n">fractions</span><span class="p">)</span>  <span class="c1"># 九个结构，用于 ground_state 和 excited_state</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># their energies in eV, less that of the relaxed ground state</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># 它们的能量（eV），减去弛豫后基态的能量</span>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">lower</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0315</span><span class="p">,</span> <span class="mf">0.0078</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0079</span><span class="p">,</span> <span class="mf">0.0315</span><span class="p">,</span> <span class="mf">0.0708</span><span class="p">,</span> <span class="mf">0.1256</span><span class="p">,</span> <span class="mf">0.1960</span><span class="p">,</span> <span class="mf">0.2818</span><span class="p">]</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">upper</span> <span class="o">=</span> <span class="p">[</span><span class="mf">2.0631</span><span class="p">,</span> <span class="mf">1.9674</span><span class="p">,</span> <span class="mf">1.8892</span><span class="p">,</span> <span class="mf">1.8284</span><span class="p">,</span> <span class="mf">1.7850</span><span class="p">,</span> <span class="mf">1.7590</span><span class="p">,</span> <span class="mf">1.7504</span><span class="p">,</span> <span class="mf">1.7592</span><span class="p">,</span> <span class="mf">1.7853</span><span class="p">]</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">diagram</span> <span class="o">=</span> <span class="n">configuration_coordinate</span><span class="p">(</span><span class="n">fractions</span> <span class="o">*</span> <span class="n">move</span><span class="o">.</span><span class="n">delta_q</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">diagram</span><span class="o">.</span><span class="n">ground_quantum</span><span class="p">,</span> <span class="n">diagram</span><span class="o">.</span><span class="n">excited_quantum</span>  <span class="c1"># 0.0782 and 0.0824 eV</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">diagram</span><span class="o">.</span><span class="n">huang_rhys_emission</span><span class="p">,</span> <span class="n">diagram</span><span class="o">.</span><span class="n">huang_rhys_absorption</span>  <span class="c1"># 1.60 and 1.69</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">diagram</span><span class="o">.</span><span class="n">zero_phonon_line</span><span class="p">,</span> <span class="n">diagram</span><span class="o">.</span><span class="n">vertical_emission</span>  <span class="c1"># 1.750 and 1.625 eV</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">diagram</span><span class="o">.</span><span class="n">ground_quantum</span><span class="p">,</span> <span class="n">diagram</span><span class="o">.</span><span class="n">excited_quantum</span>  <span class="c1"># 0.0782 和 0.0824 eV</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">diagram</span><span class="o">.</span><span class="n">huang_rhys_emission</span><span class="p">,</span> <span class="n">diagram</span><span class="o">.</span><span class="n">huang_rhys_absorption</span>  <span class="c1"># 1.60 和 1.69</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">diagram</span><span class="o">.</span><span class="n">zero_phonon_line</span><span class="p">,</span> <span class="n">diagram</span><span class="o">.</span><span class="n">vertical_emission</span>  <span class="c1"># 1.750 和 1.625 eV</span>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">band</span> <span class="o">=</span> <span class="n">diagram</span><span class="o">.</span><span class="n">luminescence</span><span class="p">(</span><span class="mf">1.945</span><span class="p">)</span>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2343,24 +2329,12 @@ configuration coordinate diagram. <code>configuration_displacement</code> makes 
 <a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/luminescence-diagram"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Configuration coordinate diagram and its band" src="../../../properties/images/luminescence-diagram.png" /></p>
-<p><em>Left: the energies along the path, points, and the parabolas fitted. Right: the band of
-all phonons and that of the one oscillator along the path, whose replicas follow each other
-at its quantum.</em></p>
-<p>One oscillator stands for all the phonons that move the atoms along the path. Its quantum
-is a mean over them, <code>coupling.effective_energy</code>, 0.0784 eV: the force constants and the
-energies along the path, two separate computations, agree within 0.3 %, and within 0.2 %
-with a polynomial of <code>degree=4</code>. The width of the band is about right for a strong coupling
-(a factor of 10 or more), where the replicas run into each other; for a weak one, as here,
-the sidebands need all the phonons. The diagram takes the different curvature of the two
-states into account, which <code>huang_rhys</code> does not.</p>
-<h2 id="what-to-give">What to give<a class="headerlink" href="#what-to-give" title="Permanent link">&para;</a></h2>
-<p><strong>Structures.</strong> The atoms in the same order and box. A shift of all atoms and other
-periodic images change nothing: the displacement without its mean by mass is used, which
-has the smallest ΔQ. Relax tightly, to 0.002 eV/Å or so: ΔQ sums the errors of all atoms.</p>
-<p><strong>Force constants</strong> of the ground state in the cell of the defect, in eV/Å²: the <code>Phonons</code> of
-<code>phonons(ground, calculator, supercell=1)</code>, <code>ForceConstants</code>, or an array. From phonopy,
-with the defect cell as unit cell and a supercell of 1 × 1 × 1:</p>
+<p><img alt="位形坐标图及其谱带" src="../../../properties/images/luminescence-diagram.png" /></p>
+<p><em>左：沿路径的能量（数据点）和拟合的抛物线。右：全部声子的谱带和沿路径的单个振子的谱带，后者的声子复制峰按其量子依次排列。</em></p>
+<p>一个振子代表使原子沿该路径运动的所有声子。它的量子是这些声子的某种平均 <code>coupling.effective_energy</code>，为 0.0784 eV：力常数和沿路径的能量是两次独立的计算，两者相差在 0.3 % 以内，用 <code>degree=4</code> 的多项式时在 0.2 % 以内。对强耦合（因子为 10 或更大），声子复制峰彼此重叠，谱带宽度大致正确；对像这里这样的弱耦合，声子边带需要全部声子。该图考虑了两个态曲率的不同，而 <code>huang_rhys</code> 不考虑。</p>
+<h2 id="what-to-give">需要给出什么<a class="headerlink" href="#what-to-give" title="Permanent link">&para;</a></h2>
+<p><strong>结构。</strong> 原子顺序和盒子相同。所有原子整体平移或取其他周期镜像不改变任何结果：使用的是扣除按质量加权平均值后的位移，它的 ΔQ 最小。弛豫要收得紧，约 0.002 eV/Å：ΔQ 累加了所有原子的误差。</p>
+<p><strong>力常数</strong>，为含缺陷晶胞中基态的力常数（eV/Å²）：可以是 <code>phonons(ground, calculator, supercell=1)</code> 得到的 <code>Phonons</code>、<code>ForceConstants</code> 或数组。来自 phonopy 时，以缺陷晶胞为单胞、超胞取 1 × 1 × 1：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_force_constants</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -2371,146 +2345,126 @@ with the defect cell as unit cell and a supercell of 1 × 1 × 1:</p>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">excited</span><span class="o">=</span><span class="n">read</span><span class="p">(</span><span class="s2">"POSCAR_excited"</span><span class="p">),</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">)</span>
 </code></pre></div>
-<p>A cheaper functional serves for them: the paper this follows takes those of PBE with the
-structures of HSE06
-(<a href="../../reference/references/#alkauskas2014">Alkauskas et al. 2014</a>).</p>
-<p><strong>Forces instead of the excited structure.</strong> In a harmonic crystal the forces of the excited
-state less those of the ground state, at one structure, are the force constants times the
-displacement, and give the same factors:</p>
+<p>力常数用较便宜的泛函即可：本方法所依据的论文采用 PBE 的力常数配合 HSE06 的结构（<a href="../../reference/references/#alkauskas2014">Alkauskas et al. 2014</a>）。</p>
+<p><strong>用力代替激发态结构。</strong> 在简谐晶体中，同一结构上激发态的力减去基态的力，等于力常数乘以位移，给出相同的因子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">by_forces</span> <span class="o">=</span> <span class="n">huang_rhys</span><span class="p">(</span><span class="n">ground</span><span class="p">,</span> <span class="n">constants</span><span class="p">,</span> <span class="n">force_difference</span><span class="o">=</span><span class="n">excited</span><span class="p">[</span><span class="s2">"force_difference"</span><span class="p">])</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">by_forces</span><span class="o">.</span><span class="n">total</span>  <span class="c1"># 1.48</span>
 </code></pre></div>
-<p>Take them at the excited structure. There the ground state pulls the atoms back by its own
-force constants, and the two results differ by its anharmonicity alone, 2 % here. At
-the ground structure it is the excited state that pulls, with its force constants: they are
-10 % stiffer along the path, the factor goes with their square, and comes out as 1.88.
-The forces die off faster with the distance than the displacements, so that they can also be
-put into the force constants of a larger cell.</p>
-<p><strong>The zero-phonon line.</strong> The measured one, or the difference of the energies of the two
-relaxed structures, as <code>zero_phonon_line</code> of the diagram, 1.750 eV here. The zero-point
-energies of the two states, which differ, are in neither function.</p>
-<h2 id="the-size-of-the-cell">The size of the cell<a class="headerlink" href="#the-size-of-the-cell" title="Permanent link">&para;</a></h2>
-<p>The phonons are those of the cell of the defect at Γ, the same in every image. Long
-acoustic waves are missing: the slowest mode of 64 sites of diamond with the centre has
-58 meV, that of 216 sites 44 meV, and there is nothing between it and the zero-phonon line,
-where the measured band has its rise. <code>smearing</code> hides the gaps between the modes; it does not fill this one.</p>
-<p>The factor grows with the cell as well, since the displacements reach further than its
-sides:</p>
+<p>应在激发态结构上取这些力。在那里，是基态以它自身的力常数把原子拉回，两种结果只因基态的非谐性而不同，这里为 2 %。在基态结构上，则是激发态在拉，用的是激发态的力常数：它们沿路径硬 10 %，因子与其平方成正比，结果为 1.88。力随距离衰减比位移快，因此也可以把它们代入更大晶胞的力常数。</p>
+<p><strong>零声子线。</strong> 取实测值，或两个弛豫结构的能量差，即该图的 <code>zero_phonon_line</code>，这里为 1.750 eV。两个态的零点能不同，两个函数都没有计入。</p>
+<h2 id="the-size-of-the-cell">晶胞的尺寸<a class="headerlink" href="#the-size-of-the-cell" title="Permanent link">&para;</a></h2>
+<p>声子是含缺陷晶胞在 Γ 点的声子，在每个周期镜像中都相同。缺少长声学波：含该色心的 64 个位置金刚石最慢的模式为 58 meV，216 个位置的为 44 meV，它与零声子线之间什么都没有，而实测谱带正是在那里上升。<code>smearing</code> 掩盖了模式之间的空隙，但填不上这一段。</p>
+<p>因子也随晶胞增大，因为位移延伸的范围超过晶胞的边长：</p>
 <table>
 <thead>
 <tr>
-<th>Nitrogen-vacancy centre, luminescence</th>
-<th style="text-align: right;">ΔQ, amu<sup>1/2</sup> Å</th>
+<th>氮-空位色心，发光</th>
+<th style="text-align: right;">ΔQ，amu<sup>1/2</sup> Å</th>
 <th style="text-align: right;">S</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>64 sites, PBE, Γ, as above</td>
+<td>64 个位置，PBE，Γ，同上</td>
 <td style="text-align: right;">0.414</td>
 <td style="text-align: right;">1.50</td>
 </tr>
 <tr>
-<td>216 sites, PBE, Γ, computed in the same way</td>
+<td>216 个位置，PBE，Γ，同样方法计算</td>
 <td style="text-align: right;">0.576</td>
 <td style="text-align: right;">2.46</td>
 </tr>
 <tr>
-<td>64 sites, HSE06, 2 × 2 × 2 k-points (<a href="../../reference/references/#alkauskas2014">Alkauskas et al. 2014</a>)</td>
+<td>64 个位置，HSE06，2 × 2 × 2 个 k 点（<a href="../../reference/references/#alkauskas2014">Alkauskas et al. 2014</a>）</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">3.02</td>
 </tr>
 <tr>
-<td>216 sites, HSE06 (the same)</td>
+<td>216 个位置，HSE06（同上）</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">3.27</td>
 </tr>
 <tr>
-<td>512 sites, PBE and HSE06 (the same)</td>
-<td style="text-align: right;">0.62, 0.71</td>
+<td>512 个位置，PBE 和 HSE06（同上）</td>
+<td style="text-align: right;">0.62、0.71</td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>converged, up to 10648 sites, PBE and HSE06 (the same)</td>
+<td>收敛值，直至 10648 个位置，PBE 和 HSE06（同上）</td>
 <td style="text-align: right;"></td>
-<td style="text-align: right;">2.78, 3.67</td>
+<td style="text-align: right;">2.78、3.67</td>
 </tr>
 <tr>
-<td>measured (the same)</td>
+<td>实测（同上）</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">3.85 ± 0.05</td>
 </tr>
 </tbody>
 </table>
-<p>An excited state is computed at Γ alone, one more reason why the smallest cell falls
-short. In the paper the factor is within 1 % of the converged one from 512 sites on; the shape of
-the spectral function takes thousands.</p>
-<p>Large cells are the way to a band that can be compared with a measured one, and hybrid
-functionals to its strength. <code>huang_rhys</code> takes the matrix of any number of atoms, such as
-one put together from the force constants of the crystal and those around the defect;
-MDAPY does not put it together.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>激发态只在 Γ 点计算，这是最小晶胞偏低的又一原因。论文中，从 512 个位置起，因子与收敛值相差在 1 % 以内；谱函数的形状则需要数千个位置。</p>
+<p>要得到能与实测比较的谱带，需要大晶胞；要得到正确的耦合强度，需要杂化泛函。<code>huang_rhys</code> 接受任意原子数的矩阵，例如由晶体的力常数和缺陷周围的力常数拼成的矩阵；MDAPY 不负责拼装。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>Parameters</th>
+<th>函数</th>
+<th>参数</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>configuration_displacement(ground, excited)</code></td>
-<td>the relaxed structures of the two states</td>
+<td>两个态的弛豫结构</td>
 </tr>
 <tr>
 <td><code>huang_rhys(ground, force_constants, *, excited=None, force_difference=None)</code></td>
-<td>the relaxed ground structure, with <code>element</code> or <code>mass</code>; the force constants of the ground state in its cell, <code>Phonons</code>, <code>ForceConstants</code> or an (N, N, 3, 3) or (3N, 3N) array in eV/Å²; and one of the excited structure and the (N, 3) forces of the excited state less those of the ground state in eV/Å</td>
+<td>弛豫后的基态结构，带 <code>element</code> 或 <code>mass</code>；其晶胞中基态的力常数，为 <code>Phonons</code>、<code>ForceConstants</code>，或 (N, N, 3, 3) 或 (3N, 3N) 的数组（eV/Å²）；以及两者之一：激发态结构，或激发态减基态的 (N, 3) 力（eV/Å）</td>
 </tr>
 <tr>
 <td><code>configuration_coordinate(coordinates, ground_energies, excited_energies, *, degree=2)</code></td>
-<td>places on the path in amu<sup>1/2</sup> Å, the energies of both states there in eV, and the degree of the polynomials fitted, 2 to 6; the quanta are those of the curvature at the minima</td>
+<td>路径上的位置（amu<sup>1/2</sup> Å）、两个态在这些位置的能量（eV），以及拟合多项式的次数，2 到 6；量子取极小值处曲率对应的值</td>
 </tr>
 </tbody>
 </table>
-<p>The bands, <code>luminescence</code> and <code>absorption</code> of both results:</p>
+<p>两种结果的谱带方法 <code>luminescence</code> 和 <code>absorption</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>zero_phonon_line</code></td>
 <td></td>
-<td>in eV; of the diagram, its own by default</td>
+<td>单位 eV；位形坐标图默认用自己的值</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>0</td>
-<td>in K, of the phonons before the transition</td>
+<td>单位 K，跃迁前声子的温度</td>
 </tr>
 <tr>
 <td><code>width</code></td>
 <td>0.002</td>
-<td>full width at half maximum of the zero-phonon line in eV, a Lorentzian, which widens the sidebands as well</td>
+<td>零声子线的半高全宽（eV），Lorentz 线型，它也展宽声子边带</td>
 </tr>
 <tr>
 <td><code>smearing</code></td>
 <td>0.006</td>
-<td>standard deviation in eV of the Gaussian that stands for each mode; that of n phonons is √n times as wide. 0 leaves the modes of the cell sharp</td>
+<td>代表每个模式的 Gauss 函数的标准差（eV）；n 个声子的为它的 √n 倍。取 0 时晶胞的模式保持尖锐</td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2522,17 +2476,17 @@ MDAPY does not put it together.</p>
 <tr>
 <td><code>displacement</code></td>
 <td>(N, 3) float64</td>
-<td>the displacement of each atom in Å, a column for <code>with_columns</code></td>
+<td>各原子的位移（Å），可作为 <code>with_columns</code> 的一列</td>
 </tr>
 <tr>
 <td><code>delta_r</code>, <code>delta_q</code></td>
 <td>float64</td>
-<td>the root of the sum of their squares, in Å, and with the masses in amu<sup>1/2</sup> Å</td>
+<td>位移平方和的平方根（Å），以及计入质量的值（amu<sup>1/2</sup> Å）</td>
 </tr>
 <tr>
 <td><code>along(fractions)</code></td>
-<td>list of <code>System</code></td>
-<td>structures on the path, 0 the ground and 1 the excited one</td>
+<td><code>System</code> 的列表</td>
+<td>路径上的结构，0 为基态结构，1 为激发态结构</td>
 </tr>
 <tr>
 <td><strong><code>HuangRhysResult</code></strong></td>
@@ -2542,42 +2496,42 @@ MDAPY does not put it together.</p>
 <tr>
 <td><code>energies</code>, <code>partial</code>, <code>q</code></td>
 <td>(3N − 3,) float64</td>
-<td>the quantum of each mode in eV, its Huang–Rhys factor, and the displacement along it in amu<sup>1/2</sup> Å</td>
+<td>各模式的量子（eV）、其 Huang–Rhys 因子，以及沿该模式的位移（amu<sup>1/2</sup> Å）</td>
 </tr>
 <tr>
 <td><code>vectors</code></td>
 <td>(3N − 3, N, 3) float64</td>
-<td>the polarization vector of each mode</td>
+<td>各模式的极化矢量</td>
 </tr>
 <tr>
 <td><code>total</code></td>
 <td>float64</td>
-<td>the Huang–Rhys factor, the mean number of phonons at 0 K</td>
+<td>Huang–Rhys 因子，即 0 K 时的平均声子数</td>
 </tr>
 <tr>
 <td><code>delta_q</code>, <code>relaxation_energy</code></td>
 <td>float64</td>
-<td>the length of <code>q</code>, and the energy the phonons take on average in eV</td>
+<td><code>q</code> 的长度，以及声子平均带走的能量（eV）</td>
 </tr>
 <tr>
 <td><code>effective_energy</code></td>
 <td>float64</td>
-<td>the quantum in eV of an oscillator along the displacement</td>
+<td>沿该位移的振子的量子（eV）</td>
 </tr>
 <tr>
 <td><code>spectral_function(energies, *, smearing=0.006)</code></td>
 <td>(P,) float64</td>
-<td>the factor per phonon energy in 1/eV</td>
+<td>单位声子能量的因子（1/eV）</td>
 </tr>
 <tr>
 <td><code>debye_waller(temperature=0)</code></td>
 <td>float64</td>
-<td>the part of the zero-phonon line without the factor of the photon energy</td>
+<td>零声子线所占比例（不含光子能量因子）</td>
 </tr>
 <tr>
 <td><code>luminescence(...)</code>, <code>absorption(...)</code></td>
 <td><code>LineshapeResult</code></td>
-<td>the bands</td>
+<td>谱带</td>
 </tr>
 <tr>
 <td><strong><code>ConfigurationCoordinateResult</code></strong></td>
@@ -2587,37 +2541,37 @@ MDAPY does not put it together.</p>
 <tr>
 <td><code>ground_minimum</code>, <code>excited_minimum</code>, <code>delta_q</code></td>
 <td>float64</td>
-<td>the minima and their distance in amu<sup>1/2</sup> Å</td>
+<td>两个极小值及其间距（amu<sup>1/2</sup> Å）</td>
 </tr>
 <tr>
 <td><code>ground_quantum</code>, <code>excited_quantum</code></td>
 <td>float64</td>
-<td>the quantum of each state in eV</td>
+<td>各态的量子（eV）</td>
 </tr>
 <tr>
 <td><code>zero_phonon_line</code>, <code>vertical_absorption</code>, <code>vertical_emission</code></td>
 <td>float64</td>
-<td>in eV, of the curves</td>
+<td>单位 eV，由曲线得到</td>
 </tr>
 <tr>
 <td><code>huang_rhys_absorption</code>, <code>huang_rhys_emission</code></td>
 <td>float64</td>
-<td>the relaxation energy after each transition over the quantum of the state it ends in</td>
+<td>各跃迁之后的弛豫能除以该跃迁终态的量子</td>
 </tr>
 <tr>
 <td><code>residual</code></td>
 <td>float64</td>
-<td>the largest misfit of the curves in eV</td>
+<td>曲线的最大拟合偏差（eV）</td>
 </tr>
 <tr>
 <td><code>coordinates</code>, <code>ground_energies</code>, <code>excited_energies</code>, <code>ground_curve</code>, <code>excited_curve</code></td>
 <td>float64</td>
-<td>what was given, and the coefficients of the polynomials, from the constant upward</td>
+<td>所给数据，以及多项式系数（从常数项起）</td>
 </tr>
 <tr>
 <td><code>luminescence(...)</code>, <code>absorption(...)</code></td>
 <td><code>LineshapeResult</code></td>
-<td>the bands</td>
+<td>谱带</td>
 </tr>
 <tr>
 <td><strong><code>LineshapeResult</code></strong></td>
@@ -2627,97 +2581,61 @@ MDAPY does not put it together.</p>
 <tr>
 <td><code>energies</code>, <code>intensity</code></td>
 <td>(P,) float64</td>
-<td>the photon energies in eV, and the photons emitted per time and energy, or the absorption cross-section, in 1/eV with an integral of 1</td>
+<td>光子能量（eV），以及单位时间、单位能量发射的光子数或吸收截面（1/eV，积分为 1）</td>
 </tr>
 <tr>
 <td><code>spectral</code></td>
 <td>(P,) float64</td>
-<td>the same without the factor of the photon energy</td>
+<td>同一量，但不含光子能量因子</td>
 </tr>
 <tr>
 <td><code>debye_waller</code>, <code>zero_phonon_weight</code></td>
 <td>float64</td>
-<td>the part of the zero-phonon line in <code>spectral</code> and in <code>intensity</code></td>
+<td>零声子线在 <code>spectral</code> 和 <code>intensity</code> 中所占比例</td>
 </tr>
 <tr>
 <td><code>kind</code>, <code>zero_phonon_line</code>, <code>temperature</code></td>
 <td></td>
-<td>what was asked for</td>
+<td>所请求的内容</td>
 </tr>
 </tbody>
 </table>
-<p>A band measured as energy instead of photons, as many detectors do, has one more factor of
-the photon energy. A measured weight of the zero-phonon line is that of the intensity,
-<code>zero_phonon_weight</code>, larger in luminescence than e<sup>−S</sup>; compare the two like with
-like.</p>
-<h2 id="what-it-leaves-out">What it leaves out<a class="headerlink" href="#what-it-leaves-out" title="Permanent link">&para;</a></h2>
+<p>许多探测器测量的是能量而非光子数，这样测得的谱带多一个光子能量因子。实测的零声子线权重是强度中的权重 <code>zero_phonon_weight</code>，在发光中它大于 e<sup>−S</sup>；比较时应让两者是同一种量。</p>
+<h2 id="what-it-leaves-out">未包含的内容<a class="headerlink" href="#what-it-leaves-out" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Different phonons in the two states.</strong> <code>huang_rhys</code> takes those of the ground state for
-  both. That suits the luminescence, which ends in them; the absorption ends in the
-  phonons of the excited state. For it, give the relaxed excited structure as <code>ground</code>, the
-  force constants of the excited state and the ground structure as <code>excited</code>, or compare
-  with the diagram, which has both curvatures.</li>
-<li><strong>The Jahn-Teller effect.</strong> An electron in one of two e orbitals moves the atoms between
-  several minima, and no one structure is that of the state. A half in each keeps the
-  symmetry and leaves the effect out, as here and in
-  <a href="../../reference/references/#alkauskas2014">Alkauskas et al. (2014)</a>.</li>
-<li><strong>The dependence of the transition dipole on the atoms</strong> (the Condon approximation), and
-  its size: the bands are normalized.</li>
-<li><strong>Molecules</strong>, which turn as well as move: their rotations are no vibrations, and are
-  refused.</li>
+<li><strong>两个态声子不同。</strong> <code>huang_rhys</code> 两者都用基态的声子。这适合发光，因为发光终止于这些声子态；吸收终止于激发态的声子态。对吸收，应把弛豫后的激发态结构作为 <code>ground</code>，给出激发态的力常数，并把基态结构作为 <code>excited</code>；或与位形坐标图比较，它包含两个曲率。</li>
+<li><strong>Jahn-Teller 效应。</strong> 占据两个 e 轨道之一的电子使原子在几个极小值之间运动，没有哪一个结构是该态的结构。两个轨道各占一半保持了对称性，并略去了该效应，本例和 <a href="../../reference/references/#alkauskas2014">Alkauskas et al. (2014)</a> 中都是如此。</li>
+<li><strong>跃迁偶极矩对原子位置的依赖</strong>（Condon 近似）及其大小：谱带是归一化的。</li>
+<li><strong>分子</strong>，它既振动又转动：其转动不是振动，因而会被拒绝。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> is raised for structures in different boxes or with different atoms, for
-atoms without a mass, for both or neither of <code>excited</code> and <code>force_difference</code>, for force
-constants of another shape or not symmetric, and for those with a mode, besides the three
-translations, that is imaginary or below 0.1 meV: the structure is no minimum of them.
-<code>configuration_coordinate</code> raises it for a curve without a minimum near the path, and the
-bands for a zero-phonon line, <code>width</code>, <code>smearing</code> or <code>temperature</code> out of range, a <code>width</code>
-so small that the band takes more than some million points, and, of the diagram, an
-oscillator so soft or so far displaced that more than 600 of its levels count.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(\mathbf e_k\)</span> the polarization vectors of the ground state, <span class="arithmatex">\(\hbar\omega_k\)</span> their quanta
-and <span class="arithmatex">\(\Delta\mathbf R\)</span> the displacement from the ground to the excited structure,</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>在下列情况抛出 <code>InvalidParameter</code>：结构的盒子或原子不同；原子没有质量；<code>excited</code> 和 <code>force_difference</code> 同时给出或都未给出；力常数形状不对或不对称；以及力常数除三个平移外还有虚频或低于 0.1 meV 的模式：此时该结构不是它们的极小值。当曲线在路径附近没有极小值时，<code>configuration_coordinate</code> 抛出该异常。谱带方法在下列情况抛出该异常：零声子线、<code>width</code>、<code>smearing</code> 或 <code>temperature</code> 超出范围；<code>width</code> 过小以致谱带需要超过数百万个点；以及对位形坐标图，振子过软或位移过大以致其超过 600 个能级起作用。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>设 <span class="arithmatex">\(\mathbf e_k\)</span> 为基态的极化矢量，<span class="arithmatex">\(\hbar\omega_k\)</span> 为其量子，<span class="arithmatex">\(\Delta\mathbf R\)</span> 为从基态结构到激发态结构的位移，则</p>
 <div class="arithmatex">\[
 q_k = \sum_i \sqrt{m_i}\, \mathbf e_{ki} \cdot \Delta\mathbf R_i
 = \frac{1}{\omega_k^2} \sum_i \frac{\mathbf e_{ki} \cdot
 (\mathbf F^e_i - \mathbf F^g_i)}{\sqrt{m_i}},
 \qquad S_k = \frac{\omega_k q_k^2}{2\hbar}, \qquad S = \sum_k S_k,
 \]</div>
-<p>the second form that of the forces
-(<a href="../../reference/references/#huang1950">Huang and Rhys 1950</a>;
-<a href="../../reference/references/#alkauskas2014">Alkauskas et al. 2014</a>). The spectral function of
-the transition, against the energy <span class="arithmatex">\(\varepsilon\)</span> that the phonons take, is the Fourier
-transform of the generating function
-(<a href="../../reference/references/#lax1952">Lax 1952</a>;
-<a href="../../reference/references/#kubo1955">Kubo and Toyozawa 1955</a>):</p>
+<p>其中第二种形式是用力表示的（<a href="../../reference/references/#huang1950">Huang and Rhys 1950</a>；<a href="../../reference/references/#alkauskas2014">Alkauskas et al. 2014</a>）。跃迁的谱函数以声子带走的能量 <span class="arithmatex">\(\varepsilon\)</span> 为自变量，是生成函数的 Fourier 变换（<a href="../../reference/references/#lax1952">Lax 1952</a>；<a href="../../reference/references/#kubo1955">Kubo and Toyozawa 1955</a>）：</p>
 <div class="arithmatex">\[
 A(\varepsilon) = \frac{1}{2\pi\hbar} \int e^{i\varepsilon t/\hbar - w|t|/2\hbar}\,
 \exp\Big\{\sum_k S_k \Big[ \big((n_k + 1)\, e^{-i\omega_k t} + n_k\, e^{i\omega_k t}\big)
 e^{-\sigma^2 t^2/2\hbar^2} - 2n_k - 1 \Big]\Big\}\, dt,
 \]</div>
-<p><span class="arithmatex">\(n_k\)</span> the mean number of phonons at the temperature, <span class="arithmatex">\(w\)</span> the <code>width</code> and <span class="arithmatex">\(\sigma\)</span> the
-<code>smearing</code>. The luminescence at the photon energy <span class="arithmatex">\(E\)</span> is proportional to
-<span class="arithmatex">\(E^3 A(E_\text{ZPL} - E)\)</span> and the absorption to <span class="arithmatex">\(E\, A(E - E_\text{ZPL})\)</span>. The zero-phonon
-line has the part <span class="arithmatex">\(\exp[-\sum_k S_k (2n_k + 1)]\)</span> of <span class="arithmatex">\(A\)</span>. The mean of <span class="arithmatex">\(\varepsilon\)</span> is
-<span class="arithmatex">\(\sum_k S_k \hbar\omega_k\)</span> at any temperature, and its variance
-<span class="arithmatex">\(\sum_k S_k [(\hbar\omega_k)^2 + \sigma^2] \coth(\hbar\omega_k / 2k_BT)\)</span>.</p>
-<p>In one dimension the states are two oscillators of quanta <span class="arithmatex">\(\hbar\Omega_i\)</span> and
-<span class="arithmatex">\(\hbar\Omega_f\)</span>, <span class="arithmatex">\(\Delta Q\)</span> apart, and the band is the sum over their levels of the squares
-of the overlaps, those of level <span class="arithmatex">\(n\)</span> of the initial one weighted by its occupation:</p>
+<p><span class="arithmatex">\(n_k\)</span> 为该温度下的平均声子数，<span class="arithmatex">\(w\)</span> 为 <code>width</code>，<span class="arithmatex">\(\sigma\)</span> 为 <code>smearing</code>。光子能量 <span class="arithmatex">\(E\)</span> 处的发光正比于 <span class="arithmatex">\(E^3 A(E_\text{ZPL} - E)\)</span>，吸收正比于 <span class="arithmatex">\(E\, A(E - E_\text{ZPL})\)</span>。零声子线在 <span class="arithmatex">\(A\)</span> 中占 <span class="arithmatex">\(\exp[-\sum_k S_k (2n_k + 1)]\)</span>。任何温度下 <span class="arithmatex">\(\varepsilon\)</span> 的平均值为 <span class="arithmatex">\(\sum_k S_k \hbar\omega_k\)</span>，方差为 <span class="arithmatex">\(\sum_k S_k [(\hbar\omega_k)^2 + \sigma^2] \coth(\hbar\omega_k / 2k_BT)\)</span>。</p>
+<p>在一维中，两个态是量子为 <span class="arithmatex">\(\hbar\Omega_i\)</span> 和 <span class="arithmatex">\(\hbar\Omega_f\)</span>、相距 <span class="arithmatex">\(\Delta Q\)</span> 的两个振子，谱带是对它们能级的重叠积分平方求和，其中初态第 <span class="arithmatex">\(n\)</span> 能级的项按其占据数加权：</p>
 <div class="arithmatex">\[
 A(\varepsilon) = \sum_{mn} p_n\, |\langle m_f | n_i \rangle|^2\,
 \delta\big(\varepsilon - m\hbar\Omega_f + n\hbar\Omega_i\big),
 \]</div>
-<p>each line with the widths above. With equal quanta at 0 K these are
-<span class="arithmatex">\(e^{-S} S^m / m!\)</span>, the first formula with one mode. <a href="../../dft/verification/#luminescence-of-defects">How it was checked</a>.</p>
+<p>每条谱线带有上述宽度。当两个量子相等且为 0 K 时，它们是 <span class="arithmatex">\(e^{-S} S^m / m!\)</span>，即第一个公式在单一模式时的结果。另见<a href="../../dft/verification/#luminescence-of-defects">验证方法</a>。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#alkauskas2014">Alkauskas et al. (2014)</a> for the bands from
-all phonons;
-<a href="../../reference/references/#alkauskas2016">Alkauskas, McCluskey and Van de Walle (2016)</a>
-explain the configuration coordinate diagram.</p>
+<p class="admonition-title">请引用</p>
+<p>由全部声子得到谱带引用 <a href="../../reference/references/#alkauskas2014">Alkauskas et al. (2014)</a>；<a href="../../reference/references/#alkauskas2016">Alkauskas, McCluskey and Van de Walle (2016)</a> 解释了位形坐标图。</p>
 </div>
+<!-- translated from 729b4165ae24 -->
 
 
 

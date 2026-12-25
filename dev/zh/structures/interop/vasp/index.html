@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mdapy-and-vasp" class="md-skip">
+        <a href="#mdapy-vasp" class="md-skip">
           跳转至
         </a>
       
@@ -1376,7 +1376,7 @@
   <a href="#what-goes-between-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What goes between them
+        两者之间传递什么
       
     </span>
   </a>
@@ -1387,7 +1387,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2107,7 +2107,7 @@
   <a href="#what-goes-between-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What goes between them
+        两者之间传递什么
       
     </span>
   </a>
@@ -2118,7 +2118,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2145,63 +2145,62 @@
   
 
 
-<h1 id="mdapy-and-vasp">MDAPY and VASP<a class="headerlink" href="#mdapy-and-vasp" title="Permanent link">&para;</a></h1>
-<p>MDAPY writes the POSCAR of a calculation and reads its CONTCAR and OUTCAR,
-runs VASP as a calculator and turns its results into training sets of
-machine-learned potentials.</p>
+<h1 id="mdapy-vasp">MDAPY 与 VASP<a class="headerlink" href="#mdapy-vasp" title="Permanent link">&para;</a></h1>
+<p>MDAPY 写出计算所需的 POSCAR，读取其 CONTCAR 和 OUTCAR，把 VASP 作为计算器运行，并把其结果转成机器学习势的训练集。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_vacuum</span><span class="p">,</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">add_vacuum</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.52</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)),</span> <span class="mf">10.0</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">bottom</span> <span class="o">=</span> <span class="n">slab</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">2.0</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">movable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="o">~</span><span class="n">bottom</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="mi">3</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># the bottom layers fixed</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">movable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="o">~</span><span class="n">bottom</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="mi">3</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 底部原子层固定</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">write</span><span class="p">(</span><span class="s2">"POSCAR"</span><span class="p">,</span> <span class="n">slab</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">movable</span><span class="o">=</span><span class="n">movable</span><span class="p">))</span>  <span class="c1"># selective dynamics</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">read</span><span class="p">(</span><span class="s2">"POSCAR"</span><span class="p">)</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"movable"</span><span class="p">]</span>  <span class="c1"># back as written</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">read</span><span class="p">(</span><span class="s2">"POSCAR"</span><span class="p">)</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"movable"</span><span class="p">]</span>  <span class="c1"># 读回与写出一致</span>
 </code></pre></div>
-<p>After the run:</p>
+<p>运行之后：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"CONTCAR"</span><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">steps</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"OUTCAR"</span><span class="p">)</span>  <span class="c1"># every ionic step, with energies, forces, virials</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">steps</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"OUTCAR"</span><span class="p">)</span>  <span class="c1"># 每个离子步，带能量、力、维里</span>
 </code></pre></div>
-<h2 id="what-goes-between-them">What goes between them<a class="headerlink" href="#what-goes-between-them" title="Permanent link">&para;</a></h2>
+<h2 id="what-goes-between-them">两者之间传递什么<a class="headerlink" href="#what-goes-between-them" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>VASP</th>
 <th>MDAPY</th>
-<th>Page</th>
+<th>页面</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>POSCAR, CONTCAR: selective dynamics, velocities</td>
-<td><code>mdapy.io.read</code>, <code>mdapy.io.write</code>; the columns <code>movable</code> and <code>velocities</code></td>
+<td>POSCAR、CONTCAR：selective dynamics、速度</td>
+<td><code>mdapy.io.read</code>、<code>mdapy.io.write</code>；<code>movable</code> 和 <code>velocities</code> 列</td>
 <td><a href="../../../reference/formats/poscar/">VASP POSCAR</a></td>
 </tr>
 <tr>
-<td>OUTCAR: ionic steps, free energies TOTEN, forces, virials, convergence</td>
-<td><code>mdapy.io.read</code>, <code>mdapy.io.read_trajectory</code></td>
-<td><a href="../../../reference/formats/outcar/">VASP OUTCAR</a>, <a href="../../../mlip/vasp/">Training sets from VASP</a></td>
+<td>OUTCAR：离子步、自由能 TOTEN、力、维里、收敛情况</td>
+<td><code>mdapy.io.read</code>、<code>mdapy.io.read_trajectory</code></td>
+<td><a href="../../../reference/formats/outcar/">VASP OUTCAR</a>、<a href="../../../mlip/vasp/">由 VASP 得到训练集</a></td>
 </tr>
 <tr>
-<td>CHGCAR, CHG, AECCAR, PARCHG, LOCPOT, ELFCAR: densities, magnetizations, potentials</td>
+<td>CHGCAR、CHG、AECCAR、PARCHG、LOCPOT、ELFCAR：密度、磁化强度、势</td>
 <td><code>mdapy.properties.electronic.read_volumetric</code></td>
-<td><a href="../../../dft/fields/#cube-and-vasp-files">Cube and VASP files</a></td>
+<td><a href="../../../dft/fields/#cube-and-vasp-files">Cube 和 VASP 文件</a></td>
 </tr>
 <tr>
-<td>single points run by a command, as in a job script</td>
-<td>the calculator <code>VASP</code></td>
-<td><a href="../../../simulation/potentials/vasp/">VASP calculator</a></td>
+<td>像作业脚本那样用命令运行的单点计算</td>
+<td>计算器 <code>VASP</code></td>
+<td><a href="../../../simulation/potentials/vasp/">VASP 计算器</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://www.vasp.at/wiki/">VASP wiki</a>.</li>
+<li><a href="https://www.vasp.at/wiki/">VASP wiki</a>。</li>
 </ul>
+<!-- translated from 34c3705fb398 -->
 
 
 

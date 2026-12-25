@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#phonons-at-finite-temperature" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1341,7 +1341,7 @@
   <a href="#from-frames-of-any-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From frames of any dynamics
+        由任意动力学的构型计算
       
     </span>
   </a>
@@ -1352,7 +1352,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1363,7 +1363,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1966,7 +1966,7 @@
   <a href="#from-frames-of-any-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From frames of any dynamics
+        由任意动力学的构型计算
       
     </span>
   </a>
@@ -1977,7 +1977,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1988,7 +1988,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2015,18 +2015,10 @@
   
 
 
-<h1 id="phonons-at-finite-temperature">Phonons at finite temperature<a class="headerlink" href="#phonons-at-finite-temperature" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../../simulation/gpu/">GPU</a> with a potential there · <a href="../../simulation/in-lammps/">LAMMPS</a></p>
-<p><code>mdapy.properties.phonons.thermal_phonons(cell, potential, temperature)</code> gives the
-phonons of a crystal at a temperature from <a href="../../simulation/running/">molecular dynamics</a>: the
-force constants that best give the forces on the moving atoms. They hold what <a href="../phonons/">harmonic phonons</a> leave out: the vibrations
-feel the crystal away from its minimum, and the box has the size it has at that
-temperature. <code>phonons_from_frames</code> does the same with frames from any dynamics,
-such as <em>ab initio</em> molecular dynamics.</p>
-<p>Copper with the EAM potential of Mishin et al., the file
-<a href="https://github.com/lammps/lammps/blob/develop/potentials/Cu_mishin1.eam.alloy"><code>Cu_mishin1.eam.alloy</code></a>
-of LAMMPS, which MDAPY's <a href="../../simulation/potentials/eam/">EAM</a> reads; the dynamics run in MDAPY. The 120 ps of
-dynamics of 256 atoms take about half a minute:</p>
+<h1 id="_1">有限温度下的声子<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../../simulation/gpu/">GPU</a>（势函数在其上时） · <a href="../../simulation/in-lammps/">LAMMPS</a></p>
+<p><code>mdapy.properties.phonons.thermal_phonons(cell, potential, temperature)</code> 由<a href="../../simulation/running/">分子动力学</a>给出晶体在某温度下的声子：即在运动原子上最能给出力的力常数。它们包含了<a href="../phonons/">简谐声子</a>略去的内容：振动感受到偏离能量极小值的晶体，且盒子具有该温度下的尺寸。<code>phonons_from_frames</code> 用任何动力学（如<em>从头算</em>分子动力学）的构型做同样的事。</p>
+<p>用 Mishin 等人 EAM 势函数的铜，即 LAMMPS 的文件 <a href="https://github.com/lammps/lammps/blob/develop/potentials/Cu_mishin1.eam.alloy"><code>Cu_mishin1.eam.alloy</code></a>，MDAPY 的 <a href="../../simulation/potentials/eam/">EAM</a> 可读取它；动力学在 MDAPY 中运行。256 个原子的 120 ps 动力学约需半分钟：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2041,17 +2033,13 @@ dynamics of 256 atoms take about half a minute:</p>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">cold</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">thermal_phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">)</span>  <span class="c1"># a Phonons, as phonons gives</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">thermal_phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">)</span>  <span class="c1"># 一个 Phonons，同 phonons 所给</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">hot</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">hot</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">hot</span><span class="o">.</span><span class="n">thermal</span><span class="p">([</span><span class="mf">1000.0</span><span class="p">])</span>
 </code></pre></div>
-<p>The result is a <a href="../phonons/#results"><code>Phonons</code></a>: its frequencies, band structures,
-densities of states and thermal properties are read as those of harmonic phonons.</p>
-<p>The bands of copper at rest and hot. The hot crystal is larger, so its path through
-the Brillouin zone is shorter in reciprocal space; its bands are drawn along the path
-of the crystal at rest, stretched by the ratio of the lengths, so that the special
-points meet:</p>
+<p>结果是一个 <a href="../phonons/#results"><code>Phonons</code></a>：其频率、能带结构、态密度和热学性质的读法与简谐声子相同。</p>
+<p>静止和高温下铜的能带。高温晶体更大，因此它穿过 Brillouin 区的路径在倒空间中更短；把它的能带按路径长度之比拉伸后画在静止晶体的路径上，使特殊点对齐：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2073,18 +2061,16 @@ points meet:</p>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">)</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/thermal-phonons"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Phonons of copper at rest and at 1000 K" src="../../../properties/images/thermal-phonons.png" /></p>
-<p><em>Copper with the EAM potential of Mishin et al.: the bands at rest, and at 1000 K,
-softer by 9 to 17 %, as the crystal has expanded by 5.5 % in volume and the atoms
-feel their neighbors further from where they rest.</em></p>
+<p><img alt="铜在静止和 1000 K 时的声子" src="../../../properties/images/thermal-phonons.png" /></p>
+<p><em>用 Mishin 等人 EAM 势函数的铜：静止时和 1000 K 时的能带，后者软化 9 到 17 %，因为晶体体积膨胀了 5.5 %，原子在离其静止位置更远处感受到近邻的作用。</em></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2093,106 +2079,97 @@ feel their neighbors further from where they rest.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the cell of the crystal, relaxed, periodic in every direction, with an <code>element</code> column; best its primitive cell</td>
+<td>晶体的晶胞，已弛豫，每个方向都周期，带 <code>element</code> 列；最好用其原胞</td>
 </tr>
 <tr>
 <td><code>potential</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>the interaction: any calculator of energies and forces; the dynamics run in MDAPY, or in LAMMPS for a <a href="../../simulation/potentials/lammps/">LAMMPS calculator</a></td>
+<td>相互作用：任何计算能量和力的计算器；动力学在 MDAPY 中运行，<a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>则在 LAMMPS 中运行</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>float64</td>
 <td></td>
 <td>K</td>
-<td>the temperature</td>
+<td>温度</td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
-<td>int32, (3,) int32 or (3, 3) int32</td>
+<td>int32、(3,) int32 或 (3, 3) int32</td>
 <td></td>
 <td></td>
-<td>as in <a href="../phonons/"><code>phonons</code></a>; by default the supercell nearest a cube that is at least twice the cutoff of the potential thick in every direction</td>
+<td>同 <a href="../phonons/"><code>phonons</code></a>；默认为在每个方向上厚度至少为势函数截断半径两倍、最接近立方体的超胞</td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
-<td>float64 or <code>None</code></td>
+<td>float64 或 <code>None</code></td>
 <td>0</td>
 <td>GPa</td>
-<td>the pressure at which the box takes its mean size first, with the symmetry of the crystal; <code>None</code> to keep the box of <code>cell</code></td>
+<td>盒子首先在该压强下取平均尺寸，保持晶体对称性；<code>None</code> 表示保持 <code>cell</code> 的盒子</td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>float64</td>
 <td>0.001</td>
 <td>ps</td>
-<td>the time step</td>
+<td>时间步长</td>
 </tr>
 <tr>
 <td><code>equilibration</code></td>
 <td>float64</td>
 <td>10</td>
 <td>ps</td>
-<td>the time of each equilibration</td>
+<td>每次平衡的时间</td>
 </tr>
 <tr>
 <td><code>production</code></td>
 <td>float64</td>
 <td>100</td>
 <td>ps</td>
-<td>the time over which the frames are taken</td>
+<td>取构型的时间段</td>
 </tr>
 <tr>
 <td><code>num_frames</code></td>
 <td>int32</td>
 <td>200</td>
 <td></td>
-<td>the number of frames</td>
+<td>构型数</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
-<td>bool or <code>None</code></td>
+<td>bool 或 <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>average the force constants over the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code> or <code>False</code>; the default <code>None</code> means <code>True</code></td>
+<td>把力常数在晶体对称操作上取平均，对称操作由 <a href="../../analysis/space-group/">spglib</a> 找到：<code>True</code> 或 <code>False</code>；默认的 <code>None</code> 表示 <code>True</code></td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>the seed of the random numbers</td>
+<td>随机数种子</td>
 </tr>
 <tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>called as <code>progress(done, total)</code> with the steps run</td>
+<td>以 <code>progress(done, total)</code>（已运行步数）调用</td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><code>CancelToken</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>stops the calculation, which raises <code>Cancelled</code></td>
+<td>停止计算，计算抛出 <code>Cancelled</code></td>
 </tr>
 </tbody>
 </table>
-<p>The box first takes its mean size under the pressure with a Nosé–Hoover thermostat
-and barostat; then a Langevin thermostat, which samples the vibrations as a
-Nosé–Hoover one does not, keeps the atoms at the temperature while the frames are
-taken. The <code>cell</code> of the result has the mean box at the temperature. The vibrations are
-those of classical atoms, as in molecular dynamics, so well below the Debye
-temperature <a href="../phonons/">harmonic phonons</a> with the
-<a href="../quasi-harmonic/">quasi-harmonic approximation</a> are better.</p>
-<h2 id="from-frames-of-any-dynamics">From frames of any dynamics<a class="headerlink" href="#from-frames-of-any-dynamics" title="Permanent link">&para;</a></h2>
-<p><code>phonons_from_frames(cell, frames, *, supercell, symmetry=None)</code> takes the atoms of
-the supercell with a <code>forces</code> column, in the order <code>phonons</code> makes them: cells of
-atoms in the order of <code>cell</code>, the third vector varying fastest. Frames are best far
-enough apart in time to differ.</p>
+<p>盒子首先在压强下用 Nosé–Hoover 控温器和控压器取平均尺寸；然后在取构型时，由 Langevin 控温器使原子保持在目标温度，它能对振动进行采样，而 Nosé–Hoover 控温器做不到。结果的 <code>cell</code> 具有该温度下的平均盒子。振动是经典原子的振动，同分子动力学，因此远低于 Debye 温度时，<a href="../phonons/">简谐声子</a>加<a href="../quasi-harmonic/">准谐近似</a>更好。</p>
+<h2 id="from-frames-of-any-dynamics">由任意动力学的构型计算<a class="headerlink" href="#from-frames-of-any-dynamics" title="Permanent link">&para;</a></h2>
+<p><code>phonons_from_frames(cell, frames, *, supercell, symmetry=None)</code> 接受带 <code>forces</code> 列的超胞原子，顺序按 <code>phonons</code> 构造超胞的顺序：逐个晶胞排列，晶胞内原子按 <code>cell</code> 的顺序，沿第三个矢量的晶胞序号变化最快。构型之间最好间隔足够长的时间，使它们彼此不同。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons_from_frames</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -2201,10 +2178,10 @@ enough apart in time to differ.</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2212,59 +2189,42 @@ enough apart in time to differ.</p>
 <td><code>cell</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the cell of the crystal with the atoms at their places at the volume of the frames, periodic in every direction, with an <code>element</code> or a <code>mass</code> column</td>
+<td>晶体的晶胞，原子位于构型体积下其应在的位置，每个方向都周期，带 <code>element</code> 或 <code>mass</code> 列</td>
 </tr>
 <tr>
 <td><code>frames</code></td>
-<td>iterable of <code>System</code></td>
+<td><code>System</code> 的可迭代对象</td>
 <td></td>
-<td>the atoms of the supercell, with <code>forces</code></td>
+<td>超胞原子，带 <code>forces</code></td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
-<td>int32, (3,) int32 or (3, 3) int32</td>
+<td>int32、(3,) int32 或 (3, 3) int32</td>
 <td></td>
-<td>repeats of the cell</td>
+<td>晶胞的重复数</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
-<td>bool or <code>None</code></td>
+<td>bool 或 <code>None</code></td>
 <td><code>None</code></td>
-<td>as above</td>
+<td>同上</td>
 </tr>
 </tbody>
 </table>
-<p>For a crystal of some symmetry, <a href="../force-constants/"><code>force_constants</code></a> fits the same
-frames with the symmetry of the crystal and the sum rule exact, from fewer of them, and
-takes their atoms in any order: <code>force_constants(cell, frames).phonons()</code>. For copper in
-4 × 4 × 4 primitive cells, with frames of random displacements of 0.08 Å as of a crystal
-near room temperature, 3 to 5 frames give frequencies within 0.2 THz of those of 200
-frames, where <code>phonons_from_frames</code> needs 10 to 20; with 200 frames the two agree to
-0.006 THz. <code>phonons_from_frames</code> serves any crystal, also those of little symmetry with
-many atoms in the cell, such as special quasirandom structures, which are too large for
-the fit of <code>force_constants</code>.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(u_i\)</span> the displacement of atom <span class="arithmatex">\(i\)</span> from its place and <span class="arithmatex">\(f_i\)</span> the force on it,
-the force constants <span class="arithmatex">\(\Phi\)</span> minimize</p>
+<p>对有一定对称性的晶体，<a href="../force-constants/"><code>force_constants</code></a> 以晶体对称性和严格成立的求和规则拟合同样的构型，所需构型更少，且原子顺序任意：<code>force_constants(cell, frames).phonons()</code>。对 4 × 4 × 4 个原胞中的铜，用室温附近晶体那样的 0.08 Å 随机位移构型，3 到 5 个构型给出的频率与 200 个构型的结果相差 0.2 THz 以内，而 <code>phonons_from_frames</code> 需要 10 到 20 个；200 个构型时两者相差 0.006 THz 以内。<code>phonons_from_frames</code> 适用于任何晶体，包括晶胞中原子很多、对称性很低的晶体（如特殊准随机结构），这类体系对 <code>force_constants</code> 的拟合来说太大。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(u_i\)</span> 为原子 <span class="arithmatex">\(i\)</span> 偏离其位置的位移，<span class="arithmatex">\(f_i\)</span> 为其所受力，力常数 <span class="arithmatex">\(\Phi\)</span> 使下式最小</p>
 <div class="arithmatex">\[
 \sum_\mathrm{frames} \sum_i \Big| f_i + \sum_{j \ne i} \Phi_{ij} (u_j - u_i) \Big|^2,
 \]</div>
-<p>the same in every cell of the supercell, so that the crystal can translate freely
-(<a href="../../reference/references/#hellman2011">Hellman et al. (2011)</a>). They are then made
-symmetric under the exchange of the atoms of a pair and, with <code>symmetry</code>, averaged
-over the symmetry operations of the crystal.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>thermal_phonons</code> raises <code>InvalidParameter</code> for a box that is not periodic in every
-direction, a temperature or a time that is not positive, a <code>potential</code> that is not a
-calculator, too few frames for the force constants, or if the dynamics fail;
-<code>MissingProperty</code> for a system without an <code>element</code> column; <code>Cancelled</code> when
-cancelled. <code>phonons_from_frames</code> raises <code>InvalidParameter</code> for a frame with another
-number of atoms, too few frames or an invalid supercell, and <code>MissingProperty</code> for a
-frame without forces.</p>
+<p>它们在超胞的每个晶胞中相同，使晶体可以自由平移（<a href="../../reference/references/#hellman2011">Hellman et al. (2011)</a>）。之后将其在原子对交换下对称化，并在 <code>symmetry</code> 时对晶体对称操作取平均。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当盒子不是每个方向都周期、温度或时间不为正、<code>potential</code> 不是计算器、构型太少不足以确定力常数，或动力学失败时，<code>thermal_phonons</code> 抛出 <code>InvalidParameter</code>；体系没有 <code>element</code> 列时抛出 <code>MissingProperty</code>；被中止时抛出 <code>Cancelled</code>。构型原子数不同、构型太少或超胞无效时，<code>phonons_from_frames</code> 抛出 <code>InvalidParameter</code>；构型没有力时抛出 <code>MissingProperty</code>。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#hellman2011">Hellman et al. (2011)</a> for the method.</p>
+<p class="admonition-title">请引用</p>
+<p>该方法引用 <a href="../../reference/references/#hellman2011">Hellman et al. (2011)</a>。</p>
 </div>
+<!-- translated from f1232b1f2dda -->
 
 
 

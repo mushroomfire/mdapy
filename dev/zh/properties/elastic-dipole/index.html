@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#elastic-dipoles" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1273,7 +1273,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1284,7 +1284,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1295,7 +1295,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1306,7 +1306,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2089,7 +2089,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2100,7 +2100,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2111,7 +2111,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2122,7 +2122,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2149,12 +2149,8 @@
   
 
 
-<h1 id="elastic-dipoles">Elastic dipoles<a class="headerlink" href="#elastic-dipoles" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)</code> gives the elastic
-dipole of a point defect, such as a vacancy, an interstitial or a solute: the stress the
-defect leaves in the box of the perfect crystal, times its volume. It is what the defect
-does to the crystal around it: with the elastic constants, its relaxation volume, and
-the energy of its interaction with a strain.</p>
+<h1 id="_1">弹性偶极子<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)</code> 给出点缺陷（如空位、间隙原子或溶质）的弹性偶极子：缺陷在完美晶体盒子中留下的应力乘以盒子体积。它描述缺陷对周围晶体的作用：给出弹性常数时，还有它的弛豫体积以及与应变的相互作用能。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_interstitials</span><span class="p">,</span> <span class="n">add_vacancies</span><span class="p">,</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2168,25 +2164,24 @@ the energy of its interaction with a strain.</p>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">elastic</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">tungsten</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">a</span> <span class="o">=</span> <span class="n">unit</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">perfect</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"W"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># 1024 sites</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">perfect</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"W"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># 1024 个位置</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">vacancy</span> <span class="o">=</span> <span class="n">add_vacancies</span><span class="p">(</span><span class="n">perfect</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">result</span> <span class="o">=</span> <span class="n">elastic_dipole</span><span class="p">(</span><span class="n">perfect</span><span class="p">,</span> <span class="n">vacancy</span><span class="p">,</span> <span class="n">tungsten</span><span class="p">,</span> <span class="n">elastic</span><span class="o">=</span><span class="n">elastic</span><span class="p">)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span><span class="o">.</span><span class="n">dipole</span>  <span class="c1"># eV, -2.32 on the diagonal</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">relaxation_volume</span><span class="p">)</span>  <span class="c1"># Å³, -1.20</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">result</span><span class="o">.</span><span class="n">dipole</span>  <span class="c1"># eV，对角元 -2.32</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">relaxation_volume</span><span class="p">)</span>  <span class="c1"># Å³，-1.20</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># a dumbbell along [111] at the site of atom 0</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># 原子 0 位置上沿 [111] 的哑铃构型</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">site</span> <span class="o">=</span> <span class="n">perfect</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">step</span> <span class="o">=</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">dumbbell</span> <span class="o">=</span> <span class="n">add_interstitials</span><span class="p">(</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">add_vacancies</span><span class="p">(</span><span class="n">perfect</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"W"</span><span class="p">,</span> <span class="n">positions</span><span class="o">=</span><span class="p">[</span><span class="n">site</span> <span class="o">+</span> <span class="n">step</span><span class="p">,</span> <span class="n">site</span> <span class="o">-</span> <span class="n">step</span><span class="p">]</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">)</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">result</span> <span class="o">=</span> <span class="n">elastic_dipole</span><span class="p">(</span><span class="n">perfect</span><span class="p">,</span> <span class="n">dumbbell</span><span class="p">,</span> <span class="n">tungsten</span><span class="p">,</span> <span class="n">elastic</span><span class="o">=</span><span class="n">elastic</span><span class="p">)</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">result</span><span class="o">.</span><span class="n">dipole</span>  <span class="c1"># eV, 44.7 on the diagonal and 15.0 off it</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">relaxation_volume</span><span class="p">)</span>  <span class="c1"># Å³, 23.1</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">result</span><span class="o">.</span><span class="n">dipole</span>  <span class="c1"># eV，对角元 44.7，非对角元 15.0</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">relaxation_volume</span><span class="p">)</span>  <span class="c1"># Å³，23.1</span>
 </code></pre></div>
-<p>The dipole converges with the size of the cell as the defect's own region does, here
-with a few hundred sites:</p>
+<p>偶极子随晶胞尺寸的收敛与缺陷自身区域的收敛同步，这里几百个位置即可：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">sizes</span><span class="p">,</span> <span class="n">dipoles</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
@@ -2212,17 +2207,16 @@ with a few hundred sites:</p>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/elastic-dipole"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Elastic dipoles of tungsten's defects" src="../../../properties/images/elastic-dipole.png" /></p>
-<p><em>The elastic dipoles of a [111] dumbbell and of a vacancy in tungsten against the sites
-of the cell, from 54 to 2000: from 432 sites on they move by less than 0.2 %.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="钨中缺陷的弹性偶极子" src="../../../properties/images/elastic-dipole.png" /></p>
+<p><em>钨中 [111] 哑铃构型和空位的弹性偶极子随晶胞位置数（54 到 2000）的变化：从 432 个位置起变化小于 0.2 %。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2230,110 +2224,93 @@ of the cell, from 54 to 2000: from 432 sites on they move by less than 0.2 %.</e
 <td><code>perfect</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the perfect crystal, periodic, best in the box of its relaxed lattice</td>
+<td>完美晶体，周期性，最好取其弛豫晶格的盒子</td>
 </tr>
 <tr>
 <td><code>defect</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the crystal with the defect, in the same box</td>
+<td>同一盒子中带缺陷的晶体</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
 <td><code>Calculator</code></td>
 <td></td>
-<td>computes the energy, the forces and the virial</td>
+<td>计算能量、力和维里</td>
 </tr>
 <tr>
 <td><code>elastic</code></td>
-<td><code>ElasticResult</code> or (6, 6) float64</td>
+<td><code>ElasticResult</code> 或 (6, 6) float64</td>
 <td><code>None</code></td>
-<td>the elastic constants of the perfect crystal in GPa, Voigt order, as <a href="../elastic-constants/"><code>elastic_constants</code></a> gives them, for the relaxation volume</td>
+<td>完美晶体的弹性常数（GPa，Voigt 顺序），即 <a href="../elastic-constants/"><code>elastic_constants</code></a> 所给，用于求弛豫体积</td>
 </tr>
 <tr>
 <td><code>relax</code></td>
 <td>bool</td>
 <td><code>True</code></td>
-<td>relax the positions of both crystals in their box; <code>False</code> takes them as they are, such as a saddle point of a <a href="../../simulation/neb/">path</a></td>
+<td>在各自盒子中弛豫两个晶体的位置；<code>False</code> 时按原样使用，例如<a href="../../simulation/neb/">路径</a>的鞍点</td>
 </tr>
 <tr>
 <td><code>max_force</code></td>
 <td>float64</td>
 <td>1e-4</td>
-<td>convergence of the minimizations in eV/Å</td>
+<td>最小化的收敛判据（eV/Å）</td>
 </tr>
 <tr>
 <td><code>max_steps</code></td>
 <td>int32</td>
 <td>10000</td>
-<td>largest number of steps of each minimization</td>
+<td>每次最小化的最大步数</td>
 </tr>
 </tbody>
 </table>
-<p>The box stays that of the perfect crystal: the dipole is the stress the defect leaves in
-it. Build the defect with the <a href="../../structures/build/defects/">structure builder</a>, in a cell large
-enough that its own region, where the crystal is far from linear elasticity, is far from
-its images.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>elastic_dipole</code> returns an <code>ElasticDipoleResult</code>.</p>
+<p>盒子始终是完美晶体的盒子：偶极子就是缺陷在其中留下的应力。用<a href="../../structures/build/defects/">结构构建器</a>构建缺陷，晶胞要足够大，使缺陷自身的区域（晶体远离线弹性处）远离它的镜像。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>elastic_dipole</code> 返回一个 <code>ElasticDipoleResult</code>。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>dipole</code></td>
 <td>(3, 3) float64</td>
-<td>the elastic dipole in eV, positive for a defect that pushes the crystal apart</td>
+<td>弹性偶极子（eV），把晶体向外推开的缺陷为正</td>
 </tr>
 <tr>
 <td><code>relaxation_volume</code></td>
-<td>(3, 3) float64 or <code>None</code></td>
-<td>with <code>elastic</code>, the relaxation volume tensor in Å³; its trace is the relaxation volume</td>
+<td>(3, 3) float64 或 <code>None</code></td>
+<td>给 <code>elastic</code> 时为弛豫体积张量（Å³）；其迹为弛豫体积</td>
 </tr>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>the crystal with the defect, relaxed in the box of the perfect one</td>
+<td>带缺陷的晶体，在完美晶体盒子中弛豫</td>
 </tr>
 </tbody>
 </table>
-<p>A vacancy pulls the crystal in: its dipole is negative. A dumbbell pushes it apart, more
-along its axis than across in tungsten. The relaxation volume is the change of volume of
-a crystal free of stress around the defect: with that of the atom removed or added, the
-formation volume.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>elastic_dipole</code> raises <code>InvalidParameter</code> if a crystal is not periodic in every
-direction, the two boxes differ, the calculator does not compute the energy, the forces
-and the virial, a minimization does not converge, or the elastic constants are not
-(6, 6) or cannot be inverted.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>In the box of the perfect crystal of volume V, the defect leaves a mean stress
-<span class="arithmatex">\(\bar\sigma_{ij}\)</span>, and its elastic dipole is</p>
+<p>空位把晶体向内拉：偶极子为负。哑铃构型把晶体向外推开，在钨中沿其轴向比横向更强。弛豫体积是缺陷周围无应力晶体的体积变化：加上被移除或添加原子的体积，就是形成体积。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当晶体不是在每个方向都周期、两个盒子不同、计算器不计算能量、力和维里、最小化不收敛，或弹性常数不是 (6, 6) 或不可逆时，<code>elastic_dipole</code> 抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>在体积为 V 的完美晶体盒子中，缺陷留下平均应力 <span class="arithmatex">\(\bar\sigma_{ij}\)</span>，其弹性偶极子为</p>
 <div class="arithmatex">\[
 P_{ij} = -V\,\bar\sigma_{ij},
 \]</div>
-<p>the stress of the perfect crystal subtracted. In linear elasticity it is the first moment
-of the forces the defect exerts on the crystal around it, and the interactions of the
-defect with its images do not change the mean stress, so that it does not depend on the
-size of the cell
-(<a href="../../reference/references/#varvenne2017">Varvenne and Clouet 2017</a>). The energy of
-the defect under a homogeneous strain <span class="arithmatex">\(\varepsilon\)</span> changes by <span class="arithmatex">\(-P_{ij}\varepsilon_{ij}\)</span>,
-and in a crystal free of stress it strains the box by</p>
+<p>其中已减去完美晶体的应力。在线弹性中，它是缺陷对周围晶体所施力的一阶矩，而缺陷与其镜像的相互作用不改变平均应力，因此它与晶胞尺寸无关（<a href="../../reference/references/#varvenne2017">Varvenne and Clouet 2017</a>）。缺陷在均匀应变 <span class="arithmatex">\(\varepsilon\)</span> 下的能量改变 <span class="arithmatex">\(-P_{ij}\varepsilon_{ij}\)</span>，在无应力晶体中它使盒子应变</p>
 <div class="arithmatex">\[
 \Delta V_{ij} = S_{ijkl}\,P_{kl},
 \]</div>
-<p>the relaxation volume tensor, <span class="arithmatex">\(S\)</span> the elastic compliance
-(<a href="../../reference/references/#clouet2018">Clouet et al. 2018</a>).</p>
+<p>即弛豫体积张量，<span class="arithmatex">\(S\)</span> 为弹性柔度（<a href="../../reference/references/#clouet2018">Clouet et al. 2018</a>）。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#varvenne2017">Varvenne and Clouet (2017)</a>,
-<a href="../../reference/references/#clouet2018">Clouet et al. (2018)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#varvenne2017">Varvenne and Clouet (2017)</a>、<a href="../../reference/references/#clouet2018">Clouet et al. (2018)</a>。</p>
 </div>
+<!-- translated from f78f8726a2ce -->
 
 
 

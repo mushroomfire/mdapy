@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#polycrystals-and-twins" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1208,7 +1208,7 @@
   <a href="#two-dimensional-grains" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Two-dimensional grains
+        二维晶粒
       
     </span>
   </a>
@@ -1219,7 +1219,7 @@
   <a href="#molecules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Molecules
+        分子
       
     </span>
   </a>
@@ -1230,7 +1230,7 @@
   <a href="#gradient-polycrystals" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Gradient polycrystals
+        梯度多晶
       
     </span>
   </a>
@@ -1241,7 +1241,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1252,7 +1252,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1263,7 +1263,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1274,7 +1274,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2218,7 +2218,7 @@
   <a href="#two-dimensional-grains" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Two-dimensional grains
+        二维晶粒
       
     </span>
   </a>
@@ -2229,7 +2229,7 @@
   <a href="#molecules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Molecules
+        分子
       
     </span>
   </a>
@@ -2240,7 +2240,7 @@
   <a href="#gradient-polycrystals" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Gradient polycrystals
+        梯度多晶
       
     </span>
   </a>
@@ -2251,7 +2251,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2262,7 +2262,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2273,7 +2273,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2284,7 +2284,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2311,25 +2311,23 @@
   
 
 
-<h1 id="polycrystals-and-twins">Polycrystals and twins<a class="headerlink" href="#polycrystals-and-twins" title="Permanent link">&para;</a></h1>
-<p><code>build_polycrystal</code> fills a periodic box with grains, each the crystal of a
-unit cell, rotated, filling the Voronoi cell of its seed; <code>twin_lamellae</code>
-makes a crystal of twin lamellae, which as the unit gives twinned grains.</p>
+<h1 id="_1">多晶与孪晶<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>build_polycrystal</code> 用晶粒填满周期盒子，每个晶粒是某个晶胞的晶体经旋转后填满其种子点的 Voronoi 胞；<code>twin_lamellae</code> 生成由孪晶片层构成的晶体，把它作为结构单元即得到孪晶化的晶粒。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span><span class="p">,</span> <span class="n">rotations_about</span><span class="p">,</span> <span class="n">twin_lamellae</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">grains</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">80.0</span><span class="p">),</span> <span class="mi">8</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">grains</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"grain"</span><span class="p">]</span>  <span class="c1"># the grain of each atom</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">grains</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"grain"</span><span class="p">]</span>  <span class="c1"># 每个原子所属的晶粒</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># twinned grains: lamellae of six (111) planes</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># 孪晶化的晶粒：六个 (111) 面的片层</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">layers</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">twinned</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">twin_lamellae</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">80.0</span><span class="p">),</span> <span class="mi">8</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># columnar grains along [111] on a hexagonal pattern, every neighbor turned by 20°</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 沿 [111] 的柱状晶粒，按六方图案排列，相邻晶粒相差 20°</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">d</span> <span class="o">=</span> <span class="mf">40.0</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">places</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">seeds</span> <span class="o">=</span> <span class="p">[[(</span><span class="n">i</span> <span class="o">+</span> <span class="n">k</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">places</span><span class="p">]</span>
@@ -2337,7 +2335,7 @@ makes a crystal of twin lamellae, which as the unit gives twinned grains.</p>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="mi">3</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">])</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">columns</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">turns</span><span class="p">)</span>
 </code></pre></div>
-<p>Colored by grain, by structure and seen along the columns:</p>
+<p>按晶粒、按结构着色，以及沿柱轴方向观察：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
@@ -2360,15 +2358,10 @@ makes a crystal of twin lamellae, which as the unit gives twinned grains.</p>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="p">)</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/polycrystals.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">by_grain</span><span class="p">,</span> <span class="n">twins</span><span class="p">,</span> <span class="n">from_above</span><span class="p">]))</span>
 </code></pre></div>
-<p><img alt="Polycrystals" src="../../../../structures/build/images/polycrystals.png" /></p>
-<p><em>Left: the eight grains. Middle: the twinned grains without their fcc atoms,
-which leaves the grain boundaries (white) and the twin boundaries (red, hcp
-by <a href="../../../analysis/cna/">common neighbor analysis</a>). Right: the columnar
-grains seen from above, repeated twice along y to show the hexagonal pattern.</em></p>
-<h2 id="two-dimensional-grains">Two-dimensional grains<a class="headerlink" href="#two-dimensional-grains" title="Permanent link">&para;</a></h2>
-<p>A sheet is a columnar polycrystal one layer thick. The unit needs an orthogonal box, such as
-graphene with x and y along two directions of the plane and vacuum along z, and the box of
-the polycrystal no longer than the unit along z:</p>
+<p><img alt="多晶" src="../../../../structures/build/images/polycrystals.png" /></p>
+<p><em>左：八个晶粒。中：去掉 fcc 原子后的孪晶化晶粒，只剩晶界（白色）和孪晶界（红色，经<a href="../../../analysis/cna/">共近邻分析</a>为 hcp）。右：从上方看到的柱状晶粒，沿 y 重复两次以显示六方图案。</em></p>
+<h2 id="two-dimensional-grains">二维晶粒<a class="headerlink" href="#two-dimensional-grains" title="Permanent link">&para;</a></h2>
+<p>二维薄片是厚度为一层的柱状多晶。结构单元需要正交盒子，例如 x 和 y 沿面内两个方向、z 方向带真空的石墨烯，并且多晶盒子沿 z 不长于结构单元：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">sheet</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="s2">"graphene"</span><span class="p">,</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="mf">2.46</span><span class="p">,</span>
@@ -2379,95 +2372,81 @@ the polycrystal no longer than the unit along z:</p>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">flakes</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">sheet</span><span class="p">,</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="mf">120.0</span><span class="p">,</span> <span class="mf">120.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),</span> <span class="mi">7</span><span class="p">,</span> <span class="n">min_distance</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">4</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">flakes</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># 120, 120 and 10 Å</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">flakes</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># 120、120 和 10 Å</span>
 </code></pre></div>
-<p><a href="../../../examples/graphene-polycrystal/">A polycrystal of graphene</a> settles the boundaries
-with a potential and shows their rings.</p>
-<h2 id="molecules">Molecules<a class="headerlink" href="#molecules" title="Permanent link">&para;</a></h2>
-<p>With a <code>molecule</code> column in the unit, the molecules stay whole: a molecule belongs to the grain
-that holds its center, the atoms too close are removed by whole molecules, and the bonds and
-angles of the topology are kept. <a href="../../../examples/molecular-polycrystal/">A molecular polycrystal</a>
-builds a polycrystal of ice this way.</p>
-<h2 id="gradient-polycrystals">Gradient polycrystals<a class="headerlink" href="#gradient-polycrystals" title="Permanent link">&para;</a></h2>
-<p>In a gradient polycrystal the grain size changes along one direction, as in a metal
-whose surface was deformed: <code>gradient_seeds</code> gives seeds that make it. <code>sizes</code> lists
-positions along the box vector, as fractions from 0 to 1, with the grain size at each,
-linear between them, so one list holds any profile:</p>
+<p><a href="../../../examples/graphene-polycrystal/">石墨烯多晶</a>用势函数弛豫晶界并展示其中的环。</p>
+<h2 id="molecules">分子<a class="headerlink" href="#molecules" title="Permanent link">&para;</a></h2>
+<p>结构单元带 <code>molecule</code> 列时，分子保持完整：分子归属于包含其中心的晶粒，过近的原子按整个分子移除，拓扑的键和键角保留。<a href="../../../examples/molecular-polycrystal/">分子多晶</a>用这种方式构建冰的多晶。</p>
+<h2 id="gradient-polycrystals">梯度多晶<a class="headerlink" href="#gradient-polycrystals" title="Permanent link">&para;</a></h2>
+<p>在梯度多晶中，晶粒尺寸沿一个方向变化，如表面经过变形的金属：<code>gradient_seeds</code> 给出生成它的种子点。<code>sizes</code> 列出沿盒子矢量的位置（0 到 1 的分数）及该处的晶粒尺寸，两点之间线性插值，因此一个列表可以描述任意分布：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">gradient_seeds</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mf">240.0</span><span class="p">])</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">seeds</span> <span class="o">=</span> <span class="n">gradient_seeds</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)],</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">graded</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">graded</span><span class="p">)</span>  <span class="c1"># 103 grains, 122207 atoms</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">graded</span><span class="p">)</span>  <span class="c1"># 103 个晶粒，122207 个原子</span>
 </code></pre></div>
-<p><a href="../../../examples/gradient-polycrystals/">A gradient polycrystal</a> builds gradients from one
-side, from both sides and with two different slopes.</p>
-<p><img alt="Three gradient polycrystals" src="../../../../examples/images/gradient-polycrystals.png" /></p>
+<p><a href="../../../examples/gradient-polycrystals/">梯度多晶</a>构建从一侧、从两侧以及带两种不同斜率的梯度。</p>
+<p><img alt="三个梯度多晶" src="../../../../examples/images/gradient-polycrystals.png" /></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>box</code></td>
-<td><code>Box</code> or (3, 3) float64</td>
+<td><code>Box</code> 或 (3, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>the box of the polycrystal</td>
+<td>多晶的盒子</td>
 </tr>
 <tr>
 <td><code>sizes</code></td>
 <td>(K, 2) float64</td>
 <td></td>
 <td>—, Å</td>
-<td>the positions along the box vector, from 0 to 1 in increasing order, and the grain size at each</td>
+<td>沿盒子矢量的位置（从 0 到 1 递增）及各处的晶粒尺寸</td>
 </tr>
 <tr>
 <td><code>axis</code></td>
-<td>int32 or str</td>
+<td>int32 或 str</td>
 <td><code>2</code></td>
 <td></td>
-<td>the box vector along which the size changes, as 0, 1, 2 or <code>"x"</code>, <code>"y"</code>, <code>"z"</code></td>
+<td>尺寸沿其变化的盒子矢量，为 0、1、2 或 <code>"x"</code>、<code>"y"</code>、<code>"z"</code></td>
 </tr>
 <tr>
 <td><code>columns</code></td>
-<td>int32 or str</td>
+<td>int32 或 str</td>
 <td><code>None</code></td>
 <td></td>
-<td>the box vector of the columns of a columnar polycrystal: the seeds lie in one plane and a grain size is the diameter of the circle of the same area</td>
+<td>柱状多晶中柱轴所沿的盒子矢量：种子点位于一个平面内，晶粒尺寸为面积相同的圆的直径</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
-<td>int64 or <code>numpy.random.Generator</code></td>
+<td>int64 或 <code>numpy.random.Generator</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>the random seeds</td>
+<td>随机种子点</td>
 </tr>
 </tbody>
 </table>
-<p><code>gradient_seeds</code> returns (G, 3) <code>float64</code> positions in Å, for <code>build_polycrystal</code>. The
-number of grains is the number the sizes ask for. Along the box vector each seed takes
-its own equal share of them, so every slab has the grains its sizes ask for; across it,
-each seed takes the place farthest from the others of 16 at random, so the grains are
-close to even. It raises <code>InvalidParameter</code> for <code>sizes</code> that are not pairs, positions
-that do not increase from 0 to 1, grain sizes that are not positive, or a gradient along
-the columns.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>gradient_seeds</code> 返回 (G, 3) 的 <code>float64</code> 位置（Å），供 <code>build_polycrystal</code> 使用。晶粒数由尺寸要求决定。沿盒子矢量，每个种子点占其中相等的一份，因此每个切片都有其尺寸所要求的晶粒数；在横向上，每个种子点取 16 个随机位置中离其他点最远的一个，因此晶粒大小接近均匀。当 <code>sizes</code> 不是数对、位置不是从 0 到 1 递增、晶粒尺寸不为正，或梯度沿柱方向时，它抛出 <code>InvalidParameter</code>。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>build_polycrystal(unit, box, grains, *, orientations=None, min_distance=None, seed=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2476,90 +2455,65 @@ the columns.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the crystal of every grain in a periodic box: a unit cell or any periodic arrangement; its other columns, such as charges, are kept, but not the forces, energies and virials of a calculator</td>
+<td>每个晶粒的晶体，置于周期盒子中：一个晶胞或任意周期排列；其他列（如电荷）保留，但计算器的力、能量和维里不保留</td>
 </tr>
 <tr>
 <td><code>box</code></td>
-<td><code>Box</code> or (3, 3) float64</td>
+<td><code>Box</code> 或 (3, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>the box of the polycrystal, periodic in every direction</td>
+<td>多晶的盒子，每个方向都周期</td>
 </tr>
 <tr>
 <td><code>grains</code></td>
-<td>int32 or (G, 3) float64</td>
+<td>int32 或 (G, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>the number of grains with seeds at random, or the positions of the seeds</td>
+<td>种子点随机放置时的晶粒数，或种子点位置</td>
 </tr>
 <tr>
 <td><code>orientations</code></td>
 <td>(G, 3, 3) float64</td>
-<td>random</td>
+<td>随机</td>
 <td></td>
-<td>the rotation of each grain, from the axes of <code>unit</code> to those of the box</td>
+<td>每个晶粒从 <code>unit</code> 坐标轴到盒子坐标轴的旋转</td>
 </tr>
 <tr>
 <td><code>min_distance</code></td>
 <td>float64</td>
-<td>0.7 × nearest distance of <code>unit</code></td>
+<td>0.7 × <code>unit</code> 中的最近距离</td>
 <td>Å</td>
-<td>no two atoms stay closer than this, with as few removed as possible, as in <a href="../../overlapping/"><code>find_overlapping</code></a></td>
+<td>任意两个原子都不会比此值更近，移除的原子尽可能少，同 <a href="../../overlapping/"><code>find_overlapping</code></a></td>
 </tr>
 <tr>
 <td><code>seed</code></td>
-<td>int64 or <code>numpy.random.Generator</code></td>
+<td>int64 或 <code>numpy.random.Generator</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>the random seeds and orientations</td>
+<td>随机种子点和取向</td>
 </tr>
 </tbody>
 </table>
-<p>Along an axis where the box is no longer than the box of <code>unit</code>, the
-polycrystal is columnar: the seeds lie in one plane, every grain spans the
-axis, the box takes the length of <code>unit</code> along it, and the grains turn about
-it only. Both boxes must then be orthogonal. <code>random_rotations(count,
-*, seed=None)</code> gives rotations uniformly over all orientations.</p>
-<p><code>rotations_about(axis, angles)</code> gives the rotations about one axis by angles in
-degrees, for the grains of a columnar polycrystal.</p>
-<p><code>twin_lamellae(cell, layers)</code> takes a periodic crystal whose third box
-vector is along z and whose atoms lie on equally spaced planes normal to z,
-such as fcc with z along [111], and the number of planes of each lamella,
-at least 2.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>build_polycrystal</code> returns the atoms with a <code>grain</code> column, numbered as the
-seeds, wrapped into the box, and the (G, 3) positions of the seeds in
-<code>info["seeds"]</code>, from which <a href="../graphene/"><code>add_graphene</code></a> finds the grain
-boundaries. The first atom of <code>unit</code> sits on the seed of each grain. Grains that meet their own periodic image meet a copy shifted
-by a box vector, generally not a lattice vector of the rotated crystal, so a
-boundary forms there too.</p>
-<p><code>twin_lamellae</code> returns two lamellae, 2 × <code>layers</code> planes, in the box of
-<code>cell</code> along x and y; every lamella is the mirror image of the next across
-the plane between them, which is a coherent twin boundary of fcc, and the
-box repeats them along z.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>build_polycrystal</code> raises <code>InvalidParameter</code> for a unit or box that is not
-periodic, a number of grains below one, seeds not of shape (G, 3),
-orientations of another shape or not rotations, rotations of a columnar
-polycrystal not about its axis, a box no longer than the unit along two
-axes, a box that is not orthogonal when columnar, a negative minimum
-distance, a unit with a topology and no <code>molecule</code> column, or terms of a topology across
-molecules. <code>twin_lamellae</code> raises it for a cell that is not periodic, whose
-third vector is not along z or first two not in the xy plane, whose atoms
-are not on equally spaced planes, or for fewer than two layers.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>当盒子沿某轴不长于 <code>unit</code> 的盒子时，多晶为柱状：种子点位于一个平面内，每个晶粒贯穿该轴，盒子沿该轴取 <code>unit</code> 的长度，晶粒只绕该轴旋转。此时两个盒子都必须正交。<code>random_rotations(count, *, seed=None)</code> 给出在所有取向上均匀分布的旋转。</p>
+<p><code>rotations_about(axis, angles)</code> 给出绕同一轴、角度以度为单位的旋转，用于柱状多晶的晶粒。</p>
+<p><code>twin_lamellae(cell, layers)</code> 接受第三个盒子矢量沿 z、原子位于垂直于 z 的等间距面上的周期晶体（例如 z 沿 [111] 的 fcc），以及每个片层的面数，至少为 2。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>build_polycrystal</code> 返回带 <code>grain</code> 列（编号与种子点一致）、卷回盒内的原子，以及 <code>info["seeds"]</code> 中 (G, 3) 的种子点位置，<a href="../graphene/"><code>add_graphene</code></a> 据此找到晶界。<code>unit</code> 的第一个原子位于每个晶粒的种子点上。与自身周期镜像相接的晶粒，遇到的是平移了一个盒子矢量的副本，它一般不是旋转后晶体的晶格矢量，因此那里也形成晶界。</p>
+<p><code>twin_lamellae</code> 返回两个片层，共 2 × <code>layers</code> 个面，x 和 y 方向同 <code>cell</code> 的盒子；相邻片层关于它们之间的面互为镜像，该面是 fcc 的共格孪晶界，盒子沿 z 周期重复它们。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>下列情况下 <code>build_polycrystal</code> 抛出 <code>InvalidParameter</code>：结构单元或盒子不是周期的；晶粒数少于一；种子点形状不是 (G, 3)；取向形状不对或不是旋转；柱状多晶的旋转不是绕其轴；盒子沿两个轴都不长于结构单元；柱状时盒子非正交；最小距离为负；结构单元有拓扑而无 <code>molecule</code> 列，或拓扑项跨分子。<code>twin_lamellae</code> 在晶胞非周期、第三个矢量不沿 z 或前两个不在 xy 平面内、原子不位于等间距面上，或层数少于二时抛出。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../grain-boundaries/">Grain boundaries</a>, one boundary at a time.</li>
-<li><a href="../graphene/">Graphene on grain boundaries</a>.</li>
+<li><a href="../grain-boundaries/">晶界</a>，一次一个晶界。</li>
+<li><a href="../graphene/">晶界上的石墨烯</a>。</li>
 <li>
-<p><a href="../../../examples/gradient-polycrystals/">A gradient polycrystal</a>,
-  <a href="../../../examples/graphene-polycrystal/">a polycrystal of graphene</a> and
-  <a href="../../../examples/molecular-polycrystal/">a molecular polycrystal</a>.</p>
+<p><a href="../../../examples/gradient-polycrystals/">梯度多晶</a>、<a href="../../../examples/graphene-polycrystal/">石墨烯多晶</a>和<a href="../../../examples/molecular-polycrystal/">分子多晶</a>。</p>
 </li>
 <li>
-<p>atomsk <a href="https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html"><code>--polycrystal</code></a>.</p>
+<p>atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html"><code>--polycrystal</code></a>。</p>
 </li>
 </ul>
+<!-- translated from c0d64607d670 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#phonons" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1257,7 +1257,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1268,7 +1268,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1279,7 +1279,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1966,7 +1966,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1977,7 +1977,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1988,7 +1988,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2015,12 +2015,9 @@
   
 
 
-<h1 id="phonons">Phonons<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h1>
+<h1 id="_1">声子<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p><code>mdapy.properties.phonons.phonons(system, calculator, *, supercell=None,
-displacement=0.01, symmetry=None)</code> gives the harmonic vibrations of a crystal from the
-forces on atoms displaced in a supercell: frequencies and polarization
-vectors at any wave vector, band structures, densities of states and the
-thermodynamic properties of the vibrations.</p>
+displacement=0.01, symmetry=None)</code> 由超胞中原子位移后受到的力给出晶体的简谐振动：任意波矢处的频率和极化矢量、能带结构、态密度以及振动的热力学性质。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span><span class="p">,</span> <span class="n">primitive_cell</span>
@@ -2029,14 +2026,14 @@ thermodynamic properties of the vibrations.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>  <span class="c1"># one atom</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>  <span class="c1"># 一个原子</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">result</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># THz at X</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># X 处的 THz</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span>  <span class="c1"># Γ–X–U|K–Γ–L–W–X</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">connected</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># any crystal, with seekpath</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>  <span class="c1"># states per THz per atom</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">thermal</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">thermal</span><span class="p">([</span><span class="mi">100</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">])</span>  <span class="c1"># F, E, S, C_V per atom</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">connected</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># 任意晶体，用 seekpath</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>  <span class="c1"># 每原子每 THz 的态数</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">thermal</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">thermal</span><span class="p">([</span><span class="mi">100</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">])</span>  <span class="c1"># 每原子的 F、E、S、C_V</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
@@ -2048,24 +2045,20 @@ thermodynamic properties of the vibrations.</p>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">phonon_dos</span><span class="p">(</span><span class="n">dos</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">)</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/phonons"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Phonons of copper" src="../../../properties/images/phonons.png" /></p>
-<p><em>The phonon dispersion of copper along Γ–X–U|K–Γ–L–W–X with the EAM potential,
-and the density of states beside it.</em></p>
+<p><img alt="铜的声子" src="../../../properties/images/phonons.png" /></p>
+<p><em>用 EAM 势函数的铜沿 Γ–X–U|K–Γ–L–W–X 的声子色散，旁边是态密度。</em></p>
 <div class="admonition warning">
-<p class="admonition-title">Relax the crystal first</p>
-<p>The force constants are those of the atoms where they are. Relax the
-positions and the box first, as above: forces left on the atoms, or a
-stress on the box, change the frequencies, and a crystal away from a
-minimum of the energy can have imaginary frequencies.</p>
+<p class="admonition-title">先弛豫晶体</p>
+<p>力常数属于原子当前所在的位置。应如上先弛豫位置和盒子：原子上残留的力或盒子上的应力会改变频率，偏离能量极小值的晶体可能有虚频。</p>
 </div>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2074,166 +2067,125 @@ minimum of the energy can have imaginary frequencies.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the cell of the crystal, periodic in every direction, or of a <a href="../sheets/">sheet</a>, with an <code>element</code> or a <code>mass</code> column; best its primitive cell</td>
+<td>晶体的晶胞（每个方向都周期）或<a href="../sheets/">二维薄片</a>的晶胞，带 <code>element</code> 或 <code>mass</code> 列；最好用其原胞</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>computes the forces</td>
+<td>计算力</td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
-<td>int32, (3,) int32 or (3, 3) int32</td>
+<td>int32、(3,) int32 或 (3, 3) int32</td>
 <td></td>
 <td></td>
-<td>repeats of the cell along its vectors, or the integer matrix whose rows times the vectors of the cell are the vectors of the supercell; by default the supercell nearest a cube that is at least twice the cutoff of the calculator thick in every direction</td>
+<td>晶胞沿其各矢量的重复数，或整数矩阵，其各行乘以晶胞矢量即超胞矢量；默认为在每个方向上厚度至少为计算器截断半径两倍、最接近立方体的超胞</td>
 </tr>
 <tr>
 <td><code>displacement</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td>Å</td>
-<td>the displacement <span class="arithmatex">\(\Delta\)</span> of the atoms</td>
+<td>原子的位移 <span class="arithmatex">\(\Delta\)</span></td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
-<td>bool or <code>None</code></td>
+<td>bool 或 <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>move only the atoms and along the axes that symmetry does not relate to others, with the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code> or <code>False</code>; the default <code>None</code> means <code>True</code></td>
+<td>只移动不能由对称性彼此联系的原子，并只沿不能由对称性彼此联系的轴移动，对称操作由 <a href="../../analysis/space-group/">spglib</a> 找到：<code>True</code> 或 <code>False</code>；默认的 <code>None</code> 表示 <code>True</code></td>
 </tr>
 </tbody>
 </table>
-<p>The calculator computes the forces on the supercell six times for each
-atom of the cell, so the primitive cell is the cheapest: one atom of fcc
-copper takes 6 computations, its cubic cell of four atoms 24. With the
-symmetry of the cell, through the operations that map the supercell onto
-itself, one atom of each set of equivalent atoms moves, along the fewest
-axes whose images under the operations that keep it in place span space, and by <span class="arithmatex">\(-h\)</span> only where no such operation turns the axis around:
-fcc and bcc take one computation, cubic cell or primitive cell, hcp 2 and
-L1<sub>2</sub> 3; the forces of the other displacements are images of
-these. The force constants are the same to rounding where the operations
-turn axes onto axes, as in cubic crystals; where they turn them by 60°, as
-in hcp, they differ by the error of the differences, of the order of
-<span class="arithmatex">\(h^2\)</span>. A crystal without symmetry, such as a special quasirandom
-structure, gains nothing. The default
-supercell is built from the cell whatever its shape: the primitive cell of
-fcc gives a cube of 4 × 4 × 4 cubic cells for a cutoff of 5.5 Å, the same
-supercell as the cubic cell gives. The force constants of a supercell reach
-half across it; the default supercell takes in the interactions within the
-cutoff, while many-body interactions such as EAM reach twice as far, so a
-larger supercell may change the frequencies a little.</p>
-<p>With the calculator <a href="../../dft/dft/"><code>DFT</code></a> the same force constants come without
-a supercell, from the response of the electrons to displacements of each wave vector
-that the supercell repeats:
-<a href="../../dft/dfpt/"><code>ElectronicStructure.phonons</code></a>.</p>
-<p><code>primitive_cell(system, *, tolerance=1e-4)</code> gives the smallest cell of a
-crystal: the atoms of one primitive cell, in a box of short lattice vectors
-of the crystal with the same origin. Atoms are alike when they have the
-same element, type and mass; <code>tolerance</code> is how far in Å an atom may be
-from the image of another. A box that is already primitive comes back as
-it is.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>phonons</code> returns a <code>Phonons</code>. Wave vectors are in units of the reciprocal
-lattice vectors of the cell: <span class="arithmatex">\(\mathbf q = (h, k, l)\)</span> is
-<span class="arithmatex">\(h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3\)</span>, where <span class="arithmatex">\(\mathbf b_j\)</span> are the reciprocal
-lattice vectors of the lattice vectors <span class="arithmatex">\(\mathbf a_i\)</span> of the cell,
-<span class="arithmatex">\(\mathbf a_i\cdot\mathbf b_j = 2\pi\delta_{ij}\)</span>, with <span class="arithmatex">\(\delta_{ij}\)</span> 1 for <span class="arithmatex">\(i = j\)</span> and 0
-otherwise.</p>
+<p>计算器对晶胞中每个原子在超胞上计算六次力，因此原胞开销最小：fcc 铜的一个原子需 6 次计算，其四原子立方胞需 24 次。利用晶胞对称性时（通过把超胞映射到自身的操作），每组等价原子中只移动一个原子，沿最少的几个轴移动，这些轴在保持该原子不动的操作下的像张满整个空间；并且仅当没有这样的操作能把某轴反向时才另外移动 <span class="arithmatex">\(-\Delta\)</span>：无论立方胞还是原胞，fcc 和 bcc 只需一次计算，hcp 需 2 次，L1<sub>2</sub> 需 3 次；其他位移的力是这些力的像。当对称操作把坐标轴变为坐标轴时（如立方晶体），力常数在舍入误差内相同；当操作把轴旋转 60° 时（如 hcp），两者之差即有限差分的误差，量级为 <span class="arithmatex">\(\Delta^2\)</span>。没有对称性的晶体（如特殊准随机结构）得不到任何好处。默认超胞的构造与晶胞形状无关：对截断半径 5.5 Å，fcc 的原胞给出 4 × 4 × 4 个立方胞的立方体，与立方胞给出的超胞相同。超胞的力常数范围达到其尺寸的一半；默认超胞包含截断半径以内的相互作用，而 EAM 等多体相互作用的作用范围是两倍，因此更大的超胞可能使频率略有变化。</p>
+<p>使用计算器 <a href="../../dft/dft/"><code>DFT</code></a> 时，不需要超胞即可得到相同的力常数，方法是由电子对超胞所重复的各波矢位移的响应得到：<a href="../../dft/dfpt/"><code>ElectronicStructure.phonons</code></a>。</p>
+<p><code>primitive_cell(system, *, tolerance=1e-4)</code> 给出晶体的最小晶胞：一个原胞的原子，处在由晶体的短晶格矢量构成、原点相同的盒子中。元素、类型和质量相同的原子视为同类；<code>tolerance</code> 是一个原子与另一原子的像之间允许的最大距离（Å）。已经是原胞的盒子原样返回。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>phonons</code> 返回一个 <code>Phonons</code>。波矢以晶胞的倒格矢为单位：<span class="arithmatex">\(\mathbf q = (h, k, l)\)</span> 即 <span class="arithmatex">\(h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3\)</span>，其中 <span class="arithmatex">\(\mathbf b_j\)</span> 是晶胞晶格矢量 <span class="arithmatex">\(\mathbf a_i\)</span> 的倒格矢，<span class="arithmatex">\(\mathbf a_i\cdot\mathbf b_j = 2\pi\delta_{ij}\)</span>，<span class="arithmatex">\(\delta_{ij}\)</span> 在 <span class="arithmatex">\(i = j\)</span> 时为 1，否则为 0。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>cell</code></td>
 <td><code>System</code></td>
-<td>the crystal whose vibrations these are</td>
+<td>这些振动所属的晶体</td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
 <td>(3, 3) int64</td>
-<td>matrix of the supercell; read-only</td>
+<td>超胞矩阵；只读</td>
 </tr>
 <tr>
 <td><code>force_constants</code></td>
 <td>(n, nS, 3, 3) float64</td>
-<td>force constants <span class="arithmatex">\(\Phi\)</span> in eV/Å² between each atom of the cell and each atom of the supercell (S cells, the cell itself first); read-only; <a href="../force-constants/"><code>ForceConstants</code></a> writes them for phonopy</td>
+<td>晶胞中各原子与超胞中各原子之间的力常数 <span class="arithmatex">\(\Phi\)</span>（eV/Å²）（S 个晶胞，晶胞本身排在最前）；只读；<a href="../force-constants/"><code>ForceConstants</code></a> 可为 phonopy 写出它们</td>
 </tr>
 <tr>
 <td><code>frequencies(q, *, direction=None)</code></td>
-<td>(3n,) or (K, 3n) float64</td>
-<td>frequencies in THz at one or K wave vectors, ascending; imaginary ones negative; with the non-analytic correction, at Γ those of the direction from which it is approached</td>
+<td>(3n,) 或 (K, 3n) float64</td>
+<td>一个或 K 个波矢处的频率（THz），升序；虚频为负；带非解析修正时，Γ 处为沿趋近方向的值</td>
 </tr>
 <tr>
 <td><code>modes(q)</code></td>
-<td>tuple of float64 and complex128 arrays</td>
-<td>the frequencies, and the (3n, n, 3) or (K, 3n, n, 3) complex polarization vector of each mode</td>
+<td>float64 和 complex128 数组的元组</td>
+<td>频率，以及各模式的 (3n, n, 3) 或 (K, 3n, n, 3) 复极化矢量</td>
 </tr>
 <tr>
 <td><code>infrared_intensities(born_charges)</code></td>
 <td>(3n,) float64</td>
-<td>the infrared intensity of each mode at Γ in e²/amu, in the order of the frequencies (<a href="#results">below</a>)</td>
+<td>Γ 处各模式的红外强度（e²/amu），顺序同频率（<a href="#results">见下文</a>）</td>
 </tr>
 <tr>
 <td><code>group_velocities(q, *, symmetry=None)</code></td>
-<td>(3n, 3) or (K, 3n, 3) float64</td>
-<td>the group velocity of each mode in Å/ps (THz Å), in the order of the frequencies</td>
+<td>(3n, 3) 或 (K, 3n, 3) float64</td>
+<td>各模式的群速度（Å/ps，即 THz Å），顺序同频率</td>
 </tr>
 <tr>
 <td><code>band_structure(path, *, points=51, connected=False)</code></td>
 <td><code>BandStructure</code></td>
-<td>the frequencies along a path</td>
+<td>沿路径的频率</td>
 </tr>
 <tr>
 <td><code>dos(mesh=20, *, frequencies=None, sigma=None, projected=False)</code></td>
 <td><code>PhononDOS</code></td>
-<td>the density of states</td>
+<td>态密度</td>
 </tr>
 <tr>
 <td><code>thermal(temperatures, *, mesh=20)</code></td>
 <td><code>ThermalProperties</code></td>
-<td>the thermodynamic properties of the vibrations</td>
+<td>振动的热力学性质</td>
 </tr>
 <tr>
 <td><code>gruneisen(q, *, smaller, larger)</code></td>
-<td>(3n,) or (K, 3n) float64</td>
-<td>the mode Grüneisen parameters, from the phonons at a smaller and a larger volume</td>
+<td>(3n,) 或 (K, 3n) float64</td>
+<td>模式 Grüneisen 参数，由较小和较大体积下的声子得到</td>
 </tr>
 <tr>
 <td><code>thermal_displacements(temperatures, *, mesh=20)</code></td>
 <td>(T, n, 3, 3) float64</td>
-<td>the mean products of the displacements of each atom of the cell along each pair of axes, in Å²</td>
+<td>晶胞中各原子沿每对坐标轴的位移乘积的平均值（Å²）</td>
 </tr>
 <tr>
 <td><code>with_dielectric(epsilon, born_charges)</code></td>
 <td><code>Phonons</code></td>
-<td>the same phonons of a polar crystal with the non-analytic correction (<a href="#results">below</a>)</td>
+<td>带非解析修正的极性晶体的同一套声子（<a href="#results">见下文</a>）</td>
 </tr>
 <tr>
 <td><code>epsilon</code>, <code>born_charges</code></td>
-<td>(3, 3) and (n, 3, 3) float64 or <code>None</code></td>
-<td>the dielectric tensor and the Born effective charges of the correction</td>
+<td>(3, 3) 和 (n, 3, 3) float64 或 <code>None</code></td>
+<td>该修正的介电张量和 Born 有效电荷</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Polar crystals.</strong> In an ionic crystal the long-range Coulomb forces of the atoms that
-move make the dynamical matrix depend on the direction from which <strong>q</strong> reaches Γ: the
-longitudinal optical modes, whose atoms move along <strong>q</strong>, rise above the transverse ones
-(LO-TO splitting), which forces of a finite supercell cannot hold. <code>with_dielectric</code> adds
-them from the Born effective charges and the high-frequency dielectric tensor, as
-phonopy's default does (<a href="../../reference/references/#gonze1997">Gonze and Lee 1997</a>):
-the dipole-dipole forces, summed over the reciprocal lattice, are taken out of the force
-constants at the wave vectors of the supercell and put back at every <strong>q</strong>, so that the
-dynamical matrix stays that of the force constants at those wave vectors. The charges
-and the tensor come from MDAPY's
-<a href="../../dft/electronic-structure/#results">DFT</a> (<code>ElectronicStructure.dielectric</code>) or any code:</p>
+<p><strong>极性晶体。</strong> 在离子晶体中，运动原子的长程 Coulomb 力使动力学矩阵依赖于 <strong>q</strong> 趋近 Γ 的方向：原子沿 <strong>q</strong> 运动的纵光学模高于横光学模（LO-TO 分裂），有限超胞的力无法包含这一点。<code>with_dielectric</code> 根据 Born 有效电荷和高频介电张量把这一分裂加进来，做法同 phonopy 的默认方式（<a href="../../reference/references/#gonze1997">Gonze and Lee 1997</a>）：把在倒格子上求和的偶极-偶极力从超胞各波矢处的力常数中扣除，再在每个 <strong>q</strong> 处加回，使得在这些波矢处动力学矩阵仍是力常数给出的矩阵。电荷和张量来自 MDAPY 的 <a href="../../dft/electronic-structure/#results">DFT</a>（<code>ElectronicStructure.dielectric</code>）或任何代码：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
@@ -2246,181 +2198,111 @@ and the tensor come from MDAPY's
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">polar</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">with_dielectric</span><span class="p">(</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">response</span><span class="o">.</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">born_charges</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">)</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># at Γ each line its own direction</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># the transverse modes alone</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direction</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># LO along a*</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># 在 Γ 处每条线段取其自身的方向</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># 仅横向模</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direction</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># 沿 a* 的 LO</span>
 </code></pre></div>
-<p>At Γ itself the frequencies depend on the direction: <code>frequencies</code> without <code>direction</code>
-gives the transverse ones and the longitudinal acoustic ones of the force constants,
-with it those approached from that direction; a band structure takes the direction of
-each of its lines, so that Γ between two lines can show two sets. The group velocities
-take the derivative of the correction too. The charges must add up to zero over the
-cell (the acoustic sum rule), the atoms in the order of the cell.</p>
-<p>Of a <a href="../sheets/">sheet</a> the dipoles are those of a sheet in vacuum, which screens them
-by itself alone: the longitudinal optical modes rise above the transverse ones linearly
-with |<strong>q</strong>| from Γ, where the two meet whatever the direction, as Quantum ESPRESSO's
-<code>matdyn.x</code> with <code>loto_2d</code> gives them
-(<a href="../../reference/references/#sohier2017">Sohier et al. 2017</a>). <code>epsilon</code> is then the
-dielectric tensor of the sheet in a box periodic in every direction with the vectors of
-the box of the sheet, as a DFT calculation of that periodic box gives it: its components
-in the plane, less 1, times half the height of the box, are the screening length of the
-sheet, which does not depend on the height. Of it and of the charges only what belongs
-to fields in the plane counts. The supercell's forces hold the sheets above and below
-less as the vacuum is thicker: a vacuum at least as thick as the supercell is wide keeps
-them small.</p>
-<p><strong>Infrared intensities.</strong> Light excites the modes at Γ that change the dipole of the
-cell. <code>infrared_intensities</code> gives the strength of each from the Born effective charges,
-with <code>polar</code> and <code>response</code> from above:</p>
+<p>在 Γ 点本身，频率依赖于方向：不带 <code>direction</code> 的 <code>frequencies</code> 给出横向模以及力常数的纵声学模，给出该参数时则是从该方向趋近的频率；能带结构取每条线段的方向，因此两条线段之间的 Γ 可能显示两组频率。群速度也对该修正求导。电荷在晶胞上之和必须为零（声学求和规则），原子顺序与晶胞一致。</p>
+<p>对<a href="../sheets/">二维薄片</a>，偶极子是真空中薄片的偶极子，仅由薄片自身屏蔽：纵光学模从 Γ 起随 |<strong>q</strong>| 线性地高于横光学模，两者在 Γ 处无论沿哪个方向趋近都相合，与 Quantum ESPRESSO 中带 <code>loto_2d</code> 的 <code>matdyn.x</code> 给出的一致（<a href="../../reference/references/#sohier2017">Sohier et al. 2017</a>）。此时 <code>epsilon</code> 是在每个方向都周期、盒子矢量与薄片盒子相同的盒子中薄片的介电张量，即该周期盒子的 DFT 计算所给的值：它的面内分量减 1 再乘以盒子高度的一半，就是薄片的屏蔽长度，它与盒子高度无关。介电张量和电荷中只有属于面内场的部分起作用。超胞的力中包含上下薄片的影响，真空层越厚影响越小：真空层厚度不小于超胞宽度即可使它很小。</p>
+<p><strong>红外强度。</strong> 光激发 Γ 处改变晶胞偶极矩的模式。<code>infrared_intensities</code> 由 Born 有效电荷给出每个模式的强度，其中 <code>polar</code> 和 <code>response</code> 来自上文：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">frequencies</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># THz</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">intensities</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">infrared_intensities</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">born_charges</span><span class="p">)</span>  <span class="c1"># e²/amu</span>
 </code></pre></div>
-<p>One e²/amu is 974.9 km/mol, the unit of molecular spectra. The modes are the transverse
-ones, whose frequencies infrared absorption shows. Of modes of one frequency only the sum
-of the intensities has a meaning. The translations have none when the charges add up to
-zero over the cell; what they show is the error of that sum.</p>
-<p><strong>Group velocities.</strong> The velocity of a mode is the derivative of its angular
-frequency with respect to the wave vector, from the derivative of the dynamical
-matrix. Modes of the same frequency, within 1e-4 THz, share a space in which any basis
-is as good; their velocities are those of the basis in which the derivative of the
-dynamical matrix along the direction (1, 2, 3) is diagonal, as in
-<a href="https://phonopy.github.io/phonopy/">phonopy</a>. With <code>symmetry</code>, the velocities are
-averaged over the rotations of the crystal, found by spglib, that keep the wave vector
-itself, which makes those of such modes keep the symmetry of the crystal. Modes below
-1e-4 THz, the translations at Γ, have none.</p>
+<p>1 个 e²/amu 等于 974.9 km/mol，即分子光谱中的单位。这些模式是横向模，红外吸收所显示的就是它们的频率。同一频率的多个模式中，只有强度之和有意义。当电荷在晶胞上之和为零时，平移模式的强度为零；它们显示出的数值是该求和的误差。</p>
+<p><strong>群速度。</strong> 模式的速度是其角频率对波矢的导数，由动力学矩阵的导数得到。频率相同（相差 1e-4 THz 以内）的模式张成一个空间，其中任何基都同样有效；它们的速度取使动力学矩阵沿方向 (1, 2, 3) 的导数成对角形的那组基，做法同 <a href="https://phonopy.github.io/phonopy/">phonopy</a>。使用 <code>symmetry</code> 时，速度在由 spglib 找到的、保持该波矢本身不变的晶体旋转上取平均，使这类模式的速度保持晶体的对称性。低于 1e-4 THz 的模式（Γ 处的平移）没有速度。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">result</span><span class="o">.</span><span class="n">group_velocities</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">])</span>  <span class="c1"># (3, 3) Å/ps</span>
 </code></pre></div>
-<p><strong>Band structures.</strong> <code>path</code> is one of:</p>
+<p><strong>能带结构。</strong> <code>path</code> 为以下之一：</p>
 <ul>
-<li><code>"auto"</code>: the standard path of the crystal from its symmetry, any crystal
-  in any orientation, by
-  <a href="https://seekpath.readthedocs.io">seekpath</a>
-  (<a href="../../reference/references/#hinuma2017">Hinuma et al. (2017)</a>); its
-  special points are turned into wave vectors of the cell;</li>
-<li><code>"sc"</code>, <code>"fcc"</code>, <code>"bcc"</code> or <code>"hexagonal"</code>: the standard path of that
-  lattice, that of <a href="../../reference/references/#setyawan2010">Setyawan and Curtarolo (2010)</a>
-  for sc, bcc and hexagonal and that of seekpath for fcc, for a cell with the axes of its conventional cell along
-  x, y and z, or with a along x and c along z, as <code>build_crystal</code> makes
-  them;</li>
-<li>the sections of a path by hand, each a list of labeled wave vectors
-  joined by straight lines, <code>[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]</code>,
-  each wave vector in the reciprocal vectors of the cell given. These depend on the
-  cell: in the primitive cell of an fcc lattice from <code>primitive_cell</code> X is
-  (0.5, 0.5, 0.5), not the
-  (0.5, 0, 0.5) of textbooks, whose primitive vectors differ, so a path copied from
-  a table may be wrong; the named paths are right for any cell in the orientation
-  <code>build_crystal</code> gives, primitive or not.</li>
+<li><code>"auto"</code>：由晶体对称性得到的标准路径，适用于任意取向的任意晶体，由 <a href="https://seekpath.readthedocs.io">seekpath</a> 给出（<a href="../../reference/references/#hinuma2017">Hinuma et al. (2017)</a>）；其特殊点换算为该晶胞的波矢；</li>
+<li><code>"sc"</code>、<code>"fcc"</code>、<code>"bcc"</code> 或 <code>"hexagonal"</code>：该晶格的标准路径，sc、bcc 和 hexagonal 用 <a href="../../reference/references/#setyawan2010">Setyawan and Curtarolo (2010)</a> 的路径，fcc 用 seekpath 的路径，适用于其惯用胞坐标轴沿 x、y、z，或 a 沿 x、c 沿 z 的晶胞（即 <code>build_crystal</code> 所构建的取向）；</li>
+<li>手动给出的路径各段，每段是由直线相连的带标签波矢列表，<code>[[("Γ", (0, 0, 0)), ("X", (0.5, 0.5, 0.5))], ...]</code>，各波矢以所给晶胞的倒格矢表示。它们依赖于晶胞：在 <code>primitive_cell</code> 得到的 fcc 晶格原胞中，X 是 (0.5, 0.5, 0.5)，而不是教科书中的 (0.5, 0, 0.5)（教科书的原胞基矢不同），因此从表格中照抄的路径可能是错的；对 <code>build_crystal</code> 所给取向的任何晶胞（无论是否原胞），命名路径都是正确的。</li>
 </ul>
-<p><code>points</code> is the number of wave vectors on each line. The frequencies are
-ascending at each wave vector, so that two branches that cross swap
-columns there; with <code>connected</code>, each column follows one branch through
-crossings, by its polarization vector from one wave vector to the next. At
-points where several branches have the same frequency, as at the special
-points, their polarization vectors mix, so each branch is followed past
-them by the vector it had before; at the start of a section, branches of
-the same frequency are told apart by their order at the next wave vector.</p>
+<p><code>points</code> 是每条线段上的波矢数。每个波矢处频率按升序排列，因此两支交叉时在交叉处交换所在的列；用 <code>connected</code> 时，每一列根据极化矢量从一个波矢到下一个波矢跟踪一支，穿过交叉点。在几支频率相同的点（如特殊点处），它们的极化矢量会混合，因此每一支用它此前的矢量穿过这些点进行跟踪；在某段起点处，频率相同的各支按它们在下一个波矢处的顺序区分。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>q</code></td>
 <td>(P, 3) float64</td>
-<td>the wave vectors</td>
+<td>波矢</td>
 </tr>
 <tr>
 <td><code>distances</code></td>
 <td>(P,) float64</td>
-<td>their distance along the path in 1/Å</td>
+<td>沿路径的距离（1/Å）</td>
 </tr>
 <tr>
 <td><code>frequencies</code></td>
 <td>(P, 3n) float64</td>
-<td>frequencies in THz, ascending, or a branch in each column when connected</td>
+<td>频率（THz），升序；连接时每列为一支</td>
 </tr>
 <tr>
 <td><code>labels</code></td>
-<td>tuple of (float64, str)</td>
-<td>the distance and label of each special point; where the path breaks, the two labels join, as in <code>"U\|K"</code></td>
+<td>(float64, str) 的元组</td>
+<td>各特殊点的距离和标签；路径断开处两个标签合并，如 <code>"U\|K"</code></td>
 </tr>
 <tr>
 <td><code>write(path)</code></td>
 <td></td>
-<td>writes the band structure as phonopy writes <code>band.dat</code></td>
+<td>按 phonopy 写 <code>band.dat</code> 的方式写出能带结构</td>
 </tr>
 </tbody>
 </table>
-<p><code>BandStructure.write</code> writes the format of phonopy's <code>band.dat</code>: the
-distances of the ends of the lines, then each branch line by line, the
-distances without the factor 2π as phonopy has them; files of MDAPY and of
-phonopy, from a calculation with VASP for example, plot the same way.
-<code>read_band_structure(path)</code> reads such a file into a <code>BandStructure</code>, its
-distances with the factor 2π, without the wave vectors, which the file
-does not hold. To draw a band structure of another calculation on one of
-MDAPY's along the same path, its distances can be moved line by line onto
-those of MDAPY, which differ as the lattice constants do:</p>
+<p><code>BandStructure.write</code> 写出 phonopy 的 <code>band.dat</code> 格式：先是各线段端点的距离，然后逐支逐段写出，距离不含因子 2π，与 phonopy 一致；MDAPY 的文件和 phonopy 的文件（例如来自 VASP 计算）绘图方式相同。<code>read_band_structure(path)</code> 把这种文件读入一个 <code>BandStructure</code>，距离带因子 2π，但没有波矢，因为文件中不保存波矢。要把另一计算的能带结构沿同一路径画到 MDAPY 的能带结构上，可逐段把其距离移到 MDAPY 的距离上，两者的差别随晶格常数而异：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_band_structure</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">read_band_structure</span><span class="p">(</span><span class="s2">"band.dat"</span><span class="p">)</span>  <span class="c1"># from phonopy</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">read_band_structure</span><span class="p">(</span><span class="s2">"band.dat"</span><span class="p">)</span>  <span class="c1"># 来自 phonopy</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">ends</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">dft</span><span class="o">.</span><span class="n">labels</span><span class="p">]</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">distances</span><span class="p">,</span> <span class="n">ends</span><span class="p">,</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">bands</span><span class="o">.</span><span class="n">labels</span><span class="p">])</span>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
 </code></pre></div>
-<p><strong>Densities of states.</strong> The modes on a mesh through Γ of <code>mesh</code> wave
-vectors along each reciprocal lattice vector give the density by the linear
-tetrahedron method, or with a Gaussian of width <code>sigma</code> THz for each mode.
-<code>frequencies</code> are where the density is given, by default 501 from 0 to a
-little above the highest. Imaginary frequencies, of a crystal that is not
-stable, show as negative ones, and the default frequencies then start a
-little below the lowest. With <code>projected</code>, each atom of the cell has its
-own part.</p>
+<p><strong>态密度。</strong> 沿每个倒格矢取 <code>mesh</code> 个波矢、过 Γ 点的网格上的模式给出态密度，用线性四面体法，或对每个模式用宽度为 <code>sigma</code> THz 的 Gauss 函数。<code>frequencies</code> 是给出态密度的频率点，默认为从 0 到略高于最高频率的 501 个点。不稳定晶体的虚频显示为负值，此时默认频率从略低于最低频率处开始。用 <code>projected</code> 时，晶胞中各原子有自己的分量。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>frequencies</code></td>
 <td>(F,) float64</td>
-<td>frequencies in THz</td>
+<td>频率（THz）</td>
 </tr>
 <tr>
 <td><code>dos</code></td>
 <td>(F,) float64</td>
-<td>states per THz per atom, integrating to 3</td>
+<td>每原子每 THz 的态数，积分为 3</td>
 </tr>
 <tr>
 <td><code>projected</code></td>
-<td>(F, n) float64 or <code>None</code></td>
-<td>the density of each atom of the cell, each integrating to 3, whose mean is <code>dos</code></td>
+<td>(F, n) float64 或 <code>None</code></td>
+<td>晶胞中各原子的态密度，各自积分为 3，其平均值为 <code>dos</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Thermodynamic properties.</strong> Sums over the modes on the mesh, per atom;
-modes below 1e-3 THz, the translations of the crystal, are left out. A mode
-of imaginary frequency has no harmonic free energy: along it the energy
-falls, so the thermodynamic properties of a crystal with such modes do not
-exist.</p>
+<p><strong>热力学性质。</strong> 对网格上的模式求和，按每原子计；低于 1e-3 THz 的模式（晶体的平移）不计入。虚频模式没有简谐自由能：沿该模式能量下降，因此含这类模式的晶体不存在热力学性质。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2428,43 +2310,35 @@ exist.</p>
 <td><code>temperatures</code></td>
 <td>(T,) float64</td>
 <td>K</td>
-<td>the temperatures</td>
+<td>温度</td>
 </tr>
 <tr>
 <td><code>free_energy</code></td>
 <td>(T,) float64</td>
 <td>eV</td>
-<td>the Helmholtz free energy <span class="arithmatex">\(F\)</span> of the vibrations, with the zero-point energy</td>
+<td>振动的 Helmholtz 自由能 <span class="arithmatex">\(F\)</span>，含零点能</td>
 </tr>
 <tr>
 <td><code>energy</code></td>
 <td>(T,) float64</td>
 <td>eV</td>
-<td>their energy <span class="arithmatex">\(E\)</span>, with the zero-point energy</td>
+<td>振动能量 <span class="arithmatex">\(E\)</span>，含零点能</td>
 </tr>
 <tr>
 <td><code>entropy</code></td>
 <td>(T,) float64</td>
 <td>eV/K</td>
-<td>their entropy <span class="arithmatex">\(S\)</span></td>
+<td>振动熵 <span class="arithmatex">\(S\)</span></td>
 </tr>
 <tr>
 <td><code>heat_capacity</code></td>
 <td>(T,) float64</td>
 <td>eV/K</td>
-<td>their heat capacity at constant volume <span class="arithmatex">\(C_V\)</span></td>
+<td>定容热容 <span class="arithmatex">\(C_V\)</span></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Mode Grüneisen parameters.</strong> How much the frequency of each mode falls as the
-crystal grows, γ = −(V/ω) dω/dV, from the phonons of the same crystal at a smaller and a
-larger volume, its atoms in the same order, such as the cell scaled by ±1 % of its
-volume; the atoms of a crystal with free coordinates are relaxed at each volume first,
-with the box fixed. The change of the dynamical matrix between the two volumes, over
-that of the volume, gives dω/dV of each mode; modes of nearly the same frequency, their
-squared frequencies closer than 1e-4 eV/(Å² amu) as phonopy takes them, are set apart in
-the basis in which that change is diagonal. Modes below 1e-3 THz, the translations,
-have none: NaN.</p>
+<p><strong>模式 Grüneisen 参数。</strong> 晶体膨胀时各模式频率下降多少，γ = −(V/ω) dω/dV，由同一晶体在较小和较大体积下（原子顺序相同）的声子得到，例如把晶胞按体积缩放 ±1 %；有自由坐标的晶体，其原子应先在每个体积下固定盒子弛豫。两个体积间动力学矩阵的变化除以体积变化，给出各模式的 dω/dV；频率几乎相同的模式（其频率平方之差小于 1e-4 eV/(Å² amu)，判据同 phonopy）在使该变化矩阵成对角形的基中分开。低于 1e-3 THz 的模式（平移）没有该参数：NaN。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">volume</span><span class="p">):</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
@@ -2475,118 +2349,60 @@ have none: NaN.</p>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">smaller</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">larger</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">1.01</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">result</span><span class="o">.</span><span class="n">gruneisen</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">smaller</span><span class="o">=</span><span class="n">smaller</span><span class="p">,</span> <span class="n">larger</span><span class="o">=</span><span class="n">larger</span><span class="p">)</span>  <span class="c1"># at X</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">result</span><span class="o">.</span><span class="n">gruneisen</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">smaller</span><span class="o">=</span><span class="n">smaller</span><span class="p">,</span> <span class="n">larger</span><span class="o">=</span><span class="n">larger</span><span class="p">)</span>  <span class="c1"># 在 X 处</span>
 </code></pre></div>
-<p><strong>Thermal displacements.</strong> The mean products ⟨u<sub>α</sub>u<sub>β</sub>⟩ of the
-displacements of each atom, with the zero point motion, by sums over the modes on the
-mesh; modes below 1e-3 THz, the translations, are left out. The diagonal holds the mean
-square displacements along x, y and z; the isotropic one is a third of the trace, and the
-Debye–Waller factor of X-ray and neutron diffraction is B = 8π² ⟨u<sup>2</sup>⟩ along the
-scattering vector. Copper with <code>EAM.zhou</code> at 300 K moves by 0.0067 Å² along each axis,
-so B = 0.53 Å².</p>
+<p><strong>热位移。</strong> 各原子位移（含零点运动）的乘积平均值 ⟨u<sub>α</sub>u<sub>β</sub>⟩，由网格上的模式求和得到；低于 1e-3 THz 的模式（平移）不计入。对角元是沿 x、y、z 的均方位移；各向同性值是迹的三分之一，X 射线和中子衍射的 Debye–Waller 因子是 B = 8π² ⟨u<sup>2</sup>⟩，沿散射矢量取值。用 <code>EAM.zhou</code> 的铜在 300 K 时沿每个轴的均方位移为 0.0067 Å²，因此 B = 0.53 Å²。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">u</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">thermal_displacements</span><span class="p">([</span><span class="mf">300.0</span><span class="p">],</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>  <span class="c1"># (1, n, 3, 3) Å²</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">isotropic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
 </code></pre></div>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>phonons</code> raises <code>InvalidParameter</code> for a box that is neither periodic in every
-direction nor that of a <a href="../sheets/">sheet</a>, or has no atoms, an atom with neither element nor mass, a
-calculator that does not compute forces, a supercell that is not positive
-integers or a matrix of integers with a positive determinant, and a
-displacement that is not positive;
-<code>primitive_cell</code> for a box that is not
-periodic. <code>frequencies</code>, <code>modes</code>, <code>group_velocities</code> and <code>gruneisen</code> raise it for wave vectors that
-are not three numbers each, <code>gruneisen</code> for phonons of other atoms or of volumes that are
-not smaller and larger; <code>band_structure</code> for an unknown lattice, a cell that
-is not that lattice in the standard orientation, a section of fewer than
-two wave vectors, or fewer than two points; <code>dos</code>, <code>thermal</code> and <code>thermal_displacements</code> for a mesh or a <code>sigma</code> that is not
-positive, and <code>thermal</code> and <code>thermal_displacements</code> for a negative temperature and for imaginary
-frequencies below −0.01 THz on the mesh, which mean that the crystal is not
-stable or the supercell is too small. <code>with_dielectric</code> raises <code>InvalidParameter</code> for a
-tensor that is not (3, 3) or charges that are not (n, 3, 3), and <code>infrared_intensities</code>
-for such charges.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The force constants are central differences of the forces
-<span class="arithmatex">\(\mathbf F\)</span> on the atoms <span class="arithmatex">\(j\)</span> of the supercell when atom <span class="arithmatex">\(a\)</span> of the first
-cell moves by <span class="arithmatex">\(\pm\Delta\)</span> (<code>displacement</code>) along the Cartesian direction <span class="arithmatex">\(\beta\)</span>:</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>在下列情况 <code>phonons</code> 抛出 <code>InvalidParameter</code>：盒子既非每个方向都周期也不是<a href="../sheets/">二维薄片</a>的盒子，或没有原子；原子既无元素也无质量；计算器不计算力；超胞不是正整数或行列式为正的整数矩阵；位移不为正。<code>primitive_cell</code> 在盒子非周期时抛出该异常。<code>frequencies</code>、<code>modes</code>、<code>group_velocities</code> 和 <code>gruneisen</code> 在有波矢不是三个数时抛出它；<code>gruneisen</code> 在声子属于其他原子、或体积并非一小一大时抛出它；<code>band_structure</code> 在晶格未知、晶胞不是该晶格的标准取向、某段少于两个波矢或点数少于两个时抛出它；<code>dos</code>、<code>thermal</code> 和 <code>thermal_displacements</code> 在网格或 <code>sigma</code> 不为正时抛出它，<code>thermal</code> 和 <code>thermal_displacements</code> 还在温度为负、以及网格上有低于 −0.01 THz 的虚频时抛出它（这意味着晶体不稳定或超胞太小）。张量不是 (3, 3) 或电荷不是 (n, 3, 3) 时，<code>with_dielectric</code> 抛出 <code>InvalidParameter</code>；<code>infrared_intensities</code> 对这样的电荷也抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>力常数是当第一个晶胞中原子 <span class="arithmatex">\(a\)</span> 沿笛卡尔方向 <span class="arithmatex">\(\beta\)</span> 移动 <span class="arithmatex">\(\pm\Delta\)</span>（<code>displacement</code>）时，超胞中原子 <span class="arithmatex">\(j\)</span> 所受力 <span class="arithmatex">\(\mathbf F\)</span> 的中心差分：</p>
 <div class="arithmatex">\[
 \Phi_{a\beta, j\gamma} = -\frac{F_{j\gamma}(+\Delta) - F_{j\gamma}(-\Delta)}{2\Delta},
 \]</div>
-<p>with <span class="arithmatex">\(F_{j\gamma}(\pm\Delta)\)</span> the component <span class="arithmatex">\(\gamma\)</span> of the force on atom <span class="arithmatex">\(j\)</span>. They are
-made symmetric, <span class="arithmatex">\(\Phi_{a\beta,(b,\mathbf L)\gamma} = \Phi_{b\gamma,(a,-\mathbf L)\beta}\)</span>,
-where <span class="arithmatex">\((b, \mathbf L)\)</span> is the copy of atom <span class="arithmatex">\(b\)</span> of the cell in the cell shifted by the
-lattice translation <span class="arithmatex">\(\mathbf L\)</span>,
-and summing to zero over <span class="arithmatex">\(j\)</span>, so that moving the whole crystal costs no
-energy. The dynamical matrix of the atoms <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(b\)</span> of the cell, of
-masses <span class="arithmatex">\(m_a\)</span> and <span class="arithmatex">\(m_b\)</span>, is</p>
+<p>其中 <span class="arithmatex">\(F_{j\gamma}(\pm\Delta)\)</span> 是原子 <span class="arithmatex">\(j\)</span> 所受力的分量 <span class="arithmatex">\(\gamma\)</span>。将它们对称化，<span class="arithmatex">\(\Phi_{a\beta,(b,\mathbf L)\gamma} = \Phi_{b\gamma,(a,-\mathbf L)\beta}\)</span>，其中 <span class="arithmatex">\((b, \mathbf L)\)</span> 是晶胞中原子 <span class="arithmatex">\(b\)</span> 在经晶格平移 <span class="arithmatex">\(\mathbf L\)</span> 后的晶胞中的副本，并使其对 <span class="arithmatex">\(j\)</span> 求和为零，从而整体移动晶体不耗能。晶胞中质量为 <span class="arithmatex">\(m_a\)</span> 和 <span class="arithmatex">\(m_b\)</span> 的原子 <span class="arithmatex">\(a\)</span> 和 <span class="arithmatex">\(b\)</span> 的动力学矩阵为</p>
 <div class="arithmatex">\[
 D_{a\beta, b\gamma}(\mathbf q) = \frac{1}{\sqrt{m_a m_b}} \sum_{j \in b}
 \Phi_{a\beta, j\gamma}\, \frac{1}{N_j} \sum_{\mathbf T}
 e^{i\mathbf q\cdot(\mathbf r_j + \mathbf T - \mathbf r_a)},
 \]</div>
-<p>where <span class="arithmatex">\(\mathbf q\)</span> is the wave vector, <span class="arithmatex">\(i\)</span> the imaginary unit, <span class="arithmatex">\(\mathbf r_a\)</span> and
-<span class="arithmatex">\(\mathbf r_j\)</span> the positions of the atoms, the sum runs over the atoms <span class="arithmatex">\(j\)</span> of the
-supercell that are copies of <span class="arithmatex">\(b\)</span>, and <span class="arithmatex">\(\mathbf T\)</span> over the <span class="arithmatex">\(N_j\)</span> translations of the
-supercell that put <span class="arithmatex">\(j\)</span> nearest to <span class="arithmatex">\(a\)</span>, all equally near
-(<a href="../../reference/references/#born1954">Born and Huang (1954)</a>). Its
-eigenvalues are <span class="arithmatex">\(\omega^2\)</span>, with <span class="arithmatex">\(\omega\)</span> the angular frequency and <span class="arithmatex">\(\nu = \omega/2\pi\)</span>
-the frequency, which takes the sign of the eigenvalue; its eigenvectors <span class="arithmatex">\(\mathbf e\)</span>
-are the polarization vectors, so that atom <span class="arithmatex">\(b\)</span> in the cell at the lattice translation
-<span class="arithmatex">\(\mathbf R\)</span> moves with the time <span class="arithmatex">\(t\)</span> as
-<span class="arithmatex">\(\mathbf e_b\, e^{i\mathbf q\cdot(\mathbf R + \mathbf r_b) - i\omega t}/\sqrt{m_b}\)</span>, with
-<span class="arithmatex">\(\mathbf e_b\)</span> the three components of <span class="arithmatex">\(\mathbf e\)</span> of atom <span class="arithmatex">\(b\)</span>.</p>
-<p>The infrared intensity of the mode <span class="arithmatex">\(s\)</span> at Γ is</p>
+<p>其中 <span class="arithmatex">\(\mathbf q\)</span> 为波矢，<span class="arithmatex">\(i\)</span> 为虚数单位，<span class="arithmatex">\(\mathbf r_a\)</span> 和 <span class="arithmatex">\(\mathbf r_j\)</span> 为原子位置，求和遍及超胞中作为 <span class="arithmatex">\(b\)</span> 副本的原子 <span class="arithmatex">\(j\)</span>，<span class="arithmatex">\(\mathbf T\)</span> 遍及超胞的 <span class="arithmatex">\(N_j\)</span> 个平移，这些平移使 <span class="arithmatex">\(j\)</span> 离 <span class="arithmatex">\(a\)</span> 最近且距离都相等（<a href="../../reference/references/#born1954">Born and Huang (1954)</a>）。其本征值为 <span class="arithmatex">\(\omega^2\)</span>，<span class="arithmatex">\(\omega\)</span> 为角频率，频率 <span class="arithmatex">\(\nu = \omega/2\pi\)</span> 取本征值的符号；其本征矢量 <span class="arithmatex">\(\mathbf e\)</span> 是极化矢量，因而在晶格平移 <span class="arithmatex">\(\mathbf R\)</span> 处晶胞中的原子 <span class="arithmatex">\(b\)</span> 随时间 <span class="arithmatex">\(t\)</span> 按 <span class="arithmatex">\(\mathbf e_b\, e^{i\mathbf q\cdot(\mathbf R + \mathbf r_b) - i\omega t}/\sqrt{m_b}\)</span> 运动，<span class="arithmatex">\(\mathbf e_b\)</span> 为 <span class="arithmatex">\(\mathbf e\)</span> 中原子 <span class="arithmatex">\(b\)</span> 的三个分量。</p>
+<p>Γ 处模式 <span class="arithmatex">\(s\)</span> 的红外强度为</p>
 <div class="arithmatex">\[
 I_s = \sum_\alpha \left| \sum_{a\beta} Z^*_{a,\alpha\beta}\,
 \frac{e_{a\beta}(s)}{\sqrt{m_a}} \right|^2,
 \]</div>
-<p><span class="arithmatex">\(Z^*_{a,\alpha\beta}\)</span> the change of the dipole of the cell along <span class="arithmatex">\(\alpha\)</span> as atom <span class="arithmatex">\(a\)</span>
-moves along <span class="arithmatex">\(\beta\)</span> (<a href="../../reference/references/#gonze1997">Gonze and Lee (1997)</a>).</p>
-<p>The density of states per atom of a cell of <span class="arithmatex">\(n\)</span> atoms, over <span class="arithmatex">\(K\)</span> wave
-vectors, is</p>
+<p><span class="arithmatex">\(Z^*_{a,\alpha\beta}\)</span> 为原子 <span class="arithmatex">\(a\)</span> 沿 <span class="arithmatex">\(\beta\)</span> 移动时晶胞偶极矩沿 <span class="arithmatex">\(\alpha\)</span> 的变化（<a href="../../reference/references/#gonze1997">Gonze and Lee (1997)</a>）。</p>
+<p>含 <span class="arithmatex">\(n\)</span> 个原子的晶胞在 <span class="arithmatex">\(K\)</span> 个波矢上的每原子态密度为</p>
 <div class="arithmatex">\[
 g(\nu) = \frac{1}{Kn}\sum_{\mathbf q, s} \delta(\nu - \nu_{\mathbf q s}),
 \]</div>
-<p>where <span class="arithmatex">\(\nu_{\mathbf q s}\)</span> is the frequency of the branch <span class="arithmatex">\(s\)</span>, one of <span class="arithmatex">\(3n\)</span>, at the wave
-vector <span class="arithmatex">\(\mathbf q\)</span> of the mesh, and <span class="arithmatex">\(\delta\)</span> the Dirac delta function, each delta function spread over the tetrahedra of the mesh between
-the frequencies at their corners
-(<a href="../../reference/references/#blochl1994">Blöchl et al. (1994)</a>), or a
-Gaussian. The projected density of atom <span class="arithmatex">\(a\)</span> weighs each mode by
-<span class="arithmatex">\(|\mathbf e_a|^2\)</span>, over the corners of each tetrahedron.</p>
-<p>The mode Grüneisen parameter of a mode of eigenvalue <span class="arithmatex">\(\omega^2\)</span> and polarization
-<span class="arithmatex">\(\mathbf e\)</span> at the volume <span class="arithmatex">\(V\)</span> of the cell is</p>
+<p>其中 <span class="arithmatex">\(\nu_{\mathbf q s}\)</span> 是网格波矢 <span class="arithmatex">\(\mathbf q\)</span> 处支 <span class="arithmatex">\(s\)</span>（<span class="arithmatex">\(3n\)</span> 支之一）的频率，<span class="arithmatex">\(\delta\)</span> 为 Dirac delta 函数，每个 delta 函数在网格的四面体上于顶点频率之间展开（<a href="../../reference/references/#blochl1994">Blöchl et al. (1994)</a>），或用 Gauss 函数。原子 <span class="arithmatex">\(a\)</span> 的投影态密度在每个四面体的顶点上用 <span class="arithmatex">\(|\mathbf e_a|^2\)</span> 对每个模式加权。</p>
+<p>本征值为 <span class="arithmatex">\(\omega^2\)</span>、极化矢量为 <span class="arithmatex">\(\mathbf e\)</span> 的模式在晶胞体积 <span class="arithmatex">\(V\)</span> 处的模式 Grüneisen 参数为</p>
 <div class="arithmatex">\[
 \gamma = -\frac{V}{\omega}\frac{\partial \omega}{\partial V}
 = -\frac{V}{2\omega^2}\, \mathbf e^\dagger \frac{D(V_+) - D(V_-)}{V_+ - V_-} \mathbf e ,
 \]</div>
-<p>where <span class="arithmatex">\(D(V_-)\)</span> and <span class="arithmatex">\(D(V_+)\)</span> are the dynamical matrices at the same wave vector of the
-phonons <code>smaller</code> and <code>larger</code>, at the volumes <span class="arithmatex">\(V_-\)</span> and <span class="arithmatex">\(V_+\)</span>, and <span class="arithmatex">\(\mathbf e^\dagger\)</span>
-is the conjugate transpose of <span class="arithmatex">\(\mathbf e\)</span>.</p>
-<p>The thermal displacements of atom <span class="arithmatex">\(a\)</span> are</p>
+<p>其中 <span class="arithmatex">\(D(V_-)\)</span> 和 <span class="arithmatex">\(D(V_+)\)</span> 是体积 <span class="arithmatex">\(V_-\)</span> 和 <span class="arithmatex">\(V_+\)</span> 下声子 <code>smaller</code> 和 <code>larger</code> 在同一波矢处的动力学矩阵，<span class="arithmatex">\(\mathbf e^\dagger\)</span> 是 <span class="arithmatex">\(\mathbf e\)</span> 的共轭转置。</p>
+<p>原子 <span class="arithmatex">\(a\)</span> 的热位移为</p>
 <div class="arithmatex">\[
 \langle u_{a\alpha} u_{a\beta} \rangle = \frac{1}{K m_a} \sum_{\mathbf q, s}
 \frac{\hbar}{\omega_{\mathbf q s}}\left(n_{\mathbf q s} + \frac12\right)
 \mathrm{Re}\, e_{a\alpha}(\mathbf q s)\, e^*_{a\beta}(\mathbf q s),
 \]</div>
-<p>the mean at the temperature <span class="arithmatex">\(T\)</span> of the products of the displacements <span class="arithmatex">\(u_{a\alpha}\)</span>
-and <span class="arithmatex">\(u_{a\beta}\)</span> of atom <span class="arithmatex">\(a\)</span> along the Cartesian directions <span class="arithmatex">\(\alpha\)</span> and <span class="arithmatex">\(\beta\)</span>, where
-<span class="arithmatex">\(\hbar\)</span> is the reduced Planck constant, <span class="arithmatex">\(\omega_{\mathbf q s}\)</span> the angular frequency of
-the branch <span class="arithmatex">\(s\)</span> at <span class="arithmatex">\(\mathbf q\)</span>, <span class="arithmatex">\(n_{\mathbf q s} = 1/(e^{\hbar\omega_{\mathbf q s}/k_BT} - 1)\)</span>
-its Bose–Einstein occupation, <span class="arithmatex">\(k_B\)</span> the Boltzmann constant, <span class="arithmatex">\(e_{a\alpha}(\mathbf q s)\)</span> the
-component <span class="arithmatex">\(\alpha\)</span> of atom <span class="arithmatex">\(a\)</span> of its polarization, <span class="arithmatex">\(e^*\)</span> the complex conjugate and
-<span class="arithmatex">\(\mathrm{Re}\)</span> the real part.</p>
-<p>With <span class="arithmatex">\(h\)</span> the Planck constant, <span class="arithmatex">\(k_B\)</span> the Boltzmann constant and <span class="arithmatex">\(x = h\nu/k_B T\)</span> at
-the temperature <span class="arithmatex">\(T\)</span>, each mode of frequency <span class="arithmatex">\(\nu\)</span> adds to the free energy <span class="arithmatex">\(F\)</span>, the
-energy <span class="arithmatex">\(E\)</span>, the entropy <span class="arithmatex">\(S\)</span> and the heat capacity at constant volume <span class="arithmatex">\(C_V\)</span></p>
+<p>即温度 <span class="arithmatex">\(T\)</span> 下原子 <span class="arithmatex">\(a\)</span> 沿笛卡尔方向 <span class="arithmatex">\(\alpha\)</span> 和 <span class="arithmatex">\(\beta\)</span> 的位移 <span class="arithmatex">\(u_{a\alpha}\)</span> 与 <span class="arithmatex">\(u_{a\beta}\)</span> 之积的平均值，其中 <span class="arithmatex">\(\hbar\)</span> 为约化 Planck 常数，<span class="arithmatex">\(\omega_{\mathbf q s}\)</span> 为 <span class="arithmatex">\(\mathbf q\)</span> 处支 <span class="arithmatex">\(s\)</span> 的角频率，<span class="arithmatex">\(n_{\mathbf q s} = 1/(e^{\hbar\omega_{\mathbf q s}/k_BT} - 1)\)</span> 为其 Bose–Einstein 占据数，<span class="arithmatex">\(k_B\)</span> 为 Boltzmann 常数，<span class="arithmatex">\(e_{a\alpha}(\mathbf q s)\)</span> 为其极化矢量中原子 <span class="arithmatex">\(a\)</span> 的分量 <span class="arithmatex">\(\alpha\)</span>，<span class="arithmatex">\(e^*\)</span> 为复共轭，<span class="arithmatex">\(\mathrm{Re}\)</span> 为实部。</p>
+<p>记 <span class="arithmatex">\(h\)</span> 为 Planck 常数、<span class="arithmatex">\(k_B\)</span> 为 Boltzmann 常数、温度 <span class="arithmatex">\(T\)</span> 下 <span class="arithmatex">\(x = h\nu/k_B T\)</span>，频率为 <span class="arithmatex">\(\nu\)</span> 的每个模式对自由能 <span class="arithmatex">\(F\)</span>、能量 <span class="arithmatex">\(E\)</span>、熵 <span class="arithmatex">\(S\)</span> 和定容热容 <span class="arithmatex">\(C_V\)</span> 的贡献为</p>
 <div class="arithmatex">\[
 F = \frac{h\nu}{2} + k_BT\ln(1 - e^{-x}),\quad
 E = h\nu\left(\frac12 + \frac{1}{e^x - 1}\right),\quad
 S = k_B\left[\frac{x}{e^x - 1} - \ln(1 - e^{-x})\right],\quad
 C_V = k_B\frac{x^2 e^x}{(e^x - 1)^2},
 \]</div>
-<p>and the sums over the <span class="arithmatex">\(3nK\)</span> modes are divided by <span class="arithmatex">\(nK\)</span>.</p>
-<p>The non-analytic correction of a polar crystal, as phonopy's default (method <code>"gonze"</code>),
-adds to the dynamical matrix, mass-weighted, the dipole-dipole term</p>
+<p>对 <span class="arithmatex">\(3nK\)</span> 个模式求和后除以 <span class="arithmatex">\(nK\)</span>。</p>
+<p>极性晶体的非解析修正（同 phonopy 的默认方式，即方法 <code>"gonze"</code>）向质量加权的动力学矩阵中加入偶极-偶极项</p>
 <div class="arithmatex">\[
 C_{ij}(\mathbf q) = \frac{4\pi e^2}{4\pi\varepsilon_0\,\Omega}\Big[\sum_{\mathbf G}
 \frac{(\mathbf K \cdot Z_i)(\mathbf K \cdot Z_j)^{\mathsf T}}{\mathbf K\cdot\varepsilon\mathbf K}
@@ -2594,16 +2410,8 @@ e^{-\mathbf K\cdot\varepsilon\mathbf K/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mat
 - \delta_{ij} \sum_{j'}\sum_{\mathbf G \ne 0} (\ldots)_{\mathbf q = 0}\Big],
 \qquad \mathbf K = \mathbf q + \mathbf G,
 \]</div>
-<p><span class="arithmatex">\(Z_i\)</span> the Born effective charge of atom <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(\varepsilon\)</span> the dielectric tensor and
-<span class="arithmatex">\(\Omega\)</span> the volume of the cell; the wave vectors here are without 2π. The sum runs over
-the reciprocal lattice vectors in a sphere that holds about 300 of them, and Λ makes the
-Gaussian 1e-10 at its surface; the term of <strong>K</strong> = 0 is
-<span class="arithmatex">\(\hat{\mathbf d}\hat{\mathbf d}^{\mathsf T}/\hat{\mathbf d}\cdot\varepsilon\hat{\mathbf d}\)</span>
-of the direction <span class="arithmatex">\(\hat{\mathbf d}\)</span> of approach, or zero without one. The force constants
-lose <span class="arithmatex">\(C\)</span> at the wave vectors of the supercell, each in the first Brillouin zone
-(phonopy's choice among equivalent points on its boundary), before the Fourier sum.</p>
-<p>Of a sheet of area <span class="arithmatex">\(A\)</span> the term is that of a sheet in vacuum screened by itself
-(<a href="../../reference/references/#sohier2017">Sohier et al. 2017</a>),</p>
+<p><span class="arithmatex">\(Z_i\)</span> 为原子 <span class="arithmatex">\(i\)</span> 的 Born 有效电荷，<span class="arithmatex">\(\varepsilon\)</span> 为介电张量，<span class="arithmatex">\(\Omega\)</span> 为晶胞体积；这里的波矢不含 2π。求和遍及一个包含约 300 个倒格矢的球内的倒格矢，Λ 使 Gauss 函数在球面上为 1e-10；<strong>K</strong> = 0 项在趋近方向 <span class="arithmatex">\(\hat{\mathbf d}\)</span> 下为 <span class="arithmatex">\(\hat{\mathbf d}\hat{\mathbf d}^{\mathsf T}/\hat{\mathbf d}\cdot\varepsilon\hat{\mathbf d}\)</span>，没有方向时为零。在做 Fourier 求和之前，力常数在超胞各波矢处扣除 <span class="arithmatex">\(C\)</span>，每个波矢取在第一 Brillouin 区内（在其边界上的等价点中按 phonopy 的方式选取）。</p>
+<p>对面积为 <span class="arithmatex">\(A\)</span> 的薄片，该项是真空中自我屏蔽薄片的项（<a href="../../reference/references/#sohier2017">Sohier et al. 2017</a>），</p>
 <div class="arithmatex">\[
 C_{ij}(\mathbf q) = \frac{4\pi^2 e^2}{4\pi\varepsilon_0\,A}\Big[\sum_{\mathbf G}
 \frac{(\mathbf K \cdot Z_i)(\mathbf K \cdot Z_j)^{\mathsf T}}
@@ -2612,10 +2420,8 @@ e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j
 - \delta_{ij} \sum_{j'}\sum_{\mathbf G \ne 0} (\ldots)_{\mathbf q = 0}\Big],
 \qquad r = \frac{c}{2}(\varepsilon_\parallel - 1),
 \]</div>
-<p>with <span class="arithmatex">\(\mathbf G\)</span> and <span class="arithmatex">\(\mathbf K\)</span> in the plane, in a circle that holds about 300 of the
-vectors, <span class="arithmatex">\(\varepsilon_\parallel\)</span> the components in the plane of the dielectric tensor of
-the periodic box of height <span class="arithmatex">\(c\)</span> and <span class="arithmatex">\(r\)</span> the screening length of the sheet. The term of
-<strong>K</strong> = 0 is zero, so that Γ has no direction.</p>
+<p>其中 <span class="arithmatex">\(\mathbf G\)</span> 和 <span class="arithmatex">\(\mathbf K\)</span> 在面内，取在包含约 300 个矢量的圆内，<span class="arithmatex">\(\varepsilon_\parallel\)</span> 是高度为 <span class="arithmatex">\(c\)</span> 的周期盒子介电张量的面内分量，<span class="arithmatex">\(r\)</span> 是薄片的屏蔽长度。<strong>K</strong> = 0 项为零，因此 Γ 处没有方向问题。</p>
+<!-- translated from d6ba2b56a904 -->
 
 
 

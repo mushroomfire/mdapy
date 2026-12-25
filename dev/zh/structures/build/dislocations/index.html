@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#dislocations" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1180,7 +1180,7 @@
   <a href="#anisotropic-elasticity-cylinders-and-quadrupoles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Anisotropic elasticity, cylinders and quadrupoles
+        各向异性弹性、圆柱和四极子
       
     </span>
   </a>
@@ -1191,7 +1191,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1202,7 +1202,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1213,7 +1213,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1224,7 +1224,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1235,7 +1235,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2207,7 +2207,7 @@
   <a href="#anisotropic-elasticity-cylinders-and-quadrupoles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Anisotropic elasticity, cylinders and quadrupoles
+        各向异性弹性、圆柱和四极子
       
     </span>
   </a>
@@ -2218,7 +2218,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2229,7 +2229,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2240,7 +2240,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2251,7 +2251,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2262,7 +2262,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2289,18 +2289,12 @@
   
 
 
-<h1 id="dislocations">Dislocations<a class="headerlink" href="#dislocations" title="Permanent link">&para;</a></h1>
-<p><code>insert_dislocation</code> displaces the atoms of a system by the elastic field of
-a straight dislocation, isotropic or anisotropic; <code>edge_dislocation</code> joins
-two crystals with one period more below a line than above it.
-<code>dislocation_cylinder</code> and <code>dislocation_quadrupole</code> build the two models of
-atomistic studies of dislocation cores around the common dislocations of
-bcc, fcc and diamond crystals, <code>DISLOCATIONS</code>, or your own: a cylinder with
-a fixed outer shell, and a periodic quadrupole.</p>
+<h1 id="_1">位错<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>insert_dislocation</code> 用直位错的弹性场（各向同性或各向异性）使体系的原子发生位移；<code>edge_dislocation</code> 拼接两块晶体，线以下比线以上多一个周期。<code>dislocation_cylinder</code> 和 <code>dislocation_quadrupole</code> 围绕 bcc、fcc 和金刚石晶体中的常见位错 <code>DISLOCATIONS</code> 或你自定义的位错，构建原子模拟研究位错芯的两种模型：外壳固定的圆柱，以及周期性四极子。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">edge_dislocation</span><span class="p">,</span> <span class="n">insert_dislocation</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># a screw dislocation along [111] in iron</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 铁中沿 [111] 的螺位错</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="s2">"bcc"</span><span class="p">,</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="mf">2.87</span><span class="p">,</span>
@@ -2311,14 +2305,14 @@ a fixed outer shell, and a periodic quadrupole.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">center</span> <span class="o">=</span> <span class="n">iron</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">screw</span> <span class="o">=</span> <span class="n">insert_dislocation</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">2.87</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="n">line</span><span class="o">=</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="n">center</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># an edge dislocation in copper: x along [1-10], y along the line, z normal</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># to the (111) glide plane; its Burgers vector along +y is 1/2 [-110]</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 铜中的刃位错：x 沿 [1-10]，y 沿位错线，z 垂直于</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># (111) 滑移面；沿 +y 方向的 Burgers 矢量为 1/2 [-110]</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">)</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">edge</span> <span class="o">=</span> <span class="n">edge_dislocation</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
 </code></pre></div>
-<p>Relaxed with a potential, the edge dislocation splits:</p>
+<p>用势函数弛豫后，刃位错分解：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
@@ -2335,17 +2329,10 @@ a fixed outer shell, and a periodic quadrupole.</p>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">)</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/dislocations.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">along_screw</span><span class="p">,</span> <span class="n">along_edge</span><span class="p">]))</span>
 </code></pre></div>
-<p><img alt="Dislocations" src="../../../../structures/build/images/dislocations.png" /></p>
-<p><em>Left: the screw dislocation in iron seen along its line: bcc atoms (amber)
-around the core (white); the faces of the box, where the cut ends, are not bcc
-either. Right: the relaxed edge dislocation in copper seen along its line,
-without the fcc atoms: two Shockley partials (white) around a ribbon of
-stacking fault (red), between the free surfaces at the top and the bottom.</em></p>
-<h2 id="anisotropic-elasticity-cylinders-and-quadrupoles">Anisotropic elasticity, cylinders and quadrupoles<a class="headerlink" href="#anisotropic-elasticity-cylinders-and-quadrupoles" title="Permanent link">&para;</a></h2>
-<p>With the elastic constants of the crystal, the displacements are those of
-anisotropic elasticity. The models take the elastic constants of the cubic
-cell, here those of the potentials, and relax with the atoms of the shell
-fixed:</p>
+<p><img alt="位错" src="../../../../structures/build/images/dislocations.png" /></p>
+<p><em>左：沿位错线看到的铁中螺位错：芯（白色）周围是 bcc 原子（琥珀色）；切割面终止处的盒子面上的原子也不是 bcc。右：沿位错线看到的铜中弛豫后的刃位错，不含 fcc 原子：两个 Shockley 分位错（白色）围着一条层错带（红色），位于上下两个自由表面之间。</em></p>
+<h2 id="anisotropic-elasticity-cylinders-and-quadrupoles">各向异性弹性、圆柱和四极子<a class="headerlink" href="#anisotropic-elasticity-cylinders-and-quadrupoles" title="Permanent link">&para;</a></h2>
+<p>给出晶体的弹性常数时，位移为各向异性弹性理论的位移。两种模型接受立方晶胞的弹性常数（这里取自势函数），弛豫时外壳原子固定：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">DISLOCATIONS</span><span class="p">,</span> <span class="n">dislocation_cylinder</span><span class="p">,</span> <span class="n">dislocation_quadrupole</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiamondStructure</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_constants</span>
@@ -2357,11 +2344,11 @@ fixed:</p>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">fe</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.865</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)),</span> <span class="n">zhou_fe</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">a_cu</span><span class="p">,</span> <span class="n">a_fe</span> <span class="o">=</span> <span class="n">cu</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="n">fe</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mi">4</span>  <span class="c1"># 3.615, 2.866 Å</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">c_cu</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">cu</span><span class="p">,</span> <span class="n">zhou_cu</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>  <span class="c1"># GPa: C11 168.5, C12 121.6, C44 75.4</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">c_fe</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">fe</span><span class="p">,</span> <span class="n">zhou_fe</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>  <span class="c1"># GPa: 229.6, 135.5, 116.7</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">a_cu</span><span class="p">,</span> <span class="n">a_fe</span> <span class="o">=</span> <span class="n">cu</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="n">fe</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mi">4</span>  <span class="c1"># 3.615、2.866 Å</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">c_cu</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">cu</span><span class="p">,</span> <span class="n">zhou_cu</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>  <span class="c1"># GPa：C11 168.5，C12 121.6，C44 75.4</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">c_fe</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">fe</span><span class="p">,</span> <span class="n">zhou_fe</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>  <span class="c1"># GPa：229.6、135.5、116.7</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># a screw dislocation of iron in anisotropic elasticity, in any system</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># 各向异性弹性下铁的螺位错，可用于任意体系</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">anisotropic</span> <span class="o">=</span> <span class="n">insert_dislocation</span><span class="p">(</span>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">iron</span><span class="p">,</span>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">2.87</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span>
@@ -2370,18 +2357,18 @@ fixed:</p>
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span>
 <a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="p">)</span>
 <a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1"># an edge dislocation of copper split into Shockley partials 20 Å apart, in</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="c1"># a cylinder of radius 50 Å whose outer 6 Å are fixed</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1"># 铜的刃位错，分解为相距 20 Å 的两个 Shockley 分位错，</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="c1"># 位于半径 50 Å、最外 6 Å 固定的圆柱中</span>
 <a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="n">edge</span> <span class="o">=</span> <span class="n">dislocation_cylinder</span><span class="p">(</span>
 <a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>    <span class="s2">"fcc edge"</span><span class="p">,</span> <span class="n">a_cu</span><span class="p">,</span> <span class="n">c_cu</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dissociation</span><span class="o">=</span><span class="mf">20.0</span>
 <a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="p">)</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="n">edge</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">edge</span><span class="p">,</span> <span class="n">zhou_cu</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># the shell stays put</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="n">edge</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">edge</span><span class="p">,</span> <span class="n">zhou_cu</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># 外壳保持不动</span>
 <a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="c1"># a periodic quadrupole of screw dislocations of iron</span>
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="c1"># 铁中螺位错的周期性四极子</span>
 <a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a><span class="n">quadrupole</span> <span class="o">=</span> <span class="n">dislocation_quadrupole</span><span class="p">(</span><span class="s2">"bcc screw"</span><span class="p">,</span> <span class="n">a_fe</span><span class="p">,</span> <span class="n">c_fe</span><span class="p">,</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">)</span>
 <a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a><span class="n">quadrupole</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">quadrupole</span><span class="p">,</span> <span class="n">zhou_fe</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a><span class="c1"># a 30° partial of silicon, its stacking fault reaching out to -x</span>
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a><span class="c1"># 硅的 30° 分位错，层错向 -x 方向延伸</span>
 <a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a><span class="n">partial</span> <span class="o">=</span> <span class="n">dislocation_cylinder</span><span class="p">(</span>
 <a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>    <span class="s2">"diamond 30 partial"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="p">(</span><span class="mf">165.6</span><span class="p">,</span> <span class="mf">63.9</span><span class="p">,</span> <span class="mf">79.5</span><span class="p">),</span> <span class="mf">30.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">2</span>
 <a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a><span class="p">)</span>
@@ -2401,26 +2388,18 @@ fixed:</p>
 <a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a><span class="p">]</span>
 <a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/dislocation-models.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
-<p><img alt="Dislocation models" src="../../../../structures/build/images/dislocation-models.png" /></p>
-<p><em>Seen along the lines. Left: the relaxed edge dislocation of copper,
-without the fcc atoms: two Shockley partials (white) around the ribbon of
-stacking fault (red), and the free surface of the cylinder. Middle: the
-quadrupole of screw dislocations of iron, relaxed, each core three columns
-of atoms that are not bcc (white). Right: the 30° partial of silicon on the
-glide set of {111} planes, its intrinsic stacking fault in hexagonal
-diamond (orange).</em></p>
-<p><code>DISLOCATIONS</code> holds these dislocations, each with x in its glide plane, y
-normal to it and z along its line, and the Burgers vector the
-<a href="../../../analysis/dislocations/">dislocation analysis</a> finds along +z:</p>
+<p><img alt="位错模型" src="../../../../structures/build/images/dislocation-models.png" /></p>
+<p><em>沿位错线看。左：弛豫后铜的刃位错，不含 fcc 原子：层错带（红色）周围的两个 Shockley 分位错（白色），以及圆柱的自由表面。中：弛豫后铁的螺位错四极子，每个芯是三列非 bcc 的原子（白色）。右：硅在 {111} 面 glide 组上的 30° 分位错，其本征层错呈六方金刚石（橙色）。</em></p>
+<p><code>DISLOCATIONS</code> 包含下列位错，每个都取 x 在其滑移面内、y 垂直于滑移面、z 沿位错线，Burgers 矢量为<a href="../../../analysis/dislocations/">位错分析</a>沿 +z 方向所得：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Burgers vector</th>
+<th>名称</th>
+<th>Burgers 矢量</th>
 <th>x</th>
 <th>y</th>
-<th>z (line)</th>
-<th>Partials</th>
+<th>z（位错线）</th>
+<th>分位错</th>
 </tr>
 </thead>
 <tbody>
@@ -2442,7 +2421,7 @@ normal to it and z along its line, and the Burgers vector the
 </tr>
 <tr>
 <td><code>"bcc mixed"</code></td>
-<td>1/2[-1-1-1], 70.5°</td>
+<td>1/2[-1-1-1]，70.5°</td>
 <td>[-1-1-2]</td>
 <td>[-110]</td>
 <td>[11-1]</td>
@@ -2486,7 +2465,7 @@ normal to it and z along its line, and the Burgers vector the
 <td>[11-2]</td>
 <td>[111]</td>
 <td>[1-10]</td>
-<td>two 30° partials</td>
+<td>两个 30° 分位错</td>
 </tr>
 <tr>
 <td><code>"diamond 60"</code></td>
@@ -2514,23 +2493,17 @@ normal to it and z along its line, and the Burgers vector the
 </tr>
 </tbody>
 </table>
-<p>The dislocations of diamond lie on the glide set, between the planes of a
-pair; the bcc screw dislocation in its easy core. A <code>Dislocation(structure,
-orientation, burgers, *, partial=False, core=(0.5, 0.5))</code> of your own takes
-any cubic structure, orientation and Burgers vector in the glide plane (in
-units of the lattice constant, in the axes of the cubic cell); <code>core</code> puts
-the line s rows of atoms along x from a row of the plane below it and t of
-the way to the plane above.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>金刚石的位错位于 glide 组上，即成对原子面之间；bcc 螺位错取其易芯（easy core）。你自定义的 <code>Dislocation(structure, orientation, burgers, *, partial=False, core=(0.5, 0.5))</code> 接受任意立方结构、取向和滑移面内的 Burgers 矢量（以晶格常数为单位，在立方晶胞坐标轴下）；<code>core</code> 把位错线放在从下方原子面某一行起沿 x 方向 s 个行间距处、向上方原子面走 t 比例处。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>insert_dislocation(system, burgers, *, line=2, normal=1, center=None, poisson=1/3, elastic=None, orientation=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2539,49 +2512,49 @@ the way to the plane above.</p>
 <td>(3,) float64</td>
 <td></td>
 <td>Å</td>
-<td>the Burgers vector the dislocation analysis finds along +<code>line</code>, in the plane of cut: its part along <code>line</code> is screw, the rest edge</td>
+<td>位错分析沿 +<code>line</code> 方向所得的 Burgers 矢量，位于切割面内：沿 <code>line</code> 的部分为螺型分量，其余为刃型分量</td>
 </tr>
 <tr>
 <td><code>line</code></td>
-<td>int32 or str</td>
+<td>int32 或 str</td>
 <td><code>"z"</code></td>
 <td></td>
-<td>the Cartesian axis along the dislocation line</td>
+<td>沿位错线的笛卡尔轴</td>
 </tr>
 <tr>
 <td><code>normal</code></td>
-<td>int32 or str</td>
+<td>int32 或 str</td>
 <td><code>"y"</code></td>
 <td></td>
-<td>the Cartesian axis normal to the plane of cut, other than <code>line</code></td>
+<td>垂直于切割面的笛卡尔轴，须不同于 <code>line</code></td>
 </tr>
 <tr>
 <td><code>center</code></td>
 <td>(3,) float64</td>
-<td>center of the box</td>
+<td>盒子中心</td>
 <td>Å</td>
-<td>a point of the line</td>
+<td>位错线上的一点</td>
 </tr>
 <tr>
 <td><code>poisson</code></td>
 <td>float64</td>
 <td>1/3</td>
 <td></td>
-<td>Poisson's ratio, for the edge part, in isotropic elasticity</td>
+<td>Poisson 比，用于各向同性弹性中的刃型部分</td>
 </tr>
 <tr>
 <td><code>elastic</code></td>
-<td>(3,) or (6, 6) float64</td>
+<td>(3,) 或 (6, 6) float64</td>
 <td><code>None</code></td>
-<td>any</td>
-<td>(C11, C12, C44) or the Voigt matrix of the elastic constants, in the axes of the cubic cell: anisotropic elasticity</td>
+<td>任意</td>
+<td>(C11, C12, C44) 或弹性常数的 Voigt 矩阵，在立方晶胞坐标轴下：各向异性弹性</td>
 </tr>
 <tr>
 <td><code>orientation</code></td>
-<td>three directions</td>
-<td>the cubic axes</td>
+<td>三个方向</td>
+<td>立方轴</td>
 <td></td>
-<td>the crystal directions along x, y and z, with <code>elastic</code></td>
+<td>沿 x、y、z 的晶向，与 <code>elastic</code> 配合使用</td>
 </tr>
 </tbody>
 </table>
@@ -2589,129 +2562,89 @@ the way to the plane above.</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>dislocation</code></td>
-<td>str or <code>Dislocation</code></td>
+<td>str 或 <code>Dislocation</code></td>
 <td></td>
 <td></td>
-<td>a name of <code>DISLOCATIONS</code> or a dislocation of your own</td>
+<td><code>DISLOCATIONS</code> 中的名称或自定义位错</td>
 </tr>
 <tr>
 <td><code>a</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>the lattice constant</td>
+<td>晶格常数</td>
 </tr>
 <tr>
 <td><code>elastic</code></td>
-<td>(3,) or (6, 6) float64</td>
+<td>(3,) 或 (6, 6) float64</td>
 <td></td>
-<td>any</td>
-<td>(C11, C12, C44) or the Voigt matrix, in the axes of the cubic cell</td>
+<td>任意</td>
+<td>(C11, C12, C44) 或 Voigt 矩阵，在立方晶胞坐标轴下</td>
 </tr>
 <tr>
 <td><code>radius</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>the radius of the cylinder</td>
+<td>圆柱半径</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>str or sequence</td>
+<td>str 或序列</td>
 <td><code>"X"</code></td>
 <td></td>
-<td>as for <code>build_crystal</code></td>
+<td>同 <code>build_crystal</code></td>
 </tr>
 <tr>
 <td><code>length</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>periods of the crystal along the line</td>
+<td>沿位错线的晶体周期数</td>
 </tr>
 <tr>
 <td><code>fixed</code></td>
 <td>float64</td>
 <td>6</td>
 <td>Å</td>
-<td>the thickness of the outer shell kept still, best at least the cutoff of the potential</td>
+<td>保持静止的外壳厚度，最好不小于势函数截断半径</td>
 </tr>
 <tr>
 <td><code>dissociation</code></td>
 <td>float64</td>
 <td>0</td>
 <td>Å</td>
-<td>the distance between the Shockley partials of an fcc or diamond dislocation, rounded to whole rows of atoms; 0 for a perfect one</td>
+<td>fcc 或金刚石位错的 Shockley 分位错间距，取整到整数个原子行；0 表示全位错</td>
 </tr>
 <tr>
 <td><code>displaced</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td><code>False</code> leaves the same atoms, in the same order, where the perfect crystal has them: the reference of the <a href="../../../analysis/dislocation-cores/">analyses of the core</a></td>
+<td><code>False</code> 时原子相同、顺序相同，但位于完美晶体中的位置：即<a href="../../../analysis/dislocation-cores/">位错芯分析</a>的参考构型</td>
 </tr>
 </tbody>
 </table>
-<p><code>dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)</code>
-takes the same <code>dislocation</code>, <code>a</code>, <code>elastic</code>, <code>elements</code>,
-<code>dissociation</code> and <code>displaced</code> (with <code>False</code> its box is not tilted either), and <code>repeat</code>, the periods of the oriented crystal along x,
-y and z, at least 2 along x and y; a perfect dislocation, not a partial.</p>
-<p><code>edge_dislocation(cell, repeat)</code> takes an orthogonal periodic <code>cell</code> whose
-period along x is the Burgers vector, and <code>repeat</code> = (nx, ny, nz): nx + 1
-periods along x below the line and nx above, ny along y, nz along z, at
-least 2.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>insert_dislocation</code> returns the same atoms, displaced, in the same box. The
-displacements do not fit a box periodic across the line: the plane of cut
-reaches one face of the box, where the crystal is no longer continuous.</p>
-<p><code>dislocation_cylinder</code> returns the cylinder along z, the line in the
-middle of x and y, in a box periodic along z only, with a column <code>movable</code>
-(N, 3) that is False for the atoms of the fixed shell, which <code>minimize</code>
-keeps still. <code>dislocation_quadrupole</code> returns a fully periodic
-crystal with a dislocation at a quarter of x and y and the opposite one half
-a box away along both, so that each has four of the other sign around it;
-its box is tilted by the plastic strain of the dipole, and with an edge part
-a slab of atoms between their glide planes is taken away, as the
-definition below tells.</p>
-<p><code>edge_dislocation</code> returns the lower crystal compressed and the upper one
-stretched along x to nx + 1/2 periods, in a box periodic along x and y and
-not along z; the line lies between them at the middle of x. Relaxed with a
-potential, the dislocation takes its core; in fcc metals it splits into two
-Shockley partials around a ribbon of stacking fault.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>insert_dislocation</code> raises <code>InvalidParameter</code> for the same axis as line and
-normal, a Burgers vector out of the plane of cut or not of three
-components, a Poisson's ratio out of (−1, 0.5), elastic constants not of
-(3,) or (6, 6) or not symmetric and positive definite, an orientation not
-of three orthogonal directions, an unknown axis, or an atom on the line;
-<code>edge_dislocation</code> for a cell that is not orthogonal and periodic, or a
-<code>repeat</code> too small. <code>Dislocation</code> raises it for a structure that is not
-cubic, an orientation that is not orthogonal and right-handed, and a
-Burgers vector that is zero or out of the glide plane;
-<code>dislocation_cylinder</code> and <code>dislocation_quadrupole</code> for an unknown name, a
-radius that is not positive, a negative <code>fixed</code> or <code>dissociation</code>, a
-<code>length</code> that is not a positive integer, a <code>repeat</code> below 2 along x or y,
-a partial in a quadrupole, and a dissociation of a partial, of a
-dislocation outside fcc and diamond, off a {111} plane or not made of two
-Shockley partials.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The Burgers vector <span class="arithmatex">\(\mathbf b\)</span> of a dislocation along +<code>line</code> is the one
-the <a href="../../../analysis/dislocations/">dislocation analysis</a> finds, as OVITO's:
-the opposite of that of Hirth and Lothe (FS/RH), whose displacements are
-those of <span class="arithmatex">\(-\mathbf b\)</span> here. With <span class="arithmatex">\(x_1\)</span> along the edge part <span class="arithmatex">\(b_e\)</span> of the
-Burgers vector, <span class="arithmatex">\(x_2\)</span> along <code>normal</code> and <span class="arithmatex">\(x_3\)</span> along <code>line</code>, measured from
-<code>center</code>, the screw part <span class="arithmatex">\(b_s\)</span> displaces the atoms along the line and the
-edge part across it, as in isotropic elasticity:</p>
+<p><code>dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)</code> 接受相同的 <code>dislocation</code>、<code>a</code>、<code>elastic</code>、<code>elements</code>、<code>dissociation</code> 和 <code>displaced</code>（<code>False</code> 时其盒子也不倾斜），以及 <code>repeat</code>，即取向晶体沿 x、y、z 的周期数，x 和 y 方向至少为 2；只支持全位错，不支持分位错。</p>
+<p><code>edge_dislocation(cell, repeat)</code> 接受一个沿 x 的周期等于 Burgers 矢量的正交周期 <code>cell</code>，以及 <code>repeat</code> = (nx, ny, nz)：沿 x 在线以下 nx + 1 个周期、线以上 nx 个，沿 y 为 ny、沿 z 为 nz，且至少为 2。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>insert_dislocation</code> 返回盒子不变、发生了位移的同一批原子。若盒子在垂直于位错线的方向上是周期的，这些位移与周期性不相容：切割面延伸到盒子的一个面，晶体在那里不再连续。</p>
+<p><code>dislocation_cylinder</code> 返回沿 z 方向的圆柱，位错线位于 x 和 y 的中间，盒子只沿 z 周期，带有 <code>movable</code> 列 (N, 3)，固定外壳的原子为 False，<code>minimize</code> 使它们保持不动。<code>dislocation_quadrupole</code> 返回一个完全周期的晶体，在 x、y 各四分之一处有一个位错，在沿两个方向各偏移半个盒子处有一个反号位错，因此每个位错周围有四个异号位错；其盒子按偶极子的塑性应变倾斜，有刃型分量时还要移去两滑移面之间的一片原子，见下面的定义。</p>
+<p><code>edge_dislocation</code> 返回下方晶体压缩、上方晶体拉伸，沿 x 变为 nx + 1/2 个周期，盒子沿 x 和 y 周期、沿 z 非周期；位错线位于两者之间、x 的中间。用势函数弛豫后位错形成其芯；在 fcc 金属中分解为层错带两侧的两个 Shockley 分位错。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>insert_dislocation</code> 在下列情况下抛出 <code>InvalidParameter</code>：位错线与法向取同一轴；Burgers 矢量不在切割面内或分量数不是三个；Poisson 比超出 (−1, 0.5)；弹性常数的形状不是 (3,) 或 (6, 6)，或不是对称正定的；取向不是三个正交方向；轴未知；或有原子位于位错线上。<code>edge_dislocation</code> 在晶胞非正交、非周期，或 <code>repeat</code> 过小时抛出。<code>Dislocation</code> 在结构不是立方、取向不是正交右手系，以及 Burgers 矢量为零或不在滑移面内时抛出；<code>dislocation_cylinder</code> 和 <code>dislocation_quadrupole</code> 在名称未知、半径不为正、<code>fixed</code> 或 <code>dissociation</code> 为负、<code>length</code> 不是正整数、<code>repeat</code> 沿 x 或 y 小于 2、在四极子中放分位错，以及对分位错、对非 fcc 和金刚石的位错、对不在 {111} 面上或不由两个 Shockley 分位错组成的位错给出分解时抛出。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>沿 +<code>line</code> 的位错的 Burgers 矢量 <span class="arithmatex">\(\mathbf b\)</span> 是<a href="../../../analysis/dislocations/">位错分析</a>所得的那个，与 OVITO 的相同：它与 Hirth 和 Lothe（FS/RH）约定的矢量方向相反，后者的位移对应这里的 <span class="arithmatex">\(-\mathbf b\)</span>。取 <span class="arithmatex">\(x_1\)</span> 沿 Burgers 矢量的刃型部分 <span class="arithmatex">\(b_e\)</span>、<span class="arithmatex">\(x_2\)</span> 沿 <code>normal</code>、<span class="arithmatex">\(x_3\)</span> 沿 <code>line</code>，自 <code>center</code> 量起，螺型部分 <span class="arithmatex">\(b_s\)</span> 使原子沿位错线位移，刃型部分使原子在垂直于线的方向位移，与各向同性弹性中一样：</p>
 <div class="arithmatex">\[
 u_3 = -\frac{b_s}{2\pi} \operatorname{atan2}(x_2, x_1),
 \]</div>
@@ -2720,79 +2653,32 @@ u_1 = -\frac{b_e}{2\pi}\left[\arctan\frac{x_2}{x_1} + \frac{x_1 x_2}{2(1-\nu)(x_
 \qquad
 u_2 = \frac{b_e}{2\pi}\left[\frac{1-2\nu}{4(1-\nu)} \ln(x_1^2 + x_2^2) + \frac{x_1^2 - x_2^2}{4(1-\nu)(x_1^2+x_2^2)}\right],
 \]</div>
-<p>with <span class="arithmatex">\(u_1\)</span>, <span class="arithmatex">\(u_2\)</span> and <span class="arithmatex">\(u_3\)</span> the displacements along <span class="arithmatex">\(x_1\)</span>, <span class="arithmatex">\(x_2\)</span> and <span class="arithmatex">\(x_3\)</span>, and <span class="arithmatex">\(\nu\)</span>
-Poisson's ratio: counterclockwise around the line, the atoms
-along a circuit add up to <span class="arithmatex">\(\mathbf b\)</span> in the perfect crystal. The cut of the screw part is the half plane
-<span class="arithmatex">\(x_1 &lt; 0\)</span>; that of the edge part the half plane <span class="arithmatex">\(x_1 &gt; 0\)</span>, where the atoms
-below the plane first move by <span class="arithmatex">\(|b_e|/2\)</span> along <span class="arithmatex">\(x_1\)</span> and those above it move
-back by <span class="arithmatex">\(|b_e|/2\)</span> after the displacement, as atomsk does with <code>-dislocation
-... edge</code>.</p>
-<p>In anisotropic elasticity, with <span class="arithmatex">\(C_{ijkl}\)</span> the elastic constants in the
-axes <span class="arithmatex">\(x_1\)</span>, <span class="arithmatex">\(x_2\)</span>, <span class="arithmatex">\(x_3\)</span> of the dislocation, the displacements are those of
-Stroh,</p>
+<p>其中 <span class="arithmatex">\(u_1\)</span>、<span class="arithmatex">\(u_2\)</span>、<span class="arithmatex">\(u_3\)</span> 是沿 <span class="arithmatex">\(x_1\)</span>、<span class="arithmatex">\(x_2\)</span>、<span class="arithmatex">\(x_3\)</span> 的位移，<span class="arithmatex">\(\nu\)</span> 为 Poisson 比：绕位错线逆时针沿原子走一个回路，把各步按完美晶体中的对应矢量相加，得到 <span class="arithmatex">\(\mathbf b\)</span>。螺型部分的切割面是半平面 <span class="arithmatex">\(x_1 &lt; 0\)</span>；刃型部分的切割面是半平面 <span class="arithmatex">\(x_1 &gt; 0\)</span>，在那里平面以下的原子先沿 <span class="arithmatex">\(x_1\)</span> 移动 <span class="arithmatex">\(|b_e|/2\)</span>，平面以上的原子在位移之后回移 <span class="arithmatex">\(|b_e|/2\)</span>，做法同 atomsk 的 <code>-dislocation ... edge</code>。</p>
+<p>在各向异性弹性中，以 <span class="arithmatex">\(C_{ijkl}\)</span> 表示位错坐标轴 <span class="arithmatex">\(x_1\)</span>、<span class="arithmatex">\(x_2\)</span>、<span class="arithmatex">\(x_3\)</span> 下的弹性常数，位移为 Stroh 的解：</p>
 <div class="arithmatex">\[
 \mathbf u = -\frac{1}{\pi} \operatorname{Im} \sum_{\alpha=1}^{3}
 \mathbf a_\alpha \ln(x_1 + p_\alpha x_2)\, \mathbf l_\alpha \cdot \mathbf b ,
 \]</div>
-<p>where <span class="arithmatex">\(\mathbf u\)</span> is the displacement, <span class="arithmatex">\(\operatorname{Im}\)</span> the imaginary part,
-<span class="arithmatex">\(\alpha = 1, 2, 3\)</span> numbers the roots <span class="arithmatex">\(p_\alpha\)</span> of positive imaginary part of
-<span class="arithmatex">\(\det[Q + p(R + R^\mathsf T) + p^2 T] = 0\)</span>, with the <span class="arithmatex">\(3 \times 3\)</span> matrices
-<span class="arithmatex">\(Q_{ik} = C_{i1k1}\)</span>, <span class="arithmatex">\(R_{ik} = C_{i1k2}\)</span> and <span class="arithmatex">\(T_{ik} = C_{i2k2}\)</span>, and
-<span class="arithmatex">\((\mathbf a_\alpha, \mathbf l_\alpha)\)</span> are the eigenvectors of the sextic problem of
-Stroh, the displacement and the traction parts of each root, scaled to
-<span class="arithmatex">\(2\, \mathbf a_\alpha \cdot \mathbf l_\alpha = 1\)</span>. The cut is the half
-plane <span class="arithmatex">\(x_1 &lt; 0\)</span> for every part; crossing it from below to above, the
-displacement drops by <span class="arithmatex">\(\mathbf b\)</span>. With the line along z and the cut
-normal to y, these are the displacements of atomsk with an elastic tensor
-for <span class="arithmatex">\(-\mathbf b\)</span>.
-When the roots come closer than <span class="arithmatex">\(10^{-4}\)</span>, the crystal is isotropic about
-the line as far as it matters, and the isotropic displacements above take
-their place, with Poisson's ratio of the Voigt average.</p>
-<p>In the models a dislocation splits into Shockley partials <span class="arithmatex">\(\mathbf b =
-\mathbf b_1 + \mathbf b_2\)</span> on its {111} glide plane, <span class="arithmatex">\(\mathbf b_2\)</span> on
-the +x side; their cuts make the crystal above the plane between them move
-by <span class="arithmatex">\(-\mathbf b_2\)</span>, which must be an intrinsic stacking fault: the
-projection on the plane of a nearest neighbor above it. Each line sits
-between two planes of atoms and between rows of atoms along x, the
-displacements taken at the positions of the perfect crystal.</p>
-<p>In the quadrupole the cut runs from the first dislocation along its glide
-plane to halfway, across the planes between them, and along the glide
-plane of the second to it. Across the planes, an edge part <span class="arithmatex">\(b_x\)</span> would
-open a gap or crowd the atoms; the second dislocation is taken above or
-below the first so that it crowds them, and the slab of atoms of width
-<span class="arithmatex">\(|b_x|\)</span> beside the cut is taken away. The displacements of the dipole and
-its images within 10 periods of the box both ways are summed; the sum is
-periodic only up to a linear term, which is set so that the displacements
-change by <span class="arithmatex">\(\Delta_k\)</span> from one periodic image to the next, the box vectors
-<span class="arithmatex">\(\mathbf c_k\)</span> (<span class="arithmatex">\(k = 1, 2\)</span>) becoming <span class="arithmatex">\(\mathbf c_k + \Delta_k\)</span>:</p>
+<p>其中 <span class="arithmatex">\(\mathbf u\)</span> 是位移，<span class="arithmatex">\(\operatorname{Im}\)</span> 为虚部，<span class="arithmatex">\(\alpha = 1, 2, 3\)</span> 编号 <span class="arithmatex">\(\det[Q + p(R + R^\mathsf T) + p^2 T] = 0\)</span> 的虚部为正的根 <span class="arithmatex">\(p_\alpha\)</span>，<span class="arithmatex">\(3 \times 3\)</span> 矩阵为 <span class="arithmatex">\(Q_{ik} = C_{i1k1}\)</span>、<span class="arithmatex">\(R_{ik} = C_{i1k2}\)</span>、<span class="arithmatex">\(T_{ik} = C_{i2k2}\)</span>，<span class="arithmatex">\((\mathbf a_\alpha, \mathbf l_\alpha)\)</span> 是 Stroh 六阶本征问题的本征矢量，即每个根的位移部分和面力部分，归一化为 <span class="arithmatex">\(2\, \mathbf a_\alpha \cdot \mathbf l_\alpha = 1\)</span>。螺型和刃型各部分的切割面都是半平面 <span class="arithmatex">\(x_1 &lt; 0\)</span>；自下而上穿过它时，位移减少 <span class="arithmatex">\(\mathbf b\)</span>。当位错线沿 z、切割面法向为 y 时，这些就是 atomsk 带弹性张量时对 <span class="arithmatex">\(-\mathbf b\)</span> 给出的位移。当这些根彼此接近到 <span class="arithmatex">\(10^{-4}\)</span> 以内时，就实际效果而言晶体关于位错线是各向同性的，改用上面的各向同性位移，Poisson 比取 Voigt 平均值。</p>
+<p>在上述模型中，位错在其 {111} 滑移面上分解为 Shockley 分位错 <span class="arithmatex">\(\mathbf b = \mathbf b_1 + \mathbf b_2\)</span>，<span class="arithmatex">\(\mathbf b_2\)</span> 在 +x 一侧；它们的切割使二者之间面以上的晶体移动 <span class="arithmatex">\(-\mathbf b_2\)</span>，该位移必须形成本征层错，即等于指向上方某个最近邻的矢量在该面上的投影。每条位错线位于两个原子面之间、沿 x 的原子行之间，位移按完美晶体中的位置取值。</p>
+<p>在四极子中，切割面从第一个位错沿其滑移面延伸到一半处，再穿过两滑移面之间的原子面，然后沿第二个位错的滑移面到达它。穿过原子面时，刃型分量 <span class="arithmatex">\(b_x\)</span> 会打开间隙或使原子拥挤；第二个位错取在第一个的上方或下方，使该刃型分量造成原子拥挤（而不是张开缝隙），并移去切割面旁宽度为 <span class="arithmatex">\(|b_x|\)</span> 的一片原子。偶极子及其两个方向上各 10 个周期以内的镜像的位移相加；该和只在相差一个线性项的意义上是周期的，这一项这样确定：位移从一个周期镜像到下一个改变 <span class="arithmatex">\(\Delta_k\)</span>，盒子矢量 <span class="arithmatex">\(\mathbf c_k\)</span>（<span class="arithmatex">\(k = 1, 2\)</span>）变为 <span class="arithmatex">\(\mathbf c_k + \Delta_k\)</span>：</p>
 <div class="arithmatex">\[
 \Delta_k = -\frac{1}{L_x L_y} \sum_{\text{cuts}} \mathbf b_s
 \,(\hat{\mathbf z} \times \mathbf d_s) \cdot \mathbf c_k ,
 \]</div>
-<p>with <span class="arithmatex">\(L_x\)</span> and <span class="arithmatex">\(L_y\)</span> the lengths of the box along x and y, <span class="arithmatex">\(\hat{\mathbf z}\)</span> the unit
-vector along the lines, <span class="arithmatex">\(\mathbf d_s\)</span> each piece of the cut and <span class="arithmatex">\(\mathbf b_s\)</span> minus the
-Burgers vector of the lines before it: the plastic strain of the dipole,
-which leaves no mean stress in the crystal.</p>
+<p>其中 <span class="arithmatex">\(L_x\)</span> 和 <span class="arithmatex">\(L_y\)</span> 是盒子沿 x 和 y 的长度，<span class="arithmatex">\(\hat{\mathbf z}\)</span> 是沿位错线的单位矢量，<span class="arithmatex">\(\mathbf d_s\)</span> 是切割面的每一段，<span class="arithmatex">\(\mathbf b_s\)</span> 是它之前各位错线 Burgers 矢量之和的相反数：即偶极子的塑性应变，它使晶体中不留平均应力。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../../reference/references/#hirth1982">Hirth and Lothe (1982)</a>; with
-elastic constants <a href="../../../reference/references/#stroh1958">Stroh (1958)</a>;
-for the quadrupole <a href="../../../reference/references/#bulatov2006">Bulatov and Cai (2006)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../../reference/references/#hirth1982">Hirth and Lothe (1982)</a>；使用弹性常数时引用 <a href="../../../reference/references/#stroh1958">Stroh (1958)</a>；四极子引用 <a href="../../../reference/references/#bulatov2006">Bulatov and Cai (2006)</a>。</p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../analysis/dislocation-cores/">Dislocation cores</a>: differential displacements, the
-  Nye tensor and the disregistry of these models.</li>
-<li>atomsk <a href="https://atomsk.univ-lille.fr/doc/en/option_disloc.html"><code>-dislocation</code></a>,
-  whose isotropic screw and edge dislocations, and dislocations with an
-  elastic tensor along z cut normal to y, <code>insert_dislocation</code> gives to
-  rounding for the opposite Burgers vector: atomsk follows Hirth and Lothe.</li>
-<li><a href="https://github.com/libAtoms/matscipy">matscipy</a>, whose dislocation module
-  builds the same models.</li>
-<li><a href="../slip-systems/">Surfaces and slip systems</a> for the slip systems of
-  these dislocations, and <a href="../../../properties/defect-energies/">Defect energies</a>
-  for their stacking faults.</li>
+<li><a href="../../../analysis/dislocation-cores/">位错芯</a>：这些模型的差分位移、Nye 张量和错排量。</li>
+<li>atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/option_disloc.html"><code>-dislocation</code></a>，对于相反的 Burgers 矢量，它的各向同性螺位错和刃位错，以及位错线沿 z、切割面法向为 y 且给弹性张量的位错，<code>insert_dislocation</code> 在舍入误差内给出相同结果：atomsk 遵循 Hirth 和 Lothe 的约定。</li>
+<li><a href="https://github.com/libAtoms/matscipy">matscipy</a>，其位错模块构建同样的模型。</li>
+<li><a href="../slip-systems/">表面与滑移系</a>给出这些位错的滑移系，<a href="../../../properties/defect-energies/">缺陷能量</a>给出它们的层错。</li>
 </ul>
+<!-- translated from e7fd80925f65 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#free-energy" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1413,7 +1413,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1424,7 +1424,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1435,7 +1435,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2022,7 +2022,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2033,7 +2033,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2044,7 +2044,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2071,15 +2071,10 @@
   
 
 
-<h1 id="free-energy">Free energy<a class="headerlink" href="#free-energy" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../../simulation/gpu/">GPU</a> with a potential there · <a href="../../simulation/in-lammps/">LAMMPS</a></p>
-<p><code>mdapy.properties.thermodynamics.free_energy(system, potential, temperatures)</code> gives the free
-energy of a solid or a liquid per atom from <a href="../../simulation/running/">molecular dynamics</a>, in
-MDAPY, or in LAMMPS for a <a href="../../simulation/potentials/lammps/">LAMMPS calculator</a>: at one temperature by
-switching to a system whose free energy is known, and from there to other
-temperatures by the enthalpy along a run.</p>
-<p>Solid argon at 40 K and zero pressure, with MDAPY's
-<a href="../../simulation/potentials/pair-potentials/">Lennard-Jones</a> potential:</p>
+<h1 id="_1">自由能<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../../simulation/gpu/">GPU</a>（势函数在其上时） · <a href="../../simulation/in-lammps/">LAMMPS</a></p>
+<p><code>mdapy.properties.thermodynamics.free_energy(system, potential, temperatures)</code> 由<a href="../../simulation/running/">分子动力学</a>给出固体或液体每原子的自由能，动力学在 MDAPY 中运行，<a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>则在 LAMMPS 中运行：在一个温度下切换到自由能已知的体系得到，再沿一次运行中的焓推到其他温度。</p>
+<p>40 K、零压下的固态氩，用 MDAPY 的 <a href="../../simulation/potentials/pair-potentials/">Lennard-Jones</a> 势：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LennardJones</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
@@ -2095,13 +2090,10 @@ temperatures by the enthalpy along a run.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">solid</span> <span class="o">=</span> <span class="n">free_energy</span><span class="p">(</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">crystal</span><span class="p">,</span> <span class="n">argon</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">equilibration</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">switching</span><span class="o">=</span><span class="mf">20.0</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">solid</span><span class="o">.</span><span class="n">free_energy</span><span class="p">,</span> <span class="n">solid</span><span class="o">.</span><span class="n">dissipation</span>  <span class="c1"># about -0.0743 eV and 6e-5 eV per atom</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">solid</span><span class="o">.</span><span class="n">free_energy</span><span class="p">,</span> <span class="n">solid</span><span class="o">.</span><span class="n">dissipation</span>  <span class="c1"># 每原子约 -0.0743 eV 和 6e-5 eV</span>
 </code></pre></div>
-<p>LAMMPS gives the same crystal −0.07428 eV per atom, and MDAPY −0.07430, the means
-of three seeds each, with standard errors of 1e-5 eV.</p>
-<p>The melting point of copper from the crossing of the free energies of its solid and
-its liquid, of 5324 atoms each, with the EAM potential of Mishin et al. on a
-<a href="../../simulation/gpu/">GPU</a>:</p>
+<p>对同一晶体，LAMMPS 给出每原子 −0.07428 eV，MDAPY 给出 −0.07430（各为三个种子的平均），标准误差 1e-5 eV。</p>
+<p>由固体和液体自由能的交点得到铜的熔点，两者各 5324 个原子，用 Mishin 等人的 EAM 势函数，在 <a href="../../simulation/gpu/">GPU</a> 上：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2109,7 +2101,7 @@ its liquid, of 5324 atoms each, with the EAM potential of Mishin et al. on a
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.thermodynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">free_energy</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="p">(</span><span class="s2">"Cu_mishin1.eam.alloy"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>  <span class="c1"># the file of LAMMPS</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="p">(</span><span class="s2">"Cu_mishin1.eam.alloy"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>  <span class="c1"># LAMMPS 的文件</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">11</span><span class="p">)),</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">potential</span><span class="p">,</span>
@@ -2123,11 +2115,11 @@ its liquid, of 5324 atoms each, with the EAM potential of Mishin et al. on a
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">liquid</span> <span class="o">=</span> <span class="n">free_energy</span><span class="p">(</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">phase</span><span class="o">=</span><span class="s2">"liquid"</span><span class="p">,</span> <span class="n">equilibration</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="p">)</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">solid</span><span class="o">.</span><span class="n">free_energy</span>  <span class="c1"># eV per atom at each temperature</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">solid</span><span class="o">.</span><span class="n">free_energy</span>  <span class="c1"># 各温度下每原子 eV</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">melting</span> <span class="o">=</span> <span class="n">solid</span><span class="o">.</span><span class="n">crossing</span><span class="p">(</span><span class="n">liquid</span><span class="p">)</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="n">melting</span><span class="o">.</span><span class="n">temperature</span><span class="p">,</span> <span class="n">melting</span><span class="o">.</span><span class="n">latent_heat</span>  <span class="c1"># 1327 K, 0.124 eV per atom</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="n">melting</span><span class="o">.</span><span class="n">temperature</span><span class="p">,</span> <span class="n">melting</span><span class="o">.</span><span class="n">latent_heat</span>  <span class="c1"># 1327 K，每原子 0.124 eV</span>
 </code></pre></div>
-<p>The two phases of copper meet at its melting point:</p>
+<p>铜的两相在其熔点处相交：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -2141,35 +2133,22 @@ its liquid, of 5324 atoms each, with the EAM potential of Mishin et al. on a
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$G_\mathrm</span><span class="si">{liquid}</span><span class="s2"> - G_\mathrm</span><span class="si">{solid}</span><span class="s2">$ (meV/atom)"</span><span class="p">)</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/free-energy"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Free energy of solid and liquid copper" src="../../../properties/images/free-energy.png" /></p>
-<p><em>Copper with the EAM potential of Mishin et al., 5324 atoms, in 29 minutes on one V100:
-the liquid has the lower free energy above 1327 K, as in LAMMPS, 1328 K. A
-millielectronvolt per atom is 11 K here.</em></p>
-<p>These are the free energies of exactly these atoms in their periodic box, so they depend
-a little on the number of atoms, and so does where the phases meet: the same copper gives
-1331 K with 2048 atoms and 1326 K with 16384, as does the
-<a href="../melting-point/">two-phase method</a> with 16000.</p>
+<p><img alt="固态和液态铜的自由能" src="../../../properties/images/free-energy.png" /></p>
+<p><em>用 Mishin 等人 EAM 势函数的铜，5324 个原子，在一块 V100 上用 29 分钟：1327 K 以上液体的自由能更低，与 LAMMPS 的 1328 K 一致。这里每原子 1 毫电子伏对应 11 K。</em></p>
+<p>这些是恰好这些原子在其周期盒子中的自由能，因此略依赖于原子数，两相的交点也是如此：同样的铜用 2048 个原子给出 1331 K，16384 个原子给出 1326 K，用 16000 个原子的<a href="../melting-point/">两相法</a>给出的结果与后者一致。</p>
 <div class="admonition warning">
-<p class="admonition-title">A smooth potential</p>
-<p>The potential must be continuous at its cutoff, as those fitted for metals
-are; a Lennard-Jones potential needs <code>pair_modify shift yes</code>. A jump of the
-energy at the cutoff is in the energies the integrals read, but not in the
-forces that move the atoms, and it gave an error of 1.6 meV per atom at 60 K in
-a crystal of argon.</p>
+<p class="admonition-title">势函数要光滑</p>
+<p>势函数在其截断半径处必须连续，为金属拟合的势函数就是如此；Lennard-Jones 势需要 <code>pair_modify shift yes</code>。截断处的能量跳变出现在积分读取的能量中，却不出现在推动原子的力中，它在 60 K 的氩晶体中造成每原子 1.6 meV 的误差。</p>
 </div>
-<p>The atoms are classical, as in molecular dynamics: the free energy has no
-zero-point energy, and well below the Debye temperature the
-<a href="../quasi-harmonic/">quasi-harmonic approximation</a> is better. In MDAPY the potential
-computes on the processor or on the <a href="../../simulation/gpu/">GPU</a>; LAMMPS needs its packages
-<code>EXTRA-FIX</code>, for solids, and <code>EXTRA-PAIR</code>, for liquids.</p>
+<p>原子是经典的，同分子动力学：自由能不含零点能，远低于 Debye 温度时<a href="../quasi-harmonic/">准谐近似</a>更好。在 MDAPY 中势函数在 CPU 或 <a href="../../simulation/gpu/">GPU</a> 上计算；LAMMPS 中固体需要 <code>EXTRA-FIX</code> 包，液体需要 <code>EXTRA-PAIR</code> 包。</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2178,130 +2157,125 @@ computes on the processor or on the <a href="../../simulation/gpu/">GPU</a>; LAM
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the atoms, with an <code>element</code> column, in a box periodic in every direction: for a solid at their places in the crystal (relax them first), for a liquid anywhere, as it is melted first</td>
+<td>原子，带 <code>element</code> 列，处在每个方向都周期的盒子中：固体时原子处于其晶体中的位置（先弛豫），液体时任意位置，因为会先将其熔化</td>
 </tr>
 <tr>
 <td><code>potential</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>the interaction: any calculator of energies, forces and virials, on the processor or the GPU; in LAMMPS, a liquid needs one pair style, not a hybrid</td>
+<td>相互作用：任何计算能量、力和维里的计算器，在 CPU 或 GPU 上；在 LAMMPS 中，液体需要单一对势样式，不能是 hybrid</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
-<td>float64 or (T,) float64</td>
+<td>float64 或 (T,) float64</td>
 <td></td>
 <td>K</td>
-<td>the free energy is calculated at the first and followed from there to the others, which lie on one side of it, in order</td>
+<td>在第一个温度计算自由能，再由它依次推到其他温度，这些温度按顺序位于其一侧</td>
 </tr>
 <tr>
 <td><code>phase</code></td>
 <td>str</td>
 <td><code>"solid"</code></td>
 <td></td>
-<td><code>"solid"</code> or <code>"liquid"</code></td>
+<td><code>"solid"</code> 或 <code>"liquid"</code></td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
-<td>float64 or <code>None</code></td>
+<td>float64 或 <code>None</code></td>
 <td>0</td>
 <td>GPa</td>
-<td>the pressure, for the Gibbs energy; <code>None</code> for the Helmholtz energy in the box of <code>system</code></td>
+<td>压强，用于 Gibbs 能量；<code>None</code> 表示在 <code>system</code> 的盒子中求 Helmholtz 能量</td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>float64</td>
 <td>0.001</td>
 <td>ps</td>
-<td>the time step</td>
+<td>时间步长</td>
 </tr>
 <tr>
 <td><code>equilibration</code></td>
 <td>float64</td>
 <td>10</td>
 <td>ps</td>
-<td>the time of each equilibration</td>
+<td>每次平衡的时间</td>
 </tr>
 <tr>
 <td><code>switching</code></td>
 <td>float64</td>
 <td>50</td>
 <td>ps</td>
-<td>the time of each switching between two interactions</td>
+<td>两种相互作用之间每次切换的时间</td>
 </tr>
 <tr>
 <td><code>scan</code></td>
 <td>float64</td>
 <td>100</td>
 <td>ps</td>
-<td>the time of each run between the first and the last temperature</td>
+<td>第一个与最后一个温度之间每次运行的时间</td>
 </tr>
 <tr>
 <td><code>repeats</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>independent calculations at the first temperature, for <code>error</code></td>
+<td>在第一个温度处的独立计算次数，用于 <code>error</code></td>
 </tr>
 <tr>
 <td><code>mixing</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>add the ideal entropy of mixing of a random solid solution, whose atoms do not exchange places in the dynamics; a liquid has it by itself</td>
+<td>加入随机固溶体的理想混合熵（其原子在动力学中不交换位置）；液体自身已包含</td>
 </tr>
 <tr>
 <td><code>melt_temperature</code></td>
 <td>float64</td>
-<td>twice the first temperature</td>
+<td>第一个温度的两倍</td>
 <td>K</td>
-<td>the temperature at which a liquid is melted</td>
+<td>熔化液体的温度</td>
 </tr>
 <tr>
 <td><code>barostat</code></td>
 <td>str</td>
-<td><code>"aniso"</code>, <code>"iso"</code> for a liquid</td>
+<td><code>"aniso"</code>，液体为 <code>"iso"</code></td>
 <td></td>
-<td>how the box changes, as in <a href="../../simulation/running/#running"><code>run</code></a></td>
+<td>盒子如何变化，同 <a href="../../simulation/running/#running"><code>run</code></a></td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>the seed of the random numbers</td>
+<td>随机数种子</td>
 </tr>
 <tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>called as <code>progress(done, total)</code> with the steps run</td>
+<td>以 <code>progress(done, total)</code>（已运行步数）调用</td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><code>CancelToken</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>stops the calculation, which raises <code>Cancelled</code></td>
+<td>停止计算，计算抛出 <code>Cancelled</code></td>
 </tr>
 </tbody>
 </table>
-<p>Solids start from the first temperature low, near where the crystal is stable, and
-go up; liquids start high and come down. A crystal heated too far melts, and a
-liquid cooled too far freezes: when the enthalpy of a scan shows this, the scan is
-run again short of there, and the temperatures beyond are left out with a warning.
-In a scan of 200 ps a crystal kept its structure up to about 1.2 times its melting
-point, for copper, aluminum and nickel.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>free_energy</code> returns a <code>FreeEnergyResult</code>, all per atom; arrays are read-only.</p>
+<p>固体从低的第一个温度开始（靠近晶体稳定的区域）向上扫描；液体从高温开始向下。晶体过热会熔化，液体过冷会凝固：当某次扫描的焓显示出这一点时，会在该处之前重新扫描，超出的温度则舍去并给出警告。在 200 ps 的扫描中，铜、铝和镍的晶体直到约熔点的 1.2 倍仍保持其结构。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>free_energy</code> 返回一个 <code>FreeEnergyResult</code>，各量均按每原子计；数组是只读的。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2309,73 +2283,72 @@ point, for copper, aluminum and nickel.</p>
 <td><code>temperatures</code></td>
 <td>(T,) float64</td>
 <td>K</td>
-<td>the temperatures</td>
+<td>温度</td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
-<td>float64 or <code>None</code></td>
+<td>float64 或 <code>None</code></td>
 <td>GPa</td>
-<td>the pressure</td>
+<td>压强</td>
 </tr>
 <tr>
 <td><code>free_energy</code></td>
 <td>(T,) float64</td>
 <td>eV</td>
-<td>the Gibbs energy, or the Helmholtz energy at constant volume</td>
+<td>Gibbs 能量，定容时为 Helmholtz 能量</td>
 </tr>
 <tr>
 <td><code>enthalpy</code></td>
 <td>(T,) float64</td>
 <td>eV</td>
-<td>the enthalpy, or the energy at constant volume, smoothed</td>
+<td>焓，定容时为能量，经平滑</td>
 </tr>
 <tr>
 <td><code>entropy</code></td>
 <td>(T,) float64</td>
 <td>eV/K</td>
-<td>the entropy, <span class="arithmatex">\((H - G)/T\)</span>; classical, so negative at low temperatures</td>
+<td>熵 <span class="arithmatex">\((H - G)/T\)</span>；经典值，因此低温下为负</td>
 </tr>
 <tr>
 <td><code>volume</code></td>
 <td>(T,) float64</td>
 <td>Å³</td>
-<td>the volume</td>
+<td>体积</td>
 </tr>
 <tr>
 <td><code>phase</code></td>
 <td>str</td>
 <td></td>
-<td><code>"solid"</code> or <code>"liquid"</code></td>
+<td><code>"solid"</code> 或 <code>"liquid"</code></td>
 </tr>
 <tr>
 <td><code>error</code></td>
-<td>float64 or <code>None</code></td>
+<td>float64 或 <code>None</code></td>
 <td>eV</td>
-<td>the standard error at the first temperature from the <code>repeats</code>; <code>None</code> for one</td>
+<td>第一个温度处由 <code>repeats</code> 得到的标准误差；只重复一次时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>dissipation</code></td>
 <td>(T,) float64</td>
 <td>eV</td>
-<td>half the difference of the work there and back: near zero when the switching and the scan are slow enough and the phase stays as it is</td>
+<td>去程与回程做功之差的一半：当切换和扫描足够慢且相保持不变时接近零</td>
 </tr>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the atoms in the box of the first temperature</td>
+<td>第一个温度盒子中的原子</td>
 </tr>
 </tbody>
 </table>
-<p><code>crossing(other)</code> gives where this phase and another at the same pressure have the
-same free energy, as a <code>PhaseCoexistence</code>:</p>
+<p><code>crossing(other)</code> 给出该相与同一压强下另一相自由能相等之处，为一个 <code>PhaseCoexistence</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2383,95 +2356,63 @@ same free energy, as a <code>PhaseCoexistence</code>:</p>
 <td><code>temperature</code></td>
 <td>float64</td>
 <td>K</td>
-<td>the temperature</td>
+<td>温度</td>
 </tr>
 <tr>
 <td><code>latent_heat</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>the change of enthalpy to the other phase</td>
+<td>转到另一相时的焓变</td>
 </tr>
 <tr>
 <td><code>entropy</code></td>
 <td>float64</td>
 <td>eV/K</td>
-<td>the change of entropy</td>
+<td>熵变</td>
 </tr>
 <tr>
 <td><code>volume</code></td>
 <td>float64</td>
 <td>Å³</td>
-<td>the change of volume</td>
+<td>体积变化</td>
 </tr>
 </tbody>
 </table>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p><strong>A solid</strong> at volume <span class="arithmatex">\(V\)</span> is switched to independent harmonic springs of spring
-constants <span class="arithmatex">\(k_i\)</span> at the places of its atoms, chosen to give each element the mean
-square displacement it has in the crystal, and back
-(<a href="../../reference/references/#frenkel1984">Frenkel and Ladd (1984)</a>;
-<a href="../../reference/references/#freitas2016">Freitas et al. (2016)</a>):</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p><strong>固体</strong>（体积 <span class="arithmatex">\(V\)</span>）切换为位于其原子位置、弹簧常数为 <span class="arithmatex">\(k_i\)</span> 的独立简谐弹簧（弹簧常数的选取使各元素的均方位移与其在晶体中的相同），再切换回来（<a href="../../reference/references/#frenkel1984">Frenkel and Ladd (1984)</a>；<a href="../../reference/references/#freitas2016">Freitas et al. (2016)</a>）：</p>
 <div class="arithmatex">\[
 F = F_\mathrm{springs} + F_\mathrm{cm} + \frac{1}{2N}
 \left[ \int_0^1 (U - U_\mathrm{springs})\, d\lambda
 - \int_1^0 (U - U_\mathrm{springs})\, d\lambda \right],
 \]</div>
-<p>the free energy <span class="arithmatex">\(F\)</span> per atom of the <span class="arithmatex">\(N\)</span> atoms at temperature <span class="arithmatex">\(T\)</span>, where <span class="arithmatex">\(U\)</span> is the
-potential energy of the crystal and <span class="arithmatex">\(U_\mathrm{springs}\)</span> that of the springs, and
-the coupling <span class="arithmatex">\(\lambda\)</span> goes from 0 to 1 and back with the forces <span class="arithmatex">\((1-\lambda)\)</span> of the
-crystal and <span class="arithmatex">\(\lambda\)</span> of the springs; the integrals are over the runs there and back.
-The springs and the center of mass give</p>
+<p>即温度 <span class="arithmatex">\(T\)</span> 下 <span class="arithmatex">\(N\)</span> 个原子每原子的自由能 <span class="arithmatex">\(F\)</span>，其中 <span class="arithmatex">\(U\)</span> 为晶体的势能，<span class="arithmatex">\(U_\mathrm{springs}\)</span> 为弹簧的势能，耦合参数 <span class="arithmatex">\(\lambda\)</span> 从 0 到 1 再返回，力为 <span class="arithmatex">\((1-\lambda)\)</span> 倍的晶体力加 <span class="arithmatex">\(\lambda\)</span> 倍的弹簧力；积分分别沿去程和回程。弹簧和质心给出</p>
 <div class="arithmatex">\[
 F_\mathrm{springs} = \frac{3 k_B T}{N} \sum_i \ln\frac{\hbar\omega_i}{k_B T},
 \qquad
 F_\mathrm{cm} = \frac{k_B T}{N} \ln\left[ \frac{N}{V}
 \left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right]
 \]</div>
-<p>for the center of mass, held fixed, where <span class="arithmatex">\(k_B\)</span> is the Boltzmann constant, <span class="arithmatex">\(\hbar\)</span> the
-reduced Planck constant, <span class="arithmatex">\(\omega_i = \sqrt{k_i/m_i}\)</span> the angular frequency of the
-spring of atom <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(m_i\)</span> its mass and <span class="arithmatex">\(M\)</span> the mass of all the atoms. Half the
-difference of the two ways removes the heat lost on the way.</p>
-<p>In MDAPY the switchings are runs with a <a href="../../simulation/switching/"><code>Switch</code></a> to
-<a href="../../simulation/switching/#springs"><code>Springs</code></a> or to <a href="../../simulation/potentials/pair-potentials/#the-uhlenbeckford-model"><code>UhlenbeckFord</code></a>,
-and for a solid the Langevin thermostat keeps the momentum, <code>keep_momentum</code>; in LAMMPS
-they are <code>fix ti/spring</code> and <code>pair_style hybrid/scaled</code> with <code>ufm</code>, and <code>fix langevin</code>
-with <code>zero yes</code>.</p>
-<p><strong>A liquid</strong> at volume <span class="arithmatex">\(V\)</span> is switched in the same way to the Uhlenbeck-Ford model
-of pairs of atoms at the distance <span class="arithmatex">\(r\)</span>, <span class="arithmatex">\(U_\mathrm{UF} = -p\,k_B T \ln(1 - e^{-r^2/\sigma^2})\)</span>
-summed over the pairs, with the strength <span class="arithmatex">\(p = 50\)</span> and the length <span class="arithmatex">\(\sigma = 1.5\)</span> Å (<a href="../../reference/references/#paulaleite2016">Paula Leite et al. (2016)</a>),
-which is switched in turn from nothing, the ideal gas:</p>
+<p>后一项为保持固定的质心的贡献，其中 <span class="arithmatex">\(k_B\)</span> 为 Boltzmann 常数，<span class="arithmatex">\(\hbar\)</span> 为约化 Planck 常数，<span class="arithmatex">\(\omega_i = \sqrt{k_i/m_i}\)</span> 为原子 <span class="arithmatex">\(i\)</span> 弹簧的角频率，<span class="arithmatex">\(m_i\)</span> 为其质量，<span class="arithmatex">\(M\)</span> 为全部原子的质量。两程之差的一半扣除途中损失的热量。</p>
+<p>在 MDAPY 中，切换是带 <a href="../../simulation/switching/"><code>Switch</code></a> 的运行，切换到 <a href="../../simulation/switching/#springs"><code>Springs</code></a> 或 <a href="../../simulation/potentials/pair-potentials/#the-uhlenbeckford-model"><code>UhlenbeckFord</code></a>，固体时 Langevin 控温器保持动量（<code>keep_momentum</code>）；在 LAMMPS 中为 <code>fix ti/spring</code> 和带 <code>ufm</code> 的 <code>pair_style hybrid/scaled</code>，以及带 <code>zero yes</code> 的 <code>fix langevin</code>。</p>
+<p><strong>液体</strong>（体积 <span class="arithmatex">\(V\)</span>）以同样方式切换到原子对距离为 <span class="arithmatex">\(r\)</span> 的 Uhlenbeck-Ford 模型 <span class="arithmatex">\(U_\mathrm{UF} = -p\,k_B T \ln(1 - e^{-r^2/\sigma^2})\)</span>（对原子对求和），强度 <span class="arithmatex">\(p = 50\)</span>，长度 <span class="arithmatex">\(\sigma = 1.5\)</span> Å（<a href="../../reference/references/#paulaleite2016">Paula Leite et al. (2016)</a>）；该模型又从无相互作用（即理想气体）切换而来：</p>
 <div class="arithmatex">\[
 F = F_\mathrm{gas} + \frac{1}{N} \int_0^1 \langle U_\mathrm{UF} \rangle_\lambda\, d\lambda
 + \frac{1}{N} \int_0^1 \langle U - U_\mathrm{UF} \rangle_\lambda\, d\lambda,
 \]</div>
-<p>with <span class="arithmatex">\(F_\mathrm{gas}\)</span> the free energy per atom of the ideal gas of the same atoms at
-the same volume and temperature, and <span class="arithmatex">\(\langle \cdot \rangle_\lambda\)</span> the mean over the
-run at the coupling <span class="arithmatex">\(\lambda\)</span>.</p>
-<p><strong>Between temperatures</strong> the Gibbs energy <span class="arithmatex">\(G\)</span> per atom follows the enthalpy <span class="arithmatex">\(H\)</span> per
-atom along runs with the temperature changing there and back, of which the mean is
-taken:</p>
+<p>其中 <span class="arithmatex">\(F_\mathrm{gas}\)</span> 是同样原子在相同体积和温度下理想气体的每原子自由能，<span class="arithmatex">\(\langle \cdot \rangle_\lambda\)</span> 为耦合参数 <span class="arithmatex">\(\lambda\)</span> 下运行的平均。</p>
+<p><strong>不同温度之间</strong>，每原子 Gibbs 能量 <span class="arithmatex">\(G\)</span> 沿温度升降两个方向运行中的每原子焓 <span class="arithmatex">\(H\)</span> 推算，取两者平均：</p>
 <div class="arithmatex">\[
 \frac{G(T)}{T} = \frac{G(T_0)}{T_0} - \int_{T_0}^{T} \frac{H(T')}{T'^2}\, dT',
 \]</div>
-<p>from the first temperature <span class="arithmatex">\(T_0\)</span>, at which the switching gives <span class="arithmatex">\(G\)</span>, with <span class="arithmatex">\(T'\)</span> the
-temperature along the run.</p>
-<p>The Gibbs energy at pressure <span class="arithmatex">\(P\)</span> is <span class="arithmatex">\(G = F + PV\)</span>, with <span class="arithmatex">\(V\)</span> the mean volume at the
-first temperature and <span class="arithmatex">\(P\)</span>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>free_energy</code> raises <code>InvalidParameter</code> for invalid options, a box not periodic in
-every direction, a hybrid pair style for a liquid, a liquid whose atoms do not move
-from their neighbors, a phase that changes in every scan, a <code>potential</code> that is not a
-calculator, or if the dynamics fail;
-<code>MissingProperty</code> for a system without an <code>element</code> column; <code>Cancelled</code> when
-cancelled. <code>crossing</code> raises <code>InvalidParameter</code> for other pressures, temperatures
-that do not overlap, or free energies that do not cross between them.</p>
+<p>从切换给出 <span class="arithmatex">\(G\)</span> 的第一个温度 <span class="arithmatex">\(T_0\)</span> 出发，<span class="arithmatex">\(T'\)</span> 为沿运行的温度。</p>
+<p>压强 <span class="arithmatex">\(P\)</span> 下的 Gibbs 能量为 <span class="arithmatex">\(G = F + PV\)</span>，<span class="arithmatex">\(V\)</span> 为第一个温度和 <span class="arithmatex">\(P\)</span> 下的平均体积。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当选项无效、盒子不是每个方向都周期、液体使用 hybrid 对势样式、液体原子不离开其近邻、每次扫描中相都发生变化、<code>potential</code> 不是计算器，或动力学失败时，<code>free_energy</code> 抛出 <code>InvalidParameter</code>；体系没有 <code>element</code> 列时抛出 <code>MissingProperty</code>；被中止时抛出 <code>Cancelled</code>。当压强不同、温度范围不重叠，或两者之间自由能不相交时，<code>crossing</code> 抛出 <code>InvalidParameter</code>。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#frenkel1984">Frenkel and Ladd (1984)</a> and
-<a href="../../reference/references/#freitas2016">Freitas et al. (2016)</a> for solids;
-<a href="../../reference/references/#paulaleite2016">Paula Leite et al. (2016)</a> for
-liquids.</p>
+<p class="admonition-title">请引用</p>
+<p>固体引用 <a href="../../reference/references/#frenkel1984">Frenkel and Ladd (1984)</a> 和 <a href="../../reference/references/#freitas2016">Freitas et al. (2016)</a>；液体引用 <a href="../../reference/references/#paulaleite2016">Paula Leite et al. (2016)</a>。</p>
 </div>
+<!-- translated from c4812cfd1cdf -->
 
 
 

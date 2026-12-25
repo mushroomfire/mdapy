@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#reading-and-writing-files" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -968,7 +968,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -979,7 +979,7 @@
   <a href="#writing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Writing
+        写入
       
     </span>
   </a>
@@ -990,7 +990,7 @@
   <a href="#compressed-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compressed files
+        压缩文件
       
     </span>
   </a>
@@ -1001,7 +1001,7 @@
   <a href="#formats" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Formats
+        格式
       
     </span>
   </a>
@@ -1012,7 +1012,7 @@
   <a href="#numbers-in-text-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Numbers in text files
+        文本文件中的数
       
     </span>
   </a>
@@ -1023,7 +1023,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2011,7 +2011,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -2022,7 +2022,7 @@
   <a href="#writing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Writing
+        写入
       
     </span>
   </a>
@@ -2033,7 +2033,7 @@
   <a href="#compressed-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compressed files
+        压缩文件
       
     </span>
   </a>
@@ -2044,7 +2044,7 @@
   <a href="#formats" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Formats
+        格式
       
     </span>
   </a>
@@ -2055,7 +2055,7 @@
   <a href="#numbers-in-text-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Numbers in text files
+        文本文件中的数
       
     </span>
   </a>
@@ -2066,7 +2066,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2093,11 +2093,8 @@
   
 
 
-<h1 id="reading-and-writing-files">Reading and writing files<a class="headerlink" href="#reading-and-writing-files" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.io.read</code> reads one frame of a file into a <a href="../system/"><code>System</code></a>, and
-<code>mdapy.io.write</code> writes one or more systems to a file. To go through the frames
-of a file one at a time, see <a href="../trajectory/">Trajectories</a>. The format is found from
-the file name, and compressed files are handled transparently.</p>
+<h1 id="_1">读写文件<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.io.read</code> 把文件中的一帧读入 <a href="../system/"><code>System</code></a>，<code>mdapy.io.write</code> 把一个或多个体系写入文件。要逐帧遍历一个文件的各帧，见<a href="../trajectory/">轨迹</a>。格式由文件名判断，压缩文件自动处理。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">formats</span><span class="p">,</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2113,223 +2110,204 @@ the file name, and compressed files are handled transparently.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">write</span><span class="p">(</span><span class="s2">"frames.xyz.gz"</span><span class="p">,</span> <span class="p">[</span><span class="n">water</span><span class="p">,</span> <span class="n">water</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">water</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)])</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">last</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"frames.xyz.gz"</span><span class="p">,</span> <span class="n">frame</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">formats</span><span class="p">()</span>  <span class="c1"># the formats mdapy can read and write</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">formats</span><span class="p">()</span>  <span class="c1"># mdapy 能读写的格式</span>
 </code></pre></div>
-<h2 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
+<h2 id="reading">读取<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
 <p><code>mdapy.io.read(path, format=None, *, frame=0, **options)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str or path</td>
+<td>str 或路径</td>
 <td></td>
-<td>The file.</td>
+<td>文件。</td>
 </tr>
 <tr>
 <td><code>format</code></td>
 <td>str</td>
-<td>from the name</td>
-<td>Format name; see <a href="#formats">Formats</a>.</td>
+<td>由文件名判断</td>
+<td>格式名称；见<a href="#formats">格式</a>。</td>
 </tr>
 <tr>
 <td><code>frame</code></td>
 <td>int32</td>
 <td><code>0</code></td>
-<td>Frame to read from a file that holds several; negative values count from the end.</td>
+<td>从含多帧的文件中读取哪一帧；负值从末尾倒数。</td>
 </tr>
 <tr>
 <td><code>**options</code></td>
 <td></td>
 <td></td>
-<td>Options of the format, listed on its page.</td>
+<td>该格式的选项，列在其页面上。</td>
 </tr>
 </tbody>
 </table>
-<p>It returns a <code>System</code>. Compressed files are recognized from their first
-bytes, whatever their name: gzip, bzip2, xz, and zstd with Python 3.14 or
-newer.</p>
-<p>Reading frame <code>k</code> skips the frames before it without reading their atoms;
-<code>frame=-1</code> goes through the whole file. Of an uncompressed file only the
-parts that are read are loaded; a compressed file is decompressed into
-memory first.</p>
-<h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
+<p>它返回一个 <code>System</code>。压缩文件根据开头几个字节识别，与文件名无关：gzip、bzip2、xz，以及 Python 3.14 或更新版本下的 zstd。</p>
+<p>读取第 <code>k</code> 帧时，它之前的帧被跳过，不读其中的原子；<code>frame=-1</code> 则遍历整个文件。对未压缩的文件，只加载读到的部分；压缩文件先解压到内存中。</p>
+<h2 id="writing">写入<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
 <p><code>mdapy.io.write(path, systems, format=None, **options)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str or path</td>
+<td>str 或路径</td>
 <td></td>
-<td>The file; it is replaced if it exists.</td>
+<td>文件；已存在时被替换。</td>
 </tr>
 <tr>
 <td><code>systems</code></td>
-<td><code>System</code> or iterable of <code>System</code></td>
+<td><code>System</code> 或 <code>System</code> 的可迭代对象</td>
 <td></td>
-<td>One system, or several for a format that holds several frames.</td>
+<td>一个体系，或对可保存多帧的格式给多个体系。</td>
 </tr>
 <tr>
 <td><code>format</code></td>
 <td>str</td>
-<td>from the name</td>
-<td>Format name.</td>
+<td>由文件名判断</td>
+<td>格式名称。</td>
 </tr>
 <tr>
 <td><code>**options</code></td>
 <td></td>
 <td></td>
-<td>Options of the format, listed on its page.</td>
+<td>该格式的选项，列在其页面上。</td>
 </tr>
 </tbody>
 </table>
-<p>An iterator of systems, such as a generator, is written one system at a
-time, so a long trajectory need not fit in memory. If writing fails, the
-incomplete file is removed.</p>
-<h2 id="compressed-files">Compressed files<a class="headerlink" href="#compressed-files" title="Permanent link">&para;</a></h2>
-<p>A name ending in <code>.gz</code>, <code>.bz2</code>, <code>.xz</code> or <code>.zst</code> compresses the file, and
-reading needs nothing more.</p>
-<p>Use <code>.gz</code>. MDAPY compresses it on all threads, and other programs that read
-compressed files read it. The others compress on one thread, so they take
-much longer, for a file not much smaller. See
-<a href="../../performance/files/">Reading and writing files</a> for the times of gzip.</p>
-<h2 id="formats">Formats<a class="headerlink" href="#formats" title="Permanent link">&para;</a></h2>
+<p>体系的迭代器（例如生成器）逐个体系写出，因此长轨迹不必全部装入内存。写入失败时，不完整的文件会被删除。</p>
+<h2 id="compressed-files">压缩文件<a class="headerlink" href="#compressed-files" title="Permanent link">&para;</a></h2>
+<p>以 <code>.gz</code>、<code>.bz2</code>、<code>.xz</code> 或 <code>.zst</code> 结尾的文件名会压缩文件，读取时无需任何额外操作。</p>
+<p>请用 <code>.gz</code>。MDAPY 用所有线程压缩它，其他能读压缩文件的程序也能读它。其余几种只用单线程压缩，因此耗时长得多，而文件小不了多少。gzip 的耗时见<a href="../../performance/files/">读写文件</a>。</p>
+<h2 id="formats">格式<a class="headerlink" href="#formats" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Extensions</th>
-<th>Read</th>
-<th>Write</th>
-<th>Frames</th>
-<th>Page</th>
+<th>名称</th>
+<th>扩展名</th>
+<th>读</th>
+<th>写</th>
+<th>帧数</th>
+<th>页面</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>cif</code></td>
 <td><code>.cif</code></td>
-<td>yes</td>
-<td>no</td>
-<td>several</td>
+<td>是</td>
+<td>否</td>
+<td>多帧</td>
 <td><a href="../../reference/formats/cif/">CIF</a></td>
 </tr>
 <tr>
 <td><code>extxyz</code></td>
-<td><code>.xyz</code>, <code>.extxyz</code></td>
-<td>yes</td>
-<td>yes</td>
-<td>several</td>
-<td><a href="../../reference/formats/extxyz/">Extended XYZ</a></td>
+<td><code>.xyz</code>、<code>.extxyz</code></td>
+<td>是</td>
+<td>是</td>
+<td>多帧</td>
+<td><a href="../../reference/formats/extxyz/">扩展 XYZ</a></td>
 </tr>
 <tr>
 <td><code>lammps-data</code></td>
-<td><code>.data</code>, <code>.lmp</code>, names <code>data.*</code></td>
-<td>yes</td>
-<td>yes</td>
-<td>one</td>
+<td><code>.data</code>、<code>.lmp</code>、文件名 <code>data.*</code></td>
+<td>是</td>
+<td>是</td>
+<td>单帧</td>
 <td><a href="../../reference/formats/lammps-data/">LAMMPS data</a></td>
 </tr>
 <tr>
 <td><code>lammps-dump</code></td>
-<td><code>.dump</code>, <code>.lammpstrj</code>, names <code>dump.*</code></td>
-<td>yes</td>
-<td>yes</td>
-<td>several</td>
+<td><code>.dump</code>、<code>.lammpstrj</code>、文件名 <code>dump.*</code></td>
+<td>是</td>
+<td>是</td>
+<td>多帧</td>
 <td><a href="../../reference/formats/lammps-dump/">LAMMPS dump</a></td>
 </tr>
 <tr>
 <td><code>outcar</code></td>
-<td><code>.outcar</code>, names <code>OUTCAR*</code></td>
-<td>yes</td>
-<td>no</td>
-<td>several</td>
+<td><code>.outcar</code>、文件名 <code>OUTCAR*</code></td>
+<td>是</td>
+<td>否</td>
+<td>多帧</td>
 <td><a href="../../reference/formats/outcar/">VASP OUTCAR</a></td>
 </tr>
 <tr>
 <td><code>pdb</code></td>
-<td><code>.pdb</code>, <code>.ent</code></td>
-<td>yes</td>
-<td>no</td>
-<td>several</td>
+<td><code>.pdb</code>、<code>.ent</code></td>
+<td>是</td>
+<td>否</td>
+<td>多帧</td>
 <td><a href="../../reference/formats/pdb/">PDB</a></td>
 </tr>
 <tr>
 <td><code>poscar</code></td>
-<td><code>.vasp</code>, <code>.poscar</code>, names <code>POSCAR*</code>, <code>CONTCAR*</code></td>
-<td>yes</td>
-<td>yes</td>
-<td>one</td>
+<td><code>.vasp</code>、<code>.poscar</code>、文件名 <code>POSCAR*</code>、<code>CONTCAR*</code></td>
+<td>是</td>
+<td>是</td>
+<td>单帧</td>
 <td><a href="../../reference/formats/poscar/">VASP POSCAR</a></td>
 </tr>
 <tr>
 <td><code>mdapy</code></td>
 <td><code>.mdapy</code></td>
-<td>yes</td>
-<td>yes</td>
-<td>several</td>
-<td><a href="../../reference/formats/mdapy/">MDAPY files</a></td>
+<td>是</td>
+<td>是</td>
+<td>多帧</td>
+<td><a href="../../reference/formats/mdapy/">MDAPY 文件</a></td>
 </tr>
 </tbody>
 </table>
-<p><code>mdapy.io.detect_format(path)</code> returns the format of a file name. It ignores a
-compression suffix and compares the extension without regard to case; name
-patterns such as <code>data.*</code> count only when no extension matches. It
-raises <a href="../../reference/api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>
-when no format, or more than one, fits the name; pass <code>format=</code> in that case.
-<code>mdapy.io.formats()</code> returns this table as a polars DataFrame.</p>
-<h2 id="numbers-in-text-files">Numbers in text files<a class="headerlink" href="#numbers-in-text-files" title="Permanent link">&para;</a></h2>
+<p><code>mdapy.io.detect_format(path)</code> 返回文件名对应的格式。它忽略压缩后缀，比较扩展名时不区分大小写；<code>data.*</code> 之类的名称模式只在没有扩展名匹配时才起作用。当没有格式或多于一种格式与文件名相符时，它抛出 <a href="../../reference/api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>；此时请传 <code>format=</code>。<code>mdapy.io.formats()</code> 以 polars DataFrame 返回此表。</p>
+<h2 id="numbers-in-text-files">文本文件中的数<a class="headerlink" href="#numbers-in-text-files" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Reading</strong> gives the double closest to the decimal number in the file,
-  exactly as Python's <code>float()</code> does. A decimal point is always <code>.</code>, even if
-  the program has set a locale that uses a comma, as GUI toolkits do.</li>
-<li><strong>Writing</strong> uses the shortest text that reads back to the same double, so
-  a file written by MDAPY reads back to exactly the same numbers.</li>
-<li><strong>Unit conversions by a power of ten</strong>, such as velocities in Å/fs in a
-  file and Å/ps in MDAPY, add no rounding and also round-trip exactly.</li>
+<li><strong>读取</strong>给出与文件中的十进制数最接近的双精度数，与 Python 的 <code>float()</code> 完全一致。小数点始终是 <code>.</code>，即使程序像 GUI 工具包那样设置了使用逗号的 locale 也是如此。</li>
+<li><strong>写入</strong>使用能读回同一个双精度数的最短文本，因此 MDAPY 写出的文件读回时得到完全相同的数值。</li>
+<li><strong>按 10 的幂做单位换算</strong>（例如文件中的速度用 Å/fs，MDAPY 中用 Å/ps）不引入舍入误差，往返同样精确。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Exception</th>
-<th>When</th>
+<th>异常</th>
+<th>何时抛出</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a></td>
-<td>The file does not follow its format. The message starts with <code>file:line:</code>, and the exception has <code>path</code> and <code>line</code> attributes.</td>
+<td>文件不符合其格式。信息以 <code>file:line:</code> 开头，异常带有 <code>path</code> 和 <code>line</code> 属性。</td>
 </tr>
 <tr>
 <td><a href="../../reference/api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a></td>
-<td>Unknown format name, a format that cannot be read or written, or zstd before Python 3.14.</td>
+<td>未知的格式名称、不能读或写的格式，或在 Python 3.14 之前使用 zstd。</td>
 </tr>
 <tr>
 <td><a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a></td>
-<td>The frame does not exist, or a system cannot be written in the format.</td>
+<td>帧不存在，或体系无法按该格式写出。</td>
 </tr>
 <tr>
 <td><code>FileNotFoundError</code></td>
-<td>The file does not exist.</td>
+<td>文件不存在。</td>
 </tr>
 </tbody>
 </table>
+<!-- translated from f78ee97be3fb -->
 
 
 

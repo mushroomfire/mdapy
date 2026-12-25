@@ -1292,7 +1292,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1303,7 +1303,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1314,7 +1314,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1325,7 +1325,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2129,7 +2129,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2140,7 +2140,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2151,7 +2151,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2162,7 +2162,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2191,44 +2191,41 @@
 
 <!-- needs: pymatgen.core -->
 <h1 id="pymatgen">pymatgen<a class="headerlink" href="#pymatgen" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_pymatgen</code> and <code>from_pymatgen</code> convert a <code>System</code> to a
-pymatgen <code>Structure</code> and back, for the symmetry analysis, structure
-matching and materials databases of pymatgen.</p>
+<p><code>mdapy.interop.to_pymatgen</code> 和 <code>from_pymatgen</code> 在 <code>System</code> 与 pymatgen <code>Structure</code> 之间相互转换，用于 pymatgen 的对称性分析、结构匹配和材料数据库。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pymatgen.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lattice</span><span class="p">,</span> <span class="n">Structure</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_pymatgen</span><span class="p">,</span> <span class="n">to_pymatgen</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">nacl</span> <span class="o">=</span> <span class="n">Structure</span><span class="o">.</span><span class="n">from_spacegroup</span><span class="p">(</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="s2">"Fm-3m"</span><span class="p">,</span> <span class="n">Lattice</span><span class="o">.</span><span class="n">cubic</span><span class="p">(</span><span class="mf">5.64</span><span class="p">),</span> <span class="p">[</span><span class="s2">"Na"</span><span class="p">,</span> <span class="s2">"Cl"</span><span class="p">],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]]</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">system</span> <span class="o">=</span> <span class="n">from_pymatgen</span><span class="p">(</span><span class="n">nacl</span><span class="p">)</span>  <span class="c1"># 8 atoms</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">system</span> <span class="o">=</span> <span class="n">from_pymatgen</span><span class="p">(</span><span class="n">nacl</span><span class="p">)</span>  <span class="c1"># 8 个原子</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">to_pymatgen</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span><span class="o">.</span><span class="n">get_space_group_info</span><span class="p">()</span>  <span class="c1"># ('Fm-3m', 225)</span>
 </code></pre></div>
-<p>Both need pymatgen (<code>pip install pymatgen</code>, or <code>pymatgen-core</code> for the
-structures alone).</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>两者都需要 pymatgen（<code>pip install pymatgen</code>，只需结构时用 <code>pymatgen-core</code>）。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>Argument</th>
-<th>Returns</th>
+<th>函数</th>
+<th>参数</th>
+<th>返回</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>to_pymatgen(system)</code></td>
-<td>a <code>System</code> with an <code>element</code> column</td>
-<td>a new <code>Structure</code></td>
+<td>带 <code>element</code> 列的 <code>System</code></td>
+<td>一个新的 <code>Structure</code></td>
 </tr>
 <tr>
 <td><code>from_pymatgen(structure)</code></td>
-<td>a <code>Structure</code> or a <code>Molecule</code></td>
-<td>a new <code>System</code></td>
+<td>一个 <code>Structure</code> 或 <code>Molecule</code></td>
+<td>一个新的 <code>System</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -2238,12 +2235,12 @@ structures alone).</p>
 </thead>
 <tbody>
 <tr>
-<td><code>box.matrix</code>, <code>box.pbc</code></td>
-<td>lattice and its periodicity</td>
+<td><code>box.matrix</code>、<code>box.pbc</code></td>
+<td>lattice 及其周期性</td>
 </tr>
 <tr>
 <td><code>positions</code></td>
-<td>Cartesian coordinates, from the origin of the box</td>
+<td>笛卡尔坐标，自盒子原点起</td>
 </tr>
 <tr>
 <td><code>element</code></td>
@@ -2251,15 +2248,15 @@ structures alone).</p>
 </tr>
 <tr>
 <td><code>velocities</code> (Å/ps)</td>
-<td>site property <code>velocities</code> (Å/fs, as in POSCAR files)</td>
+<td>位点属性 <code>velocities</code>（Å/fs，同 POSCAR 文件）</td>
 </tr>
 <tr>
 <td><code>movable</code></td>
-<td>site property <code>selective_dynamics</code></td>
+<td>位点属性 <code>selective_dynamics</code></td>
 </tr>
 <tr>
-<td>other numeric columns</td>
-<td>site properties of the same name</td>
+<td>其他数值列</td>
+<td>同名位点属性</td>
 </tr>
 <tr>
 <td><code>info</code></td>
@@ -2267,20 +2264,14 @@ structures alone).</p>
 </tr>
 </tbody>
 </table>
-<p>pymatgen has no origin of the lattice: <code>to_pymatgen</code> moves the atoms by
-minus the origin, and <code>from_pymatgen</code> gives a box at the origin. A
-<code>Molecule</code> gets a box that encloses it, not periodic. Columns of strings
-and the topology are not converted.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>to_pymatgen</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>
-without an <code>element</code> column; <code>from_pymatgen</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for a disordered site, with more than one element.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>pymatgen 的晶格没有原点：<code>to_pymatgen</code> 把各原子坐标减去原点，<code>from_pymatgen</code> 给出位于原点的盒子。<code>Molecule</code> 得到一个包围它的非周期盒子。字符串列和拓扑不转换。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>没有 <code>element</code> 列时，<code>to_pymatgen</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>；对含多于一种元素的无序位点，<code>from_pymatgen</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>pymatgen <a href="https://pymatgen.org/pymatgen.core.html#pymatgen.core.structure.Structure">Structure</a>.</li>
+<li>pymatgen 的 <a href="https://pymatgen.org/pymatgen.core.html#pymatgen.core.structure.Structure">Structure</a>。</li>
 </ul>
+<!-- translated from 0e68616c2c97 -->
 
 
 

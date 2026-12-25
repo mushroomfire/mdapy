@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#activation-volumes" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1301,7 +1301,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1312,7 +1312,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1323,7 +1323,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1334,7 +1334,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2089,7 +2089,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2100,7 +2100,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2111,7 +2111,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2122,7 +2122,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2149,11 +2149,8 @@
   
 
 
-<h1 id="activation-volumes">Activation volumes<a class="headerlink" href="#activation-volumes" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.properties.defects.activation_volume(initial, saddle, calculator)</code> gives how a
-stress changes the barrier of a thermally activated event, such as the jump of a
-vacancy: the change of the <a href="../elastic-dipole/">elastic dipole</a> from the initial state to
-the saddle point, and with the elastic constants the activation volume tensor.</p>
+<h1 id="_1">激活体积<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.properties.defects.activation_volume(initial, saddle, calculator)</code> 给出应力如何改变热激活事件（如空位跳跃）的势垒：从初态到鞍点的<a href="../elastic-dipole/">弹性偶极子</a>变化，给出弹性常数时还有激活体积张量。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
@@ -2189,17 +2186,15 @@ the saddle point, and with the elastic constants the activation volume tensor.</
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">result</span> <span class="o">=</span> <span class="n">activation_volume</span><span class="p">(</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">band</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">band</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="n">band</span><span class="o">.</span><span class="n">highest</span><span class="p">],</span> <span class="n">tungsten</span><span class="p">,</span> <span class="n">elastic</span><span class="o">=</span><span class="n">elastic</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="p">)</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">result</span><span class="o">.</span><span class="n">barrier</span>  <span class="c1"># eV, 1.91</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="n">result</span><span class="o">.</span><span class="n">dipole</span>  <span class="c1"># eV, 0.15 on the diagonal and -2.77 off it</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">volume</span><span class="p">)</span>  <span class="c1"># Å³, 0.08, the activation volume</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">result</span><span class="o">.</span><span class="n">barrier</span>  <span class="c1"># eV，1.91</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="n">result</span><span class="o">.</span><span class="n">dipole</span>  <span class="c1"># eV，对角元 0.15，非对角元 -2.77</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">volume</span><span class="p">)</span>  <span class="c1"># Å³，0.08，激活体积</span>
 </code></pre></div>
-<p>A stress σ lowers the barrier by <span class="arithmatex">\(\sigma_{ij}\,\Delta V_{ij}\)</span>: under a shear stress in the
-plane xy, the barriers of bands found again in boxes strained by it follow the line of
-the activation volume:</p>
+<p>应力 σ 使势垒降低 <span class="arithmatex">\(\sigma_{ij}\,\Delta V_{ij}\)</span>：在 xy 平面的剪应力下，在受该应力应变的盒子中重新求得的弹性带的势垒沿激活体积给出的直线变化：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">stresses</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>  <span class="c1"># GPa, sigma_xy</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">stresses</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>  <span class="c1"># GPa，sigma_xy</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">changes</span> <span class="o">=</span> <span class="p">[]</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">for</span> <span class="n">sigma</span> <span class="ow">in</span> <span class="n">stresses</span><span class="p">:</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">strain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">elastic</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">sigma</span><span class="p">])</span>
@@ -2220,20 +2215,16 @@ the activation volume:</p>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/activation-volume"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The barrier of a vacancy's jump under a stress" src="../../../properties/images/activation-volume.png" /></p>
-<p><em>The change of the barrier of a vacancy's jump along [111] in tungsten under a shear
-stress σ_xy, from bands found again in boxes strained by it, and the line of the
-activation volume, −2σ_xy ΔV_xy with ΔV_xy = −1.38 Å³. The line is the slope at zero
-stress; at 1 GPa the barriers bend from it by a few percent, the next order in the
-stress.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="应力下空位跳跃的势垒" src="../../../properties/images/activation-volume.png" /></p>
+<p><em>钨中空位沿 [111] 跳跃的势垒在剪应力 σ_xy 下的变化（来自在受它应变的盒子中重新求得的弹性带），以及激活体积给出的直线 −2σ_xy ΔV_xy，其中 ΔV_xy = −1.38 Å³。该直线是零应力处的斜率；在 1 GPa 时势垒偏离它百分之几，即应力的下一阶项。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2241,82 +2232,75 @@ stress.</em></p>
 <td><code>initial</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the initial state, a minimum of the energy, periodic</td>
+<td>初态，能量极小值，周期性</td>
 </tr>
 <tr>
 <td><code>saddle</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the saddle point, the same atoms in the same box, such as the image of highest energy of <a href="../../simulation/neb/"><code>neb</code></a> with the climbing image</td>
+<td>鞍点，同样的原子、同样的盒子，例如带爬坡像点的 <a href="../../simulation/neb/"><code>neb</code></a> 中能量最高的像点</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
 <td><code>Calculator</code></td>
 <td></td>
-<td>computes the energy and the virial</td>
+<td>计算能量和维里</td>
 </tr>
 <tr>
 <td><code>elastic</code></td>
-<td><code>ElasticResult</code> or (6, 6) float64</td>
+<td><code>ElasticResult</code> 或 (6, 6) float64</td>
 <td><code>None</code></td>
-<td>the elastic constants of the crystal in GPa, Voigt order, as <a href="../elastic-constants/"><code>elastic_constants</code></a> gives them, for the activation volume tensor</td>
+<td>晶体的弹性常数（GPa，Voigt 顺序），即 <a href="../elastic-constants/"><code>elastic_constants</code></a> 所给，用于求激活体积张量</td>
 </tr>
 </tbody>
 </table>
-<p>The two states are taken as they are, in their box: relax the initial state and find the
-saddle point first, in a cell large enough for the event to be far from its images.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>activation_volume</code> returns an <code>ActivationVolumeResult</code>.</p>
+<p>两个状态按原样使用，盒子也保持原样：应先弛豫初态并找到鞍点，晶胞要大到使事件远离其镜像。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>activation_volume</code> 返回一个 <code>ActivationVolumeResult</code>。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>barrier</code></td>
 <td>float64</td>
-<td>the energy of the saddle point less that of the initial state, eV</td>
+<td>鞍点能量减初态能量，eV</td>
 </tr>
 <tr>
 <td><code>dipole</code></td>
 <td>(3, 3) float64</td>
-<td>the elastic dipole of the saddle point less that of the initial state, eV; a strain ε of the box lowers the barrier by <span class="arithmatex">\(\Delta P_{ij}\varepsilon_{ij}\)</span></td>
+<td>鞍点的弹性偶极子减初态的，eV；盒子的应变 ε 使势垒降低 <span class="arithmatex">\(\Delta P_{ij}\varepsilon_{ij}\)</span></td>
 </tr>
 <tr>
 <td><code>volume</code></td>
-<td>(3, 3) float64 or <code>None</code></td>
-<td>with <code>elastic</code>, the activation volume tensor in Å³; a stress σ lowers the barrier by <span class="arithmatex">\(\sigma_{ij}\Delta V_{ij}\)</span>; its trace is the activation volume</td>
+<td>(3, 3) float64 或 <code>None</code></td>
+<td>给 <code>elastic</code> 时为激活体积张量（Å³）；应力 σ 使势垒降低 <span class="arithmatex">\(\sigma_{ij}\Delta V_{ij}\)</span>；其迹为激活体积</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>activation_volume</code> raises <code>InvalidParameter</code> if a state is not periodic in every
-direction, the two states differ in their atoms or their box, the calculator does not
-compute the energy and the virial, or the elastic constants are not (6, 6) or cannot be
-inverted.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The energy of a configuration under a homogeneous strain ε of its box changes by
-<span class="arithmatex">\(-P_{ij}\varepsilon_{ij}\)</span>, P its elastic dipole, so that the barrier of an event changes
-by</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当某个状态不是在每个方向都周期、两个状态的原子或盒子不同、计算器不计算能量和维里，或弹性常数不是 (6, 6) 或不可逆时，<code>activation_volume</code> 抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>构型在其盒子的均匀应变 ε 下能量改变 <span class="arithmatex">\(-P_{ij}\varepsilon_{ij}\)</span>，P 为其弹性偶极子，因此事件势垒改变</p>
 <div class="arithmatex">\[
 \Delta E^*(\varepsilon) - \Delta E^*(0) = -\Delta P_{ij}\,\varepsilon_{ij},
 \qquad \Delta P = P^\text{saddle} - P^\text{initial},
 \]</div>
-<p>and under a stress σ, with the compliance S,</p>
+<p>在应力 σ 下，记柔度为 S，则</p>
 <div class="arithmatex">\[
 \Delta V_{ij} = S_{ijkl}\,\Delta P_{kl} = -\frac{\partial \Delta G^*}{\partial \sigma_{ij}},
 \]</div>
-<p>the activation volume tensor
-(<a href="../../reference/references/#varvenne2017">Varvenne and Clouet 2017</a>). Both states are
-in the same box, so that the stress of the perfect crystal drops out of ΔP.</p>
+<p>即激活体积张量（<a href="../../reference/references/#varvenne2017">Varvenne and Clouet 2017</a>）。两个状态处于同一盒子中，因此完美晶体的应力在 ΔP 中消去。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#varvenne2017">Varvenne and Clouet (2017)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#varvenne2017">Varvenne and Clouet (2017)</a>。</p>
 </div>
+<!-- translated from 52ddb98bc817 -->
 
 
 

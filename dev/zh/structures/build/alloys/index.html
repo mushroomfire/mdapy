@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#random-alloys" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1068,7 +1068,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1079,7 +1079,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1090,7 +1090,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2174,7 +2174,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2185,7 +2185,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2196,7 +2196,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2223,10 +2223,8 @@
   
 
 
-<h1 id="random-alloys">Random alloys<a class="headerlink" href="#random-alloys" title="Permanent link">&para;</a></h1>
-<p><code>random_alloy</code> gives the atoms of a system elements drawn at random in
-given fractions, with exact counts, for example a high-entropy alloy on a
-crystal.</p>
+<h1 id="_1">随机合金<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>random_alloy</code> 给一个体系的原子按给定比例随机分配元素，各元素数目精确，例如晶体上的高熵合金。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">sites</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
@@ -2242,18 +2240,17 @@ crystal.</p>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">right</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span><span class="n">steel</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/alloys.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">]))</span>
 </code></pre></div>
-<p><img alt="Random alloys" src="../../../../structures/build/images/alloys.png" /></p>
-<p><em>Left: the Cantor alloy CoCrFeMnNi on fcc sites, one fifth of each element.
-Right: Fe-10Cr on bcc sites, chromium in blue.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="随机合金" src="../../../../structures/build/images/alloys.png" /></p>
+<p><em>左：fcc 位置上的 Cantor 合金 CoCrFeMnNi，每种元素占五分之一。右：bcc 位置上的 Fe-10Cr，铬为蓝色。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>random_alloy(system, fractions, *, seed=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2261,30 +2258,27 @@ Right: Fe-10Cr on bcc sites, chromium in blue.</em></p>
 <td><code>system</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the sites, such as a crystal from <a href="../crystals/"><code>build_crystal</code></a></td>
+<td>位置，例如 <a href="../crystals/"><code>build_crystal</code></a> 生成的晶体</td>
 </tr>
 <tr>
 <td><code>fractions</code></td>
 <td>dict of str to float64</td>
 <td></td>
-<td>the fraction of each element, positive; they are normalized to sum to 1</td>
+<td>每种元素的比例，须为正；它们归一化为总和 1</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
-<td>int64 or <code>numpy.random.Generator</code></td>
+<td>int64 或 <code>numpy.random.Generator</code></td>
 <td><code>None</code></td>
-<td>the random order; the same seed gives the same alloy</td>
+<td>随机顺序；同一种子给出同一合金</td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The system with a new <code>element</code> column and everything else unchanged. Each
-element has its fraction of the atoms rounded down, and the atoms left over
-go to the largest remainders, ties to the element named first: 500 atoms in
-three equal fractions are 167, 167 and 166.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>random_alloy</code> raises <code>InvalidParameter</code> without fractions, for an unknown
-element or for a fraction that is not positive.</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>带有新 <code>element</code> 列、其他一切不变的体系。每种元素按其比例分得的原子数向下取整，剩余的原子分给余数最大者，余数相同时给先写出的元素：500 个原子按三个相等比例分为 167、167 和 166。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>没有给比例、元素未知或比例不为正时，<code>random_alloy</code> 抛出 <code>InvalidParameter</code>。</p>
+<!-- translated from 3b7ed8d90c3a -->
 
 
 

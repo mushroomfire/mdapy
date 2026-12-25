@@ -1264,7 +1264,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1275,7 +1275,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1286,7 +1286,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2118,7 +2118,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2129,7 +2129,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2140,7 +2140,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2169,9 +2169,7 @@
 
 <!-- needs: ovito -->
 <h1 id="ovito">OVITO<a class="headerlink" href="#ovito" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_ovito</code> and <code>from_ovito</code> convert a <code>System</code> to an OVITO
-data collection and back, so that a system goes through the modifiers of an
-OVITO pipeline and their results come back as columns.</p>
+<p><code>mdapy.interop.to_ovito</code> 和 <code>from_ovito</code> 在 <code>System</code> 与 OVITO 数据集合（data collection）之间相互转换，使体系可以经过 OVITO pipeline 的修改器，并把结果作为列取回。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ovito.modifiers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysisModifier</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ovito.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">StaticSource</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2181,39 +2179,39 @@ OVITO pipeline and their results come back as columns.</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">StaticSource</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">to_ovito</span><span class="p">(</span><span class="n">crystal</span><span class="p">)))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">pipeline</span><span class="o">.</span><span class="n">modifiers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CommonNeighborAnalysisModifier</span><span class="p">())</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">analyzed</span> <span class="o">=</span> <span class="n">from_ovito</span><span class="p">(</span><span class="n">pipeline</span><span class="o">.</span><span class="n">compute</span><span class="p">())</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">analyzed</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"structure"</span><span class="p">]</span>  <span class="c1"># 1, fcc, for every atom</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">analyzed</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"structure"</span><span class="p">]</span>  <span class="c1"># 每个原子都是 1，即 fcc</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">analyzed</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"CommonNeighborAnalysis.counts.FCC"</span><span class="p">]</span>  <span class="c1"># 500</span>
 </code></pre></div>
-<p>Any file OVITO reads becomes a System the same way:</p>
+<p>OVITO 能读的任何文件都可以这样变为 System：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ovito.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_file</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">system</span> <span class="o">=</span> <span class="n">from_ovito</span><span class="p">(</span><span class="n">import_file</span><span class="p">(</span><span class="s2">"run.dump"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># frame 10</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">system</span> <span class="o">=</span> <span class="n">from_ovito</span><span class="p">(</span><span class="n">import_file</span><span class="p">(</span><span class="s2">"run.dump"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># 第 10 帧</span>
 </code></pre></div>
-<p>Both need OVITO (<code>pip install ovito</code>).</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>两者都需要 OVITO（<code>pip install ovito</code>）。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>Argument</th>
-<th>Returns</th>
+<th>函数</th>
+<th>参数</th>
+<th>返回</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>to_ovito(system)</code></td>
-<td>a <code>System</code></td>
-<td>a new <code>ovito.data.DataCollection</code></td>
+<td>一个 <code>System</code></td>
+<td>一个新的 <code>ovito.data.DataCollection</code></td>
 </tr>
 <tr>
 <td><code>from_ovito(data)</code></td>
-<td>an <code>ovito.data.DataCollection</code>, such as <code>pipeline.compute()</code></td>
-<td>a new <code>System</code></td>
+<td>一个 <code>ovito.data.DataCollection</code>，例如 <code>pipeline.compute()</code></td>
+<td>一个新的 <code>System</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -2224,77 +2222,73 @@ OVITO pipeline and their results come back as columns.</p>
 <tbody>
 <tr>
 <td><code>box</code></td>
-<td>simulation cell, its vectors as columns and the origin as the fourth</td>
+<td>模拟晶胞，其矢量为各列，原点为第四列</td>
 </tr>
 <tr>
 <td><code>box.pbc</code></td>
-<td>periodic boundary conditions of the cell</td>
+<td>晶胞的周期边界条件</td>
 </tr>
 <tr>
 <td><code>positions</code></td>
 <td><code>Position</code></td>
 </tr>
 <tr>
-<td><code>type</code>, <code>element</code>, <code>type_label</code></td>
-<td><code>Particle Type</code>: the <code>type</code> column, or types numbered from 1 by first appearance of the elements; elements, or type labels, are the names of the types</td>
+<td><code>type</code>、<code>element</code>、<code>type_label</code></td>
+<td><code>Particle Type</code>：<code>type</code> 列，或按元素首次出现顺序从 1 编号的类型；元素或 type label 是类型的名称</td>
 </tr>
 <tr>
-<td><code>velocities</code>, <code>forces</code>, <code>mass</code>, <code>charge</code></td>
-<td><code>Velocity</code>, <code>Force</code>, <code>Mass</code>, <code>Charge</code></td>
+<td><code>velocities</code>、<code>forces</code>、<code>mass</code>、<code>charge</code></td>
+<td><code>Velocity</code>、<code>Force</code>、<code>Mass</code>、<code>Charge</code></td>
 </tr>
 <tr>
-<td><code>id</code>, <code>molecule</code>, <code>image</code></td>
-<td><code>Particle Identifier</code>, <code>Molecule Identifier</code>, <code>Periodic Image</code></td>
+<td><code>id</code>、<code>molecule</code>、<code>image</code></td>
+<td><code>Particle Identifier</code>、<code>Molecule Identifier</code>、<code>Periodic Image</code></td>
 </tr>
 <tr>
 <td><code>atomic_energies</code></td>
 <td><code>Potential Energy</code></td>
 </tr>
 <tr>
-<td>the one column of structure types, such as <code>cna_structure</code>; several keep their names</td>
+<td>唯一的结构类型列，如 <code>cna_structure</code>；有多个时保留各自名称</td>
 <td><code>Structure Type</code></td>
 </tr>
 <tr>
-<td><code>csp</code>, <code>coordination</code>, <code>cluster</code></td>
-<td><code>Centrosymmetry</code>, <code>Coordination</code>, <code>Cluster</code></td>
+<td><code>csp</code>、<code>coordination</code>、<code>cluster</code></td>
+<td><code>Centrosymmetry</code>、<code>Coordination</code>、<code>Cluster</code></td>
 </tr>
 <tr>
-<td><code>ptm_rmsd</code>, <code>ptm_interatomic_distance</code>, <code>ptm_orientation</code></td>
-<td><code>RMSD</code>, <code>Interatomic Distance</code>, <code>Orientation</code></td>
+<td><code>ptm_rmsd</code>、<code>ptm_interatomic_distance</code>、<code>ptm_orientation</code></td>
+<td><code>RMSD</code>、<code>Interatomic Distance</code>、<code>Orientation</code></td>
 </tr>
 <tr>
-<td><code>shear_strain</code>, <code>volumetric_strain</code>, <code>d2min</code></td>
-<td><code>Shear Strain</code>, <code>Volumetric Strain</code>, <code>Nonaffine Squared Displacement</code></td>
+<td><code>shear_strain</code>、<code>volumetric_strain</code>、<code>d2min</code></td>
+<td><code>Shear Strain</code>、<code>Volumetric Strain</code>、<code>Nonaffine Squared Displacement</code></td>
 </tr>
 <tr>
 <td><code>voronoi_volume</code></td>
 <td><code>Atomic Volume</code></td>
 </tr>
 <tr>
-<td>other numeric columns</td>
-<td>properties of the same name; <code>movable</code> as 0 and 1</td>
+<td>其他数值列</td>
+<td>同名属性；<code>movable</code> 为 0 和 1</td>
 </tr>
 <tr>
-<td>topology</td>
-<td>bonds, angles, dihedrals and impropers, with their types and type labels; each bond with the periodic image of its second atom that is nearest to the first</td>
+<td>拓扑</td>
+<td>键、键角、二面角和反常二面角，带各自的类型和 type label；每个键记录其第二个原子离第一个最近的周期镜像</td>
 </tr>
 <tr>
 <td><code>info</code></td>
-<td>global attributes</td>
+<td>全局属性</td>
 </tr>
 </tbody>
 </table>
-<p><code>from_ovito</code> always gives a <code>type</code> column, with <code>element</code> where the type
-names are chemical symbols and <code>type_label</code> where they are other names.
-Other properties become columns of their names in lowercase with
-underscores, such as <code>selection</code> for <code>Selection</code>; properties of strings are
-left out. Values keep MDAPY's units both ways; OVITO itself assumes none.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><code>from_ovito</code> 总是给出 <code>type</code> 列，当类型名是化学符号时带 <code>element</code>，是其他名称时带 <code>type_label</code>。其他属性变为以其名称命名的列（小写并以下划线连接），例如 <code>Selection</code> 变为 <code>selection</code>；字符串属性略去。两个方向上的数值都保持 MDAPY 的单位；OVITO 自身不假定任何单位。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://docs.ovito.org/python/">OVITO's Python module</a>.</li>
-<li><a href="../../../performance/comparison/">MDAPY, OVITO and freud</a>: timings of the
-  analyses they share.</li>
+<li><a href="https://docs.ovito.org/python/">OVITO 的 Python 模块</a>。</li>
+<li><a href="../../../performance/comparison/">MDAPY、OVITO 与 freud</a>：三者共有的分析的耗时。</li>
 </ul>
+<!-- translated from 9a703251dbb1 -->
 
 
 

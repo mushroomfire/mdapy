@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#slices" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1194,19 +1194,19 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Parameters">
+    <nav class="md-nav" aria-label="参数">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#miller-indices" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Miller indices
+        Miller 指数
       
     </span>
   </a>
@@ -1222,7 +1222,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1233,7 +1233,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1244,7 +1244,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1255,7 +1255,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2185,19 +2185,19 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Parameters">
+    <nav class="md-nav" aria-label="参数">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#miller-indices" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Miller indices
+        Miller 指数
       
     </span>
   </a>
@@ -2213,7 +2213,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2224,7 +2224,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2235,7 +2235,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2246,7 +2246,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2273,44 +2273,39 @@
   
 
 
-<h1 id="slices">Slices<a class="headerlink" href="#slices" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.transform.slice</code> keeps the atoms on one side of a plane, or those in a
-slab about it, as the Slice modifier of OVITO: a cut through a polycrystal,
-half of a cylinder, a thin layer to draw. The plane is any: its normal is
-any vector, or Miller indices in the vectors of the box. <code>slice_mask</code> gives
-the same choice as a mask, without a new system.</p>
+<h1 id="_1">切片<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.transform.slice</code> 保留平面一侧的原子，或平面附近一个薄层中的原子，做法同 OVITO 的 Slice 修改器：切开一个多晶、取半个圆柱、取一薄层来绘图。平面任意：其法向是任意矢量，或盒子矢量下的 Miller 指数。<code>slice_mask</code> 以掩码给出同样的选择，不生成新体系。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="nb">slice</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">lower</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">)</span>  <span class="c1"># the atoms with z ≤ 18 Å</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">upper</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="n">invert</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># the others</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># a slab 6 Å thick normal to [111], through the middle of the box</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">lower</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">)</span>  <span class="c1"># z ≤ 18 Å 的原子</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">upper</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="n">invert</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># 其余原子</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 法向 [111]、厚 6 Å 的薄层，穿过盒子中心</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">slab</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">31.3</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">6.0</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># the same plane through a point instead of at a distance from the origin</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># 同一个面，用过一点代替到原点的距离</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">origin</span> <span class="o">+</span> <span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">same</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">through</span><span class="o">=</span><span class="n">middle</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">6.0</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># or by its Miller indices in the vectors of the box, 1.5 interplanar</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># spacings of the box from its origin: the middle again</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># 或用它在盒子矢量下的 Miller 指数，离盒子原点</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 1.5 个盒子面间距：仍是中心</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">also</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">1.5</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">miller</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">len</span><span class="p">(</span><span class="n">slab</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">same</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">also</span><span class="p">)</span>  <span class="c1"># 886 atoms each</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">len</span><span class="p">(</span><span class="n">slab</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">same</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">also</span><span class="p">)</span>  <span class="c1"># 各 886 个原子</span>
 </code></pre></div>
-<p>A mask instead of a new system, to count, draw or combine, and a plane
-that acts on some atoms only:</p>
+<p>用掩码代替新体系，便于计数、绘图或组合，以及只作用于部分原子的平面：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">slice_mask</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">kept</span> <span class="o">=</span> <span class="n">slice_mask</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">)</span>  <span class="c1"># (N,) bool: the atoms slice keeps</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">int</span><span class="p">(</span><span class="n">kept</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>  <span class="c1"># 2000; ~kept are those OVITO's select mode selects</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">kept</span> <span class="o">=</span> <span class="n">slice_mask</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">)</span>  <span class="c1"># (N,) bool：slice 保留的原子</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">int</span><span class="p">(</span><span class="n">kept</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>  <span class="c1"># 2000；~kept 是 OVITO 选择模式会选中的原子</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Cu"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">lower_copper</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">copper</span><span class="p">)</span>  <span class="c1"># the others all stay</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">lower_copper</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">copper</span><span class="p">)</span>  <span class="c1"># 其余原子全部保留</span>
 </code></pre></div>
-<p>A slab through a polycrystal, its atoms colored by their structure:</p>
+<p>穿过多晶的一个薄层，原子按结构着色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">atom_colors</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">unit</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">grains</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">80</span><span class="p">),</span> <span class="mi">8</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># the colors of the structures of the whole polycrystal, kept as a column</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># 整个多晶的结构颜色，保存为一列</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">colors</span> <span class="o">=</span> <span class="n">atom_colors</span><span class="p">(</span><span class="n">grains</span><span class="p">,</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">grains</span><span class="p">))</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">grains</span> <span class="o">=</span> <span class="n">grains</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">rgb</span><span class="o">=</span><span class="n">colors</span><span class="p">)</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">middle</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">grains</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">6.0</span><span class="p">)</span>
@@ -2318,156 +2313,121 @@ that acts on some atoms only:</p>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">middle</span><span class="p">,</span> <span class="s2">"images/slice.png"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">middle</span><span class="p">[</span><span class="s2">"rgb"</span><span class="p">],</span> <span class="n">view</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="p">)</span>
 </code></pre></div>
-<p><img alt="A slab through a polycrystal" src="../../../../structures/build/images/slice.png" /></p>
-<p><em>A slab 6 Å thick through the middle of a copper polycrystal seen from
-above: the grains in the blue of fcc, the grain boundaries white. The structures
-come from the whole polycrystal, kept as a column of colors; found in the
-slab alone, its two faces would not be fcc.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>slice(system, normal, distance=0.0, *, width=0.0, invert=False, miller=False, through=None, atoms=None)</code>,
-and <code>slice_mask</code> with the same arguments</p>
+<p><img alt="穿过多晶的薄层" src="../../../../structures/build/images/slice.png" /></p>
+<p><em>从上方看穿过铜多晶中部、厚 6 Å 的薄层：晶粒为 fcc 的蓝色，晶界为白色。结构来自整个多晶，以颜色列保存；若只在薄层中判定，它的两个表面不会是 fcc。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>slice(system, normal, distance=0.0, *, width=0.0, invert=False, miller=False, through=None, atoms=None)</code>，<code>slice_mask</code> 参数相同</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>normal</code></td>
-<td>(3,) float64 or str</td>
+<td>(3,) float64 或 str</td>
 <td></td>
 <td></td>
-<td>the normal of the plane in Cartesian coordinates, of any length, or an axis <code>"x"</code>, <code>"y"</code>, <code>"z"</code>; with <code>miller</code>, the Miller indices <span class="arithmatex">\(hkl\)</span> of the plane in the vectors of the box, not necessarily whole</td>
+<td>平面法向的笛卡尔坐标，长度任意，或轴 <code>"x"</code>、<code>"y"</code>、<code>"z"</code>；给 <code>miller</code> 时为平面在盒子矢量下的 Miller 指数 <span class="arithmatex">\(hkl\)</span>，不必是整数</td>
 </tr>
 <tr>
 <td><code>distance</code></td>
 <td>float64</td>
 <td>0</td>
-<td>Å, or <span class="arithmatex">\(d_{hkl}\)</span></td>
-<td>the plane holds the points <span class="arithmatex">\(\mathbf x\)</span> with <span class="arithmatex">\(\hat{\mathbf n} \cdot \mathbf x\)</span> = <code>distance</code>; with <code>miller</code>, it lies <code>distance</code> interplanar spacings <span class="arithmatex">\(d_{hkl}\)</span> of the box from the origin of the box</td>
+<td>Å 或 <span class="arithmatex">\(d_{hkl}\)</span></td>
+<td>平面包含满足 <span class="arithmatex">\(\hat{\mathbf n} \cdot \mathbf x\)</span> = <code>distance</code> 的点 <span class="arithmatex">\(\mathbf x\)</span>；给 <code>miller</code> 时，它距盒子原点 <code>distance</code> 个盒子面间距 <span class="arithmatex">\(d_{hkl}\)</span></td>
 </tr>
 <tr>
 <td><code>width</code></td>
 <td>float64</td>
 <td>0</td>
 <td>Å</td>
-<td>keep the atoms closer to the plane than <code>width / 2</code> instead; 0 keeps those on the side the normal points away from</td>
+<td>改为保留距平面小于 <code>width / 2</code> 的原子；0 时保留法向背离一侧的原子</td>
 </tr>
 <tr>
 <td><code>invert</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>keep the other atoms</td>
+<td>保留另外那部分原子</td>
 </tr>
 <tr>
 <td><code>miller</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td><code>normal</code> holds Miller indices</td>
+<td><code>normal</code> 是 Miller 指数</td>
 </tr>
 <tr>
 <td><code>through</code></td>
 <td>(3,) float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>a point the plane passes through, instead of <code>distance</code></td>
+<td>平面经过的一点，代替 <code>distance</code></td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
-<td>mask or indices</td>
-<td>all</td>
+<td>掩码或索引</td>
+<td>全部</td>
 <td></td>
-<td>the atoms the plane acts on; the others are kept</td>
+<td>平面作用于的原子；其他原子保留</td>
 </tr>
 </tbody>
 </table>
-<p>The atoms are taken where they are, inside the box or not; their periodic
-images do not count.</p>
-<h3 id="miller-indices">Miller indices<a class="headerlink" href="#miller-indices" title="Permanent link">&para;</a></h3>
-<p>With <code>miller=True</code> the three numbers are the Miller indices <span class="arithmatex">\((hkl)\)</span> of a
-plane in the vectors <span class="arithmatex">\(\mathbf a\)</span>, <span class="arithmatex">\(\mathbf b\)</span>, <span class="arithmatex">\(\mathbf c\)</span> of the box, and
-<code>distance</code> picks one of the parallel planes: the plane holds the points
-whose fractional coordinates <span class="arithmatex">\(\mathbf f\)</span> in the box satisfy</p>
+<p>原子按其所在位置取用，无论是否在盒内；不考虑它们的周期镜像。</p>
+<h3 id="miller-indices">Miller 指数<a class="headerlink" href="#miller-indices" title="Permanent link">&para;</a></h3>
+<p><code>miller=True</code> 时，三个数是平面在盒子矢量 <span class="arithmatex">\(\mathbf a\)</span>、<span class="arithmatex">\(\mathbf b\)</span>、<span class="arithmatex">\(\mathbf c\)</span> 下的 Miller 指数 <span class="arithmatex">\((hkl)\)</span>，<code>distance</code> 从一组平行平面中选出一个：该面包含盒子分数坐标 <span class="arithmatex">\(\mathbf f\)</span> 满足</p>
 <div class="arithmatex">\[
 h f_1 + k f_2 + l f_3 = \text{distance} .
 \]</div>
-<p><code>(0, 0, 1)</code> at 0.5 cuts the box halfway along <span class="arithmatex">\(\mathbf c\)</span>, and <code>(1, 1, 1)</code>
-at 1.5 passes through its middle, whatever the shape of the box: the
-distance counts interplanar spacings <span class="arithmatex">\(d_{hkl}\)</span> of the box from its origin,
-and <span class="arithmatex">\((h + k + l) / 2\)</span> is the middle.</p>
-<p>In a box of orthogonal vectors of equal length the plane <span class="arithmatex">\((hkl)\)</span> is normal
-to the Cartesian vector <span class="arithmatex">\((h, k, l)\)</span>, and both ways give the same plane. In
-any other box they do not: in the hexagonal box of an hcp crystal,
-<span class="arithmatex">\(\mathbf b\)</span> at 120° to <span class="arithmatex">\(\mathbf a\)</span>, the plane <span class="arithmatex">\((100)\)</span> of the box, a
-prismatic plane of the crystal, runs along <span class="arithmatex">\(\mathbf b\)</span>, while the Cartesian
-normal <span class="arithmatex">\((1, 0, 0)\)</span> cuts across it:</p>
+<p>的点。</p>
+<p><code>(0, 0, 1)</code> 取 0.5 时在 <span class="arithmatex">\(\mathbf c\)</span> 一半处切开盒子，<code>(1, 1, 1)</code> 取 1.5 时穿过盒子中心，与盒子形状无关：距离以盒子的面间距 <span class="arithmatex">\(d_{hkl}\)</span> 为单位从原点计数，<span class="arithmatex">\((h + k + l) / 2\)</span> 即中心。</p>
+<p>在矢量正交且等长的盒子中，平面 <span class="arithmatex">\((hkl)\)</span> 垂直于笛卡尔矢量 <span class="arithmatex">\((h, k, l)\)</span>，两种方式给出同一平面。在其他盒子中则不然：在 hcp 晶体的六方盒子中（<span class="arithmatex">\(\mathbf b\)</span> 与 <span class="arithmatex">\(\mathbf a\)</span> 成 120°），盒子的 <span class="arithmatex">\((100)\)</span> 面是晶体的一个棱柱面，沿 <span class="arithmatex">\(\mathbf b\)</span> 方向延伸，而笛卡尔法向 <span class="arithmatex">\((1, 0, 0)\)</span> 的平面则横切它：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">mg</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">3.21</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Mg"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># the plane (1 0 0) of the box, halfway along a: f1 = 0.5</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># 盒子的 (1 0 0) 面，位于 a 的一半处：f1 = 0.5</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">prism</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">mg</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">miller</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># the Cartesian normal (1, 0, 0) through the middle of the box: x = 8.0 Å</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># 过盒子中心、笛卡尔法向 (1, 0, 0) 的面：x = 8.0 Å</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">mg</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">origin</span> <span class="o">+</span> <span class="n">mg</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">across</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">mg</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">through</span><span class="o">=</span><span class="n">middle</span><span class="p">)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">len</span><span class="p">(</span><span class="n">prism</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">across</span><span class="p">)</span>  <span class="c1"># 440 and 436 atoms</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">len</span><span class="p">(</span><span class="n">prism</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">across</span><span class="p">)</span>  <span class="c1"># 440 和 436 个原子</span>
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">pictures</span> <span class="o">=</span> <span class="p">[</span><span class="n">render</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="n">prism</span><span class="p">,</span> <span class="n">across</span><span class="p">)]</span>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/slice_miller.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
-<p><img alt="The plane (100) of a hexagonal box and the plane normal to x" src="../../../../structures/build/images/slice_miller.png" /></p>
-<p><em>Magnesium in its hexagonal box, seen from above. Left: the plane <span class="arithmatex">\((100)\)</span>
-of the box halfway along <span class="arithmatex">\(\mathbf a\)</span> keeps half of the box, cut along
-<span class="arithmatex">\(\mathbf b\)</span>. Right: the Cartesian normal <span class="arithmatex">\((1, 0, 0)\)</span> through the middle
-cuts across <span class="arithmatex">\(\mathbf b\)</span>.</em></p>
-<p>The indices and the spacing are those of the box, as in OVITO, not those
-of the crystal. They point along the crystal's directions when the box is
-whole unit cells along its vectors, as <code>build_crystal</code> makes it, but
-<span class="arithmatex">\(d_{hkl}\)</span> is then <span class="arithmatex">\(n\)</span> times the crystal's for <span class="arithmatex">\(n\)</span> cells: in the copper box
-of the first example, <span class="arithmatex">\(d_{111}\)</span> = 20.9 Å, ten times the 2.09 Å between its
-(111) layers of atoms. A crystal turned by <code>orientation</code> has other box
-vectors: cut it by a Cartesian normal.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>slice</code> returns a new system of the atoms kept, in their order, with all
-their columns, in the same box; <code>slice_mask</code> the (N,) bool mask of those
-atoms, which <code>system.filter(mask)</code> turns into the same system. The atoms
-outside the mask are those OVITO's Slice selects in its select mode.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>slice</code> and <code>slice_mask</code> raise <code>InvalidParameter</code> for a normal that is
-zero, not of three numbers or an unknown axis, Miller indices given as an
-axis, a negative width, a point not of three numbers, both a distance and a
-point, and atoms that are not a mask or indices of the system.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>An atom at <span class="arithmatex">\(\mathbf x\)</span> lies at the signed distance</p>
+<p><img alt="六方盒子的 (100) 面和垂直于 x 的平面" src="../../../../structures/build/images/slice_miller.png" /></p>
+<p><em>六方盒子中的镁，从上方看。左：盒子在 <span class="arithmatex">\(\mathbf a\)</span> 一半处的 <span class="arithmatex">\((100)\)</span> 面保留盒子的一半，沿 <span class="arithmatex">\(\mathbf b\)</span> 切开。右：过中心的笛卡尔法向 <span class="arithmatex">\((1, 0, 0)\)</span> 横切 <span class="arithmatex">\(\mathbf b\)</span>。</em></p>
+<p>这些指数和面间距是盒子的（同 OVITO），不是晶体的。当盒子沿其矢量是整数个晶胞时（如 <code>build_crystal</code> 所生成），它们沿晶体方向，但对 <span class="arithmatex">\(n\)</span> 个晶胞，<span class="arithmatex">\(d_{hkl}\)</span> 是晶体的 <span class="arithmatex">\(n\)</span> 倍：在第一个例子的铜盒子中，<span class="arithmatex">\(d_{111}\)</span> = 20.9 Å，是其 (111) 原子层间距 2.09 Å 的十倍。由 <code>orientation</code> 旋转的晶体盒子矢量不同：请用笛卡尔法向切它。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>slice</code> 返回保留原子组成的新体系，原顺序、含所有列、盒子不变；<code>slice_mask</code> 返回这些原子的 (N,) bool 掩码，<code>system.filter(mask)</code> 把它变成同样的体系。掩码之外的原子是 OVITO 的 Slice 在选择模式下选中的原子。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>法向为零、不是三个数或轴未知、Miller 指数以轴给出、宽度为负、点不是三个数、同时给距离和点，以及所给原子不是该体系的掩码或索引时，<code>slice</code> 和 <code>slice_mask</code> 抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>位于 <span class="arithmatex">\(\mathbf x\)</span> 的原子与平面的有符号距离为</p>
 <div class="arithmatex">\[
 s = \hat{\mathbf n} \cdot \mathbf x - d
 \]</div>
-<p>from the plane, <span class="arithmatex">\(\hat{\mathbf n}\)</span> the unit normal and <span class="arithmatex">\(d\)</span> the distance;
-with Miller indices <span class="arithmatex">\(hkl\)</span> in the box of origin <span class="arithmatex">\(\mathbf o\)</span> and fractional
-coordinates <span class="arithmatex">\(\mathbf f\)</span>, <span class="arithmatex">\(\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* +
-l\,\mathbf c^*\)</span> of the reciprocal vectors of the box,</p>
+<p>其中 <span class="arithmatex">\(\hat{\mathbf n}\)</span> 为单位法向，<span class="arithmatex">\(d\)</span> 为距离；对原点为 <span class="arithmatex">\(\mathbf o\)</span> 的盒子使用 Miller 指数 <span class="arithmatex">\(hkl\)</span> 时，设原子在盒中的分数坐标为 <span class="arithmatex">\(\mathbf f\)</span>，并用盒子的倒格矢构造 <span class="arithmatex">\(\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* +
+l\,\mathbf c^*\)</span>，则</p>
 <div class="arithmatex">\[
 s = (\mathbf g \cdot (\mathbf x - \mathbf o) - d)\, d_{hkl}
 = (hkl \cdot \mathbf f - d)\, d_{hkl},
 \qquad d_{hkl} = 1 / |\mathbf g| ;
 \]</div>
-<p>through a point <span class="arithmatex">\(\mathbf p\)</span>, <span class="arithmatex">\(s = \hat{\mathbf n} \cdot (\mathbf x -
-\mathbf p)\)</span>, or <span class="arithmatex">\(\mathbf g \cdot (\mathbf x - \mathbf p)\, d_{hkl}\)</span>. The
-atoms with <span class="arithmatex">\(s \le 0\)</span> are kept, or with <span class="arithmatex">\(|s| \le w/2\)</span> for a width <span class="arithmatex">\(w &gt; 0\)</span>.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>过点 <span class="arithmatex">\(\mathbf p\)</span> 时，<span class="arithmatex">\(s = \hat{\mathbf n} \cdot (\mathbf x -
+\mathbf p)\)</span>，或 <span class="arithmatex">\(\mathbf g \cdot (\mathbf x - \mathbf p)\, d_{hkl}\)</span>。保留 <span class="arithmatex">\(s \le 0\)</span> 的原子，宽度 <span class="arithmatex">\(w &gt; 0\)</span> 时保留 <span class="arithmatex">\(|s| \le w/2\)</span> 的原子。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/slice.html">Slice</a>,
-  also with Miller indices, a select mode (<code>slice_mask</code> here) and the
-  selected atoms only (<code>atoms</code> here).</li>
-<li><a href="../../selecting/">Selecting atoms</a> with conditions such as
-  <code>"positions.z &lt; 18"</code>.</li>
+<li>OVITO 的 <a href="https://docs.ovito.org/reference/pipelines/modifiers/slice.html">Slice</a>，同样支持 Miller 指数、选择模式（这里是 <code>slice_mask</code>）和仅作用于选中原子（这里是 <code>atoms</code>）。</li>
+<li>用 <code>"positions.z &lt; 18"</code> 这样的条件<a href="../../selecting/">选择原子</a>。</li>
 </ul>
+<!-- translated from 4c7151d4b9e2 -->
 
 
 

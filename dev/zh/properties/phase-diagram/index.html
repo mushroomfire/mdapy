@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#phase-diagrams-of-two-elements" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1497,7 +1497,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1508,7 +1508,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1519,7 +1519,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2022,7 +2022,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2033,7 +2033,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2044,7 +2044,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2071,11 +2071,8 @@
   
 
 
-<h1 id="phase-diagrams-of-two-elements">Phase diagrams of two elements<a class="headerlink" href="#phase-diagrams-of-two-elements" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.properties.thermodynamics.binary_phase_diagram(phases, temperatures)</code> gives the phase diagram
-of two elements from the <a href="../free-energy/">free energies</a> of their phases: at each
-temperature the stable phases at each composition lie on the lower convex hull of the
-free energies.</p>
+<h1 id="_1">二元相图<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.properties.thermodynamics.binary_phase_diagram(phases, temperatures)</code> 由各相的<a href="../free-energy/">自由能</a>给出两种元素的相图：在每个温度下，各成分处的稳定相位于自由能的下凸包上。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2111,11 +2108,10 @@ free energies.</p>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">elements</span><span class="o">=</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">),</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="n">degree</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="p">)</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">diagram</span><span class="o">.</span><span class="n">phases_at</span><span class="p">(</span><span class="mf">1400.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># the stable phases, one or two</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">diagram</span><span class="o">.</span><span class="n">tie_lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># which two phases, at which fractions</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">diagram</span><span class="o">.</span><span class="n">phases_at</span><span class="p">(</span><span class="mf">1400.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># 稳定相，一个或两个</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">diagram</span><span class="o">.</span><span class="n">tie_lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 哪两相，处于什么成分</span>
 </code></pre></div>
-<p>The diagram, with <code>plot.phase_diagram</code>, the region where two phases coexist shaded
-from its tie lines, and its widest tie line:</p>
+<p>用 <code>plot.phase_diagram</code> 画出相图，由连接线给两相共存区上色，并画出最宽的连接线：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2141,33 +2137,17 @@ from its tie lines, and its widest tie line:</p>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="p">)</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/phase-diagram"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The Cu-Ni phase diagram" src="../../../properties/images/phase-diagram.png" /></p>
-<p><em>Copper and nickel with the UNEP16 model
-(<a href="../../reference/references/#song2024">Song et al. (2024)</a>;
-<a href="../../reference/references/#wu2026torchnep">Wu et al. (2026)</a>), 2048 atoms at five
-compositions, computed with the same model in LAMMPS: a solid solution at all
-compositions below a lens, as in the experiments. The model melts its elements lower
-than the experiments do: copper at 1220 K against 1358 K, nickel at 1590 K against
-1728 K.</em></p>
-<p>The two lines are the liquidus, above which the alloy is all liquid, and the solidus,
-below which it is all crystal. Between them, inside the lens, the liquid and the
-crystal coexist: the free energy of the alloy is lowest as a mixture of a liquid of
-the fraction on the liquidus and crystals of the fraction on the solidus, the two ends
-of the tie line at that temperature, in amounts given by the lever rule. On the widest
-tie line, at 1435 K, an alloy of 40 % Ni is a liquid of 35.5 % Ni and crystals of
-44.8 % Ni, half of each. This region has no counterpart in the phase diagram of one element against
-pressure and temperature, where two phases coexist only on a line: with two elements at
-one pressure the fraction is one more variable, and two phases coexist over a range of
-fractions at each temperature. Only a pure element melts at one temperature, where the
-lines meet.</p>
+<p><img alt="Cu-Ni 相图" src="../../../properties/images/phase-diagram.png" /></p>
+<p><em>用 UNEP16 模型（<a href="../../reference/references/#song2024">Song et al. (2024)</a>；<a href="../../reference/references/#wu2026torchnep">Wu et al. (2026)</a>）的铜和镍，五个成分、2048 个原子，用同一模型在 LAMMPS 中计算：透镜形区域以下在所有成分处都是固溶体，与实验一致。该模型给出的元素熔点低于实验值：铜为 1220 K（实验 1358 K），镍为 1590 K（实验 1728 K）。</em></p>
+<p>两条线是液相线（其上合金全部为液体）和固相线（其下全部为晶体）。两者之间（透镜内），液体与晶体共存：合金自由能最低的状态是液相线成分的液体与固相线成分的晶体的混合物（即该温度连接线的两端），其相对量由杠杆定律给出。在最宽的连接线上（1435 K），40 % Ni 的合金是 35.5 % Ni 的液体和 44.8 % Ni 的晶体，各占一半。单一元素对压强和温度的相图中没有与这一区域对应的部分：在那里两相只在一条线上共存；而在固定压强下有两种元素时，成分是多出的一个变量，两相在每个温度下的一段成分范围内共存。只有纯元素在单一温度熔化，即两条线相交处。</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2176,120 +2156,100 @@ lines meet.</p>
 <td>mapping</td>
 <td></td>
 <td></td>
-<td>for each phase, its free energies by the fraction of the second element: each a <a href="../free-energy/#results"><code>FreeEnergyResult</code></a>, or a pair of (T,) temperatures in K and (T,) free energies in eV per atom</td>
+<td>对每个相，按第二种元素的成分给出其自由能：每个为 <a href="../free-energy/#results"><code>FreeEnergyResult</code></a>，或 (T,) 温度（K）与 (T,) 自由能（每原子 eV）的二元组</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
 <td>array_like</td>
 <td></td>
 <td>K</td>
-<td>the temperatures of the diagram</td>
+<td>相图的温度</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>2 str</td>
+<td>2 个 str</td>
 <td><code>("A", "B")</code></td>
 <td></td>
-<td>the elements, for the labels</td>
+<td>元素，用于标注</td>
 </tr>
 <tr>
 <td><code>points</code></td>
 <td>int32</td>
 <td>1001</td>
 <td></td>
-<td>the number of fractions from 0 to 1</td>
+<td>0 到 1 的成分点数</td>
 </tr>
 <tr>
 <td><code>degree</code></td>
 <td>int32</td>
 <td>4</td>
 <td></td>
-<td>the largest degree of the polynomials</td>
+<td>多项式的最高次数</td>
 </tr>
 </tbody>
 </table>
-<p>A phase of one fraction is a compound of that composition. A phase of more is a
-solution between its lowest and its highest fractions: at each temperature the free
-energy minus that of ideal mixing is a polynomial of the fraction, through the given
-points as closely as its degree allows. Beyond its temperatures a free energy goes on
-along a straight line; a phase there is usually one that has already lost to another,
-as a crystal above the temperature to which it stayed a crystal.</p>
-<p>The free energies must include the entropy of mixing, which
-<a href="../free-energy/"><code>free_energy</code></a> gives a liquid by itself and a random solid solution
-with <code>mixing=True</code>. Short-range order in a solid solution, which the dynamics cannot
-reach, is left out. All free energies must be at one pressure.</p>
-<p>For a phase diagram at 0 K of any number of elements, from energies of formation,
-see the <code>PhaseDiagram</code> of <a href="https://pymatgen.org">pymatgen</a>, to which a free energy at
-one temperature can be given as the energy of an entry.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>binary_phase_diagram</code> returns a <code>BinaryPhaseDiagram</code>; arrays are read-only.</p>
+<p>只有一个成分的相是该成分的化合物。有多个成分的相是其最低与最高成分之间的固溶体（或溶液）：在每个温度下，自由能减去理想混合的自由能是成分的多项式，在其次数允许范围内尽量通过给定点。超出其温度范围的自由能沿直线延伸；那里的相通常是已经被另一相取代的相，例如超过晶体保持晶态的温度之后的晶体。</p>
+<p>自由能必须包含混合熵：<a href="../free-energy/"><code>free_energy</code></a> 对液体自动给出，对随机固溶体用 <code>mixing=True</code>。固溶体中的短程有序（动力学无法达到）不计入。所有自由能必须处于同一压强。</p>
+<p>对任意元素数目、由形成能得到的 0 K 相图，见 <a href="https://pymatgen.org">pymatgen</a> 的 <code>PhaseDiagram</code>，某一温度下的自由能可作为条目的能量给它。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>binary_phase_diagram</code> 返回一个 <code>BinaryPhaseDiagram</code>；数组是只读的。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str</td>
-<td>the two elements; the fraction is that of the second</td>
+<td>str 的元组</td>
+<td>两种元素；成分指第二种的比例</td>
 </tr>
 <tr>
 <td><code>phases</code></td>
-<td>tuple of str</td>
-<td>the names of the phases</td>
+<td>str 的元组</td>
+<td>各相的名称</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
 <td>(T,) float64</td>
-<td>the temperatures in K</td>
+<td>温度（K）</td>
 </tr>
 <tr>
 <td><code>fractions</code></td>
 <td>(X,) float64</td>
-<td>the fractions of the second element</td>
+<td>第二种元素的比例</td>
 </tr>
 <tr>
 <td><code>stable</code></td>
 <td>(T, X) int64</td>
-<td>the index in <code>phases</code> of the one stable phase, or -1 where two coexist</td>
+<td>单一稳定相在 <code>phases</code> 中的索引，两相共存处为 -1</td>
 </tr>
 <tr>
 <td><code>tie_lines</code></td>
-<td>tuple of <code>TieLine</code></td>
-<td>each pair of phases in equilibrium</td>
+<td><code>TieLine</code> 的元组</td>
+<td>平衡中的每对相</td>
 </tr>
 <tr>
 <td><code>phases_at(temperature, fraction)</code></td>
-<td>tuple of str</td>
-<td>the one or two stable phases at the nearest temperature of the diagram</td>
+<td>str 的元组</td>
+<td>相图中最接近温度处的一个或两个稳定相</td>
 </tr>
 </tbody>
 </table>
-<p>A <code>TieLine</code> has <code>temperature</code> in K, <code>first</code> and <code>second</code>, the phases, the first at the
-lower fraction, and <code>first_fraction</code> and <code>second_fraction</code>.</p>
-<p><code>plot.phase_diagram(result, *, ax=None, labels=True)</code> draws where the tie lines end
-against the temperature, with the name of each phase in the middle of where it is the
-only one.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>With <span class="arithmatex">\(G_p(x, T)\)</span> the free energy per atom of phase <span class="arithmatex">\(p\)</span> at a fraction <span class="arithmatex">\(x\)</span> of the second
-element, the stable phases at <span class="arithmatex">\(T\)</span> are those on the lower convex hull of all <span class="arithmatex">\(G_p(x, T)\)</span>
-against <span class="arithmatex">\(x\)</span>. A straight piece of the hull between two points is a tie line: two phases
-with the same chemical potentials of both elements. A solution has</p>
+<p><code>TieLine</code> 含 <code>temperature</code>（K）、<code>first</code> 和 <code>second</code>（两相，第一个成分较低）以及 <code>first_fraction</code> 和 <code>second_fraction</code>。</p>
+<p><code>plot.phase_diagram(result, *, ax=None, labels=True)</code> 画出连接线端点随温度的变化，并在每个相单独稳定区域的中部标出其名称。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>记 <span class="arithmatex">\(G_p(x, T)\)</span> 为相 <span class="arithmatex">\(p\)</span> 在第二种元素比例 <span class="arithmatex">\(x\)</span> 处的每原子自由能，<span class="arithmatex">\(T\)</span> 下的稳定相是所有 <span class="arithmatex">\(G_p(x, T)\)</span> 对 <span class="arithmatex">\(x\)</span> 的下凸包上的相。凸包上两点间的直线段是一条连接线：两种元素化学势都相同的两相。溶液相有</p>
 <div class="arithmatex">\[
 G(x, T) = \sum_k a_k(T) x^k + k_B T \left[ x \ln x + (1 - x) \ln (1 - x) \right],
 \]</div>
-<p>the polynomial of degree up to <code>degree</code> in <span class="arithmatex">\(x\)</span>, with coefficients <span class="arithmatex">\(a_k(T)\)</span> fitted at
-each temperature, plus the free energy of ideal mixing, with <span class="arithmatex">\(k_B\)</span> the Boltzmann
-constant.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>binary_phase_diagram</code> raises <code>InvalidParameter</code> for no phases, a phase with no free
-energies, a fraction out of range, no phase at the fractions 0 or 1, free energies with
-another number of values than temperatures, or invalid temperatures, <code>points</code>, <code>degree</code>
-or <code>elements</code>. <code>phases_at</code> raises it for a fraction out of range.</p>
+<p>即次数不超过 <code>degree</code> 的 <span class="arithmatex">\(x\)</span> 的多项式（系数 <span class="arithmatex">\(a_k(T)\)</span> 在每个温度拟合）加上理想混合自由能，<span class="arithmatex">\(k_B\)</span> 为 Boltzmann 常数。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当没有相、某相没有自由能、成分超出范围、没有覆盖成分 0 或 1 的相、自由能的数值个数与温度个数不同，或温度、<code>points</code>、<code>degree</code>、<code>elements</code> 无效时，<code>binary_phase_diagram</code> 抛出 <code>InvalidParameter</code>。成分超出范围时，<code>phases_at</code> 抛出该异常。</p>
+<!-- translated from c9a3acc3ddb1 -->
 
 
 

@@ -2362,7 +2362,7 @@ with the angle between them, for <code>"tri"</code>:</p>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">300.0</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"xy"</span><span class="p">)</span>
 </code></pre></div>
-<p>LAMMPS divides the forces by the volume of the box, with its vacuum. A tension of
+<p>LAMMPS computes the pressure with the volume of the whole box, vacuum included. A tension of
 <span class="arithmatex">\(\sigma\)</span> in N/m is therefore the pressure <span class="arithmatex">\(-10\, \sigma / h\)</span> GPa, with the height of the
 box <span class="arithmatex">\(h\)</span> in Å; at zero pressure the height does not matter.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>

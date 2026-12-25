@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#trajectories" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -996,7 +996,7 @@
   <a href="#use" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Use
+        用法
       
     </span>
   </a>
@@ -1007,7 +1007,7 @@
   <a href="#reading-frames" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading frames
+        读取帧
       
     </span>
   </a>
@@ -1018,7 +1018,7 @@
   <a href="#frames-through-a-function" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Frames through a function
+        经函数处理的帧
       
     </span>
   </a>
@@ -1029,7 +1029,7 @@
   <a href="#several-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Several files
+        多个文件
       
     </span>
   </a>
@@ -1040,7 +1040,7 @@
   <a href="#a-topology-for-the-frames" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A topology for the frames
+        为各帧提供拓扑
       
     </span>
   </a>
@@ -2000,7 +2000,7 @@
   <a href="#use" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Use
+        用法
       
     </span>
   </a>
@@ -2011,7 +2011,7 @@
   <a href="#reading-frames" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading frames
+        读取帧
       
     </span>
   </a>
@@ -2022,7 +2022,7 @@
   <a href="#frames-through-a-function" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Frames through a function
+        经函数处理的帧
       
     </span>
   </a>
@@ -2033,7 +2033,7 @@
   <a href="#several-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Several files
+        多个文件
       
     </span>
   </a>
@@ -2044,7 +2044,7 @@
   <a href="#a-topology-for-the-frames" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A topology for the frames
+        为各帧提供拓扑
       
     </span>
   </a>
@@ -2071,10 +2071,8 @@
   
 
 
-<h1 id="trajectories">Trajectories<a class="headerlink" href="#trajectories" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.io.read_trajectory</code> opens the frames of a file without reading them. A
-frame is read when it is used, so a long trajectory never has to fit in
-memory, and iterating over it starts at once.</p>
+<h1 id="_1">轨迹<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.io.read_trajectory</code> 打开文件中的各帧而不读取它们。帧在使用时才读取，因此长轨迹从不需要装入内存，遍历也可立即开始。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span><span class="p">,</span> <span class="n">write</span>
@@ -2088,86 +2086,63 @@ memory, and iterating over it starts at once.</p>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">write</span><span class="p">(</span><span class="s2">"run.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"run.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">trajectory</span><span class="p">:</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">first</span> <span class="o">=</span> <span class="n">trajectory</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># reads one frame</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">every_tenth</span> <span class="o">=</span> <span class="n">trajectory</span><span class="p">[::</span><span class="mi">10</span><span class="p">]</span>  <span class="c1"># a trajectory of 10 frames, nothing read</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">first</span> <span class="o">=</span> <span class="n">trajectory</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 读取一帧</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">every_tenth</span> <span class="o">=</span> <span class="n">trajectory</span><span class="p">[::</span><span class="mi">10</span><span class="p">]</span>  <span class="c1"># 含 10 帧的轨迹，什么都未读取</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">steps</span> <span class="o">=</span> <span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"step"</span><span class="p">]</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">every_tenth</span><span class="p">]</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">trajectory</span><span class="p">)</span>  <span class="c1"># 100</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">write</span><span class="p">(</span><span class="s2">"every_tenth.mdapy"</span><span class="p">,</span> <span class="n">every_tenth</span><span class="p">)</span>  <span class="c1"># writes the selected frames</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">write</span><span class="p">(</span><span class="s2">"every_tenth.mdapy"</span><span class="p">,</span> <span class="n">every_tenth</span><span class="p">)</span>  <span class="c1"># 写出选中的帧</span>
 </code></pre></div>
-<h2 id="use">Use<a class="headerlink" href="#use" title="Permanent link">&para;</a></h2>
-<p><code>mdapy.io.read_trajectory(path, format=None, *, topology=None, **options)</code>
-takes the same arguments as <a href="../io/#reading"><code>mdapy.io.read</code></a>, without
-<code>frame</code>; the options of the format apply to every frame. <code>path</code> may also
-name <a href="#several-files">several files</a>, and <code>topology</code> a system whose atoms
-the frames <a href="#a-topology-for-the-frames">move</a>. It returns a <code>Trajectory</code>:</p>
+<h2 id="use">用法<a class="headerlink" href="#use" title="Permanent link">&para;</a></h2>
+<p><code>mdapy.io.read_trajectory(path, format=None, *, topology=None, **options)</code> 接受与 <a href="../io/#reading"><code>mdapy.io.read</code></a> 相同的参数，但没有 <code>frame</code>；该格式的选项作用于每一帧。<code>path</code> 也可以指<a href="#several-files">多个文件</a>，<code>topology</code> 可以指一个体系，各帧<a href="#a-topology-for-the-frames">移动</a>它的原子。它返回一个 <code>Trajectory</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Operation</th>
-<th>Result</th>
+<th>操作</th>
+<th>结果</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>trajectory[i]</code></td>
-<td>the frame <code>i</code>, read from the file; negative indices count from the end</td>
+<td>第 <code>i</code> 帧，从文件读取；负索引从末尾倒数</td>
 </tr>
 <tr>
 <td><code>trajectory[a:b:c]</code></td>
-<td>a <code>Trajectory</code> of the selected frames, sharing the open file</td>
+<td>选中帧组成的 <code>Trajectory</code>，共享已打开的文件</td>
 </tr>
 <tr>
 <td><code>trajectory.file_of(i)</code></td>
-<td>the path of the file that holds frame <code>i</code>, without reading the frame</td>
+<td>保存第 <code>i</code> 帧的文件路径，无需读取该帧</td>
 </tr>
 <tr>
 <td><code>for frame in trajectory</code></td>
-<td>the frames in order, one at a time</td>
+<td>按顺序逐个给出各帧</td>
 </tr>
 <tr>
 <td><code>len(trajectory)</code></td>
-<td>the number of frames</td>
+<td>帧数</td>
 </tr>
 <tr>
-<td><code>trajectory.path</code>, <code>trajectory.format</code></td>
-<td>the file, or the pattern or first file of several, and the format of the first file</td>
+<td><code>trajectory.path</code>、<code>trajectory.format</code></td>
+<td>文件，或多个文件时的模式或第一个文件，以及第一个文件的格式</td>
 </tr>
 <tr>
-<td><code>trajectory.close()</code>, <code>with ...</code></td>
-<td>releases the files</td>
+<td><code>trajectory.close()</code>、<code>with ...</code></td>
+<td>释放文件</td>
 </tr>
 <tr>
 <td><code>trajectory.map(function)</code></td>
-<td>the frames through a function, <a href="#frames-through-a-function">below</a></td>
+<td>经函数处理的各帧，见<a href="#frames-through-a-function">下文</a></td>
 </tr>
 </tbody>
 </table>
-<p>Any format works; a format that holds one frame gives a trajectory of one
-frame. A trajectory is an iterable of systems, so <code>mdapy.io.write</code> writes it, or
-a slice of it, to any format that holds several frames.</p>
-<h2 id="reading-frames">Reading frames<a class="headerlink" href="#reading-frames" title="Permanent link">&para;</a></h2>
-<p>A frame is read when it is used, and opening a trajectory reads nothing
-else: iteration starts at once even for a file of many gigabytes. <code>len</code>,
-negative indices and slices read through the whole file once, without
-keeping its atoms.</p>
-<p>A compressed file is decompressed into memory when the trajectory is opened;
-an uncompressed one is not. The file is released by <code>close()</code>, at the end of
-a <code>with</code> block, or once no trajectory of it is used any more.</p>
-<p>If the file ends in the middle of a frame, the frames before it are read
-normally and the incomplete frame raises
-<a href="../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> when it
-is reached.</p>
-<h2 id="frames-through-a-function">Frames through a function<a class="headerlink" href="#frames-through-a-function" title="Permanent link">&para;</a></h2>
-<p><code>trajectory.map(function)</code> gives the frames through a function of a frame,
-such as a pipeline of analyses that adds their columns, each computed when it
-is used. It is a sequence as the trajectory is: indices, slices (mapped as
-well), <code>len</code> and iteration, which reads the frames one after the other; its
-<code>map</code> adds another function. The analyses of trajectories, such as
-<a href="../../analysis/time-average/"><code>TimeAverage</code></a> or
-<a href="../../analysis/time-series/"><code>TimeSeries</code></a>, and
-<a href="../../analysis/drift/"><code>remove_drift</code></a> or
-<a href="../../analysis/smooth-trajectory/"><code>smooth_trajectory</code></a> take it as they take
-the trajectory.</p>
+<p>任何格式都适用；只能保存一帧的格式给出含一帧的轨迹。轨迹是体系的可迭代对象，因此 <code>mdapy.io.write</code> 可以把它或它的切片写成任何能保存多帧的格式。</p>
+<h2 id="reading-frames">读取帧<a class="headerlink" href="#reading-frames" title="Permanent link">&para;</a></h2>
+<p>帧在使用时才读取，打开轨迹时不读任何其他内容：即使是数 GB 的文件，遍历也立即开始。<code>len</code>、负索引和切片要把整个文件读一遍，但不保存其中的原子。</p>
+<p>打开轨迹时，压缩文件会解压到内存中；未压缩的文件则不会。文件由 <code>close()</code>、<code>with</code> 代码块结束时，或不再有任何轨迹使用它时释放。</p>
+<p>如果文件在某一帧中间结束，它之前的帧正常读取，读到不完整的那一帧时抛出 <a href="../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>。</p>
+<h2 id="frames-through-a-function">经函数处理的帧<a class="headerlink" href="#frames-through-a-function" title="Permanent link">&para;</a></h2>
+<p><code>trajectory.map(function)</code> 给出经过一个单帧函数处理的各帧，例如一串添加各自列的分析，每一帧在使用时才计算。它和轨迹一样是序列：支持索引、切片（切片同样经过映射）、<code>len</code> 和遍历，遍历时逐帧读取；它的 <code>map</code> 再叠加一个函数。轨迹分析，例如 <a href="../../analysis/time-average/"><code>TimeAverage</code></a> 或 <a href="../../analysis/time-series/"><code>TimeSeries</code></a>，以及 <a href="../../analysis/drift/"><code>remove_drift</code></a> 或 <a href="../../analysis/smooth-trajectory/"><code>smooth_trajectory</code></a>，像接受轨迹一样接受它。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2178,28 +2153,20 @@ the trajectory.</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"run.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">trajectory</span><span class="p">:</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">analyzed</span> <span class="o">=</span> <span class="n">trajectory</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">with_height</span><span class="p">)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">mean</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="s2">"height"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">analyzed</span><span class="p">)</span>  <span class="c1"># one value a frame</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">analyzed</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># the last frame, with its height when it is read</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">mean</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="s2">"height"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">analyzed</span><span class="p">)</span>  <span class="c1"># 每帧一个值</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">analyzed</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 最后一帧，读取时带上高度</span>
 </code></pre></div>
-<h2 id="several-files">Several files<a class="headerlink" href="#several-files" title="Permanent link">&para;</a></h2>
-<p>A pattern with <code>*</code> stands for the files it matches, in the order of the
-numbers in their names, so that <code>dump.10.lammpstrj</code> follows
-<code>dump.9.lammpstrj</code>; a list gives the files in its order. The frames of each
-file follow those of the file before, and files of one frame and of many
-mix:</p>
+<h2 id="several-files">多个文件<a class="headerlink" href="#several-files" title="Permanent link">&para;</a></h2>
+<p>带 <code>*</code> 的模式代表与之匹配的文件，按文件名中数字的顺序排列，因此 <code>dump.10.lammpstrj</code> 排在 <code>dump.9.lammpstrj</code> 之后；列表则按列表中的顺序给出文件。每个文件的帧接在前一个文件的帧之后，单帧文件和多帧文件可以混用：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"part.</span><span class="si">{</span><span class="n">k</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">50</span><span class="si">}</span><span class="s2">.xyz"</span><span class="p">,</span> <span class="p">[</span><span class="n">system</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">k</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">parts</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"part.*.xyz"</span><span class="p">)</span>  <span class="c1"># part.0, part.50, part.100: 6 frames</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">chosen</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">([</span><span class="s2">"part.100.xyz"</span><span class="p">,</span> <span class="s2">"part.0.xyz"</span><span class="p">])</span>  <span class="c1"># 4 frames</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">parts</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"part.*.xyz"</span><span class="p">)</span>  <span class="c1"># part.0、part.50、part.100：6 帧</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">chosen</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">([</span><span class="s2">"part.100.xyz"</span><span class="p">,</span> <span class="s2">"part.0.xyz"</span><span class="p">])</span>  <span class="c1"># 4 帧</span>
 </code></pre></div>
-<p>Each file has the format of its name, so formats mix, or that of the first
-file when a name tells nothing; <code>format=</code> gives one format to all. At most two
-files are open at a time, so a pattern may match thousands of files.</p>
-<h2 id="a-topology-for-the-frames">A topology for the frames<a class="headerlink" href="#a-topology-for-the-frames" title="Permanent link">&para;</a></h2>
-<p>LAMMPS dumps hold positions, data files the bonds, angles, charges and
-molecules. With <code>topology</code>, each frame takes the atoms of a system, such as
-one read from a data file, with all of these:</p>
+<p>每个文件按其文件名确定格式，因此格式可以混用；文件名无法判断时，沿用第一个文件的格式；<code>format=</code> 给所有文件指定同一种格式。同时最多打开两个文件，因此模式可以匹配数千个文件。</p>
+<h2 id="a-topology-for-the-frames">为各帧提供拓扑<a class="headerlink" href="#a-topology-for-the-frames" title="Permanent link">&para;</a></h2>
+<p>LAMMPS dump 保存位置，data 文件保存化学键、键角、电荷和分子。给 <code>topology</code> 时，每一帧取用某个体系的原子（例如从 data 文件读入的体系），并带上所有这些内容：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">oxygens</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="mi">12</span> <span class="o">+</span> <span class="mi">1</span>
@@ -2218,39 +2185,26 @@ one read from a data file, with all of these:</p>
 <a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">charge</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">0.8476</span><span class="p">,</span> <span class="mf">0.4238</span><span class="p">,</span> <span class="mf">0.4238</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">molecule</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="p">)</span>
 <a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="n">write</span><span class="p">(</span><span class="s2">"water.data"</span><span class="p">,</span> <span class="n">water</span><span class="p">,</span> <span class="n">atom_style</span><span class="o">=</span><span class="s2">"full"</span><span class="p">)</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="n">data</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"water.data"</span><span class="p">)</span>  <span class="c1"># ids 1 to 12</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="n">data</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"water.data"</span><span class="p">)</span>  <span class="c1"># id 为 1 到 12</span>
 <a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="c1"># dumps of the positions only, the atoms in any order</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="c1"># 只含位置的 dump，原子顺序任意</span>
 <a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
 <a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    <span class="n">shuffled</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="mi">12</span><span class="p">))</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">,</span> <span class="s2">"positions"</span><span class="p">)</span>
 <a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"water.</span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">.dump"</span><span class="p">,</span> <span class="n">shuffled</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">timestep</span><span class="o">=</span><span class="n">step</span><span class="p">))</span>
 <a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>
 <a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"water.*.dump"</span><span class="p">,</span> <span class="n">topology</span><span class="o">=</span><span class="n">data</span><span class="p">):</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="n">frame</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span>  <span class="c1"># the eight bonds of the data file</span>
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="n">frame</span><span class="p">[</span><span class="s2">"charge"</span><span class="p">]</span>  <span class="c1"># its charges, in its order</span>
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="n">frame</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span>  <span class="c1"># data 文件中的八个键</span>
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="n">frame</span><span class="p">[</span><span class="s2">"charge"</span><span class="p">]</span>  <span class="c1"># 其中的电荷，按其顺序</span>
 </code></pre></div>
-<p>Each frame, much as OVITO's load trajectory makes it:</p>
+<p>每一帧的结果与 OVITO 的 load trajectory 大体相同：</p>
 <ul>
-<li>has the atoms of the topology in their order, matched by id, with the
-  columns of the frame and those of the topology the frame lacks;</li>
-<li>leaves out the atoms a frame lacks, with their bonds, angles, dihedrals
-  and impropers, the others renumbered; frames with every atom share the
-  <code>Topology</code> object of the system;</li>
-<li>has the box of the frame, periodic along the directions its file tells
-  (LAMMPS dumps, extended XYZ and MDAPY files), or along those of the
-  topology for files periodic by convention, such as POSCAR; the
-  information of both, that of the frame first; and loses the image flags
-  of the topology when the frame has none.</li>
+<li>按拓扑体系的顺序排列其原子，按 id 匹配，带有该帧的列，以及拓扑体系中有、该帧没有的列；</li>
+<li>略去该帧缺少的原子，连同它们的键、键角、二面角和反常二面角，其余项重新编号；含全部原子的帧共享该体系的 <code>Topology</code> 对象；</li>
+<li>采用该帧的盒子，周期方向取该帧文件所记录的方向（LAMMPS dump、扩展 XYZ 和 MDAPY 文件）；对按惯例为周期的文件（如 POSCAR），则取拓扑体系的周期方向；两者的全局信息都保留，同名项以该帧的为准；当该帧没有镜像标志时，拓扑体系的镜像标志被丢弃。</li>
 </ul>
-<p>A LAMMPS data file cannot tell the boundaries of the simulation, while its
-dumps do: a slab read with its dumps stays a slab. OVITO keeps the
-periodicity of the topology.</p>
-<p>Without ids, a frame must have as many atoms as the topology, taken in
-order, and the ids of the topology, if any, must be 1 to N in order.
-Reading a frame raises
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when
-it has atoms the topology lacks (OVITO adds them), when ids repeat, or when
-without ids the numbers of atoms differ.</p>
+<p>LAMMPS data 文件无法说明模拟的边界条件，而它的 dump 可以：和它的 dump 一起读入的平板仍是平板。OVITO 则保持拓扑体系的周期性。</p>
+<p>没有 id 时，帧的原子数必须与拓扑体系相同，按顺序对应，而拓扑体系的 id（如有）必须依次为 1 到 N。当帧中有拓扑体系没有的原子（OVITO 会把它们加进来）、id 重复，或没有 id 而原子数不同时，读取帧抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<!-- translated from c391d028eeec -->
 
 
 

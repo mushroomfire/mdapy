@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#force-constants" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1285,7 +1285,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1296,7 +1296,7 @@
   <a href="#phonopys-force_constants" class="md-nav__link">
     <span class="md-ellipsis">
       
-        phonopy's FORCE_CONSTANTS
+        phonopy 的 FORCE_CONSTANTS
       
     </span>
   </a>
@@ -1307,7 +1307,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1318,7 +1318,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1329,7 +1329,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1988,7 +1988,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1999,7 +1999,7 @@
   <a href="#phonopys-force_constants" class="md-nav__link">
     <span class="md-ellipsis">
       
-        phonopy's FORCE_CONSTANTS
+        phonopy 的 FORCE_CONSTANTS
       
     </span>
   </a>
@@ -2010,7 +2010,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2021,7 +2021,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2032,7 +2032,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2059,13 +2059,8 @@
   
 
 
-<h1 id="force-constants">Force constants<a class="headerlink" href="#force-constants" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.properties.phonons.force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)</code>
-fits the second order force constants of a crystal, and the third order ones, to the
-forces on atoms displaced in a supercell, from any calculator or from a calculation with
-DFT; <code>displaced_supercells</code> makes the
-supercells, and a <code>ForceConstants</code> gives the <a href="../phonons/">phonons</a> and passes to and
-from <a href="https://phonopy.github.io/phonopy/">phonopy</a> as its <code>FORCE_CONSTANTS</code> file.</p>
+<h1 id="_1">力常数<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.properties.phonons.force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)</code> 用超胞中原子位移后受到的力拟合晶体的二阶力常数以及三阶力常数，力可来自任何计算器或 DFT 计算；<code>displaced_supercells</code> 构造超胞；<code>ForceConstants</code> 给出<a href="../phonons/">声子</a>，并可按 <a href="https://phonopy.github.io/phonopy/">phonopy</a> 的 <code>FORCE_CONSTANTS</code> 文件与它互通。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -2081,16 +2076,15 @@ from <a href="https://phonopy.github.io/phonopy/">phonopy</a> as its <code>FORCE
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># one supercell for fcc</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># fcc 只需一个超胞</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">s</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">forces</span><span class="o">=</span><span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">moved</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">]</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">constants</span><span class="o">.</span><span class="n">parameters</span><span class="p">,</span> <span class="n">constants</span><span class="o">.</span><span class="n">error</span>  <span class="c1"># 17 free force constants, their error</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">constants</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># THz at X</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">constants</span><span class="o">.</span><span class="n">parameters</span><span class="p">,</span> <span class="n">constants</span><span class="o">.</span><span class="n">error</span>  <span class="c1"># 17 个自由力常数，及其误差</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">constants</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># X 处的 THz</span>
 </code></pre></div>
-<p>Random displacements of every atom, each pattern by plus and minus, are the usual
-choice for DFT, whose forces carry noise:</p>
+<p>给每个原子施加随机位移、每种图样取正负两次，是力带有噪声的 DFT 的常用做法：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
@@ -2099,28 +2093,27 @@ choice for DFT, whose forces carry noise:</p>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">]</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
 </code></pre></div>
-<p>With VASP, the supercells go out as POSCAR files and the forces come back in the
-OUTCAR files, whose atoms VASP holds in the order of the POSCAR, grouped by element:</p>
+<p>使用 VASP 时，超胞以 POSCAR 文件输出，力从 OUTCAR 文件读回，VASP 按 POSCAR 中的顺序（按元素分组）保存原子：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">supercell</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">moved</span><span class="p">):</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">mp</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"POSCAR-</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">supercell</span><span class="p">)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># ... VASP computes each, in its own folder ...</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># ... VASP 在各自的文件夹中计算每一个 ...</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">mp</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">/OUTCAR"</span><span class="p">,</span> <span class="n">frame</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">moved</span><span class="p">))]</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">dft</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">dft</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># for phonopy</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">dft</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># 供 phonopy 使用</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2129,48 +2122,47 @@ OUTCAR files, whose atoms VASP holds in the order of the POSCAR, grouped by elem
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the cell of the crystal, periodic in every direction, or of a <a href="../sheets/">sheet</a>, with atoms at rest (relax it first)</td>
+<td>晶体的晶胞（每个方向都周期）或<a href="../sheets/">二维薄片</a>的晶胞，原子静止（先弛豫）</td>
 </tr>
 <tr>
 <td><code>frames</code></td>
-<td>sequence of <code>System</code></td>
+<td><code>System</code> 的序列</td>
 <td></td>
 <td></td>
-<td>supercells of the cell with atoms displaced, each with a <code>forces</code> column in eV/Å, its atoms in any order</td>
+<td>原子发生位移的晶胞超胞，各带以 eV/Å 为单位的 <code>forces</code> 列，原子顺序任意</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
-<td>float64 or <code>None</code></td>
+<td>float64 或 <code>None</code></td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>fit only the force constants of pairs no farther apart than this, at most half the shortest vector of the supercell less 1e-3 Å; by default those of every pair of the supercell</td>
+<td>只拟合相距不超过该值的原子对的力常数，最大为超胞最短矢量的一半减 1e-3 Å；默认为超胞中所有原子对</td>
 </tr>
 <tr>
 <td><code>cutoff_third</code></td>
-<td>float64 or <code>None</code></td>
+<td>float64 或 <code>None</code></td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>fit the third order force constants too, of three atoms each no farther than this from the others, with the same limit; by default second order only</td>
+<td>同时拟合三阶力常数，三个原子两两相距不超过该值，上限相同；默认只到二阶</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
-<td>bool or <code>None</code></td>
+<td>bool 或 <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>fit with the symmetry operations of the crystal, found by <a href="../../analysis/space-group/">spglib</a>: <code>True</code> or <code>False</code>; the default <code>None</code> means <code>True</code></td>
+<td>利用晶体的对称操作（由 <a href="../../analysis/space-group/">spglib</a> 找到）进行拟合：<code>True</code> 或 <code>False</code>；默认的 <code>None</code> 表示 <code>True</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)</code>
-makes the supercells:</p>
+<p><code>displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)</code> 构造超胞：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2179,334 +2171,233 @@ makes the supercells:</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the cell of the crystal, as for <code>force_constants</code></td>
+<td>晶体的晶胞，同 <code>force_constants</code></td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
-<td>int32, (3,) int32 or (3, 3) int32</td>
+<td>int32、(3,) int32 或 (3, 3) int32</td>
 <td></td>
 <td></td>
-<td>repeats of the cell along its vectors, or the integer matrix whose rows times the vectors of the cell are the vectors of the supercell, as in <a href="../phonons/"><code>phonons</code></a></td>
+<td>晶胞沿其各矢量的重复数，或整数矩阵，其各行乘以晶胞矢量即超胞矢量，同 <a href="../phonons/"><code>phonons</code></a></td>
 </tr>
 <tr>
 <td><code>method</code></td>
 <td>str</td>
 <td><code>"finite"</code></td>
 <td></td>
-<td><code>"finite"</code>: one atom displaced in each supercell, the moves of <code>phonons</code>; <code>"random"</code>: every atom displaced along a random direction, each pattern by plus and minus</td>
+<td><code>"finite"</code>：每个超胞中移动一个原子，即 <code>phonons</code> 的位移；<code>"random"</code>：每个原子沿随机方向移动，每种图样取正负两次</td>
 </tr>
 <tr>
 <td><code>displacement</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td>Å</td>
-<td>how far each displaced atom moves</td>
+<td>每个移动原子的位移距离</td>
 </tr>
 <tr>
 <td><code>count</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>the number of random patterns, each giving two supercells</td>
+<td>随机图样数，每个给出两个超胞</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
-<td>int64 or <code>None</code></td>
+<td>int64 或 <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>the seed of the random directions; <code>None</code>, new ones each time</td>
+<td>随机方向的种子；<code>None</code> 时每次不同</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
-<td>bool or <code>None</code></td>
+<td>bool 或 <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>for <code>"finite"</code>, move only the atoms and along the axes that symmetry does not relate to others, as in <code>phonons</code></td>
+<td>对 <code>"finite"</code>，只移动不能由对称性彼此联系的原子，并只沿不能由对称性彼此联系的轴移动，同 <code>phonons</code></td>
 </tr>
 </tbody>
 </table>
-<p>The supercells have the columns of the cell, and in each cell of the supercell the
-atoms of the cell in its order. The finite moves are those of <code>phonons</code>, one supercell
-for fcc and bcc, 2 for hcp and 3 for L1<sub>2</sub> with the symmetry of the crystal,
-6 for each atom of the cell without it. A random pattern moves every atom by
-<code>displacement</code> along a direction of its own, and its supercell by minus the pattern
-follows it.</p>
-<p><code>force_constants</code> matches the atoms of each frame to those of the supercell by
-position, so that frames read back from files, whose atoms may be in another order
-and wrapped into the box, give the same force constants; the box of each frame is that
-of the supercell, and its supercell matrix comes from the box. The frames must
-determine every free force constant: with the symmetry of fcc, one finite move or one
-random pattern does; without symmetry, a cell of n atoms needs at least 3n random
-patterns. Fewer raise <code>InvalidParameter</code>, which
-tells how many of the free force constants the frames determine.</p>
-<p>Frames of molecular dynamics serve too, as for
-<a href="../thermal-phonons/#from-frames-of-any-dynamics"><code>phonons_from_frames</code></a>: the force
-constants that best give the forces at the temperature of the frames, with the cell at
-their volume.</p>
-<p><strong>Within a cutoff.</strong> By default the force constants are those of the supercell with its
-periodic boundaries: every pair of an atom of the cell and an atom of the supercell, under
-the operations of the crystal that map the supercell onto itself. With <code>cutoff</code>, they are
-those of pairs of the crystal no farther apart than <code>cutoff</code>, and zero beyond, under every
-operation of the crystal, also in a supercell of less symmetry, such as 4 × 4 × 3 cells of
-fcc. Each pair is then its own shortest image in the supercell, which is why the cutoff is
-at most half the shortest vector of the supercell, and the phonons are those of these
-pairs. A cutoff typed at the distance of a shell of neighbors holds the whole shell.</p>
+<p>超胞带有晶胞的各列，超胞中每个晶胞内按晶胞原子的顺序排列。有限位移就是 <code>phonons</code> 的位移：利用晶体对称性时，fcc 和 bcc 需一个超胞，hcp 需 2 个，L1<sub>2</sub> 需 3 个；不利用对称性时晶胞中每个原子需 6 个。随机图样让每个原子沿各自的方向移动 <code>displacement</code>，其后紧跟位移为负图样的超胞。</p>
+<p><code>force_constants</code> 按位置把每个构型的原子与超胞的原子对应起来，因此从文件读回的构型（原子顺序可能不同、并已卷回盒内）给出相同的力常数；每个构型的盒子即超胞的盒子，超胞矩阵由盒子得出。这些构型必须能确定每一个自由力常数：利用 fcc 的对称性时，一个有限位移或一个随机图样即可；没有对称性时，含 n 个原子的晶胞至少需要 3n 个随机图样。少于此数会抛出 <code>InvalidParameter</code>，并说明这些构型能确定多少个自由力常数。</p>
+<p>分子动力学的构型也可用，同 <a href="../thermal-phonons/#from-frames-of-any-dynamics"><code>phonons_from_frames</code></a>：在晶胞取这些构型体积的条件下，拟合出在构型温度下最能给出力的力常数。</p>
+<p><strong>在截断半径以内。</strong> 默认的力常数是带周期边界的超胞的力常数：晶胞原子与超胞原子的每一对，遵从把超胞映射到自身的晶体操作。给 <code>cutoff</code> 时，只保留晶体中相距不超过 <code>cutoff</code> 的原子对，以外为零，并遵从晶体的所有对称操作，即使超胞的对称性较低（如 fcc 的 4 × 4 × 3 个晶胞）。此时每一对都是它在超胞中的最短镜像，这就是截断半径至多为超胞最短矢量一半的原因，声子就是这些原子对的声子。键入的截断半径即使恰为某近邻壳层的距离，也包含整个壳层。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">near</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">near</span><span class="o">.</span><span class="n">cutoff</span><span class="p">,</span> <span class="n">near</span><span class="o">.</span><span class="n">parameters</span>  <span class="c1"># 5.0 Å, 9 free force constants</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">near</span><span class="o">.</span><span class="n">cutoff</span><span class="p">,</span> <span class="n">near</span><span class="o">.</span><span class="n">parameters</span>  <span class="c1"># 5.0 Å，9 个自由力常数</span>
 </code></pre></div>
-<p>A cutoff leaves out the force constants of the pairs beyond it, which a many-body
-potential such as EAM or NEP couples through the atoms between them, up to twice its
-own cutoff. For copper with <code>EAM.zhou</code>, in a supercell of 6 × 6 × 6 primitive cells, the
-frequencies differ from those of the supercell by up to 0.3 THz with a cutoff of 2.6 Å,
-0.11 THz at 4.6 Å, 0.04 THz at 5.8 Å and 0.005 THz at 7.0 Å. <code>error</code> falls with the
-cutoff only until the anharmonic forces dominate it, here from 4.6 Å, so compare the
-frequencies of two cutoffs to choose one.</p>
-<p><strong>Third order.</strong> With <code>cutoff_third</code>, the fit holds the third order force constants too,
-of three atoms each no farther than it from the others, under every operation of the
-crystal and every order of the three atoms, in one fit with the second order:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">both</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># the random patterns above</span>
+<p>截断会丢掉其外原子对的力常数，而 EAM 或 NEP 等多体势函数通过中间原子耦合这些原子对，范围可达其自身截断半径的两倍。对用 <code>EAM.zhou</code> 的铜，在 6 × 6 × 6 个原胞的超胞中，截断半径为 2.6 Å 时频率与超胞结果相差最多 0.3 THz，4.6 Å 时 0.11 THz，5.8 Å 时 0.04 THz，7.0 Å 时 0.005 THz。<code>error</code> 随截断半径增大而下降，直到非谐力占主导为止，这里从 4.6 Å 起如此，因此应比较两个截断半径下的频率来选择。</p>
+<p><strong>三阶。</strong> 给 <code>cutoff_third</code> 时，拟合同时包含三个原子两两相距不超过它的三阶力常数，遵从晶体的所有对称操作和三个原子的任意顺序，与二阶一起一次拟合：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">both</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># 上面的随机图样</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">both</span><span class="o">.</span><span class="n">third</span><span class="o">.</span><span class="n">shape</span>  <span class="c1"># (1, 64, 64, 3, 3, 3)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">both</span><span class="o">.</span><span class="n">parameters</span><span class="p">,</span> <span class="n">both</span><span class="o">.</span><span class="n">parameters_third</span>  <span class="c1"># 17 and 10</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">both</span><span class="o">.</span><span class="n">parameters</span><span class="p">,</span> <span class="n">both</span><span class="o">.</span><span class="n">parameters_third</span>  <span class="c1"># 17 和 10</span>
 </code></pre></div>
-<p>Third order needs random patterns of every atom: a finite move of one atom shows only the
-force constants of that atom with itself, and <code>force_constants</code> refuses them. A pattern and
-its opposite keep the two orders apart, the second odd in the displacements and the
-third even, so the second order is that of a fit of it alone. The errors of both orders
-fall as the square of the displacement; 0.01 Å suits a calculator without noise, about
-0.03 Å the forces of DFT. For copper with the patterns above, <code>error</code> falls from 4 % with
-second order alone to 0.7 % with third order of the nearest neighbors and 0.2 % within
-5 Å. Third order force constants reach beyond the nearest neighbors, so converge
-<code>cutoff_third</code> as for <code>cutoff</code>.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>force_constants</code> returns a <code>ForceConstants</code>.</p>
+<p>三阶需要所有原子的随机图样：单个原子的有限位移只能给出该原子与自身的力常数，<code>force_constants</code> 会拒绝。图样与其相反图样把两个阶次分开：二阶项的力是位移的奇函数，三阶项是偶函数，因此二阶就是单独拟合它的结果。两阶的误差随位移平方下降；0.01 Å 适合无噪声的计算器，约 0.03 Å 适合 DFT 的力。对用上述图样的铜，<code>error</code> 从仅二阶的 4 % 降到含最近邻三阶的 0.7 %、5 Å 以内的 0.2 %。三阶力常数的作用范围超过最近邻，因此 <code>cutoff_third</code> 应像 <code>cutoff</code> 一样做收敛测试。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>force_constants</code> 返回一个 <code>ForceConstants</code>。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>cell</code></td>
 <td><code>System</code></td>
-<td>the cell of the crystal</td>
+<td>晶体的晶胞</td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
 <td>(3, 3) int64</td>
-<td>the matrix of the supercell; read-only</td>
+<td>超胞矩阵；只读</td>
 </tr>
 <tr>
 <td><code>second</code></td>
 <td>(n, nS, 3, 3) float64</td>
-<td>the force constants <span class="arithmatex">\(\Phi\)</span> in eV/Å² between each atom of the cell and each atom of the supercell, which holds S cells, each with the atoms of the cell in their order, the cell itself first, as the <code>force_constants</code> of <code>Phonons</code>; read-only</td>
+<td>晶胞各原子与超胞各原子之间的力常数 <span class="arithmatex">\(\Phi\)</span>（eV/Å²），超胞含 S 个晶胞，各按晶胞原子顺序排列，晶胞本身在最前，同 <code>Phonons</code> 的 <code>force_constants</code>；只读</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
-<td>float64 or <code>None</code></td>
-<td>the cutoff in Å of a fit, beyond which the force constants are zero; <code>None</code> for every pair of the supercell, or not a fit</td>
+<td>float64 或 <code>None</code></td>
+<td>拟合的截断半径（Å），其外力常数为零；<code>None</code> 表示超胞中所有原子对，或并非拟合结果</td>
 </tr>
 <tr>
 <td><code>parameters</code></td>
-<td>int64 or <code>None</code></td>
-<td>the number of free force constants that symmetry and the sum rule leave, of a fit; <code>None</code> otherwise</td>
+<td>int64 或 <code>None</code></td>
+<td>拟合中对称性和求和规则留下的自由力常数个数；否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>third</code></td>
-<td>(n, nS, nS, 3, 3, 3) float64 or <code>None</code></td>
-<td>the third order force constants in eV/Å³ between each atom of the cell and two atoms of the supercell, the atoms as for <code>second</code>; <code>None</code> without them; read-only</td>
+<td>(n, nS, nS, 3, 3, 3) float64 或 <code>None</code></td>
+<td>晶胞各原子与超胞两个原子之间的三阶力常数（eV/Å³），原子排列同 <code>second</code>；没有时为 <code>None</code>；只读</td>
 </tr>
 <tr>
 <td><code>cutoff_third</code></td>
-<td>float64 or <code>None</code></td>
-<td>the cutoff in Å of the third order of a fit; <code>None</code> otherwise</td>
+<td>float64 或 <code>None</code></td>
+<td>拟合三阶的截断半径（Å）；否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>parameters_third</code></td>
-<td>int64 or <code>None</code></td>
-<td>the number of free third order force constants of a fit; <code>None</code> otherwise</td>
+<td>int64 或 <code>None</code></td>
+<td>拟合的自由三阶力常数个数；否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>error</code></td>
-<td>float64 or <code>None</code></td>
-<td>the relative error of the forces of a fit; <code>None</code> otherwise</td>
+<td>float64 或 <code>None</code></td>
+<td>拟合的力的相对误差；否则为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>phonons()</code></td>
 <td><code>Phonons</code></td>
-<td>the <a href="../phonons/#results">phonons</a> of the force constants, as <code>phonons</code> gives them</td>
+<td>这些力常数的<a href="../phonons/#results">声子</a>，与 <code>phonons</code> 给出的相同</td>
 </tr>
 <tr>
 <td><code>write(path, *, full=False)</code></td>
 <td></td>
-<td>writes the second order force constants as the file <code>FORCE_CONSTANTS</code> of phonopy</td>
+<td>把二阶力常数写成 phonopy 的 <code>FORCE_CONSTANTS</code> 文件</td>
 </tr>
 </tbody>
 </table>
-<p><code>error</code> is the size of the forces that the force constants leave out, over that of the
-forces: those of the anharmonic terms and the noise of the calculator. With finite
-moves of 0.01 Å it is small. With random patterns of 0.03 Å it is a few percent for
-copper. Most of that is the cubic term, which a pattern and its opposite share and
-which therefore drops out of the force constants, though not out of the error.</p>
-<p>With the finite moves and the forces of a calculator, <code>force_constants</code> gives the force
-constants of <code>phonons</code> where the operations of the crystal turn axes onto axes, as in
-fcc and bcc. Otherwise the two differ by the error of the differences, of the order of
-the square of the displacement: 1e-4 THz for hcp and L1<sub>2</sub> at 0.01 Å.</p>
-<p><code>ForceConstants(cell, supercell, second, third=None)</code> makes force constants from arrays,
-such as the <code>force_constants</code> of <code>Phonons</code>, and checks their shapes against the cell and
-the supercell. The third order of a supercell of N atoms takes n N² 27 numbers, 57 MB for
-four atoms in a supercell of 256; over 2 GB is refused.</p>
-<h2 id="phonopys-force_constants">phonopy's FORCE_CONSTANTS<a class="headerlink" href="#phonopys-force_constants" title="Permanent link">&para;</a></h2>
-<p><code>write</code> writes the force constants as phonopy's <code>FORCE_CONSTANTS</code>, and
-<code>read_force_constants(path, cell, supercell)</code> reads such a file:</p>
+<p><code>error</code> 是力常数未能包含的那部分力的大小除以力的大小：即非谐项和计算器噪声的部分。用 0.01 Å 的有限位移时它很小。用 0.03 Å 的随机图样时，铜为百分之几。其中大部分是三次项，图样与其相反图样共有它，因此它从力常数中抵消掉，但仍计入误差。</p>
+<p>用有限位移和计算器的力时，当晶体的对称操作把坐标轴变为坐标轴（如 fcc 和 bcc），<code>force_constants</code> 给出与 <code>phonons</code> 相同的力常数。否则两者之差即差分误差，量级为位移的平方：0.01 Å 时 hcp 和 L1<sub>2</sub> 为 1e-4 THz。</p>
+<p><code>ForceConstants(cell, supercell, second, third=None)</code> 由数组（如 <code>Phonons</code> 的 <code>force_constants</code>）构造力常数，并按晶胞和超胞检查其形状。含 N 个原子的超胞的三阶需要 n N² 27 个数，晶胞含 4 个原子、超胞含 256 个原子时为 57 MB；超过 2 GB 会被拒绝。</p>
+<h2 id="phonopys-force_constants">phonopy 的 FORCE_CONSTANTS<a class="headerlink" href="#phonopys-force_constants" title="Permanent link">&para;</a></h2>
+<p><code>write</code> 把力常数写成 phonopy 的 <code>FORCE_CONSTANTS</code>，<code>read_force_constants(path, cell, supercell)</code> 读取此类文件：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_force_constants</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">constants</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># phonopy reads it</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">constants</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># phonopy 读取它</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read_force_constants</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">back</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str or path-like</td>
+<td>str 或 path-like</td>
 <td></td>
 <td></td>
-<td>the file, in eV/Å²</td>
+<td>文件，单位 eV/Å²</td>
 </tr>
 <tr>
 <td><code>cell</code></td>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the unit cell of phonopy's calculation, its atoms in the order phonopy had them</td>
+<td>phonopy 计算的单胞，原子按 phonopy 中的顺序</td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
-<td>int32, (3,) int32 or (3, 3) int32</td>
+<td>int32、(3,) int32 或 (3, 3) int32</td>
 <td></td>
 <td></td>
-<td>the supercell: the transpose of phonopy's supercell matrix, whose columns are the vectors of the supercell; the same for repeats along the vectors, as <code>--dim 4 4 4</code></td>
+<td>超胞：phonopy 超胞矩阵的转置（其各列为超胞矢量）；沿各矢量重复时相同，如 <code>--dim 4 4 4</code></td>
 </tr>
 <tr>
 <td><code>full</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>of <code>write</code>: the rows of every atom of the supercell rather than those of the atoms of the cell</td>
+<td>用于 <code>write</code>：写超胞中每个原子的行，而非晶胞原子的行</td>
 </tr>
 </tbody>
 </table>
-<p>The first line of the file holds the number of rows and of columns. Then come blocks
-of four lines, one for each pair of an atom of a row and an atom of the supercell, the
-row first. Each block is a line that starts with the number of the atom of the row,
-counted from 1, then the 3 × 3 force constants of the pair in eV/Å², by rows. The atoms
-are in phonopy's order, which MDAPY follows for any supercell matrix: atom by atom of
-the cell, and for each the cells of the supercell, the first vector of the cell fastest.</p>
-<p><code>write</code> writes the rows of the atoms of the cell, the compact form, which phonopy reads
-when its primitive cell is the cell, as with <code>--pa P</code>. With <code>full=True</code> it writes the
-rows of every atom of the supercell, which phonopy reads whatever its primitive cell.</p>
-<p><code>read_force_constants</code> reads both forms. It also reads compact files of phonopy whose
-primitive cell is smaller than the cell, such as for the cubic cell of fcc: the rows the
-file leaves out for atoms of the cell are those of an atom in the file that a
-translation of the crystal takes to them. As phonopy does, it takes a header of one
-number as both the rows and the columns, and reads only the first number of the first
-line of each block. Force constants are in eV/Å², as phonopy writes them from VASP.
-Those that other calculators of phonopy give, such as Quantum ESPRESSO in Ry/bohr², must
-be converted first.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>force_constants</code> raises <code>InvalidParameter</code> for:</p>
+<p>文件第一行是行数和列数。其后是若干四行一组的块，每块对应一对原子（某行的原子和超胞中的原子，行在前）。每块先有一行，以该行原子的编号开头（从 1 计），随后是该对的 3 × 3 力常数（eV/Å²），按行排列。原子顺序为 phonopy 的顺序，MDAPY 对任意超胞矩阵都遵循它：按晶胞中的原子逐个排列，每个原子内按超胞中的晶胞排列，晶胞第一个矢量变化最快。</p>
+<p><code>write</code> 写晶胞原子的行，即紧凑形式，当 phonopy 的原胞就是该晶胞（如 <code>--pa P</code>）时它能读取。用 <code>full=True</code> 时写超胞每个原子的行，phonopy 无论原胞为何都能读取。</p>
+<p><code>read_force_constants</code> 读取两种形式。它还能读取 phonopy 原胞小于晶胞时的紧凑文件，例如 fcc 立方胞：文件为晶胞原子省略的行，就是文件中某个原子的行，晶体的某个平移把该原子变到它。与 phonopy 一样，只含一个数的文件头同时作为行数和列数，每块第一行只读第一个数。力常数单位为 eV/Å²，即 phonopy 由 VASP 写出的单位。phonopy 用其他计算器给出的力常数（如 Quantum ESPRESSO 的 Ry/bohr²）须先换算。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>force_constants</code> 在下列情况抛出 <code>InvalidParameter</code>：</p>
 <ul>
-<li>a box that is neither periodic in every direction nor that of a sheet;</li>
-<li>a cell without atoms, or no frames;</li>
-<li>a frame whose box is not that of a supercell of the cell, that has no forces, whose
-  atoms are not one at each atom of the supercell, or whose atom has another element or
-  type than its atom of the supercell;</li>
-<li>frames that do not determine every free force constant, as finite moves of single atoms
-  for third order;</li>
-<li>a cutoff or a <code>cutoff_third</code> that is not positive, or longer than half the shortest
-  vector of the supercell less 1e-3 Å, the longest it can be, which the message gives;</li>
-<li>third order force constants of over 2 GB;</li>
-<li>a fit too large for memory, over 2 GB, as a crystal of little symmetry with many atoms
-  in its cell in a large supercell: <a href="../phonons/"><code>phonons</code></a> finds its force constants by
-  finite differences instead.</li>
+<li>盒子既非每个方向都周期也不是二维薄片的盒子；</li>
+<li>晶胞没有原子，或没有构型；</li>
+<li>某构型的盒子不是晶胞超胞的盒子、没有力、原子与超胞原子并非一一对应，或某原子的元素或类型与超胞中对应原子不同；</li>
+<li>构型不能确定每一个自由力常数，例如三阶时只有单原子的有限位移；</li>
+<li>截断半径或 <code>cutoff_third</code> 不为正，或超过超胞最短矢量一半减 1e-3 Å 这一上限（消息中给出该值）；</li>
+<li>超过 2 GB 的三阶力常数；</li>
+<li>拟合所需内存超过 2 GB，如晶胞中原子很多、对称性很低的晶体在大超胞中：此时用 <a href="../phonons/"><code>phonons</code></a> 由有限差分求力常数。</li>
 </ul>
-<p><code>displaced_supercells</code> raises <code>InvalidParameter</code> for a supercell that is not positive
-integers or a matrix of integers with a positive determinant, an unknown method, a
-displacement that is not positive, and a count that is not a positive integer.</p>
-<p><code>ForceConstants</code> raises <code>InvalidParameter</code> for:</p>
+<p>超胞不是正整数或行列式为正的整数矩阵、方法未知、位移不为正、图样数不是正整数时，<code>displaced_supercells</code> 抛出 <code>InvalidParameter</code>。</p>
+<p><code>ForceConstants</code> 在下列情况抛出 <code>InvalidParameter</code>：</p>
 <ul>
-<li>a box that is neither periodic in every direction nor that of a sheet;</li>
-<li>a cell without atoms;</li>
-<li>a supercell that is not positive integers or a matrix of integers with a positive
-  determinant;</li>
-<li>force constants that are not of the shape of the cell and the supercell, or not
-  finite;</li>
-<li>third order force constants of over 2 GB.</li>
+<li>盒子既非每个方向都周期也不是二维薄片的盒子；</li>
+<li>晶胞没有原子；</li>
+<li>超胞不是正整数或行列式为正的整数矩阵；</li>
+<li>力常数形状与晶胞和超胞不符，或含非有限值；</li>
+<li>超过 2 GB 的三阶力常数。</li>
 </ul>
-<p>Its <code>phonons()</code> raises <code>InvalidParameter</code> for an atom with neither element nor mass.</p>
-<p><code>read_force_constants</code> raises <code>FileFormatError</code> for a file that is not in the format, or
-that names an atom the supercell does not have. It raises <code>InvalidParameter</code> for a file
-of another number of atoms than the supercell has, and for an atom of the cell whose
-force constants are neither in the file nor those of an atom that a translation takes
-to it.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The forces on the atoms <span class="arithmatex">\(i\)</span> of the supercell, displaced by <span class="arithmatex">\(\mathbf u_j\)</span> from their
-sites, are those of the energy to second order, or to third with <code>cutoff_third</code>:</p>
+<p>其 <code>phonons()</code> 对既无元素也无质量的原子抛出 <code>InvalidParameter</code>。</p>
+<p>文件不符合格式，或提及超胞中没有的原子时，<code>read_force_constants</code> 抛出 <code>FileFormatError</code>。文件的原子数与超胞不同，或某晶胞原子的力常数既不在文件中、也不能由某个平移变到它的原子得到时，抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>超胞中原子 <span class="arithmatex">\(i\)</span> 在各原子偏离其格点 <span class="arithmatex">\(\mathbf u_j\)</span> 时所受的力，是能量展开到二阶（给 <code>cutoff_third</code> 时到三阶）所给的力：</p>
 <div class="arithmatex">\[
 F_{i\alpha} = -\sum_{j\beta} \Phi_{i\alpha, j\beta}\, u_{j\beta}
 - \frac12 \sum_{j\beta, k\gamma} \Psi_{i\alpha, j\beta, k\gamma}\, u_{j\beta} u_{k\gamma} ,
 \]</div>
-<p>where <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(j\)</span> and <span class="arithmatex">\(k\)</span> are atoms of the supercell, <span class="arithmatex">\(\alpha\)</span>, <span class="arithmatex">\(\beta\)</span> and <span class="arithmatex">\(\gamma\)</span>
-the Cartesian directions x, y and z, <span class="arithmatex">\(F_{i\alpha}\)</span> and <span class="arithmatex">\(u_{j\beta}\)</span> components of
-forces and displacements, <span class="arithmatex">\(\Phi\)</span> the second order force constants, the second
-derivatives of the energy with respect to the displacements (<code>second</code>), and <span class="arithmatex">\(\Psi\)</span>
-the third order ones, its third derivatives (<code>third</code>); the <span class="arithmatex">\(\frac12\)</span> comes from
-the expansion of the energy, in which each pair <span class="arithmatex">\(j\beta, k\gamma\)</span> appears twice.</p>
-<p>The force constants are those of the supercell with its periodic boundaries, or, with a
-cutoff, those of the pairs of the crystal no farther apart than it. They obey every
-relation that is exact:</p>
+<p>其中 <span class="arithmatex">\(i\)</span>、<span class="arithmatex">\(j\)</span>、<span class="arithmatex">\(k\)</span> 为超胞中的原子，<span class="arithmatex">\(\alpha\)</span>、<span class="arithmatex">\(\beta\)</span>、<span class="arithmatex">\(\gamma\)</span> 为笛卡尔方向 x、y、z，<span class="arithmatex">\(F_{i\alpha}\)</span> 和 <span class="arithmatex">\(u_{j\beta}\)</span> 为力和位移的分量，<span class="arithmatex">\(\Phi\)</span> 为二阶力常数，即能量对位移的二阶导数（<code>second</code>），<span class="arithmatex">\(\Psi\)</span> 为三阶力常数，即三阶导数（<code>third</code>）；<span class="arithmatex">\(\frac12\)</span> 来自能量展开，其中每一对 <span class="arithmatex">\(j\beta, k\gamma\)</span> 出现两次。</p>
+<p>力常数是带周期边界的超胞的力常数，给截断半径时是晶体中相距不超过它的原子对的力常数。它们满足所有严格成立的关系：</p>
 <ul>
-<li>the operations <span class="arithmatex">\(g = (R, \mathbf t)\)</span> of the crystal, a rotation <span class="arithmatex">\(R\)</span> followed by a
-  translation <span class="arithmatex">\(\mathbf t\)</span>, those that map the supercell onto itself without a cutoff and
-  all of them with one: <span class="arithmatex">\(\Phi(g i, g j) = R\, \Phi(i, j)\, R^{\mathsf T}\)</span>, where <span class="arithmatex">\(g i\)</span> is
-  the atom that <span class="arithmatex">\(g\)</span> takes atom <span class="arithmatex">\(i\)</span> to and <span class="arithmatex">\(\Phi(i, j)\)</span> the <span class="arithmatex">\(3 \times 3\)</span> block of atoms
-  <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span>;</li>
-<li>the exchange of the two atoms: <span class="arithmatex">\(\Phi_{i\alpha, j\beta} = \Phi_{j\beta, i\alpha}\)</span>;</li>
-<li>the sum rule, so that moving the whole crystal costs no energy:
-  <span class="arithmatex">\(\sum_j \Phi_{i\alpha, j\beta} = 0\)</span>.</li>
+<li>晶体操作 <span class="arithmatex">\(g = (R, \mathbf t)\)</span>（旋转 <span class="arithmatex">\(R\)</span> 后平移 <span class="arithmatex">\(\mathbf t\)</span>），没有截断时取把超胞映射到自身的操作，有截断时取全部操作：<span class="arithmatex">\(\Phi(g i, g j) = R\, \Phi(i, j)\, R^{\mathsf T}\)</span>，其中 <span class="arithmatex">\(g i\)</span> 是 <span class="arithmatex">\(g\)</span> 把原子 <span class="arithmatex">\(i\)</span> 变到的原子，<span class="arithmatex">\(\Phi(i, j)\)</span> 是原子 <span class="arithmatex">\(i\)</span> 和 <span class="arithmatex">\(j\)</span> 的 <span class="arithmatex">\(3 \times 3\)</span> 块；</li>
+<li>交换两个原子：<span class="arithmatex">\(\Phi_{i\alpha, j\beta} = \Phi_{j\beta, i\alpha}\)</span>；</li>
+<li>求和规则，使整体移动晶体不耗能：<span class="arithmatex">\(\sum_j \Phi_{i\alpha, j\beta} = 0\)</span>。</li>
 </ul>
-<p>The third order force constants <span class="arithmatex">\(\Psi\)</span>, <code>third</code>, are those of three atoms of the crystal
-each no farther than <code>cutoff_third</code> from the others, under every operation of the crystal,
-<span class="arithmatex">\(\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)\)</span>, with <span class="arithmatex">\(\otimes\)</span> the
-tensor product, so that <span class="arithmatex">\(R\)</span> turns each of the three directions, the same for every order of
-the three atoms, and summing to zero over the third, <span class="arithmatex">\(\sum_k \Psi_{i\alpha, j\beta,
-k\gamma} = 0\)</span>.</p>
-<p>The free force constants are the components that these relations leave, <code>parameters</code>
-and <code>parameters_third</code> of them. The fit makes the sum over the frames of
-<span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}|^2\)</span> as small as it can, with <span class="arithmatex">\(\mathbf F\)</span> the forces of
-the frames and <span class="arithmatex">\(\mathbf F_\text{fit}\)</span> those of the force constants at their
-displacements, and <code>error</code> is
-<span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|\)</span>. The displacement of each atom is that
-from the nearest atom of the supercell, through the periodic boundaries.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>三阶力常数 <span class="arithmatex">\(\Psi\)</span>（<code>third</code>）是晶体中两两相距不超过 <code>cutoff_third</code> 的三个原子的力常数，遵从晶体的所有操作，<span class="arithmatex">\(\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)\)</span>，<span class="arithmatex">\(\otimes\)</span> 为张量积，即 <span class="arithmatex">\(R\)</span> 同时旋转三个方向，对三个原子的任意顺序一致，并对第三个原子求和为零，<span class="arithmatex">\(\sum_k \Psi_{i\alpha, j\beta,
+k\gamma} = 0\)</span>。</p>
+<p>自由力常数是这些关系留下的独立分量，个数为 <code>parameters</code> 和 <code>parameters_third</code>。拟合使各构型上 <span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}|^2\)</span> 之和尽可能小，<span class="arithmatex">\(\mathbf F\)</span> 为构型的力，<span class="arithmatex">\(\mathbf F_\text{fit}\)</span> 为力常数在其位移处给出的力，<code>error</code> 为 <span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|\)</span>。各原子的位移是相对超胞中最近原子、经周期边界计算的位移。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../examples/argon/">Lattice dynamics of solid argon</a>: from the forces of a few
-  displaced supercells to the thermal conductivity, with every tool of this page and those
-  that build on it.</li>
-<li><a href="https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants">The format of <code>FORCE_CONSTANTS</code></a> in the documentation of phonopy.</li>
+<li><a href="../../examples/argon/">固态氩的晶格动力学</a>：从几个位移超胞的力到热导率，用到本页及基于它的所有工具。</li>
+<li>phonopy 文档中的 <a href="https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants"><code>FORCE_CONSTANTS</code> 格式</a>。</li>
 </ul>
+<!-- translated from 2cdf489e2db4 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mdapy-and-lammps" class="md-skip">
+        <a href="#mdapy-lammps" class="md-skip">
           跳转至
         </a>
       
@@ -1348,7 +1348,7 @@
   <a href="#what-goes-between-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What goes between them
+        两者之间传递什么
       
     </span>
   </a>
@@ -1359,7 +1359,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2107,7 +2107,7 @@
   <a href="#what-goes-between-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What goes between them
+        两者之间传递什么
       
     </span>
   </a>
@@ -2118,7 +2118,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2145,19 +2145,16 @@
   
 
 
-<h1 id="mdapy-and-lammps">MDAPY and LAMMPS<a class="headerlink" href="#mdapy-and-lammps" title="Permanent link">&para;</a></h1>
-<p>MDAPY reads and writes the data and dump files of LAMMPS, and computes
-energies and forces with any interaction of LAMMPS through its Python
-module.</p>
+<h1 id="mdapy-lammps">MDAPY 与 LAMMPS<a class="headerlink" href="#mdapy-lammps" title="Permanent link">&para;</a></h1>
+<p>MDAPY 读写 LAMMPS 的 data 文件和 dump 文件，并通过 LAMMPS 的 Python 模块用其任意相互作用计算能量和力。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">write</span><span class="p">(</span><span class="s2">"copper.data"</span><span class="p">,</span> <span class="n">crystal</span><span class="p">)</span>  <span class="c1"># atom_style atomic, Cu as type 1</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">read</span><span class="p">(</span><span class="s2">"copper.data"</span><span class="p">)</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span>  <span class="c1"># Cu, from the comment after its mass</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">write</span><span class="p">(</span><span class="s2">"copper.data"</span><span class="p">,</span> <span class="n">crystal</span><span class="p">)</span>  <span class="c1"># atom_style atomic，Cu 为类型 1</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">read</span><span class="p">(</span><span class="s2">"copper.data"</span><span class="p">)</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span>  <span class="c1"># Cu，来自其质量后的注释</span>
 </code></pre></div>
-<p>A LAMMPS input then starts from the file, and its dumps come back as a
-trajectory:</p>
+<p>LAMMPS 输入从该文件开始，其 dump 读回为轨迹：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>units           metal
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>read_data       copper.data
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>pair_style      eam/alloy
@@ -2168,56 +2165,56 @@ trajectory:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"dump.lammpstrj"</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">])</span> <span class="k">as</span> <span class="n">frames</span><span class="p">:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># velocities in Å/ps</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 速度单位 Å/ps</span>
 </code></pre></div>
-<h2 id="what-goes-between-them">What goes between them<a class="headerlink" href="#what-goes-between-them" title="Permanent link">&para;</a></h2>
+<h2 id="what-goes-between-them">两者之间传递什么<a class="headerlink" href="#what-goes-between-them" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>LAMMPS</th>
 <th>MDAPY</th>
-<th>Page</th>
+<th>页面</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>data files (<code>read_data</code>, <code>write_data</code>)</td>
-<td><code>mdapy.io.read</code>, <code>mdapy.io.write</code>: atom styles, velocities, topology, type labels, coefficients</td>
+<td>data 文件（<code>read_data</code>、<code>write_data</code>）</td>
+<td><code>mdapy.io.read</code>、<code>mdapy.io.write</code>：atom style、速度、拓扑、type label、系数</td>
 <td><a href="../../../reference/formats/lammps-data/">LAMMPS data</a></td>
 </tr>
 <tr>
-<td>text dumps (<code>dump atom</code>, <code>dump custom</code>)</td>
-<td><code>mdapy.io.read_trajectory</code>, <code>mdapy.io.write</code></td>
+<td>文本 dump（<code>dump atom</code>、<code>dump custom</code>）</td>
+<td><code>mdapy.io.read_trajectory</code>、<code>mdapy.io.write</code></td>
 <td><a href="../../../reference/formats/lammps-dump/">LAMMPS dump</a></td>
 </tr>
 <tr>
-<td>the box: bounds, tilt factors, general triclinic boxes</td>
-<td><code>Box.from_lammps</code>, <code>Box.to_lammps</code></td>
-<td><a href="../../box/">Simulation box</a></td>
+<td>盒子：边界、倾斜因子、一般三斜盒子</td>
+<td><code>Box.from_lammps</code>、<code>Box.to_lammps</code></td>
+<td><a href="../../box/">模拟盒子</a></td>
 </tr>
 <tr>
-<td>any <code>pair_style</code></td>
-<td>the calculator <code>LAMMPS</code></td>
-<td><a href="../../../simulation/potentials/lammps/">LAMMPS calculator</a></td>
+<td>任意 <code>pair_style</code></td>
+<td>计算器 <code>LAMMPS</code></td>
+<td><a href="../../../simulation/potentials/lammps/">LAMMPS 计算器</a></td>
 </tr>
 <tr>
-<td>potentials in the eam/alloy format</td>
-<td><code>EAM</code> reads and writes them</td>
+<td>eam/alloy 格式的势函数</td>
+<td><code>EAM</code> 读写它们</td>
 <td><a href="../../../simulation/potentials/eam/">EAM</a></td>
 </tr>
 <tr>
 <td><code>replicate</code></td>
 <td><code>mdapy.transform.replicate</code></td>
-<td><a href="../../build/transform/">Periodic copies and images</a></td>
+<td><a href="../../build/transform/">周期复制与镜像</a></td>
 </tr>
 </tbody>
 </table>
-<p>MDAPY works in LAMMPS metal units; the data and dump files of real units are
-converted when read and written.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>MDAPY 使用 LAMMPS 的 metal 单位；real 单位的 data 文件和 dump 文件在读写时换算。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://docs.lammps.org/">LAMMPS documentation</a>.</li>
+<li><a href="https://docs.lammps.org/">LAMMPS 文档</a>。</li>
 </ul>
+<!-- translated from e7ca7700045f -->
 
 
 

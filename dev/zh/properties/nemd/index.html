@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#nemd-conductivity" class="md-skip">
+        <a href="#nemd" class="md-skip">
           跳转至
         </a>
       
@@ -1403,7 +1403,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1414,7 +1414,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1425,7 +1425,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1966,7 +1966,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1977,7 +1977,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1988,7 +1988,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2015,26 +2015,17 @@
   
 
 
-<h1 id="nemd-conductivity">NEMD conductivity<a class="headerlink" href="#nemd-conductivity" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../../simulation/gpu/">GPU</a> with a potential there · <a href="../../simulation/in-lammps/">LAMMPS</a></p>
-<p><code>mdapy.properties.transport.nemd(system, potential, temperature)</code> gives the thermal
-conductivity of a crystal along a box vector by nonequilibrium molecular dynamics
-(NEMD): a hot and a cold Langevin bath drive heat through the crystal between them, and
-the conductivity is the heat flux over the gradient of temperature it sets up. It runs
-in MDAPY, on the processor or the <a href="../../simulation/gpu/">GPU</a>, or in LAMMPS for a
-<a href="../../simulation/potentials/lammps/">LAMMPS calculator</a>; the baths are <a href="../../simulation/controls/"><code>Langevin</code></a> controls.
-The baths hold the atoms of their slabs at the start, a group each: in a liquid these
-atoms wander out of their slabs, and the conductivity means nothing. A liquid takes the
-<a href="../green-kubo/">Green–Kubo</a> conductivity or <a href="../hnemd/">HNEMD</a> with <code>convective=True</code>;
-in liquid argon and silicon NEMD gave four times theirs.</p>
-<p>Solid argon at 40 K in a box 8.4 nm long and 4.2 nm wide, the baths at 45 and 35 K:</p>
+<h1 id="nemd">NEMD 热导率<a class="headerlink" href="#nemd" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../../simulation/gpu/">GPU</a>（势函数在其上时） · <a href="../../simulation/in-lammps/">LAMMPS</a></p>
+<p><code>mdapy.properties.transport.nemd(system, potential, temperature)</code> 由非平衡分子动力学（NEMD）给出晶体沿某盒子矢量的热导率：一个高温和一个低温 Langevin 热浴驱动热量在两者之间流过晶体，热导率等于热流除以它建立的温度梯度。它在 MDAPY 中运行（CPU 或 <a href="../../simulation/gpu/">GPU</a>），<a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>则在 LAMMPS 中运行；热浴是 <a href="../../simulation/controls/"><code>Langevin</code></a> 控制。热浴控制的是开始时处于其切片中的原子，各为一组：在液体中这些原子会漂出其切片，热导率就没有意义了。液体应采用 <a href="../green-kubo/">Green–Kubo</a> 热导率或 <code>convective=True</code> 的 <a href="../hnemd/">HNEMD</a>；在液态氩和液态硅中，NEMD 给出的值是上述方法结果的四倍。</p>
+<p>40 K 下的固态氩，盒子长 8.4 nm、宽 4.2 nm，热浴为 45 和 35 K：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LennardJones</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.transport</span><span class="w"> </span><span class="kn">import</span> <span class="n">nemd</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">argon</span> <span class="o">=</span> <span class="n">LennardJones</span><span class="p">({</span><span class="s2">"Ar"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0104</span><span class="p">,</span> <span class="mf">3.405</span><span class="p">)},</span> <span class="mf">8.5</span><span class="p">,</span> <span class="n">shift</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">5.28</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">))</span>  <span class="c1"># 4096 atoms</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">5.28</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">))</span>  <span class="c1"># 4096 个原子</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">nemd</span><span class="p">(</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">crystal</span><span class="p">,</span>
@@ -2048,15 +2039,14 @@ in liquid argon and silicon NEMD gave four times theirs.</p>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">every</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">)</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">result</span>  <span class="c1"># NEMD(0.6024 ± 0.018 W/(m K) at 40.0055 K over 84.48 Å)</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">result</span><span class="o">.</span><span class="n">flux</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">gradient</span>  <span class="c1"># eV/(ps Å²) and K/Å</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">result</span><span class="o">.</span><span class="n">flux</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">gradient</span>  <span class="c1"># eV/(ps Å²) 和 K/Å</span>
 </code></pre></div>
-<p>The 302 500 steps, 1.2 ns, run in MDAPY in 8 minutes on 8 cores. The temperature of
-the slabs, and the heat the baths exchanged during the measurement:</p>
+<p>302 500 步（1.2 ns）在 MDAPY 中用 8 个核运行 8 分钟。各切片的温度，以及测量期间热浴交换的热量：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">x</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">positions</span> <span class="o">/</span> <span class="mi">10</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">temperatures</span>  <span class="c1"># nm, K</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">x</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">positions</span> <span class="o">/</span> <span class="mi">10</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">temperatures</span>  <span class="c1"># nm，K</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">half</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -2074,24 +2064,16 @@ the slabs, and the heat the baths exchanged during the measurement:</p>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/nemd"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The temperature of the slabs of solid argon between a cold and a hot bath, and the heat the baths exchanged" src="../../../properties/images/nemd.png" /></p>
-<p><em>a: The cold bath at the ends of the box and the hot one in its middle; between them
-the temperature falls linearly, by 0.11 K/Å on both sides, with jumps at the baths,
-where the atoms are thermalized by force. The lines are the fits whose slopes give the
-gradient, of the slabs but those next to the baths, which stand off them by 0.1 to
-0.3 K, alike on the two sides of a bath. Each point is at the mean position of the atoms
-of its slab, which holds one or two of the atomic planes, 2.64 Å apart. b: The heat
-the hot bath gave and the cold one took grow at one rate, 0.152 eV/ps, all through the measurement: the steady state holds from its start, after the
-200 ps of <code>relaxation</code>. The flux is that rate over twice the section of the box, as the
-heat flows from the hot bath both ways.</em></p>
+<p><img alt="低温与高温热浴之间固态氩各切片的温度，以及热浴交换的热量" src="../../../properties/images/nemd.png" /></p>
+<p><em>a：低温热浴位于盒子两端、高温热浴位于中间；两者之间温度线性下降，两侧都是 0.11 K/Å，在热浴处有跳变，因为那里的原子被强制热化。直线是除紧邻热浴的切片外各切片的拟合，其斜率给出梯度；紧邻热浴的切片偏离这些直线 0.1 到 0.3 K，热浴两侧相同。每个点位于其切片原子的平均位置，切片含一到两个原子面，面间距 2.64 Å。b：高温热浴给出的热量与低温热浴取走的热量在整个测量中以同一速率 0.152 eV/ps 增长：经过 200 ps 的 <code>relaxation</code> 后，从测量开始即为稳态。热流等于该速率除以两倍的盒子截面，因为热量从高温热浴向两个方向流动。</em></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2100,123 +2082,120 @@ heat flows from the hot bath both ways.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the crystal, with an <code>element</code> column, in a box periodic along <code>axis</code>, of its size at the temperature, long along the axis</td>
+<td>晶体，带 <code>element</code> 列，处在沿 <code>axis</code> 周期、具有该温度下尺寸、沿该轴较长的盒子中</td>
 </tr>
 <tr>
 <td><code>potential</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>the interaction: any calculator of energies and forces, in MDAPY on the processor or the GPU, or in LAMMPS</td>
+<td>相互作用：任何计算能量和力的计算器，在 MDAPY 中用 CPU 或 GPU，或在 LAMMPS 中</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>float64</td>
 <td></td>
 <td>K</td>
-<td>the mean temperature</td>
+<td>平均温度</td>
 </tr>
 <tr>
 <td><code>difference</code></td>
 <td>float64</td>
-<td>a fifth of <code>temperature</code></td>
+<td><code>temperature</code> 的五分之一</td>
 <td>K</td>
-<td>the difference of the temperatures of the baths</td>
+<td>两个热浴的温差</td>
 </tr>
 <tr>
 <td><code>axis</code></td>
 <td>int32</td>
 <td>2</td>
 <td></td>
-<td>the box vector along which heat flows</td>
+<td>热流所沿的盒子矢量</td>
 </tr>
 <tr>
 <td><code>bins</code></td>
 <td>int32</td>
 <td>20</td>
 <td></td>
-<td>the slabs across it, even and at least 10</td>
+<td>跨该矢量的切片数，偶数且至少 10</td>
 </tr>
 <tr>
 <td><code>damping</code></td>
 <td>float64</td>
 <td>0.1</td>
 <td>ps</td>
-<td>the damping time of the baths</td>
+<td>热浴的阻尼时间</td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>float64</td>
 <td>0.001</td>
 <td>ps</td>
-<td>the time step</td>
+<td>时间步长</td>
 </tr>
 <tr>
 <td><code>equilibration</code></td>
 <td>int32</td>
 <td>10000</td>
 <td></td>
-<td>steps at the temperature with a Nosé–Hoover thermostat first</td>
+<td>首先用 Nosé–Hoover 控温器在目标温度下运行的步数</td>
 </tr>
 <tr>
 <td><code>relaxation</code></td>
 <td>int32</td>
 <td>50000</td>
 <td></td>
-<td>steps with the baths before the measurement, for the steady state</td>
+<td>测量前加热浴运行以达到稳态的步数</td>
 </tr>
 <tr>
 <td><code>production</code></td>
 <td>int32</td>
 <td>200000</td>
 <td></td>
-<td>steps of the measurement</td>
+<td>测量步数</td>
 </tr>
 <tr>
 <td><code>every</code></td>
 <td>int32</td>
 <td>100</td>
 <td></td>
-<td>steps between the samples of the temperatures and of the heat</td>
+<td>温度和热量采样之间的步数</td>
 </tr>
 <tr>
 <td><code>blocks</code></td>
 <td>int32</td>
 <td>5</td>
 <td></td>
-<td>blocks of the measurement for the standard error, at least 2</td>
+<td>测量中用于估计标准误差的分块数，至少 2</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>the seed of the starting velocities and of the baths</td>
+<td>初始速度和热浴的随机数种子</td>
 </tr>
 <tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>called as <code>progress(done, total)</code> with the steps run</td>
+<td>以 <code>progress(done, total)</code>（已运行步数）调用</td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><code>CancelToken</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>stops the calculation, which raises <code>Cancelled</code></td>
+<td>停止计算，计算抛出 <code>Cancelled</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>The size of the box.</strong> Phonons longer than the distance between the baths do not
-carry heat as in the bulk: the conductivity of NEMD grows with the length of the box
-towards that of the bulk. For solid argon at 40 K, 4.2 nm wide, three runs of 1 ns at
-each length on one GPU gave</p>
+<p><strong>盒子尺寸。</strong> 比热浴间距长的声子无法像体相中那样携带热量：NEMD 的热导率随盒子长度增大而趋近体相值。对 40 K、宽 4.2 nm 的固态氩，每个长度在一块 GPU 上运行三次 1 ns，得到</p>
 <table>
 <thead>
 <tr>
-<th>Length</th>
+<th>长度</th>
 <th>κ (W/(m K))</th>
 </tr>
 </thead>
@@ -2239,29 +2218,17 @@ each length on one GPU gave</p>
 </tr>
 </tbody>
 </table>
-<p>and a line of 1/κ against 1/L reaches 0.90 ± 0.03 W/(m K) at an infinite length.
-The three runs at 8.4 nm spread from 0.566 to 0.597 W/(m K), and the one above, on the
-processor, gave 0.602, as the errors of single runs from their blocks, 0.015 to
-0.025 W/(m K), allow. Take the mean of runs with different seeds, and compare boxes
-of growing length. The <a href="../green-kubo/">Green–Kubo relation</a> and <a href="../hnemd/">HNEMD</a> need
-no such length.</p>
-<p><strong>The slabs and the baths.</strong> Each slab is the group of the atoms in it at the start,
-for the temperatures as for the baths: groups that do not change, for crystals whose
-atoms stay in their slabs. The atoms of the first slab along the axis are the cold bath
-and those of the slab in the middle the hot one; the rest run at constant energy. An
-atom of a bath that vibrates across the edge of its slab thus stays out of the
-temperature of the next slab, which it would heat or cool, more on one side of the bath
-than on the other, if the slabs were taken where the atoms are at each sample.
-A larger <code>difference</code> gives a smaller error, as long as the gradient stays linear.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>nemd</code> returns an <code>NEMD</code>; every array is read-only.</p>
+<p>1/κ 对 1/L 的直线在无限长度处达到 0.90 ± 0.03 W/(m K)。8.4 nm 的三次运行散布在 0.566 到 0.597 W/(m K)，上面那次在 CPU 上给出 0.602，与单次运行由分块得到的误差 0.015 到 0.025 W/(m K) 相容。应取不同种子运行的平均，并比较长度递增的盒子。<a href="../green-kubo/">Green–Kubo 关系</a>和 <a href="../hnemd/">HNEMD</a> 不需要这样的长度。</p>
+<p><strong>切片和热浴。</strong> 无论用于温度还是热浴，每个切片都是开始时处于其中的原子组：组不变，适用于原子停留在其切片中的晶体。沿轴的第一个切片中的原子是低温热浴，中间切片中的原子是高温热浴；其余在恒能量下运行。因此，热浴中振动越过其切片边界的原子不会计入相邻切片的温度；如果按每次采样时原子所在位置划分切片，它会加热或冷却相邻切片，且热浴一侧比另一侧更甚。<code>difference</code> 越大误差越小，只要梯度保持线性。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>nemd</code> 返回一个 <code>NEMD</code>；所有数组都是只读的。</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2269,87 +2236,79 @@ A larger <code>difference</code> gives a smaller error, as long as the gradient 
 <td><code>temperature</code></td>
 <td>float64</td>
 <td>K</td>
-<td>the mean temperature during the measurement</td>
+<td>测量期间的平均温度</td>
 </tr>
 <tr>
 <td><code>kappa</code></td>
 <td>float64</td>
 <td>W/(m K)</td>
-<td>the conductivity along the axis</td>
+<td>沿轴的热导率</td>
 </tr>
 <tr>
 <td><code>error</code></td>
 <td>float64</td>
 <td>W/(m K)</td>
-<td>its standard error, from blocks of the measurement</td>
+<td>其标准误差，由测量分块得到</td>
 </tr>
 <tr>
 <td><code>flux</code></td>
 <td>float64</td>
 <td>eV/(ps Å²)</td>
-<td>the heat flux through each half of the box</td>
+<td>通过盒子每一半的热流</td>
 </tr>
 <tr>
 <td><code>gradient</code></td>
 <td>float64</td>
 <td>K/Å</td>
-<td>the gradient of temperature, the mean of the two halves</td>
+<td>温度梯度，两半的平均</td>
 </tr>
 <tr>
 <td><code>positions</code></td>
 <td>(B,) float64</td>
 <td>Å</td>
-<td>the mean position along the axis of the atoms of each slab at the start</td>
+<td>开始时各切片原子沿轴的平均位置</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
 <td>(B,) float64</td>
 <td>K</td>
-<td>the mean temperature of the atoms of each slab</td>
+<td>各切片原子的平均温度</td>
 </tr>
 <tr>
 <td><code>times</code></td>
 <td>(S,) float64</td>
 <td>ps</td>
-<td>the time of each record of the measurement</td>
+<td>测量中各记录的时间</td>
 </tr>
 <tr>
 <td><code>hot</code>, <code>cold</code></td>
 <td>(S,) float64</td>
 <td>eV</td>
-<td>the heat the hot and the cold bath gave since the baths began, the cold one negative</td>
+<td>自加上热浴起，高温热浴和低温热浴给出的热量，低温热浴的为负</td>
 </tr>
 <tr>
 <td><code>length</code></td>
 <td>float64</td>
 <td>Å</td>
-<td>the length of the box normal to the slabs</td>
+<td>盒子垂直于切片方向的长度</td>
 </tr>
 <tr>
 <td><code>area</code></td>
 <td>float64</td>
 <td>Å²</td>
-<td>the area of the slabs</td>
+<td>切片面积</td>
 </tr>
 </tbody>
 </table>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The heat the baths drive through each half of the box per time and area is</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>单位时间、单位面积上热浴驱动通过盒子每一半的热量为</p>
 <div class="arithmatex">\[
 J = \frac{1}{2A}\,\frac{1}{2}\left(\frac{dQ_\mathrm{hot}}{dt} - \frac{dQ_\mathrm{cold}}{dt}\right),
 \]</div>
-<p>with <span class="arithmatex">\(A\)</span> the area of the slabs and <span class="arithmatex">\(Q_\mathrm{hot}\)</span> and <span class="arithmatex">\(Q_\mathrm{cold}\)</span> the heat the
-baths gave, their slopes fitted over the measurement; the conductivity is
-<span class="arithmatex">\(\kappa = J / |dT/dz|\)</span>, with <span class="arithmatex">\(dT/dz\)</span> the mean of the slopes of the temperature of the
-slabs of the two halves, the slabs next to the baths left out. The temperature of a
-slab is <span class="arithmatex">\(\sum_i m_i v_i^2 / (3 N k_B)\)</span> of its <span class="arithmatex">\(N\)</span> atoms.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>nemd</code> raises <code>InvalidParameter</code> for a box not periodic along the axis, a temperature
-that is not positive, a difference that is not positive or not less than twice the
-temperature, an axis other than 0, 1 or 2, a number of slabs that is odd or less than
-10, slabs without atoms, numbers of steps or a damping that are not positive, fewer than
-two blocks or fewer than two samples each, a <code>potential</code> that is not a calculator, and
-the errors of <a href="../../simulation/running/"><code>MolecularDynamics</code></a>; <code>Cancelled</code> when cancelled.</p>
+<p>其中 <span class="arithmatex">\(A\)</span> 为切片面积，<span class="arithmatex">\(Q_\mathrm{hot}\)</span> 和 <span class="arithmatex">\(Q_\mathrm{cold}\)</span> 为热浴给出的热量，其斜率在测量上拟合得到；热导率为 <span class="arithmatex">\(\kappa = J / |dT/dz|\)</span>，<span class="arithmatex">\(dT/dz\)</span> 是两半中各切片温度斜率的平均，紧邻热浴的切片除外。含 <span class="arithmatex">\(N\)</span> 个原子的切片的温度为 <span class="arithmatex">\(\sum_i m_i v_i^2 / (3 N k_B)\)</span>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当盒子沿轴不周期、温度不为正、温差不为正或不小于温度的两倍、轴不是 0、1 或 2、切片数为奇数或小于 10、切片中没有原子、步数或阻尼时间不为正、分块少于两个或每个分块少于两个样本、<code>potential</code> 不是计算器，以及出现 <a href="../../simulation/running/"><code>MolecularDynamics</code></a> 的错误时，<code>nemd</code> 抛出 <code>InvalidParameter</code>；被中止时抛出 <code>Cancelled</code>。</p>
+<!-- translated from 6551ad1122e0 -->
 
 
 

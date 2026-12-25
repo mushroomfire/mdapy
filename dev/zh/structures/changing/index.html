@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#changing-a-system" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -994,19 +994,19 @@
   <a href="#the-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The methods
+        方法
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The methods">
+    <nav class="md-nav" aria-label="方法">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Columns
+        列
       
     </span>
   </a>
@@ -1017,7 +1017,7 @@
   <a href="#global-information" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Global information
+        全局信息
       
     </span>
   </a>
@@ -1033,7 +1033,7 @@
   <a href="#what-is-shared-and-what-is-copied" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is shared and what is copied
+        哪些共享，哪些复制
       
     </span>
   </a>
@@ -1044,7 +1044,7 @@
   <a href="#what-del-does" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What del does
+        del 做了什么
       
     </span>
   </a>
@@ -1055,7 +1055,7 @@
   <a href="#shallow-or-deep-copies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Shallow or deep copies
+        浅拷贝还是深拷贝
       
     </span>
   </a>
@@ -1066,7 +1066,7 @@
   <a href="#other-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Other processes
+        其他进程
       
     </span>
   </a>
@@ -1077,7 +1077,7 @@
   <a href="#why-nothing-changes-a-system-in-place" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why nothing changes a system in place
+        为什么没有任何东西原地修改体系
       
     </span>
   </a>
@@ -2123,19 +2123,19 @@
   <a href="#the-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The methods
+        方法
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The methods">
+    <nav class="md-nav" aria-label="方法">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Columns
+        列
       
     </span>
   </a>
@@ -2146,7 +2146,7 @@
   <a href="#global-information" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Global information
+        全局信息
       
     </span>
   </a>
@@ -2162,7 +2162,7 @@
   <a href="#what-is-shared-and-what-is-copied" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is shared and what is copied
+        哪些共享，哪些复制
       
     </span>
   </a>
@@ -2173,7 +2173,7 @@
   <a href="#what-del-does" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What del does
+        del 做了什么
       
     </span>
   </a>
@@ -2184,7 +2184,7 @@
   <a href="#shallow-or-deep-copies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Shallow or deep copies
+        浅拷贝还是深拷贝
       
     </span>
   </a>
@@ -2195,7 +2195,7 @@
   <a href="#other-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Other processes
+        其他进程
       
     </span>
   </a>
@@ -2206,7 +2206,7 @@
   <a href="#why-nothing-changes-a-system-in-place" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why nothing changes a system in place
+        为什么没有任何东西原地修改体系
       
     </span>
   </a>
@@ -2233,11 +2233,8 @@
   
 
 
-<h1 id="changing-a-system">Changing a system<a class="headerlink" href="#changing-a-system" title="Permanent link">&para;</a></h1>
-<p>A system never changes. To change something, make a new system with one of
-the methods below; the old one stays as it was. This page shows the methods,
-then what a new system shares with the old one and what it copies, and why
-nothing can change a system in place.</p>
+<h1 id="_1">修改原子体系<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>原子体系从不改变。要改动什么，就用下列方法之一生成一个新体系；旧体系保持原样。本页先介绍这些方法，然后说明新体系与旧体系共享什么、复制什么，以及为什么没有任何东西能原地修改体系。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
@@ -2248,65 +2245,60 @@ nothing can change a system in place.</p>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">strained</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">*</span> <span class="mf">1.01</span><span class="p">,</span> <span class="n">scale_positions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">labelled</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">energy</span><span class="o">=-</span><span class="mf">3.54</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"perfect"</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s2">"charge"</span> <span class="ow">in</span> <span class="n">crystal</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span>  <span class="c1"># False: crystal is as it was</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s2">"charge"</span> <span class="ow">in</span> <span class="n">crystal</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span>  <span class="c1"># False：crystal 保持原样</span>
 </code></pre></div>
-<h2 id="the-methods">The methods<a class="headerlink" href="#the-methods" title="Permanent link">&para;</a></h2>
+<h2 id="the-methods">方法<a class="headerlink" href="#the-methods" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Makes a system with</th>
+<th>方法</th>
+<th>生成的体系带有</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>with_columns(*exprs, **named)</code></td>
-<td>columns added or replaced, the positions too: polars expressions or Series, NumPy arrays, one value for all atoms, or the results of analyses</td>
+<td>添加或替换的列，位置也可以：polars 表达式或 Series、NumPy 数组、用于所有原子的单个值，或分析的结果</td>
 </tr>
 <tr>
 <td><code>with_box(box, *, scale_positions=False)</code></td>
-<td>another box, or other lattice vectors with the same origin and periodicity; with <code>scale_positions=True</code> the atoms keep their fractional coordinates and deform with the box</td>
+<td>另一个盒子，或原点和周期性不变、晶格矢量不同的盒子；<code>scale_positions=True</code> 时原子保持分数坐标，随盒子一起变形</td>
 </tr>
 <tr>
 <td><code>with_info(values, /, **updates)</code></td>
-<td>other global information: <code>values</code> replaces all of it, <code>{}</code> clears it; then <code>updates</code> adds or replaces entries, and <code>None</code> removes one</td>
+<td>不同的全局信息：<code>values</code> 替换全部，<code>{}</code> 清空；然后 <code>updates</code> 添加或替换条目，<code>None</code> 删除某一条</td>
 </tr>
 <tr>
 <td><code>with_topology(topology)</code></td>
-<td>another topology, or none with <code>None</code></td>
+<td>另一个拓扑，传 <code>None</code> 时没有拓扑</td>
 </tr>
 <tr>
 <td><code>with_table(table)</code></td>
-<td>another table of the same atoms in the same order, for operations of polars on the whole table</td>
+<td>同样原子、同样顺序的另一张表，用于 polars 对整个表的操作</td>
 </tr>
 <tr>
-<td><code>select(*columns)</code>, <code>drop(*columns)</code>, <code>rename(names)</code></td>
-<td>only some columns, in a given order; without some columns; columns renamed</td>
+<td><code>select(*columns)</code>、<code>drop(*columns)</code>、<code>rename(names)</code></td>
+<td>只保留某些列，按给定顺序；去掉某些列；重命名列</td>
 </tr>
 <tr>
-<td><code>filter</code>, <code>gather</code>, <code>sort</code></td>
-<td>some of the atoms, or all in another order; see <a href="../selecting/">Selecting and ordering atoms</a></td>
+<td><code>filter</code>、<code>gather</code>、<code>sort</code></td>
+<td>部分原子，或按另一种顺序排列的全部原子；见<a href="../selecting/">选择与排序原子</a></td>
 </tr>
 </tbody>
 </table>
-<p>The names and the meaning of <code>with_columns</code>, <code>select</code>, <code>drop</code>, <code>rename</code>,
-<code>filter</code> and <code>sort</code> are those of polars: the first four work on columns,
-the last two on rows, that is atoms.</p>
-<p><code>with_columns</code> takes polars expressions too, computed on the table:</p>
+<p><code>with_columns</code>、<code>select</code>、<code>drop</code>、<code>rename</code>、<code>filter</code> 和 <code>sort</code> 的名称和含义与 polars 一致：前四个作用于列，后两个作用于行，即原子。</p>
+<p><code>with_columns</code> 也接受在表上计算的 polars 表达式：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">doubled</span> <span class="o">=</span> <span class="n">charged</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"charge"</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"positions"</span><span class="p">)</span><span class="o">.</span><span class="n">arr</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
 </code></pre></div>
-<p>and the result of an analysis, whose per-atom values it adds as columns:</p>
+<p>也接受分析的结果，把其逐原子的值添加为列：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">with_structure</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">))</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">with_structure</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"cna_structure"</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span>  <span class="c1"># Int8</span>
 </code></pre></div>
-<p>The columns of a result are named by its method and options, such as <code>cna_structure</code>,
-<code>ptm_rmsd</code> or <code>q6_average_voronoi</code>, so that several analyses stay side by side. Runs of one
-analysis with different numbers, such as two cutoffs, take names of yours, which become
-prefixes:</p>
+<p>结果的列按方法和选项命名，如 <code>cna_structure</code>、<code>ptm_rmsd</code> 或 <code>q6_average_voronoi</code>，因此几种分析可以并存。同一种分析用不同数值运行（例如两个截断半径）时，用你自己起的名字，这些名字会成为前缀：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordinationNumber</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolyhedralTemplateMatching</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2318,93 +2310,77 @@ prefixes:</p>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">)</span>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">several</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span>  <span class="c1"># ..., cna_structure, ptm_structure, near_coordination, far_coordination</span>
 </code></pre></div>
-<p>Two values for one column in one call are an error. A later call replaces the column, as
-when the same analysis runs again on a new frame.</p>
-<p><code>with_table</code> is for operations of polars on the whole table that have no method of their
-own, such as a join with values kept elsewhere:</p>
+<p>一次调用中给同一列两个值是错误的。之后的调用会替换该列，例如对新的一帧再次运行同一分析时。</p>
+<p><code>with_table</code> 用于 polars 对整个表的、没有专门方法的操作，例如与保存在别处的值做连接：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">numbered</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">measured</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">"stress"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]})</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">joined</span> <span class="o">=</span> <span class="n">numbered</span><span class="o">.</span><span class="n">with_table</span><span class="p">(</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">numbered</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">measured</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"id"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">maintain_order</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">joined</span><span class="p">[</span><span class="s2">"stress"</span><span class="p">][:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># 0.5, 1.5 and NaN for the atoms not measured</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">joined</span><span class="p">[</span><span class="s2">"stress"</span><span class="p">][:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># 0.5、1.5，以及未测量原子的 NaN</span>
 </code></pre></div>
-<p>It cannot tell whether the atoms of the new table are in the same order: the topology refers
-to atoms by their row, so to reorder atoms use <code>sort</code> or <code>gather</code>, which renumber the
-topology, and to remove some use <code>filter</code>.</p>
-<h3 id="columns">Columns<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h3>
-<p><code>select</code> keeps the columns given, in that order, and computes those given
-as polars expressions; <code>drop</code> removes columns; <code>rename</code> gives columns new
-names. The positions are always kept: leaving them out, dropping them or
-renaming them raises an error.</p>
+<p>它无法判断新表中原子是否仍是原来的顺序：拓扑按行引用原子，因此重排原子要用 <code>sort</code> 或 <code>gather</code>（它们会对拓扑重新编号），删除某些原子要用 <code>filter</code>。</p>
+<h3 id="columns">列<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h3>
+<p><code>select</code> 按给定顺序保留给出的列，并计算以 polars 表达式给出的列；<code>drop</code> 删除列；<code>rename</code> 给列起新名字。位置总是保留：不选它、删除它或重命名它都会报错。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">analysed</span> <span class="o">=</span> <span class="n">with_structure</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">charge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">csp</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">written</span> <span class="o">=</span> <span class="n">analysed</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"element"</span><span class="p">,</span> <span class="s2">"positions"</span><span class="p">,</span> <span class="s2">"cna_structure"</span><span class="p">)</span>  <span class="c1"># for a file</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">written</span> <span class="o">=</span> <span class="n">analysed</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"element"</span><span class="p">,</span> <span class="s2">"positions"</span><span class="p">,</span> <span class="s2">"cna_structure"</span><span class="p">)</span>  <span class="c1"># 用于写文件</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">lean</span> <span class="o">=</span> <span class="n">analysed</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"csp"</span><span class="p">,</span> <span class="s2">"charge"</span><span class="p">)</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">standard</span> <span class="o">=</span> <span class="n">analysed</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"charge"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="s2">"q"</span><span class="p">:</span> <span class="s2">"charge"</span><span class="p">})</span>
 </code></pre></div>
-<p>A column renamed to a standard name, such as <code>charge</code> or <code>type</code>, is checked
-as one: <code>type</code> must hold whole numbers from 1.</p>
-<h3 id="global-information">Global information<a class="headerlink" href="#global-information" title="Permanent link">&para;</a></h3>
-<p><code>with_info</code> adds, replaces or removes entries, or, given a mapping, replaces
-all of them:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">energy</span><span class="o">=-</span><span class="mf">3.60</span><span class="p">)</span>  <span class="c1"># energy replaced, label kept</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># label removed</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">({})</span>  <span class="c1"># nothing left</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">({</span><span class="s2">"source"</span><span class="p">:</span> <span class="s2">"relaxed"</span><span class="p">},</span> <span class="n">step</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># source and step only</span>
+<p>列被重命名为标准名称（如 <code>charge</code> 或 <code>type</code>）时，按该标准列检查：<code>type</code> 必须是从 1 起的整数。</p>
+<h3 id="global-information">全局信息<a class="headerlink" href="#global-information" title="Permanent link">&para;</a></h3>
+<p><code>with_info</code> 添加、替换或删除条目，或在给出映射时替换全部条目：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">energy</span><span class="o">=-</span><span class="mf">3.60</span><span class="p">)</span>  <span class="c1"># energy 被替换，label 保留</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># label 被删除</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">({})</span>  <span class="c1"># 什么都不剩</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">({</span><span class="s2">"source"</span><span class="p">:</span> <span class="s2">"relaxed"</span><span class="p">},</span> <span class="n">step</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># 只有 source 和 step</span>
 </code></pre></div>
-<p><code>filter</code>, <code>gather</code> and <code>sort</code> keep the global information as it is. After
-<code>filter</code> some of it may no longer hold, the energy of the whole system for
-example; clear or replace it when it does not:</p>
+<p><code>filter</code>、<code>gather</code> 和 <code>sort</code> 原样保留全局信息。<code>filter</code> 之后其中某些内容可能不再成立，例如整个体系的能量；不成立时应清除或替换：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">labelled</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"positions.z &gt; 18"</span><span class="p">)</span><span class="o">.</span><span class="n">with_info</span><span class="p">({})</span>
 </code></pre></div>
-<h2 id="what-is-shared-and-what-is-copied">What is shared and what is copied<a class="headerlink" href="#what-is-shared-and-what-is-copied" title="Permanent link">&para;</a></h2>
-<p>The data of a system lives in its columns. A new system is a new table
-whose columns are those of the old system, except the ones that change:</p>
+<h2 id="what-is-shared-and-what-is-copied">哪些共享，哪些复制<a class="headerlink" href="#what-is-shared-and-what-is-copied" title="Permanent link">&para;</a></h2>
+<p>体系的数据存放在它的列中。新体系是一张新表，其列就是旧体系的列，发生变化的列除外：</p>
 <ul>
-<li>columns that do not change are <strong>shared</strong>: both systems point to the same
-  memory, and no data is copied;</li>
-<li>columns that change are <strong>new</strong>: only they take new memory;</li>
-<li>arrays given to a system, by its constructor or by these methods, are
-  <strong>copied</strong> once, so changing them afterwards does not change the system.</li>
+<li>不变的列是<strong>共享</strong>的：两个体系指向同一块内存，不复制任何数据；</li>
+<li>变化的列是<strong>新</strong>的：只有它们占用新内存；</li>
+<li>通过构造函数或这些方法传给体系的数组会<strong>复制</strong>一次，因此之后修改这些数组不会改变体系。</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">charged</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># True: shared</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">moved</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># False: new positions</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">strained</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># False: scaled positions</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">labelled</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># True: only info changed</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">charged</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># True：共享</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">moved</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># False：新的位置</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">strained</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># False：缩放后的位置</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">labelled</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># True：只改了 info</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Operation</th>
-<th>New memory</th>
+<th>操作</th>
+<th>新内存</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>with_info</code>, <code>with_topology</code>, <code>with_box</code>, <code>select</code>, <code>drop</code>, <code>rename</code></td>
-<td>none, but for columns <code>select</code> computes</td>
+<td><code>with_info</code>、<code>with_topology</code>、<code>with_box</code>、<code>select</code>、<code>drop</code>、<code>rename</code></td>
+<td>无，但 <code>select</code> 计算的列除外</td>
 </tr>
 <tr>
 <td><code>with_box(box, scale_positions=True)</code></td>
-<td>the positions</td>
+<td>位置</td>
 </tr>
 <tr>
 <td><code>with_columns(...)</code></td>
-<td>the columns added or replaced</td>
+<td>添加或替换的列</td>
 </tr>
 <tr>
-<td><code>filter</code>, <code>gather</code>, <code>sort</code></td>
-<td>the rows kept, of every column, since they are no longer a block of the old table</td>
+<td><code>filter</code>、<code>gather</code>、<code>sort</code></td>
+<td>保留下来的各行（每一列都是如此），因为它们不再是旧表中连续的一块</td>
 </tr>
 <tr>
-<td><code>system.table</code>, <code>system["positions"]</code></td>
-<td>none</td>
+<td><code>system.table</code>、<code>system["positions"]</code></td>
+<td>无</td>
 </tr>
 </tbody>
 </table>
-<p>So frames made by moving the atoms of one system hold one copy of the
-elements, the types and every other column that does not change, and a copy
-of the positions per frame:</p>
+<p>因此，通过移动一个体系的原子生成的各帧，元素、类型和其他不变的列只保存一份，每帧保存一份位置的副本：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">x</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span>
@@ -2412,45 +2388,27 @@ of the positions per frame:</p>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 <a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="p">]</span>
 </code></pre></div>
-<p>When a new system is made, MDAPY checks only the columns that change: a new
-box or new global values cost no work on the table, new positions are
-checked to be finite, and a new <code>type</code> column to be at least 1. A new table
-given to <code>with_table</code> is checked whole.</p>
-<h2 id="what-del-does">What del does<a class="headerlink" href="#what-del-does" title="Permanent link">&para;</a></h2>
-<p><code>del system</code> removes a name, not data. A column stays in memory as long as
-any system, or any array read from one, uses it, and is freed with the last
-of them. Systems made from another do not depend on it: each holds its own
-references to the columns it shares.</p>
+<p>生成新体系时，MDAPY 只检查发生变化的列：新的盒子或新的全局值不会引起对表的任何处理，新的位置要检查是否有限，新的 <code>type</code> 列要检查是否至少为 1。传给 <code>with_table</code> 的新表则整表检查。</p>
+<h2 id="what-del-does">del 做了什么<a class="headerlink" href="#what-del-does" title="Permanent link">&para;</a></h2>
+<p><code>del system</code> 删除的是一个名字，而不是数据。只要任何体系或从中读出的任何数组还在使用某一列，它就留在内存中，并随最后一个使用者一起释放。由另一个体系生成的体系不依赖于它：每个体系对它共享的列都持有自己的引用。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">crystal2</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">charged2</span> <span class="o">=</span> <span class="n">crystal2</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">charge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># shares the positions</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">charged2</span> <span class="o">=</span> <span class="n">crystal2</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">charge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># 共享位置</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">del</span> <span class="n">crystal2</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">len</span><span class="p">(</span><span class="n">charged2</span><span class="p">)</span>  <span class="c1"># 4000: charged2 is whole, the positions are still in use</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">len</span><span class="p">(</span><span class="n">charged2</span><span class="p">)</span>  <span class="c1"># 4000：charged2 完整无缺，位置仍在使用</span>
 </code></pre></div>
-<p>The memory of a column is freed when nothing uses it any more: deleting a
-system frees the columns only it had, and none that a system made from it,
-or one it was made from, still shares. A <a href="../neighbor/">neighbor list</a> keeps
-the system it was built for, and an array from <code>system["name"]</code> keeps the
-column it views.</p>
-<h2 id="shallow-or-deep-copies">Shallow or deep copies<a class="headerlink" href="#shallow-or-deep-copies" title="Permanent link">&para;</a></h2>
-<p>A new system is a shallow copy of the old one in memory, since it points to
-the same columns; but it behaves as a deep copy, since neither system can
-change those columns. Changing a system always means making a new one, so
-what is shared is never written to.</p>
-<p>There is therefore no copy method. <code>copy.copy</code> and <code>copy.deepcopy</code> return the
-system itself, as they do for a Python tuple, instead of spending memory on a
-copy that could never differ:</p>
+<p>当某一列不再被任何东西使用时，其内存才释放：删除一个体系会释放只有它拥有的列，而由它生成的体系、或生成它的体系仍在共享的列都不会释放。<a href="../neighbor/">近邻列表</a>持有构建它时所用的体系，<code>system["name"]</code> 得到的数组保留它所指向的列。</p>
+<h2 id="shallow-or-deep-copies">浅拷贝还是深拷贝<a class="headerlink" href="#shallow-or-deep-copies" title="Permanent link">&para;</a></h2>
+<p>从内存上看，新体系是旧体系的浅拷贝，因为它指向同样的列；但从行为上看它如同深拷贝，因为两个体系都无法修改这些列。修改体系总是意味着生成一个新体系，所以共享的内容永远不会被写入。</p>
+<p>因此没有复制方法。<code>copy.copy</code> 和 <code>copy.deepcopy</code> 返回体系本身，就像对 Python 元组那样，而不是花内存去做一个永远不会不同的副本：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span> <span class="ow">is</span> <span class="n">crystal</span>  <span class="c1"># True</span>
 </code></pre></div>
-<p>To change values with NumPy, copy the array, change the copy and make a new
-system from it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">x</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>  <span class="c1"># a writable copy</span>
+<p>要用 NumPy 修改数值，先复制数组，修改副本，再用它生成新体系：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">x</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>  <span class="c1"># 可写的副本</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">0.1</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">shifted</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">x</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="other-processes">Other processes<a class="headerlink" href="#other-processes" title="Permanent link">&para;</a></h2>
-<p>Systems, boxes, topologies and triangle meshes pickle, so they go to other
-processes, such as the workers of a <code>ProcessPoolExecutor</code>, and come back as
-unchangeable as they left:</p>
+<h2 id="other-processes">其他进程<a class="headerlink" href="#other-processes" title="Permanent link">&para;</a></h2>
+<p>原子体系、盒子、拓扑和三角形网格可以用 pickle 序列化，因此可以传给其他进程（例如 <code>ProcessPoolExecutor</code> 的工作进程），传回时仍和送出时一样不可修改：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessPoolExecutor</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
@@ -2465,13 +2423,11 @@ unchangeable as they left:</p>
 <a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    <span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">()</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
 <a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>        <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">fcc_atoms</span><span class="p">,</span> <span class="n">frames</span><span class="p">)))</span>
 </code></pre></div>
-<p>Pickle is no file format, though: a pickle of one version of MDAPY may not
-load in another. Save systems with <a href="../io/"><code>mdapy.io.write</code></a>.</p>
-<h2 id="why-nothing-changes-a-system-in-place">Why nothing changes a system in place<a class="headerlink" href="#why-nothing-changes-a-system-in-place" title="Permanent link">&para;</a></h2>
-<p>Every way into a system gives something that cannot change it:</p>
+<p>不过，pickle 并不是文件格式：一个版本的 MDAPY 生成的 pickle 在另一版本中可能无法载入。保存体系请用 <a href="../io/"><code>mdapy.io.write</code></a>。</p>
+<h2 id="why-nothing-changes-a-system-in-place">为什么没有任何东西原地修改体系<a class="headerlink" href="#why-nothing-changes-a-system-in-place" title="Permanent link">&para;</a></h2>
+<p>访问体系的每一条途径给出的都是无法修改它的对象：</p>
 <ul>
-<li><code>system["name"]</code> gives read-only NumPy arrays; those of columns and
-  components are views of the table, which cannot be made writable:</li>
+<li><code>system["name"]</code> 给出只读的 NumPy 数组；列和分量的数组是表的视图，不能设为可写：</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
@@ -2479,34 +2435,24 @@ load in another. Save systems with <a href="../io/"><code>mdapy.io.write</code><
 <a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># assignment destination is read-only</span>
 </code></pre></div>
 <ul>
-<li><code>table</code> is a copy that shares the columns. polars columns are copy on
-  write: changing a value of a column, or adding, replacing or removing
-  columns of the copy, makes new memory for the copy only.</li>
+<li><code>table</code> 是共享各列的副本。polars 的列是写时复制的：修改某列的一个值，或对副本添加、替换、删除列，只为这个副本分配新内存。</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">table</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">table</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">table</span><span class="o">.</span><span class="n">insert_column</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"tag"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">))))</span>
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="s2">"tag"</span> <span class="ow">in</span> <span class="n">crystal</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span>  <span class="c1"># False</span>
 </code></pre></div>
 <ul>
-<li><code>info</code> is a read-only mapping of read-only copies of the values given; the
-  <code>Box</code> and the <code>Topology</code> cannot change either.</li>
-<li>A system takes no new attributes and lets none be replaced:</li>
+<li><code>info</code> 是一个只读映射，保存的是所给值的只读副本；<code>Box</code> 和 <code>Topology</code> 同样不能改变。</li>
+<li>体系不接受新属性，也不允许替换任何属性：</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="n">crystal</span><span class="o">.</span><span class="n">positions_backup</span> <span class="o">=</span> <span class="kc">None</span>
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
 <a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># a System cannot be changed; ...</span>
 </code></pre></div>
-<p>The internals of a system have names that start with two underscores and are
-not part of its interface: code that reaches them on purpose knows what it
-does, and nothing in MDAPY relies on it.</p>
-<p>This is what lets MDAPY share without copying. A <a href="../neighbor/">neighbor list</a>
-built for a system serves every system with the same positions and box, such
-as one that only has more columns; an analysis given a reference
-configuration, such as <a href="../../analysis/atomic-strain/">atomic strain</a>, keeps
-it for every configuration it compares; systems can be read from several
-threads at once. None of this would hold if a system could change after it
-was made.</p>
+<p>体系的内部成员名称以两个下划线开头，不属于其接口：刻意访问它们的代码知道自己在做什么，MDAPY 中没有任何内容依赖它。</p>
+<p>正因如此，MDAPY 可以共享而不复制。为某个体系构建的<a href="../neighbor/">近邻列表</a>适用于位置和盒子相同的任何体系，例如只是多了几列的体系；给定参考构型的分析（例如<a href="../../analysis/atomic-strain/">原子应变</a>）对它比较的每个构型都沿用同一个参考构型；体系可以同时被多个线程读取。如果体系创建后还能改变，这一切都不会成立。</p>
+<!-- translated from 9f97567103a3 -->
 
 
 

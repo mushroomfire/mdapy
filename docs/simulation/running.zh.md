@@ -1,8 +1,10 @@
 # 运行分子动力学
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
 
-`mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)` 运行一个体系的分子动力学，并给出热力学状态、途中的原子和结束时的体系。使用 MDAPY 的任意计算器（例如 [EAM](potentials/eam.md)、[MIRAP](potentials/mirap.md) 或 [ASE 计算器](potentials/ase-calculators.md)）时，它在 MDAPY 内部运行，在 CPU 上，或对 `device="cuda"` 的势函数在 NVIDIA [GPU](gpu.md) 上；使用 [LAMMPS 计算器](potentials/lammps.md)时则[在 LAMMPS 中](in-lammps.md)运行。两者接受同样的调用，逐步给出同样的运行。只有 MDAPY 动力学才有的功能，LAMMPS 计算器可通过 `engine="mdapy"` 获得：见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。[铜团簇熔化](../examples/cluster-melting.md)示例完整演示了它从头到尾的一次运行。
+`MolecularDynamics` 让体系中的原子随时间运动。你给它一个结构和一个计算力的[计算器](potentials/calculators.md)，指定要保持的温度和压强，它就会返回沿途的热力学状态、你要求保存的那些步的原子，以及结束时的体系。
+
+下面的例子让铜晶体从 600 K 开始，先在 300 K、零压下达到平衡（`"npt"`），再固定盒子，在 300 K 下继续运行（`"nvt"`）：
 
 ```python
 from mdapy.build import build_crystal
@@ -17,11 +19,11 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     md.run(5000, ensemble="npt", temperature=300, pressure=0.0, thermo=100)
     md.run(2500, ensemble="nvt", temperature=300, save_every=500)
     md.thermo  # polars DataFrame：步数、时间、温度、能量等
-    md.frames  # 第二次运行中每 500 步的原子
-    hot = md.system  # 结束时的原子，带速度和镜像
+    md.frames  # 第二段模拟中每 500 步保存的原子
+    hot = md.system  # 结束时的原子，带速度和镜像标志
 ```
 
-两次运行中的热力学状态：
+`thermo` 包含两段模拟，所以一张图就能看出温度和晶格参数怎样稳定下来：
 
 ```python
 from mdapy.visualization import plot
@@ -42,9 +44,11 @@ with plot.style():
 
 ![分子动力学中的温度和晶格参数](images/dynamics.png)
 
-*从 600 K 开始的铜：一半动能立即转入势能，恒温器把其余部分保持在 300 K。恒压器把盒子从 0 K 的晶格参数 3.615 Å 扩张到 300 K、零压下的 3.648 Å；虚线之后盒子固定（nvt）。*
+*从 600 K 开始的铜，温度和晶格参数随时间的变化。一开始就有一半动能变成势能，之后恒温器把温度保持在 300 K。恒压器让盒子膨胀，晶格参数从 0 K 时的 3.615 Å 增大到 300 K、零压下的 3.648 Å。虚线之后盒子固定（nvt）。*
 
-同样的调用可以运行 LAMMPS 没有的计算器，这里是通用 [MIRAP](potentials/mirap.md) 模型，或任何带 ASE 计算器的模型，无需安装 LAMMPS：
+想看更长的例子，见[铜团簇熔化](../examples/cluster-melting.md)，从搭建结构一直做到分析结果。
+
+换势函数时，只需要换计算器。这里换成通用的 [MIRAP](potentials/mirap.md) 模型；任何有 [ASE 计算器](potentials/ase-calculators.md)的模型也是同样的用法：
 
 <!-- skip-test -->
 ```python
@@ -58,38 +62,50 @@ with MolecularDynamics(small, model, timestep=0.002) as md:
     md.run(5000, ensemble="npt", temperature=300, pressure=0.0, save_every=100)
 ```
 
-同样的调用可在三处运行。在 CPU 上，MDAPY 适合几个到几十万个原子的体系，更大的体系由 `mpirun` 启动的[多个进程](processes.md)分担。势函数在 NVIDIA 或 AMD GPU 上时，整个运行都留在显卡上，可处理数百万原子：见[在 GPU 上](gpu.md)。使用 [LAMMPS 计算器](potentials/lammps.md)时[在 LAMMPS 中](in-lammps.md)运行，以使用 MDAPY 之外的势函数和 fix。[控制项](controls.md)在三种方式下都能固定、移动、推动、加热、变形、压入和冲击原子。
+## 在哪里运行 { #where-it-runs }
 
-## 固定不动的原子 { #atoms-held-still }
+模拟在哪里运行由计算器决定，调用的写法不变。
 
-`movable` 列（(N, 3) bool，同 VASP 的选择性动力学）使原子沿值为 False 的方向保持不动，仅限 MDAPY 动力学（使用 LAMMPS 计算器时需 `engine="mdapy"`）；此时温度只计原子能运动的方向。
+- **在 CPU 上**：只要没有选下面两种，就在 CPU 上运行，适合几个到几十万个原子的体系。体系更大时，用 `mpirun` 启动脚本，由[多个进程](processes.md)分担。
+- **在 GPU 上**：创建势函数时加上 `device="cuda"`，整个模拟就都在显卡上进行，可以算到几百万个原子，见[在 GPU 上](gpu.md)。
+- **在 LAMMPS 中**：使用 [LAMMPS 计算器](potentials/lammps.md)，这样能用上 MDAPY 没有的势函数和 fix，见[在 LAMMPS 中](in-lammps.md)。
+
+MDAPY 和 LAMMPS 的结果逐步一致，只有 Langevin 动力学的随机力除外，因为两者产生随机数的方式不同。有几项功能只有 MDAPY 自带的分子动力学才有。想配合 LAMMPS 势函数使用这些功能，就加上 `engine="mdapy"`，这时由 MDAPY 移动原子，[LAMMPS 只计算力](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+
+无论在哪里运行，都可以用[控制项](controls.md)在模拟过程中固定、移动、推动或加热一部分原子，让盒子变形，或者对晶体做压痕和冲击。
+
+## 固定原子 { #atoms-held-still }
+
+想让一些原子在整个模拟中不动，就给体系加一列 `movable`。它是 (N, 3) 的 bool 数组，和 VASP 的选择性动力学一样：某个方向的值为 False，原子就不沿这个方向运动。这时计算温度，也只计入原子能运动的方向。只有 MDAPY 自带的分子动力学支持这一列，所以使用 LAMMPS 计算器时要加上 `engine="mdapy"`。
 
 ## 开放边界 { #open-boundaries }
 
-沿非周期的盒子矢量，原子可以离开盒子，例如膨胀的自由表面或蒸发的团簇；动力学会保留它们。运行在 `system` 和帧中给出的盒子会增大以容纳它们，但永远不小于 `system` 的盒子，并留有矢量长度 1e-4 的余量，与 LAMMPS 的 `m` 边界增大方式相同；`thermo` 的 `volume` 和 `pressure` 是该盒子的值。若要让分箱位置固定、不随盒子改变，请使用 [`SpatialBinning`](../analysis/spatial-binning.md#fixed-bins) 的 `bounds`。
+如果盒子沿某个矢量不是周期的，原子就可能从这个方向跑出盒子，比如自由表面膨胀或者团簇蒸发的时候。MDAPY 会保留这些原子。`system` 和各帧里的盒子会相应放大，把它们包进来，并留出盒子矢量长度 1e-4 倍的余量，但不会比开始时的盒子小，这与 LAMMPS 的 `m` 边界相同。`thermo` 里的 `volume` 和 `pressure` 也按放大后的盒子计算。如果做空间分箱平均时希望箱子的位置不随盒子变化，可以用 [`SpatialBinning` 的 `bounds`](../analysis/spatial-binning.md#fixed-bins)。
 
 ## 参数 { #parameters }
 
+`mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)`
+
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 原子，带 `element` 列（或在 MDAPY 中带 `mass` 列），有速度时带单位为 Å/ps 的 `velocities`，以及 `movable` 列（仅 MDAPY） |
-| `potential` | 计算器 | | | 相互作用：`LAMMPS` 计算器在 LAMMPS 中运行；任何其他计算器在 MDAPY 中运行，需要能给出能量和力，用恒压器时还需给出维里 |
+| `system` | `System` | | | 要模拟的原子，需要有 `element` 列（在 MDAPY 中也可以是 `mass` 列）；可以带 `velocities` 列，单位 Å/ps，也可以带 `movable` 列（仅限 MDAPY） |
+| `potential` | 计算器 | | | 计算相互作用的计算器，要能计算能量和力；使用恒压器时还要能计算维里 |
 | `timestep` | float64 | 0.001 | ps | 时间步长 |
-| `log` | str、路径或流 | `None` | | 把运行写入该文件（覆盖原内容）或该流（例如 `sys.stdout`）：见[日志](records.md#log) |
-| `beads` | int32 | 1 | | 每个原子的环形聚合物珠子数，用于量子原子核：见[路径积分](pimd.md) |
-| `comm` | mpi4py 通信器 | `None` | | 共同运行该动力学的进程；`MPI.COMM_SELF` 表示每个进程有自己的动力学；默认是 MPI 启动的全部进程：见[在多个进程上](processes.md#a-simulation-on-each-process) |
-| `engine` | str | `None` | | 由谁推进时间步：`"lammps"` 即 LAMMPS，只能配 LAMMPS 计算器；`"mdapy"` 即 MDAPY 自己的动力学，任何计算器（包括 LAMMPS 计算器）都可以：见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)；默认 LAMMPS 计算器用 LAMMPS，其他用 MDAPY |
+| `log` | str、路径或流 | `None` | | [日志](records.md#log)写到哪里：文件（原有内容会被覆盖），或者 `sys.stdout` 之类的流 |
+| `beads` | int32 | 1 | | 每个原子的环聚合物有多少个珠子，用于考虑原子核的量子效应，见[路径积分](pimd.md) |
+| `comm` | mpi4py 通信器 | `None` | | 共同完成这个模拟的进程，默认是 MPI 启动的全部进程。设为 `MPI.COMM_SELF` 时，每个进程各跑各的模拟，见[在多个进程上](processes.md#a-simulation-on-each-process) |
+| `engine` | str | `None` | | 由哪个程序移动原子。`"mdapy"` 可以搭配任意计算器，`"lammps"` 只能搭配 LAMMPS 计算器。默认情况下，LAMMPS 计算器在 LAMMPS 中运行，其他计算器在 MDAPY 中运行 |
 
 ## 运行 { #running }
 
 | 方法或属性 | 含义 |
 |---|---|
-| `velocities(temperature, *, seed)` | 温度（K）下的随机速度，高斯分布，总动量为零；相同的种子和原子得到相同结果，与原子位置无关 |
-| `run(steps, ...)` | 运行 `steps` 步，参数见下 |
-| `iterate(steps, *, save_every, ...)` | 同 `run` 一样运行，参数相同，每隔 `save_every` 步，运行一到就给出原子，而不保留：见[写入文件的帧](records.md#frames-in-files) |
-| `command(commands)` | 运行任意 LAMMPS 命令，一行或多行（仅 LAMMPS）：见[在 LAMMPS 中](in-lammps.md#lammps-commands) |
-| `lammps` | LAMMPS 实例本身（仅 LAMMPS） |
-| `close()` | 关闭实例；离开 `with` 块时也会关闭 |
+| `velocities(temperature, *, seed)` | 按给定温度（K）为原子生成高斯分布的随机速度，总动量为零。种子和原子相同，得到的速度就相同，与原子位置无关 |
+| `run(steps, ...)` | 运行 `steps` 个时间步，参数见下 |
+| `iterate(steps, *, save_every, ...)` | 和 `run` 一样运行，参数也相同，但可以用循环每隔 `save_every` 步取出一次原子，不必都留在内存里，见[写入文件的帧](records.md#frames-in-files) |
+| `command(commands)` | 把一行或多行命令交给 LAMMPS（仅限 LAMMPS），见[在 LAMMPS 中](in-lammps.md#lammps-commands) |
+| `lammps` | LAMMPS 实例本身（仅限 LAMMPS） |
+| `close()` | 结束模拟并释放资源；离开 `with` 块时会自动执行 |
 
 ```text
 md.run(
@@ -119,29 +135,31 @@ md.run(
 
 | `run` 的参数 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `ensemble` | str | `"nve"` | | `"nve"`、`"nvt"`、`"npt"` 或 `"nph"`，冲击则为 `"nphug"` 或 `"msst"`：见[系综](ensembles.md) |
-| `temperature` | float64 或 (float64, float64) | | K | 恒温器的温度，或运行开始和结束时的值；用于 `"nvt"` 和 `"npt"` |
-| `pressure` | float64 或 (float64, float64) | | GPa | 恒压器的压强，或开始和结束时的值；用于 `"npt"`、`"nph"` 和 `"nphug"`（后者只取一个值） |
-| `barostat` | str | `"iso"` | | 盒子可以怎样变化：`"iso"`、`"aniso"`、`"tri"`、`"xy"`、`"x"`、`"y"` 或 `"z"`：见[恒压器](ensembles.md#barostats) |
-| `thermostat` | str | `"nose-hoover"` | | Nosé–Hoover 恒温器链，或 `"langevin"` 动力学：见[恒温器](ensembles.md#thermostats) |
-| `thermostat_damping` | float64 | 100 个时间步 | ps | 恒温器的阻尼时间，须为正；有珠子时 `math.inf` 使质心自由：见[路径积分](pimd.md#parameters) |
-| `barostat_damping` | float64 | 1000 个时间步 | ps | 恒压器的阻尼时间，须为正 |
-| `seed` | int32 | `None` | | Langevin 动力学随机力的种子，须为正（LAMMPS 中至多 900000000）；`None` 时不可预测；带种子的各次运行抽取[同一个序列](ensembles.md#seeds-over-several-runs) |
-| `keep_momentum` | bool | `False` | | Langevin 动力学中使随机力保持总动量：见[恒温器](ensembles.md#thermostats) |
-| `hugoniot`、`shock_velocity`、`msst` | | `None` | | 用于 `"nphug"` 和 `"msst"`：见 [Hugoniostat](hugoniostat.md#parameters) 和[多尺度冲击技术](msst.md#parameters) |
-| `thermo` | int32 | 100 | | 每这么多步记录一次热力学状态，开始和结束时也记录 |
-| `save_every` | int32 | `None` | | 每这么多步把原子保存在 `frames` 中；`iterate` 则直接给出原子，且必须给出此参数 |
-| `controls` | 序列 | `None` | | `Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 或 `Deposit`：运行期间对原子、盒子、时间步长或势函数所做的操作；见[原子组与控制项](controls.md) |
-| `progress` | callable | `None` | | 按已运行步数以 `progress(done, total)` 调用 |
-| `cancel` | `CancelToken` | `None` | | 停止运行，此时抛出 `Cancelled` |
-| `restart` | str 或路径 | `None` | | 每 `restart_every` 步以及结束时把运行的全部状态写入该文件，仅限 MDAPY：见[续算文件](restart.md) |
-| `restart_every` | int32 | 1000 | | 两次续算文件之间的步数，与 `restart` 配合 |
+| `ensemble` | str | `"nve"` | | `"nve"`、`"nvt"`、`"npt"` 或 `"nph"`，模拟冲击时用 `"nphug"` 或 `"msst"`，见[系综](ensembles.md) |
+| `temperature` | float64 或 (float64, float64) | | K | `"nvt"` 和 `"npt"` 中恒温器的目标温度；给两个值时，分别是开始和结束时的温度，用来升温或降温 |
+| `pressure` | float64 或 (float64, float64) | | GPa | `"npt"`、`"nph"` 和 `"nphug"` 中恒压器的目标压强；给两个值时，压强在模拟中从第一个值变到第二个值（`"nphug"` 不支持） |
+| `barostat` | str | `"iso"` | | 盒子可以怎样变化：`"iso"`、`"aniso"`、`"tri"`、`"xy"`、`"x"`、`"y"` 或 `"z"`，见[恒压器](ensembles.md#barostats) |
+| `thermostat` | str | `"nose-hoover"` | | `"nose-hoover"` 是恒温器链，`"langevin"` 用摩擦力和随机力控温，见[恒温器](ensembles.md#thermostats) |
+| `thermostat_damping` | float64 | 100 个时间步 | ps | 恒温器的阻尼时间，必须为正；使用珠子时，设为 `math.inf` 则不对质心控温，见[路径积分](pimd.md#parameters) |
+| `barostat_damping` | float64 | 1000 个时间步 | ps | 恒压器的阻尼时间，必须为正 |
+| `seed` | int32 | `None` | | Langevin 动力学随机力的种子，必须为正（在 LAMMPS 中不超过 900000000）。为 `None` 时每次运行都不同。几段模拟用同一个种子时，[随机数会接着往下取](ensembles.md#seeds-over-several-runs) |
+| `keep_momentum` | bool | `False` | | 使用 Langevin 动力学时，让随机力不改变总动量，见[恒温器](ensembles.md#thermostats) |
+| `hugoniot`、`shock_velocity`、`msst` | | `None` | | 用于 `"nphug"` 和 `"msst"`，见 [Hugoniostat](hugoniostat.md#parameters) 和[多尺度冲击技术](msst.md#parameters) |
+| `thermo` | int32 | 100 | | 每隔多少步记录一次热力学状态；开始和结束时总会记录 |
+| `save_every` | int32 | `None` | | 每隔多少步把原子存进 `frames`；用 `iterate` 时必须给出 |
+| `controls` | 序列 | `None` | | 模拟过程中作用在原子、盒子、时间步长或势函数上的控制项：`Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 或 `Deposit`，见[原子组与控制项](controls.md) |
+| `progress` | callable | `None` | | 用来显示进度的函数，以 `progress(done, total)` 的形式调用，参数是已经运行的步数和总步数 |
+| `cancel` | `CancelToken` | `None` | | 用来中途停止模拟，停止时抛出 `Cancelled` |
+| `restart` | str 或路径 | `None` | | 续算文件，每隔 `restart_every` 步以及结束时写入模拟的完整状态，之后可以接着算（仅限 MDAPY），见[续算文件](restart.md) |
+| `restart_every` | int32 | 1000 | | 每隔多少步写一次续算文件 |
 
-一次运行在各记录步之间分段进行；各段的运行结果与一次连续运行相同，从起始值到终值变化的温度或压强跨越所有分段连续变化。Langevin 动力学配恒压器时，恒压器质量按起始温度确定。
+温度或压强给了两个值时，会在整段模拟中线性变化，与多久记录一次无关。同时使用 Langevin 动力学和恒压器时，恒压器的质量按开始时的温度计算。
 
 ## 初始速度 { #starting-velocities }
 
-`system` 中若有速度，动力学就从它开始；`thermal_velocities` 为体系给出某温度下的速度，与 MDAPY 中用相同种子的 `velocities` 给出的相同，可给全部原子，也可给一部分原子而其余静止：例如一块 300 K 的铜飞片以 1 km/s（10 Å/ps）撞击其余部分，
+如果 `system` 有 `velocities` 列，模拟就从这些速度开始；调用 `md.velocities` 会把它们换成所有原子的随机速度。如果只想让一部分原子运动，或者要在热运动之外再加一个速度，可以用 `thermal_velocities` 自己生成这一列。种子相同时，它返回的速度与 MDAPY 自带的分子动力学中 `md.velocities` 设置的相同。
+
+下面把铜晶体中 x < 20 Å 的部分当作飞片，温度设为 300 K，让它以 1 km/s（即 10 Å/ps）撞向静止的其余部分：
 
 ```python
 from mdapy.build import build_crystal
@@ -158,16 +176,16 @@ with MolecularDynamics(crystal.with_columns(velocities=v), EAM.zhou(["Cu"])) as 
 
 | `thermal_velocities` 的参数 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 原子，带 `mass` 或 `element` 列；`movable` 列使原子沿值为 False 的方向保持静止，此时不去除其总动量 |
-| `temperature` | float64 | | K | 温度，不能为负 |
-| `seed` | int32 | | | 随机数种子，须为正 |
-| `mask` | (N,) bool | 全部原子 | | 获得速度的原子，它们之间总动量为零；其余原子没有速度 |
+| `system` | `System` | | | 要赋予速度的原子，需要有 `mass` 或 `element` 列。`movable` 列为 False 的方向上速度为零，这时不再消除总动量 |
+| `temperature` | float64 | | K | 温度，为零或正数 |
+| `seed` | int32 | | | 随机数种子，必须为正 |
+| `mask` | (N,) bool | 全部原子 | | 哪些原子获得速度；这些原子的总动量为零，其余原子保持静止 |
 
-它返回 (N, 3) float64 速度，单位 Å/ps：高斯分布，并缩放使其动能等于该温度在 `mask` 中 n 个原子的 3n − 3 个方向上（或 `movable` 列放开的方向上）对应的动能。
+返回值是 (N, 3) 的 float64 数组，单位 Å/ps。速度服从高斯分布，并经过缩放，使动能与给定温度严格对应。计算时，`mask` 选中的 n 个原子共有 3n − 3 个自由度；如果有 `movable` 列，就只算其中允许运动的方向。
 
-### 撞出原子 { #a-knock-on-atom }
+### 初级离位原子 { #a-knock-on-atom }
 
-`set_pka` 用于启动碰撞级联：它给一个原子（初级离位原子）沿某方向的动能，默认是最靠近盒子中心的原子，其他原子的速度保持不变。下面是在温热的钽钨晶体中沿 [1 3 5] 给一个钽原子 5 keV：
+辐照损伤始于一个入射粒子撞上晶体中的某个原子，这个原子叫初级离位原子，它再去撞别的原子，形成级联碰撞。`set_pka` 用来设置这个起点：它让一个原子（默认是离盒子中心最近的那个）沿某个方向获得一定的动能，不改变其他原子的速度。下面的例子在 300 K 的钽钨晶体中，让一个钽原子沿 [1 3 5] 方向获得 5 keV：
 
 ```python
 import numpy as np
@@ -184,47 +202,47 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 
 | `set_pka` 的参数 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 原子，带 `mass` 或 `element` 列 |
-| `energy` | float64 | | eV | 该原子的动能，须为正 |
-| `direction` | (3,) float64 | | | 速度方向，长度任意但不能为零 |
-| `index` | int32 | 最靠近中心的原子 | | 该原子 |
-| `element` | str | 任意 | | 不给 `index` 时，取该元素中最靠近中心的原子 |
+| `system` | `System` | | | 所有原子，需要有 `mass` 或 `element` 列 |
+| `energy` | float64 | | eV | 这个原子的动能，必须为正 |
+| `direction` | (3,) float64 | | | 速度的方向；长度多少都可以，但不能为零 |
+| `index` | int32 | 离中心最近的原子 | | 选哪个原子 |
+| `element` | str | 任意 | | 没有给出 `index` 时，选这种元素中离中心最近的原子 |
 
-中心是盒子的中心，到中心的距离跨周期方向计算。它返回带单位为 Å/ps 的 `velocities` 列的体系；若原体系没有速度，其他原子的速度为零。示例[辐照损伤](../examples/radiation-cascade.md)从它开始运行级联。
+返回的体系带有 `velocities` 列，单位 Å/ps。如果原来的体系没有速度，其他原子的速度就是零。到盒子中心的距离按周期边界计算。[辐照损伤](../examples/radiation-cascade.md)这个例子模拟了完整的级联碰撞。
 
 ## 结果 { #results }
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `system` | `System` | 当前的原子，带 `velocities` 和 `image` 列、盒子，以及 `info` 中的 `timestep` 和 `time`；带 `system` 的其他列，但不包括力和能量，因为它们会过时 |
-| `thermo` | polars `DataFrame` | 迄今全部运行的热力学状态，每条记录一行 |
-| `frames` | `System` 元组 | `run` 的 `save_every` 在迄今全部运行中保存的原子，按 `system` 给出的形式 |
-| `step` | int64 | 时间步序号 |
+| `system` | `System` | 当前的原子和盒子，带有 `velocities` 和 `image` 列，`info` 里有 `timestep` 和 `time`。初始体系的其他列也会保留，只有力和能量除外，因为它们已经过时 |
+| `thermo` | polars `DataFrame` | 到目前为止各段模拟的热力学状态，每次记录占一行 |
+| `frames` | `System` 元组 | 到目前为止各段模拟按 `save_every` 保存的原子，每一帧的列与 `system` 相同 |
+| `step` | int64 | 当前的时间步编号 |
 
-`thermo` 的各列以及系综和控制项增加的列见[记录与帧](records.md#columns-of-thermo)。
+`thermo` 有哪些列，以及某些系综和控制项会增加哪些列，见[记录与帧](records.md#columns-of-thermo)。
 
 ## 错误 { #errors }
 
-| 抛出者 | 错误 | 条件 |
+| 抛出错误的调用 | 错误 | 什么情况下出现 |
 |---|---|---|
-| `MolecularDynamics` | `InvalidParameter` | 势函数不是计算器；时间步长不为正；`log` 既不是路径也不是流，或无法写入；`engine` 不是 `"mdapy"` 和 `"lammps"`，或为 `"lammps"` 但没有 LAMMPS 计算器；在多个进程上的 MDAPY 动力学中使用 LAMMPS 计算器；在 LAMMPS 中，元素没有原子类型、`movable` 列固定了原子，或 LAMMPS 拒绝命令 |
-| | `MissingProperty` | 体系没有元素（或在 MDAPY 中没有质量） |
-| | `ImportError` | 使用 LAMMPS 计算器但没有 LAMMPS Python 模块 |
-| `velocities`、`thermal_velocities` | `InvalidParameter` | 温度为负或种子不为正；对 `thermal_velocities`，mask 不是每个原子一个 bool |
-| `thermal_velocities` | `MissingProperty` | 体系没有质量或元素 |
-| `set_pka` | `InvalidParameter` | 能量不为正；方向不是三个有限数或为零；index 不对应原子；同时给出 `index` 和 `element`；没有原子是该元素 |
-| | `MissingProperty` | 体系没有质量或元素；对没有元素的体系给出 `element` |
-| `run`、`iterate` | `InvalidParameter` | 步数为负；系综、恒压器或恒温器未知；阻尼时间、`thermo`、`save_every` 或 `seed` 不为正；没有珠子时 `thermostat_damping=math.inf` |
-| | | 恒温器没有正的温度或没有可自由运动的原子；恒压器没有压强，或在 MDAPY 中所用计算器不给维里，或 `"nph"` 和 `"nphug"` 中原子没有温度 |
-| | | 盒子无法采用的恒压器：非全周期盒子中的 `"aniso"` 或 `"tri"`，前两个矢量方向不周期的盒子中的 `"xy"`，该轴不周期或不是 LAMMPS 形式的盒子中的 `"x"`、`"y"` 或 `"z"` |
-| | | `"nphug"` 给了两个压强、温度、Langevin 动力学、控制项、`"xy"`，或盒子非周期；`hugoniot` 不是三个数且体积为正，或给了其他系综；`"msst"` 的错误见[多尺度冲击技术](msst.md#errors) |
-| | `CalculationFailed` | 在 MDAPY 中能量或力变为非有限值 |
-| `iterate` | `InvalidParameter` | 没有 `save_every`；它立即检查自身选项，`run` 的其余错误在读取帧时抛出 |
-| `run`、`iterate`、`velocities`、`command` | `InvalidParameter` | 在读取 `iterate` 的帧期间调用 |
-| `command` | `InvalidParameter` | 在 MDAPY 中调用；LAMMPS 拒绝命令 |
-| `lammps` | `InvalidParameter` | 在 MDAPY 中访问；`close` 之后 |
+| `MolecularDynamics` | `InvalidParameter` | 势函数不是计算器；时间步长不是正数；`log` 既不是路径也不是流，或者无法写入；`engine` 不是 `"mdapy"` 或 `"lammps"`，或者选了 `"lammps"` 却没有用 LAMMPS 计算器；MDAPY 自带的分子动力学在多个进程上使用 LAMMPS 计算器；在 LAMMPS 中，有元素没有对应的原子类型、`movable` 列固定了原子，或者 LAMMPS 不接受某条命令 |
+| | `MissingProperty` | 体系没有元素（在 MDAPY 中则是没有质量） |
+| | `ImportError` | 使用 LAMMPS 计算器，但没有安装 LAMMPS 的 Python 模块 |
+| `velocities`、`thermal_velocities` | `InvalidParameter` | 温度为负，或者种子不是正数；对 `thermal_velocities`，还包括掩码不是每个原子一个 bool |
+| `thermal_velocities` | `MissingProperty` | 体系没有质量，也没有元素 |
+| `set_pka` | `InvalidParameter` | 能量不是正数；方向不是三个有限的数，或者为零；给出的编号没有对应的原子；同时给出了 `index` 和 `element`；体系中没有这种元素的原子 |
+| | `MissingProperty` | 体系没有质量，也没有元素；体系没有元素，却给出了 `element` |
+| `run`、`iterate` | `InvalidParameter` | 步数为负；系综、恒压器或恒温器的名称不存在；阻尼时间、`thermo`、`save_every` 或 `seed` 不是正数；没有使用珠子却设了 `thermostat_damping=math.inf` |
+| | | 使用恒温器但没有给出正的温度，或者没有可以运动的原子；使用恒压器但没有给出压强，或者在 MDAPY 中所用的计算器不能计算维里，或者在 `"nph"` 和 `"nphug"` 中原子没有温度 |
+| | | 恒压器不适用于这个盒子：`"aniso"` 或 `"tri"` 要求盒子各方向都是周期的，`"xy"` 要求前两个矢量方向是周期的，`"x"`、`"y"` 或 `"z"` 要求该轴方向是周期的，而且盒子是 LAMMPS 的形式 |
+| | | `"nphug"` 给了两个压强、给了温度、用了 Langevin 动力学、控制项或 `"xy"`，或者盒子不是周期的；`hugoniot` 不是三个数，或其中的体积不是正数，或者用在了别的系综上；`"msst"` 的错误见[多尺度冲击技术](msst.md#errors) |
+| | `CalculationFailed` | 在 MDAPY 中，能量或力不再是有限值 |
+| `iterate` | `InvalidParameter` | 没有给出 `save_every`。它会立即检查自己的参数，`run` 的其他错误则在读取各帧时才抛出 |
+| `run`、`iterate`、`velocities`、`command` | `InvalidParameter` | 还在读取某次 `iterate` 的帧时就调用 |
+| `command` | `InvalidParameter` | 在 MDAPY 中调用；LAMMPS 不接受某条命令 |
+| `lammps` | `InvalidParameter` | 在 MDAPY 中访问，或者在 `close` 之后访问 |
 
 !!! quote "请引用"
-    使用 MDAPY 自己的动力学时：恒温器和恒压器引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)；Langevin 动力学引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
+    使用 MDAPY 自带分子动力学的恒温器和恒压器时，引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)。使用 Langevin 动力学时，引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from ec082d6066aa -->
+<!-- translated from af3c45a6082d -->

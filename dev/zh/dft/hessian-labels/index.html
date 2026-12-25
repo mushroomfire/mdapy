@@ -1320,7 +1320,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1331,7 +1331,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1342,7 +1342,7 @@
   <a href="#relaxed-moments" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relaxed moments
+        弛豫的磁矩
       
     </span>
   </a>
@@ -1353,7 +1353,7 @@
   <a href="#shifts-of-all-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Shifts of all atoms
+        所有原子的整体平移
       
     </span>
   </a>
@@ -1364,7 +1364,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2142,7 +2142,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2153,7 +2153,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2164,7 +2164,7 @@
   <a href="#relaxed-moments" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Relaxed moments
+        弛豫的磁矩
       
     </span>
   </a>
@@ -2175,7 +2175,7 @@
   <a href="#shifts-of-all-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Shifts of all atoms
+        所有原子的整体平移
       
     </span>
   </a>
@@ -2186,7 +2186,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2213,14 +2213,9 @@
   
 
 
-<h1 id="hessian-labels">Hessian labels<a class="headerlink" href="#hessian-labels" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/#hessian-labels">How it was checked</a></p>
-<p>A frame of a training set gives one energy and three forces for each atom.
-<code>DFT(hessian=True)</code> adds the second derivatives of the energy with the positions of the
-atoms, the slopes of all the forces, 9N² numbers for N atoms, from the response of the
-same field by <a href="../dfpt/">perturbation theory</a>. In a magnet with collinear spins it also
-gives how the moment of each atom changes as the atoms move. A potential trained on them
-learns the curvature that its phonons and elastic constants come from.</p>
+<h1 id="hessian-labels">Hessian 标签<a class="headerlink" href="#hessian-labels" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/#hessian-labels">验证方法</a></p>
+<p>训练集的一个构型给出一个能量和每个原子的三个力分量。<code>DFT(hessian=True)</code> 再加上能量对原子位置的二阶导数，即所有力的斜率，N 个原子共 9N² 个数，由同一自洽场经<a href="../dfpt/">微扰理论</a>的响应得到。在共线自旋的磁体中，它还给出原子移动时每个原子磁矩如何变化。用它们训练的势函数能学到声子和弹性常数所来自的曲率。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2237,51 +2232,41 @@ learns the curvature that its phonons and elastic constants come from.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"iron.xyz"</span><span class="p">,</span> <span class="n">labelled</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">read</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">"iron.xyz"</span><span class="p">)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">hessian</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">read</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"hessian"</span><span class="p">],</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>  <span class="c1"># eV/Å²: 1x 1y 1z 2x 2y 2z</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">response</span> <span class="o">=</span> <span class="n">read</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"moment_response"</span><span class="p">]</span>  <span class="c1"># Bohr magnetons per Å, a row for each atom</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">read</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"dft"</span><span class="p">][</span><span class="s2">"hessian"</span><span class="p">]</span>  <span class="c1"># how the label was made</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">hessian</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">read</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"hessian"</span><span class="p">],</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>  <span class="c1"># eV/Å²：1x 1y 1z 2x 2y 2z</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">response</span> <span class="o">=</span> <span class="n">read</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"moment_response"</span><span class="p">]</span>  <span class="c1"># Bohr 磁子每 Å，每个原子一行</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">read</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"dft"</span><span class="p">][</span><span class="s2">"hessian"</span><span class="p">]</span>  <span class="c1"># 标签是怎样算出来的</span>
 </code></pre></div>
-<p>The frame needs no equilibrium: the derivatives are those at the positions it has. Every
-atom is displaced along x, y and z, so the cost grows with 3N responses, each over the
-bands and wave vectors of the field; the labels are meant for cells of some ten atoms. On
-one Tesla V100 the example, two atoms with 9 × 9 × 9 wave vectors, takes ten minutes;
-silicon at 435 eV with 2 × 2 × 2 takes 14 s for 8 atoms and 131 s for 16, where the field
-alone takes 1 to 2 s. The host needs memory too: 2.7 GB for the 16 atoms, 5.8 GB for 32.</p>
-<p>With an <code>electron_temperature</code> from k<sub>B</sub>T = 3 eV on, the energy has the free gas of
-the <a href="../hot-electrons/#electrons-above-the-bands">electrons above the bands</a>, and the forces and
-<code>hessian</code> do not. The label of very hot frames is as exact as their bands: against the forces of
-moved frames, that of two aluminium atoms at 40 000 K was off by 0.004 % with the default <code>bands</code>
-and by less than 0.001 % with 60.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>构型无需处于平衡：导数是在它现有位置处的值。每个原子都沿 x、y、z 位移，因此开销随 3N 次响应计算增长，每次都遍历自洽场的能带和波矢；这类标签适用于十个原子左右的晶胞。在一块 Tesla V100 上，例子（两个原子、9 × 9 × 9 个波矢）耗时十分钟；435 eV、2 × 2 × 2 的硅，8 个原子耗时 14 s，16 个原子 131 s，而单独的自洽场只需 1 到 2 s。主机也需要内存：16 个原子为 2.7 GB，32 个原子为 5.8 GB。</p>
+<p>当 <code>electron_temperature</code> 从 k<sub>B</sub>T = 3 eV 起时，能量包含<a href="../hot-electrons/#electrons-above-the-bands">能带之上的电子</a>的自由气体，而力和 <code>hessian</code> 不包含。很热构型的标签只能与其能带一样精确：对照移动后构型的力，40 000 K 下两个铝原子的标签，取默认 <code>bands</code> 时偏差 0.004 %，取 60 时小于 0.001 %。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Meaning with <code>hessian=True</code></th>
+<th>名称</th>
+<th><code>hessian=True</code> 时的含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>tolerance</code></td>
-<td>not used for the density: the field goes on until its density changes by less than 1e-12 eV, because an error of the density enters the second derivatives to first order</td>
+<td>不用于密度：自洽场继续迭代，直到密度变化小于 1e-12 eV，因为密度误差以一阶进入二阶导数</td>
 </tr>
 <tr>
 <td><code>moment_radius</code></td>
-<td>needed with <code>magmoms</code>: the outer radius, in Å, of the spheres of the moments. Their edge is smooth, from 1/1.2 of the radius on, as with <a href="../constraints/"><code>constrain_moments</code></a>. The spheres must not meet. Use one radius for a whole training set</td>
+<td>有 <code>magmoms</code> 时必须给出：磁矩球的外半径，单位 Å。球的边缘是平滑的，从半径的 1/1.2 处起，与 <a href="../constraints/"><code>constrain_moments</code></a> 相同。球之间不能相交。整个训练集应使用同一个半径</td>
 </tr>
 </tbody>
 </table>
-<p>The other parameters are those of the <a href="../dft/#parameters">calculator</a>.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>last</code> and the <code>info</code> of a result hold the labels, and extended XYZ and MDAPY files keep
-them to the last digit:</p>
+<p>其他参数与<a href="../dft/#parameters">计算器</a>的相同。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>last</code> 和结果的 <code>info</code> 保存这些标签，扩展 XYZ 和 MDAPY 文件把它们保留到最后一位：</p>
 <table>
 <thead>
 <tr>
-<th>Entry of <code>info</code></th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th><code>info</code> 条目</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2289,37 +2274,35 @@ them to the last digit:</p>
 <td><code>hessian</code></td>
 <td>(9N²,) float64</td>
 <td>eV/Å²</td>
-<td>the matrix ∂²E/∂u<sub>Ia</sub>∂u<sub>Jb</sub> row after row, rows and columns in the order 1x, 1y, 1z, 2x, …; symmetric. In <code>last</code> it is (3N, 3N)</td>
+<td>矩阵 ∂²E/∂u<sub>Ia</sub>∂u<sub>Jb</sub> 逐行排列，行和列的顺序为 1x, 1y, 1z, 2x, …；对称。在 <code>last</code> 中为 (3N, 3N)</td>
 </tr>
 <tr>
 <td><code>hessian_projected</code></td>
 <td>bool</td>
 <td></td>
-<td><code>True</code>: the part of a shift of all atoms together is taken out (<a href="#shifts-of-all-atoms">below</a>)</td>
+<td><code>True</code>：已扣除所有原子整体平移的部分（<a href="#shifts-of-all-atoms">见下文</a>）</td>
 </tr>
 <tr>
 <td><code>moment_response</code></td>
 <td>(N, 3N) float64</td>
-<td>Bohr magneton/Å</td>
-<td>with <code>magmoms</code>: ∂M<sub>I</sub>/∂u<sub>Jb</sub>, the change of the moment of atom I</td>
+<td>Bohr 磁子/Å</td>
+<td>有 <code>magmoms</code> 时：∂M<sub>I</sub>/∂u<sub>Jb</sub>，即原子 I 磁矩的变化</td>
 </tr>
 <tr>
 <td><code>dft</code> → <code>hessian</code></td>
 <td>dict</td>
 <td></td>
-<td>how the label was made</td>
+<td>标签的计算方式</td>
 </tr>
 </tbody>
 </table>
-<p>With spin the column <code>magmoms</code> holds the moments of the same smooth spheres, those that
-<code>moment_response</code> is the change of, and <code>mforces</code> is zero: the moments are free. The dict
-<code>info["dft"]["hessian"]</code> holds</p>
+<p>有自旋时，<code>magmoms</code> 列给出的是这些平滑球内的磁矩，<code>moment_response</code> 即其变化，<code>mforces</code> 为零：磁矩是自由的。字典 <code>info["dft"]["hessian"]</code> 包含</p>
 <table>
 <thead>
 <tr>
-<th>Key</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>键</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2331,120 +2314,108 @@ them to the last digit:</p>
 <tr>
 <td><code>unit</code>, <code>order</code></td>
 <td></td>
-<td><code>"eV/Å²"</code> and <code>"1x 1y 1z 2x 2y 2z ..."</code>: the unit of <code>hessian</code>, and the order of its rows and columns</td>
+<td><code>"eV/Å²"</code> 和 <code>"1x 1y 1z 2x 2y 2z ..."</code>：<code>hessian</code> 的单位，以及其行和列的顺序</td>
 </tr>
 <tr>
 <td><code>moments</code></td>
 <td></td>
-<td>with <code>magmoms</code>: <code>"relaxed"</code>, the moments follow the atoms (<a href="#relaxed-moments">below</a>)</td>
+<td>有 <code>magmoms</code> 时：<code>"relaxed"</code>，磁矩跟随原子（<a href="#relaxed-moments">见下文</a>）</td>
 </tr>
 <tr>
 <td><code>moment_response_of</code></td>
 <td></td>
-<td>with <code>magmoms</code>: <code>"magmoms"</code>, the column of the moments that <code>moment_response</code> is the change of; not <code>sphere_moment</code>, whose spheres have a sharp edge</td>
+<td>有 <code>magmoms</code> 时：<code>"magmoms"</code>，即 <code>moment_response</code> 所描述变化的磁矩列；不是 <code>sphere_moment</code>，后者的球边缘是锐利的</td>
 </tr>
 <tr>
 <td><code>kpoints</code></td>
 <td></td>
-<td>the mesh of the wave vectors of the electrons</td>
+<td>电子波矢网格</td>
 </tr>
 <tr>
 <td><code>irreducible_displacements</code></td>
 <td></td>
-<td>the displacements whose response was solved, 3N</td>
+<td>实际求解了响应的位移数，为 3N</td>
 </tr>
 <tr>
 <td><code>asr_residual</code></td>
 <td>eV/Å²</td>
-<td>the largest absolute value, over atoms I and directions a and b, of the sum over all atoms J of Φ(Ia, Jb), where Φ is the matrix as the response gives it: before the projection and before it is made symmetric. Ia is the displacement whose response was solved</td>
+<td>Φ(Ia, Jb) 对全部原子 J 求和所得值的绝对值，对原子 I 和方向 a、b 取最大；其中 Φ 是响应直接给出的矩阵：投影之前、对称化之前。Ia 是求解了响应的那个位移</td>
 </tr>
 <tr>
 <td><code>sym_error</code></td>
 <td>eV/Å²</td>
-<td>the largest absolute difference between Φ and its transpose</td>
+<td>Φ 与其转置之差的最大绝对值</td>
 </tr>
 <tr>
 <td><code>density_crossing</code></td>
 <td>eV/Å²</td>
-<td>how much of the response comes from points where the density of a spin crosses zero; above 0.05 the calculator warns (<a href="../dfpt/#molecules-and-surfaces">molecules and surfaces</a>)</td>
+<td>响应中有多少来自某一自旋密度过零的点；超过 0.05 时计算器发出警告（<a href="../dfpt/#molecules-and-surfaces">分子与表面</a>）</td>
 </tr>
 <tr>
 <td><code>moment_mean_residual</code></td>
-<td>Bohr magneton/Å</td>
-<td>with <code>magmoms</code>: the largest absolute value, over I and b, of the mean over J of ∂M<sub>I</sub>/∂u<sub>Jb</sub>, which was taken out</td>
+<td>Bohr 磁子/Å</td>
+<td>有 <code>magmoms</code> 时：∂M<sub>I</sub>/∂u<sub>Jb</sub> 对 J 的平均值的绝对值，对 I 和 b 取最大；该平均值已被扣除</td>
 </tr>
 <tr>
 <td><code>largest_moment_response</code></td>
-<td>Bohr magneton/Å</td>
-<td>with <code>magmoms</code>: the largest absolute element of <code>moment_response</code></td>
+<td>Bohr 磁子/Å</td>
+<td>有 <code>magmoms</code> 时：<code>moment_response</code> 元素的最大绝对值</td>
 </tr>
 <tr>
 <td><code>radius</code>, <code>inner_radius</code></td>
 <td>Å</td>
-<td>with <code>magmoms</code>: the outer and inner radius of the spheres</td>
+<td>有 <code>magmoms</code> 时：球的外半径和内半径</td>
 </tr>
 </tbody>
 </table>
-<h2 id="relaxed-moments">Relaxed moments<a class="headerlink" href="#relaxed-moments" title="Permanent link">&para;</a></h2>
-<p>The moments of a magnet are free: as the atoms move, they go along to where the energy is least.
-<code>moment_response</code> is this change, dM<sub>I</sub>/du<sub>Jb</sub> in Bohr magnetons/Å, and
-<code>hessian</code> holds the second derivatives with the moments relaxed, not at fixed moments. A
-potential of the positions alone compares with it directly. A potential that has the moments as
-variables must eliminate them before it compares: with E(u, M) and the condition ∂E/∂M = 0,</p>
+<h2 id="relaxed-moments">弛豫的磁矩<a class="headerlink" href="#relaxed-moments" title="Permanent link">&para;</a></h2>
+<p>磁体的磁矩是自由的：原子移动时，它们随之变化到能量最低处。<code>moment_response</code> 就是这一变化 dM<sub>I</sub>/du<sub>Jb</sub>（Bohr 磁子/Å），<code>hessian</code> 给出磁矩弛豫时（而非磁矩固定时）的二阶导数。只以位置为变量的势函数可直接与之比较。以磁矩为变量的势函数必须先消去磁矩才能比较：对能量 E(u, M)，利用条件 ∂E/∂M = 0，有</p>
 <div class="arithmatex">\[
 \Phi = E_{uu} - E_{uM}\,E_{MM}^{-1}\,E_{Mu}, \qquad
 \frac{\mathrm dM}{\mathrm du} = -E_{MM}^{-1}\,E_{Mu}.
 \]</div>
-<p>The same follows without an inverse from its forces at <span class="arithmatex">\((u \pm h v,\ M \pm h M' v)\)</span>, with
-<span class="arithmatex">\(M' = \mathrm dM/\mathrm du\)</span> from the label: their central difference is <span class="arithmatex">\(-\Phi v\)</span>.</p>
-<h2 id="shifts-of-all-atoms">Shifts of all atoms<a class="headerlink" href="#shifts-of-all-atoms" title="Permanent link">&para;</a></h2>
-<p>A crystal moved as a whole keeps its energy, and a force field knows nothing else. The
-density of a DFT lives on a grid, though, and its energy changes a little as the atoms move
-against the points. The calculator therefore takes the mean over the atoms off the forces,
-and <code>hessian</code> is the derivative of these forces for the moves that keep the mean position:</p>
+<p>不求逆矩阵也可由它在 <span class="arithmatex">\((u \pm h v,\ M \pm h M' v)\)</span> 处的力得到同样结果，其中 <span class="arithmatex">\(M' = \mathrm dM/\mathrm du\)</span> 取自标签：两处力的中心差分为 <span class="arithmatex">\(-\Phi v\)</span>。</p>
+<h2 id="shifts-of-all-atoms">所有原子的整体平移<a class="headerlink" href="#shifts-of-all-atoms" title="Permanent link">&para;</a></h2>
+<p>晶体整体移动时能量不变，力场里也只能如此。然而 DFT 的密度处在网格上，原子相对格点移动时能量会略有变化。因此计算器从力中扣除其对原子的平均值，<code>hessian</code> 是这些力对保持平均位置不变的移动的导数：</p>
 <div class="arithmatex">\[
 \Phi' = P\,\Phi\,P, \qquad P_{Ia,Jb} = \delta_{ab}\left(\delta_{IJ} - \frac{1}{N}\right),
 \]</div>
-<p>made symmetric. Its rows and columns sum to zero to rounding, and so do the rows of
-<code>moment_response</code>. For iron, two atoms off their sites, the forces of moved frames are
-predicted with a root mean square error, for a move of 1 Å root mean square with the mean
-position kept, of</p>
+<p>并使之对称。其行和列在舍入误差内求和为零，<code>moment_response</code> 的行也一样。对两个偏离格点的铁原子，在保持平均位置、均方根为 1 Å 的移动下，移动后构型的力的预测均方根误差为</p>
 <table>
 <thead>
 <tr>
-<th>Pseudopotential of iron</th>
+<th>铁的赝势</th>
 <th>Φ (eV/Å²)</th>
 <th>Φ' (eV/Å²)</th>
-<th>the derivative itself (eV/Å²)</th>
+<th>导数本身 (eV/Å²)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>pslibrary 1.0.0, PAW</td>
-<td>0.38 to 0.46</td>
-<td>0.004 to 0.005</td>
-<td>9 to 12</td>
+<td>pslibrary 1.0.0，PAW</td>
+<td>0.38 到 0.46</td>
+<td>0.004 到 0.005</td>
+<td>9 到 12</td>
 </tr>
 <tr>
-<td>PseudoDojo, norm-conserving</td>
-<td>0.11 to 0.13</td>
+<td>PseudoDojo，模守恒</td>
+<td>0.11 到 0.13</td>
 <td>0.001</td>
-<td>9 to 11</td>
+<td>9 到 11</td>
 </tr>
 <tr>
-<td>GBRV 1.5, ultrasoft</td>
+<td>GBRV 1.5，超软</td>
 <td>0.006</td>
 <td>0.0002</td>
-<td>12 to 15</td>
+<td>12 到 15</td>
 </tr>
 </tbody>
 </table>
-<p><code>asr_residual</code> tells how large the part of the grid was. It depends on the pseudopotential
-and its grid, here for the same two atoms with PBE:</p>
+<p><code>asr_residual</code> 说明来自网格的部分有多大。它取决于赝势及其网格，这里是同样两个原子用 PBE 的结果：</p>
 <table>
 <thead>
 <tr>
-<th>Pseudopotential of iron</th>
+<th>铁的赝势</th>
 <th><code>encut</code> (eV)</th>
 <th><code>ecutrho</code> / <code>encut</code></th>
 <th><code>asr_residual</code> (eV/Å²)</th>
@@ -2452,41 +2423,33 @@ and its grid, here for the same two atoms with PBE:</p>
 </thead>
 <tbody>
 <tr>
-<td>pslibrary 1.0.0, PAW</td>
+<td>pslibrary 1.0.0，PAW</td>
 <td>544</td>
 <td>8, 12, 20</td>
 <td>1.01, 0.52, 0.19</td>
 </tr>
 <tr>
-<td>PseudoDojo, norm-conserving</td>
+<td>PseudoDojo，模守恒</td>
 <td>544</td>
 <td>4, 6, 8</td>
 <td>0.19, 0.03, 0.004</td>
 </tr>
 <tr>
-<td>GBRV 1.5, ultrasoft</td>
+<td>GBRV 1.5，超软</td>
 <td>680</td>
 <td>8, 12, 16</td>
 <td>0.03, 0.05, 0.04</td>
 </tr>
 </tbody>
 </table>
-<p>Its cause is a density too hard for the grid, above all in the gradient correction of
-exchange and correlation: with GBRV's iron it is at least 13 times smaller with LDA than with PBE.
-Above 0.5 eV/Å² the calculator warns. A higher <code>ecutrho</code> brings it down for the PAW dataset,
-slowly, and for the norm-conserving file, but not for GBRV's, where it is small already;
-where it matters, try a higher <code>ecutrho</code> first and a norm-conserving pseudopotential second.</p>
-<p>The projection removes the shift alone. The moves of the atoms against each other keep the
-curvature that the grid gives them, in the forces as in <code>hessian</code>: the two agree with each
-other, and both are off from those of a dense grid. For PAW datasets of pslibrary, two atoms
-off their sites, <code>hessian</code> less that of <code>ecutrho</code> / <code>encut</code> = 28, root mean square over its
-elements and the largest:</p>
+<p>其原因是密度对网格过硬，主要在交换关联的梯度修正中：用 GBRV 的铁时，它在 LDA 下至多为 PBE 下的 1/13。超过 0.5 eV/Å² 时计算器发出警告。提高 <code>ecutrho</code> 能使 PAW 数据集（下降缓慢）和模守恒文件的该值降低，但对 GBRV 的则不然，它本来就小；如果这很重要，先尝试提高 <code>ecutrho</code>，其次换用模守恒赝势。</p>
+<p>投影只去掉整体平移。原子之间的相对移动仍保留网格赋予它们的曲率，力和 <code>hessian</code> 中都是如此：两者彼此一致，且都与密网格的结果有偏差。对 pslibrary 的 PAW 数据集、两个偏离格点的原子，<code>hessian</code> 减去 <code>ecutrho</code> / <code>encut</code> = 28 时的值，对各矩阵元取均方根和最大值：</p>
 <table>
 <thead>
 <tr>
 <th><code>ecutrho</code> / <code>encut</code></th>
-<th>iron, <code>encut</code> 544 eV (eV/Å²)</th>
-<th>NiAl, <code>encut</code> 680 eV (eV/Å²)</th>
+<th>铁，<code>encut</code> 544 eV (eV/Å²)</th>
+<th>NiAl，<code>encut</code> 680 eV (eV/Å²)</th>
 </tr>
 </thead>
 <tbody>
@@ -2512,21 +2475,14 @@ elements and the largest:</p>
 </tr>
 </tbody>
 </table>
-<p>The elements themselves are 2.3 and 3.5 eV/Å² root mean square. The default <code>ecutrho</code> of
-eight times <code>encut</code> is thus too low for accurate labels with these datasets. Choose it by
-<code>asr_residual</code>: at 0.1 to 0.2 eV/Å² the rest was 0.01 to 0.02 here.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>矩阵元本身的均方根为 2.3 和 3.5 eV/Å²。因此，对这些数据集，默认的 <code>ecutrho</code>（<code>encut</code> 的八倍）对精确标签来说太低。应按 <code>asr_residual</code> 选取：这里当它为 0.1 到 0.2 eV/Å² 时，剩余误差为 0.01 到 0.02。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>InvalidParameter</code> before the field, by name, for what the response does not take:
-  spinors (noncollinear <code>magmoms</code>, <code>spin_orbit</code>, <code>spin_spiral</code>), r2SCAN, HSE06 and the
-  functionals of the electron temperature, DFT+U (<code>hubbard</code>), <code>constrain_moments</code>,
-  <code>relax_moments</code>, <code>total_magnetization</code>, <code>excitation</code>, <code>charge</code>, <code>dipole_correction</code>, and
-  a <code>comm</code> of several processes.</li>
-<li><code>InvalidParameter</code> with <code>magmoms</code> without <code>moment_radius</code>, or with spheres that meet.</li>
-<li><code>CalculationFailed</code> when the field or the response does not converge. With
-  <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a> the field is tried with other settings first, but
-  its moments are not relaxed: a held field is no ground state.</li>
+<li>对响应计算不支持的情况，在自洽场之前指名抛出 <code>InvalidParameter</code>：旋量（非共线的 <code>magmoms</code>、<code>spin_orbit</code>、<code>spin_spiral</code>）、r2SCAN、HSE06 和电子温度泛函、DFT+U（<code>hubbard</code>）、<code>constrain_moments</code>、<code>relax_moments</code>、<code>total_magnetization</code>、<code>excitation</code>、<code>charge</code>、<code>dipole_correction</code>，以及多进程的 <code>comm</code>。</li>
+<li>有 <code>magmoms</code> 而没有 <code>moment_radius</code>，或球相交时，抛出 <code>InvalidParameter</code>。</li>
+<li>自洽场或响应不收敛时抛出 <code>CalculationFailed</code>。给了 <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a> 时会先用其他设置尝试自洽场，但它的磁矩不会被弛豫：固定磁矩的场不是基态。</li>
 </ul>
+<!-- translated from aca09401d296 -->
 
 
 

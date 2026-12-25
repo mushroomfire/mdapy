@@ -1146,19 +1146,19 @@
   <a href="#converging-the-cutoff-and-the-mesh" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Converging the cutoff and the mesh
+        收敛截断能与网格
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Converging the cutoff and the mesh">
+    <nav class="md-nav" aria-label="收敛截断能与网格">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#elastic-constants-of-a-metal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Elastic constants of a metal
+        金属的弹性常数
       
     </span>
   </a>
@@ -1174,7 +1174,7 @@
   <a href="#forces-and-the-grid-of-the-density" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Forces and the grid of the density
+        力与密度网格
       
     </span>
   </a>
@@ -1185,7 +1185,7 @@
   <a href="#the-pulay-stress" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Pulay stress
+        Pulay 应力
       
     </span>
   </a>
@@ -1196,19 +1196,19 @@
   <a href="#the-error-of-the-mesh" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The error of the mesh
+        网格误差
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The error of the mesh">
+    <nav class="md-nav" aria-label="网格误差">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2193,19 +2193,19 @@
   <a href="#converging-the-cutoff-and-the-mesh" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Converging the cutoff and the mesh
+        收敛截断能与网格
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Converging the cutoff and the mesh">
+    <nav class="md-nav" aria-label="收敛截断能与网格">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#elastic-constants-of-a-metal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Elastic constants of a metal
+        金属的弹性常数
       
     </span>
   </a>
@@ -2221,7 +2221,7 @@
   <a href="#forces-and-the-grid-of-the-density" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Forces and the grid of the density
+        力与密度网格
       
     </span>
   </a>
@@ -2232,7 +2232,7 @@
   <a href="#the-pulay-stress" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Pulay stress
+        Pulay 应力
       
     </span>
   </a>
@@ -2243,19 +2243,19 @@
   <a href="#the-error-of-the-mesh" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The error of the mesh
+        网格误差
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The error of the mesh">
+    <nav class="md-nav" aria-label="网格误差">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2287,13 +2287,11 @@
   
 
 
-<h1 id="cutoffs-k-points-and-their-errors">Cutoffs, k-points and their errors<a class="headerlink" href="#cutoffs-k-points-and-their-errors" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> an NVIDIA GPU, or an AMD GPU with ROCm · <a href="../verification/">How it was checked</a></p>
-<p>A result of the <a href="../dft/">DFT</a> depends on the cutoff of the plane waves <code>encut</code>, the mesh of k-points (<code>kspacing</code> or <code>kpoints</code>) and, in a metal, the smearing <code>sigma</code>. Each is raised, or for the smearing lowered, until the quantity wanted stops changing: differences of energy and forces converge long before total energies, and a stress or a magnetic anisotropy needs more than an energy. Two of the errors left MDAPY estimates itself: the Pulay stress of a finite cutoff and the error of the mesh.</p>
-<h2 id="converging-the-cutoff-and-the-mesh">Converging the cutoff and the mesh<a class="headerlink" href="#converging-the-cutoff-and-the-mesh" title="Permanent link">&para;</a></h2>
-<p>Raise one at a time, the other held at a high value, and compare each result with that
-of the highest: the energy per atom, the largest difference of a force and the pressure.
-Silicon with one atom off its site, so that the forces are not zero:</p>
+<h1 id="cutoffs-k-points-and-their-errors">截断能、k 点及其误差<a class="headerlink" href="#cutoffs-k-points-and-their-errors" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行于</strong> NVIDIA GPU，或配合 ROCm 的 AMD GPU · <a href="../verification/">验证方法</a></p>
+<p><a href="../dft/">DFT</a> 的结果取决于平面波截断能 <code>encut</code>、k 点网格（<code>kspacing</code> 或 <code>kpoints</code>），对金属还取决于展宽 <code>sigma</code>。逐一增大它们（展宽则减小），直到所关心的量不再变化：能量差和力远早于总能量收敛，应力和磁各向异性的要求比能量更高。剩下的误差中有两种 MDAPY 自己估计：有限截断能带来的 Pulay 应力和网格误差。</p>
+<h2 id="converging-the-cutoff-and-the-mesh">收敛截断能与网格<a class="headerlink" href="#converging-the-cutoff-and-the-mesh" title="Permanent link">&para;</a></h2>
+<p>每次只增大一个，另一个固定在较高的值，把每个结果与最高值的结果比较：每原子能量、力的最大差别和压强。硅的一个原子偏离格点，使力不为零：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2301,7 +2299,7 @@ Silicon with one atom off its site, so that the forces are not zero:</p>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">)</span>  <span class="c1"># 8 atoms</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">)</span>  <span class="c1"># 8 个原子</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">positions</span> <span class="o">=</span> <span class="n">silicon</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">0.05</span>  <span class="c1"># Å</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">silicon</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">positions</span><span class="p">)</span>
@@ -2316,7 +2314,7 @@ Silicon with one atom off its site, so that the forces are not zero:</p>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">def</span><span class="w"> </span><span class="nf">errors</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">best</span><span class="p">):</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="k">return</span> <span class="p">(</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">e</span> <span class="o">-</span> <span class="n">best</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="mi">1000</span> <span class="k">for</span> <span class="n">e</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">results</span><span class="p">],</span>  <span class="c1"># meV per atom</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">e</span> <span class="o">-</span> <span class="n">best</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="mi">1000</span> <span class="k">for</span> <span class="n">e</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">results</span><span class="p">],</span>  <span class="c1"># meV 每原子</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">best</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">*</span> <span class="mi">1000</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">results</span><span class="p">],</span>  <span class="c1"># meV/Å</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">best</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">results</span><span class="p">],</span>  <span class="c1"># GPa</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="p">)</span>
@@ -2342,25 +2340,17 @@ Silicon with one atom off its site, so that the forces are not zero:</p>
 <a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>    <span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/dft-convergence"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The energy, a force and the pressure of silicon against the cutoff and the spacing of the mesh" src="../../../dft/images/dft-convergence.png" /></p>
-<p><em>Silicon of eight atoms, PseudoDojo's norm-conserving file, on an NVIDIA RTX A2000. The
-energy needs the most: within 1 meV per atom from 450 eV and a spacing of 0.25 1/Å,
-where the largest difference of a force is within 1 meV/Å from 350 eV and 0.25 1/Å,
-and the pressure within 0.1 GPa from 350 eV and 0.3 1/Å.</em></p>
-<p>A training set takes the cutoff and the mesh at which its energies are within about
-1 meV per atom and its forces within some 10 meV/Å; elastic constants and relaxed cells
-need the pressure within some 0.1 GPa, which takes a higher cutoff, or the Pulay
-stress below. A metal needs a denser mesh than silicon, the denser the smaller its
-smearing <code>sigma</code>.</p>
-<h3 id="elastic-constants-of-a-metal">Elastic constants of a metal<a class="headerlink" href="#elastic-constants-of-a-metal" title="Permanent link">&para;</a></h3>
-<p>Elastic constants ask for the densest mesh of all, because a strain moves the bands
-across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:</p>
+<p><img alt="硅的能量、力和压强随截断能和网格间距的变化" src="../../../dft/images/dft-convergence.png" /></p>
+<p><em>八原子硅，PseudoDojo 模守恒文件，在 NVIDIA RTX A2000 上。能量要求最高：从 450 eV、间距 0.25 1/Å 起在 1 meV/原子以内；力的最大差别从 350 eV、0.25 1/Å 起在 1 meV/Å 以内；压强从 350 eV、0.3 1/Å 起在 0.1 GPa 以内。</em></p>
+<p>训练集取的截断能和网格，应使能量误差在约 1 meV/原子以内、力误差在 10 meV/Å 左右；弹性常数和弛豫晶胞需要压强精确到约 0.1 GPa，这需要更高的截断能，或用下面的 Pulay 应力修正。金属比硅需要更密的网格，展宽 <code>sigma</code> 越小越密。</p>
+<h3 id="elastic-constants-of-a-metal">金属的弹性常数<a class="headerlink" href="#elastic-constants-of-a-metal" title="Permanent link">&para;</a></h3>
+<p>弹性常数要求的网格最密，因为应变会使能带穿过费米能级。fcc 铝在 PBE、400 eV 下的值（GPa）：</p>
 <table>
 <thead>
 <tr>
 <th><code>smearing</code>, <code>sigma</code> (eV)</th>
 <th><code>kspacing</code> (1/Å)</th>
-<th>Mesh of the cubic cell</th>
+<th>立方晶胞的网格</th>
 <th>C11</th>
 <th>C12</th>
 <th>C44</th>
@@ -2368,7 +2358,7 @@ across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:</p>
 </thead>
 <tbody>
 <tr>
-<td>the defaults: Gaussian, 0.1</td>
+<td>默认：高斯，0.1</td>
 <td>0.25</td>
 <td>7 × 7 × 7</td>
 <td>51</td>
@@ -2376,7 +2366,7 @@ across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:</p>
 <td>19</td>
 </tr>
 <tr>
-<td>Marzari-Vanderbilt, 0.25</td>
+<td>Marzari-Vanderbilt，0.25</td>
 <td>0.3</td>
 <td>6 × 6 × 6</td>
 <td>145</td>
@@ -2384,7 +2374,7 @@ across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:</p>
 <td>−6</td>
 </tr>
 <tr>
-<td>Marzari-Vanderbilt, 0.25</td>
+<td>Marzari-Vanderbilt，0.25</td>
 <td>0.1</td>
 <td>16 × 16 × 16</td>
 <td>140</td>
@@ -2392,7 +2382,7 @@ across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:</p>
 <td>29</td>
 </tr>
 <tr>
-<td>Marzari-Vanderbilt, 0.25</td>
+<td>Marzari-Vanderbilt，0.25</td>
 <td>0.065</td>
 <td>24 × 24 × 24</td>
 <td>120</td>
@@ -2400,7 +2390,7 @@ across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:</p>
 <td>33</td>
 </tr>
 <tr>
-<td>Marzari-Vanderbilt, 0.5</td>
+<td>Marzari-Vanderbilt，0.5</td>
 <td>0.065</td>
 <td>24 × 24 × 24</td>
 <td>117</td>
@@ -2409,33 +2399,15 @@ across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:</p>
 </tr>
 </tbody>
 </table>
-<p><strong>The defaults give an aluminium that is not stable</strong>, C11 below C12, and the second row one
-with a negative C44. Neither is an error of the method: Quantum ESPRESSO gives the same
-constants on the same meshes. Converge <code>kspacing</code> on the elastic constants of a metal, not on
-its energy.</p>
-<p><code>kspacing</code> rounds the number of points up for each cell, so a cell a little longer or
-shorter may take another mesh. The <a href="../../properties/elastic-constants/">elastic constants</a>
-and the <a href="../../properties/quasi-harmonic/">quasi-harmonic</a> properties hold the mesh over their
-small strains; for a fit of your own through a few volumes, give <code>kpoints</code>.</p>
-<h2 id="forces-and-the-grid-of-the-density">Forces and the grid of the density<a class="headerlink" href="#forces-and-the-grid-of-the-density" title="Permanent link">&para;</a></h2>
-<p>The energy depends a little on where the atoms sit between the points of the grid of the
-density, and the forces hold that error too. It is largest for light atoms with hard
-pseudopotentials at a low <code>encut</code>, and for charged molecules and ions, whose outer
-electrons spread into the vacuum. The mean force on the atoms, zero in an exact field,
-shows it: MDAPY takes it off the forces and keeps it in <code>last["net_force"]</code> (eV/Å). The
-error left in single forces can be somewhat larger than it, so a net force that is not
-small against the forces wanted calls for a higher <code>encut</code> or a denser grid, <code>ecutrho</code>
-above its default of four times <code>encut</code>. A symmetry that turns the atoms into each other, such
-as the inversion of a dimer, removes the net force before it is taken off: <code>net_force</code> is
-then zero and does not show the error, and <code>symmetry=False</code> does.</p>
-<p>With norm-conserving files whose partial core charge is compact, as that of oxygen, the
-density at four times a low <code>encut</code> also cuts that core: it rings about zero where there is
-nothing but vacuum. The largest value it keeps 3 to 8 bohr from the nucleus, of PseudoDojo's
-files:</p>
+<p><strong>默认设置给出的铝是不稳定的</strong>（C11 低于 C12），第二行给出的铝 C44 为负。两者都不是方法的错误：Quantum ESPRESSO 在相同网格上给出相同的常数。金属的 <code>kspacing</code> 应按弹性常数而不是能量来收敛。</p>
+<p><code>kspacing</code> 对每个晶胞把点数向上取整，因此稍长或稍短的晶胞可能取不同的网格。<a href="../../properties/elastic-constants/">弹性常数</a>和<a href="../../properties/quasi-harmonic/">准谐</a>性质在其小应变范围内保持网格不变；自己拟合几个体积时，请给 <code>kpoints</code>。</p>
+<h2 id="forces-and-the-grid-of-the-density">力与密度网格<a class="headerlink" href="#forces-and-the-grid-of-the-density" title="Permanent link">&para;</a></h2>
+<p>能量略依赖于原子在密度网格格点之间的位置，力同样带有这一误差。对低 <code>encut</code> 下配硬赝势的轻原子，以及外层电子伸入真空的带电分子和离子，它最大。原子上的平均力（在精确的场中为零）能反映它：MDAPY 从力中扣除它并保存在 <code>last["net_force"]</code>（eV/Å）中。单个力中剩下的误差可能比它略大，因此当净力相对所需的力并不小时，需要更高的 <code>encut</code> 或更密的网格，即 <code>ecutrho</code> 高于默认的四倍 <code>encut</code>。把原子互相变换的对称性（如二聚体的反演）会在扣除之前就消去净力：这时 <code>net_force</code> 为零，不反映误差，而 <code>symmetry=False</code> 能反映。</p>
+<p>对部分芯电荷很紧凑的模守恒文件（如氧的），低 <code>encut</code> 时，取其四倍的密度截断能还会截掉这个芯的一部分：在只有真空的地方它在零附近振荡。PseudoDojo 文件在离核 3 到 8 bohr 处残留的最大值：</p>
 <table>
 <thead>
 <tr>
-<th>File</th>
+<th>文件</th>
 <th><code>encut</code> (eV)</th>
 <th><code>ecutrho</code> 4 <code>encut</code></th>
 <th>8 <code>encut</code></th>
@@ -2473,16 +2445,14 @@ files:</p>
 </tr>
 </tbody>
 </table>
-<p>With a gradient correction four times <code>encut</code> is then too coarse for a cell with vacuum.
-Triplet O₂ in a box of 5.5 × 5.7 × 6.5 Å, PBE at 544 eV, the energy against that at 16
-times <code>encut</code> and the force along the bond, which is −0.7150 eV/Å there:</p>
+<p>对含真空的晶胞，带梯度修正时四倍 <code>encut</code> 就太粗了。5.5 × 5.7 × 6.5 Å 盒子中的三重态 O₂，PBE、544 eV，列出能量相对 16 倍 <code>encut</code> 结果的差，以及沿键的力（16 倍时该力为 −0.7150 eV/Å）：</p>
 <table>
 <thead>
 <tr>
 <th><code>ecutrho</code></th>
-<th>Energy (meV)</th>
-<th>Force (eV/Å)</th>
-<th>Change with the place on the grid</th>
+<th>能量 (meV)</th>
+<th>力 (eV/Å)</th>
+<th>随在网格上位置的变化</th>
 </tr>
 </thead>
 <tbody>
@@ -2490,95 +2460,60 @@ times <code>encut</code> and the force along the bond, which is −0.7150 eV/Å 
 <td>4 <code>encut</code></td>
 <td>−175</td>
 <td>−0.648</td>
-<td>3 meV, 0.03 eV/Å</td>
+<td>3 meV，0.03 eV/Å</td>
 </tr>
 <tr>
 <td>6 <code>encut</code></td>
 <td>−0.09</td>
 <td>−0.713</td>
-<td>0.01 meV, 4e-4 eV/Å</td>
+<td>0.01 meV，4e-4 eV/Å</td>
 </tr>
 <tr>
 <td>8 <code>encut</code></td>
 <td>−0.15</td>
 <td>−0.721</td>
-<td>0.02 meV, 2e-4 eV/Å</td>
+<td>0.02 meV，2e-4 eV/Å</td>
 </tr>
 <tr>
 <td>12 <code>encut</code></td>
 <td>−0.02</td>
 <td>−0.715</td>
-<td>4e-3 meV, 2e-5 eV/Å</td>
+<td>4e-3 meV，2e-5 eV/Å</td>
 </tr>
 </tbody>
 </table>
-<p>Take <code>ecutrho</code> of eight times <code>encut</code> for molecules and surfaces with such atoms at a low
-<code>encut</code>, and for <a href="../dfpt/#molecules-and-surfaces">their phonons</a>. For a molecule with charge:</p>
+<p>在低 <code>encut</code> 下，含这类原子的分子和表面以及<a href="../dfpt/#molecules-and-surfaces">它们的声子</a>，<code>ecutrho</code> 取 <code>encut</code> 的八倍。对带电分子：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># molecule: a System of O2 in a periodic cell</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># molecule：周期性晶胞中 O2 的 System</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">for</span> <span class="n">factor</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">680.0</span><span class="p">,</span> <span class="n">ecutrho</span><span class="o">=</span><span class="n">factor</span> <span class="o">*</span> <span class="mf">680.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">charge</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>              <span class="n">total_magnetization</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">[</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">],</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"gaussian"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">molecule</span><span class="p">)</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">factor</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"net_force"</span><span class="p">])</span>
 </code></pre></div>
-<p>For O₂⁻ in a cell of 5.8 × 4.8 × 5.0 Å the net force along the molecule falls from 24
-meV/Å with four times <code>encut</code> (680 eV) to 0.4 meV/Å with eight times. Forces against the
-slope of the energy were off by up to 40 meV/Å on the first grid, with PBE and HSE06
-alike, and by less than 0.5 meV/Å on the second or with an <code>encut</code> of 1225 eV, a usual
-one for oxygen.</p>
-<h2 id="the-pulay-stress">The Pulay stress<a class="headerlink" href="#the-pulay-stress" title="Permanent link">&para;</a></h2>
-<p>A strained cell keeps the plane waves of its sphere in the derivative that gives the
-virial. At a fixed cutoff a cell under a strain ε holds instead the plane waves of a
-cutoff strained alike: an expansion lets more in, and the energy falls with them. The
-pressure of energies at a fixed cutoff, −dE/dV over volumes computed alike, is
-therefore that of the virial less</p>
+<p>在 5.8 × 4.8 × 5.0 Å 晶胞中的 O₂⁻，沿分子的净力从四倍 <code>encut</code>（680 eV）时的 24 meV/Å 降到八倍时的 0.4 meV/Å。在第一种网格上，力与能量斜率相差达 40 meV/Å，PBE 和 HSE06 都如此；在第二种网格上，或用 1225 eV 的 <code>encut</code>（氧的常用值）时，相差小于 0.5 meV/Å。</p>
+<h2 id="the-pulay-stress">Pulay 应力<a class="headerlink" href="#the-pulay-stress" title="Permanent link">&para;</a></h2>
+<p>应变晶胞在给出位力的导数中保持其球内的平面波。固定截断能时，应变 ε 下的晶胞实际包含的是按同样方式应变的截断能对应的平面波：膨胀会放进更多平面波，能量随之下降。因此固定截断能下能量的压强（对同样方式计算的几个体积取 −dE/dV）等于位力压强减去</p>
 <div class="arithmatex">\[
 \frac{2}{3V}\frac{\partial E}{\partial \ln E_\text{cut}},
 \]</div>
-<p>the Pulay stress of the incomplete basis
-(<a href="../../reference/references/#francis1990">Francis and Payne (1990)</a>), with <span class="arithmatex">\(V\)</span> the volume
-and <span class="arithmatex">\(E_\text{cut}\)</span> <code>encut</code>; it vanishes as the cutoff converges, and the energy falls
-with the cutoff, so a virial without it is too low, and cells relaxed with it too
-small. With <code>basis_correction=True</code> each computation with the virial runs two more
-fields from its density, at cutoffs of the plane waves and the density higher and lower
-by a factor of <span class="arithmatex">\(e^{0.025}\)</span>, both on the grids that the higher one needs, takes the
-derivative from the difference of their energies and adds
-<span class="arithmatex">\(-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}\)</span> to the diagonal of the virial.
-They take fewer steps than the first, and the computation two and a half to three
-times as long. The derivative depends little on the structure: for a set of labels,
-estimate it once and give it as a number, in eV per atom, which costs nothing more:</p>
+<p>这就是不完备基组的 Pulay 应力（<a href="../../reference/references/#francis1990">Francis and Payne (1990)</a>），其中 <span class="arithmatex">\(V\)</span> 为体积，<span class="arithmatex">\(E_\text{cut}\)</span> 即 <code>encut</code>；它随截断能收敛而消失，而能量随截断能下降，所以不含该项的位力偏低，用这种位力弛豫出的晶胞偏小。给 <code>basis_correction=True</code> 时，每次带位力的计算从其密度出发再做两个自洽场，平面波和密度的截断能分别提高和降低 <span class="arithmatex">\(e^{0.025}\)</span> 倍，两者都用较高者所需的网格，由两者能量之差取导数，再把 <span class="arithmatex">\(-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}\)</span> 加到位力的对角元上。它们比第一个场步数少，整个计算耗时为原来的两倍半到三倍。该导数几乎不随结构变化：对一套标注，估计一次后作为数值给出（单位 eV/原子），就不再有额外开销：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># cell: a System of the crystal, periodic along a, b and c</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># cell：晶体的 System，沿 a、b、c 周期性</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">250.0</span><span class="p">,</span> <span class="n">basis_correction</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">derivative</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"basis_derivative"</span><span class="p">]</span>  <span class="c1"># eV per atom</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">labels</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">250.0</span><span class="p">,</span> <span class="n">basis_correction</span><span class="o">=</span><span class="n">derivative</span><span class="p">)</span>  <span class="c1"># the same correction, no more fields</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">derivative</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"basis_derivative"</span><span class="p">]</span>  <span class="c1"># eV 每原子</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">labels</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">250.0</span><span class="p">,</span> <span class="n">basis_correction</span><span class="o">=</span><span class="n">derivative</span><span class="p">)</span>  <span class="c1"># 同样的修正，不再做额外的场</span>
 </code></pre></div>
-<p><code>last["basis_correction"]</code> holds the (3, 3) virial added, in eV. Silicon at 250 eV,
-well below the cutoff its PseudoDojo pseudopotential wants, has a Pulay stress of
-0.7 GPa: the pressure of its energies at that cutoff over nine volumes, which equal
-those of Quantum ESPRESSO to 1e-6 eV, is 2.07 GPa; the virial gives 1.34 GPa without
-the correction and 2.03 GPa with it. In silicon, aluminium, copper, diamond
-and iron the pressure so corrected is within some 0.1 GPa of that of the energies, in
-tungsten at 600 eV, with a Pulay stress of 16 GPa, within 0.3 GPa; it is less certain in
-a small cell with few k-points, where single plane waves that come and go
-show in the energy. Forces need no correction: the plane
-waves do not move with the atoms.</p>
-<h2 id="the-error-of-the-mesh">The error of the mesh<a class="headerlink" href="#the-error-of-the-mesh" title="Permanent link">&para;</a></h2>
-<p>The energy of a self-consistent field depends on its mesh of
-wave vectors, in a metal by the band free energy above all. <code>mesh_error</code> computes how much
-that changes on a mesh <code>fold</code> times denser along each reciprocal lattice vector, at the
-potential of the field: one pass of the bands on each of the two meshes, over the wave
-vectors that the symmetry of the crystal leaves. It takes the time of a few steps of the
-field on the denser mesh.</p>
-<p>It takes every functional but HSE06, every kind of pseudopotential, spin, spin-orbit
-coupling, DFT+U and the dipole correction, not a fixed total moment, constrained moments or an excitation.</p>
+<p><code>last["basis_correction"]</code> 保存加上的 (3, 3) 位力，单位 eV。250 eV 下的硅远低于其 PseudoDojo 赝势所需的截断能，Pulay 应力为 0.7 GPa：该截断能下九个体积的能量给出的压强为 2.07 GPa，这些能量与 Quantum ESPRESSO 的相等到 1e-6 eV；不加修正的位力给出 1.34 GPa，加修正后为 2.03 GPa。硅、铝、铜、金刚石和铁中，修正后的压强与能量给出的相差在约 0.1 GPa 以内，600 eV 下的钨（Pulay 应力 16 GPa）在 0.3 GPa 以内；在 k 点少的小晶胞中它的把握较低，因为单个平面波的进出会反映在能量里。力不需要修正：平面波不随原子移动。</p>
+<h2 id="the-error-of-the-mesh">网格误差<a class="headerlink" href="#the-error-of-the-mesh" title="Permanent link">&para;</a></h2>
+<p>自洽场的能量依赖其波矢网格，对金属尤其是通过带自由能。<code>mesh_error</code> 在该场的势下计算：把网格沿每个倒格矢加密 <code>fold</code> 倍时，能量改变多少。做法是在两个网格上各做一次能带计算，遍历晶体对称性剩下的波矢。耗时相当于较密网格上场的几步。</p>
+<p>它支持除 HSE06 外的所有泛函、各种赝势、自旋、自旋轨道耦合、DFT+U 和偶极修正，不支持固定总磁矩、约束磁矩或激发态。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
@@ -2587,81 +2522,70 @@ coupling, DFT+U and the dipole correction, not a fixed total moment, constrained
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">))</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">544.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"gaussian"</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">aluminium</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">error</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">mesh_error</span><span class="p">()</span>  <span class="c1"># the mesh of 16 × 16 × 16 against that of 8</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">error</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">mesh_error</span><span class="p">()</span>  <span class="c1"># 16 × 16 × 16 的网格对照 8 的网格</span>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">error</span><span class="o">.</span><span class="n">correction</span>  <span class="c1"># -0.009524 eV/atom</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>correction</code></td>
 <td>float64</td>
-<td>the energy in eV per atom to add to that of the field for the mesh <code>denser</code></td>
+<td>为得到 <code>denser</code> 网格的结果而应加到场能量上的值，eV/原子</td>
 </tr>
 <tr>
 <td><code>mesh</code></td>
 <td>(3,) int32</td>
-<td>the wave vectors of the mesh of the field along each reciprocal lattice vector</td>
+<td>场的网格沿各倒格矢的波矢数</td>
 </tr>
 <tr>
 <td><code>denser</code></td>
 <td>(3,) int32</td>
-<td>those of the denser mesh</td>
+<td>较密网格的波矢数</td>
 </tr>
 </tbody>
 </table>
 <div class="admonition warning">
-<p class="admonition-title">The potential is held</p>
-<p>The density of the field on the denser mesh is another one, and what that adds to the
-energy, of second order in the change of the density, is not in the correction. In
-aluminium it is 0.02 meV/atom at most. In a magnet on a coarse mesh it can be as large as
-the correction itself: for iron with ultrasoft pseudopotentials at 544 eV</p>
+<p class="admonition-title">势保持固定</p>
+<p>较密网格上场的密度是另一个密度，它给能量带来的、关于密度变化二阶的那部分不在修正中。铝中它最多 0.02 meV/原子。在粗网格的磁体中它可以和修正本身一样大：超软赝势的铁在 544 eV 下</p>
 <table>
 <thead>
 <tr>
-<th>meshes</th>
-<th>correction</th>
-<th>two fields</th>
+<th>网格</th>
+<th>修正</th>
+<th>两次自洽场</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>4 to 8</td>
+<td>4 到 8</td>
 <td>57.9 meV/atom</td>
 <td>40.3 meV/atom</td>
 </tr>
 <tr>
-<td>8 to 16</td>
+<td>8 到 16</td>
 <td>−42.8 meV/atom</td>
 <td>−43.8 meV/atom</td>
 </tr>
 </tbody>
 </table>
-<p>Where it matters, run the field on the denser mesh: it is the check, at two to five
-times the cost of <code>mesh_error</code>.</p>
+<p>当它要紧时，在较密网格上做自洽场：这就是检验办法，开销是 <code>mesh_error</code> 的两到五倍。</p>
 </div>
-<p><code>uncertainty</code>, <code>corrections</code> and <code>ranks</code>, which described the model of the bands that
-<code>mesh_error</code> used before 2.4, are deprecated and go in 2.6.</p>
-<h3 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h3>
-<p>The correction of <code>mesh_error</code> is <span class="arithmatex">\(F(m D) - F(D)\)</span>, the difference of the band free energy</p>
+<p><code>uncertainty</code>、<code>corrections</code> 和 <code>ranks</code> 描述的是 2.4 之前 <code>mesh_error</code> 使用的能带模型，它们已弃用，将在 2.6 中移除。</p>
+<h3 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h3>
+<p><code>mesh_error</code> 的修正是 <span class="arithmatex">\(F(m D) - F(D)\)</span>，即带自由能</p>
 <div class="arithmatex">\[
 F(X) = \frac{2}{S} \sum_{s,\,\mathbf k \in X} w_{\mathbf k} \sum_n f_{n s}(\mathbf k)\,
 \varepsilon_{n s}(\mathbf k) - TS
 \]</div>
-<p>on the denser mesh <span class="arithmatex">\(mD\)</span> and on the mesh <span class="arithmatex">\(D\)</span> of the field, per atom, each filled to a Fermi
-level of its own, with the bands <span class="arithmatex">\(\varepsilon\)</span> at the potential of the field, each wave
-vector on its own plane waves. <span class="arithmatex">\(S\)</span> is 1 without spin and 2 with it; a band of spinors holds
-one electron. At a held potential the change of the total energy is that of <span class="arithmatex">\(F\)</span>, to first
-order in the change of the density. With a functional of the
-<a href="../functionals/#free-energies-for-hot-electrons">temperature of the electrons</a> the same holds, as both meshes
-are at one temperature. From 3 eV on <span class="arithmatex">\(F\)</span> includes the free gas of the
-<a href="../hot-electrons/#electrons-above-the-bands">electrons above the bands</a>, as the energy of the field does.</p>
+<p>在较密网格 <span class="arithmatex">\(mD\)</span> 与场的网格 <span class="arithmatex">\(D\)</span> 上的差，每原子；两者各自填充到自己的费米能级，能带 <span class="arithmatex">\(\varepsilon\)</span> 在场的势下求解，每个波矢用自己的平面波。无自旋时 <span class="arithmatex">\(S\)</span> 为 1，有自旋时为 2；旋量能带容纳一个电子。势固定时，总能量的变化在密度变化的一阶上就是 <span class="arithmatex">\(F\)</span> 的变化。对<a href="../functionals/#free-energies-for-hot-electrons">电子温度泛函</a>同样成立，因为两个网格处于同一温度。从 3 eV 起 <span class="arithmatex">\(F\)</span> 包含<a href="../hot-electrons/#electrons-above-the-bands">能带之上的电子</a>的自由气体，场的能量也是如此。</p>
+<!-- translated from 0e7ba9676d8d -->
 
 
 

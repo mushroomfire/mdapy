@@ -2418,10 +2418,10 @@ which adds the local density of states at the Fermi level times that shift to
 <span class="arithmatex">\(\Delta n^p\)</span> and keeps the number of electrons. <span class="arithmatex">\(\Delta V^p_\mathrm{Hxc}\)</span> is the Hartree
 potential of <span class="arithmatex">\(\Delta n^p\)</span>, <span class="arithmatex">\(4\pi\Delta n^p(\mathbf q+\mathbf G)/|\mathbf q+\mathbf G|^2\)</span>,
 and the change of the exchange-correlation potential by <span class="arithmatex">\(\Delta n^p + \Delta n^p_c\)</span>,
-linear in it: the derivatives of the potential and of <span class="arithmatex">\(\partial E_\mathrm{xc}/\partial\sigma\)</span>
-by the density and by <span class="arithmatex">\(\sigma = |\nabla n|^2\)</span>, central differences along each alone at
-every point of the grid, with the gradients of a function of wave vector <span class="arithmatex">\(\mathbf q\)</span>;
-the two are solved and mixed as for the field. The perturbations, the Hartree potential and
+linear in it: the exact second derivatives of the functional by the density and by
+<span class="arithmatex">\(\sigma = |\nabla n|^2\)</span> at every point of the grid, with the gradients of a function of wave
+vector <span class="arithmatex">\(\mathbf q\)</span>. <span class="arithmatex">\(\Delta n^p\)</span> and <span class="arithmatex">\(\Delta V^p_\mathrm{Hxc}\)</span> depend on each other and are
+iterated to self-consistency with mixing, as the field is. The perturbations, the Hartree potential and
 the gradients hold the plane waves with <span class="arithmatex">\(\mathbf q + \mathbf G\)</span> within the cutoff of the
 density, those of the supercell that <span class="arithmatex">\(\mathbf q\)</span> fits. <code>ph.x</code> cuts at <span class="arithmatex">\(\mathbf G\)</span>, the
 same only at a converged <code>ecutrho</code>: cut that way, a matrix of iron at the zone boundary, of up to

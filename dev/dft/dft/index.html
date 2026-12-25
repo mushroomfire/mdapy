@@ -2488,7 +2488,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons, with first <code>magmoms</code> of collinear spins at least the larger spin and 4, and more where electrons belong above them (<code>electrons_above</code>), as with a wide smearing (not with HSE06)</td>
+<td>bands per k-point and spin; by default, for fixed occupations, the occupied ones and 10 % more, at least four more; else the larger of 1.2 N/2 and N/2 + 4 for N electrons, with first <code>magmoms</code> of collinear spins at least the number of electrons of the larger spin plus 4, and more where electrons belong above them (<code>electrons_above</code>), as with a wide smearing (not with HSE06)</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
@@ -2873,7 +2873,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td><code>electrons_above</code></td>
 <td>float64</td>
 <td></td>
-<td>the electrons of the cell that belong in the bands above the highest: they are held below it, and the energy is too high by about <code>sigma</code> for each, or some times that; NaN where those bands are not looked for (vectors of the moments, spin-orbit coupling, HSE06, processes that share the plane waves), where a highest band above about 1e-3 may be too low</td>
+<td>the electrons of the cell that belong in the bands above the highest: they are held below it, and the energy is too high by about <code>sigma</code> for each, or some times that; NaN where those bands are not looked for (vectors of the moments, spin-orbit coupling, HSE06, processes that share the plane waves); there an occupation of the highest band above about 1e-3 says that there may be too few bands</td>
 </tr>
 <tr>
 <td><code>bands</code></td>

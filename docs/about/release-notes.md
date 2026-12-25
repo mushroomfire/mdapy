@@ -26,6 +26,8 @@ dislocation cores and time correlations. The documentation is now also in
 - Energies of a `DFT` in cells with vacuum, by the gradient corrections at low densities.
 - Pressures and virials of `DFT(basis_correction=True)`.
 - `kinetic_energy_density` and `elf` with ultrasoft pseudopotentials and PAW datasets.
+- A `DFT` made again from the `parameters` of a computation with `spin_orbit=True`, which did
+  not record it.
 - Bands of HSE06 from `electronic_structure` of 2.4.0a2, which were those of PBE.
 - Phonons of a `DFT` by perturbation theory away from Γ, for elements with a hard core
   charge at a density cutoff of only four times `encut`.
@@ -274,6 +276,9 @@ dislocation cores and time correlations. The documentation is now also in
   cutoff: for iron at 544 eV with `ecutrho` of 4 times that, a matrix at the zone boundary was off by
   1.5 %, with 6 times by less than 0.01 %; silicon was right. At such low cutoffs the frequencies now
   differ from those of ph.x, which cuts at G.
+- Fixed: `DFT.last["parameters"]`, the logs and the labels did not record `spin_orbit`. A `DFT`
+  made again from the `arguments` of a computation with spin–orbit coupling was one without it:
+  add `spin_orbit=True` to those of earlier versions.
 - Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
   not converge with a tight `tolerance`. Since 2.3.0.
 - Fixed: HSE06 of `DFT` with noncollinear spins could give values that are not numbers at

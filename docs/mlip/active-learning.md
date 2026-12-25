@@ -2,11 +2,12 @@
 
 `ActiveLearning` improves a [MIRAP](../simulation/potentials/mirap.md) potential in rounds:
 it labels frames, trains a model with [`train_mirap`](training.md) on an NVIDIA GPU, runs
-molecular dynamics with that model, and labels frames of these runs next. It takes a script of functions that would be written anyway, in this process or
-as jobs of a cluster, and goes on where it was stopped. No other program is needed; that of
-[mirap](#training-with-mirap) can train in its place. For a set that is made once, without
-a model, see [Generated structures](generation.md); to choose from frames that are
-there, see [Choosing frames](selection.md).
+molecular dynamics with that model, and labels frames of these runs next. It takes a script
+of functions that would be written anyway, in this process or as jobs of a cluster, and goes
+on where it was stopped. No other program is needed; that of [mirap](#training-with-mirap)
+can train in its place. For a set that is made once, without a model, see
+[Generated structures](generation.md); to choose from frames that are there, see
+[Choosing frames](selection.md).
 
 A potential for aluminium, with the labels of MDAPY's [DFT](../dft/dft.md):
 
@@ -86,7 +87,8 @@ the validation errors unless `valid_ratio` or `valid_xyz` says otherwise.
    `hottest`, when the volume per atom leaves half to twice that of its start, or when MDAPY
    raises an error, as for a force that is not
    finite. Its frames before that are kept. They are looked at as they are saved: what goes
-   wrong between two saved frames is seen at the second. To end a run for another reason, let
+   wrong between two saved frames is seen at the second. Raise `hottest` for shocked or
+   laser-heated matter. To end a run for another reason, let
    `explore` return.
 4. **Choose.** Up to `labels` of these frames are drawn at random. With
    [mirap](#training-with-mirap) a share of them can be chosen by their extrapolation grade.

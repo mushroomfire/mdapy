@@ -782,14 +782,21 @@ class ActiveLearning:
                 return f"the volume per atom is {ratio:.2f} times that of the start"
         near = check_frames([frame], close=self.closest)["closest"][0]
         if near < self.closest:
-            return f"two atoms are at {near:.2f} of the sum of their covalent radii"
+            return (
+                f"two atoms are at {near:.2f} of the sum of their covalent radii, below "
+                f"closest ({self.closest:g})"
+            )
         if "velocities" in frame.table.columns:
             masses = atomic_masses(frame.table["element"].to_physical().to_numpy())
             twice_kinetic = float(masses @ (frame["velocities"] ** 2).sum(axis=1))
             temperature = twice_kinetic * units.AMU_A2_PER_PS2_TO_EV
-            temperature /= 3 * len(frame) * units.BOLTZMANN
+            # without the motion of the whole, as molecular dynamics count it
+            temperature /= max(3 * len(frame) - 3, 1) * units.BOLTZMANN
             if not temperature <= self.hottest:
-                return f"the atoms are at {temperature:.0f} K"
+                return (
+                    f"the atoms are at {temperature:.0f} K, above hottest "
+                    f"({self.hottest:.0f} K)"
+                )
         return None
 
     def __see_to_jobs(self, k: int, step: str, items: list | None) -> str:

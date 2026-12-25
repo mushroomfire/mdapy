@@ -681,14 +681,40 @@ def test_the_guard_ends_runs_and_keeps_what_was_before(here, in_process):
         ended[name] = record["ended"]
         assert record["frames"] == {"good": 3, "hot": 2}.get(name, 1)
     assert "0.40 of the sum" in ended["close"]
+    assert "below closest (0.5)" in ended["close"]
     assert "must be finite" in ended["nan"] and "2.20 times" in ended["volume"]
-    assert ended["hot"] == f"the atoms are at {9900 * 31 / 32 * 1.05**2:.0f} K"
+    hot = f"the atoms are at {9900 * 1.05**2:.0f} K, above hottest (10000 K)"
+    assert ended["hot"] == hot
     assert ended["error"] == "CalculationFailed: the energy is not finite"
     assert ended["nothing"] is ended["good"] is None
     assert loop.table["broken"].to_list() == [5]
     with read_trajectory(here / "loop/round-000/runs/0000.xyz") as frames:
         assert "energy" not in frames[0].info
         assert "forces" not in frames[0].table.columns
+
+
+@pytest.mark.parametrize("limit", [500.0, 10_000.0])
+def test_a_run_ends_at_the_temperature_of_an_alloy(here, in_process, limit):
+    # velocities of a known temperature for atoms of two masses, just below the
+    # limit and just above it
+    alloy = build_crystal("l1_2", 3.57, elements=("Ni", "Al"), repeat=2)
+
+    def explore(model, start):
+        yield start
+        for share in (0.99, 0.999, 1.001, 0.5):
+            v = thermal_velocities(start, share * limit, seed=start.info["seed"])
+            yield start.with_columns(velocities=v)
+
+    loop = make(
+        explore=explore, starts=[alloy], hottest=limit, rounds=1,
+        label=lambda: EAM.zhou(["Ni", "Al"]), atom_energies=None,
+    )  # fmt: skip
+    while not (here / "loop/round-000/runs/0000.json").exists():
+        loop.step()
+    record = json.loads((here / "loop/round-000/runs/0000.json").read_text())
+    assert record["frames"] == 2
+    told = f"the atoms are at {1.001 * limit:.0f} K, above hottest ({limit:.0f} K)"
+    assert record["ended"] == told
 
 
 def test_the_start_of_a_run_is_no_news(here, in_process):

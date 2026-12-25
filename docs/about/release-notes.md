@@ -15,6 +15,8 @@
 - Changed: `DFT(restart=True)` warns, once, where a computation with spin leaves the state of the
   last one for another, and the documentation shows how to
   [find the lowest spin state](../dft/charged-cells.md#relaxing-a-defect-with-spin) of a defect.
+- `mdapy.mlip.predict` and `committee` compute [many frames at once](../mlip/errors.md) with a
+  MIRAP model on the GPU, no longer frame by frame.
 - Messages: `minimize` warns when it reaches `max_steps` before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a

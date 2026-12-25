@@ -213,6 +213,11 @@ class MIRAP(Calculator):
                     )
         return magmoms
 
+    @property
+    def _file_model(self) -> Any:
+        """The model of the file, with all its elements and experts."""
+        return self.__full
+
     def __of_the_gpu(self) -> Any:
         """The model of the file in the GPU part, read once."""
         if not self.__held:

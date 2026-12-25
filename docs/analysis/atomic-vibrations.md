@@ -1,15 +1,19 @@
 # Atomic vibrations
 
-`AtomicVibrations` gives the mean square displacement of each atom about its own
-mean position, over a run in which the atoms stay in place. In a crystal it gives the
-Debye–Waller factors; in a glass at low temperature it shows which atoms are held loosely
-and which firmly, and so where it is likely to rearrange first under load. For atoms that wander, use the
-[mean squared displacement](msd.md); for the spectrum of the vibrations, the
-[velocity autocorrelation](velocity-autocorrelation.md).
+Atoms in a solid vibrate around their mean positions, some more than others. This analysis
+computes the mean square displacement of each atom from its own mean position, over a run
+in which the atoms stay in place. In a crystal it yields the Debye–Waller factors. In a
+glass at low temperature it shows which atoms are held loosely, and so where the glass is
+likely to rearrange first under load.
 
-The potential,
-[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley),
-is not fitted to this alloy and stands here for the use of the functions.
+In MDAPY it is the class `AtomicVibrations`. If the atoms diffuse, use the [mean squared
+displacement](msd.md) instead. For the spectrum of the vibrations, use the [velocity
+autocorrelation](velocity-autocorrelation.md).
+
+The example makes a small glass, holds it at 10 K and measures the vibrations. Its
+potential,
+[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley), was
+not fitted to this alloy and serves only to show the use of the functions.
 
 ```python
 import numpy as np
@@ -43,12 +47,13 @@ result.tensor  # Å², (N, 3, 3), its parts along the axes
 glass = glass.with_columns(result)  # the column 'vibration'
 ```
 
-## Beside the first rearrangement under shear
+## Comparison with the first rearrangement under shear { #beside-the-first-rearrangement-under-shear }
 
-To set the vibrations beside the place where a glass gives way, the glass is sheared
-in small steps, its energy minimized after each, as at 0 K and without hurry
-(athermal quasistatic shear), until atoms rearrange. The non-affine displacement
-$D^2_\text{min}$ of the [atomic strain](atomic-strain.md) shows where:
+Do the loosely held atoms mark the place where the glass gives way? To find out, the
+example shears the glass in small steps and minimizes its energy after each step, until
+atoms rearrange. This is athermal quasistatic shear, which corresponds to very slow
+loading at 0 K. The non-affine displacement $D^2_\text{min}$ of the [atomic
+strain](atomic-strain.md) shows where the rearrangement takes place:
 
 ```python
 from mdapy.analysis import AtomicStrain
@@ -91,113 +96,132 @@ write_png(
 
 ![Vibrations of a glass and its first rearrangement](images/atomic-vibrations.png)
 
-*The glass cut open at its first rearrangement, seen along z. Left: the vibration at 10 K, before any load, from dark
-(small) to bright (large). Right: $D^2_\text{min}$ of the first rearrangement under shear.
-Both on a logarithmic scale.*
+*The glass, cut open at its first rearrangement and seen along z. Left: the vibration at
+10 K before any load, from small (dark) to large (bright). Right: $D^2_\text{min}$ of the
+first rearrangement under shear. Both colors are on a logarithmic scale.*
 
-**How well this works.** In 40 other glasses of Cu<sub>64</sub>Zr<sub>36</sub>, of 2000 atoms and
-with the same potential, each sheared in six directions with steps of 0.0005, the atom that
-moved most in the first rearrangement (the first step in which an atom has
-$D^2_\text{min}$ > 0.5 Å²) was ranked among all atoms:
-C is the fraction of atoms with a smaller value less the fraction with a larger one, 0 by
-chance and 1 for the largest. Means over 20 glasses for each rate of cooling, each glass the
-mean of its directions, with standard errors:
+**How well this works.** We tested the prediction on 40 other glasses of
+Cu<sub>64</sub>Zr<sub>36</sub> with 2000 atoms and the same potential. Each glass was
+sheared in six directions with steps of 0.0005. The first rearrangement is the first step
+in which an atom has $D^2_\text{min}$ > 0.5 Å². The atom that moved most in it was ranked
+among all atoms by each quantity. In the table, C is the fraction of atoms with a smaller
+value minus the fraction with a larger one. It is 0 for a random choice and 1 for the atom
+with the largest value. "In the top tenth" is how often the atom was among the tenth of
+the atoms with the largest values. Each number is a mean over 20 glasses of one cooling
+rate, where each glass counts with the mean of its directions, and has its standard error:
 
 | | C, cooled at 500 K/ps | C, at 20 K/ps | in the top tenth, 500 K/ps | at 20 K/ps |
 |---|---|---|---|---|
 | vibration at 10 K | 0.85 ± 0.03 | 0.87 ± 0.02 | 76 ± 5 % | 80 ± 4 % |
 | Voronoi volume | −0.28 ± 0.05 | −0.14 ± 0.05 | 3 ± 2 % | 2 ± 1 % |
-| volume less the mean of its element | 0.00 ± 0.05 | 0.10 ± 0.07 | 8 ± 4 % | 18 ± 5 % |
+| volume minus the mean of its element | 0.00 ± 0.05 | 0.10 ± 0.07 | 8 ± 4 % | 18 ± 5 % |
 | the element alone | 0.28 ± 0.03 | 0.22 ± 0.04 | | |
 
-So the vibrations tell much that the volume and the element do not, but not which of the loosely
-held atoms goes first: that depends on the direction of the load too. The
-numbers hold for the first rearrangement in this model, not for later ones. In the very stable
-glasses that only swap Monte Carlo makes, indicators from the vibrations do worse, and the
-residual plastic strength, the stress that must be added to make the surroundings of an atom yield, keeps
-its worth ([Richard et al. (2020)](../reference/references.md#richard2020), for models in two
-dimensions); MDAPY does not compute it.
+The vibrations therefore predict much that the volume and the element do not. They do not
+tell which of the loosely held atoms moves first, because that also depends on the
+direction of the load. The numbers hold for the first rearrangement in this model, and not
+for later ones.
+
+In very stable glasses, which only swap Monte Carlo produces, indicators based on
+vibrations work less well. There the residual plastic strength remains useful, which is
+the additional stress that makes the surroundings of an atom yield ([Richard et al.
+(2020)](../reference/references.md#richard2020), for models in two dimensions). MDAPY does
+not compute it.
 
 !!! warning "Start from a stable minimum"
-    A quickly cooled glass, minimized once, may rest where the smallest push makes it
-    rearrange. The first step of the strain then only finishes the relaxation: of 20 glasses of
-    2000 atoms cooled at 500 K/ps, 7 rearranged at a strain of 0.0005 in each of six
-    directions. Minimize the last frame of the run at 10 K too: if an atom has moved to
-    another place, go on from the new minimum, and measure its vibrations again. The glasses of
-    the table needed up to 4 such runs. Without them, 20 others for each rate gave a C of
-    0.67 ± 0.07 at 500 K/ps and 0.79 ± 0.05 at 20 K/ps.
+    A quickly cooled glass that was minimized once may be in a minimum that it leaves at the
+    smallest load. The first strain step then only finishes the relaxation. This happened in 7
+    of 20 glasses of 2000 atoms cooled at 500 K/ps, which rearranged at a strain of 0.0005 in
+    each of six directions. To avoid it, also minimize the last frame of the run at 10 K. If an
+    atom has moved to another place, continue from the new minimum and measure its vibrations
+    again. The glasses of the table needed up to 4 such runs. Without them, 20 other glasses for
+    each rate had a C of 0.67 ± 0.07 at 500 K/ps and 0.79 ± 0.05 at 20 K/ps.
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `unwrap` | bool | `True` | | follow the atoms through the periodic boundaries, or take the positions as they are, already unwrapped |
+| `unwrap` | bool | `True` | | `True`: follow the atoms through the periodic boundaries; `False`: take the positions as they are, already unwrapped |
 
 `compute(frames)` takes the frames of a run: a list, a
-[`Trajectory`](../structures/trajectory.md), or
-[`iterate`](../simulation/records.md) of a run as it goes. They are read once, and none
-is kept. The atoms are matched by their ids and followed through the boundaries as in the
-[mean squared displacement](msd.md#parameters).
+[`Trajectory`](../structures/trajectory.md), or [`iterate`](../simulation/records.md) of a
+run in progress. It reads them once and keeps none in memory. It matches and unwraps the
+atoms as the [mean squared displacement](msd.md#parameters) does.
 
-**How to run.** The box must be fixed: `nve` or `nvt`, not `npt`. For a glass:
+The box must not change, so run in the `nve` or `nvt` ensemble, not in `npt`. For a glass:
 
-- **Minimize first**, then hold a temperature of 1 to 10 K. Where an atom jumps to
-  another place during the run, the jump counts as vibration, and hides the rest. At
-  50 K atoms had jumped in all 20 glasses of the table cooled at 500 K/ps, and in 13 of the 20
+- **Minimize first**, and then keep the temperature at 1 to 10 K. If an atom jumps to
+  another place during the run, the jump counts as vibration and hides the rest. At 50 K
+  atoms had jumped in all 20 glasses of the table cooled at 500 K/ps, and in 13 of the 20
   cooled at 20 K/ps.
-- **Use the `langevin` thermostat.** At so low a temperature the vibrations hardly
-  exchange energy, and random forces give each of them its share.
-- **Measure 20 ps or more.** Shorter runs miss the slow vibrations, which are the largest.
-- **Compare glasses at the same temperature**, potential and length of run. In the
-  harmonic limit the amplitude is proportional to the temperature.
+- **Use the `langevin` thermostat.** At such a low temperature the vibrations hardly
+  exchange energy. The random forces of this thermostat bring each of them to the
+  temperature.
+- **Measure for 20 ps or longer.** Shorter runs miss the slow vibrations, which have the
+  largest amplitudes.
+- **Compare glasses at the same temperature**, with the same potential and the same length
+  of run. In the harmonic limit the mean square displacement is proportional to the
+  temperature.
 
 ## Results
 
-An `AtomicVibrationsResult`, the atoms in the order of the first frame:
+`compute` returns an `AtomicVibrationsResult`, with the atoms in the order of the first
+frame:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `amplitude` | (N,) float64 | the mean square displacement of each atom from its mean position in Å², over the three axes together; its column `vibration` |
+| `amplitude` | (N,) float64 | the mean square displacement of each atom from its mean position in Å², summed over the three axes; written to the column `vibration` |
 | `tensor` | (N, 3, 3) float64 | the mean products of the displacements along each pair of axes in Å²; `amplitude` is its trace |
-| `mean_positions` | (N, 3) float64 | the mean position of each atom in Å; it may lie outside the box |
+| `mean_positions` | (N, 3) float64 | the mean position of each atom in Å, which may be outside the box |
 | `num_frames` | int32 | the number of frames |
 
 The isotropic Debye–Waller factor of crystallography is
-$B = 8 \pi^2 \langle u^2 \rangle / 3$, `8 * np.pi**2 / 3 * result.amplitude`, in Å².
+$B = 8 \pi^2 \langle u^2 \rangle / 3$ in Å², that is,
+`8 * np.pi**2 / 3 * result.amplitude`.
 
 ## Errors
 
-`compute` raises `InvalidParameter` for fewer than two frames, a frame whose box is not that
-of the first one, frames without atoms, and frames whose atoms or ids are not the same.
+`compute` raises `InvalidParameter`
+
+- when there are fewer than two frames;
+- when a frame has no atoms;
+- when the box of a frame differs from that of the first one;
+- when the atoms or their ids differ between frames.
 
 ## Definition
 
-With $\mathbf r_i(t)$ the unwrapped positions and $\mathbf c(t)$ the displacement of the
-center of mass since the first frame, the displacements are
-$\mathbf u_i(t) = \mathbf r_i(t) - \mathbf c(t) - \langle \mathbf r_i - \mathbf c \rangle$, and
+Let $\mathbf r_i(t)$ be the unwrapped positions, and $\mathbf c(t)$ the displacement of
+the center of mass since the first frame. The displacements are
+$\mathbf u_i(t) = \mathbf r_i(t) - \mathbf c(t) - \langle \mathbf r_i - \mathbf c \rangle$,
+and
 
 $$
 U_i^{ab} = \langle u_i^a u_i^b \rangle , \qquad
 \langle u_i^2 \rangle = U_i^{xx} + U_i^{yy} + U_i^{zz} ,
 $$
 
-$\langle \cdot \rangle$ being the mean over the frames. The center is that of mass, with the
-`mass` column, else the masses of the elements, else equal ones: momentum is conserved about
-it, and the phonons leave its motion out too.
+where $\langle \cdot \rangle$ is the mean over the frames. The motion of the center of
+mass is subtracted because it is not a vibration, and [phonons](../properties/phonons.md)
+do not include it either. The masses come from the `mass` column, or else from the
+elements. If the system has neither, all masses are equal.
 
-In a harmonic solid of classical atoms every mode has the same energy $k_B T$, so that
+In a harmonic solid of classical atoms every mode has the same energy $k_B T$, and
+therefore
 
 $$
 \langle u_i^2 \rangle = \frac{k_B T}{m_i} \sum_k
 \frac{\lvert \mathbf e_{k,i} \rvert^2}{\omega_k^2} ,
 $$
 
-over the modes of frequency $\omega_k > 0$ and eigenvectors $\mathbf e_k$ of the dynamical
-matrix. The sum, for equal masses, is the order parameter of
-[Tong and Xu (2014)](../reference/references.md#tong2014), later called vibrality. For small
-systems, [`Phonons.thermal_displacements`](../properties/phonons.md) gives it without
-a run, with the zero point motion of quantum mechanics, which a run of classical atoms lacks:
-the two agree far above the temperatures of the frequencies.
+where the sum is over the modes with frequency $\omega_k > 0$, and $\mathbf e_k$ are the
+eigenvectors of the dynamical matrix. For equal masses the sum is the order parameter of
+[Tong and Xu (2014)](../reference/references.md#tong2014), which was later called
+vibrality.
+
+For small systems, [`Phonons.thermal_displacements`](../properties/phonons.md) computes it
+without a run. It includes the zero-point motion of quantum mechanics, which a run of
+classical atoms does not have. The two agree at temperatures far above those that
+correspond to the frequencies.
 
 !!! quote "Please cite"
     [Tong and Xu (2014)](../reference/references.md#tong2014) for the vibrations as a measure
@@ -206,5 +230,5 @@ the two agree far above the temperatures of the frequencies.
 
 ## See also
 
-- [Atomic strain](atomic-strain.md), the non-affine displacement of each atom.
-- [Connected clusters](voronoi-connections.md), the icosahedra of a glass.
+- [Atomic strain](atomic-strain.md) computes the non-affine displacement of each atom.
+- [Connected clusters](voronoi-connections.md) finds the icosahedra of a glass.

@@ -49,6 +49,12 @@ def copper(repeat=7, tilt=0.0, pbc=(True, True, True)):
     return crystal.with_box(mdapy.Box(matrix, pbc=pbc), scale_positions=True)
 
 
+def two_masses(system):
+    """Every third atom four times as heavy as the others."""
+    heavy = np.arange(len(system)) % 3 == 0
+    return system.with_columns(mass=np.where(heavy, 4 * 63.546, 63.546))
+
+
 # -- the bricks ---------------------------------------------------------------
 
 
@@ -209,7 +215,8 @@ def cases(device="cpu"):
                                             "pressure": 1.0, "barostat": "tri"}, 4),
         "nph aniso": (crystal, eam, {"ensemble": "nph", "pressure": 1.0,
                                      "barostat": "aniso"}, 2),
-        "langevin": (crystal, eam, {"ensemble": "nvt", "temperature": 400,
+        # atoms of two masses, whose noise gives up shares by mass
+        "langevin": (two_masses(crystal), eam, {"ensemble": "nvt", "temperature": 400,
                                     "thermostat": "langevin", "seed": 5,
                                     "keep_momentum": True}, 4),
         # compressed along z, across which two bricks split the box

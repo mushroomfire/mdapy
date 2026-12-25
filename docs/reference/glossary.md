@@ -110,7 +110,7 @@ the top of the page finds any name.
 | solid-state band | a nudged elastic band whose images change their boxes as well as their atoms, the strain of each box a variable of the band beside the positions, at a pressure: the path of least enthalpy of a phase transition; `cell` of `neb` |
 | path of Bain | the transformation of bcc into fcc by stretching a cube of two atoms along one axis, to c/a = √2, its other two axes shrinking |
 | IDPP | the image dependent pair potential of Smidstrup et al. (2014): the distances of the pairs of atoms of each image kept near those interpolated between the states, for the start of a band; `interpolation="idpp"` |
-| `keep_momentum` | of Langevin dynamics: random forces that sum to zero, which keep the total momentum, as LAMMPS's `fix langevin ... zero yes` |
+| `keep_momentum` | of Langevin dynamics: random forces that sum to zero, which keep the total momentum: each atom gives up a share of their sum by its mass (in LAMMPS, `fix langevin ... zero yes`, an equal share) |
 | adaptive time step | of `AdaptiveTimestep`: the time step of the fastest atom, in which no atom moves more than `max_distance`, within the bounds `min_timestep` and `max_timestep`, set every `every` steps |
 | uniaxial strain, uniaxial stress | a crystal stretched along one axis with its lengths across held, and with them free under zero stress, a barostat on them |
 

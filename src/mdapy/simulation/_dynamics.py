@@ -1433,7 +1433,8 @@ class MolecularDynamics:
             run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
-            the total momentum, as LAMMPS's fix langevin zero yes; with no
+            the total momentum: each atom gives up a share of their sum by its
+            mass, in LAMMPS (fix langevin zero yes) an equal share; with no
             atoms held or moved. Default False.
         hugoniot : (float64, float64, float64), optional
             For "nphug" and "msst", the reference state of the Hugoniot: its
@@ -1587,7 +1588,8 @@ class MolecularDynamics:
             run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
-            the total momentum, as LAMMPS's fix langevin zero yes; with no
+            the total momentum: each atom gives up a share of their sum by its
+            mass, in LAMMPS (fix langevin zero yes) an equal share; with no
             atoms held or moved. Default False.
         hugoniot : (float64, float64, float64), optional
             For "nphug" and "msst", the reference state of the Hugoniot: its

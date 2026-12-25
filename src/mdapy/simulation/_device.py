@@ -586,8 +586,8 @@ class DeviceAtoms:
 
     def langevin(self, c1: float, c2: float, kt: float, keep: bool = False) -> None:
         """v = c1 v + c2 sqrt(kt / m) g, g Gaussian of the seed and a counter,
-        with the noise of held directions removed; with keep, less an equal
-        share of the momentum of the noise."""
+        with the noise of held directions removed; with keep, as
+        _HostAtoms.langevin."""
         self._atoms.langevin(c1, c2, kt, self._seed, self._counter, keep)
         self._counter += 1
         if self._free is not None:

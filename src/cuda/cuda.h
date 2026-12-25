@@ -134,16 +134,18 @@ public:
     void remap(const double* old_lo, const double* old_inverse, const double* lo,
                const double* h);
     // v = c1 v + c2 sqrt(kt / m) g, g Gaussian of a seed and a counter; with
-    // keep, the noise of each atom less an equal share of the momentum of
-    // all the noise, as fix langevin zero yes, so that the momentum is kept
+    // keep, the noise less the velocity of the center of mass that it gives
+    // (its momentum over the mass of all the atoms), so that the momentum is
+    // kept and the noise is that of the equilibrium at a fixed momentum
     void langevin(double c1, double c2, double kt, std::uint64_t seed, std::uint64_t counter,
                   bool keep = false);
-    // The two halves of langevin with keep, for a share of the momentum of
-    // the noise of every process: draw_noise draws it and gives the sum of
-    // m dv, (3,); keep_noise then sets v = c1 v + dv - share / m.
+    // The two halves of langevin with keep, for the noise of every process:
+    // draw_noise draws it and gives the sums of m dv and of m, (4,);
+    // keep_noise then sets v = c1 v + dv - center, (3,) the sum of m dv over
+    // that of m.
     void draw_noise(double c2, double kt, std::uint64_t seed, std::uint64_t counter,
                     double* total);
-    void keep_noise(double c1, const double* share);
+    void keep_noise(double c1, const double* center);
     void kinetic(double* tensor) const;  // (3, 3), the sum of m v v
     // The directions in which each atom may move, (n, 3) in the axes of the
     // system, whose vectors are those of the atoms times rotation (3, 3)

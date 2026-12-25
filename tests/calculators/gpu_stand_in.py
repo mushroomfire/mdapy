@@ -255,17 +255,18 @@ class Atoms:
     def langevin(self, c1, c2, kt, seed, counter, keep=False):
         m = self.m
         noise = self.__noise(c2, kt, seed, counter)
-        if keep:  # less an equal share of the momentum of the noise
-            noise -= (self.masses[:m] @ noise) / m / self.masses[:m, None]
+        if keep:  # less the velocity of the center of mass that it gives
+            noise -= self.masses[:m] @ noise / self.masses[:m].sum()
         self.v[:m] = c1 * self.v[:m] + noise
 
     def draw_noise(self, c2, kt, seed, counter):
         self.noise = self.__noise(c2, kt, seed, counter)
-        return self.masses[: self.m] @ self.noise
+        masses = self.masses[: self.m]
+        return np.append(masses @ self.noise, masses.sum())
 
-    def keep_noise(self, c1, share):
+    def keep_noise(self, c1, center):
         m = self.m
-        self.v[:m] = c1 * self.v[:m] + self.noise - share / self.masses[:m, None]
+        self.v[:m] = c1 * self.v[:m] + self.noise - center
 
     stash = sites = constants = None
 

@@ -5,6 +5,7 @@ Skipped without the GPU part of MDAPY or a device."""
 
 import numpy as np
 import pytest
+from simulation import kept_momentum
 
 import mdapy
 from mdapy.build import build_crystal
@@ -511,6 +512,14 @@ def test_the_kept_momentum(precision):
         momenta.append(np.abs(masses @ end["velocities"]).max())
     kept, free = momenta
     assert kept < (1e-8 if precision == "double" else 1e-3 * free)
+
+
+@pytest.mark.parametrize("halves", [False, True])
+def test_the_kept_momentum_leaves_the_equilibrium(halves):
+    """The noise of atoms of unequal masses keeps the covariance of their
+    velocities at zero momentum, in one call and in the two that the processes
+    of a split run make."""
+    kept_momentum.check(kept_momentum.on_device(cuda, halves))
 
 
 def test_the_free_energy_of_a_solid():

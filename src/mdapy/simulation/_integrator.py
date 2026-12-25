@@ -821,16 +821,17 @@ class _HostAtoms:
         self.weight = 0.0
 
     def langevin(self, c1: float, c2: float, kt: float, keep: bool = False) -> None:
-        """v = c1 v + c2 sqrt(kt / m) g, g Gaussian; with keep, the noise of
-        each atom less an equal share of its total momentum, as the random
-        forces of LAMMPS's fix langevin zero yes."""
+        """v = c1 v + c2 sqrt(kt / m) g, g Gaussian; with keep, the noise
+        less the velocity of the center of mass that it gives: the momentum is
+        kept, and with it the equilibrium at a fixed momentum, whatever the
+        masses."""
         sigma = np.sqrt(kt / self._masses)[:, None]
         g = _native.normals(self._ids, self.__seed, _THERMOSTAT_STREAM, self.__draws)
         self.__draws += 1
         noise = c2 * sigma * self._restrict(g, self._rows)
         if keep:
-            momentum = self._total(self._masses @ noise)
-            noise -= momentum / self._count / self._masses[:, None]
+            total = self._total(np.append(self._masses @ noise, self._masses.sum()))
+            noise -= total[:3] / total[3]
         self._v = c1 * self._v + noise
         if self.prescribed is not None:
             self.restrict()

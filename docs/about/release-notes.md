@@ -36,6 +36,13 @@ too few, and virials at the default `tolerance`. Please read whether yours are a
   is below; whether it is, a run with more `bands`, or with this version, tells. Energies,
   forces, virials and moments change where electrons were left out, and by nothing beyond the
   tolerance elsewhere.
+- Fixed: **Langevin dynamics with `keep_momentum=True` too hot for atoms of unequal masses.** In
+  MDAPY's dynamics each atom gave up an equal share of the momentum of the noise, as in LAMMPS,
+  which leaves the temperature too high by about 1/N for N atoms: 1.8 % for 32 atoms, half of
+  them four times as heavy as the others, 0.06 % for 1000. Each now gives up a share by its
+  mass, which leaves the [equilibrium](../simulation/ensembles.md#thermostats). `free_energy` of
+  solids of several elements runs such dynamics, and its results change with it. Runs of equal
+  masses are unchanged but for the rounding.
 
 ## 2.3.3
 

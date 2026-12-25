@@ -251,3 +251,40 @@ def test_errors():
     for smoothing in (-1, 1.5, True):
         with pytest.raises(InvalidParameter, match="smoothing"):
             SurfaceMesh(smoothing=smoothing)
+
+
+def test_flat_pieces_are_no_regions():
+    """Four atoms of a square, or a sheet of them, enclose no volume."""
+    x, y = np.meshgrid(np.arange(5) * 2.5 + 5, np.arange(5) * 2.5 + 5)
+    sheet = np.stack([x.ravel(), y.ravel(), np.full(25, 15.0)], axis=1)
+    found = SurfaceMesh(regions=True, smoothing=0).compute(
+        mdapy.System(sheet, mdapy.Box(30.0, pbc=False))
+    )
+    assert found.regions.solid.tolist() == [False]
+    assert (found.regions.faces[:, 0] == -1).all()
+    box = mdapy.Box(60.0, pbc=False)
+    # beside a ball, which is the one solid region
+    ball = build_crystal("fcc", 3.615, elements="Cu", repeat=(8, 8, 8))
+    ball = ball["positions"][
+        np.linalg.norm(ball["positions"] - ball.box.matrix.sum(0) / 2, axis=1) < 6
+    ]
+    square = sheet[[0, 1, 5, 6]] + [30, 30, 0]
+    both = mdapy.System(np.concatenate([ball, square]), box)
+    alone = SurfaceMesh(regions=True, smoothing=0).compute(mdapy.System(ball, box))
+    found = SurfaceMesh(regions=True, smoothing=0).compute(both)
+    assert found.regions.solid.sum() == alone.regions.solid.sum() == 1
+    solid = found.regions.solid
+    np.testing.assert_allclose(
+        found.regions.area[solid], alone.regions.area[alone.regions.solid]
+    )
+    assert len(found.regions.solid) == 2
+
+
+def test_atoms_that_have_no_tessellation():
+    box = mdapy.Box(20.0)
+    with pytest.raises(InvalidParameter, match="replicate"):
+        SurfaceMesh().compute(mdapy.System([[1.0, 2.0, 3.0]], box))
+    for other in ([1.0, 2.0, 3.0], [21.0, 2.0, 3.0]):  # here, or an image of it
+        places = np.array([[1.0, 2.0, 3.0], [5.0, 5.0, 5.0], other])
+        with pytest.raises(InvalidParameter, match="atoms 0 and 2 are at the same"):
+            SurfaceMesh().compute(mdapy.System(places, box))

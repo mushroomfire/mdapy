@@ -97,7 +97,7 @@ of every frame of `iterate`.
 ## Errors
 
 `MolecularDynamics` with a LAMMPS calculator raises `InvalidParameter` for elements
-without an atom type, a `movable` column that holds atoms and commands that LAMMPS
-rejects, and `ImportError` without the LAMMPS Python module; `command` raises
+without an atom type, a `movable` column that holds atoms, a `mass` column of [other
+masses](ensembles.md) than LAMMPS takes, and commands that LAMMPS rejects, and `ImportError` without the LAMMPS Python module; `command` raises
 `InvalidParameter` in MDAPY and for commands LAMMPS rejects, and `lammps` in MDAPY and
 after `close`. See [Running](running.md#errors).

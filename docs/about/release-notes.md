@@ -2,7 +2,7 @@
 
 ## 2.3.4
 
-Twenty-six fixes and nothing else, for results that were wrong without an error. Results to look at
+Thirty-three fixes and nothing else, for results that were wrong without an error. Results to look at
 again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
 `DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
 HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
@@ -10,7 +10,10 @@ pseudopotentials and PAW datasets, datasets written by atompaw, elastic constant
 `kspacing`, and computations with `restart` after an atom moved far; `free_energy` and
 Langevin dynamics with `keep_momentum=True` of atoms of unequal masses; analyses of a list
 that `NeighborList.within` made from a list of nearest neighbors; `SpatialCorrelation` of atoms
-outside the box; `AtomicDisplacement` with repeated ids; and systems made by
+outside the box; `AtomicDisplacement` with repeated ids; `TimeAverage` of components of the
+positions; `AtomicTemperature` in small boxes; `Predictions` of a potential that may give no
+finite number; `binary_phase_diagram` with two phases at one composition; `free_energy` of
+isotopes, and LAMMPS runs with a `mass` column; and systems made by
 `build_crystal("graphite")` with two elements, `insert_dislocation`, `twin_lamellae`, `combine`
 where one part has a `movable` column, `add_vacuum` with atoms outside the box, `replicate` with
 bonds in a tilted box and `orthogonal_cell(minimal=True)` with bonds. Each entry says which
@@ -133,6 +136,29 @@ results change and how to tell.
 - Fixed: `vineyard_rate` and `activation_volume` took two states of other elements, and
   `vineyard_rate` of other masses, whose results mean nothing. They now raise
   `InvalidParameter`.
+- Fixed: **a potential that gives no finite number looked right in `Predictions`.** `rmse` left
+  its frames out, as those without labels, and `worst` put them last. The error is now
+  infinite, and `worst` puts these frames first.
+- Fixed: **`TimeAverage` of a component of the positions**, such as `"positions.z"`, or of an
+  expression with them averaged the positions in the box, also with `unwrap=True`, the
+  default, so that an atom that crossed a boundary had its mean in the middle of the box.
+  They now follow the atoms, as `"positions"` did.
+- Fixed: **the masses of isotopes in `free_energy` and in LAMMPS.** `free_energy` took the
+  masses of the elements where MDAPY's dynamics took those of a `mass` column, an error of
+  3/2 kT times the logarithm of their ratio. LAMMPS moves the atoms with the masses of the
+  elements or of the potential's file, without a word: `MolecularDynamics` with a `LAMMPS`
+  calculator, and all that runs on it, now raises `InvalidParameter` where the `mass` column
+  differs from these by more than 0.5 %.
+- Fixed: **`binary_phase_diagram` with two free energies at one composition**, such as two
+  structures of an element, or a compound at an end of a solution, could name the higher one
+  stable, and drew a tie line of no width. Only the lowest counts now.
+- Fixed: **`AtomicTemperature` in a box thinner than twice the cutoff** counted a neighbor once
+  for each of its images, and gave too low a temperature. Each atom now counts once.
+- Fixed: `farthest_point_sampling` returned points twice where fewer differ than were asked
+  for, and now raises `InvalidParameter`.
+- Fixed: `SurfaceMesh(regions=True)` counted flat pieces, of atoms in one plane, as solid
+  regions of zero volume, and no longer does. A single atom in a periodic box, and two atoms at
+  the same position, raise `InvalidParameter`.
 - Fixed: `AtomicDisplacement` with ids that repeat measured atoms from the place of another one. It
   now raises `InvalidParameter`.
 - Fixed: `GrainSegmentation` took the `PTMResult` of another system of as many atoms. It now raises

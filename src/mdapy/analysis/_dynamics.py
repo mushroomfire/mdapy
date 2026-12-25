@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 
 from mdapy._core import analysis as _native
+from mdapy.core import _conditions
 from mdapy.core._atoms import _mask
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -24,64 +25,121 @@ from mdapy.errors import InvalidParameter
 _BLOCK = 1 << 20
 
 
+class _Matching:
+    """The atoms of the frames of a trajectory in the order of its first
+    frame: matched by their ids where it has an id column."""
+
+    def __init__(self) -> None:
+        self.__count = 0  # frames seen
+        self.__n = 0
+        self.__order = self.__ids = None
+
+    def __call__(self, frame: System) -> np.ndarray | None:
+        """The index in the next frame of each atom of the first one; None
+        when they are in the same order."""
+        t, n = self.__count, self.__n
+        self.__count += 1
+        table = frame.table
+        if t == 0:
+            self.__n = len(frame)
+            if "id" in table.columns:
+                ids = table["id"].to_numpy()
+                self.__order = np.argsort(ids, kind="stable")
+                self.__ids = ids[self.__order]
+                if (self.__ids[1:] == self.__ids[:-1]).any():
+                    raise InvalidParameter("frame 0 has repeated ids")
+            return None
+        if len(frame) != n:
+            raise InvalidParameter(f"frame {t} has {len(frame)} atoms, frame 0 has {n}")
+        if self.__ids is None:
+            return None
+        if "id" not in table.columns:
+            raise InvalidParameter(f"frame {t} has no id column, frame 0 has one")
+        mine = table["id"].to_numpy()
+        order = np.argsort(mine, kind="stable")
+        if not np.array_equal(mine[order], self.__ids):
+            raise InvalidParameter(f"frame {t} has other ids than frame 0")
+        # the atom of this frame with the id of each atom of the first
+        match = np.empty(n, dtype=np.int64)
+        match[self.__order] = order
+        return match
+
+
+class _Unwrapping:
+    """The positions of the frames of a trajectory, given one after the
+    other, that follow each atom through the periodic boundaries: by its
+    image flags where both frames have an image column, else by the periodic
+    image nearest to its previous position."""
+
+    def __init__(self) -> None:
+        self.__last = self.__previous = self.__before = None
+
+    def __call__(
+        self, frame: System, x: np.ndarray, match: np.ndarray | None
+    ) -> np.ndarray:
+        """The positions of the next frame: x are its positions in the order
+        of the first frame, which match gives, None for the same order."""
+        table = frame.table
+        now = None
+        if "image" in table.columns:
+            image = table["image"].to_numpy()
+            image = image if match is None else image[match]
+            now = x + image @ frame.box.matrix
+        if self.__last is None:
+            last = x if now is None else now
+        elif now is not None and self.__before is not None:
+            last = self.__last + (now - self.__before)
+        else:
+            # the step in the fractional coordinates of this frame, by the
+            # nearest image
+            step = frame.box.to_fractional(x) - frame.box.to_fractional(self.__previous)
+            periodic = frame.box.pbc
+            step[:, periodic] -= np.round(step[:, periodic])
+            last = self.__last + step @ frame.box.matrix
+        self.__last, self.__previous, self.__before = last, x, now
+        return last
+
+
+def _reads_positions(column: str, frame: System) -> bool:
+    """Whether a column, a component or an expression is of the positions of
+    the atoms, as they are in the frame: not with their image flags."""
+    schema = frame.table.schema
+    found = _conditions.reference(column, schema)
+    if found is not None:
+        return found[0] == "positions"
+    read = _conditions.expression(column, schema).meta.root_names()
+    return "positions" in read and "image" not in read
+
+
 def _follow(
     frames: Iterable[System], unwrap: bool, column: str = "positions"
 ) -> Iterator[np.ndarray]:
     """The values of a column in each frame, the atoms in the order of the
     first frame, matched by their ids where it has an id column. With
-    unwrap, positions follow each atom from frame to frame by its image
-    flags where both frames have an image column, else by the periodic image
-    nearest to its previous position."""
-    unwrap = unwrap and column == "positions"
-    n = ids = None
-    last = previous = before = None
+    unwrap, positions follow each atom from frame to frame, also in a component
+    of them or an expression, unless it reads the image flags itself."""
+    unwrapping = _Unwrapping() if unwrap else None
+    matching = _Matching()
+    t = -1
     for t, frame in enumerate(frames):
-        table = frame.table
-        if t == 0:
-            n = len(frame)
-            if "id" in table.columns:
-                ids = table["id"].to_numpy()
-                first_order = np.argsort(ids, kind="stable")
-                sorted_ids = ids[first_order]
-                if (sorted_ids[1:] == sorted_ids[:-1]).any():
-                    raise InvalidParameter("frame 0 has repeated ids")
-        if len(frame) != n:
-            raise InvalidParameter(f"frame {t} has {len(frame)} atoms, frame 0 has {n}")
+        match = matching(frame)
+        if unwrapping is not None and _reads_positions(column, frame):
+            x = frame["positions"]
+            x = unwrapping(frame, x if match is None else x[match], match)
+            if column == "positions":
+                yield x
+                continue
+            if match is not None:  # in the order of this frame
+                x = x[np.argsort(match)]
+            frame = frame.with_columns(positions=x)
         try:
             x = np.asarray(frame[column], dtype=np.float64)
         except (TypeError, ValueError):
             raise InvalidParameter(f"{column} is not numbers") from None
-        image = table["image"].to_numpy() if "image" in table.columns else None
-        if ids is not None and t > 0:
-            if "id" not in table.columns:
-                raise InvalidParameter(f"frame {t} has no id column, frame 0 has one")
-            mine = table["id"].to_numpy()
-            order = np.argsort(mine, kind="stable")
-            if not np.array_equal(mine[order], sorted_ids):
-                raise InvalidParameter(f"frame {t} has other ids than frame 0")
-            # the atom of frame t with the id of each atom of frame 0
-            match = np.empty(n, dtype=np.int64)
-            match[first_order] = order
+        if match is not None:
             x = x[match]
-            image = None if image is None else image[match]
-        if not unwrap:
-            yield x
-            continue
-        now = None if image is None else x + image @ frame.box.matrix
-        if t == 0:
-            last = x if now is None else now
-        elif now is not None and before is not None:
-            last = last + (now - before)
-        else:
-            # the step in the fractional coordinates of this frame, by the
-            # nearest image
-            step = frame.box.to_fractional(x) - frame.box.to_fractional(previous)
-            periodic = frame.box.pbc
-            step[:, periodic] -= np.round(step[:, periodic])
-            last = last + step @ frame.box.matrix
-        previous, before = x, now
-        yield last
-    if n is None:
+        yield x
+    if t < 0:
         raise InvalidParameter("there are no frames")
 
 
@@ -187,7 +245,8 @@ class LindemannResult(Result):
         The index averaged over every pair of atoms.
     atomic : numpy.ndarray
         (N,) float64, the index of each atom, averaged over its pairs, the atoms in
-        the order of the first frame.
+        the order of the first frame. The index of a pair divides by its mean
+        distance: it is NaN for two atoms at one position in every frame.
     running : numpy.ndarray
         (T,) float64, the index of the frames up to each one.
     """
@@ -314,12 +373,14 @@ class TimeAverage:
     ----------
     quantity : str or callable
         A column of numbers of the atoms, such as ``"positions"`` or
-        ``"csp"``; ``"box"`` for the lattice vectors; or a function of a frame
+        ``"csp"``, a component such as ``"positions.z"`` or an expression over
+        the columns; ``"box"`` for the lattice vectors; or a function of a frame
         that gives a number, or an array of the same shape in every frame,
         such as the g(r) of a radial distribution function.
     unwrap : bool, optional
-        For positions: follow the atoms through the periodic boundaries
-        (True, default), or average the positions as they are.
+        For positions, their components and the expressions that read them
+        without the ``image`` column: follow the atoms through the periodic
+        boundaries (True, default), or take the positions as they are.
     """
 
     def __init__(self, quantity: str | Callable[[System], Any], *, unwrap: bool = True):
@@ -409,7 +470,8 @@ class TimeSeries:
         A column of numbers, a component such as ``"positions.z"`` or an
         expression over the columns, reduced by ``operation`` in each frame;
         or a function of a frame that gives a number, or an array of the
-        same shape in every frame.
+        same shape in every frame. Positions are those in the frame, not
+        followed through the periodic boundaries.
     operation : str, optional
         For a column, one of ``OPERATIONS`` of ``reduce``. Default mean.
     """

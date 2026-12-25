@@ -317,3 +317,36 @@ def test_an_atom_close_to_its_own_image():
     table = check_frames([alone, pair])
     assert table["too_close"].to_list() == [True, True]
     assert table["closest"][0] == pytest.approx(table["closest"][1])
+
+
+def test_a_prediction_that_is_not_a_number_is_an_error(frames):
+    """It counts, as an infinite error, and comes first among the worst; a frame
+    without the label does not count."""
+
+    class Broken(Scaled):
+        def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+            r = super().compute(system, properties, neighbors=neighbors)
+            wrong = {
+                frames[2].info["energy"]: np.nan,
+                frames[4].info["energy"]: np.inf,
+            }.get(system.info.get("energy"))
+            if wrong is None:
+                return r
+            return CalculatorResult(
+                energy=wrong, forces=r.forces * wrong, volume=r.volume, virial=r.virial
+            )
+
+    bare = mdapy.System(table=frames[0].table.drop("forces"), box=frames[0].box)
+    found = predict([*frames, bare], Broken(EAM.zhou(["Cu"]), 1.1))
+    errors = found.rmse()
+    assert errors["energy"] == errors["forces"] == np.inf
+    assert np.isfinite(errors["virial"])
+    for by in ("energy_error", "force_rmse", "force_max_error"):
+        order = found.worst(7, by=by).tolist()
+        assert order[:2] == [2, 4] and order[-1] == 6
+    table = found.table()
+    assert np.isinf(table["force_rmse"][2]) and np.isnan(table["force_rmse"][6])
+    # a model without virials has no error of them, and a label left out neither
+    without = predict(frames, Scaled(EAM.zhou(["Cu"]), 1.1, virial=False))
+    assert np.isnan(without.rmse()["virial"])
+    assert np.isfinite(predict([*frames, bare], EAM.zhou(["Cu"])).rmse()["forces"])

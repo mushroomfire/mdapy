@@ -548,3 +548,31 @@ def test_restart_files_are_of_runs_in_mdapy(tmp_path, potential):
             md.save(tmp_path / "md.restart")
         with pytest.raises(InvalidParameter, match="write_restart"):
             md.run(10, restart=tmp_path / "md.restart", restart_every=5)
+
+
+def test_masses_that_lammps_does_not_take(setfl, potential):
+    """LAMMPS moves the atoms with the masses of the potential's file or of the
+    elements: a column of others is refused, one of another table is taken; with
+    MDAPY's own dynamics the velocities have the masses of the column."""
+    system = crystal()
+    with MolecularDynamics(system, potential) as md:
+        kinds = md.lammps.numpy.extract_atom("type")[: len(system)]
+        taken = md.lammps.numpy.extract_atom("mass").ravel()[-2:][kinds - 1]
+        ids = md.lammps.numpy.extract_atom("id")[: len(system)]
+    taken = taken[np.argsort(ids)]
+    with MolecularDynamics(system.with_columns(mass=1.004 * taken), potential) as md:
+        md.velocities(300, seed=1)
+        md.run(2)
+    heavy = taken.copy()
+    heavy[5] *= 1.02
+    with pytest.raises(
+        InvalidParameter, match="the mass column gives atom 5, .*own dyn"
+    ):
+        MolecularDynamics(system.with_columns(mass=heavy), potential)
+    heavy = system.with_columns(mass=4 * taken)
+    with MolecularDynamics(heavy, EAM(setfl)) as md:
+        md.velocities(300, seed=1)
+        v = md.system["velocities"]
+        kinetic = 2 * taken @ (v**2).sum(axis=1) * units.AMU_A2_PER_PS2_TO_EV
+        thermal = 1.5 * (len(system) - 1) * units.BOLTZMANN * 300
+        assert kinetic == pytest.approx(thermal, rel=1e-9)

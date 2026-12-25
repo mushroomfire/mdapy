@@ -157,7 +157,10 @@ one part in a million. Langevin dynamics adds friction and random forces for
 half a step before and after each step. Every step calls the calculator
 once; a neighbor list with a skin of 1 Å serves several steps while the box
 keeps its shape. The masses are those of the `mass` column, or of the
-elements; LAMMPS takes those of some potential files, such as EAM's.
+elements. LAMMPS takes those of the elements or of the potential's file, such as EAM's, and
+`MolecularDynamics` with a `LAMMPS` calculator raises `InvalidParameter` where the `mass`
+column differs from them by more than 0.5 %; the dynamics of a potential of MDAPY take the
+masses of the column.
 
 ## Errors
 

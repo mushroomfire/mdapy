@@ -177,3 +177,17 @@ def test_on_the_gpu(monkeypatch):
     cpu = free_energy(crystal, lennard_jones(), 30.0, pressure=None, **FAST)
     on = free_energy(crystal, gpu, 30.0, pressure=None, **FAST)
     assert on.free_energy[0] == pytest.approx(cpu.free_energy[0], abs=2e-3)
+
+
+def test_the_masses_of_the_mass_column(argon):
+    """Isotopes: four times the mass lowers the free energy by 3/2 kT ln 4."""
+    temperature = 30.0
+    kt = units.BOLTZMANN * temperature
+    light = free_energy(argon, lennard_jones(), temperature, pressure=None, **FAST)
+    heavy = argon.with_columns(mass=4 * module._masses(argon))
+    found = free_energy(heavy, lennard_jones(), temperature, pressure=None, **FAST)
+    difference = found.free_energy[0] - light.free_energy[0]
+    assert difference == pytest.approx(-1.5 * kt * np.log(4), abs=4e-4)
+    # and as a gas
+    gas = module._ideal_gas(heavy, temperature) - module._ideal_gas(argon, temperature)
+    assert gas == pytest.approx(-1.5 * kt * np.log(4), rel=1e-12)

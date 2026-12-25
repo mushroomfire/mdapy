@@ -207,6 +207,10 @@ def _run_seed(seed: int, stream: int, run: int) -> int:
     )
 
 
+# the masses of one element in the tables of different programs differ by less
+_SAME_MASS = 0.005
+
+
 class _Lammps:
     """The state of the dynamics in LAMMPS and its steps."""
 
@@ -321,6 +325,8 @@ create_box {len(potential.elements)} box
                 self.__n, ids, types.tolist(), x.ravel().tolist(), v, shrinkexceed=True
             )
             held = int(lmp.get_natoms())
+            # those of the elements, or of the file of the potential
+            taken = np.array(lmp.numpy.extract_atom("mass"), dtype=float).ravel()
         except Exception as error:
             self.close()
             raise InvalidParameter(f"LAMMPS: {error}") from None
@@ -329,6 +335,19 @@ create_box {len(potential.elements)} box
             raise InvalidParameter(
                 f"LAMMPS holds {held} of the {self.__n} atoms of the system"
             )
+        if "mass" in system.table.columns:
+            wanted = system["mass"]
+            taken = taken[-len(potential.elements) :][types - 1]
+            other = np.flatnonzero(np.abs(wanted - taken) > _SAME_MASS * taken)
+            if len(other):
+                self.close()
+                k = other[0]
+                raise InvalidParameter(
+                    f"the mass column gives atom {k}, {SYMBOLS[numbers[k]]}, a mass of "
+                    f"{wanted[k]:g} amu, and LAMMPS moves it with {taken[k]:g} amu: leave "
+                    "the column out, or take a potential of MDAPY, whose own dynamics "
+                    "take the masses of the column"
+                )
 
     # -- the LAMMPS instance --------------------------------------------
 

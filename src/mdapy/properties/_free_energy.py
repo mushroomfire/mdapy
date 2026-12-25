@@ -25,8 +25,8 @@ from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken
-from mdapy.elements import atomic_masses
 from mdapy.errors import Cancelled, InvalidParameter, MissingProperty
+from mdapy.properties._phonons import _masses
 from mdapy.simulation._controls import Switch
 from mdapy.simulation._dynamics import MolecularDynamics, _read_written
 
@@ -227,10 +227,6 @@ def _integral(md: MolecularDynamics, path: str, sign: int = 1) -> float:
     """The integral of the first column over the second of a printed file."""
     data = _read_written(md.lammps, path)
     return sign * float(np.trapezoid(data[:, 0], data[:, 1]))
-
-
-def _masses(system: System) -> np.ndarray:
-    return atomic_masses(system.table["element"].cast(str).to_list())
 
 
 def _elements(system: System) -> tuple[list[str], np.ndarray]:

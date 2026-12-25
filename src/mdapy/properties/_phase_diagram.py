@@ -144,9 +144,17 @@ def _mixing(x: np.ndarray) -> np.ndarray:
 
 
 def _lower_hull(x: np.ndarray, y: np.ndarray) -> list[int]:
-    """The indices of the lower convex hull of points in order of x."""
-    hull: list[int] = []
+    """The indices of the lower convex hull of points in order of x; of points
+    at the same x only the lowest counts."""
+    lowest: list[int] = []
     for k in range(len(x)):
+        if lowest and x[k] - x[lowest[-1]] <= 1e-12:
+            if y[k] < y[lowest[-1]]:
+                lowest[-1] = k
+        else:
+            lowest.append(k)
+    hull: list[int] = []
+    for k in lowest:
         while len(hull) >= 2:
             a, b = hull[-2], hull[-1]
             if (y[b] - y[a]) * (x[k] - x[a]) >= (y[k] - y[a]) * (x[b] - x[a]):
@@ -263,7 +271,7 @@ def binary_phase_diagram(
                 "no phase reaches the fractions 0 and 1: add one that does"
             )
         hull = finite[_lower_hull(x_all[finite], y_all[finite])]
-        nearest = np.clip(np.searchsorted(x_all[hull], grid), 0, len(hull) - 1)
+        nearest = np.clip(np.searchsorted(x_all[hull], grid - 1e-12), 0, len(hull) - 1)
         on_hull = np.abs(x_all[hull][nearest] - grid) < 1e-12
         stable[k, on_hull] = labels[hull][nearest[on_hull]]
         for a, b in zip(hull[:-1], hull[1:]):

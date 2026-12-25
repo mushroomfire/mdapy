@@ -2,9 +2,14 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
-Each computation of the [DFT](dft.md) can write its steps to a log, keeps every parameter it took with its result, and can save its ground state for the next one to start from. Labels of a training set carry all of it into their files.
+The [DFT](dft.md) leaves three kinds of record. A log shows every step of a calculation
+while it runs. Every result contains the parameters it was computed with, and so does each
+label of a training set in its file. And you can save a ground state, so that a later
+calculation starts from it.
 
 ## The log and the parameters of each computation
+
+Set `log` to the name of a file, or to a stream such as `sys.stdout`:
 
 <!-- skip-test -->
 ```python
@@ -15,6 +20,8 @@ dft = DFT(300.0, kpoints=(2, 2, 2), sigma=0.2, log="dft.log")
 system = read("al4.xyz")
 write("labels.xyz", dft.compute(system, ("energy", "forces", "virial")).attach(system))
 ```
+
+For four atoms of aluminium the log looks like this:
 
 ```text
 # MDAPY 2.2.0, DFT, 2026-11-25 13:15:35
@@ -32,53 +39,53 @@ write("labels.xyz", dft.compute(system, ("energy", "forces", "virial")).attach(s
 # calculation 1: converged in 5 steps, 0.86 s; energy -249.978991 eV, largest force 0.184590 eV/Å, pressure -4.4583 GPa
 ```
 
-`log` takes a path, or a stream such as `sys.stdout`. The first computation of a
-calculator writes the file anew, and the next ones add to it. The heading names MDAPY,
-the GPU and the machine. Each computation then writes:
+The first calculation of a calculator starts the file anew, and later ones add to it. The
+heading names the version of MDAPY, the GPU and the machine. Each calculation then writes:
 
-- a line with its atoms, the mesh and its irreducible k-points, the operations of the
-  symmetry, the bands and the FFT grid;
-- its parameters as one line of JSON, when they differ from the last ones written;
-- a row for every step of the self-consistent field, the steps in single precision of
-  `precision="mixed"` marked where they begin and end, and with spin the steps whose
-  magnetization stays that of `magmoms`;
-- with [`rescue`](scf.md#rescuing-a-field), where a field did not converge, the attempt that
-  follows, of how many, and what it changes;
-- its end: the steps, the seconds, the energy, the largest force and, with the virial,
-  the pressure, and how far apart the energies of the last input and output densities are;
-  or, if it stopped, where and why.
+- one line with the atoms, the mesh and the number of irreducible k-points, the number of
+  symmetry operations, the bands and the FFT grid;
+- its parameters as one line of JSON, if they differ from the last ones written;
+- one row for every step of the self-consistent field. Two kinds of steps are marked where
+  they begin and end: the steps in single precision with `precision="mixed"`, and with
+  spin the steps that keep the magnetization at `magmoms`;
+- with [`rescue`](scf.md#rescuing-a-field), if a field does not converge, a line that says
+  which attempt follows, how many there are and what it changes;
+- a last line with the number of steps, the seconds, the energy, the largest force, the
+  pressure if the virial was computed, and how far apart the energies of the last input
+  and output densities are. If the calculation stopped early, the line says where and why.
 
-Lines that are not rows start with `#`, so that `numpy.loadtxt("dft.log")` reads the rows
-of every computation as one table; its first column tells them apart.
+All lines except the rows start with `#`, so `numpy.loadtxt("dft.log")` reads the rows of
+all calculations as one table. The first column tells the calculations apart.
 
 | Column | Unit | Meaning |
 |---|---|---|
-| `calculation` | | the number of the computation among those of the calculator, `last["calculation"]` |
+| `calculation` | | the number of the calculation, counted from the first of the calculator, as in `last["calculation"]` |
 | `step` | | the step of the self-consistent field, from 1 |
-| `free_energy` | eV | the free energy of the step, of its input density (Harris–Foulkes); that of the last step is the label |
-| `change` | eV | from the step before, `nan` for the first |
-| `residual` | eV | the Hartree energy of the change of the density, which `tolerance` bounds |
+| `free_energy` | eV | the free energy of the step, computed from its input density (Harris–Foulkes). The value of the last step is the energy of the label |
+| `change` | eV | the change of the free energy since the previous step; `nan` in the first step |
+| `residual` | eV | the Hartree energy of the change of the density, which must fall below `tolerance` |
 | `magnetization` | Bohr magneton | the moment of the cell, 0 without spin |
 | `absolute` | Bohr magneton | the integral of the absolute magnetization over the cell, which also counts moments that cancel; 0 without spin |
 | `fermi` | eV | the Fermi level |
-| `davidson` | | the iterations of the eigensolver, summed over the k-points and spins |
-| `wall` | s | the seconds since the self-consistent field began |
+| `davidson` | | the number of iterations of the eigensolver, summed over the k-points and spins |
+| `wall` | s | the time since the self-consistent field began |
 
-The log costs the run nothing it does not already have. The numbers of a step are those
-the self-consistent field keeps of each step, already on the processor, so
-nothing more comes from the GPU. Without a log, no step is reported. Under MPI the first
-process writes; threads that share a GPU give each calculator its own file.
+Writing a log does not slow the calculation down, because it only writes numbers that
+MDAPY already has on the processor. Under MPI only the first process writes. If several
+threads share a GPU, give each calculator a log file of its own.
 
 ## What each label keeps
 
-Each computation keeps every parameter it took in `last["parameters"]`, its defaults and
-`"auto"` resolved: the mixing, `ecutrho`, the mesh, the bands, the symmetry, the precision
-and the kernels, as they ran. Its result keeps them in `info["dft"]`, which `attach` puts
-into the frame and `write` into each frame of an extended XYZ file. A label so says how it
-was computed, with or without a log. With spin the result also keeps `magnetization` and
-`absolute_magnetization` in its `info`, so that the magnetic states of the labels of a set
-can be compared from the file. A later version of MDAPY, whose defaults may change,
-computes a label again from its record:
+A label says how it was computed, whether you write a log or not. After each calculation,
+`last["parameters"]` contains every parameter as it was really used, with defaults and
+`"auto"` replaced by their values: the mixing, `ecutrho`, the mesh, the bands, the
+symmetry, the precision and the kernels. The result has the same record in `info["dft"]`.
+`attach` puts it into the frame, and `write` into each frame of an extended XYZ file. With
+spin, `info` also contains `magnetization` and `absolute_magnetization`, so that you can
+compare the magnetic states of the labels from the file alone.
+
+The record also lets a later version of MDAPY, which may have other defaults, repeat the
+calculation:
 
 <!-- skip-test -->
 ```python
@@ -94,36 +101,36 @@ print(again.compute(frame).energy, frame.info["energy"])
 | Key | Meaning |
 |---|---|
 | `mdapy` | the version of MDAPY |
-| `arguments` | the arguments of `DFT` that give the same computation: those of the [parameters of `DFT`](dft.md#parameters) but `pseudopotentials`, `gpu`, `comm`, `log` and `start`; `kpoints` is the mesh itself, also where `kspacing` chose it, beside `smearing` and `sigma` |
-| `pseudopotentials` | of each element, the name of its file and its SHA-256: another file of the same name is another pseudopotential |
-| `internal` | the settings of the self-consistent field that `DFT` does not take, such as the steps of the history of Pulay's mixing, by their names inside, in eV and Å as the rest |
-| `environment` | the variables `MDAPY_DFT_*` that were set |
-| `constraint_radii`, `constraint_inner_radii` | with `constrain_moments`, the outer and the inner radius in Å of the spheres of each element, between which their edge falls smoothly to zero; the moments depend on them |
-| `gpu`, `processes` | the GPU, and the processes of `comm` |
-| `commit` | the commit of the sources of MDAPY (`"mdapy"`) and of its GPU part (`"gpu"`), with `-dirty` when they had changes not committed, `"unknown"` when built outside a git checkout |
-| `noncollinear_gga` | with noncollinear spins and PBE, PBEsol or HSE06, the form of the gradient correction ([noncollinear spins](noncollinear.md)): `"multicollinear"` with the window of `|m|/n` between `below` and `above` and the `pairs` of directions, or with spin-orbit coupling and moments that start parallel `"axis"` with the `axis` |
+| `arguments` | the arguments of `DFT` that repeat the calculation: all [parameters of `DFT`](dft.md#parameters) except `pseudopotentials`, `gpu`, `comm`, `log` and `start`, and except `spin_orbit`, which the record does not contain yet, so pass it yourself. `kpoints` is the mesh itself, even if `kspacing` chose it |
+| `pseudopotentials` | for each element, the name of the file and its SHA-256, which tells apart two different files of the same name |
+| `internal` | settings of the self-consistent field that are not arguments of `DFT`, under their internal names and in eV and Å. An example is the number of earlier steps that Pulay mixing uses |
+| `environment` | the environment variables `MDAPY_DFT_*` that were set |
+| `constraint_radii`, `constraint_inner_radii` | with `constrain_moments`, the outer and the inner radius in Å of the spheres of each element. The weight of a sphere falls smoothly to zero between them, and the moments depend on both |
+| `gpu`, `processes` | the name of the GPU, and the number of processes in `comm` |
+| `commit` | the git commit from which MDAPY (`"mdapy"`) and its GPU part (`"gpu"`) were built. `-dirty` is added if there were uncommitted changes, and it is `"unknown"` for a build outside a git checkout |
+| `noncollinear_gga` | with noncollinear spins and PBE, PBEsol or HSE06, the form of the gradient correction ([noncollinear spins](noncollinear.md)). It is `"multicollinear"` with the window of `|m|/n` between `below` and `above` and the `pairs` of directions, or, with spin-orbit coupling and moments that start parallel, `"axis"` with the `axis` |
 
-The result of a computation adds to `last["parameters"]`, in its `info["dft"]`:
+`info["dft"]` of a result contains a few more keys than `last["parameters"]`:
 
 | Key | Meaning |
 |---|---|
-| `iterations` | the steps of the self-consistent field |
+| `iterations` | the number of steps of the self-consistent field |
 | `accuracy` | the Hartree energy of the change of the density at the last step in eV, at most `tolerance` |
-| `moments` | with spin, a dict of what the moments are: `magmoms` is `"sphere"` when they are those within the spheres of `sphere_radius` (Å), and `"constraint"` when they are those of the spheres of the constraint, with `constrain_moments` or `hessian`; `sphere_radius` is the radius |
-| `rescue` | after a [rescue](scf.md#rescuing-a-field), its remedy, steps and settings, and what became of the moments; `arguments` are then those of the first attempt |
-| `energy_less_constraint` | with `constrain_moments`, whether `energy` is that of the result less `constraint_energy`: true with `"penalty"`, false with the exact constraint |
+| `moments` | with spin, a dict that says how the moments are defined. `magmoms` is `"sphere"` if they were integrated in spheres of the radius `sphere_radius` (Å). It is `"constraint"` if they were integrated in the spheres of the constraint, as with `constrain_moments` or `hessian` |
+| `rescue` | after a [rescue](scf.md#rescuing-a-field), the remedy, its steps and settings, and what became of the moments. `arguments` are then those of the first attempt |
+| `energy_less_constraint` | with `constrain_moments`, whether `constraint_energy` was subtracted from `energy`: true with `"penalty"`, false with the exact constraint |
 
-The record gives the same computation, not the same digits: another GPU, or other
-kernels, add in another order, and the results agree to the tolerance.
+The record repeats the calculation, but not every digit. Another GPU or other kernels add
+numbers in another order, so the results agree only within the tolerance.
 
 ## The ground state in a file
 
-`save` writes the ground state of the last computation, and `start` takes it up again:
-the first computation then starts from its density, and from the occupations of the
-projectors of PAW or DFT+U, in place of those of the free atoms, as to compute the same
-structure with another tolerance or more steps of the self-consistent field. Its first
-step solves the bands tightly in that potential, and it converges in a few steps: 4 atoms
-of aluminium in 3 instead of 7, PAW silicon in 4 instead of 10.
+You may want to repeat a calculation of the same structure with a smaller tolerance or
+more steps. `save` writes the ground state of the last calculation to a file, and the
+argument `start` reads it back. The first calculation of the new calculator then starts
+from this density, and with PAW or DFT+U also from the occupations of the projectors,
+instead of from free atoms. It converges in a few steps: 4 atoms of aluminium take 3
+instead of 7, and PAW silicon takes 4 instead of 10.
 
 <!-- skip-test -->
 ```python
@@ -139,49 +146,56 @@ tighter = DFT(500.0, kspacing=0.2, tolerance=1e-9, start="al32.npz")
 result = tighter.compute(system)  # in a few steps
 ```
 
-The file is NumPy's `.npz`, which `numpy.load(path)` reads without pickles. The file
-is written whole or not at all, by the first process under MPI. It holds:
+The file has NumPy's format `.npz`, and `numpy.load(path)` reads it without pickles. It is
+written either completely or not at all, and under MPI by the first process. It contains:
 
 | Array | Shape | Unit | Meaning |
 |---|---|---|---|
 | `format`, `version` | | | `"MDAPY DFT ground state"` and 1, the version of the file |
-| `parameters` | | | the record of the computation, as `last["parameters"]`, as JSON |
-| `elements` | (N,) str | | the atoms |
-| `cell`, `positions` | (3, 3), (N, 3) float64 | Å | the rows of the cell, and the atoms as given |
+| `parameters` | | | the record of the calculation, `last["parameters"]`, as JSON |
+| `elements` | (N,) str | | the element of each atom |
+| `cell`, `positions` | (3, 3), (N, 3) float64 | Å | the cell vectors as rows, and the positions as you gave them |
 | `energy`, `fermi` | float64 | eV | the free energy and the Fermi level |
 | `forces` | (N, 3) float64 | eV/Å | the forces |
-| `density` | (spins, n1, n2, n3) float64 | electrons/Å³ | on the FFT grid of the density, with the augmentation charges; with spin, up then down |
+| `density` | (spins, n1, n2, n3) float64 | electrons/Å³ | the density on its FFT grid, including the augmentation charges; with spin, up first and then down |
 | `kpoints`, `weights` | (K, 3), (K,) float64 | | the irreducible k-points in fractions of the reciprocal vectors, and their weights, adding to 1 |
 | `eigenvalues` | (spins, K, bands) float64 | eV | the bands |
-| `occupations` | (spins, K, bands) float64 | | of each band, from 0 to 1 (Methfessel–Paxton and Marzari–Vanderbilt a little beyond); a band holds 2 electrons without spin, 1 with |
+| `occupations` | (spins, K, bands) float64 | | the occupation of each band, from 0 to 1, or slightly outside this range with Methfessel–Paxton and Marzari–Vanderbilt. A full band holds 2 electrons without spin and 1 with spin |
 | `becsum` | (spins, pairs) float64 | | with PAW or DFT+U, the occupations of the projectors |
-| `magnetic_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | with spin, as `last["magnetic_moments"]` |
+| `magnetic_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | with spin, the same as `last["magnetic_moments"]` |
 | `fermi_levels` | (2,) float64 | eV | with `total_magnetization`, the Fermi levels of spin up and down |
 
-The eigenvalues are those of the last step of the field, which solves the bands that hold
-electrons tightly and the empty ones loosely, as they do not enter the density: in a sheet of
-aluminium the first agreed with bands solved to the end within 1e-6 eV, the empty ones within
-4e-3 eV; the lowest empty one of silicon within 3e-4 eV. A gap read from the file has the
-error of its empty band. The [electronic structure](electronic-structure.md) solves every
-band to the end, but does not take constrained moments yet.
+`spins` is 1 without spin and 2 with collinear spin. With [noncollinear
+magnetism](noncollinear.md) the bands have one part, but the density and `becsum` have
+four: the electrons, and the magnetization along x, y and z. The file does not contain the
+wave functions, because the density alone brings a calculation back to its ground state in
+a few steps.
 
-`spins` is 1 without spin and 2 with; of spinors ([noncollinear magnetism](noncollinear.md))
-the density and `becsum` have four parts, that of the electrons and those of the magnetization
-along x, y and z, and the bands one. The wave functions are not kept: the density
-takes a computation back to its ground state in a few steps.
+Be careful if you read a band gap from this file. The eigenvalues come from the last step
+of the self-consistent field, which solves the empty bands only loosely, because they do
+not enter the density. In a sheet of aluminium, the bands that hold electrons agreed with
+fully converged ones within 1e-6 eV, but the empty ones only within 4e-3 eV. The lowest
+empty band of silicon agreed within 3e-4 eV. The [electronic
+structure](electronic-structure.md) converges every band, but it does not support
+constrained moments yet.
 
-A computation started from a file must be of its elements, in the same order, its cell
-and atoms to 1e-6 Å (an atom moved by a vector of the cell is the same), its
-pseudopotentials by their SHA-256, and its charge; and, as the density is on its
-grid, of its cutoffs, symmetry and spin. `InvalidParameter` says which differs. `save` before a computation
-raises `InvalidParameter`, as does a file that is not a ground state or one of a later
+A calculation can only start from a file that belongs to the same system and settings.
+These must agree:
+
+- the elements, in the same order, and the charge;
+- the cell and the positions, to 1e-6 Å, where an atom may be moved by a vector of the cell;
+- the pseudopotentials, by their SHA-256;
+- the cutoffs, the symmetry and the spin, because the density is stored on its grid.
+
+Otherwise `InvalidParameter` says what differs. The same error is raised if you call
+`save` before any calculation, or if the file is not a ground state or comes from a later
 version.
 
 ## Bands, densities of states and fields in files
 
-`write_electronic` writes one result of the [electronic structure](electronic-structure.md) to
-a file and `read_electronic` gives it back, to compute it on a cluster and to draw it on
-another machine, which needs no GPU:
+You can compute an [electronic structure](electronic-structure.md) on a cluster and draw
+it on another machine, which needs no GPU for this. `write_electronic` writes one result
+to a file, and `read_electronic` reads it back:
 
 <!-- skip-test -->
 ```python
@@ -200,17 +214,19 @@ potential = read_electronic("potential.npz")  # a VolumetricField
 z, mean = potential.planar_average("z")
 ```
 
-They take an `ElectronicBandStructure`, `UnfoldedBandStructure`, `ElectronicDOS`,
-`ProjectedDOS` or `VolumetricField`. The file is NumPy's `.npz`, which `numpy.load` reads
-without pickles: `format`, `"MDAPY electronic structure"`; `version`, 1; `kind`, the name of the
-class; and an array for each attribute of the class, `labels` and `channels` as JSON, and
-the box of a field as `cell` and `origin`. `InvalidParameter` is raised for
-another result, and for a file that is not one of these, is damaged or is of a later version.
-[Cube files](fields.md#cube-and-vasp-files) take a field to other programs.
+These functions work with an `ElectronicBandStructure`, `UnfoldedBandStructure`,
+`ElectronicDOS`, `ProjectedDOS` or `VolumetricField`. The file again has the format
+`.npz`, and `numpy.load` reads it without pickles. It contains `format`
+(`"MDAPY electronic structure"`), `version` (1), `kind` (the name of the class) and an
+array for each attribute of the class. `labels` and `channels` are stored as JSON, and the box of a
+field as `cell` and `origin`. `InvalidParameter` is raised for any other result, and for a
+file that is not one of these, is damaged or comes from a later version. To take a field
+to other programs, write a [cube file](fields.md#cube-and-vasp-files).
 
 ## In molecular dynamics
 
-The DFT's log and that of the dynamics go to two files:
+If you run molecular dynamics with the DFT, the DFT and the dynamics each write a log of
+their own:
 
 <!-- skip-test -->
 ```python
@@ -224,7 +240,7 @@ with MolecularDynamics(read("al32.xyz"), dft, timestep=0.002, log="md.log") as m
     md.run(1000, ensemble="nvt", temperature=300, thermo=10)
 ```
 
-`md.log` holds a row every 10 steps of the dynamics; `dft.log` holds every step of the
-self-consistent field of each of them. The same file for both raises
-`InvalidParameter`. A thousand steps of about ten steps of the self-consistent field each
-make some 10 000 rows, about 1.5 MB.
+`md.log` gets one row for every 10 steps of the dynamics, while `dft.log` gets one for
+every step of every self-consistent field. If each of the 1000 time steps takes about ten
+of them, this makes some 10 000 rows, or about 1.5 MB. The two logs must be different
+files, otherwise `InvalidParameter` is raised.

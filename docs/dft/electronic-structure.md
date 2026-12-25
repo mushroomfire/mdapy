@@ -70,13 +70,13 @@ the energy.*
 
 ![Electronic structure of iron](images/electronic-iron.png)
 
-*The bands of ferromagnetic iron, with 2.26 Bohr magnetons per atom: spin up in solid lines,
-spin down in dashed lines. At Γ the d bands of the two spins are 2 to 3 eV apart. The density
-of states is drawn to the right for spin up and to the left for spin down.*
+*The bands of ferromagnetic iron, with 2.26 Bohr magnetons per atom: spin up in solid
+lines, spin down in dashed lines. At Γ the d bands of the two spins are 2 to 3 eV apart.
+The density of states is drawn to the right for spin up and to the left for spin down.*
 
-The same calls also work with spin-orbit coupling and noncollinear moments. The bands are then
-spinors: instead of one set for each spin there is a single set, and each band holds one
-electron. `energies` therefore has S = 1 and twice as many bands as without spin.
+The same calls also work with spin-orbit coupling and noncollinear moments. The bands are
+then spinors: instead of one set for each spin there is a single set, and each band holds
+one electron. `energies` therefore has S = 1 and twice as many bands as without spin.
 
 <!-- skip-test -->
 ```python
@@ -95,10 +95,10 @@ with plot.style():
 
 ![Bands of tungsten with spin-orbit coupling](images/electronic-tungsten.png)
 
-*The bands of bcc tungsten without spin-orbit coupling (gray) and with it (blue). At Γ, the
-threefold d level 1.4 eV below the Fermi level splits into four states at −1.57 eV and two at
-−1.06 eV. At P, the level at −3.1 eV splits into four and two states, 0.6 eV apart. Where bands
-cross along the lines, gaps open.*
+*The bands of bcc tungsten without spin-orbit coupling (gray) and with it (blue). At Γ,
+the threefold d level 1.4 eV below the Fermi level splits into four states at −1.57 eV and
+two at −1.06 eV. At P, the level at −3.1 eV splits into four and two states, 0.6 eV apart.
+Where bands cross along the lines, gaps open.*
 
 ## Parameters
 
@@ -107,23 +107,22 @@ cross along the lines, gaps open.*
 | `system` | `System` | | the crystal, periodic along a, b and c, with an `element` column. Its [primitive cell](../properties/phonons.md) is best, because it is the smallest |
 | `calculator` | `DFT` | | the [DFT](dft.md) that converges the density. If it has a communicator of several processes, they share the wave vectors |
 
-The self-consistent field uses the k-points, the smearing, the symmetry and every other setting
-of the calculator, exactly as `DFT.compute` does. After that the density stays fixed. To find
-the energies at other wave vectors, MDAPY solves for the bands once in the potential of this
-density, until the residual norm of every band is below 1e-6 hartree. Quantum ESPRESSO calls
-this `calculation = "bands"`. MDAPY solves as many wave vectors together as fit into
-about 1 GB of GPU memory.
+The self-consistent field uses the k-points, the smearing, the symmetry and every other
+setting of the calculator, exactly as `DFT.compute` does. After that the density stays
+fixed. To find the energies at other wave vectors, MDAPY solves for the bands once in the
+potential of this density, until the residual norm of every band is below 1e-6 hartree.
+Quantum ESPRESSO calls this `calculation = "bands"`. MDAPY solves as many wave vectors
+together as fit into about 1 GB of GPU memory.
 
 ## Results
 
-`electronic_structure` returns an `ElectronicStructure`. The table lists its methods and links
-to the page that explains each.
+`electronic_structure` returns an `ElectronicStructure`. The table lists its methods and
+links to the page that explains each.
 
-Wave vectors are given in units of the reciprocal lattice vectors of the cell: $\mathbf k = (h, k, l)$ is
-$h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3$, with
-$\mathbf a_i\cdot\mathbf b_j = 2\pi\delta_{ij}$. Energies are in eV relative to the
-Fermi level of the self-consistent field, or to the highest occupied level if the occupations
-are fixed.
+Wave vectors are given in units of the reciprocal lattice vectors of the cell: $\mathbf k
+= (h, k, l)$ is $h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3$, with $\mathbf
+a_i\cdot\mathbf b_j = 2\pi\delta_{ij}$. Energies are in eV relative to the Fermi level of
+the self-consistent field, or to the highest occupied level if the occupations are fixed.
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
@@ -156,15 +155,15 @@ are fixed.
 | `mesh_error(fold=2)` | `MeshError` | the error of the energy caused by the mesh of k-points, eV per atom ([page](convergence.md#the-error-of-the-mesh)) |
 | `magnetic_anisotropy(directions, *, mesh=None)` | [`MagneticAnisotropy`](magnetic-anisotropy.md#results) | with collinear spins, the magnetic anisotropy energy from the force theorem |
 
-`bands` counts from the lowest band. The default is the number of bands in the self-consistent
-field, which includes only a few empty ones, so ask for more if you want to see more of the
-conduction bands.
+`bands` counts from the lowest band. The default is the number of bands in the
+self-consistent field, which includes only a few empty ones, so ask for more if you want
+to see more of the conduction bands.
 
 ## Errors
 
 `electronic_structure` raises `InvalidParameter` if the calculator is not a `DFT`, and
-otherwise the errors that `DFT.compute` raises for the system, such as `CalculationFailed` if
-the self-consistent field does not converge. Its methods raise:
+otherwise the errors that `DFT.compute` raises for the system, such as `CalculationFailed`
+if the self-consistent field does not converge. Its methods raise:
 
 | Method | `InvalidParameter` for | `CalculationFailed` when |
 |---|---|---|
@@ -182,19 +181,21 @@ the self-consistent field does not converge. Its methods raise:
 | `phonons` | a supercell or mesh that is not one or three positive integers; a box that is not periodic in every direction; an atom without a mass; a metal with `smearing="fixed"`; settings that the [response](dfpt.md) does not support yet; a charged cell or a fixed total moment | a band or the response does not converge |
 
 The other methods have their errors on their own pages: [`cohp`](bonding.md#errors),
-[`hyperfine`](hyperfine.md#errors), [`zero_field_splitting`](zero-field-splitting.md#errors),
+[`hyperfine`](hyperfine.md#errors),
+[`zero_field_splitting`](zero-field-splitting.md#errors),
 [`dielectric_function`](dielectric-function.md#errors),
 [`electron_phonon`](electron-phonon.md#errors) and
-[`magnetic_anisotropy`](magnetic-anisotropy.md#errors). When several processes share the calculation,
-all of them raise the error.
+[`magnetic_anisotropy`](magnetic-anisotropy.md#errors). When several processes share the
+calculation, all of them raise the error.
 
 Two kinds of calculation support only some of the methods, and the others raise
 `InvalidParameter`:
 
-- **[Constrained moments](constraints.md).** The bands cannot be computed yet, because solving
-  for them at the fixed density would leave out the field that holds the moments. This
-  rules out `energies`, `band_structure`, `dos` and every other method that needs bands. The
-  fields on the grid, `bader`, `hyperfine` and `work_function` still work.
-- **[HSE06](functionals.md#hse06-bands).** `mesh_error` and `magnetic_anisotropy` never work.
-  No method that computes bands works if the self-consistent field ran on more processes than
-  there are k-points times spins, so that several processes shared the bands of one k-point.
+- **[Constrained moments](constraints.md).** The bands cannot be computed yet, because
+  solving for them at the fixed density would leave out the field that holds the moments.
+  This rules out `energies`, `band_structure`, `dos` and every other method that needs
+  bands. The fields on the grid, `bader`, `hyperfine` and `work_function` still work.
+- **[HSE06](functionals.md#hse06-bands).** `mesh_error` and `magnetic_anisotropy` never
+  work. No method that computes bands works if the self-consistent field ran on more
+  processes than there are k-points times spins, so that several processes shared the
+  bands of one k-point.

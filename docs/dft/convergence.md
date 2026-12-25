@@ -2,13 +2,23 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
-A result of the [DFT](dft.md) depends on the cutoff of the plane waves `encut`, the mesh of k-points (`kspacing` or `kpoints`) and, in a metal, the smearing `sigma`. Each is raised, or for the smearing lowered, until the quantity wanted stops changing: differences of energy and forces converge long before total energies, and a stress or a magnetic anisotropy needs more than an energy. Two of the errors left MDAPY estimates itself: the Pulay stress of a finite cutoff and the error of the mesh.
+The numerical accuracy of a [DFT](dft.md) result depends on the cutoff of the plane waves
+(`encut`), the mesh of k-points (`kspacing` or `kpoints`) and, in a metal, the width of
+the smearing (`sigma`). To check it, raise the cutoff, make the mesh denser or reduce the
+smearing until the quantity you need stops changing. How far you have to go depends on the
+quantity. Differences of energy and forces converge long before total energies do, while a
+stress or a magnetic anisotropy needs more than an energy.
+
+MDAPY can estimate two of the remaining errors itself: the [Pulay
+stress](#the-pulay-stress), which comes from the finite cutoff, and the [error of the
+mesh](#the-error-of-the-mesh).
 
 ## Converging the cutoff and the mesh
 
-Raise one at a time, the other held at a high value, and compare each result with that
-of the highest: the energy per atom, the largest difference of a force and the pressure.
-Silicon with one atom off its site, so that the forces are not zero:
+Vary the cutoff and the mesh one at a time and keep the other at a high value. Compare
+each result with the one at the highest setting: the energy per atom, the largest
+difference of any force and the pressure. The example does this for silicon, with one atom
+moved off its site so that the forces are not zero:
 
 <!-- skip-test -->
 ```python
@@ -62,21 +72,23 @@ with plot.style():
 
 ![The energy, a force and the pressure of silicon against the cutoff and the spacing of the mesh](images/dft-convergence.png)
 
-*Silicon of eight atoms, PseudoDojo's norm-conserving file, on an NVIDIA RTX A2000. The
-energy needs the most: within 1 meV per atom from 450 eV and a spacing of 0.25 1/Å,
-where the largest difference of a force is within 1 meV/Å from 350 eV and 0.25 1/Å,
-and the pressure within 0.1 GPa from 350 eV and 0.3 1/Å.*
+*Errors of the energy, the forces and the pressure of eight silicon atoms, against the
+cutoff (left) and the spacing of the k-points (right), with the norm-conserving file of
+PseudoDojo on an NVIDIA RTX A2000. The energy needs the most: it is within 1 meV per atom
+from 450 eV and a spacing of 0.25 1/Å. The forces are within 1 meV/Å from 350 eV and 0.25
+1/Å, and the pressure is within 0.1 GPa from 350 eV and 0.3 1/Å.*
 
-A training set takes the cutoff and the mesh at which its energies are within about
-1 meV per atom and its forces within some 10 meV/Å; elastic constants and relaxed cells
-need the pressure within some 0.1 GPa, which takes a higher cutoff, or the Pulay
-stress below. A metal needs a denser mesh than silicon, the denser the smaller its
-smearing `sigma`.
+For a training set, choose the cutoff and the mesh so that the energies are within about 1
+meV per atom and the forces within about 10 meV/Å. Elastic constants and relaxed cells
+need the pressure within about 0.1 GPa, which takes a higher cutoff or the correction for
+the [Pulay stress](#the-pulay-stress). A metal needs a denser mesh than silicon, and the
+smaller its smearing `sigma`, the denser the mesh has to be.
 
 ### Elastic constants of a metal
 
-Elastic constants ask for the densest mesh of all, because a strain moves the bands
-across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:
+The elastic constants of a metal need the densest mesh of all, because a strain moves
+bands across the Fermi level. The table shows this for fcc aluminium, with PBE at 400 eV
+and the constants in GPa:
 
 | `smearing`, `sigma` (eV) | `kspacing` (1/Å) | Mesh of the cubic cell | C11 | C12 | C44 |
 |---|---|---|---|---|---|
@@ -86,33 +98,39 @@ across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:
 | Marzari-Vanderbilt, 0.25 | 0.065 | 24 × 24 × 24 | 120 | 58 | 33 |
 | Marzari-Vanderbilt, 0.5 | 0.065 | 24 × 24 × 24 | 117 | 60 | 36 |
 
-**The defaults give an aluminium that is not stable**, C11 below C12, and the second row one
-with a negative C44. Neither is an error of the method: Quantum ESPRESSO gives the same
-constants on the same meshes. Converge `kspacing` on the elastic constants of a metal, not on
-its energy.
+**With the defaults aluminium comes out mechanically unstable**, because C11 is smaller
+than C12. In the second row it is unstable too, with a negative C44. The method is not at
+fault: Quantum ESPRESSO finds the same constants on the same meshes. So converge
+`kspacing` for the elastic constants themselves, not for the energy.
 
-`kspacing` rounds the number of points up for each cell, so a cell a little longer or
-shorter may take another mesh. The [elastic constants](../properties/elastic-constants.md)
-and the [quasi-harmonic](../properties/quasi-harmonic.md) properties hold the mesh over their
-small strains; for a fit of your own through a few volumes, give `kpoints`.
+One more detail matters when you compare cells of different size. `kspacing` rounds the
+number of k-points up for each cell, so a slightly longer or shorter cell may get another
+mesh. The [elastic constants](../properties/elastic-constants.md) and the
+[quasi-harmonic](../properties/quasi-harmonic.md) properties keep the mesh fixed over
+their small strains. If you fit energies at a few volumes yourself, set `kpoints` instead.
 
 ## Forces and the grid of the density
 
-The energy depends a little on where the atoms sit between the points of the grid of the
-density, and the forces hold that error too. It is largest for light atoms with hard
-pseudopotentials at a low `encut`, and for charged molecules and ions, whose outer
-electrons spread into the vacuum. The mean force on the atoms, zero in an exact field,
-shows it: MDAPY takes it off the forces and keeps it in `last["net_force"]` (eV/Å). The
-error left in single forces can be somewhat larger than it, so a net force that is not
-small against the forces wanted calls for a higher `encut` or a denser grid, `ecutrho`
-above its default of four times `encut`. A symmetry that turns the atoms into each other, such
-as the inversion of a dimer, removes the net force before it is taken off: `net_force` is
-then zero and does not show the error, and `symmetry=False` does.
+The density is stored on a grid, and the energy depends a little on where the atoms sit
+between the grid points. The forces contain this error too. It is largest for light atoms
+with hard pseudopotentials at a low `encut`, and for charged molecules and ions, whose
+outer electrons spread into the vacuum.
 
-With norm-conserving files whose partial core charge is compact, as that of oxygen, the
-density at four times a low `encut` also cuts that core: it rings about zero where there is
-nothing but vacuum. The largest value it keeps 3 to 8 bohr from the nucleus, of PseudoDojo's
-files:
+The mean force on the atoms shows how large the error is, because without it the mean
+would be zero. MDAPY subtracts this mean from the forces and stores it in
+`last["net_force"]` (eV/Å). The error that remains in single forces can be somewhat
+larger. If the net force is not small compared with the accuracy you need, raise `encut`,
+or make the grid denser by setting `ecutrho` above its default of four times `encut`.
+
+A symmetry that maps the atoms onto each other, such as the inversion of a dimer, cancels
+the net force before it is measured. `net_force` is then zero and says nothing about the
+error. Use `symmetry=False` to see it.
+
+There is a second reason for a denser grid. Some norm-conserving files, such as the one
+for oxygen, have a compact partial core charge. At a low `encut`, a density cutoff of four
+times `encut` cuts this core off, and the density oscillates around zero where there
+should only be vacuum. The table lists the largest value left between 3 and 8 bohr from
+the nucleus, for files of PseudoDojo:
 
 | File | `encut` (eV) | `ecutrho` 4 `encut` | 8 `encut` | 12 `encut` |
 |---|---|---|---|---|
@@ -121,19 +139,21 @@ files:
 | C | 544 | 2e-7 | | |
 | Fe | 1088 | 4e-8 | | |
 
-With a gradient correction four times `encut` is then too coarse for a cell with vacuum.
-Triplet O₂ in a box of 5.5 × 5.7 × 6.5 Å, PBE at 544 eV, the energy against that at 16
-times `encut` and the force along the bond, which is −0.7150 eV/Å there:
+With a gradient-corrected functional such as PBE, four times `encut` is then too coarse
+for a cell with vacuum. The next table shows it for triplet O₂ in a box of 5.5 × 5.7 × 6.5
+Å, with PBE at 544 eV. The energy is given relative to its value at 16 times `encut`. The
+force is the one along the bond, which is −0.7150 eV/Å at 16 times `encut`:
 
-| `ecutrho` | Energy (meV) | Force (eV/Å) | Change with the place on the grid |
+| `ecutrho` | Energy (meV) | Force (eV/Å) | Change when the molecule moves on the grid |
 |---|---|---|---|
 | 4 `encut` | −175 | −0.648 | 3 meV, 0.03 eV/Å |
 | 6 `encut` | −0.09 | −0.713 | 0.01 meV, 4e-4 eV/Å |
 | 8 `encut` | −0.15 | −0.721 | 0.02 meV, 2e-4 eV/Å |
 | 12 `encut` | −0.02 | −0.715 | 4e-3 meV, 2e-5 eV/Å |
 
-Take `ecutrho` of eight times `encut` for molecules and surfaces with such atoms at a low
-`encut`, and for [their phonons](dfpt.md#molecules-and-surfaces). For a molecule with charge:
+So set `ecutrho` to eight times `encut` for molecules and surfaces that contain such atoms
+at a low `encut`, and also for [their phonons](dfpt.md#molecules-and-surfaces). For a
+charged molecule, compare the net force at both settings:
 
 <!-- skip-test -->
 ```python
@@ -147,36 +167,40 @@ for factor in (4, 8):
     print(factor, dft.last["net_force"])
 ```
 
-For O₂⁻ in a cell of 5.8 × 4.8 × 5.0 Å the net force along the molecule falls from 24
-meV/Å with four times `encut` (680 eV) to 0.4 meV/Å with eight times. Forces against the
-slope of the energy were off by up to 40 meV/Å on the first grid, with PBE and HSE06
-alike, and by less than 0.5 meV/Å on the second or with an `encut` of 1225 eV, a usual
-one for oxygen.
+For O₂⁻ in a cell of 5.8 × 4.8 × 5.0 Å, the net force along the molecule falls from 24
+meV/Å with four times `encut` (680 eV) to 0.4 meV/Å with eight times. We also compared the
+forces with the slope of the energy. On the first grid they were wrong by up to 40 meV/Å,
+with PBE and HSE06 alike. On the second grid, or with an `encut` of 1225 eV, which is
+usual for oxygen, they were right to less than 0.5 meV/Å.
 
 ## The Pulay stress
 
-A strained cell keeps the plane waves of its sphere in the derivative that gives the
-virial. At a fixed cutoff a cell under a strain ε holds instead the plane waves of a
-cutoff strained alike: an expansion lets more in, and the energy falls with them. The
-pressure of energies at a fixed cutoff, −dE/dV over volumes computed alike, is
-therefore that of the virial less
+The pressure from the virial and the pressure from the slope of the energy over the volume
+differ if the cutoff is not converged. The reason is the number of plane waves. The virial
+is the derivative of the energy with the plane waves kept fixed. If you instead compute a
+larger cell at the same cutoff, more plane waves fit below it, and they lower the energy a
+little more. The pressure −dE/dV from energies at a fixed cutoff is therefore the pressure
+of the virial minus
 
 $$
 \frac{2}{3V}\frac{\partial E}{\partial \ln E_\text{cut}},
 $$
 
-the Pulay stress of the incomplete basis
-([Francis and Payne (1990)](../reference/references.md#francis1990)), with $V$ the volume
-and $E_\text{cut}$ `encut`; it vanishes as the cutoff converges, and the energy falls
-with the cutoff, so a virial without it is too low, and cells relaxed with it too
-small. With `basis_correction=True` each computation with the virial runs two more
-fields from its density, at cutoffs of the plane waves and the density higher and lower
-by a factor of $e^{0.025}$, both on the grids that the higher one needs, takes the
-derivative from the difference of their energies and adds
-$-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ to the diagonal of the virial.
-They take fewer steps than the first, and the computation two and a half to three
-times as long. The derivative depends little on the structure: for a set of labels,
-estimate it once and give it as a number, in eV per atom, which costs nothing more:
+with $V$ the volume and $E_\text{cut}$ the cutoff `encut`. This term is the Pulay stress
+of the incomplete basis ([Francis and Payne
+(1990)](../reference/references.md#francis1990)). It vanishes as the cutoff converges.
+Because the energy falls with the cutoff, the pressure without the correction is too low,
+and cells relaxed with it come out too small.
+
+`basis_correction=True` corrects this. Each calculation with the virial then runs two more
+self-consistent fields from its density, at cutoffs higher and lower by a factor of
+$e^{0.025}$, both on the grids that the higher one needs. The difference of their energies
+gives the derivative, and MDAPY adds $-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$
+to the diagonal of the virial. The two extra fields take fewer steps than the first, but
+the calculation still takes two and a half to three times as long.
+
+The derivative depends little on the structure. For a set of labels, estimate it once and
+pass it as a number, in eV per atom, which costs nothing more:
 
 <!-- skip-test -->
 ```python
@@ -190,28 +214,32 @@ derivative = dft.last["basis_derivative"]  # eV per atom
 labels = DFT(250.0, basis_correction=derivative)  # the same correction, no more fields
 ```
 
-`last["basis_correction"]` holds the (3, 3) virial added, in eV. Silicon at 250 eV,
-well below the cutoff its PseudoDojo pseudopotential wants, has a Pulay stress of
-0.7 GPa: the pressure of its energies at that cutoff over nine volumes, which equal
-those of Quantum ESPRESSO to 1e-6 eV, is 2.07 GPa; the virial gives 1.34 GPa without
-the correction and 2.03 GPa with it. In silicon, aluminium, copper, diamond
-and iron the pressure so corrected is within some 0.1 GPa of that of the energies, in
-tungsten at 600 eV, with a Pulay stress of 16 GPa, within 0.3 GPa; it is less certain in
-a small cell with few k-points, where single plane waves that come and go
-show in the energy. Forces need no correction: the plane
-waves do not move with the atoms.
+`last["basis_correction"]` is the (3, 3) virial that was added, in eV.
+
+Silicon at 250 eV shows the effect. This is well below the cutoff that its PseudoDojo
+pseudopotential needs, and the Pulay stress is 0.7 GPa. From the energies of nine volumes
+at this cutoff, which agree with Quantum ESPRESSO to 1e-6 eV, the pressure is 2.07 GPa.
+The virial gives 1.34 GPa without the correction and 2.03 GPa with it.
+
+In silicon, aluminium, copper, diamond and iron the corrected pressure is within about 0.1
+GPa of the pressure from the energies. In tungsten at 600 eV, where the Pulay stress is 16
+GPa, it is within 0.3 GPa. It is less certain in a small cell with few k-points, because
+there the energy shows single plane waves that enter or leave the basis. The forces need
+no correction, because the plane waves do not move with the atoms.
 
 ## The error of the mesh
 
-The energy of a self-consistent field depends on its mesh of
-wave vectors, in a metal by the band free energy above all. `mesh_error` computes how much
-that changes on a mesh `fold` times denser along each reciprocal lattice vector, at the
-potential of the field: one pass of the bands on each of the two meshes, over the wave
-vectors that the symmetry of the crystal leaves. It takes the time of a few steps of the
-field on the denser mesh.
+`mesh_error` tells you how much the energy would change on a denser mesh of k-points,
+without a second self-consistent field. In a metal most of this error comes from the band
+free energy, the sum over the occupied bands with their smearing. `mesh_error` computes
+this term at the potential of the finished calculation, once on its own mesh and once on a
+mesh that is `fold` times denser along each reciprocal lattice vector. It solves only the
+wave vectors that the symmetry leaves, and takes about as long as a few steps of the
+self-consistent field on the denser mesh.
 
-It takes every functional but HSE06, every kind of pseudopotential, spin, spin-orbit
-coupling, DFT+U and the dipole correction, not a fixed total moment, constrained moments or an excitation.
+It works with every functional except HSE06, with every kind of pseudopotential, with
+spin, spin-orbit coupling, DFT+U and the dipole correction. It does not work with a fixed
+total moment, constrained moments or an excitation.
 
 <!-- skip-test -->
 ```python
@@ -228,26 +256,27 @@ error.correction  # -0.009524 eV/atom
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `correction` | float64 | the energy in eV per atom to add to that of the field for the mesh `denser` |
-| `mesh` | (3,) int32 | the wave vectors of the mesh of the field along each reciprocal lattice vector |
-| `denser` | (3,) int32 | those of the denser mesh |
+| `correction` | float64 | what to add to the energy of the calculation to get the energy on the mesh `denser`, in eV per atom |
+| `mesh` | (3,) int32 | the number of k-points of the calculation along each reciprocal lattice vector |
+| `denser` | (3,) int32 | the same for the denser mesh |
 
-!!! warning "The potential is held"
-    The density of the field on the denser mesh is another one, and what that adds to the
-    energy, of second order in the change of the density, is not in the correction. In
-    aluminium it is 0.02 meV/atom at most. In a magnet on a coarse mesh it can be as large as
-    the correction itself: for iron with ultrasoft pseudopotentials at 544 eV
+!!! warning "The potential stays fixed"
+    On the denser mesh the density would change as well. What this adds to the energy is of second
+    order in the change of the density, and the correction does not include it. In aluminium it is
+    0.02 meV/atom at most. In a magnet on a coarse mesh it can be as large as the correction
+    itself. This is the case for iron with ultrasoft pseudopotentials at 544 eV, compared here with
+    two self-consistent calculations:
 
-    | meshes | correction | two fields |
+    | meshes | `mesh_error` | two calculations |
     |---|---|---|
     | 4 to 8 | 57.9 meV/atom | 40.3 meV/atom |
     | 8 to 16 | −42.8 meV/atom | −43.8 meV/atom |
 
-    Where it matters, run the field on the denser mesh: it is the check, at two to five
-    times the cost of `mesh_error`.
+    If this matters to you, run the calculation on the denser mesh. That is the real
+    check, and it costs two to five times as much as `mesh_error`.
 
-`uncertainty`, `corrections` and `ranks`, which described the model of the bands that
-`mesh_error` used before 2.4, are deprecated and go in 2.6.
+The attributes `uncertainty`, `corrections` and `ranks` are deprecated and will be removed
+in 2.6. They described a model of the bands that `mesh_error` used before 2.4.
 
 ### Definition
 
@@ -258,11 +287,12 @@ F(X) = \frac{2}{S} \sum_{s,\,\mathbf k \in X} w_{\mathbf k} \sum_n f_{n s}(\math
 \varepsilon_{n s}(\mathbf k) - TS
 $$
 
-on the denser mesh $mD$ and on the mesh $D$ of the field, per atom, each filled to a Fermi
-level of its own, with the bands $\varepsilon$ at the potential of the field, each wave
-vector on its own plane waves. $S$ is 1 without spin and 2 with it; a band of spinors holds
-one electron. At a held potential the change of the total energy is that of $F$, to first
-order in the change of the density. With a functional of the
-[temperature of the electrons](functionals.md#free-energies-for-hot-electrons) the same holds, as both meshes
-are at one temperature. From 3 eV on $F$ includes the free gas of the
-[electrons above the bands](hot-electrons.md#electrons-above-the-bands), as the energy of the field does.
+per atom, where $D$ is the mesh of the calculation and $mD$ the denser one. The bands
+$\varepsilon$ are computed at the potential of the calculation, each wave vector with its
+own plane waves, and each mesh is filled to its own Fermi level. $S$ is 1 without spin and
+2 with it, and a band of spinors holds one electron. To first order in the change of the
+density, the total energy changes by as much as $F$ does. With a functional of the
+[temperature of the electrons](functionals.md#free-energies-for-hot-electrons) this is
+still true, because both meshes have the same temperature. From an electron temperature of
+3 eV on, $F$ includes the free gas of the [electrons above the
+bands](hot-electrons.md#electrons-above-the-bands), as the energy of the calculation does.

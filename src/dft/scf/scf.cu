@@ -2941,6 +2941,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                 // given back, as the forces and the stress take no more than the steps
                 hxc_output.resize(0);
                 vtau_output.resize(0);
+                result.steps.back().memory = pool_memory();  // with this energy, a part of the step
             }
             const double apart = result.steps.back().output_energy - energy;
             const double rounding = 1e-14 * (std::abs(band) + std::abs(e.hxc_density) + std::abs(e.hartree) +

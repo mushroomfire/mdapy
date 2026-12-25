@@ -119,8 +119,8 @@ $$
 s = \hat{\mathbf n} \cdot \mathbf x - d
 $$
 
-其中 $\hat{\mathbf n}$ 为单位法向，$d$ 为距离；在原点为 $\mathbf o$、分数坐标为 $\mathbf f$ 的盒子中用 Miller 指数 $hkl$ 时，由盒子的倒格矢得 $\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* +
-l\,\mathbf c^*$，
+其中 $\hat{\mathbf n}$ 为单位法向，$d$ 为距离；对原点为 $\mathbf o$ 的盒子使用 Miller 指数 $hkl$ 时，设原子在盒中的分数坐标为 $\mathbf f$，并用盒子的倒格矢构造 $\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* +
+l\,\mathbf c^*$，则
 
 $$
 s = (\mathbf g \cdot (\mathbf x - \mathbf o) - d)\, d_{hkl}

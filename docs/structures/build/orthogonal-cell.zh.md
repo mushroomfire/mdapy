@@ -46,7 +46,7 @@ write_png("images/orthogonal-cell.png", np.hstack(pictures))
 
 ## 结果 { #results }
 
-一个 `System`，盒子沿 x、y、z，原点同原盒子：其内各格点处的原子副本，每一列都复制；盒子本来就正交时返回它本身。
+一个 `System`，盒子沿 x、y、z，原点同原盒子：其内各格点处的原子副本，每一列都复制；盒子本来就正交时沿用该盒子本身。
 
 - 每个副本的 id 和大于 0 的分子号加上原体系中的最大值，同 [`replicate`](transform.md)。
 - 有 `image` 列时，每个原子按其未卷回的位置放置，其镜像标志按新盒子计算。

@@ -512,6 +512,47 @@ def test_a_build_under_mpi_leaves_the_atoms_where_they_are():
             np.testing.assert_array_equal(atoms.positions(), below)
 
 
+def test_the_list_of_a_process_and_its_ghosts():
+    """Under MPI the atoms of the process alone tell how far the atoms moved:
+    its ghosts, atoms of others, stay where they were until those send them
+    their places. The strain counts to the reach of the ghosts."""
+    system = shaken(3.6, ("Cu",), 6, jitter=0.0)
+    n, m = len(system), 500
+    atoms = cuda.Atoms(n)
+    atoms.set_species(np.zeros(n, dtype=np.int32))
+    x = np.ascontiguousarray(system["positions"])
+    atoms.set_positions(x)
+    atoms.set_owned(m)
+    h = np.ascontiguousarray(system.box.matrix)
+    lo, open_ = np.zeros(3), (False,) * 3
+    neighbors = cuda.Neighbors(5.0, 1.0)
+    neighbors.build(atoms, h, lo, open_)
+
+    def stale(strain, own=0.0, others=0.0, **reach):
+        """After a strain, with an atom of each kind moved; the ghosts not
+        with the box."""
+        now = np.ascontiguousarray(h * (1.0 + strain))
+        moved = x.copy()
+        moved[:m] *= 1.0 + strain
+        moved[0, 0] += own
+        moved[m, 0] += others
+        atoms.set_positions(np.ascontiguousarray(moved))
+        return neighbors.stale(atoms, now, lo, open_, **reach)
+
+    # the farthest ghost seems to have moved 0.03 * 21 A from its place
+    assert np.linalg.norm(x[m:], axis=1).max() * 0.03 > 0.5
+    root = np.sqrt(3.0)  # |m - 1| of a strain of 1 along each vector
+    assert not stale(0.03)
+    assert not stale(0.03, others=2.0)
+    assert not stale(0.03, own=0.5 * (0.99 - 6.0 * 0.03 * root))
+    assert stale(0.03, own=0.5 * (1.01 - 6.0 * 0.03 * root))
+    assert not stale(0.99 / (6.0 * root)) and stale(1.01 / (6.0 * root))
+    assert not stale(0.99 / (11.0 * root), ghosts=11.0)
+    assert stale(1.01 / (11.0 * root), ghosts=11.0)
+    assert not stale(0.99 / (6.0 * root), ghosts=3.0)  # the list needs its own
+    assert neighbors.builds == 1
+
+
 @pytest.mark.parametrize("precision", ["double", "mixed"])
 @pytest.mark.parametrize("repeat", [3, 6])  # images of the box, and cells
 def test_nep_between_two_builds(tmp_path, precision, repeat):

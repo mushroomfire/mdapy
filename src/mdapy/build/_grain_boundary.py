@@ -598,11 +598,13 @@ class _Bicrystal:
         """The bicrystal, atoms removed at each boundary."""
         table, box, _ = self.__stacked(thickness, translation, cuts)
         if removed:
-            table = next(
-                itertools.islice(
-                    self.removals(thickness, translation, cuts), removed, None
+            left = self.removals(thickness, translation, cuts)
+            found = next(itertools.islice(left, removed, None), None)
+            if found is None:
+                raise InvalidParameter(
+                    f"removed={removed} leaves no atoms near the boundaries"
                 )
-            )[1]
+            table = found[1]
         return self.system(table, box)
 
     def removals(

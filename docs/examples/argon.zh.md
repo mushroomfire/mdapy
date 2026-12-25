@@ -2,9 +2,9 @@
 
 # 固态氩的晶格动力学
 
-固态氩是晶格动力学的教科书晶体。它只有一种原子，处于 fcc 点阵上，由 Lennard-Jones 势结合在一起。原子轻，晶体软，因此振动幅度大，非谐性强。本页对它依次使用 MDAPY 处理力常数的全部工具：
+固态氩是晶格动力学教科书中的经典例子。它只有一种原子，处于 fcc 点阵上，由 Lennard-Jones 势结合在一起。原子轻，晶体软，因此振动幅度大，非谐性强。本页对它依次使用 MDAPY 处理力常数的全部工具：
 
-1. 谐性力常数和声子，以及供 phonopy 使用的文件；
+1. 简谐力常数和声子，以及供 phonopy 使用的文件；
 2. 热位移和 Grüneisen 参数；
 3. 沿键的弹簧；
 4. 三阶力常数和声子的热导率；
@@ -47,7 +47,7 @@ def with_forces(frames):
 
 ## 声子 { #phonons }
 
-谐性力常数由超胞中一个原子移动后产生的力得到。超胞有 5 × 5 × 5 个原胞，使原子到自身镜像的距离大于截断半径的两倍。利用 fcc 的对称性，一个超胞就足以得到全部独立的力常数。
+简谐力常数由超胞中一个原子移动后产生的力得到。超胞有 5 × 5 × 5 个原胞，使原子到自身镜像的距离大于截断半径的两倍。利用 fcc 的对称性，一个超胞就足以得到全部独立的力常数。
 
 ```python
 moved = displaced_supercells(cell, supercell=5)  # 一个超胞
@@ -124,7 +124,7 @@ for volume in (0.97, 1.0, 1.03):
     data.append((scaled(volume), with_forces(moved)))
 springs = bond_stiffness(data, cutoff=(4.5, 5.8, 6.9, 7.9, 8.6), degree=2)
 
-r = np.linspace(*springs.lengths[0], 50)  # 拟合的最近邻
+r = np.linspace(*springs.lengths[0], 50)  # 拟合所覆盖的最近邻键长
 along, across = springs.stiffness("Ar", "Ar", r)
 x = SIGMA / r
 second = 4 * EPSILON * (156 * x**12 - 42 * x**6) / r**2
@@ -144,7 +144,7 @@ with plot.style():
 
 ![氩的弹簧](images/argon-springs.png)
 
-*最近邻原子之间的键沿键（左）和垂直于键（右）的刚度，横轴为三种尺寸所覆盖的键长。蓝线由力拟合得到，灰线是 Lennard-Jones 势的导数。*
+*最近邻键的刚度，左为沿键方向，右为垂直于键的方向。横轴是三种尺寸所覆盖的键长。蓝线由力拟合得到，灰线是 Lennard-Jones 势的导数。*
 
 两者相差千分之几。差别来自力的非谐部分，以及在这段键长内用抛物线描述刚度。
 
@@ -157,14 +157,14 @@ moved = displaced_supercells(
     cell, supercell=5, method="random", displacement=0.03, count=2, seed=1
 )
 anharmonic = force_constants(cell, with_forces(moved), cutoff_third=6.5)
-anharmonic.parameters_third, anharmonic.error  # 85，力中剩余 0.24 %
+anharmonic.parameters_third, anharmonic.error  # 85 个参数，力的拟合残差为 0.24 %
 
 temperatures = np.array([20.0, 30.0, 40.0, 60.0, 80.0])
 rta = thermal_conductivity(anharmonic, temperatures, mesh=11)
 rta.kappa[:, 0, 0]  # 1.47、1.04、0.82、0.57、0.43 W/(m K)
 ```
 
-MD 包含所有阶的非谐性。它在晶格常数相同的 256 个原子的盒子中运行，每个温度下以恒定能量运行 400 ps：
+MD 包含所有阶的非谐性。它在晶格常数相同的 256 个原子的盒子中运行，每个温度下都在 NVE 系综中运行 400 ps：
 
 ```python
 md = [

@@ -56,7 +56,7 @@ run them.
 
     **[Radiation damage in tungsten and MoNbTaVW](radiation-cascade.md)**
 
-    Compute threshold displacement energies and cascades with electronic stopping. *GPU, 47 GPU-hours*
+    Compute threshold displacement energies and cascades with electronic stopping. *GPU, about 290 GPU-hours*
 
 -   [![Isotopes of lithium hydride](images/lih-isotopes.png){ loading=lazy }](lih-isotopes.md)
 

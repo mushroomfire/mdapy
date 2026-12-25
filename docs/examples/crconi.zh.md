@@ -241,7 +241,7 @@ print(
 
 ### 由分子动力学 { #from-molecular-dynamics }
 
-在准谐近似中，频率依赖于晶胞的体积和形状，但在给定的晶胞中振动是谐性的。分子动力学则包含全部的非谐性。[`md_elastic_constants`](../properties/md-elastic.md) 由小应变下 MD 的平均应力计算弹性常数。
+在准谐近似中，频率依赖于晶胞的体积和形状，但在给定的晶胞中振动是简谐的。分子动力学则包含全部的非谐性。[`md_elastic_constants`](../properties/md-elastic.md) 由小应变下 MD 的平均应力计算弹性常数。
 
 这里 MDAPY 在 [GPU](../simulation/gpu.md) 上运行该模型，体系为该结构的 4 × 4 × 4 个副本，共 6912 个原子，在 12 个应变下各运行 120 ps。每个温度在 GH200 上约需 11 分钟（在 V100 上为 22 分钟）：
 

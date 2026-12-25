@@ -56,7 +56,7 @@ The next run has no wall. Every 0.2 ps, the script records two things:
   the atoms pass through them. They reach from 10 nm below the crystal to 40 nm above it,
   because the box grows with the atoms that fly off.
 - **The free surface.** Its atoms are those within 3 Å of the top at the start, which are
-  the last two planes. The script always follows these same atoms, wherever they go, and
+  the two topmost planes. The script always follows these same atoms, wherever they go, and
   records their mean velocity.
 
 It also keeps a few frames for the pictures.

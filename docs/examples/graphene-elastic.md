@@ -143,11 +143,11 @@ instead of becoming shorter, and so it resists less than when it is stretched.
 
 The same 512 atoms at 100 K show this. A stretch of 1 % along x raises the tension by 3.4
 N/m, but a compression of 1 % lowers it by only 2.4 N/m. The heights of the atoms spread
-by 0.10 Å under the stretch, by 0.13 Å at rest, and by 0.48 Å under the compression. The
-method averages the two responses. At 100 K, it gives a C11 of 298 N/m along x and 247 N/m
-along y, although the two are equal by the symmetry of graphene. The fluctuations give 349
-N/m for both. This is why `md_elastic_constants` uses the fluctuations for a sheet, unless
-you set `method="strain"`.
+by 0.10 Å under the stretch, by 0.13 Å without strain, and by 0.48 Å under the
+compression. The method averages the two responses. At 100 K, it gives a C11 of 298 N/m
+along x and 247 N/m along y, although the two are equal by the symmetry of graphene. The
+fluctuations give 349 N/m for both. This is why `md_elastic_constants` uses the
+fluctuations for a sheet, unless you set `method="strain"`.
 
 ## Molecular dynamics and the quasi-harmonic approximation
 
@@ -195,11 +195,12 @@ by_mesh = [
 | 24 × 24 | 1152 | 167.6 ± 2.1 N/m | 184.8 N/m |
 | 32 × 32 | 2048 | 158.6 ± 4.8 N/m | 184.0 N/m |
 
-With 8 × 8 cells, the modulus from MD is 3 % higher. At 100 K it is 4 % higher, 201.4 ±
-0.1 N/m against 193.5 N/m. This is the effect of the zero-point vibrations in the
-approximation. In MD, the modulus continues to fall for larger sheets, by 19 % from 8 × 8
-to 32 × 32 cells. In the approximation, it levels off, at 183 N/m for a mesh of 100. The
-constants that MD gives for a free sheet therefore belong to the size of that sheet.
+With 8 × 8 cells, the modulus from MD is 3 % higher than in the approximation. At 100 K it
+is 4 % higher, 201.4 ± 0.1 N/m against 193.5 N/m. This is the effect of the zero-point
+vibrations, which only the approximation includes. In MD, the modulus continues to fall
+for larger sheets, by 19 % from 8 × 8 to 32 × 32 cells. In the approximation, it levels
+off, at 183 N/m for a mesh of 100. The constants that MD gives for a free sheet therefore
+belong to the size of that sheet.
 
 A bulk crystal has no such soft vibrations, and the two methods agree within 5 % up to
 1000 K, for example for [CrCoNi](crconi.md#from-molecular-dynamics).

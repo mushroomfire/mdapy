@@ -26,7 +26,7 @@ from mdapy.simulation.controls import Deposit, Hold, Langevin
 potential = EAM("ZrCuAl.lammps.eam", device="cuda")
 copper = build_crystal("fcc", 3.639, elements="Cu", repeat=(16, 16, 3))  # 3072 个原子
 matrix = copper.box.matrix.copy()
-matrix[2, 2] = 80.0  # Å，原子从上表面到达
+matrix[2, 2] = 80.0  # Å，原子从盒子的顶面进入
 copper = copper.with_box(mdapy.Box(matrix, pbc=(True, True, False)))
 z = copper["positions"][:, 2]
 

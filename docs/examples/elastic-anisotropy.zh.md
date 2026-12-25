@@ -15,7 +15,7 @@
 
 <!-- files: high-throughput -->
 
-把模型 [`mirap-m-unep16.txt.xz`](high-throughput/mirap-m-unep16.txt.xz) 下载到工作目录。它来自 [MIRAP_models](https://github.com/mushroomfire/MIRAP_models) 的 releases。[多进程筛选合金](high-throughput.md)使用在同一数据上训练的更快的模型。
+把模型 [`mirap-m-unep16.txt.xz`](high-throughput/mirap-m-unep16.txt.xz) 下载到工作目录。它来自 [MIRAP_models](https://github.com/mushroomfire/MIRAP_models) 的发布页面。[多进程筛选合金](high-throughput.md)使用在同一数据上训练的更快的模型。
 
 ## 铜的弹性常数 { #the-constants-of-copper }
 
@@ -57,7 +57,7 @@ Zener ratio 3.02
 universal anisotropy 1.62
 ```
 
-矩阵的行和列按 Voigt 顺序（xx、yy、zz、yz、xz、xy）排列。立方晶体有三个独立的弹性常数 $C_{11}$、$C_{12}$ 和 $C_{44}$。有两个数衡量它的各向异性。对各向同性的晶体，Zener 比 $2C_{44}/(C_{11} - C_{12})$ 为 1。铜的 Zener 比大于 3，因此铜远非各向同性。通用各向异性指数对任何晶体都有定义，对各向同性的晶体为零。铜的这个指数为 1.62。
+矩阵的行和列按 Voigt 顺序（xx、yy、zz、yz、xz、xy）排列。立方晶体有三个独立的弹性常数 $C_{11}$、$C_{12}$ 和 $C_{44}$。有两个数衡量它的各向异性。对各向同性的晶体，Zener 比 $2C_{44}/(C_{11} - C_{12})$ 为 1。铜的 Zener 比大于 3，因此铜远非各向同性。普适各向异性指数对任何晶体都有定义，对各向同性的晶体为零。铜的这个指数为 1.62。
 
 ## 多晶 { #a-polycrystal }
 

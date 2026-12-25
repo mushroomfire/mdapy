@@ -9,7 +9,7 @@
 本页在 MDAPY 中重复 [Ying 等 (2025)](../reference/references.md#ying2025) 的研究，在 298.15 K 和零压强下计算 ⁶LiH、⁷LiH、⁶LiD、⁷LiD 和 ⁷LiT 五种组成，既用 40 个珠子计算，也用经典方法计算。
 
 !!! note "模型"
-    势函数是 LiH 的 NEP 模型，由 [torchnep](https://github.com/mushroomfire/torchnep)（[Wu 等 2026](../reference/references.md#wu2026torchnep)）在 Ying 等人的训练集上训练，训练集的标签来自使用 LDA 的 DFT。脚本从 [TorchNEP 模型库](https://github.com/mushroomfire/TorchNEP_models)下载它。使用 LDA 时，LiH 的晶格比实测值小约 1.5 %，但得到的同位素效应与实测值相差不到 10 %。
+    势函数是 LiH 的 NEP 模型，由 [torchnep](https://github.com/mushroomfire/torchnep)（[Wu 等 2026](../reference/references.md#wu2026torchnep)）在 Ying 等人的训练集上训练，训练集的标签来自使用 LDA 的 DFT。脚本从 [TorchNEP 模型库](https://github.com/mushroomfire/TorchNEP_models)下载它。使用 LDA 时，LiH 的晶格常数比实测值小约 1.5 %，但得到的同位素效应与实测值相差不到 10 %。
 
 ## 一种组成 { #one-composition }
 

@@ -74,13 +74,13 @@ with plot.style():
 
 ![从 300 K 加热到 2200 K 的铜的势能、体积和固体分数](images/md-melting.png)
 
-*从 300 K 加热到 2200 K 的铜。a、b：势能和体积随温度稳定上升，在晶体熔化处突变。c：处于固态环境中的原子的分数，由原子的 q6 键判断。*
+*从 300 K 加热到 2200 K 的铜。a、b：势能和体积随温度平稳上升，在晶体熔化处突变。c：处于固态环境中的原子的分数，由原子的 q6 键判断。*
 
 晶体在约 1550 K 熔化，但这不是它的熔点。没有表面的晶体缺少熔化开始的地方，要远高于熔点才会熔化。以 19 K/ps 加热，留给它熔化的时间也很少。熔点是固体与液体共存的温度，[`melting_point`](../properties/melting-point.md) 用同时包含两相的盒子求出它。
 
 ## 恒温拉伸 { #stretching-at-constant-temperature }
 
-要在运行过程中拉伸盒子，请把 [`Deform`](../simulation/deformation.md) 传给 `run` 的 `controls`，LAMMPS 这时使用它的 `fix deform`。盒子先在零压强下弛豫，然后沿 x 以每 ps 0.1 % 的速率拉伸到 10 %。在 1 K 和 300 K 下各做一次：
+要在运行过程中拉伸盒子，请把 [`Deform`](../simulation/deformation.md) 传给 `run` 的 `controls`，LAMMPS 这时使用它的 `fix deform`。盒子先在零压强下弛豫，然后沿 x 以每 ps 0.1 % 的速率拉伸到应变 10 %。在 1 K 和 300 K 下各做一次：
 
 <!-- skip-test -->
 ```python
@@ -182,7 +182,7 @@ threads = LAMMPS(
 )
 ```
 
-| 运行位置 | `cmdargs` | LAMMPS 编译时包含 |
+| 在哪里运行 | `cmdargs` | LAMMPS 编译时包含 |
 |---|---|---|
 | 4 个线程 | `["-k", "on", "t", "4", "-sf", "kk"]` | KOKKOS，使用 Threads 或 OpenMP 后端 |
 | 1 块 GPU | `["-k", "on", "g", "1", "-sf", "kk", "-pk", "kokkos", "newton", "on", "neigh", "half"]` | KOKKOS，使用 CUDA、HIP 或 SYCL |

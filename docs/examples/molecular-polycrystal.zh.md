@@ -103,7 +103,7 @@ write_png("images/molecular-polycrystal.png", np.hstack([structures, molecules])
 
 *左：盒子下半部分的氧原子，按 CHILL+ 识别出的结构着色。右：由完整分子组成的薄层，按晶粒着色，并画出拓扑中的键。*
 
-晶界处的氢键不遵循冰的成键规则。如果要计算任何依赖氢键的量，请先用水的势函数弛豫这个多晶。
+晶界处的氢键不遵循冰规则（ice rules）。如果要计算任何依赖氢键的量，请先用水的势函数弛豫这个多晶。
 
 ## 另见 { #see-also }
 

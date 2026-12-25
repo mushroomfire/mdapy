@@ -263,9 +263,9 @@ write_movie("movie.mp4", pictures, fps=30)
 
 改动几行，同一个循环就能制作其他视频：
 
-- **轨迹。**用 `frames = mdapy.io.read_trajectory("run.dump")` 读入轨迹，在每张图片中绘制 `frames[k]`，使相机移动的同时原子也在运动。
-- **另一种外观。**使用另一种[样式或其设置](../analysis/visualization/rendering.md)，例如 `style="shiny"`，或用 `fog` 表现纵深。
-- **另一个主题。**给出任意的 `color` 和 `atoms`，或用 `dislocations=` 绘制体系中的[位错](../analysis/dislocations.md)。
+- **轨迹。** 用 `frames = mdapy.io.read_trajectory("run.dump")` 读入轨迹，在每张图片中绘制 `frames[k]`，使相机移动的同时原子也在运动。
+- **另一种外观。** 使用另一种[样式或其设置](../analysis/visualization/rendering.md)，例如 `style="shiny"`，或用 `fog` 表现纵深。
+- **另一个主题。** 给出任意的 `color` 和 `atoms`，或用 `dislocations=` 绘制体系中的[位错](../analysis/dislocations.md)。
 
 ## 另见 { #see-also }
 

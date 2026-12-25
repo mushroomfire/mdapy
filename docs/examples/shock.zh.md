@@ -1,20 +1,20 @@
 # 铜中的冲击与层裂
 
-把活塞推入晶体时，它的前方会产生一道冲击波。冲击波的波阵面只有几个原子面厚。在波阵面中，静止的物质一步就被压缩，并加速到活塞的速度。
+把活塞推入晶体时，它的前方会产生一道冲击波。冲击波的波阵面只有几个原子面厚。在波阵面中，静止的物质在瞬间被压缩，并加速到活塞的速度。
 
 活塞停止后，一道卸载波跟在冲击波后面。冲击波到达另一侧的自由表面时，反射为第二道卸载波。两道卸载波在相遇处把铜拉开，这称为层裂（spall）。
 
-本例用运动的[壁面](../simulation/walls.md)沿 [001] 推动铜 5 ps，然后撤去壁面。它跟踪
+本例用运动的[壁面](../simulation/walls.md)沿 [001] 推动铜 5 ps，然后撤去壁面。本例跟踪：
 
 - 各道波，方法是在[固定的薄层](../analysis/spatial-binning.md#fixed-bins)中对[运动的原子做空间分箱](../analysis/spatial-binning.md#moving-atoms)；
 - 自由表面的速度，这正是实验所测量的量；
 - 晶体的结构和其中张开的孔洞，方法是[共近邻分析](../analysis/cna.md)。
 
-模拟在 MDAPY 中于 [GPU](../simulation/gpu.md) 上运行。对 320000 个原子，40 ps 的冲击、卸载和层裂在一块 V100 上用时 4 分钟。
+模拟由 MDAPY 在 [GPU](../simulation/gpu.md) 上运行。对 320000 个原子，40 ps 的冲击、卸载和层裂在一块 V100 上用时 4 分钟。
 
 ## 晶体 { #the-crystal }
 
-晶体沿 z 长 73 nm。先使它在零压强下达到 300 K，然后沿 z 打开盒子，使底面和顶面成为自由表面。
+晶体沿 z 长 73 nm。先使它在零压强下达到 300 K，然后取消盒子沿 z 的周期性，使底面和顶面成为自由表面。
 
 <!-- skip-test -->
 ```python
@@ -40,8 +40,8 @@ warm = warm.with_box(box)
 
 壁面从晶体下方 1 Å 处开始，以 10 Å/ps（即 1 km/s）向上运动 5 ps。下一次运行没有壁面。脚本每隔 0.2 ps 记录两项内容：
 
-- **薄层。**势函数计算每个原子的维里，再由 5 Å 厚的薄层统计沿 z 的应力和薄层质心的速度。薄层不动，原子从中穿过。薄层的范围从晶体下方 10 nm 到晶体上方 40 nm，因为盒子随飞出的原子增大。
-- **自由表面。**它的原子是开始时距顶面 3 Å 以内的原子，即最后两个原子面。不论这些原子到了哪里，脚本始终跟踪它们，并记录它们的平均速度。
+- **薄层。** 势函数计算每个原子的维里，再由 5 Å 厚的薄层统计沿 z 的应力和薄层质心的速度。薄层不动，原子从中穿过。薄层的范围从晶体下方 10 nm 到晶体上方 40 nm，因为盒子随飞出的原子增大。
+- **自由表面。** 它的原子是开始时距顶面 3 Å 以内的原子，即最上面的两个原子面。不论这些原子到了哪里，脚本始终跟踪它们，并记录它们的平均速度。
 
 脚本还保留几帧用于绘图。
 
@@ -51,7 +51,7 @@ from mdapy.analysis import SpatialBinning
 from mdapy.simulation.controls import Wall
 
 z = warm["positions.z"]
-surface = z > z.max() - 3.0  # 自由表面最后几个原子面
+surface = z > z.max() - 3.0  # 自由表面最外的几个原子面
 bounds = [(-100.0, float(warm.box.matrix[2, 2]) + 400.0)]
 slabs = int((bounds[0][1] - bounds[0][0]) / 5.0)
 stress = SpatialBinning("atomic_virials", slabs, reduction="stress", bounds=bounds)
@@ -186,4 +186,4 @@ with plot.style():
 
 下一篇：[金属玻璃薄膜](glass-film.md)。
 
-<!-- translated from e4347fb1c915 -->
+<!-- translated from e4b94fda3a9d -->

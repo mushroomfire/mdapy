@@ -2,7 +2,7 @@
 
 在梯度多晶中，晶粒尺寸沿一个方向变化，就像表面经过变形的金属。给出沿某个盒子矢量的一组晶粒尺寸，[`gradient_seeds`](../structures/build/polycrystals.md#gradient-polycrystals) 就为 [`build_polycrystal`](../structures/build/polycrystals.md) 放置相应的种子点。一个列表可以描述任意的尺寸分布。
 
-本页先在柱状铜多晶中构建三种分布，因为其中的晶粒容易看清，再构建一个填满三维盒子的分布。
+本页先在柱状铜多晶中构建三种分布，因为其中的晶粒容易看清，再构建一个三维的梯度多晶。
 
 ## 三种分布 { #three-profiles }
 
@@ -70,7 +70,7 @@ render(
 
 ## 自由表面 { #free-surfaces }
 
-多晶的盒子是周期性的，因此一端的晶粒与另一端的晶粒相接。如果分布在两端的尺寸相同，这没有影响；否则细晶与粗晶之间会有一条晶界。如果想要的是自由表面，就沿梯度方向打开盒子：
+多晶的盒子是周期性的，因此一端的晶粒与另一端的晶粒相接。如果分布在两端的尺寸相同，这没有影响；否则细晶与粗晶之间会有一条晶界。如果想要的是自由表面，就取消盒子沿梯度方向的周期性：
 
 ```python
 surfaces = graded.with_box(mp.Box(graded.box.matrix, pbc=(True, True, False)))

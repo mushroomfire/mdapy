@@ -28,7 +28,7 @@ flakes.box.lengths  # 80、80 和 10 Å
 
 ## 晶界弛豫 { #the-boundaries-settle }
 
-接下来做能量最小化，并在 300 K 下短时间运行，使晶界处彼此够得着的原子成键。势函数是碳的 [NEP](../simulation/potentials/nep.md) 模型，用 TorchNEP 在 GAP-2017 数据上训练。使用 `barostat="xy"` 时，盒子在面内随薄片变化。
+接下来做能量最小化，并在 300 K 下做一段短时间的 MD，使晶界处距离足够近的原子成键。势函数是碳的 [NEP](../simulation/potentials/nep.md) 模型，用 TorchNEP 在 GAP-2017 数据上训练。使用 `barostat="xy"` 时，盒子在面内随薄片变化。
 
 !!! note "请引用模型和数据"
 

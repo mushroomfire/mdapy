@@ -93,10 +93,10 @@ has to break through a wall of atoms. The protocol of Liu et al. is as follows:
 - The crystal is the one above, with 12 × 13 × 14 bcc cells at 300 K.
 - The PKA is one of the atoms nearest to the center and moves in a random direction. In
   the alloy, it is an atom of the element studied.
-- Each run lasts 6 ps at constant energy. A [`Langevin`](../simulation/controls.md) bath
-  keeps the atoms within one lattice constant of the faces of the box at 300 K. The time
-  step [adapts](../simulation/adaptive-timestep.md) to the fastest atom, and there is no
-  electronic stopping.
+- Each run lasts 6 ps. The only thermostat is a [`Langevin`](../simulation/controls.md)
+  bath, which keeps the atoms within one lattice constant of the faces of the box at 300 K.
+  The time step [adapts](../simulation/adaptive-timestep.md) to the fastest atom, and there
+  is no electronic stopping.
 - A pair is stable when the [Wigner–Seitz analysis](../analysis/wigner-seitz.md) against
   the perfect crystal still finds a vacancy at the end. E_d is 1 eV below the lowest
   energy that leaves one.
@@ -311,8 +311,8 @@ keV, and also 50 keV in tungsten:
 - The PKA starts near the center along a ⟨135⟩ direction, away from the open channels of
   the lattice. The order and the signs of the indices change from run to run. In the
   alloy, each element is the PKA in turn.
-- Each run lasts 50 ps at constant energy, with the atoms within 3 lattice constants of
-  the faces kept at 300 K.
+- Each run lasts 50 ps. Only the atoms within 3 lattice constants of the faces have a
+  thermostat, which keeps them at 300 K.
 - Electronic stopping acts as a friction on the atoms above 10 eV. It follows Lindhard and
   Scharff ([1961](../reference/references.md#lindhard1961)), with Bragg's rule for each
   element in the alloy (see [electronic stopping](../simulation/electronic-stopping.md)).

@@ -52,7 +52,7 @@
 
     **[钨与 MoNbTaVW 的辐照损伤](radiation-cascade.md)**
 
-    计算阈值离位能，以及考虑电子阻止的级联碰撞。*GPU，47 GPU 小时*
+    计算阈值离位能，以及考虑电子阻止的级联碰撞。*GPU，约 290 GPU 小时*
 
 -   [![氢化锂的同位素](images/lih-isotopes.png){ loading=lazy }](lih-isotopes.md)
 
@@ -118,7 +118,7 @@
 
     **[固态氩的晶格动力学](argon.md)**
 
-    计算这种教科书晶体的力常数、声子和热导率。*LAMMPS*
+    计算氩这种经典晶体的力常数、声子和热导率。*LAMMPS*
 
 -   [![石墨烯的弹性常数](images/graphene-elastic.png){ loading=lazy }](graphene-elastic.md)
 
@@ -192,4 +192,4 @@
 
 </div>
 
-<!-- translated from 2e160b78d1fc -->
+<!-- translated from bbcc2db099b1 -->

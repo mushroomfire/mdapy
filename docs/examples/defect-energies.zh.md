@@ -43,7 +43,7 @@ for n in (2, 3, 4, 5):
 
 ## 表面 { #surfaces }
 
-对每种表面，使晶体的取向满足表面法线沿 z。平板厚约 24 Å，宽约 8 Å，`surface_energy` 沿 z 用真空把它打开：
+对每种表面，使晶体的取向满足表面法线沿 z。平板厚约 24 Å，宽约 8 Å，`surface_energy` 沿 z 加入真空层，露出两个表面：
 
 ```python
 from mdapy.properties.defects import surface_energy

@@ -2,11 +2,11 @@
 
 本页把真空中由 627 个铜原子组成的团簇加热到熔化。模拟在 MDAPY 自身中运行，使用 [`MolecularDynamics`](../simulation/running.md) 和 Zhou 等人的 EAM 势函数。
 
-[第 7 课](../getting-started/learn/trajectories.md)也熔化一个纳米颗粒，但把各帧保存在内存中。这里则像较长的模拟那样，在运行过程中把每一帧写入文件，之后逐帧读回。熔化热随后在势能中显现出来。
+[第 7 课](../getting-started/learn/trajectories.md)也熔化一个纳米颗粒，但把各帧保存在内存中。这里则像较长的模拟那样，在运行过程中把每一帧写入文件，之后逐帧读回。然后可以从势能的变化看出熔化热。
 
 ## 真空中的团簇 { #a-cluster-in-vacuum }
 
-从晶体中切出半径 12 Å 的球，放入边长 60 Å、在任何方向都不周期的盒子中，并做能量最小化：
+从晶体中切出半径 12 Å 的球，放入边长 60 Å、各方向都没有周期性的盒子中，并做能量最小化：
 
 ```python
 import numpy as np

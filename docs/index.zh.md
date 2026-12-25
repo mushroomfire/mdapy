@@ -5,7 +5,7 @@ hide:
 
 # ![MDAPY](assets/mdapy-logo.png#only-light){ width="420" } ![MDAPY](assets/mdapy-logo-dark.png#only-dark){ width="420" } { .logo }
 
-MDAPY 是做**原子尺度模拟**的 Python 程序包，从搭建结构到画出结果都可以在里面完成。能量和力可以来自**经典势函数、机器学习势，或者 MDAPY 自带的平面波 DFT**。有了它们，就能跑**分子动力学**、计算**材料性质**，也可以用自己的数据**训练**机器学习势。MDAPY **只依赖五个 Python 包**，计算量大的部分可以放到 [GPU](getting-started/installation.md#on-a-gpu) 上算。
+MDAPY 是做**原子尺度模拟**的 Python 程序包，从搭建结构到画出结果都可以在里面完成。能量和力可以来自**经典势函数、机器学习势，或者 MDAPY 自带的平面波 DFT**。有了能量和力，就能做**分子动力学**、计算**材料性质**。你还可以用自己的数据**训练**机器学习势。MDAPY **只依赖五个 Python 包**，计算量大的部分可以放到 [GPU](getting-started/installation.md#on-a-gpu) 上算。
 
 !!! note "MDAPY 2.0 是完全重写的版本"
     为 MDAPY 1.x 写的脚本需要修改，常用的调用现在怎么写，见[从 MDAPY 1.x 迁移](getting-started/from-1x.md)。改好之前，可以用 `pip install "mdapy<2"` 安装旧版，旧版的代码在 [`1.x`](https://github.com/mushroomfire/mdapy/tree/1.x) 分支上。
@@ -24,7 +24,7 @@ MDAPY 是做**原子尺度模拟**的 Python 程序包，从搭建结构到画�
 
     **[模拟](simulation/index.md)**
 
-    弛豫结构、寻找能垒、跑分子动力学或蒙特卡洛，势函数可以用 MDAPY 自己的，也可以用任意 LAMMPS 或 ASE 计算器。可以让晶体变形、受冲击、受辐照，也可以生长薄膜。
+    弛豫结构、寻找势垒、做分子动力学或蒙特卡洛模拟，势函数可以用 MDAPY 自己的，也可以用任意 LAMMPS 或 ASE 计算器。可以让晶体变形、受冲击、受辐照，也可以生长薄膜。
 
 -   [![硅的价电子密度，集中在相邻原子之间的键上](dft/images/electronic-density.png)](dft/index.md)
 
@@ -54,7 +54,7 @@ MDAPY 是做**原子尺度模拟**的 Python 程序包，从搭建结构到画�
 
 ## 各部分怎样配合 { #how-they-fit-together }
 
-每次计算都从两样东西开始：一个 `System`，里面是原子和盒子；一个计算器，用来算它们的能量和力。计算器可以是势函数，也可以是 DFT，换了计算器，脚本其余部分不用改。两者还能接着用：先用 DFT 给训练集标上能量和力，再用这个训练集训练势函数，训练好的势函数又是一个计算器。
+每次计算都从两样东西开始：一个 `System`，里面是原子和盒子；一个计算器，用来算它们的能量和力。计算器可以是势函数，也可以是 DFT，换了计算器，脚本其余部分不用改。DFT 和势函数还可以配合使用：先用 DFT 给训练集标上能量和力，再用这个训练集训练势函数，训练好的势函数又是一个计算器。
 
 <div class="mdapy-map" markdown>
 
@@ -103,7 +103,7 @@ MDAPY 是做**原子尺度模拟**的 Python 程序包，从搭建结构到画�
 
 - **刚接触 MDAPY**：先看[快速导览](getting-started/quick-tour.md)，再看[教程](getting-started/learn/table.md)。教程一共八课，都很短，从搭第一个晶体讲到给晶体加载。
 - **手头有轨迹要分析**，不管来自 LAMMPS、VASP 还是别的程序：看教程第 [1](getting-started/learn/table.md) 到第 [4](getting-started/learn/your-files.md) 课，然后看[分析](analysis/index.md)。
-- **想跑模拟**：看教程第 [5](getting-started/learn/energy.md) 到第 [8](getting-started/learn/load.md) 课，然后看[模拟](simulation/index.md)和[性质](properties/index.md)。
+- **想做模拟**：看教程第 [5](getting-started/learn/energy.md) 到第 [8](getting-started/learn/load.md) 课，然后看[模拟](simulation/index.md)和[性质](properties/index.md)。
 - **需要 DFT**，用来做训练集、弛豫或计算电子结构：从[第一个计算](dft/first.md)开始。
 - **需要机器学习势**：可以直接用现成的 [MIRAP](simulation/potentials/mirap.md) 模型，也可以[自己训练](mlip/training.md)。[CrCoNi](examples/crconi.md) 的例子演示了怎样用它做研究。
 
@@ -111,7 +111,7 @@ MDAPY 是做**原子尺度模拟**的 Python 程序包，从搭建结构到画�
 
 MDAPY 有自己的分子动力学引擎。同一个脚本可以在 CPU 上运行，也可以在[一块 GPU](simulation/gpu.md) 上或者用[多个进程](simulation/processes.md)运行；用 LAMMPS 的势函数时，还可以[放到 LAMMPS 里](simulation/in-lammps.md)运行。
 
-这个引擎是为材料写的，不支持带键和键角的分子力场。模拟时可以选择[系综](simulation/ensembles.md)，[固定、推动或加热一部分原子](simulation/controls.md)，让晶体[变形](simulation/deformation.md)、做[压痕](simulation/indentation.md)，或者让[冲击波](simulation/shock.md)穿过晶体。还有一些函数会替你跑完分子动力学，直接返回某项性质：用 [Green–Kubo](properties/green-kubo.md)、[HNEMD](properties/hnemd.md) 或 [NEMD](properties/nemd.md) 算热导率，或者算[自由能](properties/free-energy.md)和[熔点](properties/melting-point.md)。
+这个引擎是为材料写的，不是为带键和键角的分子力场写的。模拟时可以选择[系综](simulation/ensembles.md)，[固定、推动或加热一部分原子](simulation/controls.md)，让晶体[变形](simulation/deformation.md)、做[压痕](simulation/indentation.md)，或者让[冲击波](simulation/shock.md)穿过晶体。还有一些函数会替你运行分子动力学，直接返回某项性质：用 [Green–Kubo](properties/green-kubo.md)、[HNEMD](properties/hnemd.md) 或 [NEMD](properties/nemd.md) 算热导率，或者算[自由能](properties/free-energy.md)和[熔点](properties/melting-point.md)。
 
 下面的脚本先让铜在 300 K 达到平衡，再沿 x 方向拉伸：
 
@@ -136,7 +136,7 @@ MDAPY 主要使用的机器学习势是 [MIRAP](simulation/potentials/mirap.md)�
 
 你不一定要自己训练。[通用模型](https://github.com/mushroomfire/MIRAP_models)覆盖 89 种元素（H 到 Bi，Ac 到 Pu），从最快到最准有五种大小，下载就能用。想用自己的数据训练，就调用 [`train_mirap`](mlip/training.md)。它需要一块 NVIDIA GPU，训练方案与 [mirap](https://github.com/mushroomfire/mirap) 相同，耗时见[性能测试](performance/mirap-training.md)。之后可以用[主动学习](mlip/active-learning.md)自动扩充训练集，用[验证](mlip/validation.md)把模型和参考值逐项对照。
 
-在分子动力学和[性质](properties/index.md)计算里，MIRAP 模型的用法和其他势函数一样。它还可以用来[交换原子](simulation/swap-monte-carlo.md)，找出合金的化学有序，或者驱动磁性材料中的[自旋](simulation/spin-lattice.md)。
+在分子动力学和[性质](properties/index.md)计算里，MIRAP 模型的用法和其他势函数一样。用它还可以通过[交换原子](simulation/swap-monte-carlo.md)找出合金的化学有序，也可以驱动磁性材料中的[自旋](simulation/spin-lattice.md)。
 
 <!-- skip-test -->
 ```python
@@ -159,7 +159,7 @@ with MolecularDynamics(crystal, mirap, timestep=0.002) as md:
 
 ## 密度泛函理论 { #density-functional-theory }
 
-如果没有合适的势函数，或者你关心的是电子，可以用 MDAPY 自带的[平面波 DFT](dft/index.md)，它需要 GPU。DFT 和势函数一样是计算器，所以可以直接拿来弛豫晶胞、跑分子动力学、算声子或标注训练集。用同一个计算器还能算能带等[电子结构](dft/electronic-structure.md)。输入相同时，它各项功能的结果都与一个成熟的平面波程序一致，见[验证](dft/verification.md)。
+如果没有合适的势函数，或者你关心的是电子，可以用 MDAPY 自带的[平面波 DFT](dft/index.md)，它需要 GPU。DFT 和势函数一样是计算器，所以可以直接用来弛豫晶胞、做分子动力学、计算声子或标注训练集。用同一个计算器还能计算能带等[电子结构](dft/electronic-structure.md)。输入相同时，它各项功能的结果都与一个成熟的平面波程序一致，见[验证](dft/verification.md)。
 
 <!-- skip-test -->
 ```python
@@ -179,9 +179,9 @@ dos = structure.dos(14, bands=8)  # 每 eV 的态数，14 × 14 × 14 个波矢
 ## 为什么选择 MDAPY { #why-mdapy }
 
 - **一个包做完全程。** 从第一个结构到最后一张图，可以写在一个脚本里，用的是同一个 `System` 和同一种计算器。
-- **分子动力学和 DFT 都是自己写的。** 两者都用 MDAPY 自己的代码实现，没有包装别的程序。分子动力学可以全程在 GPU 上运行，DFT 则总是如此。DFT 支持磁性、自旋轨道耦合和杂化泛函。
+- **分子动力学和 DFT 都是自己写的。** 两者都用 MDAPY 自己的代码实现，没有包装别的程序。分子动力学可以全程在 GPU 上运行，DFT 则始终在 GPU 上运行。DFT 支持磁性、自旋轨道耦合和杂化泛函。
 - **机器学习势从头做到尾。** 准备训练集、训练模型、检查模型、用它做模拟，都在 MDAPY 里完成。
-- **功能多。** [分析](analysis/index.md)有 50 多种，[性质](properties/index.md)计算几乎都可以搭配任意计算器。
+- **功能多。** [分析](analysis/index.md)有 50 多种，几乎所有[性质](properties/index.md)都可以用任意计算器来计算。
 - **依赖少。** 只需要 [NumPy](https://numpy.org)、[polars](https://pola.rs)、[matplotlib](https://matplotlib.org)、[spglib](https://spglib.readthedocs.io) 和 [seekpath](https://seekpath.readthedocs.io)。[ASE](https://wiki.fysik.dtu.dk/ase/) 等包可装可不装，MDAPY 里也不附带第三方代码。
 - **经过仔细测试。** 测试覆盖 99 % 以上的代码，在 Linux、macOS 和 Windows 上把每项功能与解析结果和成熟软件对比，并检查改变线程数不会影响结果。
 - **速度快。** 计算量大的部分用 C++ 编写，通过 MDAPY 自己的[并行引擎](structures/parallelism.md)用上 CPU 的所有核。实际能有多快，见[性能测试](performance/index.md)。

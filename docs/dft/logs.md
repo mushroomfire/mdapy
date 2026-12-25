@@ -108,9 +108,9 @@ The result of a computation adds to `last["parameters"]`, in its `info["dft"]`:
 |---|---|
 | `iterations` | the steps of the self-consistent field |
 | `accuracy` | the Hartree energy of the change of the density at the last step in eV, at most `tolerance` |
-| `moments` | with spin, `magmoms`: `"sphere"` when the moments are those within the spheres of `sphere_radius` (Å), `"constraint"` when they are those of the spheres of the constraint |
+| `moments` | with spin, a dict of what the moments are: `magmoms` is `"sphere"` when they are those within the spheres of `sphere_radius` (Å), and `"constraint"` when they are those of the spheres of the constraint, with `constrain_moments` or `hessian`; `sphere_radius` is the radius |
 | `rescue` | after a [rescue](scf.md#rescuing-a-field), its remedy, steps and settings, and what became of the moments; `arguments` are then those of the first attempt |
-| `energy_less_constraint` | with `constrain_moments`, whether `energy` is that of the result less `constraint_energy`, as with `"penalty"` |
+| `energy_less_constraint` | with `constrain_moments`, whether `energy` is that of the result less `constraint_energy`: true with `"penalty"`, false with the exact constraint |
 
 The record gives the same computation, not the same digits: another GPU, or other
 kernels, add in another order, and the results agree to the tolerance.

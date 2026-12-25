@@ -167,4 +167,4 @@ response = structure.dielectric(10)
 bands = structure.band_structure("auto")  # 每个进程上都相同
 ```
 
-<!-- translated from 5d852c829697 -->
+<!-- translated from 20a9e7041191 -->

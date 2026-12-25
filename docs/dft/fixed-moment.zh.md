@@ -112,4 +112,4 @@ for name, moment in (("triplet", 2.0), ("singlet", 0.0)):
 
 以上各项都抛出 `InvalidParameter` 并说明原因；磁矩超过电子数，或使用 `smearing="fixed"` 时某种自旋出现分数个电子，同样如此。
 
-<!-- translated from 29ff564140e9 -->
+<!-- translated from 8c09248836fc -->

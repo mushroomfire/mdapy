@@ -166,4 +166,4 @@ $$
 
 即自旋密度矩阵 $(n + \mathbf m\cdot\boldsymbol\sigma)/2$ 的量子 Fisher 信息的八分之一（[Braunstein and Caves 1994](../reference/references.md#braunstein1994)），正如 $|\nabla n|^2/(8n)$ 是经典 Fisher 信息的八分之一。其最后一项来自 $\mathbf m$ 方向的转动，当 $\mathbf m$ 方向不变时为零：此时 ELF 就是沿该方向的共线自旋的 ELF，整体旋转全部自旋不改变它。该动能密度从不超过 $\tau$：对单个旋量轨道，$\tau - \tau_W$ 只是其电流的能量。
 
-<!-- translated from d40c69f0a5e7 -->
+<!-- translated from c6a23596aee8 -->

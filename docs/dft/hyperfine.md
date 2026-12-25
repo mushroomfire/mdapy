@@ -125,7 +125,7 @@ numbers](verification.md#hyperfine-tensors)), the dipolar part agrees to 1 to 3 
 contact to 1 MHz for ¹H, 3 MHz for ¹⁴N, 0.4 to 8 MHz for ¹³C (the 8 MHz on a contact of 505 MHz) and 6 MHz
 for ¹⁷O. What remains is of the PAW datasets: their two s orbitals do not span how the
 polarization changes the true orbital near the nucleus. It weighs most where the contact
-is all polarization and the parts cancel, as in the free nitrogen atom (−9 for −1 MHz).
+is all polarization and the parts cancel, as in the free nitrogen atom (−9 MHz where the all-electron value is −1 MHz).
 With HSE06 the difference is larger, up to 10 MHz for ¹³C, as the datasets are made with
 PBE.
 

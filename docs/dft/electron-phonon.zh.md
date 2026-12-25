@@ -164,4 +164,4 @@ $\Omega$ 为晶胞体积，计两个自旋：一个波矢的各声子的 $\hbar\
 
 两个 delta 函数分别是 $\delta(\varepsilon_n - \varepsilon_m)$ 和 $\delta(\frac{\varepsilon_n + \varepsilon_m}{2} - \varepsilon)$，各用一个高斯函数表示，其宽度等于其自变量从网格的一点到下一点的变化量（[Yates et al. 2007](../reference/references.md#yates2007)）。对每个 $\mathbf q$，电子网格取不同的起点，并避开所有对称面：若落在对称面上，网格的整个面上会出现能量相等的态对。$\langle \sum d^{p*} d^{p'} \delta\delta \rangle$ 的矩阵像[动力学矩阵](dfpt.md#definition)那样在每个 $\mathbf q$ 的星上变换搬运。
 
-<!-- translated from f4368166b335 -->
+<!-- translated from 13f8ab6394a0 -->

@@ -137,4 +137,4 @@ $$
 
 遇到以下情况 `hyperfine` 抛出 `InvalidParameter`：没有自旋的自洽场、非共线自旋或自旋轨道耦合、未配对电子少于半个、赝势不是 PAW 数据集、`isotopes` 中给出体系没有的元素或它不认识的同位素、g 因子非有限值，以及表中没有核自旋的元素（氩、铈）未给出 g 因子。当某元素芯的自旋密度不收敛时抛出 `CalculationFailed`。
 
-<!-- translated from 38fb04bdd111 -->
+<!-- translated from 105157316659 -->

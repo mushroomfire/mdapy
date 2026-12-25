@@ -90,9 +90,9 @@ print(again.compute(frame).energy, frame.info["energy"])
 |---|---|
 | `iterations` | 自洽场步数 |
 | `accuracy` | 最后一步密度变化的 Hartree 能（eV），不超过 `tolerance` |
-| `moments` | 带自旋时，其中的 `magmoms` 为 `"sphere"` 表示磁矩是半径 `sphere_radius`（Å）的球内磁矩，为 `"constraint"` 表示是约束球内的磁矩 |
+| `moments` | 带自旋时，说明磁矩含义的字典：`magmoms` 为 `"sphere"` 表示磁矩是半径 `sphere_radius`（Å）的球内磁矩，为 `"constraint"` 表示是约束所用球内的磁矩（使用 `constrain_moments` 或 `hessian` 时）；`sphere_radius` 为该半径 |
 | `rescue` | 经过[补救](scf.md#rescuing-a-field)后的补救办法、步数和设置，以及磁矩的结局；此时 `arguments` 是第一次尝试的参数 |
-| `energy_less_constraint` | 使用 `constrain_moments` 时，`energy` 是否为结果能量减去 `constraint_energy`（`"penalty"` 即如此） |
+| `energy_less_constraint` | 使用 `constrain_moments` 时，`energy` 是否为结果能量减去 `constraint_energy`：`"penalty"` 时为真，精确约束时为假 |
 
 记录给出相同的计算，而非相同的数字：另一块 GPU 或另一套计算内核的累加顺序不同，结果在容差范围内一致。
 
@@ -179,4 +179,4 @@ with MolecularDynamics(read("al32.xyz"), dft, timestep=0.002, log="md.log") as m
 
 `md.log` 每 10 个动力学步记一行；`dft.log` 记录每个动力学步中自洽场的所有步。两者用同一文件会抛出 `InvalidParameter`。一千步动力学、每步约十个自洽场步，产生约 10 000 行，约 1.5 MB。
 
-<!-- translated from a408035d817e -->
+<!-- translated from 18b35e9c001f -->

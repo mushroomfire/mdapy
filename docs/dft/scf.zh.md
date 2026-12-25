@@ -16,7 +16,7 @@
 | 绝对磁化强度超过电子数 | 迭代发散了：减小 `mixing`（0.2 或 0.3） |
 | 磁性体系失去磁矩（`last["moments_lost"]`），或收敛到另一个态 | 给定符号和大小合乎预期的初始磁矩 `magmoms`：见[磁态](magnetism.md) |
 | 金属却用了 `smearing="fixed"` | 改用展宽，如 `"marzari-vanderbilt"`，并给出 `sigma` |
-| `last["top_occupation"]` 大于约 1e-3 | 增加 `bands` |
+| 给定 `bands` 或使用 HSE06 时，出现能带数可能太少的警告（`last["electrons_above"]`） | 增加 `bands` |
 | 弛豫或分子动力学中每一步都从离解很远处开始 | `restart=True` 或 `"second_order"` |
 
 ## 示例 { #examples }
@@ -150,4 +150,4 @@ calm = [f for f in frames if f.info["rescue"] == "none"]  # 去掉经过补救�
 
 设置 `restart=True` 或 `"second_order"` 时，计算从前一步的密度出发。对它的补救会再次从那里开始；若前一步失败，则从自由原子和 `magmoms` 开始，可能收敛到另一个磁态：此时能量在相邻两步之间发生跳变。在必须保持同一态的分子动力学中应关闭 `rescue`，或在每一步之后查看 `last["rescue"]`。
 
-<!-- translated from 7f691a390ad9 -->
+<!-- translated from 681222739bd6 -->

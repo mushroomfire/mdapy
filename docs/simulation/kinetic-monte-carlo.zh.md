@@ -38,9 +38,9 @@ catalog.outcomes
 #  'barrier out of range': 0, 'not connected': 4}
 ```
 
-十二个近邻各以相同的势垒跳入空位，[nudged elastic band](neb.md) 给出同样的值；搜索各找到它们几次，当这十二个事件和找到它们的 56 次搜索达到 0.99 的置信度时停止。十二个势垒相差不到 1 meV，即鞍点在 `max_force` 为 0.01 eV/Å 时的收敛程度。
+十二个近邻各以相同的势垒跳入空位，[微动弹性带](neb.md)给出同样的值；搜索各找到它们几次，当这十二个事件和找到它们的 56 次搜索达到 0.99 的置信度时停止。十二个势垒相差不到 1 meV，即鞍点在 `max_force` 为 0.01 eV/Å 时的收敛程度。
 
-8 个事件的行走，空位在晶体中游走；中心（这里是一个函数）随状态跟随它：
+8 个事件的行走，空位在晶体中游走；中心（这里由一个函数给出）逐个状态跟随空位：
 
 ```python
 walk = kinetic_monte_carlo(
@@ -75,7 +75,7 @@ with plot.style():
 
 ![铜中空位的位移平方](images/kinetic-monte-carlo.png)
 
-*600 K 下一次 8 个事件行走中空位的位移平方（每步跳跃 a / √2），以及由单个跳跃速率得到的扩散系数直线。2.9 ns 内八次跳跃与十二个跳跃速率的平均次数相当；这次行走几次回退，停在直线之下，多次行走的平均则沿该直线。*
+*600 K 下一次 8 个事件行走中空位的位移平方（每步跳跃 a / √2），以及由单个跳跃速率得到的扩散系数直线。2.9 ns 内八次跳跃，与按十二个跳跃速率得到的平均跳跃次数相当；这次行走几次回退，停在直线之下，多次行走的平均则沿该直线。*
 
 ## 参数 { #parameters }
 
@@ -148,7 +148,7 @@ with plot.style():
 
 **行走。** 每一步按其速率的概率抽取该状态的一个相关事件，$k_i = \nu \exp(-\Delta E_i / k_\mathrm{B} T)$，所有事件用同一个 `prefactor` $\nu$，时间对 (0, 1] 内的随机数 $u$ 前进 $-\ln u / \sum_i k_i$，即体系在该状态中的等待时间 ([Bortz et al. 1975](../reference/references.md#bortz1975))。状态按原子逐一区分：同一构型但两个同元素原子互换是另一个状态，重新搜索。
 
-两个状态之间往返的低势垒事件（如原子在两个位点间），占行走的大部分步数而没有推进：这里没有任何机制把这类状态归并。每个事件由其振动得到的前置因子来自 [`vineyard_rate`](transition-rates.md)。
+两个状态之间往返的低势垒事件（如原子在两个位点间），占行走的大部分步数而没有推进：这里没有任何机制把这类状态归并。各事件的指前因子可由其振动性质用 [`vineyard_rate`](transition-rates.md) 计算。
 
 !!! quote "请引用"
     [Henkelman and Jónsson (2001)](../reference/references.md#henkelman2001)，二聚体引用 [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill et al. (2014)](../reference/references.md#chill2014)。

@@ -52,7 +52,7 @@ for pressure in (10.0, 20.0, 30.0, 40.0, 50.0):
     )
 ```
 
-每次运行都从同一晶体开始并保持其 Hugoniot 曲线 `hugoniot`，即 0 GPa 下的状态：暖晶体的能量和体积，以及零压强。速度单位为 Å/ps，10 Å/ps 即 1 km/s：
+每次运行都从同一晶体开始并保持同一条 Hugoniot 曲线，其参考态 `hugoniot` 是 0 GPa 下的状态：热平衡后晶体的能量和体积，以及零压强。速度单位为 Å/ps，10 Å/ps 即 1 km/s：
 
 <!-- skip-test -->
 ```python
@@ -99,13 +99,13 @@ with plot.style():
 ## 如何起作用 { #how-it-acts }
 
 - 恒压器是 `"nph"` 的恒压器，保持在一个压强；恒温器是 `"nvt"` 的 Nosé–Hoover 恒温器链。在每一步开始时，其目标温度为当前温度加上到 Hugoniot 曲线的距离，因此能量随盒子压缩沿 Hugoniot 曲线变化。P 为恒压器沿一个轴时该轴的压强，否则为对角元的平均。
-- E 是含原子动能的内能：`total_energy` 减去计算器的 `entropy_term`（其能量为热电子自由能时），即[带 `electron_temperature` 的 DFT](../dft/warm-dense-matter.md#with-the-hugoniostat)，而力和压强仍取自由能的。电子保持给定温度：只有当原子的平均温度等于电子温度时，该状态才在 Hugoniot 曲线上。
+- E 是含原子动能的内能：即 `total_energy`；若计算器的能量是热电子自由能（[带 `electron_temperature` 的 DFT](../dft/warm-dense-matter.md#with-the-hugoniostat)），则再减去其 `entropy_term`，而力和压强仍取自由能的。电子保持给定温度：只有当原子的平均温度等于电子温度时，该状态才在 Hugoniot 曲线上。
 - 恒温器和恒压器的质量是运行开始时温度对应的质量，且保持不变；除非由 `hugoniot` 给出，参考态为开始时的状态。接续另一次运行的运行需要相同的 `hugoniot`。
 - 沿一个轴时盒子保持其他长度：即平面冲击波的压缩。晶体被均匀压缩，没有冲击波前沿；它何处开始流动取决于盒子大小和运行长度，如上面的铜在 30 到 40 GPa 之间。
 - 在 LAMMPS 中它是带 `temp`、恒压器，以及（给 `hugoniot` 时）`fix_modify ... e0 v0 p0` 的 `fix nphug`；运行与 MDAPY 逐步一致。在 [GPU](gpu.md) 上与 CPU 上运行相同。
 
 ## 错误 { #errors }
 
-对下列情况，`run` 和 `iterate` 抛出 `InvalidParameter`：`"nphug"` 没有压强、给了压强的起止值、给了温度、有 Langevin 动力学或 Langevin 控制项、恒压器为 `"xy"`、盒子不在每个方向周期、含没有温度的原子，以及 `hugoniot` 不是体积为正的三个数，或给了其他系综。
+对下列情况，`run` 和 `iterate` 抛出 `InvalidParameter`：`"nphug"` 没有压强、给了压强的起止值、给了温度、有 Langevin 动力学或 Langevin 控制项、恒压器为 `"xy"`、盒子不在每个方向周期、含没有温度的原子，以及 `hugoniot` 不是体积为正的三个数，或把它用于其他系综。
 
 <!-- translated from 7169b261fce1 -->

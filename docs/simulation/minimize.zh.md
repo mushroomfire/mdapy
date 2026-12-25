@@ -55,7 +55,7 @@ result = minimize(system, potential, cell="isotropic", pressure=10.0)
 | `stress` | (3, 3) float64 或 `None` | 最后构型的应力（GPa），拉伸为正；计算器不计算维里时为 `None` |
 | `frames` | `System` 的 tuple 或 `None` | 给 `save_every` 时为保存的构型，带 `system` 的列和 `info`，`info` 中以 `timestep` 记步数；否则为 `None` |
 
-只要计算器计算维里，`virial` 和 `stress` 就在 `info` 中、`stress` 就被给出，即使盒子不变。
+只要计算器计算维里，`virial` 和 `stress` 就会写入 `info`，结果的 `stress` 也会给出，即使盒子不变也是如此。
 
 对位置的步进与 LAMMPS 相同：同样的时间步长控制、混合和上坡步后回退半步，质量取自 `mass` 列，没有时取元素的标准原子量。质量改变的是路径，不是极小值；LAMMPS 从 data 文件取质量，EAM 则从势函数文件取。盒子弛豫通过另一条路径到达 LAMMPS `fix box/relax` 的极小值（LAMMPS 用 `min_style cg` 而非 FIRE 运行它）；LAMMPS 把盒子保持为受限三斜形式，所以两个盒子相差一个旋转。
 

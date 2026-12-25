@@ -130,6 +130,8 @@
 - Fixed: text with a line break in `info` made an extended XYZ file that could not be read. It is
   now escaped; a key with a line break raises `InvalidParameter`, as does a carriage return in
   the comment of a POSCAR.
+- Messages: a LAMMPS dump of the grid, cfg, yaml or xyz style raises `UnsupportedFormat` that names
+  the style, as one of the local style did.
 
 ## 2.4.0rc1
 

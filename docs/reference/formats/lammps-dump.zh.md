@@ -46,7 +46,7 @@ last.info["timestep"]  # 200
 | `ITEM: BOX BOUNDS` | 盒子及其边界标志 | `box` |
 | `ITEM: ATOMS` | 各列的名称 | 各列 |
 
-边界标志 `pp` 表示该方向是周期性的；`f`、`s` 和 `m` 标志则不是。三斜盒子（`xy xz yz`）在 LAMMPS 中写为其包围盒，按 LAMMPS 关于三斜盒子的文档从中还原盒子；一般三斜盒子（`abc origin`）保持其边矢量和原点。写出时使用同样的形式。其他样式的 dump（local、cfg、yaml、xyz）和二进制 dump 引发 [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat)；xyz dump 可作为[扩展 XYZ](extxyz.md) 读取。
+边界标志 `pp` 表示该方向是周期性的；`f`、`s` 和 `m` 标志则不是。三斜盒子（`xy xz yz`）在 LAMMPS 中写为其包围盒，按 LAMMPS 关于三斜盒子的文档从中还原盒子；一般三斜盒子（`abc origin`）保持其边矢量和原点。写出时使用同样的形式。其他样式的 dump（local、grid、cfg、yaml、xyz）和二进制 dump 引发 [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat)；xyz dump 可作为[扩展 XYZ](extxyz.md) 读取。
 
 ## 列 { #columns }
 
@@ -81,4 +81,4 @@ last.info["timestep"]  # 200
   <https://docs.lammps.org/read_dump.html>
 - LAMMPS 中的三斜盒子：<https://docs.lammps.org/Howto_triclinic.html>
 
-<!-- translated from fac64dc35c36 -->
+<!-- translated from f7c2866472c8 -->

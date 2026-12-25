@@ -86,6 +86,15 @@ class _Frame:
         self.atoms_line = 0  # line of the first atom
 
 
+_READS = "; MDAPY reads dumps of the atom and custom styles"
+# How the dumps of styles without ITEM lines start.
+_OTHER_STYLES = {
+    "cfg": re.compile(rb"Number of particles\s*="),
+    "yaml": re.compile(rb"---\s*\ncreator: LAMMPS"),
+    "xyz": re.compile(rb"\s*[0-9]+\s*\n\s*Atoms\. Timestep:"),
+}
+
+
 def _check_text(source: Source) -> None:
     head = bytes(source.buffer[:256])
     if b"\0" in head:
@@ -93,6 +102,11 @@ def _check_text(source: Source) -> None:
             f"{source.name} is a binary dump; MDAPY reads text dumps (convert it with "
             "the binary2txt tool of LAMMPS)"
         )
+    for style, start in _OTHER_STYLES.items():
+        if start.match(head):
+            raise UnsupportedFormat(
+                f"{source.name} is a dump of the {style} style{_READS}"
+            )
 
 
 def _numbers(reader: TextReader, count: int) -> list[float]:
@@ -176,10 +190,9 @@ def _header(reader: TextReader) -> _Frame:
             frame.atoms_line = reader.line + 1
             return frame
         elif item == ["NUMBER", "OF", "ENTRIES"]:
-            raise UnsupportedFormat(
-                "dump local files are not supported; MDAPY reads dumps of the atom "
-                "and custom styles"
-            )
+            raise UnsupportedFormat(f"dump local files are not supported{_READS}")
+        elif item == ["DIMENSION"] or item[:1] == ["GRID"]:
+            raise UnsupportedFormat(f"dump grid files are not supported{_READS}")
         else:
             raise reader.error(f"unknown item {' '.join(item)!r}")
 

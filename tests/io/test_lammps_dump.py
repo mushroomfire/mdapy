@@ -336,6 +336,19 @@ def test_unsupported_dumps(tmp_path):
     local = "ITEM: TIMESTEP\n0\nITEM: NUMBER OF ENTRIES\n3\n"
     with pytest.raises(UnsupportedFormat, match="dump local"):
         read_text(tmp_path, local)
+    box = "ITEM: BOX BOUNDS pp pp pp\n0 5\n0 5\n0 5\n"
+    grid = f"ITEM: TIMESTEP\n0\n{box}ITEM: DIMENSION\n3\nITEM: GRID SIZE nx ny nz\n"
+    others = {
+        "grid": grid + "1 1 1\nITEM: GRID CELLS f_1:grid:data\n0.5\n",
+        "cfg": "Number of particles = 1\nA = 1 Angstrom (basic length-scale)\n",
+        "yaml": "---\ncreator: LAMMPS\ntimestep: 0\nnatoms: 1\n",
+        "xyz": "1\n Atoms. Timestep: 0\n1 0 0 0\n",
+    }
+    for style, text in others.items():
+        with pytest.raises(UnsupportedFormat, match=rf"dump.* {style} .*atom and cus"):
+            read_text(tmp_path, text)
+        with pytest.raises(UnsupportedFormat, match=f" {style} "):
+            len(mdapy.io.read_trajectory(tmp_path / "t.dump"))
 
 
 # ---------------------------------------------------------------- writing

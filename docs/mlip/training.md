@@ -155,8 +155,9 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 
 ## Going on after a stop
 
-The same call goes on from the last checkpoint, written after every epoch, with the same
-steps as if it had not been stopped. So a job of a cluster that reaches its time limit is
+The same call goes on from the last checkpoint, written after every epoch, with the frames
+of each step as if it had not been stopped. The models of two trainings with the same input
+still differ a little, stopped or not, as the GPU adds up in no fixed order. So a job of a cluster that reaches its time limit is
 submitted again as it is. With `max_hours` it ends by itself before the epoch that would not
 fit, but for the first of a call. Reading the frames counts; the last fit of the energy
 references and the final errors come after the time and take about as long as an epoch: set

@@ -149,7 +149,7 @@ running in several threads may share one.
 | `counts` | (N,) int64 number of pairs of each atom |
 | `i` | (P,) `mdapy.index_dtype` first atom of each pair, a new array made from `offsets` on each access |
 | `vectors` | (P, 3) float64 vectors $\mathbf{r}_{ij}$ in Å, a new array computed from the positions and `shifts` on each access |
-| `within(cutoff)` | the pairs closer than a smaller cutoff, in their order, without a new search; the list itself for its own cutoff. From a list of nearest neighbors it gives a list within a cutoff; a list of Voronoi neighbors refuses it. |
+| `within(cutoff)` | the pairs closer than a smaller cutoff, in their order, without a new search; the list itself for its own cutoff. From a list of nearest neighbors it gives a list within a cutoff, up to the smallest distance of an atom to its last neighbor; beyond that pairs are missing, and it raises `InvalidParameter`. A list of Voronoi neighbors refuses it. |
 | `sorted()` | the same pairs, each atom's sorted by distance, pairs at the same distance by atom and then image, as in a list of nearest neighbors; a list of Voronoi neighbors keeps its areas |
 | `fits(system)` | whether the list serves a system: the one it was built for, or any with equal positions in an equal box |
 | `len(nl)` | the number of pairs P |

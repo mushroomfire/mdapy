@@ -345,6 +345,24 @@ def test_the_steps_from_the_last_ground_state(pseudo, monkeypatch):
         calculator.compute(cell())
     assert [c["beta"] for c in fields.calls] == [0.4, 0.4, 0.2]
     assert all(c["state"] is fields.calls[0]["state"] for c in fields.calls)
+    # a state that no density can have converged and is kept for the next field:
+    # the remedies, and the computation after them, do not start from it
+    fields = Fields(monkeypatch, "impossible", "impossible", "ok", "ok")
+    calculator = dft(pseudo, restart=True)
+    with pytest.warns(UserWarning):
+        calculator.compute(cell())
+    calculator.compute(cell())
+    first, second, third, after = (c["state"] for c in fields.calls)
+    assert first is not second and second is not third and first is not third
+    assert after is third
+    fields = Fields(monkeypatch, *["impossible"] * 5)
+    calculator = dft(pseudo, restart=True)
+    with pytest.raises(CalculationFailed):
+        calculator.compute(cell())
+    failed = [c["state"] for c in fields.calls]
+    fields.plan = ["ok"]
+    calculator.compute(cell())
+    assert all(fields.calls[-1]["state"] is not state for state in failed)
 
 
 def test_what_rescue_takes(pseudo, monkeypatch):

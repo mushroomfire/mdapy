@@ -88,7 +88,7 @@ STRUCTURES = {
     "graphite": _Structure(
         True,
         ((0, 0, 0), (0, 0, 0.5), (_T, 2 * _T, 0), (2 * _T, _T, 0.5)),
-        (0, 1, 0, 1),
+        (0, 1, 1, 0),  # both in each layer, unlike atoms above each other
         (1, 2),
     ),  # fmt: skip
     "graphene": _Structure(True, ((0, 0, 0), (_T, 2 * _T, 0)), (0, 1), (1, 2)),

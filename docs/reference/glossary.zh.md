@@ -128,6 +128,8 @@
 | 置信度（事件搜索的 confidence） | `find_events` 的置信度：按每个相关事件被搜索找到的频率加权后，相关事件被找到的期望比例，由找到的事件数和找到它们的搜索次数得到；并非全部找到的概率 |
 | 窗口（事件的 window） | `find_events` 中：势垒在最低势垒的 `window` kT 以内的事件，即相关事件 |
 | 原子交换蒙特卡洛（Monte Carlo of swaps） | 不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；`swap_monte_carlo`，分子动力学过程中用 `SwapAtoms` |
+| 虚拟换元（virtual change） | 在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；`chemical_potential_difference` |
+| 过剩化学势差（excess） | 一种元素的化学势减去另一种的，不含理想混合项 k<sub>B</sub>T ln(x / (1 − x))，在纯晶体中也有限：`ChemicalPotentialDifference.excess` |
 | 沉积（deposition） | 分子动力学运行中到达表面的原子，以及被移除的离开表面的原子：从蒸气生长的薄膜、溅射、离子注入；`Deposit` |
 | `departed` | `MolecularDynamics` 中：`Deposit` 控制项移除的原子，一张含 `id`、`element`、`step`、`positions` 和 `velocities` 的表；见[沉积](../simulation/deposition.md#results) |
 | 溅射产额（sputter yield） | 每个入射原子使离开表面的原子数 |
@@ -583,4 +585,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from cf0caf2d6e4e -->
+<!-- translated from a374540aedbe -->

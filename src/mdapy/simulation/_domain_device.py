@@ -257,7 +257,7 @@ class DomainDeviceAtoms(DeviceAtoms):
         for stage in range(potential.stages):
             potential.compute_stage(stage, atoms, neighbors, *sub, energy, virial, heat)
             # asked after the stage, which may have allocated their arrays anew
-            for move in potential.moves(stage, virial or heat):
+            for move in potential.moves(stage, heat):
                 self.__move(move)
         if potential.reverse:
             # the last messages first: the ghosts they sent may have come in before
@@ -305,8 +305,8 @@ class DomainDeviceAtoms(DeviceAtoms):
             potential.reverse,
             potential.gathered,
             [
-                [(m.reverse, m.width, m.single) for m in potential.moves(stage, virial)]
-                for virial in (False, True)
+                [(m.reverse, m.width, m.single) for m in potential.moves(stage, atomic)]
+                for atomic in (False, True)
                 for stage in range(potential.stages)
             ],
         )

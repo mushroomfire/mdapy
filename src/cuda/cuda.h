@@ -489,8 +489,10 @@ public:
     virtual int species() const = 0;
     // The forces on the atoms, and their energies and virials when asked:
     // their totals, and with atomic those of each atom as the processor
-    // shares them out; without, a many-body potential may leave the shares of
-    // each term with its centre. The list must be up to date.
+    // shares them out; without, their sums alone are right: a potential may
+    // leave the shares of each term with its centre, or leave out what moves
+    // shares between atoms, and Atoms::get_virials throws. The list must be up
+    // to date.
     virtual void compute(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy,
                          bool virial, bool atomic) = 0;
     // The forces, and the energies and virials of the atoms that give the
@@ -525,14 +527,15 @@ public:
         }
     }
     // What the processes exchange after a stage, in this order, before the
-    // next; virial, whether the stages compute virials or the heat flux.
+    // next; atomic, whether the stages compute the virials of each atom, for
+    // the heat flux, not their total alone.
     // Which moves there are, their widths and their precision depend on the
     // potential and the arguments alone, not on the atoms, so that they are
     // the same on every process, one without atoms too. Their pointers are
     // those of the arrays as compute_stage(stage) left them, valid until the
     // next compute, compute_heat or compute_stage of the potential, which may
     // allocate them anew: ask again after each stage, keep none.
-    virtual std::vector<Move> moves(int /*stage*/, bool /*virial*/) { return {}; }
+    virtual std::vector<Move> moves(int /*stage*/, bool /*atomic*/) { return {}; }
     // Throws std::logic_error for an error the device recorded in a
     // computation since the last check, one its kernels note rather than
     // stop at. Reads the device, so called where the host waits anyway.
@@ -620,7 +623,8 @@ void end_turn(Atoms& atoms);
 // the draws of the processor, and its decisions but for rounding.
 class SwapChain {
 public:
-    // pairs and max_distance as of monte_carlo::SwapChain.
+    // pairs and max_distance as of monte_carlo::SwapChain; no pairs for changes
+    // of single atoms alone.
     SwapChain(const calculators::EamPotential& potential,
               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
               double max_distance);
@@ -652,6 +656,10 @@ public:
     std::int64_t size() const;
     void set_size(std::int64_t size);
     monte_carlo::SwapCounts run(std::int64_t batches, std::int64_t first, double kt);
+    // The energy changes in eV when each of count atoms alone becomes one of the
+    // species to, and nothing else changes.
+    void changes(std::int64_t count, const std::int64_t* atoms, const std::int32_t* to,
+                 double* out);
     double energy();
     // (n,) each, in the order of the caller.
     void species(std::int32_t* out) const;

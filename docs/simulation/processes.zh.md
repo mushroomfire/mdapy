@@ -109,7 +109,7 @@ with MolecularDynamics(
 
 对 `device="cuda"` 的势函数，每个进程把其原子和幽灵原子保存在一块 GPU 上，动力学的时间步在那里推进，同[单块 GPU](gpu.md)。每一步只发出其他进程作为幽灵原子保存的那些原子的位置，以及恒温器和恒压器所需的几个总和。在两次构建近邻列表之间，没有别的数据离开 GPU。当任一进程的某原子移动了半个 skin 或盒子改变时构建（因此使用恒压器时每一步都构建），构建时原子转到其区块对应的进程（区块面像 CPU 上那样移动），并重新查找幽灵原子。
 
-对势、EAM、Stillinger-Weber、Tersoff、NEP 和 MIRAP 像 KOKKOS 一样取截断半径加 skin 以内的幽灵原子。EAM 在每一步的密度与力之间把原子嵌入函数的斜率发送给它们的幽灵原子。MIRAP 的消息层（mirap 的 XL 大小中有一层）把原子的特征发送给幽灵原子，返回时把能量对幽灵原子特征的导数传回对应原子。Stillinger-Weber 和 Tersoff 的各项以及 NEP 和 MIRAP 的能量是进程自身原子的，它们留在幽灵原子上的力传回对应原子，施加热场时还连同它们的维里传回，NEP 和 MIRAP 在计算维里时总是如此。ADP 和 MEAM 取两倍截断半径加 skin 以内的幽灵原子，使每块 GPU 能从全部近邻计算其进程的原子；[MIRAP-X](potentials/mirap.md#mirap-x) 取“截断半径与其各层截断半径之和”的两倍、再加 skin 以内的幽灵原子。[`Deposit`](deposition.md) 在单块 GPU 上或 CPU 上多个进程运行，不支持多个进程各用一块 GPU。
+对势、EAM、Stillinger-Weber、Tersoff、NEP 和 MIRAP 像 KOKKOS 一样取截断半径加 skin 以内的幽灵原子。EAM 在每一步的密度与力之间把原子嵌入函数的斜率发送给它们的幽灵原子。MIRAP 的消息层（mirap 的 XL 大小中有一层）把原子的特征发送给幽灵原子，返回时把能量对幽灵原子特征的导数传回对应原子；施加热场时，为了各原子的维里，每个特征还多传三个数。Stillinger-Weber 和 Tersoff 的各项以及 NEP 和 MIRAP 的能量是进程自身原子的，它们留在幽灵原子上的力传回对应原子，施加热场时还连同它们的维里传回，NEP 和 MIRAP 在计算维里时总是如此。ADP 和 MEAM 取两倍截断半径加 skin 以内的幽灵原子，使每块 GPU 能从全部近邻计算其进程的原子；[MIRAP-X](potentials/mirap.md#mirap-x) 取“截断半径与其各层截断半径之和”的两倍、再加 skin 以内的幽灵原子。[`Deposit`](deposition.md) 在单块 GPU 上或 CPU 上多个进程运行，不支持多个进程各用一块 GPU。
 
 进程间发送的数据，当 MPI 能传输 GPU 显存时（用 CUDA 构建的 MPI，常称 GPU-aware 或 CUDA-aware），直接在 GPU 显存中交给 MPI，经一台机器内 GPU 间的 NVLink 或 PCIe；否则经主机内存，耗时更长。MDAPY 向 Open MPI 查询它是否传输 GPU 显存（`MPIX_Query_cuda_support`）。对其他 MPI，或要自行决定时，在每个进程上把 `MDAPY_GPU_AWARE_MPI` 设为 `1` 或 `0`：
 
@@ -135,4 +135,4 @@ srun -N 2 --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix python heat.py
 
 当 `comm` 不是 mpi4py 的通信器时，`MolecularDynamics`、`minimize` 和 `neb` 抛出 `InvalidParameter`；当同一模拟的各进程持有不同体系或选项时，每个进程都抛出该异常。MPI 下，当计算器不是 MDAPY 自己的势函数、盒子沿某个被切分矢量薄于幽灵原子的范围，以及未安装 mpi4py 时，`MolecularDynamics` 抛出 `InvalidParameter`。当盒子收缩到那样薄、`Switch` 切换到作用范围超过盒子所能容纳的势函数，或某原子在两次构建近邻列表之间移动超过一个区块（时间步长远远过大的迹象）时，运行抛出该异常。
 
-<!-- translated from d19d90b5d60d -->
+<!-- translated from 611034d1fad2 -->

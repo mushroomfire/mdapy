@@ -159,6 +159,8 @@ Tersoff (or LAMMPS for `green_kubo`).
   heat capacity and Gibbs energy. `quasi_harmonic`
 - **[Free energy](free-energy.md)** Of a solid or a liquid of classical atoms.
   `free_energy` · *MD*
+- **[Chemical potential differences](chemical-potential.md)** Of two elements in an alloy, for
+  the free energy of a solution with its short-range order. `chemical_potential_difference` · *MD*
 - **[Melting point](melting-point.md)** By two phases in one box. `melting_point` · *MD*
 - **[Hugoniot of a shock](shock-hugoniot.md)** From finished runs of molecular dynamics at
   constant volume. `shock_hugoniot`

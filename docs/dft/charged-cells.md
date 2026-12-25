@@ -132,21 +132,51 @@ the atoms move. In a small cell, for example, the quartet of V⁻ turns into the
 during a relaxation. Near such a crossing, the self-consistent equations have several
 solutions for the same atoms.
 
-A relaxation with `restart=True` follows its present state for as long as this state is a
-solution. Two things can then happen:
+**What `restart=True` does.** A relaxation with `restart=True` follows its present state for
+as long as this state is a solution, even after another state has become lower. Then it
+goes to another state, and the energy and the forces jump. The calculation either converges
+there by itself, or it does not converge and starts again from free atoms. The calculator
+warns when
 
-- The calculation no longer converges from the last state. It starts again from free
-  atoms, the log says so, and the energy and the forces jump to the other state.
-- The calculation converges, after many steps, to a solution above the lowest one, with
-  the same total moment and without a warning. In one cell of diamond with a vacancy, this
-  solution was 0.026 eV above. To detect this, compute the last structure once more
-  without `restart` and compare the energies.
+- it had to start again from free atoms;
+- the total moment changes by more than 1 Bohr magneton and by more than a tenth of the
+  absolute magnetization, while the elements and the settings stay the same.
 
-A barrier, or the relaxation of a particular spin state, needs one spin state from
-beginning to end. Hold its moment for that, with `DFT(..., total_magnetization=3)` ([Fixed
-total moment](fixed-moment.md)). The calculation can then no longer change to a state of
-another moment, which removes this cause of jumps and of failed convergence. States with
-the same moment but other occupied orbitals can still cross.
+Each calculator warns only once, but its log has a line each time. There is no warning when
+the present state is merely no longer the lowest.
+
+**Finding the lowest state.** A calculation without `restart` is not a safe reference
+either, because it may also end above the lowest state. We tested this on a diamond cell of
+7 atoms with V⁻, along the path from the quartet to the doublet. Calculations that started
+from equal moments on the four neighbors of the vacancy ended up to 0.06 eV above the
+lowest state found. When `restart` followed the doublet back along the path, the energies
+were up to another 0.17 eV higher.
+
+Therefore, compute the last structure of a relaxation several times without `restart`, each
+time from other starting moments, and keep the lowest energy. Use the moments you set at
+first, and then the same moments with one neighbor reversed. In the cell of 7 atoms, atoms
+3 to 6 are the neighbors of the vacancy, which makes five starts. At each point of the path,
+one of the five found the lowest state:
+
+<!-- skip-test -->
+```python
+# relaxed: the last structure of the relaxation
+trials = {}
+for turned in (None, 3, 4, 5, 6):  # the four neighbors of the vacancy
+    moments = [0.0] * 3 + [1.0] * 4
+    if turned is not None:
+        moments[turned] = -1.0
+    dft = DFT(800.0, kpoints=(1, 1, 1), sigma=0.1, charge=-1, magmoms=moments)
+    trials[turned] = dft.compute(relaxed).energy, dft.last["magnetization"]
+lowest = min(trials, key=lambda turned: trials[turned][0])
+print(lowest, trials[lowest])
+```
+
+**Staying in one spin state.** A barrier, or the relaxation of a particular spin state,
+needs one spin state from beginning to end. Hold its moment for that, with `DFT(...,
+total_magnetization=3)` ([Fixed total moment](fixed-moment.md)). The calculation can then no
+longer change to a state of another moment, which removes this cause of jumps and of failed
+convergence. States with the same moment but other occupied orbitals can still cross.
 
 For a nudged elastic band with `restart=True`, give each image its own calculator. A
 single calculator that goes from image to image finds the atoms too far from their last

@@ -205,6 +205,11 @@
   and a tighter `tolerance` did not help; energies were right. The correction for a field that is not
   fully converged took the potential of the empty spin, which nothing converges; each atom's
   density now takes the polarization of the field around it. Since 2.3.0.
+- Fixed: phonons by perturbation theory of hot electrons, with `electron_temperature` or a wide
+  `smearing="fermi-dirac"`, left out the bands whose occupations are under 7e-5, though the tail
+  of these occupations is long: force constants of aluminium were off by 0.15 % at 40 000 K, by
+  0.02 % at 20 000 K and by 0.01 % or less at a `sigma` of 0.3 eV and below. Bands count down to 1e-8 now, as
+  far as they are there; more `bands` reach further. Other smearings were not affected.
 - Fixed: phonons by perturbation theory stopped with "the derivative of the projectors failed:
   invalid configuration argument" when one spin held no electron. Since 2.4.0a1, the first
   version that takes two spins.

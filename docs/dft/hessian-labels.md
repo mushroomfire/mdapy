@@ -40,8 +40,9 @@ alone takes 1 to 2 s. The host needs memory too: 2.7 GB for the 16 atoms, 5.8 GB
 
 With an `electron_temperature` from k<sub>B</sub>T = 3 eV on, the energy has the free gas of
 the [electrons above the bands](hot-electrons.md#electrons-above-the-bands), and the forces and
-`hessian` do not. Very hot frames have less exact labels: against the forces of moved frames, that of
-two aluminium atoms was off by 0.02 % at 20 000 K and by 0.15 % at 40 000 K.
+`hessian` do not. The label of very hot frames is as exact as their bands: against the forces of
+moved frames, that of two aluminium atoms at 40 000 K was off by 0.004 % with the default `bands`
+and by less than 0.001 % with 60.
 
 ## Parameters
 

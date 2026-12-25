@@ -343,6 +343,14 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             reach = 2.0 * std::log(0.5 * (fac + std::sqrt(fac * fac - 4.0)));
         }
         high = in.fermi + reach * in.sigma;
+        if (in.smearing == Smearing::FermiDirac) {
+            // its tail is long: of hot electrons the bands above that level count too,
+            // to 1e-8 as far as every k-point has them converged
+            double last = in.fermi + std::log(1e8) * in.sigma;
+            for (std::size_t k = 0; k < spins * all; ++k)
+                last = std::min(last, in.eigenvalues[k * bands + std::min<std::size_t>(tight, bands - 1)] - 1e-6);
+            high = std::max(high, last);
+        }
         for (std::size_t k = 0; k < spins * all; ++k) {
             for (std::size_t b = 0; b < bands; ++b)
                 if (in.eigenvalues[k * bands + b] < high) held[k] = static_cast<int>(b) + 1;

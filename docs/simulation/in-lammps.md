@@ -2,9 +2,10 @@
 
 <p class="runs-on" markdown>**Runs on** [LAMMPS](https://www.lammps.org), stable_30Sep2026</p>
 
-With a [LAMMPS calculator](potentials/lammps.md) the same calls run in LAMMPS: its fixes `nve`,
-`nvt`, `npt`, `nph`, `nphug` and `msst`, and the controls as its fixes, with any of its
-potentials and packages, on several processes with MPI or on GPUs:
+With a [LAMMPS calculator](potentials/lammps.md) the simulation runs in LAMMPS, while your
+script keeps the same calls of `MolecularDynamics`. Use this when you need a potential or a
+package that MDAPY does not have, or already have an input for LAMMPS. MDAPY translates each
+run into the fixes of LAMMPS, which can run on several processes with MPI or on GPUs:
 
 <!-- skip-test -->
 ```python
@@ -22,9 +23,9 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
     md.command("compute peratom all pe/atom")  # any LAMMPS command between runs
 ```
 
-[Running LAMMPS from MDAPY](../examples/molecular-dynamics.md) says what it
-is not made for, and how to run it on several threads or a GPU;
-[LAMMPS on many processes with MPI](../examples/mpi.md) runs it with MPI.
+Two examples go further. [Running LAMMPS from MDAPY](../examples/molecular-dynamics.md)
+shows how to use several threads or a GPU, and for which tasks LAMMPS is better run
+directly. [LAMMPS on many processes with MPI](../examples/mpi.md) uses MPI.
 
 ## What runs as which fix
 
@@ -39,33 +40,36 @@ is not made for, and how to run it on several threads or a GPU;
 | [`Langevin`](controls.md) | `fix langevin ... tally yes` on the group |
 | [`Deform`](deformation.md) | `fix deform` |
 | [`AdaptiveTimestep`](adaptive-timestep.md) | `fix dt/reset` |
-| [`Wall`](walls.md) | `fix wall/reflect`, or `fix wall/piston` for a moving one, from below along z only |
+| [`Wall`](walls.md) | `fix wall/reflect`; a moving wall is `fix wall/piston`, which exists only at the low side of z and moves up |
 | [`Indenter`](indentation.md) | `fix indent` |
 | [`ElectronicStopping`](electronic-stopping.md) | `fix electron/stopping` |
-| [`TwoTemperature`](two-temperature.md) | `fix ttm`, where it [can](two-temperature.md#how-it-acts) |
-| [`Switch`](switching.md) | none: MDAPY's dynamics only, `engine="mdapy"` |
-| [`SpinLangevin`](spin-lattice.md) | none: MDAPY's dynamics only, with the potential of LAMMPS in an `Overlay` |
-| [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | none: MDAPY's dynamics with an `EAM`, a `NEP` or a `MIRAP` of MDAPY only; `md.command` defines LAMMPS's own `fix atom/swap` |
-| [`Deposit`](deposition.md) | none: MDAPY's dynamics only, `engine="mdapy"` |
+| [`TwoTemperature`](two-temperature.md) | `fix ttm`, [where it can](two-temperature.md#how-it-acts) |
+| [`Switch`](switching.md) | none. Use `engine="mdapy"` |
+| [`SpinLangevin`](spin-lattice.md) | none. Add the potential of LAMMPS and a magnetic one in an `Overlay`, which runs in MDAPY's dynamics |
+| [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | none. It needs an `EAM`, a `NEP` or a `MIRAP` of MDAPY. LAMMPS has its own `fix atom/swap`, which you can define with `md.command` |
+| [`Deposit`](deposition.md) | none. Use `engine="mdapy"` |
 
 ## A LAMMPS potential in MDAPY's dynamics
 
-`engine="mdapy"` runs a LAMMPS calculator in MDAPY's own dynamics: MDAPY moves the
-atoms, and LAMMPS computes the forces, the energy and the virial of each step. It
-gives any pair style of LAMMPS what the LAMMPS engine does not do:
+Some features exist only in MDAPY's own dynamics. To use them with a potential of LAMMPS,
+pass `engine="mdapy"`. MDAPY then moves the atoms, and LAMMPS computes the forces, the
+energy and the virial at each step. This adds:
 
-- [path integrals](pimd.md) (`beads`) and a `movable` column;
+- [path integrals](pimd.md) (`beads`) and the `movable` column;
 - [`Switch`](switching.md) and [`Deposit`](deposition.md);
-- a [`TwoTemperature`](two-temperature.md) whose heat capacity, conductivity or
-  coupling changes with the temperature, that takes the energy of an
-  [`ElectronicStopping`](electronic-stopping.md), that couples atoms of several
-  masses, or that is in [a box with vacuum](two-temperature.md#in-a-box-with-vacuum);
-- [walls](walls.md) and atoms [held](controls.md) along some directions in a box of
-  any orientation, a moving wall on any side, and more than 24 controls in a run;
+- a [`TwoTemperature`](two-temperature.md) that `fix ttm` cannot do: with a heat capacity, a
+  conductivity or a coupling that depends on the temperature, together with an
+  [`ElectronicStopping`](electronic-stopping.md) whose energy the electrons take, with
+  coupled atoms of several masses, or in [a box with
+  vacuum](two-temperature.md#in-a-box-with-vacuum);
+- [walls](walls.md), and atoms [held](controls.md) along only some directions, in a box of
+  any orientation;
+- moving walls on any side;
+- more than 24 controls in a run;
 - [restart files](restart.md).
 
-Here the bottom of a copper slab is held still along z by a `movable` column, which
-the LAMMPS engine refuses:
+In this example a `movable` column keeps the bottom of a copper slab from moving along z,
+which the LAMMPS engine refuses:
 
 <!-- skip-test -->
 ```python
@@ -80,39 +84,44 @@ with MolecularDynamics(slab, potential, timestep=0.002, engine="mdapy") as md:
     md.run(2000, ensemble="nvt", temperature=300)
 ```
 
-The run is the one MDAPY's own EAM of the same file gives, to the rounding of
-the forces. It runs on one process, with its steps on the processor, and each
-step is a `run 0` of LAMMPS, which builds its neighbor lists again: for a
-potential as fast as EAM, several times slower than LAMMPS's own steps; for a
-costly one, such as a machine-learned potential, little slower. For a run that
-LAMMPS does itself, keep its engine. `command` and `lammps` are not there, and
-[HNEMD](../properties/hnemd.md) and [Green–Kubo](../properties/green-kubo.md)
-still need a potential of MDAPY that gives the heat flux of each atom.
+The result is the same as with MDAPY's own EAM and the same potential file, apart from
+rounding. There are some limits:
+
+- The simulation runs on one process, and the processor moves the atoms.
+- Each step is a `run 0` of LAMMPS, which builds its neighbor lists anew. With a fast
+  potential such as EAM this is several times slower than the steps of LAMMPS itself. With
+  an expensive one, such as a machine-learned potential, it is only a little slower. If
+  LAMMPS can do the whole run, let it.
+- `command` and `lammps` are not available.
+- [HNEMD](../properties/hnemd.md) and [Green–Kubo](../properties/green-kubo.md) still need a
+  potential of MDAPY, because they use the heat flux of each atom.
 
 ## The box and the units
 
-In LAMMPS, the dynamics runs in metal units, those of MDAPY, through its
-Python module, installed as the
-[LAMMPS documentation](https://docs.lammps.org/Python_install.html) describes;
-`potential` gives the commands of the interaction, the element of each atom
-type and the command-line arguments of LAMMPS, such as those of Kokkos. The
-box may have any orientation and need not be periodic: LAMMPS gets it rotated
-into its own form, its non-periodic directions shrink-wrapped but never
-smaller than the box of `system` (boundary `m`), and everything comes back in the
-orientation of `system`. MDAPY's own dynamics works in the same form of the
-box, and gives the box grown as LAMMPS grows it; LAMMPS grows it when it builds its
-neighbor lists again, MDAPY at each record.
+LAMMPS runs in metal units, which are the units of MDAPY. MDAPY uses it through its Python
+module, which you install as the [LAMMPS
+documentation](https://docs.lammps.org/Python_install.html) describes. The calculator
+contains the commands of the interaction, the element of each atom type and the command-line
+arguments of LAMMPS, such as those of Kokkos.
+
+The box may have any orientation and need not be periodic. MDAPY rotates it into the form
+that LAMMPS needs and returns everything in the orientation of `system`. Along directions
+that are not periodic, LAMMPS shrink-wraps the box, but never below the size of the box of
+`system` (boundary `m`).
+
+MDAPY's own dynamics treats the box in the same way. Only the moment at which an open box
+grows differs: LAMMPS enlarges it when it builds its neighbor lists, MDAPY at each record.
 
 ## LAMMPS commands
 
-`command(commands)` runs any LAMMPS commands between runs, one or several lines, and
-`lammps` is the LAMMPS instance itself, for what MDAPY does not wrap. Fixes and computes
-that a command defines stay until a command removes them; the fixes MDAPY defines for a
-run are removed at its end.
+For anything that MDAPY does not wrap there are two ways. `command(commands)` runs one or
+several lines of LAMMPS commands between two runs, and `lammps` is the LAMMPS instance
+itself. Fixes and computes that you define stay until you remove them. MDAPY removes its own
+fixes at the end of each run.
 
 ## Frames from a dump
 
-With LAMMPS, a `dump` writes the frames too, from LAMMPS itself:
+LAMMPS can write the frames itself, with a `dump`:
 
 <!-- skip-test -->
 ```python
@@ -126,26 +135,33 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
     md.command("undump frames")
 ```
 
-LAMMPS writes the atoms in the order it holds them, which changes as it runs,
-each with its `id`, numbered from 1 in the order of `system`.
-[`AtomicDisplacement`](../analysis/displacement.md) and
-[`MeanSquaredDisplacement`](../analysis/msd.md) match the atoms of frames by
-it, and `frame.sort("id")` puts them in the order of `system`. Their positions
-are those of LAMMPS, which are those of `system` for a box at the origin with
-its first vector along x and its second in the xy plane, as `build_crystal`
-makes them, to the six digits a dump writes by default (`format float %.10g`
-writes more). `iterate` is the better choice: it writes any format of
-several frames, in the order and the orientation of `system`, in LAMMPS and
-in MDAPY. A dump suits a run over several processes with
-[MPI](../examples/mpi.md), where each process would receive every atom
-of every frame of `iterate`.
+A dump differs from the frames of `iterate` in three ways:
+
+- **Order.** LAMMPS writes the atoms in the order in which it stores them, and this changes
+  during the run. Each atom has an `id`, numbered from 1 in the order of `system`.
+  [`AtomicDisplacement`](../analysis/displacement.md) and
+  [`MeanSquaredDisplacement`](../analysis/msd.md) use it to match the atoms of different
+  frames, and `frame.sort("id")` restores the order of `system`.
+- **Orientation.** The positions are in the box of LAMMPS. They agree with those of `system`
+  when the box starts at the origin, its first vector is along x and its second is in the xy
+  plane, as `build_crystal` makes it.
+- **Precision.** A dump writes six digits by default. `dump_modify` with
+  `format float %.10g` writes more.
+
+In most cases [`iterate`](records.md#frames-in-files) is the better choice. It works with
+every file format that can hold several frames, and keeps the order and the orientation of
+`system`, in LAMMPS and in MDAPY. A dump is better for a run on several processes with
+[MPI](../examples/mpi.md), because with `iterate` each process receives all the atoms of
+every frame.
 
 ## Errors
 
-`MolecularDynamics` with a LAMMPS calculator raises `InvalidParameter` for elements
-without an atom type, a `movable` column that holds atoms and commands that LAMMPS
-rejects, and `ImportError` without the LAMMPS Python module; what the LAMMPS engine
-does not do raises `InvalidParameter` with the way to it, `engine="mdapy"`. In
-MDAPY's dynamics, a LAMMPS calculator on several processes raises `InvalidParameter`.
-`command` raises `InvalidParameter` in MDAPY and for commands LAMMPS rejects, and
-`lammps` in MDAPY and after `close`. See [Running](running.md#errors).
+| Raised by | Error | When |
+|---|---|---|
+| `MolecularDynamics` with a LAMMPS calculator | `InvalidParameter` | an element has no atom type; a `movable` column holds atoms; LAMMPS rejects the commands; with `engine="mdapy"`, the dynamics would run on several processes |
+| | `ImportError` | the LAMMPS Python module is not installed |
+| `run`, `iterate` | `InvalidParameter` | the LAMMPS engine cannot do what you ask for. Where `engine="mdapy"` can, the message says so |
+| `command` | `InvalidParameter` | the simulation runs in MDAPY; LAMMPS rejects a command |
+| `lammps` | `InvalidParameter` | the simulation runs in MDAPY; after `close` |
+
+[Running](running.md#errors) lists the other errors.

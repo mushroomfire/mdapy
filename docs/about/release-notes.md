@@ -103,10 +103,20 @@
 - Fixed: the check `swap` of `Validation` left the magnetic moments, and the types and masses, on
   the places of the two atoms, which gave a magnetic MIRAP the moments of the other element. They
   now go with the atoms. Delete the stored numbers of `swap` of magnetic alloys.
+- Fixed: **results that change: `AtomicTemperature` in a box thinner than twice the cutoff**
+  counted a neighbor once for each of its images, and gave too low a temperature. Each atom
+  now counts once.
 - Changed: `Validation` gives the error of the virial over its six independent components, as
   `Predictions.rmse` and the log of `train_mirap`, no longer over nine; and it raises
   `InvalidParameter` where `atom_energies` lack an element of the test frames, which counted
   as zero.
+- Fixed: `farthest_point_sampling` returned points twice where fewer differ than were asked
+  for, and now raises `InvalidParameter`.
+- Fixed: `SurfaceMesh(regions=True)` counted flat pieces, of atoms in one plane, as solid
+  regions of zero volume, and no longer does. A single atom in a periodic box, and two atoms at
+  the same position, raise `InvalidParameter`.
+- Fixed: `ShockHugoniot.phases` is `None` without `phases`, as documented, in place of a tuple of
+  `None`; and the message of `green_kubo` about potentials names MIRAP.
 - Changed: a missing file of `ADP`, `MEAM`, `Tersoff` or `StillingerWeber` raises
   `FileNotFoundError`, as those of the other potentials. The error is an `InvalidParameter` as
   well, so that scripts that catch this one go on.

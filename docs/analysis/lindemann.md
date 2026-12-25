@@ -73,7 +73,7 @@ A `LindemannResult`:
 | Attribute | Type | Meaning |
 |---|---|---|
 | `index` | float64 | the index $\delta$ over every pair of atoms and every frame |
-| `atomic` | (N,) float64 | the index $\delta_i$ of each atom, averaged over its pairs, the atoms in the order of the first frame; its column `lindemann` |
+| `atomic` | (N,) float64 | the index $\delta_i$ of each atom, averaged over its pairs, the atoms in the order of the first frame; its column `lindemann`. NaN for two atoms at one position in every frame |
 | `running` | (T,) float64 | $\delta$ over the frames from the first to each one; 0 for the first |
 
 ## Errors

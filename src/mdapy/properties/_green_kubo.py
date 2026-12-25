@@ -285,7 +285,7 @@ def green_kubo(
         raise InvalidParameter(
             "the heat flux needs the centroid stress of each atom, which "
             f"{type(potential).__name__} does not give; EAM, the pair potentials, "
-            "NEP, Stillinger-Weber and Tersoff give it"
+            "MIRAP of at most one message layer, NEP, Stillinger-Weber and Tersoff give it"
         )
     if not system.box.pbc.all():
         raise InvalidParameter(

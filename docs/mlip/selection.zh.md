@@ -69,7 +69,7 @@ NEP 模型和 SOAP 的描述符对多个构型同时计算，[`set_num_threads`]
 
 ## 错误 { #errors }
 
-当点不是 (M, D) 形状、数目不在 0 到 M 之内、起点不在这些点之内，或 `start=None` 而没有 `selected` 时，`farthest_point_sampling` 抛出 `InvalidParameter`。当点少于两个或 `count` 不在 1 到 D 之内时，`principal_components` 抛出该异常。
+当点不是 (M, D) 形状、数目不在 0 到 M 之内或超过互不相同（且与 `selected` 不同）的点数、起点不在这些点之内，或 `start=None` 而没有 `selected` 时，`farthest_point_sampling` 抛出 `InvalidParameter`。当点少于两个或 `count` 不在 1 到 D 之内时，`principal_components` 抛出该异常。
 
 ## 定义 { #definition }
 
@@ -81,4 +81,4 @@ $$
 
 其中 $\mathbf x_i$ 是各个点，即描述符的各行，$S_k$ 是 $k$ 步之后选中的点（含 `selected`），$i_{k+1}$ 是下一个点，从而使选中的点分布到整个集合。主成分是这 $M$ 个点的协方差矩阵 $\frac{1}{M-1} \sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\mathsf{T}$ 的本征向量，其中 $\bar{\mathbf x}$ 是这些点的平均值；主成分按本征值递减排列，本征值即沿各主成分的方差。
 
-<!-- translated from 0b7c0ca222c6 -->
+<!-- translated from 089576ccb00e -->

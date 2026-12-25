@@ -144,3 +144,15 @@ def test_points_that_are_not_finite(select):
     points[2, 1] = np.nan
     with pytest.raises(InvalidParameter, match="finite"):
         select(points)
+
+
+def test_no_more_points_than_distinct_ones():
+    points = np.array([[0.0], [1.0], [0.0], [1.0]])
+    assert farthest_point_sampling(points, 2).tolist() == [0, 1]
+    with pytest.raises(InvalidParameter, match="only 2 of the 4 points differ"):
+        farthest_point_sampling(points, 3)
+    # those that are selected already are not chosen again
+    with pytest.raises(InvalidParameter, match="only 1 of the 4 .* from those sel"):
+        farthest_point_sampling(points, 2, start=None, selected=[[0.0]])
+    with pytest.raises(InvalidParameter, match="only 0 of the 4"):
+        farthest_point_sampling(points, 1, start=None, selected=[[0.0], [1.0]])
